@@ -37,3 +37,37 @@ The sample was run in a `git clone --no-local` of the worktree at `8a0041e1`, un
 target: 8a0041e10e2e65d0a9435d57fee6b9eaa0038115 against 1aac3b61359d750b9bb088044963c51c7fdc60d0
 Verdict: withheld reason: the orchestrator's `Closes #1689` (pr.md:1, frame/plan.md:57) closes an issue whose Done when lines 2 and 3 the tree does not meet, since chain_check.py#follows (chain_check.py:1025, --no-merges) reads a merge's own resolution as cleared and no case holds that line, and routing.md:16's ground that the issue leaves the check or the guidance open is contradicted by line 3, which names the check; the row states the departure, and nothing from the owner on #1689 accepts it, so the owner's acceptance folded into the issue body, or `Part of #1689`, is owed; and gaps.md:8 (the session) names the proofer's rounds as who answers whether an orchestrator follows the rewritten paragraph, where rounds 1 to 3 (round-1.md:267, round-3.md:55) say a round does not answer it and name the repository owner through agentory/follow-up.md
 ```
+
+## Re-run at `f16a7b7b`
+
+Audited at `f16a7b7b`, against the base `release/v0.42.1`, which resolves here as `origin/release/v0.42.1` at `1aac3b61`. Since the earlier block's `target:`, `git log --ignore-submodules=none --no-merges --name-only 8a0041e1..HEAD ^1aac3b61` lists `c9384f81` (`inspection.md` alone) and `f16a7b7b` (`frame/plan.md`, `frame/questions.md`, `gaps.md`, `pr.md`, `routing.md`, all under this work item's directory), and no merge (`executed`). Step 1: `trail/gate.md`'s newest run is still `58f32693`, and only paths under `agentory/threads/1795946400-clean-base-merge-keeps-inspection/` follow it (`executed`). Step 2: `agentic pr-body agentory/threads/1795946400-clean-base-merge-keeps-inspection --body <scratchpad>/1795946400-clean-base-merge-keeps-inspection/pr-body.md --base 1aac3b61 --check` printed `matches:` and exited 0 (`executed`). The repair touches no code, test or guidance, so the earlier block's re-run claims stand as recorded and only the records the repair changed are read again.
+
+### Claims re-run
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| The repair touches only this work item's records | `f16a7b7b` | `git log --ignore-submodules=none --no-merges --name-only 8a0041e1..HEAD ^1aac3b61` | holds (`executed`) |
+| `pr.md` and the body open with `Part of #1689`, and no record outside the rounds and `inspection.md` still claims `Closes #1689` | `pr.md:1` | `head -6` of the body file; `git grep -n -F 'Closes #1689' HEAD -- agentory/threads/1795946400-clean-base-merge-keeps-inspection ':!*/trail/rounds/*' ':!*/inspection.md'` | holds: the body's first line is `Part of #1689`; the grep prints `frame/plan.md:57` and `frame/questions.md:21`, each naming `Closes #1689` in a code span as the option the owner's answer would take, not as a claim (`executed`) |
+| `Part of #N` is the form for a pull request that advances an issue without finishing it | `frame/plan.md:57`, its *Judged against* cell | read `docs/releasing/branch-and-release.md:435-436` | holds: "It links for a reader and asks nothing to close" (`read`) |
+| No check needs a closing keyword in the body | `pr.md:1` | `git grep -n -i -E "Part of\|Closes"` over `skills/code-review/scripts/*.py`, `.github/workflows` and `lib` | holds: the hits are `lib/closing.py`'s keyword reader, `pr_body.py#_claims`, which refuses a closing keyword in a copied record, and comments; none asks for one (`executed`, a sample) |
+| `frame/questions.md` Q1 puts the departure to the owner with a default, which `Automation` `yes` asks of every question | `frame/questions.md:21`, `routing.md:10` | read; the body's *Questions* section | holds: who can answer is the owner, the default is (a) `Part of #1689`, status `open`, and the body carries the row (`read`, `executed`) |
+| The plan's closing row agrees with the issue and the tree | `frame/plan.md:57` | read against the issue body and `chain_check.py:1025`; `gh issue view 1689 --json comments` on 2026-11-29 | holds: it states that *Done when* lines 2 and 3 are not met, that the third names the check, and that nothing from the owner accepts the departure; the issue still has no comments (`read`, `executed`) |
+| `routing.md:16` no longer says the issue leaves the choice open | `routing.md:16` | read | holds: it now says the check "as the issue's third line names it" or the guidance is "a design choice to weigh against what each costs here" (`read`) |
+| `gaps.md:8` names the answerer the rounds name | `gaps.md:8` | read against `trail/rounds/round-1.md:267`, `trail/rounds/round-3.md:55` and `agentory/follow-up.md:51` | holds: the repository owner, through `agentory/follow-up.md`'s row on counting merges of the base, which stands at line 51 (`read`) |
+| `pr.md`'s three quotes stand in their records | `pr.md:3-5` | the step 2 `--check` above | holds: exit 0 (`executed`) |
+| The coordinate "`inspection.md`, the block at `8a0041e1`" that Q1 and the plan row cite | `frame/questions.md:21`, `frame/plan.md:57` | read this file's first verdict block | holds: its `target:` names `8a0041e1` and it reads `withheld` on `Closes #1689` (`read`) |
+
+### The parties
+
+| Party | Says | Agrees with | Disagrees with |
+|---|---|---|---|
+| The design (`frame/design.md`, `frame/plan.md`) | as at the earlier block; the closing row now reads `Part of #1689` until the owner answers Q1, and states the departure from *Done when* lines 2 and 3 | the issue body as it stands (lines 2 and 3 are not claimed as met), the tree, `pr.md`, `frame/questions.md` | none. The departure itself is the framer's design and now sits with the owner as Q1 |
+| The build (the diff, the phase records, `gaps.md`) | as at the earlier block; `gaps.md:8` names the repository owner as the answerer | the rounds' *Not judged* rows, the design | none |
+| The last round (`trail/rounds/round-3.md`) | no finding; it read `pr.md`'s two quotes at its target `bfac365a` | the build, the design | none: its statement is dated to its target, and the repair changed records alone, which the inspector reads here (`skills/core/SKILL.md` *No fix that no round reads*) |
+| The changelog (`changelog.md`) | unchanged; names #1689 as the item the fix belongs to, with no closing keyword | the diff, the design | none |
+| The orchestrator's part of the body (`pr.md`) and `routing.md` | `Part of #1689`, quoting the plan's closing row and Q1's default; the routing grounds name the third line's check | the issue body, the plan, `frame/questions.md`, `docs/releasing/branch-and-release.md:435-436` | none |
+
+```iadd
+target: f16a7b7ba36697e174ee9aacc24a1600ba20c4fb against 1aac3b61359d750b9bb088044963c51c7fdc60d0
+Verdict: cleared
+```
