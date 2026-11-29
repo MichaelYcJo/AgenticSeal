@@ -224,7 +224,7 @@ class TestDefinition:
         step_2 = between(INSPECTOR, "2. **", "3. **")
         pinned = [
             # The command the inspector runs on the body file.
-            "`agentic pr-body <item> --body <file> --check`",
+            "`agentic pr-body <item> --body <file> --base <base> --check`",
             # The exit code the inspector waits on before it reads on.
             "exit 0",
             # The verdict line `lib/fields.py` parses, as the inspector writes it.

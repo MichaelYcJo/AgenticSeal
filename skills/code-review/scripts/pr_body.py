@@ -6,6 +6,14 @@ the part its other records hold, copied from them.
   agentic pr-body <item> --body <file>           write the body
   agentic pr-body <item> --body <file> --check   say whether it is still theirs
 
+Either mode takes `--base <base>`, the base the pull request merges into,
+as a revision git resolves in the work item's checkout, such as
+`origin/<branch>`. The inspection mark is then read against that base, as
+the pull request's check reads it, so a merge of a base that moved after the
+inspection keeps the mark where the merge brought only the base's commits.
+A base git cannot resolve writes no mark and is named. Without it the mark
+is read against the base the inspection's own `target:` line names.
+
 A body written by hand restates the records, and most of the inspector's
 withheld verdicts are over a sentence of it that restates one wrongly. This
 writes the part of the body below the line `HEADING` holds from the records
@@ -1284,6 +1292,13 @@ def main(argv=None):
     parser.add_argument("item", help="the work item's directory")
     parser.add_argument("--body", required=True, metavar="FILE", help="the body file")
     parser.add_argument(
+        "--base",
+        metavar="BASE",
+        help="the base the pull request merges into, as a revision git "
+        "resolves, such as origin/<branch>; the inspection mark is read "
+        "against it",
+    )
+    parser.add_argument(
         "--check",
         action="store_true",
         help="write nothing; exit 1 where the part above the heading is not "
@@ -1302,9 +1317,10 @@ def main(argv=None):
     # checkout is the working directory's.
     root = OPTIN.repo_root(os.path.abspath(args.item)) or OPTIN.repo_root(os.getcwd())
     home = OPTIN.HOME
+    base = args.base or None
     if args.check:
         try:
-            note, causes = compared(args.item, _body(args.body), root)
+            note, causes = compared(args.item, _body(args.body), root, base=base)
             # The files the part above the heading was compared with, named
             # on the line that says it matches.
             parts = [] if causes else first_part(args.item, root)
@@ -1320,7 +1336,7 @@ def main(argv=None):
             "and the records' text below it"
         )
         return 0
-    mark, note = inspection_mark(args.item, root)
+    mark, note = inspection_mark(args.item, root, base=base)
     try:
         texts = read_item(args.item)
         top, sections = _unfolded(name, texts, mark, home)
