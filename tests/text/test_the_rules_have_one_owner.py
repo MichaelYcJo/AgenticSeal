@@ -562,7 +562,7 @@ def test_the_orchestrator_writes_the_body_file_the_inspector_reads():
         "`gh api -X PATCH repos/<owner>/<repo>/pulls/<N> -F body=@<file>`",
         # The command the orchestrator types to write the body's copy of the
         # records, with the scratchpad path the inspector's spawn names.
-        "`agentic pr-body <item> --body <scratchpad>/<work-item-id>/pr-body.md`",
+        "`agentic pr-body <item> --body <scratchpad>/<work-item-id>/pr-body.md --base <base>`",
         # The citation the orchestrator resolves to find the line its own
         # part goes above.
         "`skills/code-review/scripts/pr_body.py#HEADING`",

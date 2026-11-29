@@ -6,6 +6,14 @@ the part its other records hold, copied from them.
   agentic pr-body <item> --body <file>           write the body
   agentic pr-body <item> --body <file> --check   say whether it is still theirs
 
+Either mode takes `--base <base>`, the base the pull request merges into,
+as a revision git resolves in the work item's checkout, such as
+`origin/<branch>`. The inspection mark is then read against that base, as
+the pull request's check reads it, so a merge of a base that moved after the
+inspection keeps the mark where the merge brought only the base's commits.
+A base git cannot resolve writes no mark and is named. Without it the mark
+is read against the base the inspection's own `target:` line names.
+
 A body written by hand restates the records, and most of the inspector's
 withheld verdicts are over a sentence of it that restates one wrongly. This
 writes the part of the body below the line `HEADING` holds from the records
@@ -375,6 +383,12 @@ BASE_UNSEEN = (
     "the inspection names the base `{base}`, which this repository cannot "
     f"resolve, so whether it has lapsed is not read and {NO_MARK}"
 )
+# The same, where the base is the one `--base` gave rather than the
+# inspection's own.
+BASE_GIVEN_UNSEEN = (
+    "`--base {base}` names a base this repository cannot resolve, so whether "
+    f"the inspection has lapsed is not read and {NO_MARK}"
+)
 NOT_IN_HISTORY = (
     "the inspection is cleared at `{commit}`, which HEAD in {root} does not "
     f"hold, so whether it has lapsed is not read and {NO_MARK}"
@@ -642,7 +656,8 @@ def _cleared_at_head(item, root, base=None):
     `target:` line names, which is right at the branch head, where no later
     base commit is reachable. NOTE names what ROOT cannot read the inspection
     against: a base it cannot resolve, where `follows` would list no later
-    commit, and a cleared commit its HEAD does not hold, as in a checkout
+    commit, named by `BASE_GIVEN_UNSEEN` where BASE gave it and by
+    `BASE_UNSEEN` where the inspection did, and a cleared commit its HEAD does not hold, as in a checkout
     other than the work item's. Every other way of not being cleared is the
     inspector's and the pull request check's to name."""
     try:
@@ -657,12 +672,13 @@ def _cleared_at_head(item, root, base=None):
     if CHAIN.FIELDS.verdict_word(newest) != CHAIN.FIELDS.CLEARED:
         return False, None
     target = newest.fields[CHAIN.FIELDS.TARGET].match
+    unseen = BASE_GIVEN_UNSEEN if base else BASE_UNSEEN
     base = base or target["base"]
     if (
         CHAIN.git(root, "rev-parse", "--verify", "--quiet", f"{base}^{{commit}}")
         is None
     ):
-        return False, BASE_UNSEEN.format(base=base)
+        return False, unseen.format(base=base)
     name = os.path.basename(os.path.normpath(os.path.abspath(item)))
     rel = f"{OPTIN.HOME}/{OPTIN.WORK_ITEMS}/{name}"
     behind = CHAIN.follows(
@@ -1284,6 +1300,13 @@ def main(argv=None):
     parser.add_argument("item", help="the work item's directory")
     parser.add_argument("--body", required=True, metavar="FILE", help="the body file")
     parser.add_argument(
+        "--base",
+        metavar="BASE",
+        help="the base the pull request merges into, as a revision git "
+        "resolves, such as origin/<branch>; the inspection mark is read "
+        "against it",
+    )
+    parser.add_argument(
         "--check",
         action="store_true",
         help="write nothing; exit 1 where the part above the heading is not "
@@ -1302,9 +1325,10 @@ def main(argv=None):
     # checkout is the working directory's.
     root = OPTIN.repo_root(os.path.abspath(args.item)) or OPTIN.repo_root(os.getcwd())
     home = OPTIN.HOME
+    base = args.base or None
     if args.check:
         try:
-            note, causes = compared(args.item, _body(args.body), root)
+            note, causes = compared(args.item, _body(args.body), root, base=base)
             # The files the part above the heading was compared with, named
             # on the line that says it matches.
             parts = [] if causes else first_part(args.item, root)
@@ -1320,7 +1344,7 @@ def main(argv=None):
             "and the records' text below it"
         )
         return 0
-    mark, note = inspection_mark(args.item, root)
+    mark, note = inspection_mark(args.item, root, base=base)
     try:
         texts = read_item(args.item)
         top, sections = _unfolded(name, texts, mark, home)

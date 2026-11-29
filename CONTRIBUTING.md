@@ -490,7 +490,8 @@ question is not its difficulty, it is when it arrives.
   that runs `hooks/core-start.py`, which prints the core into a session
   whose repository holds an `agentory/` root, a `PreToolUse` entry matched
   to `AskUserQuestion` that runs `hooks/ask-under-automation.py`, which
-  refuses a question while an open work item reads `Automation` `yes` and
+  refuses a question while the work item checked out where it is asked
+  reads `Automation` `yes` and
   the question does not state why its default cannot be taken, and a
   `PostToolUse` entry matched to `Edit` that runs
   `hooks/edit-leaves-copies.py`, which names the places in a work item's
