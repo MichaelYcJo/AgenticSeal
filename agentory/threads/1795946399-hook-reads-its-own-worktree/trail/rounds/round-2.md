@@ -32,6 +32,12 @@ The last sentence of `routing.md:18`, rewritten in place:
 The release holds two other work items of this request, #1689 and #1688; this one carries the version move (`skills/implement/merge-order.md`), and `frame/plan.md` *Overlap with the release* states the order they merge in.
 ```
 
+```iadd
+verdict: fixed 02b9f058
+location: `agentory/threads/1795946399-hook-reads-its-own-worktree/routing.md:18`
+answer: Applied as written: the sentence names that this item carries the version move and cites `frame/plan.md` *Overlap with the release* for the order, and predicts no merge.
+```
+
 ### 2. The new judgment row cites a clause of `merge-order.md` that does not reach this case, and says no other item could carry the move
 
 ```iadd
@@ -51,6 +57,12 @@ The row at `frame/plan.md:42`, rewritten in place:
 
 ```markdown
 | 2026-11-29 | Whether this item keeps the version move after #1688's pull request merged into the release branch first, without it: yes. | The plan chose this item to carry the move and merge first, and #1688's pull request merged before it, so the release's first pull request did not carry the move, which `docs/releasing/branch-and-release.md` *Cutting a release* puts there. Neither that section nor `skills/implement/merge-order.md` states what follows: its clause that moves the move to another item reaches only a chosen item whose rounds have ended, and this item's rounds go on. This item's phase 1 commit holds the move, so keeping it costs no commit, where moving it to #1689 would cost a commit there and the verifying round `skills/implement/merge-order.md` owes a move. The merge of the base at `6827f46d` brought #1688's commit and resolved nothing. | `skills/implement/merge-order.md` *Orchestrator: the order the work items of a release merge in* and `docs/releasing/branch-and-release.md` *Cutting a release*, neither of which holds a clause for this case |
+```
+
+```iadd
+verdict: fixed 02b9f058
+location: `agentory/threads/1795946399-hook-reads-its-own-worktree/frame/plan.md:42`
+answer: Applied as written: the row cites no clause that does not reach the case, names #1689 as the item the move could go to and what that would cost, and states that neither `skills/implement/merge-order.md` nor `docs/releasing/branch-and-release.md` *Cutting a release* holds a clause for it.
 ```
 
 ## Confirmations
