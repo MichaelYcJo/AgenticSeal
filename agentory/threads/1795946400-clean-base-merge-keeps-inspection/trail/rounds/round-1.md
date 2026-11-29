@@ -45,6 +45,11 @@ to that choice. Two choices stand on the tree:
     changelog fragment's "and the inspector again only where" and `pr.md` say so.
 ```
 
+```iadd
+verdict: fixed e363ac53
+answer: The framer took choice (c), proposed by the orchestrator, folded at `ba2ca98e` (design *Scope* item 3, D2, S1, G21, plan A9 and A10 for (a) and (b)): a merge after the verdict that owes no inspector writes no *Judgments of the run* row, since its commit would lapse the inspection. `skills/code-review/orchestration.md`'s paragraph now writes the row only before an inspector spawned after such a merge, and names the record of a merge that owes none: the merge commit, the command run again on it, and no `trail/gate.md` run block after it for a stand-in. `agentory/follow-up.md`'s counting row reads such merges from `git log --merges refs/pull/<N>/head ^<base>`. Re-run at HEAD (executed), `git grep -n -F 'Judgments of the run' -- skills/code-review/orchestration.md` prints line 391, the row now owed only before an inspector's spawn, and three lines of other sections.
+```
+
 ### 2. A bare base branch name resolves to the local branch in `agentic pr-body` and to its remote in `agentic gate`, and the mark then falls silently
 
 ```iadd
@@ -81,6 +86,11 @@ names; a bare branch name resolves to the local branch here.
 
 The snippet assumes the orchestrator fetched before the gate ran, since neither command fetches (`skills/verify/orchestration.md:52-56`).
 
+```iadd
+verdict: fixed e363ac53
+answer: `skills/code-review/gate-to-pull-request.md`, `skills/code-review/orchestration.md` and `agents/inspector.md` step 2 name `<base>` as the ref the gate's report names on its `base` row, such as `origin/<branch>`, and say a bare branch name resolves to the local branch in `agentic pr-body`; design D1 and *Scope* item 1 were folded at `ba2ca98e`, and `trail/phases/phase-1.md`'s sentence was corrected at `805e52b8`. Re-run at HEAD (executed), `git grep -n -F 'the base you gave' -- skills agents` prints nothing.
+```
+
 ### 3. A `--base` git cannot resolve is reported as a base the inspection names
 
 ```iadd
@@ -111,6 +121,11 @@ if (
 
 `chain_check.py#body` passes `args.baseline` as BASE (G4), so the check's note names the baseline it was given, which is also true. The fix pass rewrites D1 and *Scope* item 1 to name the new sentence. It adds a `Test_main` case: `PR.main([item, "--body", body, "--base", "no-such-ref"])` prints the new sentence and writes no mark. The case is shown red against the reused sentence. The precondition is that `args.base` reaches `_cleared_at_head` unchanged, which `main` does at lines 1320, 1323 and 1339.
 
+```iadd
+verdict: fixed e363ac53
+answer: `pr_body.py#BASE_GIVEN_UNSEEN` names a given `--base` git cannot resolve as given, and `_cleared_at_head` keeps `BASE_UNSEEN` for the inspection's own base. The case `Test_inspection_mark.test_names_a_given_base_that_does_not_resolve_as_given` failed against the reused sentence before the fix and passes after (executed). Design D1, *Scope* item 1 and S7 were folded at `ba2ca98e`.
+```
+
 ### 4. The policy's statement of which base the mark reads goes unchanged, and no rule change carries `--base` to it
 
 ```iadd
@@ -134,6 +149,11 @@ Why it matters: `docs/forms/the-inspection.md` *The inspection* states the mark'
 ```
 
 The fix pass checks the `from` with `skills/settle/scripts/rule_changes.py#parse`, as G20 did for R1 to R3.
+
+```iadd
+verdict: fixed ba2ca98e
+answer: The framer added R4 to design `## Rule changes`, a `change` of `docs/forms/the-inspection.md` *The inspection* from the sentence the finding quotes, and `rule_changes.py#parse` read four changes, no error and no unread line (the framer's report, executed).
+```
 
 ### 5. Three sentences of the frame still say `--base` resolves through `resolve_base`, after the fold that removed that reading
 
@@ -159,6 +179,11 @@ resolved `--base` to
 `agentic pr-body` gains `--base`, a revision git resolves, given the ref `agentic gate` resolved its `--base` to, so the mark reads the base the check reads;
 ```
 
+```iadd
+verdict: fixed ba2ca98e
+answer: The framer rewrote G13's right cell, the `resolve_base` item of plan *Technical context* and A1. Re-run at HEAD (executed), `git grep -n resolve_base` over the frame prints G13's left cell and `frame/plan.md:11`, both statements of the tree dated to the commit the frame read, which a fold does not rewrite (`skills/implement/orchestration.md`, the paragraph opening **One fold reaches every statement of the fact it changes**).
+```
+
 ### 6. The plan's phase rows put the status in a fifth cell, so the `Status` column renders empty
 
 ```iadd
@@ -172,6 +197,12 @@ Why it matters: the header has four cells, `| Phase | Delivers | Verified by | S
 ```markdown
 | 1 | `frame/design.md` *Scope* items 1 and 2, and the command spellings of items 4 and 5 with their pins | `bin/test tests/skills/test_pr_body.py tests/skills/test_chain_check.py tests/skills/test_agentic.py tests/lib/test_closing.py tests/evals/test_rule_cases.py tests/text tests/behaviour -q` passes; *Scope* item 2's case shown red as that item states, with how it was shown in the phase record; `uvx ruff check` and `uvx ruff format --check` over `pr_body.py` and `tests/skills/test_pr_body.py` | c4ed8bdd |
 | 2 | `frame/design.md` *Scope* items 3 and 6, the paragraph of item 4, and the re-run sentence of item 5 | `bin/test tests/skills/test_chain_check.py tests/skills/test_agentic.py tests/test_censuses.py tests/github/test_release_mark.py tests/text tests/behaviour -q` passes; the proofer reads the rewritten paragraphs against D2 (`read` at review) | 635b783b |
+```
+
+```iadd
+verdict: fixed 805e52b8
+location: `agentory/threads/1795946400-clean-base-merge-keeps-inspection/frame/plan.md:35-36`
+answer: Both rows applied as written, each with four cells and its commit in `Status`. Re-run at HEAD (executed), `git grep -n -F '|| '` over the frame prints nothing.
 ```
 
 ### 7. The `Closes #1689` judgment's grounds say the issue's second and third lines are held, where the work departs from both
@@ -190,6 +221,12 @@ Why it matters: the issue's second line asks that a merge's own resolution "stil
 
 `pr.md:4` quotes the first cell alone and stays as it is.
 
+```iadd
+verdict: fixed 805e52b8
+location: `agentory/threads/1795946400-clean-base-merge-keeps-inspection/frame/plan.md`
+answer: The row applied as written: it states that the work departs from the issue's second line and why, and that no case holds it.
+```
+
 ### 8. `routing.md` says #1690 merges first, which the merged tree contradicts
 
 ```iadd
@@ -202,6 +239,12 @@ Why it matters: the sentence reads "The release holds two other work items of th
 
 ```markdown
 The base is the release branch of the patch milestone `release: 0.42.1`, cut from `main` on 2026-11-29 for this request. The release holds two other work items of this request, #1690 and #1688. The item that carries the version move merges first, and the order of the rest is `skills/implement/merge-order.md`'s.
+```
+
+```iadd
+verdict: fixed 805e52b8
+location: `agentory/threads/1795946400-clean-base-merge-keeps-inspection/routing.md:20`
+answer: The sentence applied as written. Re-run at HEAD (executed), `git grep -n -F 'merges first'` over the work item prints `routing.md:20`, which states the rule by role, and this record. The narrow set after the fix commits (executed): `bin/test tests/skills/test_pr_body.py tests/skills/test_chain_check.py tests/skills/test_agentic.py tests/lib/test_closing.py tests/evals/test_rule_cases.py tests/test_censuses.py tests/github/test_release_mark.py tests/text tests/behaviour -q` passed, 1961 passed and 10 skipped, and `uvx ruff check` and `format --check` over `pr_body.py` and `tests/skills/test_pr_body.py` exited 0. The read of the range after `fd1de53d`: `git diff --stat fd1de53d HEAD` names `agents/inspector.md`, `agentory/follow-up.md`, `skills/code-review/gate-to-pull-request.md`, `skills/code-review/orchestration.md`, `skills/code-review/scripts/pr_body.py`, `tests/skills/test_pr_body.py` and the work item's records, each read whole against HEAD.
 ```
 
 ## Confirmations
