@@ -7,7 +7,7 @@
 | Planning | the session |
 | Implementation | the session |
 | Automation | yes |
-| Branch | docs/1688-routing-for-a-persons-eye |
+| Branch | fix/1688-routing-for-a-persons-eye |
 
 Answered 2026-11-29 by the orchestrator, before the first edit.
 

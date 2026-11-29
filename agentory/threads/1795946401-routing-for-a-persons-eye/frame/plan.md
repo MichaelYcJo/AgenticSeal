@@ -17,7 +17,7 @@ The tree as read at `03c98e14`.
 
 | Phase | Delivers | Verified by | Status |
 |---|---|---|---|
-| 1 | design *Scope* items 1 and 2 | `uv run --no-project tests/run_tests.py -q tests/text tests/behaviour` | |
+| 1 | design *Scope* items 1 and 2 | `uv run --no-project tests/run_tests.py -q tests/text tests/behaviour` | ac57bd1c |
 
 ## Overlap with the release
 
@@ -35,4 +35,4 @@ None: the change adds grounds an orchestrator weighs, and no command, record or 
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-11-29 | Which prefix the pull request's title takes: `fix:`. | *Under agentic* opens with the rule that the orchestrator turns off every party an item does not need, and its signals gave no ground to turn off the rounds for work whose done is a person's eye, which they do not converge on; the text is one an orchestrator acts on, so `docs:` does not fit. | `skills/commit-pr-convention/SKILL.md`, its prefix table |
