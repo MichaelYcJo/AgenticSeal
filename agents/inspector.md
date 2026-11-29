@@ -73,7 +73,8 @@ return.
 2. **Check the body's copy of the records, then read, yourself.** Run
    `agentic pr-body <item> --body <file> --base <base> --check`, `<item>`
    being the work item's directory, `<file>` the body file the prompt names
-   and `<base>` the base it names. On any exit
+   and `<base>` the base it names, which the orchestrator gives as the
+   remote-tracking ref, such as `origin/<branch>`. On any exit
    but 0, write `inspection.md` with
    `Verdict: withheld reason: <the first line the command printed>` and
    return. On exit 0 the part of the body below the line

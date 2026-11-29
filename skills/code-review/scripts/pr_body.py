@@ -383,6 +383,12 @@ BASE_UNSEEN = (
     "the inspection names the base `{base}`, which this repository cannot "
     f"resolve, so whether it has lapsed is not read and {NO_MARK}"
 )
+# The same, where the base is the one `--base` gave rather than the
+# inspection's own.
+BASE_GIVEN_UNSEEN = (
+    "`--base {base}` names a base this repository cannot resolve, so whether "
+    f"the inspection has lapsed is not read and {NO_MARK}"
+)
 NOT_IN_HISTORY = (
     "the inspection is cleared at `{commit}`, which HEAD in {root} does not "
     f"hold, so whether it has lapsed is not read and {NO_MARK}"
@@ -650,7 +656,8 @@ def _cleared_at_head(item, root, base=None):
     `target:` line names, which is right at the branch head, where no later
     base commit is reachable. NOTE names what ROOT cannot read the inspection
     against: a base it cannot resolve, where `follows` would list no later
-    commit, and a cleared commit its HEAD does not hold, as in a checkout
+    commit, named by `BASE_GIVEN_UNSEEN` where BASE gave it and by
+    `BASE_UNSEEN` where the inspection did, and a cleared commit its HEAD does not hold, as in a checkout
     other than the work item's. Every other way of not being cleared is the
     inspector's and the pull request check's to name."""
     try:
@@ -665,12 +672,13 @@ def _cleared_at_head(item, root, base=None):
     if CHAIN.FIELDS.verdict_word(newest) != CHAIN.FIELDS.CLEARED:
         return False, None
     target = newest.fields[CHAIN.FIELDS.TARGET].match
+    unseen = BASE_GIVEN_UNSEEN if base else BASE_UNSEEN
     base = base or target["base"]
     if (
         CHAIN.git(root, "rev-parse", "--verify", "--quiet", f"{base}^{{commit}}")
         is None
     ):
-        return False, BASE_UNSEEN.format(base=base)
+        return False, unseen.format(base=base)
     name = os.path.basename(os.path.normpath(os.path.abspath(item)))
     rel = f"{OPTIN.HOME}/{OPTIN.WORK_ITEMS}/{name}"
     behind = CHAIN.follows(

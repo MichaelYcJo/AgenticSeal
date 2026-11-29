@@ -975,6 +975,19 @@ class Test_inspection_mark:
             "and the body carries no inspection mark",
         )
 
+    def test_names_a_given_base_that_does_not_resolve_as_given(self, repo, tmp_path):
+        """#1689 round 1's finding 3, design S7. A `--base` git cannot
+        resolve is named as the value given, not as a base the inspection
+        names, and no mark is written."""
+        item = cleared_item(repo)
+        manifest = manifest_of(tmp_path, MANIFEST)
+        assert PR.inspection_mark(str(item), str(repo), manifest, "no-such-ref") == (
+            None,
+            "`--base no-such-ref` names a base this repository cannot resolve, "
+            "so whether the inspection has lapsed is not read and the body "
+            "carries no inspection mark",
+        )
+
     @pytest.mark.parametrize("held", ["off", "unseen"])
     def test_refuses_an_inspection_head_does_not_hold_naming_it(
         self, repo, tmp_path, held

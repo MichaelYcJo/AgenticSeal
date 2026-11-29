@@ -99,9 +99,11 @@ runs nothing broad, and a missing or stale record comes back
 **You write the pull request body after `trail/gate.md` is committed,
 because the body's copy of the records includes that record.** Run
 `agentic pr-body <item> --body <scratchpad>/<work-item-id>/pr-body.md --base <base>`,
-where `<item>` is the work item's directory and `<base>` the base you gave
-`agentic gate --base`, spelt as a revision git resolves here, such as
-`origin/<branch>`. It writes `pr.<lang>.md` where the
+where `<item>` is the work item's directory and `<base>` the ref the
+`base` row of `agentic gate`'s report names, such as `origin/<branch>`. A
+bare branch name is not enough here: the gate resolves it to the branch it
+tracks, and `agentic pr-body` reads the local branch, which can stand
+behind it. It writes `pr.<lang>.md` where the
 two language keys differ, then `pr.md`, then the line
 `skills/code-review/scripts/pr_body.py#HEADING` holds, then the changelog
 fragment, then the rest of the records' copy in one fold, as
