@@ -103,8 +103,8 @@ PLANNING_ANSWERS = (BY_FRAMER, BY_SESSION)
 # The pull request's check decides nothing on it: it is a record the
 # orchestrator reads (`docs/running/the-run.md` *The run*). The plugin's
 # `PreToolUse` hook, `hooks/ask-under-automation.py`, reads a `yes` alone,
-# through `open_declarations`, and refuses an `AskUserQuestion` call while an
-# open work item's row reads it.
+# through `own_declarations`, and refuses an `AskUserQuestion` call while the
+# row of the work item checked out where the call is made reads it.
 AUTOMATION = "Automation"
 AUTOMATION_YES = "yes"
 AUTOMATION_NO = "no"
@@ -351,65 +351,61 @@ def item_dir(root, branch):
     return os.path.dirname(matching[0]) if len(matching) == 1 else ""
 
 
-# The two lines of `git worktree list --porcelain` `open_declarations`
-# reads: the one that opens each worktree's entry with its path, and the
-# one that names the branch it has checked out. A bare or detached entry has
-# no `branch` line.
-WORKTREE_LINE = "worktree "
-BRANCH_LINE = "branch refs/heads/"
+# The prefix of the full ref `own_declarations` reads as a branch; a
+# detached `HEAD` prints `HEAD`, which names none.
+BRANCH_REF = "refs/heads/"
 
 
-def open_declarations(cwd):
-    """The declarations of the work items open in the repository CWD stands
-    in, as `declarations` gives them: (path, parsed) pairs.
+def own_declarations(cwd):
+    """The declarations of the run the worktree CWD stands in makes, as
+    `declarations` gives them: (path, parsed) pairs.
 
-    **Open means that the branch a declaration names is checked out in a
-    worktree of that repository**, any of the worktrees `git worktree list
-    --porcelain` lists, and not only CWD's. A work item's directory outlives
-    its run until the settle after its release, so the directory's presence
-    says nothing about whether its run goes on: a released item's
-    `Automation` row still reads what its run answered, and a reader that
-    took the item as open would answer for a run nobody is making. A
-    worktree left on a merged
-    branch keeps its item open, which is the cost of reading git rather than
-    a guess.
+    **A declaration is read where the branch it names is the one checked
+    out in that worktree**, and no other worktree's. The orchestrator makes
+    the work item's branch with `git switch`
+    (`skills/implement/orchestration.md` *Orchestrator: the order inside a
+    ticket* step 1), so that branch names the run of the session working
+    there, and a parallel session in another worktree of the repository
+    makes a run of its own. A work item's directory outlives its run until
+    the settle after its release, so the directory's presence says nothing
+    about whether its run goes on: a released item's `Automation` row still
+    reads what its run answered, and it is read only from a worktree that
+    still has its branch checked out. A worktree left on a merged branch
+    keeps reading it until another branch is checked out there, which the
+    hook's refusal says, and that is the cost of reading git rather than a
+    guess.
 
-    The declarations are read under the root `optin.home_at` finds for each
-    listed worktree, and each `routing.md` counts once, by its real path: in
-    local mode every worktree answers the one root under the common git
-    directory. `[]` where CWD is empty, where git does not start or does not
-    finish (`gitcmd.Failed`, a `SystemExit` a bare `except Exception` does
-    not catch), exits non-zero, or lists no worktree.
+    One `git rev-parse --show-toplevel --symbolic-full-name HEAD` in CWD
+    gives the worktree's top directory, whose root `declarations` reads, and
+    the full ref checked out there. `[]` where CWD is empty, where git does
+    not start or does not finish (`gitcmd.Failed`, a `SystemExit` a bare
+    `except Exception` does not catch), exits non-zero or prints fewer than
+    two lines, and where `HEAD` names no branch.
     `hooks/ask-under-automation.py` reads it.
     """
     if not cwd:
         return []
     try:
-        done = gitcmd.git(cwd, "worktree", "list", "--porcelain")
+        done = gitcmd.git(
+            cwd, "rev-parse", "--show-toplevel", "--symbolic-full-name", "HEAD"
+        )
     except gitcmd.Failed:
         return []
     if done.returncode:
         return []
     lines = done.stdout.split("\n")
-    # `normpath` on git's answer, as `optin.home_paths` does: git prints a
-    # worktree's path with `/` on Windows, and `declarations` joins the
+    if len(lines) < 2 or not lines[1].startswith(BRANCH_REF):
+        return []
+    branch = lines[1][len(BRANCH_REF) :]
+    # `normpath` on git's answer, as `optin.home_paths` does: git prints the
+    # top directory with `/` on Windows, and `declarations` joins the
     # records' path onto it with `\`, which would spell one path two ways.
-    trees = [
-        os.path.normpath(line[len(WORKTREE_LINE) :])
-        for line in lines
-        if line.startswith(WORKTREE_LINE)
+    top = os.path.normpath(lines[0])
+    return [
+        (path, parsed)
+        for path, parsed in declarations(top)
+        if parsed["branch"] == branch
     ]
-    checked_out = {
-        line[len(BRANCH_LINE) :] for line in lines if line.startswith(BRANCH_LINE)
-    }
-    out, seen = [], set()
-    for tree in trees:
-        for path, parsed in declarations(tree):
-            real = os.path.realpath(path)
-            if parsed["branch"] in checked_out and real not in seen:
-                seen.add(real)
-                out.append((path, parsed))
-    return out
 
 
 ROUND_RE = re.compile(r"round-(\d+)\.md")
