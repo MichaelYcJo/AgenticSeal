@@ -369,7 +369,11 @@ def own_declarations(cwd):
     makes a run of its own. A work item's directory outlives its run until
     the settle after its release, so the directory's presence says nothing
     about whether its run goes on: a released item's `Automation` row still
-    reads what its run answered, and its branch is checked out nowhere.
+    reads what its run answered, and it is read only from a worktree that
+    still has its branch checked out. A worktree left on a merged branch
+    keeps reading it until another branch is checked out there, which the
+    hook's refusal says, and that is the cost of reading git rather than a
+    guess.
 
     One `git rev-parse --show-toplevel --symbolic-full-name HEAD` in CWD
     gives the worktree's top directory, whose root `declarations` reads, and
