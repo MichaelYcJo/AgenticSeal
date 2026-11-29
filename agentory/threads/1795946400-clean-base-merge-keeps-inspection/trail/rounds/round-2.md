@@ -30,6 +30,12 @@ Why it matters: phase 1's departure paragraph says the value of `--base` "is pas
 The value is passed to `_cleared_at_head`, which resolves it with `git rev-parse --verify` as it resolves the inspection's own base, and names a base it cannot resolve, writing no mark: with `BASE_GIVEN_UNSEEN` where `--base` gave it, since round 1's finding 3, and with `BASE_UNSEEN` where the inspection's `target:` line did.
 ```
 
+```iadd
+verdict: fixed c9492c13
+location: `agentory/threads/1795946400-clean-base-merge-keeps-inspection/trail/phases/phase-1.md:7`
+answer: Applied as written: the sentence names `BASE_GIVEN_UNSEEN` for a given base and `BASE_UNSEEN` for the inspection's own.
+```
+
 ### 2. *Scope* item 1 and S7 name a case through `main` that the build wrote against `inspection_mark`
 
 ```iadd
@@ -67,6 +73,11 @@ Either the case moves to `Test_main` as the frame states, or a fold rewrites *Sc
 
 The case is shown red again with `unseen = BASE_UNSEEN` in place of line 675, as finding 3's close showed the case it replaces (contract rule 15).
 
+```iadd
+verdict: fixed 0498c0b6
+answer: The case moved into `Test_main` as the finding gives it, through `PR.main([..., "--base", "no-such-ref"])`, and the `Test_inspection_mark` case went, so the frame's *Scope* item 1 and S7 stand. `agentic mutate skills/code-review/scripts/pr_body.py --replace '    unseen = BASE_GIVEN_UNSEEN if base else BASE_UNSEEN' '    unseen = BASE_UNSEEN' --tests "bin/test tests/skills/test_pr_body.py -q -p no:xdist -k test_names_a_given_base_that_does_not_resolve_as_given"` printed `red` (executed).
+```
+
 ### 3. The inspector's step 2 now says its base arrives as a remote-tracking ref, where its opening says it arrives as a plain branch name and is resolved to a commit
 
 ```iadd
@@ -92,6 +103,11 @@ Why it matters: the inspector's opening fixes what its prompt gives. "The base a
 
 *Scope* item 5 is a frame sentence, so the orchestrator chooses whether the fix pass writes it or a fold does.
 
+```iadd
+verdict: fixed 0498c0b6
+answer: `agents/inspector.md` step 2 applied as written: `<base>` is the commit the opening resolved the prompt's base to. The framer folded design *Scope* item 5, item 1, S5, D1 and `frame/questions.md` at `c34626a9`. Re-run at HEAD (executed), `git grep -n -F 'remote-tracking ref, such as'` over `agents` and `skills` prints nothing.
+```
+
 ### 4. The follow-up row still says the section has a *Judgments of the run* row written for each merge after the newest broad run
 
 ```iadd
@@ -108,6 +124,12 @@ Why it matters: the row opens on "each merge of the base after a work item's new
 Each count is read from the *Judgments of the run* rows that section has the orchestrator write for such a merge where an inspector is spawned after it, from each `trail/gate.md`'s run blocks, and from the merges themselves, as `git log --merges refs/pull/<N>/head ^<base>` lists a pull request's merges after its squash, with `git show --remerge-diff --ignore-submodules=none --format= --name-only` run on each, since a merge after the verdict that owes no inspector writes no row.
 ```
 
+```iadd
+verdict: fixed 0498c0b6
+location: `agentory/follow-up.md:51`
+answer: The sentence applied as written: the row names the *Judgments of the run* rows written for a merge where an inspector is spawned after it, and no sentence beside it corrects it.
+```
+
 ### 5. The changelog's "The inspector's re-run sentence says the same" now follows the sentence on the *Judgments of the run* row
 
 ```iadd
@@ -122,6 +144,12 @@ Why it matters: before `805e52b8`, "The inspector's re-run sentence says the sam
 ```markdown
 <!-- changelog.md:3, from "`skills/code-review/orchestration.md`" to the end of the item -->
 `skills/code-review/orchestration.md` *Orchestrator: the pull request opens once the work item is cleared* owes `agentic pr-body --base <base>` after every such merge, and the inspector again only where `git show --remerge-diff` on the merge names a path other than the work item's `trail/gate.md` and `inspection.md`, or cannot read the merge, as for a merge of more than two parents; the inspector's re-run sentence says the same. A merge that owes no inspector writes no *Judgments of the run* row, whose commit would lapse the inspection; its record is the merge commit. `docs/forms/the-inspection.md` takes the `--base` reading at the settle.
+```
+
+```iadd
+verdict: fixed c9492c13
+location: `agentory/threads/1795946400-clean-base-merge-keeps-inspection/changelog.md:3`
+answer: Applied as written: "the inspector's re-run sentence says the same" now follows the sentence on what a merge owes, and the row's sentence stands after it. The narrow set after the fix commits (executed): `bin/test tests/skills/test_pr_body.py tests/skills/test_chain_check.py tests/text tests/behaviour tests/test_censuses.py -q` passed, 1497 passed and 10 skipped, and `uvx ruff check` and `format --check` over `tests/skills/test_pr_body.py` exited 0.
 ```
 
 ## Confirmations
