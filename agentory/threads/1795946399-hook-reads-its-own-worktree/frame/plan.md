@@ -18,7 +18,7 @@ The tree as read at `03c98e14`.
 
 | Phase | Delivers | Verified by | Status |
 |---|---|---|---|
-| 1 | design *Scope* items 1 to 5 | S1's case red at `03c98e14` and green after; `uv run --no-project tests/run_tests.py -q tests/lib/test_routing.py tests/hooks tests/behaviour tests/text`; `uvx ruff check` and `format --check` on the changed Python files | |
+| 1 | design *Scope* items 1 to 5 | S1's case red at `03c98e14` and green after; `uv run --no-project tests/run_tests.py -q tests/lib/test_routing.py tests/hooks tests/behaviour tests/text`; `uvx ruff check` and `format --check` on the changed Python files | cf03588a |
 
 ## Overlap with the release
 
@@ -36,4 +36,4 @@ This pull request carries the release's version move: phase 1's commit that adds
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-11-29 | Which prefix the pull request's title takes: `fix:`. | The hook refused a call it was written to let through: a session that runs no `Automation` `yes` work item was stopped for another session's run, which is a hook firing where it should not. | `skills/commit-pr-convention/SKILL.md`, its prefix table |
