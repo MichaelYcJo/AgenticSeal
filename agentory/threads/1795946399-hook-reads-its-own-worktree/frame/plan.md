@@ -4,7 +4,7 @@
 
 The tree as read at `03c98e14`.
 
-`hooks/ask-under-automation.py#main` calls `routing.open_declarations(payload["cwd"])` and keeps each pair whose `automation` reads `yes`, once per work item and branch. `open_declarations` runs `git worktree list --porcelain`, reads every listed worktree's root through `declarations`, and keeps a declaration whose branch any worktree has checked out. Failure scenario of the chosen approach, six months on: an orchestrator that stays in the main checkout and builds its work item in a linked worktree through `git -C` is not refused when it asks under `Automation` `yes`, and puts a question to a person who is not there. The rule still stands in `docs/running/the-run.md` *The run*, which the orchestrator read when it wrote `routing.md`; the hook no longer repeats it at that call.
+`hooks/ask-under-automation.py#main` calls `routing.open_declarations(payload["cwd"])` and keeps each pair whose `automation` reads `yes`, once per work item and branch. `open_declarations` runs `git worktree list --porcelain`, reads every listed worktree's root through `declarations`, and keeps a declaration whose branch any worktree has checked out. Failure scenario of the chosen approach, six months on: an orchestrator that stays in the main checkout and builds its work item in a linked worktree through `git -C` is not refused when it asks under `Automation` `yes`, and puts a question to a person who is not there. The rule still stands in `docs/running/the-run.md` *The run*, which the orchestrator read when it wrote `routing.md`; the hook no longer repeats it at that call. Where the main checkout has another session's `Automation` `yes` branch checked out, the same orchestrator is refused for that run, the deny #1690 observed, and nothing refuses it for its own.
 
 ## Alternatives considered
 
@@ -22,18 +22,21 @@ The tree as read at `03c98e14`.
 
 ## Overlap with the release
 
-The release's other work items are #1689 on `fix/1689-clean-base-merge-keeps-inspection`, framed by a framer and not committed when read on 2026-11-29, and #1688 on `docs/1688-routing-for-a-persons-eye`, whose `routing.md` alone was committed then. #1688 changes `skills/implement/orchestration.md` *Under agentic*, and this work changes *What the answer writes* in the same file; the sections differ, so git merges them.
+The release's other work items are #1689 on `fix/1689-clean-base-merge-keeps-inspection`, framed by a framer and not committed when read on 2026-11-29, and #1688, whose `routing.md` alone was committed then. #1688 changes `skills/implement/orchestration.md` *Under agentic*, and this work changes *What the answer writes* in the same file; the sections differ, so git merges them.
 
 | Work item | Where both change | Merges first | Grounds |
 |---|---|---|---|
-| #1688 | `skills/implement/orchestration.md`, different sections | #1690 | this item carries the version move, which the release's first pull request carries (`skills/implement/merge-order.md`) |
+| #1688 | `skills/implement/orchestration.md`, different sections | #1688 | the sections differ, so neither order costs a resolution; #1688's pull request merged on 2026-11-29 before this one, and this item still carries the version move (*Judgments of the run*) |
 
 ## Operational impact
 
 This pull request carries the release's version move: phase 1's commit that adds `changelog.md` moves `.claude-plugin/plugin.json` to the version the release branch's name gives, read from `routing.md` *Why this way*'s base and the branch's name in `git branch -r`, as `docs/releasing/branch-and-release.md` *Cutting a release* states. A session in a worktree of its own is no longer refused for another worktree's `Automation` `yes` run.
+
+The change makes the hook allow more. It adds no question of its own: a call it now lets through asks what its run would have asked. Where it is wrong, a session whose calls are made from a worktree other than the one its run is checked out in puts each question of that run to a person who may not be there, at minute thirty rather than in the batch before the first edit.
 
 ## Judgments of the run
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
 | 2026-11-29 | Which prefix the pull request's title takes: `fix:`. | The hook refused a call it was written to let through: a session that runs no `Automation` `yes` work item was stopped for another session's run, which is a hook firing where it should not. | `skills/commit-pr-convention/SKILL.md`, its prefix table |
+| 2026-11-29 | Whether this item keeps the version move after #1688's pull request merged into the release branch first, without it: yes. | `skills/implement/merge-order.md` gives the move to an item whose rounds still read it where the chosen item's have ended; #1688 had merged, so no other item of the release can carry it, and this item's phase 1 commit holds it. The merge of the base at `6827f46d` brought #1688's commit and resolved nothing. | `skills/implement/merge-order.md` *Orchestrator: the order the work items of a release merge in* |
