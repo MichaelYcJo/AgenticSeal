@@ -66,10 +66,10 @@ def test_the_plugin_registers_its_hooks_and_writes_none_into_git():
     they go, the removal undoes: `hooks/hooks.json`, `hooks/core-start.py`,
     `hooks/ask-under-automation.py`, `hooks/edit-leaves-copies.py`,
     `lib/core.py`,
-    `lib/routing.py#open_declarations`, `tests/hooks/test_core_start.py`,
+    `lib/routing.py#own_declarations`, `tests/hooks/test_core_start.py`,
     `tests/hooks/test_ask_under_automation.py`,
     `tests/hooks/test_edit_leaves_copies.py`, `tests/lib/test_core.py`,
-    `Test_open_declarations` in `tests/lib/test_routing.py`, this case,
+    `Test_own_declarations` in `tests/lib/test_routing.py`, this case,
     `hooks` in the hygiene step's pattern and the roots sentence of
     `docs/releasing/branch-and-release.md` *Cutting a release*, `ruff.toml`'s
     `hooks/*.py` line and the start of
@@ -470,8 +470,8 @@ def network_passage(path, said):
 def test_the_places_that_reach_the_network_are_named():
     """#1055 S4 and #1382. Since #1430 the plugin ships hooks, the stamp's
     `Stop` hook and the `SessionStart` hook that prints the core, since
-    #1608 the `PreToolUse` hook that reads the open work items before a
-    question, and since #1612 the `PostToolUse` hook that reads a work
+    #1608 the `PreToolUse` hook that reads the calling worktree's work
+    item before a question, and since #1612 the `PostToolUse` hook that reads a work
     item's records after an edit of one, and none reaches a network. Each README edition's passage,
     from the sentence that says so to the next heading, names every place
     in `NETWORK_PLACES`, and `CONTRIBUTING.md` points at the passage."""
