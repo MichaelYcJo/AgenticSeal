@@ -318,10 +318,12 @@ resolution changed.** Once the merge is committed, the orchestrator runs
 It prints each path where the committed result differs from git's own
 merge of the two parents: a path resolved by hand, and no path for a clean
 merge or for a file git merged on its own. The flag keeps a moved
-submodule pointer in the listing. Where the command does not run, the
-orchestrator treats the merge as one whose resolution changed a path
-outside the work item's records. Where the command names a path outside
-`agentory/threads/<work-item-id>/`, the orchestrator spawns a verifying
+submodule pointer in the listing. Where the command does not run, or the
+merge has more than two parents, for which the command exits 0 and prints
+its warning in place of a listing, the orchestrator treats the merge as one
+whose resolution changed a path outside the work item's records. Where
+the command names a path outside `agentory/threads/<work-item-id>/`, the
+orchestrator spawns a verifying
 round on the resolution before the broad run or its stand-in below,
 because the chain check lists the branch's commits with `--no-merges` and
 leaves the base's own commits out, so it reads no merge commit
@@ -366,17 +368,36 @@ base was not read, and the stand-in does not count. The moment the owner
 presses merge comes after this read, and no read the orchestrator takes
 holds it.
 
-**A merge after the inspector's verdict owes `agentic pr-body` on the body
-file and the inspector again**, because the merge moves HEAD past
-`trail/gate.md` and `inspection.md`. The orchestrator runs `agentic pr-body`
-and spawns the inspector after the verifying round's record is committed
-where one is owed, and after the broad run's record is committed or, where
-the stand-in is taken, once its conditions above hold at HEAD. Before that
-spawn, the orchestrator writes one row of `frame/plan.md` *Judgments of the
-run* for each merge after the newest broad run. The row names the merge
-commit, the paths the command above printed, what the merge owed, and,
-where the stand-in was taken, the workflow and job whose run stood in,
-with the grounds of that judgment. The inspector reads the row.
+**A merge after the inspector's verdict owes `agentic pr-body --base <base>`
+on the body file, and owes the inspector again only where its resolution
+changed what the inspector read.** `<base>` is the ref the gate's report
+names on its `base` row, such as `origin/<branch>` after a fetch, and not a
+bare branch name, which `agentic pr-body` resolves to the local branch; so
+the inspection mark is read against the base the pull request's check
+reads. The inspector is owed again where the command
+above names a path other than
+`agentory/threads/<work-item-id>/trail/gate.md` and
+`agentory/threads/<work-item-id>/inspection.md`, or where the merge is one
+the command cannot read. A merge whose command names nothing, or only those
+two files, brings the base's commits, each inspected in its own pull
+request, and git's own merge of them, and the inspection arm reads the work
+item as cleared after it
+(`skills/code-review/scripts/chain_check.py#inspection`). The orchestrator
+runs `agentic pr-body`, and spawns the inspector where one is owed, after
+the verifying round's record is committed where one is owed, and after the
+broad run's record is committed or, where the stand-in is taken, once its
+conditions above hold at HEAD. Before it spawns the inspector after a merge
+past the newest broad run, the orchestrator writes one row of
+`frame/plan.md` *Judgments of the run* for that merge. The row names the
+merge commit, the paths the command above printed, what the merge owed,
+and, where the stand-in was taken, the workflow and job whose run stood in,
+with the grounds of that judgment. The inspector reads the row. A merge
+after the verdict that owes no inspector writes no row, since the row's
+commit of `frame/plan.md` would lapse the inspection the merge keeps. Its
+record is the merge commit, on which a reader runs the command above
+again, and a stand-in taken for it shows as no `trail/gate.md` run block
+after the merge; which job stood in is read again from the workflow files
+at the merge commit and the pull request's checks on it.
 
 **A commit after the newest broad run that changes only files under
 `agentory/threads/<work-item-id>/` owes no broad run.** Where such a commit

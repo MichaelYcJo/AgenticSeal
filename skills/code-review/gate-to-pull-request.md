@@ -57,8 +57,11 @@ file to the open pull request with
 `gh pr edit`: that command's GraphQL query has stopped on an error about
 Projects (classic), and the REST call sends the body alone. Whenever the
 inspector's next `cleared` verdict is committed while the pull request is open,
-after this repair, a merge from the base or any other repair, run
-`agentic pr-body` on the file once more and send it the same way. The body
+after this repair, a merge from the base or any other repair, and after a
+merge from the base that owes no inspector
+(`skills/code-review/orchestration.md` *Orchestrator: the pull request opens
+once the work item is cleared*), run `agentic pr-body --base <base>` on the
+file once more and send it the same way. The body
 sent before that verdict carries no inspection mark, since the inspection it stood
 on had lapsed, and only a run after the verdict can write the mark
 the `Pull request inspection mark` key asks for.
@@ -95,8 +98,12 @@ runs nothing broad, and a missing or stale record comes back
 
 **You write the pull request body after `trail/gate.md` is committed,
 because the body's copy of the records includes that record.** Run
-`agentic pr-body <item> --body <scratchpad>/<work-item-id>/pr-body.md`, where
-`<item>` is the work item's directory. It writes `pr.<lang>.md` where the
+`agentic pr-body <item> --body <scratchpad>/<work-item-id>/pr-body.md --base <base>`,
+where `<item>` is the work item's directory and `<base>` the ref the
+`base` row of `agentic gate`'s report names, such as `origin/<branch>`. A
+bare branch name is not enough here: the gate resolves it to the branch it
+tracks, and `agentic pr-body` reads the local branch, which can stand
+behind it. It writes `pr.<lang>.md` where the
 two language keys differ, then `pr.md`, then the line
 `skills/code-review/scripts/pr_body.py#HEADING` holds, then the changelog
 fragment, then the rest of the records' copy in one fold, as
