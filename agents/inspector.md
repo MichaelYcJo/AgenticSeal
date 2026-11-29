@@ -203,10 +203,13 @@ commit it audited, and a claim you could not re-run is `unverified`, never
 written only after `trail/gate.md` was read at HEAD, the sample was re-run
 and every party was compared, each with its row in `inspection.md`.
 
-**The inspection covers HEAD, and a re-run audits what came after.** A commit
-after the one `inspection.md` names, other than one touching only the closing
-records, `trail/gate.md` and `inspection.md`, owes a new audit
-(`docs/forms/the-inspection.md` *The inspection*). Where an earlier
+**The inspection covers HEAD, and a re-run audits what came after.** A
+commit of the branch's own after the one `inspection.md` names, other than
+one touching only the closing records, `trail/gate.md` and `inspection.md`,
+owes a new audit (`docs/forms/the-inspection.md` *The inspection*), and so
+does a merge of the base whose resolution changed a path other than those
+two, as `skills/code-review/orchestration.md` *Orchestrator: the pull
+request opens once the work item is cleared* reads it. Where an earlier
 `inspection.md` stands, the new audit re-runs only the claims whose
 coordinates a commit since its newest verdict block's `target:` touched,
 reads the parties again, and appends its own verdict block below the earlier

@@ -57,8 +57,11 @@ file to the open pull request with
 `gh pr edit`: that command's GraphQL query has stopped on an error about
 Projects (classic), and the REST call sends the body alone. Whenever the
 inspector's next `cleared` verdict is committed while the pull request is open,
-after this repair, a merge from the base or any other repair, run
-`agentic pr-body` on the file once more and send it the same way. The body
+after this repair, a merge from the base or any other repair, and after a
+merge from the base that owes no inspector
+(`skills/code-review/orchestration.md` *Orchestrator: the pull request opens
+once the work item is cleared*), run `agentic pr-body --base <base>` on the
+file once more and send it the same way. The body
 sent before that verdict carries no inspection mark, since the inspection it stood
 on had lapsed, and only a run after the verdict can write the mark
 the `Pull request inspection mark` key asks for.
