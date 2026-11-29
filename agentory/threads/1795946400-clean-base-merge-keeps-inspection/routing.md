@@ -17,4 +17,4 @@ The owner answered question 1 of `skills/implement/routing-question.md` with `ag
 
 The issue's *Done when* names `pr-check/skills/code-review/scripts/chain_check.py` and its pinned copies, which are another repository's paths; this repository's check is `skills/code-review/scripts/chain_check.py`, with no pinned copy.
 
-The base is the release branch of the patch milestone `release: 0.42.1`, cut from `main` on 2026-11-29 for this request. The release holds two other work items of this request, #1690, which carries the version move and merges first, and #1688 (`skills/implement/merge-order.md`).
+The base is the release branch of the patch milestone `release: 0.42.1`, cut from `main` on 2026-11-29 for this request. The release holds two other work items of this request, #1690 and #1688. The item that carries the version move merges first, and the order of the rest is `skills/implement/merge-order.md`'s.
