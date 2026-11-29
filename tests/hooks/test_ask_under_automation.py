@@ -1,13 +1,14 @@
-"""`hooks/ask-under-automation.py`: while an open work item of the session's
-repository reads `Automation` `yes`, an `AskUserQuestion` call is refused
-unless each of its questions states why its default cannot be taken.
+"""`hooks/ask-under-automation.py`: while the work item checked out in the
+worktree a call is made from reads `Automation` `yes`, an `AskUserQuestion`
+call is refused unless each of its questions states why its default cannot
+be taken.
 
 The hook prints a `PreToolUse` deny object or nothing, and exits 0 on every
 path (#1608). The cases run the hook's command as `hooks/hooks.json` spells
 it, through `tests/hooks/test_core_start.py#start`: its `python3` half with
 this interpreter in place of `python3` and `${CLAUDE_PLUGIN_ROOT}` filled
-in. Which work items are open is `tests/lib/test_routing.py`'s
-`Test_open_declarations`, and the registration is held by
+in. Which work items a call answers for is `tests/lib/test_routing.py`'s
+`Test_own_declarations`, and the registration is held by
 `tests/behaviour/test_chain_hooks_hardening.py`.
 """
 
@@ -17,7 +18,6 @@ import os
 from conftest import (
     ROOT,
     census_case,
-    commit_everything,
     declare_automation,
     git,
     git_repo,
@@ -105,43 +105,46 @@ def refused(out):
 
 class Test_main:
     """The pairs differ by the payload's questions, or by the tree the
-    fixture builds: whether a work item is open and reads `yes`, and which
-    plugin root holds the rule."""
+    fixture builds: whether the work item checked out where the call is made
+    reads `yes`, and which plugin root holds the rule."""
 
     def test_refuses_a_question_under_automation_yes_with_the_rule(self, tmp_path):
         """S1. The reason holds the paragraph of `DOC` *The run* from its
         first line to its last, read from the plugin root the hook stands
-        in, and names the open work item and its branch, what makes it open
-        and what ends the refusal."""
+        in, and names the work item and its branch, which work item the call
+        answers for and what ends the refusal."""
         repo = declared(tmp_path / "repo")
         reason = refused(run(asked(repo, question("Which scope?"))))
         lines = paragraph()
         assert lines[0] in reason and lines[-1] in reason, reason
         assert ITEM + " on branch " + BRANCH in reason, reason
         opened = (
-            "A work item counts as open while its branch is checked out in a "
-            "worktree of this repository."
+            "A call answers for the work item whose branch is checked out in "
+            "the worktree it is made from, and for no other worktree's."
         )
         ends = (
             "Where its run has ended, checking out another branch in that "
-            "worktree, or removing the worktree, ends this refusal, and that "
-            "work item's records take nothing from this call."
+            "worktree ends this refusal, and that work item's records take "
+            "nothing from this call."
         )
         assert opened in reason, reason
         assert ends in reason, reason
         assert '"Scope"' in reason, reason
 
-    def test_refuses_naming_a_work_item_once_whatever_worktrees_hold_copies(
+    def test_accepts_a_call_from_a_worktree_another_runs_automation_from(
         self, tmp_path
     ):
-        """In shared mode a linked worktree cut after the declaration was
-        committed holds its own copy, and `open_declarations` answers each
-        file. The reason names the work item and its branch once."""
-        repo = declared(tmp_path / "repo")
-        commit_everything(repo, "declare")
-        git(repo, "worktree", "add", "-q", "-b", "other", str(tmp_path / "linked"))
-        reason = refused(run(asked(repo, question("Which scope?"))))
-        assert reason.count(ITEM + " on branch " + BRANCH) == 1, reason
+        """S1 of #1690. A linked worktree on BRANCH holds a declaration that
+        reads `yes`, and the call comes from the main checkout on another
+        branch: that run is another session's, so the call goes through. The
+        same call from the linked worktree is refused, naming the item."""
+        repo = git_repo(tmp_path / "repo")
+        linked = tmp_path / "linked"
+        git(repo, "worktree", "add", "-q", "-b", BRANCH, str(linked))
+        declare_automation(linked / "agentory", "yes", BRANCH, ITEM)
+        assert run(asked(repo, question("Which scope?"))) == ""
+        reason = refused(run(asked(linked, question("Which scope?"))))
+        assert ITEM + " on branch " + BRANCH in reason, reason
 
     def test_accepts_a_call_whose_every_question_states_why(self, tmp_path):
         """S2. Each question holds `No default:` and a reason on its line,
@@ -180,10 +183,10 @@ class Test_main:
         reason = refused(run(asked(repo, question("Which? no default: x", "Near"))))
         assert '"Near" holds `no default:`, which this hook does not read' in reason
 
-    def test_accepts_a_tree_where_no_open_work_item_reads_yes(self, tmp_path):
-        """S5. A `no` on the checked-out branch, a `yes` for a branch no
-        worktree has checked out, a repository with no root and a directory
-        outside git each let the call through."""
+    def test_accepts_a_tree_where_no_checked_out_work_item_reads_yes(self, tmp_path):
+        """S5. A `no` on the checked-out branch, a `yes` for a branch the
+        calling worktree has not checked out, a repository with no root and
+        a directory outside git each let the call through."""
         plain = git_repo(tmp_path / "plain")
         outside = tmp_path / "outside"
         outside.mkdir()

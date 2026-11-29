@@ -350,11 +350,12 @@ the rule for the run in front of the orchestrator at each `AskUserQuestion`
 call.** The rule is the paragraph of `docs/running/the-run.md` *The run* that
 opens **On a run whose `routing.md` reads `Automation` `yes`**, and the
 orchestrator follows it. The hook, `hooks/ask-under-automation.py`, refuses
-an `AskUserQuestion` call while the `routing.md` of a work item whose branch
-is checked out in a worktree of the repository reads `yes`, and its refusal
-prints that paragraph, the open work items and the questions that do not
-state why their default cannot be taken. It lets a call through where each
-question of the call holds, in its text, the marker
+an `AskUserQuestion` call while the `routing.md` of the work item whose
+branch is checked out in the worktree the call is made from reads `yes`, and
+its refusal prints that paragraph, that work item and the questions that do
+not state why their default cannot be taken. A run in another worktree of
+the repository is another session's, and refuses nothing here. It lets a
+call through where each question of the call holds, in its text, the marker
 `hooks/ask-under-automation.py#MARKER` gives, followed on the same line by
 the reason. The hook does not judge whether a question is one only the owner
 can decide: the orchestrator writes why, and the person reads it in the

@@ -51,5 +51,6 @@ Out: which session wrote a declaration. The payload names a session, but no reco
 |---|---|---|
 | reading every worktree's declarations | `lib/routing.py#open_declarations` | `lib/routing.py#own_declarations`, reading the calling worktree's (G1) |
 | `WORKTREE_LINE`, `BRANCH_LINE` | `lib/routing.py` | nothing reads a worktree listing once item 1 lands |
+| reading each work item once across worktrees' copies, and its case | `hooks/ask-under-automation.py#main`; `tests/hooks/test_ask_under_automation.py` `test_refuses_naming_a_work_item_once_whatever_worktrees_hold_copies` | one worktree's root holds one copy of each work item, so no copy is read twice |
 
 Framed 2026-11-29 by the session, before the build.
