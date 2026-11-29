@@ -32,8 +32,8 @@ The chosen approach's failure scenario, six months on: a merge whose resolution 
 
 | Phase | Delivers | Verified by | Status |
 |---|---|---|---|
-| 1 | `frame/design.md` *Scope* items 1 and 2, and the command spellings of items 4 and 5 with their pins | `bin/test tests/skills/test_pr_body.py tests/skills/test_chain_check.py tests/skills/test_agentic.py tests/lib/test_closing.py tests/evals/test_rule_cases.py tests/text tests/behaviour -q` passes; *Scope* item 2's case shown red as that item states, with how it was shown in the phase record; `uvx ruff check` and `uvx ruff format --check` over `pr_body.py` and `tests/skills/test_pr_body.py` | |
-| 2 | `frame/design.md` *Scope* items 3 and 6, the paragraph of item 4, and the re-run sentence of item 5 | `bin/test tests/skills/test_chain_check.py tests/skills/test_agentic.py tests/test_censuses.py tests/github/test_release_mark.py tests/text tests/behaviour -q` passes; the proofer reads the rewritten paragraphs against D2 (`read` at review) | |
+| 1 | `frame/design.md` *Scope* items 1 and 2, and the command spellings of items 4 and 5 with their pins | `bin/test tests/skills/test_pr_body.py tests/skills/test_chain_check.py tests/skills/test_agentic.py tests/lib/test_closing.py tests/evals/test_rule_cases.py tests/text tests/behaviour -q` passes; *Scope* item 2's case shown red as that item states, with how it was shown in the phase record; `uvx ruff check` and `uvx ruff format --check` over `pr_body.py` and `tests/skills/test_pr_body.py` || c4ed8bdd |
+| 2 | `frame/design.md` *Scope* items 3 and 6, the paragraph of item 4, and the re-run sentence of item 5 | `bin/test tests/skills/test_chain_check.py tests/skills/test_agentic.py tests/test_censuses.py tests/github/test_release_mark.py tests/text tests/behaviour -q` passes; the proofer reads the rewritten paragraphs against D2 (`read` at review) || 635b783b |
 
 ## Overlap with the release
 
@@ -51,4 +51,5 @@ The spawn names #1690 (`fix/1690-hook-reads-its-own-worktree`, read at `0167cd11
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-11-29 | Which prefix the pull request's title takes: `fix:`. | `pr_body.py#_cleared_at_head`'s docstring said it asks as `chain_check.py#inspection` asks, and after a clean merge of a moved base it did not, so the mark fell from the body the pull request's check composes with it; the guidance's re-inspection after such a merge repaired that by hand. | `skills/commit-pr-convention/SKILL.md`, its prefix table |
+| 2026-11-29 | Whether the pull request closes #1689: yes, `Closes #1689`. | The issue's first *Done when* line holds in the inspection arm and the new case of `tests/skills/test_pr_body.py` holds it for the body; its second line is held by the rewritten paragraph of `skills/code-review/orchestration.md`, as #1684 held a merge's resolution in guidance; its third line names another repository's script and copies, and this repository's check carries no copy. | `skills/core/SKILL.md` *The rule a mechanism is kept against*, the sentence on a script holding a gate only on a fact it reads exactly |
