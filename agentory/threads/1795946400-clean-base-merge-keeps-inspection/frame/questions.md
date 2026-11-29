@@ -6,7 +6,8 @@ The issue left these judgments open, and the tree answered each. Their grounds s
 - Whether the check or the guidance holds a merge's own resolution: the guidance (`frame/plan.md` *Alternatives considered* A1 and A2, on `frame/design.md` *Grounding* G7, G8, G9 and G17).
 - Whether a path whose content equals the base's is what keeps the inspection, as the issue words it, or git's own reading of the resolution: git's reading (`frame/plan.md` *Alternatives considered* A3, on `frame/design.md` *Grounding* G8).
 - Whether `agentic pr-body` stays owed after a merge that owes no inspector: yes, with `--base` (`frame/design.md` *Data & interfaces* D2; `frame/plan.md` *Alternatives considered* A5).
-- Which base `agentic pr-body --base` reads, and how a spelling resolves: the base given `agentic gate --base`, spelt as a revision git resolves, such as `origin/<branch>` (`frame/design.md` *Data & interfaces* D1, `trail/phases/phase-1.md`).
+- Which base `agentic pr-body --base` reads, and how a spelling resolves: the ref `agentic gate` resolved its `--base` to, as the `base` row of its report names it, such as `origin/<branch>`, which git resolves as given (`frame/design.md` *Grounding* G13, *Data & interfaces* D1, `trail/phases/phase-1.md`).
+- Where the record of a merge that owes no inspector stands: in the merge commit and G7's command on it, with no *Judgments of the run* row (`frame/design.md` *Grounding* G21, *Scope* item 3; `frame/plan.md` *Alternatives considered* A9 and A10).
 - What a merge of more than two parents owes: what a resolution outside the records owes (`frame/design.md` *Grounding* G8, *Data & interfaces* D2).
 - Whether the core's invariant table changes: no (`frame/design.md` *Grounding* G16).
 - Whether the git floor moves: no (`frame/design.md` *Grounding* G17).
