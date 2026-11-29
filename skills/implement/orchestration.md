@@ -455,11 +455,14 @@ two items of one batch may take different routes. What follows is what it
 weighs, not a sequence to run (`skills/core/SKILL.md` *A rule is guidance
 for a judgment, not a sequence to execute*).
 
-**`direct` is weighed on four signals, and none of them is a bound**: the
+**`direct` is weighed on six signals, and none of them is a bound**: the
 change's size; what it touches; whether a gate, a hook or a check script is
-among what it touches; and how a defect in it would show, as a suite that
-fails at the pull request or as an agent that misreads the text in a later
-run. A small change whose defect would show at once takes `direct`. A
+among what it touches; how a defect in it would show, as a suite that fails
+at the pull request or as an agent that misreads the text in a later run;
+who decides that the work is done, a test, a reviewer or a person's eye;
+and what a wrong result costs, behaviour or data that a later run inherits,
+or a minute's redo. A small change whose defect would show at once takes
+`direct`. A
 change that touches a gate or a hook takes a work item, because a defect
 there stops every session that runs it. So does a change that restates a
 rule other text states, because finding every statement of the rule is a
@@ -468,6 +471,19 @@ reader's work (contract rule 12). The item's rung on the ladder of
 signals and does not bound them: the ladder sorts by behaviour and not by
 size, so as the bound it would send a two-line fix of an agent's
 instructions through every party.
+
+**Work whose done is a person's eye is not routed through review rounds.**
+Where what says the work is done is how a design reads, whether copy lands,
+or whether a tone sounds natural, no round converges on it: the direction
+comes when the person looks at the result, and a decision sent through a
+record, a fold, a build and a round turns one line of copy into several
+round trips. Such work takes `direct` where a wrong result is redone in a
+minute, and the person's look is the step that ends it. Where the item
+needs a work item because it also changes behaviour or data, its rows put
+the person's look in the middle, `Automation` `no`, and leave the taste to
+that look and not to a round. A change that is small, specified and held by
+a test needs no reader of its diff beside the inspector, and takes
+`straight to the PR`.
 
 **Each row is chosen for what the item needs**, in the vocabulary of *What
 the answer writes* above:
