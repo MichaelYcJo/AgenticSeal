@@ -42,6 +42,11 @@ A line added to `pr.md` after the Q1 default's quote:
 - "The change makes the hook allow more. It adds no question of its own: a call it now lets through asks what its run would have asked." (`frame/plan.md` *Operational impact*)
 ```
 
+```iadd
+verdict: fixed e0a7404f
+answer: Applied as written. `gaps.md` `## Not verified` holds the Windows row below the broad gate's, `frame/plan.md` *Operational impact* ends with the paragraph on what the hook now allows, and `pr.md` quotes its first two sentences after the Q1 default's quote. The prompt budget is stated in those terms: the change adds no question, and a wrong allow moves a question of the run to minute thirty.
+```
+
 ### 2. G1, Q1, the changelog and the memo say the step-1 case stops refusing, while the tree says a session's calls start in its own directory
 
 ```iadd
@@ -84,6 +89,11 @@ A session whose calls are made from the main checkout while it builds a work ite
 
 `pr.md` quotes Q1's question and default and neither changes, so `pr.md` needs no edit for this finding.
 
+```iadd
+verdict: fixed e0a7404f
+answer: Applied as written: G1's second sentence, Q1's option (a), the failure scenario of plan *Technical context*, `changelog.md:3` and the clause of `gaps.md` `## Not done` now name both halves of the cost. Re-run at HEAD (executed), the finding's `git grep -n -E "refusing each other|no longer refused|is not refused|not refused"` prints in the work item's records only the rewritten lines, `frame/plan.md:33`, which is conditioned on a session in a worktree of its own and stands, and this record's own text; it prints nothing in `lib/routing.py`, `hooks`, `skills/implement/orchestration.md`, the two READMEs, `CONTRIBUTING.md` or `docs`.
+```
+
 ### 3. SECURITY.md still says the hook reads every work item open in the repository
 
 ```iadd
@@ -105,6 +115,11 @@ Design *Scope* item 3 lists the statements of the scope it found with `git grep`
 ```
 
 In design *Scope* item 3, `SECURITY.md` *What this project is, and where its risk actually sits* joins the list of statements of the scope.
+
+```iadd
+verdict: fixed 94586829
+answer: `SECURITY.md:26` to `:28` rewritten as the paste-ready fix gives, and design *Scope* item 3 names `SECURITY.md` among the statements of the scope (folded at `e0a7404f`). Re-run at HEAD (executed), `git grep -n -F "open in the session"` prints nothing.
+```
 
 ### 4. The reader's docstring says a released item's branch is checked out nowhere, and drops the cost the old one named
 
@@ -129,6 +144,11 @@ The docstring at `03c98e14` named this case as a cost: "A worktree left on a mer
     keeps reading it until another branch is checked out there, which the
     hook's refusal says, and that is the cost of reading git rather than a
     guess.
+```
+
+```iadd
+verdict: fixed 94586829
+answer: `lib/routing.py#own_declarations`'s docstring rewritten as the paste-ready fix gives: the item is read only from a worktree that still has its branch checked out, and a worktree left on a merged branch keeps reading it until another branch is checked out there, the cost of reading git. Re-run at HEAD (executed), `git grep -n -F "checked out nowhere"` prints only this record. The narrow set after the fix commits (executed): `uv run --no-project tests/run_tests.py -q tests/lib/test_routing.py tests/hooks tests/behaviour tests/text` passed, 1015 passed and 10 skipped, and `uvx ruff check` and `uvx ruff format --check` on `lib/routing.py` exited 0. The read of the range after `0167cd11` (executed): `git diff --stat 0167cd11 HEAD -- . ':!agentory'` names `SECURITY.md`, `lib/routing.py` and `skills/implement/orchestration.md`, the last brought by the merge of the base at `6827f46d`, whose `git show --remerge-diff --ignore-submodules=none --format= --name-only` printed nothing; each record of the work item was read whole against HEAD at `e0a7404f`.
 ```
 
 ## Confirmations
