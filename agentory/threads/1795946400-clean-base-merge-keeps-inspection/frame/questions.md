@@ -18,3 +18,4 @@ The issue left these judgments open, and the tree answered each. Their grounds s
 
 | # | Question | Who can answer | Options & what each implies | Default until answered | Status |
 |---|---|---|---|---|---|
+| Q1 | Does the owner accept that this work departs from #1689's second and third *Done when* lines, so that a merge's own resolution owes the inspector by the guidance of `skills/code-review/orchestration.md` and not by the check, with no case holding it? | the owner | (a) no answer yet: the pull request carries `Part of #1689`, and #1689 stays open for those two lines; (b) accepted: the acceptance is folded into #1689's body and a later pull request, or this one before it merges, carries `Closes #1689` | (a): `Part of #1689`, since closing an issue whose *Done when* the tree does not meet needs the owner's word, and the inspector withheld on it (`inspection.md`, the block at `8a0041e1`) | open |
