@@ -470,7 +470,7 @@ pull request 의 글을 올립니다. 그 일을 하려고 있는 단계입니�
   계약에는 `check:` 줄이 하나도 없어서, 이 명령은 그 규칙을 하나도 읽지
   않습니다. 그 규칙은 읽는 테스트가 있으면 그 테스트가 지키고, 없으면
   리뷰만 지킵니다 (`skills/settle/rule-changes.md` *A rule has one shape*).
-- **`agentic pr-merge` 밖에서 친 머지는 아무것도 막지 않습니다.** 이 명령은
+- **`agentic pr-merge` 밖에서 친 머지를 막는 것은 없습니다.** 이 명령은
   `main` 으로 가는 pull request, 검사나 검수가 맞지 않는 pull request, 사용자가
   맡기지 않은 pull request 를 거절합니다. 하지만 세션이 `gh pr merge` 를 직접
   치면 그것을 지키는 것은
