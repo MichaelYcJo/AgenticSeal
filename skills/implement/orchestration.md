@@ -59,9 +59,8 @@ lifetimes* states (contract rule 11).
    runs, that fix is the build's, and no round is owed to read it unless
    the route is raised as *Orchestrator: how the work is routed* below
    states; the run is taken again after the fix and before the preflight.
-   Then
-   come `agentic gate --preflight` and
-   `agentic gate --record`, both run by the orchestrator, then
+   Then come `agentic gate --preflight` and `agentic gate --record`, both
+   run by the orchestrator, then
    `agentic pr-body`, which the orchestrator runs to write the pull request
    body from `pr.md` and the records, then the inspector, and then the pull
    request opens (`skills/code-review/orchestration.md` *Orchestrator: the
