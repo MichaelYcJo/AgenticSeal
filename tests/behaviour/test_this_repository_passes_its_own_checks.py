@@ -164,7 +164,8 @@ class Test_routing_declarations:
         committed declaration answers `Implementation`, so a per-axis guard would
         be red the day it was written.
 
-        All three optional rows are swept rather than the two that existed first.
+        Every optional row `tests/lib/test_routing.py#OPTIONAL_ROWS` names is
+        swept, rather than the two that existed first.
 
         No count is written down here either. The docstring this replaced carried
         two -- `the twelve committed here` and `Seventy-two declarations` -- for a

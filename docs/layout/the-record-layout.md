@@ -103,7 +103,7 @@ file answers.
 
 | File | The question it answers |
 |---|---|
-| `routing.md` | who frames, builds and reviews this work, and where it ends — answered before the first edit |
+| `routing.md` | who frames, builds and reviews this work, where it ends, and whether the orchestrator may merge it into the release branch — answered before the first edit |
 | `frame/design.md` | what is built, its scenarios, and the decisions with their grounds |
 | `frame/plan.md` | in which phases it is built, how each is shown, which approach was chosen over which, and the judgments the orchestrator made in the run, each with its grounds and the document it stands on |
 | `frame/questions.md` | which decisions only a person could make, and how each was answered |

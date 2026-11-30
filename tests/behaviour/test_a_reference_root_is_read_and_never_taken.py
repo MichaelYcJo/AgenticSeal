@@ -76,6 +76,11 @@ SHIPPED = {
         NO_WALK,
         "reads a pull request through gh and HEAD through git",
     ),
+    "agentic pr-merge": (
+        NO_WALK,
+        "reads a pull request through gh, HEAD through git, and the work item "
+        "the checked-out branch declares",
+    ),
     "agentic range": (
         NO_WALK,
         "reads a range through git and the one work item it is named",

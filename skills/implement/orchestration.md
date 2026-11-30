@@ -316,14 +316,16 @@ The orchestrator opens `skills/implement/routing-question.md` when it puts
 the batch of questions, the routing question among them, to a person, and
 where either of the two language keys is missing from `config.json` under
 the `agentory/` root, which it reads before the routing commit. That file holds
-the routing question's two calls, what each answer writes, how a question
-of the batch is worded, and what the batch does about the two keys.
+the routing question's two calls, question 3 on the merge, what each
+answer writes, how a question of the batch is worded, and what the batch
+does about the two keys.
 
 ### What the answer writes
 
 | Row | Answers |
 |---|---|
 | Automation | `yes` or `no`, OPTIONAL; absent reads as never asked |
+| Merge | `the orchestrator` or `the person`, OPTIONAL; absent reads as never asked |
 | Implementation | `crafter` or `the session`, OPTIONAL; absent reads as unanswered |
 | Review | `through the review chain` or `straight to the PR` |
 | Destination | `open the pull request` or `stop before the pull request` |
@@ -337,7 +339,10 @@ put; under `agentic` the person's answer puts it to the orchestrator, which
 writes `yes` (*Under agentic*), and `no` is written only where the person
 left box 1 of the routing question unchecked under `manual`. The grounds of
 both are `docs/running/the-review-and-parity-arms.md` *The declaration, and
-where the check went*.
+where the check went*. The `Merge` row is written from the person's answer
+to question 3 of `skills/implement/routing-question.md`, as `the person`
+where the batch reaches no person. `agentic pr-merge` reads it, and the
+pull request's check decides nothing on it.
 
 **`Implementation` is answered by whether the work is finding out or writing
 down.** Finding out is a step to send to `tracer`, and the orchestrator that
@@ -519,7 +524,15 @@ the answer writes* above:
   each write to its own repository's pull requests, issues and CI that
   this plugin's procedures have a run make, such as sending the pull
   request its composed body or commenting on the issue a deferred finding
-  goes to.
+  goes to; and the merge into the release branch the **Merge** bullet
+  below gives.
+- **Merge**: the person's answer to question 3 of
+  `skills/implement/routing-question.md`, written as given, and never the
+  orchestrator's choice. A delegation is a permission the session does not
+  have, and the orchestrator granting it to itself would be the run
+  choosing for the person what only the person may grant, as choosing
+  `Automation` `no` for them would be (#1675). Where question 3 was not
+  put, no row is written.
 - **Destination**: `open the pull request`, as under `complete`, unless the
   issue or the person's words in the batch ask for the branch back.
 
@@ -558,10 +571,11 @@ A framer and nothing more stands among the rest: `framer` for planning,
 **Where the choice is written.** For a work item the rows go into
 `routing.md`, whose line reads
 `Answered <date> by the orchestrator, before the first edit.`, and *Why
-this way* names the person who answered question 1 and that answer, then
-gives each row's grounds with this subsection as the document judged
-against. For `direct`, the body of the commit that carries the change
-holds one sentence of grounds, above the trailer.
+this way* names the person who answered question 1 and that answer, and
+the answer to question 3 where it was put, then gives each row's grounds
+with this subsection as the document judged against. For `direct`, the
+body of the commit that carries the change holds one sentence of grounds,
+above the trailer.
 
 **A route is raised when the work outgrows it, and never lowered.** A
 `direct` change that grows past its grounds becomes a work item, with its
