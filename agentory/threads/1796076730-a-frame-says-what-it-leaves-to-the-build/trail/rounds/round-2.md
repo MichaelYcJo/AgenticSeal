@@ -68,6 +68,11 @@ or a fix pass in its close block, or in `gaps.md` where it appends none
             "and where the pass appends none, as in a repair an inspector's",
 ```
 
+```iadd
+verdict: fixed 1ece70cc3
+answer: Built as `frame/plan.md` *Phases* row 3, on the framer's fold at `bc344977e`, which chose the order the finding's snippets give: the `answer:` of the close block of the finding whose fix met the gap, otherwise of the last close block the pass appends, and where the pass appends none, `gaps.md` `## Not done`. `skills/implement/SKILL.md` now states that order, with the repair an inspector's `withheld` verdict asks for as the pass that appends none; the sentence round 1's case holds stays word for word. Both lines of `changelog.md` read "or a fix pass in its close block, or in `gaps.md` where it appends none". `test_the_builder_reads_the_frames_silence_by_one_rule` gains three assertions on the two new clauses, red before the rewrite, and one on "so it writes such a gap", the verb whose mutant survived in this round's probes; `agentic mutate` turned red the mutants that cut both clauses, that send the last place to the hand-back, and that change the verb to "keeps". The frame's places, design *Scope* item 11, S11 and the plan's `chosen` row, are the framer's fold. The evidence's `git grep`, run again at `d1e67f6be`, prints design line 65 and plan line 38, which now state the whole order; the case's line 1387, which holds the first place beside the new assertions; and `agentory/threads/1795841830-find-leftovers-before-a-round/changelog.md:8`, another work item's fragment on a missing suite command, which `skills/implement/fix-pass.md` *The narrow set, then the read of the range* already sends to the close block of the finding whose fix changed the file. The fix met no gap of the frame.
+```
+
 ## Confirmations
 
 ```iadd
