@@ -64,6 +64,6 @@ Two mutations survived, and each was a mutation that left the guard in place: "g
 
 **The runs on the real path.** The issue's *Done when* item on *Grounding* says what the definition and the design template state, and the cases above run it on the tree's own files. What a framer then does under them is run only by a framer spawned from the built definition, which no agent of the build can spawn (contract rule 6). `gaps.md` holds it as an open row with the orchestrator as its answerer, in the form design *Scope* item 22 gives.
 
-**The rows of `gaps.md` that name the orchestrator and keep their form.** The broad gate, the eval harness of `frame/questions.md` row 1, and the read of the first frame a framer of the next release writes are no run on the real path of a promise, so item 22's form does not reach them.
+**The rows of `gaps.md` that name the orchestrator and keep their form.** The broad gate and the eval harness of `frame/questions.md` row 1 are no run on the real path of a promise, as the *Verified by* cell of `frame/plan.md` *Phases* row 2 states of the eval harness, so item 22's form does not reach them.
 
 **No keep file.** The phase promises no absence over the tree, as its *Verified by* cell states, so no line was added to, changed in or removed from a keep file.
