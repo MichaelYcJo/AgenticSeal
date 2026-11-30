@@ -179,9 +179,9 @@ def test_the_refusal_names_the_branch_a_contribution_goes_to():
     base branch, so the refusal names the branch a contribution's base
     belongs to."""
     text = refusal()
-    # The branch a contributor bases the pull request on, with the version
-    # they fill in.
-    assert "release/vX.Y.Z" in text, (
+    # The integration branch `release/next`, which a contributor bases the
+    # pull request on.
+    assert "release/next" in text, (
         "the refusal does not say where a contribution's base belongs. A "
         "message that diagnoses without naming the fix leaves the reader "
         f"exactly where they were:\n{text}"
@@ -214,7 +214,7 @@ def test_the_base_guard_is_a_closed_if_with_the_early_exit_inside_it():
     are identical before and after the message change — this is what says so.
 
     The whole guard, in order, not only its condition:
-    `tests/text/test_a_release_cannot_ship_an_untrue_milestone.py` records a
+    `tests/text/test_the_release_check_runs_from_its_step.py` records a
     mutation that deleted the `exit 0` and the `fi` and passed a check that
     asserted the condition alone, leaving a step that runs on every pull
     request and is malformed shell.
