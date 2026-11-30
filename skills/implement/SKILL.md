@@ -179,14 +179,13 @@ The frame also names what it leaves, so that a silence of the frame has
 one reading, and the builder reads each choice the build meets by the
 sentences below. What a frame states and what it leaves are
 `agents/framer.md` *A frame states the plan and leaves the code to the
-build*'s. A `chosen` row and a handover
-are built as stated. A choice a `left to the build` row names is the
-builder's, and so is a question a row of `frame/questions.md` gives to
-`the work` (*3. The SDD file set* below). A choice the frame names nowhere
-is the builder's too where no other person, no other program and no later
-phase breaks when it changes, which is the guide's question. A choice one
-of them breaks on, and that the frame neither decides nor leaves, is a gap
-of the frame. The builder
+build*'s. A `chosen` row and a handover are built as stated. A choice a
+`left to the build` row names is the builder's, and so is a question a
+row of `frame/questions.md` gives to `the work` (*3. The SDD file set*
+below). A choice the frame names nowhere is the builder's too where no
+other person, no other program and no later phase breaks when it changes,
+which is the guide's question. A choice one of them breaks on, and that
+the frame neither decides nor leaves, is a gap of the frame. The builder
 does not stop the phase at a gap: it fills the gap with the choice the
 frame's decisions and the tree's conventions point to, and writes it in
 `trail/phases/phase-N.md`'s `## What this phase found` as a gap, with what

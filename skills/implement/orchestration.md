@@ -122,9 +122,9 @@ still holds, and writes no new account of what was built, since the code,
 its docstring, the phase record and the finding's close block hold that.
 That fold is the orchestrator's, of a statement a crafter's hand-back
 names, and the framer's, of a round finding that says a frame sentence no
-longer holds. A statement found in a file the
-crafter writes, `gaps.md` or `changelog.md`, goes to a fix pass before the
-orchestrator spawns the next round or phase. That fix pass is the
+longer holds. A statement found in a file the crafter writes, `gaps.md`
+or `changelog.md`, goes to a fix pass before the orchestrator spawns the
+next round or phase. That fix pass is the
 implementer's, and `skills/code-review/orchestration.md` *Orchestrator: a
 phase is a fresh crafter, and a fix pass resumes the implementer* defines
 the implementer.
@@ -243,9 +243,8 @@ code to the build* defines it, and for a gap of the frame, as
 `skills/implement/SKILL.md` *The frame is judged before it is built to*
 defines one, such as a later phase whose `Stands on` cell is empty, or
 reads `nothing` where the phase builds on what an earlier phase leaves.
-Each
-reading goes to the framer in one message, as a proposal with its grounds
-and coordinates and never as an instruction. The framer answers each with
+Each reading goes to the framer in one message, as a proposal with its
+grounds and coordinates and never as an instruction. The framer answers each with
 agree, agree with a change, or reject with grounds, folds what it agreed
 into the frame's files, and writes each rejected proposal as one row of
 `plan.md`'s *Alternatives considered*; the orchestrator edits no frame file.

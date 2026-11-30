@@ -417,7 +417,9 @@ RULES = {
     # fix or a build removes or narrows, and the two files that said a fold
     # rewrites a frame sentence with the fact cite the paragraph that holds
     # the rule, not only its section, which they cited before it stood.
-    "33 a fold whose source is a fix or a build removes or narrows": (
+    # #1712 excepts a handover and a `chosen` row, which a later reader
+    # stands on, so the framer's fold rewrites them.
+    "33 a fold whose source is a fix or a build removes or narrows, outside a handover and a chosen row": (
         ORCH_IMPL,
         (),
         {FOLD: NARROWING, IMPLEMENT: NARROWING},
