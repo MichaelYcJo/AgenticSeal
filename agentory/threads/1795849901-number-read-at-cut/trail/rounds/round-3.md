@@ -45,6 +45,11 @@ The `git grep` for `0.42.0` printed `frame/design.md:22` (G12, dated 2026-11-28)
   (`gaps.md` *Not verified*).
 ```
 
+```iadd
+verdict: fixed 4e2e2e48
+answer: Both halves are answered. The framer's fold `9296bde6` rewrote the first bullet of `frame/plan.md` *Operational impact* and added `frame/design.md` G19. The fix pass's `4e2e2e48` closes `gaps.md` *Not verified* row 5 in place. Its Item cell opens with `closed` and states the run at `98bf50d8` in the past tense. Its second cell names what closed it. The paste-ready row was applied with one departure, in the pass's own words: the second cell also names the framer's run at `1749df6f` (G19) and this pass's own run at `9296bde6`, so the closing names every run that stands in the records. That run, `BASE=cd1af6f7c HEAD_SHA=HEAD REPO=MichaelYcJo/AgenticSeal python3 -I .github/scripts/release_completeness_check.py` in the branch worktree at `9296bde6`, exited 0 and printed `number read: 0.43.0, the next minor of 0.42.1, from 3 feat: subject(s)` and `plugin.json: 0.42.1 at the base, 0.43.0 at the head` (executed). `bin/agentic unverified agentory/threads/1795849901-number-read-at-cut` at `4e2e2e48` exited 0 and printed `5 open · 1 closed · 0 unreadable` (executed). The evidence's two searches were run again at `4e2e2e48` (executed). The search for `0.42.0` prints `frame/design.md:22` (G12, dated 2026-11-28), `frame/plan.md:100` (the overlap paragraph read on 2026-11-28), `frame/plan.md:175` (a dated judgment), `frame/questions.md:14` (the milestones of shipped releases, which hold as written), `gaps.md:11` (the closed row, quoting the line the run at `98bf50d8` printed), `trail/phases/phase-1.md:158` and `trail/phases/phase-3.md:114`, `:116`, `:119` and `:121`. Each states its own moment, and none says the confirmation still waits. The search for `phase 3 confirms` prints only lines of this record: finding 1's `evidence:` line and two paragraphs of its grounds. The narrow set, `bin/test tests/text tests/behaviour -q`, passed with `893 passed, 10 skipped` at `4e2e2e48` (executed). It holds the tree-wide files, which every phase's *Verified by* cell names, so no command is missing.
+```
+
 ### 2. Phase 3's search, which acceptance row S12 names, fails on the merged tree: it reads other work items' records, and the merge brought 32 lines of them that `frame/keep-3.txt` does not hold
 
 ```iadd
@@ -71,6 +76,11 @@ The class is the three searches, listed by taking `frame/plan.md` *Phases* apart
 | a line under `agentory/threads/` | no search reads it: a line there is a work item's record, which states its own moment and leaves with its directory at the settle, and a merge of the base brings the records of the base's work items in |
 ```
 
+```iadd
+verdict: fixed 9296bde6
+answer: The framer's fold `9296bde6` applied the paste-ready fix. Each of the three *Verified by* cells of `frame/plan.md` *Phases* now runs its search with the pathspec `-- . ':!agentory/threads'`. `frame/keep-2.txt` lost its eight lines under `agentory/threads/`, and `frame/keep-3.txt` lost its 32. The row of `frame/design.md` *Kept lines of the searches* now says no search reads a line under `agentory/threads/`. The fold also added G18, its own run of the folded searches. No part of it was the fix pass's to build. The evidence's searches were run again in the branch worktree at `4e2e2e48`, each as its cell writes it (executed). Phase 1's prints one line opening `>`, the `milestone_titles` line of the docstring in `.github/scripts/publish_release_note.py` that `frame/keep-1.txt` holds. That line is the one the design's paragraph above the table names, which *Scope* item 5 removed in phase 2. The searches of phases 2 and 3 print nothing, so S12 holds at HEAD. `grep -c '^agentory/threads/'` counts no such line in any of the three keep files. The search for the old pathspec prints `frame/design.md:26` (G16, run at `9d7a8fe2`), `frame/design.md:28` (G18, which names the old pathspec as the one it replaced) and `trail/phases/phase-3.md:90` (a command that phase ran at its close). Each states its own moment and stands.
+```
+
 ### 3. `frame/design.md` *Kept lines of the searches* names `skills/implement/orchestration.md:410`, and on the merged tree the kept line stands at 411
 
 ```iadd
@@ -86,6 +96,11 @@ The listing of line coordinates in this item's records outside `## Grounding` an
 ```markdown
 <!-- frame/design.md, *Kept lines of the searches*, the row at line 232, its first cell -->
 | `skills/verify/scripts/broad_gate.py:505`, the sentence of `skills/implement/orchestration.md` *Orchestrator: how the work is routed* that names "a branch named `release/vX.Y.Z`", the convention line *Scope* item 8 writes, and the `BRANCH_SHAPES` entry of `tests/behaviour/test_the_pull_request_language_is_the_repositorys.py` that pins that sentence whole |
+```
+
+```iadd
+verdict: fixed 9296bde6
+answer: The framer's fold `9296bde6` applied the paste-ready first cell. The row now names the sentence of `skills/implement/orchestration.md` by its section, *Orchestrator: how the work is routed*, and its words, in place of line 410. No part of it was the fix pass's to build. The evidence's commands were run again in the branch worktree at `4e2e2e48` (executed). `git grep -n -F 'release/v' -- skills/implement/orchestration.md skills/verify/scripts/broad_gate.py skills/code-review/scripts/pr_wait.py` prints `skills/implement/orchestration.md:411` and `skills/verify/scripts/broad_gate.py:505`. Line 411 stands under the heading `## Orchestrator: how the work is routed` at line 310, with no `##` heading between them. `git grep -n -F 'orchestration.md:410' -- agentory/threads/1795849901-number-read-at-cut` prints only lines of this record: finding 3's heading, its `evidence:` line, its grounds and its row of `## Probes`. The listing of backticked `path:line` and `path` line N coordinates in `routing.md`, `frame/design.md` after its *Grounding* table, `frame/plan.md`, `frame/questions.md`, `gaps.md` and `changelog.md` prints `frame/design.md:50` and `:235` (`broad_gate.py:505`, which holds), `frame/design.md:51` (`pr_wait.py:79`, which holds `release/*`), `frame/plan.md:35` (`README.md` line 474 and `README.ko.md` line 470, which name `release/next`) and `frame/plan.md:173` (a judgment dated 2026-11-28). Each holds, or states its own date.
 ```
 
 ## Confirmations
