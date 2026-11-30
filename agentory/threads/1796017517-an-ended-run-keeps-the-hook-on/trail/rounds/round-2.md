@@ -36,6 +36,11 @@ pr.md, in place of lines 6 and 7:
 - "a wrong allow costs one question that should have waited; a wrong deny under a hook that fires on every call is an outage." (`frame/design.md` G5)
 ```
 
+```iadd
+verdict: fixed 9c441463d
+answer: The orchestrator committed the `pr.md` repair at `9c441463d`, since no crafter writes `pr.md`. `pr.md` now quotes D4's sentence that the reading only removes refusals, D4's list of the four wrong allows, and G5's ground that a wrong deny under a hook that fires on every call is an outage, the three lines this finding gives. `bin/agentic pr-body` exited 0 on it.
+```
+
 ## Confirmations
 
 ```iadd
