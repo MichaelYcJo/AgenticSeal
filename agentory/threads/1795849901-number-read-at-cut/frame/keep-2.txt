@@ -1,0 +1,2 @@
+tests/github/test_publish_release_note.py:        f"Merge pull request #500 from owner/release/v{version}\n\n"
+tests/github/test_publish_release_note.py:        message = f"Merge pull request #500 from owner/release/v{VERSION}\n\n{filled}\n"

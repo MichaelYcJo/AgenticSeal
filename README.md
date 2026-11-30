@@ -350,9 +350,9 @@ writes into your settings.**
   `stamp.py --stop`, which draws each stamp waiting in the clone the
   session works in, once, and says nothing where none waits.
 - **`PreToolUse`**, before each `AskUserQuestion` call, runs
-  `hooks/ask-under-automation.py`. It reads the `routing.md` of each work
-  item whose branch is checked out in a worktree of the session's
-  repository, as `git worktree list` lists them. Where one reads
+  `hooks/ask-under-automation.py`. It reads the `routing.md` of the work
+  item on the branch the session's own worktree has checked out, and no
+  other worktree's. Where it reads
   `Automation` `yes`, it refuses that one call unless each of its questions
   holds `No default:` and a reason on the same line, and tells the session
   the rule the run keeps (`docs/running/the-run.md` *The run*) and what lets
@@ -471,8 +471,8 @@ after `!` in a session, or ask the session to run it.
 
 ## Contributing
 
-**Base your pull request on the open `release/vX.Y.Z` branch, not on `main`.**
-Work collects on one release branch, and `main` moves once per release.
+**Base your pull request on `release/next`, not on `main`.**
+Work collects on that one release branch, and `main` moves once per release.
 A contribution aimed at `main` that touches what the plugin ships is refused
 by CI for leaving the version alone.
 

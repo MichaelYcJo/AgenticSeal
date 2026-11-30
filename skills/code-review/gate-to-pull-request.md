@@ -37,7 +37,7 @@ reads the pull request's state alone, waits on nothing, and exits 0, 4 or
 
 | Exit | When | What the orchestrator does |
 |---|---|---|
-| 0 | every check on HEAD passed or was skipped; under `--once`, the pull request is open | treats the pull request as checked at HEAD; under `--once`, pushes |
+| 0 | every check on HEAD passed or was skipped; under `--once`, the pull request is open | treats the pull request as checked at HEAD, except after a merge whose broad run the pull request's checks stood in for, where it first takes the conditions `skills/code-review/orchestration.md` *Orchestrator: the pull request opens once the work item is cleared* gives that stand-in; under `--once`, pushes |
 | 1 | a check on HEAD failed or was cancelled, and the output names each such check | reads the named checks' logs and repairs the work |
 | 2 | the command could not ask `gh` or `git`, or could not read the answer, and the output names the command and what it printed | reads the output, and takes nothing about the pull request as known |
 | 3 | within the limit on the start, the pull request's head never became HEAD, GitHub never said whether the pull request is mergeable, or no check of a `pull_request` run was listed on HEAD; or, after the start, the head left HEAD. The output names the one cause that held and the commits it concerns | says in its report the cause the output names about those commits, waits no longer, and does not treat the pull request as checked |
@@ -57,8 +57,11 @@ file to the open pull request with
 `gh pr edit`: that command's GraphQL query has stopped on an error about
 Projects (classic), and the REST call sends the body alone. Whenever the
 inspector's next `cleared` verdict is committed while the pull request is open,
-after this repair, a merge from the base or any other repair, run
-`agentic pr-body` on the file once more and send it the same way. The body
+after this repair, a merge from the base or any other repair, and after a
+merge from the base that owes no inspector
+(`skills/code-review/orchestration.md` *Orchestrator: the pull request opens
+once the work item is cleared*), run `agentic pr-body --base <base>` on the
+file once more and send it the same way. The body
 sent before that verdict carries no inspection mark, since the inspection it stood
 on had lapsed, and only a run after the verdict can write the mark
 the `Pull request inspection mark` key asks for.
@@ -95,8 +98,12 @@ runs nothing broad, and a missing or stale record comes back
 
 **You write the pull request body after `trail/gate.md` is committed,
 because the body's copy of the records includes that record.** Run
-`agentic pr-body <item> --body <scratchpad>/<work-item-id>/pr-body.md`, where
-`<item>` is the work item's directory. It writes `pr.<lang>.md` where the
+`agentic pr-body <item> --body <scratchpad>/<work-item-id>/pr-body.md --base <base>`,
+where `<item>` is the work item's directory and `<base>` the ref the
+`base` row of `agentic gate`'s report names, such as `origin/<branch>`. A
+bare branch name is not enough here: the gate resolves it to the branch it
+tracks, and `agentic pr-body` reads the local branch, which can stand
+behind it. It writes `pr.<lang>.md` where the
 two language keys differ, then `pr.md`, then the line
 `skills/code-review/scripts/pr_body.py#HEADING` holds, then the changelog
 fragment, then the rest of the records' copy in one fold, as

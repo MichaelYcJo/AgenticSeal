@@ -1240,6 +1240,55 @@ class Test_main:
         assert PR.main([str(item), "--body", str(body), "--check"]) == 0
         assert "agentic pr-body:" not in capsys.readouterr().out
 
+    def test_keeps_the_mark_across_a_clean_merge_of_a_moved_base(
+        self, repo, tmp_path, monkeypatch, capsys
+    ):
+        """#1689, design *Scope* item 2. The inspection names its base by
+        commit, the base then gains a commit outside the records, and the
+        branch merges it with no resolution. Read against the base `--base`
+        names, as the pull request's check reads it, the work item is still
+        cleared, so the body carries the mark and `--check` matches it.
+        Without `--base` the mark is read against the inspection's own base,
+        which the base's new commit follows."""
+        fork = git_in(repo, "rev-parse", "HEAD")
+        branch = git_in(repo, "branch", "--show-current")
+        git_in(repo, "branch", "the-base")
+        item = cleared_item(repo, base=fork)
+        git_in(repo, "checkout", "-q", "the-base")
+        write(repo, "CLAUDE.md", "a line the base gained\n")
+        git_in(repo, "add", "-A")
+        git_in(repo, "commit", "-qm", "the base moves")
+        git_in(repo, "checkout", "-q", branch)
+        git_in(repo, "merge", "-q", "--no-edit", "the-base")
+        monkeypatch.setattr(PR, "MANIFEST", manifest_of(tmp_path, MANIFEST))
+        monkeypatch.chdir(repo)
+        body = tmp_path / "pr-body.md"
+        assert PR.main([str(item), "--body", str(body), "--base", "the-base"]) == 0
+        assert f"{MARK_LINE}\n" in body.read_text(encoding="utf-8")
+        args = [str(item), "--body", str(body), "--base", "the-base", "--check"]
+        assert PR.main(args) == 0
+        assert "agentic pr-body:" not in capsys.readouterr().out
+        assert PR.main([str(item), "--body", str(body)]) == 0
+        assert MARK_LINE not in body.read_text(encoding="utf-8")
+
+    def test_names_a_given_base_that_does_not_resolve_as_given(
+        self, repo, tmp_path, monkeypatch, capsys
+    ):
+        """#1689 round 1's finding 3, design *Scope* item 1 and S7. A
+        `--base` git cannot resolve is named as the value given, not as a
+        base the inspection names, and the body carries no mark."""
+        item = cleared_item(repo)
+        monkeypatch.setattr(PR, "MANIFEST", manifest_of(tmp_path, MANIFEST))
+        monkeypatch.chdir(repo)
+        body = tmp_path / "pr-body.md"
+        assert PR.main([str(item), "--body", str(body), "--base", "no-such-ref"]) == 0
+        assert MARK_LINE not in body.read_text(encoding="utf-8")
+        assert capsys.readouterr().out.startswith(
+            "agentic pr-body: `--base no-such-ref` names a base this repository "
+            "cannot resolve, so whether the inspection has lapsed is not read "
+            "and the body carries no inspection mark\n"
+        )
+
     def test_accepts_a_cleared_work_item_run_from_another_checkout(
         self, repo, tmp_path, monkeypatch, capsys
     ):

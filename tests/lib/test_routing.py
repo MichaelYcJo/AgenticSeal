@@ -533,9 +533,9 @@ class Test_declarations:
         assert routing.declarations(str(repo)) == []
 
 
-class Test_open_declarations:
-    """#1608. A declaration is open where the branch it names is checked out
-    in a worktree of the repository `cwd` stands in, which
+class Test_own_declarations:
+    """#1608 and #1690. A declaration is read where the branch it names is
+    the one checked out in the worktree `cwd` stands in, which
     `hooks/ask-under-automation.py` reads. The pairs differ by the tree the
     fixture builds: which branches are checked out where, and which root
     holds the declaration."""
@@ -546,17 +546,17 @@ class Test_open_declarations:
         repo = git_repo(tmp_path / "repo")
         git(repo, "checkout", "-q", "-b", "feature/x")
         path = declare_automation(repo / "agentory", "no", "feature/x")
-        found = routing.open_declarations(str(repo))
+        found = routing.own_declarations(str(repo))
         assert [(p, d["automation"]) for p, d in found] == [(str(path), "no")]
 
     def test_accepts_a_worktree_path_git_spells_otherwise_in_its_native_spelling(
         self, tmp_path, monkeypatch
     ):
-        """Git prints a worktree's path with `/` on Windows, and
+        """Git prints a worktree's top directory with `/` on Windows, and
         `declarations` joins the records' path onto it with `\\`, so the path
         is normalised where git hands it over, as `lib/optin.py#home_paths`
-        does. A listing whose every path ends in `/.` spells it otherwise on
-        every platform, and the pair still answers the native spelling."""
+        does. A top directory that ends in `/.` spells it otherwise on every
+        platform, and the pair still answers the native spelling."""
         repo = git_repo(tmp_path / "repo")
         git(repo, "checkout", "-q", "-b", "feature/x")
         path = declare_automation(repo / "agentory", "yes", "feature/x")
@@ -564,26 +564,23 @@ class Test_open_declarations:
 
         def spelt_otherwise(cwd, *args, **kwargs):
             done = real(cwd, *args, **kwargs)
-            lines = [
-                line + "/." if line.startswith(routing.WORKTREE_LINE) else line
-                for line in done.stdout.split("\n")
-            ]
+            top, *rest = done.stdout.split("\n")
             return subprocess.CompletedProcess(
-                done.args, done.returncode, "\n".join(lines), done.stderr
+                done.args, done.returncode, "\n".join([top + "/.", *rest]), done.stderr
             )
 
         monkeypatch.setattr(routing.gitcmd, "git", spelt_otherwise)
-        found = routing.open_declarations(str(repo))
+        found = routing.own_declarations(str(repo))
         assert [p for p, _ in found] == [str(path)]
 
-    def test_refuses_a_branch_no_worktree_has_checked_out(self, tmp_path):
+    def test_refuses_a_branch_the_worktree_has_not_checked_out(self, tmp_path):
         """S5. A work item's directory outlives its run, so a declaration
-        whose branch no worktree has checked out is not open, whatever its
-        `Automation` row reads."""
+        whose branch the worktree has not checked out is not read, whatever
+        its `Automation` row reads."""
         repo = git_repo(tmp_path / "repo")
         git(repo, "checkout", "-q", "-b", "feature/x")
         declare_automation(repo / "agentory", "yes", "feature/released")
-        assert routing.open_declarations(str(repo)) == []
+        assert routing.own_declarations(str(repo)) == []
 
     def test_refuses_a_repository_with_no_root_and_a_directory_outside_git(
         self, tmp_path
@@ -595,47 +592,67 @@ class Test_open_declarations:
         outside = tmp_path / "outside"
         outside.mkdir()
         for cwd in (str(repo), str(outside), ""):
-            assert routing.open_declarations(cwd) == [], cwd
+            assert routing.own_declarations(cwd) == [], cwd
 
-    def test_accepts_a_linked_worktrees_declaration_once_in_shared_mode(
+    def test_refuses_a_linked_worktrees_declaration_from_the_main_checkout(
         self, repo, tmp_path
     ):
-        """S6. The session sits in the main checkout, on a branch no
-        declaration names, and the work item's declaration stands in the
-        root of a linked worktree on `feature/x`: it is open, once."""
+        """#1690. The work item's declaration stands in the root of a linked
+        worktree on `feature/x`, and `cwd` is the main checkout, on a branch
+        no declaration names: that run is another session's, so nothing is
+        read from the main checkout, and the linked worktree reads it."""
         other = linked_worktree(repo, tmp_path)
         path = declare_automation(other / "agentory", "yes", "feature/x")
-        found = routing.open_declarations(str(repo))
+        assert routing.own_declarations(str(repo)) == []
+        found = routing.own_declarations(str(other))
         assert [os.path.realpath(p) for p, _ in found] == [os.path.realpath(path)]
 
-    def test_accepts_a_local_roots_declaration_once_from_two_worktrees(
-        self, repo, tmp_path
-    ):
-        """S6 in local mode. Both worktrees answer the one root under the
-        common git directory, so its `routing.md` is read twice and counted
-        once, by its real path."""
-        linked_worktree(repo, tmp_path)
+    def test_reads_a_local_root_by_the_calling_worktrees_branch(self, repo, tmp_path):
+        """In local mode both worktrees answer the one root under the common
+        git directory, and the declaration on `feature/x` is read from the
+        linked worktree that has it checked out, and not from the main
+        checkout."""
+        other = linked_worktree(repo, tmp_path)
         path = declare_automation(local_home(repo), "yes", "feature/x")
-        found = routing.open_declarations(str(repo))
+        assert routing.own_declarations(str(repo)) == []
+        found = routing.own_declarations(str(other))
         assert [os.path.realpath(p) for p, _ in found] == [os.path.realpath(path)]
+
+    def test_reads_the_worktree_a_subdirectory_stands_in(self, tmp_path):
+        """A `cwd` below the worktree's top reads the root at the top."""
+        repo = git_repo(tmp_path / "repo")
+        git(repo, "checkout", "-q", "-b", "feature/x")
+        path = declare_automation(repo / "agentory", "yes", "feature/x")
+        below = repo / "deep" / "er"
+        below.mkdir(parents=True)
+        found = routing.own_declarations(str(below))
+        assert [os.path.realpath(p) for p, _ in found] == [os.path.realpath(path)]
+
+    def test_refuses_a_detached_head(self, tmp_path):
+        """A detached `HEAD` names no branch, so nothing is read."""
+        repo = git_repo(tmp_path / "repo")
+        git(repo, "checkout", "-q", "-b", "feature/x")
+        declare_automation(repo / "agentory", "yes", "feature/x")
+        git(repo, "checkout", "-q", "--detach")
+        assert routing.own_declarations(str(repo)) == []
 
     def test_refuses_to_raise_where_git_is_not_on_path(self, tmp_path, monkeypatch):
         """S7. A git that does not start raises `lib/gitcmd.py#Failed`, a
-        `SystemExit`, and `open_declarations` answers `[]` in its place."""
+        `SystemExit`, and `own_declarations` answers `[]` in its place."""
         repo = git_repo(tmp_path / "repo")
         git(repo, "checkout", "-q", "-b", "feature/x")
         declare_automation(repo / "agentory", "yes", "feature/x")
         empty = tmp_path / "no-git"
         empty.mkdir()
         monkeypatch.setenv("PATH", str(empty))
-        assert routing.open_declarations(str(repo)) == []
+        assert routing.own_declarations(str(repo)) == []
 
     def test_refuses_a_listing_from_a_git_that_exited_non_zero(
         self, tmp_path, monkeypatch
     ):
         """A git that exits non-zero gave no answer, whatever it printed: a
-        stub `git` first on PATH prints a listing that would open the
-        declaration on the checked-out branch, and exits 1."""
+        stub `git` first on PATH prints the top directory and the ref that
+        would read the declaration on the checked-out branch, and exits 1."""
         if os.name == "nt":
             pytest.skip("the stub `git` is a sh script, which Windows does not start")
         repo = git_repo(tmp_path / "repo")
@@ -644,14 +661,12 @@ class Test_open_declarations:
         stub = tmp_path / "stub"
         stub.mkdir()
         (stub / "git").write_text(
-            "#!/bin/sh\n"
-            f"printf 'worktree %s\\nbranch refs/heads/feature/x\\n' '{repo}'\n"
-            "exit 1\n",
+            f"#!/bin/sh\nprintf '%s\\nrefs/heads/feature/x\\n' '{repo}'\nexit 1\n",
             encoding="utf-8",
         )
         (stub / "git").chmod(0o755)
         monkeypatch.setenv("PATH", str(stub) + os.pathsep + os.environ["PATH"])
-        assert routing.open_declarations(str(repo)) == []
+        assert routing.own_declarations(str(repo)) == []
 
 
 class Test_read_declaration:

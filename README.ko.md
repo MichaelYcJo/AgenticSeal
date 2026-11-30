@@ -350,9 +350,9 @@ Claude Code 가 자기 이벤트에 맞춰 돌리는 플러그인의 훅입니�
   돌립니다. 세션이 일하는 클론에 쌓인 도장을 하나씩 한 번 그리고, 쌓인 것이
   없으면 아무 말도 하지 않습니다.
 - **`PreToolUse`** 는 `AskUserQuestion` 호출마다 그 앞에서
-  `hooks/ask-under-automation.py` 를 돌립니다. 세션 저장소의 worktree 중
-  하나에 브랜치가 체크아웃된 작업 항목의 `routing.md` 를 `git worktree list`
-  가 보여 주는 대로 읽습니다. 그중 하나가 `Automation` `yes` 로 읽히면, 질문마다
+  `hooks/ask-under-automation.py` 를 돌립니다. 세션이 질문하는 worktree 에
+  브랜치가 체크아웃된 작업 항목의 `routing.md` 만 읽고, 다른 worktree 의 것은
+  읽지 않습니다. 그것이 `Automation` `yes` 로 읽히면, 질문마다
   같은 줄에 `No default:` 와 이유를 적지 않은 그 호출 하나를 거절하고, 실행이
   지킬 규칙(`docs/running/the-run.md` *The run*)과 호출을 통과시키는 꼴을
   세션에 알려 줍니다. 턴을 끝내지는 않습니다. 세션은 거절을 읽고 이어서
@@ -467,8 +467,8 @@ pull request 의 글을 올립니다. 그 일을 하려고 있는 단계입니�
 
 ## 기여
 
-**풀 리퀘스트는 `main` 이 아니라 열려 있는 `release/vX.Y.Z` 브랜치를 기준으로
-엽니다.** 작업은 릴리스 브랜치 하나에 모이고, `main` 은 릴리스마다 한 번만
+**풀 리퀘스트는 `main` 이 아니라 `release/next` 브랜치를 기준으로 엽니다.**
+작업은 그 릴리스 브랜치 하나에 모이고, `main` 은 릴리스마다 한 번만
 움직입니다. 플러그인이 배포하는 파일을 건드린 기여를 `main` 으로 열면, 버전을
 올리지 않았다는 이유로 CI 가 막습니다.
 

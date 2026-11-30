@@ -10,18 +10,19 @@ question is made rather than recalled from half an hour earlier.
 
 The hook reads three things exactly and nothing else:
 
-- each open work item, as `lib/routing.py#open_declarations` gives them, and
-  of those the ones whose `Automation` row reads `yes`;
+- the work items of the worktree the call is made from, as
+  `lib/routing.py#own_declarations` gives them, and of those the ones whose
+  `Automation` row reads `yes`;
 - the question list of the call's input, `tool_input["questions"]`, each
   question an object holding a string `question`;
 - in each question's text, `MARKER` in its one spelling, followed on the
   same line by a character that is not blank.
 
-Where an open work item reads `yes` and any question of the call does not
+Where such a work item reads `yes` and any question of the call does not
 hold that form, it prints a `PreToolUse` deny object whose reason holds the
-paragraph, read from the plugin root, the open work items with their
-branches, each named once, what makes a work item open and what ends the
-refusal, the header of each question that does not state why, and the form
+paragraph, read from the plugin root, those work items with their
+branches, which work item the call answers for and what
+ends the refusal, the header of each question that does not state why, and the form
 that lets the call through. Each question is its own stop, so one reason
 does not carry another. A question that holds `MARKER` with its case
 changed is named in the reason as a line this hook did not read; no other
@@ -40,8 +41,8 @@ each print nothing, and so does anything that raises, `lib/gitcmd.py#Failed`
 among them: the `__main__` block turns every raise into exit 0. A wrong
 allow costs one question that should have waited; a wrong deny under a hook
 that fires on every call would be an outage. The hook writes nothing,
-reaches no network, and starts one `git worktree list` per call, plus the
-`rev-parse` `lib/optin.py#home_at` asks from a linked worktree. Its command
+reaches no network, and starts one `git rev-parse` per call, plus the
+one `lib/optin.py#home_at` asks from a linked worktree. Its command
 in `hooks/hooks.json` ends with ` || exit 0`, so the command exits 0 whatever
 happens, a file its interpreter cannot load among them.
 """
@@ -116,8 +117,8 @@ def _label(one):
 
 
 def _reason(paragraph, items, unstated):
-    """The refusal's text: the rule, the open work items reading `yes`, what
-    makes one open and what ends the refusal, the questions that do not
+    """The refusal's text: the rule, the work items reading `yes`, which
+    work item the call answers for and what ends the refusal, the questions that do not
     state why, the form, and each spelling of the marker this hook did not
     read."""
     rule = paragraph or (
@@ -126,18 +127,18 @@ def _reason(paragraph, items, unstated):
     named = ", ".join(_label(one) for one in unstated)
     parts = [
         "This AskUserQuestion call is refused by the plugin's PreToolUse hook, "
-        "hooks/ask-under-automation.py, because a work item open in this "
-        "repository reads `Automation` `yes`. The rule, from `"
+        "hooks/ask-under-automation.py, because the work item checked out "
+        "where this call is made reads `Automation` `yes`. The rule, from `"
         + DOC
         + "` *"
         + SECTION
         + "*:",
         rule,
-        "Open work items reading `Automation` `yes`: "
+        "Work items reading `Automation` `yes`: "
         + "; ".join(name + " on branch " + branch for name, branch in items)
-        + ". A work item counts as open while its branch is checked out in a "
-        "worktree of this repository. Where its run has ended, checking out "
-        "another branch in that worktree, or removing the worktree, ends this "
+        + ". A call answers for the work item whose branch is checked out in "
+        "the worktree it is made from, and for no other worktree's. Where its "
+        "run has ended, checking out another branch in that worktree ends this "
         "refusal, and that work item's records take nothing from this call.",
         "The questions that do not state why their default cannot be taken: "
         + named
@@ -173,13 +174,11 @@ def main():
     import routing
 
     payload = json.load(sys.stdin)
-    # Each work item once: in shared mode every worktree cut after its
-    # declaration was committed holds a copy, and each copy is a file of its own.
-    items = []
-    for path, parsed in routing.open_declarations(payload["cwd"]):
-        item = (os.path.basename(os.path.dirname(path)), parsed["branch"])
-        if parsed["automation"] == routing.AUTOMATION_YES and item not in items:
-            items.append(item)
+    items = [
+        (os.path.basename(os.path.dirname(path)), parsed["branch"])
+        for path, parsed in routing.own_declarations(payload["cwd"])
+        if parsed["automation"] == routing.AUTOMATION_YES
+    ]
     if not items:
         return
     questions = _questions(payload.get("tool_input"))
