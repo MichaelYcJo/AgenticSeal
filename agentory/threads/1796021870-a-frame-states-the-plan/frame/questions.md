@@ -1,6 +1,6 @@
 # Questions for the planner: 1796021870-a-frame-states-the-plan
 
-The issue left these judgments open, and the tree answered each. Their grounds stand where each line points. The table holds the one row left, a measurement's.
+The issue left these judgments open, and the tree answered each. Their grounds stand where each line points. The table holds the rows left, each a measurement's.
 
 - Which file is the guide's home: `frame/plan.md` *Alternatives considered*, the three rows on the home.
 - Whether *Data & interfaces* keeps its heading: `frame/plan.md` *Alternatives considered*, the rows on keeping and on replacing it.
@@ -12,9 +12,11 @@ The issue left these judgments open, and the tree answered each. Their grounds s
 - What becomes of each paragraph of `agents/framer.md`: `frame/design.md` *Scope* item 10.
 - Which of the wide reading, the executed findings and the search cells with their keep files stay: `frame/design.md` *Scope* items 9 and 10, and `frame/plan.md` *Alternatives considered*, the rows on the reading's sources, on a probe, on a dependency, on the search rule and the keep file, and on a *Verified by* cell.
 - Whether the templates keep their section lists: `frame/plan.md` *Alternatives considered*, the rows on the lists and on *Technical context*.
+- Where the run on the real path is written, and what a promise is that no party of the build can run: `frame/design.md` *Scope* items 14 and 15, and `frame/plan.md` *Alternatives considered*, the rows on the run on the real path.
 - Whether the policy root changes: `frame/design.md` *Rule changes*.
 - Where this work meets #1672 and #1682: `frame/plan.md` *Overlap with the release*.
 
 | # | Question | Who can answer | Options & what each implies | Default until answered | Status |
 |---|---|---|---|---|---|
 | 1 | Do the cases under `evals/behaviour/framer/` pass against the refactored `agents/framer.md`? The tree cannot answer, since the definition they measure is phase 2's to write, and no probe can, since a run of the eval harness spawns agents and a subagent spawns none. | a measurement | They pass: nothing follows. One fails on a grader of design F10: the definition dropped a line that grader reads, and design *Data & interfaces* is the statement the build broke. One fails elsewhere: the refactor changed what a framer does in that case, and the orchestrator reads the case against design *Scope* item 9. | The build proceeds on design *Data & interfaces*, which keeps what the graders read | |
+| 2 | Does a framer spawned from the built definition name a run on the real path in each *Verified by* cell, and does a crafter label a promise `executed` only from it? The tree cannot answer and no probe can, for the reasons of row 1. | a measurement | Both do: nothing follows. One does not: the orchestrator reads the frame or the hand-back against design *Scope* items 14 and 15, at its read of the first frame and the first hand-back of a run under the release that carries this work. | The build proceeds, and the claim is `unverified` with the orchestrator as its answerer | |
