@@ -372,8 +372,9 @@ Claude Code 가 자기 이벤트에 맞춰 돌리는 플러그인의 훅입니�
   `hooks/ask-under-automation.py` 를 돌립니다. 세션이 질문하는 worktree 에
   브랜치가 체크아웃된 작업 항목의 `routing.md` 만 읽고, 다른 worktree 의 것은
   읽지 않습니다. 그 파일의 `Automation` 행이 `no` 가 아니거나 행이 아예
-  없으면, 질문마다 같은 줄에 `No default:` 와 이유를 적지 않은 그 호출
-  하나를 거절하고, 실행이
+  없고, 그 작업 항목의 `inspection.md` 가 HEAD 에서 cleared 로 읽히지 않으면
+  (cleared 로 읽히면 실행이 끝난 것입니다), 질문마다 같은 줄에
+  `No default:` 와 이유를 적지 않은 그 호출 하나를 거절하고, 실행이
   지킬 규칙(`docs/running/the-run.md` *The run*)과 호출을 통과시키는 꼴을
   세션에 알려 줍니다. 턴을 끝내지는 않습니다. 세션은 거절을 읽고 이어서
   갑니다. 다른 곳에서는 아무것도 찍지 않습니다.

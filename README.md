@@ -372,8 +372,10 @@ writes into your settings.**
   `hooks/ask-under-automation.py`. It reads the `routing.md` of the work
   item on the branch the session's own worktree has checked out, and no
   other worktree's. Where that file's `Automation` row does not read `no`,
-  an absent row among them, it refuses that one call unless each of its
-  questions holds `No default:` and a reason on the same line, and tells
+  an absent row among them, and the work item's `inspection.md` does not
+  read cleared at HEAD, which would say its run has ended, it refuses that
+  one call unless each of its questions holds `No default:` and a reason on
+  the same line, and tells
   the session the rule the run keeps (`docs/running/the-run.md` *The run*)
   and what lets the call through. It never ends a turn: the session reads
   the refusal and goes on. Anywhere else it prints nothing.

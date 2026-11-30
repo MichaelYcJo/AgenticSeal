@@ -49,9 +49,10 @@ the person the same way, and is not asked. A question or a remark the
 owner raises during the run is taken up when it arrives: the framer folds
 it into the frame, or it goes into the code, and it is never deferred to
 the pull request body. The plugin's `PreToolUse` hook refuses an
-`AskUserQuestion` call made where a work item's branch is checked out and
-that work item's `Automation` row does not read `no`, unless each question
-of the call holds, in its text, the marker
+`AskUserQuestion` call made where a work item's branch is checked out,
+that work item's `Automation` row does not read `no` and its
+`inspection.md` is not cleared at HEAD, which would say its run has ended,
+unless each question of the call holds, in its text, the marker
 `hooks/ask-under-automation.py#MARKER` holds, followed on the same line by
 why the question goes to a person, such as the person having asked for it
 during the run, as `docs/running/what-a-script-gates.md` *The checks*
