@@ -117,7 +117,7 @@ by hand.
 Question 1 and question 2 each sit at exactly four. **Both are fully spent:
 a fifth answer or a fifth box breaks this shape.** Whoever adds an answer
 to question 1 needs another shape for the routing question, and whoever
-adds a box to question 2 needs a third question of boxes or a preset that
+adds a box to question 2 needs another question of boxes or a preset that
 hides the axes. Question 3 holds two answers.
 
 ## Question 3, the merge

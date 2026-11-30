@@ -66,9 +66,8 @@ ORCH = ("skills", "implement", "orchestration.md")
 # The routing question itself — the tables the person is asked, the
 # shape of the asking, the ceiling, the mark and the two language keys — is
 # `routing-question.md` since #1477, with question 3 on the merge since
-# #1682, which the orchestrator opens when it
-# puts the batch to a person. Each case reads the file its sentence stands
-# in.
+# #1682, which the orchestrator opens when it puts the batch to a person.
+# Each case reads the file its sentence stands in.
 QUESTION = ("skills", "implement", "routing-question.md")
 
 
@@ -412,9 +411,9 @@ def test_both_questions_offer_four_options():
     answer other than `manual` (then `per axis`) was shown four boxes that
     meant nothing under it. Question 1's call now holds no box, and the
     boxes follow in a second call only under `manual`, at once and before
-    the first edit. So both tables have to be there; the sentence that says when each
-    is asked is the proofer's to read. Question 1 holds four answers since
-    #1459.
+    the first edit. So both tables have to be there; the sentence that says
+    when each is asked is the proofer's to read. Question 1 holds four
+    answers since #1459.
     """
     skill = read(*QUESTION)
     # The rows of each table, which the orchestrator puts to the person as

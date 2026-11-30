@@ -80,8 +80,9 @@ its own repository's pull requests and issues can be edited or closed, and
 a workflow run on the branch writes nothing the branch does not own. A
 deployment, a publication, any other write to an outside service, any
 other message sent and a push to any branch other than the work item's own,
-except the merge the next paragraph allows, are acts that wait. The orchestrator prepares such an act and leaves it
-for the person as one row of the work item's `frame/questions.md`: its
+except the merge the next paragraph allows, are acts that wait. The
+orchestrator prepares such an act and leaves it for the person as one row
+of the work item's `frame/questions.md`: its
 `Who can answer` cell reads `a person`, its `Question` cell names the act,
 and its `Default until answered` cell says what the run prepared and that
 the run did not take the act. The run then goes on to its destination, and
@@ -105,8 +106,8 @@ question 3 of `skills/implement/routing-question.md`, for the one request
 that batch belongs to. A merge writes the release branch and not a pull
 request's record, so the rule above on writes to the repository's own
 pull requests, issues and CI does not cover it, and this paragraph is what
-allows it. The command merges only where the pull request's every check on
-its head passed or was skipped, where the work item's `inspection.md`
+allows it. The command merges only where every check on the pull
+request's head passed or was skipped, where the work item's `inspection.md`
 reads `cleared` at that head, and where the base's tip is in that head; it
 squashes, pinned to the head it read, and deletes no branch. The merge
 into the default branch is a release and stays the person's: the command
