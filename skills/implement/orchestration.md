@@ -93,12 +93,16 @@ what the frame says the work is or why: a round finding whose route
 changes the frame, a round finding whose fix needs a unit the frame does
 not name (`skills/implement/fix-pass.md` *A fix that needs a unit the
 frame does not name waits for the fold*), a round finding located in a
-frame file, an owner's remark, an issue comment, a prevention home, a
-scope a spawn gives beyond a plan row, or the version move. These are
-examples of the rule, not a closed list. The orchestrator sends a finding
-whose fix needs such a unit to the framer with the round's other
-decisions, before the fix pass, where its paste-ready fix or its grounds
-show the unit, and when the fix pass's hand-back names it otherwise.
+frame file, a gap of the frame a builder filled, a handover or a `chosen`
+row the build could not keep as stated (each as
+`skills/implement/SKILL.md` *The frame is judged before it is built to*
+has the builder name it), an owner's remark, an issue comment, a
+prevention home, a scope a spawn gives beyond a plan row, or the version
+move. These are examples of the rule, not a closed list. The orchestrator
+sends a finding whose fix needs such a unit to the framer with the round's
+other decisions, before the fix pass, where its paste-ready fix or its
+grounds show the unit, and when the fix pass's hand-back names it
+otherwise.
 
 **The framer writes a decision's fold, because the framer judges what the
 work should be.** `skills/implement/fold-and-reframe.md` states the fold,
@@ -107,13 +111,18 @@ of the others* the reason. A statement the framer's hand-back names in
 `routing.md` or `pr.md` is the orchestrator's to repair. A statement a
 crafter's hand-back names in a frame file or `routing.md` records what the
 build changed rather than what the work is, so the orchestrator folds it in
-a commit of its own and spawns no framer. A fold whose source is what a fix
-or a build changed removes the frame sentence HEAD contradicts, or narrows
-it to what HEAD still holds, and writes no new account of what was built,
-since the code, its docstring, the phase record and the finding's close
-block hold that. That fold is the orchestrator's, of a statement a
-crafter's hand-back names, and the framer's, of a round finding that says
-a frame sentence no longer holds. A statement found in a file the
+a commit of its own and spawns no framer, except a handover or a `chosen`
+row. A later phase or another reader stands on a handover or a `chosen`
+row, and removing or narrowing it leaves that reader a gap, so the
+orchestrator sends it to the framer as a decision, and the framer's fold
+rewrites it (`skills/implement/fold-and-reframe.md`). Outside a handover
+and a `chosen` row, a fold whose source is what a fix or a build changed
+removes the frame sentence HEAD contradicts, or narrows it to what HEAD
+still holds, and writes no new account of what was built, since the code,
+its docstring, the phase record and the finding's close block hold that.
+That fold is the orchestrator's, of a statement a crafter's hand-back
+names, and the framer's, of a round finding that says a frame sentence no
+longer holds. A statement found in a file the
 crafter writes, `gaps.md` or `changelog.md`, goes to a fix pass before the
 orchestrator spawns the next round or phase. That fix pass is the
 implementer's, and `skills/code-review/orchestration.md` *Orchestrator: a
@@ -132,7 +141,8 @@ fact and says that its coordinates are the statements the orchestrator has
 seen, not the whole list. The statements a crafter's hand-back names are
 its reading of a file it does not write, so the orchestrator reads each
 file that holds one whole against HEAD, not only the named line, and
-folds every statement HEAD contradicts. In a section the frame dates to
+folds every statement HEAD contradicts, or sends it to the framer where
+it is a handover or a `chosen` row. In a section the frame dates to
 the commit it read, a statement of the tree is not folded, and a sentence
 that says what the work does or concludes is rewritten with a decision's
 fact, and is otherwise folded as the paragraph opening **The framer writes
@@ -227,9 +237,13 @@ records the home in a comment on the issue of the work item in progress.
 of the build where it builds itself, and settles what it finds with the
 framer in one exchange.** It looks for where the frame is weaker than the
 issue asks, departs from the issue's direction, or would grow the review
-load, and for a fact the frame states in two places or a sentence of code
+load, for a fact the frame states in two places or a sentence of code
 detail, each as `agents/framer.md` *A frame states the plan and leaves the
-code to the build* defines it. Each
+code to the build* defines it, and for a gap of the frame, as
+`skills/implement/SKILL.md` *The frame is judged before it is built to*
+defines one, such as a later phase whose `Stands on` cell is empty, or
+reads `nothing` where the phase builds on what an earlier phase leaves.
+Each
 reading goes to the framer in one message, as a proposal with its grounds
 and coordinates and never as an instruction. The framer answers each with
 agree, agree with a change, or reject with grounds, folds what it agreed

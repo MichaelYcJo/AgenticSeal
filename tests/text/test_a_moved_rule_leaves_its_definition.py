@@ -535,6 +535,29 @@ def test_the_crafter_labels_a_promise_executed_only_from_its_run_on_the_real_pat
         assert fact in hand_back, f"step 10 no longer names {fact!r}"
 
 
+def test_the_crafter_hands_back_each_choice_it_took_and_each_gap_it_filled():
+    """#1712, design *Scope* item 12, S6 and S7. A crafter's choice of a
+    silence the frame left and its fill of a silence the frame missed read
+    alike, so no fill reached the framer. Step 10 names both in the
+    hand-back and cites the builder's rule for what each is. Whether the
+    step's words agree with that rule is the proofer's to read."""
+    hand_back = crafter_step(10)
+    missing = [
+        fact
+        for fact in (
+            # The verdict opening of the row a choice is taken from (design
+            # *Data & interfaces* H3), and the table that holds it.
+            "a `left to the build` row of `frame/plan.md` *Alternatives considered*",
+            # The gap the orchestrator sends to the framer.
+            "each gap of the frame you filled",
+            # The builder's rule, which says what a gap is (H4).
+            "`skills/implement/SKILL.md` *The frame is judged before it is built to*",
+        )
+        if fact not in hand_back
+    ]
+    assert not missing, f"step 10 no longer names {missing}"
+
+
 def test_the_crafter_hands_a_run_it_does_not_take_to_the_orchestrator():
     """#1702, design *Scope* item 22, round 1's finding 2. A run the cell
     gave the crafter that it could not take went back `unverified` with no

@@ -23,9 +23,9 @@ answered with a handover, a `chosen` row or a `left to the build` row, as
 `agents/framer.md` *A frame states the plan and leaves the code to the
 build* names each. Where that answer differs from what the builder took,
 the fold names in `frame/plan.md` *Phases* the phase that rebuilds the
-choice. A decision that names a handover a builder could not build as
-stated is answered by a fold that rewrites the handover, since a later
-phase or another reader stands on it.
+choice. A decision that names a handover or a `chosen` row a builder
+could not build as stated is answered by a fold that rewrites the handover
+or the row, since a later phase or another reader stands on it.
 Before you write what a decision says, open each coordinate it cites, such
 as an issue it restates, as contract rule 5 asks of a fact that reaches you
 in prose. Then rewrite in place every sentence of the frame's files, and

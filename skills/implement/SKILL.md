@@ -169,9 +169,36 @@ it or dropping it.
 about the tree: a path its row states, a list it hands the builder, a file
 it says exists. The builder checks them after the requirements read, before
 anything is spent. A *no* goes to `trail/phases/phase-N.md`'s
-`## What this phase found`, and the crafter also names it in its hand-back
-and never sends it back to the framer. The builder builds to the part that
-holds.
+`## What this phase found`, and the crafter also names it in its hand-back.
+The builder does not stop the phase for it, and builds to the part that
+holds. A `chosen` row of `frame/plan.md` *Alternatives considered* or a
+handover of `frame/design.md` *Data & interfaces* that the build cannot
+keep as stated is such a *no*, named with what the build made instead.
+
+The frame also names what it leaves, so that a silence of the frame has
+one reading, and the builder reads each choice the build meets by the
+sentences below. What a frame states and what it leaves are
+`agents/framer.md` *A frame states the plan and leaves the code to the
+build*'s. A `chosen` row and a handover
+are built as stated. A choice a `left to the build` row names is the
+builder's, and so is a question a row of `frame/questions.md` gives to
+`the work` (*3. The SDD file set* below). A choice the frame names nowhere
+is the builder's too where no other person, no other program and no later
+phase breaks when it changes, which is the guide's question. A choice one
+of them breaks on, and that the frame neither decides nor leaves, is a gap
+of the frame. The builder
+does not stop the phase at a gap: it fills the gap with the choice the
+frame's decisions and the tree's conventions point to, and writes it in
+`trail/phases/phase-N.md`'s `## What this phase found` as a gap, with what
+it took and who reads the result. In a fix pass, a gap whose fill needs a
+unit the frame does not name waits instead, as
+`skills/implement/fix-pass.md` *A fix that needs a unit the frame does not
+name waits for the fold* states. The crafter's hand-back names each gap it
+filled and each choice it took from a `left to the build` row, and the
+orchestrator sends each gap, and each `chosen` row or handover the build
+could not keep, to the framer as a decision, as
+`skills/implement/orchestration.md` *Orchestrator: the order inside a
+ticket* states.
 
 ### 2. Implement test-first, and let each rule name its test
 
@@ -291,9 +318,10 @@ work, `gaps.md`, `changelog.md`, the phase record and the phase's Status
 cell in `frame/plan.md`. A statement HEAD contradicts in `routing.md`,
 or in a frame line the builder does not write, the crafter names in its
 hand-back with its coordinate and the fact HEAD gives, and the orchestrator
-folds it in a commit of its own, as `skills/implement/orchestration.md`
+folds it in a commit of its own, or sends it to the framer where it is a
+handover or a `chosen` row, as `skills/implement/orchestration.md`
 *Orchestrator: the order inside a ticket* states; the orchestrator that
-builds folds it in such a commit itself. That set is closed, and reading it
+builds does the same itself. That set is closed, and reading it
 whole is contract rule 12's second method, so none of it is handed on as a
 sample. Then the builder finds the other places across the tree that state
 each rule its range reworded or removed, by `git grep` on its words and by

@@ -87,7 +87,11 @@ is a write you do not make.
     claim that a promise holds labelled `executed` only from its run on the
     real path, a run with a stand-in `executed` for what its case holds and
     no more, and a promise no run on the real path reached `unverified`
-    with who answers it, each
+    with who answers it, each choice you took from a `left to the build`
+    row of `frame/plan.md` *Alternatives considered*, with the row and what
+    you took, each gap of the frame you filled, with what you took and who
+    reads the result, as `skills/implement/SKILL.md` *The frame is judged
+    before it is built to* states, each
     instruction you declined as rule 3 asks, the account of the read
     `skills/implement/SKILL.md` *Before the builder closes a phase or a fix
     pass, its range and the work item's records are read whole against

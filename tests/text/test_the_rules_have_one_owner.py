@@ -475,17 +475,24 @@ RULES = {
     ),
     # #1712: a frame left the code to the build and said nothing of which
     # silences the build may fill, so a builder's choice and a frame's gap
-    # read alike. The guide names what the frame leaves, and it and the
-    # framer's fold of a gap cite the builder's lead for how a builder reads
-    # a silence.
+    # read alike. The builder's lead says how a builder reads a silence and
+    # what a gap is. The guide, the framer's fold of a gap and the
+    # orchestrator's list of the decisions it sends the framer cite it.
     "37 a builder reads the frame's silence by one rule": (
         IMPLEMENT,
         (
             # The bold sentence that opens the rule, which each link below
             # names it by.
             "**The frame is judged before it is built to.**",
+            # The name the rule gives a silence another reader meets, which
+            # the fold and the orchestrator's list use.
+            "is a gap of the frame",
         ),
-        {FRAMER: BUILDERS_READING, FOLD: BUILDERS_READING},
+        {
+            FRAMER: BUILDERS_READING,
+            FOLD: BUILDERS_READING,
+            ORCH_IMPL: BUILDERS_READING,
+        },
     ),
 }
 
@@ -1291,11 +1298,12 @@ def test_the_plan_template_asks_for_the_verdicts_the_handovers_and_the_grounding
 
 
 def test_the_framers_fold_answers_a_gap_and_a_handover_the_build_could_not_keep():
-    """#1712, design *Scope* item 8, S8 and S9. A gap a builder named, and
-    a handover a builder could not build as stated, reach the framer as
-    decisions. The fold answers a gap with a handover, a `chosen` row or a
-    `left to the build` row, names the phase that rebuilds a choice that
-    differs from what was built, and rewrites the handover. The unit fold
+    """#1712, design *Scope* items 8 and 13, S8 and S9. A gap a builder
+    named, and a handover or a `chosen` row a builder could not build as
+    stated, reach the framer as decisions. The fold answers a gap with a
+    handover, a `chosen` row or a `left to the build` row, names the phase
+    that rebuilds a choice that differs from what was built, and rewrites
+    the handover or the row. The unit fold
     speaks of a handover where it spoke of a format another person or
     program reads. Whether the paragraphs read that way is the proofer's to
     read."""
@@ -1317,6 +1325,13 @@ def test_the_framers_fold_answers_a_gap_and_a_handover_the_build_could_not_keep(
             ),
             ("the routes", routes, "the phase that rebuilds"),
             ("the routes", routes, "rewrites the handover"),
+            # The orchestrator sends a `chosen` row the build could not keep
+            # to the framer too (#1712, design *Scope* item 13).
+            (
+                "the routes",
+                routes,
+                "a handover or a `chosen` row a builder could not build as stated",
+            ),
             ("the unit fold", unit, "the handover"),
         )
         if fact not in paragraph
@@ -1326,6 +1341,105 @@ def test_the_framers_fold_answers_a_gap_and_a_handover_the_build_could_not_keep(
     )
     # The words the unit fold used for a handover before #1712.
     assert "the format another person or program reads" not in unit, unit
+
+
+def builders_reading():
+    """`skills/implement/SKILL.md` from the bold lead of the builder's
+    reading of the frame to the next bold lead, flattened: the lead's
+    paragraph and the one that goes on under it."""
+    text = flat(*IMPLEMENT)
+    lead = "**The frame is judged before it is built to.**"
+    start = text.index(lead)
+    return text[start : text.index("### 2. Implement test-first", start)]
+
+
+def test_the_builder_reads_the_frames_silence_by_one_rule():
+    """#1712, design *Scope* item 11, S6, S7 and S9. A builder met a choice
+    the frame did not name and could not tell a choice left to it from a
+    gap of the frame, so it filled gaps unnamed. The builder's rule says
+    which choices are the builder's, what a gap is, how a gap is filled
+    and where it is named, and that a handover or a `chosen` row the build
+    cannot keep is a departure. Whether the sentences read as one rule is
+    the proofer's to read."""
+    rule = builders_reading()
+    missing = [
+        fact
+        for fact in (
+            # The two forms a builder builds as stated (design *Data &
+            # interfaces* H3 and H2).
+            "A `chosen` row and a handover are built as stated",
+            # The choices that are the builder's: a row left to it, a
+            # question given to the work, and a silence no reader meets.
+            "A choice a `left to the build` row names is the builder's",
+            "`the work`",
+            # The guide's own question, so a choice the guide's second
+            # column leaves to every build is no gap.
+            "no other person, no other program and no later phase breaks when it changes",
+            # What a gap is, and the section the builder names it in.
+            "is a gap of the frame",
+            "`## What this phase found` as a gap, with what it took and who reads the result",
+            # The departure a handover or a `chosen` row the build cannot
+            # keep is.
+            "that the build cannot keep as stated is such a *no*",
+            # The guide the rule cites for what a frame states (H4), the
+            # fix pass's stop it defers to, and the section that sends a gap
+            # to the framer.
+            FRAME_GUIDE,
+            UNIT_STOP,
+            "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*",
+        )
+        if fact not in rule
+    ]
+    assert not missing, f"the builder's reading of the frame no longer says {missing}"
+    # The clause that kept a *no* from the framer, which a handover the
+    # build cannot keep now reaches through the orchestrator.
+    assert "never sends it back to the framer" not in rule, rule
+
+
+def test_a_gap_and_a_handover_the_build_could_not_keep_reach_the_framer():
+    """#1712, design *Scope* item 13, S8 and S9. The orchestrator folded
+    alone each frame statement a crafter's hand-back named, by removing or
+    narrowing it, so a handover a later phase stood on could vanish and a
+    gap never reached the party that judges what the work is. The order
+    names a gap and such a handover among the decisions sent to the
+    framer, and keeps the orchestrator's own fold for every other
+    statement. Whether each sentence draws the line in the same place is
+    the proofer's to read."""
+    order = the_order()
+    fold = order[order.index("The framer writes a decision's fold") :]
+    fold = fold[: fold.index("One fold reaches every statement")]
+    missing = [
+        f"{where}: {fact!r}"
+        for where, text, fact in (
+            ("the decisions", order, "a gap of the frame a builder filled"),
+            (
+                "the decisions",
+                order,
+                "a handover or a `chosen` row the build could not keep as stated",
+            ),
+            ("the decisions", order, BUILDERS_READING),
+            ("the fold", fold, "except a handover or a `chosen` row"),
+            ("the fold", fold, "the framer's fold rewrites it"),
+            (
+                "the fold",
+                fold,
+                "Outside a handover and a `chosen` row, a fold whose source is "
+                "what a fix or a build changed",
+            ),
+            (
+                "the read of the named files",
+                order,
+                "or sends it to the framer where it is a handover or a `chosen` row",
+            ),
+            (
+                "the builder's read of the range",
+                flat(*IMPLEMENT),
+                "or sends it to the framer where it is a handover or a `chosen` row",
+            ),
+        )
+        if fact not in text
+    ]
+    assert not missing, f"a gap or a handover no longer reaches the framer: {missing}"
 
 
 def test_the_batch_neither_asks_nor_writes_a_question_that_changes_nothing_built():

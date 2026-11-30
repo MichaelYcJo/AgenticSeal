@@ -737,6 +737,35 @@ def test_the_frame_reading_cites_what_the_framer_leaves_to_the_build():
     ), "the frame's read no longer cites the framer's rule"
 
 
+def test_the_frame_reading_looks_for_a_gap():
+    """#1712, design *Scope* item 13. A gap of the frame costs least where
+    the orchestrator's read before the first build spawn finds it, and the
+    read looked for a fact stated twice and for code detail alone. It also
+    looks for a gap of the frame, by the builder's rule that defines one,
+    and for a later phase that names no handover it stands on. What the
+    read sends and how the framer answers is the proofer's to read."""
+    orchestration = flattened(read(*ORCH))
+    heading = "### The frame is read against the issue at the spawn"
+    assert heading in orchestration, "the orchestrator's section is gone"
+    section = orchestration[orchestration.index(heading) :].split(" ## ", 1)[0]
+    missing = [
+        fact
+        for fact in (
+            # A gap, and the builder's rule that says what one is (design
+            # *Data & interfaces* H4).
+            "for a gap of the frame, as "
+            "`skills/implement/SKILL.md` *The frame is judged before it is built to*",
+            # The column of the Phases table a later phase names its
+            # handovers in (design *Data & interfaces* H1), and the word a
+            # cell that names none reads.
+            "`Stands on` cell is empty",
+            "`nothing`",
+        )
+        if fact not in section
+    ]
+    assert not missing, f"the frame's read no longer looks for {missing}"
+
+
 def test_the_framer_leaves_a_mark_in_the_tree():
     """S12. Measured at the frame: 0 of 84 work items carry any mark in
     `frame/design.md`, and the definition asked for none.
