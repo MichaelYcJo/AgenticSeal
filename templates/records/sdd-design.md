@@ -8,7 +8,7 @@ The tree as read at `<commit>`.
 |---|---|
 | <the backticked path, then the heading in italics, and no line number> | <what the clause decides for this work> |
 
-<the facts the frame stands on, each labelled executed or read, with the command or the file that gave it>
+<each fact a *Scope* edge, a verdict of the plan or the order of the phases stands on, labelled executed or read, with the command or the file that gave it; an account of the code as it stands is no such fact>
 
 ## Scope
 

@@ -119,6 +119,10 @@ FRAME_GUIDE = (
     "`agents/framer.md` *A frame states the plan and leaves the code to the build*"
 )
 DESIGN_TEMPLATE = ("templates", "records", "sdd-design.md")
+REAL_PATH = (
+    "`agents/framer.md` *A phase is verified by its suites, and each promise "
+    "by a run on the real path*"
+)
 
 
 # rule -> (owner, the facts the owner states, {link carrier: the citation it
@@ -433,6 +437,24 @@ RULES = {
             "**A frame states the plan and leaves the code to the build.**",
         ),
         {DESIGN_TEMPLATE: FRAME_GUIDE, FOLD: FRAME_GUIDE},
+    ),
+    # #1702: in owlery #474 stand-in cases held a promise's mechanism, and
+    # the first run of two real launchers on the real port was the
+    # inspector's. The framer's definition has each phase's *Verified by*
+    # cell name a run on the real path for each promise it delivers, and
+    # the plan template, which a session framing alone fills, cites it.
+    "36 a promise is run on the real path in the phase that delivers it": (
+        FRAMER,
+        (
+            # The bold sentence that opens the rule, which the link below
+            # names it by.
+            "**A phase is verified by its suites, and each promise by a run on "
+            "the real path.**",
+            # The section whose rows are the promises where the issue lists
+            # no *Done when*.
+            "*User scenarios & acceptance*",
+        ),
+        {PLAN_TEMPLATE: REAL_PATH},
     ),
 }
 
@@ -788,10 +810,28 @@ def test_the_framer_folds_a_decision_it_is_sent():
         "contract rule 12",
         # The table whose row the framer reads with `plan.md`.
         "*Judgments of the run*",
-        # The step a framer spawned fresh for a fold does not repeat.
-        "`agents/framer.md` *Order of work* step 4",
+        # The steps a framer spawned fresh for a fold does not repeat: #1702
+        # split the reading into what outranks the code and what the work
+        # meets, and moved the tree's reading to the step after them.
+        "`agents/framer.md` *Order of work* steps 4 and 5",
     ):
         assert fact in rule, f"the framer's fold no longer says {fact!r}"
+
+
+def test_the_framer_reads_the_guide_before_its_first_step():
+    """#1702, design *Scope* items 9 and 13. The guide stood as a paragraph
+    of *Rules* below steps written before it, so a framer met the steps
+    first. It stands in *Job*, above *Order of work*, and the steps are
+    written to it; whether each step reads that way is the proofer's to
+    read."""
+    text = flat(*FRAMER)
+    lead = "**A frame states the plan and leaves the code to the build.**"
+    job, order = text.index("## Job"), text.index("## Order of work")
+    # The guide's bold lead, which every citation of the guide names, inside
+    # the section between `## Job` and `## Order of work`.
+    assert job < text.find(lead) < order, (
+        "`agents/framer.md` does not state the guide in *Job*, above the steps"
+    )
 
 
 def test_a_handoff_file_is_written_only_to_move_the_work():

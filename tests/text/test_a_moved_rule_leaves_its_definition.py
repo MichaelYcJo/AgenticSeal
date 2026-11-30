@@ -24,6 +24,7 @@ restating a universal rule in fresh words is a reviewer's finding.
 """
 
 import os
+import re
 
 from conftest import ROOT, read, section
 from conftest import flattened as flat
@@ -433,6 +434,32 @@ def test_the_crafters_hand_back_names_the_follow_up_file():
     assert "a leftover for `agentory/follow-up.md`" in order, (
         "step 10 no longer names the file a leftover goes to"
     )
+
+
+def crafter_step(n):
+    """Step N of `agents/crafter.md` *Order of work*, flattened."""
+    text = read(CRAFTER)
+    order = text[text.index("\n## Order of work\n") : text.index("\n## Never\n")]
+    steps = re.split(r"\n(?=\d+\. )", order)
+    return flat(next(step for step in steps if step.startswith(f"{n}. ")))
+
+
+def test_the_crafter_labels_a_promise_executed_only_from_its_run_on_the_real_path():
+    """#1702, design *Scope* item 15. In owlery #474 a crafter read that the
+    run "would have" taken the real port, and the first real run was the
+    inspector's. The step that runs the phase's set takes each run on the
+    real path the plan's cell names, and the hand-back labels a promise
+    `executed` only from that run. Which run excuses which party is the
+    proofer's to read against `agents/framer.md`."""
+    run, hand_back = crafter_step(7), crafter_step(10)
+    # The run the crafter takes, and the cell of `frame/plan.md` it reads
+    # that run from.
+    for fact in ("run on the real path", "*Verified by*"):
+        assert fact in run, f"step 7 no longer names {fact!r}"
+    # The run a promise's claim stands on, and the two labels the crafter
+    # writes for it, each a word of contract rule 4.
+    for fact in ("real path", "`executed`", "`unverified`"):
+        assert fact in hand_back, f"step 10 no longer names {fact!r}"
 
 
 # --- the tracer's own rules from its rewrite (#970) --------------------------

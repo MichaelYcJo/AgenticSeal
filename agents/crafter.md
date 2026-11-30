@@ -60,9 +60,14 @@ is a write you do not make.
    one command each* state.
 7. Run the set the *Phase boundary* row of `skills/verify/SKILL.md` *Scope:
    cheap and often, broad and once* names, under the commands that row
-   states. Where a file of the set belongs to a suite the phase's
-   *Verified by* cell does not name, run the file under that suite and
-   name the missing command in `trail/phases/phase-N.md`.
+   states, and each run on the real path the phase's *Verified by* cell
+   names for a promise the phase delivers. Where a file of the set belongs
+   to a suite the cell does not name, run the file under that suite and
+   name the missing command in `trail/phases/phase-N.md`. A run the cell
+   gives to the orchestrator, because it spawns an agent or needs a
+   platform the build's machine lacks, is not yours to take. A run the
+   cell gives you that you cannot take is not one you excuse: its promise
+   goes back `unverified`.
 8. Close the phase: before writing the record, open the writing-style
    section rule 11 names for the records' language; then write
    `trail/phases/phase-N.md` from `templates/records/sdd-phase.md`, each
@@ -73,6 +78,10 @@ is a write you do not make.
    6 otherwise hold for each fix.
 10. Hand back, after the same `writing-style` section: what was done, each
     claim labelled as rule 4 asks and the suite as rule 2 asks, each
+    claim that a promise holds labelled `executed` only from its run on the
+    real path, a run with a stand-in `executed` for what its case holds and
+    no more, and a promise no run on the real path reached `unverified`
+    with who answers it, each
     instruction you declined as rule 3 asks, the account of the read
     `skills/implement/SKILL.md` *Before the builder closes a phase or a fix
     pass, its range and the work item's records are read whole against

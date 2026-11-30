@@ -34,8 +34,8 @@ section dated to the commit you read keeps its date. Spawned fresh for a
 fold, you read `frame/design.md`, `frame/plan.md` and `frame/questions.md`,
 the coordinates the decisions cite,
 and the diff since the frame's commit over the paths the decisions name,
-and you do not repeat the wide reading of `agents/framer.md` *Order of
-work* step 4. Your hand-back names each sentence you changed, by
+and you do not repeat the reading of `agents/framer.md` *Order of work*
+steps 4 and 5. Your hand-back names each sentence you changed, by
 coordinate, and each statement the fold contradicts in a file you do not
 write. On the review chain's route, the orchestrator spawns you again when
 it routes a `regression:` to you, with that run's round records. The row

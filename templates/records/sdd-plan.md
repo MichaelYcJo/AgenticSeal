@@ -4,7 +4,7 @@
 
 The tree as read at `<commit>`.
 
-<the files the work builds on, each as its backticked path with the heading in italics where it has one, and no line number; their constraints; and the failure scenario of the chosen approach: what breaks in six months>
+<the files the work builds on, each as its backticked path with the heading in italics where it has one, and no line number, and their constraints. The failure scenario of the chosen approach stands in its row of *Alternatives considered*>
 
 ## Alternatives considered
 
@@ -14,13 +14,15 @@ The tree as read at `<commit>`.
 
 ## Phases
 
+<one row per phase, each a vertical slice, in the order the phases wait for each other. *Delivers* cites the design's *Scope* items by number. *Verified by* names the command of each suite the phase's change can fall in, and for each promise the phase delivers, a *Done when* item of the issue or, where it lists none, a row of the design's *User scenarios & acceptance*, one run on the real path with no stand-in. Where that run spawns an agent or needs a platform the build's machine lacks, the cell says which, and the orchestrator takes it after the build, as `agents/framer.md` *A phase is verified by its suites, and each promise by a run on the real path* states>
+
 | Phase | Delivers | Verified by | Status |
 |---|---|---|---|
 | 1 | | | |
 
 ## Overlap with the release
 
-<each other open work item of the release that this work meets, as the spawn names them and as their frames stand where committed. What another item has branched, framed or merged is stated with the date or the commit it was read at, as contract rule 19 states; the *Merges first* cell is this work's conclusion and carries no date. When two items meet is defined once, in `agents/framer.md` *Order of work* step 4. A row names the file and the section both change, or the rule or check and what of the other's change it reads; the item that merges first, by its issue number; and why that order costs less. Where none meets, one sentence naming the items read and saying none meets this work; where the spawn names none, one sentence saying so>
+<each other open work item of the release that this work meets, as the spawn names them and as their frames stand where committed. What another item has branched, framed or merged is stated with the date or the commit it was read at, as contract rule 19 states; the *Merges first* cell is this work's conclusion and carries no date. When two items meet is defined once, in `agents/framer.md` *Order of work* step 5. A row names the file and the section both change, or the rule or check and what of the other's change it reads; the item that merges first, by its issue number; and why that order costs less. Where none meets, one sentence naming the items read and saying none meets this work; where the spawn names none, one sentence saying so>
 
 | Work item | Where both change | Merges first | Grounds |
 |---|---|---|---|
