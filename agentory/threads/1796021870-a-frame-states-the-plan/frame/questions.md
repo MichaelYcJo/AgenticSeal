@@ -19,6 +19,7 @@ The issue left these judgments open, and the tree answered each. Their grounds s
 - Round 2's findings 1 to 6, each agreed, and which run holds the issue's item on a fact in one place: `frame/design.md` *Scope* items 26 to 31, and `frame/plan.md` *Alternatives considered*, the rows that name a finding of round 2, and *Phases*, the *Verified by* cell of row 2.
 - Round 3's findings 1 to 4, each agreed, the second and the fourth with a change, and which places of the tree state what `frame/questions.md` holds and what comes after the last round: `frame/design.md` *Grounding*, F19, *Scope* items 33 to 37, and `frame/plan.md` *Alternatives considered*, the rows that name round 3 or F19.
 - Where the runs on the real path stand in a work item with no round: `frame/design.md` *Grounding*, F21, and *Scope* item 39.
+- Round 4's finding 1, agreed with a change, and which sentences order the steps after a repair that a round reads: `frame/design.md` *Grounding*, F22, *Scope* items 40 and 41, and `frame/plan.md` *Alternatives considered*, the rows that name round 4.
 - Whether the policy root changes: `frame/design.md` *Rule changes*.
 - Where this work meets #1672 and #1682: `frame/plan.md` *Overlap with the release*.
 
