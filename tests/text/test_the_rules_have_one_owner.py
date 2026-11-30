@@ -17,7 +17,15 @@ import os
 import re
 
 import pytest
-from conftest import ROOT, flat, load_lib_module, load_module
+from conftest import (
+    ROOT,
+    flat,
+    flattened,
+    load_lib_module,
+    load_module,
+    read,
+    section,
+)
 
 # No TARGET: its cases hold each review-chain rule's owner across the skills, the definitions and the documents that carry it.
 
@@ -824,12 +832,12 @@ def test_the_framer_reads_the_guide_before_its_first_step():
     first. It stands in *Job*, above *Order of work*, and the steps are
     written to it; whether each step reads that way is the proofer's to
     read."""
-    text = flat(*FRAMER)
     lead = "**A frame states the plan and leaves the code to the build.**"
-    job, order = text.index("## Job"), text.index("## Order of work")
-    # The guide's bold lead, which every citation of the guide names, inside
-    # the section between `## Job` and `## Order of work`.
-    assert job < text.find(lead) < order, (
+    # The guide's bold lead, which every citation of the guide names, in the
+    # body of `## Job`, the section
+    # `tests/text/test_every_agent_reads_the_contract.py` holds above
+    # `## Order of work`.
+    assert lead in flattened(section(read(*FRAMER), "## Job")), (
         "`agents/framer.md` does not state the guide in *Job*, above the steps"
     )
 
