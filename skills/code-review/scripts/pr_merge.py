@@ -87,13 +87,13 @@ Why each read is there:
 - **The checks are `agentic pr-wait`'s reading,** taken through its `wait`
   at HEAD, so this command keeps no second reading of the checks, and a
   push between the orchestrator's wait and this merge is read again.
-- **The base's tip is read last, from GitHub.** The pull request's checks
-  tested HEAD merged into the base as the base stood at the push, and a
-  squash puts HEAD's tree onto the base as it stands now. GitHub's compare
-  of the base with HEAD says, with no fetch, whether the base's tip is in
-  HEAD; `baseRefOid` is not that tip once the base has moved. `behind` or
-  `diverged` means another merge moved the base past the checks, and the
-  refusal says to merge the base in.
+- **The base's tip is read after the checks, from GitHub.** The pull
+  request's checks tested HEAD merged into the base as the base stood at
+  the push, and a squash puts HEAD's tree onto the base as it stands now.
+  GitHub's compare of the base with HEAD says, with no fetch, whether the
+  base's tip is in HEAD; `baseRefOid` is not that tip once the base has
+  moved. `behind` or `diverged` means another merge moved the base past
+  the checks, and the refusal says to merge the base in.
 - **The merge is a squash pinned to HEAD, and nothing more.** The squash is
   the method the release branch's ruleset allows. `--match-head-commit`
   makes GitHub refuse the merge where the head moved after these reads.
