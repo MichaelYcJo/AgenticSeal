@@ -58,6 +58,11 @@ cell saying what closed it:
 
 The `<the fix commit>` in the last line is the fix pass's own commit, written in when it is known.
 
+```iadd
+verdict: fixed d485e8177
+answer: `e81f30c41` rewrites the hook's failure-direction paragraph to name the fourth wrong allow as the snippet gives it, with `chain_check.py#follows` written as `skills/code-review/scripts/chain_check.py#follows`, the path D4 and the docstring's other references use, and the lines after it rewrapped. `d485e8177` closes `gaps.md` row 4 as the snippet gives it, citing `e81f30c41` and adding that D4 has stood in this round's wording since `bdd7cf4b6`, and closes row 3 on this round's probe `test_tmp_git_count.py`. The D4 part of the snippet is the orchestrator's fold at `bdd7cf4b6`. The evidence search, run again at `d485e8177` with `HEAD` in place of `f9fb5ed8a`, still prints design lines 13, 54 and 56, `gaps.md:10`, this record's own lines, and the hook's lines 67 and 73. Design lines 13 and 54 state no list. Design line 56 and the hook's line 67 now name the same four wrong allows. `gaps.md:10` is the closed row. The hook's line 73 is the sentence on what a wrong allow costs, and this record's lines quote the finding.
+```
+
 ### 2. The pull request body does not say what the changed gate reads, what it names as not read, or who judges that text
 
 ```iadd
@@ -91,6 +96,11 @@ pr.md, two lines after the D4 quotes:
 ```
 
 The second quote in the snippet assumes the bullet stands as written; the quote of line 97 is the line as it stands at the target.
+
+```iadd
+verdict: fixed 327ab199f
+answer: The orchestrator folded the *Data & interfaces* bullet at `bdd7cf4b6` and committed the `pr.md` repair at `327ab199f`, since no crafter writes `pr.md`. `pr.md` now quotes the bullet on what the hook reads, naming the reader `cleared_at_head`, and the bullet's sentence that the hook names nothing as not read. It adds that bullet's sentence naming the inspector at `agents/inspector.md` step 5 and the chain check's inspection arm, for the third thing `CONTRIBUTING.md` *What a change to a gate must carry* item **What it reads** asks. It also quotes design *Scope*, *Out*, as `frame/plan.md` *Judgments of the run* asks. The D1 quote at `pr.md:5` keeps the name `_cleared_at_head`, faithful to the dated D1. The quotes were checked with `pr_body.quote_lines` and `pr_body._unstood` against the item directory, and the orchestrator's `bin/agentic pr-body` exited 0 on the committed file.
+```
 
 ## Confirmations
 
