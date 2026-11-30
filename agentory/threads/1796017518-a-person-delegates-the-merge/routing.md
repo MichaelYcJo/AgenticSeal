@@ -7,6 +7,7 @@
 | Planning | framer |
 | Implementation | crafter |
 | Automation | yes |
+| Merge | the orchestrator |
 | Branch | feat/1682-a-person-delegates-the-merge-into-the-release-branch |
 
 Answered 2026-11-30 by the orchestrator, before the first edit.
@@ -20,5 +21,6 @@ The owner answered question 1 of `skills/implement/routing-question.md` with `ag
 - **Review, through the review chain:** the change adds the one push to a branch other than the work item's own that a run may make, and a defect in it merges what nobody cleared.
 - **Automation, yes:** every question the orchestrator foresees has a default the tree or the framer can give.
 - **Destination, open the pull request:** nothing in the issue or the batch asks for the branch back.
+- **Merge, the orchestrator:** the owner delegated the merge into the release branch for this milestone's run on 2026-11-30, in the batch before the first edit. The row was written after the first edit, once this work item's phase 1 gave it a reader, and `frame/plan.md` *Judgments of the run* holds why.
 
 The base is the release branch. In the same batch the owner chose that this work item merges after #1681's, and delegated the merge into the release branch to the orchestrator for this milestone's run, under the three conditions this issue's body states.
