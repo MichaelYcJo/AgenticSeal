@@ -2,8 +2,8 @@
 
 The issues left these judgments open, and the tree answered each. Their grounds stand where each line points.
 
-- What the `Automation` axis keeps once no decision about the branch's content stops a run, and with it the box under `manual` and #1675's *Done when*: `frame/design.md` *Grounding*, D1, and `frame/plan.md` *Alternatives considered*, the rows on removing the axis, keeping it as #1675 asked, and keeping a constant row.
-- What the hook's `No default:` exit keeps: `frame/design.md` *Grounding*, D3, and `frame/plan.md` *Alternatives considered*, the rows on removing the exit and on renaming the hook and the marker.
+- What the `Automation` axis and the box under `manual` keep once no decision about the branch's content stops a run: `frame/design.md` *Grounding*, D1, and `frame/plan.md` *Alternatives considered*, the rows on keeping the axis as the person's own choice and on removing it.
+- What the hook reads, and what its `No default:` exit keeps: `frame/design.md` *Grounding*, D3, and `frame/plan.md` *Alternatives considered*, the rows on an absent row, on removing the exit, and on renaming the hook and the marker.
 - Whether the rule's rewrite goes to the settle or into this pull request: `frame/design.md` *Grounding*, D2, and `frame/plan.md` *Alternatives considered*, the row on `## Rule changes`.
 - Where an act left for the person is written: `frame/design.md` *Grounding*, D4, and `frame/plan.md` *Alternatives considered*, the row on a new record.
 - The hook change's order beside #1672: `frame/plan.md` *Overlap with the release*.
