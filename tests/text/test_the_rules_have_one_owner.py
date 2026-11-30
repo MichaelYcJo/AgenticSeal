@@ -1383,7 +1383,14 @@ def test_the_builder_reads_the_frames_silence_by_one_rule():
             "`## What this phase found` as a gap, with what it took and who reads the result",
             # The record a fix pass names a gap in, since it writes no phase
             # record (round 1's finding 3, design S11).
+            "so it writes such a gap",
             "in the `answer:` of the close block of the finding whose fix met it",
+            # A fix pass that answers no finding names the gap in its last
+            # close block, or in the closing memo where it appends none
+            # (round 2's finding 1, design S11).
+            "otherwise in the `answer:` of the last close block the pass appends",
+            "and where the pass appends none, as in a repair an inspector's",
+            "`withheld` verdict asks for, in `gaps.md` `## Not done`",
             # The departure a handover or a `chosen` row the build cannot
             # keep is.
             "that the build cannot keep as stated is such a *no*",

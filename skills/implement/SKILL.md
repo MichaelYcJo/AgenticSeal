@@ -193,8 +193,10 @@ it took and who reads the result. A fix pass writes no phase record
 (`skills/implement/fix-pass.md` *A fix pass appends close blocks and writes
 no phase record*), so it writes such a gap, with what it took and who
 reads the result, in the `answer:` of the close block of the finding whose
-fix met it. In a fix pass, a gap whose fill needs a unit the frame does not
-name waits instead, as
+fix met it, otherwise in the `answer:` of the last close block the pass
+appends, and where the pass appends none, as in a repair an inspector's
+`withheld` verdict asks for, in `gaps.md` `## Not done`. In a fix pass, a
+gap whose fill needs a unit the frame does not name waits instead, as
 `skills/implement/fix-pass.md` *A fix that needs a unit the frame does not
 name waits for the fold* states. The crafter's hand-back names each gap it
 filled and each choice it took from a `left to the build` row, and the
