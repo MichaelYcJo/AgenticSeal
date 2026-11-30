@@ -16,6 +16,7 @@ The issue left these judgments open, and the tree answered each. Their grounds s
 - Which sources a framer reads for every work item: `frame/design.md` *Scope* item 17, and `frame/plan.md` *Alternatives considered*, the rows on the reading's sources.
 - Round 1's findings 1 to 6 and 10 to 12, each agreed, two with a change: `frame/design.md` *Scope* items 17 to 24, and `frame/plan.md` *Alternatives considered*, the rows that name a finding.
 - Whether this work has a fix pass write the row of a run it hands back `unverified`: `frame/design.md` *Grounding*, F17, and `frame/plan.md` *Alternatives considered*, the rows on a fix pass's runs.
+- Round 2's findings 1 to 6, each agreed, and which run holds the issue's item on a fact in one place: `frame/design.md` *Scope* items 26 to 31, and `frame/plan.md` *Alternatives considered*, the rows that name a finding of round 2, and *Phases*, the *Verified by* cell of row 2.
 - Whether the policy root changes: `frame/design.md` *Rule changes*.
 - Where this work meets #1672 and #1682: `frame/plan.md` *Overlap with the release*.
 
