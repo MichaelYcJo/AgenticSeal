@@ -384,7 +384,8 @@ class Test_reads:
     def test_refuses_a_local_records_root(self, tmp_path, monkeypatch):
         """S6: at a local root the pull request's check judges no work item,
         and the inspection git carries cannot be read. Seen red with the
-        root read removed, where the inspection arm named no file."""
+        root's refusal removed, where the command refused nothing: the
+        inspection is not read at a local root, so nothing else names it."""
         sha = delegated(tmp_path, monkeypatch, local=True)
         hub = serve(monkeypatch, answers(sha))
         _base, refused = MERGE.reads(12, sha)
