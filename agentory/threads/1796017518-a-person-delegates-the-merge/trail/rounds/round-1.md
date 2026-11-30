@@ -62,6 +62,12 @@ def test_refuses_a_merge_row_only_the_working_tree_holds(
     assert "wait" not in hub.verbs()
 ```
 
+```iadd
+verdict: fixed 8284d76eb
+location: `docs/running/the-run.md:109`, `agentory/threads/1796017518-a-person-delegates-the-merge/changelog.md:3`
+answer: The finding holds. 8284d76eb reads the declaration at HEAD in `_delegation` (`skills/code-review/scripts/pr_merge.py:261-280`): `own_declarations` still picks the work item, and its `routing.md` is then read once through `CHAIN.read_record(top, rel)`, whose `parse` gives both the `Branch` compared with the head branch and the `Merge` row `_merge_row` reads, so `_merge_row` now takes the text and the parse and opens no file. The paste-ready fix was read against the code and applied in my own words in three places. First, where HEAD carries no `routing.md` at that path, or carries one that does not parse, the command refuses with one line, "`<rel>` holds no declaration as HEAD carries it, so the person did not delegate the merge", in place of the round's "is not committed at HEAD": `parse` returns None for both, and either leaves no `Branch` to compare. Second, the old "could not be read" refusal goes, since no file is opened. Third, at a local root git carries no declaration, so read 5 is no longer made there (`pr_merge.py:353-362`), and the local root's refusal now says that neither the declaration nor the inspection git carries can be read; without that, the local-root case would have been held by two guards. The round's case is in `Test_reads` as given (`tests/skills/test_pr_merge.py:311`). It was seen red against the code at f17d31ef5, failing at its first `assert` with `('release/next', []) == ...` for both parameters, and again by `bin/agentic mutate` with `text = CHAIN.read_record(top, rel)` replaced by a read of the file on disk. Two cases were added beside it, each seen red. `test_refuses_a_declaration_head_does_not_carry` (`:347`) was red at f17d31ef5, where the refusal list held only the lapsed inspection, and red under `bin/agentic mutate` with the refusal's text emptied. `test_refuses_a_branch_row_only_the_working_tree_holds` (`:326`, committed in 075de9067) was red under `bin/agentic mutate` with `said["branch"]` replaced by `_parsed["branch"]`, the disk's parse: its failing line lacks the branch refusal, and the lapsed inspection stands in its place because the item got past read 5. The docstring's read 5 and its bullet now say "as git carries it at HEAD" (`pr_merge.py:37-40`, `:70-78`). So do `docs/running/what-a-script-gates.md:107`, `lib/routing.py:120-125`, `docs/running/the-run.md:109-110` and the changelog fragment's sentence of what the command reads. The finding's search, run again after the last fix commit, was `git grep -n -F "own_declarations" -- skills/code-review/scripts/pr_merge.py docs/running/what-a-script-gates.md lib/routing.py agentory/threads/1796017518-a-person-delegates-the-merge`. It prints `pr_merge.py:37`, `:71` and `:245`, `what-a-script-gates.md:107` and `lib/routing.py:123`, which are the rewritten places or the call itself. It also prints `what-a-script-gates.md:108` and `lib/routing.py:106`, the hook's `Automation` row, which the hook reads from disk by design and which is not this fact. `lib/routing.py:386` and `:391` are the function itself. `frame/design.md:31` is F6, a grounding fact that stays true. `frame/design.md:46` and `:110` are the orchestrator's fold at f17d31ef5, which says HEAD. `frame/plan.md:7` and `trail/phases/phase-1.md:5` state the tree at named commits. The lines it prints of this record are the findings' own text.
+```
+
 The search `git grep -n -F "own_declarations" -- skills/code-review/scripts/pr_merge.py docs/running/what-a-script-gates.md lib/routing.py agentory/threads/1796017518-a-person-delegates-the-merge` printed the places named above, and `frame/design.md:31`, `:46` and `:109`, `frame/plan.md:7` and `trail/phases/phase-1.md:5`. The frame lines are the orchestrator's to fold, and the plan and phase lines state the tree at a named commit and stay. A sentence that says the row is read without the function's name escapes the search, so the search is a sample.
 
 ### 2. The base is read before the wait and never again, and `gh pr merge` merges into whatever base the pull request names when it runs
@@ -102,6 +108,12 @@ The fix reads the pull request once more after the compare, so the base the merg
     return base, []
 ```
 
+```iadd
+verdict: fixed 8284d76eb
+location: `docs/running/what-a-script-gates.md:107`, `skills/code-review/gate-to-pull-request.md:55-56`, `tests/skills/test_pr_merge.py:380`, `agentory/threads/1796017518-a-person-delegates-the-merge/changelog.md:3`
+answer: The finding holds. 8284d76eb adds read 9 to `reads` (`skills/code-review/scripts/pr_merge.py:371-386`). After the compare, it reads `gh pr view <N> --json baseRefName` and refuses at exit 1, naming both names, where the base moved from the one read 1 read. It raises `Unanswered`, exit 2, where the answer holds no non-empty `baseRefName` string. The paste-ready fix was read against the frame and written in my own words. The orchestrator's fold at f17d31ef5 names the call as `gh pr view <N> --json baseRefName` in D4 read 9 and in *Data & interfaces*, so read 9 asks for that field alone and does not call `_view` again for `state` and `headRefOid`. The head is pinned by `--match-head-commit`. A pull request closed or merged in the window is not read again, and what `gh pr merge` answers for one is part of the existing `gaps.md` row on a real pull request. D4 read 9 says the base is "still not the default branch", and no second compare with the default branch is made: a base equal to read 1's is the name read 2 compared, so a second compare could never refuse and would be a guard no case can turn red. A base moved to the default branch is refused as a moved base, which the case below holds. The module docstring gains read 9, says reads 7 to 9 are made in order, and its bullet **The merge is a squash pinned to HEAD, and nothing more** says that nothing pins the base and that one call stays between read 9 and the merge (`pr_merge.py:46-47`, `:49-55`, `:100-104`). `docs/running/the-run.md:116-119` says the base is read again after the checks, that a base that moved is refused, and that one call stays between that read and the merge with nothing to close it. `docs/running/what-a-script-gates.md:107` names the read and the refusal. `skills/code-review/gate-to-pull-request.md:55-56` lists the pull request's base among what the command reads again at the merge; it is outside the finding's location and was found by `git grep -n -e "pr-merge" -e "pr_merge" -- ':!agentory' ':!tests' ':!skills/code-review/scripts/pr_merge.py'`, read line by line, which is a sample. The rewrap that the paragraph's longer line needed is 5ca769fb0. `test_refuses_a_base_that_moved_while_the_checks_were_read` (`tests/skills/test_pr_merge.py:380`) serves the second read as the `Hub` verb `base`, answered with `baseRefName` `main`, and asserts the refusal and that `base` follows `compare`. It was red against f17d31ef5 with `('release/next', []) == ...`, and red under `bin/agentic mutate` with `if again != base:` replaced by `if False:`. The `base again` parameter of `test_refuses_a_value_gh_does_not_name` was red at f17d31ef5 (`DID NOT RAISE Unanswered`) and under `bin/agentic mutate` with the string guard replaced by `if False:`. `test_accepts_a_cleared_delegated_pull_request_into_the_release_branch` lists `base` last and pins the call as `("pr", "view", "12", "--json", "baseRefName")`.
+```
+
 The module docstring's list *What it reads* gains read 9, and its bullet **The merge is a squash pinned to HEAD, and nothing more** says that nothing pins the base and that read 9 is taken last for that reason. `docs/running/the-run.md:113-115` says the base is read again after the checks. `frame/design.md` D4 gains the read, and *Data & interfaces* the call; both are the orchestrator's to fold. The case for `Test_reads` serves `view` twice, the second answer with `baseRefName` `main`, and asserts the refusal and that `merge` is not among the verbs; `Hub` already answers a verb from a list in order. `test_accepts_a_cleared_delegated_pull_request_into_the_release_branch` then lists `view` once more at the end of its verbs.
 
 ### 3. The refusal where two declarations name the checked-out branch has no case
@@ -133,6 +145,11 @@ def test_refuses_two_declarations_of_the_checked_out_branch(
 
 Under finding 1's fix, the second declaration has to be committed for the case to read it as git carries it. Its red is shown with `if len(found) > 1:` replaced by `if False:`, where the case should fail on its first `assert` with the refusal list empty.
 
+```iadd
+verdict: fixed f5194fa55
+answer: The finding holds. The case is in `Test_reads` as `test_refuses_two_declarations_of_the_checked_out_branch` (`tests/skills/test_pr_merge.py:363`), added in 8284d76eb and revised in f5194fa55. The paste-ready fix was read against finding 1's fix as built and changed in one place: the second declaration is left uncommitted. Under that fix, `own_declarations` still picks the work item from the declarations on disk, and only the chosen `routing.md` is read at HEAD, so an uncommitted second declaration is counted. Committing it after the inspection lapsed the inspection of the first. With the count's guard removed, the case then failed on the lapsed inspection's line rather than on the guard's. With the second declaration uncommitted, `bin/agentic mutate skills/code-review/scripts/pr_merge.py --replace 'if len(found) > 1:' 'if False:' --tests "bin/test tests/skills/test_pr_merge.py -q -p no:xdist -k two_declarations"` was red on `assert (0 == 1)` with the refusal list empty, as the finding says it should be. The code was not changed for this finding. `grep -c "more than one routing.md" tests/skills/test_pr_merge.py` now prints 1.
+```
+
 ### 4. `frame/plan.md` *Operational impact* predicts other work items' merges as facts
 
 ```iadd
@@ -149,6 +166,11 @@ The fix states what the run decided, naming each item by its role:
 - A `routing.md` with no `Merge` row reads as never asked, and the command refuses to merge its pull request. That holds for every work item routed before the row exists, this one's among them: its `routing.md`, committed at `b6a79bb3b`, holds no `Merge` row, though the owner's answer of 2026-11-30 delegated the merge for this milestone's run. The orchestrator wrote that answer into this work item's `Merge` row after phase 1, and `## Judgments of the run` holds why. A work item of the milestone whose pull request reaches the release branch before this work does is merged by the orchestrator under the owner's batch answer and its three conditions, with `gh pr merge --squash --match-head-commit`; one whose pull request reaches it after this work merges through `agentic pr-merge`, once its `routing.md` holds the `Merge` row the same answer gives. `## Judgments of the run` names which items each was on 2026-11-30.
 ```
 
+```iadd
+verdict: fixed f17d31ef5
+answer: The orchestrator's repair. f17d31ef5 replaces the bullet of `frame/plan.md` *Operational impact* with the paste-ready text above, word for word (`frame/plan.md:68`), so it states what the run decided and names each item by its role. The dated row of *Judgments of the run* that names #1672 and #1702 stays, as the finding says. This fix pass read the diff with `git show f17d31ef5 -- agentory/threads/1796017518-a-person-delegates-the-merge/frame/plan.md` and wrote no frame file.
+```
+
 ### 5. `pr.md` quotes the title prefix's `Judgment` cell without its `Grounds` cell
 
 ```iadd
@@ -162,6 +184,11 @@ Why it matters: `skills/code-review/orchestration.md:466-472` says that why the 
 ```markdown
 - "Which prefix the pull request's title takes: `feat:`." (`frame/plan.md` *Judgments of the run*)
 - "The work adds a command, a routing row and a question of the batch that a run did not have." (`frame/plan.md` *Judgments of the run*)
+```
+
+```iadd
+verdict: fixed f17d31ef5
+answer: The orchestrator's repair. f17d31ef5 adds the `Grounds` cell's quote directly below the `Judgment` cell's at `pr.md:4`, as the paste-ready fix gives it. After the fix, `git grep -n -A1 "title takes" -- 'agentory/threads/*/pr.md'` prints this item's line 3 followed by its grounds at line 4. It still prints `1795946399-hook-reads-its-own-worktree` and `1795946401-routing-for-a-persons-eye` with no grounds line after the prefix. Those belong to other work items, which this finding does not reach, as it says. `bin/agentic pr-body agentory/threads/1796017518-a-person-delegates-the-merge --body <scratch>/fix-1/body.md --base origin/release/next` exited 0 at HEAD, so the quote's words are found in the file it cites.
 ```
 
 ### 6. The composed body leaves out the parts of `CONTRIBUTING.md` *What a change to a gate must carry* that ask why
@@ -192,6 +219,11 @@ Each line below quotes a record sentence word for word, in the shape `pr.md` tak
 
 `agentic pr-body` was not run on these lines. The second verdict line holds double quotes inside the quote, and the orchestrator checks that `pr_body.py#first_part` finds its words before committing it. Where it does not, the line is left out and the first row's verdict stands on its own.
 
+```iadd
+verdict: fixed f17d31ef5
+answer: The orchestrator's repair. f17d31ef5 adds the five lines above to `pr.md`, after the line quoting *Operational impact* on what the command refuses, the second verdict line among them. It also adds D3's sentence that under `agentic` the orchestrator writes the row from the person's answer and never chooses it. That sentence answers the item **What it reads**, which the finding left for the orchestrator to place. This fix pass ran `bin/agentic pr-body agentory/threads/1796017518-a-person-delegates-the-merge --body <scratch>/fix-1/body.md --base origin/release/next` at HEAD. It exited 0 and printed one line naming the body it wrote, so every quote, the line with double quotes among them, is found in the file it cites. The composed body holds the failure direction's line and the second verdict line.
+```
+
 ### 7. `README.ko.md` *한계* says that a merge typed outside the command blocks nothing, the reverse of the English
 
 ```iadd
@@ -204,6 +236,11 @@ Why it matters: the English bullet says "Nothing refuses a merge typed outside `
 
 ```markdown
 - **`agentic pr-merge` 밖에서 친 머지를 막는 것은 없습니다.** 이 명령은
+```
+
+```iadd
+verdict: fixed 22286cdd1
+answer: The finding holds. 22286cdd1 applies the paste-ready line as written at `README.ko.md:473`, so the bold sentence makes "nothing" the subject that blocks the merge, as `README.md:476` does. The rest of the bullet was read against the English and left as it stands. The other bold sentences of *한계* were read for the same inversion. `README.ko.md:462`, "아무것도 선언하지 않은 세션을 막는 것은 없습니다", already puts the subject the right way.
 ```
 
 ## Confirmations
