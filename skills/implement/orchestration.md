@@ -364,9 +364,11 @@ before the first edit**, and the orchestrator follows it. The hook,
 `hooks/ask-under-automation.py`, refuses an `AskUserQuestion` call while the
 `routing.md` of the work item whose branch is checked out in the worktree
 the call is made from does not read `no`, an absent or unreadable row among
-them, and its refusal prints that paragraph, that work item and the
-questions that do not state why they go to a person. A run in another
-worktree of the repository is another session's, and refuses nothing here.
+them, and that work item's `inspection.md` is not cleared at HEAD, which
+would say its run has ended. Its refusal prints that paragraph, that work
+item and the questions that do not state why they go to a person. A run in
+another worktree of the repository is another session's, and refuses
+nothing here.
 It lets a call through where each question of the call holds, in its text,
 the marker `hooks/ask-under-automation.py#MARKER` gives, followed on the
 same line by the reason, such as that the person asked for the question
