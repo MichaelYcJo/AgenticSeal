@@ -8,9 +8,8 @@ repository's default branch.
 The orchestrator runs it from a checkout of the work item's branch, at the
 point where it would otherwise hand the pull request over: after
 `agentic pr-wait <N>` exits 0, where the work item's `routing.md` reads
-`Merge` `the orchestrator`. It is the one command of the plugin that merges
-a pull request, and a merge typed outside it, such as a bare `gh pr merge`,
-is refused by nothing here.
+`Merge` `the orchestrator`. A merge typed outside it, such as a bare
+`gh pr merge`, is refused by nothing here.
 
 Exit codes:
 
@@ -69,9 +68,10 @@ Why each read is there:
   against `origin/<base>`, the base the orchestrator's procedure fetches
   before its wait, so a merge of the base that brought only the base's
   commits leaves the inspection standing, as it does at the pull request.
-  A base git cannot resolve is exit 2: without it every commit the merge of
-  the base brought would read as following the inspection. A stale one
-  refuses more, never less.
+  A base git cannot resolve is exit 2: against it
+  `chain_check.py#follows` lists no commit after the inspection, and would
+  clear an inspection a later commit lapsed. A stale one refuses more,
+  never less.
 - **The checks are `agentic pr-wait`'s reading,** taken through its `wait`
   at HEAD, so this command keeps no second reading of the checks, and a
   push between the orchestrator's wait and this merge is read again.
