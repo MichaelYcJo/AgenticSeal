@@ -6,21 +6,23 @@ The tree as read at `<commit>`.
 
 | Policy clause | What it fixes for this work |
 |---|---|
-| | |
+| <the backticked path, then the heading in italics, and no line number> | <what the clause decides for this work> |
+
+<the facts the frame stands on, each labelled executed or read, with the command or the file that gave it>
 
 ## Scope
 
-<what is in, and what is explicitly out>
+<what is in, and what is out with why; the results a person or another program sees, each as a statement a test can hold. A sentence stays where another person or program breaks when what it states changes, and each fact stands in one place, as `agents/framer.md` *A frame states the plan and leaves the code to the build* states; the names and arguments of functions, internal constants, timers and the full text of messages are the build's>
 
 ## User scenarios & acceptance *(mandatory)*
 
 | Scenario | Given / When / Then | Verifiable how |
 |---|---|---|
-| | | |
+| <a short name> | <a result a person or another program sees, the cases of failure, concurrent runs, interruption and older builds among them> | <the case or the reader that holds it> |
 
 ## Data & interfaces
 
-<schema deltas, endpoints and payload shapes, by the code's coordinates>
+<each format that crosses a boundary: a message between processes, a file another program reads, a field a check reads. Where the work changes none, one line saying so. The code's own interfaces are the build's>
 
 ## Rule changes
 

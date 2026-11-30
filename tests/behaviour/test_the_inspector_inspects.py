@@ -128,6 +128,24 @@ def test_every_committed_inspection_in_blocks_reads_whole():
 
 
 class TestDefinition:
+    def test_step_4_reads_the_frame_against_itself(self):
+        """#1702, design *Scope* item 6. Two statements of one fact in the
+        frame that disagree, or a frame sentence of what the work does that
+        HEAD contradicts, is a claim that does not hold, and the inspector
+        withholds over it in step 4. Which sentences it judges, and that
+        *Never* keeps it from judging how a frame is written, are the
+        proofer's to read."""
+        step = between(INSPECTOR, "4. **The parties against each other.**", "5. **")
+        # The two frame files whose statements the inspector compares with
+        # each other.
+        assert "`frame/design.md` and `frame/plan.md`" in step, step
+        # The section the inspector resolves for how a frame section dated
+        # to the framer's commit reads, so a statement the build moved is
+        # no disagreement.
+        assert (
+            "`skills/implement/SKILL.md` *Document layout — two roots, three lifetimes*"
+        ) in step, step
+
     def test_the_inspector_runs_on_opus_with_the_core_and_the_contract(self):
         head = INSPECTOR.read_text(encoding="utf-8").split("---")[1]
         # The frontmatter key `model`, which the harness reads when it

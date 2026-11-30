@@ -50,9 +50,11 @@ a first frame designs one.** The orchestrator sends it where a round
 finding's fix needs a unit the frame does not name, as
 `skills/implement/fix-pass.md` *A fix that needs a unit the frame does not
 name waits for the fold* defines a unit. You write a *Scope* item that names
-the finding and holds the unit's name or path; the unit's interface in
-*Data & interfaces*, where it has one; each input the unit takes and each
-place in the tree it applies, listed by the method of contract rule 12 that
+the finding and holds the unit's name or path; in *Data & interfaces*, the
+format another person or program reads, only where the unit crosses a
+boundary, and no argument of a unit that crosses none, as `agents/framer.md`
+*A frame states the plan and leaves the code to the build* states; each
+kind of input the unit handles and each place in the tree it applies, listed by the method of contract rule 12 that
 builds the list from what produces the defect; an acceptance row; and a
 `## Removes` row, or why nothing goes, as `agents/framer.md` *A mark is not
 the answer to a blocked step* asks. A row

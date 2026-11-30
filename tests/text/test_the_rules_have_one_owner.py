@@ -115,6 +115,10 @@ NARROWING = (
     "`skills/implement/orchestration.md` *Orchestrator: the order inside a "
     "ticket*"
 )
+FRAME_GUIDE = (
+    "`agents/framer.md` *A frame states the plan and leaves the code to the build*"
+)
+DESIGN_TEMPLATE = ("templates", "records", "sdd-design.md")
 
 
 # rule -> (owner, the facts the owner states, {link carrier: the citation it
@@ -413,6 +417,22 @@ RULES = {
             ROUTING_TEMPLATE: "contract rule 19",
             PLAN_TEMPLATE: "contract rule 19",
         },
+    ),
+    # #1702: frames held function signatures, internal constants and line
+    # numbers the build proved wrong, and stated one fact in several places,
+    # so each wrong sentence cost a finding, a fix pass and a fold. The
+    # framer's definition holds what a frame states and what it leaves to
+    # the build, and the design template and the unit fold, which a framer
+    # fills, cite it there. The orchestrator's citation is held in its
+    # section by `tests/behaviour/test_waiver_decided_at_start.py`.
+    "35 a frame states the plan and leaves the code to the build": (
+        FRAMER,
+        (
+            # The bold sentence that opens the rule, which each link below
+            # names it by.
+            "**A frame states the plan and leaves the code to the build.**",
+        ),
+        {DESIGN_TEMPLATE: FRAME_GUIDE, FOLD: FRAME_GUIDE},
     ),
 }
 

@@ -63,6 +63,18 @@ def test_the_plan_template_carries_a_status_column():
     assert "| Phase | Delivers | Verified by | Status |" in tpl
 
 
+def test_the_plan_template_asks_for_the_files_and_no_line_number():
+    """#1702, design *Scope* items 3 and 4. *Technical context* names the
+    files the work builds on, and a line number is found by opening the
+    file. What else the placeholder asks is the proofer's to read."""
+    tpl = read("templates", "records", "sdd-plan.md")
+    after = tpl.split("\n## Technical context\n")
+    assert len(after) == 2, "the plan template has no `## Technical context`"
+    technical = after[1].split("\n## ")[0]
+    # The coordinate form the placeholder asked for, a file and a line.
+    assert "file:line" not in technical, technical
+
+
 def test_the_plan_template_carries_the_judgments_table():
     """#1167, *Scope* item 11. The orchestrator writes its judgments of the
     run to the plan, and `agentic settle` reads them by this heading and this

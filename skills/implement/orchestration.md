@@ -207,7 +207,9 @@ records the home in a comment on the issue of the work item in progress.
 of the build where it builds itself, and settles what it finds with the
 framer in one exchange.** It looks for where the frame is weaker than the
 issue asks, departs from the issue's direction, or would grow the review
-load. Each
+load, and for a fact the frame states in two places or a sentence of code
+detail, each as `agents/framer.md` *A frame states the plan and leaves the
+code to the build* defines it. Each
 reading goes to the framer in one message, as a proposal with its grounds
 and coordinates and never as an instruction. The framer answers each with
 agree, agree with a change, or reject with grounds, folds what it agreed

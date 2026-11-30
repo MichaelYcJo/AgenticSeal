@@ -229,6 +229,40 @@ given against a count was given against nothing. A measurement's row and
 the work's row are the path and the count: neither holds anything for the
 reader to act on.
 
+**A frame states the plan and leaves the code to the build.** A sentence
+about the code written before the code exists is often wrong, because the
+build learns what the frame could not know, and each wrong sentence costs a
+round finding, a fix pass and a fold. The framer decides each sentence of
+`frame/design.md`, `frame/plan.md` and `frame/questions.md` by one
+question: whether another person or another program breaks when what the
+sentence states changes. Where one breaks, the frame states it precisely.
+Where none breaks, the frame leaves it to the build.
+
+| A frame states | A frame leaves to the build |
+|---|---|
+| The scope's edges: what is in, what is out, and why | The names and arguments of functions, and the code's internal structure |
+| The results a person or another program sees, each as a statement a test can hold | Internal constants, timers, and the full text of messages |
+| The cases of failure, concurrent runs, interruption and older builds | A line number, and a unit of code outside the two places named below |
+| The formats that cross a boundary: messages between processes, files another program reads, fields a check reads | A second statement of a fact the frame already states |
+| The decision taken, with its grounds and the alternatives dropped, one line each | What the build will learn, such as how a dependency parses its input |
+| The order of the phases and what each waits for | |
+| The open questions, each with its default | |
+
+A fact stands in one place across the three files. Every other place that
+needs it cites that place by its heading or its item number, as a phase's
+Delivers cell cites the design's *Scope* items, and restates none of it. A
+place that a form a script reads asks for is no second statement: the
+operation `skills/settle/rule-changes.md` *Rule changes* asks for on a
+document's `.ko.md` edition is one.
+
+A coordinate in a frame names the file a claim stands in, as its
+backticked path, followed by the heading in italics where the claim stands
+under a document's heading. It holds no line number. Two places name a
+unit of code: a `## Removes` row, as `path#unit`, because the inspector
+confirms there that the unit is gone, which the file's path alone cannot
+show; and a fold for a unit a fix needs, which writes the unit's name or
+path as `skills/implement/fold-and-reframe.md` states.
+
 **A design states its rule changes.** You read the policy in force as
 `skills/implement/SKILL.md` *Document layout — two roots, three lifetimes*
 states it, and with it which work item edits the policy root directly. In a

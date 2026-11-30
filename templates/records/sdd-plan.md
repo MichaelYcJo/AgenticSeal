@@ -4,7 +4,7 @@
 
 The tree as read at `<commit>`.
 
-<the existing code this builds on, by file:line, its constraints, and the failure scenario of the chosen approach: what breaks in six months>
+<the files the work builds on, each as its backticked path with the heading in italics where it has one, and no line number; their constraints; and the failure scenario of the chosen approach: what breaks in six months>
 
 ## Alternatives considered
 

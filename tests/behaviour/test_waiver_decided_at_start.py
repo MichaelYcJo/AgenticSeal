@@ -684,6 +684,24 @@ def test_both_halves_of_the_frame_reading_cite_the_alternatives_table():
         )
 
 
+def test_the_frame_reading_cites_what_the_framer_leaves_to_the_build():
+    """#1702, design *Scope* item 5. The orchestrator's read of the frame
+    against the issue is the first reader of a fact stated twice or a
+    sentence of code detail, and it finds both by the framer's rule rather
+    than by a copy of it. What the read sends and how the framer answers is
+    the proofer's to read."""
+    orchestration = flattened(read(*ORCH))
+    heading = "### The frame is read against the issue at the spawn"
+    assert heading in orchestration, "the orchestrator's section is gone"
+    section = orchestration[orchestration.index(heading) :].split(" ## ", 1)[0]
+    # The citation of the framer's rule, which the orchestrator resolves to
+    # what a frame states and what it leaves to the build.
+    assert (
+        "`agents/framer.md` *A frame states the plan and leaves the code to the build*"
+        in section
+    ), "the frame's read no longer cites the framer's rule"
+
+
 def test_the_framer_leaves_a_mark_in_the_tree():
     """S12. Measured at the frame: 0 of 84 work items carry any mark in
     `frame/design.md`, and the definition asked for none.
