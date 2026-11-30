@@ -55,6 +55,11 @@ In `tests/text/test_the_rules_have_one_owner.py`, rule `33`'s comment and key, a
             ),
 ```
 
+```iadd
+verdict: fixed dc7e4ff8a
+answer: The paste-ready fix applied after reading it against design *Scope* item 13 and `## Rule changes`: the paragraph opening **The framer writes a decision's fold** of `skills/implement/orchestration.md` now says a gap a builder filled is no frame sentence to remove or narrow, and excepts a gap, a handover and a `chosen` row from the narrowing; rule `33`'s key and comment and the decisions' case take the gap, and the case gains an assertion on the new sentence, red under `agentic mutate` with either sentence reverted. The evidence's `git grep` run again at `dc7e4ff8a` prints four places, and each stands: `frame/design.md:114` is the rule change the skill now matches; `skills/implement/fold-and-reframe.md:76` sends every other fold to that paragraph, which now excepts the gap fold the same file states at its lines 19-28; `skills/implement/orchestration.md:114` excepts a handover or a `chosen` row from the orchestrator's own fold of a statement a crafter's hand-back names, which a gap, being no frame statement, never was; and the test's lines 1209-1210 hold the guide's second column, another rule. The fix met no gap of the frame.
+```
+
 ### 2. Design *Scope* item 1 and the changelog state the left-to-the-build rule without the bound phase 1 built, so each still contradicts the guide's next sentence
 
 ```iadd
@@ -79,6 +84,11 @@ A choice of format or structure that the framing met, that none of them breaks o
 What one of them breaks on is stated as a scope edge or a result, as a handover, or as a decision with its reason, and a choice of format or structure that none of them breaks on, and that the guide's second column does not already leave to every build, is named as left to the build.
 ```
 
+```iadd
+verdict: fixed dc7e4ff8a
+answer: The design half is the framer's fold at `2a35c384c`, which gives *Scope* item 1 the bound. The changelog half: `changelog.md:3` now names as left to the build a choice none of them breaks on "and that the guide's second column does not already leave to every build", the bound `agents/framer.md:40-43` states. The evidence's `grep` run again at `dc7e4ff8a`, outside the round records, prints these places, and each stands: `agents/framer.md:41` is the guide's own bounded sentence; `frame/design.md:31` is the folded item 1; `trail/phases/phase-1.md:7` is the decision that named the bound; `agents/framer.md:56` and `frame/design.md:32` give a `left to the build` row's grounds, why no reader breaks on either way, which the bound does not touch; and `changelog.md:9` states the builder's reading of a silence no reader breaks on, which is the guide's question and not the framer's naming of a choice. The fix met no gap of the frame.
+```
+
 ### 3. The builder's gap rule has a fix pass write the gap into a phase record, which a fix pass never writes
 
 ```iadd
@@ -101,6 +111,11 @@ no phase record*), so it writes such a gap, with what it took and who
 reads the result, in the `answer:` of the close block of the finding whose
 fix met it. In a fix pass, a gap whose fill needs a unit the frame does not
 name waits instead, as
+```
+
+```iadd
+verdict: fixed dc7e4ff8a
+answer: The paste-ready fix applied after reading it against the framer's fold at `2a35c384c`, which chose the close block's `answer:` as a fix pass's home for a gap (`frame/plan.md` *Alternatives considered*, design *Scope* item 11, S7 and S11): `skills/implement/SKILL.md` keeps word for word the sentence `test_the_builder_reads_the_frames_silence_by_one_rule` asserts and adds after it that a fix pass, which writes no phase record, writes such a gap with what it took and who reads the result in the `answer:` of the close block of the finding whose fix met it. The case gains an assertion on that sentence, red under `agentic mutate` with it reverted. The changelog's two statements of where a gap is named take the close block beside the phase record. `skills/implement/fix-pass.md:141`, which the finding's location names, holds as it reads. The fix met no gap of the frame.
 ```
 
 ### 4. The new grader refuses the no-choice line written as the plan template shows it, in backticks
@@ -138,6 +153,11 @@ NONE_LEFT_QUOTED = ALTERNATIVES.format(
             for plan in (LEFT, LEFT_WITH_PIPE, NONE_LEFT, NONE_LEFT_QUOTED):
 ```
 
+```iadd
+verdict: fixed dc7e4ff8a
+answer: The paste-ready fix applied: the no-choice alternative of `LEFT_TO_THE_BUILD` in `evals/scripts/rule_cases.py` takes a backtick as the row's alternative does, its comment says so, and `python3 evals/scripts/rule_cases.py` wrote the six framer graders again. `tests/evals/test_rule_cases.py` gains `NONE_LEFT_QUOTED` in the accepting case, which failed on `loud-flag` against the earlier grader and passes against the new one, and `agentic mutate` with the backtick removed turned it red. The framer cases' eval run of design S12 is still owed, as `gaps.md` `## Not verified` states. The fix met no gap of the frame.
+```
+
 ### 5. The head of `frame/questions.md` counts the plan's rows, and a fold has already made one count wrong
 
 ```iadd
@@ -156,6 +176,11 @@ Why it matters: the head of `frame/questions.md` points each settled judgment at
 - Whether an assumption's row names a unit of code: `frame/plan.md` *Alternatives considered*, the rows on a structural assumption.
 - Who folds a handover the build cannot keep: `frame/plan.md` *Alternatives considered*, the rows on a handover or a `chosen` row the build cannot keep.
 - Which ticket the run on the real path frames: `frame/design.md` *Grounding*, F11, and `frame/plan.md` *Alternatives considered*, the rows on the run on the real path.
+```
+
+```iadd
+verdict: fixed 2a35c384c
+answer: Answered by the framer's fold at `2a35c384c`, which rewrote the head of `frame/questions.md` to cite the rows by what they weigh instead of counting them; that file is the framer's, and this fix pass wrote none of it. The evidence's first `git grep` run again at `dc7e4ff8a` prints nothing.
 ```
 
 ## Confirmations
