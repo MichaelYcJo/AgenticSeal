@@ -135,9 +135,9 @@ def test_the_spec_template_carries_the_rule_changes_section_above_removes():
 def test_the_spec_template_leaves_the_codes_coordinates_to_the_build():
     """#1702, design *Scope* items 2 and 4. A framer fills the template's
     placeholders, and one that asks for the code's coordinates asks for what
-    the build decides. *Data & interfaces* keeps its heading and holds the
-    formats that cross a boundary. What each placeholder asks is the
-    proofer's to read."""
+    the build decides. *Data & interfaces* keeps its heading, and holds the
+    handovers since #1712. What each placeholder asks is the proofer's to
+    read."""
     raw = read(SPEC_TEMPLATE)
     # The heading `skills/implement/fix-pass.md` and the fold read a unit's
     # name under, which earlier designs carry too.
@@ -147,6 +147,45 @@ def test_the_spec_template_leaves_the_codes_coordinates_to_the_build():
     # and leaves the code to the build* leaves to the build.
     for request in ("the code's coordinates", "file:line"):
         assert request not in raw, f"the design template still asks for {request!r}"
+
+
+def test_the_spec_template_numbers_the_handovers_and_grounds_each_assumption():
+    """#1712, design *Scope* items 3, 5 and 7, *Data & interfaces* H2. A
+    phase stood on another with no stated handover, and a plan rested on a
+    structure nobody read. *Data & interfaces* holds the handovers as
+    numbered rows a phase cites, *Grounding* asks for each structural
+    assumption as a row of its own, and *Scope* cites the guide for what is
+    the build's in place of a second list of it. What else each placeholder
+    asks is the proofer's to read."""
+    raw = read(SPEC_TEMPLATE)
+    flat = {
+        heading: " ".join(section(raw, heading).split())
+        for heading in ("## Grounding", "## Scope", "## Data & interfaces")
+    }
+    missing = [
+        f"{heading}: {fact!r}"
+        for heading, fact in (
+            # A handover's number (H2), its first row, and who reads it.
+            ("## Data & interfaces", "`H<n>`"),
+            ("## Data & interfaces", "| H1 |"),
+            ("## Data & interfaces", "| Read by |"),
+            # Each assumption the plan stands on, as a row of its own.
+            ("## Grounding", "structural assumption"),
+        )
+        if fact not in flat[heading]
+    ]
+    assert not missing, f"the design template no longer says {missing}"
+    # The list of what is the build's, and the sentence on the code's own
+    # interfaces, which the guide's table states (design `## Removes`).
+    stale = [
+        f"{heading}: {gone!r}"
+        for heading, gone in (
+            ("## Scope", "the names and arguments of functions"),
+            ("## Data & interfaces", "The code's own interfaces are the build's"),
+        )
+        if gone in flat[heading]
+    ]
+    assert not stale, f"the design template still says {stale}"
 
 
 def test_the_framer_is_told_it_writes_the_removes_section():
