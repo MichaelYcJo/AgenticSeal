@@ -1079,7 +1079,7 @@ def test_the_framer_writes_a_persons_row_for_a_run_no_machine_of_the_run_has():
     run whose platform the orchestrator's machine lacks too as a person's
     row of `frame/questions.md`, and the inspector lets only such a row
     stand open. No sentence had the framer write it, and the file set's
-    values gave a row a probe cannot settle to a measurement. The framer's
+    values left a framer to write it as a measurement's row. The framer's
     paragraph writes the row, and the value names the run. Whether the
     framer's environment stands for the orchestrator's machine is the
     proofer's to read."""
