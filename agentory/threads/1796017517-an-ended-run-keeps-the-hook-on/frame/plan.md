@@ -65,4 +65,5 @@ No migration, environment variable or dependency. The release branch carries no 
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-11-30 | `pr.md` keeps `Closes #1672`. The cases of the issue's *Done when* the design leaves under *Scope*, *Out* (a run that ends without a cleared inspection, and another work item's row read while its branch is checked out) take no follow-up issue: no fact the hook reads tells such a run apart, so a follow-up would hold no buildable ask. The body quotes *Out* so the owner reads the limit at the merge. | Round 1's *Not judged* row asked whether the issue closes on this reading; `gaps.md` *Not done* reads `nothing` | `docs/running/the-run.md` *The run*, the leftover-finding homes |
 | 2026-11-30 | Which prefix the pull request's title takes: `fix:`. | The automation hook refused a question in a worktree whose run had ended, which it was not meant to do; the work corrects that refusal and adds no behaviour a run did not have. | `skills/commit-pr-convention/SKILL.md` *Commit messages* |
