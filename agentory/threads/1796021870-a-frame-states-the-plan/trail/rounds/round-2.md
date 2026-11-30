@@ -33,6 +33,12 @@ The search printed `agents/framer.md:295`, the residue rule; `skills/implement/o
   does the work actually have to wait.
 ```
 
+```iadd
+verdict: fixed 442885cb2
+answer: The bullet is rewritten in place, as design *Scope* item 29 states: a question whose answers would not change what gets built is not a question for the batch, it is the build's as `agents/framer.md` *Order of work* step 7 states, and the batch neither asks it nor writes it into `questions.md`; the sentence that the work waits only where different answers mean different code stays. The lead says "what gets built" where the paste-ready fix said "what you build", so the bullet names the class in step 7's words. Design `## Removes` names the lead and the sentence that went. The changelog's first entry says the batch cites the step and writes no such question, in `7b3a3a41d`. The case is `tests/text/test_the_rules_have_one_owner.py::test_the_batch_neither_asks_nor_writes_a_question_that_changes_nothing_built`. Rerun after the last fix commit, the finding's `git grep` prints `agents/framer.md:298`, the residue rule; `skills/implement/orchestration.md:302`, the bullet as rewritten; `skills/implement/SKILL.md:357`, the file set's row, whose "silent assumption" is about a person's question and stands; and `templates/setup/config.md:212` and four lines of `skills/verify/scripts/session_cost.py`, which are about other things (executed). A wider `git grep -i -E` for "assum", "would not change what", "change nothing built", "differ only in how", "different answers", "different code" and "in writing," over `agents`, `skills`, `docs`, `templates`, `README.md` and `CONTRIBUTING.md` also printed `CONTRIBUTING.md:392`, "a default assumed in writing", which is a default taken in place of asking a person, and `docs/layout/the-record-layout.md:153`, "what was assumed in its place" of a person's decision; both state another fact and stand (executed). Both searches are samples under contract rule 12: a statement of the class in words none of these patterns holds escapes them.
+location: `agentory/threads/1796021870-a-frame-states-the-plan/changelog.md`
+```
+
 ### 2. The proofer's hand-back names the broad run as what comes due once a round leaves nothing open, where the order now puts the orchestrator's runs on the real path first
 
 ```iadd
@@ -53,6 +59,12 @@ ticket* gives them, and the inspector's spawn after them.
 ```
 
 In design *Scope*, Out, the bullet's `agents/proofer.md` becomes "`agents/proofer.md` outside its sentence on what comes due after the last round".
+
+```iadd
+verdict: fixed 442885cb2
+answer: The framer's fold `eed7fcdfd` added design *Scope* item 27 and narrowed the Out bullet to "`agents/proofer.md` outside item 27". The proofer's sentence now reads as the paste-ready fix: what comes due is the orchestrator's runs on the real path and then its broad run, in the order `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* gives them, and the inspector's spawn after them. The changelog's second entry names it, in `7b3a3a41d`. The case is `tests/text/test_the_rules_have_one_owner.py::test_the_proofer_names_the_runs_on_the_real_path_before_the_broad_run`. Rerun after the last fix commit, the first search prints `agents/proofer.md:189`, the sentence as rewritten; `skills/implement/orchestration.md:51` and `:57`, the order; `skills/code-review/SKILL.md:19`, which opens `skills/code-review/gate-to-pull-request.md` at that moment; and `skills/verify/orchestration.md:25`, which defines "after the rounds settle" (executed). The second prints the lines the finding lists, and also `skills/code-review/orchestration.md:327` and `:442`, a merge's verifying round and `pr.md` where no round runs, each placed before the broad run and naming no act as the one that comes due, and `skills/implement/orchestration.md:8`, `:60`, `:645` and `:675`, the order and the drain (executed). Each stands, since the broad run still follows the rounds and none but the proofer's names the act that comes due. `README.md:184`, a person's overview, stands as design *Scope*, Out, states. `skills/code-review/gate-to-pull-request.md:90-93` lists the steps that produce the records read at the pull request, from the preflight on, and names no act that comes before the preflight, so it stands. Both searches are samples under contract rules 12 and 19.
+location: `agentory/threads/1796021870-a-frame-states-the-plan/changelog.md`
+```
 
 ### 3. A fix pass retakes only the runs in the cells of the phases whose paths its fixes changed, so a promise of another phase whose run covers a changed path is never run again
 
@@ -81,6 +93,12 @@ finding whose fix changed it.
 
 In design *Scope* item 26, "each run on the real path that those *Verified by* cells give the builder for a promise whose run covers a path the fixes changed" becomes "each run on the real path that any phase's *Verified by* cell gives the builder for a promise whose run covers a path the fixes changed".
 
+```iadd
+verdict: fixed 442885cb2
+answer: The framer's fold `eed7fcdfd` added design *Scope* item 28, which item 26 now defers to for the cells a fix pass reads. The sentence is rewritten in place: the suites' commands come from the cells of the phases whose paths the fixes changed, and a promise's run on the real path from the cell of every phase, with the reason that a run on the real path starts the product and so covers paths a phase other than the one delivering the promise changed. The sentence after it, on a file whose suite no cell names, said "those cells"; after the split it names the cells of the phases whose paths the fixes changed, so it points at one set. The sentences on what goes back `unverified` and when the row is written are unchanged. The changelog's second entry says a fix pass reads the runs from the cell of every phase, in `7b3a3a41d`, and `gaps.md` `## Not done` already said "a *Verified by* cell" with no bound, so it stands. Phase 4's case still holds the run's phrase, and the new case is `tests/text/test_a_moved_rule_leaves_its_definition.py::test_a_fix_pass_reads_a_promises_run_from_every_phases_cell`. `trail/phases/phase-4.md` records the sentence as phase 4 built it and stays as that phase's record; `trail/phases/phase-5.md` names the rewrite. A `git grep -i -E` for "phases whose paths", "cell of every phase", "whose run covers" and "Verified by* cells" over `agents`, `skills`, `docs`, `templates`, `README.md`, `CONTRIBUTING.md` and this work item's records outside `trail/rounds/` printed, beside the section itself, design *Scope* items 26 and 28 and the two rows of `frame/plan.md` *Alternatives considered* that name this finding, which agree with it; the changelog's second entry and `gaps.md` `## Not done` as above; `trail/phases/phase-4.md`, which stays as phase 4's record; crafter step 7 and the framer's paragraph, which name the cell of the phase being built; and `skills/verify/SKILL.md`, whose *Phase boundary* row names the cell of the phase at its boundary (executed). None states which cells a fix pass reads in another way. The search is a sample under contract rule 12.
+location: `agentory/threads/1796021870-a-frame-states-the-plan/changelog.md`
+```
+
 ### 4. A run whose platform the orchestrator's machine lacks too needs a person's row of `frame/questions.md`, which no sentence has the framer write, and the file set's values make it a measurement's
 
 ```iadd
@@ -103,6 +121,12 @@ section states.
 ```
 
 In `skills/implement/SKILL.md` *3. The SDD file set*, the value **a person** reads: "what the product should be, a value somebody has to be accountable for, or a run on the real path that needs a platform no machine of the run has (`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*)."
+
+```iadd
+verdict: fixed 442885cb2
+answer: Design *Scope* item 30, added by the framer's fold `eed7fcdfd`, holds the decision. `agents/framer.md` *A phase is verified by its suites, and each promise by a run on the real path* now ends as the paste-ready fix gives it: where the run needs a platform the framer's own environment lacks too, the frame also holds it as a row of `frame/questions.md` that `a person` answers, with that reason, as the order's section states. The value **a person** of `skills/implement/SKILL.md` *3. The SDD file set* reads as the fix gives it, and keeps the sentences after it on a row that does not block the build under `Automation`. The limit the finding names stands in design *Scope* item 30, not in the definition: the framer's environment stands for the orchestrator's machine because the orchestrator spawns the framer on it, and where the two differ the row comes by a fold before the build. The changelog's second entry and its process change name the framer's row, in `7b3a3a41d`. The case is `tests/text/test_the_rules_have_one_owner.py::test_the_framer_writes_a_persons_row_for_a_run_no_machine_of_the_run_has`. Rerun after the last fix commit, the finding's `git grep` prints `agents/framer.md:267`, `:271` and `:275`, the paragraph; `agents/proofer.md:190`, finding 2's sentence; `agents/crafter.md:63`, `:86` and `:87`; `agents/inspector.md:117`; `skills/implement/SKILL.md:331`, the value, and `:359`; `skills/implement/fix-pass.md:100` and `:101`; `skills/implement/orchestration.md:54`; `templates/records/sdd-plan.md:17`; `docs/running/the-run.md:140`, which forbids a machine's absolute path in a record; and lines of `lib/` and `skills/*/scripts/` that use "real path" for a resolved file path (executed). Of the statements of the run, the framer's paragraph, the order, the inspector, crafter step 7 and the fix pass name the person's row or its `gaps.md` row, and the plan template cites the framer's paragraph for it. Three statements outside this work's scope read `frame/questions.md` more narrowly than the tree uses it, as they did before this fix: the file set's row says it holds "decisions only a human can make", `docs/layout/the-record-layout.md:109` says "which decisions only a person could make", and the value **a person** names no act that waits, which `docs/running/the-run.md` *The run* gives that value. Design *Scope*, Out, keeps them out of this work; `trail/phases/phase-5.md` names them. The search is a sample under contract rule 12.
+location: `agentory/threads/1796021870-a-frame-states-the-plan/changelog.md`
+```
 
 ### 5. The frame gives the issue's promise that a frame states each fact in one place no run before the pull request, and its records read that promise's row two ways
 
@@ -128,6 +152,11 @@ A *Done when* item that says what a framer or a crafter then does is run only by
 | The issue's promise that a frame written after the change states each fact in one place: whether the frame of #1704 that phase 3's run writes states each fact once and holds no code detail. The run spawns a framer, which no agent of the build can do (contract rule 6), and the judgment is a reader's (design G2) | the orchestrator, by its read of that frame once the last round leaves no finding open and before the broad run, closing this row with the command it ran and the commit it ran at, as `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* states |
 ```
 
+```iadd
+verdict: fixed 7b3a3a41d
+answer: The framer's fold `eed7fcdfd` rewrote the *Verified by* cell of `frame/plan.md` *Phases* row 2: the item on a frame that states each fact in one place is run by the orchestrator's read of the frame of #1704 that phase 3's run writes, and the eval harness of `frame/questions.md` row 1 runs no promise, so its row of `gaps.md` is no promise's row. Design *Scope* item 31 gave the builder its two records. `gaps.md` row 8 now names the issue's promise, the run that cell names for it, and the orchestrator, who reads that frame once the last round leaves no finding open and before the broad run and closes the row with the command it ran and the commit it ran at, as the paste-ready row gives it. `trail/phases/phase-3.md` line 67 now names the broad gate and the eval harness as the rows that keep their form, citing the plan cell. `bin/agentic unverified` reads this work item's `gaps.md` as 5 open and 0 closed, and the tree as 0 unreadable (executed). Rerun after the last fix commit, the finding's `grep` prints `frame/plan.md:85`, the rejected row of *Alternatives considered*, which states the alternative the fold dropped and stands, and this round's and round 1's own lines; it prints neither row 8 nor phase 3's line any longer (executed).
+```
+
 ### 6. *Alternatives considered* says G9's clause is kept, and design `## Rule changes` changes it
 
 ```iadd
@@ -140,6 +169,11 @@ Why it matters: the chosen row on a probe ends "G9's clause is kept". Design `##
 
 ```markdown
 | A probe is run for a question the plan turns on | a framer judges a question to be the build's, and the build meets it with no row | chosen: the builder decides it in its phase record, as `skills/implement/SKILL.md` *3. The SDD file set* has it decide a row of the work's. G9's clause is kept, narrowed to a question the plan turns on by design `## Rule changes` |
+```
+
+```iadd
+verdict: fixed eed7fcdfd
+answer: The framer's fold made the fix, and phase 5 built nothing for it. The chosen row on a probe of `frame/plan.md` *Alternatives considered* now ends "Design `## Rule changes` narrows G9's clause to a question the plan turns on", which agrees with design G9's row and with the operation in design `## Rule changes`. Rerun after the last fix commit, the finding's `grep` prints no line of `frame/plan.md`, only this round's and round 1's own lines (executed).
 ```
 
 ## Confirmations
