@@ -364,11 +364,12 @@ class Test_reads:
         self, tmp_path, monkeypatch
     ):
         """D4 read 5: one declaration. Two work items naming the branch
-        cannot say whose delegation this merge is."""
-        delegated(tmp_path, monkeypatch)
+        cannot say whose delegation this merge is. The work item is picked
+        from the declarations on disk, so the second refuses uncommitted,
+        and leaves the inspection of the first standing at HEAD."""
+        sha = delegated(tmp_path, monkeypatch)
         other = tmp_path / "repo" / "agentory" / "threads" / "1780000001-another"
         write(other, "routing.md", routing_text("the orchestrator"))
-        sha = commit_everything(tmp_path / "repo", "a second declaration")
         hub = serve(monkeypatch, answers(sha))
         _base, refused = MERGE.reads(12, sha)
         assert len(refused) == 1 and refused[0].startswith(
