@@ -350,9 +350,9 @@ Claude Code 가 자기 이벤트에 맞춰 돌리는 플러그인의 훅입니�
   돌립니다. 세션이 일하는 클론에 쌓인 도장을 하나씩 한 번 그리고, 쌓인 것이
   없으면 아무 말도 하지 않습니다.
 - **`PreToolUse`** 는 `AskUserQuestion` 호출마다 그 앞에서
-  `hooks/ask-under-automation.py` 를 돌립니다. 세션 저장소의 worktree 중
-  하나에 브랜치가 체크아웃된 작업 항목의 `routing.md` 를 `git worktree list`
-  가 보여 주는 대로 읽습니다. 그중 하나가 `Automation` `yes` 로 읽히면, 질문마다
+  `hooks/ask-under-automation.py` 를 돌립니다. 세션이 질문하는 worktree 에
+  브랜치가 체크아웃된 작업 항목의 `routing.md` 만 읽고, 다른 worktree 의 것은
+  읽지 않습니다. 그것이 `Automation` `yes` 로 읽히면, 질문마다
   같은 줄에 `No default:` 와 이유를 적지 않은 그 호출 하나를 거절하고, 실행이
   지킬 규칙(`docs/running/the-run.md` *The run*)과 호출을 통과시키는 꼴을
   세션에 알려 줍니다. 턴을 끝내지는 않습니다. 세션은 거절을 읽고 이어서

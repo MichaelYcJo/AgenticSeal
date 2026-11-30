@@ -24,7 +24,7 @@ a reader should keep separate:
   asking: the stamp's `Stop` hook at the end of each turn, the
   `SessionStart` hook, which prints the core at a session's start where its
   repository holds an `agentory/` root, the `PreToolUse` hook, which reads
-  the work items open in the session's repository before each
+  the work item checked out in the worktree a call is made from before each
   `AskUserQuestion` call and may refuse that call, and the `PostToolUse`
   hook, which reads a work item's records after each `Edit` call of one of
   them and names, in the session's context, the places that still hold the

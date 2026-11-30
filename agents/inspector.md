@@ -71,14 +71,18 @@ return.
      the path where one follows, and return. Nothing broad is run in its
      place (rule 2).
 2. **Check the body's copy of the records, then read, yourself.** Run
-   `agentic pr-body <item> --body <file> --check`, `<item>` being the work
-   item's directory and `<file>` the body file the prompt names. On any exit
+   `agentic pr-body <item> --body <file> --base <base> --check`, `<item>`
+   being the work item's directory, `<file>` the body file the prompt names
+   and `<base>` the commit the opening resolved the prompt's base to, the
+   commit the `base` row of `agentic gate`'s report names. On any exit
    but 0, write `inspection.md` with
    `Verdict: withheld reason: <the first line the command printed>` and
    return. On exit 0 the part of the body below the line
    `skills/code-review/scripts/pr_body.py#HEADING` holds is the records' own
    text, and you read it as no party. Then read the issue body
-   (`gh issue view <N>`), the diff (`git diff <base>...HEAD`),
+   (`gh issue view <N>`), the diff
+   (`git diff --ignore-submodules=none <base>...HEAD`, whose flag keeps a
+   moved submodule pointer in it as step 1's does),
    `frame/design.md`, `frame/plan.md`, every `trail/phases/phase-N.md`, every
    `trail/rounds/round-N.md`, `changelog.md`, and the part of the pull
    request body above that line, its first part, which the orchestrator
@@ -200,10 +204,13 @@ commit it audited, and a claim you could not re-run is `unverified`, never
 written only after `trail/gate.md` was read at HEAD, the sample was re-run
 and every party was compared, each with its row in `inspection.md`.
 
-**The inspection covers HEAD, and a re-run audits what came after.** A commit
-after the one `inspection.md` names, other than one touching only the closing
-records, `trail/gate.md` and `inspection.md`, owes a new audit
-(`docs/forms/the-inspection.md` *The inspection*). Where an earlier
+**The inspection covers HEAD, and a re-run audits what came after.** A
+commit of the branch's own after the one `inspection.md` names, other than
+one touching only the closing records, `trail/gate.md` and `inspection.md`,
+owes a new audit (`docs/forms/the-inspection.md` *The inspection*), and so
+does a merge of the base whose resolution changed a path other than those
+two, as `skills/code-review/orchestration.md` *Orchestrator: the pull
+request opens once the work item is cleared* reads it. Where an earlier
 `inspection.md` stands, the new audit re-runs only the claims whose
 coordinates a commit since its newest verdict block's `target:` touched,
 reads the parties again, and appends its own verdict block below the earlier
