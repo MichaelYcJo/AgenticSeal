@@ -155,6 +155,12 @@ class Test_main:
         to ask, so the call is refused as under `yes`, naming the work item
         and its branch."""
         repo = declared(tmp_path / "repo", answer=answer)
+        # The absent member holds no row at all, so it does not collapse
+        # into the unreadable one.
+        text = (repo / "agentory" / "threads" / ITEM / "routing.md").read_text(
+            encoding="utf-8"
+        )
+        assert ("| Automation |" in text) == (answer is not None), text
         out = run(asked(repo, question("Which scope?")))
         assert out, "the hook let the call through"
         reason = refused(out)
