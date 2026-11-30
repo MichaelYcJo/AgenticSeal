@@ -134,10 +134,10 @@ def test_the_spec_template_carries_the_rule_changes_section_above_removes():
 
 def test_the_spec_template_leaves_the_codes_coordinates_to_the_build():
     """#1702, design *Scope* items 2 and 4. A framer fills the template's
-    placeholders, and one that asked for the code's coordinates had frames
-    name units and lines the build then proved wrong. *Data & interfaces*
-    keeps its heading and holds the formats that cross a boundary. What each
-    placeholder asks is the proofer's to read."""
+    placeholders, and one that asks for the code's coordinates asks for what
+    the build decides. *Data & interfaces* keeps its heading and holds the
+    formats that cross a boundary. What each placeholder asks is the
+    proofer's to read."""
     raw = read(SPEC_TEMPLATE)
     # The heading `skills/implement/fix-pass.md` and the fold read a unit's
     # name under, which earlier designs carry too.
