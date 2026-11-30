@@ -40,7 +40,7 @@ Failure scenario of the chosen approach, six months on: a work item of several p
 
 | Phase | Delivers | Verified by | Status |
 |---|---|---|---|
-| 1 | design *Scope* items 1 to 8, built after the release branch is merged into this branch | each case of *Scope* item 8 red with the sentence it holds deleted, and green with it; `bin/test tests/text tests/behaviour -q`, the tree-wide files `CONTRIBUTING.md` *What a contribution is asked for* names, which hold the test files of design F4; `bin/test tests/skills/test_chain_check.py -q`, which reads the design template; `uvx ruff check` and `uvx ruff format --check` on the Python files the phase changed; *Command P1* below prints nothing | |
+| 1 | design *Scope* items 1 to 8, built after the release branch is merged into this branch | each case of *Scope* item 8 red with the sentence it holds deleted, and green with it; `bin/test tests/text tests/behaviour -q`, the tree-wide files `CONTRIBUTING.md` *What a contribution is asked for* names, which hold the test files of design F4; `bin/test tests/skills/test_chain_check.py -q`, which reads the design template; `uvx ruff check` and `uvx ruff format --check` on the Python files the phase changed; *Command P1* below prints nothing | `0c0304d53` |
 
 The repository has one suite that owns a file of the phase's set, `tests/` under `bin/test`. The eval harness under `evals/` owns none.
 
