@@ -53,11 +53,11 @@ In, phase 1, the rule and the hook that prints it:
 
 In, phase 2, `agentic` writes `yes`:
 
-7. `skills/implement/routing-question.md`: question 1's `agentic` description drops "and whether the run may stop to ask you"; box 1's cells say that checked, the run asks nothing after the batch and what it decided stands at the top of the pull request, and unchecked, this run may stop to ask the person during the run; *What each answer writes* says that under `agentic` the orchestrator writes `Automation` = `yes` for every item, with the other rows it chose.
+7. `skills/implement/routing-question.md`: question 1's `agentic` description drops "and whether the run may stop to ask you"; box 1's cells say that checked, the run asks nothing after the batch and what it decided stands at the top of the pull request where one opens, and unchecked, this run may stop to ask the person during the run; *What each answer writes* says that under `agentic` the orchestrator writes `Automation` = `yes` for every item, with the other rows it chose.
 8. `skills/implement/orchestration.md`: in *What the answer writes*, the sentence of the paragraph opening **Each answer is written without backticks** that has the orchestrator write `yes` or `no` under `agentic` says it writes `yes`, and that `no` is written only where the person unchecked box 1 under `manual`; *Under agentic*, the *Automation* bullet says `yes` for every item, with G9's ground, and the paragraph opening **Work whose done is a person's eye** says D6 in place of "its rows put the person's look in the middle, `Automation` `no`".
 9. `tests/behaviour/test_waiver_decided_at_start.py`: the case of S6.
 10. `README.md` and `README.ko.md`: the opening paragraph's "and whether the run may stop to ask you" and its Korean clause, and the `agentic` bullet's same clause, go.
-11. The work item's `changelog.md`, with a `### Process changes` table row for the rule of item 1, in the shape of `templates/records/process.md`.
+11. The work item's `changelog.md`, with `### Process changes` table rows for the rule of item 1 and for #1675's change, in the shape of `templates/records/process.md`.
 
 Out:
 

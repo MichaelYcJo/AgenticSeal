@@ -18,7 +18,7 @@ The owner answered question 1 of `skills/implement/routing-question.md` with `ag
 - **Planning, framer:** the issue leaves three design choices to the frame: what the Automation axis, the box under `manual` and the hook's `No default:` exit keep once no decision about the branch's content stops a run, and the work rewrites a rule that `docs/running/the-run.md`, the orchestration document, the routing question and both READMEs state.
 - **Implementation, crafter:** the diff spans a hook, its tests and several documents, and this session orchestrates the milestone's other work items beside it, so the build goes to a crafter to keep what the orchestrator holds small.
 - **Review, through the review chain:** the change touches `hooks/ask-under-automation.py`, and a defect there stops or lets through every session's question, and it rewrites text the orchestrator acts on in every run.
-- **Automation, yes:** every question the orchestrator foresees has a default the tree or the framer can give.
+- **Automation, yes:** under `agentic` the orchestrator writes `yes` for every item, as `skills/implement/orchestration.md` *Under agentic* states.
 - **Destination, open the pull request:** nothing in the issue or the batch asks for the branch back.
 
 The base is the release branch. In the same batch the owner delegated the merge into the release branch to the orchestrator, under the three conditions #1682's body states, and chose that this work item merges before the milestone's other two; `frame/plan.md` *Overlap with the release* states the order.
