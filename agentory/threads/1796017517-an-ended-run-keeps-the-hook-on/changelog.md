@@ -6,4 +6,4 @@
 
 | Date | Change | Why | Source |
 |---|---|---|---|
-| 2026-11-30 | The `AskUserQuestion` hook no longer reads a work item whose `inspection.md` is cleared at HEAD, so a session in a worktree whose run has ended asks without the marker | A worktree left on an ended run's branch refused every question, though the refusal there caught nothing | https://github.com/MichaelYcJo/AgenticSeal/issues/1672 |
+| 2026-11-30 | The `AskUserQuestion` hook no longer reads a work item whose `inspection.md` is cleared at HEAD, so a session in a worktree whose work item's inspection cleared asks without the marker | A worktree left on an ended run's branch refused every question, though the refusal there caught nothing | https://github.com/MichaelYcJo/AgenticSeal/issues/1672 |

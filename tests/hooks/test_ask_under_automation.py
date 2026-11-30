@@ -142,7 +142,8 @@ def refused(out):
 class Test_main:
     """The pairs differ by the payload's questions, or by the tree the
     fixture builds: whether the work item checked out where the call is made
-    reads `no`, and which plugin root holds the rule."""
+    reads `no`, whether its `inspection.md` is cleared at HEAD, and which
+    plugin root holds the rule or the reader of the inspection."""
 
     def test_refuses_a_question_under_automation_yes_with_the_rule(self, tmp_path):
         """S1, and S1 of #1681. The reason holds the paragraph of `DOC`

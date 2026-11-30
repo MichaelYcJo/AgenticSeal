@@ -61,14 +61,13 @@ among them: the `__main__` block turns every raise into exit 0. An absent or
 unreadable `Automation` row is not among them: it refuses as a `yes` does,
 because it records no person's choice of a run that may stop to ask. Nor
 is a reading of `inspection.md` that fails: where `PR_BODY` or a module it
-loads is absent or raises, or a git command of the reading does not
-start, the work item counts as not ended and the hook refuses
-as it did before it read inspections, since the reading only takes
-refusals away and a fact not read takes none. That reading's wrong allows
-are a question in the window after a clean verdict and before the run's
-next commit, one after a merge of the base whose resolution changed
-something and still owes the inspector, and one after a merge of a branch
-other than the base. A wrong
+loads is absent or raises, or a git command of the reading does not start,
+the work item counts as not ended and the hook refuses as it did before it
+read inspections, since the reading only takes refusals away and a fact
+not read takes none. That reading's wrong allows are a question in the
+window after a clean verdict and before the run's next commit, one after a
+merge of the base whose resolution changed something and still owes the
+inspector, and one after a merge of a branch other than the base. A wrong
 allow costs one question that should have waited; a wrong deny under a hook
 that fires on every call would be an outage. The hook writes nothing,
 reaches no network, and starts one `git rev-parse` per call, plus the
