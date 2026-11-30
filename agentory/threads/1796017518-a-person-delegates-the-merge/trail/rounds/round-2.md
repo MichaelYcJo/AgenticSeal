@@ -41,6 +41,11 @@ The search printed `pr_merge.py:90` and `trail/phases/phase-1.md:46`. The phase 
 
 The block replaces `pr_merge.py:90-96` whole, rewrapped inside the docstring. It changes no code. No case pins the docstring's text, so it needs no case.
 
+```iadd
+verdict: fixed 60cb7522a
+answer: The finding holds. 60cb7522a replaces the bullet at `skills/code-review/scripts/pr_merge.py:90-96` with the paste-ready text, word for word, its last two lines broken one word earlier inside the bullet's width. The text was read against the code before it was applied: `reads` calls `_checks`, the wait of read 7, and then `_compare`, the compare of read 8 (`pr_merge.py:365-370`), and read 9 follows the compare (`:371-386`), so the tip is read after the checks and is no longer called the last read. No code changed and no case pins the docstring, so no case was added. The finding's search, run again after 60cb7522a, was `git grep -n -i -e 'tip is read last' -e 'tip last' -e 'read last' -e 'reads 1 to 8' -e 'reads 7 and 8' -- skills docs lib tests agentory/threads/1796017518-a-person-delegates-the-merge ':!agentory/threads/1796017518-a-person-delegates-the-merge/trail/rounds'`. It prints only `trail/phases/phase-1.md:46`, which records phase 1's decision at its own commit and stands. The module was then searched for every other sentence that names a read's place in the order, with `grep -n -i -E '\blast\b|\bfinal\b|in (this )?order|once more' skills/code-review/scripts/pr_merge.py`. It prints `:28` and `:51`, which give the order of reads 1 to 9; `:46`, `:55` and `:371`, which say read 9 and the state are read once more; `:103`, which says read 9 takes the base last; and `:76` and `:217`, where "last" names the last of a list and the last part of read 5. Each agrees with `reads`. `bin/test tests/skills/test_pr_merge.py tests/text -q` passed, 301 cases, and `uvx ruff check` and `uvx ruff format --check` passed on `pr_merge.py` (executed).
+```
+
 ### 2. `frame/plan.md` *Overlap with the release* says this work merged the release branch in before its first round, to resolve a conflict in `lib/routing.py`
 
 ```iadd
@@ -60,6 +65,11 @@ The search printed only `frame/plan.md:56`. It is a sample, because a sentence t
 
 ```markdown
 | #1672 | `lib/routing.py`, where #1672's reading of an ended run and this work's `Merge` row meet in one module; `docs/running/what-a-script-gates.md` *The checks*, where #1672 changes the hook's row and this work adds a row; `README.md` and `README.ko.md` *What runs on your machine* | #1672 | its issue names a hook firing where it should not, and its scope is the hook and its reader, likelier to be cleared first. #1672 reached the release branch at `198d5d89d`, after this work's round 1, and this work merged the release branch in at `de45eecc0`. That merge's one conflict was in `docs/running/what-a-script-gates.md` *The checks*, resolved by keeping both rows, and round 2 read it; `lib/routing.py` merged with no conflict, and the `parse` key stands beside what #1672 left |
+```
+
+```iadd
+verdict: fixed fe4f40c6f
+answer: The orchestrator's repair. fe4f40c6f replaces the #1672 row of `frame/plan.md` *Overlap with the release* with the paste-ready row above, word for word (`frame/plan.md:56`); it changes no other line. This fix pass read the diff in `agentic range agentory/threads/1796017518-a-person-delegates-the-merge --from de45eecc0` at 60cb7522a and wrote no frame file. The finding's search, run again after the last fix commit, was `git grep -n -F -e "before its first round" -e "conflict in" -- agentory/threads/1796017518-a-person-delegates-the-merge ':!agentory/threads/1796017518-a-person-delegates-the-merge/trail/rounds'`. It printed nothing and exited 1 (executed).
 ```
 
 ## Confirmations
