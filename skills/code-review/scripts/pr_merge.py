@@ -34,19 +34,25 @@ What it reads, in this order:
      repository's default branch
   3. this checkout's HEAD, `git rev-parse HEAD`, is `headRefOid`
   4. the records root is shared, as `chain_check.py#local_root` tells
-  5. `lib/routing.py#own_declarations` gives one declaration, its `Branch`
-     is `headRefName`, and its `Merge` row reads `the orchestrator`
+  5. `lib/routing.py#own_declarations` gives one declaration, and that
+     `routing.md`, as git carries it at HEAD, is a declaration whose
+     `Branch` is `headRefName` and whose `Merge` row reads `the
+     orchestrator`
   6. `chain_check.py#inspection` names no problem for that work item at
      HEAD, read against `origin/<base>`
   7. `pr_wait.py#wait(<N>, HEAD)` returns `PASSED`
   8. `gh api repos/{owner}/{repo}/compare/<base>...<HEAD>`'s `status` reads
      `ahead` or `identical`
+  9. `gh pr view <N> --json baseRefName` once more: the base is still the
+     one read 1 read, which read 2 compared with the default branch
 
-Reads 2 to 6 are each made and each refusal among them named, and reads 7
-and 8 are made only where none refused: the wait can take minutes, and a
-merge an earlier read refuses is refused whatever the checks say. Only
-where every read holds, it runs `gh pr merge <N> --squash
---match-head-commit <HEAD>` and reads `state` once more.
+Reads 2 to 4 are each made and each refusal among them named, and reads 5
+and 6 too where read 4 holds, since at a local root git carries neither
+the declaration nor the inspection. Reads 7 to 9 are made in order and
+only where none refused: the wait can take minutes, and a merge an earlier
+read refuses is refused whatever the checks say. Only where every read
+holds, it runs `gh pr merge <N> --squash --match-head-commit <HEAD>` and
+reads `state` once more.
 
 Why each read is there:
 
@@ -58,12 +64,18 @@ Why each read is there:
   and the merge is pinned to it, so a checkout of another commit has read
   nothing about the commit the merge would take.
 - **The records root is shared.** At a local root the pull request's check
-  judges no work item, and the inspection arm reads `inspection.md` as git
-  carries it, so a cleared inspection cannot be read there.
-- **The delegation is the `Merge` row, in its one spelling.** An absent
-  row, `the person`, a row written twice and a value that is neither answer
-  are refused; the last is named as not read, with the value it holds, from
-  `lib/routing.py#table_rows`, since `parse` reads it as unanswered.
+  judges no work item, and both the declaration and the inspection are
+  read as git carries them, so neither a delegation nor a cleared
+  inspection can be read there.
+- **The delegation is the `Merge` row, in its one spelling, as git carries
+  it at HEAD.** `own_declarations` picks the work item from the branch
+  checked out, and its `routing.md` is then read with `git show`, so a row
+  or a `Branch` edited on disk and never committed is a record no party
+  read, and grants nothing; a `routing.md` HEAD does not carry is refused.
+  An absent row, `the person`, a row written twice and a value that is
+  neither answer are refused; the last is named as not read, with the
+  value it holds, from `lib/routing.py#table_rows`, since `parse` reads it
+  as unanswered.
 - **The inspection is the inspection arm's own reading.** It is read
   against `origin/<base>`, the base the orchestrator's procedure fetches
   before its wait, so a merge of the base that brought only the base's
@@ -85,7 +97,12 @@ Why each read is there:
 - **The merge is a squash pinned to HEAD, and nothing more.** The squash is
   the method the release branch's ruleset allows. `--match-head-commit`
   makes GitHub refuse the merge where the head moved after these reads.
-  No `--auto`, which merges later on a state nobody read, no `--admin`,
+  Nothing pins the base: `gh pr merge` merges into the base the pull
+  request names when it runs, and a pull request can be retargeted while
+  the checks are read, by a person or by GitHub where its base branch is
+  deleted. So read 9 takes the base last, and a window of one call stays
+  between it and the merge, which no flag of `gh pr merge` closes. No
+  `--auto`, which merges later on a state nobody read, no `--admin`,
   which passes the base's rules, and no `--delete-branch`: without it `gh`
   deletes neither branch, and with `--squash` given it asks nothing
   (`pkg/cmd/pr/merge/merge.go` in `cli/cli`, at v2.92.0). The state is read
@@ -196,19 +213,13 @@ def _default_branch():
     return name
 
 
-def _merge_row(path, top):
-    """Read 5's last part: None where the declaration at PATH reads `Merge`
-    `the orchestrator`, else why the person did not delegate the merge."""
-    rel = "/".join(os.path.relpath(path, top).split(os.sep))
-    try:
-        with open(path, encoding="utf-8") as handle:
-            text = handle.read()
-    except (OSError, UnicodeDecodeError):
-        return f"`{rel}` could not be read, {NOT_DELEGATED}"
-    said = ROUTING.parse(text)
-    if said and said["merge"] == ROUTING.MERGE_ORCHESTRATOR:
+def _merge_row(rel, text, said):
+    """Read 5's last part: None where SAID, the declaration the `routing.md`
+    at REL parses to from TEXT as HEAD carries it, reads `Merge` `the
+    orchestrator`, else why the person did not delegate the merge."""
+    if said["merge"] == ROUTING.MERGE_ORCHESTRATOR:
         return None
-    if said and said["merge"] == ROUTING.MERGE_PERSON:
+    if said["merge"] == ROUTING.MERGE_PERSON:
         return f"`{rel}` reads `Merge` `{ROUTING.MERGE_PERSON}`, {NOT_DELEGATED}"
     values = [
         value for label, value in ROUTING.table_rows(text) if label == ROUTING.MERGE
@@ -247,13 +258,24 @@ def _delegation(cwd, branch):
             f"more than one routing.md names the branch checked out here "
             f"({named}), and one work item's delegation cannot be told from another's"
         ]
-    path, parsed = found[0]
-    if parsed["branch"] != branch:
+    path, _parsed = found[0]
+    rel = "/".join(os.path.relpath(path, top).split(os.sep))
+    # The declaration as git carries it at HEAD, the commit the inspection
+    # cleared and the merge is pinned to: a row only the working tree holds
+    # is a record no party read, so it grants nothing. `CHAIN.WORKTREE` is
+    # never set by this command, so `read_record` is `git show HEAD:<rel>`.
+    text = CHAIN.read_record(top, rel)
+    said = ROUTING.parse(text) if text is not None else None
+    if said is None:
         return None, [
-            f"the work item checked out here names the branch `{parsed['branch']}`, "
+            f"`{rel}` holds no declaration as HEAD carries it, {NOT_DELEGATED}"
+        ]
+    if said["branch"] != branch:
+        return None, [
+            f"the work item checked out here names the branch `{said['branch']}`, "
             f"and the pull request's head branch is `{branch}`"
         ]
-    refused = _merge_row(path, top)
+    refused = _merge_row(rel, text, said)
     item = "/".join(os.path.relpath(os.path.dirname(path), top).split(os.sep))
     return item, [refused] if refused else []
 
@@ -306,7 +328,7 @@ def _compare(base, sha):
 
 
 def reads(number, sha):
-    """(the pull request's base, the refusals) of reads 1 to 8 for pull
+    """(the pull request's base, the refusals) of reads 1 to 9 for pull
     request NUMBER from this checkout, whose HEAD is SHA; no refusal means
     every read held. A call that fails, or a value it does not name, raises
     `Unanswered`."""
@@ -328,22 +350,40 @@ def reads(number, sha):
         )
     cwd = os.path.abspath(os.curdir)
     top = ROUTING.optin.toplevel(cwd)
-    local = bool(CHAIN.local_root(top, ROUTING))
-    if local:
+    if CHAIN.local_root(top, ROUTING):
         refused.append(
             "the records root is local, where the pull request's check judges no "
-            "work item, so no inspection git carries can be read"
+            "work item, so no declaration or inspection git carries can be read"
         )
-    item, delegation = _delegation(cwd, pr["headRefName"])
-    refused.extend(delegation)
-    if item and not local:
-        refused.extend(_inspection(top, item, base))
+    else:
+        item, delegation = _delegation(cwd, pr["headRefName"])
+        refused.extend(delegation)
+        if item:
+            refused.extend(_inspection(top, item, base))
     if refused:
         return base, refused
     refused = _checks(number, sha)
     if refused:
         return base, refused
-    return base, _compare(base, sha)
+    refused = _compare(base, sha)
+    if refused:
+        return base, refused
+    # Read 9: the base once more, last. `--match-head-commit` pins the head
+    # and nothing pins the base, so a pull request retargeted while the
+    # checks were read would be merged into the base it names now.
+    again = _json("pr", "view", str(number), "--json", "baseRefName").get("baseRefName")
+    if not isinstance(again, str) or not again:
+        raise Unanswered(
+            "could not read the answer: `gh pr view` answered no baseRefName "
+            "string after the checks were read"
+        )
+    if again != base:
+        return base, [
+            f"the pull request's base moved from `{base}` to `{again}` while the "
+            "checks were read, so no read here answers for the branch the merge "
+            "would write"
+        ]
+    return base, []
 
 
 def merge(number, sha, base):

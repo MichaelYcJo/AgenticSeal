@@ -119,8 +119,9 @@ AUTOMATION_ANSWERS = (AUTOMATION_YES, AUTOMATION_NO)
 #
 # The pull request's check decides nothing on it: the row is read at the
 # merge, by `agentic pr-merge` (`skills/code-review/scripts/pr_merge.py`),
-# through `own_declarations`, which merges only where the row of the work
-# item checked out where it runs reads `the orchestrator`, and never into
+# which takes the work item checked out where it runs from
+# `own_declarations` and reads its `routing.md` as git carries it at HEAD.
+# It merges only where that row reads `the orchestrator`, and never into
 # the repository's default branch, whatever the row reads.
 MERGE = "Merge"
 MERGE_ORCHESTRATOR = "the orchestrator"

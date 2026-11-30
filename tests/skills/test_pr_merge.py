@@ -41,16 +41,22 @@ BRANCH = "feature/x"
 ITEM = "1780000000-a-work-item"
 OTHER = "c" * 40
 
-# What `gh pr view <N> --json state,baseRefName,headRefName,headRefOid`
-# and the wait's `gh pr view` ask for, told apart by their fields.
+# What `gh pr view <N> --json state,baseRefName,headRefName,headRefOid`,
+# the wait's `gh pr view` and read 9's ask for, told apart by their fields.
 OWN_VIEW = "state,baseRefName,headRefName,headRefOid"
 WAIT_VIEW = "state,mergeable,headRefOid,statusCheckRollup"
+BASE_VIEW = "baseRefName"
 
 
 def verb(args):
     """The name a `Hub` serves ARGS under."""
     if args[:2] == ("pr", "view"):
-        return {OWN_VIEW: "view", WAIT_VIEW: "wait", "state": "state"}[args[-1]]
+        return {
+            OWN_VIEW: "view",
+            WAIT_VIEW: "wait",
+            BASE_VIEW: "base",
+            "state": "state",
+        }[args[-1]]
     if args[0] == "api":
         return "compare"
     return {
@@ -120,6 +126,7 @@ def answers(sha, **changed):
         ],
         "runs": [[{"status": "completed", "workflowName": "tests"}]],
         "compare": [{"status": "ahead"}],
+        "base": [{"baseRefName": BASE}],
         "merge": [""],
         "state": [{"state": "MERGED"}],
     }
@@ -201,8 +208,8 @@ class Test_reads:
         self, tmp_path, monkeypatch
     ):
         """S7's reads: every read of D4 holds, and nothing is merged by
-        them. The checks are read through `pr_wait.py#wait` at HEAD, and the
-        base's tip last."""
+        them. The checks are read through `pr_wait.py#wait` at HEAD, then the
+        base's tip, and the base itself last."""
         sha = delegated(tmp_path, monkeypatch)
         hub = serve(monkeypatch, answers(sha))
         assert MERGE.reads(12, sha) == (BASE, [])
@@ -214,13 +221,15 @@ class Test_reads:
             "runs",
             "checks",
             "compare",
+            "base",
         ]
-        assert hub.calls[-1] == (
+        assert hub.calls[-2] == (
             "api",
             f"repos/{{owner}}/{{repo}}/compare/{BASE}...{sha}",
             "--jq",
             "{status: .status}",
         )
+        assert hub.calls[-1] == ("pr", "view", "12", "--json", "baseRefName")
 
     def test_refuses_a_base_that_is_the_default_branch(self, tmp_path, monkeypatch):
         """S1: the pull request's base is the repository's default branch,
@@ -282,6 +291,87 @@ class Test_reads:
         hub = serve(monkeypatch, answers(sha))
         assert MERGE.reads(12, sha) == (BASE, [said])
         assert "wait" not in hub.verbs()
+
+    @pytest.mark.parametrize(
+        "committed, said",
+        [
+            (
+                None,
+                f"`agentory/threads/{ITEM}/routing.md` holds no `Merge` row, so "
+                "the person did not delegate the merge",
+            ),
+            (
+                "the person",
+                f"`agentory/threads/{ITEM}/routing.md` reads `Merge` `the person`, "
+                "so the person did not delegate the merge",
+            ),
+        ],
+        ids=["absent at HEAD", "the person at HEAD"],
+    )
+    def test_refuses_a_merge_row_only_the_working_tree_holds(
+        self, tmp_path, monkeypatch, committed, said
+    ):
+        """D2 and D4 read 5: the delegation is the row HEAD carries. A row
+        written on disk and never committed grants nothing."""
+        sha = delegated(tmp_path, monkeypatch, merge=committed)
+        write(
+            tmp_path / "repo" / "agentory" / "threads" / ITEM,
+            "routing.md",
+            routing_text("the orchestrator"),
+        )
+        hub = serve(monkeypatch, answers(sha))
+        assert MERGE.reads(12, sha) == (BASE, [said])
+        assert "wait" not in hub.verbs()
+
+    def test_refuses_a_declaration_head_does_not_carry(self, tmp_path, monkeypatch):
+        """D4 read 5: a `routing.md` that stands on disk and that HEAD does
+        not carry is no declaration the merge can read, whatever its rows
+        say on disk."""
+        delegated(tmp_path, monkeypatch)
+        git(".", "rm", "-q", "--cached", f"agentory/threads/{ITEM}/routing.md")
+        git(".", "commit", "-q", "-m", "the declaration untracked")
+        sha = git(".", "rev-parse", "HEAD").stdout.strip()
+        hub = serve(monkeypatch, answers(sha))
+        _base, refused = MERGE.reads(12, sha)
+        assert (
+            f"`agentory/threads/{ITEM}/routing.md` holds no declaration as HEAD "
+            "carries it, so the person did not delegate the merge"
+        ) in refused, refused
+        assert "wait" not in hub.verbs()
+
+    def test_refuses_two_declarations_of_the_checked_out_branch(
+        self, tmp_path, monkeypatch
+    ):
+        """D4 read 5: one declaration. Two work items naming the branch
+        cannot say whose delegation this merge is."""
+        delegated(tmp_path, monkeypatch)
+        other = tmp_path / "repo" / "agentory" / "threads" / "1780000001-another"
+        write(other, "routing.md", routing_text("the orchestrator"))
+        sha = commit_everything(tmp_path / "repo", "a second declaration")
+        hub = serve(monkeypatch, answers(sha))
+        _base, refused = MERGE.reads(12, sha)
+        assert len(refused) == 1 and refused[0].startswith(
+            "more than one routing.md names the branch checked out here"
+        ), refused
+        assert "wait" not in hub.verbs()
+
+    def test_refuses_a_base_that_moved_while_the_checks_were_read(
+        self, tmp_path, monkeypatch
+    ):
+        """D4 read 9: the pull request was retargeted to the default branch
+        after read 1, and `gh pr merge` would merge into the base it names
+        when it runs, which nothing pins."""
+        sha = delegated(tmp_path, monkeypatch)
+        hub = serve(monkeypatch, answers(sha, base=[{"baseRefName": DEFAULT}]))
+        assert MERGE.reads(12, sha) == (
+            BASE,
+            [
+                f"the pull request's base moved from `{BASE}` to `{DEFAULT}` while "
+                "the checks were read, so no read here answers for the branch the "
+                "merge would write"
+            ],
+        )
+        assert hub.verbs()[-2:] == ["compare", "base"]
 
     @pytest.mark.parametrize(
         "verdict, later, opens",
@@ -383,15 +473,17 @@ class Test_reads:
 
     def test_refuses_a_local_records_root(self, tmp_path, monkeypatch):
         """S6: at a local root the pull request's check judges no work item,
-        and the inspection git carries cannot be read. Seen red with the
-        root's refusal removed, where the command refused nothing: the
-        inspection is not read at a local root, so nothing else names it."""
+        and neither the declaration nor the inspection git carries can be
+        read. Seen red with the root's refusal removed, where the command
+        refused nothing: neither is read at a local root, so nothing else
+        names it."""
         sha = delegated(tmp_path, monkeypatch, local=True)
         hub = serve(monkeypatch, answers(sha))
         _base, refused = MERGE.reads(12, sha)
         assert refused == [
             "the records root is local, where the pull request's check judges "
-            "no work item, so no inspection git carries can be read"
+            "no work item, so no declaration or inspection git carries can be "
+            "read"
         ]
         assert "wait" not in hub.verbs()
 
@@ -474,8 +566,13 @@ class Test_reads:
                 "could not read the answer: GitHub's compare answered status "
                 "'unknown', which is none of ahead, identical, behind, diverged",
             ),
+            (
+                {"base": [{"baseRefName": ""}]},
+                "could not read the answer: `gh pr view` answered no baseRefName "
+                "string after the checks were read",
+            ),
         ],
-        ids=["state", "default branch", "compare"],
+        ids=["state", "default branch", "compare", "base again"],
     )
     def test_refuses_a_value_gh_does_not_name(
         self, tmp_path, monkeypatch, changed, said

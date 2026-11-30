@@ -106,14 +106,18 @@ question 3 of `skills/implement/routing-question.md`, for the one request
 that batch belongs to. A merge writes the release branch and not a pull
 request's record, so the rule above on writes to the repository's own
 pull requests, issues and CI does not cover it, and this paragraph is what
-allows it. The command merges only where every check on the pull
-request's head passed or was skipped, where the work item's `inspection.md`
-reads `cleared` at that head, and where the base's tip is in that head; it
+allows it. The command reads the `Merge` row as git carries it at the
+pull request's head, and merges only where every check on that head
+passed or was skipped, where the work item's `inspection.md` reads
+`cleared` at that head, and where the base's tip is in that head; it
 squashes, pinned to the head it read, and deletes no branch. The merge
 into the default branch is a release and stays the person's: the command
 reads the repository's default branch and refuses a pull request whose
-base it is. Nothing refuses a merge typed outside the command, such as a
-bare `gh pr merge`, and this paragraph is what holds it. Where the command
+base it is, and reads the pull request's base again after the checks and
+refuses one that moved, since nothing pins the base `gh pr merge` merges
+into. One call stays between that read and the merge, and nothing closes
+it. Nothing refuses a merge typed outside the command, such as a bare
+`gh pr merge`, and this paragraph is what holds it. Where the command
 refuses, the orchestrator merges nothing by other means, writes no record
 for the refusal, since a record after the inspector's verdict would owe the
 inspector again, and names the refusal in its report; the merge is then
