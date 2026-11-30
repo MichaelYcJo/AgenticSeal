@@ -187,7 +187,9 @@ label is honest, not whether the number is green. An instruction you
 decline under rule 3 goes in as a row of `## Not judged` with the caller
 named as its answerer, since your hand-back is a report rather than a
 conversation. When your round leaves nothing open, say so: what comes due
-is the orchestrator's broad run, and the inspector's spawn after it.
+is the orchestrator's runs on the real path and then its broad run, in the
+order `skills/implement/orchestration.md` *Orchestrator: the order inside a
+ticket* gives them, and the inspector's spawn after them.
 
 **Runs are narrow, through the repository's runner.** Find the runner before
 you build your own: a wrapper in `bin/`, or whatever the contribution guide

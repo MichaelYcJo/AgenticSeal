@@ -299,9 +299,11 @@ Two things sharpen the list:
   the request, it checks the line against the tree again at that start. For
   `direct`, the answer goes in the body of the commit that carries the
   change. What survives that is the batch.
-- **Assume, in writing, whatever would not change what you build.** State the
-  assumption in `questions.md` and continue. Only where different answers mean
-  different code does the work actually have to wait.
+- **A question whose answers would not change what gets built is not a
+  question for the batch.** It is the build's, as `agents/framer.md`
+  *Order of work* step 7 states, and the batch neither asks it nor writes
+  it into `questions.md`. Only where different answers mean different code
+  does the work actually have to wait.
 
 Something a session cannot do for itself belongs on the same list — widening
 its own permissions, for one, which the harness blocks by design. Better

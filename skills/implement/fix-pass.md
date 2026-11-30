@@ -93,14 +93,18 @@ check: tests/text/test_the_rules_have_one_owner.py
 ## The narrow set, then the read of the range
 
 Once the fixes are committed, the fix pass takes what the *Verified by*
-cells of the phases whose paths the fixes changed give the builder: the
-command of each suite that owns a file of the set the *Review rounds 1..n*
-row of `skills/verify/SKILL.md` *Scope: cheap and often, broad and once*
-names, and the run on the real path of each promise whose run covers a
-path the fixes changed. Where a file of the set belongs to a suite none of
-those cells names, the fix pass runs the file under that suite and names
-the missing command in the `answer:` of the close block of the finding
-whose fix changed it. Where a cell gives the run of such a promise to the
+cells of `frame/plan.md` *Phases* give the builder. From the cells of the
+phases whose paths the fixes changed, it takes the command of each suite
+that owns a file of the set the *Review rounds 1..n* row of
+`skills/verify/SKILL.md` *Scope: cheap and often, broad and once* names.
+From the cell of every phase, it takes the run on the real path of each
+promise whose run covers a path the fixes changed: a run on the real path
+starts the product, so it covers paths that a phase other than the one
+delivering the promise changed. Where a file of the set belongs to a suite
+that none of the cells of the phases whose paths the fixes changed names,
+the fix pass runs the file under that suite and names the missing command
+in the `answer:` of the close block of the finding whose fix changed it.
+Where a cell gives the run of such a promise to the
 orchestrator, or the fix pass cannot take the run a cell gives it, the
 promise goes back `unverified`, in a row of `gaps.md` `## Not verified`
 naming who takes the run: the orchestrator, where

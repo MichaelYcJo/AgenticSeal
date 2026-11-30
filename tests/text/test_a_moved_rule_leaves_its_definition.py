@@ -462,6 +462,39 @@ def test_a_fix_pass_takes_the_runs_its_fixes_reach_and_writes_the_row_of_each_it
         )
 
 
+def test_a_fix_pass_reads_a_promises_run_from_every_phases_cell():
+    """#1702, design *Scope* item 28, round 2's finding 3. The sentence read
+    the runs on the real path from the cells of the phases whose paths the
+    fixes changed, and a promise stands in the cell of the phase that
+    delivers it. A run on the real path starts the product, so a fix to a
+    later phase's path reached a promise of an earlier phase that nobody
+    ran again. The suites' commands come from the cells of the phases the
+    fixes changed, and the runs from the cell of every phase. Which
+    promise's run covers a changed path is the fix pass's judgment, and the
+    proofer's to read."""
+    text = read(FIX_PASS_FILE)
+    start = text.index(NARROW_SET)
+    section = flat(text[start : text.index("\n## ", start + len(NARROW_SET))])
+    # The cells the suites' commands are read from.
+    suites = "From the cells of the phases whose paths the fixes changed, it takes the command of each suite"
+    assert suites in section, section
+    # The cells the runs on the real path are read from, in the sentence
+    # that takes the run.
+    every = section.index("From the cell of every phase")
+    run = section.index(
+        "it takes the run on the real path of each promise whose run covers a path the fixes changed",
+        every,
+    )
+    assert ". " not in section[every:run], (
+        "the run on the real path is no longer read from the cell of every phase"
+    )
+    # The sentence that read both from the changed phases' cells alone.
+    assert (
+        "cells of the phases whose paths the fixes changed give the builder"
+        not in section
+    ), "the sentence still reads the runs from the changed phases' cells alone"
+
+
 def test_the_crafters_hand_back_names_the_follow_up_file():
     """Round 1 of #967: step 10 hands back what the crafter may not record
     itself, and names the file a leftover goes to, which the orchestrator

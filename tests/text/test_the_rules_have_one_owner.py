@@ -842,6 +842,36 @@ def test_the_orchestrator_takes_its_runs_on_the_real_path_after_the_rounds_and_b
     ), "the plan template still times the orchestrator's run itself"
 
 
+def test_the_proofer_names_the_runs_on_the_real_path_before_the_broad_run():
+    """#1702, design *Scope* item 27, round 2's finding 2. The proofer's
+    hand-back named the broad run as what comes due once a round leaves
+    nothing open, where the order puts the orchestrator's runs on the real
+    path first, so the orchestrator choosing its next act met no run. The
+    sentence names the runs, then the broad run, and cites the order.
+    Whether the rest of the paragraph agrees is the proofer's to read."""
+    lead = "**The broad gate is not yours, and its label is.**"
+    found = [
+        p
+        for p in (flattened(p) for p in read(*PROOFER).split("\n\n"))
+        if p.startswith(lead)
+    ]
+    assert len(found) == 1, (
+        f"`agents/proofer.md` holds {len(found)} paragraphs opening {lead!r}"
+    )
+    rule = found[0]
+    due = rule.index("what comes due")
+    # The orchestrator's runs, named before its broad run.
+    assert (
+        due < rule.index("runs on the real path", due) < rule.index("broad run", due)
+    ), "the proofer no longer names the runs on the real path before the broad run"
+    # The section whose sentence orders the acts, which the proofer cites in
+    # place of an order of its own.
+    assert (
+        "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*"
+        in rule[due:]
+    ), "the proofer no longer cites the order for what comes due"
+
+
 def test_the_framer_folds_a_decision_it_is_sent():
     """#1442, Scope item 5. The framer is resumed or spawned again with the
     decisions made after its frame was committed. The rule cites the
@@ -1002,6 +1032,29 @@ def test_a_question_that_changes_nothing_built_is_written_in_no_file_of_the_fram
     assert "as step 7 states" in residue, residue
 
 
+def test_the_batch_neither_asks_nor_writes_a_question_that_changes_nothing_built():
+    """#1702, design *Scope* item 29, round 2's finding 1. The orchestrator's
+    batch told it to write into `questions.md` an assumption whose answers
+    change nothing built, which the framer's judging step gives to the
+    build. The bullet cites that step. Whether the bullet reads as the step
+    does is the proofer's to read."""
+    batch = flattened(
+        section(
+            read(*ORCH_IMPL),
+            "## Orchestrator: what needs a person is asked in one batch, before the first edit",
+        )
+    )
+    # The sentences that wrote the assumption into the frame.
+    for gone in ("Assume, in writing", "State the assumption in `questions.md`"):
+        assert gone not in batch, f"the batch still says {gone!r}"
+    # The step that owns the class, and the file the batch leaves it out of.
+    for fact in (
+        "`agents/framer.md` *Order of work* step 7",
+        "neither asks it nor writes it into `questions.md`",
+    ):
+        assert fact in batch, f"the batch no longer says {fact!r}"
+
+
 def test_a_promise_a_file_states_is_run_by_a_case_that_reads_the_file_in_the_tree():
     """#1702, design *Scope* item 23, round 1's finding 10. One frame gave a
     promise that a file states something to a suite case, another to a
@@ -1019,6 +1072,35 @@ def test_a_promise_a_file_states_is_run_by_a_case_that_reads_the_file_in_the_tre
     phases = flattened(section(read(*PLAN_TEMPLATE), "## Phases"))
     for fact in ("a case reading that file in the tree", "a run that starts it"):
         assert fact in phases, f"the plan template's *Phases* no longer says {fact!r}"
+
+
+def test_the_framer_writes_a_persons_row_for_a_run_no_machine_of_the_run_has():
+    """#1702, design *Scope* item 30, round 2's finding 4. The order holds a
+    run whose platform the orchestrator's machine lacks too as a person's
+    row of `frame/questions.md`, and the inspector lets only such a row
+    stand open. No sentence had the framer write it, and the file set's
+    values gave a row a probe cannot settle to a measurement. The framer's
+    paragraph writes the row, and the value names the run. Whether the
+    framer's environment stands for the orchestrator's machine is the
+    proofer's to read."""
+    rule = framer_rule(REAL_PATH_LEAD)
+    for fact in (
+        # The file and the value of the row the framer writes.
+        "a row of `frame/questions.md` that `a person` answers",
+        # The platform the run needs, which the framer judges in its own
+        # environment.
+        "your own environment lacks too",
+    ):
+        assert fact in rule, f"the framer's paragraph no longer says {fact!r}"
+    values = flattened(section(read(*IMPLEMENT), "### 3. The SDD file set"))
+    person = values[values.index("**a person**") : values.index("**a measurement**")]
+    # The run the value names beside a product decision and an accountable
+    # value, and the section that gives the row.
+    for fact in (
+        "a run on the real path",
+        "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*",
+    ):
+        assert fact in person, f"the value `a person` no longer names {fact!r}"
 
 
 def test_a_handoff_file_is_written_only_to_move_the_work():

@@ -327,7 +327,10 @@ row there and never a sentence of `frame/design.md`, because an unanswered quest
 in prose reads as decided.
 
 **A row's `Who can answer` cell takes one of three values.** **a person**:
-what the product should be, or a value somebody has to be accountable for.
+what the product should be, a value somebody has to be accountable for, or
+a run on the real path that needs a platform no machine of the run has
+(`skills/implement/orchestration.md` *Orchestrator: the order inside a
+ticket*).
 Where the work item's `Automation` row does not read `no`, such a row does
 not block the build: the run builds on the row's default, and the work
 item's `pr.md` quotes the row for the person to overturn, at the top of the

@@ -276,7 +276,10 @@ only the run on the real path holds the promise. Two causes alone excuse
 the build from a run: it spawns an agent, or it needs a platform the
 build's machine lacks. Where one holds, the cell says which, and the
 orchestrator takes the run where `skills/implement/orchestration.md`
-*Orchestrator: the order inside a ticket* places it.
+*Orchestrator: the order inside a ticket* places it. Where the run needs a
+platform your own environment lacks too, the frame also holds it as a row
+of `frame/questions.md` that `a person` answers, with that reason, as that
+section states.
 
 **Replacing a structure is weighed with keeping it.** Where the work keeps
 or changes a structure in the tree, `plan.md`'s Alternatives table carries
