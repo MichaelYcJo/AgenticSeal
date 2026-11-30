@@ -67,11 +67,14 @@ read inspections, since the reading only takes refusals away and a fact
 not read takes none. That reading's wrong allows are a question in the
 window after a clean verdict and before the run's next commit, one after a
 merge of the base whose resolution changed something and still owes the
-inspector, and one after a merge of a branch other than the base. A wrong
-allow costs one question that should have waited; a wrong deny under a hook
-that fires on every call would be an outage. The hook writes nothing,
-reaches no network, and starts one `git rev-parse` per call, plus the
-one `lib/optin.py#home_at` asks from a linked worktree. For each kept work
+inspector, one after a merge of a branch other than the base, and one where
+the `rev-list` or a `diff-tree` that
+`skills/code-review/scripts/chain_check.py#follows` starts exits non-zero,
+which it reads as no later commit. A wrong allow costs one question that
+should have waited; a wrong deny under a hook that fires on every call
+would be an outage. The hook writes nothing, reaches no network, and
+starts one `git rev-parse` per call, plus the one `lib/optin.py#home_at`
+asks from a linked worktree. For each kept work
 item whose `inspection.md` stands, it also starts one `git rev-list` for
 the newest merge and the commands `cleared_at_head` starts: a `rev-parse`
 of the base and of the cleared commit, an ancestry check, a `rev-list` of
