@@ -41,6 +41,12 @@ The fix takes the run into the sequence. Its place is after the last round and b
 
 In `trail/phases/phase-2.md`, the paragraph opening "Design *Scope* item 16": "The sentence that orders the inspector's spawn ... gains the orchestrator's step" becomes "The sentence that orders the acts of step 2 is rewritten to place the orchestrator's runs on the real path after the last round and before the broad run".
 
+```iadd
+verdict: fixed aeed0771c
+answer: The sentence that orders the acts of step 2 is rewritten in place: the proofer's rounds follow; once the last round leaves no finding open, the orchestrator takes its runs on the real path; then come `agentic gate --preflight` and `agentic gate --record`, `agentic pr-body`, the inspector and the pull request. The sentence that stood beside the order is gone, as the last row of design `## Removes` names. The framer's paragraph and the plan template's *Phases* now cite that section for when the orchestrator takes a run, and state no timing of their own. Phase 2's record states the departure and phase 3's rewrite in its paragraph on item 16, written in `f7fe5fdf7`. `git diff origin/release/next...HEAD -- skills/implement/orchestration.md` now holds no line with "spawns the inspector only once" (executed). The case is `tests/text/test_the_rules_have_one_owner.py::test_the_orchestrator_takes_its_runs_on_the_real_path_after_the_rounds_and_before_the_broad_run`.
+location: `agents/framer.md`, `templates/records/sdd-plan.md`
+```
+
 ### 2. A run the crafter or a fix pass hands back `unverified` has no party to take it before the inspector, and the orchestrator's run leaves no record a later party reads
 
 ```iadd
@@ -63,6 +69,12 @@ The sentence below goes after finding 1's sentence, or after the present sentenc
 ```
 
 Crafter step 7, last sentence: "A run the cell gives you that you cannot take is not one you excuse: its promise goes back `unverified`, and the orchestrator takes it as `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* states."
+
+```iadd
+verdict: fixed aeed0771c
+answer: The order's sentence has the orchestrator take, at the same place as the runs a *Verified by* cell gives it, each run a phase or a fix pass handed back `unverified`, and take a run again once the round that reads the fix it caused leaves no finding open. The record of each run is the promise's row of `gaps.md` `## Not verified`: the builder writes it, and the orchestrator closes it in the form `skills/implement/SKILL.md` *4. The closing memo — only what the diff cannot show* gives, naming the command it ran and the commit it ran at. A run whose platform the orchestrator's machine lacks too is a person's row of `frame/questions.md`. Crafter step 7 writes the row and names who takes the run. The file set's `gaps.md` row names the orchestrator beside the builder, so the record kept its home. Inspector step 4 reads those rows and withholds over one left open, except a person's row. This work item's `gaps.md` names the orchestrator for its two rows of runs in that form, in `f7fe5fdf7`. Rerun, `git grep -n -F "unverified\`" -- agents/crafter.md skills/implement/orchestration.md skills/implement/fix-pass.md` prints `agents/crafter.md:70`, which writes the row and names who takes the run; `agents/crafter.md:87`, step 10's label, which leaves the taker to step 7; and `skills/implement/orchestration.md:55` and `:68`, the run taken and the label it keeps until its row is closed. `grep -n -i "unverified\|closing memo\|memo" agents/inspector.md` still prints only line 219, since step 4 names the rows as `gaps.md` `## Not verified`, which the pattern does not match (executed). No step has a fix pass write the row of a run it hands back; `gaps.md` `## Not done` names that, since design *Scope*, Out, keeps `skills/implement/fix-pass.md` out of this work.
+location: `skills/implement/SKILL.md`, `agents/inspector.md`, `agentory/threads/1796021870-a-frame-states-the-plan/gaps.md`
+```
 
 ### 3. The kept residue paragraph tells a framer to write down an assumption that changes nothing built, which the guide and *Order of work* step 7 leave to the build
 
@@ -87,6 +99,11 @@ whose answers would not change what gets built is the build's, as step 7
 states, and is written nowhere in the frame.
 ```
 
+```iadd
+verdict: fixed aeed0771c
+answer: The residue rule's last sentence now reads "A question whose answers would not change what gets built is the build's, as step 7 states, and is written in no file of the frame." Step 7 names the same class in the same words, with a question whose answers differ only in how the code is written as its example, so the two sentences state one class once. The framer's third fold rewrote item 10's row on the paragraph to cite item 20, so the change is no departure from item 10. Rerun, `git grep -n -F "write the assumption" -- agents skills docs templates` prints nothing (executed).
+```
+
 ### 4. The design template asks for the results a person sees in *Scope* and again in *User scenarios & acceptance*
 
 ```iadd
@@ -99,6 +116,11 @@ Why it matters: the *Scope* placeholder asks for "what a person or another progr
 
 ```markdown
 <what is in, and what is out with why, citing by its row of *User scenarios & acceptance* each result a person or another program sees rather than stating it again. A sentence stays where another person or program breaks when what it states changes, and each fact stands in one place, as `agents/framer.md` *A frame states the plan and leaves the code to the build* states; the names and arguments of functions, internal constants, timers and the full text of messages are the build's>
+```
+
+```iadd
+verdict: fixed aeed0771c
+answer: The *Scope* placeholder of `templates/records/sdd-design.md` reads as the paste-ready fix: it cites by its row of *User scenarios & acceptance* each result a person or another program sees, rather than stating it again, and the request for what a person sees once the work is built is gone. Rerun, `git grep -n -F "a person or another program sees" -- templates agents skills` prints `templates/records/sdd-design.md:15`, the citation, and `:21`, the scenario row that holds each result; and `agents/framer.md:45` and `:57`, which name the kind of fact and no section, and stand for the reasons the finding gives (executed).
 ```
 
 ### 5. The guide allows a unit of code in two places only, and a parity frame's `## Grounding` must give each item of the original's output surface its coordinate, which the tracer opens by file and line
@@ -129,6 +151,12 @@ original is code the build does not change and the tracer opens each item
 there (`skills/legacy-parity/SKILL.md` *The original's coordinates*).
 ```
 
+```iadd
+verdict: fixed aeed0771c
+answer: The table row reads "A line number, and a unit of code, outside the places named below", and the coordinate paragraph names three places. The third is, where `agentory/parity.json` is declared, each item of the original's output surface in `## Grounding`, whose coordinate at the baseline, a line number among it, is the one `skills/legacy-parity/SKILL.md` *The original's coordinates* gives. The paragraph does not write it as `path#unit`, as the fix proposed: the framer's third fold rejected that form in `frame/plan.md` *Alternatives considered*, since a response field that is no named unit has no such coordinate, and design *Scope* item 21 gives the section's form. `skills/legacy-parity/SKILL.md` and `agents/tracer.md` are unchanged, as design *Scope*, Out, states. The changelog's first entry names the third place, in `f7fe5fdf7`. Rerun, `git grep -n -i -F -e "two places" -e "only in a \`## Removes\` row" -- agents/framer.md agentory/threads/1796021870-a-frame-states-the-plan` prints no line of `agents/framer.md`. Among the records it prints design *Scope* item 5 and the changelog's first entry, each on a fact stated in two places, which is another fact. It prints phase 1's decision, which records what phase 1 built at its close, while design *Scope* item 4 now names the place item 21 adds. It prints phase 3's seen-red row on this mutation, and this record's own lines (executed).
+location: `agentory/threads/1796021870-a-frame-states-the-plan/changelog.md`
+```
+
 ### 6. The policy has the framer probe any question a read-only command answers, and the refactored step 7 gives a question about the code no probe, while `## Rule changes` says the clause stays
 
 ```iadd
@@ -147,6 +175,11 @@ Why it matters: `docs/running/the-agent-set.md` *One contract every agent receiv
   section: One contract every agent receives, and one definition each
   from: So does a question whose answer is a behaviour, a time or an output a read-only command gives:
   to: So does a question the plan turns on whose answer is a behaviour, a time or an output a read-only command gives:
+```
+
+```iadd
+verdict: fixed 8d88306cb
+answer: The framer's third fold made the fix, and phase 3 built nothing for it. Design `## Rule changes` holds the operation as the fix gives it, and narrows the clause of `docs/running/the-agent-set.md` to a question the plan turns on. G9's row says the clause names any question a read-only command answers and that `## Rule changes` narrows it. Item 10's row on the probe paragraph cites G9 for a question the plan turns on, and design *Scope* item 24 leaves the operation to the settle, since this work item does not edit the policy root (design G4). Rerun, `grep -rn -F "G9" agentory/threads/1796021870-a-frame-states-the-plan/` prints design G9's row and item 10's row on the probe paragraph, both as the fold left them, and no *Out* bullet. It also prints the two rows of `frame/plan.md` *Alternatives considered*, which the finding left standing, and this record's own lines (executed).
 ```
 
 ### 7. *Job* says each of the framer's writes is begun from its template, and lists among them the keep files, which have no template
@@ -173,6 +206,11 @@ your writes too, begun from no template, in the form that section gives.
 
 The second block replaces the fourth bullet and stands after the list.
 
+```iadd
+verdict: fixed aeed0771c
+answer: Both blocks stand as given: the lead says the three files below are each begun from their template, and the paragraph after the list says the keep files are begun from no template, in the form `skills/verify/SKILL.md` *An absence claim is only as good as the search behind it* gives. Rerun, `git grep -n -F -e "begun from" -e "no template" -- agents/framer.md skills/implement/SKILL.md` prints `agents/framer.md:70`, the keep files' paragraph, and `skills/implement/SKILL.md:355` and `:358`, the file set's rows for a keep file and for `pr.md`. The lead holds its words across a line break at `agents/framer.md:53-54`, so the search does not print it (executed). No sentence gives a keep file a template.
+```
+
 ### 8. *Judgments of the run* says `agents/crafter.md` has a labels paragraph that is rewritten in place, and design F14 and HEAD say it has none
 
 ```iadd
@@ -185,6 +223,11 @@ Why it matters: the row's *Judgment* cell says that "the scope gains `agents/cra
 
 ```markdown
 The scope gains `agents/crafter.md`, whose two *Order of work* steps that hold its labels are rewritten in place (design F14), and the real-path run is written into the *Verified by* paragraph the refactor already rewrites, not beside it.
+```
+
+```iadd
+verdict: fixed e0df84b59
+answer: The orchestrator's records commit rewrote the row's *Judgment* cell: the scope gains `agents/crafter.md`, "whose steps that run the phase's set and hand back are rewritten in place (design F14)", which agrees with design F14 and with crafter steps 7 and 10 at HEAD. Rerun, `grep -rn -F "labels paragraph" agentory/threads/1796021870-a-frame-states-the-plan/` prints only this record's own lines (executed).
 ```
 
 ### 9. A blank line inside `gaps.md`'s `## Not verified` table cuts its last two rows out of the table that `agentic pr-body` copies into the pull request body
@@ -200,6 +243,11 @@ Why it matters: line 9 is empty, between the second and third rows. Markdown end
 ```markdown
 | Whether a framer spawned from the release that carries this work writes frames that state each fact in one place and hold no code detail. No case can hold it, since it is a reader's judgment (design G2), and this work item's own frame ran under the definition before it (`frame/plan.md` *Operational impact*) | the orchestrator, at its read of the first frame a framer of the next release writes (`skills/implement/orchestration.md` *The frame is read against the issue at the spawn*) |
 | Whether the cases under `evals/behaviour/framer/` pass against the refactored `agents/framer.md`. A run of the eval harness spawns agents, which no agent of the build can do (contract rule 6), so `frame/questions.md` row 1 holds it | the orchestrator, by a run of the eval harness, as `frame/questions.md` row 1 states |
+```
+
+```iadd
+verdict: fixed f7fe5fdf7
+answer: The blank line is gone, and the five rows of `## Not verified` stand under the table's header with none between them: the four this finding read, and phase 3's row for its run of #1704. The two rows of runs on the real path name the orchestrator in the form design *Scope* item 22 gives. Rerun, `bin/agentic unverified` reads this work item's `gaps.md` as 5 open and 0 closed, and the tree as 0 unreadable (executed).
 ```
 
 ### 10. The real-path rule does not say what the run is for a promise that a file states something, so one frame gives it to a suite case and another to a spawned agent
@@ -223,6 +271,11 @@ a program does under that file, the run starts that party or program.
 
 In `templates/records/sdd-plan.md` *Phases*, after "one run on the real path with no stand-in.": "Where the promise is what a file of the tree states, that run is a case reading the file in the tree."
 
+```iadd
+verdict: fixed aeed0771c
+answer: The framer's paragraph *A phase is verified by its suites, and each promise by a run on the real path* says that where a promise is what a file of the tree states, its run on the real path is a case that reads that file in the tree and no copy of it, and that where a promise is what a party or a program does under that file, the run starts that party or program. The plan template's *Phases* carries the same two clauses, for a session that frames from the template alone. The case is `tests/text/test_the_rules_have_one_owner.py::test_a_promise_a_file_states_is_run_by_a_case_that_reads_the_file_in_the_tree`, and the changelog's second entry states the clause, in `f7fe5fdf7`.
+```
+
 ### 11. *Overlap with the release* reads only the work items the spawn prompt names, so an order the issue itself states falls outside it
 
 ```iadd
@@ -242,6 +295,11 @@ Why it matters: step 5 reads "the release's other open work items your spawn pro
 
 In the plan template's placeholder, "as the spawn names them" becomes "as the spawn names them and as the issue orders this work against them".
 
+```iadd
+verdict: fixed aeed0771c
+answer: Design *Scope* item 17 narrowed the reading and moved the other work items into step 4, the sources read for every work item, so the fix stands there: "each other open work item of the release that your spawn prompt names or the issue orders this work against", with the one definition of when two items meet. The plan template's *Overlap with the release* reads "as the spawn names them and as the issue orders this work against them", cites step 4 for when two items meet, and has its last sentence say where neither the spawn nor the issue names one. The case is `tests/text/test_the_rules_have_one_owner.py::test_the_framer_reads_the_bounded_sources_for_every_work_item_and_the_rest_for_a_question`.
+```
+
 ### 12. Steps 4 and 5 say what each source gives the frame, and no sentence says where a source that gives nothing goes, so the measured *Grounding* held a reading log
 
 ```iadd
@@ -257,6 +315,12 @@ Why it matters: the orchestrator asked whether step 4 still leads a framer to re
    clause every work item is held to whatever its subject, such as a
    contract rule, is named in your report's line on what you read
    (step 10) and in no file of the frame.
+```
+
+```iadd
+verdict: fixed aeed0771c
+answer: The sentence closes step 6, not step 5. Design *Scope* item 17 left steps 4 and 5 as the reading for every work item and for a question the plan turns on, and step 6 as the reading of the tree, so the last reading step carries it. It opens with design *Scope* item 18's condition: what steps 4 to 6 read goes into `## Grounding` only where a *Scope* edge, a decision or a phase's order stands on it. The sentence the fix gives then follows, for a source that gave none and a clause every work item is held to. The *Grounding* placeholder of `templates/records/sdd-design.md` asks the same of its table, citing step 6, and of its facts line. The sentence in step 4 that sent the spawn's line on the ticket's comments into `## Grounding` in every case is gone, and phase 3's record names that departure. The case is `tests/text/test_the_rules_have_one_owner.py::test_grounding_holds_only_what_the_plan_stands_on`.
+location: `templates/records/sdd-design.md`
 ```
 
 ## Confirmations
