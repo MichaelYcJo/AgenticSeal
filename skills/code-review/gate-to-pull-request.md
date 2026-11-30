@@ -65,11 +65,11 @@ the person.
 **The stated limit: a defect that only one platform shows, in work nobody
 expected to be platform-specific, is found when the pull request opens,
 after the inspector.** Its fix is a commit outside the work item's records, so
-it takes the repair path below: a verifying round on its diff, the broad run
-again, and the inspector again. Nothing else is built for it. The pull request
-stays open through that repair. Once the repair's broad run is committed,
-the orchestrator runs `agentic pr-body` on the body file again and gives the
-file to the open pull request with
+it takes the repair path below: a verifying round on its diff, the runs on
+the real path, the broad run again, and the inspector again. Nothing else is
+built for it. The pull request stays open through that repair. Once the
+repair's broad run is committed, the orchestrator runs `agentic pr-body` on
+the body file again and gives the file to the open pull request with
 `gh api -X PATCH repos/<owner>/<repo>/pulls/<N> -F body=@<file>`, not
 `gh pr edit`: that command's GraphQL query has stopped on an error about
 Projects (classic), and the REST call sends the body alone. Whenever the
@@ -90,8 +90,10 @@ record is still owed then. Nothing that can reach `main` is exempt.
 
 **`trail/gate.md` and `inspection.md` are read at the pull request**, so four
 more steps come before it opens: the preflight, the broad run, the pull
-request body, and then the inspector's spawn. You take them once the work
-item's `changelog.md` states what the work item ships and every row
+request body, and then the inspector's spawn. You take them once the runs
+on the real path that `skills/implement/orchestration.md` *Orchestrator:
+the order inside a ticket* places before the preflight are taken, the work
+item's `changelog.md` states what the work item ships, and every row
 `skills/implement/orchestration.md` *Orchestrator: drain the rows before
 the broad run, and keep the records* names has reached its destination.
 The party that builds the work item writes that fragment: the crafter, or you
@@ -149,9 +151,12 @@ output says what stopped it, and a stop the branch added is this work's to
 repair.
 Review a repair that the row *No fix that no round reads* of
 `skills/core/SKILL.md` *Judgment is not licence to skip a party* gives to a
-round, and run the gate again. On the broad run's exit 2 nothing ran; a
-refusal about the key goes to a person, as *A refusal about the `Broad gate`
-key* below says.
+round, and once that round's record is committed take the runs on the real
+path that `skills/implement/orchestration.md` *Orchestrator: the order
+inside a ticket* places before the preflight, since the pass that made the
+fix can hand one back `unverified`, then run the broad gate again. On the
+broad run's exit 2 nothing ran; a refusal about the key goes to a person, as
+*A refusal about the `Broad gate` key* below says.
 
 **Pass the base as a plain branch name, and quote the lines only the gate can
 tell.** The gate resolves the base to the ref CI reads, in the order
@@ -174,9 +179,12 @@ again for that commit is `skills/code-review/orchestration.md`
 *Orchestrator: the pull request opens once the work item is cleared*'s.
 Where the core's row gives it to a round it is a fix nobody reviewed: commit
 it, spawn
-a verifying round on its diff, and once that round's record is committed run
-the broad gate again, commit its record, run `agentic pr-body` on the body file
-again, and spawn the inspector. Your broad run
+a verifying round on its diff, and once that round's record is committed take
+the runs on the real path that `skills/implement/orchestration.md`
+*Orchestrator: the order inside a ticket* places before the preflight, since
+the pass that made the fix can hand one back `unverified`, then run the broad
+gate again, commit its record, run `agentic pr-body` on the body file again,
+and spawn the inspector. Your broad run
 asks the records arm after its suite, and that arm refuses a commit outside
 the work item after the last round's `target:` commit, so a run taken
 straight after the fix returns the same refusal. `undecided` is a question

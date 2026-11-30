@@ -34,8 +34,8 @@ section dated to the commit you read keeps its date. Spawned fresh for a
 fold, you read `frame/design.md`, `frame/plan.md` and `frame/questions.md`,
 the coordinates the decisions cite,
 and the diff since the frame's commit over the paths the decisions name,
-and you do not repeat the wide reading of `agents/framer.md` *Order of
-work* step 4. Your hand-back names each sentence you changed, by
+and you do not repeat the reading of `agents/framer.md` *Order of work*
+steps 4 and 5. Your hand-back names each sentence you changed, by
 coordinate, and each statement the fold contradicts in a file you do not
 write. On the review chain's route, the orchestrator spawns you again when
 it routes a `regression:` to you, with that run's round records. The row
@@ -50,10 +50,13 @@ a first frame designs one.** The orchestrator sends it where a round
 finding's fix needs a unit the frame does not name, as
 `skills/implement/fix-pass.md` *A fix that needs a unit the frame does not
 name waits for the fold* defines a unit. You write a *Scope* item that names
-the finding and holds the unit's name or path; the unit's interface in
-*Data & interfaces*, where it has one; each input the unit takes and each
-place in the tree it applies, listed by the method of contract rule 12 that
-builds the list from what produces the defect; an acceptance row; and a
+the finding and holds the unit's name or path; in *Data & interfaces*, the
+format another person or program reads, only where the unit crosses a
+boundary, and no argument of a unit that crosses none, as `agents/framer.md`
+*A frame states the plan and leaves the code to the build* states; each
+kind of input the unit handles and each place in the tree it applies,
+listed by the method of contract rule 12 that builds the list from what
+produces the defect; an acceptance row; and a
 `## Removes` row, or why nothing goes, as `agents/framer.md` *A mark is not
 the answer to a blocked step* asks. A row
 of *Alternatives considered* weighs the unit against not building it,

@@ -39,6 +39,38 @@ def test_the_broad_gate_section_cites_the_owner_of_its_timing():
     )
 
 
+def test_the_new_word_cites_the_owner_of_when_the_gate_runs_again():
+    """#1702, design *Scope* item 41, on round 4. The bullet on the word
+    `new` sent the work back to the implement and review loop and had the
+    broad gate run again afterwards, naming no run on the real path and no
+    section that orders the steps between the repair's round and the gate.
+    The bullet keeps the loop and cites that section for when the gate runs
+    again. Whether the bullet states an order of its own is the proofer's
+    to read."""
+    body = section(read("skills", "verify", "orchestration.md"), "## The broad gate")
+    found = [
+        bullet
+        for bullet in (" ".join(b.split()) for b in body.split("\n- "))
+        if bullet.startswith("**`new`**")
+    ]
+    assert len(found) == 1, f"the broad gate section holds {len(found)} `new` bullets"
+    bullet = found[0]
+    # Where the bullet sends the work this word names.
+    assert "implement and review loop" in bullet, (
+        "the bullet on `new` no longer sends the work back to the loop"
+    )
+    # The section that owns when the gate runs again after that repair, in
+    # place of an order of the bullet's own.
+    assert f"`{'/'.join(SPAWN_FILE)}` *{SPAWN_SECTION}*" in bullet, (
+        "the bullet on `new` no longer cites the owner of when the gate runs again"
+    )
+    # The order the bullet gave of its own, which went from the loop to the
+    # gate with no run between them.
+    assert "the broad gate runs again afterwards" not in bullet, (
+        "the bullet on `new` still orders the gate after the loop itself"
+    )
+
+
 def test_the_crafter_puts_both_answers_in_the_hand_back():
     """What stayed with the implementer when contract rule 2 and contract
     rule 3 moved: the crafter's definition cites both rules its hand-back

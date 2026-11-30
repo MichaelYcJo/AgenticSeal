@@ -16,8 +16,12 @@ its first step; usable directly.
 
 **If you are orchestrating a work item rather than building it, read
 `skills/implement/orchestration.md` before the first edit**; the crafter
-never opens it, and everything below is the crafter's and the
-orchestrator's alike.
+opens neither that file nor `skills/code-review/orchestration.md`, and
+everything below is the crafter's and the orchestrator's alike. Where a
+sentence of this file, of `skills/implement/fix-pass.md` or of
+`agents/crafter.md` cites a section of either of those two files, the
+citation says where an act of the orchestrator's is stated, and the
+crafter takes what it does from the sentence that cites it.
 
 ## The language the records are written in
 
@@ -320,14 +324,18 @@ item is required*.
 `questions.md` is not on that ladder: it starts with the batch collected
 before the first edit (`skills/implement/orchestration.md` *Orchestrator:
 what needs a person is asked in one batch, before the first edit*) and
-gains a row whenever a decision only a human can make appears later, at any
-size. A late one still gets written — the
-batch is what keeps it from being the only way they arrive. A question is a
-row there and never a sentence of `frame/design.md`, because an unanswered question
-in prose reads as decided.
+gains a row whenever an open question appears later, at any size. A late
+one still gets written — the batch is what keeps it from being the only way
+they arrive. The file's *Holds* cell in the table below says what stands
+open in a row. A question is a row there and never a sentence of
+`frame/design.md`, because an unanswered question in prose reads as decided.
 
 **A row's `Who can answer` cell takes one of three values.** **a person**:
-what the product should be, or a value somebody has to be accountable for.
+what the product should be, a value somebody has to be accountable for, a
+run on the real path that needs a platform no machine of the run has
+(`skills/implement/orchestration.md` *Orchestrator: the order inside a
+ticket*), or an act that leaves the machine, which the run leaves for the
+person (`docs/running/the-run.md` *The run*).
 Where the work item's `Automation` row does not read `no`, such a row does
 not block the build: the run builds on the row's default, and the work
 item's `pr.md` quotes the row for the person to overturn, at the top of the
@@ -351,9 +359,9 @@ without a registry — take it from `date +%s` when creating the directory.
 | `routing.md` | `templates/records/sdd-routing.md` | the session that spawns the work, from the batch it asked — never a subagent, which has no way to put the question to anybody | the routing answer | before the first edit, and so before a framer is spawned |
 | `frame/design.md` | `templates/records/sdd-design.md` | the framer | WHAT — scope, mandatory user scenarios & acceptance, grounding clauses, the rule changes the settle writes into the policy root (`## Rule changes`), and the framer's mark at its foot, with a `Reframed` line under it for each time the review chain sent the work item back (`docs/running/the-run.md` *The run* owns that rule and spells the line) | before implementing |
 | `frame/plan.md` | `templates/records/sdd-plan.md` | the framer; the orchestrator adds the rows of `## Judgments of the run` | HOW — phases as vertical slices, alternatives with failure scenarios; this is the Design Gate's artifact, approved by the spawn that builds it. Its last section holds the orchestrator's judgments of the run, each with its grounds and the document it stands on, which `agentic settle`'s dry run reads | before implementing (gated work); a judgment's row when it is made |
-| `frame/questions.md` | `templates/records/sdd-questions.md` | the framer opens the rows; each row's `Who can answer` cell names who closes it | decisions only a human can make — extracted so nothing ships on a silent assumption | one batch before the first edit, then as they arise |
+| `frame/questions.md` | `templates/records/sdd-questions.md` | the framer opens the rows of the frame, and the orchestrator adds the rows the run writes, for a question it went on by default and for an act it left for the person (`docs/running/the-run.md` *The run*); each row's `Who can answer` cell names who closes it | the open questions, each with who answers it and its default. What stands open in a row is a question the tree and a probe could not settle, or what waits for a person to do: a run on the real path or an act that leaves the machine, as the value `a person` above names them. The file holds them so nothing ships on a silent assumption | one batch before the first edit, then as they arise |
 | `frame/keep-<N>.txt`, and `frame/keep-<N>-paths.txt` where a path holds the old spelling | no template: `skills/verify/SKILL.md` *An absence claim is only as good as the search behind it* gives the form | the framer; the builder keeps it in step with the kinds the design keeps, as that section states | the lines, and the paths, the search of phase `<N>` prints at that phase's close | before implementing, for each phase whose search keeps a line |
-| `gaps.md` | `templates/records/sdd-gaps.md` | the builder | the closing memo — what went out unproved and who answers it, and what was within reach and not taken (below) | written from its template when the first phase closes; every later phase and fix pass adds to it |
+| `gaps.md` | `templates/records/sdd-gaps.md` | the builder; the orchestrator closes the row of each run on the real path it takes, as `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* states | the closing memo — what went out unproved and who answers it, and what was within reach and not taken (below) | written from its template when the first phase closes; every later phase and fix pass adds to it |
 | `trail/phases/phase-N.md` | `templates/records/sdd-phase.md` | the builder | what building this phase found, each departure from the frame among it — never what the work removes, which the frame names as `docs/running/the-agent-set.md` *What each party writes, and when* says, and never the commit or what the phase was asked, which `plan.md`'s Status and Delivers cells own | written when the phase closes |
 | `pr.md` | no template: `skills/code-review/orchestration.md` *Orchestrator: the pull request opens once the work item is cleared* gives its shape | the orchestrator, where the work runs through the review chain | the pull request body's first part, after `pr.<lang>.md` where `config.json`'s two language keys differ, which `agentic pr-body` writes above the records' copy. What `pr.md` and `pr.<lang>.md` hold is stated in `skills/code-review/orchestration.md` *Orchestrator: the pull request opens once the work item is cleared* | once the build's last phase has closed, before the first round, with its `pr.<lang>.md` where the keys differ |
 

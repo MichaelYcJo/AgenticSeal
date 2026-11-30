@@ -132,6 +132,23 @@ def test_the_spec_template_carries_the_rule_changes_section_above_removes():
     )
 
 
+def test_the_spec_template_leaves_the_codes_coordinates_to_the_build():
+    """#1702, design *Scope* items 2 and 4. A framer fills the template's
+    placeholders, and one that asks for the code's coordinates asks for what
+    the build decides. *Data & interfaces* keeps its heading and holds the
+    formats that cross a boundary. What each placeholder asks is the
+    proofer's to read."""
+    raw = read(SPEC_TEMPLATE)
+    # The heading `skills/implement/fix-pass.md` and the fold read a unit's
+    # name under, which earlier designs carry too.
+    assert "\n## Data & interfaces\n" in raw
+    # The two requests the template made, a unit of code by its coordinates
+    # and a line number, which `agents/framer.md` *A frame states the plan
+    # and leaves the code to the build* leaves to the build.
+    for request in ("the code's coordinates", "file:line"):
+        assert request not in raw, f"the design template still asks for {request!r}"
+
+
 def test_the_framer_is_told_it_writes_the_removes_section():
     """S8 of #835. The framer's writes name the section, because a frame
     that does not know it owes one ships without it. What its report says of
@@ -166,6 +183,26 @@ def test_crafter_is_told_to_write_the_phase_record():
 
 
 # --- phase 2: the skill carries the file-set row and the copy instruction ---
+
+
+def test_the_file_set_names_the_orchestrator_beside_the_builder_for_the_closing_memo():
+    """#1702, design *Scope* item 22, round 1's finding 2. The record of a
+    run on the real path the orchestrator takes is the promise's row of
+    `gaps.md`, which the builder writes and the orchestrator closes, so the
+    file set names both. What the orchestrator writes there is the
+    proofer's to read."""
+    rows = [
+        line
+        for line in read(IMPLEMENT_SKILL).splitlines()
+        if line.startswith("| `gaps.md` |")
+    ]
+    assert len(rows) == 1, rows
+    cells = [c.strip() for c in rows[0].strip().strip("|").split("|")]
+    # The *Written by* cell, the third of the row, and the two parties in it.
+    for party in ("the builder", "the orchestrator"):
+        assert party in cells[2], (
+            f"the `gaps.md` row's *Written by* cell names no {party}"
+        )
 
 
 def test_skill_file_set_table_carries_the_phase_row():

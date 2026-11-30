@@ -47,13 +47,33 @@ lifetimes* states (contract rule 11).
    issue at the spawn* below). Once the build's last phase has closed, the
    orchestrator writes and commits the work item's `pr.md`, the pull request body's
    first part, with its `pr.<lang>.md` where the two language keys differ,
-   before the first round. The proofer's rounds follow, then
-   `agentic gate --preflight` and `agentic gate --record`, both run by the
-   orchestrator, then `agentic pr-body`, which the orchestrator runs to write
-   the pull request body from `pr.md` and the records, then the inspector,
-   and then the pull request opens
-   (`skills/code-review/orchestration.md` *Orchestrator: the pull request
-   opens once the work item is cleared* owns when). Once the pull request is open,
+   before the first round. The proofer's rounds follow. Once the last round
+   leaves no finding open, or once `pr.md` is committed where `routing.md`
+   answers `Review` with `straight to the PR` and no round runs, the
+   orchestrator takes its runs on the real path: each run a phase's
+   *Verified by* cell gives it, as `agents/framer.md` *A phase is verified
+   by its suites, and each promise by a run on the real path* states, and
+   each run a phase or a fix pass handed back `unverified`. A fix that a
+   failing run causes is read by a round like any other fix, and the run
+   is taken again once that round leaves no finding open. Where no round
+   runs, that fix is the build's, and no round is owed to read it unless
+   the route is raised as *Orchestrator: how the work is routed* below
+   states; the run is taken again after the fix and before the preflight.
+   Then come `agentic gate --preflight` and `agentic gate --record`, both
+   run by the orchestrator, then
+   `agentic pr-body`, which the orchestrator runs to write the pull request
+   body from `pr.md` and the records, then the inspector, and then the pull
+   request opens (`skills/code-review/orchestration.md` *Orchestrator: the
+   pull request opens once the work item is cleared* owns when). The record
+   of each run the orchestrator takes is the promise's row of `gaps.md`
+   `## Not verified`, which the builder writes and the orchestrator closes
+   in the form `skills/implement/SKILL.md` *4. The closing memo — only what
+   the diff cannot show* gives, naming the command it ran and the commit it
+   ran at; until the row is closed, a claim of the promise stays
+   `unverified`. A run that needs a platform the orchestrator's machine
+   lacks too is a person's: the frame holds it as a row of
+   `frame/questions.md` that a person answers, and its `gaps.md` row names
+   that person. Once the pull request is open,
    the orchestrator removes the work item's scratch directory,
    `<scratchpad>/<work-item-id>/`, in one `rm -rf` whose path is written
    out in full, with no variable in it, and removes nothing else of the
@@ -207,7 +227,9 @@ records the home in a comment on the issue of the work item in progress.
 of the build where it builds itself, and settles what it finds with the
 framer in one exchange.** It looks for where the frame is weaker than the
 issue asks, departs from the issue's direction, or would grow the review
-load. Each
+load, and for a fact the frame states in two places or a sentence of code
+detail, each as `agents/framer.md` *A frame states the plan and leaves the
+code to the build* defines it. Each
 reading goes to the framer in one message, as a proposal with its grounds
 and coordinates and never as an instruction. The framer answers each with
 agree, agree with a change, or reject with grounds, folds what it agreed
@@ -282,9 +304,11 @@ Two things sharpen the list:
   the request, it checks the line against the tree again at that start. For
   `direct`, the answer goes in the body of the commit that carries the
   change. What survives that is the batch.
-- **Assume, in writing, whatever would not change what you build.** State the
-  assumption in `questions.md` and continue. Only where different answers mean
-  different code does the work actually have to wait.
+- **A question whose answers would not change what gets built is not a
+  question for the batch.** It is the build's, as `agents/framer.md`
+  *Order of work* step 7 states, and the batch neither asks it nor writes
+  it into `questions.md`. Only where different answers change what gets
+  built does the work actually have to wait.
 
 Something a session cannot do for itself belongs on the same list — widening
 its own permissions, for one, which the harness blocks by design. Better
