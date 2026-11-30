@@ -12,7 +12,7 @@ The tree as read at `<commit>`.
 
 ## Scope
 
-<what is in, and what is out with why; the results a person or another program sees, each as a statement a test can hold. A sentence stays where another person or program breaks when what it states changes, and each fact stands in one place, as `agents/framer.md` *A frame states the plan and leaves the code to the build* states; the names and arguments of functions, internal constants, timers and the full text of messages are the build's>
+<what is in, and what is out with why; what a person or another program sees once the work is built, stated so a test can hold it. A sentence stays where another person or program breaks when what it states changes, and each fact stands in one place, as `agents/framer.md` *A frame states the plan and leaves the code to the build* states; the names and arguments of functions, internal constants, timers and the full text of messages are the build's>
 
 ## User scenarios & acceptance *(mandatory)*
 

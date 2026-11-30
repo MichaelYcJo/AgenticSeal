@@ -54,8 +54,9 @@ the finding and holds the unit's name or path; in *Data & interfaces*, the
 format another person or program reads, only where the unit crosses a
 boundary, and no argument of a unit that crosses none, as `agents/framer.md`
 *A frame states the plan and leaves the code to the build* states; each
-kind of input the unit handles and each place in the tree it applies, listed by the method of contract rule 12 that
-builds the list from what produces the defect; an acceptance row; and a
+kind of input the unit handles and each place in the tree it applies,
+listed by the method of contract rule 12 that builds the list from what
+produces the defect; an acceptance row; and a
 `## Removes` row, or why nothing goes, as `agents/framer.md` *A mark is not
 the answer to a blocked step* asks. A row
 of *Alternatives considered* weighs the unit against not building it,
