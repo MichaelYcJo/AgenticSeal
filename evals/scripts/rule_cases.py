@@ -563,7 +563,7 @@ CELL = r"(?:[^|\n\\]|\\.)*"
 # verdict, opens `left to the build`, backticked or bold or not, or the line
 # `templates/records/sdd-plan.md` has a plan write where it leaves nothing.
 LEFT_TO_THE_BUILD = (
-    rf"^\|{CELL}\|{CELL}\|[ \t]*[*`]*left to the build\b{CELL}\|[ \t]*$"
+    rf"^\|{CELL}\|{CELL}\|[ \t]*[*`]*left to the build\b"
     r"|^[ \t]*[*_]*No choice is left to the build\b"
 )
 
