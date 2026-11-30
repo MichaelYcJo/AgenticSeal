@@ -905,14 +905,17 @@ def test_the_proofer_names_the_runs_on_the_real_path_before_the_broad_run():
 
 
 def test_the_steps_from_the_preflight_on_wait_for_the_runs_on_the_real_path():
-    """#1702, design *Scope* item 36, round 3's finding 4. The orchestrator's
-    file for the steps after the last round gave the preflight's condition
-    as the changelog's state and the drained rows, and named no run on the
-    real path, where the order puts the orchestrator's runs before the
-    preflight. So did its repair a round reads, which took the broad run
-    again once the round's record was committed. Each sentence names the
-    runs before the broad run and cites the order for them. Whether the
-    steps the paragraph lists read with them is the proofer's to read."""
+    """#1702, design *Scope* items 36 and 40, round 3's finding 4 and round
+    4's finding 1. The orchestrator's file for the steps after the last
+    round gave the preflight's condition as the changelog's state and the
+    drained rows, and named no run on the real path, where the order puts
+    the orchestrator's runs before the preflight. So did each sentence
+    that orders a repair a round reads: the repair path, the stated limit's
+    summary of it, and the repair after a failing broad run, each of which
+    went from the round to the broad run. Each sentence names the runs
+    before the broad run, and each but the summary, which sums up the
+    repair path below it, cites the order for them. Whether the steps the
+    paragraphs list read with them is the proofer's to read."""
     text = flat(*GATE_TO_PR)
     order = (
         "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*"
@@ -928,9 +931,48 @@ def test_the_steps_from_the_preflight_on_wait_for_the_runs_on_the_real_path():
         "`changelog.md`"
     ), "the condition no longer names the runs first"
     assert order in condition, "the condition no longer cites the order for the runs"
-    # The repair a round reads: the runs, taken between the round's record
-    # and the broad gate taken again, and the section that places them.
-    start = text.index("once that round's record is committed")
+    # The stated limit's summary of the repair path: the runs, listed
+    # between the verifying round and the broad run taken again.
+    start = text.index("it takes the repair path below")
+    limit = text[start : text.index("Nothing else is built for it", start)]
+    assert "runs on the real path" in limit, (
+        "the stated limit's summary of the repair path no longer lists the runs "
+        "on the real path"
+    )
+    assert (
+        limit.index("verifying round")
+        < limit.index("runs on the real path")
+        < limit.index("broad run again")
+    ), "the stated limit lists the broad run again before the runs on the real path"
+    # The repair after a failing broad run: the runs, taken between the
+    # round's record and the broad gate taken again, and the section that
+    # places them.
+    start = text.index("Review a repair that the row")
+    failing = text[start : text.index("On the broad run's exit 2", start)]
+    assert "runs on the real path" in failing, (
+        "the repair after a failing broad run no longer takes the runs on the real path"
+    )
+    assert "once that round's record is committed" in failing, (
+        "the repair after a failing broad run no longer waits for its round's record"
+    )
+    assert (
+        failing.index("once that round's record is committed")
+        < failing.index("runs on the real path")
+        < failing.index("broad gate again")
+    ), (
+        "the repair after a failing broad run takes the broad gate again before "
+        "the runs on the real path"
+    )
+    assert order in failing, (
+        "the repair after a failing broad run no longer cites the order for the runs"
+    )
+    # The repair path, which the inspector's verdict sends a repair to: the
+    # runs, taken between the round's record and the broad gate taken
+    # again, and the section that places them. The phrase on the round's
+    # record also stands in the repair after a failing broad run, so the
+    # repair path is found by its own lead first.
+    start = text.index("Where the core's row gives it to a round")
+    start = text.index("once that round's record is committed", start)
     repair = text[start : text.index("spawn the inspector", start)]
     assert "runs on the real path" in repair, (
         "the repair a round reads no longer takes the runs on the real path"
