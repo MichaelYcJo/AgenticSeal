@@ -154,9 +154,11 @@ a run that may stop to ask, which writes that file's `Automation` row as
 `no`. Where the repository or the framer does not answer a question, the
 session builds on the question's default, writes the default into the work
 item's `frame/questions.md`, and the pull request body names it for you to
-overturn. An act that leaves your machine, such as a deployment or a push
-to a branch other than the work item's own, is prepared and left for you
-the same way, and the run goes on to its pull request. Whatever you say
+overturn, or, where you asked for the branch back, the work item's `pr.md`
+on that branch does. An act that leaves your machine, such as a deployment
+or a push to a branch other than the work item's own, is prepared and left
+for you the same way, and the run goes on to its pull request, or to the
+branch it hands back. Whatever you say
 during the run is taken up then, not saved for the pull request.
 
 Then the parties work in turn. The framer reads the repository and writes

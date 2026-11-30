@@ -66,7 +66,7 @@ such acts. The orchestrator prepares the act and leaves it for the person
 as one row of the work item's `frame/questions.md`: its `Who can answer`
 cell reads `a person`, its `Question` cell names the act, and its `Default
 until answered` cell says what the run prepared and that the run did not
-take the act. The run then goes on to its pull request, and `pr.md` quotes
+take the act. The run then goes on to its destination, and `pr.md` quotes
 the row as it quotes a default. On a run whose `Automation` row reads
 `no`, the orchestrator may put the act to the person and take it on their
 answer. Making and editing on the machine go on without asking: a scratch
