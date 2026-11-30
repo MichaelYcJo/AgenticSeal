@@ -848,9 +848,10 @@ def test_the_order_places_the_runs_on_the_real_path_where_no_round_runs():
     work item routed `straight to the PR`, which has no round, found no
     place for them, and its orchestrator went from the build to the
     preflight. The sentence places the runs for such an item too, once
-    `pr.md` is committed and before the preflight, and says who reads a fix
-    a failing run causes there. Whether the place agrees with the routing
-    section's raise is the proofer's to read."""
+    `pr.md` is committed and before the preflight, and says that a fix a
+    failing run causes there is the build's unless the route is raised.
+    Whether the place agrees with the routing section's raise is the
+    proofer's to read."""
     order = the_order()
     rounds = order.index("The proofer's rounds follow")
     # The route that runs no round, named before the citation the runs are
