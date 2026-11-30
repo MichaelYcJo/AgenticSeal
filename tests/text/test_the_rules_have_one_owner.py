@@ -785,6 +785,23 @@ def test_a_decision_after_the_frame_is_folded_into_it():
     assert not missing, f"the order no longer names {missing}"
 
 
+def test_the_orchestrator_takes_the_runs_left_to_it_before_the_inspector():
+    """#1702, design *Scope* item 16. A run on the real path that spawns an
+    agent or needs a platform the build lacks is the orchestrator's, after
+    the build and before the inspector, and a rule it follows stands in the
+    section that orders its acts. Whether the sentence orders the run before
+    the spawn is the proofer's to read."""
+    order = the_order()
+    # The citation of the framer's paragraph, which the orchestrator resolves
+    # for which runs a *Verified by* cell gives it.
+    assert REAL_PATH in order, (
+        "the order no longer sends the orchestrator to the runs on the real "
+        "path a phase's cell gives it"
+    )
+    # The label a claim of the run's promise keeps until the run is taken.
+    assert "`unverified`" in order, "the order no longer labels an untaken run"
+
+
 def test_the_framer_folds_a_decision_it_is_sent():
     """#1442, Scope item 5. The framer is resumed or spawned again with the
     decisions made after its frame was committed. The rule cites the

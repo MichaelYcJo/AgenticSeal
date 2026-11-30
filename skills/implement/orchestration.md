@@ -53,7 +53,12 @@ lifetimes* states (contract rule 11).
    the pull request body from `pr.md` and the records, then the inspector,
    and then the pull request opens
    (`skills/code-review/orchestration.md` *Orchestrator: the pull request
-   opens once the work item is cleared* owns when). Once the pull request is open,
+   opens once the work item is cleared* owns when). The orchestrator spawns
+   the inspector only once it has taken, after the build's last phase has
+   handed back, each run on the real path a phase's *Verified by* cell
+   gives it, as `agents/framer.md` *A phase is verified by its suites, and
+   each promise by a run on the real path* states; until it has, a claim
+   of that run's promise stays `unverified`. Once the pull request is open,
    the orchestrator removes the work item's scratch directory,
    `<scratchpad>/<work-item-id>/`, in one `rm -rf` whose path is written
    out in full, with no variable in it, and removes nothing else of the
