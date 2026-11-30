@@ -14,8 +14,8 @@ run ends in an inspection bound to a commit.
 agentic is a Claude Code plugin. You hand the session an issue, and at
 the start it asks you how the work should be routed. Answer
 `agentic`, the answer it marks, and the session decides for each item which
-agents it needs and whether the run may stop to ask you. Where an item needs
-them all, agents frame the change, build it, review it and inspect it. Unless
+agents it needs. Where an item needs them all, agents frame the change,
+build it, review it and inspect it. Unless
 the session made the change itself, as under `direct`, or you asked for the
 branch back, the run ends at a pull request whose records carry an inspection: the
 last agent's written verdict that the work agrees with the issue and the
@@ -132,10 +132,9 @@ and even for a typo fix, with the answer the session recommends marked.
 The question has four answers, and `agentic` is the one marked:
 
 - **agentic**: the session reads each item's issue and the repository, then
-  picks which agents run and whether the run may stop to ask you. A change
-  it judges small enough, such as a two-line fix that touches no gate or
-  hook, it makes itself as under `direct`. It writes down why it chose each
-  route.
+  picks which agents run. A change it judges small enough, such as a
+  two-line fix that touches no gate or hook, it makes itself as under
+  `direct`. It writes down why it chose each route.
 - **complete**: every party runs, and the run asks you nothing after this
   question. The top of the pull request names what the run decided for
   you and each act it left for you to take.

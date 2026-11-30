@@ -331,7 +331,8 @@ of the batch is worded, and what the batch does about the two keys.
 answered and the optional rows as placeholders. An absent `Automation` row
 means nobody was asked, so `no` is never written where the question was not
 put; under `agentic` the person's answer puts it to the orchestrator, which
-writes `yes` or `no` (*Under agentic*). The grounds of both are
+writes `yes` (*Under agentic*), and `no` is written only where the person
+left box 1 of the routing question unchecked under `manual`. The grounds of both are
 `docs/running/the-review-and-parity-arms.md` *The declaration, and where
 the check went*.
 
@@ -483,9 +484,11 @@ comes when the person looks at the result, and a decision sent through a
 record, a fold, a build and a round turns one line of copy into several
 round trips. Such work takes `direct` where a wrong result is redone in a
 minute, and the person's look is the step that ends it. Where the item
-needs a work item because it also changes behaviour or data, its rows put
-the person's look in the middle, `Automation` `no`, and leave the taste to
-that look and not to a round. A change that is small, specified and held by
+needs a work item because it also changes behaviour or data, the run takes
+the taste on a default written as one row of `frame/questions.md`, and the
+person's look at the pull request decides it, not a round. A person who
+wants that look in the middle of the run leaves box 1 of the routing
+question unchecked under `manual`. A change that is small, specified and held by
 a test needs no reader of its diff beside the inspector, and takes
 `straight to the PR`.
 
@@ -500,10 +503,13 @@ the answer writes* above:
 - **Review**: `through the review chain` where a reader independent of the
   build is worth its rounds; `straight to the PR` where the inspector's single
   reading of the diff against the issue is enough.
-- **Automation**: `yes` where every question the orchestrator foresees has
-  a default the tree or the framer can give; `no` where the item reaches
-  outside the repository, or waits on a decision only a person can make
-  that the build has to reveal first.
+- **Automation**: `yes` for every item. A person who wants a run that may
+  stop to ask says so at the outset, by leaving box 1 of
+  `skills/implement/routing-question.md` *Question 2, the boxes* unchecked
+  under `manual`; the orchestrator choosing such a run for them would be the
+  AI deciding to ask the person first (#1675). A question the run meets
+  goes on its default, and an act that leaves the machine is left for the
+  person, as `docs/running/the-run.md` *The run* states.
 - **Destination**: `open the pull request`, as under `complete`, unless the
   issue or the person's words in the batch ask for the branch back.
 
