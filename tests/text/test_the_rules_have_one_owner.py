@@ -1393,7 +1393,9 @@ def test_the_builder_reads_the_frames_silence_by_one_rule():
     assert not missing, f"the builder's reading of the frame no longer says {missing}"
     # The clause that kept a *no* from the framer, which a handover the
     # build cannot keep now reaches through the orchestrator.
-    assert "never sends it back to the framer" not in rule, rule
+    assert "never sends it back to the framer" not in rule, (
+        "the builder's reading of the frame still keeps a *no* from the framer"
+    )
 
 
 def test_a_gap_and_a_handover_the_build_could_not_keep_reach_the_framer():
