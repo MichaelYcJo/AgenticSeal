@@ -42,7 +42,7 @@ Decisions, each with its grounds:
   1. `gh pr view <N>`'s `state`, `baseRefName`, `headRefName` and `headRefOid`: the pull request is open.
   2. `gh repo view`'s `defaultBranchRef`: the base is not the default branch (D1).
   3. The checkout's HEAD is `headRefOid`, so every later read answers for the commit the merge is pinned to.
-  4. The records root is shared. At a local root the inspection arm reads no work item (F7), so G14's second condition cannot hold.
+  4. The records root is shared. At a local root the inspection arm reads no work item (F7), so G14's second condition cannot hold. Read 5 is then not made, since git carries no declaration at a local root.
   5. `lib/routing.py#own_declarations` names one work item for the checkout, and that item's `routing.md` as HEAD holds it gives a `Branch` that is `headRefName` and a `Merge` row that reads `the orchestrator` (D2). A row only the working tree holds grants nothing, since no party read it.
   6. `chain_check.py#inspection` names no problem for that work item at HEAD (G14's second condition, G1).
   7. `pr_wait.py#wait(<N>, HEAD)` returns `PASSED` (G14's first condition, G7). The command takes pr-wait's reading and keeps no second reading of the checks.
