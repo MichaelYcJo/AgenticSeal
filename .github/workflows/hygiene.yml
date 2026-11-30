@@ -71,10 +71,11 @@ jobs:
       - name: a change to what ships must move the version
         shell: bash
         run: |
-          # Work accumulates on a release branch; the version moves once, in
-          # the release's first pull request into that branch, and reaches
-          # `main` when the branch merges. Asking every feature PR to bump it
-          # is what made one commit one release.
+          # Work accumulates on `release/next`; the version moves once, in
+          # the last pull request into it before the release pull request
+          # opens, and reaches `main` when the release pull request merges.
+          # Asking every feature PR to bump it is what made one commit one
+          # release.
           if [ "${{ github.base_ref }}" != "main" ]; then
             echo "base is ${{ github.base_ref }}, not a release PR — the version is checked when the release branch merges to main"; exit 0
           fi
@@ -109,7 +110,7 @@ jobs:
             # first-time contributor's, and the message named `plugin.json` —
             # the one file a contribution must not touch. Pinned in
             # `tests/behaviour/test_the_release_check_watches_what_ships.py`.
-            echo "::error::this PR changes what ships and leaves plugin.json at $old. If this is the release pull request, move the version — an update keyed to it reaches nobody. If this is a contribution, the base branch is the cause and not the version: a pull request into main is a release here, and contributions go to the open release/vX.Y.Z branch instead. Change the base rather than plugin.json — see CONTRIBUTING.md, 'Opening a pull request'."
+            echo "::error::this PR changes what ships and leaves plugin.json at $old. If this is the release pull request, move the version in a pull request into release/next — an update keyed to it reaches nobody. If this is a contribution, the base branch is the cause and not the version: a pull request into main is a release here, and contributions go to release/next instead. Change the base rather than plugin.json — see CONTRIBUTING.md, 'Opening a pull request'."
             exit 1
           fi
 
@@ -120,46 +121,42 @@ jobs:
           python3 skills/code-review/scripts/chain_check.py \
             --baseline "origin/${{ github.base_ref }}"
 
-      # `docs/flow.md` used to ask *is everything in* as a checklist bullet a
-      # person ticked, and #351 deleted the file. Nothing replaced it, and
-      # nothing had ever checked it: `docs/releasing/issues-and-milestones.md` says a
-      # milestone answers *what is in 1.2.3*, and until this step a wrong one
-      # cost a person a wrong answer and cost no automation anything.
+      # A release takes its number when it is cut, from what merged (#1671).
+      # The script reads `plugin.json` at the base and at the head, reads the
+      # number from the release's own commit subjects, a `feat:` among them
+      # making the next minor and its absence the next patch, and refuses a
+      # head that moves the version to another number. A major is the
+      # owner's word and is printed as not read. It reads no milestone and
+      # no head branch name.
       #
-      # It refuses on `M \ D` — the milestone claims an open issue this
-      # release branch does not carry — computed from the branch's own
-      # commits rather than from the labels the signal wrote. Computing it
-      # from the labels would give the same answer by transitivity and blame
-      # the wrong party: a release blocked because a label write failed is
-      # repaired by a person adding a label by hand, which is the act #359
-      # exists to remove.
+      # It also refuses a `merged: next` label on an issue the release does
+      # not carry, `L \ D`, computed from the release's own commits rather
+      # than from the labels the signal wrote, and reports `D \ L`: a release
+      # blocked because a label write failed would be repaired by a person
+      # adding a label by hand, which is the act #359 exists to remove.
       #
-      # Release only, like the version step. The head must ALSO be a
-      # `release/v*` branch, and that half is the script's rather than this
-      # guard's: `docs/releasing/branch-and-release.md` lists a hotfix branch as the
-      # other thing that reaches `main`, a hotfix carries no release
-      # milestone, and what the script does about a shape it cannot judge is
-      # a case (S7) where a shell condition would be untestable.
+      # Release only, like the version step: a feature pull request moves no
+      # version.
       #
       # This is the first step in this file to use `gh`, which is why the job
       # gained the `permissions:` block above.
-      - name: the milestone this release claims is the work it carries, and a patch carries no feat
+      - name: "the version a release moves to is the number its subjects read, and every issue labelled merged: next is one it carries"
         env:
           GH_TOKEN: ${{ github.token }}
-          HEAD_BRANCH: ${{ github.head_ref }}
           # The checkout above has no `ref:`, so on a `pull_request` event
           # this job holds the MERGE ref — the head already merged into the
           # base. `git merge-base origin/main HEAD` then answers the base tip
           # instead of the fork point, and the range the script documents
           # collapses to the one `questions.md` Q8 rejected. Naming the head
-          # commit is what keeps the fork point real (#359, round 1).
+          # commit is what keeps the fork point real (#359, round 1), and the
+          # head's `plugin.json` is read at it.
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           BASE: origin/${{ github.base_ref }}
           REPO: ${{ github.repository }}
         shell: bash
         run: |
           if [ "${{ github.base_ref }}" != "main" ]; then
-            echo "base is ${{ github.base_ref }} — the milestone is judged when the release reaches main"; exit 0
+            echo "base is ${{ github.base_ref }} — the number is read when the release reaches main"; exit 0
           fi
           python3 .github/scripts/release_completeness_check.py
 
