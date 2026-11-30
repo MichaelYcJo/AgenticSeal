@@ -7,7 +7,8 @@
 | Planning | framer |
 | Implementation | crafter |
 | Automation | yes |
-| Branch | fix/1702-a-frame-turns-into-a-guide-to-the-code |
+| Merge | the orchestrator |
+| Branch | feat/1702-a-frame-turns-into-a-guide-to-the-code |
 
 Answered 2026-11-30 by the orchestrator, before the first edit.
 
@@ -20,5 +21,7 @@ The owner answered question 1 of `skills/implement/routing-question.md` with `ag
 - **Review, through the review chain:** the change rewrites text every framer, inspector and orchestrator acts on, and a defect in it shows as frames a later run misreads, not as a failing suite.
 - **Automation, yes:** under `agentic` the orchestrator writes `yes` for every item, as `skills/implement/orchestration.md` *Under agentic* states.
 - **Destination, open the pull request:** nothing in the issue or the owner's words asks for the branch back.
+- **Merge, the orchestrator:** the owner delegated the merge into the release branch for this milestone's run on 2026-11-30, in the batch before the first edit. The row was written after the build, before the first round, so that `agentic pr-merge` reads it once #1682's command has reached the release branch; `frame/plan.md` *Judgments of the run* of #1682's work item holds why.
+- **Branch:** renamed from `fix/` to `feat/` before its first push, when the title's prefix became `feat:` (`frame/plan.md` *Judgments of the run*).
 
 The base is the release branch. The owner chose that this work item merges after #1672's and #1682's, and delegated the merge into the release branch to the orchestrator under the three conditions #1682's body states.

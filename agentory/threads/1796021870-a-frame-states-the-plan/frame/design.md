@@ -54,7 +54,7 @@ The second fold of 2026-11-30 read the tree at `76e9f9a2e`.
 
 In:
 
-Items 1 to 8 are phase 1's and items 9 to 15 are phase 2's. Item 10 says what phase 2 does with each paragraph phase 1 wrote into `agents/framer.md`.
+Items 1 to 8 are phase 1's and items 9 to 16 are phase 2's. Item 10 says what phase 2 does with each paragraph phase 1 wrote into `agents/framer.md`.
 
 1. `agents/framer.md` is the guide's home, under the name *A frame states the plan and leaves the code to the build*. The guide holds the two columns of the issue's table, the question that decides a sentence (whether another person or program breaks when it changes), and the one-place rule: a fact stands once across `frame/design.md`, `frame/plan.md` and `frame/questions.md`, and every other place cites it by heading or item number.
 2. `templates/records/sdd-design.md`: each section's placeholder says what that section holds in the guide's terms, so a session that frames from the template alone (F6) meets the guide section by section. *Data & interfaces* keeps its heading and holds the formats that cross a boundary; a work that has none writes one line saying so. The headings, the two table headers, the empty `## Rule changes`, the `## Removes` table and the mark stay as they read.
