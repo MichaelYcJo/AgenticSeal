@@ -131,6 +131,10 @@ REAL_PATH = (
     "`agents/framer.md` *A phase is verified by its suites, and each promise "
     "by a run on the real path*"
 )
+# The bold sentence that opens that paragraph.
+REAL_PATH_LEAD = (
+    "**A phase is verified by its suites, and each promise by a run on the real path.**"
+)
 
 
 # rule -> (owner, the facts the owner states, {link carrier: the citation it
@@ -785,21 +789,57 @@ def test_a_decision_after_the_frame_is_folded_into_it():
     assert not missing, f"the order no longer names {missing}"
 
 
-def test_the_orchestrator_takes_the_runs_left_to_it_before_the_inspector():
-    """#1702, design *Scope* item 16. A run on the real path that spawns an
-    agent or needs a platform the build lacks is the orchestrator's, after
-    the build and before the inspector, and a rule it follows stands in the
-    section that orders its acts. Whether the sentence orders the run before
-    the spawn is the proofer's to read."""
+def test_the_orchestrator_takes_its_runs_on_the_real_path_after_the_rounds_and_before_the_broad_run():
+    """#1702, design *Scope* items 16 and 22, round 1's findings 1 and 2. The
+    run stood in a sentence beside the order of the acts, which left open
+    whether it came before the rounds a fix pass then made stale, and no
+    party took a run a crafter handed back `unverified`. The run stands in
+    the order, after the rounds and before the broad run, and its record is
+    the promise's row of the closing memo. Whether the sentences say who
+    writes and who closes the row is the proofer's to read."""
     order = the_order()
     # The citation of the framer's paragraph, which the orchestrator resolves
-    # for which runs a *Verified by* cell gives it.
+    # for which runs a *Verified by* cell gives it, placed after the rounds
+    # and before the first command of the broad run.
+    rounds = order.index("The proofer's rounds follow")
     assert REAL_PATH in order, (
         "the order no longer sends the orchestrator to the runs on the real "
         "path a phase's cell gives it"
     )
-    # The label a claim of the run's promise keeps until the run is taken.
-    assert "`unverified`" in order, "the order no longer labels an untaken run"
+    assert (
+        rounds < order.index(REAL_PATH) < order.index("`agentic gate --preflight`")
+    ), (
+        "the orchestrator's runs on the real path no longer stand between the "
+        "rounds and the broad run"
+    )
+    for fact in (
+        # The label of a run a phase or a fix pass hands back, which the
+        # orchestrator takes at the same place.
+        "handed back `unverified`",
+        # The file and heading of the row that records each run.
+        "`gaps.md` `## Not verified`",
+        # The section whose form the orchestrator closes the row in.
+        "`skills/implement/SKILL.md` *4. The closing memo — only what the diff "
+        "cannot show*",
+        # The file that holds a run no party's machine can take as a
+        # person's row.
+        "`frame/questions.md`",
+    ):
+        assert fact in order, f"the order no longer names {fact!r}"
+    # The sentence that stood beside the order, which design `## Removes`
+    # takes out.
+    assert "spawns the inspector only once" not in order, (
+        "the order still holds the run in a sentence beside it"
+    )
+    # Where the framer's paragraph sends the reader for when the
+    # orchestrator takes the run, in place of a timing of its own.
+    assert (
+        "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*"
+        in (framer_rule(REAL_PATH_LEAD))
+    ), "the framer's paragraph no longer cites the order for the orchestrator's run"
+    assert "after the build and before" not in flattened(
+        section(read(*PLAN_TEMPLATE), "## Phases")
+    ), "the plan template still times the orchestrator's run itself"
 
 
 def test_the_framer_folds_a_decision_it_is_sent():
@@ -836,8 +876,9 @@ def test_the_framer_folds_a_decision_it_is_sent():
         # The table whose row the framer reads with `plan.md`.
         "*Judgments of the run*",
         # The steps a framer spawned fresh for a fold does not repeat: #1702
-        # split the reading into what outranks the code and what the work
-        # meets, and moved the tree's reading to the step after them.
+        # split the reading into what every work item reads and what is read
+        # for a question the plan turns on, and moved the tree's reading to
+        # the step after them.
         "`agents/framer.md` *Order of work* steps 4 and 5",
     ):
         assert fact in rule, f"the framer's fold no longer says {fact!r}"
@@ -857,6 +898,127 @@ def test_the_framer_reads_the_guide_before_its_first_step():
     assert lead in flattened(section(read(*FRAMER), "## Job")), (
         "`agents/framer.md` does not state the guide in *Job*, above the steps"
     )
+
+
+def framer_step(n):
+    """Step N of `agents/framer.md` *Order of work*, flattened."""
+    order = section(read(*FRAMER), "## Order of work")
+    steps = re.split(r"\n(?=\d+\. )", order)
+    return flattened(next(step for step in steps if step.startswith(f"{n}. ")))
+
+
+def framer_rule(lead):
+    """The one paragraph of `agents/framer.md` opening with the bold LEAD,
+    flattened."""
+    found = [
+        p
+        for p in (flattened(p) for p in read(*FRAMER).split("\n\n"))
+        if p.startswith(lead)
+    ]
+    assert len(found) == 1, (
+        f"`agents/framer.md` holds {len(found)} paragraphs opening {lead!r}"
+    )
+    return found[0]
+
+
+def test_the_framer_reads_the_bounded_sources_for_every_work_item_and_the_rest_for_a_question():
+    """#1702, design *Scope* item 17, round 1's finding 11. A framer read
+    every source for every work item, and an order the issue set between
+    two work items fell outside the items the spawn named. Step 4 reads the
+    bounded sources that show a question the framer cannot know to ask,
+    each work item the issue orders this one against among them, and step 5
+    reads the rest for a question the plan turns on. Which source belongs to
+    which step is the proofer's to read."""
+    every, question = framer_step(4), framer_step(5)
+    for fact in (
+        # The paths the framer opens for every work item.
+        "`agentory/follow-up.md`",
+        "`<policy root>/README.md`",
+        "`agentory/parity.json`",
+        # The work items read beside those the spawn names.
+        "the issue orders this work against",
+    ):
+        assert fact in every, f"step 4 no longer names {fact!r}"
+    # The condition step 5's sources are read under.
+    assert "only for a question the plan turns on" in question, question
+    # The table of the way of working, read for every work item before the
+    # narrowing and for a question since.
+    assert "`### Process changes`" in question, question
+    assert "`### Process changes`" not in every, every
+    # The plan template's section on the same work items: the set it reads,
+    # and the step it cites for when two items meet.
+    overlap = flattened(section(read(*PLAN_TEMPLATE), "## Overlap with the release"))
+    for fact in (
+        "as the issue orders this work against them",
+        "`agents/framer.md` *Order of work* step 4",
+    ):
+        assert fact in overlap, f"*Overlap with the release* no longer says {fact!r}"
+
+
+def test_grounding_holds_only_what_the_plan_stands_on():
+    """#1702, design *Scope* item 18, round 1's finding 12. A measured
+    *Grounding* held a policy table and facts that no edge, decision or
+    order of its frame stood on. The reading's last step says what goes
+    into *Grounding* and where a source that gave nothing is named, and the
+    design template asks the same of a session framing from it alone.
+    Whether a row stands on the plan is the proofer's to read."""
+    tree = framer_step(6)
+    # The section the reading lands in, and the condition it lands under.
+    assert (
+        "into `## Grounding` only where a *Scope* edge, a decision or a "
+        "phase's order stands on it"
+    ) in tree, tree
+    # The step whose report line names a source that gave nothing.
+    assert "(step 10)" in tree, tree
+    # The same condition, in the placeholder a framer and a session fill.
+    grounding = flattened(section(read(*DESIGN_TEMPLATE), "## Grounding"))
+    assert "a *Scope* edge, a decision or a phase's order stands on" in grounding, (
+        grounding
+    )
+
+
+def test_the_scope_cites_the_results_the_scenario_table_holds():
+    """#1702, design *Scope* item 19, round 1's finding 4. The design
+    template asked for the results a person sees in *Scope* and again in
+    *User scenarios & acceptance*, so a frame stated each twice. *Scope*
+    cites the row that holds each. What else the placeholder asks is the
+    proofer's to read."""
+    scope = flattened(section(read(*DESIGN_TEMPLATE), "## Scope"))
+    # The section whose rows hold each result, which *Scope* cites.
+    assert "by its row of *User scenarios & acceptance*" in scope, scope
+    # The request that stated the results a second time.
+    assert "sees once the work is built" not in scope, scope
+
+
+def test_a_question_that_changes_nothing_built_is_written_in_no_file_of_the_frame():
+    """#1702, design *Scope* item 20, round 1's finding 3. The residue rule
+    told a framer to write down an assumption whose answers change nothing
+    built, which the judging step gives to the build. The rule cites that
+    step. Whether the two read as one is the proofer's to read."""
+    residue = framer_rule("**`questions.md` is the residue, not a collection.**")
+    # The sentence that asked for the assumption in the frame.
+    assert "write the assumption down" not in residue, residue
+    # The step the rule cites for such a question.
+    assert "as step 7 states" in residue, residue
+
+
+def test_a_promise_a_file_states_is_run_by_a_case_that_reads_the_file_in_the_tree():
+    """#1702, design *Scope* item 23, round 1's finding 10. One frame gave a
+    promise that a file states something to a suite case, another to a
+    spawned agent. The framer's paragraph and the plan template say which
+    run each kind of promise takes. Whether a frame's cells read that way
+    is the proofer's to read."""
+    rule = framer_rule(REAL_PATH_LEAD)
+    for fact in (
+        # The run of a promise that a file states something.
+        "a case that reads that file in the tree and no copy of it",
+        # The run of a promise of what a party or a program does.
+        "the run starts that party or program",
+    ):
+        assert fact in rule, f"the framer's paragraph no longer says {fact!r}"
+    phases = flattened(section(read(*PLAN_TEMPLATE), "## Phases"))
+    for fact in ("a case reading that file in the tree", "a run that starts it"):
+        assert fact in phases, f"the plan template's *Phases* no longer says {fact!r}"
 
 
 def test_a_handoff_file_is_written_only_to_move_the_work():

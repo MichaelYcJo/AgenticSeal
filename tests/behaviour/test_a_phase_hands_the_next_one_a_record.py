@@ -185,6 +185,26 @@ def test_crafter_is_told_to_write_the_phase_record():
 # --- phase 2: the skill carries the file-set row and the copy instruction ---
 
 
+def test_the_file_set_names_the_orchestrator_beside_the_builder_for_the_closing_memo():
+    """#1702, design *Scope* item 22, round 1's finding 2. The record of a
+    run on the real path the orchestrator takes is the promise's row of
+    `gaps.md`, which the builder writes and the orchestrator closes, so the
+    file set names both. What the orchestrator writes there is the
+    proofer's to read."""
+    rows = [
+        line
+        for line in read(IMPLEMENT_SKILL).splitlines()
+        if line.startswith("| `gaps.md` |")
+    ]
+    assert len(rows) == 1, rows
+    cells = [c.strip() for c in rows[0].strip().strip("|").split("|")]
+    # The *Written by* cell, the third of the row, and the two parties in it.
+    for party in ("the builder", "the orchestrator"):
+        assert party in cells[2], (
+            f"the `gaps.md` row's *Written by* cell names no {party}"
+        )
+
+
 def test_skill_file_set_table_carries_the_phase_row():
     skill = read(IMPLEMENT_SKILL)
     # The path of the phase record, which the builder writes.

@@ -81,6 +81,31 @@ def test_the_framer_is_sent_to_the_section_that_asks_for_the_list():
     )
 
 
+def test_the_guide_names_the_originals_surface_as_a_place_for_a_unit_of_code():
+    """#1702, design *Scope* item 21, round 1's finding 5. The guide's
+    coordinate holds no line number and named a unit of code in two places,
+    while a migration's *Grounding* lists each item of the original's output
+    surface by its coordinate at the baseline, which the tracer opens. The
+    coordinate paragraph names that place and cites the section that gives
+    its form. Why the baseline is outside the guide's reason is the
+    proofer's to read."""
+    text = read("agents/framer.md")
+    lead = "A coordinate in a frame names the file"
+    paragraph = " ".join(text[text.index(lead) :].split("\n\n", 1)[0].split())
+    for fact in (
+        # The config whose presence opens the third place.
+        "`agentory/parity.json`",
+        # The section the framer resolves for the coordinate's form there.
+        f"`{PARITY}` *The original's coordinates*",
+    ):
+        assert fact in paragraph, f"the coordinate paragraph no longer names {fact!r}"
+    # The count the guide's table and paragraph stated before the third
+    # place, which left the original's surface no coordinate.
+    assert "the two places" not in " ".join(text.split()), (
+        "`agents/framer.md` still names a unit of code in two places only"
+    )
+
+
 def test_an_item_the_port_lacks_differs_and_the_walk_stands_in_the_round():
     """#15, the scenarios *The dropped field is a finding* and *The walk is
     readable next round*: an item the original sends and the port does not

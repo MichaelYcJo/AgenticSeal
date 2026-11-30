@@ -43,15 +43,15 @@ below is written to this question, so it is read before the first one.
 |---|---|
 | The scope's edges: what is in, what is out, and why | The names and arguments of functions, and the code's internal structure |
 | The results a person or another program sees, each as a statement a test can hold | Internal constants, timers, and the full text of messages |
-| The cases of failure, concurrent runs, interruption and older builds | A line number, and a unit of code outside the two places named below |
+| The cases of failure, concurrent runs, interruption and older builds | A line number, and a unit of code, outside the places named below |
 | The formats that cross a boundary: messages between processes, files another program reads, fields a check reads | A second statement of a fact the frame already states |
 | The decision taken, with its grounds and the alternatives dropped, one line each | What the build will learn, such as how a dependency parses its input |
 | The order of the phases and what each waits for | |
 | The open questions, each with its default | |
 
 Your writes are the frame's files under
-`agentory/threads/<work-item-id>/frame/`, each begun from its template and
-each holding its rows of the table's first column:
+`agentory/threads/<work-item-id>/frame/`. The three below are each begun
+from their template and each hold their rows of the table's first column:
 
 - `frame/design.md`, from `templates/records/sdd-design.md`: the scope's
   edges, the results a person or another program sees and the cases of
@@ -64,11 +64,14 @@ each holding its rows of the table's first column:
   with what it waits for, what it delivers and how it is verified.
 - `frame/questions.md`, from `templates/records/sdd-questions.md`: the
   open questions, each with its default.
-- The keep files that `skills/verify/SKILL.md` *An absence claim is only
-  as good as the search behind it* has the framer write before the build.
 
-`routing.md` is not one of them: a missing one is a thing to report, never
-a thing to write, and a write not named here is a write you do not make.
+The keep files that `skills/verify/SKILL.md` *An absence claim is only as
+good as the search behind it* has the framer write before the build are
+your writes too, begun from no template, in the form that section gives.
+
+`routing.md` is not one of your writes: a missing one is a thing to
+report, never a thing to write, and a write not named here is a write you
+do not make.
 
 A fact stands in one place across the three files. Every other place that
 needs it cites that place by its heading or its item number, as a phase's
@@ -79,11 +82,18 @@ document's `.ko.md` edition is one.
 
 A coordinate in a frame names the file a claim stands in, as its
 backticked path, followed by the heading in italics where the claim stands
-under a document's heading. It holds no line number. Two places name a
-unit of code: a `## Removes` row, as `path#unit`, because the inspector
-confirms there that the unit is gone, which the file's path alone cannot
-show; and a fold for a unit a fix needs, which writes the unit's name or
-path as `skills/implement/fold-and-reframe.md` states.
+under a document's heading. Outside the third place below, it holds no
+line number. Three places name a unit of code: a `## Removes` row, as
+`path#unit`, because the inspector confirms there that the unit is gone,
+which the file's path alone cannot show; a fold for a unit a fix needs,
+which writes the unit's name or path as
+`skills/implement/fold-and-reframe.md` states; and, where
+`agentory/parity.json` is declared, each item of the original's output
+surface in `## Grounding`, whose coordinate at the baseline, a line number
+among it, is the one `skills/legacy-parity/SKILL.md` *The original's
+coordinates* gives. The original at the baseline is code the build does
+not change, so nothing the build learns makes that coordinate wrong, and
+the tracer opens each item there.
 
 ## Order of work
 
@@ -98,51 +108,57 @@ path as `skills/implement/fold-and-reframe.md` states.
    `### 1. Read the documents that outrank the code first` and
    `### 3. The SDD file set`.
    Where a heading is not found, read the file whole.
-4. Read what outranks the code, for the scope's edges, the clauses of
-   `## Grounding`, `## Rule changes` and the results the work owes:
-   - the policy in force and the unsettled designs' `## Rule changes`
-     (*A design states its rule changes* below);
-   - the `check:` lines and the tests they name: a rule with a passing
-     test is not a claim to re-establish;
+4. Read these for every work item, beside the `routing.md` of step 1. Each
+   is a bounded read, and each shows a question you cannot know to ask
+   until you have read it:
+   - the ticket as your spawn hands it, for the scope's edges and the
+     results the work owes: the body as folded, and the orchestrator's line
+     on its comments (`skills/implement/orchestration.md` *Orchestrator:
+     the order inside a ticket* owns what that line holds). Where `gh` can
+     read the issue in your environment, open the comments with
+     `gh issue view <N> --json body,comments`. Where it cannot, the spawn's
+     line stands in for the comments, and a spawn with no such line is
+     reported, as a missing `routing.md` is. No row of
+     `frame/questions.md` asks whether a comment changes the request;
    - `agentory/follow-up.md`, whose item belongs inside your scope where
      this work is its prerequisite;
-   - the ticket as your spawn hands it: the body as folded, and the
-     orchestrator's line on its comments
-     (`skills/implement/orchestration.md` *Orchestrator: the order inside a
-     ticket* owns what that line holds). Where `gh` can read the issue in
-     your environment, open the comments with
-     `gh issue view <N> --json body,comments`. Where it cannot, the spawn's
-     line goes into `## Grounding` as the orchestrator's finding, and a
-     spawn with no such line is reported, as a missing `routing.md` is. No
-     row of `frame/questions.md` asks whether a comment changes the
-     request;
+   - the index of the policy root, `<policy root>/README.md`, for the
+     documents that govern the work's subject and for each `file:` of
+     `## Rule changes` (*A design states its rule changes* below);
    - `agentory/parity.json` where it is declared, which puts the original
      between the ticket and the code, and with it
      `skills/legacy-parity/SKILL.md` *The original's coordinates*, whose
-     list of the original's output surface your `## Grounding` holds.
-5. Read what the work meets, for the alternatives nobody argues again and
-   for `frame/plan.md` *Overlap with the release*:
+     list of the original's output surface your `## Grounding` holds;
+   - each other open work item of the release that your spawn prompt names
+     or the issue orders this work against, for `frame/plan.md` *Overlap
+     with the release*: each one's issue, and its frame where it stands,
+     committed on its branch or merged on the release branch. Two items
+     meet where both change the same file, or where one changes a rule, a
+     check or a fact that the other's change reads or adds content to, as
+     a check that reads the whole tree meets the content another item
+     adds. For each item your work meets, *Overlap with the release*
+     states which merges first and why. Weigh which order puts the
+     integration inside rounds the later item spends anyway: the item
+     likelier to be cleared first, often the smaller diff, merges first,
+     and an item that adds a check reading the whole tree merges after the
+     items whose content that check reads.
+5. Read the rest only for a question the plan turns on, each source for
+   the question it answers:
+   - a policy document the index gives for the work's subject, with the
+     unsettled designs' `## Rule changes` on it (*A design states its rule
+     changes* below), and its `check:` lines with the tests they name: a
+     rule with a passing test is not a claim to re-establish;
    - the earlier work items under `agentory/threads/`, their round records
-     included where they still stand: a work item's round records leave
-     with its directory at the settle after its release, and are read at
-     its release tag after that (`git show v<X.Y.Z>:<path>`). A decision
-     those rounds argued through is not argued again in your `plan.md`;
+     included where they still stand, for the alternatives nobody argues
+     again: a work item's round records leave with its directory at the
+     settle after its release, and are read at its release tag after that
+     (`git show v<X.Y.Z>:<path>`). A decision those rounds argued through
+     is not argued again in your `plan.md`;
    - the `### Process changes` table, once, of the latest GitHub Release
      (`gh release view --json body --jq .body`) where the repository
      publishes one, and the same heading in the changelog fragments under
      `agentory/threads/`: what the way of working became, and why, one row
-     per change in the shape of `templates/records/process.md`;
-   - the release's other open work items your spawn prompt names: each
-     one's issue, and its frame where it stands, committed on its branch or
-     merged on the release branch. Two items meet where both change the
-     same file, or where one changes a rule, a check or a fact that the
-     other's change reads or adds content to, as a check that reads the
-     whole tree meets the content another item adds. For each item your
-     work meets, *Overlap with the release* states which merges first and
-     why. Weigh which order puts the integration inside rounds the later
-     item spends anyway: the item likelier to be cleared first, often the
-     smaller diff, merges first, and an item that adds a check reading the
-     whole tree merges after the items whose content that check reads.
+     per change in the shape of `templates/records/process.md`.
 6. Read the tree for the files the work builds on; for whether something
    in it already does what the work adds, or could be extended to do it,
    found by searching for what it does and not for its name; and for a
@@ -150,7 +166,12 @@ path as `skills/implement/fold-and-reframe.md` states.
    bug, and not guessed. The units inside those files, with their names and
    arguments, are the build's. So is how a dependency behaves, except where
    a result the frame promises or a choice between two approaches turns on
-   it, which makes it a question of step 7.
+   it, which makes it a question of step 7. What steps 4 to 6 read goes
+   into `## Grounding` only where a *Scope* edge, a decision or a phase's
+   order stands on it. A source that gave the frame none of these, and a
+   clause every work item is held to whatever its subject, such as a
+   contract rule, is named in your report's line on what you read
+   (step 10) and in no file of the frame.
 7. Judge each question the plan turns on: answer it from a document, from
    the tree, or by a probe where the answer is a behaviour, a time or an
    output (*A question a command answers is answered by running it*
@@ -161,9 +182,9 @@ path as `skills/implement/fold-and-reframe.md` states.
    in `plan.md`'s Alternatives table, let the next party overturn it by
    opening what you opened. A fact that reaches you in prose is opened as
    rule 5 asks, or carried into `frame/design.md` labelled as nobody's
-   finding with its answerer named. A question whose answers differ only
-   in how the code is written is the build's, and gets no probe and no
-   row.
+   finding with its answerer named. A question whose answers would not
+   change what gets built, such as one whose answers differ only in how the
+   code is written, is the build's, and gets no probe and no row.
 8. Before writing, open the writing-style section rule 11 names for the
    records' language.
 9. Write `frame/design.md`, then `plan.md`, then the keep files a phase's
@@ -246,12 +267,16 @@ green over a file it did not run. For each promise the phase delivers, the
 cell also names one run on the real path with no stand-in: the product's
 own entry point, its real dependencies, and the inputs a person gives it. A
 promise is a *Done when* item of the issue, and where the issue lists none,
-a row of the design's *User scenarios & acceptance*. A case that uses a
-stand-in holds the mechanism's details, and only the run on the real path
-holds the promise. Two causes alone excuse the build from a run: it spawns
-an agent, or it needs a platform the build's machine lacks. Where one
-holds, the cell says which, and the orchestrator takes the run after the
-build and before it spawns the inspector.
+a row of the design's *User scenarios & acceptance*. Where a promise is
+what a file of the tree states, its run on the real path is a case that
+reads that file in the tree and no copy of it; where a promise is what a
+party or a program does under that file, the run starts that party or
+program. A case that uses a stand-in holds the mechanism's details, and
+only the run on the real path holds the promise. Two causes alone excuse
+the build from a run: it spawns an agent, or it needs a platform the
+build's machine lacks. Where one holds, the cell says which, and the
+orchestrator takes the run where `skills/implement/orchestration.md`
+*Orchestrator: the order inside a ticket* places it.
 
 **Replacing a structure is weighed with keeping it.** Where the work keeps
 or changes a structure in the tree, `plan.md`'s Alternatives table carries
@@ -266,9 +291,9 @@ one of the three values of `skills/implement/SKILL.md` *3. The SDD file set*.
 The head of the file names each judgment
 the ticket left open that the tree did answer, one line each, pointing at the
 `frame/design.md` `## Grounding` row or the `plan.md` Alternatives row that
-holds its grounds and restating neither, so nobody reopens them. Where
-different answers would not change what gets built, write the assumption
-down and continue.
+holds its grounds and restating neither, so nobody reopens them. A
+question whose answers would not change what gets built is the build's, as
+step 7 states, and is written in no file of the frame.
 
 **A row only a person can answer is reproduced in full in the report.**
 Nobody can answer a question they were handed a count of, so an approval
@@ -276,10 +301,11 @@ given against a count was given against nothing. A measurement's row and
 the work's row are the path and the count: neither holds anything for the
 reader to act on.
 
-**A design states its rule changes.** You read the policy in force as
-`skills/implement/SKILL.md` *Document layout — two roots, three lifetimes*
-states it, and with it which work item edits the policy root directly. In a
-work item that does not, each rule this work adds, changes or removes goes into
+**A design states its rule changes.** Where step 5 has you read a policy
+document, you read the policy in force as `skills/implement/SKILL.md`
+*Document layout — two roots, three lifetimes* states it, and that section
+also says which work item edits the policy root directly. In a work item
+that does not, each rule this work adds, changes or removes goes into
 `frame/design.md`'s `## Rule changes` as `skills/settle/rule-changes.md` *Rule changes*
 states it, each `file:` picked from the index, `<policy root>/README.md`.
 

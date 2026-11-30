@@ -113,6 +113,14 @@ return.
    repeated in words that agree, or code detail HEAD agrees with, gives no
    finding: judging how the frame is written re-judges the design, which
    *Never* bars.
+   The rows of `gaps.md` `## Not verified` that hold a promise's run on the
+   real path are the orchestrator's account of the runs it took, read
+   against the tree like every other, a closed one for what
+   `skills/implement/orchestration.md` *Orchestrator: the order inside a
+   ticket* has the orchestrator name in it. A row that stands open is a
+   `withheld` reason naming it, except a row that names a person for a run
+   whose platform the orchestrator's machine lacks too, which
+   `frame/questions.md` holds as that person's row.
    Where `routing.md`'s `Implementation` row reads `crafter`, every phase of
    `frame/plan.md` whose Status cell holds a commit has its
    `trail/phases/phase-N.md`, and a declared party that left no record is a

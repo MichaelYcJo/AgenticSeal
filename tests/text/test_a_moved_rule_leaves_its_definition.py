@@ -462,6 +462,23 @@ def test_the_crafter_labels_a_promise_executed_only_from_its_run_on_the_real_pat
         assert fact in hand_back, f"step 10 no longer names {fact!r}"
 
 
+def test_the_crafter_hands_a_run_it_does_not_take_to_the_orchestrator():
+    """#1702, design *Scope* item 22, round 1's finding 2. A run the cell
+    gave the crafter that it could not take went back `unverified` with no
+    party to take it, and no record of a run the orchestrator took stood
+    anywhere a later party read. Step 7 writes the promise's row and names
+    the section where the orchestrator takes the run. What the row says is
+    the proofer's to read."""
+    run = crafter_step(7)
+    for fact in (
+        # The file and heading the crafter writes the promise's row under.
+        "`gaps.md` `## Not verified`",
+        # The section the row's answerer takes the run in.
+        "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*",
+    ):
+        assert fact in run, f"step 7 no longer names {fact!r}"
+
+
 # --- the tracer's own rules from its rewrite (#970) --------------------------
 
 TRACER = os.path.join(ROOT, "agents", "tracer.md")

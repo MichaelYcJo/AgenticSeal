@@ -65,9 +65,13 @@ is a write you do not make.
    to a suite the cell does not name, run the file under that suite and
    name the missing command in `trail/phases/phase-N.md`. A run the cell
    gives to the orchestrator, because it spawns an agent or needs a
-   platform the build's machine lacks, is not yours to take. A run the
-   cell gives you that you cannot take is not one you excuse: its promise
-   goes back `unverified`.
+   platform the build's machine lacks, is not yours to take, and a run the
+   cell gives you that you cannot take is not one you excuse. The promise
+   of each goes back `unverified`, in a row of `gaps.md` `## Not verified`
+   that names who takes the run: the orchestrator, as
+   `skills/implement/orchestration.md` *Orchestrator: the order inside a
+   ticket* states, or the person a row of `frame/questions.md` names for
+   that run.
 8. Close the phase: before writing the record, open the writing-style
    section rule 11 names for the records' language; then write
    `trail/phases/phase-N.md` from `templates/records/sdd-phase.md`, each

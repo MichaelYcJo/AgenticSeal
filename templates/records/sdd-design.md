@@ -6,13 +6,13 @@ The tree as read at `<commit>`.
 
 | Policy clause | What it fixes for this work |
 |---|---|
-| <the backticked path, then the heading in italics, and no line number> | <what the clause decides for this work> |
+| <the backticked path, then the heading in italics, and no line number> | <the *Scope* edge, the decision or the phase's order of this work that stands on the clause, as `agents/framer.md` *Order of work* step 6 states> |
 
-<each fact a *Scope* edge, a verdict of the plan or the order of the phases stands on, labelled executed or read, with the command or the file that gave it; an account of the code as it stands is no such fact>
+<each fact a *Scope* edge, a decision or a phase's order stands on, labelled executed or read, with the command or the file that gave it; an account of the code as it stands is no such fact>
 
 ## Scope
 
-<what is in, and what is out with why; what a person or another program sees once the work is built, stated so a test can hold it. A sentence stays where another person or program breaks when what it states changes, and each fact stands in one place, as `agents/framer.md` *A frame states the plan and leaves the code to the build* states; the names and arguments of functions, internal constants, timers and the full text of messages are the build's>
+<what is in, and what is out with why, citing by its row of *User scenarios & acceptance* each result a person or another program sees rather than stating it again. A sentence stays where another person or program breaks when what it states changes, and each fact stands in one place, as `agents/framer.md` *A frame states the plan and leaves the code to the build* states; the names and arguments of functions, internal constants, timers and the full text of messages are the build's>
 
 ## User scenarios & acceptance *(mandatory)*
 

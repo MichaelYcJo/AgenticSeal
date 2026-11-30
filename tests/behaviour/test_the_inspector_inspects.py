@@ -146,6 +146,20 @@ class TestDefinition:
             "`skills/implement/SKILL.md` *Document layout — two roots, three lifetimes*"
         ) in step, step
 
+    def test_step_4_reads_the_rows_of_the_runs_on_the_real_path(self):
+        """#1702, design *Scope* item 22, round 1's finding 2. The
+        orchestrator's run on the real path left no record the inspector
+        read, so an inspector could not see that the run was taken. Step 4
+        reads the promise's row of the closing memo, and an open row is a
+        `withheld` reason. Which row names a person is the proofer's to
+        read."""
+        step = between(INSPECTOR, "4. **The parties against each other.**", "5. **")
+        # The file and heading of the rows the inspector reads.
+        assert "`gaps.md` `## Not verified`" in step, step
+        # The file that holds a run no party's machine can take as a
+        # person's row, whose open row is no `withheld` reason.
+        assert "`frame/questions.md`" in step, step
+
     def test_the_inspector_runs_on_opus_with_the_core_and_the_contract(self):
         head = INSPECTOR.read_text(encoding="utf-8").split("---")[1]
         # The frontmatter key `model`, which the harness reads when it

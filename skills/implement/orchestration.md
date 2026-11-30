@@ -47,18 +47,28 @@ lifetimes* states (contract rule 11).
    issue at the spawn* below). Once the build's last phase has closed, the
    orchestrator writes and commits the work item's `pr.md`, the pull request body's
    first part, with its `pr.<lang>.md` where the two language keys differ,
-   before the first round. The proofer's rounds follow, then
-   `agentic gate --preflight` and `agentic gate --record`, both run by the
-   orchestrator, then `agentic pr-body`, which the orchestrator runs to write
-   the pull request body from `pr.md` and the records, then the inspector,
-   and then the pull request opens
-   (`skills/code-review/orchestration.md` *Orchestrator: the pull request
-   opens once the work item is cleared* owns when). The orchestrator spawns
-   the inspector only once it has taken, after the build's last phase has
-   handed back, each run on the real path a phase's *Verified by* cell
-   gives it, as `agents/framer.md` *A phase is verified by its suites, and
-   each promise by a run on the real path* states; until it has, a claim
-   of that run's promise stays `unverified`. Once the pull request is open,
+   before the first round. The proofer's rounds follow. Once the last round
+   leaves no finding open, the orchestrator takes its runs on the real
+   path: each run a phase's *Verified by* cell gives it, as
+   `agents/framer.md` *A phase is verified by its suites, and each promise
+   by a run on the real path* states, and each run a phase or a fix pass
+   handed back `unverified`. A fix that a failing run causes is read by a
+   round like any other fix, and the run is taken again once that round
+   leaves no finding open. Then come `agentic gate --preflight` and
+   `agentic gate --record`, both run by the orchestrator, then
+   `agentic pr-body`, which the orchestrator runs to write the pull request
+   body from `pr.md` and the records, then the inspector, and then the pull
+   request opens (`skills/code-review/orchestration.md` *Orchestrator: the
+   pull request opens once the work item is cleared* owns when). The record
+   of each run the orchestrator takes is the promise's row of `gaps.md`
+   `## Not verified`, which the builder writes and the orchestrator closes
+   in the form `skills/implement/SKILL.md` *4. The closing memo — only what
+   the diff cannot show* gives, naming the command it ran and the commit it
+   ran at; until the row is closed, a claim of the promise stays
+   `unverified`. A run that needs a platform the orchestrator's machine
+   lacks too is a person's: the frame holds it as a row of
+   `frame/questions.md` that a person answers, and its `gaps.md` row names
+   that person. Once the pull request is open,
    the orchestrator removes the work item's scratch directory,
    `<scratchpad>/<work-item-id>/`, in one `rm -rf` whose path is written
    out in full, with no variable in it, and removes nothing else of the
