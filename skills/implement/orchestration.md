@@ -514,8 +514,10 @@ the answer writes* above:
   goes on its default. An act that leaves the machine is left for the
   person, except the acts `docs/running/the-run.md` *The run* names as the
   run's own: pushing the work item's branch, opening its pull request, and
-  the issue comments, issues, flow-log comment and branch workflow runs
-  that this plugin's procedures have a run make.
+  each write to its own repository's pull requests, issues and CI that
+  this plugin's procedures have a run make, such as sending the pull
+  request its composed body or commenting on the issue a deferred finding
+  goes to.
 - **Destination**: `open the pull request`, as under `complete`, unless the
   issue or the person's words in the batch ask for the branch back.
 
