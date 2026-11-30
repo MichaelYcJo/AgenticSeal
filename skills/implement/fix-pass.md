@@ -106,14 +106,13 @@ the fix pass runs the file under that suite and names the missing command
 in the `answer:` of the close block of the finding whose fix changed it.
 Where a cell gives the run of such a promise to the
 orchestrator, or the fix pass cannot take the run a cell gives it, the
-promise goes back `unverified`, in a row of `gaps.md` `## Not verified`
-whose `Who must answer` cell names who takes the run. Where a row of
-`frame/questions.md` names a person for that run, the cell names that
-person. Otherwise the cell names the orchestrator and cites
+promise goes back `unverified`, with a row of `gaps.md` `## Not verified`
+whose `Who must answer` cell names the party that takes the run: the
+person a row of `frame/questions.md` names for it, and where no such row
+stands, the orchestrator, followed by the citation of
 `skills/implement/orchestration.md` *Orchestrator: the order inside a
-ticket*, the section where the orchestrator takes the run and closes the
-row, for the orchestrator and for the inspector that reads the row. The
-fix pass writes that row where no open row of the promise stands:
+ticket*, which tells the orchestrator that closes the row and the
+inspector that reads it where the run is taken. The fix pass writes that row where no open row of the promise stands:
 an open row already stands for the run, and a row closed before the fix
 does not, since it records a run over the path as it stood before.
 

@@ -450,8 +450,9 @@ def test_a_fix_pass_takes_the_runs_its_fixes_reach_and_writes_the_row_of_each_it
         # The section the orchestrator, the row's answerer, takes the run in.
         # The section's next paragraph cites it for the fold, so the case
         # reads this citation by the words around it.
-        "cites `skills/implement/orchestration.md` *Orchestrator: the order "
-        "inside a ticket*, the section where the orchestrator takes the run",
+        "the orchestrator, followed by the citation of "
+        "`skills/implement/orchestration.md` *Orchestrator: the order inside a "
+        "ticket*",
         # The file whose row names a person for a run.
         "`frame/questions.md`",
         # A row closed before the fix is no record of the run after it.
@@ -558,26 +559,27 @@ ORDER_CITATION = (
 )
 
 
-def assert_the_row_carries_the_citation(sentence, where):
-    """The sentence in WHERE that writes a promise's row of `gaps.md` gives
-    the citation of the order's section as words of the row's cell, and
-    attaches the section to no act of the writer's own."""
+def assert_the_row_carries_the_citation(sentence, where, column, cites, reader):
+    """The sentence in WHERE that writes a promise's row of `gaps.md` names
+    the row's COLUMN, gives the citation of the order's section as words of
+    that cell after the orchestrator's name (CITES), says for which READER
+    it stands there, and attaches the section to no act of the writer's
+    own. Each text writes the row in its own words, which the passage check
+    of `tests/text/test_no_passage_is_pasted_into_a_second_file.py` asks of
+    a definition and a skill, so the words are the caller's."""
     # The column of `templates/records/sdd-gaps.md` the citation stands in.
-    column = "whose `Who must answer` cell names who takes the run"
     assert column in sentence, f"{where} no longer names the row's column"
     cell = sentence.index(column)
     # The cell names the orchestrator and holds the citation as its words.
-    cites = f"the cell names the orchestrator and cites {ORDER_CITATION}"
     assert cites in sentence[cell:], (
         f"{where} no longer writes the citation into the row's cell"
     )
     names = sentence.index(cites, cell)
     # Who the citation is for: the party that closes the row and the party
     # that reads it.
-    assert (
-        "for the orchestrator and for the inspector that reads the row"
-        in sentence[names:]
-    ), f"{where} no longer says whom the row's citation is for"
+    assert reader in sentence[names:], (
+        f"{where} no longer says whom the row's citation is for"
+    )
     # The clause that attached the section to the writer's own act, which a
     # crafter read as a section to open.
     for clause in (f"as {ORDER_CITATION} states", f"where {ORDER_CITATION} places it"):
@@ -592,20 +594,32 @@ def test_step_7_writes_the_order_citation_into_the_row_it_hands_the_orchestrator
     `skills/implement/orchestration.md` to learn how. The step gives the
     citation as words of the row's cell, for the orchestrator that closes
     the row and the inspector that reads it."""
-    assert_the_row_carries_the_citation(crafter_step(7), "step 7")
+    assert_the_row_carries_the_citation(
+        crafter_step(7),
+        "step 7",
+        column="whose `Who must answer` cell names who takes the run",
+        cites=f"the cell names the orchestrator and cites {ORDER_CITATION}",
+        reader="for the orchestrator and for the inspector that reads the row",
+    )
 
 
 def test_the_fix_pass_writes_the_order_citation_into_the_row_it_hands_the_orchestrator():
     """#1702, design *Scope* item 43. The fix pass's sentence had the row
     name the orchestrator "where" the order's section "places it", the form
-    step 7 had. It is written as step 7's is, and reads the same for the
+    step 7 had. It gives the row step 7's form, and reads the same for the
     crafter's pass and the orchestrator's. The case reads the section's
     first paragraph alone: the next one cites the same section for the
     orchestrator's own fold, an act the citation does state."""
     text = read(FIX_PASS_FILE)
     start = text.index(NARROW_SET) + len(NARROW_SET)
     paragraph = flat(text[start : text.index("\n**Then the builder", start)])
-    assert_the_row_carries_the_citation(paragraph, "the fix pass's sentence")
+    assert_the_row_carries_the_citation(
+        paragraph,
+        "the fix pass's sentence",
+        column="whose `Who must answer` cell names the party that takes the run",
+        cites=f"the orchestrator, followed by the citation of {ORDER_CITATION}",
+        reader="which tells the orchestrator that closes the row and the inspector that reads it",
+    )
 
 
 def test_a_crafter_takes_its_act_from_the_sentence_that_cites_an_orchestrators_file():
