@@ -475,9 +475,9 @@ RULES = {
     ),
     # #1712: a frame left the code to the build and said nothing of which
     # silences the build may fill, so a builder's choice and a frame's gap
-    # read alike. The guide names what the frame leaves, and the builder's
-    # reading of a silence stands under the builder's lead, which the guide
-    # and the framer's fold of a gap cite there.
+    # read alike. The guide names what the frame leaves, and it and the
+    # framer's fold of a gap cite the builder's lead for how a builder reads
+    # a silence.
     "37 a builder reads the frame's silence by one rule": (
         IMPLEMENT,
         (
