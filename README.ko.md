@@ -9,7 +9,7 @@ Independent AI-Driven Development, 곧 IADD 를 실행하는 플러그인입니�
 에이전트들이 변경을 설계하고, 만들고, 리뷰하고, 검수합니다. 어떤 에이전트도
 자기 작업을 승인하지 않고, 실행은 커밋 하나에 묶인 검수로 끝납니다.
 
-[![tests](https://github.com/MichaelYcJo/AgenticSeal/actions/workflows/test.yml/badge.svg)](https://github.com/MichaelYcJo/AgenticSeal/actions/workflows/test.yml) · [English](./README.md) · **한국어**
+[![tests](https://github.com/MichaelYcJo/AgenticSeal/actions/workflows/test.yml/badge.svg)](https://github.com/MichaelYcJo/AgenticSeal/actions/workflows/test.yml) · [웹사이트](https://iadd-workflows.pages.dev) · [English](./README.md) · **한국어**
 
 agentic 은 Claude Code 플러그인입니다. 세션에 이슈 하나를 맡기면, 세션은
 시작할 때 이 작업을 어떤 길로 보낼지 묻습니다. 이것이 라우팅 질문입니다.
