@@ -246,7 +246,10 @@ Before it puts the batch, the orchestrator reads the *Done when* of every
 issue the request names, and puts in the batch each line there that needs a
 real session, a credential, an outside service or a permission. A *Done
 when* line is what the run must deliver, so a need it carries that the batch
-missed stops the run when the work reaches that line.
+missed costs a round trip. On a run whose `Automation` row does not read
+`no`, the run does not stop at that line: it leaves what the need holds
+back for the person, as `docs/running/the-run.md` *The run* states, and
+the line reaches the person undelivered at the end of the run.
 
 **A request that names several issues, such as a milestone or a release, has
 one batch, and the batch covers every one of them.** The orchestrator asks it
@@ -508,8 +511,11 @@ the answer writes* above:
   `skills/implement/routing-question.md` *Question 2, the boxes* unchecked
   under `manual`; the orchestrator choosing such a run for them would be the
   AI deciding to ask the person first (#1675). A question the run meets
-  goes on its default, and an act that leaves the machine is left for the
-  person, as `docs/running/the-run.md` *The run* states.
+  goes on its default. An act that leaves the machine is left for the
+  person, except the acts `docs/running/the-run.md` *The run* names as the
+  run's own: pushing the work item's branch, opening its pull request, and
+  the issue comments, issues, flow-log comment and branch workflow runs
+  that this plugin's procedures have a run make.
 - **Destination**: `open the pull request`, as under `complete`, unless the
   issue or the person's words in the batch ask for the branch back.
 

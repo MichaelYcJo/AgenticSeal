@@ -158,7 +158,10 @@ overturn, or, where you asked for the branch back, the work item's `pr.md`
 on that branch does. An act that leaves your machine, such as a deployment
 or a push to a branch other than the work item's own, is prepared and left
 for you the same way, and the run goes on to its pull request, or to the
-branch it hands back. Whatever you say
+branch it hands back. The run does not wait to push its own branch, to open
+its pull request, or for the comments, issues and CI runs on your own
+repository that the plugin asks of every run, such as a comment on the
+issue a deferred finding belongs to. Whatever you say
 during the run is taken up then, not saved for the pull request.
 
 Then the parties work in turn. The framer reads the repository and writes

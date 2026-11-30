@@ -329,8 +329,10 @@ in prose reads as decided.
 **A row's `Who can answer` cell takes one of three values.** **a person**:
 what the product should be, or a value somebody has to be accountable for.
 Where the work item's `Automation` row does not read `no`, such a row does
-not block the build: the run builds on the row's default, and the pull
-request body quotes the row for the person to overturn. Where it reads
+not block the build: the run builds on the row's default, and the work
+item's `pr.md` quotes the row for the person to overturn, at the top of the
+pull request body where one opens and on the branch handed back where none
+does. Where it reads
 `no`, the orchestrator may put the row to the person
 (`docs/running/the-run.md` *The run*). **a measurement**: a probe,
 a command or a count settles it, so a person is the wrong instrument and a

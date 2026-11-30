@@ -58,11 +58,24 @@ during the run, as `docs/running/what-a-script-gates.md` *The checks*
 states.
 check: tests/hooks/test_ask_under_automation.py
 
-**An act that leaves the machine waits for the person, except pushing the
-work item's own branch and opening its pull request, which are the run's
-destination.** A deployment, a publication, a write to an outside service,
-a message sent and a push to any branch other than the work item's own are
-such acts. The orchestrator prepares the act and leaves it for the person
+**An act that leaves the machine waits for the person, except the acts
+the plugin's documents order of the run itself: pushing the work item's
+own branch and opening its pull request, which are the run's destination,
+and the writes to the repository's own issue tracker and CI that those
+documents order of a run.** Those writes are a comment on an issue that
+owns a deferred finding and an issue a leftover finding opens, as the table
+above gives them; a comment on an issue that owns a prevention home
+(`skills/implement/orchestration.md` *Orchestrator: the order inside a
+ticket*); the run's measurement comment on the flow log
+(`skills/verify/orchestration.md` *Measure the run, and feed the flow
+log*); and a workflow run on the work item's branch
+(`skills/code-review/orchestration.md` *Orchestrator: the pull request
+opens once the work item is cleared*). A comment or an issue in the
+repository's own tracker can be edited or closed, and a workflow run on
+the branch writes nothing the branch does not own. A deployment, a
+publication, any other write to an outside service, any other message sent
+and a push to any branch other than the work item's own are acts that
+wait. The orchestrator prepares such an act and leaves it for the person
 as one row of the work item's `frame/questions.md`: its `Who can answer`
 cell reads `a person`, its `Question` cell names the act, and its `Default
 until answered` cell says what the run prepared and that the run did not
