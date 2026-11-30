@@ -417,9 +417,10 @@ RULES = {
     # fix or a build removes or narrows, and the two files that said a fold
     # rewrites a frame sentence with the fact cite the paragraph that holds
     # the rule, not only its section, which they cited before it stood.
-    # #1712 excepts a handover and a `chosen` row, which a later reader
-    # stands on, so the framer's fold rewrites them.
-    "33 a fold whose source is a fix or a build removes or narrows, outside a handover and a chosen row": (
+    # #1712 excepts a gap of the frame, a handover and a `chosen` row: a
+    # later reader stands on a handover or a `chosen` row, and a gap's fold
+    # writes a row the frame did not hold, so the framer's fold writes each.
+    "33 a fold whose source is a fix or a build removes or narrows, outside a gap, a handover and a chosen row": (
         ORCH_IMPL,
         (),
         {FOLD: NARROWING, IMPLEMENT: NARROWING},
@@ -1380,6 +1381,9 @@ def test_the_builder_reads_the_frames_silence_by_one_rule():
             # What a gap is, and the section the builder names it in.
             "is a gap of the frame",
             "`## What this phase found` as a gap, with what it took and who reads the result",
+            # The record a fix pass names a gap in, since it writes no phase
+            # record (round 1's finding 3, design S11).
+            "in the `answer:` of the close block of the finding whose fix met it",
             # The departure a handover or a `chosen` row the build cannot
             # keep is.
             "that the build cannot keep as stated is such a *no*",
@@ -1427,8 +1431,15 @@ def test_a_gap_and_a_handover_the_build_could_not_keep_reach_the_framer():
             (
                 "the fold",
                 fold,
-                "Outside a handover and a `chosen` row, a fold whose source is "
-                "what a fix or a build changed",
+                "Outside a gap, a handover and a `chosen` row, a fold whose source "
+                "is what a fix or a build changed",
+            ),
+            # A gap's fold writes a row the frame did not hold, so the
+            # narrowing does not reach it (round 1's finding 1).
+            (
+                "the fold",
+                fold,
+                "A gap of the frame a builder filled is no frame sentence",
             ),
             (
                 "the read of the named files",

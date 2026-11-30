@@ -189,8 +189,12 @@ the frame neither decides nor leaves, is a gap of the frame. The builder
 does not stop the phase at a gap: it fills the gap with the choice the
 frame's decisions and the tree's conventions point to, and writes it in
 `trail/phases/phase-N.md`'s `## What this phase found` as a gap, with what
-it took and who reads the result. In a fix pass, a gap whose fill needs a
-unit the frame does not name waits instead, as
+it took and who reads the result. A fix pass writes no phase record
+(`skills/implement/fix-pass.md` *A fix pass appends close blocks and writes
+no phase record*), so it writes such a gap, with what it took and who
+reads the result, in the `answer:` of the close block of the finding whose
+fix met it. In a fix pass, a gap whose fill needs a unit the frame does not
+name waits instead, as
 `skills/implement/fix-pass.md` *A fix that needs a unit the frame does not
 name waits for the fold* states. The crafter's hand-back names each gap it
 filled and each choice it took from a `left to the build` row, and the

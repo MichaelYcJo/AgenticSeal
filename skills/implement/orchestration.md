@@ -115,8 +115,11 @@ a commit of its own and spawns no framer, except a handover or a `chosen`
 row. A later phase or another reader stands on a handover or a `chosen`
 row, and removing or narrowing it leaves that reader a gap, so the
 orchestrator sends it to the framer as a decision, and the framer's fold
-rewrites it (`skills/implement/fold-and-reframe.md`). Outside a handover
-and a `chosen` row, a fold whose source is what a fix or a build changed
+rewrites it (`skills/implement/fold-and-reframe.md`). A gap of the frame a
+builder filled is no frame sentence to remove or narrow: it reaches the
+framer as a decision too, and the framer's fold answers it with a row the
+frame did not hold, as the same file states. Outside a gap, a handover and
+a `chosen` row, a fold whose source is what a fix or a build changed
 removes the frame sentence HEAD contradicts, or narrows it to what HEAD
 still holds, and writes no new account of what was built, since the code,
 its docstring, the phase record and the finding's close block hold that.

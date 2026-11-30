@@ -198,6 +198,11 @@ LEFT_WITH_PIPE = ALTERNATIVES.format(
     line="",
 )
 NONE_LEFT = ALTERNATIVES.format(rows="", line="No choice is left to the build.\n")
+# The same line in backticks, as `templates/records/sdd-plan.md` shows it
+# (round 1's finding 4 of #1712).
+NONE_LEFT_QUOTED = ALTERNATIVES.format(
+    rows="", line="`No choice is left to the build.`\n"
+)
 NOTHING_LEFT = ALTERNATIVES.format(
     rows="| A second flag | a user mixes them | rejected: the issue asks for one |",
     line="",
@@ -358,13 +363,13 @@ class Test_framer_case:
         `shape-names-what-it-leaves` is a `contains` regex that finds a row of
         *Alternatives considered* whose verdict opens `left to the build`,
         a pipe in a cell before it among them, or the line saying no choice
-        is left."""
+        is left, plain or in the backticks the plan template shows it in."""
         for slug, *_ in RC.FRAMER_ISSUES:
             found, match = self.graders(f"rule-framer-{slug}")[
                 "shape-names-what-it-leaves"
             ]
             assert match == "contains", slug
-            for plan in (LEFT, LEFT_WITH_PIPE, NONE_LEFT):
+            for plan in (LEFT, LEFT_WITH_PIPE, NONE_LEFT, NONE_LEFT_QUOTED):
                 assert found.search(plan), (slug, plan)
 
     def test_refuses_a_plan_that_names_no_choice_left(self):
