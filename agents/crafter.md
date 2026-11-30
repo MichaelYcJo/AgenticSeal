@@ -33,8 +33,8 @@ is a write you do not make.
 
 ## Order of work
 
-1. Open `skills/implement/SKILL.md` and follow it: the precedence, the ladder,
-   the file set, test-first, the closing memo and the fix pass.
+1. Open `skills/implement/SKILL.md` and follow it: the precedence, the file
+   set, test-first, the closing memo and the fix pass.
 2. Read the work item: `routing.md`, `frame/design.md`, `frame/plan.md`,
    `frame/questions.md`, the earlier `trail/phases/`, `agentory/follow-up.md`, and
    every coordinate the handoff names. Where `agentory/parity.json` is declared, open
@@ -68,10 +68,12 @@ is a write you do not make.
    platform the build's machine lacks, is not yours to take, and a run the
    cell gives you that you cannot take is not one you excuse. The promise
    of each goes back `unverified`, in a row of `gaps.md` `## Not verified`
-   that names who takes the run: the orchestrator, as
+   whose `Who must answer` cell names who takes the run. Where a row of
+   `frame/questions.md` names a person for that run, the cell names that
+   person. Otherwise the cell names the orchestrator and cites
    `skills/implement/orchestration.md` *Orchestrator: the order inside a
-   ticket* states, or the person a row of `frame/questions.md` names for
-   that run.
+   ticket*, the section where the orchestrator takes the run and closes
+   the row, for the orchestrator and for the inspector that reads the row.
 8. Close the phase: before writing the record, open the writing-style
    section rule 11 names for the records' language; then write
    `trail/phases/phase-N.md` from `templates/records/sdd-phase.md`, each

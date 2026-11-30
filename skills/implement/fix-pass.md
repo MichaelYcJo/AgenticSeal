@@ -107,10 +107,13 @@ in the `answer:` of the close block of the finding whose fix changed it.
 Where a cell gives the run of such a promise to the
 orchestrator, or the fix pass cannot take the run a cell gives it, the
 promise goes back `unverified`, in a row of `gaps.md` `## Not verified`
-naming who takes the run: the orchestrator, where
+whose `Who must answer` cell names who takes the run. Where a row of
+`frame/questions.md` names a person for that run, the cell names that
+person. Otherwise the cell names the orchestrator and cites
 `skills/implement/orchestration.md` *Orchestrator: the order inside a
-ticket* places it, or the person whose row of `frame/questions.md` holds
-it. The fix pass writes that row where no open row of the promise stands:
+ticket*, the section where the orchestrator takes the run and closes the
+row, for the orchestrator and for the inspector that reads the row. The
+fix pass writes that row where no open row of the promise stands:
 an open row already stands for the run, and a row closed before the fix
 does not, since it records a run over the path as it stood before.
 

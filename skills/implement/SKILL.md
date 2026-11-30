@@ -16,8 +16,12 @@ its first step; usable directly.
 
 **If you are orchestrating a work item rather than building it, read
 `skills/implement/orchestration.md` before the first edit**; the crafter
-never opens it, and everything below is the crafter's and the
-orchestrator's alike.
+opens neither that file nor `skills/code-review/orchestration.md`, and
+everything below is the crafter's and the orchestrator's alike. Where a
+sentence of this file, of `skills/implement/fix-pass.md` or of
+`agents/crafter.md` cites a section of either of those two files, the
+citation says where an act of the orchestrator's is stated, and the
+crafter takes what it does from the sentence that cites it.
 
 ## The language the records are written in
 
