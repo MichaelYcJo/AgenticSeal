@@ -25,6 +25,8 @@ The tree as read at `9d7a8fe2`, which is `596c79a6` and this work item's
 | G15 `templates/setup/hygiene.yml` line 75 (read) | A connected repository clones the plugin with `--branch v<version>`, a tag. Nothing there reads a release branch |
 | G16 The three searches of `frame/plan.md`'s *Verified by* cells, each run from the top level at `9d7a8fe2` as `git grep --no-color --no-line-number -P '<pattern>' -- . ':!agentory/threads/1795849901-number-read-at-cut' \| LC_ALL=C sort \| diff - <keep file>` (executed) | Phase 1's prints 29 lines opening `<` and none opening `>`, phase 2's 20 and none, phase 3's 56 and none: each line opening `<` is one a *Scope* item changes or removes, and every other line the search prints is in the keep file. So each search fails on the tree before the build, and passes only where the build has changed every line it names |
 | G17 `skills/settle/scripts/rule_changes.py#parse` and `#apply_op`, run by `test_tmp_rule_changes_in_order.py` in a `git clone --no-local` at `6652be71` under the scratch directory, against this file as folded on 2026-11-28 after round 1, with `1795841828-settle-only-release-note`'s operations placed first, as the settle places them in merge order (executed) | Both sections parse with no error and no unread line, and every operation of both is placed in its document in order, each `from` found once in its section. After both, `docs/releasing/` holds none of the sentences "could not be listed", "always a hand-edit", "unless a hotfix" and "version and milestone steps", and the one "never fails the job" it holds is limited to a note of fragments |
+| G18 The three searches of `frame/plan.md`'s *Verified by* cells as folded on 2026-11-30 after round 3, each run from the top level with the pathspec `-- . ':!agentory/threads'` against the keep files as folded: as the cell writes it on the working tree at `1749df6f`, whose one uncommitted change stood under this work item's directory, and at `9d7a8fe2` with that commit named before the pathspec and its `9d7a8fe2:` prefix removed by `sed` before the sort (executed) | At `9d7a8fe2`, phase 1's prints 29 lines opening `<`, phase 2's 20 and phase 3's 56, so each search still fails on the tree before the build. Phase 3's also prints 3 lines opening `>`, lines the build writes and `frame/keep-3.txt` keeps. At `1749df6f`, phase 1's prints one line opening `>`, the `milestone_titles` line *Kept lines of the searches* names, and the searches of phases 2 and 3 print nothing. G16's pathspec, `':!agentory/threads/1795849901-number-read-at-cut'`, read other work items' records, which each merge of the base and each settle changes (round 3, finding 2) |
+| G19 `BASE=cd1af6f7c HEAD_SHA=HEAD REPO=MichaelYcJo/AgenticSeal python3 -I .github/scripts/release_completeness_check.py`, in a `git clone --no-local` at `1749df6f` under the scratch directory, 2026-11-30 (executed) | Exit 0, printing `number read: 0.43.0, the next minor of 0.42.1, from 3 feat: subject(s)` and `plugin.json: 0.42.1 at the base, 0.43.0 at the head`. `cd1af6f7c` is the merge of release 0.42.1 into `main`, which this branch merged in `1d1c819a`. So the version phase 3 moved to is the number the release's subjects read from that base |
 
 ### Readers of the number
 
@@ -215,7 +217,8 @@ Each reader G11 found, and what this work does with it.
 
 ### Kept lines of the searches
 
-Each phase's search keeps the kinds below. Phase 1's keeps one line a
+Each phase's search keeps the kinds below, and leaves out of its pathspec
+the kind the table says no search reads. Phase 1's keeps one line a
 later phase changes: the `milestone_titles` line of
 `publish_release_note.py#milestone_description`'s docstring, which
 *Scope* item 5 removes in phase 2. No keep file copies a reason.
@@ -224,12 +227,12 @@ later phase changes: the `milestone_titles` line of
 |---|---|
 | a line of `docs/releasing/` | `## Rule changes` carries its change, and the settle writes it (G3) |
 | a test's pin on a `docs/releasing/` line a rule change changes, such as the table row `tests/text/test_the_rules_claude_md_names_have_one_home.py` quotes | the settle changes the pin with the line it pins, as step 8 of `skills/settle/SKILL.md` *The settling session's procedure* states, and `chain_check.py` names it at the pull request |
-| a line of another work item's directory under `agentory/threads/` | a record of that work item, which states its own moment and leaves with its directory at the settle |
+| a line under `agentory/threads/` | no search reads it: a line there is a work item's record, which states its own moment and leaves with its directory at the settle, and a merge of the base brings the records of the base's work items in |
 | a `merged:` in `skills/settle/scripts/settle.py`'s messages and the case that pins one | it says which pull requests merged, and is no label (*Readers of the number*) |
 | a fixture or an eval scaffold naming a `release/v…` branch | the name is an example branch or a past release's ref, and nothing reads a number from it (*Readers of the number*) |
 | a history sentence naming a past release branch, such as *the branch `release/v0.3.0` shipped as 0.2.0* | it states a past release, which `tests/behaviour/test_release_hygiene.py` and `tests/behaviour/test_the_contributor_has_a_procedure.py` keep as history |
 | a line of a test that reads a numbered name to refuse it, such as `RELEASE_BRANCH = re.compile(r"release/v\d+\.\d+\.\d+")` in `tests/behaviour/test_the_contributor_has_a_procedure.py` | the refusal of a concrete numbered branch in a loaded file stands |
-| `skills/verify/scripts/broad_gate.py:505`, `skills/implement/orchestration.md:410`, the convention line *Scope* item 8 writes, and the `BRANCH_SHAPES` entry of `tests/behaviour/test_the_pull_request_language_is_the_repositorys.py` that pins that sentence whole | each names `release/vX.Y.Z` as one shape a repository may use, and the pin changes only with the sentence it pins |
+| `skills/verify/scripts/broad_gate.py:505`, the sentence of `skills/implement/orchestration.md` *Orchestrator: how the work is routed* that names "a branch named `release/vX.Y.Z`", the convention line *Scope* item 8 writes, and the `BRANCH_SHAPES` entry of `tests/behaviour/test_the_pull_request_language_is_the_repositorys.py` that pins that sentence whole | each names `release/vX.Y.Z` as one shape a repository may use, and the pin changes only with the sentence it pins |
 
 ## Rule changes
 

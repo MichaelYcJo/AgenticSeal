@@ -70,15 +70,17 @@ more wait.
 
 | Phase | Delivers | Verified by | Status |
 |---|---|---|---|
-| 1 | *Scope* items 1, 2, 3 and 4, with item 9 for their cases | `bin/test tests/github/test_release_completeness_check.py tests/github/test_label_merged_on_release_branch.py tests/github/test_close_issues_on_release.py tests/github/test_publish_release_note.py tests/github/test_roll_flow_measurement_issue.py tests/github/test_issue_claims_check.py tests/lib/test_closing.py tests/text tests/behaviour -q`, the one suite those files fall in; and `git grep --no-color --no-line-number -P 'merged: \{\|merged: X\.Y\.Z\|milestone_title\|open_in_milestone\|HEAD_BRANCH' -- . ':!agentory/threads/1795849901-number-read-at-cut' \| LC_ALL=C sort \| diff - agentory/threads/1795849901-number-read-at-cut/frame/keep-1.txt` prints nothing | 0203c27a |
-| 2 | *Scope* items 5 and 6, with item 9 for their cases | `bin/test tests/github/test_publish_release_note.py tests/github/test_release_mark.py tests/github/test_tag_release.py tests/github/test_close_issues_on_release.py tests/lib/test_console.py tests/skills/test_settle.py tests/text tests/behaviour -q`; and `git grep --no-color --no-line-number -P 'MILESTONE_TITLE\|milestone_description\|PURPOSE_LABEL\|release/v\{\|release/v<version>' -- . ':!agentory/threads/1795849901-number-read-at-cut' \| LC_ALL=C sort \| diff - agentory/threads/1795849901-number-read-at-cut/frame/keep-2.txt` prints nothing | 8ad177a7 |
-| 3 | *Scope* items 7, 8, 10 and 11, with item 9 for their cases, and the work item's `changelog.md` | `bin/test tests/github/test_issue_claims_check.py tests/text tests/behaviour -q`; and `git grep --no-color --no-line-number -P 'release/v' -- . ':!agentory/threads/1795849901-number-read-at-cut' \| LC_ALL=C sort \| diff - agentory/threads/1795849901-number-read-at-cut/frame/keep-3.txt` prints nothing | ccd4fd68 |
+| 1 | *Scope* items 1, 2, 3 and 4, with item 9 for their cases | `bin/test tests/github/test_release_completeness_check.py tests/github/test_label_merged_on_release_branch.py tests/github/test_close_issues_on_release.py tests/github/test_publish_release_note.py tests/github/test_roll_flow_measurement_issue.py tests/github/test_issue_claims_check.py tests/lib/test_closing.py tests/text tests/behaviour -q`, the one suite those files fall in; and `git grep --no-color --no-line-number -P 'merged: \{\|merged: X\.Y\.Z\|milestone_title\|open_in_milestone\|HEAD_BRANCH' -- . ':!agentory/threads' \| LC_ALL=C sort \| diff - agentory/threads/1795849901-number-read-at-cut/frame/keep-1.txt` prints nothing | 0203c27a |
+| 2 | *Scope* items 5 and 6, with item 9 for their cases | `bin/test tests/github/test_publish_release_note.py tests/github/test_release_mark.py tests/github/test_tag_release.py tests/github/test_close_issues_on_release.py tests/lib/test_console.py tests/skills/test_settle.py tests/text tests/behaviour -q`; and `git grep --no-color --no-line-number -P 'MILESTONE_TITLE\|milestone_description\|PURPOSE_LABEL\|release/v\{\|release/v<version>' -- . ':!agentory/threads' \| LC_ALL=C sort \| diff - agentory/threads/1795849901-number-read-at-cut/frame/keep-2.txt` prints nothing | 8ad177a7 |
+| 3 | *Scope* items 7, 8, 10 and 11, with item 9 for their cases, and the work item's `changelog.md` | `bin/test tests/github/test_issue_claims_check.py tests/text tests/behaviour -q`; and `git grep --no-color --no-line-number -P 'release/v' -- . ':!agentory/threads' \| LC_ALL=C sort \| diff - agentory/threads/1795849901-number-read-at-cut/frame/keep-3.txt` prints nothing | ccd4fd68 |
 
 `bin/test` is the one runner `CONTRIBUTING.md` *Running the checks* names
 for `tests/`, and `tests/text` and `tests/behaviour` hold the tree-wide
 files that its *The test layout* names. No phase changes an eval case
 under `evals/`. A cell's search is written with `\|` for the table; typed,
-each `\|` is a `|`.
+each `\|` is a `|`. Each search leaves `agentory/threads/` out of its
+pathspec, for the reason `frame/design.md` *Kept lines of the searches*
+gives.
 
 ## Overlap with the release
 
@@ -122,10 +124,12 @@ below names.
 - **This pull request carries its release's version move**, under the rule
   its release branch was cut with (`routing.md`), in phase 3's commit that
   adds `changelog.md`. The value is the one the spawn of 2026-11-28
-  assigned, `0.43.0`, and phase 3 confirms it as the next minor of
-  `git show origin/main:.claude-plugin/plugin.json` after the merge of
-  `main` that brings the previous release, and with the changed
-  `release_completeness_check.py` run by hand against the branch.
+  assigned, `0.43.0`. Phase 3 could not confirm it, since `main` then read
+  `0.41.0` (`trail/phases/phase-3.md`). The changed
+  `release_completeness_check.py`, run by hand after this branch merged
+  `main` at `cd1af6f7c`, which reads `0.42.1`, reads `0.43.0` as the next
+  minor and exits 0 (`frame/design.md` G19, executed; `gaps.md` *Not
+  verified*).
 - **The release pull request of this release is the first the new check
   judges.** A `pull_request` run takes its workflow from the merge ref,
   which holds this change (GitHub's documented behaviour, unmeasured here;
@@ -169,3 +173,4 @@ below names.
 | 2026-11-28 | Which route the statements phase 3 named outside the frame's rule changes take: the framer folds them into `## Rule changes` and the frame before round 1. | `docs/releasing/release-checklist.md:150` and `:156` contradict Q2's answer and phase 1's check, and no operation of `## Rule changes` reaches them, so the settle would leave them standing. | `skills/implement/orchestration.md` *A decision made after the frame is committed is folded* |
 | 2026-11-28 | Which route round 1's findings take: the framer folds findings 1 to 3 into the frame and `## Rule changes`, and the fix pass that follows builds finding 1's changelog line, finding 3's skill sentence where the fold rewrites it, and finding 4. | Findings 1 and 2 are located in `## Rule changes` and the design, and finding 3 is a sentence of `skills/implement/orchestration.md` whose route Q2's answer removed, which the frame's *Readers of the number* did not weigh. | `skills/implement/orchestration.md` *A decision made after the frame is committed is folded* |
 | 2026-11-28 | When the broad run and the inspector run for this work item: once `release/v0.43.0` is cut again from `main` after 0.42.0 ships and merged into this branch, not before. | The rounds have settled at round 2. `frame/plan.md` *Operational impact* has the release branch cut again from `main` before this pull request opens, and a merge of the base after the broad run owes the broad run and the inspector again, so taking them now pays for both twice. | `skills/code-review/orchestration.md` *A conflict with the base is integrated by merging the base into the branch, never by a rebase* |
+| 2026-11-30 | Which route round 3's findings take: the framer folds finding 1's `frame/plan.md` *Operational impact* bullet, finding 2's search pathspecs, keep files and *Kept lines of the searches* row, and finding 3's coordinate; the fix pass that follows closes finding 1's `gaps.md` row and writes the three close blocks. | Every place the three findings name is in this work item's records. The frame's places state what the work is and are the framer's to fold, and `gaps.md` is the crafter's file, which a fix pass changes. | `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*, the paragraphs opening **A decision made after the frame is committed is folded** and **The framer writes a decision's fold** |
