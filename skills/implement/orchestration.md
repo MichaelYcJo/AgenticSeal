@@ -246,7 +246,10 @@ Before it puts the batch, the orchestrator reads the *Done when* of every
 issue the request names, and puts in the batch each line there that needs a
 real session, a credential, an outside service or a permission. A *Done
 when* line is what the run must deliver, so a need it carries that the batch
-missed stops the run when the work reaches that line.
+missed costs a round trip. On a run whose `Automation` row does not read
+`no`, the run does not stop at that line: it leaves what the need holds
+back for the person, as `docs/running/the-run.md` *The run* states, and
+the line reaches the person undelivered at the end of the run.
 
 **A request that names several issues, such as a milestone or a release, has
 one batch, and the batch covers every one of them.** The orchestrator asks it
@@ -331,9 +334,10 @@ of the batch is worded, and what the batch does about the two keys.
 answered and the optional rows as placeholders. An absent `Automation` row
 means nobody was asked, so `no` is never written where the question was not
 put; under `agentic` the person's answer puts it to the orchestrator, which
-writes `yes` or `no` (*Under agentic*). The grounds of both are
-`docs/running/the-review-and-parity-arms.md` *The declaration, and where
-the check went*.
+writes `yes` (*Under agentic*), and `no` is written only where the person
+left box 1 of the routing question unchecked under `manual`. The grounds of
+both are `docs/running/the-review-and-parity-arms.md` *The declaration, and
+where the check went*.
 
 **`Implementation` is answered by whether the work is finding out or writing
 down.** Finding out is a step to send to `tracer`, and the orchestrator that
@@ -345,20 +349,22 @@ the person chose the rows, and where the orchestrator chose them under
 `agentic`, the grounds *Under agentic* asks for, which the inspector reads
 against the diff (`agents/inspector.md` step 4).
 
-**While the `Automation` row reads `yes`, the plugin's `PreToolUse` hook puts
-the rule for the run in front of the orchestrator at each `AskUserQuestion`
-call.** The rule is the paragraph of `docs/running/the-run.md` *The run* that
-opens **On a run whose `routing.md` reads `Automation` `yes`**, and the
-orchestrator follows it. The hook, `hooks/ask-under-automation.py`, refuses
-an `AskUserQuestion` call while the `routing.md` of the work item whose
-branch is checked out in the worktree the call is made from reads `yes`, and
-its refusal prints that paragraph, that work item and the questions that do
-not state why their default cannot be taken. A run in another worktree of
-the repository is another session's, and refuses nothing here. It lets a
-call through where each question of the call holds, in its text, the marker
-`hooks/ask-under-automation.py#MARKER` gives, followed on the same line by
-the reason. The hook does not judge whether a question is one only the owner
-can decide: the orchestrator writes why, and the person reads it in the
+**While the `Automation` row does not read `no`, the plugin's `PreToolUse`
+hook puts the rule for the run in front of the orchestrator at each
+`AskUserQuestion` call.** The rule is the paragraph of
+`docs/running/the-run.md` *The run* that opens **After the batch asked
+before the first edit**, and the orchestrator follows it. The hook,
+`hooks/ask-under-automation.py`, refuses an `AskUserQuestion` call while the
+`routing.md` of the work item whose branch is checked out in the worktree
+the call is made from does not read `no`, an absent or unreadable row among
+them, and its refusal prints that paragraph, that work item and the
+questions that do not state why they go to a person. A run in another
+worktree of the repository is another session's, and refuses nothing here.
+It lets a call through where each question of the call holds, in its text,
+the marker `hooks/ask-under-automation.py#MARKER` gives, followed on the
+same line by the reason, such as that the person asked for the question
+during the run. The hook does not judge whether a question goes to a
+person: the orchestrator writes why, and the person reads it in the
 question. The pull request's check decides nothing on the row.
 
 **The declaration has one more row, and nobody is asked about it.**
@@ -481,10 +487,12 @@ comes when the person looks at the result, and a decision sent through a
 record, a fold, a build and a round turns one line of copy into several
 round trips. Such work takes `direct` where a wrong result is redone in a
 minute, and the person's look is the step that ends it. Where the item
-needs a work item because it also changes behaviour or data, its rows put
-the person's look in the middle, `Automation` `no`, and leave the taste to
-that look and not to a round. A change that is small, specified and held by
-a test needs no reader of its diff beside the inspector, and takes
+needs a work item because it also changes behaviour or data, the run takes
+the taste on a default written as one row of `frame/questions.md`, and the
+person's look at the pull request decides it, not a round. A person who
+wants that look in the middle of the run leaves box 1 of the routing
+question unchecked under `manual`. A change that is small, specified and
+held by a test needs no reader of its diff beside the inspector, and takes
 `straight to the PR`.
 
 **Each row is chosen for what the item needs**, in the vocabulary of *What
@@ -498,10 +506,18 @@ the answer writes* above:
 - **Review**: `through the review chain` where a reader independent of the
   build is worth its rounds; `straight to the PR` where the inspector's single
   reading of the diff against the issue is enough.
-- **Automation**: `yes` where every question the orchestrator foresees has
-  a default the tree or the framer can give; `no` where the item reaches
-  outside the repository, or waits on a decision only a person can make
-  that the build has to reveal first.
+- **Automation**: `yes` for every item. A person who wants a run that may
+  stop to ask says so at the outset, by leaving box 1 of
+  `skills/implement/routing-question.md` *Question 2, the boxes* unchecked
+  under `manual`; the orchestrator choosing such a run for them would be the
+  AI deciding to ask the person first (#1675). A question the run meets
+  goes on its default. An act that leaves the machine is left for the
+  person, except the acts `docs/running/the-run.md` *The run* names as the
+  run's own: pushing the work item's branch, opening its pull request, and
+  each write to its own repository's pull requests, issues and CI that
+  this plugin's procedures have a run make, such as sending the pull
+  request its composed body or commenting on the issue a deferred finding
+  goes to.
 - **Destination**: `open the pull request`, as under `complete`, unless the
   issue or the person's words in the batch ask for the branch back.
 

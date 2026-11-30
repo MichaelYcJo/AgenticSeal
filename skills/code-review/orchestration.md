@@ -456,9 +456,10 @@ the owner must see before the fold is quoted from the record that holds
 it, and a decision quoted from a table row is quoted with the cell of the
 same row that names what was decided: two quote lines from that row, the
 naming cell's first, with no sentence joining them.
-A default taken where `routing.md` reads `Automation` `yes` is quoted from
-its `frame/questions.md` row as the `Question` cell, then the `Default
-until answered` cell, or the `Status` cell once the row is answered. The
+A default the run took, and an act it left for the person
+(`docs/running/the-run.md` *The run*), is quoted from its
+`frame/questions.md` row as the `Question` cell, then the `Default until
+answered` cell, or the `Status` cell once the row is answered. The
 framer's judgment left after the exchange is quoted from its
 `frame/plan.md` *Alternatives considered* row as the `Approach` cell, then
 the `Verdict` cell. Why the title takes its prefix is quoted from the
