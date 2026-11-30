@@ -345,20 +345,22 @@ the person chose the rows, and where the orchestrator chose them under
 `agentic`, the grounds *Under agentic* asks for, which the inspector reads
 against the diff (`agents/inspector.md` step 4).
 
-**While the `Automation` row reads `yes`, the plugin's `PreToolUse` hook puts
-the rule for the run in front of the orchestrator at each `AskUserQuestion`
-call.** The rule is the paragraph of `docs/running/the-run.md` *The run* that
-opens **On a run whose `routing.md` reads `Automation` `yes`**, and the
-orchestrator follows it. The hook, `hooks/ask-under-automation.py`, refuses
-an `AskUserQuestion` call while the `routing.md` of the work item whose
-branch is checked out in the worktree the call is made from reads `yes`, and
-its refusal prints that paragraph, that work item and the questions that do
-not state why their default cannot be taken. A run in another worktree of
-the repository is another session's, and refuses nothing here. It lets a
-call through where each question of the call holds, in its text, the marker
-`hooks/ask-under-automation.py#MARKER` gives, followed on the same line by
-the reason. The hook does not judge whether a question is one only the owner
-can decide: the orchestrator writes why, and the person reads it in the
+**While the `Automation` row does not read `no`, the plugin's `PreToolUse`
+hook puts the rule for the run in front of the orchestrator at each
+`AskUserQuestion` call.** The rule is the paragraph of
+`docs/running/the-run.md` *The run* that opens **After the batch asked
+before the first edit**, and the orchestrator follows it. The hook,
+`hooks/ask-under-automation.py`, refuses an `AskUserQuestion` call while the
+`routing.md` of the work item whose branch is checked out in the worktree
+the call is made from does not read `no`, an absent or unreadable row among
+them, and its refusal prints that paragraph, that work item and the
+questions that do not state why they go to a person. A run in another
+worktree of the repository is another session's, and refuses nothing here.
+It lets a call through where each question of the call holds, in its text,
+the marker `hooks/ask-under-automation.py#MARKER` gives, followed on the
+same line by the reason, such as that the person asked for the question
+during the run. The hook does not judge whether a question goes to a
+person: the orchestrator writes why, and the person reads it in the
 question. The pull request's check decides nothing on the row.
 
 **The declaration has one more row, and nobody is asked about it.**
