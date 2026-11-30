@@ -24,7 +24,7 @@ mark landed and false for every commit before it.
 import os
 import re
 
-from conftest import ROOT, flattened, load_lib_module, load_module, read
+from conftest import ROOT, flattened, load_lib_module, load_module, read, section
 
 # No TARGET: its cases hold the routing rule across the orchestration, the routing question, the policy, the routing template and lib/routing.py, and walk every agent definition and every committed routing.md.
 
@@ -519,6 +519,59 @@ def test_the_section_gives_the_automation_row_its_two_answers():
     # orchestrator copies into `routing.md`'s row.
     assert or_joined(routing.AUTOMATION_ANSWERS) in rows[0], (
         "the row lost its vocabulary"
+    )
+
+
+def test_agentic_writes_automation_yes_and_is_offered_no_no():
+    """S6 of #1681, and #1675's second *Done when* line: under `agentic` the
+    orchestrator writes `Automation` `yes` for every item. A run that may
+    stop to ask is the person's choice, made by leaving box 1 unchecked under
+    `manual`, and the orchestrator choosing it for them is the AI deciding to
+    ask the person first.
+
+    Read where the orchestrator reads what to write under `agentic`: the
+    *Automation* bullet of `skills/implement/orchestration.md` *Under
+    agentic*, and the paragraph of `skills/implement/routing-question.md`
+    *What each answer writes* that opens with what `agentic` writes. Before
+    #1681 the bullet offered `no` where an item reached outside the
+    repository. Whether the two passages give the grounds #1675 gives is the
+    proofer's to read.
+    """
+    yes = f"`{routing.AUTOMATION_YES}`"
+    no = f"`{routing.AUTOMATION_NO}`"
+    lines = section(read(*ORCH), "### Under agentic").splitlines()
+    # The bullet the orchestrator reads for the `Automation` row it writes
+    # under `agentic`, from its label to the next bullet or blank line.
+    lead = f"- **{routing.AUTOMATION}**:"
+    starts = [i for i, ln in enumerate(lines) if ln.startswith(lead)]
+    assert len(starts) == 1, f"*Under agentic* has {len(starts)} `{lead}` bullets"
+    bullet = [lines[starts[0]]]
+    for ln in lines[starts[0] + 1 :]:
+        if not ln.strip() or ln.startswith("- "):
+            break
+        bullet.append(ln)
+    bullet = flattened("\n".join(bullet))
+    assert yes in bullet, "the *Automation* bullet does not give `agentic` `yes`"
+    assert no not in bullet, (
+        "the *Automation* bullet offers the orchestrator `no` under `agentic`"
+    )
+    # The paragraph of *What each answer writes* that opens with what
+    # `agentic` writes, which the orchestrator copies into `routing.md`.
+    paragraphs = [
+        flattened(p)
+        for p in section(read(*QUESTION), "## What each answer writes").split("\n\n")
+    ]
+    agentic = [p for p in paragraphs if p.startswith("**Under `agentic`")]
+    assert len(agentic) == 1, (
+        "*What each answer writes* holds no one paragraph opening with what "
+        "`agentic` writes"
+    )
+    row = f"`{routing.AUTOMATION}` = "
+    assert row + yes in agentic[0], (
+        "*What each answer writes* does not give `agentic` `Automation` = `yes`"
+    )
+    assert row + no not in agentic[0], (
+        "*What each answer writes* offers `agentic` `Automation` = `no`"
     )
 
 

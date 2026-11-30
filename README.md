@@ -14,8 +14,8 @@ run ends in an inspection bound to a commit.
 agentic is a Claude Code plugin. You hand the session an issue, and at
 the start it asks you how the work should be routed. Answer
 `agentic`, the answer it marks, and the session decides for each item which
-agents it needs and whether the run may stop to ask you. Where an item needs
-them all, agents frame the change, build it, review it and inspect it. Unless
+agents it needs. Where an item needs them all, agents frame the change,
+build it, review it and inspect it. Unless
 the session made the change itself, as under `direct`, or you asked for the
 branch back, the run ends at a pull request whose records carry an inspection: the
 last agent's written verdict that the work agrees with the issue and the
@@ -132,12 +132,12 @@ and even for a typo fix, with the answer the session recommends marked.
 The question has four answers, and `agentic` is the one marked:
 
 - **agentic**: the session reads each item's issue and the repository, then
-  picks which agents run and whether the run may stop to ask you. A change
-  it judges small enough, such as a two-line fix that touches no gate or
-  hook, it makes itself as under `direct`. It writes down why it chose each
-  route.
-- **complete**: every party runs, and the run stops to ask you only what
-  only you can decide and would be costly to undo.
+  picks which agents run. A change it judges small enough, such as a
+  two-line fix that touches no gate or hook, it makes itself as under
+  `direct`. It writes down why it chose each route.
+- **complete**: every party runs, and the run asks you nothing after this
+  question. The top of the pull request names what the run decided for
+  you and each act it left for you to take.
 - **manual**: four boxes decide whether the run may stop to ask, whether
   the crafter builds, whether the proofer reviews, and whether a pull request
   opens.
@@ -148,13 +148,22 @@ The question has four answers, and `agentic` is the one marked:
 `skills/implement/orchestration.md` *Orchestrator: how the work is routed*
 gives the rows an answer writes into
 `agentory/threads/<id>/routing.md`, the file the pull request's check reads to
-learn how the branch was routed. Where that file's `Automation` row reads
-`yes`, as `complete` always writes it and `agentic` may choose it, the
-session does not stop to ask what the repository or the framer can answer:
-it builds on the question's default, writes the default into the work item's
-`frame/questions.md`, and the pull request body names it for you to
-overturn. Whatever you say during the run is taken up then, not saved for
-the pull request.
+learn how the branch was routed. Once the batch is answered, the run stops
+for no decision about the branch's content, unless you chose under `manual`
+a run that may stop to ask, which writes that file's `Automation` row as
+`no`. Where the repository or the framer does not answer a question, the
+session builds on the question's default, writes the default into the work
+item's `frame/questions.md`, and the pull request body names it for you to
+overturn, or, where you asked for the branch back, the work item's `pr.md`
+on that branch does. An act that leaves your machine, such as a deployment
+or a push to a branch other than the work item's own, is prepared and left
+for you the same way, and the run goes on to its pull request, or to the
+branch it hands back. The run does not wait to push its own branch, to open
+its pull request, or for what the plugin's procedures have it write to
+your own repository's pull requests, issues and CI, such as the body of
+its pull request or a comment on the issue a deferred finding belongs to.
+Whatever you say
+during the run is taken up then, not saved for the pull request.
 
 Then the parties work in turn. The framer reads the repository and writes
 the design, the plan and the questions. A decision made after that, such as
@@ -352,12 +361,12 @@ writes into your settings.**
 - **`PreToolUse`**, before each `AskUserQuestion` call, runs
   `hooks/ask-under-automation.py`. It reads the `routing.md` of the work
   item on the branch the session's own worktree has checked out, and no
-  other worktree's. Where it reads
-  `Automation` `yes`, it refuses that one call unless each of its questions
-  holds `No default:` and a reason on the same line, and tells the session
-  the rule the run keeps (`docs/running/the-run.md` *The run*) and what lets
-  the call through. It never ends a turn: the session reads the refusal and
-  goes on. Anywhere else it prints nothing.
+  other worktree's. Where that file's `Automation` row does not read `no`,
+  an absent row among them, it refuses that one call unless each of its
+  questions holds `No default:` and a reason on the same line, and tells
+  the session the rule the run keeps (`docs/running/the-run.md` *The run*)
+  and what lets the call through. It never ends a turn: the session reads
+  the refusal and goes on. Anywhere else it prints nothing.
 - **`PostToolUse`**, after each `Edit` call of the session or a subagent,
   runs `hooks/edit-leaves-copies.py`. Where the edited file is a work
   item's record under an `agentory/` root, outside its `trail/` and other than

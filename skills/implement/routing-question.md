@@ -55,8 +55,8 @@ A single-select question, put alone:
 
 | Order | Label | Description |
 |---|---|---|
-| 1 | **agentic** | The orchestrator reads each work item's issue and the tree and chooses that item's route: which of the framer, `crafter` and `proofer` run, and whether the run may stop to ask you. Where it judges a change small enough, such as a two-line fix, it takes `direct` for it. It writes each choice down with its grounds, and you are not asked the route again. |
-| 2 | **complete** | Every party runs: the framer frames it, `crafter` builds it, `proofer` reviews it, the orchestrator takes the broad run, the inspector audits it, and the pull request opens. **This is the last routing question: the run stops again only for what only you can decide and would be costly to undo.** |
+| 1 | **agentic** | The orchestrator reads each work item's issue and the tree and chooses that item's route: which of the framer, `crafter` and `proofer` run. Where it judges a change small enough, such as a two-line fix, it takes `direct` for it. It writes each choice down with its grounds, and you are not asked the route again. |
+| 2 | **complete** | Every party runs: the framer frames it, `crafter` builds it, `proofer` reviews it, the orchestrator takes the broad run, the inspector audits it, and the pull request opens. **This is the last question the run puts to you: what it decided for you, and each act it left for you, stand at the top of the pull request.** |
 | 3 | **manual** | You set each part: the four boxes below are the answer. |
 | 4 | **direct** | This session writes the change itself: no agent, no work item, no frame, no review, no inspection and no `routing.md`. Where the root is shared, every commit ends with the trailer `IADD-Routing: no work item`, and the pull request's check only lists those commits. |
 
@@ -97,7 +97,7 @@ generates these carries the order.
 
 | Order | Box | Checked | Not checked |
 |---|---|---|---|
-| 1 | **run end to end without stopping to ask** | the run goes from here to its destination and stops only for what only you can decide; `Automation` = `yes` | **this run may stop to ask**: somebody may be asked at minute thirty; `Automation` = `no` |
+| 1 | **run end to end without stopping to ask** | the run asks you nothing after this batch, and what it decided for you stands at the top of the pull request where one opens; `Automation` = `yes` | **this run may stop to ask**: you may be asked during the run; `Automation` = `no` |
 | 2 | **implement with `crafter`** | spawn the subagent; `Implementation` = `crafter` | **this session writes the code**; `Implementation` = `the session` |
 | 3 | **review with `proofer`** | the review rounds run; `Review` = `through the review chain` | **nothing reviews this code before the pull request**; `Review` = `straight to the PR` |
 | 4 | **open the pull request** | push it and open one; `Destination` = `open the pull request` | **the branch is handed back, committed and unpushed**; `Destination` = `stop before the pull request` |
@@ -122,8 +122,12 @@ rows; what differs is who chose them and how many clicks it took.
 
 **`complete` writes all four party rows at their checked values**, plus
 `Automation` = `yes`. Ticking all four boxes under `manual` writes the same
-rows. Under `agentic` the orchestrator writes the rows it chose for the
-item.
+rows.
+
+**Under `agentic` the orchestrator writes `Automation` = `yes` for every
+item**, with the party rows it chose for the item. A run that may stop to
+ask is the person's choice, made by leaving box 1 unchecked under `manual`
+(`skills/implement/orchestration.md` *Under agentic*).
 
 ## Orchestrator: a question in the batch names its answers
 
