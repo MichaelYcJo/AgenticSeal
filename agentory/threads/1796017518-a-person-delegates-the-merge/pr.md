@@ -1,6 +1,7 @@
 Closes #1682
 
 - "Which prefix the pull request's title takes: `feat:`." (`frame/plan.md` *Judgments of the run*)
+- "The work adds a command, a routing row and a question of the batch that a run did not have." (`frame/plan.md` *Judgments of the run*)
 - "Question 3 of `skills/implement/routing-question.md`, *the merge*, asks for the delegation." (`frame/design.md` D3)
 - "Where the batch reaches no person, the row reads `the person`: a permission is not granted on a default." (`frame/design.md` D3)
 - "`agentic pr-merge` reads the row through `lib/routing.py`, and merges only where it reads `the orchestrator` in that one spelling (G2)." (`frame/design.md` D2)
@@ -9,6 +10,12 @@ Closes #1682
 - "It exits 0 where the merge was made, 1 where a read did not hold, naming each, and 2 where it could not ask or could not read the answer." (`frame/design.md` D4)
 - "On exit 1 or 2 it merges nothing by other means, and says in its report which read did not hold; the merge is then the person's, as without the delegation." (`frame/design.md` D5)
 - "The command refuses more than it allows: any read it cannot make leaves the merge to the person, as before this work." (`frame/plan.md` *Operational impact*)
+- "A wrong allow would merge a pull request nobody cleared into the release branch; the release pull request into `main` still runs every check and stays the person's." (`trail/phases/phase-1.md` *What the gate change carries*)
+- "Record the delegation in `agentory/config.json` as a key of the repository" (`frame/plan.md` *Alternatives considered*)
+- "rejected: "A rule a person gave for an earlier run bound that run alone" (`skills/implement/orchestration.md` *Orchestrator: what needs a person is asked in one batch, before the first edit*); the issue's delegation is for one run" (`frame/plan.md` *Alternatives considered*)
+- "Under `agentic`, the orchestrator chooses the `Merge` row as it chooses the others" (`frame/plan.md` *Alternatives considered*)
+- "rejected: a delegation is a permission only the person grants (design D3)" (`frame/plan.md` *Alternatives considered*)
+- "Under `agentic` the orchestrator writes the row from the person's answer and never chooses it (G3, G6)." (`frame/design.md` D3)
 - "The limit is named where the rule stands: a merge typed outside the command, such as a bare `gh pr merge`, is held by the rule alone, and no mechanism refuses it." (`frame/design.md` D1)
 - "Prompt budget: question 3 adds one question to the batch, once per request whose pull requests go into a branch other than the default branch, in the call question 1 already takes." (`frame/plan.md` *Operational impact*)
 - "None of the existing mechanisms can go in return." (`frame/design.md` *Removes*)
