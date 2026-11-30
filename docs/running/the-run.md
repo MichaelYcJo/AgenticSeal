@@ -84,17 +84,18 @@ are acts that wait. The orchestrator prepares such an act and leaves it
 for the person as one row of the work item's `frame/questions.md`: its
 `Who can answer` cell reads `a person`, its `Question` cell names the act,
 and its `Default until answered` cell says what the run prepared and that
-the run did not take the act. The run then goes on to its destination, and `pr.md` quotes
-the row as it quotes a default. On a run whose `Automation` row reads
-`no`, the orchestrator may put the act to the person and take it on their
-answer. Making and editing on the machine go on without asking: a scratch
-file, a file outside the repository and a local `.env` are among what the
-run makes and edits. An act that destroys what the run did not make, such
-as deleting or overwriting an existing file outside the repository,
-`git reset --hard`, `git stash drop` or a migration of a local database, is
-taken reversibly, such as by moving a file aside, or is left for the
-person as an act that leaves the machine is. A secret's value is never
-committed, written into a record, `pr.md` or a commit message, or sent.
+the run did not take the act. The run then goes on to its destination, and
+`pr.md` quotes the row as it quotes a default. On a run whose `Automation`
+row reads `no`, the orchestrator may put the act to the person and take it
+on their answer. Making and editing on the machine go on without asking: a
+scratch file, a file outside the repository and a local `.env` are among
+what the run makes and edits. An act that destroys what the run did not
+make, such as deleting or overwriting an existing file outside the
+repository, `git reset --hard`, `git stash drop` or a migration of a local
+database, is taken reversibly, such as by moving a file aside, or is left
+for the person as an act that leaves the machine is. A secret's value is
+never committed, written into a record, `pr.md` or a commit message, or
+sent.
 
 **The orchestrator's judgments of a run are rows of `frame/plan.md` *Judgments of the run*, each with its grounds and the document it stands on.** The decisions this section leaves to the orchestrator, to go on past the third round or to stop, a regression's route, a leftover's home, and a decision folded into the frame after the frame was committed, are judgments and not sequences, and `skills/core/SKILL.md` *A judgment stands on a source document, and is written down with both* asks that each be written where the next session reads it. The settle's dry run prints the judgment rows of the released work items and, beside them, rows earlier settles removed, which the history still holds, as far back as `skills/settle/SKILL.md` *What the dry run shows* states. The settling session rewrites the section where one kind of judgment keeps costing rounds, in one release or across several, and deciding that two rows are one kind is its own judgment. The framer's judgments stand in its *Alternatives considered* and the proofer's in its findings, and neither is copied here.
 
