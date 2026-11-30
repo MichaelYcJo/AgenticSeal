@@ -105,7 +105,8 @@ PLANNING_ANSWERS = (BY_FRAMER, BY_SESSION)
 # `PreToolUse` hook, `hooks/ask-under-automation.py`, reads the row through
 # `own_declarations`, and refuses an `AskUserQuestion` call while the row of
 # the work item checked out where the call is made does not read `no`, an
-# absent or unreadable row among them.
+# absent or unreadable row among them, except where that work item's
+# `inspection.md` is cleared at HEAD, since its run has ended.
 AUTOMATION = "Automation"
 AUTOMATION_YES = "yes"
 AUTOMATION_NO = "no"
@@ -208,10 +209,10 @@ def parse(text):
     `Automation` is the fifth row and it is read on the same looser terms, for
     the same reason one step further along: the pull request's check decides
     nothing on it, and the plugin's `PreToolUse` hook lets the session's
-    question through only where the row reads `no`, so an absent or
-    unreadable row reads as never asked and that hook refuses on it as on a
-    `yes`. A required row would
-    turn every declaration committed without it into "not a declaration",
+    question through only where the row reads `no` or the work item's
+    `inspection.md` is cleared at HEAD, so an absent or unreadable row reads
+    as never asked and that hook refuses on it as on a `yes`. A required row
+    would turn every declaration committed without it into "not a declaration",
     and the pull request's check would read every branch that already
     answered as undeclared.
 
@@ -372,10 +373,11 @@ def own_declarations(cwd):
     the settle after its release, so the directory's presence says nothing
     about whether its run goes on: a released item's `Automation` row still
     reads what its run answered, and it is read only from a worktree that
-    still has its branch checked out. A worktree left on a merged branch
-    keeps reading it until another branch is checked out there, which the
-    hook's refusal says, and that is the cost of reading git rather than a
-    guess.
+    still has its branch checked out. The hook drops a work item whose
+    `inspection.md` is cleared at HEAD, since its run has ended. A worktree
+    left on the branch of a run that ended without such an inspection keeps
+    reading it until another branch is checked out there, which the hook's
+    refusal says, and that is the cost of reading git rather than a guess.
 
     One `git rev-parse --show-toplevel --symbolic-full-name HEAD` in CWD
     gives the worktree's top directory, whose root `declarations` reads, and
