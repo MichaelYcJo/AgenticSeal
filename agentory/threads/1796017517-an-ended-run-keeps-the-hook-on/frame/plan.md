@@ -65,3 +65,4 @@ No migration, environment variable or dependency. The release branch carries no 
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-11-30 | Which prefix the pull request's title takes: `fix:`. | The automation hook refused a question in a worktree whose run had ended, which it was not meant to do; the work corrects that refusal and adds no behaviour a run did not have. | `skills/commit-pr-convention/SKILL.md` *Commit messages* |
