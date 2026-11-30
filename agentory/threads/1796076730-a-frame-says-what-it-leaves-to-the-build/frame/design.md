@@ -67,7 +67,7 @@ In. Items 1 to 10 are phase 1's, and items 11 to 14 are phase 2's. Phase 3, roun
 12. **The crafter's hand-back names both.** `agents/crafter.md` *Order of work* step 10 has the hand-back name each choice the crafter took from a `left to the build` row, with the row, and each gap of the frame it filled, with what it took.
 13. **A gap is a decision the framer folds.** `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* names a gap a builder's hand-back names among the decisions the orchestrator sends to the framer before the next crafter spawns or is resumed. The paragraph opening "The framer writes a decision's fold" keeps the orchestrator's own fold for a statement the build changed, and gives the framer the fold of a handover or a `chosen` row the build could not keep, since a later phase or another reader stands on it. The narrowing that paragraph states for a fold after a fix or a build holds outside the framer's fold of a gap and of such a handover or `chosen` row, as `## Rule changes` states it. *The frame is read against the issue at the spawn* has the orchestrator's read also look for a gap, as item 11 defines one, a later phase whose `Stands on` cell is empty among them.
 14. **Cases hold what phase 2's files state.** The builder's rule at its lead, the two things step 10 names, and the gap among the orchestrator's decisions each have a case reading the file in the tree.
-15. **The closing memo's definition holds what a fix pass with no close block writes there.** Item 11 and `skills/implement/fix-pass.md` *The narrow set, then the read of the range* each send to `gaps.md` `## Not done` what a close block would have carried, where a fix pass appends none: a gap of the frame it filled, and the account of its read of the range. The definition of the section says so where it stands and in each copy F12 names outside the policy root: item 2 of the list in `skills/implement/SKILL.md` *4. The closing memo — only what the diff cannot show*, the `gaps.md` row of the table of *3. The SDD file set*, and the placeholder of `templates/records/sdd-gaps.md`. The two copies in the policy root are `## Rule changes`'s. A case holds the new sentence of item 2, reading the file in the tree.
+15. **The closing memo's definition holds what a fix pass with no close block writes there.** Item 11 and `skills/implement/fix-pass.md` *The narrow set, then the read of the range* each send to `gaps.md` `## Not done` what a close block would have carried, where a fix pass appends none: a gap of the frame it filled, and the account of its read of the range. The definition of the section says so where it stands and in each copy F12 names outside the policy root: item 2 of the list in `skills/implement/SKILL.md` *4. The closing memo — only what the diff cannot show*, the `gaps.md` row of the table of *3. The SDD file set*, and the placeholder of `templates/records/sdd-gaps.md`. The two copies in the policy root are `## Rule changes`'s: each stops restating the definition and cites item 2 for it, so the definition is worded in one document. A case holds the new sentence of item 2, reading the file in the tree.
 
 The work adds no state that two runs share, so it has no case of concurrent runs.
 
@@ -77,7 +77,7 @@ Out, with why:
 - **A script that refuses a frame without the lists.** `frame/plan.md` *Alternatives considered* holds the grounds.
 - **The plans built as fixtures (F5).** The scaffolds of the crafter, inspector and proofer cases and the fixtures of the two test files hold a plan of the earlier form, which nothing refuses (S10). Changing a scaffold changes that agent's suite and costs it a new baseline.
 - **A case that runs a crafter on a frame with a gap.** The issue asks for what `agents/crafter.md` states, which item 14 holds.
-- **An edit to the policy root in this pull request.** The paragraph of `docs/running/the-agent-set.md` that *Scope* items 8 and 13 make false, and the two sentences of `docs/layout/the-record-layout.md` that *Scope* item 15 widens, are changed by the settle, from the operations of `## Rule changes` (G4).
+- **An edit to the policy root in this pull request.** The paragraph of `docs/running/the-agent-set.md` that *Scope* items 8 and 13 make false, and the two sentences of `docs/layout/the-record-layout.md` that *Scope* item 15 has cite the definition, are changed by the settle, from the operations of `## Rule changes` (G4).
 - **The version.** The release's version move is merged into the release branch already (`frame/plan.md` *Overlap with the release*), so this work leaves `.claude-plugin/plugin.json` as it is.
 
 ## User scenarios & acceptance *(mandatory)*
@@ -123,12 +123,12 @@ Out, with why:
   file: docs/layout/the-record-layout.md
   section: agentory/threads/<work-item-id>/
   from: what was not verified and who answers it, and what was within reach and deliberately not taken
-  to: what was not verified and who answers it, what was within reach and deliberately not taken, and what a fix pass that appends no close block would have written in one
+  to: what was not verified and who answers it, and what its `## Not done` section holds, which `skills/implement/SKILL.md` *4. The closing memo — only what the diff cannot show* defines
 - change
   file: docs/layout/the-record-layout.md
   section: agentory/threads/<work-item-id>/
   from: What went out unproved and what was within reach and not taken is `gaps.md`.
-  to: What went out unproved, what was within reach and not taken, and what a fix pass that appends no close block would have written in one, is `gaps.md`.
+  to: What went out unproved is `gaps.md`, and so is what its `## Not done` section holds, which `skills/implement/SKILL.md` *4. The closing memo — only what the diff cannot show* defines.
 
 ## Removes
 
