@@ -30,32 +30,72 @@ check: tests/text/test_the_rules_have_one_owner.py
 | 3 | the finding names a party who agreed to act on it | a new issue labelled `from-review`, or an `agentory/follow-up.md` row where there is no tracker; the verdict reads `deferred #N` |
 | 4 | it names nobody | the round record alone, and the pull request body |
 
-**On a run whose `routing.md` reads `Automation` `yes`, the orchestrator
-does not stop the run with a question that the tree or the framer can
-answer.** The person who answered the routing question was told that the
-run would stop only for what only they can decide, or answered
-`agentic` and left the `Automation` row to the
-orchestrator, which wrote `yes` because it foresaw no such question.
-Either way, a question put at minute thirty waits for somebody who may
-not be there. Where a question
-arises, the orchestrator looks for its answer in the tree and in the work
-item's `frame/questions.md` first. Where neither answers it, the orchestrator
-proceeds on the default the question states, writes that default as one
-row of `frame/questions.md`, and quotes that row in the work item's
-`pr.md`, which the pull request body's first part holds, after
+**After the batch asked before the first edit, no decision about the
+branch's content stops a run, unless the person chose at the outset, under
+`manual`, a run that may stop to ask.** Leaving box 1 of
+`skills/implement/routing-question.md` *Question 2, the boxes* unchecked is
+that choice, and it writes `Automation` `no` into the work item's
+`routing.md`. A question put at minute thirty waits for somebody who
+may not be there. Where a question arises on a run whose `Automation` row
+does not read `no`, the orchestrator looks for its answer in the tree and
+in the work item's `frame/questions.md` first. Where neither answers it,
+the orchestrator proceeds on the default the question states, and where
+the decision is costly to undo, on the choice easiest to undo. It writes
+that default as one row of `frame/questions.md`, and quotes that row in the
+work item's `pr.md`, which the pull request body's first part holds, after
 `pr.<lang>.md` where the two language keys differ, where the owner can
-overturn it. The orchestrator keeps a blocking question for what only the
-owner can decide, and only where proceeding on a default would be costly to undo or
-would reach outside the repository. Each question of such a call holds,
-in its text, the marker `hooks/ask-under-automation.py#MARKER` holds,
-followed on the same line by the reason its default cannot be taken. The
-plugin's `PreToolUse` hook refuses an `AskUserQuestion`
-call whose questions do not, as `docs/running/what-a-script-gates.md`
-*The checks* states. A question or a remark the owner raises
-during the run is taken up when it arrives: the framer folds it into the
-frame, or it goes into the code, and it is never deferred to the pull
-request body.
+overturn it. An act the next paragraph withholds from the run is left for
+the person the same way, and is not asked. A question or a remark the
+owner raises during the run is taken up when it arrives: the framer folds
+it into the frame, or it goes into the code, and it is never deferred to
+the pull request body. The plugin's `PreToolUse` hook refuses an
+`AskUserQuestion` call made where a work item's branch is checked out and
+that work item's `Automation` row does not read `no`, unless each question
+of the call holds, in its text, the marker
+`hooks/ask-under-automation.py#MARKER` holds, followed on the same line by
+why the question goes to a person, such as the person having asked for it
+during the run, as `docs/running/what-a-script-gates.md` *The checks*
+states.
 check: tests/hooks/test_ask_under_automation.py
+
+**An act that leaves the machine waits for the person, except the acts
+the plugin's documents order of the run itself: pushing the work item's
+own branch and opening its pull request, which are the run's destination,
+and every write to the repository's own pull requests, issues and CI that
+those documents order of a run.** The writes named here are examples of
+that rule, and a write a document orders later is the run's own by the
+same rule. Among them are the update of the work item's own pull request
+body with what `agentic pr-body` composes
+(`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
+preflight to the open pull request*); a decision folded into an issue's
+body and a comment on an issue that owns a prevention home
+(`skills/implement/orchestration.md` *Orchestrator: the order inside a
+ticket*); a comment on an issue that owns a deferred finding and an issue
+a leftover finding opens, as the table above gives them; the run's
+measurement comment on the flow log (`skills/verify/orchestration.md`
+*Measure the run, and feed the flow log*); and a workflow run on the work
+item's branch (`skills/code-review/orchestration.md` *Orchestrator: the
+pull request opens once the work item is cleared*). What the run writes to
+its own repository's pull requests and issues can be edited or closed, and
+a workflow run on the branch writes nothing the branch does not own. A
+deployment, a publication, any other write to an outside service, any
+other message sent and a push to any branch other than the work item's own
+are acts that wait. The orchestrator prepares such an act and leaves it
+for the person as one row of the work item's `frame/questions.md`: its
+`Who can answer` cell reads `a person`, its `Question` cell names the act,
+and its `Default until answered` cell says what the run prepared and that
+the run did not take the act. The run then goes on to its destination, and
+`pr.md` quotes the row as it quotes a default. On a run whose `Automation`
+row reads `no`, the orchestrator may put the act to the person and take it
+on their answer. Making and editing on the machine go on without asking: a
+scratch file, a file outside the repository and a local `.env` are among
+what the run makes and edits. An act that destroys what the run did not
+make, such as deleting or overwriting an existing file outside the
+repository, `git reset --hard`, `git stash drop` or a migration of a local
+database, is taken reversibly, such as by moving a file aside, or is left
+for the person as an act that leaves the machine is. A secret's value is
+never committed, written into a record, `pr.md` or a commit message, or
+sent.
 
 **The orchestrator's judgments of a run are rows of `frame/plan.md` *Judgments of the run*, each with its grounds and the document it stands on.** The decisions this section leaves to the orchestrator, to go on past the third round or to stop, a regression's route, a leftover's home, and a decision folded into the frame after the frame was committed, are judgments and not sequences, and `skills/core/SKILL.md` *A judgment stands on a source document, and is written down with both* asks that each be written where the next session reads it. The settle's dry run prints the judgment rows of the released work items and, beside them, rows earlier settles removed, which the history still holds, as far back as `skills/settle/SKILL.md` *What the dry run shows* states. The settling session rewrites the section where one kind of judgment keeps costing rounds, in one release or across several, and deciding that two rows are one kind is its own judgment. The framer's judgments stand in its *Alternatives considered* and the proofer's in its findings, and neither is copied here.
 

@@ -102,9 +102,10 @@ PLANNING_ANSWERS = (BY_FRAMER, BY_SESSION)
 #
 # The pull request's check decides nothing on it: it is a record the
 # orchestrator reads (`docs/running/the-run.md` *The run*). The plugin's
-# `PreToolUse` hook, `hooks/ask-under-automation.py`, reads a `yes` alone,
-# through `own_declarations`, and refuses an `AskUserQuestion` call while the
-# row of the work item checked out where the call is made reads it.
+# `PreToolUse` hook, `hooks/ask-under-automation.py`, reads the row through
+# `own_declarations`, and refuses an `AskUserQuestion` call while the row of
+# the work item checked out where the call is made does not read `no`, an
+# absent or unreadable row among them.
 AUTOMATION = "Automation"
 AUTOMATION_YES = "yes"
 AUTOMATION_NO = "no"
@@ -206,9 +207,10 @@ def parse(text):
 
     `Automation` is the fifth row and it is read on the same looser terms, for
     the same reason one step further along: the pull request's check decides
-    nothing on it, and the plugin's `PreToolUse` hook reads a `yes` alone, so
-    an absent or unreadable row reads as never asked and that hook lets the
-    session's question through. A required row would
+    nothing on it, and the plugin's `PreToolUse` hook lets the session's
+    question through only where the row reads `no`, so an absent or
+    unreadable row reads as never asked and that hook refuses on it as on a
+    `yes`. A required row would
     turn every declaration committed without it into "not a declaration",
     and the pull request's check would read every branch that already
     answered as undeclared.
