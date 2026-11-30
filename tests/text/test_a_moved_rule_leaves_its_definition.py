@@ -448,7 +448,10 @@ def test_a_fix_pass_takes_the_runs_its_fixes_reach_and_writes_the_row_of_each_it
         # The file and heading the fix pass writes the promise's row under.
         "`gaps.md` `## Not verified`",
         # The section the orchestrator, the row's answerer, takes the run in.
-        "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*",
+        # The section's next paragraph cites it for the fold, so the case
+        # reads this citation by the words around it.
+        "where `skills/implement/orchestration.md` *Orchestrator: the order "
+        "inside a ticket* places it",
         # The file whose row names a person for a run.
         "`frame/questions.md`",
         # A row closed before the fix is no record of the run after it.
