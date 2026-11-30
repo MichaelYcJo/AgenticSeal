@@ -1411,6 +1411,66 @@ def test_the_builder_reads_the_frames_silence_by_one_rule():
     )
 
 
+def test_the_closing_memo_holds_what_a_fix_pass_with_no_close_block_writes():
+    """#1712, design *Scope* item 15. A fix pass that appends no close block
+    sends a gap it filled and the account of its read to `gaps.md`
+    `## Not done`, while the memo's definition gave that section only what
+    was deliberately not taken, so a filled gap read as work not done. The
+    definition, its row in the file set and the template's placeholder each
+    hold both. Whether the sentences agree is the proofer's to read."""
+    text = flat(*IMPLEMENT)
+    memo = text[text.index("### 4. The closing memo") :]
+    memo = memo[: memo.index("**`## Not verified` is read by a machine")]
+    row = next(
+        line
+        for line in read(*IMPLEMENT).splitlines()
+        if line.startswith("| `gaps.md` | `templates/records/sdd-gaps.md` |")
+    )
+    template = flat("templates", "records", "sdd-gaps.md")
+    placeholder = template[template.index("## Not done") :]
+    missing = [
+        f"{where}: {fact!r}"
+        for where, part, fact in (
+            # Item 2's new sentence, with the two things a close block would
+            # have carried and the sections that send each.
+            (
+                "item 2",
+                memo,
+                "A fix pass that appends no close block also writes here what a "
+                "close block would have carried",
+            ),
+            (
+                "item 2",
+                memo,
+                "the account of its read of the range "
+                "(`skills/implement/fix-pass.md` *The narrow set, then the read "
+                "of the range*)",
+            ),
+            (
+                "item 2",
+                memo,
+                "each gap of the frame it filled (*The frame is judged before it "
+                "is built to* above)",
+            ),
+            (
+                "the file set's row",
+                row,
+                "what a fix pass that appends no close block would have written in one",
+            ),
+            (
+                "the template",
+                placeholder,
+                "for a fix pass that appends no close block, also the account of "
+                "its read and each gap of the frame it filled",
+            ),
+        )
+        if fact not in part
+    ]
+    assert not missing, (
+        f"the closing memo no longer holds a fix pass's close: {missing}"
+    )
+
+
 def test_a_gap_and_a_handover_the_build_could_not_keep_reach_the_framer():
     """#1712, design *Scope* item 13, S8 and S9. The orchestrator folded
     alone each frame statement a crafter's hand-back named, by removing or
