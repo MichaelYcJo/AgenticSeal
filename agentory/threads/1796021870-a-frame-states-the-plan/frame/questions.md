@@ -20,6 +20,7 @@ The issue left these judgments open, and the tree answered each. Their grounds s
 - Round 3's findings 1 to 4, each agreed, the second and the fourth with a change, and which places of the tree state what `frame/questions.md` holds and what comes after the last round: `frame/design.md` *Grounding*, F19, *Scope* items 33 to 37, and `frame/plan.md` *Alternatives considered*, the rows that name round 3 or F19.
 - Where the runs on the real path stand in a work item with no round: `frame/design.md` *Grounding*, F21, and *Scope* item 39.
 - Round 4's finding 1, agreed with a change, and which sentences order the steps after a repair that a round reads: `frame/design.md` *Grounding*, F22, *Scope* items 40 and 41, and `frame/plan.md` *Alternatives considered*, the rows that name round 4.
+- Which sentences send a crafter to an orchestrator's text, and how a crafter reads a citation of one: `frame/design.md` *Grounding*, F23, *Scope* item 43, and `frame/plan.md` *Alternatives considered*, the rows on a citation of the orchestrator's file.
 - Whether the policy root changes: `frame/design.md` *Rule changes*.
 - Where this work meets #1672 and #1682: `frame/plan.md` *Overlap with the release*.
 
