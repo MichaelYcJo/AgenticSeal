@@ -41,6 +41,11 @@ design *Scope* item 15. It is built as round 3's fix pass. It stands on H4, whos
 phase 2's paragraph, which the guide phase 1 writes already cites; item 2 of `skills/implement/SKILL.md` *4. The closing memo*, which phase 4 writes; `agents/crafter.md` step 3, the design template, the unit fold and the orchestrator's read, which cite one of the two today
 ```
 
+```iadd
+verdict: fixed f67a1256a
+answer: The framer's fold at `f67a1256a` takes the finding's reading. `frame/plan.md` *Phases* row 4's *Delivers* cell now reads "design *Scope* item 15. It is built as round 3's fix pass. It stands on H4, whose lead in `skills/implement/SKILL.md` the new sentence of *4. The closing memo* item 2 cites". H4's *Read by* cell in `frame/design.md` *Data & interfaces* now names "item 2 of `skills/implement/SKILL.md` *4. The closing memo*, which phase 4 writes" beside phase 2's paragraph. The framer's search `git grep -n -F -e 'stands on nothing' -e 'one document' -e 'worded in one'` over the frame directory (executed) printed *Phases* row 1, which stands on nothing as it says, and a `rejected` row's failure scenario, which uses the words of another option. No round reads this fix: the *Judgments of the run* row on round 4 judges the run excessive, and the fix changes the work item's records alone, so the inspector reads it (`skills/core/SKILL.md` *Judgment is not licence to skip a party*, row *No fix that no round reads*).
+```
+
 ### 2. Design *Scope* item 15 says the definition is worded in one document after naming its copies in two
 
 ```iadd
@@ -55,6 +60,11 @@ Why it matters: item 15 names the places that state the definition of `gaps.md` 
 
 ```markdown
 The two copies in the policy root are `## Rule changes`'s: each stops restating the definition and cites item 2 for it, so no document of the policy root words the definition.
+```
+
+```iadd
+verdict: fixed f67a1256a
+answer: The framer's fold at `f67a1256a` rewrites the policy-root sentence of design *Scope* item 15 to "The two copies in the policy root are `## Rule changes`'s: each stops restating the definition and cites item 2 for it, so no document of the policy root words the definition." The item names the copies in the skill and the template as copies, and no sentence of it says the definition is worded in one document. No round reads this fix: the *Judgments of the run* row on round 4 judges the run excessive, and the fix changes the work item's records alone, so the inspector reads it (`skills/core/SKILL.md` *Judgment is not licence to skip a party*, row *No fix that no round reads*).
 ```
 
 ### 3. Two judgment rows rest on grounds the round records and #1702's design contradict
@@ -83,6 +93,11 @@ Round 2 and round 3 each found a defect in the sentence the fix before it wrote.
 Round 1 had five findings and rounds 2 and 3 one each, so round 3 found as many as round 2, which `skills/code-review/orchestration.md` *You end the rounds when they stop paying* names a signal that the run is not converging, and the fold swept every copy of the definition the last finding named (design F12), so what round 4 can catch is the diff of that fix and that fold
 ```
 
+```iadd
+verdict: fixed ee6f1886a
+answer: The orchestrator's fold at `ee6f1886a` rewrites the grounds of both rows in place. The row on round 3's finding now says that round 2 and round 3 each found a defect in the sentence the previous fix wrote, and that #1702's sweeps (its design F19 and F22) found copies at once though its rounds went on to round 6 after them. The row on round 4 now gives the counts 5, 1 and 1, names the equal last two as the signal `skills/code-review/orchestration.md` *You end the rounds when they stop paying* names, and says the orchestrator weighed it and went on to one round. The same commit adds the row that judges the run excessive from round 4 on. No round reads this fix: the *Judgments of the run* row on round 4 judges the run excessive, and the fix changes the work item's records alone, so the inspector reads it (`skills/core/SKILL.md` *Judgment is not licence to skip a party*, row *No fix that no round reads*).
+```
+
 ### 4. Round 3's close block carries no account of the fix pass's read of the range, and the read missed a frame cell HEAD contradicts
 
 ```iadd
@@ -103,6 +118,11 @@ The read ran at `6e3d390d0`. `agentic range 1796076730-a-frame-says-what-it-leav
 ```
 
 The next fix pass writes its own account the same way in the `answer:` of the close block it appends.
+
+```iadd
+verdict: fixed ae06c9345
+answer: The orchestrator's fold at `ae06c9345` appends to the `answer:` of round 3's close block the account of the fix pass's read, from its hand-back: the commit it ran at (`f674b9389`), the `agentic range` line as typed with what it printed, the line ranges of the range file the pass read and those it did not, with where it read each part instead, the statements it named for the fold, and that it named neither `frame/plan.md` *Phases* row 4's cell nor the judgment row's grounds, which round 4's findings 1 and 3 name. Rounds 1 and 2 are not reopened: their passes were read by the verifying rounds that followed them, and the finding names round 3's block alone. No round reads this fix: the *Judgments of the run* row on round 4 judges the run excessive, and the fix changes the work item's records alone, so the inspector reads it (`skills/core/SKILL.md` *Judgment is not licence to skip a party*, row *No fix that no round reads*).
+```
 
 ## Confirmations
 
