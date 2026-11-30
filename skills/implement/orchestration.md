@@ -48,13 +48,19 @@ lifetimes* states (contract rule 11).
    orchestrator writes and commits the work item's `pr.md`, the pull request body's
    first part, with its `pr.<lang>.md` where the two language keys differ,
    before the first round. The proofer's rounds follow. Once the last round
-   leaves no finding open, the orchestrator takes its runs on the real
-   path: each run a phase's *Verified by* cell gives it, as
-   `agents/framer.md` *A phase is verified by its suites, and each promise
-   by a run on the real path* states, and each run a phase or a fix pass
-   handed back `unverified`. A fix that a failing run causes is read by a
-   round like any other fix, and the run is taken again once that round
-   leaves no finding open. Then come `agentic gate --preflight` and
+   leaves no finding open, or once `pr.md` is committed where `routing.md`
+   answers `Review` with `straight to the PR` and no round runs, the
+   orchestrator takes its runs on the real path: each run a phase's
+   *Verified by* cell gives it, as `agents/framer.md` *A phase is verified
+   by its suites, and each promise by a run on the real path* states, and
+   each run a phase or a fix pass handed back `unverified`. A fix that a
+   failing run causes is read by a round like any other fix, and the run
+   is taken again once that round leaves no finding open. Where no round
+   runs, that fix is the build's, and no round is owed to read it unless
+   the route is raised as *Orchestrator: how the work is routed* below
+   states; the run is taken again after the fix and before the preflight.
+   Then
+   come `agentic gate --preflight` and
    `agentic gate --record`, both run by the orchestrator, then
    `agentic pr-body`, which the orchestrator runs to write the pull request
    body from `pr.md` and the records, then the inspector, and then the pull
@@ -302,8 +308,8 @@ Two things sharpen the list:
 - **A question whose answers would not change what gets built is not a
   question for the batch.** It is the build's, as `agents/framer.md`
   *Order of work* step 7 states, and the batch neither asks it nor writes
-  it into `questions.md`. Only where different answers mean different code
-  does the work actually have to wait.
+  it into `questions.md`. Only where different answers change what gets
+  built does the work actually have to wait.
 
 Something a session cannot do for itself belongs on the same list — widening
 its own permissions, for one, which the harness blocks by design. Better

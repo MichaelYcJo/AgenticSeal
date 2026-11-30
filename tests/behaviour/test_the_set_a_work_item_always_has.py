@@ -167,3 +167,56 @@ def test_the_file_set_names_who_writes_each_file():
             f"{name} is no longer the framer's in the file table, which is the "
             "one place a session reads the set as a whole"
         )
+
+
+def test_the_questions_row_holds_the_open_questions_and_names_both_writers():
+    """#1702, design *Scope* item 34, round 3's finding 2. The table gave
+    `frame/questions.md` decisions only a human can make, and the framer as
+    its one writer, where the file also holds a run on the real path that
+    no machine of the run has and an act that leaves the machine, and the
+    orchestrator writes the rows the run adds (`docs/running/the-run.md`
+    *The run*). The cell names the rows as `agents/framer.md` *Job* does,
+    and says what stands open in one. Whether the two sentences read as the
+    value `a person` does is the proofer's to read."""
+    skill = read("skills", "implement", "SKILL.md")
+    (header,) = (
+        line for line in skill.splitlines() if line.startswith("| File | Starts from |")
+    )
+    (line,) = (
+        line
+        for line in skill.splitlines()
+        if line.startswith("| `frame/questions.md` |")
+    )
+    columns = [cell.strip() for cell in header.strip().strip("|").split("|")]
+    cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+    row = dict(zip(columns, cells, strict=True))
+    holds = row["Holds"]
+    # The name `agents/framer.md` *Job* gives the rows, and what a row holds
+    # open beside a question: a run and an act a person takes.
+    for fact in (
+        "the open questions",
+        "a run on the real path",
+        "an act that leaves the machine",
+        "a silent assumption",
+    ):
+        assert fact in holds, f"the `frame/questions.md` row no longer holds {fact!r}"
+    assert "decisions only a human can make" not in holds, (
+        "the `frame/questions.md` row still holds decisions only a human can make"
+    )
+    # The orchestrator beside the framer, and the section whose rows it adds.
+    for fact in ("framer", "orchestrator", "`docs/running/the-run.md` *The run*"):
+        assert fact in row["Written by"], (
+            f"the `frame/questions.md` row no longer names {fact!r} as its writer"
+        )
+    # The sentence on a row that arrives after the batch.
+    ladder = " ".join(
+        skill[skill.index("`questions.md` is not on that ladder") :]
+        .split("\n\n", 1)[0]
+        .split()
+    )
+    assert "a decision only a human can make" not in ladder, (
+        "a row after the batch is still a decision only a human can make"
+    )
+    # The same name as the cell, and the cell it reads what stands open from.
+    for fact in ("an open question", "*Holds* cell"):
+        assert fact in ladder, f"a row after the batch no longer names {fact!r}"
