@@ -323,6 +323,27 @@ class Test_reads:
         assert MERGE.reads(12, sha) == (BASE, [said])
         assert "wait" not in hub.verbs()
 
+    def test_refuses_a_branch_row_only_the_working_tree_holds(
+        self, tmp_path, monkeypatch
+    ):
+        """D4 read 5: the `Branch` compared with the head branch is the one
+        HEAD carries. A `Branch` written on disk to match the checkout, and
+        never committed, answers for nothing."""
+        delegated(tmp_path, monkeypatch)
+        item = tmp_path / "repo" / "agentory" / "threads" / ITEM
+        text = routing_text("the orchestrator")
+        write(item, "routing.md", text.replace(f"| {BRANCH} |", "| feature/z |"))
+        sha = commit_everything(tmp_path / "repo", "the declaration names another")
+        write(item, "routing.md", text)
+        serve(monkeypatch, answers(sha))
+        assert MERGE.reads(12, sha) == (
+            BASE,
+            [
+                "the work item checked out here names the branch `feature/z`, and "
+                f"the pull request's head branch is `{BRANCH}`"
+            ],
+        )
+
     def test_refuses_a_declaration_head_does_not_carry(self, tmp_path, monkeypatch):
         """D4 read 5: a `routing.md` that stands on disk and that HEAD does
         not carry is no declaration the merge can read, whatever its rows
