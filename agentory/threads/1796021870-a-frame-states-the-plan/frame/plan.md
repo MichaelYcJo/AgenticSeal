@@ -71,4 +71,5 @@ A framer spawned from the installed plugin reads the installed release's definit
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-11-30 | Which model the framer of this work item runs on: Fable, not the session's model. | The owner said on 2026-11-30 that #1702 matters enough for Fable, since it rewrites the guide every later framer reads; a framer spawned on the session's model had begun and was stopped before it committed, and its uncommitted frame file was removed. | `docs/running/the-agent-set.md` *What a spawn costs* |
+| 2026-11-30 | Which prefix the pull request's title takes: `fix:`. | A frame was meant to state the plan and came to hold a guide to the code, so the work corrects what the framer writes; it adds no behaviour a run did not have. | `skills/commit-pr-convention/SKILL.md` *Commit messages* |
