@@ -63,15 +63,11 @@ The tests' directories fall in the suite `bin/test` runs. The framer cases fall 
 
 ## Overlap with the release
 
-The spawn names #1702, #1681, #1672, #1682 and the pull request that carries the version move, and the issue orders this work after #1702. Each of the first four is merged in the commit this branch is cut from, `c5f5454fb` (executed, `git show --stat` on each merge and `git merge-base` on 2026-12-01), so none is open and no order is left to state. The one open item is the version move, read on 2026-12-01 with `gh pr view 1713 --json files`.
-
-| Work item | Where both change | Merges first | Grounds |
-|---|---|---|---|
-| the pull request that carries the release's version move | nothing: it changes `.claude-plugin/plugin.json` alone, which this work leaves | this work | the routing's note places the version move after this work item, and neither reads what the other writes |
+The spawn names #1702, #1681, #1672, #1682 and the pull request that carries the version move, and the issue orders this work after #1702. Each of the first four is merged in the commit this branch is cut from, `c5f5454fb` (executed, `git show --stat` on each merge and `git merge-base` on 2026-12-01). The pull request that carries the version move merged into the release branch at `2afb1ea03` (executed, `gh pr view 1713 --json state,mergeCommit,mergedAt`), and it changed `.claude-plugin/plugin.json` alone, which this work leaves. So no item of the release named to this work is open, none meets it, and no merge order is left to state.
 
 ## Operational impact
 
-No migration, no environment variable and no dependency. A frame committed before the release that carries this work stays readable by every script (design S10). This pull request carries no version move.
+No migration, no environment variable and no dependency. A frame committed before the release that carries this work stays readable by every script (design S10). This pull request carries no version move: the release's version move is merged already (*Overlap with the release*).
 
 The framer's eval suite changes (design *Scope* item 9), so a side recorded under the earlier suite compares with no side recorded after it.
 

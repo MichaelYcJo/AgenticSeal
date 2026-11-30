@@ -76,7 +76,7 @@ Out, with why:
 - **The plans built as fixtures (F5).** The scaffolds of the crafter, inspector and proofer cases and the fixtures of the two test files hold a plan of the earlier form, which nothing refuses (S10). Changing a scaffold changes that agent's suite and costs it a new baseline.
 - **A case that runs a crafter on a frame with a gap.** The issue asks for what `agents/crafter.md` states, which item 14 holds.
 - **The policy root.** `## Rule changes` says why.
-- **The version.** The release's item that carries the version move is another pull request, so this work leaves `.claude-plugin/plugin.json` as it is.
+- **The version.** The release's version move is merged into the release branch already (`frame/plan.md` *Overlap with the release*), so this work leaves `.claude-plugin/plugin.json` as it is.
 
 ## User scenarios & acceptance *(mandatory)*
 
