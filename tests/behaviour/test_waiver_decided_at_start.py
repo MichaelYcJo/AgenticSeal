@@ -24,6 +24,7 @@ mark landed and false for every commit before it.
 import os
 import re
 
+import pytest
 from conftest import ROOT, flattened, load_lib_module, load_module, read, section
 
 # No TARGET: its cases hold the routing rule across the orchestration, the routing question, the policy, the routing template and lib/routing.py, and walk every agent definition and every committed routing.md.
@@ -319,32 +320,35 @@ def offered(template, label):
     return m.groups() if m else None
 
 
-def test_the_template_PARSES_into_the_NEWEST_row_it_ships():
-    """The fifth row, on the terms the third and fourth have.
+@pytest.mark.parametrize(
+    "label, answers, key",
+    [
+        (routing.AUTOMATION, routing.AUTOMATION_ANSWERS, "automation"),
+        (routing.MERGE, routing.MERGE_ANSWERS, "merge"),
+    ],
+)
+def test_the_template_PARSES_into_the_NEWEST_row_it_ships(label, answers, key):
+    """The fifth row and the sixth, on the terms the third and fourth have.
 
-    `Automation` is a property of the run. It is read out of the template and
-    parsed back, so a row labelled `Automated` or a vocabulary that moved in
-    one file only is red here rather than silent in every work item that
-    copies the file.
+    `Automation` is a property of the run, and `Merge` a permission the
+    person grants for it (#1682). Each is read out of the template and
+    parsed back, so a row labelled `Automated` or `Merged`, or a vocabulary
+    that moved in one file only, is red here rather than silent in every
+    work item that copies the file.
 
-    Shipped as a placeholder, and for this row the reason is sharper than for
-    the two above. An absent `Automation` row means nobody was ever asked; a
-    pre-answered one means a question nobody put reads as a promise somebody
-    made. That is #151's shape, which is the thing the row exists to end.
+    Shipped as a placeholder, and for these rows the reason is sharper than
+    for the two above. An absent `Automation` row means nobody was ever
+    asked; a pre-answered one means a question nobody put reads as a promise
+    somebody made. That is #151's shape, which is the thing the row exists
+    to end. A pre-answered `Merge` row would grant a permission nobody gave.
     """
-    import sys
-
-    sys.path.insert(0, os.path.join(ROOT, "lib"))
-    import routing
-
     template = read("templates", "records", "sdd-routing.md")
     parsed = routing.parse(template)
     assert parsed is not None, "the template no longer parses as a declaration"
-    assert parsed["automation"] is None, (
-        "the template pre-answers `automation`, which makes the commonest "
+    assert parsed[key] is None, (
+        f"the template pre-answers `{key}`, which makes the commonest "
         "mistake produce a WRONG record instead of no record"
     )
-    label, answers = routing.AUTOMATION, routing.AUTOMATION_ANSWERS
     rows = [ln for ln in template.splitlines() if ln.startswith(f"| {label} |")]
     assert len(rows) == 1, f"the template has no single `{label}` row"
     # The `<` that opens a placeholder cell, the shape a person reads as a
@@ -356,7 +360,7 @@ def test_the_template_PARSES_into_the_NEWEST_row_it_ships():
     )
     for answer in answers:
         filled = template.replace(rows[0], f"| {label} | {answer} |")
-        assert routing.parse(filled)["automation"] == answer, (
+        assert routing.parse(filled)[key] == answer, (
             f"the template's `{label}` row does not accept `{answer}`, so "
             "a session filling it in as instructed still records nothing"
         )

@@ -1,0 +1,413 @@
+#!/usr/bin/env python3
+"""agentic pr-merge: merge a cleared pull request into the release branch,
+where the person delegated that merge at the outset, and never into the
+repository's default branch.
+
+  agentic pr-merge <N>    merge pull request N, squashed and pinned to HEAD
+
+The orchestrator runs it from a checkout of the work item's branch, at the
+point where it would otherwise hand the pull request over: after
+`agentic pr-wait <N>` exits 0, where the work item's `routing.md` reads
+`Merge` `the orchestrator`. It is the one command of the plugin that merges
+a pull request, and a merge typed outside it, such as a bare `gh pr merge`,
+is refused by nothing here.
+
+Exit codes:
+
+  0  the merge was made: `gh pr merge` exited 0 and the pull request's
+     `state` then read `MERGED`
+  1  a read below did not hold, and nothing was merged; each read that did
+     not hold is named on a line of its own. Also where `gh pr merge` exited
+     0 and the pull request stayed open
+  2  the command could not ask, or could not read the answer: no `gh`, a
+     `gh` or `git` call that exits non-zero, `gh pr merge` among them, a
+     value `gh` does not name, a base git cannot resolve, or an unusable
+     argument. Nothing was merged, unless the line opens with "`gh pr merge`
+     exited 0", where the merge call was answered and the state after it
+     was not
+
+What it reads, in this order:
+
+  1. `gh pr view <N> --json state,baseRefName,headRefName,headRefOid`: the
+     pull request is open; one that is merged or closed is refused, and
+     nothing else is read
+  2. `gh repo view --json defaultBranchRef`: the base is not the
+     repository's default branch
+  3. this checkout's HEAD, `git rev-parse HEAD`, is `headRefOid`
+  4. the records root is shared, as `chain_check.py#local_root` tells
+  5. `lib/routing.py#own_declarations` gives one declaration, its `Branch`
+     is `headRefName`, and its `Merge` row reads `the orchestrator`
+  6. `chain_check.py#inspection` names no problem for that work item at
+     HEAD, read against `origin/<base>`
+  7. `pr_wait.py#wait(<N>, HEAD)` returns `PASSED`
+  8. `gh api repos/{owner}/{repo}/compare/<base>...<HEAD>`'s `status` reads
+     `ahead` or `identical`
+
+Reads 2 to 6 are each made and each refusal among them named, and reads 7
+and 8 are made only where none refused: the wait can take minutes, and a
+merge an earlier read refuses is refused whatever the checks say. Only
+where every read holds, it runs `gh pr merge <N> --squash
+--match-head-commit <HEAD>` and reads `state` once more.
+
+Why each read is there:
+
+- **The base is compared with the default branch.** The merge into the
+  default branch is a release, and it stays the person's whatever
+  `routing.md` reads. Both names are what `gh` returns, so the refusal
+  stands on an exact read and not on a branch name this file spells.
+- **HEAD is the pull request's head.** Every later read answers for HEAD,
+  and the merge is pinned to it, so a checkout of another commit has read
+  nothing about the commit the merge would take.
+- **The records root is shared.** At a local root the pull request's check
+  judges no work item, and the inspection arm reads `inspection.md` as git
+  carries it, so a cleared inspection cannot be read there.
+- **The delegation is the `Merge` row, in its one spelling.** An absent
+  row, `the person`, a row written twice and a value that is neither answer
+  are refused; the last is named as not read, with the value it holds, from
+  `lib/routing.py#table_rows`, since `parse` reads it as unanswered.
+- **The inspection is the inspection arm's own reading.** It is read
+  against `origin/<base>`, the base the orchestrator's procedure fetches
+  before its wait, so a merge of the base that brought only the base's
+  commits leaves the inspection standing, as it does at the pull request.
+  A base git cannot resolve is exit 2: without it every commit the merge of
+  the base brought would read as following the inspection. A stale one
+  refuses more, never less.
+- **The checks are `agentic pr-wait`'s reading,** taken through its `wait`
+  at HEAD, so this command keeps no second reading of the checks, and a
+  push between the orchestrator's wait and this merge is read again.
+- **The base's tip is read last, from GitHub.** The pull request's checks
+  tested HEAD merged into the base as the base stood at the push, and a
+  squash puts HEAD's tree onto the base as it stands now. GitHub's compare
+  of the base with HEAD says, with no fetch, whether the base's tip is in
+  HEAD; `baseRefOid` is not that tip once the base has moved. `behind` or
+  `diverged` means another merge moved the base past the checks, and the
+  refusal says to merge the base in.
+- **The merge is a squash pinned to HEAD, and nothing more.** The squash is
+  the method the release branch's ruleset allows. `--match-head-commit`
+  makes GitHub refuse the merge where the head moved after these reads.
+  No `--auto`, which merges later on a state nobody read, no `--admin`,
+  which passes the base's rules, and no `--delete-branch`: without it `gh`
+  deletes neither branch, and with `--squash` given it asks nothing
+  (`pkg/cmd/pr/merge/merge.go` in `cli/cli`, at v2.92.0). The state is read
+  after the call because a merge queue that takes the pull request leaves
+  it open, and exit 0 says only that the merge was made.
+
+Every exit prints one line on stdout that opens `agentic pr-merge:` and
+names the pull request, the commit where one was read, and the outcome;
+exits 1 and 2 add indented lines below it. An unusable argument is
+argparse's usage error on stderr, at exit 2.
+"""
+
+import argparse
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+LIB = os.path.join(HERE, "..", "..", "..", "lib")
+
+# `lib/sibling.py` loads every other module this command reads. Where it is
+# absent, the refusal is its own sentence about itself, spelt here because
+# the file that holds the sentence is the one missing.
+sys.path.insert(0, LIB)
+try:
+    import sibling
+except ImportError:
+    sys.stderr.write(
+        "cannot read "
+        + os.path.normpath(os.path.join(LIB, "sibling.py"))
+        + ", which this command loads. It ships in the plugin beside this "
+        "script; a copy of one script taken on its own is not a plugin. "
+        "Nothing was read.\n"
+    )
+    raise SystemExit(2) from None
+
+console = sibling.load("lib/console.py")
+gitcmd = sibling.load("lib/gitcmd.py")
+# The readers this command takes its reads from rather than reading a second
+# way: the declaration, the inspection arm, and pr-wait's wait, with its `gh`
+# and `git` runners and its `Unanswered`, which carries exit 2.
+ROUTING = sibling.load("lib/routing.py")
+CHAIN = sibling.load("skills/code-review/scripts/chain_check.py")
+WAIT = sibling.load("skills/code-review/scripts/pr_wait.py")
+
+MERGED, REFUSED, UNANSWERED = range(3)
+
+Unanswered = WAIT.Unanswered
+gh = WAIT.gh
+head = WAIT.head
+
+VIEW = ("state", "baseRefName", "headRefName", "headRefOid")
+STATES = ("OPEN", "MERGED", "CLOSED")
+# GitHub's four answers to a compare, and the two where the base's tip is in
+# HEAD.
+COMPARED = ("ahead", "identical", "behind", "diverged")
+HOLDS_THE_TIP = ("ahead", "identical")
+# What `gh api` prints of the compare: its status alone, as a JSON object,
+# rather than every commit and file the compare lists.
+STATUS_ONLY = "{status: .status}"
+
+NOT_DELEGATED = "so the person did not delegate the merge"
+
+
+def _json(*args):
+    """`gh <args>`'s stdout read as a JSON object, or `Unanswered`."""
+    out = gh(*args)
+    try:
+        answer = json.loads(out)
+    except ValueError:
+        answer = None
+    if not isinstance(answer, dict):
+        shown = "`gh " + " ".join(args) + "`"
+        raise Unanswered(f"could not read the answer: {shown} printed no JSON object")
+    return answer
+
+
+def _view(number):
+    """Read 1: the pull request's state, base, head branch and head, each a
+    value `gh` names."""
+    answer = _json("pr", "view", str(number), "--json", ",".join(VIEW))
+    state = answer.get("state")
+    if state not in STATES:
+        raise Unanswered(
+            f"could not read the answer: `gh pr view` answered state {state!r}, "
+            f"which is none of {', '.join(STATES)}"
+        )
+    if state == "OPEN" and not all(
+        isinstance(answer.get(key), str) and answer[key] for key in VIEW[1:]
+    ):
+        raise Unanswered(
+            "could not read the answer: `gh pr view` answered no baseRefName, "
+            "headRefName or headRefOid string"
+        )
+    return answer
+
+
+def _default_branch():
+    """Read 2: the repository's default branch, as `gh` names it."""
+    answer = _json("repo", "view", "--json", "defaultBranchRef")
+    ref = answer.get("defaultBranchRef")
+    name = ref.get("name") if isinstance(ref, dict) else None
+    if not isinstance(name, str) or not name:
+        raise Unanswered(
+            "could not read the answer: `gh repo view` answered no "
+            "defaultBranchRef name"
+        )
+    return name
+
+
+def _merge_row(path, top):
+    """Read 5's last part: None where the declaration at PATH reads `Merge`
+    `the orchestrator`, else why the person did not delegate the merge."""
+    rel = "/".join(os.path.relpath(path, top).split(os.sep))
+    try:
+        with open(path, encoding="utf-8") as handle:
+            text = handle.read()
+    except (OSError, UnicodeDecodeError):
+        return f"`{rel}` could not be read, {NOT_DELEGATED}"
+    said = ROUTING.parse(text)
+    if said and said["merge"] == ROUTING.MERGE_ORCHESTRATOR:
+        return None
+    if said and said["merge"] == ROUTING.MERGE_PERSON:
+        return f"`{rel}` reads `Merge` `{ROUTING.MERGE_PERSON}`, {NOT_DELEGATED}"
+    values = [
+        value for label, value in ROUTING.table_rows(text) if label == ROUTING.MERGE
+    ]
+    if not values:
+        return f"`{rel}` holds no `Merge` row, {NOT_DELEGATED}"
+    if len(values) > 1:
+        return (
+            f"`{rel}` holds the `Merge` row twice, and a row written twice has "
+            f"no value, {NOT_DELEGATED}"
+        )
+    answers = " nor ".join(f"`{answer}`" for answer in ROUTING.MERGE_ANSWERS)
+    return (
+        f"not read: `{rel}` reads `Merge` `{values[0]}`, which is neither "
+        f"{answers}, {NOT_DELEGATED}"
+    )
+
+
+def _delegation(cwd, branch):
+    """Read 5: (the work item's directory from the top of the worktree CWD
+    stands in, `/`-joined, or None; the refusals). BRANCH is the pull
+    request's head branch."""
+    found = ROUTING.own_declarations(cwd)
+    if not found:
+        return None, [
+            "no routing.md names the branch checked out here, so no work item "
+            "delegated the merge"
+        ]
+    top = ROUTING.optin.toplevel(cwd)
+    if len(found) > 1:
+        named = ", ".join(
+            "`" + "/".join(os.path.relpath(path, top).split(os.sep)) + "`"
+            for path, _parsed in found
+        )
+        return None, [
+            f"more than one routing.md names the branch checked out here "
+            f"({named}), and one work item's delegation cannot be told from another's"
+        ]
+    path, parsed = found[0]
+    if parsed["branch"] != branch:
+        return None, [
+            f"the work item checked out here names the branch `{parsed['branch']}`, "
+            f"and the pull request's head branch is `{branch}`"
+        ]
+    refused = _merge_row(path, top)
+    item = "/".join(os.path.relpath(os.path.dirname(path), top).split(os.sep))
+    return item, [refused] if refused else []
+
+
+def _inspection(top, item, base):
+    """Read 6: the inspection arm's problems for ITEM at HEAD, read against
+    `origin/<BASE>`, each as `path:line: why`."""
+    ref = f"origin/{base}"
+    if not CHAIN.resolves(top, ref):
+        raise Unanswered(
+            f"could not read: `{ref}` names no commit in this checkout, so the "
+            "inspection cannot be read against the base; fetch the base"
+        )
+    return [
+        f"{path}:{line}: {why}" for path, line, why in CHAIN.inspection(top, item, ref)
+    ]
+
+
+def _checks(number, sha):
+    """Read 7: [] where pr-wait's wait at SHA passed, else its lines as one
+    refusal."""
+    code, lines = WAIT.wait(number, sha)
+    if code == WAIT.PASSED:
+        return []
+    return [
+        f"the checks at HEAD: {lines[0]}" + "".join(f"\n  {line}" for line in lines[1:])
+    ]
+
+
+def _compare(base, sha):
+    """Read 8: [] where the base's tip is in SHA, as GitHub's compare of the
+    two says, else the refusal."""
+    answer = _json(
+        "api", f"repos/{{owner}}/{{repo}}/compare/{base}...{sha}", "--jq", STATUS_ONLY
+    )
+    status = answer.get("status")
+    if status not in COMPARED:
+        raise Unanswered(
+            f"could not read the answer: GitHub's compare answered status "
+            f"{status!r}, which is none of {', '.join(COMPARED)}"
+        )
+    if status in HOLDS_THE_TIP:
+        return []
+    return [
+        f"the base `{base}` reads `{status}` against HEAD: its tip is not in HEAD, "
+        "so no check tested the tree the merge would make; merge the base in, "
+        "which owes what `skills/code-review/orchestration.md` *Orchestrator: the "
+        "pull request opens once the work item is cleared* gives a merge of the base"
+    ]
+
+
+def reads(number, sha):
+    """(the pull request's base, the refusals) of reads 1 to 8 for pull
+    request NUMBER from this checkout, whose HEAD is SHA; no refusal means
+    every read held. A call that fails, or a value it does not name, raises
+    `Unanswered`."""
+    pr = _view(number)
+    base = pr.get("baseRefName")
+    if pr["state"] != "OPEN":
+        return base, [f"the pull request is {pr['state'].lower()}, not open"]
+    refused = []
+    if base == _default_branch():
+        refused.append(
+            f"the base `{base}` is the repository's default branch: a merge into "
+            "it is a release, and the person's"
+        )
+    if pr["headRefOid"] != sha:
+        refused.append(
+            f"this checkout's HEAD {sha} is not the pull request's head "
+            f"{pr['headRefOid']}, so no read here answers for the commit the "
+            "merge would take"
+        )
+    cwd = os.path.abspath(os.curdir)
+    top = ROUTING.optin.toplevel(cwd)
+    local = bool(CHAIN.local_root(top, ROUTING))
+    if local:
+        refused.append(
+            "the records root is local, where the pull request's check judges no "
+            "work item, so no inspection git carries can be read"
+        )
+    item, delegation = _delegation(cwd, pr["headRefName"])
+    refused.extend(delegation)
+    if item and not local:
+        refused.extend(_inspection(top, item, base))
+    if refused:
+        return base, refused
+    refused = _checks(number, sha)
+    if refused:
+        return base, refused
+    return base, _compare(base, sha)
+
+
+def merge(number, sha, base):
+    """(exit, lines) of the one merge call, squashed and pinned to SHA, and
+    the state read after it. A merge call that fails raises `Unanswered`,
+    and a state read that fails after it raises one that says the merge
+    call exited 0."""
+    gh("pr", "merge", str(number), "--squash", "--match-head-commit", sha)
+    try:
+        state = _json("pr", "view", str(number), "--json", "state").get("state")
+    except Unanswered as unread:
+        raise Unanswered(
+            f"`gh pr merge` exited 0, and then {unread.what}", unread.said
+        ) from None
+    if state == "MERGED":
+        return MERGED, [f"merged into `{base}`, squashed"]
+    if state == "OPEN":
+        return REFUSED, [
+            "not merged: `gh pr merge` exited 0 and the pull request is still "
+            "open, as it stays where a merge queue took it"
+        ]
+    return REFUSED, [
+        f"not merged: `gh pr merge` exited 0 and the pull request's state reads {state!r}"
+    ]
+
+
+def _number(text):
+    """A pull request number: a whole number above 0."""
+    if not text.isdigit() or int(text) < 1:
+        raise argparse.ArgumentTypeError(f"{text!r} is not a pull request number")
+    return int(text)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        prog="agentic pr-merge",
+        description="Merge a cleared pull request into the release branch, where "
+        "the person delegated that merge, squashed and pinned to HEAD, and never "
+        "into the default branch: 0 merged, 1 a read did not hold, 2 could not ask.",
+    )
+    parser.add_argument("number", type=_number, help="the pull request's number")
+    args = parser.parse_args(argv)
+    sha = None
+    try:
+        sha = head()
+        base, refused = reads(args.number, sha)
+        if refused:
+            code = REFUSED
+            lines = ["not merged"] + [
+                f"  {line}" for entry in refused for line in entry.split("\n")
+            ]
+        else:
+            code, lines = merge(args.number, sha, base)
+    except Unanswered as exc:
+        code, lines = UNANSWERED, exc.lines()
+    except gitcmd.Failed as failed:
+        code, lines = UNANSWERED, [f"could not ask: {failed.line}"]
+    at = f" at {sha}" if sha else ""
+    print(f"agentic pr-merge: pull request #{args.number}{at}: {lines[0]}")
+    for line in lines[1:]:
+        print(line)
+    return code
+
+
+if __name__ == "__main__":
+    console.to_utf8()
+    sys.exit(main())

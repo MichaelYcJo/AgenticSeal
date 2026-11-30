@@ -25,10 +25,10 @@ not an answer somebody gave, so the pull request's check reads its branch as
 undeclared. Silence would make a corrupt file into the standing waiver
 `docs/running/the-review-and-parity-arms.md` refuses to build.
 
-Three of the rows are exceptions and none of them is a loophole. Nothing decides
-a commit on `Implementation`, `Planning` or `Automation` -- see `parse()` for
-why an absent or unreadable answer in any of them reads as unanswered instead
-of taking the whole declaration down with it.
+The optional rows are exceptions and none of them is a loophole. Nothing decides
+a commit on `Implementation`, `Planning`, `Automation` or `Merge` -- see
+`parse()` for why an absent or unreadable answer in any of them reads as
+unanswered instead of taking the whole declaration down with it.
 """
 
 import os
@@ -110,6 +110,22 @@ AUTOMATION = "Automation"
 AUTOMATION_YES = "yes"
 AUTOMATION_NO = "no"
 AUTOMATION_ANSWERS = (AUTOMATION_YES, AUTOMATION_NO)
+
+# The sixth row, and the second that is not a party who runs: it records
+# whether the person delegated, at the outset, the merge of this work item's
+# pull request into the release branch. `the orchestrator` is that
+# delegation, and `the person` keeps the merge the person's, as an absent or
+# unreadable row does: a permission is not granted on a default.
+#
+# The pull request's check decides nothing on it: the row is read at the
+# merge, by `agentic pr-merge` (`skills/code-review/scripts/pr_merge.py`),
+# through `own_declarations`, which merges only where the row of the work
+# item checked out where it runs reads `the orchestrator`, and never into
+# the repository's default branch, whatever the row reads.
+MERGE = "Merge"
+MERGE_ORCHESTRATOR = "the orchestrator"
+MERGE_PERSON = "the person"
+MERGE_ANSWERS = (MERGE_ORCHESTRATOR, MERGE_PERSON)
 
 FILENAME = "routing.md"
 
@@ -215,6 +231,13 @@ def parse(text):
     and the pull request's check would read every branch that already
     answered as undeclared.
 
+    `Merge` is the sixth row and it is read on `Automation`'s terms: the
+    pull request's check decides nothing on it, and its one reader,
+    `agentic pr-merge`, merges only where it reads `the orchestrator`, so an
+    absent or unreadable row reads as never asked and that command refuses
+    on it as on `the person`. Every declaration committed before the row
+    existed holds none, and reads as the merge left to the person.
+
     **What it reads is `table_rows`', which skips a row a renderer does not
     show**: a table wholly inside a fenced block, or inside a comment
     block that closes, is no declaration, as any `routing.md` that does not
@@ -240,6 +263,7 @@ def parse(text):
     implementation = found.get(IMPLEMENTATION)
     planning = found.get(PLANNING)
     automation = found.get(AUTOMATION)
+    merge = found.get(MERGE)
     if review not in REVIEW_ANSWERS:
         return None
     if destination not in DESTINATION_ANSWERS:
@@ -265,6 +289,11 @@ def parse(text):
         # nobody read are not the same fact, which is the whole reason the
         # unchecked half is a VALUE rather than an absence.
         "automation": automation if automation in AUTOMATION_ANSWERS else None,
+        # Absent and unreadable collapse here as well, and both read as the
+        # merge left to the person, which is what a merge nobody delegated
+        # is. `agentic pr-merge` names the value of an unreadable row from
+        # `table_rows` when it refuses on it.
+        "merge": merge if merge in MERGE_ANSWERS else None,
     }
 
 

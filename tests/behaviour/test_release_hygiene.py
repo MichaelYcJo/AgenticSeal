@@ -157,6 +157,14 @@ VERSIONS_OF_ANOTHER_PRODUCT = {
         "build a reading was taken on, and no release of agentic makes "
         "the number wrong"
     ),
+    ("skills/code-review/scripts/pr_merge.py", "2.92.0"): (
+        "gh's, named in the module docstring as the tag of `cli/cli` whose "
+        "`pkg/cmd/pr/merge/merge.go` deletes neither branch without "
+        "`--delete-branch` and asks nothing where `--squash` is given, the "
+        "grounds for the flags the merge call passes. The class is the "
+        "`pr_wait.py` row's: a loaded file naming the tool build a reading was "
+        "taken on, and no release of agentic makes the number wrong"
+    ),
     # A pytest build and a pytest-xdist build had rows here, keyed on
     # `broad_gate.py`, for the comments over the JUnit report and the
     # collection-only proof. #825 retired both, and the recorder that replaced

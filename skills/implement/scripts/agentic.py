@@ -170,6 +170,11 @@ TOOLS = {
         "skills/code-review/scripts/pr_wait.py",
         "wait on a pull request's checks at HEAD, and answer with one exit code",
     ),
+    "pr-merge": (
+        "skills/code-review/scripts/pr_merge.py",
+        "merge a cleared pull request into the release branch where the person "
+        "delegated it, never into the default branch",
+    ),
     "range": (
         "skills/implement/scripts/range_read.py",
         "print a range's hunks with their paragraphs, and a work item's records whole",
