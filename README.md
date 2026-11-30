@@ -10,7 +10,7 @@ build, review and inspect a change, no agent approves its own work, and the
 run ends in an inspection bound to a commit. The method is introduced at
 [iadd-workflows.pages.dev](https://iadd-workflows.pages.dev).
 
-[![tests](https://github.com/MichaelYcJo/AgenticSeal/actions/workflows/test.yml/badge.svg)](https://github.com/MichaelYcJo/AgenticSeal/actions/workflows/test.yml) · [Website](https://iadd-workflows.pages.dev) · **English** · [한국어](./README.ko.md)
+[![tests](https://github.com/MichaelYcJo/AgenticSeal/actions/workflows/test.yml/badge.svg)](https://github.com/MichaelYcJo/AgenticSeal/actions/workflows/test.yml) · **English** · [한국어](./README.ko.md)
 
 agentic is a Claude Code plugin. You hand the session an issue, and at
 the start it asks you how the work should be routed. Answer
