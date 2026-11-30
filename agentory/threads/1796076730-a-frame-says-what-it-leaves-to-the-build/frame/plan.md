@@ -79,4 +79,4 @@ The framer's eval suite changes (design *Scope* item 9), so a side recorded unde
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-01 | The issue's *Done when* says a gap of the frame is reported "which the orchestrator folds". The frame reads it as the orchestrator sending the gap to the framer as a decision, and the framer writing the fold (design *Scope* items 8 and 13), and the orchestrator takes that reading without a change to the frame | `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* gives the framer the fold of each decision the orchestrator sends it, and #1703's body sends a silence the build had to fill "to the framer through a fold, not to the crafter" | the issue body of #1712, design G3 and F2 |
