@@ -79,8 +79,8 @@ pull request opens once the work item is cleared*). What the run writes to
 its own repository's pull requests and issues can be edited or closed, and
 a workflow run on the branch writes nothing the branch does not own. A
 deployment, a publication, any other write to an outside service, any
-other message sent and a push to any branch other than the work item's own
-are acts that wait. The orchestrator prepares such an act and leaves it
+other message sent and a push to any branch other than the work item's own,
+except the merge the next paragraph allows, are acts that wait. The orchestrator prepares such an act and leaves it
 for the person as one row of the work item's `frame/questions.md`: its
 `Who can answer` cell reads `a person`, its `Question` cell names the act,
 and its `Default until answered` cell says what the run prepared and that
@@ -96,6 +96,28 @@ database, is taken reversibly, such as by moving a file aside, or is left
 for the person as an act that leaves the machine is. A secret's value is
 never committed, written into a record, `pr.md` or a commit message, or
 sent.
+
+**A person may delegate at the outset the merge into the release branch,
+and the run then merges a work item's pull request only through
+`agentic pr-merge`, and only where the work item's `routing.md` reads
+`Merge` `the orchestrator`.** The person delegates it by their answer to
+question 3 of `skills/implement/routing-question.md`, for the one request
+that batch belongs to. A merge writes the release branch and not a pull
+request's record, so the rule above on writes to the repository's own
+pull requests, issues and CI does not cover it, and this paragraph is what
+allows it. The command merges only where the pull request's every check on
+its head passed or was skipped, where the work item's `inspection.md`
+reads `cleared` at that head, and where the base's tip is in that head; it
+squashes, pinned to the head it read, and deletes no branch. The merge
+into the default branch is a release and stays the person's: the command
+reads the repository's default branch and refuses a pull request whose
+base it is. Nothing refuses a merge typed outside the command, such as a
+bare `gh pr merge`, and this paragraph is what holds it. Where the command
+refuses, the orchestrator merges nothing by other means, writes no record
+for the refusal, since a record after the inspector's verdict would owe the
+inspector again, and names the refusal in its report; the merge is then
+the person's, as it is without the delegation.
+check: tests/skills/test_pr_merge.py
 
 **The orchestrator's judgments of a run are rows of `frame/plan.md` *Judgments of the run*, each with its grounds and the document it stands on.** The decisions this section leaves to the orchestrator, to go on past the third round or to stop, a regression's route, a leftover's home, and a decision folded into the frame after the frame was committed, are judgments and not sequences, and `skills/core/SKILL.md` *A judgment stands on a source document, and is written down with both* asks that each be written where the next session reads it. The settle's dry run prints the judgment rows of the released work items and, beside them, rows earlier settles removed, which the history still holds, as far back as `skills/settle/SKILL.md` *What the dry run shows* states. The settling session rewrites the section where one kind of judgment keeps costing rounds, in one release or across several, and deciding that two rows are one kind is its own judgment. The framer's judgments stand in its *Alternatives considered* and the proofer's in its findings, and neither is copied here.
 

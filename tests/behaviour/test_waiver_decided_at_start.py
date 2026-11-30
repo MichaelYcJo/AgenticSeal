@@ -63,9 +63,10 @@ AXES = (
 # that asks reads `orchestration.md`, and no crafter spawn preloads it.
 ORCH = ("skills", "implement", "orchestration.md")
 
-# The routing question itself — the two tables the person is asked, the
+# The routing question itself — the tables the person is asked, the
 # shape of the asking, the ceiling, the mark and the two language keys — is
-# `routing-question.md` since #1477, which the orchestrator opens when it
+# `routing-question.md` since #1477, with question 3 on the merge since
+# #1682, which the orchestrator opens when it
 # puts the batch to a person. Each case reads the file its sentence stands
 # in.
 QUESTION = ("skills", "implement", "routing-question.md")
@@ -383,7 +384,9 @@ def labelled_table(text, first_column, second_column):
 
     Question 1 is `| Order | Label | Description |` and question 2 is
     `| Order | Box | Checked | Not checked |`, so the pair names one of them
-    without either being found by position in the file.
+    without either being found by position in the file. Question 3's table
+    also opens `| Order | Label |` and stands after question 1's, so a case
+    reads it out of its own section.
     """
     lines = text.splitlines()
     for i, line in enumerate(lines):
@@ -407,9 +410,9 @@ def test_both_questions_offer_four_options():
 
     The two questions used to go in one call, so a person pressing an
     answer other than `manual` (then `per axis`) was shown four boxes that
-    meant nothing under it. Question 1 now goes alone, and the boxes follow
-    in a second call only under `manual`, at once and before the first
-    edit. So both tables have to be there; the sentence that says when each
+    meant nothing under it. Question 1's call now holds no box, and the
+    boxes follow in a second call only under `manual`, at once and before
+    the first edit. So both tables have to be there; the sentence that says when each
     is asked is the proofer's to read. Question 1 holds four answers since
     #1459.
     """
@@ -502,6 +505,35 @@ def test_the_ceiling_is_stated_beside_the_shape():
     # The name `Question 1`, which a person adding a fifth answer to the
     # routing question reads to meet the cap there too.
     assert "question 1" in ceiling.lower(), "the ceiling does not name question 1"
+
+
+def test_question_3_offers_the_two_merge_answers_the_parser_reads():
+    """S9 of #1682. The merge into the release branch is delegated by the
+    person's answer to question 3, and by nothing else. Each of its two
+    answers writes one value of the `Merge` row, which `agentic pr-merge`
+    reads in its one spelling, so the value an answer writes has to BE an
+    answer `lib/routing.py` accepts, in the order the question offers
+    them: the delegation first, then the merge left to the person.
+
+    Neither answer carries the mark: the answer grants a permission, and a
+    mark would propose the grant. When the question is put, in which call,
+    and why it is not a fifth box, are the proofer's to read.
+    """
+    rows = labelled_table(
+        section(read(*QUESTION), "## Question 3, the merge"), "Order", "Label"
+    )
+    assert len(rows) == 2, f"question 3 offers {len(rows)} answers, not two"
+    for row, answer in zip(rows, routing.MERGE_ANSWERS, strict=True):
+        # The row the answer writes, as the table's `Writes` cell gives it
+        # to the orchestrator that copies it into `routing.md`.
+        assert f"`{routing.MERGE}` = `{answer}`" in row[3], (
+            f"question 3's answer {row[1]} does not write "
+            f"`{routing.MERGE}` = `{answer}`"
+        )
+        # The suffix question 1's marked answer carries.
+        assert "(Recommended)" not in row[1], (
+            f"question 3 marks {row[1]}, proposing a permission the person grants"
+        )
 
 
 def test_the_section_gives_the_automation_row_its_two_answers():

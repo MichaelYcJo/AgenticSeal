@@ -15,16 +15,19 @@ it.
 Where several work items of the release run side by side, the
 orchestrator's prompt that spawns each framer names the release's other
 work items: each one's issue, its branch, and its frame's path where the
-frame is committed. The orchestrator merges the items in the order their
-plans' `frame/plan.md` *Overlap with the release* sections state. Where two
+frame is committed. The items merge in the order their plans'
+`frame/plan.md` *Overlap with the release* sections state: the
+orchestrator merges an item through `agentic pr-merge` where its
+`routing.md` reads `Merge` `the orchestrator`, and the person merges it
+otherwise. Where two
 plans state opposite orders for one pair, or where the item ordered first
 cannot be cleared before the other, the orchestrator chooses the order,
 with the item that carries the move still first, and writes the choice as
-a row of `frame/plan.md` *Judgments of the run* in the plan of the item it
-merges out of the stated order. The move goes to an
+a row of `frame/plan.md` *Judgments of the run* in the plan of the item
+that merges out of the stated order. The move goes to an
 item that no plan orders after another, which the orchestrator chooses
-where several are, and the orchestrator merges that item before every
-other item of the release, because the first pull request into the branch
+where several are, and that item merges before every other item of the
+release, because the first pull request into the branch
 carries the move. Once it has landed, items that no plan orders against
 each other merge as each is cleared. A move made
 after a work item's last round owes a verifying round of its own, so

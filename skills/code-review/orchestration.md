@@ -364,9 +364,13 @@ gives. Exit 1 means the base has moved past the run, and the stand-in has
 lapsed: the orchestrator merges the base again, that merge owes what this
 section gives a merge after the newest broad run, and its push starts the
 run that stands in, read again the same way. Any other exit code means the
-base was not read, and the stand-in does not count. The moment the owner
-presses merge comes after this read, and no read the orchestrator takes
-holds it.
+base was not read, and the stand-in does not count. The merge comes after
+this read: the owner's, which no read the orchestrator takes holds, or,
+where the work item's `routing.md` reads `Merge` `the orchestrator`,
+`agentic pr-merge`'s, which reads the base's tip again at the merge and
+refuses where HEAD does not hold it
+(`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
+preflight to the open pull request*).
 
 **A merge after the inspector's verdict owes `agentic pr-body --base <base>`
 on the body file, and owes the inspector again only where its resolution

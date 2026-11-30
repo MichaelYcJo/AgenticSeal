@@ -20,15 +20,20 @@ outward-facing act, not a detail that can wait for the end. Routing asked at
 the start, the reviewer in the middle and the pull request at the end would
 be three waits where one is due.
 
-**Ask question 1 alone; the boxes in a second call only under `manual`.**
-The orchestrator puts both. Question 1 goes in one call of its own, and
-three of its four answers settle everything: under `agentic` the
-orchestrator writes every row, `complete` writes every row, and `direct`
-opens nothing, so under any of them the boxes mean nothing and are not
-shown. The harness shows every question of a call at once, so boxes put
-beside question 1 would be shown under the three answers they mean nothing
-for. Under `manual` the second call follows the first at once, before the
-first edit. `AskUserQuestion` allows at most four options per question, and
+**Ask question 1 without the boxes, and question 3 beside it where it is
+put; the boxes in a second call only under `manual`.** The orchestrator
+puts both calls. Question 1's call holds no box, and three of its four
+answers settle every row the boxes write: under `agentic` the orchestrator
+writes them, `complete` writes them, and `direct` opens nothing, so under
+any of them the boxes mean nothing and are not shown. The harness shows
+every question of a call at once, so boxes put beside question 1 would be
+shown under the three answers they mean nothing for. Question 3 goes in
+question 1's call wherever *Question 3, the merge* puts it, because it
+means something under three of question 1's answers, where the boxes mean
+something under one, and a call of its own would add a wait under
+`agentic` and `complete`. No answer of question 1 writes the `Merge` row.
+Under `manual` the second call follows the first at once, before the first
+edit. `AskUserQuestion` allows at most four options per question, and
 three presets beside the four boxes would be seven, which is why the shape
 is two questions rather than one.
 
@@ -38,7 +43,7 @@ framer cannot ask. The one moment of human contact is here, before the first
 edit, and the order does not change when a framer runs:
 
 ```
-the orchestrator : ask question 1; the boxes only under manual
+the orchestrator : ask question 1, with question 3 where it is put; the boxes only under manual
 the orchestrator : write and commit routing.md
 the framer       : read, judge, write design, plan and questions
 the orchestrator : read plan.md against the issue, settle it with the framer, spawn the build
@@ -113,12 +118,45 @@ Question 1 and question 2 each sit at exactly four. **Both are fully spent:
 a fifth answer or a fifth box breaks this shape.** Whoever adds an answer
 to question 1 needs another shape for the routing question, and whoever
 adds a box to question 2 needs a third question of boxes or a preset that
-hides the axes.
+hides the axes. Question 3 holds two answers.
+
+## Question 3, the merge
+
+A single-select question, put once per request in the call that holds
+question 1, and only where the request's pull requests go into a branch
+other than the repository's default branch, such as the release branch
+(`skills/implement/orchestration.md` *Orchestrator: how the work is
+routed*). Where they go into the default branch, it is not put.
+
+| Order | Label | Description | Writes |
+|---|---|---|---|
+| 1 | **merge into the release branch** | Once a work item's pull request is cleared by the inspector and every check on its head passed, the session merges it into the release branch with `agentic pr-merge`, a squash pinned to that head. The command refuses the default branch: the merge into it is a release, and it stays yours. | `Merge` = `the orchestrator` |
+| 2 | **leave each merge to me** | The run ends at each open pull request, and you merge it. | `Merge` = `the person` |
+
+**Neither answer is marked.** The answer grants a permission the session
+does not have, and a mark would propose the grant. Both answers continue:
+under the first a work item ends at its merge, or at its open pull request
+where `agentic pr-merge` refuses, and under the second at its open pull
+request.
+
+**Only the person's answer writes the row.** Under `agentic` the
+orchestrator writes the row the person answered and never chooses it: a
+delegation is a permission only the person grants
+(`skills/implement/orchestration.md` *Under agentic*). Where the batch
+reaches no person, the row reads `the person`, because a permission is not
+granted on a default. What the delegation lets the run do, and what holds
+the merge into the default branch, is `docs/running/the-run.md` *The run*.
 
 ## What each answer writes
 
 Question 1's first three options and question 2's four boxes write the same
 rows; what differs is who chose them and how many clicks it took.
+
+**Question 3's answer writes the `Merge` row under every answer of
+question 1**, into the `routing.md` of each work item the request opens.
+Where question 3 is not put, no `Merge` row is written, and an absent row
+reads as never asked, so each merge stays the person's. Under `direct` no
+work item opens, and the answer writes nothing.
 
 **`complete` writes all four party rows at their checked values**, plus
 `Automation` = `yes`. Ticking all four boxes under `manual` writes the same
