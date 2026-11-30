@@ -99,13 +99,15 @@ check: a-declaration-removed
 **The declaration's rows are written without backticks, and the optional rows are
 shipped as placeholders.** A backticked value reads as unanswered.
 `templates/records/sdd-routing.md` ships `Review` and `Destination` answered and
-`Automation`, `Implementation` and `Planning` as placeholders: a wrong answer in the
-first two is caught at the pull request of a shared root, because the check
-stops recognising the file and the commits' trailers name a work item no
-declaration names, and a wrong answer in the others is contradicted by
-nothing, so a file copied and never revisited lands on not answered rather
-than on an answer nobody gave. An absent `Automation` row means nobody was
-asked, which is why `no` is never written where the question was not put.
+`Automation`, `Merge`, `Implementation` and `Planning` as placeholders: a
+wrong answer in the first two is caught at the pull request of a shared
+root, because the check stops recognising the file and the commits'
+trailers name a work item no declaration names, and a wrong answer in the
+others is contradicted by nothing, so a file copied and never revisited
+lands on not answered rather than on an answer nobody gave. An absent
+`Automation` row means nobody was asked, which is why `no` is never written
+where the question was not put. An absent `Merge` row means the same, and
+`agentic pr-merge` then merges nothing, so each merge stays the person's.
 Under `stop before the pull request` nothing runs at the end, the
 orchestrator says so in the hand-back, and the broad run's record is owed
 when a pull request opens.

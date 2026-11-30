@@ -24,6 +24,7 @@ mark landed and false for every commit before it.
 import os
 import re
 
+import pytest
 from conftest import ROOT, flattened, load_lib_module, load_module, read, section
 
 # No TARGET: its cases hold the routing rule across the orchestration, the routing question, the policy, the routing template and lib/routing.py, and walk every agent definition and every committed routing.md.
@@ -62,11 +63,11 @@ AXES = (
 # that asks reads `orchestration.md`, and no crafter spawn preloads it.
 ORCH = ("skills", "implement", "orchestration.md")
 
-# The routing question itself — the two tables the person is asked, the
+# The routing question itself — the tables the person is asked, the
 # shape of the asking, the ceiling, the mark and the two language keys — is
-# `routing-question.md` since #1477, which the orchestrator opens when it
-# puts the batch to a person. Each case reads the file its sentence stands
-# in.
+# `routing-question.md` since #1477, with question 3 on the merge since
+# #1682, which the orchestrator opens when it puts the batch to a person.
+# Each case reads the file its sentence stands in.
 QUESTION = ("skills", "implement", "routing-question.md")
 
 
@@ -319,32 +320,35 @@ def offered(template, label):
     return m.groups() if m else None
 
 
-def test_the_template_PARSES_into_the_NEWEST_row_it_ships():
-    """The fifth row, on the terms the third and fourth have.
+@pytest.mark.parametrize(
+    "label, answers, key",
+    [
+        (routing.AUTOMATION, routing.AUTOMATION_ANSWERS, "automation"),
+        (routing.MERGE, routing.MERGE_ANSWERS, "merge"),
+    ],
+)
+def test_the_template_PARSES_into_the_NEWEST_row_it_ships(label, answers, key):
+    """The fifth row and the sixth, on the terms the third and fourth have.
 
-    `Automation` is a property of the run. It is read out of the template and
-    parsed back, so a row labelled `Automated` or a vocabulary that moved in
-    one file only is red here rather than silent in every work item that
-    copies the file.
+    `Automation` is a property of the run, and `Merge` a permission the
+    person grants for it (#1682). Each is read out of the template and
+    parsed back, so a row labelled `Automated` or `Merged`, or a vocabulary
+    that moved in one file only, is red here rather than silent in every
+    work item that copies the file.
 
-    Shipped as a placeholder, and for this row the reason is sharper than for
-    the two above. An absent `Automation` row means nobody was ever asked; a
-    pre-answered one means a question nobody put reads as a promise somebody
-    made. That is #151's shape, which is the thing the row exists to end.
+    Shipped as a placeholder, and for these rows the reason is sharper than
+    for the two above. An absent `Automation` row means nobody was ever
+    asked; a pre-answered one means a question nobody put reads as a promise
+    somebody made. That is #151's shape, which is the thing the row exists
+    to end. A pre-answered `Merge` row would grant a permission nobody gave.
     """
-    import sys
-
-    sys.path.insert(0, os.path.join(ROOT, "lib"))
-    import routing
-
     template = read("templates", "records", "sdd-routing.md")
     parsed = routing.parse(template)
     assert parsed is not None, "the template no longer parses as a declaration"
-    assert parsed["automation"] is None, (
-        "the template pre-answers `automation`, which makes the commonest "
+    assert parsed[key] is None, (
+        f"the template pre-answers `{key}`, which makes the commonest "
         "mistake produce a WRONG record instead of no record"
     )
-    label, answers = routing.AUTOMATION, routing.AUTOMATION_ANSWERS
     rows = [ln for ln in template.splitlines() if ln.startswith(f"| {label} |")]
     assert len(rows) == 1, f"the template has no single `{label}` row"
     # The `<` that opens a placeholder cell, the shape a person reads as a
@@ -356,7 +360,7 @@ def test_the_template_PARSES_into_the_NEWEST_row_it_ships():
     )
     for answer in answers:
         filled = template.replace(rows[0], f"| {label} | {answer} |")
-        assert routing.parse(filled)["automation"] == answer, (
+        assert routing.parse(filled)[key] == answer, (
             f"the template's `{label}` row does not accept `{answer}`, so "
             "a session filling it in as instructed still records nothing"
         )
@@ -379,7 +383,9 @@ def labelled_table(text, first_column, second_column):
 
     Question 1 is `| Order | Label | Description |` and question 2 is
     `| Order | Box | Checked | Not checked |`, so the pair names one of them
-    without either being found by position in the file.
+    without either being found by position in the file. Question 3's table
+    also opens `| Order | Label |` and stands after question 1's, so a case
+    reads it out of its own section.
     """
     lines = text.splitlines()
     for i, line in enumerate(lines):
@@ -403,11 +409,11 @@ def test_both_questions_offer_four_options():
 
     The two questions used to go in one call, so a person pressing an
     answer other than `manual` (then `per axis`) was shown four boxes that
-    meant nothing under it. Question 1 now goes alone, and the boxes follow
-    in a second call only under `manual`, at once and before the first
-    edit. So both tables have to be there; the sentence that says when each
-    is asked is the proofer's to read. Question 1 holds four answers since
-    #1459.
+    meant nothing under it. Question 1's call now holds no box, and the
+    boxes follow in a second call only under `manual`, at once and before
+    the first edit. So both tables have to be there; the sentence that says
+    when each is asked is the proofer's to read. Question 1 holds four
+    answers since #1459.
     """
     skill = read(*QUESTION)
     # The rows of each table, which the orchestrator puts to the person as
@@ -498,6 +504,35 @@ def test_the_ceiling_is_stated_beside_the_shape():
     # The name `Question 1`, which a person adding a fifth answer to the
     # routing question reads to meet the cap there too.
     assert "question 1" in ceiling.lower(), "the ceiling does not name question 1"
+
+
+def test_question_3_offers_the_two_merge_answers_the_parser_reads():
+    """S9 of #1682. The merge into the release branch is delegated by the
+    person's answer to question 3, and by nothing else. Each of its two
+    answers writes one value of the `Merge` row, which `agentic pr-merge`
+    reads in its one spelling, so the value an answer writes has to BE an
+    answer `lib/routing.py` accepts, in the order the question offers
+    them: the delegation first, then the merge left to the person.
+
+    Neither answer carries the mark: the answer grants a permission, and a
+    mark would propose the grant. When the question is put, in which call,
+    and why it is not a fifth box, are the proofer's to read.
+    """
+    rows = labelled_table(
+        section(read(*QUESTION), "## Question 3, the merge"), "Order", "Label"
+    )
+    assert len(rows) == 2, f"question 3 offers {len(rows)} answers, not two"
+    for row, answer in zip(rows, routing.MERGE_ANSWERS, strict=True):
+        # The row the answer writes, as the table's `Writes` cell gives it
+        # to the orchestrator that copies it into `routing.md`.
+        assert f"`{routing.MERGE}` = `{answer}`" in row[3], (
+            f"question 3's answer {row[1]} does not write "
+            f"`{routing.MERGE}` = `{answer}`"
+        )
+        # The suffix question 1's marked answer carries.
+        assert "(Recommended)" not in row[1], (
+            f"question 3 marks {row[1]}, proposing a permission the person grants"
+        )
 
 
 def test_the_section_gives_the_automation_row_its_two_answers():

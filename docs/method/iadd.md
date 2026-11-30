@@ -24,8 +24,11 @@ migration, the tracer establishes what the original code does. The
 orchestrator takes the one broad run of the whole tree. Last, the inspector
 reads every party's record against the issue and the tree at one commit
 and writes its verdict. The run ends at a pull request whose records carry
-that verdict, unless the person asked for the branch back, and a person
-merges it.
+that verdict, unless the person asked for the branch back, and the person
+merges it, unless they delegated at the outset the merge into a release
+branch. The orchestrator then makes that merge, only once the pull
+request's checks passed and its inspection is cleared. The merge into the
+default branch is a release and stays the person's.
 
 ## The principles
 

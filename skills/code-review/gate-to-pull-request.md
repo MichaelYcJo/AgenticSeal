@@ -45,6 +45,23 @@ reads the pull request's state alone, waits on nothing, and exits 0, 4 or
 | 5 | `state` is `CLOSED` | pushes nothing, and says in its report that the pull request was closed with a repair pending |
 | 6 | `state` is `OPEN` and `mergeable` is `CONFLICTING` | merges the base into the branch, as `skills/code-review/orchestration.md` *Orchestrator: the pull request opens once the work item is cleared* states for a conflict with the base |
 
+**Where the work item's `routing.md` reads `Merge` `the orchestrator`, the
+orchestrator runs `agentic pr-merge <N>` from a checkout of the work item's
+branch at the point where it would otherwise hand the pull request over**:
+after `agentic pr-wait <N>` exits 0, and where the pull request's checks
+stand in for the broad run, once the conditions
+`skills/code-review/orchestration.md` *Orchestrator: the pull request opens
+once the work item is cleared* gives that stand-in hold at HEAD. The
+command reads the checks, the inspection, the base's tip and the pull
+request's base again at the merge, and `docs/running/the-run.md` *The
+run* states what it allows. At exit 0 the pull request is merged into
+the release branch, and the run ends there. At exit 1 a read did not
+hold, and the output names each; at exit 2 the command could not ask
+`gh` or `git`, or could not read the answer. At either, the orchestrator
+takes what `docs/running/the-run.md` *The run* gives a refusal, names in
+its report what the output names, and leaves the pull request open for
+the person.
+
 **The stated limit: a defect that only one platform shows, in work nobody
 expected to be platform-specific, is found when the pull request opens,
 after the inspector.** Its fix is a commit outside the work item's records, so
