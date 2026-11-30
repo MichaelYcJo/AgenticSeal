@@ -1,7 +1,11 @@
 """`hooks/ask-under-automation.py`: while the work item checked out in the
 worktree a call is made from does not read `Automation` `no`, an
 `AskUserQuestion` call is refused unless each of its questions states why it
-goes to a person.
+goes to a person. A work item whose `inspection.md` is cleared at HEAD, as
+`skills/code-review/scripts/pr_body.py#cleared_at_head` reads it against
+the second parent of the newest merge on HEAD's first-parent line, has
+ended its run and is not read (#1672); `tests/skills/test_pr_body.py`
+holds the cases of that reader's other answers.
 
 The hook prints a `PreToolUse` deny object or nothing, and exits 0 on every
 path (#1608). The cases run the hook's command as `hooks/hooks.json` spells
@@ -14,6 +18,7 @@ in. Which work items a call answers for is `tests/lib/test_routing.py`'s
 
 import json
 import os
+import shutil
 
 import pytest
 from conftest import (
@@ -21,7 +26,9 @@ from conftest import (
     census_case,
     declare_automation,
     git,
+    git_out,
     git_repo,
+    iadd_block,
     load,
 )
 from test_core_start import start
@@ -37,6 +44,10 @@ BRANCH = "feature/x"
 # The document the hook reads the rule from, and its section, which the
 # refusal names where the paragraph cannot be read.
 DOC = "docs/running/the-run.md"
+
+# The verdict lines of an `inspection.md` block, as `lib/fields.py` reads them.
+CLEARED = "Verdict: cleared"
+WITHHELD = "Verdict: withheld reason: a claim does not hold"
 
 
 def paragraph(root=ROOT):
@@ -57,6 +68,29 @@ def declared(where, answer="yes", branch=BRANCH):
     git(repo, "checkout", "-q", "-b", BRANCH)
     declare_automation(repo / "agentory", answer, branch, ITEM)
     return repo
+
+
+def inspected(repo, *verdicts):
+    """REPO's tree committed as the build on `feature/x`, then `ITEM`'s
+    `inspection.md` holding one block per verdict of VERDICTS, each naming
+    that commit against the commit the branch forked from, committed after
+    it as the orchestrator commits the inspector's verdict; the fork
+    commit."""
+    fork = git_out(repo, "rev-parse", "HEAD")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-qm", "the build")
+    target = git_out(repo, "rev-parse", "HEAD")
+    blocks = "".join(
+        "\n" + iadd_block(f"target: {target} against {fork}", verdict)
+        for verdict in verdicts or (CLEARED,)
+    )
+    item = repo / "agentory" / "threads" / ITEM
+    (item / "inspection.md").write_text(
+        f"# Inspection: {ITEM}\n{blocks}", encoding="utf-8"
+    )
+    git(repo, "add", "-A")
+    git(repo, "commit", "-qm", "the inspection")
+    return fork
 
 
 def question(text, header="Scope"):
@@ -108,16 +142,20 @@ def refused(out):
 class Test_main:
     """The pairs differ by the payload's questions, or by the tree the
     fixture builds: whether the work item checked out where the call is made
-    reads `no`, and which plugin root holds the rule."""
+    reads `no`, whether its `inspection.md` is cleared at HEAD, and which
+    plugin root holds the rule or the reader of the inspection."""
 
     def test_refuses_a_question_under_automation_yes_with_the_rule(self, tmp_path):
         """S1, and S1 of #1681. The reason holds the paragraph of `DOC`
         *The run* from its first line to its last, read from the plugin root
         the hook stands in, says the work item does not read `Automation`
         `no`, and names the work item and its branch, which work item the
-        call answers for, what ends the refusal, and that a question the
-        person asked for during the run, or one made where that run has
-        ended, states so after the marker."""
+        call answers for, that a work item cleared at HEAD is not read, what
+        ends the refusal where a run ended without such an inspection, and
+        that a question the person asked for during the run, or one made
+        where that run has ended, states so after the marker. The sentence
+        on a cleared work item is #1672's, seen red against the reason as
+        #1681 left it."""
         repo = declared(tmp_path / "repo")
         reason = refused(run(asked(repo, question("Which scope?"))))
         lines = paragraph()
@@ -128,9 +166,11 @@ class Test_main:
             "the worktree it is made from, and for no other worktree's."
         )
         ends = (
-            "Where its run has ended, checking out another branch in that "
-            "worktree ends this refusal, and that work item's records take "
-            "nothing from this call."
+            "A work item whose `inspection.md` is cleared at HEAD is not read "
+            "here, since its run has ended. Where a run ended without such an "
+            "inspection, checking out another branch in that worktree ends "
+            "this refusal, and that work item's records take nothing from "
+            "this call."
         )
         refused_for = (
             "because the work item checked out where this call is made does "
@@ -179,6 +219,82 @@ class Test_main:
         declare_automation(linked / "agentory", "yes", BRANCH, ITEM)
         assert run(asked(repo, question("Which scope?"))) == ""
         reason = refused(run(asked(linked, question("Which scope?"))))
+        assert ITEM + " on branch " + BRANCH in reason, reason
+
+    def test_accepts_a_call_where_head_holds_a_cleared_inspection(self, tmp_path):
+        """S1 of #1672. The checked-out work item reads `yes` and its
+        `inspection.md` reads `cleared` at a commit only the closing records
+        follow, so its run has ended and the call goes through. Seen red
+        against the hook as #1681 left it, which refused it."""
+        repo = declared(tmp_path / "repo")
+        inspected(repo)
+        assert run(asked(repo, question("Which scope?"))) == ""
+
+    def test_refuses_where_a_commit_after_the_cleared_one_touches_the_work(
+        self, tmp_path
+    ):
+        """S2 of #1672. A commit after the cleared one touches a path outside
+        the closing records, so the inspection has lapsed, the run goes on,
+        and the call is refused, naming the work item."""
+        repo = declared(tmp_path / "repo")
+        inspected(repo)
+        (repo / "f.txt").write_text("two\n", encoding="utf-8")
+        git(repo, "commit", "-qam", "a fix after the verdict")
+        reason = refused(run(asked(repo, question("Which scope?"))))
+        assert ITEM + " on branch " + BRANCH in reason, reason
+
+    def test_accepts_where_a_clean_merge_of_a_moved_base_follows_the_verdict(
+        self, tmp_path
+    ):
+        """S3 of #1672. After the verdict, the base gains a commit outside
+        the records and is merged in cleanly. The inspection is read against
+        the merge's second parent, where the base stood when it was merged,
+        so the base's commit does not read as following the cleared one and
+        the call goes through. Seen red against the hook as #1681 left it."""
+        repo = declared(tmp_path / "repo")
+        fork = inspected(repo)
+        git(repo, "switch", "-q", "-c", "base", fork)
+        (repo / "g.txt").write_text("the base moved\n", encoding="utf-8")
+        git(repo, "add", "g.txt")
+        git(repo, "commit", "-qm", "the base moves")
+        git(repo, "switch", "-q", BRANCH)
+        git(repo, "merge", "-q", "--no-edit", "base")
+        assert run(asked(repo, question("Which scope?"))) == ""
+
+    def test_refuses_where_the_newest_verdict_is_withheld(self, tmp_path):
+        """S4 of #1672. The newest verdict block reads `withheld` after one
+        that read `cleared`, so the run goes on and the call is refused."""
+        repo = declared(tmp_path / "repo")
+        inspected(repo, CLEARED, WITHHELD)
+        reason = refused(run(asked(repo, question("Which scope?"))))
+        assert ITEM + " on branch " + BRANCH in reason, reason
+
+    def test_accepts_where_the_row_is_absent_and_the_inspection_cleared(self, tmp_path):
+        """S5 of #1672. A `routing.md` with no `Automation` row is kept as a
+        `yes` is, and its cleared inspection ends its run the same way, so
+        the call goes through. Seen red against the hook as #1681 left it."""
+        repo = declared(tmp_path / "repo", answer=None)
+        inspected(repo)
+        assert run(asked(repo, question("Which scope?"))) == ""
+
+    def test_refuses_where_the_plugin_holds_no_reader_of_the_inspection(self, tmp_path):
+        """S6 of #1672. A copy of the plugin holding `hooks/` and `lib/` and
+        no `skills/code-review/scripts/pr_body.py` cannot read the
+        inspection, and a fact not read ends no run: the copy's hook refuses
+        S1's call as it did before #1672, and writes nothing to stderr
+        (`start` asserts it)."""
+        copy = tmp_path / "plugin"
+        for part in ("hooks", "lib"):
+            shutil.copytree(
+                os.path.join(ROOT, part),
+                copy / part,
+                ignore=shutil.ignore_patterns("__pycache__"),
+            )
+        repo = declared(tmp_path / "repo")
+        inspected(repo)
+        assert run(asked(repo, question("Which scope?"))) == ""
+        out = start(asked(repo, question("Which scope?")), where=copy, event=EVENT)
+        reason = refused(out)
         assert ITEM + " on branch " + BRANCH in reason, reason
 
     def test_accepts_a_call_whose_every_question_states_why(self, tmp_path):

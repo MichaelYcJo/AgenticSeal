@@ -651,10 +651,12 @@ def _names(parts):
     return " then ".join(f"`{name}`" for name, _text in parts)
 
 
-def _cleared_at_head(item, root, base=None):
+def cleared_at_head(item, root, base=None):
     """`(cleared, note)`: whether `inspection.md` in the work item's directory
     ITEM is cleared at HEAD of the repository at ROOT, the way
-    `chain_check.py#inspection` asks it. Its blocks are read through
+    `chain_check.py#inspection` asks it. `inspection_mark` reads it for the
+    mark, and `hooks/ask-under-automation.py` reads it to drop a work item
+    whose run has ended. Its blocks are read through
     `lib/fields.py` with no refusal, the newest reads `cleared`, and
     `chain_check.py#follows` finds the commit its `target:` names to be
     HEAD or followed only by the closing records. The base `follows` reads
@@ -735,7 +737,7 @@ def inspection_mark(item, root, manifest=None, base=None):
     The mark is written where `MARK_KEY` in the root's `config.json` turns
     it on, as `lib/config.py#switch` reads it, and the work item is cleared
     at HEAD against BASE where it is given, and otherwise against the
-    inspection's own base (`_cleared_at_head`). An absent
+    inspection's own base (`cleared_at_head`). An absent
     or empty key, and a work item not cleared at HEAD, write no mark and say
     nothing. Any other value, a refused key, a base that does not resolve,
     a cleared commit HEAD does not hold, and a manifest the address cannot be
@@ -745,7 +747,7 @@ def inspection_mark(item, root, manifest=None, base=None):
     on, note = CONFIG.switch(OPTIN.home_at(root), MARK_KEY, NO_MARK)
     if not on:
         return None, note
-    cleared, note = _cleared_at_head(item, root, base)
+    cleared, note = cleared_at_head(item, root, base)
     if not cleared:
         return None, note
     return _mark_line(manifest or MANIFEST)
