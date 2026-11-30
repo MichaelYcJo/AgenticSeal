@@ -37,6 +37,12 @@ Why it matters: `b91eeb6f1` closed row 1 by writing `|| answered 2026-11-30 by t
 | 1 | Do the cases under `evals/behaviour/framer/` pass against the refactored `agents/framer.md`? The tree cannot answer, since the definition they measure is phase 2's to write, and no probe can, since a run of the eval harness spawns agents and a subagent spawns none. | a measurement | They pass: nothing follows. One fails on a grader of design F10: the definition dropped a line that grader reads, and design *Data & interfaces* is the statement the build broke. One fails elsewhere: the refactor changed what a framer does in that case, and the orchestrator reads the case against design *Scope* item 9. | The build proceeds on design *Data & interfaces*, which keeps what the graders read | answered 2026-11-30 by the orchestrator's run of the eval harness at `23aa4d68f` and `bf38cfe5f`: they pass (`evals/framer-phase-2.md`) |
 ```
 
+```iadd
+verdict: fixed 29098ba83
+answer: The orchestrator replaced the doubled bar before `answered` with one, as the paste-ready row gives it, so row 1 holds six cells under the six-column header and its Status cell reads the answer. An `awk` count of the cells of each row of `frame/questions.md` at `29098ba83` printed six for every row. The same commit also rewrites the close of the `gaps.md` row on *Grounding*, which this round's *Not judged* named: it now states each of the three conditions of the *Verified by* cell of `frame/plan.md` *Phases* row 3 and what the frame of #1704 at `bf38cfe5f` holds for each. The fix touched the work item's records alone, so the inspector reads it under the row *No fix that no round reads* of `skills/core/SKILL.md`.
+location: `agentory/threads/1796021870-a-frame-states-the-plan/frame/questions.md`, `agentory/threads/1796021870-a-frame-states-the-plan/gaps.md`
+```
+
 ## Confirmations
 
 What matched: design F23's marks, checked again at HEAD. `git grep -n -E 'orchestration\.md|gate-to-pull-request|routing-question|merge-order|multi-repository|bootstrap\.md|fold-and-reframe' HEAD -- agents/crafter.md skills/implement/fix-pass.md skills/implement/SKILL.md` printed these citations and no other (executed):
