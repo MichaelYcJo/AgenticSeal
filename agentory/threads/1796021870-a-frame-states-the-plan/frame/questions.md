@@ -15,6 +15,7 @@ The issue left these judgments open, and the tree answered each. Their grounds s
 - Where the run on the real path is written, and what a promise is that no party of the build can run: `frame/design.md` *Scope* items 14 and 15, and `frame/plan.md` *Alternatives considered*, the rows on the run on the real path.
 - Which sources a framer reads for every work item: `frame/design.md` *Scope* item 17, and `frame/plan.md` *Alternatives considered*, the rows on the reading's sources.
 - Round 1's findings 1 to 6 and 10 to 12, each agreed, two with a change: `frame/design.md` *Scope* items 17 to 24, and `frame/plan.md` *Alternatives considered*, the rows that name a finding.
+- Whether this work has a fix pass write the row of a run it hands back `unverified`: `frame/design.md` *Grounding*, F17, and `frame/plan.md` *Alternatives considered*, the rows on a fix pass's runs.
 - Whether the policy root changes: `frame/design.md` *Rule changes*.
 - Where this work meets #1672 and #1682: `frame/plan.md` *Overlap with the release*.
 
