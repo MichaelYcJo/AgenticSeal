@@ -10,4 +10,4 @@
 
 ## Not done
 
-nothing
+Where a run whose `Automation` row does not read `no` writes its defaults and the acts it left when its `Destination` reads `stop before the pull request`. `docs/running/the-run.md` *The run* has the orchestrator quote each such row in `pr.md`, and no pull request opens on that destination. Phase 2 met the case at box 1's checked cell and wrote "where one opens" there. Rewriting the paragraph the hook prints is *Scope* item 1, phase 1's, and the frame does not name the case, so it is the orchestrator's to fold or to answer.

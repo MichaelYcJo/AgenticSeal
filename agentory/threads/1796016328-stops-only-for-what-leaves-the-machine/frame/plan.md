@@ -33,7 +33,7 @@ Failure scenario of the chosen approach, six months on: an orchestrator under `a
 | Phase | Delivers | Verified by | Status |
 |---|---|---|---|
 | 1 | design *Scope* items 1 to 6 | the S2 case red against the hook of `ce27e958e`, and green after; `bin/test tests/hooks/test_ask_under_automation.py tests/lib/test_routing.py tests/behaviour/test_chain_hooks_hardening.py -q`; `bin/test tests/text tests/behaviour -q`, the tree-wide files `CONTRIBUTING.md` *What a contribution is asked for* names; `uvx ruff check` and `uvx ruff format --check` on the Python files the phase changed | `95caad4e` |
-| 2 | design *Scope* items 7 to 11 | the S6 case red against the text of `ce27e958e`, and green after; `bin/test tests/behaviour/test_waiver_decided_at_start.py -q`; `bin/test tests/text tests/behaviour -q`; `uvx ruff check` and `uvx ruff format --check` on the Python files the phase changed; *Command P2* below prints nothing | |
+| 2 | design *Scope* items 7 to 11 | the S6 case red against the text of `ce27e958e`, and green after; `bin/test tests/behaviour/test_waiver_decided_at_start.py -q`; `bin/test tests/text tests/behaviour -q`; `uvx ruff check` and `uvx ruff format --check` on the Python files the phase changed; *Command P2* below prints nothing | `e19b0eac` |
 
 *Command P2*, run from the repository's top level. Its pattern holds the sentences of the old rule and of the `yes`-only hook that phases 1 and 2 rewrite, and `frame/keep-2.txt` holds the lines it keeps, of the one kind design *Lines the phase 2 search keeps* gives.
 
