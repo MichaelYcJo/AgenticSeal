@@ -423,6 +423,42 @@ def test_whoever_makes_the_fix_pass_makes_the_reading_of_the_range():
         )
 
 
+def test_a_fix_pass_takes_the_runs_its_fixes_reach_and_writes_the_row_of_each_it_does_not():
+    """#1702, design *Scope* item 26. Crafter step 9 runs a fix pass in
+    place of step 7, where a phase takes its runs on the real path and
+    writes the `gaps.md` row of each it does not take, and the sentence on
+    the commands a fix pass runs named the suites' commands alone. So a fix
+    that changed a promise's path reached the orchestrator with no row to
+    close and none the inspector reads. The sentence names the run, the
+    row, who the row names, and that a row closed before the fix does not
+    stand for the run. Whether a path a fix changed is one a promise's run
+    covers is the fix pass's judgment, and the proofer's to read."""
+    text = read(FIX_PASS_FILE)
+    start = text.index(NARROW_SET)
+    section = flat(text[start : text.index("\n## ", start + len(NARROW_SET))])
+    for fact in (
+        # The cell of `frame/plan.md` a fix pass reads its commands and runs
+        # from.
+        "*Verified by*",
+        # The run a fix pass takes beside the suites' commands.
+        "the run on the real path of each promise whose run covers a path "
+        "the fixes changed",
+        # The label a promise goes back with, a word of contract rule 4.
+        "`unverified`",
+        # The file and heading the fix pass writes the promise's row under.
+        "`gaps.md` `## Not verified`",
+        # The section the orchestrator, the row's answerer, takes the run in.
+        "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*",
+        # The file whose row names a person for a run.
+        "`frame/questions.md`",
+        # A row closed before the fix is no record of the run after it.
+        "a row closed before the fix does not",
+    ):
+        assert fact in section, (
+            f"*The narrow set, then the read of the range* no longer says {fact!r}"
+        )
+
+
 def test_the_crafters_hand_back_names_the_follow_up_file():
     """Round 1 of #967: step 10 hands back what the crafter may not record
     itself, and names the file a leftover goes to, which the orchestrator

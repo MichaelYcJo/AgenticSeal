@@ -92,14 +92,23 @@ check: tests/text/test_the_rules_have_one_owner.py
 
 ## The narrow set, then the read of the range
 
-Once the fixes are committed, the fix pass runs the set the *Review rounds
-1..n* row of `skills/verify/SKILL.md` *Scope: cheap and often, broad and
-once* names, with one command for each suite that owns a file of it: the
-commands the *Verified by* cells of the phases whose paths the fixes
-changed name. Where a file of the set belongs to a suite none of those
-cells names, the fix pass runs the file under that suite and names the
-missing command in the `answer:` of the close block of the finding whose
-fix changed it.
+Once the fixes are committed, the fix pass takes what the *Verified by*
+cells of the phases whose paths the fixes changed give the builder: the
+command of each suite that owns a file of the set the *Review rounds 1..n*
+row of `skills/verify/SKILL.md` *Scope: cheap and often, broad and once*
+names, and the run on the real path of each promise whose run covers a
+path the fixes changed. Where a file of the set belongs to a suite none of
+those cells names, the fix pass runs the file under that suite and names
+the missing command in the `answer:` of the close block of the finding
+whose fix changed it. Where a cell gives the run of such a promise to the
+orchestrator, or the fix pass cannot take the run a cell gives it, the
+promise goes back `unverified`, in a row of `gaps.md` `## Not verified`
+naming who takes the run: the orchestrator, where
+`skills/implement/orchestration.md` *Orchestrator: the order inside a
+ticket* places it, or the person whose row of `frame/questions.md` holds
+it. The fix pass writes that row where no open row of the promise stands:
+an open row already stands for the run, and a row closed before the fix
+does not, since it records a run over the path as it stood before.
 
 **Then the builder makes the reading `skills/implement/SKILL.md` *Before
 the builder closes a phase or a fix pass, its range and the work item's
