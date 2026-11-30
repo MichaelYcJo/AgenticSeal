@@ -14,7 +14,7 @@ The tree as read at `<commit>`.
 
 ## Phases
 
-<one row per phase, each a vertical slice, in the order the phases wait for each other. *Delivers* cites the design's *Scope* items by number. *Verified by* names the command of each suite the phase's change can fall in, and for each promise the phase delivers, a *Done when* item of the issue or, where it lists none, a row of the design's *User scenarios & acceptance*, one run on the real path with no stand-in. Where that run spawns an agent or needs a platform the build's machine lacks, the cell says which, and the orchestrator takes it after the build, as `agents/framer.md` *A phase is verified by its suites, and each promise by a run on the real path* states>
+<one row per phase, each a vertical slice, in the order the phases wait for each other. *Delivers* cites the design's *Scope* items by number. *Verified by* names the command of each suite the phase's change can fall in, and for each promise the phase delivers, a *Done when* item of the issue or, where it lists none, a row of the design's *User scenarios & acceptance*, one run on the real path with no stand-in. Where that run spawns an agent or needs a platform the build's machine lacks, the cell says which, and the orchestrator takes it after the build and before it spawns the inspector, as `agents/framer.md` *A phase is verified by its suites, and each promise by a run on the real path* states>
 
 | Phase | Delivers | Verified by | Status |
 |---|---|---|---|
