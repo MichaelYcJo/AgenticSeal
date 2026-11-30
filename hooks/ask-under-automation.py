@@ -61,8 +61,8 @@ among them: the `__main__` block turns every raise into exit 0. An absent or
 unreadable `Automation` row is not among them: it refuses as a `yes` does,
 because it records no person's choice of a run that may stop to ask. Nor
 is a reading of `inspection.md` that fails: where `PR_BODY` or a module it
-loads is absent or raises, or a git command of the reading does not start
-or exits non-zero, the work item counts as not ended and the hook refuses
+loads is absent or raises, or a git command of the reading does not
+start, the work item counts as not ended and the hook refuses
 as it did before it read inspections, since the reading only takes
 refusals away and a fact not read takes none. That reading's wrong allows
 are a question in the window after a clean verdict and before the run's
@@ -219,26 +219,25 @@ def _ended(item, cwd, routing):
     """Whether the run of the work item whose directory is ITEM has ended:
     its `inspection.md` stands and `PR_BODY`'s `cleared_at_head` reads it
     cleared at HEAD of the worktree CWD stands in, against the second parent
-    of the newest merge on HEAD's first-parent line where HEAD has one, the
-    commit the base stood at when it was merged in, and against the
-    inspection's own base otherwise. ROUTING is the hook's `lib/routing.py`.
+    of the newest merge on HEAD's first-parent line where `NEWEST_MERGE`
+    prints one, the commit the base stood at when it was merged in, and
+    against the inspection's own base where it prints fewer than three
+    commits. ROUTING is the hook's `lib/routing.py`.
 
     False where the file does not stand, and where `PR_BODY` or a module it
-    loads is absent or raises, or git does not start or exits non-zero: a
-    fact that was not read ends no run, so the work item stays read and the
-    hook refuses as it did before the reading."""
+    loads is absent or raises, or git does not start: a fact that was not
+    read ends no run, so the work item stays read and the hook refuses as it
+    did before the reading. What a git command of `cleared_at_head` that
+    exits non-zero answers is that function's own reading."""
     if not os.path.isfile(os.path.join(item, routing.optin.INSPECTION)):
         return False
-    import gitcmd
-    import sibling
-
     try:
+        import gitcmd
+        import sibling
+
         with sibling.going_on():
             reader = sibling.load(PR_BODY)
-        done = gitcmd.git(cwd, *NEWEST_MERGE)
-        if done.returncode:
-            return False
-        parents = done.stdout.split()
+        parents = gitcmd.git(cwd, *NEWEST_MERGE).stdout.split()
         base = parents[2] if len(parents) >= 3 else None
         cleared, _note = reader.cleared_at_head(item, cwd, base)
         return cleared
