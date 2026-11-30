@@ -332,9 +332,9 @@ answered and the optional rows as placeholders. An absent `Automation` row
 means nobody was asked, so `no` is never written where the question was not
 put; under `agentic` the person's answer puts it to the orchestrator, which
 writes `yes` (*Under agentic*), and `no` is written only where the person
-left box 1 of the routing question unchecked under `manual`. The grounds of both are
-`docs/running/the-review-and-parity-arms.md` *The declaration, and where
-the check went*.
+left box 1 of the routing question unchecked under `manual`. The grounds of
+both are `docs/running/the-review-and-parity-arms.md` *The declaration, and
+where the check went*.
 
 **`Implementation` is answered by whether the work is finding out or writing
 down.** Finding out is a step to send to `tracer`, and the orchestrator that
@@ -488,8 +488,8 @@ needs a work item because it also changes behaviour or data, the run takes
 the taste on a default written as one row of `frame/questions.md`, and the
 person's look at the pull request decides it, not a round. A person who
 wants that look in the middle of the run leaves box 1 of the routing
-question unchecked under `manual`. A change that is small, specified and held by
-a test needs no reader of its diff beside the inspector, and takes
+question unchecked under `manual`. A change that is small, specified and
+held by a test needs no reader of its diff beside the inspector, and takes
 `straight to the PR`.
 
 **Each row is chosen for what the item needs**, in the vocabulary of *What

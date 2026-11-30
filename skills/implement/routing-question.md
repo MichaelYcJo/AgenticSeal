@@ -97,7 +97,7 @@ generates these carries the order.
 
 | Order | Box | Checked | Not checked |
 |---|---|---|---|
-| 1 | **run end to end without stopping to ask** | the run asks you nothing after this batch, and what it decided for you stands at the top of the pull request; `Automation` = `yes` | **this run may stop to ask**: you may be asked during the run; `Automation` = `no` |
+| 1 | **run end to end without stopping to ask** | the run asks you nothing after this batch, and what it decided for you stands at the top of the pull request where one opens; `Automation` = `yes` | **this run may stop to ask**: you may be asked during the run; `Automation` = `no` |
 | 2 | **implement with `crafter`** | spawn the subagent; `Implementation` = `crafter` | **this session writes the code**; `Implementation` = `the session` |
 | 3 | **review with `proofer`** | the review rounds run; `Review` = `through the review chain` | **nothing reviews this code before the pull request**; `Review` = `straight to the PR` |
 | 4 | **open the pull request** | push it and open one; `Destination` = `open the pull request` | **the branch is handed back, committed and unpushed**; `Destination` = `stop before the pull request` |
