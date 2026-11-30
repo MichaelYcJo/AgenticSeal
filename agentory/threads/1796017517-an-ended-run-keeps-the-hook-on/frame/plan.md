@@ -32,7 +32,7 @@ Failure scenario of the chosen approach, six months on: a work item's run is cle
 
 | Phase | Delivers | Verified by | Status |
 |---|---|---|---|
-| 1 | design *Scope* items 1 to 7, built after the release branch, with #1681 in it, is merged into this branch | the S1, S3 and S5 cases red against the hook as #1681 leaves it, and green after; `bin/test tests/hooks/test_ask_under_automation.py tests/skills/test_pr_body.py tests/lib/test_routing.py tests/behaviour/test_chain_hooks_hardening.py tests/behaviour/test_every_entry_point_runs_at_the_floor.py -q`; `bin/test tests/text tests/behaviour -q`, the tree-wide files `CONTRIBUTING.md` *What a contribution is asked for* names; `uvx ruff check` and `uvx ruff format --check` on the Python files the phase changed; *Command P1* below prints nothing | |
+| 1 | design *Scope* items 1 to 7, built after the release branch, with #1681 in it, is merged into this branch | the S1, S3 and S5 cases red against the hook as #1681 leaves it, and green after; `bin/test tests/hooks/test_ask_under_automation.py tests/skills/test_pr_body.py tests/lib/test_routing.py tests/behaviour/test_chain_hooks_hardening.py tests/behaviour/test_every_entry_point_runs_at_the_floor.py -q`; `bin/test tests/text tests/behaviour -q`, the tree-wide files `CONTRIBUTING.md` *What a contribution is asked for* names; `uvx ruff check` and `uvx ruff format --check` on the Python files the phase changed; *Command P1* below prints nothing | `3efc22cd` |
 
 The repository has one suite, `tests/` under `bin/test`, which `.github/workflows/test.yml` runs as `pytest tests/`; the cell names its modules the phase changes and the tree-wide files.
 
