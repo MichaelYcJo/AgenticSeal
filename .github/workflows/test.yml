@@ -236,7 +236,10 @@ jobs:
   # On a pull request into `main`, the release table: each agent's preload
   # bytes, the suite's seconds, each leg's minutes and each document's bytes
   # beside the same reading at the last release tag, appended to this job's
-  # summary. It fails nothing, and whoever prepares the release reads it
+  # summary. Each preload and each document also carries its change since an
+  # older release tag, the count of releases before the last one that the
+  # step's `back` sets, so growth split across releases in small steps shows
+  # as one total. It fails nothing, and whoever prepares the release reads it
   # (`docs/releasing/release-checklist.md` *The release pull request*);
   # `.github/scripts/release_report.py` is
   # the rule. The tag's minutes and its durations union are its own commit's
@@ -276,6 +279,19 @@ jobs:
         run: |
           tag=$(git describe --tags --abbrev=0 origin/main)
           git worktree add --detach "$RUNNER_TEMP/at" "$tag"
+          # The older tag stands `back` places after the last one among the
+          # `v` tags `origin/main` holds, in descending version order, so
+          # the fifth column spans the release being prepared and `back`
+          # before it. Where the list holds no tag that far back, the script
+          # gets no older tree and prints its four columns.
+          back=4
+          older=$(git tag --merged origin/main --list 'v*' --sort=-v:refname \
+            | awk -v tag="$tag" -v back="$back" '$0 == tag { at = NR } at && NR == at + back')
+          since=()
+          if [ -n "$older" ]; then
+            git worktree add --detach "$RUNNER_TEMP/older" "$older"
+            since=(--older "$older" --older-at "$RUNNER_TEMP/older")
+          fi
           gh api "repos/$REPO/actions/runs/${{ github.run_id }}/jobs" \
             --paginate --jq '.jobs[]' > "$RUNNER_TEMP/jobs.jsonl" || true
           sha=$(git rev-list -n 1 "$tag")
@@ -288,7 +304,7 @@ jobs:
             gh run download "$run" -n test-durations -D "$RUNNER_TEMP/durations-at" || true
           fi
           python .github/scripts/release_report.py --against "$tag" \
-            --at "$RUNNER_TEMP/at" --ci-jobs "$RUNNER_TEMP/jobs.jsonl" \
+            --at "$RUNNER_TEMP/at" "${since[@]}" --ci-jobs "$RUNNER_TEMP/jobs.jsonl" \
             --ci-jobs-at "$RUNNER_TEMP/jobs-at.jsonl" \
             --durations "$RUNNER_TEMP/durations/.test_durations" \
             --durations-at "$RUNNER_TEMP/durations-at/.test_durations" >> "$GITHUB_STEP_SUMMARY"

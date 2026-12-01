@@ -473,8 +473,9 @@ question. The pull request's check decides nothing on the row.
 | Planning | `framer` or `the session`, OPTIONAL; absent reads as unanswered |
 
 It is a record, not a box. The question grows only where a decision is a
-person's, and this one is not: `agents/framer.md`'s `## Job` says where the
-framer runs. The orchestrator fills the row from what happened:
+person's, and this one is not: *Orchestrator: when a work item is
+required* and *Under agentic* say where the framer runs. The orchestrator
+fills the row from what happened:
 `framer` where the subagent drew the frame, `the session` where the
 orchestrator drew it, and no row where no frame was called for or chosen.
 

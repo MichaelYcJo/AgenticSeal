@@ -50,9 +50,9 @@ the orchestrator : read plan.md against the issue, settle it with the framer, sp
 ```
 
 `agents/framer.md`'s rule *You ask nobody anything* is the other half of this,
-and its `## Job` tells a framer that arrives to a missing `routing.md` to
-report it rather than write one: a declaration written from a guess is a
-recorded answer nobody gave.
+and its step 1 and its `## Never` tell a framer that arrives to a missing
+`routing.md` to report it rather than write one: a declaration written
+from a guess is a recorded answer nobody gave.
 
 ## Question 1, the mode
 
