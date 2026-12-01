@@ -522,6 +522,38 @@ class Test_main:
         assert own.count(RANGE.CUT + "\n") == 2
         assert RANGE.CUT_COUNT.format(bound=bound, cut=2) in said.splitlines()
 
+    def test_accepts_a_joined_hunk_as_cut_where_the_hunk_joined_in_reaches_past(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """Design A7 and *Data & interfaces* H1: a line changed in a short
+        function, whose unit and paragraph fit within `BOUND`, and one
+        changed in the long function after it, whose unit reaches past
+        `BOUND`, print as one hunk, as `git diff -U<BOUND>` prints them,
+        under the mark, since the bound kept out a line of the second's
+        unit."""
+        path = "lib/pair.py"
+
+        def pair(changed=False):
+            first = [f"    a_{n} = {n}" for n in range(1, 11)]
+            second = [f"    b_{n} = {n}" for n in range(1, 3 * RANGE.BOUND)]
+            # A blank line ends the short function's paragraph early in the
+            # long one.
+            second[3] = ""
+            if changed:
+                first[5], second[6] = "    a_6 = 'changed'", "    b_7 = 'changed'"
+            lines = ["def first():", "", *first, "def second():", *second]
+            return "\n".join(lines) + "\n"
+
+        repo, base = built(tmp_path, {path: pair()})
+        write(repo, path, pair(changed=True))
+        head = commit_everything(repo, "change")
+        out = tmp_path / "read.txt"
+        code, said, _err = ran(monkeypatch, capsys, repo, repo / ITEM, base, out)
+        assert code == 0, said
+        own = part(written(out), RANGE.WHOLE_HEAD.format(path=path))
+        assert own == cut(hunks(repo, base, head, path, RANGE.BOUND))
+        assert own.count("\n@@ ") == 0
+
     def test_accepts_the_bound_named_on_the_second_line_and_in_the_summary(
         self, tmp_path, monkeypatch, capsys
     ):
