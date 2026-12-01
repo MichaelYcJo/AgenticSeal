@@ -271,8 +271,8 @@ and vocabulary words a checker reads stay English
   lines, and a `regression:` or `reopens:` line where one is owed. The
   round writes no close block: a finding with none is open, and the fix
   pass appends it with its `verdict:` and `answer:` lines. The check
-  refuses a finding whose block is missing or lacks a line it holds one
-  of.
+  refuses a finding whose block is missing or lacks its `severity:` or
+  `location:` line.
 - `evidence:` names what the claim rests on: `executed` and each command
   the round ran, or `read` and each `path:line` it opened. A claim that
   something is absent rests on a search, so its line is `executed`. No
