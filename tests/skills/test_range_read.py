@@ -40,8 +40,10 @@ DOC = "docs/a-document.md"
 # A configuration that would put text into what `git diff` prints, or take a
 # path out of it: an external diff and a textconv filter that each fail,
 # colour on every command, nearby hunks joined, and every submodule ignored.
-# The command switches each off, and an oracle below asks git with the
-# switches that bear on a text path's print.
+# The command switches each off, except the joining of nearby hunks in its
+# `git diff -W` print, as the script's docstring states under "Edge cases".
+# An oracle below asks git with `PLAIN`, the switches that bear on a text
+# path's print, which switch that joining off in its `-W` print too.
 HOSTILE = (
     ("diff.external", "false"),
     ("diff.hostile.textconv", "false"),
