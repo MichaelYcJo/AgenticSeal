@@ -9,7 +9,11 @@ request into `main` only. The script's cases stand in
 """
 
 import os
+import re
+import shutil
+import subprocess
 
+import pytest
 from conftest import census_case, code_lines
 from workflows import load
 
@@ -65,10 +69,10 @@ def test_the_table_reads_the_last_tag_s_whole_tree():
 
 def test_the_table_reads_an_older_tag_s_whole_tree_a_count_of_releases_back():
     """#1749 S6: the step lists the `v` tags `origin/main` holds in
-    descending version order, takes the tag its count of releases after the
-    last tag, checks that tag's whole tree out beside the last tag's, and
-    hands the script both. Where the list holds no tag that far back, it
-    hands none, and the table keeps its four columns."""
+    descending version order, checks the tag it picks out whole beside the
+    last tag's, and hands the script both, only where it picked one; where
+    it picked none, the table keeps its four columns. Which tag it picks is
+    the next case's."""
     script = scripts(release_report())
     # The command that lists the tags in the order the count reads them.
     assert "git tag --merged origin/main --list 'v*' --sort=-v:refname" in script, (
@@ -80,6 +84,49 @@ def test_the_table_reads_an_older_tag_s_whole_tree_a_count_of_releases_back():
     assert 'git worktree add --detach "$RUNNER_TEMP/older" "$older"' in script, script
     assert 'since=(--older "$older" --older-at "$RUNNER_TEMP/older")' in script, script
     assert '"${since[@]}"' in script, script
+
+
+# The step's pick: its count, and the tag list piped into the awk program
+# whose text the group captures.
+BACK = re.compile(r"^back=(\S*)$", re.M)
+PICK = re.compile(
+    r"older=\$\(git tag --merged origin/main --list 'v\*' --sort=-v:refname \\\n"
+    r"\| awk -v tag=\"\$tag\" -v back=\"\$back\" '([^']*)'\)$",
+    re.M,
+)
+TAGS = ["v0.5.0", "v0.4.1", "v0.4.0", "v0.3.0", "v0.2.0", "v0.1.0", "v0.0.1"]
+
+
+def test_the_step_picks_the_tag_its_count_of_releases_after_the_last_one():
+    """#1749 H2, round 1 finding 1: the count is 4, set once in the step,
+    and the tag list goes into one awk program that prints the tag that many
+    lines after the last tag, wherever the last tag stands in the list, and
+    nothing where the list ends sooner or lacks the last tag. The program
+    runs here where `awk` is on PATH; a leg without it holds the text
+    alone."""
+    script = "\n".join(line.strip() for line in scripts(release_report()).split("\n"))
+    counts = BACK.findall(script)
+    assert counts == ["4"], counts
+    (program,) = PICK.findall(script) or [None]
+    assert program, script
+    awk = shutil.which("awk")
+    if awk is None:
+        pytest.skip("no awk on PATH to run the step's pick with")
+
+    def pick(tag):
+        done = subprocess.run(
+            [awk, "-v", f"tag={tag}", "-v", f"back={counts[0]}", program],
+            input="".join(t + "\n" for t in TAGS),
+            capture_output=True,
+            encoding="utf-8",
+        )
+        assert done.returncode == 0, done.stderr
+        return done.stdout
+
+    assert pick("v0.4.1") == "v0.1.0\n"
+    assert pick("v0.5.0") == "v0.2.0\n"
+    assert pick("v0.2.0") == ""
+    assert pick("v9.9.9") == ""
 
 
 def test_the_table_reads_this_run_s_union_and_the_tag_s_push_run_s():
