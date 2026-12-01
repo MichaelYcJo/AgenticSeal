@@ -30,8 +30,10 @@ where several are, and that item merges before every other item of the
 release, because the first pull request into the branch
 carries the move. Once it has landed, items that no plan orders against
 each other merge as each is cleared. A move made
-after a work item's last round owes a verifying round of its own, so
-where the chosen item's rounds have already ended, the move goes to
-another item that no plan orders after another and whose rounds still
-read it, and where no such item is, the chosen item takes the move and
-the verifying round it owes.
+after a work item's last round owes a verifying round of its own unless
+the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment
+is not licence to skip a party* gives it to the inspector, so where the
+chosen item's rounds have already ended and the move would owe that
+round, the move goes to another item that no plan orders after another
+and whose rounds still read it, and where no such item is, the chosen
+item takes the move and the verifying round it owes.

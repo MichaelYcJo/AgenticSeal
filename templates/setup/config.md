@@ -2,7 +2,9 @@
 
 What this repository says about itself: `config.json`, one JSON object with
 one key per item, read by the skills and commands that need it. Each value
-is a JSON string in the grammar this file gives its key.
+is a JSON string in the grammar this file gives its key, except the values
+of `File length` and `Small change`, each a JSON object (*File length* and
+*Small change* below).
 
 The root is the first of the places the opening paragraph of the plugin's
 `skills/core/SKILL.md` names that holds the marker: committed in shared
@@ -44,11 +46,13 @@ pull request language* below.
 refused rather than read as absent.** One reader answers every key of this
 file, `lib/config.py`, through the standard library's JSON parser. A key
 written more than once is neither its first nor its last: it is refused in
-the sentence "`<item>` appears N times — one value". A value that is not a
-string is refused for its key alone, naming its JSON type, and every other
-key is read. A file that is there and cannot be read as UTF-8 text, does
-not parse as JSON (a trailing comma, a quote left open), or whose top level
-is not one object is refused for every key, naming its path and the
+the sentence "`<item>` appears N times — one value". A value that is not of
+the JSON type this file gives its key, a string for every key but `File
+length` and `Small change`, is refused for its key alone, naming its JSON
+type, and every other key is read. A file that is there and cannot be read
+as UTF-8 text, does not parse as JSON (a trailing comma, a quote left
+open), or whose top level is not one object is refused for every key,
+naming its path and the
 parser's message; a file that is absent still declares nothing, and a byte
 order mark an editor wrote reads. `agentic fold`, `agentic gate`, `agentic mode` and
 `agentic pact` print the refusal and exit 2 with nothing judged, as they do
@@ -159,7 +163,8 @@ every repository, whatever either key says:
   the anchor table's header cells `Pact`, `Clause` and `Hash`.
 - **Code.** Identifiers, comments, docstrings, file names, and test function
   names.
-- **The keys of this file**, which a reader matches by their spelling
+- **The keys of this file**, and the members of `File length`'s and
+  `Small change`'s objects, which a reader matches by their spelling
   rather than reads as prose, as it matches the keys of `parity.json`.
 - **The response language**, what a session says to the person it works
   for. That is a person's setting, not a repository's, and it stays in the
@@ -531,3 +536,163 @@ line `agentic fold` prints about it.
 **A value that will not parse is refused.** A ceiling that is not a positive
 whole number exits 2 naming the key, and nothing is checked. The `--ceiling`
 flag overrides its key for one run.
+
+## File length
+
+The line counts this repository holds its files to. The plugin sets no
+number, no path and no default: each is the repository's, and first setup
+asks nothing about the key. Its value is one JSON object, as `Small
+change`'s is and every other value of this file is not, because its
+exceptions are a list of paths, each with a reason in a person's words,
+and a list the parser returns is read exactly where a string cut at a
+separator is not.
+
+```json
+"File length": {
+  "guide": 400,
+  "limit": 800,
+  "paths": ["src/**", "tests/**/*.py"],
+  "exceptions": {
+    "src/schema_table.py": "generated from the schema, and split at its source"
+  }
+}
+```
+
+| Member | Value | Left out |
+|---|---|---|
+| `guide` | a JSON whole number of 1 or more. Each counted file a pull request grew past it is named, and nothing is refused for it | no file is named as grown |
+| `limit` | a JSON whole number of 1 or more, and no smaller than `guide`. Each counted file past it that `exceptions` does not name is refused | no file is refused |
+| `paths` | a JSON array of strings, each a glob that git reads as a pathspec under its `glob` magic, from the top of the repository and with case as written: `*` matches within one directory, a leading `**/` matches in every directory, and a trailing `/**` matches everything inside. So `tests/*.py` names the files directly under `tests/` and none below it, and `tests/**/*.py` names them at every depth | nothing is counted |
+| `exceptions` | a JSON object. Each member's name is one file's path from the top of the repository, joined with `/`, with no glob, and its value is a string holding the reason the file stays past the limit | no file is excused |
+
+A JSON number with a fraction, a boolean and a number written as a string
+are not whole numbers. A file stands outside `paths` rather than in
+`exceptions` where it should not be counted at all, so an exception names
+one file somebody decided on.
+
+**What is counted.** A counted file is a regular file of HEAD's tree whose
+path one glob or more matches; a symbolic link and a submodule entry are
+not counted. Its count is the number of line feeds in it, plus one where
+the file is not empty and does not end with one. The count reads bytes, so
+it reads no language and counts a binary file as it counts any other.
+
+**What is refused, and what is named.** The pull request's check
+(`skills/code-review/scripts/chain_check.py`) reads the key on every pull
+request, whether or not the pull request declares a work item:
+
+- A counted file past `limit` that `exceptions` does not name is refused
+  at its own path, with its count and the limit. The limit is read over
+  HEAD's tree whatever the pull request changed, so a tree that passes
+  holds no unlisted file past it, and a repository that first sets a limit
+  names each file already past it in the same pull request. A ready pull
+  request fails on the refusal, and a draft prints it and passes.
+- A counted file whose count is past `guide` and greater than at the merge
+  base of HEAD and the base is named, and nothing is refused for it.
+  Whether such a file still holds one subject is the proofer's judgment at
+  review, and a script that answered it would judge meaning.
+- A member the grammar does not name, a glob that matches no file and an
+  exception that excuses no counted file past the limit are each named at
+  `agentory/config.json`, and decide nothing.
+
+`agentic gate` runs the same check as its chain arm, so a file past the
+limit fails the preflight and the broad run, and the gate has no arm of its
+own for it. The gate also names each file the pull request grew past
+`guide`, with its count and the guide, in every form it prints, and
+`agentic gate --record` writes them as the `grew:` line of the run block,
+which `agentic pr-body` copies into the pull request body. It refuses
+nothing for them. `lib/file_length.py` is the key's one reader for the
+check and the gate.
+
+**No key is no check, and says nothing.** No root, no `config.json` and no
+`File length` key count nothing and print nothing, because the check runs on
+every pull request of every repository and most never write the key. The
+cost is stated rather than hidden: a key deleted while tidying this file
+turns the check off with no trace in its output. A key that names no glob,
+or neither count, counts nothing and is named once at
+`agentory/config.json`. At a local root the gate on that machine reads the
+key there, and the check in CI finds no root in the tree and reads none.
+
+**A key that will not read is refused, and nothing is counted.** A value
+that is not an object, a member of another JSON type than the table gives,
+a `guide` greater than the `limit`, a member written twice at either level,
+a reason that is empty or blank, a glob git will not read as a pathspec,
+and a `config.json` that will not read are one refusal at
+`agentory/config.json` naming each, never read as absent: a written limit
+read as none would pass every file it was written to stop. A ready pull
+request fails on it until it is corrected, and `agentic gate` fails through
+its chain arm.
+
+**An entry of `exceptions` is a person's to write**, with the reason in
+their own words. No command writes one, and `/agentic:config` is the door to
+the key.
+
+**A repository that sets the key moves the version line of its
+`.github/workflows/hygiene.yml` first**, to a release that carries this key.
+The workflow is written only where none stands, so its check is the one of
+the release its version line names: a check from an earlier release reads
+no limit, and refuses a `trail/gate.md` whose run block holds a `grew:`
+line.
+
+## Small change
+
+The bound of the counted clause of the test of a small change, and the
+paths that clause reads as tests. `skills/implement/orchestration.md` *A
+small change* states the test, and this section is the key's one home. Its
+value is one JSON object, because its tests are a list of globs, and a
+list the parser returns is read exactly where a string cut at a separator
+is not. The plugin gives each member a default, so a repository writes the
+key only where its answer differs, and first setup asks nothing about it.
+
+```json
+"Small change": {
+  "lines": 50,
+  "tests": ["**/tests/**", "**/test/**", "**/__tests__/**"]
+}
+```
+
+| Member | Value | Left out |
+|---|---|---|
+| `lines` | a JSON whole number of 1 or more. The commits after the last round record are small by count only where the lines they add and delete in their counted files number fewer | 50 |
+| `tests` | a JSON array of strings, each of one character or more and each a glob that git reads as a pathspec under its `glob` magic, from the top of the repository and with case as written. A path a glob matches is a test, and is not counted; an empty array names no file a test | `**/tests/**`, `**/test/**` and `**/__tests__/**` |
+
+A JSON number with a fraction, a boolean and a number written as a string
+are not whole numbers. A repository whose tests stand in directories named
+`tests`, `test` or `__tests__` needs no key, and one whose tests stand
+beside its source, as `*.test.ts` files do, has them counted as source
+until it names them here, so its small passes still take a round.
+
+**What is counted.** The pull request's check
+(`skills/code-review/scripts/chain_check.py`) reads the key through
+`lib/small_change.py` for a work item routed through the review chain,
+where the last round record holds a `fixed` finding outside the work
+item's records or a commit after it touches a path outside them. It reads
+the commits after that record's `target:` that HEAD holds and the base
+does not, merges left out, each by git's `--numstat` with no rename
+followed. A path under the work item's directory and a path a glob of
+`tests` matches are not counted. The commits are small by count where they
+change one counted file or none, in fewer lines than `lines`, and no
+counted file holds a change whose lines git does not count, as a binary
+file's. Where they are, no verifying round is owed, and the inspector
+names each `fixed` finding of the last record on a `confirms:` line of its
+verdict block once it has read the close. Where they are not, a verifying
+round reads the pass, and the check's refusal gives the count and the
+bound.
+
+**A member of another name decides nothing**, and is named at
+`agentory/config.json`. **A key that will not read gives no count**: a
+value that is not an object, a member of another JSON type than the table
+gives, a member or the key written twice, a glob git will not read as a
+pathspec, and a `config.json` that will not read. The check then holds the
+pass to a verifying round and says why, since a written bound read as the
+default would leave to the inspector a pass the repository wrote to send
+to a round.
+
+**A repository whose `.github/workflows/hygiene.yml` names a release from
+before this key moves that line** to a release that carries it, with
+`agentic pr-checks remove` and then `agentic pr-checks install`, whether
+or not it writes the key. The workflow is written only where none stands,
+so its check is the one of the release its version line names: a check
+from an earlier release reads no count, refuses the last round record of a
+small pass the inspector read, and refuses a verdict block that holds a
+`confirms:` line, so a ready pull request of such a work item fails until
+a person moves the line.

@@ -58,16 +58,20 @@ here is a write you do not make.
    `python3 skills/code-review/scripts/chain_check.py --baseline <base>
    --root <the branch worktree> --worktree` and correct what it refuses in
    your record; a finding refused as open, for having no close block, is
-   the one refusal you leave standing. Each notice that run prints at a line
-   of a work item's `frame/design.md` naming a test pin or a copy is yours
-   to weigh. A named pin that holds a rule's wording, by
+   the one refusal of your record you leave standing. Each notice that run
+   prints at a line of a work item's `frame/design.md` naming a test pin or
+   a copy is yours to weigh. A named pin that holds a rule's wording, by
    `docs/running/what-a-script-gates.md` *The checks*, is a finding, and so is a
    `to` that repeats a passage another file keeps after the settle. A named
    pin of a fact a reader acts on is no finding, since the settle repoints
    it. A finding you take from such a notice quotes the notice. Those
    quotes in the round records are the record `skills/core/SKILL.md` *The
    rule a mechanism is kept against* weighs the notices by, counted with
-   `git grep -F` on a notice's words.
+   `git grep -F` on a notice's words. The lines that run prints for the
+   `File length` key of `agentory/config.json` name the code and not your
+   record, and the rules *A file the change grew past the guide is read for
+   its subjects* and *A refusal of the `File length` key is a `must`
+   finding, and an exception nobody decided is a finding* below weigh them.
 
 ## Never
 
@@ -207,6 +211,45 @@ and never in the merged-in text, which the finding names on
 `evidence:`. No part of this read is left to the settle, which writes
 only the sections the released designs' `## Rule changes` name
 (`skills/settle/rule-changes.md` *Rule changes*).
+
+**A round reads where the diff put each subject the frame placed.** A
+subject is what `agents/framer.md` *A new subject lives in a module of its
+own* says it is. For each *Scope* item that places a subject in a module of
+its own, and each `chosen` row that places a unit of a subject in another
+subject's class or file, the round reads where the diff put that subject's
+logic. Logic of the subject that the diff adds to another subject's class
+or file, where the frame placed the subject apart, is a finding, and a
+`chosen` row places in the other file only the unit it names. A call from
+another file into the subject's module is wiring and no finding. The
+finding's `kind:` is the one `skills/code-review/SKILL.md` *The record*
+gives its ground.
+
+**A file the change grew past the guide is read for its subjects.** For
+each notice of `skills/code-review/scripts/chain_check.py` that names a
+file the change grew past the `File length` key's `guide`, the round reads
+the file at the target and judges whether it holds one subject or more.
+Where it holds one, the round writes one line of prose under
+`## Confirmations`, outside every block, that opens with `One subject:`,
+then the file's path in backticks as the notice names it, then why in one
+sentence, as `templates/records/sdd-round.md` shows. Where it holds more
+than one, the round writes a `should` finding to split the file, which
+quotes the notice and names the subjects and where the cut falls. A
+verifying round weighs such a notice only for a file its fix range
+changed. Those lines and quotes are the record `skills/core/SKILL.md` *The
+rule a mechanism is kept against* weighs the notice by, counted with
+`git grep -F`.
+
+**A refusal of the `File length` key is a `must` finding, and an exception
+nobody decided is a finding.** A refusal the check prints at a file past
+the key's `limit` that its `exceptions` do not name is a `must` finding
+located at that file, and one it prints at `agentory/config.json` for a
+key that will not read is a `must` finding located there. Each is never a
+refusal the round leaves standing unnamed. An entry the diff adds to the
+key's `exceptions` is a finding unless a *Scope* item, a `chosen` row or
+an answered row of `frame/questions.md` names it, since the reason an
+entry holds is a person's to give. A notice the check prints at
+`agentory/config.json` for the key is a finding where the diff wrote the
+member, the glob or the entry it names, and no finding otherwise.
 
 **Each new test is read against its group.** A test the diff adds is read
 against the tests of the function it covers, and against any pair a

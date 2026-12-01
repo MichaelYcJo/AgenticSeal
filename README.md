@@ -135,9 +135,10 @@ and even for a typo fix, with the answer the session recommends marked.
 The question has four answers, and `agentic` is the one marked:
 
 - **agentic**: the session reads each item's issue and the repository, then
-  picks which agents run. A change it judges small enough, such as a
-  two-line fix that touches no gate or hook, it makes itself as under
-  `direct`. It writes down why it chose each route.
+  picks which agents run. It makes a change itself, as under `direct`,
+  where the change touches no code and no text that an agent or a check
+  reads, such as a typo in a document. It writes down why it chose each
+  route.
 - **complete**: every party runs, and the run asks you nothing after this
   question. The top of the pull request names what the run decided for
   you and each act it left for you to take.
@@ -292,7 +293,8 @@ change never reaches it: it reads the diff, the work item's records whole
 earlier round records. Each round writes `trail/rounds/round-N.md`, and the
 crafter closes each finding as fixed, rejected with its grounds, or deferred
 to a named home. The run ends with a verifying round, which reads the last
-fixes and the work item's records again
+fixes and the work item's records again, unless those fixes touched the
+records alone or are small by count, and the inspector reads them instead
 (`skills/code-review/orchestration.md` *Orchestrator: the run ends with a
 verifying round*). The session weighs after each round whether another one
 pays, and `docs/running/the-run.md` *The run* gives the point where it

@@ -65,8 +65,10 @@ the person.
 **The stated limit: a defect that only one platform shows, in work nobody
 expected to be platform-specific, is found when the pull request opens,
 after the inspector.** Its fix is a commit outside the work item's records, so
-it takes the repair path below: a verifying round on its diff, the runs on
-the real path, the broad run again, and the inspector again. Nothing else is
+it takes the repair path below: a verifying round on its diff where the
+row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is
+not licence to skip a party* gives it to a round, the runs on the real
+path, the broad run again, and the inspector again. Nothing else is
 built for it. The pull request stays open through that repair. Once the
 repair's broad run is committed, the orchestrator runs `agentic pr-body` on
 the body file again and gives the file to the open pull request with
@@ -212,7 +214,10 @@ return after that suite, arrives before it. The chain arm judges as at a
 ready pull request whatever the pull request's state, so a refusal on a
 record arm, a verifying round owed among them, fails the preflight before
 the pull request exists. The arms that read what is written after the gate,
-`trail/gate.md`, `inspection.md` and the body, print and do not fail. Read
+`trail/gate.md`, `inspection.md` and the body, print and do not fail, and
+so does a records line in the words of
+`skills/code-review/scripts/chain_check.py#CONFIRMATION_OWED`, which the
+inspector answers in `inspection.md`. Read
 its exit code directly and take the broad run only on 0. On 1 its
 `PREFLIGHT FAILED` lines name each failing arm with its first lines and the
 file holding the rest. Where a line names a round record with the words

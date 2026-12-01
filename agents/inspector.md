@@ -102,11 +102,21 @@ return.
    step 2 reads, tell one story. Where two disagree,
    name the one the issue body and the tree contradict. Where those cannot
    decide it, the verdict is `undecided`, with the question for the owner.
+   Where the account the issue body contradicts is the frame's, because
+   the frame leaves the issue's decisions or its *Done when*, the
+   `withheld` reason names the frame's coordinate and the issue's item, and
+   says the frame departs from the issue: the orchestrator counts that
+   reason as a defect the reading at the spawn missed.
    The frame is also read against itself. Where `frame/design.md` and
    `frame/plan.md` state one fact in two places that disagree, or a
    sentence there that says what the work does or concludes is one HEAD
    contradicts, the claim does not hold, and it is a `withheld` reason
    naming both coordinates, or the sentence and the fact HEAD gives. A
+   frame statement that the paragraph opening **A name is not folded** of
+   `skills/implement/orchestration.md` *Orchestrator: the order inside a
+   ticket* leaves unfolded, a name of the code the build changed, gives no
+   `withheld` reason anywhere in this step: the phase record or the close
+   block's `answer:` holds the difference. A
    statement of the tree in a section dated to the framer's commit reads as
    `skills/implement/SKILL.md` *Document layout — two roots, three
    lifetimes* states, and one the build moved is no disagreement. A fact
@@ -133,7 +143,8 @@ return.
    row and what the diff changed.
    A finding of the last record that reads `fixed <commit>`, where the row
    *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not
-   licence to skip a party* gives its fix to you, was read by no round: it
+   licence to skip a party* gives its fix to you because the fix touched
+   the work item's records alone, was read by no round: it
    is the fix pass's claim with you as its reader, so read it the way a
    verifying round reads a fix. Read the record at HEAD against what the
    finding asked. Where the finding's `location:` names a path outside
@@ -154,12 +165,40 @@ return.
    what the finding asked, and a sentence HEAD
    contradicts, are each a disagreement like any other, and a `withheld`
    reason naming its coordinate.
+   A pass whose commits after the last record are small by count is
+   yours too, in place of a verifying round. Run
+   `python3 skills/code-review/scripts/chain_check.py --baseline <base>
+   --root <root> --inspecting` and take each finding it names in the words of
+   `skills/code-review/scripts/chain_check.py#CONFIRMATION_OWED`, and each
+   finding of the last record that a `confirms:` line of the newest verdict
+   block already in `inspection.md` names. The check reads that block, an
+   earlier run's, and names no finding it confirms, while the block you
+   append is the one it reads next, so a close it confirmed is yours to
+   read again. Read
+   each such close as a verifying round reads one, by
+   `skills/code-review/SKILL.md` *Earlier rounds*: its `answer:` is a
+   claim against the fix's diff, owing each list
+   `skills/implement/fix-pass.md` *A fix covers the class, not the
+   coordinate* names. Re-run each case the close names against the code
+   before the fix, as step 3 re-runs a `seen red`, and read the two judged
+   clauses of `skills/implement/orchestration.md` *A small change* against
+   the fix's diff. Each of these is a row of `## Claims re-run`. Where the
+   close holds and both clauses hold, the verdict block names the finding
+   on a `confirms: round-<N>#<n>` line. Where the close does not hold, the
+   block names it on no line, and its `Verdict:` reads `withheld` with a
+   reason naming the finding as `round-<N>#<n>` and what does not hold;
+   where a judged clause fails, the reason says a verifying round reads
+   the pass. A commit after the last record that touches a path outside
+   `agentory/threads/<item>/` and that no finding names is a fix no round
+   read: read it against the issue, the frame and the two judged clauses,
+   and give a `withheld` reason naming the commit where it does not hold.
 5. **Write `inspection.md`** from `templates/records/sdd-inspection.md`, every row of
    its tables filled for this run, and append one verdict block below every
    block an earlier run left, each line spelt as `lib/fields.py`
    reads it: `target:` naming the audited commit as `<sha> against <base>`,
-   and one `Verdict:` line, exactly one of `Verdict: cleared`,
-   `Verdict: withheld reason: <reason>` or
+   a `confirms:` line for each close step 4 confirmed, after the
+   `original:` line where one stands, and one `Verdict:` line, exactly one
+   of `Verdict: cleared`, `Verdict: withheld reason: <reason>` or
    `Verdict: undecided question: <question>`. Every `Verdict:` this file
    names, steps 1 and 2's among them, stands in that block. Edit no earlier
    block, keep an `Answered <date> by <who>:` line standing below the block
