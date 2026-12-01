@@ -2,6 +2,7 @@
 """release-report — one table of the release against the last release tag.
 
   release_report.py --against TAG --at DIR [--root DIR]
+                    [--older TAG --older-at DIR]
                     [--ci-jobs FILE] [--ci-jobs-at FILE]
                     [--durations FILE] [--durations-at FILE]
 
@@ -12,6 +13,15 @@ tag's) and the tree at `--root` (this one, by default the repository this
 script is in), and from the files each side's run left. The tests workflow
 runs it after the suite on a pull request into `main` and appends what it
 prints to the job's summary.
+
+Given `--older` and `--older-at`, an older release tag and its tree, the
+table has a fifth column, `Change since <older TAG>`: each preload's and
+each document's change from that tree's reading to now, so growth split
+across releases in small steps shows as one total. The older tree gives no
+run, so the suite's row and each leg's read `—` there, and it adds no row.
+The header sentence says so. Without them the table is the four columns
+above. The tests workflow hands the tag a fixed number of releases before
+`TAG`, which its step sets.
 
   preload `<agent>`   the bytes of `agents/<agent>.md` and of each skill its
                       `skills:` list names, the agent's own share of
@@ -48,8 +58,10 @@ prepares the release. A leg's minutes compare one run with one run, which
 swing on the same code, and the table's header says so.
 
 Exit codes: **0** the table was printed, whatever it shows · **2** a tree,
-a durations union that is there and does not parse, an agent definition, its
-policy root's index, or a module it reads through cannot be read.
+the older tree among them, a durations union that is there and does not
+parse, an agent definition, its policy root's index, or a module it reads
+through cannot be read, or one of `--older` and `--older-at` is given
+without the other.
 """
 
 import argparse
@@ -87,6 +99,13 @@ HEADER = (
     "each document's size, at the last release tag and now. Nothing here "
     "fails: a leg's minutes compare one run with one run, which swing on the "
     "same code, so no row is a verdict."
+)
+# Beside `HEADER` where the table has its fifth column.
+SINCE_HEADER = (
+    "The last column is each preload's and each document's change since "
+    "{older}, an older release tag, so growth split across releases in small "
+    "steps shows as one total. It compares the two trees' readings alone, so "
+    "the suite's row and each leg's row read `—` there."
 )
 FILES_HEADER = (
     "Each test file's priced cases and seconds in the durations union, at the "
@@ -324,44 +343,61 @@ def cell(value, digits=0, missing=ABSENT):
     return missing if value is None else f"{value:,.{digits}f}"
 
 
-def table(tag, at, now, jobs_at, jobs_now):
+def table(tag, at, now, jobs_at, jobs_now, older=None):
     """The printed table: `at` and `now` are each `(preloads, seconds,
-    documents)`, `jobs_at` and `jobs_now` each `{leg: minutes}`."""
+    documents)`, `jobs_at` and `jobs_now` each `{leg: minutes}`. `older`,
+    where given, is `(tag, reading)` of an older release tag's tree, and
+    adds the fifth column: each preload's and each document's change from
+    that reading to now, `ABSENT` in the suite's row and each leg's. It adds
+    no row."""
+    since = None if older is None else older[1]
     rows = []
     for agent in sorted(set(at[0]) | set(now[0])):
         old, new = at[0].get(agent), now[0].get(agent)
-        rows.append(
-            (f"preload `{agent}` (bytes)", cell(old), cell(new), change(old, new))
-        )
+        row = [f"preload `{agent}` (bytes)", cell(old), cell(new), change(old, new)]
+        if since is not None:
+            row.append(change(since[0].get(agent), new))
+        rows.append(row)
     old, new = at[1], now[1]
-    rows.append(
-        (
+    runs = [
+        [
             "the suite (seconds)",
             cell(old, 0, NO_UNION),
             cell(new, 0, NO_UNION),
             ABSENT if old is None or new is None else change(round(old), round(new)),
-        )
-    )
+        ]
+    ]
     for leg in (*LEGS, *other_legs(jobs_at, jobs_now)):
         old, new = jobs_at.get(leg), jobs_now.get(leg)
-        rows.append(
-            (
+        runs.append(
+            [
                 f"`{leg}` leg (minutes)",
                 cell(old, 1, NO_RUN),
                 cell(new, 1, NO_RUN),
                 change(old, new, 1) if old is not None and new is not None else ABSENT,
-            )
+            ]
         )
+    for row in runs:
+        if since is not None:
+            row.append(ABSENT)
+        rows.append(row)
     for path in sorted(set(at[2]) | set(now[2])):
         old, new = at[2].get(path), now[2].get(path)
-        rows.append((f"`{path}` (bytes)", cell(old), cell(new), change(old, new)))
+        row = [f"`{path}` (bytes)", cell(old), cell(new), change(old, new)]
+        if since is not None:
+            row.append(change(since[2].get(path), new))
+        rows.append(row)
+    header, columns = HEADER, ["What", tag, "Now", "Change"]
+    if older is not None:
+        header += " " + SINCE_HEADER.format(older=older[0])
+        columns.append(f"Change since {older[0]}")
     lines = [
         f"### Against {tag}",
         "",
-        HEADER,
+        header,
         "",
-        f"| What | {tag} | Now | Change |",
-        "|---|---|---|---|",
+        "| " + " | ".join(columns) + " |",
+        "|---" * len(columns) + "|",
     ]
     lines += ["| " + " | ".join(row) + " |" for row in rows]
     return "\n".join(lines) + "\n"
@@ -378,23 +414,31 @@ def reading(root, kernel, priced=None):
 
 
 def main(argv=None):
-    """Read both trees and both job lists, print the table; exit 0 whatever
-    it shows, 2 where a tree cannot be read."""
+    """Read the trees and both job lists, print the table; exit 0 whatever
+    it shows, 2 where a tree cannot be read or an older tag comes without
+    its tree."""
     parser = argparse.ArgumentParser(description=__doc__.partition("\n")[0])
     parser.add_argument("--against", required=True, metavar="TAG")
     parser.add_argument("--at", required=True, metavar="DIR")
     parser.add_argument("--root", default=ROOT, metavar="DIR")
+    parser.add_argument("--older", metavar="TAG")
+    parser.add_argument("--older-at", metavar="DIR")
     parser.add_argument("--ci-jobs", metavar="FILE")
     parser.add_argument("--ci-jobs-at", metavar="FILE")
     parser.add_argument("--durations", metavar="FILE")
     parser.add_argument("--durations-at", metavar="FILE")
     args = parser.parse_args(argv)
+    if (args.older is None) != (args.older_at is None):
+        parser.error("--older and --older-at are given together or not at all")
     try:
         priced_at = durations(args.durations_at)
         priced_now = durations(args.durations)
         kernel = meter()
         at = reading(os.path.abspath(args.at), kernel, priced_at)
         now = reading(os.path.abspath(args.root), kernel, priced_now)
+        older = None
+        if args.older_at is not None:
+            older = (args.older, reading(os.path.abspath(args.older_at), kernel))
         at_floor = floor()
     except Unreadable as error:
         sys.stderr.write(f"release-report: {error}. Nothing was compared.\n")
@@ -402,7 +446,7 @@ def main(argv=None):
     jobs_at = leg_minutes(args.ci_jobs_at, at_floor)
     jobs_now = leg_minutes(args.ci_jobs, at_floor)
     rows = module_rows(priced_at, priced_now)
-    sys.stdout.write(table(args.against, at, now, jobs_at, jobs_now))
+    sys.stdout.write(table(args.against, at, now, jobs_at, jobs_now, older))
     sys.stdout.write("\n" + files_table(args.against, rows))
     return 0
 

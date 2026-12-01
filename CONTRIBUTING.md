@@ -149,9 +149,10 @@ it and the release pull request into `main` runs it; `durations`, which
 unions what the Windows shards measured and, on a run that is no pull
 request's, saves the union to the cache;
 `release-report`, which on a pull request into `main` only prints the
-release table against the last release tag and fails nothing; and the
-hygiene workflow that guards releases. A change to any gate needs a test
-that fails without it, as the counterfeit rule below says.
+release table against the last release tag, with each preload's and each
+document's change since an older release tag beside it, and fails nothing;
+and the hygiene workflow that guards releases. A change to any gate needs a
+test that fails without it, as the counterfeit rule below says.
 
 **A slow case is named, and each leg has a budget.** A case whose call runs
 longer than `SLOW_CASE_S` in `tests/conftest.py` is named with its seconds in
