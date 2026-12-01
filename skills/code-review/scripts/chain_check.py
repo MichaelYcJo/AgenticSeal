@@ -154,7 +154,8 @@ ready pull request.
 Exit: 0 nothing to refuse · 1 a refusal, each named `path:line  why` (a
 GitHub annotation in CI) · 2 the check could not run, a reader that will not
 load among the causes, and a git command that could not start or did not
-finish within `lib/gitcmd.py#TIMEOUT`, named in one line on stderr. A `gh`
+finish within `lib/gitcmd.py#TIMEOUT`, named in one line on stderr, which
+the file-length arm's notices follow where that arm ran. A `gh`
 that did not answer where no event payload exists reads as a pull request
 whose state is unknown. A line or a file the check did not read is printed
 `path:line  not read: <why>`, a notice annotation in CI and never an error,
