@@ -7,7 +7,7 @@ The tree as read at `5d3f91b57`.
 | Policy clause | What it fixes for this work |
 |---|---|
 | `templates/setup/config.md` *The criterion for choosing a value*, rule 3 | The gate runs the `Broad gate` command unchanged, with nothing appended and no part cut, and carries no model of the repository's runner. So a second measurement at `HEAD` is the whole command run again, never one file run alone (D1 of `frame/plan.md` *Alternatives considered*) |
-| `docs/running/the-broad-gate.md` *One act, one owner, and the owner is the orchestrator* | A suite passes only where its record says every pytest session passed and the command exited 0. The second run at `HEAD` passes the suite by that same reading, and by no weaker one (D2). The sentence that a red session fails the run whatever else happened changes in `## Rule changes` |
+| `docs/running/the-broad-gate.md` *One act, one owner, and the owner is the orchestrator* | A suite passes only where its record says every pytest session passed and the command exited 0. The second run at `HEAD` passes the suite by that same reading, and only where its record also shows each file the first run failed passing (D2). The sentence that a red session fails the run whatever else happened changes in `## Rule changes` |
 | `skills/core/SKILL.md` *The first value: efficient development through the IADD process* | A script answers what it reads exactly, and judgment is spent where meaning is the question. The gate measures whether a file failed in one run of two; whether the diff reaches what that file tests is a question of meaning, and it goes to the inspector (D6) |
 | `skills/writing-style/SKILL.md` *에이전트와 검사가 읽는 글은 한 가지로만 읽히게 쓴다* | A field a check reads stands inside an `iadd` block, and a line outside every block is prose that no check reads as a field. H2 stands outside the run block for that reason (D4) |
 | `docs/checks/the-pull-request-check.md` *What the check reads at the pull request* | The check reads `trail/gate.md` through the run block alone. H2 changes what the file holds, so the sentence that states its shape changes in `## Rule changes` |
@@ -29,7 +29,7 @@ The tree as read at `5d3f91b57`.
 
 In:
 
-1. `skills/verify/scripts/broad_gate.py`, and its module docstring. Where the record of the command's run at `HEAD` holds a failing file, the gate runs the command a second time at `HEAD`, unchanged, in the repository root, with the recorder loaded under a key of its own. It takes this run before any run at the base. Each failing file then reads the word that rows S1 to S6 of *User scenarios & acceptance* give it. The suite passes where the second run passes (D2), and the gate runs the base only for the files S2, S3 and S5 send there. The failure form and the passing form name each file with its word (H1), and a run that passes writes H2 into `trail/gate.md` under `--record`.
+1. `skills/verify/scripts/broad_gate.py`, and its module docstring. Where the record of the command's run at `HEAD` holds a failing file, the gate runs the command a second time at `HEAD`, unchanged, in the repository root, with the recorder loaded under a key of its own. It takes this run before any run at the base. Each failing file then reads the word that rows S1 to S6 of *User scenarios & acceptance* give it. The suite passes where the second run passes and its record shows each file the first run failed passing, as S5 reads a record (D2), and the gate runs the base only for the files S2, S3 and S5 send there. The failure form and the passing form name each file with its word (H1), and a run that passes writes H2 into `trail/gate.md` under `--record`.
 2. `templates/setup/config.md` *The criterion for choosing a value*, rule 3: the account of the comparison, and of its cost, rewritten in place to the second run at `HEAD`, the new word and the base run that follows only for the files it names. The cost becomes up to two more runs of the whole command, and only where the suite fails.
 3. `skills/verify/orchestration.md` *The broad gate*: the comparison paragraph, the bullet on `new`, a bullet for `failing in one run of two` (H1), and *Three returns and stop*, each rewritten in place to D7. A failed run whose files read only `failing in one run of two` or `failing on base too` sends nothing back and counts no trip, and the orchestrator runs the gate again with nothing else running. Where a second such run fails the same way, the suite does not hold on that machine under that command. That is the person's under rule 1 of *The criterion for choosing a value*, and the orchestrator names the files in its report for the person. On a run that passes with H1 lines, the orchestrator also names the files in its report (D5).
 4. `agents/crafter.md`, the paragraph opening **The broad gate is not yours, and its label is.**: at a file read `failing in one run of two` in a failure handed to it, the crafter does not chase the file.
@@ -48,11 +48,11 @@ Out:
 
 | Scenario | Given / When / Then | Verifiable how |
 |---|---|---|
-| S1 A failure that does not repeat | Given the command's first run at `HEAD` fails file F, when its second run at `HEAD` passes by its record and its exit, then the gate exits 0 with `BROAD GATE PASSED`, runs nothing at the base, names F with H1 in the passing form, and under `--record` writes the run block followed by H2 for F. The passing form's suite counts are the second run's | a case of the gate's test file over a fixture repository; phase 1's run on the real path |
+| S1 A failure that does not repeat | Given the command's first run at `HEAD` fails file F, when its second run at `HEAD` passes by its record and its exit, and that record holds F passing with nothing left out, then the gate exits 0 with `BROAD GATE PASSED`, runs nothing at the base, names F with H1 in the passing form, and under `--record` writes the run block followed by H2 for F. The passing form's suite counts are the second run's | a case of the gate's test file over a fixture repository; phase 1's run on the real path |
 | S2 A failure that repeats at `HEAD` and not at the base | Given F fails in both runs at `HEAD`, including a failure that shows only under the full run's order or load, when the base's record holds F with nothing of it failing, then F reads `new`, the gate exits 1 and writes no `trail/gate.md` | a case of the gate's test file; phase 1's run on the real path |
 | S3 A failure that repeats at `HEAD` and at the base | Given F fails in both runs at `HEAD` and the base's record holds F failing, then F reads `failing on base too` and the gate exits 1 | a case of the gate's test file |
 | S4 Two runs that fail different files | Given the first run fails F alone and the second fails G alone, and each run's record holds the other file passing with nothing left out, then F and G each read `failing in one run of two`, nothing runs at the base, and the gate exits 1 because no run at `HEAD` passed | a case of the gate's test file |
-| S5 A second run that cannot say the file passed | Given F failed in the first run, when the second run's record cannot show F passing (no pytest left a record, F was not collected and the command exited non-zero, a session stopped part-way, a red session left reports out of every list, or a line did not parse), then F goes to the base and reads `new`, `failing on base too` or `new?` exactly as it reads today. A file that failed in the second run alone is held to the same test against the first run's record | a case of the gate's test file |
+| S5 A second run that cannot say the file passed | Given F failed in the first run, when the second run's record cannot show F passing (no pytest left a record, F was not collected and the command exited non-zero, a session stopped part-way, a red session left reports out of every list, or a line did not parse), then F goes to the base and reads `new`, `failing on base too` or `new?` exactly as it reads today, and the gate exits 1 and writes no `trail/gate.md`, even where the second run exited 0. A file that failed in the second run alone is held to the same test against the first run's record | a case of the gate's test file |
 | S6 Runs the comparison does not reach | Given the first run's record holds no failing file (a lint step failed, or a session stopped with no failing file), or no pytest of the first run left a record, then the gate runs nothing more and reads the run as it reads it today | the gate's existing cases, unchanged |
 | S7 Interruption | Given the gate is stopped during the second run at `HEAD` or the run at the base, then it writes no `trail/gate.md`, and the scratch worktree at the base is removed as today | a case of the gate's test file, or the existing case of the worktree's removal |
 | S8 Concurrent load | Given other suites run on the machine while the gate runs, then each run at `HEAD` meets the load of its own moment. A file that fails in one of them reads S1 or S4, and one that fails in both reads S2 or S3. The orchestrator's instruction to run the gate with nothing else running stands | the cases of S1 to S4 |
@@ -76,7 +76,7 @@ Out:
   file: docs/running/the-broad-gate.md
   section: One act, one owner, and the owner is the orchestrator
   from: Where any session at `HEAD` reads either way, the run fails and writes no `trail/gate.md`.
-  to: Where any session of the command's run at `HEAD` reads either way, the run fails and writes no `trail/gate.md`, unless that run's record holds a failing file and the command's second run at `HEAD`, which the gate takes for that reason, passes by the same reading and by its exit (*What the gate runs*).
+  to: Where any session of the command's run at `HEAD` reads either way, the run fails and writes no `trail/gate.md`, unless that run's record holds a failing file and the command's second run at `HEAD`, which the gate takes for that reason, passes by the same reading and by its exit, and its record shows each file the first run failed passing (*What the gate runs*).
 - add
   file: docs/running/the-broad-gate.md
   section: What the gate runs
@@ -90,7 +90,10 @@ Out:
     in one of the two runs, and that the other run's record holds passing
     with nothing left out, reads `failing in one run of two`. A file that
     failed in both, or that the other run cannot show passing, is compared
-    with the base as before. The suite passes where the second run passes.
+    with the base as before. The suite passes where the second run passes
+    and its record holds each file the first run failed passing with
+    nothing left out, since a run that exits 0 with no such record does not
+    show that the failure did not repeat.
     Passing alone is never the evidence, because a file can pass alone and
     still fail under the order, the shared state or the load the change
     brought. `templates/setup/config.md` *The criterion for choosing a
@@ -117,7 +120,7 @@ Out:
 
 The work adds mechanisms: the second run at `HEAD`, the word of H1, the lines of H2 and the inspector's read of them. No existing mechanism can go in return.
 
-- The run at the base is still the only reading that tells a failure the base already had from one the branch brought, which S3 needs. Where the second run at `HEAD` passes, the base run is no longer taken. On G7's report, that is where most failing runs end.
+- The run at the base is still the only reading that tells a failure the base already had from one the branch brought, which S3 needs. Where the suite passes on the second run at `HEAD`, the base run is no longer taken. On G7's report, that is where most failing runs end.
 - The recorder is what both runs at `HEAD` are read from. Without it, neither run could say which file failed.
 - The `new?` reasons still name every case in which a run cannot say a file passed, and S5 sends those cases to the base as today.
 
