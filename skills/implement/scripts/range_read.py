@@ -92,11 +92,16 @@ Edge cases, stated here and held by no other text:
   git does.
 - Each git command is built by `lib/gitcmd.py#argv`, a pathspec is read
   literally, each path is taken from `-z` output, and an external diff, a
-  textconv filter, colour, git's joining of nearby hunks and an `ignore`
-  setting for submodules are switched off, so neither a configuration nor
-  a `.gitmodules` entry can put text into what the command prints or
-  reads, or take a path out of it. It writes nothing but `--out`, reads no
-  transcript and reaches no network.
+  textconv filter, colour and an `ignore` setting for submodules are
+  switched off, and so is git's joining of nearby hunks in the `-U0`
+  prints. So neither a configuration nor a `.gitmodules` entry can take a
+  path out of what the command prints or reads. The `-W` print does not
+  switch that joining off, so a configured `diff.interHunkContext` can
+  join two changed units, and the unchanged lines between them, into one
+  hunk of `-W`, and those lines then print as part of each one's unit, up
+  to the bound.
+  It writes nothing but `--out`, reads no transcript and reaches no
+  network.
 
 Exit: 0 the file is written. 2 nothing is written: an argument is missing,
 the git that answers is older than `lib/gitcmd.py#OLDEST`, `<item>` is not

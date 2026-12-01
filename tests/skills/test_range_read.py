@@ -129,8 +129,9 @@ class Test_main:
     ):
         """S4: one sentence changed in the middle of the eleven-line
         paragraph, which reaches nowhere near the bound, prints the
-        paragraph from the blank line before it to the blank line after it, as `git diff -U5` prints that one hunk, and no
-        line of the paragraphs around it. A print of `git diff -U3` holds
+        paragraph from the blank line before it to the blank line after it,
+        as `git diff -U5` prints that one hunk, and no line of the
+        paragraphs around it. A print of `git diff -U3` holds
         three lines each side, and fails here. The blank lines hold a space
         and a tab, which is still blank."""
         repo, base = built(tmp_path, {DOC: document(gap=" \t")})
@@ -151,7 +152,8 @@ class Test_main:
     ):
         """S4 at the file's start and end: a paragraph that opens the file
         is printed from its first line, one that ends it to its last, each
-        within the bound and as `git diff -U2` prints it, and the middle paragraph not at all."""
+        within the bound and as `git diff -U2` prints it, and the middle
+        paragraph not at all."""
         repo, base = built(tmp_path, {DOC: document()})
         first, last = [*FIRST], [*LAST]
         first[1] = "First paragraph, line 2, rewritten."
@@ -249,9 +251,8 @@ class Test_main:
         prints it, its hunk header's function line among it, so a changed
         line deep in a function that stands within the bound brings the
         whole function past the blank lines its body holds on either side
-        of the change. A change to a
-        function's first line and one to its last, where the file ends,
-        each bring the function whole as well."""
+        of the change. A change to a function's first line and one to its
+        last, where the file ends, each bring the function whole as well."""
 
         def unit(body):
             return "import os\n\n\ndef unit():\n" + "\n".join(body) + "\n"
@@ -287,9 +288,9 @@ class Test_main:
         a module's docstring, where every line opens with a letter and so
         reads to `git diff -W` as a function line, prints the paragraph,
         which stands within the bound, from the blank line before it to the
-        blank line after it, as
-        `git diff -U5` prints that one hunk. `git diff -W` alone prints from
-        the paragraph's third line, and fails here."""
+        blank line after it, as `git diff -U5` prints that one hunk.
+        `git diff -W` alone prints from the paragraph's third line, and
+        fails here."""
         path = "lib/module.py"
 
         def module(middle):
@@ -581,8 +582,9 @@ class Test_main:
         self, tmp_path, monkeypatch, capsys
     ):
         """A keep file holds no blank line, so widened to its paragraph a
-        hunk of it would print the file up to the bound on either side. A line changed in the middle
-        of the work item's `frame/keep-2.txt`, and one in its
+        hunk of it would print the file up to the bound on either side. A
+        line changed in the middle of the work item's `frame/keep-2.txt`,
+        and one in its
         `frame/keep-2-paths.txt`, each print under the keep file's head line
         as `git diff -U0` prints the hunk, the function line after its
         header left out, and no other line of the file. Another work item's
