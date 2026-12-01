@@ -1638,26 +1638,20 @@ def write_failed_lines(item, tree, base, files):
     the newest run that passed. The lines stand outside every block, so no
     reader takes them for a field. Raises `Refused`, and writes nothing,
     where the file cannot be read or written, or where the file as it will
-    stand is one the reader refuses at a line or reads other run blocks in
-    than the held file."""
+    stand is one the reader refuses at a line."""
     if not files:
         return None
     path, held = _held_record(item)
     lines = "".join(failed_line(name, tree, base) + "\n" for name in files)
     text = held.rstrip("\n") + "\n\n" + lines
+    # The file as it will stand is read back: a line the reader refuses, an
+    # `iadd` fence nobody closed above these lines among them, is refused at
+    # the pull request, and here a person can fix the file.
     fields = sibling.load(FIELDS_READER)
-    before = fields.read(held, fields.GATE).blocks
     after = fields.read(text, fields.GATE)
     if after.refusals:
         line, why = after.refusals[0]
         raise Refused(f"agentic gate: {path} was not written: line {line}: {why}")
-    runs = [block.fields[fields.RUN].value for block in after.blocks]
-    if runs != [block.fields[fields.RUN].value for block in before]:
-        raise Refused(
-            f"agentic gate: {path} was not written: the reader reads its run "
-            "blocks otherwise with the lines below them, since a fence above "
-            "the lines is not closed"
-        )
     _write_record(item, path, text)
     return path
 

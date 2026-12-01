@@ -1533,13 +1533,11 @@ class Test_write_failed_lines:
         ["<!-- a note -->\n\n# x\n", "# x\n\n" + "`" * 3 + "iadd\n"],
         ids=["a comment line", "a block nobody closed"],
     )
-    def test_refuses_a_file_the_reader_would_refuse_or_read_otherwise(
-        self, tmp_path, held
-    ):
+    def test_refuses_a_file_the_reader_would_refuse(self, tmp_path, held):
         """The file as it will stand is read back: a line the reader refuses
-        is refused at the pull request, and lines appended inside a block
-        nobody closed change what the reader reads. Each is refused here,
-        where a person can fix the file, and the file is left as it was."""
+        is refused at the pull request, and a block nobody closed hides the
+        lines below it from the reader. Each is refused here, where a person
+        can fix the file, and the file is left as it was."""
         record = tmp_path / "trail" / "gate.md"
         record.parent.mkdir()
         record.write_text(held, encoding="utf-8")
