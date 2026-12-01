@@ -5,6 +5,7 @@ The tree answered these judgments the issue left open, and nobody reopens them h
 - Where the reading lives, inside `follows` for every arm or with the inspection's readers: `frame/plan.md` *Alternatives considered*, its first three rows, on `frame/design.md` G1 and G7.
 - Whether the reading refuses GitHub's own test merge at every pull request: `frame/design.md` G5 and G6.
 - Which sentence of `pr_merge.py`'s docstring is rewritten: `frame/design.md` G10.
+- Whether readers on two machines list the same paths for one merge, and which reading holds the gate: `frame/plan.md` *Alternatives considered*, the row on the reading git's own listing, on `trail/rounds/round-1.md` finding 1's probe.
 - Whether a script also sends the resolution to a round: `frame/plan.md` *Alternatives considered*, the row on a round, on `frame/design.md` G7.
 
 | # | Question | Who can answer | Options & what each implies | Default until answered | Status |
