@@ -656,7 +656,7 @@ def test_the_test_of_a_small_change_is_stated_once_above_under_agentic():
     change is stated once, in its own subsection directly above *Under
     agentic*, with one counted clause and two judged clauses, and the
     default of the count stands there. Shown red at the tree before the
-    subsection was written, where `section` found no such heading.
+    subsection was written, where the file's headings held no such heading.
     Whether the clauses read as H1 states them is the proofer's to read."""
     text = read(*ORCH)
     # The heading every other text cites the test by, and its place: the

@@ -520,6 +520,7 @@ RULES = {
             # The bold sentence that opens the rule, which each link below
             # names it by.
             "**A name is not folded.**",
+            # The sentence after it, which says what a fold still answers.
             "A fold after a build or a fix answers what a later reader stands "
             "on, and no name of the code.",
             # The differences no fold answers.

@@ -136,10 +136,10 @@ the implementer.
 **A name is not folded.** A fold after a build or a fix answers what a
 later reader stands on, and no name of the code. It answers a frame
 statement HEAD contradicts only where the build changed a promise, a row
-of *User scenarios &
-acceptance*; the scope, an item of *Scope*, a row of `## Removes`, an
-operation of `## Rule changes`, or a cell of *Phases* or *Operational
-impact*; or a handover or a `chosen` row; or where the build left a gap. A
+of *User scenarios & acceptance*; the scope, an item of *Scope*, a row of
+`## Removes`, an operation of `## Rule changes`, or a cell of *Phases* or
+*Operational impact*; or a handover or a `chosen` row; or where the build
+left a gap. A
 statement the build contradicts only in the name of a unit of code, an
 argument of one or a coordinate is not folded, inside one of those
 sentences too. The exception is a coordinate a later step reads by its
@@ -564,12 +564,12 @@ check reads, such as a typo in a document or a comment.** It also takes
 work whose done is a person's eye where the paragraph opening **Work whose
 done is a person's eye is not routed through review rounds** sends it
 there. Every other change takes a work item, however small. A defect in
-a gate, a hook or a check script stops every session that runs it. A defect in other
-source, or in text an agent or a check reads, reaches every later run that
-inherits it rather than showing at once. A change that restates a rule
-other text states needs a reader to find every statement of the rule
-(contract rule 12). A small change among them takes the route the Review
-bullet below gives it.
+a gate, a hook or a check script stops every session that runs it. A
+defect in other source, or in text an agent or a check reads, reaches
+every later run that inherits it rather than showing at once. A change
+that restates a rule other text states needs a reader to find every
+statement of the rule (contract rule 12). A small change among them takes
+the route the Review bullet below gives it.
 
 **Work whose done is a person's eye is not routed through review rounds.**
 Where what says the work is done is how a design reads, whether copy lands,
