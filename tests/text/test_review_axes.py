@@ -1,7 +1,9 @@
 """What a review round reads beside its diff: the comparison's record, the
 original's resolution order and the list of the original's output surface in
-`legacy-parity`, with the framer's step that sends it to that list, and an
-earlier round's `executed` line.
+`legacy-parity`, with the framer's step that sends it to that list, an
+earlier round's `executed` line, and since #1703 the frame's promises, the
+records a later step acts on, the kind a finding takes, and where the
+orchestrator sends a finding of each kind.
 
 The comparison axes themselves are the proofer's to walk and to read: a
 table of them pinned by its row labels turned red at a rewording and said
@@ -13,7 +15,7 @@ import re
 from conftest import load_lib_module, read, section
 from test_the_record_is_written_in_words import PARITY_REVIEW, PARITY_WORDS
 
-# No TARGET: its cases hold what a review round reads across the parity skill, the review skill, the round record's form and the framer's definition.
+# No TARGET: its cases hold what a review round reads across the parity skill, the review skill and its orchestrator's half, the round record's form, and the framer's and the proofer's definitions.
 
 # The reader of `routing.md`, whose `REVIEW_ANSWERS` a comparison's record is
 # keyed by.
@@ -190,6 +192,149 @@ def test_the_resolution_order_ends_with_the_caller_asking():
         "`original not found`",
     ):
         assert fact in body, f"the resolution order lost {fact!r}"
+
+
+REVIEW = "skills/code-review/SKILL.md"
+PROOFER = "agents/proofer.md"
+# The lead of the proofer's rule on the records a round reads, which the
+# review skill, the orchestrator's halves and the inspector cite.
+RECORDS_LEAD = (
+    "A round reads the records a later step acts on, for what their reader "
+    "will do with them."
+)
+
+# The reader of a round record's blocks, whose `FINDING_KINDS` are the six
+# values a finding's `kind:` line takes.
+fields = load_lib_module("fields.py", "agentic_fields_for_review_axes")
+
+
+def led(rel, lead):
+    """The paragraph of REL that opens with **LEAD**, with the paragraphs
+    after it up to the next one that opens with a bold lead or a heading,
+    folded onto one line."""
+    paragraphs = [" ".join(p.split()) for p in read(rel).split("\n\n")]
+    start = next(i for i, p in enumerate(paragraphs) if p.startswith(f"**{lead}"))
+    kept = [paragraphs[start]]
+    for paragraph in paragraphs[start + 1 :]:
+        if paragraph.startswith(("**", "#")):
+            break
+        kept.append(paragraph)
+    return " ".join(kept)
+
+
+def test_the_proofer_names_each_record_a_later_step_acts_on_and_its_keeper():
+    """#1703, S6 and H2: the proofer's rule names the records a later step
+    acts on, beyond the issue's four, and cites the two sections that own
+    who writes each record and who folds it. A record the list drops is
+    one no round reads, so its wrong sentence reaches the release note, the
+    policy root or the pull request unread. Whether the list reads as the
+    rule needs is the proofer's to read."""
+    rule = led(PROOFER, RECORDS_LEAD)
+    for record in (
+        # The records' paths and the sections a later step acts on, each as
+        # the rule spells it.
+        "`routing.md`",
+        "*Scope*",
+        "*User scenarios & acceptance*",
+        "*Data & interfaces*",
+        "`## Rule changes`",
+        "`## Removes`",
+        "`chosen`",
+        "`left to the build`",
+        "*Phases*",
+        "*Overlap with the release*",
+        "*Operational impact*",
+        "*Judgments of the run*",
+        "`frame/questions.md`",
+        "keep file",
+        "`pr.md`",
+        "`pr.<lang>.md`",
+        "`gaps.md` `## Not verified`",
+        "`changelog.md`",
+        "a field a check reads",
+        # The two owners the rule cites, which the reader opens for who
+        # writes and who folds.
+        "`skills/implement/SKILL.md` *3. The SDD file set*",
+        "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*",
+        # The kind the round gives a finding located in such a record.
+        "`acted-on record`",
+    ):
+        assert record in rule, f"{PROOFER} *{RECORDS_LEAD}* lost {record!r}"
+
+
+def test_the_review_skill_names_the_six_kinds_as_the_reader_spells_them():
+    """#1703, S6 and H1: the review skill's *The record* names each value
+    of a finding's `kind:` line in the spelling `lib/fields.py` holds, so a
+    proofer that writes the value as the skill spells it is not refused by
+    the reader. Which kind a finding takes is the proofer's to read."""
+    bullet = section(read(REVIEW), "## The record").split("\n- `kind:`", 1)[1]
+    bullet = " ".join(bullet.split("\n- ", 1)[0].split())
+    for value in fields.FINDING_KINDS:
+        assert f"`{value}`" in bullet, (
+            f"{REVIEW} *The record* does not name the kind {value!r} as "
+            "`lib/fields.py#FINDING_KINDS` spells it"
+        )
+
+
+def test_the_review_skill_reads_a_promise_four_ways():
+    """#1703, S6 and *Scope* item 2: a promise is read for the code that
+    keeps it, the test that holds it, whether that test can fail, and the
+    run on the real path its phase's *Verified by* cell names, and an open
+    `## Not verified` row of a run the orchestrator or a person takes is no
+    finding. What each reading asks is the proofer's to read."""
+    rule = led(REVIEW, "A promise is read four ways.")
+    for reading in (
+        # The four readings, each as the sentence that lists them says it;
+        # the paragraph says more of the third and the fourth after it.
+        "that the code keeps it",
+        "that a test holds it",
+        "that the test can fail",
+        "that the run on the real path",
+        # The cell that names the run, and the row of a run the build does
+        # not take.
+        "*Verified by*",
+        "`gaps.md` `## Not verified`",
+    ):
+        assert reading in rule, (
+            f"{REVIEW} *A promise is read four ways* lost {reading!r}"
+        )
+
+
+def test_the_review_skill_says_once_what_a_round_does_not_review():
+    """#1703, S6 and *Scope* item 7: a round reviews neither code outside
+    the handovers and the fixed decisions against a frame sentence word for
+    word, nor the wording of a record no later step acts on, and a field a
+    check reads stays in its read. The paragraph cites the proofer's rule
+    for which records a later step acts on. Its words are the proofer's to
+    read."""
+    rule = led(REVIEW, "What a round does not review.")
+    for fact in (
+        "no later step acts on",
+        "a field a check reads",
+        f"`{PROOFER}` *{RECORDS_LEAD[:-1]}*",
+    ):
+        assert fact in rule, f"{REVIEW} *What a round does not review* lost {fact!r}"
+
+
+def test_a_frame_gap_goes_to_the_framer_and_never_to_a_fix_pass():
+    """#1703, S6 and *Scope* item 10, the issue's second *Done when* item's
+    last clause: the orchestrator sends a `frame gap` finding to the
+    framer's fold, never to a fix pass, and an `acted-on record` finding to
+    the party the proofer's rule names. How each is closed is the
+    proofer's to read."""
+    rule = led(
+        "skills/code-review/orchestration.md",
+        "A round's findings go where their `kind:` line sends them",
+    )
+    for fact in (
+        "`frame gap`",
+        "the framer",
+        "never to a fix pass",
+        "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*",
+        "`acted-on record`",
+        f"`{PROOFER}` *{RECORDS_LEAD[:-1]}*",
+    ):
+        assert fact in rule, f"the orchestrator's routing by kind lost {fact!r}"
 
 
 def test_a_later_round_re_runs_an_executed_line():

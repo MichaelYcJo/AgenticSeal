@@ -455,6 +455,18 @@ class Test_compose:
         texts = PR.read_item(str(item_of(tmp_path, RECORDS)))
         assert PR.compose(NAME, texts) == EXPECTED
 
+    def test_accepts_a_finding_block_with_its_kind_line_copied_whole(self, tmp_path):
+        """#1703, S5: a round record whose finding block holds a `kind:` line
+        is composed as any other, the line copied in its place in the block
+        and nothing else of the body changed. Seen red against the reader as
+        0.44.0 shipped it, where `chain_check.py` refused the line and the
+        body was not composed."""
+        line = "severity: must\n"
+        kinded = line + "kind: unforeseen defect\n"
+        records = {**RECORDS, "trail/rounds/round-1.md": ROUND_1.replace(line, kinded)}
+        texts = PR.read_item(str(item_of(tmp_path, records)))
+        assert PR.compose(NAME, texts) == EXPECTED.replace(line, kinded, 1)
+
     def test_accepts_only_lines_of_the_records_or_of_fixed(self, tmp_path):
         """S2. No count, summary or rewording can appear: each line is a
         record's, a demoted finding heading, or one of `FIXED`'s."""

@@ -65,6 +65,38 @@ orchestrator makes each fix pass itself, by
 above do not apply. The orchestrator appends the close blocks of its own
 pass, as `skills/implement/fix-pass.md` *The close blocks, last* states.
 
+**A round's findings go where their `kind:` line sends them, before the
+fix pass.** The orchestrator reads each open finding's `kind:` line, whose
+values `skills/code-review/SKILL.md` *The record* defines, before it
+obtains the fix pass.
+
+- A `frame gap` finding goes to the framer as a decision, by the fold of
+  `skills/implement/orchestration.md` *Orchestrator: the order inside a
+  ticket*, and never to a fix pass. The orchestrator commits the fold, and
+  the fix pass appends the finding's close block as for a finding located
+  in a frame file: `fixed <the fold commit>`, with a `location:` line
+  naming the frame file the fold changed.
+- An `acted-on record` finding goes to the party that keeps the record it
+  is located in, as `agents/proofer.md` *A round reads the records a later
+  step acts on, for what their reader will do with them* names it. A
+  sentence of `frame/design.md`, or of `frame/plan.md` outside *Judgments
+  of the run*, goes to the framer's fold, as a round finding that says a
+  frame sentence no longer holds does. A row of `frame/questions.md` goes
+  to the party that opened it, or to the party the row names where the
+  defect is in its answer. A sentence of `routing.md`, of *Judgments of
+  the run*, of `pr.md` or of `pr.<lang>.md` is the orchestrator's, which
+  commits the repair before the fix pass, as the paragraph on
+  `pr.<lang>.md` in *Orchestrator: the pull request opens once the work
+  item is cleared* states for the last two. A sentence of `gaps.md`, of
+  `changelog.md` or of a keep file goes to the fix pass.
+- A finding of any other kind, and a finding whose block holds no `kind:`
+  line, as a record written before the field holds, goes where its
+  `location:` sends it. One located in a record the bullet above names
+  goes as that bullet sends it. One located elsewhere in a frame file
+  goes to the framer's fold, as `skills/implement/orchestration.md`
+  *Orchestrator: the order inside a ticket* sends a round finding located
+  in a frame file. Any other goes to the fix pass, as this section states.
+
 **The crafter's fix pass appends one close block to each open finding of
 `trail/rounds/round-N.md`, and it edits nothing else in the record**
 (`docs/forms/the-round-record.md` *The round record*); it writes no
@@ -143,7 +175,7 @@ So a run ends with a **verifying round**, and three things define it.
 | Property | What |
 |---|---|
 | When | **after the fixes** for the previous round are committed, never before, or it reviews what has already been reviewed; no round follows a fix pass that the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party* gives to the inspector |
-| Target | the **diff of those fixes**, not the branch, for the code it reviews. That is what keeps it bounded, and bounded is not cheap: its cost is set by the frame, the inherited records and the probes, so it runs close to a finding round. `agents/proofer.md` *Rules* states the bound, in the rule opening **A verifying round answers the closed findings**, and the read of the work item's records that stands beside the bound, in the rule opening **Every round reads the work item's records that state the present** |
+| Target | the **diff of those fixes**, not the branch, for the code it reviews. That is what keeps it bounded, and bounded is not cheap: its cost is set by the frame, the inherited records and the probes, so it runs close to a finding round. `agents/proofer.md` *Rules* states the bound, in the rule opening **A verifying round answers the closed findings**, and the read that stands beside the bound in `agents/proofer.md` *A round reads the records a later step acts on, for what their reader will do with them* |
 | Job | the answers, not new findings. The round answers each finding the previous round closed `fixed <commit>` or `rejected`, as `skills/code-review/SKILL.md` *Earlier rounds* states |
 
 **Whether a round follows a fix pass is read off the chain check, not
@@ -172,7 +204,7 @@ the next round can catch against what it costs:
 | | What |
 |---|---|
 | The signals that the run is not converging | a round finds as many findings as the one before it, or more; a finding carries a `regression:` line; one kind of finding returns with a new instance, each fix pass having fixed the coordinate it was handed; a fix adds a mechanism, a check, a mark or a grammar rule, in place of removing a cause |
-| What the next round can catch | what the diff of the last fixes can break, because that diff is the round's target (the *Target* row above), and a sentence of the work item's records that the fixes made false. A fix that changes no assertion, such as a test's comment or its name, can be caught out only on its own wording |
+| What the next round can catch | what the diff of the last fixes can break, because that diff is the round's target (the *Target* row above), and a sentence of a record a later step acts on that the fixes made false. A fix that changes no assertion, such as a test's comment or its name, can be caught out only on its own wording |
 | What going on costs | a round close to a finding round's price, since the frame, the inherited records and the probes set it |
 | What stopping costs | each open finding a home somebody acts on, by the homes *The run* gives, and a defect the release ships where the home is nobody's |
 

@@ -219,6 +219,27 @@ def test_the_location_buckets_are_the_repositorys_own_definition_of_a_record():
         )
 
 
+def test_the_kind_row_counts_each_value_and_the_blocks_with_none():
+    """#1703, S6, S12 and H3: the run's table counts the findings by the
+    `kind:` line of each finding block, one count for each value the
+    reader holds and one, `no kind`, for a block written before the field,
+    so a rise in frame gaps shows in the flow log. The row stands after the
+    `Location` row, as H3 places it. How the orchestrator counts is its own
+    choice, and the row names no command."""
+    rows = [row[0] for row in run_table_rows()]
+    label, source = labelled("Findings by kind")
+    assert rows.index(label) == rows.index(labelled("Findings by `Location`")[0]) + 1
+    for fact in (
+        # The line the count is read from.
+        "`kind:`",
+        # The reader's values, one count each.
+        "`lib/fields.py#FINDING_KINDS`",
+        # The count of blocks with no such line, named as the table writes it.
+        "`no kind`",
+    ):
+        assert fact in source, f"the `Findings by kind` row no longer names {fact}"
+
+
 def test_the_broad_gate_row_asks_for_what_the_file_actually_carries():
     """Round 1's finding 4, and the premise #174 reversed. The broad gate's
     record holds one entry per full-suite run, so the count is read off it
