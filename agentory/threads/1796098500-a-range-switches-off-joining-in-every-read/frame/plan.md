@@ -17,7 +17,7 @@ The tree as read at `8560441a`, where `release/next` stands at `2c37fcda` and ho
 
 | Phase | Stands on | Delivers | Verified by | Status |
 |---|---|---|---|---|
-| 1 | design G1 | design *Scope* items 1 to 3 | the S1 case seen red at `8560441a` and green after; `bin/test tests/skills/test_range_read.py -q`; `bin/test tests/text tests/behaviour -q` | |
+| 1 | design G1 | design *Scope* items 1 to 3 | the S1 case seen red at `8560441a` and green after; `bin/test tests/skills/test_range_read.py -q`; `bin/test tests/text tests/behaviour -q` | `f853810e` |
 
 ## Overlap with the release
 
