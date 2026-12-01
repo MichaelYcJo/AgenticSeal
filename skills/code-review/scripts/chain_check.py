@@ -15,8 +15,9 @@ judged (`carried_by`). The arms:
                 base, which holds every judgment of it; each counted file
                 past the key's `limit` that its `exceptions` do not name is
                 refused at its own path, a key that will not read is
-                refused at the config, and what the reader names as not
-                read is a notice (`file_lengths`); its lines print before
+                refused at the config, and each counted file the change
+                grew past the key's `guide` and what the reader names as
+                not read are notices (`file_lengths`); its lines print before
                 every other arm's, so the gate's quote of a failing chain
                 arm holds them; no root, as a check in CI finds where the
                 root is local, reads no key
@@ -2142,7 +2143,8 @@ def file_lengths(root, fork):
     length` key of the root `lib/optin.py#home_at` resolves at ROOT, as
     `lib/file_length.py#read` reads HEAD's tree against FORK, the merge
     base. The arm runs on every pull request, declared or not, and holds no
-    judgment of its own: what is counted, refused and named is the reader's.
+    judgment of its own: what is counted, refused and named, each file
+    grown past the guide among the notices, is the reader's.
     No root, which is what a check in CI finds where the root is local,
     reads no key and gives no line."""
     reader = sibling.load(FILE_LENGTH_READER)

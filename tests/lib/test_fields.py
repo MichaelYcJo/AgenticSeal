@@ -296,6 +296,76 @@ class Test_read:
         ]
 
     @pytest.mark.parametrize(
+        ("value", "guide"),
+        [
+            ("past 800: `lib/a.py` 912", "800"),
+            ("past 800: `lib/a.py` 912, `tests/test b.py` 1040", "800"),
+            ("past 3: `src/a, b.py` 4", "3"),
+        ],
+        ids=["one file", "two files, a path with a space", "a path with a comma"],
+    )
+    def test_accepts_a_grew_line_after_the_run_line(self, value, guide):
+        """#1727, H4: a run block holds one `grew:` line after its `run:`
+        line, `past <guide>: ` then one or more entries joined by `, `, each
+        a backticked path, a space and its count, and the reader refuses
+        nothing for it and hands back the guide at its line. Seen red
+        against the reader before #1727, which refused the line as no field
+        of a run block."""
+        text = block(f"run: {SHA} against {BASE}", f"grew: {value}")
+        found = fields.read(text, fields.GATE)
+        assert (found.refusals, found.notices) == ([], []), text
+        (read,) = found.blocks
+        said = read.fields[fields.GREW]
+        assert (said.value, said.line) == (value, line_of(text, f"grew: {value}"))
+        assert said.match["guide"] == guide
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            "past 800:",
+            "past 800: lib/a.py 912",
+            "past 800: `lib/a.py`",
+            "past 800: `lib/a.py` 912,",
+            "past 800: `lib/a.py` 912; `b.py` 900",
+            "past 0: `lib/a.py` 912",
+            "past 800: `lib/a.py` 0912",
+            "800: `lib/a.py` 912",
+            "past 800: `` 912",
+        ],
+        ids=[
+            "no entry",
+            "a path with no backticks",
+            "a path with no count",
+            "a trailing separator",
+            "another separator",
+            "a guide of 0",
+            "a count with a leading zero",
+            "no `past`",
+            "an empty path",
+        ],
+    )
+    def test_refuses_a_grew_value_outside_its_shape_with_the_shape(self, value):
+        """#1727, H4: a `grew:` value that does not read whole as the line's
+        shape is refused at its line with the shape, and the block is not
+        read. Seen red with the key's shape turned to any text."""
+        line = f"grew: {value}"
+        text = block(f"run: {SHA} against {BASE}", line)
+        says = fields.RUN_BLOCK.keys[fields.GREW].says
+        said = fields.SHAPE.format(line=line, key=fields.GREW, says=says)
+        found = fields.read(text, fields.GATE)
+        assert (found.blocks, found.refusals) == ([], [(line_of(text, line), said)])
+
+    def test_refuses_a_second_grew_line_at_its_line(self):
+        """#1727, H4: a run block holds one `grew:` line at most, so a
+        second is refused at its line. Seen red with the reader's refusal of
+        a second key removed, where it read both lines."""
+        first, second = "grew: past 3: `a.py` 4", "grew: past 3: `b.py` 5"
+        text = block(f"run: {SHA} against {BASE}", first, second)
+        found = fields.read(text, fields.GATE)
+        said = fields.TWICE.format(key=fields.GREW, kind="run")
+        assert (found.blocks, found.refusals) == ([], [(line_of(text, second), said)])
+
+    @pytest.mark.parametrize(
         "opener",
         [
             FENCE + "Iadd",

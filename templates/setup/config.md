@@ -591,10 +591,14 @@ request, whether or not the pull request declares a work item:
   exception that excuses no counted file past the limit are each named at
   `agentory/config.json`, and decide nothing.
 
-`agentic gate` reads the key through the same check, its chain arm, so a
-file past the limit fails the preflight and the broad run, and the gate
-has no arm of its own for it. `lib/file_length.py` is the key's one reader
-for both.
+`agentic gate` runs the same check as its chain arm, so a file past the
+limit fails the preflight and the broad run, and the gate has no arm of its
+own for it. The gate also names each file the pull request grew past
+`guide`, with its count and the guide, in every form it prints, and
+`agentic gate --record` writes them as the `grew:` line of the run block,
+which `agentic pr-body` copies into the pull request body. It refuses
+nothing for them. `lib/file_length.py` is the key's one reader for the
+check and the gate.
 
 **No key is no check, and says nothing.** No root, no `config.json` and no
 `File length` key count nothing and print nothing, because the check runs on
@@ -623,4 +627,5 @@ the key.
 `.github/workflows/hygiene.yml` first**, to a release that carries this key.
 The workflow is written only where none stands, so its check is the one of
 the release its version line names: a check from an earlier release reads
-no limit.
+no limit, and refuses a `trail/gate.md` whose run block holds a `grew:`
+line.

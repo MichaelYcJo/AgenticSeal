@@ -82,9 +82,19 @@ that fails prints `BROAD GATE FAILED` with the same names and the failing
 checks with their first lines (`failed_form`). No run writes a values file
 or a drawing.
 
+**Each file the change grew past the `File length` key's guide is one line
+of every form**, the passing and the failing one and both of the
+preflight's, below the rest, with its count and the guide (`grew_lines`).
+The gate reads `lib/file_length.py#read` itself, against the merge base of
+HEAD and `<base>`, since the chain arm's notices stay in its kept output.
+It refuses nothing for a grown file: a file past the key's limit fails the
+chain arm.
+
 `--record <item>` writes `<item>/trail/gate.md` on success, on either routing
 answer: it appends one `iadd` block holding `run: <tree> against <base
-commit>` below the blocks of earlier runs, assembled and read by
+commit>`, and after it, where the run read a file grown past the guide,
+`grew: past <guide>: ` with each such file's path and count (`grew_value`),
+below the blocks of earlier runs, assembled and read by
 `lib/fields.py`, and appends nothing where the last block names the
 same commit against the same base (`write_gate_file`). It is the
 run's one record; `chain_check.py` reads its last block at the pull
@@ -156,6 +166,9 @@ OPTIN = "lib/optin.py"
 # `lib/routing.py`, whose `rounds` lists a work item's round records and
 # whose `current_branch` names the branch checked out.
 ROUTING = "lib/routing.py"
+# `lib/file_length.py`, the one reader of the `File length` key, whose
+# reading names the files the change grew past the key's guide.
+FILE_LENGTH_READER = "lib/file_length.py"
 
 # `lib/sibling.py` loads every other module this command reads, and an
 # absent one is its sentence and exit 2. Where it is absent itself, the
@@ -1509,11 +1522,13 @@ def suite_counts(record):
     return ", ".join(said)
 
 
-def write_gate_file(item, tree, base):
+def write_gate_file(item, tree, base, grew=None):
     """Append to `<item>/trail/gate.md` one run block, `run: <tree> against
-    <base>`, below the text already there, a work item's heading opening a
+    <base>`, with `grew: <GREW>` after it where GREW, `grew_value`'s, names
+    a file, below the text already there, a work item's heading opening a
     file that was not, and return its path. Nothing is appended where the
-    last block the file holds names the same run. Raises `Refused`, and
+    last block the file holds names the same run, so one run holds one
+    `grew:` line. Raises `Refused`, and
     writes nothing, where the file cannot be read or written, the run is not
     one the reader reads, or the file as it will stand, the held file where
     nothing is appended, is one the reader refuses at a line or reads with
@@ -1531,8 +1546,9 @@ def write_gate_file(item, tree, base):
         raise Refused(f"agentic gate: {path} could not be read ({exc})") from exc
     fields = sibling.load(FIELDS_READER)
     value = f"{tree} against {base}"
+    pairs = [(fields.RUN, value)] + ([(fields.GREW, grew)] if grew else [])
     try:
-        block = fields.assemble([(fields.RUN, value)], fields.GATE)
+        block = fields.assemble(pairs, fields.GATE)
     except ValueError as exc:
         raise Refused(f"agentic gate: {path} was not written: {exc}") from exc
     runs = fields.read(held, fields.GATE).blocks
@@ -1564,6 +1580,69 @@ def write_gate_file(item, tree, base):
     except OSError as exc:
         raise Refused(f"agentic gate: {path} could not be written ({exc})") from exc
     return path
+
+
+# --- the files the change grew past the guide ---------------------------------
+#
+# The chain arm's output is kept in a file, so a notice the check prints for a
+# grown file would reach neither the orchestrator nor the pull request. The
+# gate reads the same reading itself, `lib/file_length.py#read`, and names
+# each grown file in every form it prints and in the run block it records,
+# which `agentic pr-body` copies into the pull request body. It refuses
+# nothing for a grown file: a file past the limit fails the run through the
+# chain arm. The report's words are read by a person and by the orchestrator,
+# and no script parses them.
+GREW_LINE = (
+    "grew past the `guide` of {guide} that `File length` sets: {path}, {count} lines"
+)
+# Appended to the line of a file whose path holds a backtick or a line break,
+# which the `grew:` line cannot hold; the path is then written as JSON writes
+# a string, so the line stays one line.
+LEFT_OUT = (
+    "; its path holds a backtick or a line break, so a recorded run leaves it "
+    "out of the `grew:` line"
+)
+
+
+def grown(root, home, base):
+    """The reading of `lib/file_length.py#read` of HEAD's tree at ROOT, for
+    the `File length` key of the root HOME, against the merge base of HEAD
+    and the commit BASE, or None where they share no commit, as the chain
+    arm's check reads it. No root and no key are a reading that names
+    nothing."""
+    fork = (git(root, "merge-base", base, "HEAD") or "").strip() or None
+    return sibling.load(FILE_LENGTH_READER).read(root, home, fork)
+
+
+def _left_out(path):
+    """Whether PATH holds what the `grew:` line cannot: a backtick, which
+    ends an entry, or a line break, which ends the line."""
+    return any(char in path for char in "`\r\n")
+
+
+def grew_value(reading):
+    """The value of the `grew:` line for READING's grown files, `past
+    <guide>: ` then each file's backticked path and count joined by `, `,
+    in the reading's order, which is git's; None where no file grew, and
+    where every grown file's path is left out (`_left_out`)."""
+    entries = [
+        f"`{path}` {count}" for path, count, _was in reading.grew if not _left_out(path)
+    ]
+    if not entries:
+        return None
+    return f"past {reading.guide}: " + ", ".join(entries)
+
+
+def grew_lines(reading):
+    """One report line per file READING names as grown past the guide, with
+    its count and the guide: the path in backticks, or, where the `grew:`
+    line leaves it out, as JSON writes a string, with `LEFT_OUT`."""
+    lines = []
+    for path, count, _was in reading.grew:
+        said = json.dumps(path, ensure_ascii=False) if _left_out(path) else f"`{path}`"
+        line = GREW_LINE.format(guide=reading.guide, path=said, count=count)
+        lines.append(line + (LEFT_OUT if _left_out(path) else ""))
+    return lines
 
 
 def rounds_rows(item):
@@ -2056,6 +2135,11 @@ def gate(args, ascii_marks=False):
     checks[MODE_NAME] = run(
         MODE_NAME, [py, AGENTIC_SCRIPT, "mode", "--check"], root, keep
     )
+    # The files the change grew past the `File length` key's guide, read
+    # once for every form below and for the record: the chain arm printed
+    # them into its kept output, which no form quotes on a passing arm.
+    reading = grown(root, home, base.commit)
+    grew = grew_lines(reading)
 
     failures = []
     for name, check in checks.items():
@@ -2097,13 +2181,18 @@ def gate(args, ascii_marks=False):
             # preflight. The form is kept in one place, and only its head is
             # the preflight's.
             form[0] = preflight_line(PREFLIGHT_FAILED, tree, base.commit)
+        form += ["", *grew] if grew else []
         sys.stdout.write("\n".join(form) + "\n")
         return 1
     if args.preflight:
-        sys.stdout.write(preflight_line(PREFLIGHT_PASSED, tree, base.commit) + "\n")
+        form = [preflight_line(PREFLIGHT_PASSED, tree, base.commit)]
+        form += ["", *grew] if grew else []
+        sys.stdout.write("\n".join(form) + "\n")
         return 0
 
-    written = write_gate_file(item, tree, base.commit) if item is not None else None
+    written = None
+    if item is not None:
+        written = write_gate_file(item, tree, base.commit, grew_value(reading))
     rows = panel(
         tree,
         base,
@@ -2121,6 +2210,7 @@ def gate(args, ascii_marks=False):
     names = stamp_module().cleared_names(tree, base.commit, branch, base.ref)
     lines = [GATE_PASSED.format(names=names)]
     lines += report_lines(rows, ascii_marks=args.shape or ascii_marks)
+    lines += ["", *grew] if grew else []
     uncommitted = uncommitted_line(root, written)
     if uncommitted:
         lines.append(uncommitted)

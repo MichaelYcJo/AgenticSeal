@@ -509,6 +509,21 @@ class Test_read:
             ("tests/top.py", 7, 0),
         ]
 
+    def test_accepts_each_grown_file_as_one_notice_at_its_path(self, world, tmp_path):
+        """A4 and H3: each file the change grew past the guide is one notice
+        at its own path, naming its count, the guide and its count at the
+        merge base, and the reading gives the guide it read, which the
+        gate's `grew:` line names. Seen red against the reading as phase 1
+        of #1727 left it, which named the grown files in `grew` alone."""
+        root, fork = world
+        found = length.read(root, keyed(tmp_path, key(guide=GUIDE)), fork)
+        assert found.guide == GUIDE
+        assert len(found.grew) == 6
+        assert found.notices == [
+            (path, length.GREW.format(count=count, guide=GUIDE, was=was))
+            for path, count, was in found.grew
+        ]
+
     def test_refuses_no_file_as_grown_without_a_guide(self, world, tmp_path):
         """H2: with no guide, no file is read as grown."""
         root, fork = world

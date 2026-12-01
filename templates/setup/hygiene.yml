@@ -12,7 +12,8 @@
 # from the release that wrote the file. The line moves when a person edits
 # it, or runs `agentic pr-checks remove` and then `agentic pr-checks install`.
 # A repository that sets the `File length` key moves it first, to a release
-# that carries the key: a check from an earlier release reads no limit.
+# that carries the key: a check from an earlier release reads no limit, and
+# refuses a `trail/gate.md` whose run block holds a `grew:` line.
 #
 # Why it refuses in local mode: the checks read committed files
 # (`chain_check.py` lists `agentory/threads/` with `git ls-tree HEAD`), and local
@@ -82,7 +83,8 @@ jobs:
       # record it claimed, and a commit with no `IADD-Routing` trailer, a
       # teammate's among them, is not judged. On every pull request, declared
       # or not, it also refuses each file past the `File length` key's
-      # limit that the key's exceptions do not name. What the check refuses,
+      # limit that the key's exceptions do not name, and names each file the
+      # pull request grew past the key's guide. What the check refuses,
       # and when, is the plugin's
       # `docs/checks/the-pull-request-check.md` *What the check reads at the
       # pull request*.

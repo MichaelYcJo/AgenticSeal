@@ -23,8 +23,9 @@ counted (`declared`).
 `read` gives the reading of one tree, HEAD's, for one key and one base: the
 files counted, each with its count; the files past `limit` that no
 exception names, each refused at its own path; the files grown past
-`guide`, each past it and longer than at the base's merge base with HEAD;
-and what it names as not read. A counted file is a regular file of HEAD's
+`guide`, each past it and longer than at the base's merge base with HEAD,
+each a notice at its own path that refuses nothing, with the guide they
+were read under; and what it names as not read. A counted file is a regular file of HEAD's
 tree that one or more globs match. A symbolic link and a submodule entry
 are not. Its count is `line_count`'s. No rename is followed, and a path
 with no regular file at the base counts 0 there. The reading writes nothing.
@@ -42,8 +43,10 @@ the file is opened, from the root the caller hands in, which
 `lib/optin.py#home_at` resolves: the tree's in shared mode, the one under
 the common git directory in local mode, where a check in CI finds none.
 `skills/code-review/scripts/chain_check.py` prints the reading's lines on
-every pull request. Each line is `(path, sentence)`: a refusal or a notice
-at a counted file's path, or at the config's path, from the top of the
+every pull request, and `skills/verify/scripts/broad_gate.py` names its
+grown files in its report and in the `grew:` line of the run block it
+records. Each line is `(path, sentence)`: a refusal or a notice at a
+counted file's path, or at the config's path, from the top of the
 repository where the root stands in the tree and as it stands on the disk
 where the root is local.
 
@@ -74,8 +77,12 @@ Key = collections.namedtuple("Key", "guide limit paths exceptions")
 # One reading, as `read` gives it: `counted` as `(path, count)` in git's
 # order; `refused` as `(path, count)`, each past `limit` with no exception;
 # `grew` as `(path, count, count at the base)`, each past `guide` and longer
-# than at the base; and `refusals` and `notices` as `(path, sentence)`.
-Reading = collections.namedtuple("Reading", "counted refused grew refusals notices")
+# than at the base, in git's order; `refusals` and `notices` as `(path,
+# sentence)`; and `guide`, the key's guide where the reading counted files
+# under one, which the gate's `grew:` line names, and None otherwise.
+Reading = collections.namedtuple(
+    "Reading", "counted refused grew refusals notices guide", defaults=(None,)
+)
 
 # A counted file past the limit that no exception names, at its own path.
 REFUSED = (
@@ -103,6 +110,14 @@ EXCUSES_NOTHING = (
 NO_FORK = (
     "not read: HEAD and the base share no commit, so no file is named as grown "
     "past the `guide` of `File length`"
+)
+# A counted file the change grew past the guide, at its own path. It refuses
+# nothing. Its words "the change grew it past the `guide`" stand in no other
+# line of the check, so a quote of the notice can be counted.
+GREW = (
+    "{count} lines, up from {was} at the merge base: the change grew it past "
+    "the `guide` of {guide} that `File length` sets, which refuses nothing; "
+    "whether the file still holds one subject is judged at review"
 )
 
 
@@ -299,8 +314,10 @@ def read(root, home, fork):
     own path, and each member the grammar does not name, each glob that
     matches no path and each exception that excuses no file is a notice at
     the config. Where the key holds a guide and a counted file is past it,
-    the files at FORK are listed by the same globs; with no FORK, the grown
-    files are one notice, and the limit is judged as before."""
+    the files at FORK are listed by the same globs, and each file grown past
+    the guide is a notice at its own path, after the notices at the config;
+    with no FORK, the grown files are one notice at the config, and the
+    limit is judged as before."""
     if not home:
         return Reading([], [], [], [], [])
     where = _place(root, home)
@@ -368,4 +385,8 @@ def read(root, home, fork):
             was = earlier[before[path]] if path in before else 0
             if count > was:
                 grew.append((path, count, was))
-    return Reading(counted, refused, grew, refusals, notices)
+    notices += [
+        (path, GREW.format(count=count, was=was, guide=key.guide))
+        for path, count, was in grew
+    ]
+    return Reading(counted, refused, grew, refusals, notices, key.guide)

@@ -5297,6 +5297,50 @@ class Test_main:
         assert code == 0, out
         assert REFUSED_LONG in out.splitlines(), out
 
+    def test_names_each_file_the_change_grew_past_the_guide_with_exit_0(
+        self, undeclared, capsys
+    ):
+        """A4 of #1727: with a guide and no limit, each counted file the
+        branch grew past the guide, the one it added among them, is one
+        notice at its own path naming its count, the guide and its count at
+        the merge base; the one it shrank, the one it left alone past the
+        guide and the one it grew to the guide and no further are not named;
+        and the ready pull request passes, as it does without the notices.
+        Seen red against the reading as phase 1 of #1727 left it, which
+        printed no line for a grown file."""
+        root = undeclared
+        git(root, "switch", "-q", "main")
+        for path, n in (
+            ("src/grew.py", 2),
+            ("src/shrank.py", 6),
+            ("src/same.py", 5),
+            ("src/to_guide.py", 1),
+        ):
+            write(root, path, "x\n" * n)
+        commit(root, "the base's files")
+        git(root, "switch", "-q", "feature/t")
+        git(root, "merge", "-q", "--ff-only", "main")
+        where = mark_root(root / "agentory")
+        value = {"guide": 3, "paths": ["src/**"]}
+        text = config_json(("File length", value))
+        (where / "config.json").write_text(text, encoding="utf-8")
+        for path, n in (
+            ("src/added.py", 4),
+            ("src/grew.py", 5),
+            ("src/shrank.py", 4),
+            ("src/to_guide.py", 3),
+        ):
+            write(root, path, "x\n" * n)
+        commit(root, "the branch grows, adds and shrinks files")
+        code, out = check(root, capsys)
+        assert code == 0, out
+        grown = [
+            length_line("src/added.py", length.GREW.format(count=4, guide=3, was=0)),
+            length_line("src/grew.py", length.GREW.format(count=5, guide=3, was=2)),
+        ]
+        named = [ln for ln in out.splitlines() if "the change grew it past" in ln]
+        assert named == grown, out
+
     def test_refuses_it_under_inspecting_on_the_line_after_the_first(
         self, undeclared, capsys
     ):

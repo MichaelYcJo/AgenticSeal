@@ -1369,6 +1369,31 @@ class Test_write_gate_file:
             gate.write_gate_file(str(tmp_path), "aaa1111", "bbb2222")
         assert record.read_text(encoding="utf-8") == held
 
+    def test_accepts_a_grew_line_after_the_run_line(self, tmp_path):
+        """A5 and H4 of #1727: a run given the files it read grown past the
+        guide writes them as one `grew:` line after its `run:` line, in the
+        block it appends, and the reader reads the line back. Seen red
+        against `write_gate_file` before #1727, which took no such line."""
+        grew = "past 3: `src/a.py` 4, `src/b c.py` 5"
+        path = gate.write_gate_file(str(tmp_path), "aaa1111", "bbb2222", grew)
+        text = pathlib.Path(path).read_text(encoding="utf-8")
+        assert text.endswith(
+            f"```iadd\nrun: aaa1111 against bbb2222\ngrew: {grew}\n```\n"
+        ), text
+        (found,) = chain.FIELDS.read(text, chain.FIELDS.GATE).blocks
+        assert found.fields[chain.FIELDS.GREW].value == grew
+
+    def test_refuses_a_second_grew_line_for_one_run(self, tmp_path):
+        """A15 of #1727: a second run of the tree and base the last block
+        names appends nothing, so the record holds one `grew:` line for the
+        run. Seen red with the reading of the last block's run taken out of
+        `write_gate_file`, which appended a second block."""
+        grew = "past 3: `src/a.py` 4"
+        gate.write_gate_file(str(tmp_path), "aaa1111", "bbb2222", grew)
+        path = gate.write_gate_file(str(tmp_path), "aaa1111", "bbb2222", grew)
+        text = pathlib.Path(path).read_text(encoding="utf-8")
+        assert text.count("grew: ") == 1, text
+
     def test_refuses_a_run_the_reader_would_refuse(self, tmp_path):
         with pytest.raises(gate.Refused, match="does not read whole as `run: <value>`"):
             gate.write_gate_file(str(tmp_path), "HEAD", "main")
@@ -1381,6 +1406,45 @@ class Test_write_gate_file:
         (tmp_path / "trail" / "gate.md").write_bytes(b"\xff\xfe")
         with pytest.raises(gate.Refused, match="could not be read"):
             gate.write_gate_file(str(tmp_path), "aaa1111", "bbb2222")
+
+
+def a_reading(*grew, guide=3):
+    """A reading of `lib/file_length.py` naming GREW, `(path, count, count
+    at the base)` each, grown past GUIDE."""
+    return argparse.Namespace(grew=list(grew), guide=guide)
+
+
+class Test_grew_value:
+    def test_accepts_each_grown_file_in_the_readings_order(self):
+        """H4 of #1727: `past <guide>: ` then each file as a backticked path
+        and its count, joined by `, `, in the order the reading gives."""
+        found = a_reading(("src/b.py", 5, 2), ("src/a b.py", 4, 0))
+        assert gate.grew_value(found) == "past 3: `src/b.py` 5, `src/a b.py` 4"
+
+    def test_refuses_a_path_holding_a_backtick_or_a_line_break(self):
+        """H4 of #1727: a path that holds a backtick or a line break is left
+        out of the line, and a reading whose every grown path is left out,
+        like one that names none, gives no line. Seen red with the test of
+        the path taken out, where the value held the path and the reader
+        refused it."""
+        found = a_reading(("src/a`b.py", 5, 0), ("src/ok.py", 4, 0), ("src/a\nb", 6, 0))
+        assert gate.grew_value(found) == "past 3: `src/ok.py` 4"
+        assert gate.grew_value(a_reading(("src/a\rb", 6, 0))) is None
+        assert gate.grew_value(a_reading()) is None
+
+
+class Test_grew_lines:
+    def test_accepts_one_line_per_grown_file_with_its_count_and_the_guide(self):
+        """A5 of #1727: one report line per grown file, naming the file, its
+        count and the guide, and a path the `grew:` line leaves out named as
+        left out."""
+        found = a_reading(("src/a.py", 4, 0), ("src/a`b.py", 5, 1))
+        assert gate.grew_lines(found) == [
+            gate.GREW_LINE.format(guide=3, path="`src/a.py`", count=4),
+            gate.GREW_LINE.format(guide=3, path='"src/a`b.py"', count=5)
+            + gate.LEFT_OUT,
+        ]
+        assert gate.grew_lines(a_reading()) == []
 
 
 # The table the old generator's records carried, which the check's reader
@@ -2021,6 +2085,74 @@ class Test_gate:
         )
         assert any(refused in line for line in out.splitlines()), out
         assert not (repo / ITEM / "trail" / "gate.md").exists()
+
+    @pytest.mark.parametrize(
+        ("preflight", "limit", "head", "code"),
+        [
+            (True, None, "PREFLIGHT PASSED   ", 0),
+            (True, 3, "PREFLIGHT FAILED   ", 1),
+            (False, None, "BROAD GATE PASSED   ", 0),
+            (False, 3, "BROAD GATE FAILED   ", 1),
+        ],
+        ids=["preflight passed", "preflight failed", "broad passed", "broad failed"],
+    )
+    def test_names_each_file_the_change_grew_past_the_guide_in_every_form(
+        self, repo, tmp_path, monkeypatch, capsys, preflight, limit, head, code
+    ):
+        """A5 of #1727: a file the branch grew past the `File length` key's
+        guide is one line, with its count and the guide, in the preflight's
+        passing and failing output and in the broad run's passing and
+        failing report, the failing runs failing on the limit through the
+        chain arm. The broad run that passes and records writes the `grew:`
+        line into the run block it appends, and a run that fails writes no
+        record. The broad run's suite is answered, since the fact is the
+        reading's. Seen red against the gate before #1727, which printed no
+        line for a grown file and took no `grew:` line."""
+        value = {"guide": 2, "paths": ["src/**"]}
+        if limit:
+            value["limit"] = limit
+        write(
+            repo, "agentory/config.json", config_of(SUITE_ROW, ("File length", value))
+        )
+        write(repo, "src/long.py", "a\nb\nc\nd\n")
+        commit(repo, "a file the branch grew past the guide")
+        if not preflight:
+            arms_answered(monkeypatch, gate.SUITE)
+        record = None if preflight else str(repo / ITEM)
+        ran = namespace(repo, tmp_path / "out", record=record, preflight=preflight)
+        assert gate.gate(ran) == code
+        out = capsys.readouterr().out
+        assert out.startswith(head), out
+        said = gate.GREW_LINE.format(guide=2, path="`src/long.py`", count=4)
+        assert said in out.splitlines(), out
+        written = repo / ITEM / "trail" / "gate.md"
+        if head.startswith("BROAD GATE PASSED"):
+            tree, base = short(repo, "HEAD"), short(repo, "base")
+            run = f"run: {tree} against {base}\ngrew: past 2: `src/long.py` 4\n"
+            assert run in written.read_text(encoding="utf-8")
+        else:
+            assert not written.exists()
+
+    def test_names_no_file_where_none_grew_past_the_guide(
+        self, repo, tmp_path, monkeypatch, capsys
+    ):
+        """A5 of #1727: where the reading names no file grown past the
+        guide, the report holds no line for one and the run block no
+        `grew:` line. Seen red with the reading's test of the guide turned
+        to take every count, where the file under the guide was named."""
+        value = {"guide": 10, "paths": ["src/**"]}
+        write(
+            repo, "agentory/config.json", config_of(SUITE_ROW, ("File length", value))
+        )
+        write(repo, "src/short.py", "a\nb\nc\n")
+        commit(repo, "a file under the guide")
+        arms_answered(monkeypatch, gate.SUITE)
+        ran = namespace(repo, tmp_path / "out", record=str(repo / ITEM))
+        assert gate.gate(ran) == 0
+        out = capsys.readouterr().out
+        assert "src/short.py" not in out, out
+        written = (repo / ITEM / "trail" / "gate.md").read_text(encoding="utf-8")
+        assert "grew:" not in written, written
 
     def test_refuses_a_preflight_with_a_record(self, repo, tmp_path):
         with pytest.raises(gate.Refused) as said:
