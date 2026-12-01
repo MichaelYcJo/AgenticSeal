@@ -10,6 +10,7 @@ The case of the stamp's drawer on such a console, the script the plugin's
 """
 
 import io
+import os
 import sys
 
 import pytest
@@ -82,6 +83,20 @@ class Test_annotate:
         monkeypatch.delenv("GITHUB_ACTIONS")
         plain = console.annotate("error", "src/a,b.py", 0, "1%: a,\nb")
         assert plain == "src/a,b.py:0  1%: a,\nb"
+
+    def test_accepts_a_windows_path_as_git_spells_it_before_it_is_escaped(
+        self, monkeypatch
+    ):
+        r"""Round 1's finding 2 of #1727: the escapes stand on the path as
+        `lib/gitcmd.py#git_path` spells it, so a path `agentic unverified`
+        builds with `\` on Windows names its file with `/`. `os.sep` is
+        monkeypatched, as `tests/lib/test_gitcmd.py` does, so the Windows
+        branch runs on every leg. Seen red with the call of `git_path` taken
+        out of `annotate`, which the escape case leaves green."""
+        monkeypatch.setattr(os, "sep", "\\")
+        monkeypatch.setenv("GITHUB_ACTIONS", "true")
+        said = console.annotate("error", "src\\a,b.py", 0, "m")
+        assert said == "::error file=src/a%2Cb.py,line=0::m"
 
     @pytest.mark.parametrize("in_ci, line", [(True, "::notice::m"), (False, "m")])
     def test_refuses_to_name_a_path_it_was_not_given(self, monkeypatch, in_ci, line):
