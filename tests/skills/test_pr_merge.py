@@ -724,6 +724,36 @@ class Test_main:
         )
         assert "merge" not in hub.verbs()
 
+    def test_refuses_a_merge_resolved_by_hand_after_the_inspection(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """#1709, S6: after the cleared inspection, `origin/<base>` gains a
+        commit adding `g.txt`, which the branch added too, and the branch
+        merges it with the conflict resolved by hand. Read 6 takes the
+        inspection arm's line, which names the merge, the command exits 1,
+        and `gh pr merge` is never called. `gh` is the case's `Hub`; the run
+        with the real `gh` is `frame/questions.md` Q2's of the work item."""
+        delegated(tmp_path, monkeypatch)
+        repo = tmp_path / "repo"
+        git(repo, "switch", "-q", "-c", "the-base", f"origin/{BASE}")
+        write(repo, "g.txt", "the base's\n")
+        commit_everything(repo, "the base moves")
+        git(repo, "update-ref", f"refs/remotes/origin/{BASE}", "HEAD")
+        git(repo, "switch", "-q", BRANCH)
+        assert git(repo, "merge", "-q", f"origin/{BASE}", check=False).returncode == 1
+        write(repo, "g.txt", "resolved by hand\n")
+        merge = commit_everything(repo, "merge the base, resolved by hand")
+        hub = serve(monkeypatch, answers(merge))
+        assert MERGE.main(["12"]) == 1
+        out = capsys.readouterr().out
+        assert out.startswith(f"agentic pr-merge: pull request #12 at {merge}: "), out
+        assert (
+            f"agentory/threads/{ITEM}/inspection.md:0: the inspection has lapsed: "
+            f"merge {merge[:8]} after its commit changed `g.txt` in its "
+            "resolution, outside the closing records;"
+        ) in " ".join(line.strip() for line in out.splitlines()), out
+        assert "merge" not in hub.verbs()
+
     def test_refuses_where_gh_fails_and_merges_nothing(
         self, tmp_path, monkeypatch, capsys
     ):

@@ -1661,6 +1661,123 @@ class Test_follows:
         git(root, "switch", "-q", "feature/x")
         assert chain.follows(str(root), off, "main", ITEM)[0] == "off"
 
+    def test_reads_no_merge_unless_asked(self, branch):
+        """#1709, S8: a merge resolved by hand after the commit is left out
+        as `--no-merges` lists the commits, as the records arm and the broad
+        gate arm ask, and read by its resolution where `merges` is given."""
+        root, code = branch
+        merge = by_hand(root, "feature/x")
+        assert chain.follows(str(root), code, "main", ITEM) is None
+        found = chain.follows(str(root), code, "main", ITEM, merges=True)
+        assert found == ("merged", merge, "f.txt")
+
+
+class Test_follows_inspection:
+    def test_accepts_a_merge_git_made_on_its_own_after_the_inspection(self, item):
+        """#1709, S2: the base moved in another file and git merged it on its
+        own, so the command prints nothing and nothing follows."""
+        root, audited = item
+        on_main(root, "g.txt", "the base moves\n", branch="feature/g")
+        assert chain.follows_inspection(str(root), audited, "main", ITEM) is None
+
+    @pytest.mark.parametrize("name", ["trail/gate.md", "inspection.md"])
+    def test_accepts_a_resolution_inside_the_closing_records(
+        self, item, monkeypatch, name
+    ):
+        """#1709, S3: a resolution that changed a closing record and no other
+        path leaves the inspection cleared. Seen red with the reading's
+        paths judged against the work item's directory alone, for the other
+        record below."""
+        root, audited = item
+        on_main(root, "g.txt", "the base moves\n", branch="feature/g")
+        reader = resolution()
+        listed = reader.Reading((f"{ITEM}/{name}",), None)
+        monkeypatch.setattr(reader, "read", lambda _root, _merge: listed)
+        assert chain.follows_inspection(str(root), audited, "main", ITEM) is None
+
+    def test_refuses_a_resolution_by_hand_or_of_another_record(self, item, monkeypatch):
+        """#1709, S1 and S3: a resolution of `f.txt` by hand is named with the
+        merge and the path, and one that changed a record of the work item
+        other than the closing records is named as a commit touching it is."""
+        root, audited = item
+        merge = by_hand(root, "feature/g")
+        assert chain.follows_inspection(str(root), audited, "main", ITEM) == (
+            "merged",
+            merge,
+            "f.txt",
+        )
+        reader = resolution()
+        listed = reader.Reading((f"{ITEM}/gaps.md",), None)
+        monkeypatch.setattr(reader, "read", lambda _root, _merge: listed)
+        assert chain.follows_inspection(str(root), audited, "main", ITEM) == (
+            "merged",
+            merge,
+            f"{ITEM}/gaps.md",
+        )
+
+    def test_refuses_a_merge_of_three_parents_naming_the_count(self, item):
+        """#1709, S4: a merge of three parents is named as a merge that
+        cannot be read, with its count of parents."""
+        root, audited = item
+        merge = octopus(root, "feature/g")
+        assert chain.follows_inspection(str(root), audited, "main", ITEM) == (
+            "unread",
+            merge,
+            "it has 3 parents, and git reads the resolution of a merge of two "
+            "parents alone",
+        )
+
+    def test_refuses_a_merge_whose_command_git_refuses_with_its_line(
+        self, item, monkeypatch
+    ):
+        """#1709, S5: a clean merge whose command git refuses, as a git
+        older than 2.36 refuses `--remerge-diff`, is named as a merge that
+        cannot be read, with the first line git wrote to stderr."""
+        root, audited = item
+        on_main(root, "g.txt", "the base moves\n", branch="feature/g")
+        merge = git(root, "rev-parse", "HEAD")
+        command = refused_command(monkeypatch)
+        said = conftest.git(root, *command, merge, check=False).stderr.split("\n")[0]
+        assert said, "git refused nothing"
+        assert chain.follows_inspection(str(root), audited, "main", ITEM) == (
+            "unread",
+            merge,
+            said,
+        )
+
+
+class Test_lapsed:
+    def test_accepts_each_kind_with_its_commit_and_what_follows(self):
+        """#1709, H2: a commit is named as before; a merge is named as a
+        merge, with the path or why its resolution cannot be read, and with
+        the section that says what it owes; each ends with the inspector."""
+        sha = "1234567890" * 4
+        assert chain.lapsed(("after", sha, "f.txt")) == (
+            "the inspection has lapsed: commit 12345678 after its commit touches "
+            "`f.txt`, outside the closing records; the inspector runs again"
+        )
+        owed = (
+            "what the merge owes is `skills/code-review/orchestration.md` "
+            "*Orchestrator: the pull request opens once the work item is "
+            "cleared*'s, and the inspector runs again"
+        )
+        assert chain.lapsed(("merged", sha, "f.txt")) == (
+            "the inspection has lapsed: merge 12345678 after its commit changed "
+            f"`f.txt` in its resolution, outside the closing records; {owed}"
+        )
+        assert chain.lapsed(("unread", sha, "a reason")) == (
+            "the inspection has lapsed: merge 12345678 after its commit is one "
+            "whose resolution cannot be read (a reason), so it counts as "
+            f"changing a path outside the closing records; {owed}"
+        )
+
+    def test_refuses_to_name_a_state_other_than_lapsed(self):
+        """Each kind opens with `LAPSED` and no other state's words."""
+        for kind in chain.LATER:
+            said = chain.lapsed((kind, "a" * 40, "x"))
+            assert said.startswith(chain.LAPSED + ": "), said
+            assert chain.NOT_CLEARED not in said, said
+
 
 FRAMED = {"planning": "framer", "review": "through the review chain"}
 
@@ -1826,6 +1943,52 @@ def on_main(root, rel, text, branch="feature/x"):
     commit(root, f"{rel} on the base")
     git(root, "switch", "-q", branch)
     git(root, "merge", "-q", "--no-edit", "main")
+
+
+def by_hand(root, branch):
+    """`main` changes `f.txt`, which BRANCH changed too, and BRANCH merges it
+    with the conflict resolved by hand to a text neither side holds; the
+    merge commit."""
+    git(root, "switch", "-q", "main")
+    write(root, "f.txt", "the base's\n")
+    commit(root, "f.txt on the base")
+    git(root, "switch", "-q", branch)
+    assert conftest.git(root, "merge", "-q", "main", check=False).returncode == 1
+    write(root, "f.txt", "resolved by hand\n")
+    return commit(root, "merge the base, resolved by hand")
+
+
+def octopus(root, branch):
+    """Two branches of `main`, each adding a file, merged into `main` and
+    then into BRANCH at once, a merge of three parents git made on its own;
+    the merge commit."""
+    for side in ("one", "two"):
+        git(root, "switch", "-q", "-c", side, "main")
+        write(root, f"{side}.txt", f"{side}\n")
+        commit(root, side)
+    git(root, "switch", "-q", "main")
+    git(root, "merge", "-q", "--no-edit", "one", "two")
+    git(root, "switch", "-q", branch)
+    git(root, "merge", "-q", "--no-edit", "one", "two")
+    return git(root, "rev-parse", "HEAD")
+
+
+def resolution():
+    """`lib/merge_resolution.py` as the check loads it, so a case changes
+    what the check reads."""
+    return chain.sibling.load(chain.MERGE_RESOLUTION_READER)
+
+
+def refused_command(monkeypatch):
+    """The reading's command with an option no git knows in place of
+    `--remerge-diff`, as a git older than 2.36 refuses that option."""
+    reader = resolution()
+    command = tuple(
+        "--no-such-option" if word == "--remerge-diff" else word
+        for word in reader.COMMAND
+    )
+    monkeypatch.setattr(reader, "COMMAND", command)
+    return command
 
 
 def will_not_load():
@@ -3219,6 +3382,83 @@ class Test_inspection:
         ), follows
         assert verdict.startswith("the work item is not cleared: "), verdict
 
+    def test_refuses_a_cleared_inspection_a_merge_resolved_by_hand_follows(self, item):
+        """#1709, S1 and H2: the branch merges the base with a conflict in
+        `f.txt` resolved by hand after the cleared inspection. The arm
+        refuses at line 0 saying the inspection has lapsed, naming the
+        merge, the path its resolution changed and the section that says
+        what the merge owes. Seen red against `chain_check.py` before
+        #1709, where `follows` listed no merge and the arm named nothing."""
+        root, _sha = item
+        merge = by_hand(root, "feature/g")
+        assert chain.inspection(str(root), ITEM, "main") == [
+            (
+                f"{ITEM}/inspection.md",
+                0,
+                f"the inspection has lapsed: merge {merge[:8]} after its commit "
+                "changed `f.txt` in its resolution, outside the closing records; "
+                "what the merge owes is `skills/code-review/orchestration.md` "
+                "*Orchestrator: the pull request opens once the work item is "
+                "cleared*'s, and the inspector runs again",
+            )
+        ]
+
+    def test_refuses_a_merge_it_cannot_read_as_lapsed_saying_why(
+        self, item, monkeypatch
+    ):
+        """#1709, S4 and S5: a merge of three parents, and a merge whose
+        command git refuses, lapse a cleared inspection, and the line says
+        why the resolution could not be read."""
+        root, _sha = item
+        merge = octopus(root, "feature/g")
+        [(_p, _n, why)] = chain.inspection(str(root), ITEM, "main")
+        assert why == chain.lapsed(
+            (
+                "unread",
+                merge,
+                "it has 3 parents, and git reads the resolution of a merge of "
+                "two parents alone",
+            )
+        ), why
+        command = refused_command(monkeypatch)
+        said = conftest.git(root, *command, merge, check=False).stderr.split("\n")[0]
+        git(root, "reset", "-q", "--hard", "HEAD~1")
+        on_main(root, "g.txt", "the base moves\n", branch="feature/g")
+        clean = git(root, "rev-parse", "HEAD")
+        [(_p, _n, why)] = chain.inspection(str(root), ITEM, "main")
+        assert why.startswith(f"the inspection has lapsed: merge {clean[:8]} "), why
+        assert f"cannot be read ({said})" in why, why
+
+    def test_accepts_an_inspection_the_merge_holds(self, item):
+        """#1709, S9: the inspector clears again at the merge resolved by
+        hand, so the merge is not after the inspection's commit and is not
+        read."""
+        root, _sha = item
+        merge = by_hand(root, "feature/g")
+        write(root, f"{ITEM}/inspection.md", inspection_record(merge, "cleared"))
+        commit(root, "the inspection, again")
+        assert chain.inspection(str(root), ITEM, "main") == []
+
+    def test_names_a_withheld_verdict_a_merge_follows_as_not_lapsed(self, item):
+        """#1709, *The three states*: a `withheld` that a merge resolved by
+        hand follows is refused for the merge in words that name no state,
+        and for the verdict as not cleared."""
+        root, sha = item
+        write(
+            root, f"{ITEM}/inspection.md", inspection_record(sha, "withheld reason: x")
+        )
+        commit(root, "a withheld verdict")
+        merge = by_hand(root, "feature/g")
+        [(_p, _n, follows), (_q, _m, verdict)] = chain.inspection(
+            str(root), ITEM, "main"
+        )
+        assert follows == (
+            f"the inspection is behind HEAD: merge {merge[:8]} after it changed "
+            "`f.txt` in its resolution, outside the closing records; the "
+            "inspector runs again"
+        ), follows
+        assert verdict.startswith("the work item is not cleared: "), verdict
+
     def test_refuses_an_inspection_of_the_old_shape_naming_the_template(
         self, _item_template, monkeypatch
     ):
@@ -3484,6 +3724,16 @@ class Test_broad_gate:
                 chain.follows_reason(("after", code, "f.txt"), "the newest gate run"),
             )
         ]
+
+    def test_reads_no_merge_resolved_by_hand_after_the_run(self, item):
+        """#1709, S8: a merge resolved by hand after the newest run is not a
+        commit of the branch's own, and what it owes the broad run is the
+        owner section's, so the arm names nothing while the inspection arm
+        refuses the same merge."""
+        root, _sha = item
+        by_hand(root, "feature/g")
+        assert chain.broad_gate(str(root), ITEM, "main") == []
+        assert chain.inspection(str(root), ITEM, "main") != []
 
     @pytest.mark.rule("record-comment-line-refused")
     def test_refuses_a_comment_line_at_its_line(self, _item_template, monkeypatch):
@@ -5065,6 +5315,26 @@ class Test_main:
         )
 
     @pytest.mark.rule("last-record-at-head")
+    def test_refuses_a_merge_resolved_by_hand_after_the_inspection_alone(
+        self, branch, ready
+    ):
+        """#1709, *Done when* 1 and 2, S1, S2 and S8, run as CI runs the
+        check, in a process of its own: over a merge of the base git made
+        on its own after the cleared inspection it exits 0; over a merge of
+        the base resolved by hand after it, it exits 1, and its one refusal
+        is the inspection arm's line, the records arm and the broad gate arm
+        naming nothing."""
+        root, _code = branch
+        on_main(root, "g.txt", "the base moves\n")
+        code, out = entry(root)
+        assert code == 0, out
+        merge = by_hand(root, "feature/x")
+        code, out = entry(root)
+        assert code == 1, out
+        assert [ln for ln in out.splitlines() if ln.startswith(f"{ITEM}/")] == [
+            f"{ITEM}/inspection.md:0  " + chain.lapsed(("merged", merge, "f.txt"))
+        ], out
+
     def test_refuses_a_follow_up_row_after_the_last_record(self, branch, monkeypatch):
         """#1630, *Scope* item 3: `agentory/follow-up.md` stands outside the work
         item's records, so a commit after the last record that adds a row to
