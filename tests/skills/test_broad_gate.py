@@ -1749,6 +1749,14 @@ ONCE_HEADING = (
     "failing test files of the command's first run here, which its second run "
     "here passed:"
 )
+# The failure form's last line where a run that failed wrote its files of one
+# run of two into `trail/gate.md`, which the orchestrator commits on (#1716,
+# D10), at `RECORD_REL`.
+LINES_UNCOMMITTED = (
+    "agentic gate: this failed run's files of one run of two are written to "
+    f"{RECORD_REL} and not committed; commit it before you spawn anything or "
+    "run the gate again"
+)
 
 
 def a_counted_record(sessions=1, **counts):
@@ -2230,7 +2238,7 @@ class Test_gate:
             f"at {tree} against {base}\n"
         ), record
         assert chain.FIELDS.read(record, chain.FIELDS.GATE).blocks == []
-        assert out.splitlines()[-1] == gate.LINES_UNCOMMITTED.format(path=RECORD_REL)
+        assert out.splitlines()[-1] == LINES_UNCOMMITTED
 
     def test_accepts_a_passing_run_below_a_failed_runs_lines(
         self, repo, tmp_path, monkeypatch, capsys
