@@ -132,10 +132,13 @@ class Test_read:
 
     def test_refuses_a_commit_git_cannot_list_with_its_first_line(self, forked):
         """A commit the listing of parents cannot resolve is read as git
-        answered it: no path, and git's first line."""
-        found = resolution.read(str(forked), "0" * 40)
-        assert found.paths == () and found.why, found
-        assert "\n" not in found.why, found
+        answered it: no path, and git's first line. Seen red with the
+        listing's exit code unread, where the empty listing read as a
+        commit of no parents."""
+        unseen = "0" * 40
+        found = resolution.read(str(forked), unseen)
+        said = git(forked, *resolution.PARENTS, unseen, check=False).stderr
+        assert said and found == resolution.Reading((), said.split("\n")[0]), found
 
 
 class Test__failed:
