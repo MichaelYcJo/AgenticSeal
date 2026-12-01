@@ -1489,6 +1489,65 @@ class Test_write_gate_file:
             gate.write_gate_file(str(tmp_path), "aaa1111", "bbb2222")
 
 
+class Test_write_failed_lines:
+    def test_accepts_a_line_per_file_at_the_files_end_and_no_run_block(self, tmp_path):
+        """H2, D10 and S14 of #1716: a run that failed appends no run block
+        and, at the end of the file, one line per file it read `failing in
+        one run of two`, naming the failed run. A file that was not opens
+        with the work item's heading. A run that passes later appends its
+        block below the lines, and the reader reads that block alone and
+        refuses no line; a failed run after it appends below the block."""
+        item = tmp_path / "1799000000-an-item"
+        item.mkdir()
+        files = ["tests/b.py", "tests/a`b.py"]
+        path = gate.write_failed_lines(str(item), "aaa1111", "bbb2222", files)
+        assert pathlib.Path(path).read_text(encoding="utf-8") == (
+            "# 1799000000-an-item — broad gate\n\n"
+            "`tests/b.py` failing in one run of two, in a failed run at "
+            "aaa1111 against bbb2222\n"
+            '"tests/a`b.py" failing in one run of two, in a failed run at '
+            "aaa1111 against bbb2222\n"
+        )
+        gate.write_gate_file(str(item), "aaa1111", "bbb2222")
+        gate.write_failed_lines(str(item), "ccc3333", "bbb2222", ["tests/c.py"])
+        text = pathlib.Path(path).read_text(encoding="utf-8")
+        assert text.endswith(
+            "```iadd\nrun: aaa1111 against bbb2222\n```\n\n"
+            "`tests/c.py` failing in one run of two, in a failed run at "
+            "ccc3333 against bbb2222\n"
+        ), text
+        found = chain.FIELDS.read(text, chain.FIELDS.GATE)
+        assert (found.refusals, found.notices) == ([], [])
+        assert [b.fields[chain.FIELDS.RUN].value for b in found.blocks] == [
+            "aaa1111 against bbb2222"
+        ]
+
+    def test_refuses_to_write_where_no_file_reads_one_run_of_two(self, tmp_path):
+        """A failed run that read no file `failing in one run of two`
+        writes nothing, and makes no file."""
+        assert gate.write_failed_lines(str(tmp_path), "aaa1111", "bbb2222", []) is None
+        assert not (tmp_path / "trail").exists()
+
+    @pytest.mark.parametrize(
+        "held",
+        ["<!-- a note -->\n\n# x\n", "# x\n\n" + "`" * 3 + "iadd\n"],
+        ids=["a comment line", "a block nobody closed"],
+    )
+    def test_refuses_a_file_the_reader_would_refuse_or_read_otherwise(
+        self, tmp_path, held
+    ):
+        """The file as it will stand is read back: a line the reader refuses
+        is refused at the pull request, and lines appended inside a block
+        nobody closed change what the reader reads. Each is refused here,
+        where a person can fix the file, and the file is left as it was."""
+        record = tmp_path / "trail" / "gate.md"
+        record.parent.mkdir()
+        record.write_text(held, encoding="utf-8")
+        with pytest.raises(gate.Refused, match="was not written"):
+            gate.write_failed_lines(str(tmp_path), "aaa1111", "bbb2222", ["t.py"])
+        assert record.read_text(encoding="utf-8") == held
+
+
 def a_reading(*grew, guide=3):
     """A reading of `lib/file_length.py` naming GREW, `(path, count, count
     at the base)` each, grown past GUIDE."""
@@ -2149,7 +2208,9 @@ class Test_gate:
         """S4 of #1716: the first run fails one file and the second another,
         each run holding the other's file passing. Both read `failing in one
         run of two`, nothing runs at the base, and the gate fails because no
-        run here passed."""
+        run here passed. Under `--record` it appends no run block, and
+        appends the failed run's line for each file (H2, D10), and the
+        failure form ends by saying the file is not committed."""
         suite_alone(monkeypatch)
         fails_on_runs(repo, tmp_path / "count", first=(1,), second=(2,))
         keep = tmp_path / "out"
@@ -2159,22 +2220,74 @@ class Test_gate:
         assert f"  tests/test_first.py  {gate.ONE_OF_TWO}\n" in out
         assert f"  tests/test_second.py  {gate.ONE_OF_TWO}\n" in out
         assert not (keep / "suite-at-base.txt").exists()
-        assert not (repo / ITEM / "trail" / "gate.md").exists()
+        tree, base = short(repo, "HEAD"), short(repo, "base")
+        record = (repo / ITEM / "trail" / "gate.md").read_text(encoding="utf-8")
+        assert record.endswith(
+            "\n\n"
+            f"`tests/test_first.py` failing in one run of two, in a failed run "
+            f"at {tree} against {base}\n"
+            f"`tests/test_second.py` failing in one run of two, in a failed run "
+            f"at {tree} against {base}\n"
+        ), record
+        assert chain.FIELDS.read(record, chain.FIELDS.GATE).blocks == []
+        assert out.splitlines()[-1] == gate.LINES_UNCOMMITTED.format(path=RECORD_REL)
+
+    def test_accepts_a_passing_run_below_a_failed_runs_lines(
+        self, repo, tmp_path, monkeypatch, capsys
+    ):
+        """S14 of #1716: a run under `--record` fails with F read `failing
+        in one run of two`, and the next run at the same `HEAD` passes. The
+        record holds F's failed-run line above the passing run's block, the
+        pull request check reads that block as the newest run, and the
+        reader refuses no line."""
+        suite_alone(monkeypatch)
+        fails_on_runs(repo, tmp_path / "count", f=(1,), g=(2,))
+        record = str(repo / ITEM)
+        assert gate.gate(namespace(repo, tmp_path / "out", record=record)) == 1
+        assert gate.gate(namespace(repo, tmp_path / "again", record=record)) == 0
+        capsys.readouterr()
+        tree, base = short(repo, "HEAD"), short(repo, "base")
+        text = (repo / ITEM / "trail" / "gate.md").read_text(encoding="utf-8")
+        assert text.endswith(
+            f"`tests/test_g.py` failing in one run of two, in a failed run at "
+            f"{tree} against {base}\n\n"
+            f"```iadd\nrun: {tree} against {base}\n```\n"
+        ), text
+        found = chain.FIELDS.read(text, chain.FIELDS.GATE)
+        assert (found.refusals, found.notices) == ([], [])
+        assert [b.fields[chain.FIELDS.RUN].value for b in found.blocks] == [
+            f"{tree} against {base}"
+        ]
+        # The records commit alone, so the newest run's commit is followed
+        # by the work item's records and nothing else.
+        git(repo, "add", "--", f"{ITEM}/trail/gate.md")
+        git(repo, "-c", "user.name=e", "-c", "user.email=e@e", "commit", "-qm", "r")
+        problems = chain.broad_gate(str(repo), ITEM, git_out(repo, "rev-parse", "base"))
+        assert problems == [], problems
 
     def test_refuses_a_file_both_runs_fail_beside_one_that_fails_once(
         self, repo, tmp_path, monkeypatch, capsys
     ):
         """S13 of #1716: the first run fails F and N, the second N alone,
         and the base never had N. F reads `failing in one run of two`, N
-        reads `new`, the base runs for N alone, and the gate fails."""
+        reads `new`, the base runs for N alone, and the gate fails. Under
+        `--record` it appends no run block and the failed run's line for F
+        alone (H2, D10)."""
         suite_alone(monkeypatch)
         fails_on_runs(repo, tmp_path / "count", f=(1,), n=(1, 2))
         keep = tmp_path / "out"
-        assert gate.gate(namespace(repo, keep)) == 1
+        assert gate.gate(namespace(repo, keep, record=str(repo / ITEM))) == 1
         out = capsys.readouterr().out
         assert f"  tests/test_f.py  {gate.ONE_OF_TWO}\n" in out
         assert "  tests/test_n.py  new\n" in out
         assert (keep / "suite-at-base.txt").is_file()
+        tree, base = short(repo, "HEAD"), short(repo, "base")
+        record = (repo / ITEM / "trail" / "gate.md").read_text(encoding="utf-8")
+        assert record.endswith(
+            "\n\n`tests/test_f.py` failing in one run of two, in a failed run at "
+            f"{tree} against {base}\n"
+        ), record
+        assert "test_n.py" not in record
 
     def test_refuses_a_second_run_that_exits_0_and_cannot_show_the_file_passing(
         self, repo, tmp_path, monkeypatch, capsys
@@ -2204,7 +2317,8 @@ class Test_gate:
     ):
         """H1 of #1716: where the suite passed on its second run here and
         the chain arm failed, the failure form names no failing suite and
-        names the file under `ONCE_HEADING` all the same."""
+        names the file under `ONCE_HEADING` all the same. The run failed, so
+        under `--record` the file's line is the failed run's (H2, D10)."""
         real = gate.run
 
         def run(name, command, root, keep, shell=False, env=None):
@@ -2215,11 +2329,17 @@ class Test_gate:
 
         monkeypatch.setattr(gate, "run", run)
         fails_on_runs(repo, tmp_path / "count", once=(1,))
-        assert gate.gate(namespace(repo, tmp_path / "out")) == 1
+        record = str(repo / ITEM)
+        assert gate.gate(namespace(repo, tmp_path / "out", record=record)) == 1
         out = capsys.readouterr().out
         assert re.search(r"^  chain +exit 1$", out, re.M), out
         assert not re.search(r"^  suite ", out, re.M), out
         assert f"{gate.ONCE_HEADING}\n  tests/test_once.py  {gate.ONE_OF_TWO}\n" in out
+        text = (repo / ITEM / "trail" / "gate.md").read_text(encoding="utf-8")
+        assert text.endswith(
+            "\n\n`tests/test_once.py` failing in one run of two, in a failed run "
+            f"at {short(repo, 'HEAD')} against {short(repo, 'base')}\n"
+        ), text
 
     def test_refuses_a_suite_a_test_stopped_at_exit_0(
         self, repo, tmp_path, monkeypatch, capsys

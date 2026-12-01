@@ -101,8 +101,8 @@ HEAD and `<base>`, since the chain arm's notices stay in its kept output.
 It refuses nothing for a grown file: a file past the key's limit fails the
 chain arm.
 
-`--record <item>` writes `<item>/trail/gate.md` on success, on either routing
-answer: it appends one `iadd` block holding `run: <tree> against <base
+`--record <item>` writes `<item>/trail/gate.md`, on either routing answer.
+On success it appends one `iadd` block holding `run: <tree> against <base
 commit>`, and after it, where the run read a file grown past the guide,
 `grew: past <guide>: ` with each such file's path and count (`grew_value`),
 below the blocks of earlier runs, assembled and read by
@@ -112,7 +112,14 @@ on the command's second run at `HEAD`, one line follows the block for each
 file the first run failed, its path in backticks and the word `failing in
 one run of two` (`once_line`), outside every block, so no script reads it as
 a field. It is the run's one record; `chain_check.py` reads its last block at
-the pull request.
+the pull request. A run that fails appends no run block. Where it read a
+file `failing in one run of two`, from either run at `HEAD`, it appends at
+the end of the file, which it makes under the same heading where none
+stands, one line for each such file: `once_line`'s, then `, in a failed run
+at <tree> against <base commit>` (`failed_line`, `write_failed_lines`),
+outside every block, and the failure form's last line says the file is not
+committed (`LINES_UNCOMMITTED`). The inspector reads those lines against the
+diff, and the pull request check reads them as prose.
 
 **`--preflight` runs arms 2 and 3 alone, and writes nothing.** It is the
 orchestrator's step before it spawns the inspector: the same base resolved the
@@ -1583,6 +1590,78 @@ def once_line(path):
     return f"{said} {ONE_OF_TWO}"
 
 
+def failed_line(path, tree, base):
+    """The line `trail/gate.md` holds for PATH, a file a run that failed
+    read `ONE_OF_TWO`: `once_line`'s, then `, in a failed run at <tree>
+    against <base>`, the run as a run block's `run:` line spells it, since
+    the line stands under no block that names it."""
+    return f"{once_line(path)}, in a failed run at {tree} against {base}"
+
+
+def _held_record(item):
+    """(path, text) of `<item>/trail/gate.md`: the text it holds, or a work
+    item's heading where no file stands. Raises `Refused` where the file
+    cannot be read."""
+    # `lib/optin.py#GATE` is `/`-joined; split on `/`, the disk path takes
+    # the platform's separator throughout.
+    path = os.path.join(item, *sibling.load(OPTIN).GATE.split("/"))
+    try:
+        with open(path, encoding="utf-8") as handle:
+            return path, handle.read()
+    except FileNotFoundError:
+        name = os.path.basename(os.path.normpath(item))
+        return path, f"# {name} {chr(0x2014)} broad gate\n"
+    except (OSError, UnicodeDecodeError) as exc:
+        raise Refused(f"agentic gate: {path} could not be read ({exc})") from exc
+
+
+def _write_record(item, path, text):
+    """Write TEXT to PATH, `<item>/trail/gate.md`. Raises `Refused` where it
+    cannot be written."""
+    try:
+        # `trail/` is made in a thread that has none yet, and never a
+        # thread: an `--record` naming no directory is refused at the open.
+        if os.path.isdir(item):
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(text)
+    except OSError as exc:
+        raise Refused(f"agentic gate: {path} could not be written ({exc})") from exc
+
+
+def write_failed_lines(item, tree, base, files):
+    """Append to `<item>/trail/gate.md`, below the text already there and a
+    work item's heading opening a file that was not, one `failed_line` for
+    each path of FILES, the files a run that failed read `ONE_OF_TWO`, and
+    return its path; None, with nothing written, where FILES is empty. No
+    run block is appended: the pull request check takes the last block for
+    the newest run that passed. The lines stand outside every block, so no
+    reader takes them for a field. Raises `Refused`, and writes nothing,
+    where the file cannot be read or written, or where the file as it will
+    stand is one the reader refuses at a line or reads other run blocks in
+    than the held file."""
+    if not files:
+        return None
+    path, held = _held_record(item)
+    lines = "".join(failed_line(name, tree, base) + "\n" for name in files)
+    text = held.rstrip("\n") + "\n\n" + lines
+    fields = sibling.load(FIELDS_READER)
+    before = fields.read(held, fields.GATE).blocks
+    after = fields.read(text, fields.GATE)
+    if after.refusals:
+        line, why = after.refusals[0]
+        raise Refused(f"agentic gate: {path} was not written: line {line}: {why}")
+    runs = [block.fields[fields.RUN].value for block in after.blocks]
+    if runs != [block.fields[fields.RUN].value for block in before]:
+        raise Refused(
+            f"agentic gate: {path} was not written: the reader reads its run "
+            "blocks otherwise with the lines below them, since a fence above "
+            "the lines is not closed"
+        )
+    _write_record(item, path, text)
+    return path
+
+
 def write_gate_file(item, tree, base, grew=None, once=()):
     """Append to `<item>/trail/gate.md` one run block, `run: <tree> against
     <base>`, with `grew: <GREW>` after it where GREW, `grew_value`'s, names
@@ -1597,17 +1676,7 @@ def write_gate_file(item, tree, base, grew=None, once=()):
     one the reader reads, or the file as it will stand, the held file where
     nothing is appended, is one the reader refuses at a line or reads with
     another run last."""
-    # `lib/optin.py#GATE` is `/`-joined; split on `/`, the disk path takes
-    # the platform's separator throughout.
-    path = os.path.join(item, *sibling.load(OPTIN).GATE.split("/"))
-    try:
-        with open(path, encoding="utf-8") as handle:
-            held = handle.read()
-    except FileNotFoundError:
-        name = os.path.basename(os.path.normpath(item))
-        held = f"# {name} {chr(0x2014)} broad gate\n"
-    except (OSError, UnicodeDecodeError) as exc:
-        raise Refused(f"agentic gate: {path} could not be read ({exc})") from exc
+    path, held = _held_record(item)
     fields = sibling.load(FIELDS_READER)
     value = f"{tree} against {base}"
     pairs = [(fields.RUN, value)] + ([(fields.GREW, grew)] if grew else [])
@@ -1635,15 +1704,7 @@ def write_gate_file(item, tree, base, grew=None, once=()):
         )
     if same:
         return path
-    try:
-        # `trail/` is made in a thread that has none yet, and never a
-        # thread: an `--record` naming no directory is refused at the open.
-        if os.path.isdir(item):
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="utf-8", newline="\n") as handle:
-            handle.write(text)
-    except OSError as exc:
-        raise Refused(f"agentic gate: {path} could not be written ({exc})") from exc
+    _write_record(item, path, text)
     return path
 
 
@@ -2252,8 +2313,9 @@ def gate(args, ascii_marks=False):
                 and not again[1].unpassed
                 and all(words[path] == ONE_OF_TWO for path in head.failing)
             )
-    # `--inspecting`: this run writes `trail/gate.md` after it passes, so
-    # the check prints that one arm and does not fail on it. Under the flag
+    # `--inspecting`: this run writes its run block to `trail/gate.md`
+    # after it passes, so the check prints that one arm and does not fail
+    # on it. Under the flag
     # the check judges as at a ready pull request and reads no pull
     # request's state, so nothing is written into the environment for it.
     inspecting = sibling.load(CHAIN_CHECK).INSPECTING
@@ -2329,6 +2391,17 @@ def gate(args, ascii_marks=False):
     once = list(head.failing) if passed_again else []
     sys.stderr.write(f"agentic gate: outputs kept under {keep}\n")
     if failures:
+        # A run that failed appends no run block, and records each file it
+        # read `ONE_OF_TWO`, from either run here, for the inspector to read
+        # against the diff. A preflight never gets here with `item`.
+        written = None
+        if item is not None:
+            written = write_failed_lines(
+                item,
+                tree,
+                base.commit,
+                [path for path, word in words.items() if word == ONE_OF_TWO],
+            )
         form = failed_form(tree, base.commit, failures, branch, base.ref)
         if args.preflight:
             # The same per-check lines under a first line that names the
@@ -2337,6 +2410,9 @@ def gate(args, ascii_marks=False):
             form[0] = preflight_line(PREFLIGHT_FAILED, tree, base.commit)
         form += once_rows(once)
         form += ["", *grew] if grew else []
+        uncommitted = uncommitted_line(root, written, LINES_UNCOMMITTED)
+        if uncommitted:
+            form.append(uncommitted)
         sys.stdout.write("\n".join(form) + "\n")
         return 1
     if args.preflight:
@@ -2392,10 +2468,19 @@ CELL_UNCOMMITTED = (
     "agentic gate: the run is written to {path} and not committed. CI reads "
     "HEAD, so commit it before you push"
 )
+# The last line of a recorded run that failed and wrote a line for each file
+# it read `ONE_OF_TWO`: the orchestrator commits the file before anything
+# else, so no later party's commit carries it.
+LINES_UNCOMMITTED = (
+    "agentic gate: this failed run's files of one run of two are written to "
+    "{path} and not committed; commit it before you spawn anything or run the "
+    "gate again"
+)
 
 
-def uncommitted_line(root, path):
-    """`CELL_UNCOMMITTED` for the file the run was written to, or None.
+def uncommitted_line(root, path, said=CELL_UNCOMMITTED):
+    """SAID, `CELL_UNCOMMITTED` or `LINES_UNCOMMITTED`, for the file the run
+    was written to, or None.
 
     None without a file, and None where git says the file does not differ
     from HEAD: a re-run at the commit and base the newest entry already
@@ -2410,7 +2495,7 @@ def uncommitted_line(root, path):
     status = git(root, "status", "--porcelain", "--", rel)
     if not (status and status.strip()):
         return None
-    return CELL_UNCOMMITTED.format(path=rel)
+    return said.format(path=rel)
 
 
 def main(argv=None, console_wants_ascii=False):
