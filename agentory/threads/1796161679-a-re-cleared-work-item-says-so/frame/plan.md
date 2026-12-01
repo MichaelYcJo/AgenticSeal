@@ -42,4 +42,4 @@ No migration, no new environment variable and no new dependency. A note is a val
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-02 | What did the reading of the frame against the issue propose? 1 proposal; agree 1, agree with a change 0, reject 0. | The reading read the frame at `54a7abaea`. Its one proposal was a gap: Scope item 2 took the stamped head from any values file of the work item, which a note shares, so a third `cleared` could name a note's head as the stamped one; the framer's fold took it (`098e187da`, `ead60dd7d`). | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
