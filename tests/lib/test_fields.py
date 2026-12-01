@@ -442,7 +442,7 @@ class Test_read:
         said = fields.NOT_A_FIELD.format(
             line=line,
             kind="verdict",
-            keys="`target:`, `original:` and `Verdict:`",
+            keys="`target:`, `original:`, `confirms:` and `Verdict:`",
         )
         assert (found.blocks, found.refusals) == ([], [(line_of(text, line), said)])
 
@@ -465,6 +465,81 @@ class Test_read:
         found = fields.read(finding, fields.ROUND_RECORD)
         assert (found.blocks, found.refusals) == ([], [(6, said)])
 
+    def test_accepts_confirms_lines_between_the_original_and_the_verdict(self):
+        """#1725, H7 of its work item's design: a verdict block holds any
+        number of `confirms:` lines, none among them, after its `target:`
+        and `original:` lines and before its `Verdict:` line, whatever the
+        verdict reads, and each comes back with its line and the finding it
+        names. A block with none holds no such key. Seen red against the
+        reader before the line, which refused it as no field of a verdict
+        block."""
+        lines = (
+            f"target: {SHA} against main",
+            f"original: {BASE}",
+            "confirms: round-3#1",
+            "confirms: round-3#4",
+        )
+        for said in ("cleared", "withheld reason: round-3#2 does not hold"):
+            text = inspection_record(block(*lines, f"Verdict: {said}"))
+            found = fields.read(text, fields.INSPECTION)
+            assert (found.refusals, found.notices) == ([], [])
+            [newest] = found.blocks
+            confirms = newest.fields[fields.CONFIRMS]
+            named = [(f.match["round"], f.match["finding"]) for f in confirms]
+            assert named == [("3", "1"), ("3", "4")]
+            assert [f.line for f in confirms] == [
+                line_of(text, "confirms: round-3#1"),
+                line_of(text, "confirms: round-3#4"),
+            ]
+        plain = fields.read(inspection_record(verdict()), fields.INSPECTION)
+        assert fields.CONFIRMS not in plain.blocks[0].fields
+
+    @pytest.mark.parametrize(
+        ("lines", "at", "said"),
+        [
+            # Two lines that name one finding.
+            (
+                ("confirms: round-3#1", "confirms: round-3#1", "Verdict: cleared"),
+                1,
+                fields.SAME.format(key="confirms:", value="round-3#1", kind="verdict"),
+            ),
+            # A line after the verdict.
+            (
+                ("Verdict: cleared", "confirms: round-3#1"),
+                1,
+                fields.PLACE.format(
+                    line="confirms: round-3#1",
+                    other="Verdict:",
+                    kind="verdict",
+                    order="`target:`, `original:`, `confirms:` and `Verdict:`",
+                ),
+            ),
+            # The original after a line.
+            (
+                ("confirms: round-3#1", f"original: {BASE}", "Verdict: cleared"),
+                1,
+                fields.PLACE.format(
+                    line=f"original: {BASE}",
+                    other="confirms:",
+                    kind="verdict",
+                    order="`target:`, `original:`, `confirms:` and `Verdict:`",
+                ),
+            ),
+        ],
+    )
+    def test_refuses_a_confirms_line_twice_or_out_of_its_place(self, lines, at, said):
+        """#1725, H7: two `confirms:` lines of one block that name one
+        finding are refused at the second, and a line standing after the
+        `Verdict:` line, or before the `original:` line, at whichever of
+        the two stands second. The block is read no further. Seen red
+        against the reader before the line."""
+        text = inspection_record(block(f"target: {SHA} against main", *lines))
+        found = fields.read(text, fields.INSPECTION)
+        assert (found.blocks, found.refusals) == (
+            [],
+            [(line_of(text, f"target: {SHA} against main") + 1 + at, said)],
+        )
+
     @pytest.mark.parametrize(
         ("line", "says"),
         [
@@ -472,6 +547,8 @@ class Test_read:
             ("Verdict: withheld", "Verdict:"),
             ("Verdict: cleared ", "Verdict:"),
             ("original: main", "original:"),
+            # #1725, H7: a confirmation names one finding of one round.
+            ("confirms: round-3", "confirms:"),
         ],
     )
     def test_refuses_a_value_outside_its_shape_with_the_shape(self, line, says):

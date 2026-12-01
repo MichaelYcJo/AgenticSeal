@@ -66,13 +66,21 @@ judged (`carried_by`). The arms:
                 and touches a path its finding's or its close's `location:`
                 line names; every `fixed` or `rejected` finding
                 is named by the next record's `confirms:`, `reopens:` or
-                `regression:` lines, and none stands in the last record but
-                a `fixed` finding whose own `location:` names a place in the
-                work item's own records (`located_in_records`) and whose
-                commit touched them alone (`records_only`), which the
-                inspector reads; the
-                last record's `target:` commit is HEAD, or every commit after
-                it touches only the work item's own directory
+                `regression:` lines, and no `rejected` one stands in the
+                last record; a `fixed` one stands there where its own
+                `location:` names a place in the work item's own records
+                (`located_in_records`) and its commit touched them alone
+                (`records_only`), or where the commits after the last
+                record's `target:` are small by count by
+                `lib/small_change.py`, the `Small change` key's reader, and
+                the newest verdict block of `inspection.md` names it on a
+                `confirms:` line, the inspector being its reader; until
+                that line stands the finding is named in the words of
+                `CONFIRMATION_OWED`, and a `confirms:` line naming no
+                `fixed` finding of the last record is refused at its line;
+                the last record's `target:` commit is HEAD, or every commit
+                after it touches only the work item's own directory, or the
+                commits after it are small by count (`records`)
   original      where git carries `agentory/parity.json` at HEAD and the pull
                 request changes a path outside the document roots
                 `lib/gate.py#touches_code` reads: the config's `Baseline
@@ -146,8 +154,9 @@ Usage:
 check before the commit; CI never passes it. `--inspecting` is the broad gate's
 own run, in the preflight and in the broad run, before it writes
 `trail/gate.md` and the inspector `inspection.md`. Those two arms, the
-inspection's `original:` line, and the body arm, whose inspection mark stands on
-that inspection, print and do not fail. The run asks neither the event payload
+inspection's `original:` line, the records arm's inspector's confirmation
+owed and its refusal of a `confirms:` line, and the body arm, whose
+inspection mark stands on that inspection, print and do not fail. The run asks neither the event payload
 nor `gh` for the pull request's state, and judges every other arm as at a
 ready pull request.
 
@@ -195,6 +204,10 @@ RULE_CHANGES_READER = "skills/settle/scripts/rule_changes.py"
 # `lib/file_length.py`, the one reader of the `File length` key and of the
 # line counts of the files it names, which the file-length arm prints.
 FILE_LENGTH_READER = "lib/file_length.py"
+# `lib/small_change.py`, the one reader of the `Small change` key and of the
+# count of the commits after the last round record, which the records arm
+# judges a last pass by.
+SMALL_CHANGE_READER = "lib/small_change.py"
 # `skills/settle/scripts/rules.py`, the one reader of a `check:` line, which
 # `agentic rules --check` runs over the rule files. A user's CI clones the plugin
 # whole, so it stands here there too (`templates/setup/hygiene.yml`).
@@ -255,6 +268,7 @@ MARK_RE = re.compile(r"^Framed\s+(.+?)\s+by\s+(.+?),\s+before the build\.$")
 REFRAME_RE = re.compile(r"^Reframed\s+(.+?)\s+by\s+(.+?),\s+after round\s+(.+?)\.$")
 
 VERIFYING_ROUND = "a verifying round is owed"
+CONFIRMATION_OWED = "the inspector's confirmation is owed"
 INSPECTING = "--inspecting"
 UNSEEN_SAYS = (
     "the pull request's state is unknown, and it is not judged as a ready "
@@ -919,7 +933,7 @@ def round_of(text, rel, number):
     return read, parsed.errors
 
 
-def channel(rounds, read_at_head=lambda finding: False):
+def channel(rounds, read_at_head=lambda finding: False, count=""):
     """[(path, line, problem)] for what one round owes the next, over an
     item's records in number order.
 
@@ -932,10 +946,13 @@ def channel(rounds, read_at_head=lambda finding: False):
     says where a new defect stands, and names no close. A `rejected` finding
     of the last record, and
     a `fixed` one `read_at_head` does not pass, is refused as owing a
-    verifying round, since nothing after it read the fix or the rejection.
+    verifying round, since nothing after it read the fix or the rejection,
+    the refusal of a `fixed` one ending with COUNT where it is given.
     `records` passes it a `fixed` finding whose own `location:` names a
     place in the work item's own records and whose commit touched them
-    alone, which the inspector reads at HEAD. A `deferred` finding owes
+    alone, and each `fixed` one where the commits after the last record
+    are small by count, which the inspector reads at HEAD, and hands it as
+    COUNT why those commits are not small. A `deferred` finding owes
     nothing."""
     problems = []
     by_number = {r.number: r for r in rounds}
@@ -988,13 +1005,15 @@ def channel(rounds, read_at_head=lambda finding: False):
             if f.verdict[0] == REJECTED or (
                 f.verdict[0] == FIXED and not read_at_head(f)
             ):
+                why = f"; {count}" if count and f.verdict[0] == FIXED else ""
                 problems.append(
                     (
                         last.path,
                         f.line,
                         f"{f.heading} {DASH} reads `{FIELDS.VERDICT} "
                         f"{' '.join(x for x in f.verdict if x)}` in the last "
-                        f"record, and no round after it read it: {VERIFYING_ROUND}",
+                        f"record, and no round after it read it: "
+                        f"{VERIFYING_ROUND}{why}",
                     )
                 )
     return problems
@@ -1498,7 +1517,28 @@ def verdict_problems(root, path, f):
     ]
 
 
-def records(routing, root, item, rel, base):
+def config_at(root, home):
+    """The path of HOME's `config.json` as a line names it: from the top of
+    the repository at ROOT, joined with `/`, where it stands in the tree,
+    and as it stands on the disk where it does not."""
+    path = os.path.join(home, "config.json")
+    real, top = os.path.realpath(path), os.path.realpath(root)
+    if GITCMD.inside(real, top):
+        return GITCMD.git_path(os.path.relpath(real, top))
+    return path
+
+
+def confirmations(root, item):
+    """The `confirms:` lines of the newest verdict block of the work item's
+    `inspection.md`, each a `lib/fields.py` field; none where git carries
+    no such file or the file holds no verdict block the reader reads. What
+    the reader refuses in it is the inspection arm's to name."""
+    text = read_record(root, f"{item}/{OPTIN.INSPECTION}")
+    found = FIELDS.read(text, FIELDS.INSPECTION).blocks if text else []
+    return found[-1].fields.get(FIELDS.CONFIRMS, []) if found else []
+
+
+def records(routing, root, item, rel, base, notices=None, owed=None):
     """[(path, line, problem)] for a work item declared through the review
     chain: no record; a record `round_of` cannot read; a finding with no
     close block; a `fixed` naming a commit HEAD does not descend from, or
@@ -1507,7 +1547,24 @@ def records(routing, root, item, rel, base):
     last record whose own `location:` names a place in the work item's own
     records, and whose commit touched them alone, passing as read at HEAD by
     the inspector; a last record
-    behind HEAD. A finding is named by its line and its heading."""
+    behind HEAD. A finding is named by its line and its heading.
+
+    **A last pass that is small by count is the inspection's** (H8 of
+    #1725's work item). Each other `fixed` finding of the last record, and
+    each commit after its `target:` that touches a path outside the work
+    item's records, is judged by `lib/small_change.py#read` over the
+    commits after that `target:`. Where they are not small by count, each
+    is refused as before in the words of `VERIFYING_ROUND`, with the count
+    and the bound or why there is none. Where they are, no verifying round
+    is owed, and each such finding is owed a `confirms:` line in the newest
+    verdict block of `inspection.md`: until it stands, the finding is named
+    at its line in the words of `CONFIRMATION_OWED`. A `confirms:` line of
+    that block that names no finding of the last record reading `fixed
+    <commit>` is refused at its line. Those two go to OWED where it is
+    given, since the inspector writes them after the gate's run, and to the
+    problems otherwise. The reading runs only where a finding or a commit
+    is judged by it, and each member of the key it did not read goes to
+    NOTICES at the config."""
     found = round_records(routing, root, item)
     if not found:
         return [
@@ -1527,25 +1584,64 @@ def records(routing, root, item, rel, base):
         problems.extend(errors)
         for f in read.findings:
             problems.extend(verdict_problems(root, path, f))
-    problems.extend(
-        channel(
-            rounds,
-            lambda f: (
-                located_in_records(item, f) and records_only(root, item, f.verdict[1])
-            ),
-        )
-    )
     last = rounds[-1]
+
+    def in_records(f):
+        return located_in_records(item, f) and records_only(root, item, f.verdict[1])
+
+    judged = [f for f in last.findings if f.verdict[0] == FIXED and not in_records(f)]
     # A record naming no commit it reviewed was refused by `round_read`.
-    if last.target is not None:
-        behind = follows(root, last.target, base, item)
-        if behind is not None:
-            problems.append(
+    behind = None if last.target is None else follows(root, last.target, base, item)
+    tail = None
+    if last.target is not None and (judged or (behind and behind[0] == "after")):
+        reader = sibling.load(SMALL_CHANGE_READER)
+        home = OPTIN.home_at(root, OPTIN.git_common_dir(root))
+        tail = reader.read(root, home, item, last.target, base)
+        if notices is not None and tail.notices:
+            at = config_at(root, home)
+            notices.extend((at, 0, said) for said in tail.notices)
+    held = tail is not None and tail.small
+    count = "" if tail is None or held else reader.said(tail)
+    problems.extend(channel(rounds, lambda f: in_records(f) or held, count))
+    if behind is not None and not (held and behind[0] == "after"):
+        problems.append(
+            (
+                last.path,
+                0,
+                follows_reason(behind, f"the last round's `{FIELDS.TARGET}`")
+                + (f"; {VERIFYING_ROUND}; {count}" if behind[0] == "after" else ""),
+            )
+        )
+    inspector = problems if owed is None else owed
+    fixed = {f.number for f in last.findings if f.verdict[0] == FIXED}
+    confirmed = set()
+    for said in confirmations(root, item):
+        named = (int(said.match["round"]), int(said.match["finding"]))
+        confirmed.add(named)
+        if named[0] == last.number and named[1] in fixed:
+            continue
+        inspector.append(
+            (
+                f"{item}/{OPTIN.INSPECTION}",
+                said.line,
+                f"`{FIELDS.CONFIRMS} {said.value}` names no finding of the last "
+                f"round record, {last.path}, that reads `{FIELDS.VERDICT} "
+                f"{FIXED} <commit>`: a `{FIELDS.CONFIRMS}` line names a close "
+                "the inspector read in place of a verifying round",
+            )
+        )
+    for f in judged if held else []:
+        if (last.number, f.number) not in confirmed:
+            inspector.append(
                 (
                     last.path,
-                    0,
-                    follows_reason(behind, f"the last round's `{FIELDS.TARGET}`")
-                    + (f"; {VERIFYING_ROUND}" if behind[0] == "after" else ""),
+                    f.line,
+                    f"{f.heading} {DASH} reads `{FIELDS.VERDICT} "
+                    f"{' '.join(x for x in f.verdict if x)}` in the last record, "
+                    "and the commits after it are small by count, so no "
+                    f"verifying round is owed: {CONFIRMATION_OWED}, a "
+                    f"`{FIELDS.CONFIRMS} round-{last.number}#{f.number}` line in "
+                    f"the newest verdict block of `{OPTIN.INSPECTION}`",
                 )
             )
     return problems
@@ -2390,7 +2486,13 @@ def _checked(args):
                 return 2
             problems.extend(found)
             if declared["review"] == routing.CHAIN:
-                problems.extend(records(routing, root, item, rel, args.baseline))
+                # What the inspector writes after the gate's run: a notice
+                # under `--inspecting`, and a problem otherwise.
+                owed = []
+                problems.extend(
+                    records(routing, root, item, rel, args.baseline, notices, owed)
+                )
+                (notices if args.inspecting else problems).extend(owed)
                 chained.append(item)
             else:
                 direct.append(item)

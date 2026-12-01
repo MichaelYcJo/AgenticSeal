@@ -2,9 +2,10 @@
 
 `config.json` sits in the root `lib/optin.py` resolves: one JSON object,
 one key per item, each value a string in the grammar
-`templates/setup/config.md` gives that key, but `File length`'s, an object
-whose grammar and reader are `lib/file_length.py`, which reads it from the
-members `config_pairs` parses. Every absent key but four has a
+`templates/setup/config.md` gives that key, but `File length`'s and `Small
+change`'s, each an object whose grammar and reader are `lib/file_length.py`
+and `lib/small_change.py`, which read it from the members `config_pairs`
+parses. Every absent key but four has a
 default, which is what every repository got before that key existed. An
 absent `Broad gate` is one exception: `agentic gate` names the key and exits 2
 with nothing run. `Commit and pull request language` and `Record language`
@@ -42,7 +43,10 @@ parse, and a key written twice or holding no string, are refused by
 command prints the refusal and stops: exit 2, or exit 1 for `agentic pr-body`,
 which exits 1 on every refusal. `File length`, whose value is an object,
 is refused by `lib/file_length.py` where it will not read, and the pull
-request's check prints that refusal as it prints its others.
+request's check prints that refusal as it prints its others. `Small
+change`, whose value is an object too, is read by `lib/small_change.py`,
+which gives no count where it will not read, and the check then holds the
+last pass to a verifying round.
 
 The GFM table walker, which reads the tables of records, is
 `lib/tables.py`; no setting is read through it, and this module imports
@@ -182,9 +186,10 @@ def config_value(pairs, key):
     and what a caller does with it is its own kind's. **A value that is not
     a string has no value either**: every key this reader is asked for has
     a string's grammar, and a number or a list read as one would be a value
-    nobody wrote. `File length`, whose value is an object, is never asked
-    of it: `lib/file_length.py#declared` reads that key from PAIRS. Every
-    other key is read."""
+    nobody wrote. `File length` and `Small change`, whose values are
+    objects, are never asked of it: `lib/file_length.py#declared` and
+    `lib/small_change.py#declared` read those keys from PAIRS. Every other
+    key is read."""
     if pairs is None:
         return None, None
     values = [value for found, value in pairs if found == key]
