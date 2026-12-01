@@ -3,6 +3,7 @@
 
   noninferiority.py run --agent A (--rev REV | --tree DIR) --out FILE.json
       [--runs 2] [-j 4] [--max-cost-usd USD] [--case GLOB] [--suite-rev HEAD]
+      [--model MODEL]
   noninferiority.py run --from-raw FILE.raw --out FILE.json
   noninferiority.py compare --agent A --phase N --old OLD.json --new NEW.json
       --out RECORD.md
@@ -11,9 +12,11 @@
 
 `run` copies the plugin tree at REV (or DIR) into a temporary directory,
 puts the suite at SUITE-REV's `evals/behaviour/` into it, and runs
-`claude plugin eval` over `evals/behaviour/<A>/` there. **What the runs paid
-for is saved before anything reads it**: the eval's JSON, every run's trace
-and the measured preload go to `<out>.raw/` beside `--out`, and only then is
+`claude plugin eval` over `evals/behaviour/<A>/` there. `--model` is handed
+to the eval where given, and overrides the model each case's `case.yaml`
+sets. **What the runs paid for is saved before anything reads it**: the
+eval's JSON, every run's trace and the measured preload go to `<out>.raw/`
+beside `--out`, and only then is
 each directory the eval kept removed. `--out` is the saved side with these
 additions under `agentic`: the preload's hashes and bytes, each run's cost
 (its trace's `result` event: `total_cost_usd`, `duration_ms`, `modelUsage`)
@@ -443,6 +446,8 @@ def run_side(a):
         ]  # fmt: skip
         if a.case:
             command += ["--case", a.case]
+        if a.model:
+            command += ["--model", a.model]
         meta = {
             "agent": a.agent,
             "preload": preload_hashes(tree, a.agent),
@@ -948,6 +953,7 @@ def main(argv=None):
     r.add_argument("-j", "--concurrency", type=int, default=4)
     r.add_argument("--max-cost-usd", type=float, default=100.0)
     r.add_argument("--case")
+    r.add_argument("--model")
     c = sub.add_parser("compare")
     c.add_argument("--agent", choices=AGENTS, required=True)
     c.add_argument("--phase", type=int, required=True)
