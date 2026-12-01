@@ -1738,7 +1738,8 @@ class Test_queue_for_written_inspection:
         self, local
     ):
         """S1: a stamp queued at A, then a later `cleared` at B: one line
-        naming A and B, exit 0, and the values directory as it was."""
+        naming A and B, exit 0, no second stamp, and the note beside the
+        stamp's file, which is as it was."""
         assert queue_local(local)
         (first,) = queued(local.common)
         write(

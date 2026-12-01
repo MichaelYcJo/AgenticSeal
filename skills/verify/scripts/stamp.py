@@ -597,10 +597,10 @@ def text_lines(rows):
     Where the first row is the panel's title row, `("CLEARED", "")`, or a
     note's, `("CLEARED AGAIN", "")`, the first line is its word bold in
     `TITLE_RED` and a dim rule of `RULE_WIDTH` `─`, and the second is blank;
-    rows without it draw no title. Then one line per row: the label padded to `LABEL_WIDTH` and a
-    space, dim, and the value in the terminal's own foreground — a leading
-    `✓ ` with the `✓` green, a leading `· ` with the `·` dim. A `None` row
-    is a blank line; a `""` label is seven spaces and one, so its value
+    rows without it draw no title. Then one line per row: the label padded
+    to `LABEL_WIDTH` and a space, dim, and the value in the terminal's own
+    foreground — a leading `✓ ` with the `✓` green, a leading `· ` with the
+    `·` dim. A `None` row is a blank line; a `""` label is seven spaces and one, so its value
     stands under the value above it. The rows are drawn as given:
     `inspection_rows` owns the stamp's shape, `broad_gate.panel` the gate's
     report's, and a values file an older gate wrote draws its older rows in
@@ -1465,8 +1465,8 @@ def queue_for_written_inspection(path, now=None):
     `Branch` row; why a local root needs no history, and what the branch
     keeps quiet, is that section's. Where any of the first three counts a
     stamp, the line is `said_stamped`'s and no stamp is queued, whatever
-    the branch says; the branch is read for the note's label alone. Where the branch stands and
-    does not hold the audited commit, the refusal is recorded
+    the branch says; the branch is read for the note's label alone. Where
+    the branch stands and does not hold the audited commit, the refusal is recorded
     (`record_refusal`) and the one line returned is `NOT_ON_BRANCH`; a
     branch that is gone or unnamed, for a work item no stamp counts, says
     nothing. Raises whatever reading the
