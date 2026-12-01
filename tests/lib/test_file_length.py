@@ -523,6 +523,9 @@ class Test_read:
         assert found.grew == []
         assert found.notices == [(placed(tmp_path), length.NO_FORK)]
         assert len(found.refusals) == 4
+        # With no guide no file could have grown past one, so nothing is
+        # named as not read.
+        assert length.read(root, keyed(tmp_path, key()), None).notices == []
 
     def test_accepts_a_root_in_the_tree_named_by_its_path_from_the_top(self, tmp_path):
         """A12, the shared half: a root inside the repository is named by
