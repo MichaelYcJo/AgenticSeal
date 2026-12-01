@@ -514,7 +514,10 @@ def test_the_orchestrator_reads_a_recurs_line_as_a_signal_and_routes_nothing():
         "Where the signal is one mechanism whose edges each fix pass chased",
     )
     for fact in (
-        f"`{fields.RECURS}`",
+        # The sentence that gives the line its place among the signals; the
+        # citation below names the line too, so the key alone would pin
+        # nothing of this sentence.
+        f"A `{fields.RECURS}` line marks this signal for one unit",
         f"`{FIX_PASS}` *{CLASS_HEADING[3:]}*",
         f"`{REVIEW}` *{RECURS_LEAD[:-1]}*",
         "routes nothing on the line",
