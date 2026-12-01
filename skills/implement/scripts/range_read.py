@@ -7,18 +7,19 @@ records before it closes a phase or a fix pass, printed into one file.
 `<item>` is the work item's directory, `--from` the commit the range starts
 after, and `--out` the file the command writes, replacing what it held.
 
-The file opens with the line `RANGE_LINE`, both commits as full hashes. Then
-comes each path `git diff <from> <HEAD>` changes, in git's order, under a
-line naming it:
+The file opens with the line `RANGE_LINE`, both commits as full hashes, and
+the line `BOUND_LINE`, which names the bound below. Then comes each path
+`git diff <from> <HEAD>` changes, in git's order, under a line naming it:
 
 - a `.md` path, each hunk with every line of HEAD's file from the blank
   line, or the file's start, before the hunk's first changed line to the
-  blank line, or the file's end, after its last (`PROSE_HEAD`). git's
-  function context reaches a code unit and stops short of a prose
-  paragraph, and no `git diff` flag bounds a hunk at blank lines, so the
-  command reads the hunks `-U0` prints and HEAD's text and draws the
-  bound itself. Hunks whose paragraphs meet print as one, and each printed
-  hunk carries a header in git's form with no function line after it;
+  blank line, or the file's end, after its last, up to the bound
+  (`PROSE_HEAD`). git's function context reaches a code unit and stops
+  short of a prose paragraph, and no `git diff` flag stops a hunk at blank
+  lines, so the command reads the hunks `-U0` prints and HEAD's text and
+  draws the paragraph itself. Hunks whose spans meet print as one, and
+  each printed hunk carries a header in git's form with no function line
+  after it;
 - a keep file of the work item, `frame/keep-<N>.txt` or
   `frame/keep-<N>-paths.txt` under its directory (`lib/optin.py#KEEP`),
   each hunk as `git diff -U0` prints it, its header with no function line
@@ -28,25 +29,42 @@ line naming it:
   each of its lines is new. Another work item's keep file is another text
   path, and where the root is local no keep file is in the range;
 - every other text path as `git diff -W` prints it, each hunk widened on
-  either side to that same blank-line bound wherever `-W` stopped short of
-  it (`WHOLE_HEAD`). With no diff driver set, git takes a line that opens
-  with a letter, `_` or `$` as a unit's first line, so a hunk in a
-  docstring or a comment prints from the nearest such line and not from
-  its paragraph's start. A hunk `-W` printed to its paragraph prints as
-  git printed it; a widened one, or one joined to another, carries a header
-  in git's form with no function line after it;
+  either side to that same blank line wherever `-W` stopped short of it,
+  up to the bound (`WHOLE_HEAD`). With no diff driver set, git takes a
+  line that opens with a letter, `_` or `$` as a unit's first line, so a
+  hunk in a docstring or a comment prints from the nearest such line and
+  not from its paragraph's start. A hunk `-W` printed to its paragraph,
+  and that the bound did not cut, prints as git printed it; a widened one,
+  a cut one, or one joined to another, carries a header in git's form with
+  no function line after it;
 - a binary path, a deleted path and a path whose entry is a submodule's
   commit on either side of the range named and not printed (`BINARY`,
   `DELETED`, `SUBMODULE`). A submodule's entry holds a commit and no text,
   so the path's text is in the file nowhere, a file put in place of a
   submodule among them: the builder reads that file by hand.
 
+The bound is `BOUND` lines: a hunk's paragraph or unit prints no line
+above the line `BOUND` lines before the first of the hunk's own lines, or
+below the line `BOUND` lines after its last. A hunk's own lines are the
+lines of HEAD it adds or changes, and for a hunk that only deletes, the
+line its paragraph is drawn from (below). Every line a hunk adds, changes
+or deletes prints, however many there are, so a path the range adds prints
+whole. Hunks are joined once cut, where their spans meet. A printed hunk
+whose paragraph or unit, or that of a hunk joined into it, reaches past the
+bound carries `CUT` after its header's closing `@@`. The cut keeps a short
+paragraph or unit whole and needs no file a repository declares: a diff
+driver's pattern stands in git's configuration, which no commit carries,
+and a function-name pattern the plugin shipped would be a list of
+spellings for each language.
+
 Then come the work item's records that state the present, `RECORDS`, each
 whole as HEAD holds it under a line naming its path (`RECORD`), and one HEAD
-does not hold is named as absent (`ABSENT`). No line is cut or wrapped.
+does not hold is named as absent (`ABSENT`). No line is shortened or
+wrapped, and no record is cut at the bound.
 
 To standard output it prints the range, the file's path with the number of
-lines written (`WROTE`), each path it named and did not print
+lines written (`WROTE`), the bound with the number of printed hunks it cut
+(`CUT_COUNT`), each path it named and did not print
 (`NOT_PRINTED`, `ABSENT`), and each tracked path with an uncommitted change,
 which it names as not read (`NOT_READ`): the file holds HEAD's text, and
 the change on disk is in it nowhere.
@@ -57,15 +75,13 @@ the builder's reading of the file, and the next round's.
 Edge cases, stated here and held by no other text:
 
 - A line is read as git numbers it, ended by LF alone. A line is blank where
-  it holds nothing but spaces, tabs and a carriage return. A prose file
-  with no blank line, one long table for instance, prints whole from the
-  hunk to its edges: the cost is a longer file, never a missed line.
-- A hunk that only deletes is bounded from the line of HEAD before the
-  deletion, or from the file's first line where the deletion opens the
-  file. A path HEAD holds empty prints the hunks `-U0` gives, as git
-  prints them, which are the hunks `-W` gives too.
+  it holds nothing but spaces, tabs and a carriage return.
+- A hunk that only deletes is widened, and cut, from the line of HEAD
+  before the deletion, or from the file's first line where the deletion
+  opens the file. A path HEAD holds empty prints the hunks `-U0` gives, as
+  git prints them, which are the hunks `-W` gives too.
 - A `-U0` hunk that no `-W` hunk holds, where the two prints place a change
-  differently, is widened to its paragraph alone.
+  differently, is widened to its paragraph alone, up to the bound.
 - A rename is read as git reads one with `--no-renames`: the old path
   deleted and the new one added, which prints whole.
 - In local mode the records stand under the common git directory, which no
@@ -76,11 +92,12 @@ Edge cases, stated here and held by no other text:
   git does.
 - Each git command is built by `lib/gitcmd.py#argv`, a pathspec is read
   literally, each path is taken from `-z` output, and an external diff, a
-  textconv filter, colour, git's joining of nearby hunks and an `ignore`
-  setting for submodules are switched off, so neither a configuration nor
-  a `.gitmodules` entry can put text into what the command prints or
-  reads, or take a path out of it. It writes nothing but `--out`, reads no
-  transcript and reaches no network.
+  textconv filter, colour and an `ignore` setting for submodules are
+  switched off, and so is git's joining of nearby hunks in the `-U0`
+  prints and in the `-W` print. So neither a configuration nor a
+  `.gitmodules` entry can take a path out of what the command prints or
+  reads. It writes nothing but `--out`, reads no transcript and reaches no
+  network.
 
 Exit: 0 the file is written. 2 nothing is written: an argument is missing,
 the git that answers is older than `lib/gitcmd.py#OLDEST`, `<item>` is not
@@ -145,10 +162,25 @@ DIFF = ("diff", "--no-color", "--no-ext-diff", "--no-textconv", "--no-renames")
 # A hunk header as `git diff` prints it, the function line after it unread.
 HUNK = re.compile(r"@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
+# The number of lines a hunk's paragraph or unit prints on either side of the
+# hunk's own lines, at most. #1705 chose it from a count of the lines each
+# bound printed over two repositories' histories, and `BOUND_LINE` names it
+# in the file.
+BOUND = 40
+
 RANGE_LINE = "range: {start}..{head}"
-PROSE_HEAD = "==> {path}: each hunk with its paragraph at HEAD <=="
+BOUND_LINE = (
+    "bound: {bound} lines; no hunk prints a line of its paragraph or unit "
+    "further than {bound} lines from its own lines on either side"
+)
+# After the closing `@@` of a printed hunk the bound cut.
+CUT = " [cut at the bound]"
+PROSE_HEAD = "==> {path}: each hunk with its paragraph at HEAD, up to the bound <=="
 KEEP_HEAD = "==> {path}: keep file, each hunk at its own lines <=="
-WHOLE_HEAD = "==> {path}: git diff -W, each hunk widened to its paragraph at HEAD <=="
+WHOLE_HEAD = (
+    "==> {path}: each hunk with its unit, as git diff -W gives it, and its "
+    "paragraph at HEAD, up to the bound <=="
+)
 BINARY = "==> {path}: binary, not printed <=="
 SUBMODULE = "==> {path}: submodule, not printed <=="
 DELETED = "==> {path}: deleted, not printed <=="
@@ -159,6 +191,7 @@ ABSENT_ON_DISK = "==> {path}: not on disk, since the root is local <=="
 
 SUMMARY = "agentic range: {start}..{head}"
 WROTE = "wrote: {out}, {lines} lines"
+CUT_COUNT = "bound: {bound} lines, printed hunks cut at it: {cut}"
 NOT_PRINTED = "not printed: {path}, {why}"
 NOT_READ = "not read: {path} has an uncommitted change, which the file does not hold"
 
@@ -315,7 +348,7 @@ def _anchor(hunk):
     return max(start, 1), max(start, 1)
 
 
-def _bound(new, hunk):
+def _paragraph(new, hunk):
     """`(first, last)`: HUNK's lines of NEW, HEAD's lines of the path,
     widened to the blank line, or the file's edge, on either side."""
     first, last = _anchor(hunk)
@@ -327,35 +360,45 @@ def _bound(new, hunk):
 
 
 def _paragraphs(new, hunks, wide=()):
-    """The lines that print HUNKS, `_hunks`'s of `-U0`, against NEW, HEAD's
-    lines of the path: each hunk widened to the blank lines around it, and
-    to the hunk of WIDE, `_hunks`'s of `-W`, that holds it, hunks whose
-    spans meet joined, each joined hunk under a header in git's form. A
-    joined hunk that spans one hunk of WIDE exactly prints as git printed
-    that hunk."""
+    """`(lines, cut)`: the lines that print HUNKS, `_hunks`'s of `-U0`,
+    against NEW, HEAD's lines of the path, and how many printed hunks the
+    bound cut. Each hunk is widened to the blank lines around it, and to the
+    hunk of WIDE, `_hunks`'s of `-W`, that holds it, then cut at `BOUND`
+    lines from its own lines on either side; hunks whose cut spans meet are
+    joined, each joined hunk under a header in git's form. A joined hunk
+    that spans one hunk of WIDE exactly, and that the bound did not cut,
+    prints as git printed that hunk; one the bound cut carries `CUT` after
+    its header."""
     spans = []
     for hunk in hunks:
-        first, last = _bound(new, hunk)
-        at, _end = _anchor(hunk)
+        first, last = _paragraph(new, hunk)
+        at, end = _anchor(hunk)
         for _o, _oc, start, length, _b, _line in wide:
             if start <= at <= start + length - 1:
                 first, last = min(first, start), max(last, start + length - 1)
-        if spans and first <= spans[-1][1] + 1:
-            spans[-1][1] = max(spans[-1][1], last)
+        low, high = max(first, at - BOUND), min(last, end + BOUND)
+        if spans and low <= spans[-1][1] + 1:
+            spans[-1][1] = max(spans[-1][1], high)
             spans[-1][2].append(hunk)
+            spans[-1][3].append((first, last))
         else:
-            spans.append([first, last, [hunk]])
+            spans.append([low, high, [hunk], [(first, last)]])
     kept = {(hunk[2], hunk[2] + hunk[3] - 1): hunk for hunk in wide}
-    printed, moved = [], 0
-    for first, last, held in spans:
+    printed, moved, cuts = [], 0, 0
+    for first, last, held, widened in spans:
         grown = sum(length - old_count for _o, old_count, _s, length, *_ in held)
-        if (first, last) in kept:
+        cut = any(start < first or end > last for start, end in widened)
+        cuts += cut
+        if (first, last) in kept and not cut:
             _o, _oc, _s, _n, body, line = kept[(first, last)]
             printed += [line, *body]
             moved += grown
             continue
         size = last - first + 1
-        printed.append(f"@@ -{_at(first - moved, size - grown)} +{_at(first, size)} @@")
+        mark = CUT if cut else ""
+        printed.append(
+            f"@@ -{_at(first - moved, size - grown)} +{_at(first, size)} @@{mark}"
+        )
         at = first
         for _old, _old_count, start, length, body, *_ in held:
             upto = start - 1 if length else start
@@ -364,23 +407,29 @@ def _paragraphs(new, hunks, wide=()):
             at = start + length if length else start + 1
         printed += [" " + line for line in new[at - 1 : last]]
         moved += grown
-    return printed
+    return printed, cuts
 
 
 def _prose(root, start, head, path, unit=False):
-    """The lines that print PATH's hunks, each with its paragraph at HEAD,
-    and where UNIT holds, with the unit `git diff -W` gives it too."""
+    """`(lines, cut)`: the lines that print PATH's hunks, each with its
+    paragraph at HEAD, and where UNIT holds, with the unit `git diff -W`
+    gives it too, up to `BOUND`; and how many printed hunks the bound
+    cut."""
     printed = _lines(
         _git(root, *DIFF, "-U0", "--inter-hunk-context=0", start, head, "--", path)
     )
     new = _lines(_git(root, "cat-file", "blob", f"{head}:{path}"))
     if not new:
-        return printed
+        return printed, 0
     header, hunks = _hunks(printed)
-    if not unit:
-        return header + _paragraphs(new, hunks)
-    _header, units = _hunks(_lines(_git(root, *DIFF, "-W", start, head, "--", path)))
-    return header + _paragraphs(new, hunks, units)
+    units = ()
+    if unit:
+        whole = _lines(
+            _git(root, *DIFF, "-W", "--inter-hunk-context=0", start, head, "--", path)
+        )
+        units = _hunks(whole)[1]
+    lines, cut = _paragraphs(new, hunks, units)
+    return header + lines, cut
 
 
 def _keep(path, rel):
@@ -458,7 +507,11 @@ def _read(item, start, cwd):
     head = _commit(root, "HEAD")
     start = _commit(root, start)
     _ancestor(root, start, head)
-    lines, summary = [RANGE_LINE.format(start=start, head=head)], []
+    lines = [
+        RANGE_LINE.format(start=start, head=head),
+        BOUND_LINE.format(bound=BOUND),
+    ]
+    summary, cuts = [], 0
     binary = _binary(root, start, head)
     for path, status, gitlink in _changed(root, start, head):
         if status == "D":
@@ -472,19 +525,18 @@ def _read(item, start, cwd):
             summary.append(NOT_PRINTED.format(path=path, why="binary"))
         elif _keep(path, rel):
             lines += [KEEP_HEAD.format(path=path), *_own_lines(root, start, head, path)]
-        elif path.endswith(PROSE):
-            lines += [PROSE_HEAD.format(path=path), *_prose(root, start, head, path)]
         else:
-            lines += [
-                WHOLE_HEAD.format(path=path),
-                *_prose(root, start, head, path, unit=True),
-            ]
+            prose = path.endswith(PROSE)
+            printed, cut = _prose(root, start, head, path, unit=not prose)
+            lines += [(PROSE_HEAD if prose else WHOLE_HEAD).format(path=path), *printed]
+            cuts += cut
     records, absent = _records(root, head, full, rel)
     lines += records
     summary += [NOT_PRINTED.format(path=path, why="absent") for path in absent]
     summary += [NOT_READ.format(path=path) for path in _uncommitted(root)]
     return "".join(line + "\n" for line in lines), [
         SUMMARY.format(start=start, head=head),
+        CUT_COUNT.format(bound=BOUND, cut=cuts),
         *summary,
     ]
 
@@ -492,9 +544,10 @@ def _read(item, start, cwd):
 def main(argv=None):
     parser = argparse.ArgumentParser(
         prog="agentic range",
-        description="Print into one file every hunk of a range with the "
-        "paragraph or unit around it, then the work item's records that "
-        "state the present, whole.",
+        description="Print into one file every hunk of a range with its "
+        f"paragraph and its unit, up to {BOUND} lines on either side of the "
+        "hunk's own lines, then the work item's records that state the "
+        "present, whole.",
     )
     parser.add_argument("item", help="the work item's directory")
     parser.add_argument(

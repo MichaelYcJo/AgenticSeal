@@ -193,16 +193,18 @@ ROUND_TEMPLATE = "templates/records/sdd-round.md"
 # number, the verdict, the paths of its finding's and its close's
 # `location:`, its `regression:` reference and its `reopens:` reference,
 # each with that line's number, where it has one, the line of its heading,
-# and the paths of its finding's `location:` alone. `paths` is where the
+# the paths of its finding's `location:` alone, and its `recurs:` reference
+# with that line's number, where it has one. `paths` is where the
 # defect shows and where the fix went, which the pull-request check reads;
 # `located` is where the defect shows, which a count of findings by place
 # reads (`.github/scripts/finding_counts.py`), and which the records arm
 # reads for whether the inspector is a last `fixed`'s reader
-# (`located_in_records`).
+# (`located_in_records`). `recurs` names an earlier finding and no close,
+# which `channel` reads.
 Finding = collections.namedtuple(
     "Finding",
     "line heading number verdict paths regression regression_line reopens "
-    "reopens_line heading_line located",
+    "reopens_line heading_line located recurs recurs_line",
 )
 # One record as `channel` reads it: its path and number, its findings, the
 # numbers of every `### <n>. ` heading it holds, its `confirms:` references,
@@ -853,6 +855,7 @@ def finding_of(rel, heading, number, first, blocks):
     else:
         kind, line = (OPEN, None), first + 1
     regression, reopens = said.get(FIELDS.REGRESSION), said.get(FIELDS.REOPENS)
+    recurs = said.get(FIELDS.RECURS)
     return (
         Finding(
             line,
@@ -866,6 +869,8 @@ def finding_of(rel, heading, number, first, blocks):
             reopens.line if reopens else None,
             first + 1,
             located,
+            reference(recurs.match) if recurs else None,
+            recurs.line if recurs else None,
         ),
         [],
     )
@@ -898,11 +903,13 @@ def channel(rounds, read_at_head=lambda finding: False):
     item's records in number order.
 
     Every reference a record writes — a `confirms:` line, a `reopens:` line,
-    a `regression:` line — names an earlier record of the item and, where it
-    names a finding, one that record holds; the first record writes none.
-    Every finding of a record at `fixed <commit>` or `rejected` is named by
-    the next record's `confirms:`, `reopens:` or `regression:` lines, or
-    refused at its own heading. A `rejected` finding of the last record, and
+    a `regression:` line, a `recurs:` line — names an earlier record of the
+    item and, where it names a finding, one that record holds; the first
+    record writes none. Every finding of a record at `fixed <commit>` or
+    `rejected` is named by the next record's `confirms:`, `reopens:` or
+    `regression:` lines, or refused at its own heading: a `recurs:` line
+    says where a new defect stands, and names no close. A `rejected` finding
+    of the last record, and
     a `fixed` one `read_at_head` does not pass, is refused as owing a
     verifying round, since nothing after it read the fix or the rejection.
     `records` passes it a `fixed` finding whose own `location:` names a
@@ -912,19 +919,20 @@ def channel(rounds, read_at_head=lambda finding: False):
     problems = []
     by_number = {r.number: r for r in rounds}
     for k, here in enumerate(rounds):
-        references = sorted(
+        answers = (
             [*here.confirms]
             + [(f.regression_line, f.regression) for f in here.findings if f.regression]
-            + [(f.reopens_line, f.reopens) for f in here.findings if f.reopens],
+            + [(f.reopens_line, f.reopens) for f in here.findings if f.reopens]
         )
-        for line, (n, m) in references:
+        recurs = [(f.recurs_line, f.recurs) for f in here.findings if f.recurs]
+        for line, (n, m) in sorted(answers + recurs):
             said = f"round-{n}" + (f"#{m}" if m else "")
             if k == 0:
                 why = (
                     f"names `{said}` in the first record: there is no earlier "
                     f"round to name, so it holds no `{FIELDS.CONFIRMS}`, "
-                    f"`{FIELDS.REOPENS}` or `{FIELDS.REGRESSION}` line, and what "
-                    "it confirms is prose"
+                    f"`{FIELDS.REOPENS}`, `{FIELDS.REGRESSION}` or "
+                    f"`{FIELDS.RECURS}` line, and what it confirms is prose"
                 )
             elif n >= here.number or n not in by_number:
                 why = (
@@ -938,7 +946,7 @@ def channel(rounds, read_at_head=lambda finding: False):
         if k == 0:
             continue
         before = rounds[k - 1]
-        named = {(n, m) for _line, (n, m) in references if m is not None}
+        named = {(n, m) for _line, (n, m) in answers if m is not None}
         for f in before.findings:
             owed = f.verdict[0] in (FIXED, REJECTED)
             if owed and (before.number, f.number) not in named:
