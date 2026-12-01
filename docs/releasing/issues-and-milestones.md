@@ -36,8 +36,10 @@ stops a release on the count while the description could still say what
 the release is about, and it says nothing of a release that grows too far
 under it. The description shows the judgment. Once it can no longer name
 the one purpose its issues share, or the grounds for their order, the
-release carries more than a reader can follow. An issue that does not have to be in effect before the next work
-item starts then moves to a later goal's milestone. The judgment weighs work items rather than ticket numbers.
+release carries more than a reader can follow. An issue that does not
+have to be in effect before the next work item starts then moves to a
+later goal's milestone. The judgment weighs work items rather than
+ticket numbers.
 One branch's leftovers arrive as several ticket numbers that a reader
 takes for several releases' worth of work, so a ticket set that will be
 one branch is judged as one item.
@@ -45,7 +47,7 @@ one branch is judged as one item.
 **What the criterion does not change.** It decides a release's size and nothing
 else. A goal milestone is still a pool and not a release, `backlog:` below
 is still the unscheduled pool, nothing schedules from either, and no
-script reads a milestone.
+script reads either.
 
 `backlog:` is the unscheduled pool, and an issue leaves it in one act: the milestone
 changes. **A goal milestone's description states the goal and the grounds
@@ -212,18 +214,19 @@ Three things about it are worth knowing before anyone tidies it.
 - **It never closes anything.** An issue closed at the release-branch merge
   is closed for something nobody has received; the close stays on `main`.
 - **`merged: next` comes off an issue when the release closes it**,
-taken off by the close-issues workflow as `size: now` is, so the label
-names only what is in and not yet shipped. The `merged: X.Y.Z` labels
-of the releases before #1671 stay where they are: deleting one deletes
-it from every issue that ever carried it, which falsifies the record
-it was created to leave.
-- **A label is a cache and the commits are the truth.** The release check, `.github/scripts/release_completeness_check.py`,
-recomputes what the release carries from the branch itself and never
-asks the labels, so a label write that failed cannot block a release. It does
-  compare the two and says which way they disagree: a `merged: next` on an issue the release does not carry **fails**,
-because that is a hand-edit, a squash subject that lost its `(#N)`, or
-a label the last release's close did not take off, and one command
-repairs each, while a
+  taken off by the close-issues workflow as `size: now` is, so the label
+  names only what is in and not yet shipped. The `merged: X.Y.Z` labels
+  of the releases before #1671 stay where they are: deleting one deletes
+  it from every issue that ever carried it, which falsifies the record
+  it was created to leave.
+- **A label is a cache and the commits are the truth.** The release
+  check, `.github/scripts/release_completeness_check.py`, recomputes what
+  the release carries from the branch itself and never asks the labels,
+  so a label write that failed cannot block a release. It does compare
+  the two and says which way they disagree: a `merged: next` on an issue
+  the release does not carry **fails**, because that is a hand-edit, a
+  squash subject that lost its `(#N)`, or a label the last release's
+  close did not take off, and one command repairs each, while a
   missing label only **reports**, because a release must not be held for a
   failure of the signal rather than of its contents.
 
@@ -233,8 +236,10 @@ check: tests/github/test_label_merged_on_release_branch.py
 
 **A closing keyword claims the one number after it.**
 `Closes #153 and #150` claims #153. The second number carries no keyword of
-its own, so nothing reads it as a claim: not GitHub, and not the script
-above, whose own comment says `Closes #1, #2` is not read as two either.
+its own, so nothing reads it as a claim: not GitHub, and not
+`lib/closing.py`, the reader the closer, the label workflow and the release
+check share, whose own comment says `Closes #1, #2` is not read as two
+either.
 
 **Write the keyword in front of every number**: `closes #153 and closes #150`.
 
@@ -311,12 +316,12 @@ bad    Round cap improvements
 ```
 
 **An issue takes the prefix the pull request that closes it will take, by the same
-table, and `chore:` is never its default.** A title read in the tracker, the milestone
-and the release note says what kind of change is coming, and a `chore:` on a change to
-what a party does makes a design change read as housekeeping. Who retitles an issue whose pull request takes another prefix is
-`skills/commit-pr-convention/SKILL.md` *Commit messages*, and no
-milestone moves for it, since a release takes its number when it is
-cut.
+table, and `chore:` is never its default.** A title read in the tracker, the
+milestone and the release note says what kind of change is coming, and a `chore:` on
+a change to what a party does makes a design change read as housekeeping. Who
+retitles an issue whose pull request takes another prefix is
+`skills/commit-pr-convention/SKILL.md` *Commit messages*, and no milestone moves for
+it, since a release takes its number when it is cut.
 
 ## Reconstructing a missing milestone
 

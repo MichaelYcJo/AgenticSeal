@@ -73,28 +73,28 @@ hand fires the publish workflow too.
   writes fragments, never a shared file*, each read at the newest commit of
   the range that holds it, so a work item a settle removed before the tag
   still has its entry. It goes red on a tag whose range added no fragment the previous tag
-does not already hold, which is the release shipping unexplained,
-unless the range carries settles alone. A range carries settles alone
-where every commit in it other than a merge removes whole a work item
-directory that stood at its parent, which `chain_check.py#settled`
-reads as `docs/checks/the-fold.md` *The fold, and what tells it from a
-deletion* states. A settle writes no fragment (`skills/settle/SKILL.md`
-*A settle is not a work item*), so such a release's note carries the
-body of the release pull request whose merge commit is the tagged
-commit where any other note carries the fragments, and the job goes
-red where that body cannot be read or is empty. The run that publishes
-it created the release, so the mark runs on it as on any other. The note opens with a header, one HTML paragraph
+  does not already hold, which is the release shipping unexplained,
+  unless the range carries settles alone. A range carries settles alone
+  where every commit in it other than a merge removes whole a work item
+  directory that stood at its parent, which `chain_check.py#settled`
+  reads as `docs/checks/the-fold.md` *The fold, and what tells it from a
+  deletion* states. A settle writes no fragment (`skills/settle/SKILL.md`
+  *A settle is not a work item*), so such a release's note carries the
+  body of the release pull request whose merge commit is the tagged
+  commit where any other note carries the fragments, and the job goes
+  red where that body cannot be read or is empty. The run that publishes
+  it created the release, so the mark runs on it as on any other. The note opens with a header, one HTML paragraph
   holding the release's counts as text, one per line: the pull requests
   merged, the issues they closed, and the outside contributors where there
   are any. The paragraph's opening and closing tags keep the mark from
   matching a longer line of counts, so the mark finds only the whole header.
   The release's theme follows it, the first sentence of the body of
-the release pull request whose merge commit the tag names. For a note
-of fragments, a body that cannot be read leaves the note without one
-and never fails the job; a note of settles alone, whose changes are
-that body, carries none. A summary read from the pull requests whose squash commits the
-tag's range holds, each named by the `(#N)` its subject ends with,
-follows: one fold per conventional-commit type, its
+  the release pull request whose merge commit the tag names. For a note
+  of fragments, a body that cannot be read leaves the note without one
+  and never fails the job; a note of settles alone, whose changes are
+  that body, carries none. A summary read from the pull requests whose squash commits the
+  tag's range holds, each named by the `(#N)` its subject ends with,
+  follows: one fold per conventional-commit type, its
   summary the type's name and the number of pull requests under it, and in
   it one line per pull request with the issues it closed, a
   `### 🙌 Thanks to` line for every author other than the repository owner
@@ -326,11 +326,11 @@ it. The settings are outside the tree:
 them.
 
 - **`release/next` is cut from `main` once, and never again.** The
-release pull request merges its tip into `main`, so after the merge
-`main` holds everything `release/next` held, and the next release's
-range, read from their merge base, holds only what squashed in after.
-Nothing has to be brought back, because nothing reaches `main` but the
-release pull request.
+  release pull request merges its tip into `main`, so after the merge
+  `main` holds everything `release/next` held, and the next release's
+  range, read from their merge base, holds only what squashed in after.
+  Nothing has to be brought back, because nothing reaches `main` but the
+  release pull request.
 - **Feature branches are cut from the release branch** and squash back into
   it. One squashed commit per branch, so the release branch reads as the
   changelog it is about to become.
@@ -348,16 +348,16 @@ release pull request.
   verdict readable on a branch nobody merged, which is the only place the
   reason it was not merged is written down.
 - **`release/next` merges into `main` as a merge commit**, carrying no
-commit of its own, because the version moved in the last pull request
-into it. The publish workflow then tags the merge commit. It is also the moment every issue this release closes gets closed, by a workflow
+  commit of its own, because the version moved in the last pull request
+  into it. The publish workflow then tags the merge commit. It is also the moment every issue this release closes gets closed, by a workflow
   rather than by anybody's hand; the paragraphs below say how, and what a
   feature pull request writes so it has something to read.
 - Feature pull requests write their entry to
-`agentory/threads/<work-item-id>/changelog.md` and leave `plugin.json`
-alone. The hygiene workflow asks for the moved version only when the
-base is `main`, where it holds a release whose last pull request did
-not move it, and one that moved it to a number its subjects do not
-read.
+  `agentory/threads/<work-item-id>/changelog.md` and leave `plugin.json`
+  alone. The hygiene workflow asks for the moved version only when the
+  base is `main`, where it holds a release whose last pull request did
+  not move it, and one that moved it to a number its subjects do not
+  read.
 
 **The changelog entries arrive as fragments, and the release note is built
 from them at the tag.** Which file a change writes, and why, is

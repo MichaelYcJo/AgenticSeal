@@ -61,7 +61,7 @@ RULES = {
         (
             # The table row a person matches against the direction of a
             # merge, and the merge method it gives.
-            "| a feature branch | `release/vX.Y.Z` | **squash** | *Squash and merge* |",
+            "| a feature branch | `release/next` | **squash** | *Squash and merge* |",
         ),
     ),
     # The home and the section `LINKED` resolves; the rule's words are the
