@@ -141,18 +141,21 @@ def finding(
     reopens=None,
     evidence="read `f.txt:1`",
     kind=None,
+    recurs=None,
 ):
     """One `### ` section of `## Findings`, in `templates/records/sdd-round.md`'s
     shape: its finding block, with a `kind:` line reading `kind` second
     where it is given, an `evidence:` line reading `evidence` or none where
-    that is None, why it matters, the fix's fence, and a close block reading
-    `verdict`, or none where `verdict` is `open`."""
+    that is None, a `recurs:` line reading `recurs` last where it is given,
+    why it matters, the fix's fence, and a close block reading `verdict`, or
+    none where `verdict` is `open`."""
     fields = [f"severity: {severity}"]
     fields += [f"kind: {kind}"] if kind else []
     fields += [f"location: {location}"]
     fields += [f"evidence: {evidence}"] if evidence is not None else []
     fields += [f"regression: {regression}"] if regression else []
     fields += [f"reopens: {reopens}"] if reopens else []
+    fields += [f"recurs: {recurs}"] if recurs else []
     return (
         f"### {n}. {title}\n\n" + block(*fields) + "\nWhy it matters.\n\n"
         "```python\nx = 1\n```\n" + ("" if verdict == "open" else "\n" + close(verdict))
@@ -841,15 +844,22 @@ class Test_record_findings:
     def test_accepts_each_finding_by_its_blocks(self):
         """A finding's `### ` heading names it and its number; its finding
         block's `location:` names its paths and its `regression:`, where it
-        stands, the earlier finding; its close block's `verdict:` decides it,
-        a close block's `location:` adds the path a fix went to, and a
-        finding with no close block is open. A severity, an answer and a
-        confirmation decide nothing."""
+        stands, the earlier finding, and so does its `recurs:` (#1724), and a
+        finding with neither line names none; its close block's `verdict:`
+        decides it, a close block's `location:` adds the path a fix went to,
+        and a finding with no close block is open. A severity, an answer and
+        a confirmation decide nothing."""
         text = record(
             "abc1234",
             [
                 finding(1, "open"),
-                finding(2, "fixed abc1234", severity="should", regression="round-1#4"),
+                finding(
+                    2,
+                    "fixed abc1234",
+                    severity="should",
+                    regression="round-1#4",
+                    recurs="round-1#3",
+                ),
                 finding(
                     3,
                     "deferred #12",
@@ -903,6 +913,12 @@ class Test_record_findings:
             ),
         ]
         assert found[1].regression_line == line_at(text, "regression: round-1#4")
+        assert [(f.recurs, f.recurs_line) for f in found] == [
+            (None, None),
+            ((1, 3), line_at(text, "recurs: round-1#3")),
+            (None, None),
+            (None, None),
+        ]
         assert chain.record_findings(record("abc1234"), "r.md") == ([], [])
 
     def test_located_holds_the_finding_blocks_paths_alone(self):
@@ -1488,7 +1504,8 @@ class Test_channel:
         said = [why for _rel, _line, why in problems]
         assert all("the first record" in why for why in said[:2]), said
         assert all(
-            "so it holds no `confirms:`, `reopens:` or `regression:` line" in why
+            "so it holds no `confirms:`, `reopens:`, `regression:` or `recurs:` line"
+            in why
             for why in said[:2]
         ), said
         assert "`round-3#1`" in said[2] and "not an earlier record" in said[2]
@@ -1497,6 +1514,86 @@ class Test_channel:
         assert "`round-1#7`" in said[5] and "holds no finding 7" in said[5]
         quiet = rounds_of(record("abc1234"))[0]
         assert chain.channel(quiet) == []
+
+    @pytest.mark.rule("round-record-read-by-label")
+    def test_refuses_a_recurs_line_naming_no_earlier_record_or_finding(self):
+        """#1724, S3: a `recurs:` line is a reference, so one in the first
+        record, one naming a round that is no earlier record of the work item
+        or the record itself, and one naming a finding the named record does
+        not hold are each refused at the line. The refusal in the first
+        record names `recurs:` among the lines a first record holds none of.
+        Seen red with the `recurs:` references left out of the references
+        `channel` checks, where it refused no line."""
+        one = record("abc1234", [finding(1, "deferred #9", recurs="round-1#1")])
+        two = record(
+            "abc1234",
+            [
+                finding(1, "deferred #9", recurs="round-3#1"),
+                finding(2, "deferred #9", recurs="round-2#1"),
+                finding(3, "deferred #9", recurs="round-1#7"),
+                finding(4, "deferred #9", recurs="round-1#1"),
+            ],
+            n=2,
+        )
+        rounds, errors = rounds_of(one, two)
+        assert errors == []
+        problems = chain.channel(rounds)
+        assert [(rel, line) for rel, line, _why in problems] == [
+            ("round-1.md", line_at(one, "recurs: round-1#1")),
+            ("round-2.md", line_at(two, "recurs: round-3#1")),
+            ("round-2.md", line_at(two, "recurs: round-2#1")),
+            ("round-2.md", line_at(two, "recurs: round-1#7")),
+        ], problems
+        said = [why for _rel, _line, why in problems]
+        assert "the first record" in said[0], said
+        assert (
+            "so it holds no `confirms:`, `reopens:`, `regression:` or `recurs:` line"
+            in said[0]
+        ), said
+        assert "`round-3#1`" in said[1] and "not an earlier record" in said[1]
+        assert "`round-2#1`" in said[2] and "not an earlier record" in said[2]
+        assert "`round-1#7`" in said[3] and "holds no finding 7" in said[3]
+
+    @pytest.mark.rule("round-record-read-by-label")
+    def test_a_recurs_line_names_no_close(self):
+        """#1724, S2 and H1: a `recurs:` line says where a new defect stands
+        and not whether an earlier close holds, so a `fixed` and a `rejected`
+        finding the next record names on a `recurs:` line alone are each
+        refused at their heading as named on no `confirms:`, `reopens:` or
+        `regression:` line, while one the same record also names on a
+        `regression:` line is answered. Shown red with the `recurs:`
+        references joined to the lines that answer a close, where `channel`
+        refused neither heading."""
+        one = record(
+            "abc1234",
+            [
+                finding(1, "fixed abc1234"),
+                finding(2, "rejected", title="the second"),
+                finding(3, "fixed abc1234", title="the third"),
+            ],
+        )
+        two = record(
+            "abc1234",
+            [
+                finding(1, "deferred #9", recurs="round-1#1"),
+                finding(2, "deferred #9", recurs="round-1#2"),
+                finding(3, "deferred #9", regression="round-1#3", recurs="round-1#3"),
+            ],
+            n=2,
+        )
+        rounds, errors = rounds_of(one, two)
+        assert errors == []
+        problems = chain.channel(rounds)
+        assert [(rel, line) for rel, line, _why in problems] == [
+            ("round-1.md", line_at(one, "### 1. the parser drops a row")),
+            ("round-1.md", line_at(one, "### 2. the second")),
+        ], problems
+        said = [why for _rel, _line, why in problems]
+        assert "`round-1#1`" in said[0] and "`round-1#2`" in said[1], said
+        for why in said:
+            assert "round-2.md" in why and "names it on no" in why, why
+            assert "`confirms:`, `reopens:` or `regression:` line" in why, why
+            assert "`recurs:`" not in why, why
 
     @pytest.mark.rule("run-ends-with-verifying-round")
     def test_refuses_the_last_records_fixed_or_rejected_finding(self):
@@ -4446,6 +4543,64 @@ class Test_main:
         assert code == 0, out
         assert "kind:" not in out, out
 
+    def test_accepts_four_rounds_whose_findings_return_to_one_unit(
+        self, branch, ready, capsys
+    ):
+        """#1724, S1: four round records shaped as #1724's table, each round
+        finding a defect in the one unit at `f.txt`: round 1's finding,
+        round 2's naming it on a `regression:` and a `recurs:` line, round
+        3's naming round 2's on both, and round 4's naming round 3's on a
+        `recurs:` line alone, with round 4 confirming round 3's close. On a
+        ready pull request, every reader real, the check reads each block
+        and refuses nothing for a `recurs:` line. Seen red against the
+        reader before #1724, where the check refused each `recurs:` line as
+        no field of a finding block and exited 1."""
+        root, code_sha = branch
+        fixes = []
+        for n in range(1, 4):
+            write(root, "f.txt", f"the fix of round {n}\n")
+            fixes.append(commit(root, f"the fix of round {n}")[:8])
+        texts = [
+            record(code_sha, [finding(1, f"fixed {fixes[0]}")]),
+            record(
+                fixes[0],
+                [
+                    finding(
+                        1,
+                        f"fixed {fixes[1]}",
+                        regression="round-1#1",
+                        recurs="round-1#1",
+                    )
+                ],
+                n=2,
+            ),
+            record(
+                fixes[1],
+                [
+                    finding(
+                        1,
+                        f"fixed {fixes[2]}",
+                        regression="round-2#1",
+                        recurs="round-2#1",
+                    )
+                ],
+                n=3,
+            ),
+            record(
+                fixes[2],
+                [finding(1, "deferred #9", recurs="round-3#1")],
+                confirmations=confirm("round-3#1"),
+                n=4,
+            ),
+        ]
+        for n, text in enumerate(texts, 1):
+            write(root, f"{ROUNDS}/round-{n}.md", text)
+        commit(root, "four rounds, each finding the unit again")
+        inspect(root)
+        code, out = check(root, capsys)
+        assert code == 0, out
+        assert "recurs" not in out, out
+
     @pytest.mark.parametrize("world", ["branch", "bodied"])
     def test_asks_git_each_read_once_in_a_run(
         self, request, tmp_path, capsys, monkeypatch, world
@@ -5383,7 +5538,8 @@ def test_the_template_is_the_record_the_check_reads():
     """S1 (T29, T38): `templates/records/sdd-round.md` is a record the check
     reads: one round block and no table above the findings; one finding
     whose block locates it at one coordinate, rests on one `evidence:` line
-    and names the regression `round-1#1`, with its close block after the fix
+    and names the regression `round-1#1`, and the earlier finding in its
+    unit on a `recurs:` line (#1724, H1), with its close block after the fix
     fence, `fixed` at a commit the fix pass names; a close written inside
     the fix block not read as one; `## Confirmations` holding one example
     block; no `reopens:` line and no
@@ -5392,9 +5548,9 @@ def test_the_template_is_the_record_the_check_reads():
     text = TEMPLATE.read_text(encoding="utf-8")
     read, errors = chain.round_of(text, "t", 1)
     assert errors == []
-    assert [(f.verdict, f.paths, f.regression, f.reopens) for f in read.findings] == [
-        ((chain.FIXED, "1a2b3c4"), ["path"], (1, 1), None)
-    ]
+    assert [
+        (f.verdict, f.paths, f.regression, f.reopens, f.recurs) for f in read.findings
+    ] == [((chain.FIXED, "1a2b3c4"), ["path"], (1, 1), None, (1, 1))]
     assert text.count("\nevidence: ") == 1
     assert "\nreopens: " not in text and "\noriginal: " not in text
     skill = (ROOT / "skills" / "code-review" / "SKILL.md").read_text("utf-8")
