@@ -169,7 +169,12 @@ return.
    yours too, in place of a verifying round. Run
    `python3 skills/code-review/scripts/chain_check.py --baseline <base>
    --root <root> --inspecting` and take each finding it names in the words of
-   `skills/code-review/scripts/chain_check.py#CONFIRMATION_OWED`. Read
+   `skills/code-review/scripts/chain_check.py#CONFIRMATION_OWED`, and each
+   finding of the last record that a `confirms:` line of the newest verdict
+   block already in `inspection.md` names. The check reads that block, an
+   earlier run's, and names no finding it confirms, while the block you
+   append is the one it reads next, so a close it confirmed is yours to
+   read again. Read
    each such close as a verifying round reads one, by
    `skills/code-review/SKILL.md` *Earlier rounds*: its `answer:` is a
    claim against the fix's diff, owing each list

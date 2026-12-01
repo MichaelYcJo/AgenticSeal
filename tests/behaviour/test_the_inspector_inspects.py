@@ -426,7 +426,8 @@ class TestDefinition:
         """#1725, A18 and H9 of its work item's design: where the commits
         after the last round record are small by count, the inspector reads
         each `fixed` close the check names in the words of
-        `CONFIRMATION_OWED` as a verifying round reads one, re-runs the
+        `CONFIRMATION_OWED`, and each one of the last record that an earlier
+        verdict block confirmed, as a verifying round reads one, re-runs the
         cases it names against the code before the fix, and reads the two
         judged clauses of the test of a small change against the fix's
         diff, each a row of `## Claims re-run`. A close that holds with
@@ -444,6 +445,11 @@ class TestDefinition:
             "`python3 skills/code-review/scripts/chain_check.py --baseline "
             "<base> --root <root> --inspecting`",
             "`skills/code-review/scripts/chain_check.py#CONFIRMATION_OWED`",
+            # The findings an earlier block confirmed, which the check's run
+            # under `--inspecting` does not name, and only those of the last
+            # record, since a line naming another is refused.
+            "each finding of the last record that a `confirms:` line of the "
+            "newest verdict block already in `inspection.md` names",
             # How a close is read, and the class the fix owes.
             "`skills/code-review/SKILL.md` *Earlier rounds*",
             "`skills/implement/fix-pass.md` *A fix covers the class, not the "
