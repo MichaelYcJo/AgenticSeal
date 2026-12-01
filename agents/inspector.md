@@ -143,7 +143,8 @@ return.
    row and what the diff changed.
    A finding of the last record that reads `fixed <commit>`, where the row
    *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not
-   licence to skip a party* gives its fix to you, was read by no round: it
+   licence to skip a party* gives its fix to you because the fix touched
+   the work item's records alone, was read by no round: it
    is the fix pass's claim with you as its reader, so read it the way a
    verifying round reads a fix. Read the record at HEAD against what the
    finding asked. Where the finding's `location:` names a path outside
@@ -164,12 +165,35 @@ return.
    what the finding asked, and a sentence HEAD
    contradicts, are each a disagreement like any other, and a `withheld`
    reason naming its coordinate.
+   A pass whose commits after the last record are small by count is
+   yours too, in place of a verifying round. Run
+   `python3 skills/code-review/scripts/chain_check.py --baseline <base>
+   --root <root> --inspecting` and take each finding it names in the words of
+   `skills/code-review/scripts/chain_check.py#CONFIRMATION_OWED`. Read
+   each such close as a verifying round reads one, by
+   `skills/code-review/SKILL.md` *Earlier rounds*: its `answer:` is a
+   claim against the fix's diff, owing each list
+   `skills/implement/fix-pass.md` *A fix covers the class, not the
+   coordinate* names. Re-run each case the close names against the code
+   before the fix, as step 3 re-runs a `seen red`, and read the two judged
+   clauses of `skills/implement/orchestration.md` *A small change* against
+   the fix's diff. Each of these is a row of `## Claims re-run`. Where the
+   close holds and both clauses hold, the verdict block names the finding
+   on a `confirms: round-<N>#<n>` line. Where the close does not hold, the
+   block names it on no line, and its `Verdict:` reads `withheld` with a
+   reason naming the finding as `round-<N>#<n>` and what does not hold;
+   where a judged clause fails, the reason says a verifying round reads
+   the pass. A commit after the last record that touches a path outside
+   `agentory/threads/<item>/` and that no finding names is a fix no round
+   read: read it against the issue, the frame and the two judged clauses,
+   and give a `withheld` reason naming the commit where it does not hold.
 5. **Write `inspection.md`** from `templates/records/sdd-inspection.md`, every row of
    its tables filled for this run, and append one verdict block below every
    block an earlier run left, each line spelt as `lib/fields.py`
    reads it: `target:` naming the audited commit as `<sha> against <base>`,
-   and one `Verdict:` line, exactly one of `Verdict: cleared`,
-   `Verdict: withheld reason: <reason>` or
+   a `confirms:` line for each close step 4 confirmed, after the
+   `original:` line where one stands, and one `Verdict:` line, exactly one
+   of `Verdict: cleared`, `Verdict: withheld reason: <reason>` or
    `Verdict: undecided question: <question>`. Every `Verdict:` this file
    names, steps 1 and 2's among them, stands in that block. Edit no earlier
    block, keep an `Answered <date> by <who>:` line standing below the block

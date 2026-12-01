@@ -5681,7 +5681,7 @@ class Test_records:
     `VERIFYING_ROUND` and the `confirms:` line as no field of a verdict
     block."""
 
-    def test_passes_a_small_pass_the_inspection_confirms(self, branch, ready):
+    def test_accepts_a_small_pass_the_inspection_confirms(self, branch, ready):
         """A11: a `fixed` finding located outside the records, a tail that
         changes one counted file in two lines with a case under `tests/`,
         and a newest verdict block reading `cleared` at HEAD that names the

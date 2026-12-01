@@ -15,7 +15,7 @@ nothing can mutation-test.
 """
 
 import pytest
-from conftest import flat, read
+from conftest import flat, read, section
 
 # No TARGET: its cases hold the config door across the config skill, the bootstrap, the config template and the READMEs.
 
@@ -44,7 +44,48 @@ ROWS = (
     # The file lengths a repository states, read by the pull request's check
     # and by `agentic gate` through it (#1727).
     "File length",
+    # The bound and the tests of a small change, read by the pull request's
+    # check for the commits after the last round record (#1704, #1725).
+    "Small change",
 )
+
+
+def test_the_small_change_key_has_one_home_and_every_string_rule_names_it():
+    """#1704 and #1725, A7 of their work item's design: the template's
+    *Small change* section states the key, its two members with their JSON
+    types and defaults, an empty `tests` naming no test, what a member of
+    another name and a key that will not read do, and that an earlier
+    release's workflow refuses the inspector's `confirms:` line. Every other
+    paragraph of the file that names `File length` as the value that is not
+    a string names this key beside it. Shown red at the tree before the
+    section was written. Whether the section reads as H2 states it is the
+    proofer's to read."""
+    text = read(*TEMPLATE)
+    body = " ".join(section(text, "## Small change").split())
+    for fact in (
+        # The member a repository sets the bound by, and the tests' globs.
+        "| `lines` | a JSON whole number of 1 or more",
+        "| `tests` | a JSON array of strings",
+        # The glob magic git reads each under.
+        "`glob` magic",
+        # An empty array, and a member of another name.
+        "an empty array names no file a test",
+        "decides nothing",
+        # A key that will not read gives no count.
+        "will not read",
+        # The workflow's version line, and the earlier release's refusal.
+        "`.github/workflows/hygiene.yml`",
+        "`confirms:`",
+    ):
+        assert fact in body, f"*Small change* no longer states {fact!r}"
+    stringy = [
+        " ".join(p.split())
+        for p in text.split("\n\n")
+        if "`File length`" in p and "string" in p and not p.startswith("```")
+    ]
+    assert stringy, "no paragraph of the template names `File length` as no string"
+    for paragraph in stringy:
+        assert "`Small change`" in paragraph, paragraph
 
 
 @pytest.mark.parametrize("row", ROWS)

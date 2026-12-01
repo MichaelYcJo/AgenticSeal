@@ -307,15 +307,19 @@ class Test_read:
 
 
 class Test_said:
-    def test_accepts_the_count_and_the_bound_or_why_there_is_none(self):
+    def test_accepts_the_count_and_the_bound(self):
         """H8: the sentence the check gives a refusal holds the count and
-        `lines`, or why there is no count."""
+        `lines`, the noun agreeing with the count of files."""
         counted = small.Reading(["src/a.py", "src/b.py"], 9, False, [], None, 50)
         assert small.said(counted) == small.COUNTED.format(
             files=2, noun="files", lines=9, bound=50
         )
         one = small.Reading(["src/a.py"], 60, False, [], None, 50)
         assert "1 file outside" in small.said(one)
+
+    def test_refuses_a_count_where_there_is_none_and_gives_why(self):
+        """H8: where the key or git gave no count, the sentence is why, and
+        no count stands in it."""
         unread = small.Reading([], 0, False, [], "why", None)
         assert small.said(unread) == "why"
 

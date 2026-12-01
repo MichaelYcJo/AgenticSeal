@@ -195,13 +195,25 @@ record with the words `skills/code-review/scripts/chain_check.py#VERIFYING_ROUND
 holds, "a verifying round is owed", a round reads the pass, and the
 orchestrator spawns it, since the run does not end on a fix that the row
 *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not
-licence to skip a party* gives to a round. Where a line names that record
-with other words, the check could not read the record as the pass left
-it. The orchestrator has the party that wrote the named line repair it,
-the fix pass where the line is a close block and the proofer where it is
+licence to skip a party* gives to a round; that line gives the count of the
+commits after the record, or why the check has none. Where it names a
+finding of that record with the words
+`skills/code-review/scripts/chain_check.py#CONFIRMATION_OWED` holds, "the
+inspector's confirmation is owed", the commits after the record are small
+by count, and the row gives the pass to the inspector, which confirms each
+close in `inspection.md`. Before the orchestrator leaves it there, it
+weighs the two judged clauses of `skills/implement/orchestration.md` *A
+small change* against the pass's diff: where either fails, it spawns the
+verifying round, since a pass the inspector withholds over a clause costs
+an inspection and then the round. Where a line names that record with
+other words, the check could not read the record as the pass left it.
+The orchestrator has the party that wrote the named line repair it, the
+fix pass where the line is a close block and the proofer where it is
 the finding's own block, and runs the read again. Where no line of its
-output names that record, no round follows the pass, and the orchestrator
-opens `skills/code-review/gate-to-pull-request.md`.
+output names that record, or each that does holds the words of
+`CONFIRMATION_OWED` and both judged clauses hold, no round follows the
+pass, and the orchestrator opens
+`skills/code-review/gate-to-pull-request.md`.
 
 **You end the rounds when they stop paying.** Which rounds count, the
 three finding rounds at which the weighing is owed and which are no cap,

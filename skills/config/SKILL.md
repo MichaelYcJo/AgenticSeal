@@ -49,6 +49,7 @@ present hides exactly those.
 | `Pact signers` | *none: in a repository holding `agentory/pact.md`, `agentic pact` refuses the pact without it* | in the pact's repository, the origin remote URL of every other signer, separated by `;` |
 | `Pull request inspection mark` | *off: no mark* | whether `agentic pr-body` writes the plugin's inspection mark under the pull request body's `## From the records` heading once the work item is cleared at HEAD; `yes` turns it on |
 | `File length` | *not declared: no file is counted* | the line counts this repository holds its files to, as one JSON object: a `guide` the pull request's check names each grown file past, a `limit` it refuses each unlisted file past, the `paths` it counts, and the `exceptions`, each a file with the reason it stays |
+| `Small change` | *not declared: the plugin's bound and globs* | the bound of the counted clause of the test of a small change and the globs of the paths it reads as tests, as one JSON object: the `lines` the commits after the last round record stay under, and the `tests` they leave uncounted |
 | `Release note inspection mark` | *off: no image* | whether the release's `mark` job attaches the mark image and shows it beside the results in the release note's header; `yes` turns it on. Read only by this plugin's own release workflow, so a key in any other repository changes nothing |
 
 **The two language keys are required.** The ways a key is absent, and what
@@ -131,6 +132,15 @@ pins. No key records that; the file is the record.
   refused by the pull request's check, so run
   `agentic gate --preflight --base <the base branch>` once after the edit,
   where the repository holds a `Broad gate` key.
+- **`Small change`** is only a key too, and its value is a JSON object
+  rather than a string. Edit or add it in place, and point at
+  `$CLAUDE_PLUGIN_ROOT/templates/setup/config.md` *Small change* for what
+  each member accepts, what a member left out reads as, and the version
+  line of `.github/workflows/hygiene.yml` a repository moves first, rather
+  than restating it. A key that will not read gives no count, and the
+  pull request's check then holds every last pass to a verifying round
+  and says why at the refusal, so read the value back against that
+  section after the edit.
 - **`Reference specs`, `Pact` or `Pact signers`** is only a key too. Edit
   or add it in place, and point at
   `$CLAUDE_PLUGIN_ROOT/templates/setup/config.md` *Reference specs* or *Pact*

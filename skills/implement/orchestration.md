@@ -567,7 +567,8 @@ under every routing answer.
   the lines those commits add and delete in those files number fewer than
   the `lines` of `agentory/config.json`'s `Small change` key, 50 where the
   key does not set it. Its tests are the paths the key's `tests` globs
-  match.
+  match. `templates/setup/config.md` *Small change* states the key, and
+  the globs it reads where the key sets none.
 - **The first judged clause.** A test holds the changed behaviour: a case
   that fails with the change taken out.
 - **The second judged clause.** The change alters no format another

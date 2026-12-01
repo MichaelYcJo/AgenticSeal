@@ -688,6 +688,32 @@ def test_the_test_of_a_small_change_is_stated_once_above_under_agentic():
     assert not missing, f"*A small change* no longer states {missing}"
 
 
+def test_the_small_changes_default_count_is_one_number_in_three_places():
+    """#1704 and #1725, A1's half that phase 3 of their work item delivers:
+    the default of the key's `lines` stands in *A small change*, in
+    `templates/setup/config.md` *Small change* and in
+    `lib/small_change.py#LINES_DEFAULT` as one number, and *A small change*
+    cites that section for the key and its globs and states no glob. Shown
+    red at the tree before the section was written, where the subsection
+    cited no section of the template."""
+    small = load_lib_module("small_change.py", "small_change_for_the_waiver")
+    test = flattened(section(read(*ORCH), SMALL_CHANGE))
+    key = section(read("templates", "setup", "config.md"), "## Small change")
+    # The member's row of the section's table: its name, then its value,
+    # then what a member left out reads as.
+    [row] = [ln for ln in key.splitlines() if ln.startswith(f"| `{small.LINES}` |")]
+    # The default as each text writes it, beside the module's value.
+    default = small.LINES_DEFAULT
+    assert f"{default} where the key does not set it" in test, test
+    assert row.endswith(f"| {default} |"), row
+    # The citation by which the test names the key's one home.
+    assert "`templates/setup/config.md` *Small change*" in test, test
+    # No glob of the key stands in the test; the section holds each default.
+    for glob in small.TESTS_DEFAULT:
+        assert glob not in test, f"*A small change* states the glob {glob}"
+        assert f"`{glob}`" in key, f"*Small change* lost the default glob {glob}"
+
+
 def test_a_small_change_takes_the_light_route_by_the_review_bullet():
     """#1704, A2: the Review bullet holds the light route's sentence, with a
     test the orchestrator can fail, and names that test by its heading. The

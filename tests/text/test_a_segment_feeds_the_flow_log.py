@@ -310,6 +310,31 @@ def test_the_rows_after_the_findings_count_the_reading_and_what_it_missed():
         assert words in reading_source, reading_source
 
 
+def test_the_row_after_the_departures_counts_the_closes_the_inspection_read():
+    """#1725, A10's third row and H6 of its work item's design: the closes
+    the inspection confirmed in place of a verifying round, and those it
+    reopened, are counted in a row after the departures row, taken from the
+    `confirms:` lines of the verdict blocks of `inspection.md` and from the
+    `withheld` verdicts whose reason names a finding of the last round
+    record. That count is the record the settle weighs the widened row of
+    the core by. Seen red against the table before the row was added. How
+    the orchestrator counts is its own choice, and the row names no
+    command."""
+    rows = [row[0] for row in run_table_rows()]
+    label, source = labelled("Closes the inspection confirmed")
+    assert rows.index(label) == rows.index(labelled("Departures of the frame")[0]) + 1
+    assert "in place of a verifying round, and reopened" in label, label
+    for fact in (
+        # The line each confirmation is read from, and the record it stands in.
+        f"`{fields.CONFIRMS}`",
+        "`inspection.md`",
+        # The verdict a reopened close is read from.
+        f"`{fields.WITHHELD}`",
+        "a finding of the last round record",
+    ):
+        assert fact in source, f"the row of the inspection's closes lost {fact!r}"
+
+
 def test_the_broad_gate_row_asks_for_what_the_file_actually_carries():
     """Round 1's finding 4, and the premise #174 reversed. The broad gate's
     record holds one entry per full-suite run, so the count is read off it
