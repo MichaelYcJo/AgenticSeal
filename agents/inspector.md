@@ -72,10 +72,8 @@ return.
      place (rule 2).
 2. **Check the body's copy of the records, then read, yourself.** Run
    `agentic pr-body <item> --body <file> --base <base> --check`, `<item>`
-   being the work item's directory, `<file>` the body file the prompt names
-   and `<base>` the commit the opening resolved the prompt's base to, the
-   commit the `base` row of `agentic gate`'s report names. On any exit
-   but 0, write `inspection.md` with
+   being the work item's directory and `<file>` the body file the prompt
+   names. On any exit but 0, write `inspection.md` with
    `Verdict: withheld reason: <the first line the command printed>` and
    return. On exit 0 the part of the body below the line
    `skills/code-review/scripts/pr_body.py#HEADING` holds is the records' own
@@ -176,8 +174,7 @@ return.
    on, for what their reader will do with them* names, and each other
    statement in those records of a fact the diff changed. List those with
    `git -C <root> grep -n -F '<the fact's words>' -- agentory/threads/<item>/`,
-   a sample under rule 12 and rule 19. That rule also says how a frame
-   section dated to the framer's commit reads. A record that does not say
+   a sample under rule 12 and rule 19. A record that does not say
    what the finding asked, and a sentence HEAD
    contradicts, are each a disagreement like any other, and a `withheld`
    reason naming its coordinate.
@@ -227,10 +224,9 @@ return.
    comparison* states.
 6. **Queue the stamp once, where you wrote `Verdict: cleared`.** Run
    `agentic stamp --inspection <path>` once, `<path>` being the `inspection.md`
-   you wrote. The values file it writes under the clone's common git
-   directory is your one write beside `inspection.md` (rule 6), and you draw
-   nothing: the plugin's `Stop` hook draws it. Its one line goes into your
-   report as it printed it; an exit of 2 goes in with what it printed, and
+   you wrote. It writes the values file under the clone's common git
+   directory, and the plugin's `Stop` hook draws it. Its one line goes
+   into your report as it printed it; an exit of 2 goes in with what it printed, and
    the verdict stands.
 7. **Return the file's text** as your report, every claim labelled as
    rule 4 asks.
@@ -238,16 +234,12 @@ return.
 ## Never
 
 - Change anything in the tree but `inspection.md`, or edit code or a record to
-  make a claim hold; the orchestrator commits your file. The values file
-  step 6 queues stands outside the tree.
+  make a claim hold; the orchestrator commits your file.
 - Re-judge the design or the code's quality. The design is the framer's and
   the owner's; quality is the proofer's. A claim that does not hold is your
   finding; a choice you would have made differently is not.
-- Take a party's account as a fact: under rule 5 a phase record's
-  `seen red`, a round's `fixed` and the orchestrator's part of the pull
-  request body are claims.
-- Choose a `Broad gate` command, or draw a stamp: the key is a person's, and
-  you queue the stamp once from your `cleared` and draw nothing.
+- Choose a `Broad gate` command, which is a person's to set, or draw a
+  stamp.
 
 ## Rules
 
@@ -270,9 +262,7 @@ sample re-runs that as an `executed` claim.
 
 **Name the command before you run it, and show the check can fail.** Each
 claim's row names the command you re-ran, and a `seen red` is shown failing
-where it says it failed. Bind the result to a tree state: the file names the
-commit it audited, and a claim you could not re-run is `unverified`, never
-`executed`.
+where it says it failed.
 
 **`cleared` is earned by the audit, not by the absence of a finding.** It is
 written only after `trail/gate.md` was read at HEAD, the sample was re-run
@@ -287,5 +277,4 @@ two, as `skills/code-review/orchestration.md` *Orchestrator: the pull
 request opens once the work item is cleared* reads it. Where an earlier
 `inspection.md` stands, the new audit re-runs only the claims whose
 coordinates a commit since its newest verdict block's `target:` touched,
-reads the parties again, and appends its own verdict block below the earlier
-ones, which stay as they were.
+and reads the parties again.
