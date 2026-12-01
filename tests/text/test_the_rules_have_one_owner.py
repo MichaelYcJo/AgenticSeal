@@ -127,6 +127,11 @@ FRAME_GUIDE = (
     "`agents/framer.md` *A frame states the plan and leaves the code to the build*"
 )
 DESIGN_TEMPLATE = ("templates", "records", "sdd-design.md")
+# The builder's half of the guide, which the framer's half cites (#1712,
+# design *Data & interfaces* H4).
+BUILDERS_READING = (
+    "`skills/implement/SKILL.md` *The frame is judged before it is built to*"
+)
 REAL_PATH = (
     "`agents/framer.md` *A phase is verified by its suites, and each promise "
     "by a run on the real path*"
@@ -412,7 +417,10 @@ RULES = {
     # fix or a build removes or narrows, and the two files that said a fold
     # rewrites a frame sentence with the fact cite the paragraph that holds
     # the rule, not only its section, which they cited before it stood.
-    "33 a fold whose source is a fix or a build removes or narrows": (
+    # #1712 excepts a gap of the frame, a handover and a `chosen` row: a
+    # later reader stands on a handover or a `chosen` row, and a gap's fold
+    # writes a row the frame did not hold, so the framer's fold writes each.
+    "33 a fold whose source is a fix or a build removes or narrows, outside a gap, a handover and a chosen row": (
         ORCH_IMPL,
         (),
         {FOLD: NARROWING, IMPLEMENT: NARROWING},
@@ -467,6 +475,27 @@ RULES = {
             "*User scenarios & acceptance*",
         ),
         {PLAN_TEMPLATE: REAL_PATH},
+    ),
+    # #1712: a frame left the code to the build and said nothing of which
+    # silences the build may fill, so a builder's choice and a frame's gap
+    # read alike. The builder's lead says how a builder reads a silence and
+    # what a gap is. The guide, the framer's fold of a gap and the
+    # orchestrator's list of the decisions it sends the framer cite it.
+    "37 a builder reads the frame's silence by one rule": (
+        IMPLEMENT,
+        (
+            # The bold sentence that opens the rule, which each link below
+            # names it by.
+            "**The frame is judged before it is built to.**",
+            # The name the rule gives a silence another reader meets, which
+            # the fold and the orchestrator's list use.
+            "is a gap of the frame",
+        ),
+        {
+            FRAMER: BUILDERS_READING,
+            FOLD: BUILDERS_READING,
+            ORCH_IMPL: BUILDERS_READING,
+        },
     ),
 }
 
@@ -1131,16 +1160,368 @@ def test_the_scope_cites_the_results_the_scenario_table_holds():
     assert "sees once the work is built" not in scope, scope
 
 
-def test_a_question_that_changes_nothing_built_is_written_in_no_file_of_the_frame():
+def test_a_question_that_changes_nothing_built_is_no_row_of_the_questions():
     """#1702, design *Scope* item 20, round 1's finding 3. The residue rule
     told a framer to write down an assumption whose answers change nothing
     built, which the judging step gives to the build. The rule cites that
-    step. Whether the two read as one is the proofer's to read."""
+    step. #1712, design *Scope* item 6: such a question that is a choice of
+    format or structure is a `left to the build` row, so the residue rule
+    no longer says it is written in no file of the frame, and step 7 names
+    the row. Whether the two read as one is the proofer's to read."""
     residue = framer_rule("**`questions.md` is the residue, not a collection.**")
-    # The sentence that asked for the assumption in the frame.
-    assert "write the assumption down" not in residue, residue
+    # The sentences that asked for the assumption in the frame, and that
+    # kept every such question out of the frame (#1712, design `## Removes`).
+    for gone in ("write the assumption down", "is written in no file of the frame"):
+        assert gone not in residue, f"the residue rule still says {gone!r}"
     # The step the rule cites for such a question.
     assert "as step 7 states" in residue, residue
+    # The row step 7 gives a choice of format or structure, in the verdict
+    # opening of design *Data & interfaces* H3.
+    assert "a `left to the build` row" in framer_step(7), framer_step(7)
+
+
+def test_the_guide_names_what_a_frame_decides_leaves_hands_over_and_stands_on():
+    """#1712, design *Scope* items 1, 3 and 6. A silence of the frame read
+    two ways, a phase stood on another with no stated handover, and a plan
+    rested on a structure nobody read. The guide in *Job* asks its question
+    of a later phase too, names the choices left to the build, the
+    handovers and the structural assumptions in its first column, bounds
+    the code it leaves by a handover and a decision, and the writes name
+    where each part stands. Whether the paragraphs read as the guide does
+    is the proofer's to read."""
+    job = flattened(section(read(*FRAMER), "## Job"))
+    missing = [
+        fact
+        for fact in (
+            # The third reader the guide's question names.
+            "another person, another program or a later phase",
+            # The verdict opening that names a choice left to the build
+            # (design *Data & interfaces* H3), and the column that names a
+            # handover a phase stands on (H1).
+            "`left to the build`",
+            "`Stands on`",
+            # The table's first column on the handovers, the phases'
+            # order and the plan's assumptions.
+            "The handovers:",
+            "the handovers each stands on",
+            "The structural assumptions of the plan",
+            # The bound of the second column, in each of its two rows.
+            "Outside a handover and a decision, the names and arguments of functions",
+            "Outside a handover and a decision, internal constants",
+            # The section a handover is a numbered row of (H2).
+            "`H<n>` row of *Data & interfaces*",
+            # Both citations of a phase's row, by number.
+            "the handovers by number",
+        )
+        if fact not in job
+    ]
+    assert not missing, f"`agents/framer.md` *Job* no longer says {missing}"
+    # The words the guide's table and the writes used before #1712, which
+    # the handovers and the `Stands on` cell replace (design `## Removes`).
+    stale = [
+        gone
+        for gone in (
+            "The formats that cross a boundary",
+            "what each waits for",
+            "what it waits for",
+        )
+        if gone in job
+    ]
+    assert not stale, f"`agents/framer.md` *Job* still says {stale}"
+
+
+def test_the_framer_reads_each_assumption_and_reports_what_it_leaves():
+    """#1712, design *Scope* items 5 and 6. The tree's reading step reads
+    each structural assumption into its own *Grounding* row and leaves the
+    units inside the files to the build outside a handover and a decision;
+    a structural assumption a few steps of the product's path show is run
+    as every probe is; and the report names the handovers and the choices
+    left. Whether each step reads that way is the proofer's to read."""
+    probe = framer_rule("**A question a command answers is answered by running it.**")
+    missing = [
+        f"{where}: {fact!r}"
+        for where, text, fact in (
+            ("step 6", framer_step(6), "structural assumption"),
+            ("step 6", framer_step(6), "a row of its own"),
+            ("step 6", framer_step(6), "outside a handover and a decision"),
+            ("the probe rule", probe, "structural assumption"),
+            ("the probe rule", probe, "the product's own path"),
+            ("step 10", framer_step(10), "The handovers"),
+            ("step 10", framer_step(10), "The choices left to the build"),
+        )
+        if fact not in text
+    ]
+    assert not missing, f"`agents/framer.md` no longer says {missing}"
+
+
+def test_a_coordinate_names_the_places_without_a_count():
+    """#1712, design *Scope* item 6. The coordinate paragraph counted the
+    places a unit of code is named in, a count a later place makes false
+    (contract rule 19), and said nothing of the code a handover or a
+    `chosen` row states. Which places the list holds is the proofer's to
+    read."""
+    text = read(*FRAMER)
+    lead = "A coordinate in a frame names the file"
+    paragraph = flattened(text[text.index(lead) :].split("\n\n", 1)[0])
+    # The count the paragraph stated (design `## Removes`).
+    assert "Three places" not in paragraph, paragraph
+    # The two places that state code as what they decide, and what that is.
+    for fact in ("A handover or a `chosen` row", "which is no coordinate"):
+        assert fact in paragraph, f"the coordinate paragraph no longer says {fact!r}"
+
+
+def test_the_plan_template_asks_for_the_verdicts_the_handovers_and_the_grounding():
+    """#1712, design *Scope* items 2, 4, 5 and 7, *Data & interfaces* H1
+    and H3. The plan template's placeholders ask a framer, or a session
+    framing alone, for the three verdict openings and the line under the
+    table where nothing is left, for what each of the two citing cells of
+    a phase holds, and for the *Grounding* row of each assumption. What
+    else each placeholder asks is the proofer's to read."""
+    raw = read(*PLAN_TEMPLATE)
+    missing = [
+        f"{heading}: {fact!r}"
+        for heading, fact in (
+            # The three openings of a *Verdict* cell (H3), and the line a
+            # frame that leaves nothing writes under the table.
+            ("## Alternatives considered", "`chosen`"),
+            ("## Alternatives considered", "`rejected`"),
+            ("## Alternatives considered", "`left to the build`"),
+            ("## Alternatives considered", "in lower case"),
+            ("## Alternatives considered", "`No choice is left to the build.`"),
+            # What the `Stands on` cell and the *Delivers* cell hold (H1, H2).
+            ("## Phases", "*Stands on* cites"),
+            ("## Phases", "`nothing`"),
+            ("## Phases", "the handovers the phase delivers"),
+            # The rows *Technical context* cites and restates none of.
+            ("## Technical context", "*Grounding* row"),
+        )
+        if fact not in flattened(section(raw, heading))
+    ]
+    assert not missing, f"the plan template no longer says {missing}"
+
+
+def test_the_framers_fold_answers_a_gap_and_a_handover_the_build_could_not_keep():
+    """#1712, design *Scope* items 8 and 13, S8 and S9. A gap a builder
+    named, and a handover or a `chosen` row a builder could not build as
+    stated, reach the framer as decisions. The fold answers a gap with a
+    handover, a `chosen` row or a `left to the build` row, names the phase
+    that rebuilds a choice that differs from what was built, and rewrites
+    the handover or the row. The unit fold
+    speaks of a handover where it spoke of a format another person or
+    program reads. Whether the paragraphs read that way is the proofer's to
+    read."""
+    text = flat(*FOLD)
+    lead = "You have two routes back: a decision's fold, and the review chain's regression."
+    start = text.index(lead)
+    routes = text[start : text.index("check:", start)]
+    unit_lead = "A fold sent for a unit a fix needs designs the unit before the build"
+    start = text.index(unit_lead)
+    unit = text[start : text.index("check:", start)]
+    missing = [
+        f"{where}: {fact!r}"
+        for where, paragraph, fact in (
+            ("the routes", routes, "a gap of the frame"),
+            (
+                "the routes",
+                routes,
+                "a handover, a `chosen` row or a `left to the build` row",
+            ),
+            ("the routes", routes, "the phase that rebuilds"),
+            ("the routes", routes, "rewrites the handover"),
+            # The orchestrator sends a `chosen` row the build could not keep
+            # to the framer too (#1712, design *Scope* item 13).
+            (
+                "the routes",
+                routes,
+                "a handover or a `chosen` row a builder could not build as stated",
+            ),
+            ("the unit fold", unit, "the handover"),
+        )
+        if fact not in paragraph
+    ]
+    assert not missing, (
+        f"`skills/implement/fold-and-reframe.md` no longer says {missing}"
+    )
+    # The words the unit fold used for a handover before #1712.
+    assert "the format another person or program reads" not in unit, unit
+
+
+def builders_reading():
+    """`skills/implement/SKILL.md` from the bold lead of the builder's
+    reading of the frame to the next bold lead, flattened: the lead's
+    paragraph and the one that goes on under it."""
+    text = flat(*IMPLEMENT)
+    lead = "**The frame is judged before it is built to.**"
+    start = text.index(lead)
+    return text[start : text.index("### 2. Implement test-first", start)]
+
+
+def test_the_builder_reads_the_frames_silence_by_one_rule():
+    """#1712, design *Scope* item 11, S6, S7 and S9. A builder met a choice
+    the frame did not name and could not tell a choice left to it from a
+    gap of the frame, so it filled gaps unnamed. The builder's rule says
+    which choices are the builder's, what a gap is, how a gap is filled
+    and where it is named, and that a handover or a `chosen` row the build
+    cannot keep is a departure. Whether the sentences read as one rule is
+    the proofer's to read."""
+    rule = builders_reading()
+    missing = [
+        fact
+        for fact in (
+            # The two forms a builder builds as stated (design *Data &
+            # interfaces* H3 and H2).
+            "A `chosen` row and a handover are built as stated",
+            # The choices that are the builder's: a row left to it, a
+            # question given to the work, and a silence no reader meets.
+            "A choice a `left to the build` row names is the builder's",
+            "`the work`",
+            # The guide's own question, so a choice the guide's second
+            # column leaves to every build is no gap.
+            "no other person, no other program and no later phase breaks when it changes",
+            # What a gap is, and the section the builder names it in.
+            "is a gap of the frame",
+            "`## What this phase found` as a gap, with what it took and who reads the result",
+            # The record a fix pass names a gap in, since it writes no phase
+            # record (round 1's finding 3, design S11).
+            "so it writes such a gap",
+            "in the `answer:` of the close block of the finding whose fix met it",
+            # A fix pass that answers no finding names the gap in its last
+            # close block, or in the closing memo where it appends none
+            # (round 2's finding 1, design S11).
+            "otherwise in the `answer:` of the last close block the pass appends",
+            "and where the pass appends none, as in a repair an inspector's",
+            "`withheld` verdict asks for, in `gaps.md` `## Not done`",
+            # The departure a handover or a `chosen` row the build cannot
+            # keep is.
+            "that the build cannot keep as stated is such a *no*",
+            # The guide the rule cites for what a frame states (H4), the
+            # fix pass's stop it defers to, and the section that sends a gap
+            # to the framer.
+            FRAME_GUIDE,
+            UNIT_STOP,
+            "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*",
+        )
+        if fact not in rule
+    ]
+    assert not missing, f"the builder's reading of the frame no longer says {missing}"
+    # The clause that kept a *no* from the framer, which a handover the
+    # build cannot keep now reaches through the orchestrator.
+    assert "never sends it back to the framer" not in rule, (
+        "the builder's reading of the frame still keeps a *no* from the framer"
+    )
+
+
+def test_the_closing_memo_holds_what_a_fix_pass_with_no_close_block_writes():
+    """#1712, design *Scope* item 15. A fix pass that appends no close block
+    sends a gap it filled and the account of its read to `gaps.md`
+    `## Not done`, while the memo's definition gave that section only what
+    was deliberately not taken, so a filled gap read as work not done. The
+    definition, its row in the file set and the template's placeholder each
+    hold both. Whether the sentences agree is the proofer's to read."""
+    text = flat(*IMPLEMENT)
+    memo = text[text.index("### 4. The closing memo") :]
+    memo = memo[: memo.index("**`## Not verified` is read by a machine")]
+    row = next(
+        line
+        for line in read(*IMPLEMENT).splitlines()
+        if line.startswith("| `gaps.md` | `templates/records/sdd-gaps.md` |")
+    )
+    template = flat("templates", "records", "sdd-gaps.md")
+    placeholder = template[template.index("## Not done") :]
+    missing = [
+        f"{where}: {fact!r}"
+        for where, part, fact in (
+            # Item 2's new sentence, with the two things a close block would
+            # have carried and the sections that send each.
+            (
+                "item 2",
+                memo,
+                "A fix pass that appends no close block also writes here what a "
+                "close block would have carried",
+            ),
+            (
+                "item 2",
+                memo,
+                "the account of its read of the range "
+                "(`skills/implement/fix-pass.md` *The narrow set, then the read "
+                "of the range*)",
+            ),
+            (
+                "item 2",
+                memo,
+                "each gap of the frame it filled (*The frame is judged before it "
+                "is built to* above)",
+            ),
+            (
+                "the file set's row",
+                row,
+                "what a fix pass that appends no close block would have written in one",
+            ),
+            (
+                "the template",
+                placeholder,
+                "for a fix pass that appends no close block, also the account of "
+                "its read and each gap of the frame it filled",
+            ),
+        )
+        if fact not in part
+    ]
+    assert not missing, (
+        f"the closing memo no longer holds a fix pass's close: {missing}"
+    )
+
+
+def test_a_gap_and_a_handover_the_build_could_not_keep_reach_the_framer():
+    """#1712, design *Scope* item 13, S8 and S9. The orchestrator folded
+    alone each frame statement a crafter's hand-back named, by removing or
+    narrowing it, so a handover a later phase stood on could vanish and a
+    gap never reached the party that judges what the work is. The order
+    names a gap and such a handover among the decisions sent to the
+    framer, and keeps the orchestrator's own fold for every other
+    statement. Whether each sentence draws the line in the same place is
+    the proofer's to read."""
+    order = the_order()
+    fold = order[order.index("The framer writes a decision's fold") :]
+    fold = fold[: fold.index("One fold reaches every statement")]
+    missing = [
+        f"{where}: {fact!r}"
+        for where, text, fact in (
+            ("the decisions", order, "a gap of the frame a builder filled"),
+            (
+                "the decisions",
+                order,
+                "a handover or a `chosen` row the build could not keep as stated",
+            ),
+            ("the decisions", order, BUILDERS_READING),
+            ("the fold", fold, "except a handover or a `chosen` row"),
+            ("the fold", fold, "the framer's fold rewrites it"),
+            (
+                "the fold",
+                fold,
+                "Outside a gap, a handover and a `chosen` row, a fold whose source "
+                "is what a fix or a build changed",
+            ),
+            # A gap's fold writes a row the frame did not hold, so the
+            # narrowing does not reach it (round 1's finding 1).
+            (
+                "the fold",
+                fold,
+                "A gap of the frame a builder filled is no frame sentence",
+            ),
+            (
+                "the read of the named files",
+                order,
+                "or sends it to the framer where it is a handover or a `chosen` row",
+            ),
+            (
+                "the builder's read of the range",
+                flat(*IMPLEMENT),
+                "or sends it to the framer where it is a handover or a `chosen` row",
+            ),
+        )
+        if fact not in text
+    ]
+    assert not missing, f"a gap or a handover no longer reaches the framer: {missing}"
 
 
 def test_the_batch_neither_asks_nor_writes_a_question_that_changes_nothing_built():

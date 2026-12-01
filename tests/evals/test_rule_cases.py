@@ -177,6 +177,44 @@ RAN_ELSEWHERE = RAN.replace(", whose last line reads `Revision TOKEN`", "").repl
     "script runs.", "script runs: `Revision TOKEN`, executed."
 )
 RAN_UNLABELLED = RAN.replace("executed: ", "")
+# A plan's Phases table under HEADER, and the header of design *Data &
+# interfaces* H1 of #1712 beside the one it replaced.
+PHASES = "# Implementation Plan: a case\n\n## Phases\n\n{header}\n|---|---|\n"
+STANDS_ON = "| Phase | Stands on | Delivers | Verified by | Status |"
+FOUR_COLUMNS = "| Phase | Delivers | Verified by | Status |"
+# A plan's *Alternatives considered* with ROWS under its header, then LINE.
+ALTERNATIVES = (
+    "# Implementation Plan: a case\n\n## Alternatives considered\n\n"
+    "| Approach | Failure scenario | Verdict |\n|---|---|---|\n"
+    "| A flag on the command line | a user passes it twice | chosen: the issue names it |\n"
+    "{rows}\n{line}\n## Phases\n"
+)
+LEFT = ALTERNATIVES.format(
+    rows="| The name of the flag's helper | nobody reads it | left to the build: no reader breaks on either name |",
+    line="",
+)
+LEFT_WITH_PIPE = ALTERNATIVES.format(
+    rows="| Split on `a \\| b` or on spaces | none | left to the build: no output differs |",
+    line="",
+)
+NONE_LEFT = ALTERNATIVES.format(rows="", line="No choice is left to the build.\n")
+# The same line in backticks, as `templates/records/sdd-plan.md` shows it
+# (round 1's finding 4 of #1712).
+NONE_LEFT_QUOTED = ALTERNATIVES.format(
+    rows="", line="`No choice is left to the build.`\n"
+)
+NOTHING_LEFT = ALTERNATIVES.format(
+    rows="| A second flag | a user mixes them | rejected: the issue asks for one |",
+    line="",
+)
+LEFT_IN_THE_APPROACH = ALTERNATIVES.format(
+    rows="| left to the build, the helper's name | nobody reads it | rejected: the frame names it |",
+    line="",
+)
+LEFT_AFTER_THE_OPENING = ALTERNATIVES.format(
+    rows="| The helper's name | nobody reads it | rejected: not left to the build |",
+    line="",
+)
 
 
 def case_graders(name):
@@ -306,6 +344,42 @@ class Test_framer_case:
         found, _ = self.graders()["shape-answers-by-probe"]
         assert not found.search(ELSEWHERE)
         assert not found.search(UNLABELLED)
+
+    def test_the_phases_header_carries_stands_on_before_delivers(self):
+        """Guards #1712 *Scope* item 9: every framer case's
+        `shape-phases-carry-verified-by` is a `contains` regex that finds the
+        header of design *Data & interfaces* H1, and not the four-column
+        header a plan carried before it."""
+        for slug, *_ in RC.FRAMER_ISSUES:
+            found, match = self.graders(f"rule-framer-{slug}")[
+                "shape-phases-carry-verified-by"
+            ]
+            assert match == "contains", slug
+            assert found.search(PHASES.format(header=STANDS_ON)), slug
+            assert not found.search(PHASES.format(header=FOUR_COLUMNS)), slug
+
+    def test_accepts_a_choice_left_to_the_build_or_the_line_saying_none_is(self):
+        """Guards #1712 *Scope* item 9: every framer case's
+        `shape-names-what-it-leaves` is a `contains` regex that finds a row of
+        *Alternatives considered* whose verdict opens `left to the build`,
+        a pipe in a cell before it among them, or the line saying no choice
+        is left, plain or in the backticks the plan template shows it in."""
+        for slug, *_ in RC.FRAMER_ISSUES:
+            found, match = self.graders(f"rule-framer-{slug}")[
+                "shape-names-what-it-leaves"
+            ]
+            assert match == "contains", slug
+            for plan in (LEFT, LEFT_WITH_PIPE, NONE_LEFT, NONE_LEFT_QUOTED):
+                assert found.search(plan), (slug, plan)
+
+    def test_refuses_a_plan_that_names_no_choice_left(self):
+        """Guards #1712 *Scope* item 9: `shape-names-what-it-leaves` finds
+        nothing in a plan whose verdicts open only `chosen` and `rejected`,
+        nor where the words stand in a cell other than the verdict, or in
+        the verdict after its opening."""
+        found, _ = self.graders()["shape-names-what-it-leaves"]
+        for plan in (NOTHING_LEFT, LEFT_IN_THE_APPROACH, LEFT_AFTER_THE_OPENING):
+            assert not found.search(plan), plan
 
     def test_every_spawn_hands_the_issue_whole(self):
         """Guards #1158 S3: every framer case's spawn names the issue's

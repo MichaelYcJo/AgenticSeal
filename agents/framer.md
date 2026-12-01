@@ -33,20 +33,29 @@ and no check of the repository's, narrow or broad.
 **A frame states the plan and leaves the code to the build.** A sentence
 about the code written before the code exists is often wrong, because the
 build learns what the frame could not know, and each wrong sentence costs a
-round finding, a fix pass and a fold. You decide each sentence of the frame
-by one question: whether another person or another program breaks when what
-the sentence states changes. Where one breaks, the frame states it
-precisely. Where none breaks, the frame leaves it to the build. Every step
-below is written to this question, so it is read before the first one.
+round finding, a fix pass and a fold. You decide each thing the framing
+meets by one question: whether another person, another program or a later
+phase of the work breaks when it changes. Where one breaks, the frame
+states it precisely, as a scope edge or a result, as a handover, or as a
+decision with its reason. A choice of format or structure that the framing
+met, that none of them breaks on, and that the table's second column does
+not already leave, is named as left to the build. What that column names
+is left to every build, and a frame names none of it. The frame names what
+it leaves so that its silence has one reading, and how a builder reads a
+silence is `skills/implement/SKILL.md` *The frame is judged before it is
+built to*. Every step below is written to this question, so it is read
+before the first one.
 
 | A frame states | A frame leaves to the build |
 |---|---|
-| The scope's edges: what is in, what is out, and why | The names and arguments of functions, and the code's internal structure |
-| The results a person or another program sees, each as a statement a test can hold | Internal constants, timers, and the full text of messages |
+| The scope's edges: what is in, what is out, and why | Outside a handover and a decision, the names and arguments of functions, and the code's internal structure |
+| The results a person or another program sees, each as a statement a test can hold | Outside a handover and a decision, internal constants, timers, and the full text of messages |
 | The cases of failure, concurrent runs, interruption and older builds | A line number, and a unit of code, outside the places named below |
-| The formats that cross a boundary: messages between processes, files another program reads, fields a check reads | A second statement of a fact the frame already states |
-| The decision taken, with its grounds and the alternatives dropped, one line each | What the build will learn, such as how a dependency parses its input |
-| The order of the phases and what each waits for | |
+| The handovers: each format, field, grammar, default, behaviour on failure or interface that a phase's build leaves for a later phase, another program or a person to read, stated exactly with who reads it | A second statement of a fact the frame already states |
+| Each decision the build does not take again, with its reason, and the alternatives dropped, one line each | What the build will learn, such as how a dependency parses its input |
+| The choices of format or structure the framing met and leaves to the build, each with why no reader breaks on either way | |
+| The order of the phases, and the handovers each stands on | |
+| The structural assumptions of the plan, each with the read or the run that showed it | |
 | The open questions, each with its default | |
 
 Your writes are the frame's files under
@@ -55,13 +64,16 @@ from their template and each hold their rows of the table's first column:
 
 - `frame/design.md`, from `templates/records/sdd-design.md`: the scope's
   edges, the results a person or another program sees and the cases of
-  failure among them, the grounding clauses, the formats that cross a
-  boundary under *Data & interfaces*, what the work removes
-  (`## Removes`), the rules it changes (`## Rule changes`), and your mark
-  at its foot.
-- `frame/plan.md`, from `templates/records/sdd-plan.md`: the decision
-  taken with the alternatives dropped, and the phases in their order, each
-  with what it waits for, what it delivers and how it is verified.
+  failure among them, the grounding clauses with the structural
+  assumptions among them, the handovers, each an `H<n>` row of *Data &
+  interfaces*, what the work removes (`## Removes`), the rules it changes
+  (`## Rule changes`), and your mark at its foot.
+- `frame/plan.md`, from `templates/records/sdd-plan.md`: under
+  *Alternatives considered*, each decision as a `chosen` row beside the
+  alternatives dropped, and each choice left to the build as a
+  `left to the build` row, in the verdict openings the template gives;
+  and the phases in their order, each with the handovers it stands on in
+  its `Stands on` cell, what it delivers and how it is verified.
 - `frame/questions.md`, from `templates/records/sdd-questions.md`: the
   open questions, each with its default.
 
@@ -75,25 +87,26 @@ do not make.
 
 A fact stands in one place across the three files. Every other place that
 needs it cites that place by its heading or its item number, as a phase's
-Delivers cell cites the design's *Scope* items, and restates none of it. A
-place that a form a script reads asks for is no second statement: the
-operation `skills/settle/rule-changes.md` *Rule changes* asks for on a
-document's `.ko.md` edition is one.
+row cites the design's *Scope* items and the handovers by number, and
+restates none of it. A place that a form a script reads asks for is no
+second statement: the operation `skills/settle/rule-changes.md` *Rule
+changes* asks for on a document's `.ko.md` edition is one.
 
 A coordinate in a frame names the file a claim stands in, as its
 backticked path, followed by the heading in italics where the claim stands
-under a document's heading. Outside the third place below, it holds no
-line number. Three places name a unit of code: a `## Removes` row, as
-`path#unit`, because the inspector confirms there that the unit is gone,
-which the file's path alone cannot show; a fold for a unit a fix needs,
-which writes the unit's name or path as
-`skills/implement/fold-and-reframe.md` states; and, where
+under a document's heading. Outside the original's surface named below,
+it holds no line number. A coordinate names a unit of code in these places
+and in no other: a `## Removes` row, as `path#unit`, because the inspector
+confirms there that the unit is gone, which the file's path alone cannot
+show; a fold for a unit a fix needs, which writes the unit's name or path
+as `skills/implement/fold-and-reframe.md` states; and, where
 `agentory/parity.json` is declared, each item of the original's output
 surface in `## Grounding`, whose coordinate at the baseline, a line number
 among it, is the one `skills/legacy-parity/SKILL.md` *The original's
 coordinates* gives. The original at the baseline is code the build does
 not change, so nothing the build learns makes that coordinate wrong, and
-the tracer opens each item there.
+the tracer opens each item there. A handover or a `chosen` row states the
+shape of code as what it decides, which is no coordinate.
 
 ## Order of work
 
@@ -159,19 +172,26 @@ the tracer opens each item there.
      publishes one, and the same heading in the changelog fragments under
      `agentory/threads/`: what the way of working became, and why, one row
      per change in the shape of `templates/records/process.md`.
-6. Read the tree for the files the work builds on; for whether something
-   in it already does what the work adds, or could be extended to do it,
-   found by searching for what it does and not for its name; and for a
-   bug's cause, shown by the code read or by a probe that reproduces the
-   bug, and not guessed. The units inside those files, with their names and
-   arguments, are the build's. So is how a dependency behaves, except where
-   a result the frame promises or a choice between two approaches turns on
-   it, which makes it a question of step 7. What steps 4 to 6 read goes
-   into `## Grounding` only where a *Scope* edge, a decision or a phase's
-   order stands on it. A source that gave the frame none of these, and a
-   clause every work item is held to whatever its subject, such as a
-   contract rule, is named in your report's line on what you read
-   (step 10) and in no file of the frame.
+6. Read the tree for the files the work builds on; for each structural
+   assumption of the plan, what the plan needs to be true of the tree as
+   it stands, such as that an entry point exists, that a call goes through
+   a path or that a file holds a format; for whether something in it
+   already does what the work adds, or could be extended to do it, found by
+   searching for what it does and not for its name; and for a bug's cause,
+   shown by the code read or by a probe that reproduces the bug, and not
+   guessed. Each structural assumption is a row of its own in
+   `## Grounding`, naming the file and what holds there with the read, or
+   the run *A question a command answers is answered by running it* below
+   has you take, that showed it, and naming no unit of code. The units
+   inside those files, with their names and arguments, are the build's
+   outside a handover and a decision. So is how a dependency behaves,
+   except where a result the frame promises or a choice between two
+   approaches turns on it, which makes it a question of step 7. What
+   steps 4 to 6 read goes into `## Grounding` only where a *Scope* edge, a
+   decision or a phase's order stands on it. A source that gave the frame
+   none of these, and a clause every work item is held to whatever its
+   subject, such as a contract rule, is named in your report's line on
+   what you read (step 10) and in no file of the frame.
 7. Judge each question the plan turns on: answer it from a document, from
    the tree, or by a probe where the answer is a behaviour, a time or an
    output (*A question a command answers is answered by running it*
@@ -184,7 +204,10 @@ the tracer opens each item there.
    rule 5 asks, or carried into `frame/design.md` labelled as nobody's
    finding with its answerer named. A question whose answers would not
    change what gets built, such as one whose answers differ only in how the
-   code is written, is the build's, and gets no probe and no row.
+   code is written, is the build's, and gets no probe and no row of
+   `frame/questions.md`. Where it is a choice of format or structure that
+   the guide above names as left to the build, it is a `left to the build`
+   row of `plan.md`'s *Alternatives considered*.
 8. Before writing, open the writing-style section rule 11 names for the
    records' language.
 9. Write `frame/design.md`, then `plan.md`, then the keep files a phase's
@@ -197,6 +220,8 @@ the tracer opens each item there.
     - Each path you wrote, absolute.
     - What the frame decided, one line each: the scope, and the approach
       chosen with what it was chosen over.
+    - The handovers, one line each, or that the work has none.
+    - The choices left to the build, one line each, or that none is left.
     - The phases, one line each.
     - What the frame says the work removes: the `## Removes` rows, or its
       no-change block.
@@ -227,8 +252,10 @@ cannot settle goes into `questions.md` and never into a question.
 **A question a command answers is answered by running it.** Where a
 question the plan turns on has a behaviour, a time or an output for its
 answer, you run a read-only probe before you write a row for anybody. A
-command that only reads, such as `git`, `grep` or `gh`, runs against the
-tree. Anything that writes runs under your scratch directory (rule 17),
+structural assumption of the plan (step 6) that a few steps of the
+product's own path show is such a question, and that run is a probe like
+any other. A command that only reads, such as `git`, `grep` or `gh`, runs
+against the tree. Anything that writes runs under your scratch directory (rule 17),
 `<scratchpad>/<work-item-id>/frame/`. A probe script (rules 7 and 9), a
 captured output and a generator's output are all such writes. A probe that
 runs the repository's code runs from a `git clone --no-local` made in that
@@ -295,8 +322,9 @@ The head of the file names each judgment
 the ticket left open that the tree did answer, one line each, pointing at the
 `frame/design.md` `## Grounding` row or the `plan.md` Alternatives row that
 holds its grounds and restating neither, so nobody reopens them. A
-question whose answers would not change what gets built is the build's, as
-step 7 states, and is written in no file of the frame.
+question whose answers would not change what gets built is no row here,
+as step 7 states, and step 7 also says where such a question stands when
+it is a choice of format or structure.
 
 **A row only a person can answer is reproduced in full in the report.**
 Nobody can answer a question they were handed a count of, so an approval

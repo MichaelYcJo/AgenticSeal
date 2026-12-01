@@ -59,8 +59,9 @@ def test_the_plan_template_carries_a_status_column():
     a session bootstraps from the template and never reads the argument."""
     tpl = read("templates", "records", "sdd-plan.md")
     # The header of the Phases table, which `evals/scripts/rule_cases.py`
-    # matches and the session reads the Status column by.
-    assert "| Phase | Delivers | Verified by | Status |" in tpl
+    # matches and the session reads the Status column by. #1712 put the
+    # `Stands on` column before *Delivers* (design *Data & interfaces* H1).
+    assert "| Phase | Stands on | Delivers | Verified by | Status |" in tpl
 
 
 def test_the_plan_template_asks_for_the_files_and_no_line_number():

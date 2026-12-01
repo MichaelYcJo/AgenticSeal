@@ -4,9 +4,11 @@
 
 The tree as read at `<commit>`.
 
-<the files the work builds on, each as its backticked path with the heading in italics where it has one, and no line number, and their constraints. The failure scenario of the chosen approach stands in its row of *Alternatives considered*>
+<the files the work builds on, each as its backticked path with the heading in italics where it has one, and no line number, and for each structural assumption the plan makes about one, the *Grounding* row of `frame/design.md` that shows it, cited and not restated. The failure scenario of each approach stands in its row of *Alternatives considered*>
 
 ## Alternatives considered
+
+<one row for each decision the build does not take again, each alternative dropped, and each choice left to the build, as `agents/framer.md` *A frame states the plan and leaves the code to the build* names them. A *Verdict* cell opens with one of three words, in lower case: `chosen` for a decision, followed by its reason; `rejected` for an alternative dropped; `left to the build` for a choice the build takes, followed by why no other person, program or later phase breaks on either way. Where the frame leaves no choice to the build, the line `No choice is left to the build.` stands under the table>
 
 | Approach | Failure scenario | Verdict |
 |---|---|---|
@@ -14,11 +16,11 @@ The tree as read at `<commit>`.
 
 ## Phases
 
-<one row per phase, each a vertical slice, in the order the phases wait for each other. *Delivers* cites the design's *Scope* items by number. *Verified by* names the command of each suite the phase's change can fall in, and for each promise the phase delivers, a *Done when* item of the issue or, where it lists none, a row of the design's *User scenarios & acceptance*, one run on the real path with no stand-in: for a promise that a file of the tree states, a case reading that file in the tree and no copy of it, and for what a party or a program does under that file, a run that starts it. Where that run spawns an agent or needs a platform the build's machine lacks, the cell says which, and the orchestrator takes it, as `agents/framer.md` *A phase is verified by its suites, and each promise by a run on the real path* states>
+<one row per phase, each a vertical slice, in the order the phases wait for each other. *Stands on* cites each handover of an earlier phase that the phase builds on, by its number in the design's *Data & interfaces*, or reads `nothing`. *Delivers* cites the design's *Scope* items by number, and the handovers the phase delivers by number. *Verified by* names the command of each suite the phase's change can fall in, and for each promise the phase delivers, a *Done when* item of the issue or, where it lists none, a row of the design's *User scenarios & acceptance*, one run on the real path with no stand-in: for a promise that a file of the tree states, a case reading that file in the tree and no copy of it, and for what a party or a program does under that file, a run that starts it. Where that run spawns an agent or needs a platform the build's machine lacks, the cell says which, and the orchestrator takes it, as `agents/framer.md` *A phase is verified by its suites, and each promise by a run on the real path* states>
 
-| Phase | Delivers | Verified by | Status |
-|---|---|---|---|
-| 1 | | | |
+| Phase | Stands on | Delivers | Verified by | Status |
+|---|---|---|---|---|
+| 1 | | | | |
 
 ## Overlap with the release
 

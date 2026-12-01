@@ -16,7 +16,16 @@ the frame is answered in one exchange* has you answer a proposal, and write
 each rejected decision as one row of `plan.md`'s *Alternatives considered*.
 A decision the owner made, the version move and a prevention home are
 folded as they were made, and where you judge that one of them conflicts
-with the tree, your hand-back names the conflict.
+with the tree, your hand-back names the conflict. A decision that names a
+gap of the frame a builder filled, as `skills/implement/SKILL.md` *The
+frame is judged before it is built to* has the builder name one, is
+answered with a handover, a `chosen` row or a `left to the build` row, as
+`agents/framer.md` *A frame states the plan and leaves the code to the
+build* names each. Where that answer differs from what the builder took,
+the fold names in `frame/plan.md` *Phases* the phase that rebuilds the
+choice. A decision that names a handover or a `chosen` row a builder
+could not build as stated is answered by a fold that rewrites the handover
+or the row, since a later phase or another reader stands on it.
 Before you write what a decision says, open each coordinate it cites, such
 as an issue it restates, as contract rule 5 asks of a fact that reaches you
 in prose. Then rewrite in place every sentence of the frame's files, and
@@ -51,9 +60,10 @@ finding's fix needs a unit the frame does not name, as
 `skills/implement/fix-pass.md` *A fix that needs a unit the frame does not
 name waits for the fold* defines a unit. You write a *Scope* item that names
 the finding and holds the unit's name or path; in *Data & interfaces*, the
-format another person or program reads, only where the unit crosses a
-boundary, and no argument of a unit that crosses none, as `agents/framer.md`
-*A frame states the plan and leaves the code to the build* states; each
+handover another person, another program or a later phase reads, only
+where the unit leaves one, and no argument of a unit that leaves none, as
+`agents/framer.md` *A frame states the plan and leaves the code to the
+build* states; each
 kind of input the unit handles and each place in the tree it applies,
 listed by the method of contract rule 12 that builds the list from what
 produces the defect; an acceptance row; and a
