@@ -206,10 +206,10 @@ a fix pass. It names no place the commit changed, which
 `git show <commit>` shows, a statement of a phase record that a repair
 corrects among them. It names no place under `trail/` or in
 `inspection.md` that the commit leaves, since such a place records what a
-party read or did. A search on words is a sample, so after the commit the orchestrator reads
-that commit and each file of the work item's directory that states the
-present whole against HEAD, the second method of contract rule 12; a
-decision's fold is read by the framer that writes it.
+party read or did. A search on words is a sample, so after the commit the
+orchestrator reads that commit and each file of the work item's directory
+that states the present whole against HEAD, the second method of contract
+rule 12; a decision's fold is read by the framer that writes it.
 
 **The orchestrator writes its row before it sends a decision, and commits
 the fold before the spawn or the resume.** Until a decision is folded, the
