@@ -37,3 +37,30 @@ The audit read the branch at `e799b71ed` against `origin/release/next`, which re
 target: e799b71ed against 735df3f76
 Verdict: withheld reason: the issue's decision that every side of the eval comparison runs on Sonnet 5.5 (#1748 *What to do*, the owner's answer of 2026-12-01) is not met for the inspector, and no record puts that departure before the owner: the orchestrator's row `gaps.md:9` closes S4 for the inspector, whose given is a side run on Sonnet 5.5 (`frame/design.md:78`), on `evals/v0.45.0-inspector.json` and `evals/0056aa9d8-inspector.json`, where `agents/inspector.md:9` pins `model: opus` and the inspector's own turns ran on `claude-opus-5-5` (60,376 of 63,724 output tokens on the built side); neither `frame/questions.md` nor `pr.md` holds it as a default the owner can accept or refuse
 ```
+
+## Claims re-run at `b99c65279`
+
+The re-run audits what came after `e799b71ed`: `fc4ce9eb8` commits the block above, and `b99c65279` adds row Q3 to `frame/questions.md` and two quotes of it to `pr.md`. Both touch the work item's records alone, so the claims above whose coordinates neither commit touched carry as executed at `e799b71ed`.
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| The broad run still stands, followed by records alone | `trail/gate.md:4` | `git log --ignore-submodules=none --no-merges --name-only c83924ffd..HEAD ^735df3f76` | holds: `e799b71ed`, `fc4ce9eb8` and `b99c65279` follow it, and each touches only paths under `agentory/threads/1796138982-the-definitions-trimmed-against-the-measured-run/`. Executed. |
+| The body's copy of the records is what the records give at `b99c65279` | the body file the prompt names | `agentic pr-body <item> --body <file> --base 735df3f76 --check` | holds: exit 0, "matches". Executed. |
+| Q3: under `--model claude-sonnet-5-5` the session ran on Sonnet 5.5 and the inspector on Opus 5.5, on both inspector sides, and Opus carried most of each side's spend; the proofer's and the framer's sides ran on Sonnet 5.5 alone | `frame/questions.md:16` | the `python3` read of `modelUsage` and each case's `model` in the five side files, run for the block above; `noninferiority.py`'s docstring and its `run` (`evals/scripts/noninferiority.py:15-17`, `:449-450`), which hands `--model` to `claude plugin eval` as the cases' model | holds: Opus 3.31 of 4.09 USD on the built side and 3.04 of 3.81 USD on the `v0.45.0` side; `agents/inspector.md:9` reads `model: opus`; the proofer's and the framer's sides name `claude-sonnet-5-5` alone. Executed and read. |
+| `pr.md` quotes Q3's `Question` cell and then its `Default until answered` cell, above the records' copy | `pr.md:10-11` | `git diff e799b71ed HEAD -- agentory/threads/1796138982-the-definitions-trimmed-against-the-measured-run/`, read against `frame/questions.md:16` and `skills/code-review/orchestration.md` *Orchestrator: the pull request opens once the work item is cleared* | holds: the two lines quote those two cells in that order, and `--check` above finds each quote in its record. Executed and read. |
+| No fix after the last round that no round read | `trail/rounds/round-2.md` | `python3 skills/code-review/scripts/chain_check.py --baseline 735df3f76 --root <worktree> --inspecting` | holds: exit 0, no finding owed a confirmation; it names only this inspection as behind HEAD. Executed. |
+
+## The parties at `b99c65279`
+
+| Party | Says | Agrees with | Disagrees with |
+|---|---|---|---|
+| the design | as above; `frame/questions.md` now also holds Q3, open on the default that the inspector's comparison stands | the side files and the harness, as the claims above show. S4's given of a side "on Sonnet 5.5" (`frame/design.md:78`) holds for the inspector only under Q3's default, and `frame/questions.md` is where such a default stands (`docs/running/the-run.md` *The run*). Read. | none |
+| the build | as above | as above | none |
+| the last round | as above | as above | it did not weigh the Opus keys against the owner's answer. Q3 now puts that answer's departure before the owner, and the round opened nothing the departure would have changed |
+| the changelog | as above | as above | none |
+| the orchestrator's part of the pull request body | `pr.md` now quotes Q3's question and default beside Q1 and Q2 | `frame/questions.md:16`; `agentic pr-body --check` exit 0 | none. `gaps.md:9` still closes S4 for the inspector and does not cite Q3. Its sentences are true at HEAD: it names the Opus keys and `model: opus`, and no grader fell. The departure has its one home in Q3, which the body quotes, so the row needs no change. Read. |
+
+```iadd
+target: b99c65279 against 735df3f76
+Verdict: cleared
+```
