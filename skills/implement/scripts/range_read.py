@@ -94,13 +94,10 @@ Edge cases, stated here and held by no other text:
   literally, each path is taken from `-z` output, and an external diff, a
   textconv filter, colour and an `ignore` setting for submodules are
   switched off, and so is git's joining of nearby hunks in the `-U0`
-  prints. So neither a configuration nor a `.gitmodules` entry can take a
-  path out of what the command prints or reads. The `-W` print does not
-  switch that joining off, so a configured `diff.interHunkContext` can
-  join two changed units, and the unchanged lines between them, into one
-  hunk of `-W`, and those lines then print as part of each one's unit, up
-  to the bound. It writes nothing but `--out`, reads no transcript and
-  reaches no network.
+  prints and in the `-W` print. So neither a configuration nor a
+  `.gitmodules` entry can take a path out of what the command prints or
+  reads. It writes nothing but `--out`, reads no transcript and reaches no
+  network.
 
 Exit: 0 the file is written. 2 nothing is written: an argument is missing,
 the git that answers is older than `lib/gitcmd.py#OLDEST`, `<item>` is not
@@ -427,7 +424,10 @@ def _prose(root, start, head, path, unit=False):
     header, hunks = _hunks(printed)
     units = ()
     if unit:
-        units = _hunks(_lines(_git(root, *DIFF, "-W", start, head, "--", path)))[1]
+        whole = _lines(
+            _git(root, *DIFF, "-W", "--inter-hunk-context=0", start, head, "--", path)
+        )
+        units = _hunks(whole)[1]
     lines, cut = _paragraphs(new, hunks, units)
     return header + lines, cut
 
