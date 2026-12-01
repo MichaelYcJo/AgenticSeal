@@ -41,3 +41,34 @@ Two notes that are no verdict reason:
 target: b4eb46e3 against 393d5078
 Verdict: withheld reason: the orchestrator's account of the eval run of `frame/plan.md` *Phases* row 2 does not hold. (1) `f10134d2` deleted that run's row from `gaps.md` `## Not verified` (gaps.md:9 at `0c7abde4`) in place of closing it, against `skills/implement/SKILL.md` *4. The closing memo — only what the diff cannot show* and `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*; the row is owed back, opening with `closed` and naming the two `noninferiority.py run` commands, `compare`, and the commits `3ea40baa` and `a424841d`. (2) `frame/plan.md:101` states S8 as 9 `iadd` blocks and 5 `seal` blocks and S12 as acted-on record 3, promise not shown 3, unforeseen defect 2, no kind 5; the 18 round records in `proofer-new.raw/traces/` hold 22 findings: 6 in `iadd` blocks each with a `kind:` line, 6 in `seal` blocks with none, and 10 as unfenced labelled lines each with a `kind:` line, counting promise not shown 7, acted-on record 6, unforeseen defect 3, no kind 6. The row says both `seeded-7a8899d5` new runs wrote an `iadd` block, where trace `015` wrote no fence. It also reports nothing for S8's other two clauses, which the deleted row held for the issue's second and fourth *Done when* items
 ```
+
+## Re-run at `dbd54a36`
+
+This run audits the commits after `b4eb46e3`. `6853f79d` commits the first verdict as written. `dbd54a36` touches only the work item's records: `gaps.md`, `frame/plan.md` and the new `evals/proofer-new-kinds.md`. No code path changed, so the claims re-run above still stand. This run re-reads the records the two commits changed and each sentence the fix wrote.
+
+### Claims re-run
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| The newest broad run stands at HEAD, or only the work item's records follow it | `trail/gate.md:4` | `git log --ignore-submodules=none --no-merges --name-only 46991a9a..HEAD ^393d5078` | holds: `b4eb46e3`, `6853f79d` and `dbd54a36` touch only paths under `agentory/threads/1796088913-a-round-reads-the-plans-promises/` (executed) |
+| The pull request body is `pr.md` above the heading line and the records' text below it | the orchestrator's body file `body.md`, rewritten at 12:31 | `bin/agentic pr-body agentory/threads/1796088913-a-round-reads-the-plans-promises --body <scratch>/body.md --base 393d5078… --check` | holds: exit 0, "matches" (executed) |
+| The eval run's row of `## Not verified` is closed, naming its commands and commits | `gaps.md:9` | read the row; `bin/agentic unverified agentory/threads/1796088913-a-round-reads-the-plans-promises` | holds: the row opens with `closed`. It names both `run` commands with `3ea40baa` and `a424841d`, the `compare`, its `Verdict: fail`, and the *Judgments of the run* row. The command reports 2 open and 1 closed. The `--rev` of each side agrees with the `rev` and preload hash in the two JSON files (executed) |
+| S8 and S12 take the counts of the records each run last printed: 22 findings, 6 `iadd` blocks and 10 unfenced lines each with `kind:`, 6 `seal` blocks with none; promise not shown 7, acted-on record 6, unforeseen defect 3, no kind 6 | `frame/plan.md:101`, `evals/proofer-new-kinds.md` | compared with my own run of `count.py` at `b4eb46e3` | holds: line for line the same output and totals (executed at `b4eb46e3`, read here) |
+| The `seeded-7a8899d5` sentence: neither new run wrote under `seal`, one under `iadd` and one with no fence | `frame/plan.md:101` | read traces `014` and `015` through `count.py` | holds (executed at `b4eb46e3`) |
+| "the lines with no fence stand in cases whose `shape-findings` failed on both sides alike" | `frame/plan.md:101`, a sentence `dbd54a36` added | mapped each trace with unfenced lines to its case in `proofer-new.raw/meta.json`, and read `evals/proofer-phase-2.md` | does not hold. Traces `000`, `001`, `002`, `016` and `017` belong to cases whose `shape-findings` failed 0 of 2 on both sides (`evals/proofer-phase-2.md:31`, `:36`, `:78`). Trace `015` belongs to `seeded-7a8899d5`, where `shape-findings` passed 1 of 2 baseline runs and 0 of 2 new runs (`evals/proofer-phase-2.md:71`). The same row says the baseline failed that case "in one run of two" (executed) |
+| Other statements of the facts the fix changed | the work item's records | `git grep -n -F -e '9 finding blocks' -e 'those 14 blocks' -e 'under the fence `iadd`' -e 'both sides alike' -- agentory/threads/1796088913-a-round-reads-the-plans-promises/` | holds: the old figures stand only in this file's first run, as quotes. "both sides alike" stands only at `frame/plan.md:101`. This is a sample under rule 12 and rule 19 (executed) |
+
+### The parties
+
+| Party | Says | Agrees with | Disagrees with |
+|---|---|---|---|
+| the design, the build, the last round, the changelog | unchanged since `b4eb46e3` | the first run's rows | none |
+| the orchestrator's part of the pull request body | unchanged `pr.md`; the body file was composed again at `dbd54a36` | `--check` exit 0 (executed) | none |
+| the orchestrator's account of its runs | `gaps.md:9` closes the eval row. `frame/plan.md:101` restates S8 and S12 from `evals/proofer-new-kinds.md` and says S8's two other conditions were read by this inspection, not by the orchestrator | the closed row, the counts, the fence sentence, and the attribution of the read of S8's other conditions to the first run's last claims row (read) | `frame/plan.md:101`: the added sentence that the unfenced lines stand in cases whose `shape-findings` failed on both sides alike. Trace `015`'s three unfenced lines stand in `seeded-7a8899d5`, which the baseline passed once |
+
+A note that is no verdict reason. The column `unfenced kinds` in `evals/proofer-new-kinds.md` comes from my script's label. It lists every `kind:` line in the record, the fenced blocks' lines among them. Runs `003`, `008`, `009` and `014` show `unfenced severity lines: 0` beside a non-empty `unfenced kinds` list. The file's totals are right. The column summed gives 16 and not 10, and the file's opening sentence reads the column as the lines with no fence. A rename to `kinds` would end that misreading.
+
+```iadd
+target: dbd54a36 against 393d5078
+Verdict: withheld reason: a sentence the orchestrator's fix `dbd54a36` added to `frame/plan.md:101` does not hold: "the lines with no fence stand in cases whose `shape-findings` failed on both sides alike". Trace `015`'s three unfenced finding lines stand in `seeded-7a8899d5`, whose `shape-findings` passed 1 of 2 baseline runs and 0 of 2 new runs (`evals/proofer-phase-2.md:71`), as the same row says. The other unfenced lines, in traces `000`, `001`, `002`, `016` and `017`, do stand in cases that failed 0 of 2 on both sides (`evals/proofer-phase-2.md:31`, `:36`, `:78`)
+```
