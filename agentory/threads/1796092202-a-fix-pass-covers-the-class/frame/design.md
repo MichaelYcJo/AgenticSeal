@@ -101,11 +101,11 @@ The work adds no state that a concurrent run or an interrupted one can leave hal
   file: docs/forms/the-round-record.md
   section: The round record
   from: Round 1 has no earlier record, so it writes no `confirms:`, `reopens:` or `regression:` line.
-  to: Round 1 has no earlier record, so it writes no `confirms:`, `reopens:`, `regression:` or `recurs:` line.
+  to: Round 1 has no earlier record, so it writes no `confirms:`, `reopens:` or `regression:` line, and no `recurs:` line.
 - add
   file: docs/forms/the-round-record.md
   section: The round record
-  to: **A finding's `recurs:` line says its unit was named before, and the fix pass that closes it owes the unit's whole class.** The proofer writes the line, as `round-<N>#<n>`, where the finding stands in a function or a method that a finding of an earlier round of the work item also stood in, whether or not a fix made the defect. One work item of a repository that runs the chain met a finding in one function at each of four rounds, and two of the four carried no `regression:` line, so nothing told a fix pass that the function had come back (#1724). Whether two findings share a unit is the proofer's judgment: the check reads the line's shape and that it names a finding of an earlier record, and nothing more. The line names no close, so a finding the round before closed `fixed <commit>` or `rejected` is still named by its `confirms:`, `reopens:` or `regression:` line, whether or not a `recurs:` line also names it. What the fix pass owes at the line is `skills/implement/fix-pass.md` *A fix covers the class, not the coordinate*'s.
+  to: **A finding's `recurs:` line says its unit was named before, and the fix pass that closes it owes the unit's whole class.** Its value is `round-<N>#<n>`, an earlier finding of the work item in the same function or method. A review of one work item, in a repository that runs the chain, found a defect in one function at four rounds running. Two of those findings had no `regression:` line, because the build and not a fix had written the code, so each fix pass repaired one place and the function came back (#1724). A script reads two things of the line: its shape, and whether an earlier record holds the finding it names. That the two findings share a unit is judged by the proofer alone. The line answers no close, so it stands beside the `confirms:`, `reopens:` or `regression:` line that a closed finding of the round before is owed, and never in its place. When a proofer writes the line is `skills/code-review/SKILL.md` *Earlier rounds*'s, and what the fix pass then owes is `skills/implement/fix-pass.md` *A fix covers the class, not the coordinate*'s.
     check: tests/skills/test_chain_check.py
 - add
   file: docs/forms/the-round-record.md

@@ -90,4 +90,4 @@ For `pr.md`, by `CONTRIBUTING.md` *What a change to a gate must carry*. The chan
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-01 | Whether the three notices `chain_check.py --worktree` prints on design `## Rule changes` after phase 2 go to the framer before round 1: yes | After phase 2 (`673f0168`) and my fold of one `to` sentence (`8734b34f`), the check prints three notices on `frame/design.md`: at line 103, a test pins text an operation takes out of `docs/forms/the-round-record.md` (`tests/skills/test_chain_check.py:1595`); at line 108, the `to` repeats a passage of `skills/code-review/SKILL.md` (10 of its 15-word runs) and of `skills/implement/fix-pass.md` (2 runs). Each is a statement of the frame's rule changes, which the framer weighs, as #1703's three such notices went to its framer before its round 1 | `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*; `skills/implement/fold-and-reframe.md` |
