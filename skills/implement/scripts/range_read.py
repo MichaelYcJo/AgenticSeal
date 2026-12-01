@@ -99,9 +99,8 @@ Edge cases, stated here and held by no other text:
   switch that joining off, so a configured `diff.interHunkContext` can
   join two changed units, and the unchanged lines between them, into one
   hunk of `-W`, and those lines then print as part of each one's unit, up
-  to the bound.
-  It writes nothing but `--out`, reads no transcript and reaches no
-  network.
+  to the bound. It writes nothing but `--out`, reads no transcript and
+  reaches no network.
 
 Exit: 0 the file is written. 2 nothing is written: an argument is missing,
 the git that answers is older than `lib/gitcmd.py#OLDEST`, `<item>` is not
