@@ -65,10 +65,10 @@ meet the load `HEAD`'s run met, so the gate first runs its whole command a
 second time at `HEAD`. A file one of the two runs failed and the other holds
 passing reads `failing in one run of two`, and the suite passes where the
 second run passes and its record holds passing each file the first run
-failed. The gate then runs its whole command once more at the
-base for the other failing files alone, and reads each of them against that
-run. `templates/setup/config.md` *The criterion for choosing a value*, rule
-3, states each run and each word. A file run at the base by hand runs in a
+failed. The gate then runs its whole command once more at the base for the
+other failing files alone, and reads each of them against that run.
+`templates/setup/config.md` *The criterion for choosing a value*, rule 3,
+states each run and each word. A file run at the base by hand runs in a
 `git worktree add` of the base commit, never under `git stash`: every
 worktree and session of the clone shares the one stash stack, so a pop can
 take another session's entry.
@@ -91,8 +91,8 @@ take another session's entry.
   that passed, the gate names each such file in its report and below the
   run block of `trail/gate.md`, the inspector reads each against the diff
   (`agents/inspector.md` *Order of work*, step 2), and the orchestrator
-  names the files in its report to the person. On a run that failed, *Three returns and stop* below says what
-  follows.
+  names the files in its report to the person. On a run that failed,
+  *Three returns and stop* below says what follows.
 - **`new?`** (`skills/verify/scripts/broad_gate.py#NOT_MEASURED`), with a
   reason, means nothing at the base measured it: no pytest
   the `Broad gate` command ran left a record, because the command started
@@ -134,15 +134,15 @@ reading sends to the implement and review loop, not the review chain's
 rounds. A `new` file of a failed gate run is a return and a trip, and so
 is the inspector's `withheld` over a file a passing run read `failing in
 one run of two`, where the diff reaches that file or the code its tests
-exercise (`agents/inspector.md` *Order of work*, step 2). A failed run whose files read only
-`failing in one run of two` or `failing on base too` shows no breakage the
-narrow scope missed, so it sends nothing back and counts no trip: the
-orchestrator runs the gate again with nothing else running. Where that run
-fails the same way, the suite does not hold on this machine under the
-repository's own command, which is the person's under rule 1 of
-`templates/setup/config.md` *The criterion for choosing a value*, and the
-orchestrator names the files in its report to the person rather than run
-the gate a third time. A fourth trip is not another bug; it means the
+exercise (`agents/inspector.md` *Order of work*, step 2). A failed run
+whose files read only `failing in one run of two` or `failing on base too`
+shows no breakage the narrow scope missed, so it sends nothing back and
+counts no trip: the orchestrator runs the gate again with nothing else
+running. Where that run fails the same way, the suite does not hold on this
+machine under the repository's own command, which is the person's under
+rule 1 of `templates/setup/config.md` *The criterion for choosing a value*,
+and the orchestrator names the files in its report to the person rather
+than run the gate a third time. A fourth trip is not another bug; it means the
 narrow scope is missing a class of breakage, which is an architecture
 question for the user, the same reading as the three-fix rule of
 `skills/implement/SKILL.md` *2. Implement test-first, and let each rule
