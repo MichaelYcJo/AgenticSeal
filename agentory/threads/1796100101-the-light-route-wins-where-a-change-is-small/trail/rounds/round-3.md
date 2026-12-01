@@ -38,6 +38,11 @@ The class is each line of the work item's records where a closing keyword stands
 
 Only the first words of each row change, and the rest of each row stays as it stands. With this edit and finding 2's applied in the round's clone, `agentic pr-body` exited 0, and `agentic unverified` read the memo as 1 open and 6 closed (executed, `## Probes`).
 
+```iadd
+verdict: fixed 551f74b3
+answer: applied the paste-ready fix as written: the rows at `gaps.md:10` and `:11` now open "closed `#1723`'s first" and "closed `#1723`'s second", the number in a code span, and the rest of each row stands. The class, each line of the work item's records that `agentic pr-body` copies and that holds a closing keyword before an issue number outside a code span, was listed by the finding's search, `git grep -n -i -P '\b(close|closes|closed|fix|fixes|fixed|resolve|resolves|resolved)\s+#\d+\b' -- agentory/threads/1796100101-the-light-route-wins-where-a-change-is-small`, run again over the working tree before the commit. It printed `pr.md:1-3`, the orchestrator's `Closes` lines above the heading, and three lines of this record that write the keyword and the number in a code span or apart, which the search cannot tell from a bare one. It printed no line of `gaps.md`. `agentic pr-body` reads code spans, so its run is what makes the list whole: `bin/agentic pr-body agentory/threads/1796100101-the-light-route-wins-where-a-change-is-small --body <scratch>/body.md --base origin/release/next` exited 0 at `551f74b3`, which is the finding's done, and `agentic unverified` read the memo as 1 open, 6 closed and 0 unreadable (executed). The close blocks this pass appends write each issue number in a code span.
+```
+
 ### 2. The pull request body leaves unanswered three things `CONTRIBUTING.md` asks of a change to a gate, and `pr.md` quotes a sentence that says the body gives the grounds of D7
 
 ```iadd
@@ -68,6 +73,12 @@ The owner reads this body to decide whether the gate's wider allowance merges. A
 
 With these lines, finding 3's lines and finding 1's edit applied in the round's clone, `agentic pr-body` exited 0, so each quote's words stand in the file it names (executed, `## Probes`).
 
+```iadd
+verdict: fixed 167a433e
+location: `agentory/threads/1796100101-the-light-route-wins-where-a-change-is-small/pr.md`
+answer: the orchestrator made the repair at `167a433e`, since a finding located in `pr.md` is its to repair: `pr.md` now quotes D7's naming cell and its failure cell, the two `## Removes` sentences, each row of `## Removes`, and H2's sentence on a member of another name. This fix pass made none of it, and reads that `agentic pr-body` exited 0 over it at `551f74b3` (executed), so each quote's words stand in the file it names.
+```
+
 ### 3. `pr.md` quotes the `Default until answered` cell of three questions the owner has answered, where the rule asks for their `Status` cell
 
 ```iadd
@@ -92,6 +103,12 @@ Why it matters: `skills/code-review/orchestration.md:525-528` has a `frame/quest
 ```
 
 The first replaces `pr.md:8`, the second `pr.md:10` and the third `pr.md:12`. The class is each quote of a `frame/questions.md` row in `pr.md`. Reading `pr.md` whole listed `pr.md:7-12` and no other.
+
+```iadd
+verdict: fixed 167a433e
+location: `agentory/threads/1796100101-the-light-route-wins-where-a-change-is-small/pr.md`
+answer: the orchestrator made the repair at `167a433e`, since a finding located in `pr.md` is its to repair: the lines of Q1, Q2 and Q3 that quoted the `Default until answered` cell now quote the `Status` cell, "answered 2026-12-01 by the owner: the default", and each question line stands. This fix pass made none of it, and reads that `agentic pr-body` exited 0 over it at `551f74b3` (executed).
+```
 
 ### 4. Four closed rows say each case was generated in a clone of a commit of the branch, and the generator of each stood only in a scratch commit on top of it
 
@@ -120,6 +137,11 @@ in a scratch clone of the tree at `cfd345bd`, which holds `4e80f62c`, at the scr
 ```
 
 `<name>` stands for the case each row already names. The search on `evidence:` printed the four rows and `trail/phases/phase-2.md:45`, a phase record no later step acts on. The search is a sample under contract rules 12 and 19, since a statement in other words escapes it. The item cells of rows 8 and 13 say where the case was to be generated, and the fix leaves them. Once the account names the commit, the reader finds the commit there.
+
+```iadd
+verdict: fixed 551f74b3
+answer: applied the paste-ready fix as written to the second cell of rows 8, 9, 12 and 13. Each account now names the scratch commit its run ran at, `17555b8a` on `31ca40a4` for the first three and `c753470e` on `cfd345bd` for the fourth, as a commit that adds to `evals/scripts/rule_cases.py` the generator of the case and the case itself and stands on no branch. The doubled comma in row 13 went in the same edit. The four rows stay closed. The commit `4f164167`, the source of the regression, wrote "generated through `evals/scripts/rule_cases.py` in a clone of the tree at `cfd345bd`" into the item cell of row 13. That cell, and the item cell of row 8, say where the case was to be generated, and both stand as the finding leaves them. The finding's search for `rule_cases.py` followed by a closing backtick over the records outside `trail/rounds/`, run again at `551f74b3`, printed rows 8, 9, 12 and 13 of `gaps.md` and `trail/phases/phase-2.md:45`. The rows' generator mentions are now the item cells and the accounts' "through that file" beside the scratch commit, and the phase record stands as the finding says. A sample under contract rules 12 and 19. Range read, for this pass: `agentic range agentory/threads/1796100101-the-light-route-wins-where-a-change-is-small --from 21d48f1e --out <scratch>/fix-3/range.txt` printed `agentic range: 21d48f1e6c3f58f85c9bf010b78bed7b8378405a..551f74b3664acbaaebc5a2063fc97f104a15ac74`, `wrote: <scratch>/fix-3/range.txt, 632 lines` and `bound: 40 lines, printed hunks cut at it: 0`. The file was read: the hunks of `gaps.md`, `pr.md` and this record, then the records whole, which the range did not change but for `gaps.md` and `pr.md`. It made no correction, so no command printed a correction's hunk. The read found no frame statement HEAD contradicts. This pass changed the records alone and no code, so no narrow suite and no mutation is owed beyond the `agentic pr-body` run in finding 1's `answer:`.
+```
 
 ## Confirmations
 
