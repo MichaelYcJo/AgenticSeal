@@ -48,4 +48,5 @@ None. No dependency, environment variable or permission is added: the step reads
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-02 | What the reading of the frame against the issue proposed: 0 proposals; 0 agree, 0 agree with a change, 0 reject. | The reading read the frame at `ea4a10f99` against the issue's two *Done when* lines and its two suggested reference points, and found the frame neither weaker than the issue nor departing from it, with no fact stated twice and no gap. | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
+| 2026-12-02 | Which prefix the pull request's title takes: `fix:`. | `docs/releasing/release-checklist.md` *The release pull request* already makes a preload that grew a row for the judgment, and a growth split across releases reached no such row because the table compared with the last tag alone; the column makes the table meet that rule. `feat:` came closest, since the column is new to read. | `skills/commit-pr-convention/SKILL.md` *Commit messages* |
