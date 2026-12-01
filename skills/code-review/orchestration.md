@@ -80,9 +80,10 @@ at the spawn* gives the defect, whatever the finding's `kind:` line reads.
   the fix pass appends the finding's close block as for a finding located
   in a frame file: `fixed <the fold commit>`, with a `location:` line
   naming the frame file the fold changed.
-- An `acted-on record` finding goes to the party that keeps the record it
-  is located in, as `agents/proofer.md` *A round reads the records a later
-  step acts on, for what their reader will do with them* names it. A
+- An `acted-on record` finding, located in a record `agents/proofer.md`
+  *A round reads the records a later step acts on, for what their reader
+  will do with them* lists, goes to the party that keeps that record, as
+  the rest of this bullet names it. A
   sentence of `frame/design.md`, or of `frame/plan.md` outside *Judgments
   of the run*, goes to the framer's fold, as a round finding that says a
   frame sentence no longer holds does. A row of `frame/questions.md` goes
