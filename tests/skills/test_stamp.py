@@ -1700,6 +1700,41 @@ class Test_queue_for_written_inspection:
         assert queued(local.common) == []
 
     @pytest.mark.rule("stamp-drawn-once")
+    def test_an_earlier_block_names_the_first_of_two_the_clone_did_not_refuse(
+        self, local
+    ):
+        """S2: two earlier blocks reading `cleared`, neither refused: the
+        stamp was drawn at the first."""
+        earlier = [("aaa1111", "cleared"), ("bbb2222", "cleared")]
+        write(
+            item_dir(local),
+            "inspection.md",
+            inspection_text(local.target, local.base, earlier=earlier),
+        )
+        assert queue_local(local) == [stamped_again("aaa1111", local.target)]
+
+    @pytest.mark.rule("stamp-drawn-once")
+    def test_the_values_file_names_the_head_before_an_earlier_block_does(self, local):
+        """The values file is the one record of what was drawn, so where it and
+        an earlier block name different commits the line names the file's."""
+        assert queue_local(local)
+        write(
+            item_dir(local),
+            "inspection.md",
+            inspection_text("cccdddd", local.base, earlier=[("aaa1111", "cleared")]),
+        )
+        assert queue_local(local) == [stamped_again(local.target, "cccdddd")]
+
+    @pytest.mark.rule("stamp-drawn-once")
+    def test_a_longer_spelling_of_the_stamped_head_is_the_same_commit(self, local):
+        """S5: the stamp's file spells the head in seven characters and the
+        newest block spells it in forty; the line says it is one commit."""
+        assert queue_local(local)
+        whole = git_out(local.repo, "rev-parse", local.target)
+        write(item_dir(local), "inspection.md", inspection_text(whole, local.base))
+        assert queue_local(local) == [stamped_same(local.target)]
+
+    @pytest.mark.rule("stamp-drawn-once")
     def test_a_cleared_twice_at_one_commit_says_it_each_time_and_queues_no_note(
         self, local
     ):
