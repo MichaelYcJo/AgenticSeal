@@ -53,6 +53,7 @@ before the first one.
 | The cases of failure, concurrent runs, interruption and older builds | A line number, and a unit of code, outside the places named below |
 | The handovers: each format, field, grammar, default, behaviour on failure or interface that a phase's build leaves for a later phase, another program or a person to read, stated exactly with who reads it | A second statement of a fact the frame already states |
 | Each decision the build does not take again, with its reason, and the alternatives dropped, one line each | What the build will learn, such as how a dependency parses its input |
+| Where each new subject lives, as the file of its own module, named in a *Scope* item | |
 | The choices of format or structure the framing met and leaves to the build, each with why no reader breaks on either way | |
 | The order of the phases, and the handovers each stands on | |
 | The structural assumptions of the plan, each with the read or the run that showed it | |
@@ -313,6 +314,18 @@ or changes a structure in the tree, `plan.md`'s Alternatives table carries
 the alternative that replaces the structure, with its failure scenario, as
 an equal of the one that keeps it. A verdict for keeping names the premise
 that keeps the structure, checked.
+
+**A new subject lives in a module of its own.** A subject is what one part
+of the code answers for: one kind of input it handles, one judgment it
+makes, or one effect it carries out. A root that wires parts together and
+decides nothing is a subject of its own. Where the work adds a subject,
+the frame places it in a module of its own and names that module's file in
+a *Scope* item, and the units inside the module are the build's. Where the
+frame adds a unit to a class or a file that answers for another subject,
+it says why in a `chosen` row of `plan.md`'s *Alternatives considered*,
+beside a `rejected` row for the module of its own. The size of a feature
+is no reason for a file to grow: a large feature holds several subjects,
+and each is placed by this rule.
 
 **`questions.md` is the residue, not a collection.** Every row owes a reason
 the tree could not answer it and no probe could either, in its own words,

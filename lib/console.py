@@ -114,7 +114,10 @@ def to_utf8():
 
 
 def annotate(kind, path, line, message):
-    """A GitHub annotation in CI, a plain line anywhere else."""
+    """A GitHub annotation in CI, a plain line anywhere else. In CI the path
+    and the message are escaped as GitHub's runner unescapes a workflow
+    command, so a path holding `,`, `:` or a line break stays one property
+    of one line, and no part of it is read as a command of its own."""
     if os.environ.get("GITHUB_ACTIONS"):
         # An annotation is matched against the diff by path, and GitHub spells
         # those the way git does. `agentic unverified` passes
@@ -123,7 +126,19 @@ def annotate(kind, path, line, message):
         # wherever that command runs on a Windows runner.
         from gitcmd import git_path
 
-        where = f" file={git_path(path)},line={line}" if path else ""
+        # The runner ends the command at a line break and a property's value
+        # at `,`, and unescapes `%25`, `%0D` and `%0A` in the message and in a
+        # property, and `%3A` and `%2C` in a property alone. `%` goes first,
+        # so no escape the later ones write is escaped again.
+        breaks = (("%", "%25"), ("\r", "%0D"), ("\n", "%0A"))
+        for old, new in breaks:
+            message = message.replace(old, new)
+        where = ""
+        if path:
+            name = git_path(path)
+            for old, new in (*breaks, (":", "%3A"), (",", "%2C")):
+                name = name.replace(old, new)
+            where = f" file={name},line={line}"
         return f"::{kind}{where}::{message}"
     return f"{path}:{line}  {message}" if path else message
 

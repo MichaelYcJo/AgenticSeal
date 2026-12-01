@@ -48,6 +48,7 @@ present hides exactly those.
 | `Pact` | *none: no pact is held elsewhere* | the origin remote URL of the repository holding a pact this repository signs, several separated by `;` |
 | `Pact signers` | *none: in a repository holding `agentory/pact.md`, `agentic pact` refuses the pact without it* | in the pact's repository, the origin remote URL of every other signer, separated by `;` |
 | `Pull request inspection mark` | *off: no mark* | whether `agentic pr-body` writes the plugin's inspection mark under the pull request body's `## From the records` heading once the work item is cleared at HEAD; `yes` turns it on |
+| `File length` | *not declared: no file is counted* | the line counts this repository holds its files to, as one JSON object: a `guide` the pull request's check names each grown file past, a `limit` it refuses each unlisted file past, the `paths` it counts, and the `exceptions`, each a file with the reason it stays |
 | `Release note inspection mark` | *off: no image* | whether the release's `mark` job attaches the mark image and shows it beside the results in the release note's header; `yes` turns it on. Read only by this plugin's own release workflow, so a key in any other repository changes nothing |
 
 **The two language keys are required.** The ways a key is absent, and what
@@ -99,7 +100,8 @@ pins. No key records that; the file is the record.
 
   **The file is read by a JSON parser, or refused.** A file that does not
   parse, such as one with a trailing comma, is refused for every key, and a
-  key written twice or holding no string is refused for that key; each
+  key written twice, or holding a JSON type its key does not take, is
+  refused for that key; each
   refusal names the file, and `templates/setup/config.md` says which
   commands print it and stop and which read their defaults. Read the
   refusal to the person in plain words, and correct the JSON rather than
@@ -120,6 +122,15 @@ pins. No key records that; the file is the record.
   each accepts and what an absent one means, rather than restating it. A
   value `agentic fold` will not parse makes it exit 2 naming the key, so run it
   once after the edit.
+- **`File length`** is only a key too, and its value is a JSON object rather
+  than a string. Edit or add it in place, and point at
+  `$CLAUDE_PLUGIN_ROOT/templates/setup/config.md` *File length* for what
+  each member accepts and what an absent key means, rather than restating
+  it. The numbers, the globs and each exception's reason are the person's,
+  so ask for each rather than proposing one. A value that will not read is
+  refused by the pull request's check, so run
+  `agentic gate --preflight --base <the base branch>` once after the edit,
+  where the repository holds a `Broad gate` key.
 - **`Reference specs`, `Pact` or `Pact signers`** is only a key too. Edit
   or add it in place, and point at
   `$CLAUDE_PLUGIN_ROOT/templates/setup/config.md` *Reference specs* or *Pact*

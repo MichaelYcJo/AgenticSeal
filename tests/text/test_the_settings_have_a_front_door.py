@@ -41,6 +41,9 @@ ROWS = (
     # the release note, read by this repository's `mark` job (#1204).
     "Pull request inspection mark",
     "Release note inspection mark",
+    # The file lengths a repository states, read by the pull request's check
+    # and by `agentic gate` through it (#1727).
+    "File length",
 )
 
 

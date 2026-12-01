@@ -7,7 +7,10 @@ orchestrator sends a finding of each kind. Since #1721 and #1724 it holds
 what a fix pass owes a finding's class, which a verifying round reads before
 it confirms the close, the `recurs:` line a round writes on a finding in a
 unit an earlier finding named, and the orchestrator's reading of that line
-as a signal.
+as a signal. Since #1727 it holds where a round reads the placement of a
+subject the frame placed, how it weighs the lines the pull request check
+prints for the `File length` key, and the round template's `One subject:`
+line.
 
 The comparison axes themselves are the proofer's to walk and to read: a
 table of them pinned by its row labels turned red at a rewording and said
@@ -206,6 +209,17 @@ RECORDS_LEAD = (
     "A round reads the records a later step acts on, for what their reader "
     "will do with them."
 )
+
+# The leads of the proofer's rules on a subject's placement and on the lines
+# the pull request check prints for the `File length` key (#1727), which
+# step 7 cites.
+PLACEMENT_LEAD = "A round reads where the diff put each subject the frame placed."
+GREW_LEAD = "A file the change grew past the guide is read for its subjects."
+LIMIT_LEAD = (
+    "A refusal of the `File length` key is a `must` finding, and an exception "
+    "nobody decided is a finding."
+)
+ROUND_TEMPLATE = "templates/records/sdd-round.md"
 
 # The reader of a round record's blocks, whose `FINDING_KINDS` are the six
 # values a finding's `kind:` line takes.
@@ -540,3 +554,128 @@ def test_the_orchestrator_reads_a_recurs_line_as_a_signal_and_routes_nothing():
         assert fact in chased, (
             f"{ORCH} *Where the signal is one mechanism* lost {fact!r}"
         )
+
+
+def test_the_proofer_reads_where_the_diff_put_each_subject_the_frame_placed():
+    """#1727, A17 and *Scope* item 8: for each *Scope* item that places a
+    subject in a module of its own and each `chosen` row that places a unit
+    in another subject's class or file, the round reads where the diff put
+    the subject's logic. Logic added to another subject's file where the
+    frame placed it apart is a finding, a call into the subject's module is
+    wiring and no finding, and the finding's `kind:` is the one the review
+    skill's *The record* gives its ground. Seen red against the definition
+    before the rule was written, and by `agentic mutate` with each fact
+    below broken in turn. Whether a diff's unit is logic or wiring is the
+    proofer's to judge."""
+    rule = led(PROOFER, PLACEMENT_LEAD)
+    for fact in (
+        # The two places of the frame a placement stands in, which the
+        # round opens.
+        "*Scope* item",
+        "`chosen` row",
+        "a module of its own",
+        # What the round reads in the diff, and its two outcomes.
+        "where the diff put that subject's logic",
+        "is a finding",
+        "is wiring and no finding",
+        # The section that gives the finding's `kind:` by its ground.
+        f"`{REVIEW}` *The record*",
+    ):
+        assert fact in rule, f"{PROOFER} *{PLACEMENT_LEAD}* lost {fact!r}"
+
+
+def test_the_proofer_judges_each_file_grown_past_the_guide():
+    """#1727, A18, H5 and *Scope* item 9: for each notice of the pull
+    request check naming a file the change grew past the guide, the round
+    reads the file at the target and judges whether it holds one subject
+    or more. One subject is a line under `## Confirmations` that opens with
+    `One subject:`, which the settle counts with `git grep -F`; more is a
+    `should` finding to split the file that quotes the notice and names
+    the subjects and the cut. A verifying round weighs a notice only for a
+    file its fix range changed. Seen red against the definition before the
+    rule was written, and by `agentic mutate` with each fact below broken
+    in turn. Which subjects a file holds is the proofer's to judge."""
+    rule = led(PROOFER, GREW_LEAD)
+    for fact in (
+        # What the round reads, and when.
+        "at the target",
+        "one subject or more",
+        # H5's line: its section, its opening words and the template that
+        # shows it, which the settle's count and the inspector read.
+        "`## Confirmations`",
+        "outside every block",
+        "`One subject:`",
+        f"`{ROUND_TEMPLATE}`",
+        # The finding more than one subject is, and what it holds.
+        "`should` finding to split the file",
+        "quotes the notice",
+        "where the cut falls",
+        # The bound of a verifying round.
+        "A verifying round weighs such a notice only for a file its fix range changed",
+    ):
+        assert fact in rule, f"{PROOFER} *{GREW_LEAD}* lost {fact!r}"
+
+
+def test_the_proofer_finds_each_refusal_of_the_key_and_each_exception_nobody_decided():
+    """#1727, A19, D11 and *Scope* item 9: a refusal the pull request check
+    prints for the `File length` key, a file past the limit among them, is
+    a `must` finding and not a refusal the round leaves standing, and an
+    entry a diff adds to the key's `exceptions` is a finding unless the
+    frame names it, since its reason is a person's to give. Seen red
+    against the definition before the rule was written, and by `agentic
+    mutate` with each fact below broken in turn. What the frame names is
+    the proofer's to read."""
+    rule = led(PROOFER, LIMIT_LEAD)
+    for fact in (
+        # The refusal of a file past the limit, located at the file.
+        "past the key's `limit`",
+        "located at that file",
+        # The bound of step 7 that the refusal falls outside.
+        "never a refusal the round leaves standing",
+        # The entry a diff adds, and the three places of the frame that
+        # decide one.
+        "`exceptions`",
+        "a *Scope* item, a `chosen` row or an answered row of `frame/questions.md`",
+        "a person's to give",
+    ):
+        assert fact in rule, f"{PROOFER} *{LIMIT_LEAD}* lost {fact!r}"
+
+
+def test_step_seven_sends_each_line_on_the_key_to_the_rules_that_weigh_it():
+    """#1727, *Scope* item 9: the proofer's step 7 runs the pull request
+    check over its record, and the lines the check prints for the `File
+    length` key are not lines of the record. The step cites the rules that
+    weigh them, and names the one refusal of the record it leaves standing,
+    so a refusal of the key is not read as a second such refusal. Seen red
+    against the step before the citations were written, and by `agentic
+    mutate` with each fact below broken in turn."""
+    said = step(PROOFER, 7)
+    for fact in (
+        # The citations of the two rules, by their bold leads.
+        f"*{GREW_LEAD[:-1]}*",
+        f"*{LIMIT_LEAD[:-1]}*",
+        # The one refusal of the record the round leaves standing.
+        "the one refusal of your record you leave standing",
+    ):
+        assert fact in said, f"{PROOFER} step 7 lost {fact!r}"
+
+
+def test_the_round_template_shows_the_one_subject_line():
+    """#1727, H5 and *Scope* item 9: the round record's template shows the
+    proofer's line for a grown file that still holds one subject, as prose
+    under `## Confirmations` outside every block, opening with the words
+    the settle counts. Seen red against the template before the line was
+    added. What the line says of the file is the proofer's to write."""
+    confirmations = section(read(ROUND_TEMPLATE), "## Confirmations")
+    fenced, lines = False, []
+    for line in confirmations.split("\n"):
+        if line.startswith("```"):
+            fenced = not fenced
+        elif not fenced:
+            lines.append(line)
+    # A prose line of the section, outside every block, opening with H5's
+    # words and the path in backticks.
+    assert any(line.startswith("One subject: `") for line in lines), (
+        f"{ROUND_TEMPLATE} *Confirmations* shows no `One subject:` line "
+        "outside its blocks"
+    )
