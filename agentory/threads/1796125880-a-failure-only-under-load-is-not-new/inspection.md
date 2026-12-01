@@ -105,3 +105,48 @@ Left `unverified` by this audit:
 target: 45aa7d78a0033816490e4975bfcc6ab3f8086198 against 95795b2a89e2b1727a5ee7d38150f7450ac94f7b
 Verdict: withheld reason: the frame disagrees with itself and with HEAD at D4 (`frame/plan.md:31`), the framer's account, which the fold at `6dc642562` left as it stood. Its chosen cell says "The lines then reach the inspector and the pull request body in every repository whatever release its workflow pins", where D5 (`frame/plan.md:34`) says "The pull request body does not list the files, since `agentic pr-body` copies the run blocks alone (G9)", as G9 (`frame/design.md:26`), H2's *Read by* (`frame/design.md:71`) and `frame/plan.md:10` also say, and `skills/code-review/scripts/pr_body.py#_gate` (`:874-879`) copies the run blocks alone (executed: over a record holding two failed-run lines above a run block, it returned the block's lines 6 to 8 and neither line). The same row's decision reads "H2 stands as lines below the run block", where D10 (`frame/plan.md:49`) and H2's failed-run line (`frame/design.md:71`) put a failed run's lines at the end of the file under no block. The repair rewrites D4 in place; nothing outside the records is owed
 ```
+
+## Re-run at `d53227e16`
+
+This audit read the branch at `d53227e16` against `origin/release/next`, resolved to `95795b2a8`, in a `git clone --no-local` of `<this clone>`. It re-runs the claims whose coordinates a commit after `45aa7d78a`, the earlier block's target, touched, and reads every party again. Those commits are `3c58f511a`, the earlier inspection, and `d53227e16`, which rewrites D4 of `frame/plan.md` and adds a row to its *Judgments of the run*. `git diff --stat 45aa7d78a HEAD` names those two files alone, so the code, the tests, the phase records, the round records, `changelog.md`, `pr.md`, `gaps.md` and `routing.md` stand as the earlier audit read them. The one probe ran from the inspector's scratch directory, and `git status --short` in the clone printed nothing after it.
+
+### Claims re-run
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| The broad run stands at a commit that only this work item's records follow | `trail/gate.md`, the newest run block `run: 64c253ed4 against 95795b2a8` | `git merge-base --is-ancestor 64c253ed4 HEAD`; `git log --ignore-submodules=none --no-merges --name-only 64c253ed4..HEAD ^95795b2a8` | holds (executed): exit 0, and the commits after the run, `45aa7d78a`, `3c58f511a` and `d53227e16`, touch `trail/gate.md`, `inspection.md` and `frame/plan.md` of this work item alone |
+| The pull request body is `pr.md` above the records' heading, and the records' own text below it | the prompt's `pr-body.md`, composed at `d53227e16` | `agentic pr-body <item> --body <pr-body.md> --base 95795b2a8 --check` | holds (executed): exit 0, `matches` |
+| The earlier block's reason is repaired: D4 states where H2's lines stand and that the body leaves them out, as D5, D10, G9, H2 and HEAD do | `frame/plan.md:31` (D4) at `d53227e16`; `frame/plan.md:10`, `:34`, `:49`; `frame/design.md:26`, `:71`; `skills/verify/scripts/broad_gate.py#write_gate_file`, `#write_failed_lines` | read; `git show d53227e16`; `python3 -I test_tmp_pr_body_lines.py <the clone> <record>`, which calls `skills/code-review/scripts/pr_body.py#_gate` over a record holding a passing run's block, a passing run's H2 line directly below it, a failed run's H2 line, and a second run block | holds (executed and read). D4 now reads "H2 stands as lines outside every block: a passing run's lines directly below its run block, and a failed run's at the end of the file under no block (D10)", and "They do not reach the pull request body, since `agentic pr-body` copies the run blocks alone (G9, D5)". `write_gate_file` appends the `once_line`s directly after the block (`broad_gate.py:1683-1684`) and `write_failed_lines` appends the `failed_line`s after the text already there, with no block (`:1645-1646`). `_gate` returned the two blocks' lines and neither H2 line |
+| The frame states each fact D4 states once, and nowhere else says the lines reach the body or stand otherwise | the work item's records outside `inspection.md` and `evals/` | `git grep -n -i -E "pull request body\|pr-body\|the body"` and `git grep -n -i -E "below (the\|its\|that\|a) (run )?block\|end of the file\|under no block\|outside every block"` over the work item's directory | holds (executed and read): every hit agrees with D4 as rewritten: G9, H2, D5 and its rejected row, `frame/plan.md:10`, *Scope* item 5, S11, S14, the `change` of `## Rule changes`, `changelog.md:3`, `pr.md:8`, `trail/phases/phase-1.md:52` and the round records' lines that quote them. The new row `frame/plan.md:93` describes D4 as it stood before `d53227e16`, a dated judgment of that moment. A sample under contract rule 12 |
+| No fix stands after the last round that no round read, and no close is owed this audit's confirmation | `trail/rounds/round-2.md` (no finding); `skills/code-review/scripts/chain_check.py#CONFIRMATION_OWED` | `python3 skills/code-review/scripts/chain_check.py --baseline 95795b2a8 --root <the clone> --inspecting` | holds (executed): exit 0, and no line names a confirmation as owed. It prints that the inspection is behind HEAD at `d53227e16` and that the newest block withholds, both of which this block answers. `d53227e16` touches the records alone, and this audit read it in the row above |
+| The three `## Removes` rows, the removals the changelog names, and the statement that a failed run writes no `trail/gate.md`, are gone from the tree outside `docs/` | `frame/design.md:112-114`; `changelog.md:3` | `git grep -n -i` on "counts trips through the gate", "every trip through", "once more at the base and reads each failing", "cost is one more run of the whole command", "a failed run writes no" and on `passes at the base\|passed at the base`, outside `agentory/threads` and `docs/` | holds (executed): exit 1, no line. A sample under contract rule 12 |
+| The narrow suite of the changed gate and texts passes at HEAD | `trail/rounds/round-2.md:63` (250 passed, 1 skipped, at `dd6257c7d`) | `bin/test tests/skills/test_broad_gate.py tests/behaviour/test_the_inspection_is_made_once_by_the_inspector.py -q` in the clone at HEAD | holds (executed): exit 0, 250 passed, 1 skipped |
+
+The earlier blocks' re-runs of each `seen red` claim, of the real-path runs, of the `v0.44.1` reader and of the closed `gaps.md` rows stand on code and records that no commit since `45aa7d78a` touched, so this audit did not run them again.
+
+### The parties
+
+| Party | Says | Agrees with | Disagrees with |
+|---|---|---|---|
+| the design | As the earlier block reads it, and D4 now says that H2's lines stand outside every block, a passing run's directly below its block and a failed run's at the end of the file under no block, and that they reach the inspector and not the pull request body | the issue's three *Done when* lines, as the earlier block read them; D5, D10, G9, H2's *Read by*, `frame/plan.md:10` and `pr_body.py#_gate` (the rows above); every other statement the earlier block read against HEAD, none of which changed | none |
+| the build | Phases 1 to 3 as the earlier block reads them | the diff, unchanged since `45aa7d78a`; every phase whose Status cell holds a commit has its record; the narrow suite above | none |
+| the last round | Round 2 opened no finding and confirmed `round-1#1`, `#2` and `#3` | nothing outside the records changed after its target `dd6257c7d`; the chain check above | none |
+| the changelog | As the earlier block reads it: the lines of a passing and of a failed run stand outside every block, and the inspector reads each | D4 as rewritten, H2, D10 and the code above | none |
+| the orchestrator's part of the pull request body | `Closes #1716`, the `fix:` judgment, D2's failure direction, *Removes*' "no existing mechanism can go", the budget and reads row, and one *Scope* out item | each quote stands in the record it names (`--check` exit 0, executed); its statement that the lines of H2 stand outside every block and no script reads them agrees with D4 as rewritten | none |
+| the orchestrator's account of its runs | `gaps.md` as the earlier block reads it; `routing.md` *Why this way* under `agentic`; the row `frame/plan.md:93` sends the earlier block's repair to the framer's fold of D4 | `d53227e16` rewrites D4 alone in the frame, which is the repair the earlier block named; `frame/questions.md` holds no open row | none |
+
+Notes that give no verdict reason:
+
+- `gaps.md:7` keeps its broad gate row open. `trail/gate.md` records the run at `64c253ed4`, which only this work item's records follow, and the row is not a promise's run on the real path.
+- No `agentory/parity.json` stands, and `routing.md` answers `through the review chain`, so step 5's comparison with an original is not owed. Both language keys read English, so no `pr.<lang>.md` is read.
+
+Left `unverified` by this audit:
+
+- The full suite, the lint and the format check: the orchestrator's broad run, which `trail/gate.md` records at `64c253ed4`. This audit ran only the cases named above (contract rule 2).
+- The Linux and Windows legs, the eval runs and the inspector runs on the real path: the orchestrator's, read by the earlier block and not re-run here.
+- Who wrote `d53227e16`, the framer or another party: the orchestrator answers. The commit's text is what this audit read.
+
+```iadd
+target: d53227e16b3792a79034920e198a9a3f2b297c20 against 95795b2a89e2b1727a5ee7d38150f7450ac94f7b
+Verdict: cleared
+```
