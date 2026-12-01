@@ -38,3 +38,34 @@ The body check. The `agentic` on PATH is the installed 0.44.0 release. Run as `a
 target: abbdbddc92dfe11b60085cdba35009e9b22ea937 against c6e8fc13798368369a3d9e58a801f02942b543f9
 Verdict: withheld reason: the orchestrator's account of the S11 eval run, "Neither side wrote a line that opens `recurs:` in any run" (evals/proofer-new-recurs.md:3) and "Neither side wrote a `recurs:` line … That a proofer writes the line inside a block that this branch's reader reads is first seen in the flow log of the next release's runs" (frame/plan.md:98, its lead quoted in pr.md, and gaps.md:9 the same), is contradicted by proofer-new.raw/traces/006.jsonl line 102, where the new side's Write of round-3.md held `recurs: round-2#1` inside the finding block naming seed_defects.py#say_unanswered, which this branch's lib/fields.py reads with no refusal, before a later Edit moved it to prose when the fixture's checker refused the block
 ```
+
+## Re-run at `e5cab6e4`
+
+The base still resolves through `release/next@{upstream}` to `c6e8fc13`. The gate's newest run is still `48b73180 against c6e8fc13`. `git log --ignore-submodules=none --no-merges --name-only 48b73180..HEAD ^c6e8fc13` adds two commits since the earlier block's target. `54a48c13` touches `inspection.md` alone. `e5cab6e4` touches `evals/proofer-new-recurs.md`, `frame/plan.md`, `gaps.md` and `pr.md` under the work item's directory. No merge of the base follows `abbdbddc` (executed). The tree's `bin/agentic pr-body agentory/threads/1796092202-a-fix-pass-covers-the-class --body <scratchpad>/1796092202-a-fix-pass-covers-the-class/body.md --base c6e8fc13… --check` exited 0: "matches" (executed). `inspection.md` at `54a48c13` is the earlier run's file, unchanged (executed). This run re-reads only the claims whose coordinates `e5cab6e4` touched. The other rows of the tables above stand as the earlier run found them, since no commit since touched their coordinates.
+
+### Claims re-run
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| No run's last version holds a `recurs:` line. One new-side run wrote it inside a finding block and moved it to prose. No baseline run wrote one at any point | `evals/proofer-new-recurs.md:3` | the earlier run's scan of every `Write`, `Edit` and `Bash` input of both sides' traces, and `final.py` over both sides | holds: the scan found `recurs: round-2#1` only in `proofer-new.raw/traces/006.jsonl`, in the `Write` and one `Edit` of `round-3.md`. `final.py` prints `recurs=[]` for each of the 36 runs (executed, earlier run; the traces are the same files) |
+| The run-006 paragraph: the first `Write` at trace line 102, the fixture's refusals at lines 109 and 118, a later `Edit` into prose, and a read through this branch's `lib/fields.py#read` with no refusal and no notice | `evals/proofer-new-recurs.md:19` | the earlier run's print of the `Write` and `Edit`s in trace `006` and its `fields.read` of the block | holds: line 102 holds the block, the chain check runs at lines 109 and 118, and `read` returned the finding block with `refusals=[]` and `notices=[]` (executed, earlier run) |
+| The earlier finding the line names stands in the same function | `evals/proofer-new-recurs.md:19`, `frame/plan.md:98` | `grep` of trace `006` for round 2's finding 1 | holds as read: round 2's finding 1 has `location: evals/scripts/seed_defects.py:378-391`, the new finding `seed_defects.py:378-393`, and the new record's grounds name `seed_defects.py#say_unanswered`. I did not open the fixture's code at either commit, and whether two findings share a unit is the proofer's judgment (`frame/design.md` H1) (read) |
+| The eval judgment's lead and grounds: S11 is shown, no other run of either side wrote the line, and the row replaces the first account | `frame/plan.md:98` | read against the two rows above | holds (read) |
+| The closed S11 row of `gaps.md` says the new side wrote the line inside a block, which this branch's reader reads, and moved it to prose when the fixture's check refused it | `gaps.md:9` | read against the rows above | holds (read). The row still points the read at `proofer-new.json.raw/`. The harness writes `os.path.splitext(out)[0] + ".raw"` (`evals/scripts/noninferiority.py:324`), and the traces stand in the scratch leaf as `proofer-new.raw/`, which `evals/proofer-new-recurs.md:3` names. This is a stale path in the framer's command text, which the row repeats. It changes nothing the work does or concludes, so it is no reason to withhold |
+| Each quote of `pr.md` stands word for word at its source | `pr.md` | the same quote-matching script at `e5cab6e4` | holds: eight of eight, the rewritten eval quote among them (executed) |
+| No other sentence of the work item's records still states the old account | the work item's directory | `git grep -n -e 'not for the line inside a block' -e 'Neither side wrote' -e 'first read in the next release' -e 'first seen in the flow log' -e 'in prose since the fixture' -e 'put its judgment in prose'` outside `inspection.md` | holds: no line printed (executed). This is a sample under contract rules 12 and 19, since the fact in other words escapes the search |
+
+### The parties
+
+| Party | Says | Agrees with | Disagrees with |
+|---|---|---|---|
+| the design | as the earlier run read it. `e5cab6e4` does not touch it | the build, the changelog, the issues | none |
+| the build | as the earlier run read it. No shipped file changed since | the design, the diff | none |
+| the last round | round 2 as the earlier run read it. Only the work item's records follow its target, and the merge of the base needed no resolution | the diff of the fix pass, the chain check's records arm | none |
+| the changelog | unchanged since the earlier run | the design, the build | none |
+| the orchestrator's part of the pull request body | the same quotes. The eval quote now reads "S11 is shown: in the one case that holds a shared unit, the new side wrote `recurs: round-2#1` inside the finding block" | trace `006` line 102, this branch's reader, `evals/proofer-new-recurs.md`, `frame/plan.md:98`, `gaps.md:9` | none |
+
+```iadd
+target: e5cab6e41fad1bfa9cea9313d3b48800978a1d35 against c6e8fc13798368369a3d9e58a801f02942b543f9
+Verdict: cleared
+```
