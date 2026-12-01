@@ -63,8 +63,8 @@ default branch is a release and stays the person's.
   item's records with its grounds and that document (`skills/core/SKILL.md`
   *A judgment stands on a source document, and is written down with both*).
 - The inspection is bound to one commit: its verdict names the commit it
-  read, and it lapses once a commit that touches a file other than the
-  closing records follows that commit (`docs/forms/the-inspection.md` *The
+  read, and it lapses once a commit of the branch's own that touches a file
+other than the closing records follows that commit (`docs/forms/the-inspection.md` *The
   three states*).
 - What the work needs from a person is asked once, together, before the
   first edit, because asking a person costs more than any other step

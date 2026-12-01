@@ -15,7 +15,7 @@ is found, the copy is the defect.
 | Kind | Home | Size target | Index |
 |---|---|---|---|
 | The changelog | `agentory/threads/<work-item-id>/changelog.md` while a work item is open; the GitHub Release at the `vX.Y.Z` tag once its release is published | each fragment is under target | the repository's releases on GitHub, by tag |
-| A work item's files | `agentory/threads/<work-item-id>/` | each file under target | the table under *agentory/threads/<work-item-id>/* below |
+| A work item's files | `agentory/threads/<work-item-id>/` | each file under target, but a keep file, which `diff` compares and `agentic range` prints by the lines a range changes | the table under *agentory/threads/<work-item-id>/* below |
 | The repository's rules | `skills/core/SKILL.md` for the core every party reads, `CLAUDE.md` for how a session in this repository reaches it, `CONTRIBUTING.md` for a contributor's procedure, and the `docs/` document each one links to | each file under target | this document, and `docs/README.md` |
 | The configuration | `agentory/config.json`, one key per item; `templates/setup/config.md` documents every key | under target | its keys |
 | The follow-up list | `agentory/follow-up.md`, one row per item that waits on a named party | under target | its rows, each naming who answers it |
@@ -106,8 +106,8 @@ file answers.
 | `routing.md` | who frames, builds and reviews this work, where it ends, and whether the orchestrator may merge it into the release branch — answered before the first edit |
 | `frame/design.md` | what is built, its scenarios, and the decisions with their grounds |
 | `frame/plan.md` | in which phases it is built, how each is shown, which approach was chosen over which, and the judgments the orchestrator made in the run, each with its grounds and the document it stands on |
-| `frame/questions.md` | which decisions only a person could make, and how each was answered |
-| `gaps.md` | what was not verified and who answers it, and what was within reach and deliberately not taken |
+| `frame/questions.md` | which questions the tree and a probe could not settle and what was left for a person to do, who answers each, and how each was answered |
+| `gaps.md` | what was not verified and who answers it, and what its `## Not done` section holds, which `skills/implement/SKILL.md` *4. The closing memo — only what the diff cannot show* defines |
 | `trail/phases/phase-N.md` | what building one phase found, each departure from the frame among it |
 | `trail/rounds/round-N.md` | what one review round read, found and closed |
 | `changelog.md` | this work item's entry in the next release's notes |
@@ -115,10 +115,11 @@ file answers.
 | `inspection.md` | whether the inspector cleared the work, against the issue and the tree |
 | `pr.md` | what the pull request body opens with, after `pr.<lang>.md` where the two language keys of `agentory/config.json` differ: the `Closes` lines and quotes of the other records, each with its coordinate, committed before the first round so that every round reads it |
 | `pr.<lang>.md` | the body's opening in `Commit and pull request language`, where that key and `Record language` name different languages; written and committed with `pr.md`, read by every round, and placed by `agentic pr-body` as the body's first part |
+| `frame/keep-<N>.txt` | which lines the content search of phase N's *Verified by* cell is to print at that phase's close, one line each as `git grep` prints it with no line number; `diff` compares it, and `agentic range` prints the lines a range changes in it (`skills/verify/SKILL.md` *An absence claim is only as good as the search behind it*) |
+| `frame/keep-<N>-paths.txt` | which paths the path search of phase N's *Verified by* cell is to print at that phase's close, where the old spelling stands in a path |
 
 **The files keep these paths until the settle after their release, and
-leave together.** `routing.md`, the frame (`frame/design.md`,
-`frame/plan.md`, `frame/questions.md`), the trail (`trail/rounds/`,
+leave together.** `routing.md`, the frame (`frame/design.md`, `frame/plan.md`, `frame/questions.md`, and each keep file `frame/keep-<N>.txt` and `frame/keep-<N>-paths.txt`), the trail (`trail/rounds/`,
 `trail/phases/`, `trail/gate.md`) and the files at the thread's top
 (`gaps.md`, `changelog.md`, `inspection.md`, `pr.md`, and `pr.<lang>.md`
 where the two language keys differ) go with the directory, whole, when the
@@ -150,7 +151,7 @@ pull request of a work item framed before its template lost its comments,
 so that reader keeps the comment walk of `lib/blocks.py`.
 check: record-comment-line-refused
 
-**A fact of a work item has one record, and every other record cites it by path and heading.** What changed, for a user, is `changelog.md`'s. What is built, its grounds, its rule changes and its removals are `frame/design.md`'s. In which phases, by which approach and with which commit each closed is `frame/plan.md`'s. What only a person could decide, and what was assumed in its place, is `frame/questions.md`'s. What building one phase found, each departure from the frame among it, is that phase's `trail/phases/phase-N.md`. What one round found is its `trail/rounds/round-N.md`. The one broad run is `trail/gate.md`. What went out unproved and what was within reach and not taken is `gaps.md`. The inspector's audit is `inspection.md`. A record cites another's fact by its path and heading and does not restate it, so a template holds no section or cell that could hold only a copy. `pr.md` and `pr.<lang>.md` are the one exception, because the pull request's reader meets them before the fold: what each holds is stated in `skills/code-review/orchestration.md` *Orchestrator: the pull request opens once the work item is cleared*, and neither holds a fact of its own. `changelog.md` is no part of the exception, because `agentic pr-body` writes it before the fold whole.
+**A fact of a work item has one record, and every other record cites it by path and heading.** What changed, for a user, is `changelog.md`'s. What is built, its grounds, its rule changes and its removals are `frame/design.md`'s. In which phases, by which approach and with which commit each closed is `frame/plan.md`'s. The lines and paths the search of phase N is to print at that phase's close are phase N's keep files'. What the tree and a probe could not settle, what was left for a person to do, and what was assumed in the place of each, is `frame/questions.md`'s. What building one phase found, each departure from the frame among it, is that phase's `trail/phases/phase-N.md`. What one round found is its `trail/rounds/round-N.md`. The one broad run is `trail/gate.md`. What went out unproved is `gaps.md`, and so is what its `## Not done` section holds, which `skills/implement/SKILL.md` *4. The closing memo — only what the diff cannot show* defines. The inspector's audit is `inspection.md`. A record cites another's fact by its path and heading and does not restate it, so a template holds no section or cell that could hold only a copy. `pr.md` and `pr.<lang>.md` are the one exception, because the pull request's reader meets them before the fold: what each holds is stated in `skills/code-review/orchestration.md` *Orchestrator: the pull request opens once the work item is cleared*, and neither holds a fact of its own. `changelog.md` is no part of the exception, because `agentic pr-body` writes it before the fold whole.
 check: tests/behaviour/test_a_phase_hands_the_next_one_a_record.py tests/behaviour/test_unverified_rows_close.py
 
 **A cited commit is one that `main` or a release branch reaches: a
