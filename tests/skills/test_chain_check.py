@@ -5305,9 +5305,9 @@ class Test_main:
         notice at its own path naming its count, the guide and its count at
         the merge base; the one it shrank, the one it left alone past the
         guide and the one it grew to the guide and no further are not named;
-        and the ready pull request passes, as it does without the notices.
-        Seen red against the reading as phase 1 of #1727 left it, which
-        printed no line for a grown file."""
+        and the ready pull request passes, since a notice changes no exit
+        code. Seen red against the reading as phase 1 of #1727 left it,
+        which printed no line for a grown file."""
         root = undeclared
         git(root, "switch", "-q", "main")
         for path, n in (

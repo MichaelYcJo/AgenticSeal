@@ -84,7 +84,9 @@ or a drawing.
 
 **Each file the change grew past the `File length` key's guide is one line
 of every form**, the passing and the failing one and both of the
-preflight's, below the rest, with its count and the guide (`grew_lines`).
+preflight's, with its count and the guide (`grew_lines`). The lines stand
+after a blank line below the rest of a form, and in the passing form above
+the line on an uncommitted `trail/gate.md`.
 The gate reads `lib/file_length.py#read` itself, against the merge base of
 HEAD and `<base>`, since the chain arm's notices stay in its kept output.
 It refuses nothing for a grown file: a file past the key's limit fails the
@@ -1607,9 +1609,9 @@ LEFT_OUT = (
 def grown(root, home, base):
     """The reading of `lib/file_length.py#read` of HEAD's tree at ROOT, for
     the `File length` key of the root HOME, against the merge base of HEAD
-    and the commit BASE, or None where they share no commit, as the chain
-    arm's check reads it. No root and no key are a reading that names
-    nothing."""
+    and the commit BASE, as the chain arm's check reads it. Where the two
+    share no commit, the reading is handed no merge base and names no grown
+    file. No root and no key are a reading that names nothing."""
     fork = (git(root, "merge-base", base, "HEAD") or "").strip() or None
     return sibling.load(FILE_LENGTH_READER).read(root, home, fork)
 

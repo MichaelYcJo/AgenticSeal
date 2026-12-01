@@ -1435,16 +1435,29 @@ class Test_grew_value:
 
 class Test_grew_lines:
     def test_accepts_one_line_per_grown_file_with_its_count_and_the_guide(self):
-        """A5 of #1727: one report line per grown file, naming the file, its
-        count and the guide, and a path the `grew:` line leaves out named as
-        left out."""
-        found = a_reading(("src/a.py", 4, 0), ("src/a`b.py", 5, 1))
+        """A5 of #1727: one report line per grown file, in the reading's
+        order, naming the file in backticks, its count and the guide, and
+        none for a reading that names no file."""
+        found = a_reading(("src/b.py", 4, 0), ("src/a b.py", 5, 1))
         assert gate.grew_lines(found) == [
-            gate.GREW_LINE.format(guide=3, path="`src/a.py`", count=4),
-            gate.GREW_LINE.format(guide=3, path='"src/a`b.py"', count=5)
-            + gate.LEFT_OUT,
+            gate.GREW_LINE.format(guide=3, path="`src/b.py`", count=4),
+            gate.GREW_LINE.format(guide=3, path="`src/a b.py`", count=5),
         ]
         assert gate.grew_lines(a_reading()) == []
+
+    def test_refuses_a_path_the_grew_line_cannot_hold_naming_it_left_out(self):
+        """H4 of #1727: a file whose path holds a backtick or a line break
+        keeps its report line, with the path written as JSON writes a
+        string so the line stays one line, and the line says the recorded
+        run leaves it out. Seen red with the JSON spelling taken out, and
+        with `LEFT_OUT` taken out, each where the line named the path as
+        any other."""
+        found = a_reading(("src/a`b.py", 5, 1), ("src/a\nb", 6, 0))
+        assert gate.grew_lines(found) == [
+            gate.GREW_LINE.format(guide=3, path='"src/a`b.py"', count=5)
+            + gate.LEFT_OUT,
+            gate.GREW_LINE.format(guide=3, path='"src/a\\nb"', count=6) + gate.LEFT_OUT,
+        ]
 
 
 # The table the old generator's records carried, which the check's reader

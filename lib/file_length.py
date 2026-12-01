@@ -25,10 +25,11 @@ files counted, each with its count; the files past `limit` that no
 exception names, each refused at its own path; the files grown past
 `guide`, each past it and longer than at the base's merge base with HEAD,
 each a notice at its own path that refuses nothing, with the guide they
-were read under; and what it names as not read. A counted file is a regular file of HEAD's
-tree that one or more globs match. A symbolic link and a submodule entry
-are not. Its count is `line_count`'s. No rename is followed, and a path
-with no regular file at the base counts 0 there. The reading writes nothing.
+were read under; and what it names as not read. A counted file is a
+regular file of HEAD's tree that one or more globs match. A symbolic link
+and a submodule entry are not. Its count is `line_count`'s. No rename is
+followed, and a path with no regular file at the base counts 0 there. The
+reading writes nothing.
 
 **git is the parser of the globs and the listing.** Each glob reaches `git
 diff-tree` with `:(glob)` before it, against the empty tree, so git names
