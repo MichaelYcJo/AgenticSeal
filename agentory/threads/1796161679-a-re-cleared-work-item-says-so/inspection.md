@@ -43,3 +43,27 @@ target: c9f700586 against 0491b6eca
 confirms: round-2#2
 Verdict: withheld reason: the frame states the effect of its own `## Rule changes` two ways, the framer's: `frame/design.md:83` (the second `## Removes` row) says the clauses are rewritten "from the two `## Rule changes` items above", and since round-2#1's fold `875f911e1` three items stand above it (`frame/design.md:62-76`); `frame/design.md:10` says the second item "removes from that paragraph the clause that no longer holds", and that item's `to:` (`frame/design.md:71`) keeps its whole `from:` and adds one sentence, removing no clause
 ```
+
+## Re-run at 841ea763b
+
+The commits since the block above names `c9f700586` are `21afd821c`, which records that block, and the framer's fold `841ea763b`, which touches `frame/design.md` and `frame/plan.md` alone. No code, case or other record changed, so the claims re-run above stand for their coordinates, and this run re-reads the fold and the parties.
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| The broad run is followed only by the work item's records | `trail/gate.md:4` | `git -C <root> log --ignore-submodules=none --no-merges --name-only af5c77ebb..HEAD ^0491b6eca`; `git log --merges c9f700586..HEAD` | holds: `c9f700586`, `21afd821c` and `841ea763b` touch paths under the work item alone, and no merge follows `c9f700586`. Executed |
+| The recomposed body copies `pr.md` and the records | the body file the spawn named | `agentic pr-body agentory/threads/1796161679-a-re-cleared-work-item-says-so --body <file> --base 0491b6eca --check` | holds: exit 0, `matches`. Executed |
+| The withheld reason's first sentence is answered: the second `## Removes` row names the items it means | `frame/design.md:83` | read at HEAD against `frame/design.md:62-76` | holds: it names "the first and second `## Rule changes` items", which rewrite the `withheld` and `undecided` sentence and the *Nor is the drawer's silence* paragraph; the third item, the refusal writer, states no silence. Read |
+| The withheld reason's second sentence is answered: the Grounding row says what the second item does | `frame/design.md:10` | a `python3` comparison of the second item's `from:` and `to:` at HEAD | holds: the `to:` opens with the whole `from:` and adds the one sentence "A work item stamped already is not among them: `--inspection` says so and at which head.", which is what the row now says. Executed |
+| No other statement in the records counts or describes the `## Rule changes` items the old way | the work item's records | `git grep -n -i -e "two \`## Rule changes\`" -e "removes from that paragraph" -e "Rule changes\` items" -- <the work item> ':!*/trail/rounds/*' ':!*/inspection.md'` | holds: it printed `frame/design.md:83` as folded, the new `frame/plan.md:51` row, and `trail/phases/phase-1.md:7`, whose "the same two edits" is the phase record's account at `ed18ae19b`, when two items stood. A sample under contract rules 12 and 19. Executed |
+| round-2#1's close holds now that its fold's stale count is corrected | `trail/rounds/round-2.md:56` | the reads above, with the four statements and the third item read at the earlier run | holds: every statement the finding asked for stands, and the one statement of a fact `875f911e1` changed that it left is corrected by `841ea763b`. Read |
+| The new *Judgments of the run* row states the repair as it was made | `frame/plan.md:51` | read against `841ea763b`'s diff, `skills/code-review/gate-to-pull-request.md:178` and `skills/core/SKILL.md:108` | holds: both reasons are the framer's statements of `frame/design.md`, the fold touches the records alone, and the cited paragraph and row stand. Read |
+| The chain check reads the records arm through | `skills/code-review/scripts/chain_check.py` | `python3 skills/code-review/scripts/chain_check.py --baseline 0491b6eca --root <root> --inspecting` | holds: exit 0; it names no finding as owed a confirmation, and names only the committed withheld block as behind HEAD and not cleared, which this block answers. Executed |
+
+The parties read again: the design now states the effect of its `## Rule changes` one way, and agrees with the build, the last round, the changelog and the orchestrator's part of the body as the table above states. Round-2#1 and round-2#2 are each confirmed.
+
+```iadd
+target: 841ea763b against 0491b6eca
+confirms: round-2#1
+confirms: round-2#2
+Verdict: cleared
+```
