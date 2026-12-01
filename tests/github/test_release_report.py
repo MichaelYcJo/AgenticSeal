@@ -82,14 +82,72 @@ def jobs_file(path, jobs):
     return str(path)
 
 
-def rows_of(out):
-    """`{What: (tag cell, now cell, change cell)}` of the printed table."""
+def rows_of(out, width=4):
+    """`{What: (tag cell, now cell, change cell, …)}` of the printed release
+    table, each row WIDTH cells wide, read up to the test-file table under
+    it: 4 where the script was given no older tree, 5 where it was."""
     rows = {}
-    for line in out.splitlines():
+    for line in out.partition("### Test files")[0].splitlines():
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if line.startswith("| ") and len(cells) == 4 and cells[0] != "What":
+        if line.startswith("| ") and len(cells) == width and cells[0] != "What":
             rows[cells[0]] = tuple(cells[1:])
     return rows
+
+
+def agent(root, name):
+    """A second agent, NAME, with no skills, in the tree at ROOT."""
+    path = root / "agents" / f"{name}.md"
+    path.write_text(f"---\nname: {name}\n---\n", "utf-8", newline="\n")
+
+
+def three_trees(tmp_path):
+    """The older tag's tree, the last tag's and this one, and the argv that
+    hands `main` all three with a union and a job list on each side.
+
+    `proofer`'s preload and `docs/grown.md` grow by a small share in each
+    step. `scout` stands in the older tree and the last tag's and is gone
+    now; `scribe` and `docs/fresh.md` are new since the older tree;
+    `docs/dropped.md` stands in the older tree and the last tag's alone;
+    `docs/brief.md` in the last tag's alone; `docs/only-older.md` in the
+    older tree alone."""
+    older = tree(
+        tmp_path / "older",
+        "x" * 1000,
+        {"grown": "a" * 1000, "dropped": "d\n", "only-older": "o\n"},
+    )
+    agent(tmp_path / "older", "scout")
+    at = tree(
+        tmp_path / "at",
+        "x" * 1060,
+        {"grown": "a" * 1060, "dropped": "d\n", "brief": "b\n", "fresh": "f\n"},
+    )
+    agent(tmp_path / "at", "scout")
+    agent(tmp_path / "at", "scribe")
+    now = tree(tmp_path / "now", "x" * 1120, {"grown": "a" * 1120, "fresh": "ff\n"})
+    agent(tmp_path / "now", "scribe")
+    unions = tmp_path / "unions"
+    jobs = [job("pytest (ubuntu-latest, 3.12)", 9)]
+    argv = [
+        "--against",
+        "v1.2.3",
+        "--at",
+        at,
+        "--root",
+        now,
+        "--older",
+        "v1.0.0",
+        "--older-at",
+        older,
+        "--durations-at",
+        priced(unions / "at.json", {"t::a": 1.0}),
+        "--durations",
+        priced(unions / "now.json", {"t::a": 2.0}),
+        "--ci-jobs-at",
+        jobs_file(tmp_path / "at.jsonl", jobs),
+        "--ci-jobs",
+        jobs_file(tmp_path / "now.jsonl", jobs),
+    ]
+    return argv
 
 
 class _Kernel:
@@ -449,6 +507,129 @@ class Test_main:
         assert captured.out == "", captured.out
         assert said in captured.err, captured.err
         assert "Nothing was compared." in captured.err, captured.err
+
+    def test_two_small_steps_show_as_one_total_in_the_fifth_column(
+        self, tmp_path, capsys
+    ):
+        """#1749 S1: a preload that grew by a small share from the older tag
+        to the last one, and again to now, shows the last step alone under
+        `Change` and the whole growth since the older tag in the fifth
+        column, under a header that names that tag and a sentence that says
+        the column compares the trees' readings alone."""
+        assert report.main(three_trees(tmp_path)) == 0
+        out = capsys.readouterr().out
+        assert (
+            "| What | v1.2.3 | Now | Change | Change since v1.0.0 |\n"
+            "|---|---|---|---|---|\n"
+        ) in out, out
+        assert (
+            "\n\n" + report.HEADER + " The last column is each preload's and "
+            "each document's change since v1.0.0, an older release tag, so "
+            "growth split across releases in small steps shows as one total. "
+            "It compares the two trees' readings alone, so the suite's row and "
+            "each leg's row read `—` there.\n\n"
+        ) in out, out
+        base = len(AGENT) + len("# review\n")
+        older, at, now = base + 1000, base + 1060, base + 1120
+        assert rows_of(out, 5)["preload `proofer` (bytes)"] == (
+            f"{at:,}",
+            f"{now:,}",
+            f"+60 ({60 / at:+.1%})",
+            f"+120 ({120 / older:+.1%})",
+        )
+
+    def test_a_document_and_an_agent_read_new_and_gone_against_the_older_tag(
+        self, tmp_path, capsys
+    ):
+        """#1749 S2: a document that grew in each step shows its change since
+        the older tag; an agent or a document the older tree lacks reads
+        `new` there, one now lacks reads `gone`, and one neither holds reads
+        `—`. A document only the older tree holds is no row."""
+        assert report.main(three_trees(tmp_path)) == 0
+        rows = rows_of(capsys.readouterr().out, 5)
+        assert rows["`docs/grown.md` (bytes)"] == (
+            "1,060",
+            "1,120",
+            "+60 (+5.7%)",
+            "+120 (+12.0%)",
+        ), rows
+        assert rows["preload `scribe` (bytes)"][3] == "new", rows
+        assert rows["preload `scout` (bytes)"][3] == "gone", rows
+        assert rows["`docs/fresh.md` (bytes)"] == ("2", "3", "+1 (+50.0%)", "new")
+        assert rows["`docs/dropped.md` (bytes)"] == ("2", "—", "gone", "gone")
+        assert rows["`docs/brief.md` (bytes)"] == ("2", "—", "gone", "—"), rows
+        assert "`docs/only-older.md` (bytes)" not in rows, rows
+
+    def test_the_suite_and_each_leg_read_no_change_since_the_older_tag(
+        self, tmp_path, capsys
+    ):
+        """#1749 S3: the older tag's tree gives no run, so the suite's row and
+        every leg's row read `—` in the fifth column, beside the change their
+        own cells show against the last tag."""
+        assert report.main(three_trees(tmp_path)) == 0
+        rows = rows_of(capsys.readouterr().out, 5)
+        assert rows["the suite (seconds)"] == ("1", "2", "+1 (+100.0%)", "—"), rows
+        assert rows["`ubuntu` leg (minutes)"] == ("9.0", "9.0", "+0.0 (+0.0%)", "—")
+        for leg in ("windows", "macos"):
+            assert rows[f"`{leg}` leg (minutes)"][3] == "—", rows
+
+    def test_no_older_tree_prints_the_four_column_table(self, tmp_path, capsys):
+        """#1749 S4: given no older tree, the release table is the
+        four-column table under the header sentence alone, at exit 0."""
+        argv = three_trees(tmp_path)
+        at = argv.index("--older")
+        del argv[at : at + 4]
+        assert report.main(argv) == 0
+        table = capsys.readouterr().out.partition("### Test files")[0]
+        assert "\n\n" + report.HEADER + "\n\n" in table, table
+        assert "| What | v1.2.3 | Now | Change |\n|---|---|---|---|\n" in table, table
+        widths = {
+            len(line.strip().strip("|").split("|"))
+            for line in table.splitlines()
+            if line.startswith("|")
+        }
+        assert widths == {4}, table
+
+    @pytest.mark.parametrize(
+        "spoil, said",
+        [
+            ("no tree", "is no directory"),
+            ("index not utf-8", "docs/README.md could not be read as text"),
+        ],
+    )
+    def test_an_older_tree_that_cannot_be_read_is_exit_2(
+        self, tmp_path, capsys, spoil, said
+    ):
+        """#1749 S5: nothing was compared, so nothing is printed, as for the
+        last tag's tree."""
+        argv = three_trees(tmp_path)
+        where = argv.index("--older-at") + 1
+        if spoil == "no tree":
+            argv[where] = str(tmp_path / "nowhere")
+        else:
+            with open(os.path.join(argv[where], "docs", "README.md"), "wb") as handle:
+                handle.write(b"| \xff |\n")
+        assert report.main(argv) == 2
+        captured = capsys.readouterr()
+        assert captured.out == "", captured.out
+        assert said in captured.err, captured.err
+        assert "Nothing was compared." in captured.err, captured.err
+
+    @pytest.mark.parametrize("drop", ["--older", "--older-at"])
+    def test_an_older_tag_without_its_tree_is_refused_at_exit_2(
+        self, tmp_path, capsys, drop
+    ):
+        """Either option without the other names no older tree to compare
+        with, so the run stops at exit 2 before it reads anything."""
+        argv = three_trees(tmp_path)
+        at = argv.index(drop)
+        del argv[at : at + 2]
+        with pytest.raises(SystemExit) as stopped:
+            report.main(argv)
+        assert stopped.value.code == 2
+        captured = capsys.readouterr()
+        assert captured.out == "", captured.out
+        assert "--older and --older-at are given together" in captured.err
 
 
 test_census = census_case(TARGET)

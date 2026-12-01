@@ -1,5 +1,5 @@
 """The release table's job runs after the suite, into `main` alone, over the
-last release tag's whole tree.
+last release tag's whole tree and an older release tag's.
 
 #923 item 3: what a release reads release to release is one table on the
 release pull request, printed by `.github/scripts/release_report.py`; the
@@ -61,6 +61,25 @@ def test_the_table_reads_the_last_tag_s_whole_tree():
     script = scripts(release_report())
     # The step's command that checks the tag's whole tree out.
     assert 'git worktree add --detach "$RUNNER_TEMP/at" "$tag"' in script, script
+
+
+def test_the_table_reads_an_older_tag_s_whole_tree_a_count_of_releases_back():
+    """#1749 S6: the step lists the `v` tags `origin/main` holds in
+    descending version order, takes the tag its count of releases after the
+    last tag, checks that tag's whole tree out beside the last tag's, and
+    hands the script both. Where the list holds no tag that far back, it
+    hands none, and the table keeps its four columns."""
+    script = scripts(release_report())
+    # The command that lists the tags in the order the count reads them.
+    assert "git tag --merged origin/main --list 'v*' --sort=-v:refname" in script, (
+        script
+    )
+    # The step's lines that check the older tag's whole tree out, and hand
+    # it and its name to the script, only where the count found one.
+    assert 'if [ -n "$older" ]; then' in script, script
+    assert 'git worktree add --detach "$RUNNER_TEMP/older" "$older"' in script, script
+    assert 'since=(--older "$older" --older-at "$RUNNER_TEMP/older")' in script, script
+    assert '"${since[@]}"' in script, script
 
 
 def test_the_table_reads_this_run_s_union_and_the_tag_s_push_run_s():
