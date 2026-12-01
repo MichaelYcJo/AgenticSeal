@@ -34,6 +34,11 @@ An orchestrator that follows the bullet takes the wrong route for every finding 
   any other to the fix pass.
 ```
 
+```iadd
+verdict: fixed c9e714b8
+answer: The finding holds. *Scope* item 10 sends a finding of another kind to the fix pass "as that file states at this commit", and at `3ea40baa` that file sends a finding located in `pr.md` or `pr.<lang>.md` to the orchestrator, while `skills/implement/orchestration.md` sends one located in a frame file to the fold; the bullet built in phase 2 dropped both routes for a block with no `kind:` line. The paste-ready bullet was read against the frame and not applied as given: it restated, for routing.md and pr.md, the routes the bullet above already gives a record H2 names, which is a second statement of one fact. The fix, in its own words, routes a finding of another kind and a finding with no `kind:` line by its `location:`: one located in a record the `acted-on record` bullet names goes as that bullet sends it, one located elsewhere in a frame file goes to the framer's fold as `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* sends a round finding located in a frame file, and any other goes to the fix pass. The fix covers a finding of another kind too, since a finding located in a frame file outside H2's sections met the same route. The evidence command, `git grep -n -F 'holds no `kind:`' -- . ':!agentory/threads'`, run again at `c9e714b8`, prints `skills/code-review/orchestration.md:92`, the fixed bullet, and `tests/evals/test_rule_cases.py:301`, a docstring about the grader that states no route; it is a sample under contract rules 12 and 19. No case pins the bullet, and the fix adds no case: the route is no promise of *User scenarios & acceptance*. `bin/test tests/text tests/behaviour -q` passed 948 and skipped 11, and `bin/test tests/skills/test_chain_check.py tests/skills/test_pr_merge.py -q`, the other test files that name the changed file, passed 298 (executed).
+```
+
 ### 2. The pull request body says the work "takes out the rules below", and nothing below names those rules or what they caught
 
 ```iadd
@@ -55,6 +60,11 @@ The quotes below replace line 9. Each one is a `Removes` cell, or a sentence of 
 - "The policy paragraph that a round compares the work item's records with the code, with each other, with the other work items' frames and with their own figures" (`frame/design.md` *Removes*)
 - "In releases 0.0.2 to 0.0.4 of that repository, 8 of the 17 findings a first round missed compared a record with a fact or with another record (#1615), which is why the bound keeps the records a reader still acts on." (`frame/design.md` *Rule changes*)
 - "One release of a repository that runs the chain left 214 findings in its round records, and 121 of them were located in the work items' own records, which that release's settle then rewrote or removed (#1703)." (`frame/design.md` *Rule changes*)
+```
+
+```iadd
+verdict: fixed bbdd382f
+answer: The finding holds, and `pr.md` is the orchestrator's to repair, since no crafter writes it (`skills/code-review/orchestration.md` *Orchestrator: the pull request opens once the work item is cleared*). The orchestrator committed the repair at `bbdd382f` before this pass: line 9 now quotes the first sentence of the `## Removes` lead, each of its five rows, and the two sentences of the first `## Rule changes` item that hold the catch record and the cost, as the paste-ready fix gave them, and the orchestrator reports that `bin/agentic pr-body` exited 0 on it. This pass read the commit's hunk in the range and did not re-run `agentic pr-body`. The evidence search, `git grep -n -F 'takes out the rules below' -- agentory/threads/1796088913-a-round-reads-the-plans-promises`, run again at `c9e714b8`, prints `frame/design.md:134`, where "below" is true, and lines of this round record, which quote the words; it prints no line of `pr.md` (executed).
 ```
 
 ## Confirmations
