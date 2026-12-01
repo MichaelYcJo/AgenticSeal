@@ -1467,8 +1467,7 @@ def stamped_off_branch(head, target):
     return (
         f"agentic: no stamp was queued for {ITEM_ID}: its stamp is drawn "
         f"already, at {head}, and this inspection cleared it again at {target}"
-        "; no note was queued, since feat/x does not hold that commit; a new "
-        "inspection at the head of feat/x leaves one"
+        "; no note was queued, since feat/x does not hold that commit"
     )
 
 

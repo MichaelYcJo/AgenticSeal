@@ -58,8 +58,8 @@ can be checked, it also writes a note, once for that commit: a values file
 marked `NOTE` that `--stop` and `--from` draw with no disc, naming the
 stamped head and that commit, so the person who saw the stamp is told it
 cleared again. Where the clone holds the branch and the branch does not hold
-that commit, it writes no note and the line says so (`NOTE_OFF_BRANCH`). The note is no second stamp: the stamp is the work item's one
-disc, and `already_queued` reads past a note. `agentic stamp --stop` is the
+that commit, it writes no note and the line says so (`NOTE_OFF_BRANCH`). The note is no second stamp: the stamp is the work
+item's one disc, and `already_queued` reads past a note. `agentic stamp --stop` is the
 command of the plugin's `Stop` hook, which `hooks/hooks.json` registers: it
 draws each undrawn file of the clone the payload's `cwd` is in, once, at the end
 of the main session's turn. This module owns the file:
@@ -1015,10 +1015,7 @@ NOTE_QUEUED = (
     "`agentic stamp --from {command}` draws it"
 )
 NOTE_BEFORE = "; the note for that commit is queued already"
-NOTE_OFF_BRANCH = (
-    "; no note was queued, since {branch} does not hold that commit; a new "
-    "inspection at the head of {branch} leaves one"
-)
+NOTE_OFF_BRANCH = "; no note was queued, since {branch} does not hold that commit"
 STAMPED_SAME = (
     "agentic: no stamp was queued for {id}: its stamp is drawn already, at "
     "{head}, which is the commit this inspection cleared"
@@ -1378,8 +1375,8 @@ def _queue_note(common, now, *, ident, head, target, base, branch, item):
     """The text `STAMPED_AGAIN` is followed by where the newest block cleared
     TARGET, a commit the stamp, drawn at HEAD, does not name: `NOTE_BEFORE`
     where a note for TARGET stands, else the note written under `common`,
-    which `NOTE_QUEUED` names; the caller has asked `_off_branch` first. A note holds a stamp's keys and `NOTE`, with
-    `tree` the commit cleared again, so a reader that does not know the key
+    which `NOTE_QUEUED` names; the caller has asked `_off_branch` first. A note holds a stamp's keys and
+    `NOTE`, with `tree` the commit cleared again, so a reader that does not know the key
     reads `rows` as a stamp's."""
     if note_queued(common, ident, target):
         return NOTE_BEFORE
