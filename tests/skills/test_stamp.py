@@ -764,6 +764,14 @@ class Test_text_lines:
         assert [c[3] for c in lines[6][8:10]] == ["green", None]
         assert stamp.text_lines([("x", "· a")])[0][8][3] == "dim"
 
+    def test_accepts_the_notes_title_as_the_stamps_is_drawn(self):
+        """H2: a note's first row, `("CLEARED AGAIN", "")`, is a title drawn
+        as `CLEARED` is, bold in the title's red over the dim rule."""
+        lines = stamp.text_lines([("CLEARED AGAIN", ""), ("tree", "c46fd2d")])
+        title = [(ch, TITLE_RED, None, "bold") for ch in "CLEARED AGAIN "]
+        assert lines[0] == title + [("─", None, None, "dim")] * 30
+        assert lines[1] == [] and len(lines) == 3
+
     def test_refuses_a_title_a_mark_or_a_line_the_rows_do_not_ask_for(self):
         """Only the first row `("CLEARED", "")` is the title, whatever a value
         says; a mark is a mark only before a space; a `None` row is a blank
@@ -909,6 +917,16 @@ class Test_admitted:
         huge = (LABEL, SMALL_ROWS + [("", f"home-{k}") for k in range(60)])
         assert stamp.admitted([two[0], huge, two[0]], room) == [whole]
         assert stamp.admitted([(LABEL, SMALL_ROWS)], len(whole)) == [whole]
+
+    def test_refuses_a_disc_to_a_note_where_the_disc_would_fit(self):
+        """H2: a block marked as a note, a third item `False`, is drawn with
+        no disc without being tried with one, beside a stamp that keeps its
+        disc, oldest first."""
+        whole, bare = drawn(LABEL, SMALL_ROWS), drawn(LABEL, SMALL_ROWS, False)
+        note = (LABEL, SMALL_ROWS, False)
+        assert stamp.admitted([note]) == [bare]
+        assert stamp.admitted([(LABEL, SMALL_ROWS), note]) == [whole, bare]
+        assert stamp.admitted([note, (LABEL, SMALL_ROWS)]) == [bare, whole]
 
     def test_refuses_a_disc_to_the_one_block_too_large_for_one(self):
         """The rung with no disc is for the oldest block alone, whatever its
@@ -1190,6 +1208,14 @@ class Test_label:
             f"CLEARED feat/x @ aaa1111 against origin/base @ bbb2222 · #12 · {ITEM_NAME}"
         )
 
+    def test_says_a_note_cleared_again_where_a_stamp_says_cleared(self):
+        """H2: a note is a stamp's file with the note key, labelled as the
+        stamp is, with `CLEARED AGAIN` where the stamp says `CLEARED`."""
+        assert stamp.label(values(note=True)) == (
+            "CLEARED AGAIN feat/x @ aaa1111 against origin/base @ bbb2222 "
+            f"· #12 · {ITEM_NAME}"
+        )
+
     def test_refuses_a_newer_label_to_a_file_an_older_gate_wrote(self):
         """A15: a file with no `branch` key, from before #666, keeps the label
         it always drew; `branch` present and null is a detached HEAD."""
@@ -1216,24 +1242,49 @@ class Test_quote:
 
 
 class Test_already_queued:
-    def test_accepts_a_pending_or_drawn_file_of_the_id_in_the_clones_directory(
+    def test_accepts_the_oldest_file_of_the_id_pending_or_drawn_and_names_its_tree(
         self, tmp_path
     ):
-        path = stamp.write_values(str(tmp_path), {}, now=1, key="7-abc")
-        assert stamp.already_queued(str(tmp_path), "7")
+        path = stamp.write_values(
+            str(tmp_path), {"tree": "abc1234"}, now=1, key="7-abc1234"
+        )
+        stamp.write_values(str(tmp_path), {"tree": "def5678"}, now=2, key="7-def5678")
+        assert stamp.already_queued(str(tmp_path), "7") == "abc1234"
         stamp.claim(path)
-        assert stamp.already_queued(str(tmp_path), "7")
+        assert stamp.already_queued(str(tmp_path), "7") == "abc1234"
+
+    def test_says_a_stamp_stands_with_no_head_where_its_file_names_none(self, tmp_path):
+        """S7: a file that is not JSON, or one holding no `tree`, is a stamp
+        whose head the records do not hold."""
+        write(tmp_path / "agentic-stamp", "1-7-abc.json", "{not json")
+        assert stamp.already_queued(str(tmp_path), "7") == stamp.NO_HEAD
+        stamp.write_values(str(tmp_path), {}, now=2, key="8-abc")
+        assert stamp.already_queued(str(tmp_path), "8") == stamp.NO_HEAD
 
     def test_refuses_another_id_an_older_gates_name_and_no_directory(self, tmp_path):
         """A file an earlier release left in a per-session directory under the
         clone's is not read, as `docs/checks/the-stamp.md` *The stamp*
         states."""
-        assert not stamp.already_queued(str(tmp_path), "7")
+        assert stamp.already_queued(str(tmp_path), "7") is None
         stamp.write_values(str(tmp_path), {}, now=1, key="8-abc")
         stamp.write_values(str(tmp_path), {"tree": "7"}, now=2)
         write(tmp_path / "agentic-stamp", "a-file", "")
         write(tmp_path / "agentic-stamp" / "s-1", "3-7-abc.json", "{}")
-        assert not stamp.already_queued(str(tmp_path), "7")
+        assert stamp.already_queued(str(tmp_path), "7") is None
+
+    def test_reads_past_a_note_to_the_oldest_file_that_is_not_one(self, tmp_path):
+        """S12: a note shares the work item's id and names the commit that
+        cleared again, so the head is the stamp's file's, whichever is
+        older."""
+        common = str(tmp_path)
+        stamp.write_values(common, {"tree": "ccc3333", "note": True}, 1, "7-ccc3333")
+        stamp.write_values(common, {"tree": "aaa1111"}, now=2, key="7-aaa1111")
+        stamp.write_values(common, {"tree": "bbb2222", "note": True}, 3, "7-bbb2222")
+        assert stamp.already_queued(common, "7") == "aaa1111"
+
+    def test_says_no_stamp_stands_where_only_notes_do(self, tmp_path):
+        stamp.write_values(str(tmp_path), {"note": True}, now=1, key="7-bbb2222")
+        assert stamp.already_queued(str(tmp_path), "7") is None
 
 
 class Test_inspection_rows:
@@ -1396,6 +1447,66 @@ def queued(common):
     return sorted(found)
 
 
+def stamped_again(head, target, note):
+    """The line `--inspection` prints where the stamp stands at HEAD, the
+    newest block cleared another commit, TARGET, and it queued the note in
+    the values file NOTE, spelt out so a change to what the person reads
+    changes the cases (H1)."""
+    real = os.path.realpath(note)
+    return (
+        f"agentic: no stamp was queued for {ITEM_ID}: its stamp is drawn "
+        f"already, at {head}, and this inspection cleared it again at {target}"
+        f"; a note that it cleared again is queued in {real}; the plugin's "
+        "`Stop` hook draws it at the end of the turn, and where none appears, "
+        f"`agentic stamp --from {stamp.quote(real)}` draws it"
+    )
+
+
+def stamped_off_branch(head, target):
+    """The line where the branch the clone holds does not hold TARGET."""
+    return (
+        f"agentic: no stamp was queued for {ITEM_ID}: its stamp is drawn "
+        f"already, at {head}, and this inspection cleared it again at {target}"
+        "; no note was queued, since feat/x does not hold that commit"
+    )
+
+
+def stamped_again_noted(head, target):
+    """The line where that note is queued already."""
+    return (
+        f"agentic: no stamp was queued for {ITEM_ID}: its stamp is drawn "
+        f"already, at {head}, and this inspection cleared it again at {target}"
+        "; the note for that commit is queued already"
+    )
+
+
+def notes(common):
+    """The values files under COMMON that mark themselves a note, oldest
+    first, drawn or not."""
+    return [
+        path
+        for path in queued(common)
+        if json.loads(pathlib.Path(path).read_text(encoding="utf-8")).get("note")
+    ]
+
+
+def stamped_same(head):
+    """The line where the newest block cleared the stamped head itself."""
+    return (
+        f"agentic: no stamp was queued for {ITEM_ID}: its stamp is drawn "
+        f"already, at {head}, which is the commit this inspection cleared"
+    )
+
+
+def stamped_no_head(target):
+    """The line where the records name no head for the stamp."""
+    return (
+        f"agentic: no stamp was queued for {ITEM_ID}: its stamp is drawn "
+        "already, and the records name no head for it; this inspection "
+        f"cleared {target}"
+    )
+
+
 class Test_cleared_before:
     def test_accepts_a_cleared_at_an_earlier_commit_whatever_it_named(self, shared):
         """#975 round 5: the history counts a `cleared` whatever its target,
@@ -1403,13 +1514,23 @@ class Test_cleared_before:
         amended(shared, inspection_text("deadbee", shared.base))
         write(shared.repo, "x.txt", "later\n")
         commit(shared.repo, "later")
-        assert stamp.cleared_before(chain, str(shared.repo), INSPECTION) is True
+        assert stamp.cleared_before(chain, str(shared.repo), INSPECTION) == "deadbee"
+
+    def test_names_the_commit_the_oldest_counting_version_audited(self, shared):
+        """S3: the stamp was drawn at the oldest `cleared` the history
+        carries, so a later one does not move the head it names."""
+        cleared_again(shared, inspection_text("cccdddd", shared.base))
+        assert (
+            stamp.cleared_before(chain, str(shared.repo), INSPECTION) == shared.target
+        )
 
     def test_counts_the_head_commits_own_verdict_and_refuses_two_verdicts(self, shared):
         """It is asked at a write no commit carries yet, so HEAD's own
         `cleared` counts; a commit whose block holds two verdicts, or whose
         newest block does not read `cleared`, does not."""
-        assert stamp.cleared_before(chain, str(shared.repo), INSPECTION) is True
+        assert (
+            stamp.cleared_before(chain, str(shared.repo), INSPECTION) == shared.target
+        )
         two = "cleared\nVerdict: withheld reason: x"
         amended(shared, inspection_text(shared.target, shared.base, two))
         cleared_again(
@@ -1417,7 +1538,7 @@ class Test_cleared_before:
         )
         write(shared.repo, "x.txt", "later\n")
         commit(shared.repo, "later")
-        assert stamp.cleared_before(chain, str(shared.repo), INSPECTION) is False
+        assert stamp.cleared_before(chain, str(shared.repo), INSPECTION) is None
 
     @pytest.mark.rule("refused-cleared-leaves-a-record")
     def test_skips_a_cleared_this_clone_recorded_refusing(self, shared):
@@ -1427,19 +1548,21 @@ class Test_cleared_before:
         write(shared.repo, "x.txt", "later\n")
         commit(shared.repo, "later")
         before = (chain, str(shared.repo), INSPECTION)
-        assert stamp.cleared_before(*before, common=shared.common, ident=ITEM_ID)
+        said = stamp.cleared_before(*before, common=shared.common, ident=ITEM_ID)
+        assert said == shared.target
         stamp.record_refusal(shared.common, ITEM_ID, shared.target)
-        assert not stamp.cleared_before(*before, common=shared.common, ident=ITEM_ID)
-        assert stamp.cleared_before(*before)
+        refused = stamp.cleared_before(*before, common=shared.common, ident=ITEM_ID)
+        assert refused is None
+        assert stamp.cleared_before(*before) == shared.target
 
     def test_refuses_a_repository_with_no_commit_and_counts_a_root_one(self, tmp_path):
         """An unborn branch has no history: `git log HEAD` exits 128 and the
         answer is no. A root commit carrying the verdict is history."""
         write(tmp_path, INSPECTION, inspection_text("deadbee", "main"))
         git(tmp_path, "init", "-q", "-b", "main")
-        assert stamp.cleared_before(chain, str(tmp_path), INSPECTION) is False
+        assert stamp.cleared_before(chain, str(tmp_path), INSPECTION) is None
         commit(tmp_path, "the root")
-        assert stamp.cleared_before(chain, str(tmp_path), INSPECTION) is True
+        assert stamp.cleared_before(chain, str(tmp_path), INSPECTION) == "deadbee"
 
 
 # --- the stamp queued at a local-mode inspection's write ---------------------------
@@ -1494,6 +1617,14 @@ def uncommitted(item):
     git(item.repo, "reset", "-q", "HEAD~1")
     write(item.repo, f"agentory/threads/{ITEM_NAME}/routing.md", routing_text())
     return item
+
+
+def on_branch_commit(item):
+    """One more commit on `feat/x`, which the fixture has checked out; its
+    short SHA. A re-clear that queues a note is over a commit the work item's
+    branch holds."""
+    git(item.repo, *SIGNED, "commit", "--allow-empty", "-qm", "more work")
+    return git_out(item.repo, "rev-parse", "--short", "HEAD")
 
 
 def off_branch_commit(repo):
@@ -1583,9 +1714,9 @@ class Test_queue_for_written_inspection:
             ("", "feat/x"),
         ]
         assert os.path.dirname(written) == stamp.values_dir(shared.common)
-        assert queue_written(shared) == []
+        assert queue_written(shared) == [stamped_same(shared.target)]
         commit(shared.repo, "the closing records")
-        assert queue_written(shared) == []
+        assert queue_written(shared) == [stamped_same(shared.target)]
         assert queued(shared.common) == [written]
 
     @pytest.mark.rule("stamp-drawn-once")
@@ -1600,9 +1731,258 @@ class Test_queue_for_written_inspection:
     def test_a_shared_mode_cleared_already_in_the_history_queues_nothing(self, shared):
         """#1027 S13: a `cleared` HEAD's history carries was stamped where it
         was made, so a write of the inspection over it queues nothing, even in
-        a clone holding no values file."""
+        a clone holding no values file; and it says so, at the commit the
+        history's `cleared` audited."""
         write(shared.repo, f"agentory/threads/{ITEM_NAME}/routing.md", routing_text())
-        assert queue_written(shared) == [] and queued(shared.common) == []
+        assert queue_written(shared) == [stamped_same(shared.target)]
+        assert queued(shared.common) == []
+
+    @pytest.mark.rule("stamp-drawn-once")
+    def test_a_shared_mode_cleared_again_names_the_head_the_history_drew_at(
+        self, shared
+    ):
+        """S3: no values file, the history's `cleared` at A, and the file on
+        disk clearing B: the line names A, the stamp's head, and B."""
+        later = on_branch_commit(shared)
+        write(shared.repo, f"agentory/threads/{ITEM_NAME}/routing.md", routing_text())
+        write(shared.repo, INSPECTION, inspection_text(later, shared.base))
+        said = queue_written(shared)
+        (note,) = notes(shared.common)
+        assert said == [stamped_again(shared.target, later, note)]
+        assert queued(shared.common) == [note]
+
+    @pytest.mark.rule("stamp-drawn-once")
+    def test_a_cleared_again_names_the_first_values_files_head_and_queues_no_disc(
+        self, local
+    ):
+        """S1: a stamp queued at A, then a later `cleared` at B: one line
+        naming A and B, exit 0, no second stamp, and the note beside the
+        stamp's file, which is as it was."""
+        later = on_branch_commit(local)
+        assert queue_local(local)
+        (first,) = queued(local.common)
+        write(
+            item_dir(local),
+            "inspection.md",
+            inspection_text(later, local.base, earlier=[(local.target, "cleared")]),
+        )
+        said = queue_local(local)
+        (note,) = notes(local.common)
+        assert said == [stamped_again(local.target, later, note)]
+        assert queued(local.common) == [first, note]
+
+    @pytest.mark.rule("stamp-drawn-once")
+    def test_an_earlier_block_names_the_oldest_one_this_clone_did_not_refuse(
+        self, local
+    ):
+        """S2: no values file, two earlier blocks reading `cleared`, the
+        first of which this clone recorded refusing: the stamp's head is the
+        second's commit."""
+        stamp.record_refusal(local.common, ITEM_ID, "aaa1111")
+        earlier = [("aaa1111", "cleared"), ("bbb2222", "cleared")]
+        write(
+            item_dir(local),
+            "inspection.md",
+            inspection_text(local.target, local.base, earlier=earlier),
+        )
+        said = queue_local(local)
+        (note,) = notes(local.common)
+        assert said == [stamped_again("bbb2222", local.target, note)]
+        assert queued(local.common) == [note]
+
+    @pytest.mark.rule("stamp-drawn-once")
+    def test_an_earlier_block_names_the_first_of_two_the_clone_did_not_refuse(
+        self, local
+    ):
+        """S2: two earlier blocks reading `cleared`, neither refused: the
+        stamp was drawn at the first."""
+        earlier = [("aaa1111", "cleared"), ("bbb2222", "cleared")]
+        write(
+            item_dir(local),
+            "inspection.md",
+            inspection_text(local.target, local.base, earlier=earlier),
+        )
+        said = queue_local(local)
+        (note,) = notes(local.common)
+        assert said == [stamped_again("aaa1111", local.target, note)]
+
+    @pytest.mark.rule("stamp-drawn-once")
+    def test_the_values_file_names_the_head_before_an_earlier_block_does(self, local):
+        """The values file is the one record of what was drawn, so where it and
+        an earlier block name different commits the line names the file's."""
+        later = on_branch_commit(local)
+        assert queue_local(local)
+        write(
+            item_dir(local),
+            "inspection.md",
+            inspection_text(later, local.base, earlier=[("aaa1111", "cleared")]),
+        )
+        said = queue_local(local)
+        (note,) = notes(local.common)
+        assert said == [stamped_again(local.target, later, note)]
+
+    @pytest.mark.rule("stamp-drawn-once")
+    def test_a_longer_spelling_of_the_stamped_head_is_the_same_commit(self, local):
+        """S5: the stamp's file spells the head in seven characters and the
+        newest block spells it in forty; the line says it is one commit."""
+        assert queue_local(local)
+        whole = git_out(local.repo, "rev-parse", local.target)
+        write(item_dir(local), "inspection.md", inspection_text(whole, local.base))
+        assert queue_local(local) == [stamped_same(local.target)]
+
+    @pytest.mark.rule("stamp-drawn-once")
+    def test_a_cleared_twice_at_one_commit_says_it_each_time_and_queues_no_note(
+        self, local
+    ):
+        """S5: the same head again prints the line naming the stamped head
+        and says it is that commit, and queues nothing beside the stamp."""
+        assert queue_local(local)
+        (first,) = queued(local.common)
+        assert queue_local(local) == [stamped_same(local.target)]
+        assert queue_local(local) == [stamped_same(local.target)]
+        assert queued(local.common) == [first]
+
+    @pytest.mark.rule("stamp-drawn-once")
+    def test_a_cleared_again_queues_one_note_naming_the_stamp_and_the_new_commit(
+        self, local
+    ):
+        """S4's file half and H2: the note is a values file under the same
+        directory, named for the new commit, holding a stamp's keys and the
+        key that marks it a note, with the rows that name the work item, the
+        new commit and the stamped head, and its `tree` the new commit; the
+        stamp's own file is as it was written."""
+        later = on_branch_commit(local)
+        assert queue_local(local)
+        (first,) = queued(local.common)
+        before = pathlib.Path(first).read_bytes()
+        write(item_dir(local), "inspection.md", inspection_text(later, local.base))
+        queue_local(local)
+        (note,) = notes(local.common)
+        assert os.path.basename(note).endswith(f"-{ITEM_ID}-{later}.json")
+        read = stamp.read_values(note)
+        assert read["rows"] == [
+            ("CLEARED AGAIN", ""),
+            ("tree", later),
+            ("stamped", local.target),
+            ("item", ITEM_ID),
+        ]
+        assert read["note"] is True
+        assert (read["tree"], read["base"], read["branch"]) == (
+            later,
+            local.base,
+            "feat/x",
+        )
+        assert (read["from"], read["pr"]) == (None, None)
+        assert read["item"] == os.path.realpath(item_dir(local))
+        assert set(read) - set(stamp.read_values(first)) == {"note"}
+        assert pathlib.Path(first).read_bytes() == before
+
+    @pytest.mark.rule("stamp-drawn-once")
+    @pytest.mark.parametrize("whole", [False, True], ids=["short", "whole"])
+    @pytest.mark.parametrize("drawn", [False, True], ids=["pending", "drawn"])
+    def test_a_second_run_over_one_commit_queues_no_second_note(
+        self, local, whole, drawn
+    ):
+        """S6: the note for a commit is queued once, pending or drawn, and the
+        line of the second run says so; a longer spelling of the same commit
+        is the same commit."""
+        assert queue_local(local)
+        later = on_branch_commit(local)
+        write(item_dir(local), "inspection.md", inspection_text(later, local.base))
+        queue_local(local)
+        (note,) = notes(local.common)
+        if drawn:
+            stamp.claim(note)
+        spelling = git_out(local.repo, "rev-parse", later) if whole else later
+        write(item_dir(local), "inspection.md", inspection_text(spelling, local.base))
+        assert queue_local(local) == [stamped_again_noted(local.target, spelling)]
+        assert len(notes(local.common)) == 1
+        assert len(queued(local.common)) == 2
+
+    @pytest.mark.rule("stamp-drawn-once")
+    def test_a_third_clear_names_the_stamp_and_not_the_note_and_queues_its_own(
+        self, local
+    ):
+        """S12: a stamp at A and a note at B stand, and a `cleared` at C: the
+        line names A, and one note is queued for C."""
+        later = on_branch_commit(local)
+        third = on_branch_commit(local)
+        assert queue_local(local)
+        write(item_dir(local), "inspection.md", inspection_text(later, local.base))
+        queue_local(local)
+        write(item_dir(local), "inspection.md", inspection_text(third, local.base))
+        said = queue_local(local)
+        note = notes(local.common)[-1]
+        assert os.path.basename(note).endswith(f"-{ITEM_ID}-{third}.json")
+        assert said == [stamped_again(local.target, third, note)]
+        assert stamp.read_values(note)["rows"][2] == ("stamped", local.target)
+        assert len(notes(local.common)) == 2
+
+    @pytest.mark.rule("stamp-drawn-once")
+    def test_a_stamps_file_named_for_the_commit_is_no_note_for_it(self, local):
+        """A values file that is not a note and is named for the commit
+        cleared again stands for no note: the note is queued."""
+        later = on_branch_commit(local)
+        assert queue_local(local)
+        stamp.write_values(local.common, {"tree": later}, key=f"{ITEM_ID}-{later}")
+        write(item_dir(local), "inspection.md", inspection_text(later, local.base))
+        said = queue_local(local)
+        (note,) = notes(local.common)
+        assert said == [stamped_again(local.target, later, note)]
+
+    @pytest.mark.rule("stamp-drawn-once")
+    def test_a_re_clear_off_the_branch_queues_no_note_and_records_no_refusal(
+        self, local
+    ):
+        """S13: a stamp at A, the branch the clone holds, and a `cleared` at a
+        commit the branch does not hold: the line names A and says no note was
+        queued, nothing is queued and no refusal is recorded; the same file
+        over a commit the branch holds queues the note."""
+        assert queue_local(local)
+        (first,) = queued(local.common)
+        off = off_branch_commit(local.repo)
+        write(item_dir(local), "inspection.md", inspection_text(off, local.base))
+        assert queue_local(local) == [stamped_off_branch(local.target, off)]
+        assert queued(local.common) == [first]
+        refused = pathlib.Path(local.common) / "agentic-stamp-refused"
+        assert not refused.exists()
+        on = on_branch_commit(local)
+        write(item_dir(local), "inspection.md", inspection_text(on, local.base))
+        said = queue_local(local)
+        (note,) = notes(local.common)
+        assert said == [stamped_again(local.target, on, note)]
+
+    @pytest.mark.rule("stamp-drawn-once")
+    def test_a_note_is_queued_where_the_clone_no_longer_holds_the_branch(self, local):
+        """S13's other half: nothing can check the commit against a branch the
+        clone does not hold, so the note is queued as before."""
+        assert queue_local(local)
+        later = on_branch_commit(local)
+        _a_branch_gone(local)
+        write(item_dir(local), "inspection.md", inspection_text(later, local.base))
+        said = queue_local(local)
+        (note,) = notes(local.common)
+        assert said == [stamped_again(local.target, later, note)]
+
+    @pytest.mark.rule("stamp-drawn-once")
+    def test_a_note_names_no_branch_where_the_work_item_names_none(self, local):
+        """The stamp's branch is the work item's `routing.md`'s, so a note
+        for a work item without one carries none, and is still queued."""
+        assert queue_local(local)
+        (item_dir(local) / "routing.md").unlink()
+        write(item_dir(local), "inspection.md", inspection_text("cccdddd", local.base))
+        queue_local(local)
+        (note,) = notes(local.common)
+        assert stamp.read_values(note)["branch"] is None
+
+    @pytest.mark.rule("stamp-drawn-once")
+    def test_a_stamp_whose_file_cannot_be_read_is_said_with_no_head(self, local):
+        """S7: the stamp stands, the head cannot be read, the line says so and
+        names the commit this inspection cleared, and nothing is queued."""
+        name = f"1-{ITEM_ID}-x.json"
+        write(pathlib.Path(local.common) / "agentic-stamp", name, "{")
+        assert queue_local(local) == [stamped_no_head(local.target)]
+        assert [os.path.basename(p) for p in queued(local.common)] == [name]
 
     @pytest.mark.rule("refused-cleared-leaves-a-record")
     def test_a_shared_mode_cleared_refused_then_committed_then_cleared_again_draws_once(
@@ -1751,23 +2131,26 @@ class Test_queue_for_written_inspection:
         """1792363231 S3, once per work item, and #1198's scenario *Drawn
         once*: an earlier block reading `cleared` was stamped at it, and a
         values file for the id, pending or drawn, in the clone's values
-        directory, is a complete record in local mode."""
+        directory, is a complete record in local mode. It queues no second
+        stamp, and says the work item is stamped already."""
         earlier = [("bbb2222", "cleared")]
         write(
             item_dir(local),
             "inspection.md",
             inspection_text(local.target, local.base, earlier=earlier),
         )
-        assert queue_local(local) == []
+        said = queue_local(local)
+        (note,) = notes(local.common)
+        assert said == [stamped_again("bbb2222", local.target, note)]
         write(
             item_dir(local), "inspection.md", inspection_text(local.target, local.base)
         )
         assert queue_local(local)
-        assert queue_local(local) == []
-        (first,) = queued(local.common)
+        assert queue_local(local) == [stamped_same(local.target)]
+        (first,) = [path for path in queued(local.common) if path != note]
         stamp.claim(first)
-        assert queue_local(local) == []
-        assert queued(local.common) == [stamp.drawn_path(first)]
+        assert queue_local(local) == [stamped_same(local.target)]
+        assert queued(local.common) == sorted([stamp.drawn_path(first), note])
 
     @pytest.mark.rule("refused-cleared-leaves-a-record")
     @pytest.mark.rule("stamp-drawn-once")
@@ -1840,14 +2223,18 @@ class Test_queue_for_written_inspection:
     def test_a_refusal_record_skips_only_its_own_verdict(
         self, local, recorded, earlier
     ):
-        """1792363231 S14, the reader half."""
+        """1792363231 S14, the reader half: the earlier block still counts as
+        the stamp, so the line names it as the stamped head."""
         write(
             item_dir(local),
             "inspection.md",
             inspection_text(local.target, local.base, earlier=[(earlier, "cleared")]),
         )
         stamp.record_refusal(local.common, *recorded)
-        assert queue_local(local) == [] and queued(local.common) == []
+        said = queue_local(local)
+        (note,) = notes(local.common)
+        assert said == [stamped_again(earlier, local.target, note)]
+        assert queued(local.common) == [note]
 
     @pytest.mark.rule("stamp-drawn-once")
     def test_refuses_a_root_not_in_force_and_a_file_that_is_not_the_inspection(
@@ -2010,6 +2397,29 @@ class Test_drawings:
         path = stamp.write_values(str(opted / ".git"), old)
         assert stamp.drawings(os.path.dirname(path)) == [(stamp.label(old), OLD_ROWS)]
 
+    def test_accepts_a_note_as_a_block_with_no_disc(self, opted):
+        """H2: the note's file is claimed as a stamp's is, and its block says
+        it is drawn with no disc."""
+        note = values(rows=NOTE_ROWS, note=True)
+        path = stamp.write_values(str(opted / ".git"), note)
+        directory = os.path.dirname(path)
+        assert stamp.drawings(directory) == [(stamp.label(note), NOTE_ROWS, False)]
+        assert os.path.exists(stamp.drawn_path(path))
+
+    def test_draws_a_note_beside_a_malformed_sprite_where_a_stamp_waits(
+        self, opted, tmp_path, monkeypatch
+    ):
+        """A note is drawn with no disc, so a sprite that does not draw is no
+        reason to leave it pending, as it is for a stamp beside it."""
+        a_malformed_sprite(tmp_path, monkeypatch)
+        directory = str(opted / ".git")
+        stamp.write_values(directory, values(), now=1)
+        note = values(rows=NOTE_ROWS, note=True)
+        path = stamp.write_values(directory, note, now=2)
+        blocks = stamp.drawings(os.path.dirname(path))
+        assert blocks == [(stamp.label(note), NOTE_ROWS, False)]
+        assert os.path.exists(stamp.drawn_path(path))
+
     @pytest.mark.parametrize(
         "bad",
         ["not json", {"item": 5}, {"rows": [["CLEARED"]]}],
@@ -2065,6 +2475,9 @@ class Test_drawings:
         blocks = stamp.drawings(os.path.dirname(first))
         assert blocks == [(stamp.label(full_values()), FULL_ROWS)]
         assert stamp.pending(os.path.dirname(first)) == [second]
+
+
+NOTE_ROWS = [("CLEARED AGAIN", ""), ("tree", "bbb2222"), ("stamped", "aaa1111")]
 
 
 class Test_drawn_at_stop:
@@ -2186,6 +2599,29 @@ class Test_drawn_at_stop:
         monkeypatch.setattr(stamp, "_optin", Unread)
         assert stamp.drawn_at_stop(stop_payload(opted)) is None
 
+    @pytest.mark.rule("stamp-drawn-once")
+    def test_draws_the_stamp_then_the_note_with_no_disc_in_one_message(self, local):
+        """S8: the first stamp still pending when the second `--inspection`
+        queued its note, so one `Stop` carries the stamp with its disc and
+        the note after it with none, oldest first and under the limit; both
+        files are claimed and the next `Stop` draws nothing."""
+        later = on_branch_commit(local)
+        assert queue_local(local)
+        write(item_dir(local), "inspection.md", inspection_text(later, local.base))
+        queue_local(local)
+        first, note = queued(local.common)
+        had = [stamp.read_values(first), stamp.read_values(note)]
+        text = stamp.drawn_at_stop(stop_payload(local.repo))
+        assert text == (
+            drawn(stamp.label(had[0]), had[0]["rows"])
+            + "\n\n"
+            + drawn(stamp.label(had[1]), had[1]["rows"], disc=False)
+        )
+        assert f"\n\nCLEARED AGAIN feat/x @ {later} " in text
+        assert len(text) <= stamp.MESSAGE_LIMIT
+        assert queued(local.common) == [stamp.drawn_path(first), stamp.drawn_path(note)]
+        assert stamp.drawn_at_stop(stop_payload(local.repo)) is None
+
     def test_accepts_one_stamp_too_large_for_its_disc_drawn_alone_without_it(
         self, opted
     ):
@@ -2243,6 +2679,14 @@ class Test_drawn_from:
         path = stamp.write_values(str(tmp_path), values(rows=ROWS))
         assert stamp.drawn_from(path, True) == stamp.stamp(ROWS, True)
         assert not os.path.exists(path) and os.path.exists(stamp.drawn_path(path))
+
+    def test_draws_a_note_with_no_disc_as_stop_does(self, tmp_path):
+        """H2: `--from` draws a file with the note key without its disc."""
+        path = stamp.write_values(str(tmp_path), values(rows=NOTE_ROWS, note=True))
+        assert stamp.drawn_from(path, False) == stamp.stamp(
+            NOTE_ROWS, False, disc=False
+        )
+        assert os.path.exists(stamp.drawn_path(path))
 
     def test_refuses_a_second_drawing_naming_the_file_the_values_are_in(self, tmp_path):
         """Round 1's 3 of #400: whichever name is given, the file the refusal
@@ -2317,7 +2761,8 @@ class Test_main:
         """#1376: the inspector's one run after it writes `Verdict: cleared` queues
         the work item's values file and prints the line its hand-back
         carries. The clone is the path's, never the shell's working
-        directory, which is outside it here; a second run prints nothing.
+        directory, which is outside it here; a second run prints the line that
+        says the work item is stamped already, at the commit it cleared.
         #1430: the line names the plugin's `Stop` hook as the drawer, spelt
         out here so a change to what the person reads changes this case."""
         item = request.getfixturevalue(root)
@@ -2339,8 +2784,42 @@ class Test_main:
         assert capsys.readouterr().out == line + "\n"
         assert os.path.dirname(real) == os.path.realpath(stamp.values_dir(item.common))
         assert stamp.main(["--inspection", str(inspection)]) == 0
-        assert capsys.readouterr().out == ""
+        assert capsys.readouterr().out == stamped_same(item.target) + "\n"
         assert queued(item.common) == [written]
+
+    @pytest.mark.rule("stamp-drawn-once")
+    def test_inspection_leaves_a_note_a_second_clear_and_stop_draws_it_once(
+        self, local, monkeypatch, capsys
+    ):
+        """S4 on the real command: the first `cleared` queues the stamp and
+        the next `Stop` draws it; a second at another commit prints the line
+        naming the note and the command that draws it, and the `Stop` after
+        draws the note with no disc, once."""
+        later = on_branch_commit(local)
+        inspection = item_dir(local) / "inspection.md"
+
+        def stop():
+            monkeypatch.setattr(sys, "stdin", io.StringIO(stop_payload(local.repo)))
+            assert stamp.main(["--stop"]) == 0
+            out = capsys.readouterr().out
+            return message(out) if out else None
+
+        assert stamp.main(["--inspection", str(inspection)]) == 0
+        capsys.readouterr()
+        assert stop().startswith(f"CLEARED feat/x @ {local.target}")
+        write(item_dir(local), "inspection.md", inspection_text(later, local.base))
+        assert stamp.main(["--inspection", str(inspection)]) == 0
+        (note,) = notes(local.common)
+        out = capsys.readouterr().out
+        assert out == stamped_again(local.target, later, note) + "\n"
+        label = f"CLEARED AGAIN feat/x @ {later} against {local.base} · {ITEM_NAME}"
+        rows = stamp.read_values(note)["rows"]
+        assert stop() == drawn(label, rows, disc=False)
+        assert stop() is None
+        assert stamp.main(["--inspection", str(inspection)]) == 0
+        assert (
+            capsys.readouterr().out == stamped_again_noted(local.target, later) + "\n"
+        )
 
     def test_inspection_refuses_a_file_it_cannot_read_naming_it(self, local, capsys):
         """The hook was silent on every failure; the inspector runs the command

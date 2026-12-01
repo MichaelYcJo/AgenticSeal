@@ -175,10 +175,41 @@ that says what the work does or concludes is rewritten with a decision's
 fact, and is otherwise folded as the paragraph opening **The framer writes
 a decision's fold** states; a section that states the tree with no date
 gets the date and keeps its text (`skills/implement/SKILL.md` *Document
-layout — two roots, three lifetimes*). After a fold commit of its own, the
-orchestrator reads that commit and each file of the work item's directory
-that states the present whole against HEAD, the second method of contract
-rule 12; a decision's fold is read by the framer that writes it.
+layout — two roots, three lifetimes*). Before the orchestrator commits a
+change of its own to a statement the work item's records hold, it searches
+the work item's directory for every other statement of the fact the
+commit changes, by each name and word the fact carries, with
+`grep -rn -i -e <word> agentory/threads/<work-item-id>/` and one
+`-e <word>` for each of them. The search binds each such commit, whatever
+names the statement. A fold of a statement a crafter's hand-back names, a
+narrowing among them, and a repair that a framer's hand-back, a round's
+finding or the inspector's verdict names are examples of such a commit,
+not a closed list. A commit that only adds a row or a record changes no
+statement and takes no search. Contract rule 19 asks for each correction
+in the commit that makes the change, so the search comes before that
+commit. The orchestrator corrects in that commit each place the search
+prints that states the fact and that it may change itself: a place in a
+record it keeps, and a place the text that gives it the commit lets it
+change. That text is the paragraph opening **The framer writes a
+decision's fold** for a fold, and for a repair or another commit of its
+own the file that gives it that commit. Each other such place goes to the
+party that keeps its record, and the bullet opening "An `acted-on record`
+finding" of `skills/code-review/orchestration.md` *A round's findings go
+where their `kind:` line sends them, before the fix pass* names who keeps
+each record. The commit's body is the account of the search. It holds
+the command as the orchestrator ran it, with its words, even where the
+search printed no place the commit leaves. It names each place the
+command printed outside `trail/` and `inspection.md` that the commit
+leaves unchanged, each with its reason: the place states another fact,
+or goes to the party that keeps its record, which the body names. It
+names no place the commit changed, which `git show <commit>` shows, a
+statement of a phase record that a repair corrects among them. It names
+no place under `trail/` or in `inspection.md` that the commit leaves,
+since such a place records what a party read or did. A search on words is
+a sample, so after the commit the orchestrator reads that commit and each
+file of the work item's directory that states the present whole against
+HEAD, the second method of contract rule 12; a decision's fold is read by
+the framer that writes it.
 
 **The orchestrator writes its row before it sends a decision, and commits
 the fold before the spawn or the resume.** Until a decision is folded, the

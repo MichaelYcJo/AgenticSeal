@@ -179,8 +179,11 @@ last round, so no record holds it and `pr.md` cannot quote it.
 request.** `withheld` names the claim and the coordinate. Where the row *No
 fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence
 to skip a party* gives the repair to the inspector, as it does a repair to a
-phase record, the changelog fragment or `pr.md`, make it, commit what it
-changed in the records, run `agentic pr-body` on the body file again, and spawn
+phase record, the changelog fragment or `pr.md`, make it as
+`skills/implement/orchestration.md` *One fold reaches every statement of
+the fact it changes* states for a change of the orchestrator's own to the
+records, commit what it changed in the records, run `agentic pr-body` on
+the body file again, and spawn
 the inspector again at the new HEAD, giving a repaired body to a pull request
 already open as the stated limit above says. Whether the broad run is owed
 again for that commit is `skills/code-review/orchestration.md`
@@ -269,9 +272,14 @@ it as it stands: that command is the person's to type, and never yours. The
 inspector's hand-back carries that line; quote it in the turn's text. The line
 names the command because the plugin's `Stop` hook draws nothing where it
 cannot: a `python3` that cannot load `stamp.py`, or a working
-directory outside the clone. Where the hand-back carries no such line,
-no stamp was queued and none is drawn, and the pull request's check is what
-says the work item was cleared.
+directory outside the clone. Where the hand-back carries no line that names
+`agentic stamp --from`, the inspection queued neither a stamp nor a note, and
+the pull request's check is what says the work item was cleared. A line that
+says the work item's stamp is drawn already, and at which head, goes into the
+turn's text as it stands, since it is why the stamp the person saw names an
+earlier commit than the one the pull request opens on. Where that line names a
+note and `agentic stamp --from`, the `Stop` hook draws the note after your
+text, with no disc, and the command is the person's to type, as the stamp's is.
 
 **A refusal about the `Broad gate` key goes to a person, and the run stops
 until they answer.** Your broad run comes back exit 2 two ways that are
