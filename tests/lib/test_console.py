@@ -67,6 +67,22 @@ class Test_annotate:
         monkeypatch.delenv("GITHUB_ACTIONS")
         assert console.annotate("error", "a/b.md", 3, "m") == "a/b.md:3  m"
 
+    def test_accepts_a_path_and_a_message_escaped_as_the_runner_reads_them(
+        self, monkeypatch
+    ):
+        """Round 1's finding 2 of #1727: in CI a path holding `%`, `,`, `:`,
+        a carriage return or a line feed stays one `file=` property of one
+        line, each of the five escaped as GitHub's runner unescapes a
+        property, and the message keeps its `:` and `,` and escapes the
+        other three. Outside CI both print as given. Seen red against
+        `annotate` as phase 3 of #1727 left it, which printed both raw."""
+        monkeypatch.setenv("GITHUB_ACTIONS", "true")
+        said = console.annotate("error", "src/a,b:c%d\r\ne.py", 0, "1%: a,\nb")
+        assert said == "::error file=src/a%2Cb%3Ac%25d%0D%0Ae.py,line=0::1%25: a,%0Ab"
+        monkeypatch.delenv("GITHUB_ACTIONS")
+        plain = console.annotate("error", "src/a,b.py", 0, "1%: a,\nb")
+        assert plain == "src/a,b.py:0  1%: a,\nb"
+
     @pytest.mark.parametrize("in_ci, line", [(True, "::notice::m"), (False, "m")])
     def test_refuses_to_name_a_path_it_was_not_given(self, monkeypatch, in_ci, line):
         if in_ci:
