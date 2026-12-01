@@ -22,7 +22,7 @@ No choice is left to the build.
 | Phase | Stands on | Delivers | Verified by | Status |
 |---|---|---|---|---|
 | 1 | nothing | *Scope* item 1 | `uv run --no-project tests/run_tests.py tests/evals/test_noninferiority.py -q`; S1 and S2 by the cases of *Test_run_side* | 9ab722d10 |
-| 2 | nothing | *Scope* items 2 and 3 | the two `run` sides and `compare` on the real path, taken by the orchestrator, each run's `modelUsage` read for the model; the comment on #1464 and the issue, by their links | |
+| 2 | nothing | *Scope* items 2 and 3 | the two `run` sides and `compare` on the real path, taken by the orchestrator, each run's `modelUsage` read for the model; the comment on #1464 and the issue, by their links | <phase-2> |
 
 ## Overlap with the release
 
