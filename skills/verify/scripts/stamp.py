@@ -53,10 +53,12 @@ reads the file, and where it reads `cleared` and no earlier run or commit
 stamped it, writes the stamp's rows to a values file under the git common
 dir of the path's clone; where one did, it prints one line saying so and the
 head the stamp was drawn at (`stamped_head`), and where the newest block
-audited another commit it also writes a note, once for that commit: a values
-file marked `NOTE` that `--stop` and `--from` draw with no disc, naming the
+audited another commit that the work item's branch holds, or where no branch
+can be checked, it also writes a note, once for that commit: a values file
+marked `NOTE` that `--stop` and `--from` draw with no disc, naming the
 stamped head and that commit, so the person who saw the stamp is told it
-cleared again. The note is no second stamp: the stamp is the work item's one
+cleared again. Where the clone holds the branch and the branch does not hold
+that commit, it writes no note and the line says so (`NOTE_OFF_BRANCH`). The note is no second stamp: the stamp is the work item's one
 disc, and `already_queued` reads past a note. `agentic stamp --stop` is the
 command of the plugin's `Stop` hook, which `hooks/hooks.json` registers: it
 draws each undrawn file of the clone the payload's `cwd` is in, once, at the end
@@ -1013,6 +1015,10 @@ NOTE_QUEUED = (
     "`agentic stamp --from {command}` draws it"
 )
 NOTE_BEFORE = "; the note for that commit is queued already"
+NOTE_OFF_BRANCH = (
+    "; no note was queued, since {branch} does not hold that commit; a new "
+    "inspection at the head of {branch} leaves one"
+)
 STAMPED_SAME = (
     "agentic: no stamp was queued for {id}: its stamp is drawn already, at "
     "{head}, which is the commit this inspection cleared"
@@ -1341,6 +1347,22 @@ def said_stamped(ident, head, target):
     return STAMPED_AGAIN.format(id=ident, head=head, target=target)
 
 
+def _off_branch(common, branch, target):
+    """True where the clone holds BRANCH and BRANCH does not hold the commit
+    TARGET, so a `cleared` over it is not on the work item's branch
+    (`docs/checks/the-stamp.md` *The stamp*). False where no branch is named
+    or the clone no longer holds it: nothing can check the commit there. A
+    commit the clone does not hold reads as off the branch, as it does for a
+    first `cleared`. Records no refusal: a note is no stamp a later `cleared`
+    must be counted against."""
+    if not branch:
+        return False
+    ref = f"refs/heads/{branch}"
+    if _git(common, "rev-parse", "--verify", "-q", ref) is None:
+        return False
+    return not _gitcmd().is_ancestor(common, target, ref)
+
+
 def _note_rows(ident, head, target):
     """The rows of a note: the title, the commit this inspection cleared, the
     head of the stamp the person saw, and the work item's id."""
@@ -1356,7 +1378,7 @@ def _queue_note(common, now, *, ident, head, target, base, branch, item):
     """The text `STAMPED_AGAIN` is followed by where the newest block cleared
     TARGET, a commit the stamp, drawn at HEAD, does not name: `NOTE_BEFORE`
     where a note for TARGET stands, else the note written under `common`,
-    which `NOTE_QUEUED` names. A note holds a stamp's keys and `NOTE`, with
+    which `NOTE_QUEUED` names; the caller has asked `_off_branch` first. A note holds a stamp's keys and `NOTE`, with
     `tree` the commit cleared again, so a reader that does not know the key
     reads `rows` as a stamp's."""
     if note_queued(common, ident, target):
@@ -1465,8 +1487,12 @@ def queue_for_written_inspection(path, now=None):
     `Branch` row; why a local root needs no history, and what the branch
     keeps quiet, is that section's. Where any of the first three counts a
     stamp, the line is `said_stamped`'s and no stamp is queued, whatever
-    the branch says; the branch is read for the note's label alone. Where
-    the branch stands and does not hold the audited commit, the refusal is recorded
+    the branch says. A note follows it where the audited commit is another
+    than the stamped head and `_off_branch` says the branch holds it or
+    cannot be asked; where the branch stands and does not hold it, the line
+    ends `NOTE_OFF_BRANCH`, no note is queued and no refusal is recorded.
+    Where no stamp counts, the branch stands and does not hold the audited
+    commit, the refusal is recorded
     (`record_refusal`) and the one line returned is `NOT_ON_BRANCH`; a
     branch that is gone or unnamed, for a work item no stamp counts, says
     nothing. Raises whatever reading the
@@ -1508,16 +1534,19 @@ def queue_for_written_inspection(path, now=None):
     if head is not None:
         line = said_stamped(ident, head, target)
         if head != NO_HEAD and not _same_head(head, target):
-            line += _queue_note(
-                common,
-                now,
-                ident=ident,
-                head=head,
-                target=target,
-                base=base,
-                branch=branch,
-                item=item,
-            )
+            if _off_branch(common, branch, target):
+                line += NOTE_OFF_BRANCH.format(branch=branch)
+            else:
+                line += _queue_note(
+                    common,
+                    now,
+                    ident=ident,
+                    head=head,
+                    target=target,
+                    base=base,
+                    branch=branch,
+                    item=item,
+                )
         return [line]
     if not branch:
         return []
