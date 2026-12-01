@@ -1159,8 +1159,8 @@ def record_path(path, worktree):
 # command's exit and the other sessions' records. A `pytest.exit()` raised
 # by a `pytest_sessionfinish` hook that runs after the recorder's is no
 # stop: it comes after the run loop, which ran every test, and it can only
-# choose the command's exit. A red session under it still fails the suite
-# on its `end` line's exit (`PASSED_EXITS`). One over-strictness is named
+# choose the command's exit. A red session under it still fails the run it
+# is in on its `end` line's exit (`PASSED_EXITS`). One over-strictness is named
 # rather than closed: pytest sets `shouldfail` after the test that reaches
 # `-x` or `--maxfail`, last test or not, so a session whose limit fell on
 # its last test ran every test and still reads unended.
@@ -1175,7 +1175,8 @@ RAN_TO_ITS_END = (0, 1, 5)
 # raises `pytest.exit()`, a `pytest_unconfigure` that ends the process, or a
 # part of the command after pytest, such as `; true` or a pipe. So a session
 # whose `end` line reads 1 failed a test, whatever the command exited, and the gate
-# fails the suite on it.
+# fails the run it is in on it; the suite passes only where the command's
+# second run at `HEAD` passes (`gate`).
 PASSED_EXITS = (0, 5)
 
 # The category pytest's terminal reporter counts a collect report under
@@ -1877,7 +1878,8 @@ def failure_lines(check, verdicts=None, record=None, again=None):
     can be in no list above.
 
     **A session at `HEAD` that did not pass fails the suite, whatever the
-    command's exit.** `record.unpassed` is the count of them: every
+    command's exit, unless the command's second run there passes.**
+    `record.unpassed` is the count of them: every
     session that stopped part-way, and every red one. So a failing `suite`
     whose exit is 0 says first, under its own lines and above any file list,
     why it failed (`NOT_PASSED_AT_EXIT_0`): a stop that chooses the exit code
@@ -2281,7 +2283,8 @@ def gate(args, ascii_marks=False):
         # ran, and a later hook or a part of the command after pytest leaves
         # it at 0 over a
         # session whose `end` line reads exit 1. The other arms have no
-        # record, so their exit is all there is to read.
+        # record, so their exit is all there is to read. A suite whose second
+        # run here passed is no failure, whatever its first run gave.
         if not check.failed and not (name == SUITE and head.unpassed):
             continue
         if name == SUITE and passed_again:
