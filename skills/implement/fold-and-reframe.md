@@ -33,8 +33,11 @@ every line of a keep file, that the decision changes, reading
 `frame/design.md`, `frame/plan.md` and `frame/questions.md` whole, the
 second method of contract rule 12, and writing a keep file's lines from its
 commands' output, as `skills/verify/SKILL.md` *An absence claim is only as
-good as the search behind it* states. Write no count and no universal
-contract rule 19 refuses.
+good as the search behind it* states. Where the decision's source is what
+a build or a fix changed, you rewrite only what the paragraph opening **A
+name is not folded** of `skills/implement/orchestration.md` *Orchestrator:
+the order inside a ticket* folds. Write no count and
+no universal contract rule 19 refuses.
 Read the orchestrator's *Judgments of the run* row for
 each decision with `plan.md`, where it stands written and not yet
 committed, and name any defect in it in your hand-back. You write no line

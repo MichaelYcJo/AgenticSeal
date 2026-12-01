@@ -2,8 +2,9 @@
 
 What this repository says about itself: `config.json`, one JSON object with
 one key per item, read by the skills and commands that need it. Each value
-is a JSON string in the grammar this file gives its key, except the value
-of `File length`, which is a JSON object (*File length* below).
+is a JSON string in the grammar this file gives its key, except the values
+of `File length` and `Small change`, each a JSON object (*File length* and
+*Small change* below).
 
 The root is the first of the places the opening paragraph of the plugin's
 `skills/core/SKILL.md` names that holds the marker: committed in shared
@@ -47,10 +48,11 @@ file, `lib/config.py`, through the standard library's JSON parser. A key
 written more than once is neither its first nor its last: it is refused in
 the sentence "`<item>` appears N times — one value". A value that is not of
 the JSON type this file gives its key, a string for every key but `File
-length`, is refused for its key alone, naming its JSON type, and every
-other key is read. A file that is there and cannot be read as UTF-8 text, does
-not parse as JSON (a trailing comma, a quote left open), or whose top level
-is not one object is refused for every key, naming its path and the
+length` and `Small change`, is refused for its key alone, naming its JSON
+type, and every other key is read. A file that is there and cannot be read
+as UTF-8 text, does not parse as JSON (a trailing comma, a quote left
+open), or whose top level is not one object is refused for every key,
+naming its path and the
 parser's message; a file that is absent still declares nothing, and a byte
 order mark an editor wrote reads. `agentic fold`, `agentic gate`, `agentic mode` and
 `agentic pact` print the refusal and exit 2 with nothing judged, as they do
@@ -161,9 +163,9 @@ every repository, whatever either key says:
   the anchor table's header cells `Pact`, `Clause` and `Hash`.
 - **Code.** Identifiers, comments, docstrings, file names, and test function
   names.
-- **The keys of this file**, and the members of `File length`'s object,
-  which a reader matches by their spelling rather than reads as prose, as
-  it matches the keys of `parity.json`.
+- **The keys of this file**, and the members of `File length`'s and
+  `Small change`'s objects, which a reader matches by their spelling
+  rather than reads as prose, as it matches the keys of `parity.json`.
 - **The response language**, what a session says to the person it works
   for. That is a person's setting, not a repository's, and it stays in the
   user's own configuration. Two people working in one repository can want different
@@ -539,10 +541,11 @@ flag overrides its key for one run.
 
 The line counts this repository holds its files to. The plugin sets no
 number, no path and no default: each is the repository's, and first setup
-asks nothing about the key. Its value is one JSON object, the one value of
-this file that is not a string, because its exceptions are a list of paths,
-each with a reason in a person's words, and a list the parser returns is
-read exactly where a string cut at a separator is not.
+asks nothing about the key. Its value is one JSON object, as `Small
+change`'s is and every other value of this file is not, because its
+exceptions are a list of paths, each with a reason in a person's words,
+and a list the parser returns is read exactly where a string cut at a
+separator is not.
 
 ```json
 "File length": {
@@ -629,3 +632,67 @@ The workflow is written only where none stands, so its check is the one of
 the release its version line names: a check from an earlier release reads
 no limit, and refuses a `trail/gate.md` whose run block holds a `grew:`
 line.
+
+## Small change
+
+The bound of the counted clause of the test of a small change, and the
+paths that clause reads as tests. `skills/implement/orchestration.md` *A
+small change* states the test, and this section is the key's one home. Its
+value is one JSON object, because its tests are a list of globs, and a
+list the parser returns is read exactly where a string cut at a separator
+is not. The plugin gives each member a default, so a repository writes the
+key only where its answer differs, and first setup asks nothing about it.
+
+```json
+"Small change": {
+  "lines": 50,
+  "tests": ["**/tests/**", "**/test/**", "**/__tests__/**"]
+}
+```
+
+| Member | Value | Left out |
+|---|---|---|
+| `lines` | a JSON whole number of 1 or more. The commits after the last round record are small by count only where the lines they add and delete in their counted files number fewer | 50 |
+| `tests` | a JSON array of strings, each of one character or more and each a glob that git reads as a pathspec under its `glob` magic, from the top of the repository and with case as written. A path a glob matches is a test, and is not counted; an empty array names no file a test | `**/tests/**`, `**/test/**` and `**/__tests__/**` |
+
+A JSON number with a fraction, a boolean and a number written as a string
+are not whole numbers. A repository whose tests stand in directories named
+`tests`, `test` or `__tests__` needs no key, and one whose tests stand
+beside its source, as `*.test.ts` files do, has them counted as source
+until it names them here, so its small passes still take a round.
+
+**What is counted.** The pull request's check
+(`skills/code-review/scripts/chain_check.py`) reads the key through
+`lib/small_change.py` for a work item routed through the review chain,
+where the last round record holds a `fixed` finding outside the work
+item's records or a commit after it touches a path outside them. It reads
+the commits after that record's `target:` that HEAD holds and the base
+does not, merges left out, each by git's `--numstat` with no rename
+followed. A path under the work item's directory and a path a glob of
+`tests` matches are not counted. The commits are small by count where they
+change one counted file or none, in fewer lines than `lines`, and no
+counted file holds a change whose lines git does not count, as a binary
+file's. Where they are, no verifying round is owed, and the inspector
+names each `fixed` finding of the last record on a `confirms:` line of its
+verdict block once it has read the close. Where they are not, a verifying
+round reads the pass, and the check's refusal gives the count and the
+bound.
+
+**A member of another name decides nothing**, and is named at
+`agentory/config.json`. **A key that will not read gives no count**: a
+value that is not an object, a member of another JSON type than the table
+gives, a member or the key written twice, a glob git will not read as a
+pathspec, and a `config.json` that will not read. The check then holds the
+pass to a verifying round and says why, since a written bound read as the
+default would leave to the inspector a pass the repository wrote to send
+to a round.
+
+**A repository whose `.github/workflows/hygiene.yml` names a release from
+before this key moves that line** to a release that carries it, with
+`agentic pr-checks remove` and then `agentic pr-checks install`, whether
+or not it writes the key. The workflow is written only where none stands,
+so its check is the one of the release its version line names: a check
+from an earlier release reads no count, refuses the last round record of a
+small pass the inspector read, and refuses a verdict block that holds a
+`confirms:` line, so a ready pull request of such a work item fails until
+a person moves the line.

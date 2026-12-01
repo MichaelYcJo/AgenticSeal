@@ -68,7 +68,11 @@ pass, as `skills/implement/fix-pass.md` *The close blocks, last* states.
 **A round's findings go where their `kind:` line sends them, before the
 fix pass.** The orchestrator reads each open finding's `kind:` line, whose
 values `skills/code-review/SKILL.md` *The record* defines, before it
-obtains the fix pass.
+obtains the fix pass. It also reads each open finding for one cause no
+round can name, since a round reads no issue: a frame that departs from
+the issue. For a finding of that cause it writes the row
+`skills/implement/orchestration.md` *The frame is read against the issue
+at the spawn* gives the defect, whatever the finding's `kind:` line reads.
 
 - A `frame gap` finding goes to the framer as a decision, by the fold of
   `skills/implement/orchestration.md` *Orchestrator: the order inside a
@@ -130,11 +134,15 @@ and describes no read in other words* states, each frame or `routing.md`
 statement that read names, and the sample of statements across the tree,
 as contract rule 12 asks of the party that fixes. The
 round that follows reads that account as a claim. Where the hand-back names
-a frame or `routing.md` statement, which the fix pass does not edit, the
-orchestrator folds each file that holds such a statement, read whole, as
+a frame or `routing.md` statement to fold, which the fix pass does not
+edit, the orchestrator folds each file that holds such a statement, read
+whole, as `skills/implement/orchestration.md` *Orchestrator: the order
+inside a ticket* states, in a commit of its own, before it spawns the
+verifying round, so the round and the next crafter read one rule. A
+difference the hand-back names as no statement to fold stays in the close
+block's `answer:`, by the paragraph opening **A name is not folded** of
 `skills/implement/orchestration.md` *Orchestrator: the order inside a
-ticket* states, in a commit of its own, before it spawns the verifying
-round, so the round and the next crafter read one rule. Last, the fix pass
+ticket*. Last, the fix pass
 appends the close block of every finding it answered, after its fix
 commits and the corrections its read made, because a `fixed` verdict names
 a commit that already exists, and leaves the round record uncommitted. A
@@ -187,13 +195,25 @@ record with the words `skills/code-review/scripts/chain_check.py#VERIFYING_ROUND
 holds, "a verifying round is owed", a round reads the pass, and the
 orchestrator spawns it, since the run does not end on a fix that the row
 *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not
-licence to skip a party* gives to a round. Where a line names that record
-with other words, the check could not read the record as the pass left
-it. The orchestrator has the party that wrote the named line repair it,
-the fix pass where the line is a close block and the proofer where it is
+licence to skip a party* gives to a round; that line gives the count of the
+commits after the record, or why the check has none. Where it names a
+finding of that record with the words
+`skills/code-review/scripts/chain_check.py#CONFIRMATION_OWED` holds, "the
+inspector's confirmation is owed", the commits after the record are small
+by count, and the row gives the pass to the inspector, which confirms each
+close in `inspection.md`. Before the orchestrator leaves it there, it
+weighs the two judged clauses of `skills/implement/orchestration.md` *A
+small change* against the pass's diff: where either fails, it spawns the
+verifying round, since a pass the inspector withholds over a clause costs
+an inspection and then the round. Where a line names that record with
+other words, the check could not read the record as the pass left it.
+The orchestrator has the party that wrote the named line repair it, the
+fix pass where the line is a close block and the proofer where it is
 the finding's own block, and runs the read again. Where no line of its
-output names that record, no round follows the pass, and the orchestrator
-opens `skills/code-review/gate-to-pull-request.md`.
+output names that record, or each that does holds the words of
+`CONFIRMATION_OWED` and both judged clauses hold, no round follows the
+pass, and the orchestrator opens
+`skills/code-review/gate-to-pull-request.md`.
 
 **You end the rounds when they stop paying.** Which rounds count, the
 three finding rounds at which the weighing is owed and which are no cap,
@@ -231,7 +251,8 @@ other finding takes a home that costs no round: rung 2, 3 or 4 of the homes
 fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence
 to skip a party* gives to the inspector. Rung 3 is such a home as a new issue,
 and as an `agentory/follow-up.md` row only where a round is still to come after
-the row's commit, because its commit after the last round costs a round
+the row's commit or the core's row gives that commit to the inspector, since
+its commit after the last round otherwise costs a round
 (`skills/implement/orchestration.md` *Orchestrator: drain the rows before
 the broad run, and keep the records*). A later row spends no round on
 a finding that is not a `must`, whatever document it cites. The first row

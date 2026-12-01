@@ -460,10 +460,10 @@ class Test_config_value:
     def test_refuses_a_value_that_is_not_a_string_for_that_key_alone(
         self, config, tmp_path, value, kind
     ):
-        """S2. Every key's grammar but `File length`'s is a string's, so a
-        value of another JSON type is no value: it is refused for its key,
-        naming the type, and every other key reads. Seen red against a
-        reader that handed the parsed value on."""
+        """S2. Every key's grammar but `File length`'s and `Small change`'s
+        is a string's, so a value of another JSON type is no value: it is
+        refused for its key, naming the type, and every other key reads.
+        Seen red against a reader that handed the parsed value on."""
         write_config(tmp_path, table(("Broad gate", value), ("Mode", "shared")))
         assert config.declared_value(str(tmp_path), "Broad gate") == (
             None,

@@ -2035,7 +2035,9 @@ class Test_gate:
         verifying round owed. The broad run builds the same arms and skips
         only the command, so this case holds its chain arm too. Seen red
         against `chain_check.py` before #1620, whose `--inspecting` run judged
-        no pull request and exited 0, so the preflight passed."""
+        no pull request and exited 0, so the preflight passed. The fix
+        changes two files after the record's `target:`, so the commits after
+        it are not small by count and the round is owed (#1725)."""
         write(
             repo,
             f"{ITEM}/routing.md",
@@ -2045,13 +2047,14 @@ class Test_gate:
             "| Planning | the session |\n"
             "| Branch | feature |\n",
         )
-        commit(repo, "routing")
+        target = commit(repo, "routing")
         write(repo, "a", "the fix\n")
+        write(repo, "b", "the fix's other half\n")
         fix = commit(repo, "the fix")
         write(
             repo,
             f"{ITEM}/trail/rounds/round-1.md",
-            a_round(f"fixed {fix[:8]}").replace("abc1234", fix),
+            a_round(f"fixed {fix[:8]}").replace("abc1234", target),
         )
         commit(repo, "the round that read the fix")
         keep = tmp_path / "out"
@@ -2061,7 +2064,9 @@ class Test_gate:
         owed = [
             ln
             for ln in out.splitlines()
-            if f"{ITEM}/trail/rounds/round-1.md:" in ln and chain.VERIFYING_ROUND in ln
+            if f"{ITEM}/trail/rounds/round-1.md:" in ln
+            and "### 1." in ln
+            and chain.VERIFYING_ROUND in ln
         ]
         assert len(owed) == 1, out
 

@@ -251,11 +251,13 @@ def gate_file(*runs):
     return f"# 1791999999-a-work-item — broad gate\n\n{blocks}"
 
 
-def verdict_block(sha, verdict="cleared", original=None):
-    """One verdict block of an `inspection.md`, as the inspector appends it."""
+def verdict_block(sha, verdict="cleared", original=None, confirms=()):
+    """One verdict block of an `inspection.md`, as the inspector appends it,
+    with a `confirms:` line for each reference of CONFIRMS."""
     lines = [f"target: {sha} against main"]
     if original is not None:
         lines.append(f"original: {original}")
+    lines += [f"confirms: {reference}" for reference in confirms]
     lines.append(f"Verdict: {verdict}")
     return "```iadd\n" + "\n".join(lines) + "\n```\n"
 
@@ -2838,7 +2840,7 @@ class Test_originals_of:
         said = chain.FIELDS.NOT_A_FIELD.format(
             line=f"Original: {BASELINE}",
             kind="verdict",
-            keys="`target:`, `original:` and `Verdict:`",
+            keys="`target:`, `original:`, `confirms:` and `Verdict:`",
         )
         assert chain.inspection(str(root), ITEM, "main") == [(rel, number, said)]
 
@@ -3315,7 +3317,9 @@ class Test_inspection:
         text = inspection_record(sha, "cleared").replace("Verdict: cleared", line)
         number = text.splitlines().index(line) + 1
         said = chain.FIELDS.NOT_A_FIELD.format(
-            line=line, kind="verdict", keys="`target:`, `original:` and `Verdict:`"
+            line=line,
+            kind="verdict",
+            keys="`target:`, `original:`, `confirms:` and `Verdict:`",
         )
         assert inspection_read(monkeypatch, root, text) == [(rel, number, said)]
 
@@ -4906,13 +4910,21 @@ class Test_main:
     def test_refuses_a_last_records_fixed_finding_owing_a_verifying_round(
         self, _branch_template, monkeypatch
     ):
-        """S23 (T37): a `fixed` or `rejected` finding in the last record is
-        refused as *a verifying round is owed*, and a last record of
-        `deferred` findings passes. The last record is round 1, the only
-        one the arm reads."""
+        """S23 (T37): a `rejected` finding in the last record is refused as
+        *a verifying round is owed*, and a last record of `deferred`
+        findings passes. The last record is round 1, the only one the arm
+        reads. Its `fixed` finding, whose commits after it touch the
+        records alone and so are small by count, owes the inspector's
+        confirmation in place of the round since #1725 (H8 of its work
+        item's design), which `Test_records` holds."""
         root, code_sha = _branch_template
         answered(monkeypatch)
         found = records_read(monkeypatch, root, listed=[ROUND_1])
+        line = next(why for rel, _line, why in found if rel == ROUND_1)
+        assert "### 1." in line and chain.CONFIRMATION_OWED in line, line
+        assert chain.VERIFYING_ROUND not in line, line
+        rejected = {ROUND_1: record(code_sha, [finding(1, "rejected")])}
+        found = records_read(monkeypatch, root, rejected, listed=[ROUND_1])
         line = next(why for rel, _line, why in found if rel == ROUND_1)
         assert "### 1." in line and chain.VERIFYING_ROUND in line, line
         deferred = {ROUND_1: record(code_sha, [finding(1, "deferred #9")])}
@@ -4963,16 +4975,21 @@ class Test_main:
     ):
         """S4 of #1148: a `fixed <commit>` of the last record whose commit
         touched the records and a path outside them still owes the round,
-        refused at the finding's line."""
-        root, _code = branch
+        refused at the finding's line, where the commits after the last
+        record's `target:` are not small by count: a `lines` of 1 makes the
+        two lines of `f.txt` reach the bound, and the refusal gives the
+        count (#1725)."""
+        root, code_sha = branch
         write(root, f"{ITEM}/gaps.md", "# overview\n\nthe row, corrected\n")
         write(root, "f.txt", "three\n")
         fix = commit(root, "a fix to the records and the code")
+        keyed(root, {"lines": 1})
         located = f"`f.txt:1`, `{ITEM}/gaps.md`"
-        last = record(fix, [finding(1, f"fixed {fix[:8]}", location=located)])
+        last = record(code_sha, [finding(1, f"fixed {fix[:8]}", location=located)])
         found = records_read(monkeypatch, root, {ROUND_1: last}, [ROUND_1])
         line = next(why for rel, _n, why in found if rel == ROUND_1 and "### 1." in why)
         assert chain.VERIFYING_ROUND in line, line
+        assert small.COUNTED.format(files=1, noun="file", lines=2, bound=1) in line
 
     @pytest.mark.rule("run-ends-with-verifying-round")
     @pytest.mark.rule("last-record-at-head")
@@ -4998,11 +5015,15 @@ class Test_main:
         self, branch, monkeypatch
     ):
         """#1632, *Scope* item 4: a finding whose own block names `f.txt:1`
-        alone owes the round where its close block's `location:` names the
-        work item's `gaps.md` and its `fixed` commit touched `gaps.md` alone.
-        The round placed the finding wholly outside the records, and the
-        close block the fix pass wrote does not make the inspector its reader.
-        It is refused at the close's `verdict:` line, the finding's line."""
+        alone is not a records-only fix where its close block's `location:`
+        names the work item's `gaps.md` and its `fixed` commit touched
+        `gaps.md` alone: the round placed the finding wholly outside the
+        records, and the close block the fix pass wrote does not make it
+        one. Since #1725 such a fix is judged by the count of the commits
+        after the last record, which here touch the records alone and so
+        are small by count, so it owes the inspector's confirmation in
+        place of the round (H8 of its work item's design). It is refused
+        at the close's `verdict:` line, the finding's line."""
         root, code_sha = branch
         write(root, f"{ITEM}/gaps.md", "# overview\n\nthe row, corrected\n")
         fix = commit(root, "a row in the records for a finding in code")
@@ -5017,18 +5038,25 @@ class Test_main:
         assert [(rel, n) for rel, n, _why in found] == [
             (ROUND_1, line_at(last, f"verdict: {verdict}"))
         ], found
-        assert "### 1." in found[0][2] and chain.VERIFYING_ROUND in found[0][2], found
+        assert "### 1." in found[0][2], found
+        assert chain.CONFIRMATION_OWED in found[0][2], found
 
     @pytest.mark.rule("last-record-at-head")
     def test_refuses_a_code_commit_after_the_last_record(self, branch, monkeypatch):
         """S4 (T12): a record commit after the last record passes; a code
-        commit after it fails naming the commit and the verifying round."""
+        commit after it fails naming the commit and the verifying round,
+        where the commits after the last record are not small by count. A
+        `lines` of 1 makes the two lines of `f.txt` reach the bound; under
+        the default, the same commit is small by count and passes, read
+        by the inspector (#1725, H8 of its work item's design)."""
         root, _code = branch
         write(root, f"{ITEM}/gaps.md", "# overview\n")
         commit(root, "a record commit")
         assert records_read(monkeypatch, root) == []
         write(root, "f.txt", "three\n")
         later = commit(root, "a fix after the last round")
+        assert records_read(monkeypatch, root) == []
+        keyed(root, {"lines": 1})
         said = [why for _rel, _line, why in records_read(monkeypatch, root)]
         # The refusal `chain_check.py` prints, which tells the orchestrator a
         # verifying round is owed.
@@ -5040,13 +5068,16 @@ class Test_main:
     def test_refuses_a_follow_up_row_after_the_last_record(self, branch, monkeypatch):
         """#1630, *Scope* item 3: `agentory/follow-up.md` stands outside the work
         item's records, so a commit after the last record that adds a row to
-        it alone is refused, naming the commit, the path and the verifying
-        round owed. The drain commits such a row before the round that reads
-        it (`skills/implement/orchestration.md` *Orchestrator: drain the rows
-        before the broad run, and keep the records*)."""
+        it alone is counted. Where the commits after the last record are not
+        small by count, here under a `lines` of 1, it is refused, naming the
+        commit, the path and the verifying round owed; under the default it
+        is small by count and the inspector reads it (#1725, H8 of its work
+        item's design)."""
         root, _code = branch
         write(root, "agentory/follow-up.md", "# Follow-up\n\n| a row | a person |\n")
         later = commit(root, "a follow-up row after the last round")
+        assert records_read(monkeypatch, root) == []
+        keyed(root, {"lines": 1})
         said = [why for _rel, _line, why in records_read(monkeypatch, root)]
         assert any(
             later[:8] in why
@@ -5079,9 +5110,12 @@ class Test_main:
         of `UNSEEN_SAYS`. The state is never asked, so no `gh` starts.
         Without the flag the same branch prints the same refusal and exits
         0. Seen red against `chain_check.py` before #1620, where `--inspecting`
-        read the state and exited 0 in both."""
-        root, _code = branch
+        read the state and exited 0 in both. The last record's finding reads
+        `rejected`, which owes its round whatever the count of the commits
+        after it (#1725)."""
+        root, code_sha = branch
         git(root, "rm", "-q", ROUND_2)
+        write(root, ROUND_1, record(code_sha, [finding(1, "rejected")]))
         commit(root, "the verifying round taken back")
         if state == "draft":
             event(tmp_path, monkeypatch, True)
@@ -5563,6 +5597,313 @@ class Test_main:
         code, out = check(undeclared, capsys)
         assert code == 1, out
         assert REFUSED_LONG in out.splitlines(), out
+
+
+# --- the small pass the inspection confirms (#1725) ---------------------------------
+
+small = load(ROOT / "lib" / "small_change.py", "small_change_for_chain_tests")
+INSPECTION = f"{ITEM}/inspection.md"
+
+
+def entry(root, *extra):
+    """The check run as CI runs it, `python3 chain_check.py --baseline main
+    --root ROOT`, in a process of its own with git, `lib/fields.py`,
+    `lib/config.py` and `lib/small_change.py` as they stand: its exit code
+    and what it printed on stdout. Outside CI, so each line is plain; the
+    event payload is the one the case's `ready` or `draft` wrote."""
+    env = {k: v for k, v in os.environ.items() if k != "GITHUB_ACTIONS"}
+    done = subprocess.run(
+        [sys.executable, str(CHAIN), "--baseline", "main", "--root", str(root), *extra],
+        capture_output=True,
+        encoding="utf-8",
+        env=env,
+        check=False,
+    )
+    return done.returncode, done.stdout
+
+
+def small_pass(root, code_sha, changed="three\n", files=None, binary=None):
+    """ROOT's last record made round 1, reviewed at CODE_SHA, its one finding
+    located at `f.txt:1` and `fixed` by a commit after it that writes
+    CHANGED into `f.txt`, each text of FILES at its path and each bytes of
+    BINARY at its path; then the close block. The fix's commit."""
+    git(root, "rm", "-q", ROUND_2)
+    commit(root, "the verifying round taken back")
+    write(root, "f.txt", changed)
+    for path, text in (files or {}).items():
+        write(root, path, text)
+    for path, data in (binary or {}).items():
+        (root / path).write_bytes(data)
+    fix = commit(root, "the fix pass")
+    write(root, ROUND_1, record(code_sha, [finding(1, f"fixed {fix[:8]}")]))
+    commit(root, "the close block")
+    return fix
+
+
+def confirming(root, *references, earlier=()):
+    """The closing records naming HEAD, committed: a gate run, and an
+    inspection whose newest verdict block reads `cleared` and holds a
+    `confirms:` line for each of REFERENCES, below one earlier block for
+    each tuple of references in EARLIER."""
+    head = git(root, "rev-parse", "HEAD")
+    write(root, f"{ITEM}/trail/gate.md", gate_file(head))
+    blocks = [verdict_block(head, confirms=said) for said in earlier]
+    blocks.append(verdict_block(head, confirms=references))
+    text = "# 1791999999-a-work-item — inspection\n\n" + "\n".join(blocks)
+    write(root, INSPECTION, text)
+    commit(root, "the closing records, confirming")
+    return text
+
+
+def keyed(root, value):
+    """The `Small change` VALUE written into ROOT's `agentory/config.json` on
+    the disk, after every commit, where the check reads the key."""
+    text = config_json(("Small change", value))
+    (root / "agentory" / "config.json").write_text(text, encoding="utf-8")
+
+
+def said_at(out, rel, *words):
+    """The lines of OUT printed at REL that hold every one of WORDS."""
+    return [
+        ln
+        for ln in out.splitlines()
+        if ln.startswith(f"{rel}:") and all(w in ln for w in words)
+    ]
+
+
+class Test_records:
+    """H8 of #1725's work item: the records arm leaves to the inspection a
+    last pass whose commits are small by count, and holds every other pass
+    to a verifying round as before. Each case runs the check's own entry
+    point over a copy of the module's branch whose last record is round 1,
+    so the cases A11 to A17 of the design name were seen red against the
+    check before the change, which refused the pass in the words of
+    `VERIFYING_ROUND` and the `confirms:` line as no field of a verdict
+    block."""
+
+    def test_accepts_a_small_pass_the_inspection_confirms(self, branch, ready):
+        """A11: a `fixed` finding located outside the records, a tail that
+        changes one counted file in two lines with a case under `tests/`,
+        and a newest verdict block reading `cleared` at HEAD that names the
+        finding: no refusal, exit 0."""
+        root, code_sha = branch
+        small_pass(root, code_sha, files={"tests/test_f.py": "def test(): pass\n"})
+        confirming(root, "round-1#1")
+        code, out = entry(root)
+        assert code == 0, out
+        assert chain.VERIFYING_ROUND not in out, out
+        assert chain.CONFIRMATION_OWED not in out, out
+
+    @pytest.mark.parametrize(
+        ("kwargs", "key", "said"),
+        [
+            # Two counted files.
+            (
+                {"files": {"g.txt": "x\n"}},
+                None,
+                small.COUNTED.format(files=2, noun="files", lines=3, bound=50),
+            ),
+            # One file whose counted lines reach the bound.
+            (
+                {"changed": "".join(f"{n}\n" for n in range(49))},
+                None,
+                small.COUNTED.format(files=1, noun="file", lines=50, bound=50),
+            ),
+            # A binary change.
+            (
+                {"changed": "two\n", "binary": {"f.bin": b"\0\1\2"}},
+                None,
+                small.UNCOUNTED.format(path="f.bin"),
+            ),
+            # A key that will not read.
+            (
+                {},
+                {"lines": 0},
+                small.UNREADABLE.format(
+                    why="`lines` is 0, and it is a whole number of 1 or more"
+                ),
+            ),
+        ],
+    )
+    def test_refuses_a_pass_that_is_not_small_by_count(
+        self, branch, ready, kwargs, key, said
+    ):
+        """A12: a tail of two counted files, of one file whose counted lines
+        reach `lines`, of a binary change, or under a key that will not
+        read, owes its round whatever `inspection.md` holds: the finding is
+        refused in the words of `VERIFYING_ROUND` with the count and the
+        bound, or why there is no count."""
+        root, code_sha = branch
+        small_pass(root, code_sha, **kwargs)
+        confirming(root, "round-1#1")
+        if key is not None:
+            keyed(root, key)
+        code, out = entry(root)
+        assert code == 1, out
+        refused = said_at(out, ROUND_1, "### 1.", chain.VERIFYING_ROUND, said)
+        assert len(refused) == 1, out
+        assert chain.CONFIRMATION_OWED not in out, out
+
+    def test_refuses_a_commit_after_the_last_record_where_the_tail_is_not_small(
+        self, branch, ready
+    ):
+        """A12 and H8: a commit after the last record that touches a path
+        outside the records is judged by the same count: where the tail is
+        not small it is refused as before, in the words of
+        `VERIFYING_ROUND`, with the count."""
+        root, code_sha = branch
+        small_pass(root, code_sha, files={"g.txt": "x\n"})
+        confirming(root, "round-1#1")
+        code, out = entry(root)
+        assert code == 1, out
+        behind = said_at(out, ROUND_1, "is behind HEAD", chain.VERIFYING_ROUND)
+        assert len(behind) == 1 and "2 files" in behind[0], out
+
+    @pytest.mark.parametrize(
+        "state", ["no file", "no verdict block", "no line", "an earlier block"]
+    )
+    def test_names_the_confirmation_owed_until_the_newest_block_holds_it(
+        self, branch, ready, state
+    ):
+        """A13: with no `inspection.md`, with no verdict block, with a
+        newest block that lacks the line, or with the line in an earlier
+        block alone, the check names the finding at its line in the round
+        record in the words of `CONFIRMATION_OWED`, and no verifying round
+        is owed. At a ready pull request the line is a refusal."""
+        root, code_sha = branch
+        fix = small_pass(root, code_sha)
+        earlier = [("round-1#1",)] if state == "an earlier block" else []
+        text = confirming(root, earlier=earlier)
+        if state == "no file":
+            git(root, "rm", "-q", INSPECTION)
+            commit(root, "no inspection")
+        elif state == "no verdict block":
+            write(root, INSPECTION, text.split(FENCE + "iadd")[0])
+            commit(root, "no verdict block")
+        code, out = entry(root)
+        assert code == 1, out
+        last = record(code_sha, [finding(1, f"fixed {fix[:8]}")])
+        number = line_at(last, f"verdict: fixed {fix[:8]}")
+        owed = said_at(out, ROUND_1, "### 1.", chain.CONFIRMATION_OWED)
+        assert [ln.split("  ", 1)[0] for ln in owed] == [f"{ROUND_1}:{number}"], out
+        assert chain.VERIFYING_ROUND not in out, out
+
+    def test_prints_the_owed_confirmation_on_a_draft_and_as_a_notice_inspecting(
+        self, branch, tmp_path, monkeypatch
+    ):
+        """A13: on a draft the owed confirmation is printed and the check
+        exits 0, and under `--inspecting`, the gate's own run before the
+        inspector writes, it is a notice that changes no exit code."""
+        root, code_sha = branch
+        small_pass(root, code_sha)
+        confirming(root)
+        event(tmp_path, monkeypatch, True)
+        code, out = entry(root)
+        assert code == 0, out
+        assert len(said_at(out, ROUND_1, chain.CONFIRMATION_OWED)) == 1, out
+        monkeypatch.delenv("GITHUB_EVENT_PATH")
+        code, out = entry(root, chain.INSPECTING)
+        assert code == 0, out
+        assert len(said_at(out, ROUND_1, chain.CONFIRMATION_OWED)) == 1, out
+
+    def test_reads_tests_by_the_keys_globs_and_names_a_member_it_did_not_read(
+        self, branch, ready
+    ):
+        """A14: a pass of one source file and one case under `tests/` is
+        small by count under the default key and owes its round where
+        `tests` is an empty array; a member the key's grammar does not name
+        is printed as a notice at the config and decides nothing."""
+        root, code_sha = branch
+        small_pass(root, code_sha, files={"tests/test_f.py": "def test(): pass\n"})
+        confirming(root, "round-1#1")
+        keyed(root, {"tests": ["**/tests/**"], "bound": 3})
+        code, out = entry(root)
+        assert code == 0, out
+        unread = small.UNKNOWN.format(name="bound")
+        assert said_at(out, "agentory/config.json", unread), out
+        keyed(root, {"tests": []})
+        code, out = entry(root)
+        assert code == 1, out
+        assert said_at(out, ROUND_1, chain.VERIFYING_ROUND, "2 files"), out
+
+    @pytest.mark.parametrize(("lines", "small_by_count"), [(3, True), (2, False)])
+    def test_reads_the_bound_the_repository_sets(
+        self, branch, ready, lines, small_by_count
+    ):
+        """A15: under a `lines` of 3 a pass of two counted lines is small by
+        count, and under a `lines` of 2 it is not."""
+        root, code_sha = branch
+        small_pass(root, code_sha)
+        confirming(root, "round-1#1")
+        keyed(root, {"lines": lines})
+        code, out = entry(root)
+        assert code == (0 if small_by_count else 1), out
+        assert (chain.VERIFYING_ROUND in out) is not small_by_count, out
+
+    def test_counts_the_branchs_own_commits_across_a_merge_of_the_base(
+        self, branch, ready
+    ):
+        """A16 and G12: a merge of the base after the last record, whose
+        base commit changes two files outside the records, is not the pass:
+        the count reads the branch's own commits, and the small pass the
+        inspection confirms passes."""
+        root, code_sha = branch
+        git(root, "checkout", "-q", "main")
+        write(root, "docs/x.md", "".join(f"{n}\n" for n in range(60)))
+        write(root, "lib/y.py", "y = 1\n")
+        commit(root, "the base moves")
+        git(root, "checkout", "-q", "feature/x")
+        git(root, "merge", "-q", "--no-ff", "-m", "merge the base", "main")
+        small_pass(root, code_sha)
+        confirming(root, "round-1#1")
+        code, out = entry(root)
+        assert code == 0, out
+
+    @pytest.mark.parametrize(
+        ("reference", "verdict"),
+        [
+            # No round record of the work item.
+            ("round-5#1", "fixed"),
+            # A finding the last record does not hold.
+            ("round-1#9", "fixed"),
+            # A finding that does not read `fixed <commit>`.
+            ("round-1#1", "deferred #9"),
+        ],
+    )
+    def test_refuses_a_confirms_line_naming_no_fixed_finding_of_the_last_record(
+        self, branch, ready, reference, verdict
+    ):
+        """A17: a `confirms:` line of the newest verdict block that names no
+        round record of the work item, a finding the last record does not
+        hold, or one that does not read `fixed <commit>`, is refused at its
+        line in `inspection.md`."""
+        root, code_sha = branch
+        small_pass(root, code_sha)
+        if verdict != "fixed":
+            write(root, ROUND_1, record(code_sha, [finding(1, verdict)]))
+            commit(root, "the finding deferred")
+        text = confirming(root, reference)
+        code, out = entry(root)
+        assert code == 1, out
+        number = line_at(text, f"confirms: {reference}")
+        refused = said_at(out, INSPECTION, f"`confirms: {reference}`")
+        assert [ln.split("  ", 1)[0] for ln in refused] == [f"{INSPECTION}:{number}"], (
+            out
+        )
+
+    def test_refuses_a_rejected_finding_of_the_last_record_as_before(
+        self, branch, ready
+    ):
+        """A17: a `rejected` finding of the last record owes its verifying
+        round whatever the tail's size, as before the change."""
+        root, code_sha = branch
+        small_pass(root, code_sha)
+        write(root, ROUND_1, record(code_sha, [finding(1, "rejected")]))
+        commit(root, "the finding rejected")
+        confirming(root)
+        code, out = entry(root)
+        assert code == 1, out
+        assert said_at(out, ROUND_1, "### 1.", chain.VERIFYING_ROUND), out
 
 
 # --- retired ------------------------------------------------------------------------

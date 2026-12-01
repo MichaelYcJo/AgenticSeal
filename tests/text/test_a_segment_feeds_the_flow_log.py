@@ -272,6 +272,69 @@ def test_the_row_after_the_kinds_counts_regression_and_recurs_lines_apart():
         )
 
 
+def test_the_rows_after_the_findings_count_the_reading_and_what_it_missed():
+    """#1723, A10 and H6 of its work item's design: the counts of the
+    reading at the spawn stood in text the `--says` file held after the
+    table, and no run's comment carried them. Two rows of the table hold
+    them, after the row of `recurs:` lines and in this order: the reading's
+    four counts, taken from the plan's row of each reading, with the two
+    words the cell takes where no such row stands; then the defects found
+    after the spawn whose cause is the frame departing from the issue, by a
+    round and by the inspector. Seen red against the table before the rows
+    were added. How the orchestrator counts is its own choice, and neither
+    row names a command."""
+    rows = [row[0] for row in run_table_rows()]
+    reading, reading_source = labelled("Reading at the spawn")
+    departures, departures_source = labelled("Departures of the frame")
+    assert rows.index(reading) == rows.index(labelled(f"`{fields.RECURS}`")[0]) + 1
+    assert rows.index(departures) == rows.index(reading) + 1
+    # The four counts, in the order of the framer's three answers.
+    assert "proposals, agreed, agreed with a change, rejected" in reading, reading
+    # The two counts, one for each party that finds such a defect.
+    assert "by a round, by the inspector" in departures, departures
+    # The section that gives each row its cells, which the orchestrator
+    # reads the counts from, and the table those rows stand in.
+    reading_section = (
+        "`skills/implement/orchestration.md` *The frame is read against the "
+        "issue at the spawn*"
+    )
+    for source in (reading_source, departures_source):
+        assert reading_section in source, source
+        assert "`frame/plan.md` *Judgments of the run*" in source, source
+    for words in (
+        # Written where no framer drew the frame, so no reading ran.
+        "`no reading: the session framed`",
+        # Written where a framer drew it and the plan holds no reading's row.
+        "`no row`",
+    ):
+        assert words in reading_source, reading_source
+
+
+def test_the_row_after_the_departures_counts_the_closes_the_inspection_read():
+    """#1725, A10's third row and H6 of its work item's design: the closes
+    the inspection confirmed in place of a verifying round, and those it
+    reopened, are counted in a row after the departures row, taken from the
+    `confirms:` lines of the verdict blocks of `inspection.md` and from the
+    `withheld` verdicts whose reason names a finding of the last round
+    record. That count is the record the settle weighs the widened row of
+    the core by. Seen red against the table before the row was added. How
+    the orchestrator counts is its own choice, and the row names no
+    command."""
+    rows = [row[0] for row in run_table_rows()]
+    label, source = labelled("Closes the inspection confirmed")
+    assert rows.index(label) == rows.index(labelled("Departures of the frame")[0]) + 1
+    assert "in place of a verifying round, and reopened" in label, label
+    for fact in (
+        # The line each confirmation is read from, and the record it stands in.
+        f"`{fields.CONFIRMS}`",
+        "`inspection.md`",
+        # The verdict a reopened close is read from.
+        f"`{fields.WITHHELD}`",
+        "a finding of the last round record",
+    ):
+        assert fact in source, f"the row of the inspection's closes lost {fact!r}"
+
+
 def test_the_broad_gate_row_asks_for_what_the_file_actually_carries():
     """Round 1's finding 4, and the premise #174 reversed. The broad gate's
     record holds one entry per full-suite run, so the count is read off it

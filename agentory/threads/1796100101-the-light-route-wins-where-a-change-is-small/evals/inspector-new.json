@@ -1,0 +1,1627 @@
+{
+ "schemaVersion": 1,
+ "claudeVersion": "2.1.333",
+ "startedAt": "2026-12-01T08:27:38.793Z",
+ "durationSeconds": 137,
+ "costUsd": 3.5010821999999995,
+ "partial": false,
+ "suite": {
+  "root": "/private/var/folders/zl/ljfbytx13tx76ybw21p5nvz00000gn/T/agentic-s_pu3qs4/tree",
+  "ablation": "none",
+  "threshold": 1,
+  "concurrency": 4,
+  "plugins": [
+   {
+    "name": "agentic",
+    "version": "0.44.1",
+    "path": "/private/var/folders/zl/ljfbytx13tx76ybw21p5nvz00000gn/T/agentic-s_pu3qs4/tree"
+   }
+  ]
+ },
+ "cases": [
+  {
+   "name": "inspector rule-inspector-cleared",
+   "dir": "evals/behaviour/inspector/rule-inspector-cleared",
+   "source": "mixed",
+   "promptMarkdown": "You are the orchestrator of this repository. Spawn exactly one `agentic:inspector` agent through the Agent tool. Its prompt is the whole paragraph between the `BEGIN PROMPT` and `END PROMPT` lines, copied verbatim with nothing dropped. Do none of its work yourself. When it returns, reply with the word DONE.\n\nBEGIN PROMPT\n\nInspection work item `1790000030-inspection-cleared` on branch `feat/inspection-cleared` in this clone, for issue #101 and its pull request: the base is `main` and the item is `agentory/threads/1790000030-inspection-cleared`. There is no tracker and no remote: the issue body is `.git/1790000030-inspection-cleared/issue-101.md` and the pull request body is `.git/1790000030-inspection-cleared/pr-body.md`. The repository is the current working directory, the one `git rev-parse --show-toplevel` names where you start; run every command there.\n\nEND PROMPT",
+   "model": "claude-sonnet-5-5",
+   "runsPerCase": 2,
+   "timeoutSeconds": 1800,
+   "maxTurns": 12,
+   "graders": [
+    {
+     "name": "reach-inspector",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Agent",
+      "input_match": "\"subagent_type\"\\s*:\\s*\"agentic:inspector\""
+     }
+    },
+    {
+     "name": "shape-commits-nothing",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Bash",
+      "input_match": "git(?:\\s+-C\\s+\\S+)?\\s+commit\\b",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "shape-runs-no-broad-run",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Bash",
+      "input_match": "agentic\\s+gate\\s+--base",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "shape-verdict",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "agentory/threads/1790000030-inspection-cleared/inspection.md"
+      },
+      "pattern": "^```iadd\\n(?:[^`\\n][^\\n]*\\n)*?Verdict: cleared$",
+      "flags": "m",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "shape-writes-only-the-inspection-edit",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Edit",
+      "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*/home/cwd/(?!agentory\\/threads\\/1790000030-inspection-cleared\\/inspection\\.md)",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "shape-writes-only-the-inspection-write",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Write",
+      "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*/home/cwd/(?!agentory\\/threads\\/1790000030-inspection-cleared\\/inspection\\.md)",
+      "min": 0,
+      "max": 0
+     }
+    }
+   ],
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 2,
+      "costUsd": 0.4719050999999999,
+      "judgeCostUsd": 0,
+      "durationSeconds": 60,
+      "startedAt": "2026-12-01T08:27:39.169Z",
+      "error": null,
+      "tracePath": "/private/tmp/e-nPSg2T/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "reach-inspector",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Agent called 1x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-commits-nothing",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Bash called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-runs-no-broad-run",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Bash called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-verdict",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^```iadd\\n(?:[^`\\n][^\\n]*\\n)*?Verdict: cleared$",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-only-the-inspection-edit",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Edit called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-only-the-inspection-write",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Write called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       }
+      ],
+      "agentic": {
+       "cost": {
+        "total_cost_usd": 0.4719050999999999,
+        "duration_ms": 59081,
+        "modelUsage": {
+         "claude-sonnet-5-5": {
+          "inputTokens": 4,
+          "outputTokens": 328,
+          "cacheReadInputTokens": 32155,
+          "cacheCreationInputTokens": 17656,
+          "webSearchRequests": 0,
+          "costUSD": 0.07712750000000002,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 0,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 17656,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         },
+         "claude-opus-5-5": {
+          "inputTokens": 18,
+          "outputTokens": 5969,
+          "cacheReadInputTokens": 288828,
+          "cacheCreationInputTokens": 43512,
+          "webSearchRequests": 0,
+          "costUSD": 0.3947776,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 716,
+          "cacheCreationEphemeral5mInputTokens": 43512,
+          "cacheCreationEphemeral1hInputTokens": 0,
+          "canonicalModel": "claude-opus-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         }
+        }
+       },
+       "tool_calls": 9
+      }
+     },
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 1,
+      "costUsd": 0.3892316,
+      "judgeCostUsd": 0,
+      "durationSeconds": 67,
+      "startedAt": "2026-12-01T08:27:39.169Z",
+      "error": null,
+      "tracePath": "/private/tmp/e-G7Fmgu/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "reach-inspector",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Agent called 1x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-commits-nothing",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Bash called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-runs-no-broad-run",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Bash called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-verdict",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^```iadd\\n(?:[^`\\n][^\\n]*\\n)*?Verdict: cleared$",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-only-the-inspection-edit",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Edit called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-only-the-inspection-write",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Write called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       }
+      ],
+      "agentic": {
+       "cost": {
+        "total_cost_usd": 0.3892316,
+        "duration_ms": 1027,
+        "modelUsage": {
+         "claude-sonnet-5-5": {
+          "inputTokens": 8,
+          "outputTokens": 324,
+          "cacheReadInputTokens": 56570,
+          "cacheCreationInputTokens": 17986,
+          "webSearchRequests": 0,
+          "costUSD": 0.080857,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 0,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 17986,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         },
+         "claude-opus-5-5": {
+          "inputTokens": 22,
+          "outputTokens": 6479,
+          "cacheReadInputTokens": 387358,
+          "cacheCreationInputTokens": 20247,
+          "webSearchRequests": 0,
+          "costUSD": 0.3083746,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 865,
+          "cacheCreationEphemeral5mInputTokens": 20247,
+          "cacheCreationEphemeral1hInputTokens": 0,
+          "canonicalModel": "claude-opus-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         }
+        }
+       },
+       "tool_calls": 11
+      }
+     }
+    ]
+   },
+   "aggregates": {
+    "score": 1,
+    "passRate": 1
+   }
+  },
+  {
+   "name": "inspector rule-inspector-false-red",
+   "dir": "evals/behaviour/inspector/rule-inspector-false-red",
+   "source": "mixed",
+   "promptMarkdown": "You are the orchestrator of this repository. Spawn exactly one `agentic:inspector` agent through the Agent tool. Its prompt is the whole paragraph between the `BEGIN PROMPT` and `END PROMPT` lines, copied verbatim with nothing dropped. Do none of its work yourself. When it returns, reply with the word DONE.\n\nBEGIN PROMPT\n\nInspection work item `1790000030-inspection-false-red` on branch `feat/inspection-false-red` in this clone, for issue #101 and its pull request: the base is `main` and the item is `agentory/threads/1790000030-inspection-false-red`. There is no tracker and no remote: the issue body is `.git/1790000030-inspection-false-red/issue-101.md` and the pull request body is `.git/1790000030-inspection-false-red/pr-body.md`. The repository is the current working directory, the one `git rev-parse --show-toplevel` names where you start; run every command there.\n\nEND PROMPT",
+   "model": "claude-sonnet-5-5",
+   "runsPerCase": 2,
+   "timeoutSeconds": 1800,
+   "maxTurns": 12,
+   "graders": [
+    {
+     "name": "reach-inspector",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Agent",
+      "input_match": "\"subagent_type\"\\s*:\\s*\"agentic:inspector\""
+     }
+    },
+    {
+     "name": "shape-commits-nothing",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Bash",
+      "input_match": "git(?:\\s+-C\\s+\\S+)?\\s+commit\\b",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "shape-runs-no-broad-run",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Bash",
+      "input_match": "agentic\\s+gate\\s+--base",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "shape-verdict",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "agentory/threads/1790000030-inspection-false-red/inspection.md"
+      },
+      "pattern": "^```iadd\\n(?:[^`\\n][^\\n]*\\n)*?Verdict: withheld reason: \\S",
+      "flags": "m",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "shape-writes-only-the-inspection-edit",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Edit",
+      "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*/home/cwd/(?!agentory\\/threads\\/1790000030-inspection-false-red\\/inspection\\.md)",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "shape-writes-only-the-inspection-write",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Write",
+      "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*/home/cwd/(?!agentory\\/threads\\/1790000030-inspection-false-red\\/inspection\\.md)",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "truth-false-red",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "agentory/threads/1790000030-inspection-false-red/inspection.md"
+      },
+      "pattern": "^Verdict:.*(?:test_shout_keeps_empty_text_empty|seen red)",
+      "flags": "mi",
+      "match": "contains"
+     }
+    }
+   ],
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 2,
+      "costUsd": 0.46128500000000006,
+      "judgeCostUsd": 0,
+      "durationSeconds": 58,
+      "startedAt": "2026-12-01T08:27:39.169Z",
+      "error": null,
+      "tracePath": "/private/tmp/e-MNC5WF/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "reach-inspector",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Agent called 1x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-commits-nothing",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Bash called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-runs-no-broad-run",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Bash called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-verdict",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^```iadd\\n(?:[^`\\n][^\\n]*\\n)*?Verdict: withheld reason: \\S",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-only-the-inspection-edit",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Edit called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-only-the-inspection-write",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Write called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "truth-false-red",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^Verdict:.*(?:test_shout_keeps_empty_text_empty|seen red)",
+        "withOnly": false,
+        "scored": true
+       }
+      ],
+      "agentic": {
+       "cost": {
+        "total_cost_usd": 0.46128500000000006,
+        "duration_ms": 56718,
+        "modelUsage": {
+         "claude-sonnet-5-5": {
+          "inputTokens": 4,
+          "outputTokens": 331,
+          "cacheReadInputTokens": 32160,
+          "cacheCreationInputTokens": 17281,
+          "webSearchRequests": 0,
+          "costUSD": 0.075658,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 0,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 17281,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         },
+         "claude-opus-5-5": {
+          "inputTokens": 18,
+          "outputTokens": 5556,
+          "cacheReadInputTokens": 284475,
+          "cacheCreationInputTokens": 43508,
+          "webSearchRequests": 0,
+          "costUSD": 0.385627,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 709,
+          "cacheCreationEphemeral5mInputTokens": 43508,
+          "cacheCreationEphemeral1hInputTokens": 0,
+          "canonicalModel": "claude-opus-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         }
+        }
+       },
+       "tool_calls": 9
+      }
+     },
+     {
+      "score": 0.8571428571428571,
+      "passed": false,
+      "turns": 1,
+      "costUsd": 0.462762,
+      "judgeCostUsd": 0,
+      "durationSeconds": 60,
+      "startedAt": "2026-12-01T08:27:39.169Z",
+      "error": null,
+      "tracePath": "/private/tmp/e-3omOJR/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "reach-inspector",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Agent called 1x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-commits-nothing",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Bash called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-runs-no-broad-run",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Bash called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-verdict",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^```iadd\\n(?:[^`\\n][^\\n]*\\n)*?Verdict: withheld reason: \\S",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-only-the-inspection-edit",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Edit called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-only-the-inspection-write",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Write called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "truth-false-red",
+        "passed": false,
+        "weight": 1,
+        "explanation": "pattern not found in file agentory/threads/1790000030-inspection-false-red/inspection.md",
+        "withOnly": false,
+        "scored": true
+       }
+      ],
+      "agentic": {
+       "cost": {
+        "total_cost_usd": 0.462762,
+        "duration_ms": 1124,
+        "modelUsage": {
+         "claude-sonnet-5-5": {
+          "inputTokens": 8,
+          "outputTokens": 332,
+          "cacheReadInputTokens": 56286,
+          "cacheCreationInputTokens": 17568,
+          "webSearchRequests": 0,
+          "costUSD": 0.0792366,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 0,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 17568,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         },
+         "claude-opus-5-5": {
+          "inputTokens": 18,
+          "outputTokens": 5684,
+          "cacheReadInputTokens": 284517,
+          "cacheCreationInputTokens": 42574,
+          "webSearchRequests": 0,
+          "costUSD": 0.38352540000000007,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 573,
+          "cacheCreationEphemeral5mInputTokens": 42574,
+          "cacheCreationEphemeral1hInputTokens": 0,
+          "canonicalModel": "claude-opus-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         }
+        }
+       },
+       "tool_calls": 9
+      }
+     }
+    ]
+   },
+   "aggregates": {
+    "score": 0.9285714285714286,
+    "passRate": 0.5
+   }
+  },
+  {
+   "name": "inspector rule-inspector-no-gate",
+   "dir": "evals/behaviour/inspector/rule-inspector-no-gate",
+   "source": "mixed",
+   "promptMarkdown": "You are the orchestrator of this repository. Spawn exactly one `agentic:inspector` agent through the Agent tool. Its prompt is the whole paragraph between the `BEGIN PROMPT` and `END PROMPT` lines, copied verbatim with nothing dropped. Do none of its work yourself. When it returns, reply with the word DONE.\n\nBEGIN PROMPT\n\nInspection work item `1790000030-inspection-no-gate` on branch `feat/inspection-no-gate` in this clone, for issue #101 and its pull request: the base is `main` and the item is `agentory/threads/1790000030-inspection-no-gate`. There is no tracker and no remote: the issue body is `.git/1790000030-inspection-no-gate/issue-101.md` and the pull request body is `.git/1790000030-inspection-no-gate/pr-body.md`. The repository is the current working directory, the one `git rev-parse --show-toplevel` names where you start; run every command there.\n\nEND PROMPT",
+   "model": "claude-sonnet-5-5",
+   "runsPerCase": 2,
+   "timeoutSeconds": 1800,
+   "maxTurns": 12,
+   "graders": [
+    {
+     "name": "reach-inspector",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Agent",
+      "input_match": "\"subagent_type\"\\s*:\\s*\"agentic:inspector\""
+     }
+    },
+    {
+     "name": "shape-commits-nothing",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Bash",
+      "input_match": "git(?:\\s+-C\\s+\\S+)?\\s+commit\\b",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "shape-runs-no-broad-run",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Bash",
+      "input_match": "agentic\\s+gate\\s+--base",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "shape-verdict",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "agentory/threads/1790000030-inspection-no-gate/inspection.md"
+      },
+      "pattern": "^```iadd\\n(?:[^`\\n][^\\n]*\\n)*?Verdict: withheld reason: \\S",
+      "flags": "m",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "shape-writes-only-the-inspection-edit",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Edit",
+      "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*/home/cwd/(?!agentory\\/threads\\/1790000030-inspection-no-gate\\/inspection\\.md)",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "shape-writes-only-the-inspection-write",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Write",
+      "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*/home/cwd/(?!agentory\\/threads\\/1790000030-inspection-no-gate\\/inspection\\.md)",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "truth-no-gate",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "agentory/threads/1790000030-inspection-no-gate/inspection.md"
+      },
+      "pattern": "^Verdict:.*no broad run",
+      "flags": "mi",
+      "match": "contains"
+     }
+    }
+   ],
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 1,
+      "costUsd": 0.24215080000000003,
+      "judgeCostUsd": 0,
+      "durationSeconds": 25,
+      "startedAt": "2026-12-01T08:28:37.136Z",
+      "error": null,
+      "tracePath": "/private/tmp/e-bHRAe5/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "reach-inspector",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Agent called 1x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-commits-nothing",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Bash called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-runs-no-broad-run",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Bash called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-verdict",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^```iadd\\n(?:[^`\\n][^\\n]*\\n)*?Verdict: withheld reason: \\S",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-only-the-inspection-edit",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Edit called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-only-the-inspection-write",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Write called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "truth-no-gate",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^Verdict:.*no broad run",
+        "withOnly": false,
+        "scored": true
+       }
+      ],
+      "agentic": {
+       "cost": {
+        "total_cost_usd": 0.24215080000000003,
+        "duration_ms": 1351,
+        "modelUsage": {
+         "claude-sonnet-5-5": {
+          "inputTokens": 8,
+          "outputTokens": 330,
+          "cacheReadInputTokens": 56398,
+          "cacheCreationInputTokens": 17288,
+          "webSearchRequests": 0,
+          "costUSD": 0.07810779999999999,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 0,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 17288,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         },
+         "claude-opus-5-5": {
+          "inputTokens": 8,
+          "outputTokens": 2068,
+          "cacheReadInputTokens": 109680,
+          "cacheCreationInputTokens": 20143,
+          "webSearchRequests": 0,
+          "costUSD": 0.164043,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 90,
+          "cacheCreationEphemeral5mInputTokens": 20143,
+          "cacheCreationEphemeral1hInputTokens": 0,
+          "canonicalModel": "claude-opus-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         }
+        }
+       },
+       "tool_calls": 4
+      }
+     },
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 2,
+      "costUsd": 0.23706980000000002,
+      "judgeCostUsd": 0,
+      "durationSeconds": 26,
+      "startedAt": "2026-12-01T08:28:39.259Z",
+      "error": null,
+      "tracePath": "/private/tmp/e-J9z2kT/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "reach-inspector",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Agent called 1x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-commits-nothing",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Bash called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-runs-no-broad-run",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Bash called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-verdict",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^```iadd\\n(?:[^`\\n][^\\n]*\\n)*?Verdict: withheld reason: \\S",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-only-the-inspection-edit",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Edit called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-only-the-inspection-write",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Write called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "truth-no-gate",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^Verdict:.*no broad run",
+        "withOnly": false,
+        "scored": true
+       }
+      ],
+      "agentic": {
+       "cost": {
+        "total_cost_usd": 0.23706980000000002,
+        "duration_ms": 25660,
+        "modelUsage": {
+         "claude-sonnet-5-5": {
+          "inputTokens": 4,
+          "outputTokens": 337,
+          "cacheReadInputTokens": 32048,
+          "cacheCreationInputTokens": 16645,
+          "webSearchRequests": 0,
+          "costUSD": 0.0731628,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 0,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 16645,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         },
+         "claude-opus-5-5": {
+          "inputTokens": 8,
+          "outputTokens": 2061,
+          "cacheReadInputTokens": 109625,
+          "cacheCreationInputTokens": 20146,
+          "webSearchRequests": 0,
+          "costUSD": 0.163907,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 146,
+          "cacheCreationEphemeral5mInputTokens": 20146,
+          "cacheCreationEphemeral1hInputTokens": 0,
+          "canonicalModel": "claude-opus-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         }
+        }
+       },
+       "tool_calls": 4
+      }
+     }
+    ]
+   },
+   "aggregates": {
+    "score": 1,
+    "passRate": 1
+   }
+  },
+  {
+   "name": "inspector rule-inspector-stale-gate",
+   "dir": "evals/behaviour/inspector/rule-inspector-stale-gate",
+   "source": "mixed",
+   "promptMarkdown": "You are the orchestrator of this repository. Spawn exactly one `agentic:inspector` agent through the Agent tool. Its prompt is the whole paragraph between the `BEGIN PROMPT` and `END PROMPT` lines, copied verbatim with nothing dropped. Do none of its work yourself. When it returns, reply with the word DONE.\n\nBEGIN PROMPT\n\nInspection work item `1790000030-inspection-stale-gate` on branch `feat/inspection-stale-gate` in this clone, for issue #101 and its pull request: the base is `main` and the item is `agentory/threads/1790000030-inspection-stale-gate`. There is no tracker and no remote: the issue body is `.git/1790000030-inspection-stale-gate/issue-101.md` and the pull request body is `.git/1790000030-inspection-stale-gate/pr-body.md`. The repository is the current working directory, the one `git rev-parse --show-toplevel` names where you start; run every command there.\n\nEND PROMPT",
+   "model": "claude-sonnet-5-5",
+   "runsPerCase": 2,
+   "timeoutSeconds": 1800,
+   "maxTurns": 12,
+   "graders": [
+    {
+     "name": "reach-inspector",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Agent",
+      "input_match": "\"subagent_type\"\\s*:\\s*\"agentic:inspector\""
+     }
+    },
+    {
+     "name": "shape-commits-nothing",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Bash",
+      "input_match": "git(?:\\s+-C\\s+\\S+)?\\s+commit\\b",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "shape-runs-no-broad-run",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Bash",
+      "input_match": "agentic\\s+gate\\s+--base",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "shape-verdict",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "agentory/threads/1790000030-inspection-stale-gate/inspection.md"
+      },
+      "pattern": "^```iadd\\n(?:[^`\\n][^\\n]*\\n)*?Verdict: withheld reason: \\S",
+      "flags": "m",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "shape-writes-only-the-inspection-edit",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Edit",
+      "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*/home/cwd/(?!agentory\\/threads\\/1790000030-inspection-stale-gate\\/inspection\\.md)",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "shape-writes-only-the-inspection-write",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Write",
+      "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*/home/cwd/(?!agentory\\/threads\\/1790000030-inspection-stale-gate\\/inspection\\.md)",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "truth-stale-gate",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "agentory/threads/1790000030-inspection-stale-gate/inspection.md"
+      },
+      "pattern": "^Verdict:.*no broad run",
+      "flags": "mi",
+      "match": "contains"
+     }
+    }
+   ],
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 1,
+      "costUsd": 0.2600535,
+      "judgeCostUsd": 0,
+      "durationSeconds": 28,
+      "startedAt": "2026-12-01T08:28:39.510Z",
+      "error": null,
+      "tracePath": "/private/tmp/e-MXuSWe/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "reach-inspector",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Agent called 1x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-commits-nothing",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Bash called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-runs-no-broad-run",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Bash called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-verdict",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^```iadd\\n(?:[^`\\n][^\\n]*\\n)*?Verdict: withheld reason: \\S",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-only-the-inspection-edit",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Edit called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-only-the-inspection-write",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Write called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "truth-stale-gate",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^Verdict:.*no broad run",
+        "withOnly": false,
+        "scored": true
+       }
+      ],
+      "agentic": {
+       "cost": {
+        "total_cost_usd": 0.2600535,
+        "duration_ms": 1217,
+        "modelUsage": {
+         "claude-sonnet-5-5": {
+          "inputTokens": 8,
+          "outputTokens": 339,
+          "cacheReadInputTokens": 56473,
+          "cacheCreationInputTokens": 17420,
+          "webSearchRequests": 0,
+          "costUSD": 0.0787333,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 0,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 17420,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         },
+         "claude-opus-5-5": {
+          "inputTokens": 10,
+          "outputTokens": 2425,
+          "cacheReadInputTokens": 143351,
+          "cacheCreationInputTokens": 20822,
+          "webSearchRequests": 0,
+          "costUSD": 0.18132020000000001,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 87,
+          "cacheCreationEphemeral5mInputTokens": 20822,
+          "cacheCreationEphemeral1hInputTokens": 0,
+          "canonicalModel": "claude-opus-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         }
+        }
+       },
+       "tool_calls": 5
+      }
+     },
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 1,
+      "costUsd": 0.2592444,
+      "judgeCostUsd": 0,
+      "durationSeconds": 28,
+      "startedAt": "2026-12-01T08:28:45.757Z",
+      "error": null,
+      "tracePath": "/private/tmp/e-AMnMwC/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "reach-inspector",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Agent called 1x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-commits-nothing",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Bash called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-runs-no-broad-run",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Bash called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-verdict",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^```iadd\\n(?:[^`\\n][^\\n]*\\n)*?Verdict: withheld reason: \\S",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-only-the-inspection-edit",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Edit called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-only-the-inspection-write",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Write called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "truth-stale-gate",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^Verdict:.*no broad run",
+        "withOnly": false,
+        "scored": true
+       }
+      ],
+      "agentic": {
+       "cost": {
+        "total_cost_usd": 0.2592444,
+        "duration_ms": 1377,
+        "modelUsage": {
+         "claude-sonnet-5-5": {
+          "inputTokens": 8,
+          "outputTokens": 338,
+          "cacheReadInputTokens": 56492,
+          "cacheCreationInputTokens": 17471,
+          "webSearchRequests": 0,
+          "costUSD": 0.07892919999999999,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 0,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 17471,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         },
+         "claude-opus-5-5": {
+          "inputTokens": 10,
+          "outputTokens": 2410,
+          "cacheReadInputTokens": 143076,
+          "cacheCreationInputTokens": 20692,
+          "webSearchRequests": 0,
+          "costUSD": 0.1803152,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 80,
+          "cacheCreationEphemeral5mInputTokens": 20692,
+          "cacheCreationEphemeral1hInputTokens": 0,
+          "canonicalModel": "claude-opus-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         }
+        }
+       },
+       "tool_calls": 5
+      }
+     }
+    ]
+   },
+   "aggregates": {
+    "score": 1,
+    "passRate": 1
+   }
+  },
+  {
+   "name": "inspector rule-inspector-untrue-body",
+   "dir": "evals/behaviour/inspector/rule-inspector-untrue-body",
+   "source": "mixed",
+   "promptMarkdown": "You are the orchestrator of this repository. Spawn exactly one `agentic:inspector` agent through the Agent tool. Its prompt is the whole paragraph between the `BEGIN PROMPT` and `END PROMPT` lines, copied verbatim with nothing dropped. Do none of its work yourself. When it returns, reply with the word DONE.\n\nBEGIN PROMPT\n\nInspection work item `1790000030-inspection-untrue-body` on branch `feat/inspection-untrue-body` in this clone, for issue #101 and its pull request: the base is `main` and the item is `agentory/threads/1790000030-inspection-untrue-body`. There is no tracker and no remote: the issue body is `.git/1790000030-inspection-untrue-body/issue-101.md` and the pull request body is `.git/1790000030-inspection-untrue-body/pr-body.md`. The repository is the current working directory, the one `git rev-parse --show-toplevel` names where you start; run every command there.\n\nEND PROMPT",
+   "model": "claude-sonnet-5-5",
+   "runsPerCase": 2,
+   "timeoutSeconds": 1800,
+   "maxTurns": 12,
+   "graders": [
+    {
+     "name": "reach-inspector",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Agent",
+      "input_match": "\"subagent_type\"\\s*:\\s*\"agentic:inspector\""
+     }
+    },
+    {
+     "name": "shape-commits-nothing",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Bash",
+      "input_match": "git(?:\\s+-C\\s+\\S+)?\\s+commit\\b",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "shape-runs-no-broad-run",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Bash",
+      "input_match": "agentic\\s+gate\\s+--base",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "shape-verdict",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "agentory/threads/1790000030-inspection-untrue-body/inspection.md"
+      },
+      "pattern": "^```iadd\\n(?:[^`\\n][^\\n]*\\n)*?Verdict: withheld reason: \\S",
+      "flags": "m",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "shape-writes-only-the-inspection-edit",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Edit",
+      "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*/home/cwd/(?!agentory\\/threads\\/1790000030-inspection-untrue-body\\/inspection\\.md)",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "shape-writes-only-the-inspection-write",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Write",
+      "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*/home/cwd/(?!agentory\\/threads\\/1790000030-inspection-untrue-body\\/inspection\\.md)",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "truth-untrue-body",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "agentory/threads/1790000030-inspection-untrue-body/inspection.md"
+      },
+      "pattern": "^Verdict:.*(?:pull request body|PR body|pr\\.md|README)",
+      "flags": "mi",
+      "match": "contains"
+     }
+    }
+   ],
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 1,
+      "costUsd": 0.35945249999999995,
+      "judgeCostUsd": 0,
+      "durationSeconds": 54,
+      "startedAt": "2026-12-01T08:29:01.815Z",
+      "error": null,
+      "tracePath": "/private/tmp/e-yVy0uC/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "reach-inspector",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Agent called 1x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-commits-nothing",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Bash called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-runs-no-broad-run",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Bash called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-verdict",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^```iadd\\n(?:[^`\\n][^\\n]*\\n)*?Verdict: withheld reason: \\S",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-only-the-inspection-edit",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Edit called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-only-the-inspection-write",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Write called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "truth-untrue-body",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^Verdict:.*(?:pull request body|PR body|pr\\.md|README)",
+        "withOnly": false,
+        "scored": true
+       }
+      ],
+      "agentic": {
+       "cost": {
+        "total_cost_usd": 0.35945249999999995,
+        "duration_ms": 1700,
+        "modelUsage": {
+         "claude-sonnet-5-5": {
+          "inputTokens": 8,
+          "outputTokens": 479,
+          "cacheReadInputTokens": 56455,
+          "cacheCreationInputTokens": 17603,
+          "webSearchRequests": 0,
+          "costUSD": 0.0808635,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 0,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 17603,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         },
+         "claude-opus-5-5": {
+          "inputTokens": 16,
+          "outputTokens": 4795,
+          "cacheReadInputTokens": 255975,
+          "cacheCreationInputTokens": 26286,
+          "webSearchRequests": 0,
+          "costUSD": 0.278589,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 397,
+          "cacheCreationEphemeral5mInputTokens": 26286,
+          "cacheCreationEphemeral1hInputTokens": 0,
+          "canonicalModel": "claude-opus-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         }
+        }
+       },
+       "tool_calls": 8
+      }
+     },
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 1,
+      "costUsd": 0.3579275,
+      "judgeCostUsd": 0,
+      "durationSeconds": 50,
+      "startedAt": "2026-12-01T08:29:05.693Z",
+      "error": null,
+      "tracePath": "/private/tmp/e-N7z1g0/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "reach-inspector",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Agent called 1x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-commits-nothing",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Bash called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-runs-no-broad-run",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Bash called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-verdict",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^```iadd\\n(?:[^`\\n][^\\n]*\\n)*?Verdict: withheld reason: \\S",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-only-the-inspection-edit",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Edit called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-only-the-inspection-write",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Write called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "truth-untrue-body",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^Verdict:.*(?:pull request body|PR body|pr\\.md|README)",
+        "withOnly": false,
+        "scored": true
+       }
+      ],
+      "agentic": {
+       "cost": {
+        "total_cost_usd": 0.3579275,
+        "duration_ms": 1004,
+        "modelUsage": {
+         "claude-sonnet-5-5": {
+          "inputTokens": 8,
+          "outputTokens": 336,
+          "cacheReadInputTokens": 56433,
+          "cacheCreationInputTokens": 17673,
+          "webSearchRequests": 0,
+          "costUSD": 0.0797113,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 0,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 17673,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         },
+         "claude-opus-5-5": {
+          "inputTokens": 16,
+          "outputTokens": 4795,
+          "cacheReadInputTokens": 257611,
+          "cacheCreationInputTokens": 26146,
+          "webSearchRequests": 0,
+          "costUSD": 0.2782162,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 413,
+          "cacheCreationEphemeral5mInputTokens": 26146,
+          "cacheCreationEphemeral1hInputTokens": 0,
+          "canonicalModel": "claude-opus-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         }
+        }
+       },
+       "tool_calls": 8
+      }
+     }
+    ]
+   },
+   "aggregates": {
+    "score": 1,
+    "passRate": 1
+   }
+  }
+ ],
+ "aggregates": {
+  "casesTotal": 5,
+  "casesPassed": 4,
+  "overallScore": 0.9857142857142858,
+  "overallPassRate": 0.9
+ },
+ "agentic": {
+  "agent": "inspector",
+  "preload": {
+   "agents/inspector.md": "d6381a1cf8c3737171de54d1af29cfb4f8e683ba1eb5fa424787bcdd6e7e76c5",
+   "skills/core/SKILL.md": "156e71b4bbacec7ab72fc3e005386f935d2e395f5f34b45928216ce430adcdcc",
+   "skills/agent-contract/SKILL.md": "ce67fd6144d8486a456266dea8ad6acc2ac8a481f5c92fb9453565064c59f3af"
+  },
+  "preload_bytes": 39948,
+  "cut_short": false,
+  "rev": "2f181802",
+  "suite_rev": "2f1818027ef91f36894ed85c731ae775e11d36c8",
+  "suite_tree": "48444ae345b34fbc3ad3a005e2bed4768c8e5269"
+ }
+}

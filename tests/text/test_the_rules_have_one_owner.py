@@ -126,6 +126,13 @@ NARROWING = (
 FRAME_GUIDE = (
     "`agents/framer.md` *A frame states the plan and leaves the code to the build*"
 )
+# The paragraph that says which frame statements a fold after a build or a
+# fix answers (#1704, D14 of its work item's plan).
+NAME_FOLD = (
+    "the paragraph opening **A name is not folded** of "
+    "`skills/implement/orchestration.md` *Orchestrator: the order inside a "
+    "ticket*"
+)
 DESIGN_TEMPLATE = ("templates", "records", "sdd-design.md")
 # The builder's half of the guide, which the framer's half cites (#1712,
 # design *Data & interfaces* H4).
@@ -513,6 +520,42 @@ RULES = {
             SUBJECT_LEAD,
         ),
         {PROOFER: SUBJECT_RULE},
+    ),
+    # #1704: the orchestrator folded every frame statement a crafter's
+    # hand-back named that HEAD contradicted, a unit's changed name among
+    # them, and the run of #1726 folded four wordings its crafter named and
+    # contradicted none. A fold after a build or a fix answers what a later
+    # reader stands on, and a difference in a name, an argument or a
+    # coordinate of the code stays in the phase record or the close block.
+    # The builder's read, the framer's fold, the orchestrator's fix pass and
+    # the review chain's fold after a fix pass cite the paragraph (A5 of the
+    # work item's design). Shown red at the tree before the paragraph was
+    # written, where the owner stated none of these and no carrier cited it.
+    "39 a fold after a build answers what a later reader stands on, and no name of the code": (
+        ORCH_IMPL,
+        (
+            # The bold sentence that opens the rule, which each link below
+            # names it by.
+            "**A name is not folded.**",
+            # The sentence after it, which says what a fold still answers.
+            "A fold after a build or a fix answers what a later reader stands "
+            "on, and no name of the code.",
+            # The differences no fold answers.
+            "only in the name of a unit of code, an argument of one or a coordinate",
+            # The coordinates a later step reads by their value, which a fold
+            # still answers.
+            "the `file:`, `section:` and `from:` of a `## Rule changes` operation",
+            "the coordinate of a `## Removes` row",
+            "a command of a *Verified by* cell",
+            # The words the crafter's hand-back names such a difference by.
+            "no statement to fold",
+        ),
+        {
+            FOLD: NAME_FOLD,
+            IMPLEMENT: NAME_FOLD,
+            FIX_PASS_PROCEDURE: NAME_FOLD,
+            ORCH: NAME_FOLD,
+        },
     ),
 }
 

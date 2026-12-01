@@ -445,7 +445,10 @@ def test_question_1_lists_the_four_modes_in_the_owners_order():
     as modes and listed `agentic`, `complete`, `manual`, `direct`, so the
     exit stays last. A mode's name does not say what it does, so the cell
     beside `agentic` has to say that `direct` is among its choices: a person
-    pressing it is leaving a two-line fix to land with no agent."""
+    pressing it is leaving a change that touches no source and no text an
+    agent or a check reads to land with no agent. #1704 gave `direct` that
+    condition under `agentic`, where the cell named a two-line fix before;
+    shown red with the cell as it stood then."""
     rows = labelled_table(read(*QUESTION), "Order", "Label")
     # The labels the orchestrator puts to the person in question 1's
     # `AskUserQuestion` call, in that order; label and position are the fact.
@@ -457,6 +460,11 @@ def test_question_1_lists_the_four_modes_in_the_owners_order():
     # one of the routes the orchestrator may take.
     assert "`direct`" in rows[0][2], (
         "`agentic`'s description does not say it may choose `direct`"
+    )
+    # The condition `skills/implement/orchestration.md` *Under agentic*
+    # gives `direct`, which the person reads before pressing the answer.
+    assert "touches no source and no text an agent or a check reads" in rows[0][2], (
+        "`agentic`'s description does not say when it chooses `direct`"
     )
 
 
@@ -608,6 +616,155 @@ def test_agentic_writes_automation_yes_and_is_offered_no_no():
     assert row + no not in agentic[0], (
         "*What each answer writes* offers `agentic` `Automation` = `no`"
     )
+
+
+def agentic_bullet(label):
+    """The bullet of `skills/implement/orchestration.md` *Under agentic* that
+    opens with LABEL in bold, from its label to the next bullet or blank
+    line, flattened."""
+    lines = section(read(*ORCH), "### Under agentic").splitlines()
+    lead = f"- **{label}**:"
+    starts = [i for i, ln in enumerate(lines) if ln.startswith(lead)]
+    assert len(starts) == 1, f"*Under agentic* has {len(starts)} `{lead}` bullets"
+    bullet = [lines[starts[0]]]
+    for ln in lines[starts[0] + 1 :]:
+        if not ln.strip() or ln.startswith("- "):
+            break
+        bullet.append(ln)
+    return flattened("\n".join(bullet))
+
+
+def agentic_paragraph(opening):
+    """The paragraph of `skills/implement/orchestration.md` *Under agentic*
+    whose text opens with OPENING, flattened."""
+    found = [
+        flattened(p)
+        for p in section(read(*ORCH), "### Under agentic").split("\n\n")
+        if flattened(p).startswith(opening)
+    ]
+    assert len(found) == 1, (
+        f"*Under agentic* holds {len(found)} paragraphs opening {opening!r}"
+    )
+    return found[0]
+
+
+SMALL_CHANGE = "### A small change"
+
+
+def test_the_test_of_a_small_change_is_stated_once_above_under_agentic():
+    """#1704 and #1725, A1 of their work item's design: the test of a small
+    change is stated once, in its own subsection directly above *Under
+    agentic*, with one counted clause and two judged clauses, and the
+    default of the count stands there. Shown red at the tree before the
+    subsection was written, where the file's headings held no such heading.
+    Whether the clauses read as H1 states them is the proofer's to read."""
+    text = read(*ORCH)
+    # The heading every other text cites the test by, and its place: the
+    # subsection the orchestrator reads before the routes under `agentic`.
+    headings = [ln for ln in text.splitlines() if ln.startswith("#")]
+    assert SMALL_CHANGE in headings, "the test of a small change has no heading"
+    assert headings[headings.index(SMALL_CHANGE) + 1] == "### Under agentic", (
+        "*A small change* does not stand directly above *Under agentic*"
+    )
+    body = flattened(section(text, SMALL_CHANGE))
+    missing = [
+        fact
+        for fact in (
+            # The leads of the three clauses.
+            "**The counted clause.**",
+            "**The first judged clause.**",
+            "**The second judged clause.**",
+            # The key a repository sets the count by, its member, and the
+            # default where the key does not set it (H2).
+            "`agentory/config.json`'s `Small change` key",
+            "`lines`",
+            "50 where the key does not set it",
+            # The module that reads the counted clause after the last round
+            # record (H3).
+            "`lib/small_change.py`",
+        )
+        if fact not in body
+    ]
+    assert not missing, f"*A small change* no longer states {missing}"
+
+
+def test_the_small_changes_default_count_is_one_number_in_three_places():
+    """#1704 and #1725, A1's half that phase 3 of their work item delivers:
+    the default of the key's `lines` stands in *A small change*, in
+    `templates/setup/config.md` *Small change* and in
+    `lib/small_change.py#LINES_DEFAULT` as one number, and *A small change*
+    cites that section for the key and its globs and states no glob. Shown
+    red at the tree before the section was written, where the subsection
+    cited no section of the template."""
+    small = load_lib_module("small_change.py", "small_change_for_the_waiver")
+    test = flattened(section(read(*ORCH), SMALL_CHANGE))
+    key = section(read("templates", "setup", "config.md"), "## Small change")
+    # The member's row of the section's table: its name, then its value,
+    # then what a member left out reads as.
+    [row] = [ln for ln in key.splitlines() if ln.startswith(f"| `{small.LINES}` |")]
+    # The default as each text writes it, beside the module's value.
+    default = small.LINES_DEFAULT
+    assert f"{default} where the key does not set it" in test, test
+    assert row.endswith(f"| {default} |"), row
+    # The citation by which the test names the key's one home.
+    assert "`templates/setup/config.md` *Small change*" in test, test
+    # No glob of the key stands in the test; the section holds each default.
+    for glob in small.TESTS_DEFAULT:
+        assert glob not in test, f"*A small change* states the glob {glob}"
+        assert f"`{glob}`" in key, f"*Small change* lost the default glob {glob}"
+
+
+def test_a_small_change_takes_the_light_route_by_the_review_bullet():
+    """#1704, A2: the Review bullet holds the light route's sentence, with a
+    test the orchestrator can fail, and names that test by its heading. The
+    sentence on a small change leaves the paragraph on work whose done is a
+    person's eye. The condition the bullet held before, which named no test,
+    is held gone by the search of phase 1 of the work item's plan. Shown red
+    with the bullet as it stood before the change. Whether the bullet's
+    other grounds read as D11 states is the proofer's to read."""
+    bullet = agentic_bullet(routing.REVIEW)
+    assert (
+        f"`{routing.DIRECT}` where the change is small by *A small change*" in bullet
+    ), "the Review bullet does not send a small change straight to the PR"
+    assert f"`{routing.CHAIN}` otherwise" in bullet, bullet
+    eye = agentic_paragraph(
+        "**Work whose done is a person's eye is not routed through review rounds.**"
+    )
+    assert "small" not in eye, (
+        "the paragraph on work whose done is a person's eye still routes a small change"
+    )
+
+
+def test_direct_has_a_condition_and_weighs_no_signal():
+    """#1704, A3, and Q2's answer: `direct` takes a change that touches no
+    source and no text an agent or a check reads, beside work whose done is
+    a person's eye, and the six signals go, with the ladder's sentence that
+    called the rung one of them. Shown red with the paragraph as it stood
+    before the change. Whether the paragraph's grounds read as D12 states
+    is the proofer's to read."""
+    direct = agentic_paragraph("**`direct` ")
+    assert (
+        "takes a change that touches no source and no text an agent or a check reads"
+        in direct
+    ), "the paragraph on `direct` does not state its condition"
+    # The paragraph that keeps the second condition, cited by its lead.
+    assert (
+        "the paragraph opening **Work whose done is a person's eye is not "
+        "routed through review rounds**" in direct
+    ), direct
+    assert "signal" not in direct, "the paragraph on `direct` still weighs signals"
+    ladder = flattened(
+        section(read(*ORCH), "## Orchestrator: when a work item is required")
+    )
+    assert "signal" not in ladder, "the ladder still calls the rung a signal"
+
+
+def test_the_planning_bullet_counts_two_editions_as_one_document():
+    """#1704, A4: a rule stated in one document and in its edition in
+    another language is stated in one document, so it takes no framer on
+    that ground. Shown red with the bullet as it stood before the change."""
+    bullet = agentic_bullet(routing.PLANNING)
+    assert "counting a document kept in two languages as one document" in bullet, bullet
 
 
 FRAMER = ("agents", "framer.md")
@@ -764,6 +921,83 @@ def test_the_frame_reading_looks_for_a_gap():
         if fact not in section
     ]
     assert not missing, f"the frame's read no longer looks for {missing}"
+
+
+def reading_section():
+    """*The frame is read against the issue at the spawn*, flattened, up to
+    the next heading of its level or above."""
+    orchestration = flattened(read(*ORCH))
+    heading = "### The frame is read against the issue at the spawn"
+    assert heading in orchestration, "the orchestrator's section is gone"
+    rest = orchestration[orchestration.index(heading) + len(heading) :]
+    return heading + rest.split(" ## ", 1)[0].split(" ### ", 1)[0]
+
+
+def test_each_frame_reading_leaves_a_row_a_reading_with_no_proposal_among_them():
+    """#1723, A8 and H4 of its work item's design. A reading at the spawn
+    that proposed nothing took no row, so a frame the orchestrator read and
+    found sound and one it never read left the same records. Each reading
+    leaves one row of the plan's judgments, zero proposals among them, with
+    four counts and the frame's commit. Seen red against the section
+    before the rewrite. How the row's cells are worded is the proofer's to
+    read."""
+    section = reading_section()
+    missing = [
+        fact
+        for fact in (
+            # The rule's lead, which the orchestrator acts on and which says
+            # a reading with no proposal leaves a row.
+            "**Each reading leaves one row of `frame/plan.md` *Judgments of the "
+            "run*, a reading that proposed nothing among them.**",
+            # A count of zero is written, so a row of nothing found reads as
+            # a reading made.
+            "each written also where it is 0",
+            # The framer's three answers, one count each beside the
+            # proposals.
+            "agree, agree with a change and reject",
+            # The coordinate the row names, the frame the reading read.
+            "the commit of the frame the reading read",
+        )
+        if fact not in section
+    ]
+    assert not missing, f"the reading's row no longer says {missing}"
+
+
+def test_a_frame_departing_from_the_issue_found_after_the_spawn_takes_a_row():
+    """#1723, H5 of its work item's design. No record said whether a
+    defect a round or the inspector found had been in the frame before the
+    build, so nothing counted what the reading at the spawn missed. Such a
+    defect takes a row of the plan's judgments naming the finding or the
+    inspection, the frame's coordinate and the issue's item, and a fold's
+    row that holds it takes no second row. Seen red against the section
+    before the rule was written. How the cells are worded is the proofer's
+    to read."""
+    section = reading_section()
+    lead = (
+        "**A defect found after the spawn whose cause is a frame that departs "
+        "from the issue takes a row of `frame/plan.md` *Judgments of the run* "
+        "too.**"
+    )
+    assert lead in section, "the section lost the departure's row"
+    rule = section[section.index(lead) :].split(" **", 1)[0]
+    missing = [
+        fact
+        for fact in (
+            # The two parts of the issue a frame departs from.
+            "decisions or its *Done when*",
+            # How the row names a round's finding.
+            "`round-<N>#<n>`",
+            # How it names the inspection, by the line `lib/fields.py`
+            # reads.
+            "`target:` commit",
+            # The two coordinates the row's grounds name.
+            "the frame's coordinate",
+            # A fold's row that holds the cause, which takes no second row.
+            "no second row",
+        )
+        if fact not in rule
+    ]
+    assert not missing, f"the departure's row no longer says {missing}"
 
 
 def test_the_framer_leaves_a_mark_in_the_tree():
