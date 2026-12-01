@@ -8,6 +8,7 @@ The issues left these judgments open, and the tree answered each. Their grounds 
 - Which commits and which diff the count is taken over: `frame/plan.md` *Alternatives considered*, D5, and `frame/design.md` *Grounding*, G12.
 - How the inspector's confirmation is written, and what the check holds of it: `frame/plan.md` *Alternatives considered*, D6 and D9, and `frame/design.md` *Data & interfaces*, H7 and H8.
 - Whether the verifying round is replaced or kept, and what becomes of the records-only pass and of a `rejected` close: `frame/plan.md` *Alternatives considered*, D7 and D8.
+- What the row of `skills/core/SKILL.md` states and what it cites, under the harness's cap on the core hook's output: `frame/plan.md` *Alternatives considered*, D21.
 - Who reads the two judged clauses for a pass: `frame/plan.md` *Alternatives considered*, D10.
 - What the Review bullet and the Planning bullet say: `frame/plan.md` *Alternatives considered*, D11 and D13.
 - Where the test of a small change stands, against #1704's first *Done when* item: `frame/plan.md` *Alternatives considered*, D19.
