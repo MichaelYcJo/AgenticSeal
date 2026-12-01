@@ -80,6 +80,7 @@ LOCATION = "location:"
 EVIDENCE = "evidence:"
 REGRESSION = "regression:"
 REOPENS = "reopens:"
+RECURS = "recurs:"
 VERDICT = "verdict:"
 ANSWER = "answer:"
 CONFIRMS = "confirms:"
@@ -137,7 +138,11 @@ class Kind:
 # any text, and the last two may be left out: no script decides on their
 # values, and `agentic pr-body` copies each block whole. A finding's `kind:`
 # takes one of `FINDING_KINDS` and may be left out, since a record written
-# before the line holds none; no script decides on which value it holds.
+# before the line holds none; no script decides on which value it holds. A
+# finding's `recurs:` names the earlier finding whose unit it stands in, may
+# be left out, since a finding in a unit no earlier finding named holds none,
+# and may stand beside either reference of the pair: it names no close
+# (`skills/code-review/scripts/chain_check.py#channel`).
 ORIGINAL_SPEC = Spec(
     rf"(?P<commit>{COMMIT})",
     AT_MOST_ONE,
@@ -182,6 +187,12 @@ FINDING_BLOCK = Kind(
             r"round-(?P<round>[1-9][0-9]*)#(?P<finding>[1-9][0-9]*)",
             AT_MOST_ONE,
             "a reopened close is a finding's, so the reference is `round-<N>#<n>`",
+        ),
+        RECURS: Spec(
+            r"round-(?P<round>[1-9][0-9]*)#(?P<finding>[1-9][0-9]*)",
+            AT_MOST_ONE,
+            "it names the earlier finding whose unit this one stands in, so the "
+            "reference is `round-<N>#<n>`",
         ),
     },
     one_of=((REGRESSION, REOPENS),),

@@ -203,7 +203,7 @@ the next round can catch against what it costs:
 
 | | What |
 |---|---|
-| The signals that the run is not converging | a round finds as many findings as the one before it, or more; a finding carries a `regression:` line; one kind of finding returns with a new instance, each fix pass having fixed the coordinate it was handed; a fix adds a mechanism, a check, a mark or a grammar rule, in place of removing a cause |
+| The signals that the run is not converging | a round finds as many findings as the one before it, or more; a finding carries a `regression:` line; a finding carries a `recurs:` line; one kind of finding returns with a new instance, each fix pass having fixed the coordinate it was handed; a fix adds a mechanism, a check, a mark or a grammar rule, in place of removing a cause |
 | What the next round can catch | what the diff of the last fixes can break, because that diff is the round's target (the *Target* row above), and a sentence of a record a later step acts on that the fixes made false. A fix that changes no assertion, such as a test's comment or its name, can be caught out only on its own wording |
 | What going on costs | a round close to a finding round's price, since the frame, the inherited records and the probes set it |
 | What stopping costs | each open finding a home somebody acts on, by the homes *The run* gives, and a defect the release ships where the home is nobody's |
@@ -268,7 +268,16 @@ that adds a shape, and the weighing is owed there, not at the round after.
 Where deciding it is a rebuild the issue did not ask for, the mechanism leaves
 as its own issue and the branch keeps the release's reading of it, so the run
 reads no edge the release did not have. The row that decides either names the
-next verifying round as the run's last.
+next verifying round as the run's last. A `recurs:` line marks this signal
+for one unit where no `regression:` line stands: the finding stands in a
+function or a method that an earlier finding named, as
+`skills/code-review/SKILL.md` *A finding in a unit an earlier finding named
+carries a `recurs:` line* has the round write it. The fix pass that closes
+such a finding `fixed` owes the unit's whole class by
+`skills/implement/fix-pass.md` *A fix covers the class, not the
+coordinate*, whether or not the orchestrator's prompt names it. The
+orchestrator routes nothing on the line, and weighs the unit's return as
+this paragraph weighs a mechanism's edges.
 
 The condition is not *this round found nothing*, which would be unbounded. A
 verifying round that raises a `should` finding the crafter closes `rejected`,

@@ -45,9 +45,13 @@ mode and the description of how the meter computes its columns, which
 
 import os
 
-from conftest import ROOT, flattened, read, section
+from conftest import ROOT, flattened, load_lib_module, read, section
 
 # No TARGET: its cases hold the flow log's measurement across skills/verify/orchestration.md and skills/verify/SKILL.md.
+
+# The reader of a round record's blocks, whose keys the run's table counts
+# findings by.
+fields = load_lib_module("fields.py", "agentic_fields_for_the_flow_log")
 
 # Since #940 the section is the orchestrator's, in the verify skill's
 # orchestration file; the crafter's and the inspector's `SKILL.md` no longer
@@ -238,6 +242,34 @@ def test_the_kind_row_counts_each_value_and_the_blocks_with_none():
         "`no kind`",
     ):
         assert fact in source, f"the `Findings by kind` row no longer names {fact}"
+
+
+def test_the_row_after_the_kinds_counts_regression_and_recurs_lines_apart():
+    """#1721 and #1724, S10 and H5: the run's table counts the finding
+    blocks that carry a `regression:` line and those that carry a
+    `recurs:` line, a block that carries both counted in each, so the flow
+    log shows a fix-made defect apart from its kind and a unit found again,
+    which is the record the `recurs:` line is weighed by. The row stands
+    after the kind row, as H5 places it, and names each key as
+    `lib/fields.py` spells it. Seen red against the table before the row
+    was added, and by `agentic mutate` with a row put between the two, the
+    label's `regression:`, and each fact below removed in turn, each
+    failing at its own assertion. How the orchestrator counts is its own
+    choice, and the row names no command."""
+    rows = [row[0] for row in run_table_rows()]
+    label, source = labelled(f"`{fields.RECURS}`")
+    assert rows.index(label) == rows.index(labelled("Findings by kind")[0]) + 1
+    assert f"`{fields.REGRESSION}`" in label, label
+    for fact in (
+        # The two lines each count is read from.
+        f"`{fields.REGRESSION}`",
+        f"`{fields.RECURS}`",
+        # A block that carries both lines, which each count holds.
+        "counted in each",
+    ):
+        assert fact in source, (
+            f"the row of `{fields.RECURS}` lines no longer names {fact}"
+        )
 
 
 def test_the_broad_gate_row_asks_for_what_the_file_actually_carries():
