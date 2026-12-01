@@ -51,6 +51,11 @@ Given a stamp at A and a note at B in the values directory, when a third `cleare
   to: `agentic stamp --inspection`, in either mode, where no stamp for the work item is counted already and the `Branch` row's branch stands and does not hold the audited commit. A work item whose stamp is counted already records none: its line says the branch does not hold that commit, and no note is queued.
 ```
 
+```iadd
+verdict: fixed 875f911e1
+answer: Read the fold `875f911e1` against the finding's four statements and its rewrite. The first `chosen` row of `frame/plan.md` *Alternatives considered* now says the note waits where the newest head is a commit the work item's branch holds, or that no branch can be asked about. S4 and S12 carry the same condition in their Given clauses. The first `## Rule changes` `to:` splits the sentence so the `Stop` hook no longer reads as drawing the line, and says that where the branch stands and does not hold the commit no note is queued and no refusal is recorded. A third item amends `docs/checks/the-stamp.md` *The stamp* so the refusal-record writer is the path where no stamp is counted already, and a stamped work item records none. The fold also adds a row to *Judgments of the run* for the routing. No code is owed, as the finding says; the code at the target already keeps this condition (`_off_branch`, S13). Read, not executed.
+```
+
 ### 2. The line for a re-clear off the branch tells the reader a new inspection at the branch's head leaves a note, which it does not where that head is the stamped head or holds a note already
 
 ```iadd
@@ -85,6 +90,11 @@ def stamped_off_branch(head, target):
 ```
 
 Precondition: none. The change is to text only, and the S13 case at `tests/skills/test_stamp.py:1935-1953` pins the new line through `stamped_off_branch`.
+
+```iadd
+verdict: fixed d1f9c7122
+answer: `NOTE_OFF_BRANCH` in `skills/verify/scripts/stamp.py` now reads "; no note was queued, since {branch} does not hold that commit", the tail H1 asks for, and `stamped_off_branch` in `tests/skills/test_stamp.py` pins the same text. The tail promised a note that `NOTE_BEFORE` and `STAMPED_SAME` leave none of, so the clause is dropped, not reworded. Seen red: with the old tail put back in `NOTE_OFF_BRANCH` alone, `Test_queue_for_written_inspection::test_a_re_clear_off_the_branch_queues_no_note_and_records_no_refusal` failed and the other 233 cases of the file passed; the fix was then restored and the file ran 234 passed. The class of statements: `git grep -n -F "leaves one" -- skills tests docs` prints no line about a note or a branch at HEAD, and the other lines it prints use the phrase of other things; `git grep -n "new inspection" -- skills docs tests` prints `NOT_ON_BRANCH` (`skills/verify/scripts/stamp.py:999`) and its two cases (`tests/skills/test_stamp.py:2002`, `:2190`), which stand because that line is for a first `cleared`, where a new inspection at the branch's head does draw the stamp, and a comment of `tests/skills/test_chain_check.py:489` about another matter. `changelog.md` and `trail/phases/phase-2.md` state no such promise, as the finding says. This fix changes text only, replaces no mechanism and is no race, and `agentic mutate` was not run since it adds no behaviour. The two docstring lines the round names, `stamp.py:61` and `:1381`, are wrapped. Narrow run: `bin/test tests/skills/test_stamp.py -q`, 234 passed on macOS; `ruff` is not installed in this environment, so the lint and format checks are `unverified`, and the orchestrator's broad run answers them. The read of the range `875f911e1..d1f9c7122` is the diff of two files (`git diff 875f911e1 d1f9c7122 --stat`), read whole at HEAD; no merge of the base is in it.
+```
 
 ## Confirmations
 
