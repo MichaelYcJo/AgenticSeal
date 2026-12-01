@@ -203,10 +203,10 @@ command printed outside `trail/` and `inspection.md` that the commit
 leaves unchanged, each with its reason: the place states another fact,
 or goes to the party that keeps its record, which the body names. It
 names no place the commit changed, which `git show <commit>` shows, a
-statement of a phase record that a repair corrects among them. It names no place under `trail/` or in
-`inspection.md` that the commit leaves, since such a place records what a
-party read or did. A search on words is a sample, so after the commit the
-orchestrator reads that commit and each file of the work item's directory
+statement of a phase record that a repair corrects among them. It names
+no place under `trail/` or in `inspection.md` that the commit leaves,
+since such a place records what a party read or did. A search on words is
+a sample, so after the commit the orchestrator reads that commit and each file of the work item's directory
 that states the present whole against HEAD, the second method of contract
 rule 12; a decision's fold is read by the framer that writes it.
 
