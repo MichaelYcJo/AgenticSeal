@@ -133,6 +133,13 @@ NAME_FOLD = (
     "`skills/implement/orchestration.md` *Orchestrator: the order inside a "
     "ticket*"
 )
+# The paragraph that has the orchestrator search a work item's records
+# before it commits a change of its own to them (#1731, A1 to A5 of its
+# work item's design).
+FOLD_SEARCH = (
+    "`skills/implement/orchestration.md` *One fold reaches every statement of "
+    "the fact it changes*"
+)
 DESIGN_TEMPLATE = ("templates", "records", "sdd-design.md")
 # The builder's half of the guide, which the framer's half cites (#1712,
 # design *Data & interfaces* H4).
@@ -556,6 +563,40 @@ RULES = {
             FIX_PASS_PROCEDURE: NAME_FOLD,
             ORCH: NAME_FOLD,
         },
+    ),
+    # #1731: the orchestrator's fold commits corrected one statement of a
+    # fact and left another in the same work item's records, and so did a
+    # repair after the inspector's `withheld` verdict, each found by a later
+    # round or inspection. The read after the commit was the one step the
+    # paragraph named. The orchestrator now searches the work item's
+    # directory before such a commit, and the commit's body holds the
+    # search. The file that gives it the repair after a `withheld` verdict
+    # cites the paragraph. Whether the paragraph sends each printed place
+    # where the paragraphs above it do is the proofer's to read.
+    "40 the orchestrator searches the records before it commits a change of its own to them": (
+        ORCH_IMPL,
+        (
+            # The bold sentence that opens the paragraph, which the link
+            # below names it by.
+            "**One fold reaches every statement of the fact it changes.**",
+            # The search comes before the commit (A1).
+            "Before the orchestrator commits a change of its own to a "
+            "statement the work item's records hold, it searches",
+            # The command the orchestrator types (H2).
+            "`grep -rn -i -e <word> agentory/threads/<work-item-id>/`",
+            # The commits the search binds (A1).
+            "a fold of a statement a crafter's hand-back names, a narrowing "
+            "among them,",
+            "the inspector's `withheld` verdict",
+            # Each place the search prints is corrected or sent on (A2).
+            "corrects in that commit each place the search prints that states the fact",
+            # The commit's body is the account (A3, H1).
+            "The commit's body is the account of the search.",
+            "even where the search printed no place the commit leaves",
+            # The read after the commit stays (A4).
+            "the second method of contract rule 12",
+        ),
+        {GATE_TO_PR: FOLD_SEARCH},
     ),
 }
 
