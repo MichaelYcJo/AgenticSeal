@@ -136,6 +136,13 @@ NAME_FOLD = (
     "`skills/implement/orchestration.md` *Orchestrator: the order inside a "
     "ticket*"
 )
+# The paragraph that has the orchestrator search a work item's records
+# before it commits a change of its own to them (#1731, A1 to A5 of its
+# work item's design).
+FOLD_SEARCH = (
+    "`skills/implement/orchestration.md` *One fold reaches every statement of "
+    "the fact it changes*"
+)
 DESIGN_TEMPLATE = ("templates", "records", "sdd-design.md")
 # The builder's half of the guide, which the framer's half cites (#1712,
 # design *Data & interfaces* H4).
@@ -559,6 +566,64 @@ RULES = {
             FIX_PASS_PROCEDURE: NAME_FOLD,
             ORCH: NAME_FOLD,
         },
+    ),
+    # #1731: the orchestrator's fold commits corrected one statement of a
+    # fact and left another in the same work item's records, and so did a
+    # repair after the inspector's `withheld` verdict, each found by a later
+    # round or inspection. The read after the commit was the one step the
+    # paragraph named. The orchestrator now searches the work item's
+    # directory before such a commit, and the commit's body holds the
+    # search. The file that gives it the repair after a `withheld` verdict
+    # cites the paragraph. Whether the paragraph sends each printed place
+    # where the paragraphs above it do is the proofer's to read.
+    "40 the orchestrator searches the records before it commits a change of its own to them": (
+        ORCH_IMPL,
+        (
+            # The bold sentence that opens the paragraph, which the link
+            # below names it by.
+            "**One fold reaches every statement of the fact it changes.**",
+            # The search comes before the commit (A1).
+            "Before the orchestrator commits a change of its own to a "
+            "statement the work item's records hold, it searches",
+            # The command the orchestrator types (H2).
+            "`grep -rn -i -e <word> agentory/threads/<work-item-id>/`",
+            # The search binds every such commit, and the commits named are
+            # examples, not a closed list (A1, D2; round 1's finding 1).
+            "The search binds each such commit, whatever names the statement.",
+            "fold of a statement a crafter's hand-back names, a narrowing "
+            "among them, and a repair that a framer's hand-back, a round's "
+            "finding or the inspector's verdict names are examples of such a "
+            "commit, not a closed list.",
+            "A commit that only adds a row or a record changes no statement "
+            "and takes no search.",
+            # Each place the search prints is corrected or sent on (A2, D7).
+            "corrects in that commit each place the search prints that states the fact",
+            "a place in a record it keeps, and a place the text that gives it "
+            "the commit lets it change",
+            # Each other place goes to the party that keeps its record, and
+            # the paragraph lists no record and states no route of its own:
+            # it cites the bullet that names who keeps each record (A2, D7;
+            # round 2's finding 1).
+            "Each other such place goes to the party that keeps its record,",
+            "`skills/code-review/orchestration.md` *A round's findings go "
+            "where their `kind:` line sends them, before the fix pass*",
+            'the bullet opening "An `acted-on record` finding"',
+            # The commit's body is the account (A3, H1).
+            "The commit's body is the account of the search.",
+            "It holds the command as the orchestrator ran it, with its words, "
+            "even where the search printed no place the commit leaves.",
+            "outside `trail/` and `inspection.md` that the commit leaves "
+            "unchanged, each with its reason",
+            "the place states another fact, or goes to the party that keeps "
+            "its record, which the body names.",
+            # A trail place the commit leaves is not named, and one a repair
+            # corrects is in the diff (H1; round 1's finding 3).
+            "a statement of a phase record that a repair corrects among them",
+            "no place under `trail/` or in `inspection.md` that the commit leaves",
+            # The read after the commit stays (A4).
+            "the second method of contract rule 12",
+        ),
+        {GATE_TO_PR: FOLD_SEARCH},
     ),
 }
 
