@@ -6,8 +6,10 @@ records root and one work item, commits a base and a change, and runs the
 command's `main` in that repository; the local-mode case keeps its root
 under the git directory, and the case of a missing argument builds none.
 Where a case holds a print against git's own, the oracle is `git diff` run
-in the same repository with a context that reaches the paragraph's edges
-exactly, so the case reads the bound and not a spelling this file chose.
+in the same repository with a context that reaches exactly the paragraph's
+edges, or the bound where the paragraph or the unit reaches past it, so the
+case reads where the print stops and not a spelling this file chose. The
+number of lines of the bound is read from the command, `BOUND`.
 """
 
 import os
@@ -97,9 +99,28 @@ def written(path):
 def hunks(repo, start, head, path, context):
     """What `git diff -U<CONTEXT>` prints for PATH from its first hunk on,
     each hunk header without the function line git puts after it."""
-    out = git_out(repo, "diff", *PLAIN, f"-U{context}", start, head, "--", path)
+    # Unstripped, since a hunk may end on a blank line of context, `" "`.
+    out = git(repo, "diff", *PLAIN, f"-U{context}", start, head, "--", path).stdout
     body = out[out.index("\n@@") + 1 :]
-    return re.sub(r"(?m)^(@@ [^@]* @@).*$", r"\1", body) + "\n"
+    return re.sub(r"(?m)^(@@ [^@]* @@).*$", r"\1", body)
+
+
+def cut(printed):
+    """PRINTED, `hunks`'s, with the mark of a hunk the bound cut after each
+    header's closing `@@`."""
+    return re.sub(r"(?m)^(@@ [^@]* @@)$", lambda found: found[1] + RANGE.CUT, printed)
+
+
+def part(text, head):
+    """The hunks the file prints under HEAD, one path's head line, from the
+    first hunk's header up to the next line that names a path."""
+    own = "\n" + text.split(head + "\n", 1)[1].split("\n==> ", 1)[0] + "\n"
+    return own[own.index("\n@@ ") + 1 :]
+
+
+def numbered(name, count):
+    """COUNT lines of one paragraph, each naming NAME and its own number."""
+    return [f"{name} line {n}." for n in range(1, count + 1)]
 
 
 class Test_main:
@@ -107,8 +128,8 @@ class Test_main:
         self, tmp_path, monkeypatch, capsys
     ):
         """S4: one sentence changed in the middle of the eleven-line
-        paragraph prints the paragraph from the blank line before it to the
-        blank line after it, as `git diff -U5` prints that one hunk, and no
+        paragraph, which reaches nowhere near the bound, prints the
+        paragraph from the blank line before it to the blank line after it, as `git diff -U5` prints that one hunk, and no
         line of the paragraphs around it. A print of `git diff -U3` holds
         three lines each side, and fails here. The blank lines hold a space
         and a tab, which is still blank."""
@@ -130,7 +151,7 @@ class Test_main:
     ):
         """S4 at the file's start and end: a paragraph that opens the file
         is printed from its first line, one that ends it to its last, each
-        as `git diff -U2` prints it, and the middle paragraph not at all."""
+        within the bound and as `git diff -U2` prints it, and the middle paragraph not at all."""
         repo, base = built(tmp_path, {DOC: document()})
         first, last = [*FIRST], [*LAST]
         first[1] = "First paragraph, line 2, rewritten."
@@ -226,8 +247,9 @@ class Test_main:
     ):
         """A path that is not a `.md` file is printed as `git diff -W`
         prints it, its hunk header's function line among it, so a changed
-        line deep in a function brings the whole function past the blank
-        lines its body holds on either side of the change. A change to a
+        line deep in a function that stands within the bound brings the
+        whole function past the blank lines its body holds on either side
+        of the change. A change to a
         function's first line and one to its last, where the file ends,
         each bring the function whole as well."""
 
@@ -263,8 +285,9 @@ class Test_main:
     ):
         """S11: a line changed in the middle of the eleven-line paragraph of
         a module's docstring, where every line opens with a letter and so
-        reads to `git diff -W` as a function line, prints the paragraph from
-        the blank line before it to the blank line after it, as
+        reads to `git diff -W` as a function line, prints the paragraph,
+        which stands within the bound, from the blank line before it to the
+        blank line after it, as
         `git diff -U5` prints that one hunk. `git diff -W` alone prints from
         the paragraph's third line, and fails here."""
         path = "lib/module.py"
@@ -282,11 +305,216 @@ class Test_main:
         assert code == 0, said
         assert hunks(repo, base, head, path, 5) in written(out)
 
+    def test_accepts_a_hunk_in_a_long_unit_cut_at_the_bound(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """Design A1 and A9: one line changed in the middle of a class of
+        three thousand lines, which `git diff -W` prints whole and whose
+        line's paragraph is its method, prints with the class's `BOUND`
+        lines on either side of it, as `git diff -U<BOUND>` prints that one
+        hunk, and no other line of the path. Its header carries the mark of
+        a cut hunk, and the summary counts one."""
+        path = "lib/big.py"
+
+        def big(changed=None):
+            lines = ["class Big:"]
+            for n in range(1, 1001):
+                value = "changed" if n == changed else n
+                lines += [f"    def method_{n}(self):", f"        return {value!r}", ""]
+            return "\n".join(lines) + "\n"
+
+        repo, base = built(tmp_path, {path: big()})
+        write(repo, path, big(changed=500))
+        head = commit_everything(repo, "change")
+        out = tmp_path / "read.txt"
+        code, said, _err = ran(monkeypatch, capsys, repo, repo / ITEM, base, out)
+        assert code == 0, said
+        own = part(written(out), RANGE.WHOLE_HEAD.format(path=path))
+        assert own == cut(hunks(repo, base, head, path, RANGE.BOUND))
+        assert RANGE.CUT_COUNT.format(bound=RANGE.BOUND, cut=1) in said.splitlines()
+
+    def test_accepts_a_unit_within_the_bound_as_git_diff_W_prints_it(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """Design A2: a line changed in a function whose first line stands
+        `BOUND` lines above it, and whose blank lines keep its paragraph
+        short, prints as `git diff -W` prints it, its function line among
+        it, and its header carries no mark."""
+        path = "lib/unit.py"
+
+        def unit(changed=None):
+            body = [
+                f"    step_{n} = {'changed' if n == changed else n}"
+                for n in range(1, RANGE.BOUND + 10)
+            ]
+            body[5] = body[RANGE.BOUND + 3] = ""
+            return "import os\n\n\ndef unit():\n" + "\n".join(body) + "\n"
+
+        repo, base = built(tmp_path, {path: unit()})
+        write(repo, path, unit(changed=RANGE.BOUND))
+        head = commit_everything(repo, "change")
+        out = tmp_path / "read.txt"
+        code, said, _err = ran(monkeypatch, capsys, repo, repo / ITEM, base, out)
+        assert code == 0, said
+        text = written(out)
+        assert git(repo, "diff", *PLAIN, "-W", base, head, "--", path).stdout in text
+        assert RANGE.CUT not in part(text, RANGE.WHOLE_HEAD.format(path=path))
+        assert RANGE.CUT_COUNT.format(bound=RANGE.BOUND, cut=0) in said.splitlines()
+
+    @pytest.mark.parametrize(
+        "above, below",
+        [(0, 0), (1, 0), (0, 1)],
+        ids=["to-the-bound", "one-line-more-above", "one-line-more-below"],
+    )
+    def test_accepts_a_paragraph_to_the_bound_and_cuts_one_line_more(
+        self, tmp_path, monkeypatch, capsys, above, below
+    ):
+        """Design A3: a sentence changed in a paragraph that reaches exactly
+        `BOUND` lines above and below it prints the paragraph whole, as
+        `git diff -U<BOUND>` prints that one hunk, with no mark. Where the
+        paragraph reaches one line more on either side, that line does not
+        print and the header carries the mark."""
+        before = numbered("Above", RANGE.BOUND + above)
+        after = numbered("Below", RANGE.BOUND + below)
+
+        def doc(line):
+            return "\n".join(["Opening.", "", *before, line, *after, "", "End."]) + "\n"
+
+        repo, base = built(tmp_path, {DOC: doc("The sentence.")})
+        write(repo, DOC, doc("The sentence, rewritten."))
+        head = commit_everything(repo, "change")
+        out = tmp_path / "read.txt"
+        code, said, _err = ran(monkeypatch, capsys, repo, repo / ITEM, base, out)
+        assert code == 0, said
+        oracle = hunks(repo, base, head, DOC, RANGE.BOUND)
+        own = part(written(out), RANGE.PROSE_HEAD.format(path=DOC))
+        assert own == (cut(oracle) if above or below else oracle)
+
+    def test_accepts_a_paragraph_with_no_blank_line_cut_at_the_bound(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """Design A4: a `.md` table, and a path that is not `.md` and holds no
+        line git takes as a unit's first, each with no blank line, print a
+        line changed in their middle with `BOUND` lines on either side, as
+        `git diff -U<BOUND>` prints it, under the mark."""
+        count = 3 * RANGE.BOUND
+        table, values = "docs/table.md", "data/values.txt"
+        rows = [f"| {n} | a row |" for n in range(1, count + 1)]
+        numbers = [f"{n} a value" for n in range(1, count + 1)]
+        repo, base = built(
+            tmp_path,
+            {table: "\n".join(rows) + "\n", values: "\n".join(numbers) + "\n"},
+        )
+        rows[count // 2] = "| changed | a row |"
+        numbers[count // 2] = "0 a changed value"
+        write(repo, table, "\n".join(rows) + "\n")
+        write(repo, values, "\n".join(numbers) + "\n")
+        head = commit_everything(repo, "change")
+        out = tmp_path / "read.txt"
+        code, said, _err = ran(monkeypatch, capsys, repo, repo / ITEM, base, out)
+        assert code == 0, said
+        text = written(out)
+        for path, line in ((table, RANGE.PROSE_HEAD), (values, RANGE.WHOLE_HEAD)):
+            own = part(text, line.format(path=path))
+            assert own == cut(hunks(repo, base, head, path, RANGE.BOUND)), path
+
+    def test_accepts_every_added_line_past_the_bound_and_an_added_path_whole(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """Design A5: a hunk that adds more lines than `BOUND` inside a long
+        paragraph prints each line it adds, with `BOUND` lines of the
+        paragraph on either side, under the mark, as `git diff -U<BOUND>`
+        prints it. A path the range adds prints whole with no mark."""
+        kept = numbered("Kept", 3 * RANGE.BOUND)
+        added, new = numbered("Added", 2 * RANGE.BOUND + 3), "docs/new.md"
+        repo, base = built(tmp_path, {DOC: "\n".join(kept) + "\n"})
+        middle = len(kept) // 2
+        write(repo, DOC, "\n".join(kept[:middle] + added + kept[middle:]) + "\n")
+        write(repo, new, "\n".join(numbered("New", 3 * RANGE.BOUND)) + "\n")
+        head = commit_everything(repo, "add")
+        out = tmp_path / "read.txt"
+        code, said, _err = ran(monkeypatch, capsys, repo, repo / ITEM, base, out)
+        assert code == 0, said
+        text = written(out)
+        own = part(text, RANGE.PROSE_HEAD.format(path=DOC))
+        assert own == cut(hunks(repo, base, head, DOC, RANGE.BOUND))
+        whole = part(text, RANGE.PROSE_HEAD.format(path=new))
+        assert whole == hunks(repo, base, head, new, 3)
+
+    def test_accepts_a_hunk_that_only_deletes_cut_at_the_bound_of_its_line(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """Design A6: three lines deleted from a paragraph that reaches far
+        past `BOUND` on either side each print, and the lines of HEAD print
+        from `BOUND` lines above the line before the deletion to `BOUND`
+        lines below it, under a header that numbers them and carries the
+        mark."""
+        bound = RANGE.BOUND
+        kept = numbered("Kept", 4 * bound)
+        # HEAD's line `gone` is the line before the deletion.
+        gone = 2 * bound
+        repo, base = built(tmp_path, {DOC: "\n".join(kept) + "\n"})
+        left = kept[:gone] + kept[gone + 3 :]
+        write(repo, DOC, "\n".join(left) + "\n")
+        commit_everything(repo, "delete")
+        out = tmp_path / "read.txt"
+        code, said, _err = ran(monkeypatch, capsys, repo, repo / ITEM, base, out)
+        assert code == 0, said
+        own = part(written(out), RANGE.PROSE_HEAD.format(path=DOC)).splitlines()
+        first = gone - bound
+        assert (
+            own[0]
+            == f"@@ -{first},{2 * bound + 4} +{first},{2 * bound + 1} @@{RANGE.CUT}"
+        )
+        assert [line[1:] for line in own if line[:1] == "-"] == kept[gone : gone + 3]
+        shown = [line[1:] for line in own if line[:1] == " "]
+        assert shown == left[first - 1 : gone + bound]
+
+    def test_accepts_cut_hunks_that_meet_as_one_and_others_apart(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """Design A7: in a paragraph far longer than `BOUND`, two lines
+        changed `BOUND` and ten lines apart, whose cut spans meet, print as
+        one hunk, and a third far below prints as a hunk of its own, each
+        under the mark, as `git diff -U<BOUND>` prints them."""
+        bound = RANGE.BOUND
+        kept = numbered("Kept", 8 * bound)
+        repo, base = built(tmp_path, {DOC: "\n".join(kept) + "\n"})
+        changed = [*kept]
+        for at in (2 * bound, 3 * bound + 10, 6 * bound):
+            changed[at] += " Rewritten."
+        write(repo, DOC, "\n".join(changed) + "\n")
+        head = commit_everything(repo, "change")
+        out = tmp_path / "read.txt"
+        code, said, _err = ran(monkeypatch, capsys, repo, repo / ITEM, base, out)
+        assert code == 0, said
+        own = part(written(out), RANGE.PROSE_HEAD.format(path=DOC))
+        assert own == cut(hunks(repo, base, head, DOC, bound))
+        assert own.count(RANGE.CUT + "\n") == 2
+        assert RANGE.CUT_COUNT.format(bound=bound, cut=2) in said.splitlines()
+
+    def test_accepts_the_bound_named_on_the_second_line_and_in_the_summary(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """Design A8 and A9: over a range that changes no text path, the
+        file's second line names the bound, and the summary names it with
+        no hunk cut at it."""
+        repo, base = built(tmp_path, {})
+        (repo / "image.bin").write_bytes(b"\x00\x01\x02binary")
+        commit_everything(repo, "binary")
+        out = tmp_path / "read.txt"
+        code, said, _err = ran(monkeypatch, capsys, repo, repo / ITEM, base, out)
+        assert code == 0, said
+        second = written(out).split("\n")[1]
+        assert second == RANGE.BOUND_LINE.format(bound=RANGE.BOUND)
+        assert f" {RANGE.BOUND} lines" in second
+        assert RANGE.CUT_COUNT.format(bound=RANGE.BOUND, cut=0) in said.splitlines()
+
     def test_accepts_a_keep_file_of_the_work_item_at_its_own_lines(
         self, tmp_path, monkeypatch, capsys
     ):
         """A keep file holds no blank line, so widened to its paragraph a
-        hunk of it would print the whole file. A line changed in the middle
+        hunk of it would print the file up to the bound on either side. A line changed in the middle
         of the work item's `frame/keep-2.txt`, and one in its
         `frame/keep-2-paths.txt`, each print under the keep file's head line
         as `git diff -U0` prints the hunk, the function line after its
