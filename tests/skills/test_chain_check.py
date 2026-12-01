@@ -1747,24 +1747,32 @@ class Test_follows_inspection:
 
 
 class Test_lapsed:
-    def test_accepts_each_kind_with_its_commit_and_what_follows(self):
+    SHA = "1234567890" * 4
+    OWED = (
+        "what the merge owes is `skills/code-review/orchestration.md` "
+        "*Orchestrator: the pull request opens once the work item is "
+        "cleared*'s, and the inspector runs again"
+    )
+
+    def test_accepts_a_commit_and_a_merge_with_the_path_they_changed(self):
         """#1709, H2: a commit is named as before; a merge is named as a
-        merge, with the path or why its resolution cannot be read, and with
-        the section that says what it owes; each ends with the inspector."""
-        sha = "1234567890" * 4
+        merge, with the path its resolution changed and the section that
+        says what it owes; each ends with the inspector."""
+        sha, owed = self.SHA, self.OWED
         assert chain.lapsed(("after", sha, "f.txt")) == (
             "the inspection has lapsed: commit 12345678 after its commit touches "
             "`f.txt`, outside the closing records; the inspector runs again"
-        )
-        owed = (
-            "what the merge owes is `skills/code-review/orchestration.md` "
-            "*Orchestrator: the pull request opens once the work item is "
-            "cleared*'s, and the inspector runs again"
         )
         assert chain.lapsed(("merged", sha, "f.txt")) == (
             "the inspection has lapsed: merge 12345678 after its commit changed "
             f"`f.txt` in its resolution, outside the closing records; {owed}"
         )
+
+    def test_refuses_a_merge_it_cannot_read_saying_why(self):
+        """#1709, H2: a merge whose resolution cannot be read is named as a
+        merge, with why, as one that counts as changing a path outside the
+        closing records. Seen red with the reason left out of the line."""
+        sha, owed = self.SHA, self.OWED
         assert chain.lapsed(("unread", sha, "a reason")) == (
             "the inspection has lapsed: merge 12345678 after its commit is one "
             "whose resolution cannot be read (a reason), so it counts as "
