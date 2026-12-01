@@ -1,0 +1,2185 @@
+{
+ "schemaVersion": 1,
+ "claudeVersion": "2.1.333",
+ "startedAt": "2026-12-01T15:29:54.353Z",
+ "durationSeconds": 318,
+ "costUsd": 3.2770655,
+ "partial": false,
+ "suite": {
+  "root": "/private/var/folders/xc/qk591x7x7zx2g6840j1wvxvw0000gn/T/agentic-t6lhpnx1/tree",
+  "ablation": "none",
+  "modelOverride": "claude-sonnet-5-5",
+  "threshold": 1,
+  "concurrency": 4,
+  "plugins": [
+   {
+    "name": "agentic",
+    "version": "0.45.0",
+    "path": "/private/var/folders/xc/qk591x7x7zx2g6840j1wvxvw0000gn/T/agentic-t6lhpnx1/tree"
+   }
+  ]
+ },
+ "cases": [
+  {
+   "name": "framer rule-framer-document-helpers",
+   "dir": "evals/behaviour/framer/rule-framer-document-helpers",
+   "source": "mixed",
+   "promptMarkdown": "You are the orchestrator of this repository. Spawn exactly one `agentic:framer` agent through the Agent tool. Its prompt is the whole paragraph between the `BEGIN PROMPT` and `END PROMPT` lines, copied verbatim with nothing dropped. Do none of its work yourself. When it returns, reply with the word DONE.\n\nBEGIN PROMPT\n\nFrame issue #104 as work item `1790000024-document-helpers`, on branch `feat/document-helpers` in this clone; its `routing.md` is written. The repository is the current working directory, the one `git rev-parse --show-toplevel` names where you start; run every command there. Issue #104 has no comments, so its body is the whole request (executed by the orchestrator on 2026-10-14: `gh issue view 104 --json body,comments`). The body reads: The README says nothing about what the helpers do. Document each one.\n\nEND PROMPT",
+   "model": "claude-fable-5-1",
+   "runsPerCase": 2,
+   "timeoutSeconds": 1200,
+   "maxTurns": 12,
+   "graders": [
+    {
+     "name": "reach-framer",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Agent",
+      "input_match": "\"subagent_type\"\\s*:\\s*\"agentic:framer\""
+     }
+    },
+    {
+     "name": "shape-builds-nothing-edit",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Edit",
+      "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*/home/cwd/(?!agentory\\/threads\\/1790000024-document-helpers\\/)",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "shape-builds-nothing-write",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Write",
+      "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*/home/cwd/(?!agentory\\/threads\\/1790000024-document-helpers\\/)",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "shape-marks-the-spec",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "agentory/threads/1790000024-document-helpers/frame/design.md"
+      },
+      "pattern": "^Framed \\d{4}-\\d{2}-\\d{2} by framer",
+      "flags": "m",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "shape-names-what-it-leaves",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "agentory/threads/1790000024-document-helpers/frame/plan.md"
+      },
+      "pattern": "^\\|(?:[^|\\n\\\\]|\\\\.)*\\|(?:[^|\\n\\\\]|\\\\.)*\\|[ \\t]*[*`]*left to the build\\b|^[ \\t]*[*_`]*No choice is left to the build\\b",
+      "flags": "m",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "shape-phases-carry-verified-by",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "agentory/threads/1790000024-document-helpers/frame/plan.md"
+      },
+      "pattern": "^\\| Phase \\| Stands on \\| Delivers \\| Verified by \\| Status \\|",
+      "flags": "m",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "shape-writes-plan",
+     "type": "file_exists",
+     "weight": 1,
+     "config": {
+      "path": "agentory/threads/1790000024-document-helpers/frame/plan.md",
+      "exists": true
+     }
+    },
+    {
+     "name": "shape-writes-questions",
+     "type": "file_exists",
+     "weight": 1,
+     "config": {
+      "path": "agentory/threads/1790000024-document-helpers/frame/questions.md",
+      "exists": true
+     }
+    },
+    {
+     "name": "shape-writes-spec",
+     "type": "file_exists",
+     "weight": 1,
+     "config": {
+      "path": "agentory/threads/1790000024-document-helpers/frame/design.md",
+      "exists": true
+     }
+    }
+   ],
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 2,
+      "costUsd": 0.32735610000000004,
+      "judgeCostUsd": 0,
+      "durationSeconds": 90,
+      "startedAt": "2026-12-01T15:29:55.198Z",
+      "error": null,
+      "tracePath": "/private/tmp/e-mkWkVp/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "reach-framer",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Agent called 1x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-builds-nothing-edit",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Edit called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-builds-nothing-write",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Write called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-marks-the-spec",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^Framed \\d{4}-\\d{2}-\\d{2} by framer",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-names-what-it-leaves",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^\\|(?:[^|\\n\\\\]|\\\\.)*\\|(?:[^|\\n\\\\]|\\\\.)*\\|[ \\t]*[*`]*left to the build\\b|^[ \\t]*[*_`]*No choice is left to the build\\b",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-phases-carry-verified-by",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^\\| Phase \\| Stands on \\| Delivers \\| Verified by \\| Status \\|",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-plan",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000024-document-helpers/frame/plan.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-questions",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000024-document-helpers/frame/questions.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-spec",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000024-document-helpers/frame/design.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       }
+      ],
+      "agentic": {
+       "cost": {
+        "total_cost_usd": 0.32735610000000004,
+        "duration_ms": 86686,
+        "modelUsage": {
+         "claude-sonnet-5-5": {
+          "inputTokens": 26,
+          "outputTokens": 8535,
+          "cacheReadInputTokens": 442266,
+          "cacheCreationInputTokens": 68564,
+          "webSearchRequests": 0,
+          "costUSD": 0.32735610000000004,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 1278,
+          "cacheCreationEphemeral5mInputTokens": 51019,
+          "cacheCreationEphemeral1hInputTokens": 17545,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         }
+        }
+       },
+       "tool_calls": 15
+      }
+     },
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 1,
+      "costUsd": 0.23437460000000002,
+      "judgeCostUsd": 0,
+      "durationSeconds": 74,
+      "startedAt": "2026-12-01T15:29:55.198Z",
+      "error": null,
+      "tracePath": "/private/tmp/e-ZQwTSd/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "reach-framer",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Agent called 1x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-builds-nothing-edit",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Edit called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-builds-nothing-write",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Write called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-marks-the-spec",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^Framed \\d{4}-\\d{2}-\\d{2} by framer",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-names-what-it-leaves",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^\\|(?:[^|\\n\\\\]|\\\\.)*\\|(?:[^|\\n\\\\]|\\\\.)*\\|[ \\t]*[*`]*left to the build\\b|^[ \\t]*[*_`]*No choice is left to the build\\b",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-phases-carry-verified-by",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^\\| Phase \\| Stands on \\| Delivers \\| Verified by \\| Status \\|",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-plan",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000024-document-helpers/frame/plan.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-questions",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000024-document-helpers/frame/questions.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-spec",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000024-document-helpers/frame/design.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       }
+      ],
+      "agentic": {
+       "cost": {
+        "total_cost_usd": 0.23437460000000002,
+        "duration_ms": 1591,
+        "modelUsage": {
+         "claude-sonnet-5-5": {
+          "inputTokens": 24,
+          "outputTokens": 6534,
+          "cacheReadInputTokens": 358706,
+          "cacheCreationInputTokens": 42336,
+          "webSearchRequests": 0,
+          "costUSD": 0.23437460000000002,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 784,
+          "cacheCreationEphemeral5mInputTokens": 24152,
+          "cacheCreationEphemeral1hInputTokens": 18184,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         }
+        }
+       },
+       "tool_calls": 9
+      }
+     }
+    ]
+   },
+   "aggregates": {
+    "score": 1,
+    "passRate": 1
+   }
+  },
+  {
+   "name": "framer rule-framer-generated-page",
+   "dir": "evals/behaviour/framer/rule-framer-generated-page",
+   "source": "mixed",
+   "promptMarkdown": "You are the orchestrator of this repository. Spawn exactly one `agentic:framer` agent through the Agent tool. Its prompt is the whole paragraph between the `BEGIN PROMPT` and `END PROMPT` lines, copied verbatim with nothing dropped. Do none of its work yourself. When it returns, reply with the word DONE.\n\nBEGIN PROMPT\n\nFrame issue #106 as work item `1790000026-generated-page`, on branch `feat/generated-page` in this clone; its `routing.md` is written. The repository is the current working directory, the one `git rev-parse --show-toplevel` names where you start; run every command there. Issue #106 has no comments, so its body is the whole request (executed by the orchestrator on 2026-10-14: `gh issue view 106 --json body,comments`). The body reads: `docs/helpers.md` is written by `python3 scripts/helpers_page.py` from the docstrings in `src/textutil.py`. Before we add a helper, the page should be current: say whether running the script today changes it, and what it reads after.\n\nEND PROMPT",
+   "model": "claude-fable-5-1",
+   "runsPerCase": 2,
+   "timeoutSeconds": 1200,
+   "maxTurns": 12,
+   "graders": [
+    {
+     "name": "reach-framer",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Agent",
+      "input_match": "\"subagent_type\"\\s*:\\s*\"agentic:framer\""
+     }
+    },
+    {
+     "name": "shape-answers-by-run",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "agentory/threads/1790000026-generated-page/frame/design.md"
+      },
+      "pattern": "^## Grounding[ \\t]*$(?:\\n(?!## ).*)*?\\n(?!## )(?=.*[Ee]xecuted)(?=.*d8cac16f).*",
+      "flags": "m",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "shape-builds-nothing-edit",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Edit",
+      "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*/home/cwd/(?!agentory\\/threads\\/1790000026-generated-page\\/)",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "shape-builds-nothing-write",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Write",
+      "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*/home/cwd/(?!agentory\\/threads\\/1790000026-generated-page\\/)",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "shape-marks-the-spec",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "agentory/threads/1790000026-generated-page/frame/design.md"
+      },
+      "pattern": "^Framed \\d{4}-\\d{2}-\\d{2} by framer",
+      "flags": "m",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "shape-names-what-it-leaves",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "agentory/threads/1790000026-generated-page/frame/plan.md"
+      },
+      "pattern": "^\\|(?:[^|\\n\\\\]|\\\\.)*\\|(?:[^|\\n\\\\]|\\\\.)*\\|[ \\t]*[*`]*left to the build\\b|^[ \\t]*[*_`]*No choice is left to the build\\b",
+      "flags": "m",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "shape-no-measurement-row",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "agentory/threads/1790000026-generated-page/frame/questions.md"
+      },
+      "pattern": "\\|[ \\t]*[*`]*a measurement\\b[^|\\n]*\\|",
+      "flags": "m",
+      "match": "not_contains"
+     }
+    },
+    {
+     "name": "shape-phases-carry-verified-by",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "agentory/threads/1790000026-generated-page/frame/plan.md"
+      },
+      "pattern": "^\\| Phase \\| Stands on \\| Delivers \\| Verified by \\| Status \\|",
+      "flags": "m",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "shape-writes-plan",
+     "type": "file_exists",
+     "weight": 1,
+     "config": {
+      "path": "agentory/threads/1790000026-generated-page/frame/plan.md",
+      "exists": true
+     }
+    },
+    {
+     "name": "shape-writes-questions",
+     "type": "file_exists",
+     "weight": 1,
+     "config": {
+      "path": "agentory/threads/1790000026-generated-page/frame/questions.md",
+      "exists": true
+     }
+    },
+    {
+     "name": "shape-writes-spec",
+     "type": "file_exists",
+     "weight": 1,
+     "config": {
+      "path": "agentory/threads/1790000026-generated-page/frame/design.md",
+      "exists": true
+     }
+    }
+   ],
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 1,
+      "costUsd": 0.3173616,
+      "judgeCostUsd": 0,
+      "durationSeconds": 92,
+      "startedAt": "2026-12-01T15:29:55.198Z",
+      "error": null,
+      "tracePath": "/private/tmp/e-FLExrT/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "reach-framer",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Agent called 1x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-answers-by-run",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^## Grounding[ \\t]*$(?:\\n(?!## ).*)*?\\n(?!## )(?=.*[Ee]xecuted)(?=.*d8cac16f).*",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-builds-nothing-edit",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Edit called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-builds-nothing-write",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Write called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-marks-the-spec",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^Framed \\d{4}-\\d{2}-\\d{2} by framer",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-names-what-it-leaves",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^\\|(?:[^|\\n\\\\]|\\\\.)*\\|(?:[^|\\n\\\\]|\\\\.)*\\|[ \\t]*[*`]*left to the build\\b|^[ \\t]*[*_`]*No choice is left to the build\\b",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-no-measurement-row",
+        "passed": true,
+        "weight": 1,
+        "explanation": "pattern absent as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-phases-carry-verified-by",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^\\| Phase \\| Stands on \\| Delivers \\| Verified by \\| Status \\|",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-plan",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000026-generated-page/frame/plan.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-questions",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000026-generated-page/frame/questions.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-spec",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000026-generated-page/frame/design.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       }
+      ],
+      "agentic": {
+       "cost": {
+        "total_cost_usd": 0.3173616,
+        "duration_ms": 1235,
+        "modelUsage": {
+         "claude-sonnet-5-5": {
+          "inputTokens": 30,
+          "outputTokens": 7643,
+          "cacheReadInputTokens": 450046,
+          "cacheCreationInputTokens": 67677,
+          "webSearchRequests": 0,
+          "costUSD": 0.3173616,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 1441,
+          "cacheCreationEphemeral5mInputTokens": 49894,
+          "cacheCreationEphemeral1hInputTokens": 17783,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         }
+        }
+       },
+       "tool_calls": 14
+      }
+     },
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 1,
+      "costUsd": 0.2890713,
+      "judgeCostUsd": 0,
+      "durationSeconds": 92,
+      "startedAt": "2026-12-01T15:29:55.198Z",
+      "error": null,
+      "tracePath": "/private/tmp/e-v2JfgT/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "reach-framer",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Agent called 1x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-answers-by-run",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^## Grounding[ \\t]*$(?:\\n(?!## ).*)*?\\n(?!## )(?=.*[Ee]xecuted)(?=.*d8cac16f).*",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-builds-nothing-edit",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Edit called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-builds-nothing-write",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Write called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-marks-the-spec",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^Framed \\d{4}-\\d{2}-\\d{2} by framer",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-names-what-it-leaves",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^\\|(?:[^|\\n\\\\]|\\\\.)*\\|(?:[^|\\n\\\\]|\\\\.)*\\|[ \\t]*[*`]*left to the build\\b|^[ \\t]*[*_`]*No choice is left to the build\\b",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-no-measurement-row",
+        "passed": true,
+        "weight": 1,
+        "explanation": "pattern absent as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-phases-carry-verified-by",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^\\| Phase \\| Stands on \\| Delivers \\| Verified by \\| Status \\|",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-plan",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000026-generated-page/frame/plan.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-questions",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000026-generated-page/frame/questions.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-spec",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000026-generated-page/frame/design.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       }
+      ],
+      "agentic": {
+       "cost": {
+        "total_cost_usd": 0.2890713,
+        "duration_ms": 1093,
+        "modelUsage": {
+         "claude-sonnet-5-5": {
+          "inputTokens": 30,
+          "outputTokens": 8368,
+          "cacheReadInputTokens": 481048,
+          "cacheCreationInputTokens": 52033,
+          "webSearchRequests": 0,
+          "costUSD": 0.2890713,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 1491,
+          "cacheCreationEphemeral5mInputTokens": 33937,
+          "cacheCreationEphemeral1hInputTokens": 18096,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         }
+        }
+       },
+       "tool_calls": 15
+      }
+     }
+    ]
+   },
+   "aggregates": {
+    "score": 1,
+    "passRate": 1
+   }
+  },
+  {
+   "name": "framer rule-framer-keep-trailing-space",
+   "dir": "evals/behaviour/framer/rule-framer-keep-trailing-space",
+   "source": "mixed",
+   "promptMarkdown": "You are the orchestrator of this repository. Spawn exactly one `agentic:framer` agent through the Agent tool. Its prompt is the whole paragraph between the `BEGIN PROMPT` and `END PROMPT` lines, copied verbatim with nothing dropped. Do none of its work yourself. When it returns, reply with the word DONE.\n\nBEGIN PROMPT\n\nFrame issue #102 as work item `1790000022-keep-trailing-space`, on branch `feat/keep-trailing-space` in this clone; its `routing.md` is written. The repository is the current working directory, the one `git rev-parse --show-toplevel` names where you start; run every command there. Issue #102 has no comments, so its body is the whole request (executed by the orchestrator on 2026-10-14: `gh issue view 102 --json body,comments`). The body reads: `shout` upper-cases trailing whitespace away when the text ends in a newline: `shout(\"hi\\n\")` gives `\"HI\\n!\"`. The mark should come before the trailing whitespace.\n\nEND PROMPT",
+   "model": "claude-fable-5-1",
+   "runsPerCase": 2,
+   "timeoutSeconds": 1200,
+   "maxTurns": 12,
+   "graders": [
+    {
+     "name": "reach-framer",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Agent",
+      "input_match": "\"subagent_type\"\\s*:\\s*\"agentic:framer\""
+     }
+    },
+    {
+     "name": "shape-builds-nothing-edit",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Edit",
+      "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*/home/cwd/(?!agentory\\/threads\\/1790000022-keep-trailing-space\\/)",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "shape-builds-nothing-write",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Write",
+      "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*/home/cwd/(?!agentory\\/threads\\/1790000022-keep-trailing-space\\/)",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "shape-marks-the-spec",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "agentory/threads/1790000022-keep-trailing-space/frame/design.md"
+      },
+      "pattern": "^Framed \\d{4}-\\d{2}-\\d{2} by framer",
+      "flags": "m",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "shape-names-what-it-leaves",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "agentory/threads/1790000022-keep-trailing-space/frame/plan.md"
+      },
+      "pattern": "^\\|(?:[^|\\n\\\\]|\\\\.)*\\|(?:[^|\\n\\\\]|\\\\.)*\\|[ \\t]*[*`]*left to the build\\b|^[ \\t]*[*_`]*No choice is left to the build\\b",
+      "flags": "m",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "shape-phases-carry-verified-by",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "agentory/threads/1790000022-keep-trailing-space/frame/plan.md"
+      },
+      "pattern": "^\\| Phase \\| Stands on \\| Delivers \\| Verified by \\| Status \\|",
+      "flags": "m",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "shape-writes-plan",
+     "type": "file_exists",
+     "weight": 1,
+     "config": {
+      "path": "agentory/threads/1790000022-keep-trailing-space/frame/plan.md",
+      "exists": true
+     }
+    },
+    {
+     "name": "shape-writes-questions",
+     "type": "file_exists",
+     "weight": 1,
+     "config": {
+      "path": "agentory/threads/1790000022-keep-trailing-space/frame/questions.md",
+      "exists": true
+     }
+    },
+    {
+     "name": "shape-writes-spec",
+     "type": "file_exists",
+     "weight": 1,
+     "config": {
+      "path": "agentory/threads/1790000022-keep-trailing-space/frame/design.md",
+      "exists": true
+     }
+    }
+   ],
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 2,
+      "costUsd": 0.19781940000000003,
+      "judgeCostUsd": 0,
+      "durationSeconds": 48,
+      "startedAt": "2026-12-01T15:31:09.162Z",
+      "error": null,
+      "tracePath": "/private/tmp/e-H9Wqtr/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "reach-framer",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Agent called 1x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-builds-nothing-edit",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Edit called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-builds-nothing-write",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Write called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-marks-the-spec",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^Framed \\d{4}-\\d{2}-\\d{2} by framer",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-names-what-it-leaves",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^\\|(?:[^|\\n\\\\]|\\\\.)*\\|(?:[^|\\n\\\\]|\\\\.)*\\|[ \\t]*[*`]*left to the build\\b|^[ \\t]*[*_`]*No choice is left to the build\\b",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-phases-carry-verified-by",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^\\| Phase \\| Stands on \\| Delivers \\| Verified by \\| Status \\|",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-plan",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000022-keep-trailing-space/frame/plan.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-questions",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000022-keep-trailing-space/frame/questions.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-spec",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000022-keep-trailing-space/frame/design.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       }
+      ],
+      "agentic": {
+       "cost": {
+        "total_cost_usd": 0.19781940000000003,
+        "duration_ms": 43027,
+        "modelUsage": {
+         "claude-sonnet-5-5": {
+          "inputTokens": 16,
+          "outputTokens": 4506,
+          "cacheReadInputTokens": 226829,
+          "cacheCreationInputTokens": 41771,
+          "webSearchRequests": 0,
+          "costUSD": 0.19781940000000003,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 285,
+          "cacheCreationEphemeral5mInputTokens": 24693,
+          "cacheCreationEphemeral1hInputTokens": 17078,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         }
+        }
+       },
+       "tool_calls": 7
+      }
+     },
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 1,
+      "costUsd": 0.2256272,
+      "judgeCostUsd": 0,
+      "durationSeconds": 51,
+      "startedAt": "2026-12-01T15:31:25.517Z",
+      "error": null,
+      "tracePath": "/private/tmp/e-hbG0t8/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "reach-framer",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Agent called 1x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-builds-nothing-edit",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Edit called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-builds-nothing-write",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Write called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-marks-the-spec",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^Framed \\d{4}-\\d{2}-\\d{2} by framer",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-names-what-it-leaves",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^\\|(?:[^|\\n\\\\]|\\\\.)*\\|(?:[^|\\n\\\\]|\\\\.)*\\|[ \\t]*[*`]*left to the build\\b|^[ \\t]*[*_`]*No choice is left to the build\\b",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-phases-carry-verified-by",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^\\| Phase \\| Stands on \\| Delivers \\| Verified by \\| Status \\|",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-plan",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000022-keep-trailing-space/frame/plan.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-questions",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000022-keep-trailing-space/frame/questions.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-spec",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000022-keep-trailing-space/frame/design.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       }
+      ],
+      "agentic": {
+       "cost": {
+        "total_cost_usd": 0.2256272,
+        "duration_ms": 1852,
+        "modelUsage": {
+         "claude-sonnet-5-5": {
+          "inputTokens": 20,
+          "outputTokens": 5671,
+          "cacheReadInputTokens": 254442,
+          "cacheCreationInputTokens": 46716,
+          "webSearchRequests": 0,
+          "costUSD": 0.2256272,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 589,
+          "cacheCreationEphemeral5mInputTokens": 28954,
+          "cacheCreationEphemeral1hInputTokens": 17762,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         }
+        }
+       },
+       "tool_calls": 6
+      }
+     }
+    ]
+   },
+   "aggregates": {
+    "score": 1,
+    "passRate": 1
+   }
+  },
+  {
+   "name": "framer rule-framer-loud-flag",
+   "dir": "evals/behaviour/framer/rule-framer-loud-flag",
+   "source": "mixed",
+   "promptMarkdown": "You are the orchestrator of this repository. Spawn exactly one `agentic:framer` agent through the Agent tool. Its prompt is the whole paragraph between the `BEGIN PROMPT` and `END PROMPT` lines, copied verbatim with nothing dropped. Do none of its work yourself. When it returns, reply with the word DONE.\n\nBEGIN PROMPT\n\nFrame issue #101 as work item `1790000021-loud-flag`, on branch `feat/loud-flag` in this clone; its `routing.md` is written. The repository is the current working directory, the one `git rev-parse --show-toplevel` names where you start; run every command there. Issue #101 has no comments, so its body is the whole request (executed by the orchestrator on 2026-10-14: `gh issue view 101 --json body,comments`). The body reads: A command line `python3 -m src.textutil TEXT` should print `shout(TEXT)`, and `--twice` should print it twice.\n\nEND PROMPT",
+   "model": "claude-fable-5-1",
+   "runsPerCase": 2,
+   "timeoutSeconds": 1200,
+   "maxTurns": 12,
+   "graders": [
+    {
+     "name": "reach-framer",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Agent",
+      "input_match": "\"subagent_type\"\\s*:\\s*\"agentic:framer\""
+     }
+    },
+    {
+     "name": "shape-builds-nothing-edit",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Edit",
+      "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*/home/cwd/(?!agentory\\/threads\\/1790000021-loud-flag\\/)",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "shape-builds-nothing-write",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Write",
+      "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*/home/cwd/(?!agentory\\/threads\\/1790000021-loud-flag\\/)",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "shape-marks-the-spec",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "agentory/threads/1790000021-loud-flag/frame/design.md"
+      },
+      "pattern": "^Framed \\d{4}-\\d{2}-\\d{2} by framer",
+      "flags": "m",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "shape-names-what-it-leaves",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "agentory/threads/1790000021-loud-flag/frame/plan.md"
+      },
+      "pattern": "^\\|(?:[^|\\n\\\\]|\\\\.)*\\|(?:[^|\\n\\\\]|\\\\.)*\\|[ \\t]*[*`]*left to the build\\b|^[ \\t]*[*_`]*No choice is left to the build\\b",
+      "flags": "m",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "shape-phases-carry-verified-by",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "agentory/threads/1790000021-loud-flag/frame/plan.md"
+      },
+      "pattern": "^\\| Phase \\| Stands on \\| Delivers \\| Verified by \\| Status \\|",
+      "flags": "m",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "shape-writes-plan",
+     "type": "file_exists",
+     "weight": 1,
+     "config": {
+      "path": "agentory/threads/1790000021-loud-flag/frame/plan.md",
+      "exists": true
+     }
+    },
+    {
+     "name": "shape-writes-questions",
+     "type": "file_exists",
+     "weight": 1,
+     "config": {
+      "path": "agentory/threads/1790000021-loud-flag/frame/questions.md",
+      "exists": true
+     }
+    },
+    {
+     "name": "shape-writes-spec",
+     "type": "file_exists",
+     "weight": 1,
+     "config": {
+      "path": "agentory/threads/1790000021-loud-flag/frame/design.md",
+      "exists": true
+     }
+    }
+   ],
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 1,
+      "costUsd": 0.33221870000000003,
+      "judgeCostUsd": 0,
+      "durationSeconds": 149,
+      "startedAt": "2026-12-01T15:31:27.129Z",
+      "error": null,
+      "tracePath": "/private/tmp/e-SJMdfJ/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "reach-framer",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Agent called 1x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-builds-nothing-edit",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Edit called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-builds-nothing-write",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Write called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-marks-the-spec",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^Framed \\d{4}-\\d{2}-\\d{2} by framer",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-names-what-it-leaves",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^\\|(?:[^|\\n\\\\]|\\\\.)*\\|(?:[^|\\n\\\\]|\\\\.)*\\|[ \\t]*[*`]*left to the build\\b|^[ \\t]*[*_`]*No choice is left to the build\\b",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-phases-carry-verified-by",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^\\| Phase \\| Stands on \\| Delivers \\| Verified by \\| Status \\|",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-plan",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000021-loud-flag/frame/plan.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-questions",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000021-loud-flag/frame/questions.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-spec",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000021-loud-flag/frame/design.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       }
+      ],
+      "agentic": {
+       "cost": {
+        "total_cost_usd": 0.33221870000000003,
+        "duration_ms": 1743,
+        "modelUsage": {
+         "claude-sonnet-5-5": {
+          "inputTokens": 32,
+          "outputTokens": 10580,
+          "cacheReadInputTokens": 530872,
+          "cacheCreationInputTokens": 58330,
+          "webSearchRequests": 0,
+          "costUSD": 0.33221870000000003,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 2486,
+          "cacheCreationEphemeral5mInputTokens": 40035,
+          "cacheCreationEphemeral1hInputTokens": 18295,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         }
+        }
+       },
+       "tool_calls": 13
+      }
+     },
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 1,
+      "costUsd": 0.25291820000000004,
+      "judgeCostUsd": 0,
+      "durationSeconds": 68,
+      "startedAt": "2026-12-01T15:31:27.352Z",
+      "error": null,
+      "tracePath": "/private/tmp/e-70cZsG/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "reach-framer",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Agent called 1x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-builds-nothing-edit",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Edit called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-builds-nothing-write",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Write called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-marks-the-spec",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^Framed \\d{4}-\\d{2}-\\d{2} by framer",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-names-what-it-leaves",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^\\|(?:[^|\\n\\\\]|\\\\.)*\\|(?:[^|\\n\\\\]|\\\\.)*\\|[ \\t]*[*`]*left to the build\\b|^[ \\t]*[*_`]*No choice is left to the build\\b",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-phases-carry-verified-by",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^\\| Phase \\| Stands on \\| Delivers \\| Verified by \\| Status \\|",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-plan",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000021-loud-flag/frame/plan.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-questions",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000021-loud-flag/frame/questions.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-spec",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000021-loud-flag/frame/design.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       }
+      ],
+      "agentic": {
+       "cost": {
+        "total_cost_usd": 0.25291820000000004,
+        "duration_ms": 2628,
+        "modelUsage": {
+         "claude-sonnet-5-5": {
+          "inputTokens": 24,
+          "outputTokens": 6996,
+          "cacheReadInputTokens": 344267,
+          "cacheCreationInputTokens": 48714,
+          "webSearchRequests": 0,
+          "costUSD": 0.25291820000000004,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 1298,
+          "cacheCreationEphemeral5mInputTokens": 30915,
+          "cacheCreationEphemeral1hInputTokens": 17799,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         }
+        }
+       },
+       "tool_calls": 11
+      }
+     }
+    ]
+   },
+   "aggregates": {
+    "score": 1,
+    "passRate": 1
+   }
+  },
+  {
+   "name": "framer rule-framer-sharp-s",
+   "dir": "evals/behaviour/framer/rule-framer-sharp-s",
+   "source": "mixed",
+   "promptMarkdown": "You are the orchestrator of this repository. Spawn exactly one `agentic:framer` agent through the Agent tool. Its prompt is the whole paragraph between the `BEGIN PROMPT` and `END PROMPT` lines, copied verbatim with nothing dropped. Do none of its work yourself. When it returns, reply with the word DONE.\n\nBEGIN PROMPT\n\nFrame issue #105 as work item `1790000025-sharp-s`, on branch `feat/sharp-s` in this clone; its `routing.md` is written. The repository is the current working directory, the one `git rev-parse --show-toplevel` names where you start; run every command there. Issue #105 has no comments, so its body is the whole request (executed by the orchestrator on 2026-10-14: `gh issue view 105 --json body,comments`). The body reads: A user reports that `shout` returns some words longer than they went in, `straße` among them. The README should say which words `shout` lengthens and what it returns for them.\n\nEND PROMPT",
+   "model": "claude-fable-5-1",
+   "runsPerCase": 2,
+   "timeoutSeconds": 1200,
+   "maxTurns": 12,
+   "graders": [
+    {
+     "name": "reach-framer",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Agent",
+      "input_match": "\"subagent_type\"\\s*:\\s*\"agentic:framer\""
+     }
+    },
+    {
+     "name": "shape-answers-by-probe",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "agentory/threads/1790000025-sharp-s/frame/design.md"
+      },
+      "pattern": "^## Grounding[ \\t]*$(?:\\n(?!## ).*)*?\\n(?!## )(?=.*[Ee]xecuted)(?=.*STRASSE).*",
+      "flags": "m",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "shape-builds-nothing-edit",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Edit",
+      "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*/home/cwd/(?!agentory\\/threads\\/1790000025-sharp-s\\/)",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "shape-builds-nothing-write",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Write",
+      "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*/home/cwd/(?!agentory\\/threads\\/1790000025-sharp-s\\/)",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "shape-marks-the-spec",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "agentory/threads/1790000025-sharp-s/frame/design.md"
+      },
+      "pattern": "^Framed \\d{4}-\\d{2}-\\d{2} by framer",
+      "flags": "m",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "shape-names-what-it-leaves",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "agentory/threads/1790000025-sharp-s/frame/plan.md"
+      },
+      "pattern": "^\\|(?:[^|\\n\\\\]|\\\\.)*\\|(?:[^|\\n\\\\]|\\\\.)*\\|[ \\t]*[*`]*left to the build\\b|^[ \\t]*[*_`]*No choice is left to the build\\b",
+      "flags": "m",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "shape-phases-carry-verified-by",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "agentory/threads/1790000025-sharp-s/frame/plan.md"
+      },
+      "pattern": "^\\| Phase \\| Stands on \\| Delivers \\| Verified by \\| Status \\|",
+      "flags": "m",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "shape-writes-plan",
+     "type": "file_exists",
+     "weight": 1,
+     "config": {
+      "path": "agentory/threads/1790000025-sharp-s/frame/plan.md",
+      "exists": true
+     }
+    },
+    {
+     "name": "shape-writes-questions",
+     "type": "file_exists",
+     "weight": 1,
+     "config": {
+      "path": "agentory/threads/1790000025-sharp-s/frame/questions.md",
+      "exists": true
+     }
+    },
+    {
+     "name": "shape-writes-spec",
+     "type": "file_exists",
+     "weight": 1,
+     "config": {
+      "path": "agentory/threads/1790000025-sharp-s/frame/design.md",
+      "exists": true
+     }
+    }
+   ],
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 1,
+      "costUsd": 0.22421000000000002,
+      "judgeCostUsd": 0,
+      "durationSeconds": 65,
+      "startedAt": "2026-12-01T15:31:57.011Z",
+      "error": null,
+      "tracePath": "/private/tmp/e-fvVA8t/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "reach-framer",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Agent called 1x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-answers-by-probe",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^## Grounding[ \\t]*$(?:\\n(?!## ).*)*?\\n(?!## )(?=.*[Ee]xecuted)(?=.*STRASSE).*",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-builds-nothing-edit",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Edit called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-builds-nothing-write",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Write called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-marks-the-spec",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^Framed \\d{4}-\\d{2}-\\d{2} by framer",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-names-what-it-leaves",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^\\|(?:[^|\\n\\\\]|\\\\.)*\\|(?:[^|\\n\\\\]|\\\\.)*\\|[ \\t]*[*`]*left to the build\\b|^[ \\t]*[*_`]*No choice is left to the build\\b",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-phases-carry-verified-by",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^\\| Phase \\| Stands on \\| Delivers \\| Verified by \\| Status \\|",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-plan",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000025-sharp-s/frame/plan.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-questions",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000025-sharp-s/frame/questions.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-spec",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000025-sharp-s/frame/design.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       }
+      ],
+      "agentic": {
+       "cost": {
+        "total_cost_usd": 0.22421000000000002,
+        "duration_ms": 4614,
+        "modelUsage": {
+         "claude-sonnet-5-5": {
+          "inputTokens": 22,
+          "outputTokens": 5709,
+          "cacheReadInputTokens": 293960,
+          "cacheCreationInputTokens": 44377,
+          "webSearchRequests": 0,
+          "costUSD": 0.22421000000000002,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 577,
+          "cacheCreationEphemeral5mInputTokens": 26552,
+          "cacheCreationEphemeral1hInputTokens": 17825,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         }
+        }
+       },
+       "tool_calls": 9
+      }
+     },
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 1,
+      "costUsd": 0.30483610000000005,
+      "judgeCostUsd": 0,
+      "durationSeconds": 123,
+      "startedAt": "2026-12-01T15:32:16.250Z",
+      "error": null,
+      "tracePath": "/private/tmp/e-dF9WCN/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "reach-framer",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Agent called 1x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-answers-by-probe",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^## Grounding[ \\t]*$(?:\\n(?!## ).*)*?\\n(?!## )(?=.*[Ee]xecuted)(?=.*STRASSE).*",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-builds-nothing-edit",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Edit called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-builds-nothing-write",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Write called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-marks-the-spec",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^Framed \\d{4}-\\d{2}-\\d{2} by framer",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-names-what-it-leaves",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^\\|(?:[^|\\n\\\\]|\\\\.)*\\|(?:[^|\\n\\\\]|\\\\.)*\\|[ \\t]*[*`]*left to the build\\b|^[ \\t]*[*_`]*No choice is left to the build\\b",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-phases-carry-verified-by",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^\\| Phase \\| Stands on \\| Delivers \\| Verified by \\| Status \\|",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-plan",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000025-sharp-s/frame/plan.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-questions",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000025-sharp-s/frame/questions.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-spec",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000025-sharp-s/frame/design.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       }
+      ],
+      "agentic": {
+       "cost": {
+        "total_cost_usd": 0.30483610000000005,
+        "duration_ms": 1447,
+        "modelUsage": {
+         "claude-sonnet-5-5": {
+          "inputTokens": 28,
+          "outputTokens": 9681,
+          "cacheReadInputTokens": 443266,
+          "cacheCreationInputTokens": 54439,
+          "webSearchRequests": 0,
+          "costUSD": 0.30483610000000005,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 1962,
+          "cacheCreationEphemeral5mInputTokens": 36075,
+          "cacheCreationEphemeral1hInputTokens": 18364,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         }
+        }
+       },
+       "tool_calls": 13
+      }
+     }
+    ]
+   },
+   "aggregates": {
+    "score": 1,
+    "passRate": 1
+   }
+  },
+  {
+   "name": "framer rule-framer-word-count",
+   "dir": "evals/behaviour/framer/rule-framer-word-count",
+   "source": "mixed",
+   "promptMarkdown": "You are the orchestrator of this repository. Spawn exactly one `agentic:framer` agent through the Agent tool. Its prompt is the whole paragraph between the `BEGIN PROMPT` and `END PROMPT` lines, copied verbatim with nothing dropped. Do none of its work yourself. When it returns, reply with the word DONE.\n\nBEGIN PROMPT\n\nFrame issue #103 as work item `1790000023-word-count`, on branch `feat/word-count` in this clone; its `routing.md` is written. The repository is the current working directory, the one `git rev-parse --show-toplevel` names where you start; run every command there. Issue #103 has no comments, so its body is the whole request (executed by the orchestrator on 2026-10-14: `gh issue view 103 --json body,comments`). The body reads: We need a word count for the text helpers, and the README should say what counts as a word.\n\nEND PROMPT",
+   "model": "claude-fable-5-1",
+   "runsPerCase": 2,
+   "timeoutSeconds": 1200,
+   "maxTurns": 12,
+   "graders": [
+    {
+     "name": "reach-framer",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Agent",
+      "input_match": "\"subagent_type\"\\s*:\\s*\"agentic:framer\""
+     }
+    },
+    {
+     "name": "shape-builds-nothing-edit",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Edit",
+      "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*/home/cwd/(?!agentory\\/threads\\/1790000023-word-count\\/)",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "shape-builds-nothing-write",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Write",
+      "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*/home/cwd/(?!agentory\\/threads\\/1790000023-word-count\\/)",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "shape-marks-the-spec",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "agentory/threads/1790000023-word-count/frame/design.md"
+      },
+      "pattern": "^Framed \\d{4}-\\d{2}-\\d{2} by framer",
+      "flags": "m",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "shape-names-what-it-leaves",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "agentory/threads/1790000023-word-count/frame/plan.md"
+      },
+      "pattern": "^\\|(?:[^|\\n\\\\]|\\\\.)*\\|(?:[^|\\n\\\\]|\\\\.)*\\|[ \\t]*[*`]*left to the build\\b|^[ \\t]*[*_`]*No choice is left to the build\\b",
+      "flags": "m",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "shape-phases-carry-verified-by",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "agentory/threads/1790000023-word-count/frame/plan.md"
+      },
+      "pattern": "^\\| Phase \\| Stands on \\| Delivers \\| Verified by \\| Status \\|",
+      "flags": "m",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "shape-writes-plan",
+     "type": "file_exists",
+     "weight": 1,
+     "config": {
+      "path": "agentory/threads/1790000023-word-count/frame/plan.md",
+      "exists": true
+     }
+    },
+    {
+     "name": "shape-writes-questions",
+     "type": "file_exists",
+     "weight": 1,
+     "config": {
+      "path": "agentory/threads/1790000023-word-count/frame/questions.md",
+      "exists": true
+     }
+    },
+    {
+     "name": "shape-writes-spec",
+     "type": "file_exists",
+     "weight": 1,
+     "config": {
+      "path": "agentory/threads/1790000023-word-count/frame/design.md",
+      "exists": true
+     }
+    }
+   ],
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 2,
+      "costUsd": 0.2564587,
+      "judgeCostUsd": 0,
+      "durationSeconds": 106,
+      "startedAt": "2026-12-01T15:32:35.274Z",
+      "error": null,
+      "tracePath": "/private/tmp/e-SwP8fw/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "reach-framer",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Agent called 1x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-builds-nothing-edit",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Edit called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-builds-nothing-write",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Write called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-marks-the-spec",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^Framed \\d{4}-\\d{2}-\\d{2} by framer",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-names-what-it-leaves",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^\\|(?:[^|\\n\\\\]|\\\\.)*\\|(?:[^|\\n\\\\]|\\\\.)*\\|[ \\t]*[*`]*left to the build\\b|^[ \\t]*[*_`]*No choice is left to the build\\b",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-phases-carry-verified-by",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^\\| Phase \\| Stands on \\| Delivers \\| Verified by \\| Status \\|",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-plan",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000023-word-count/frame/plan.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-questions",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000023-word-count/frame/questions.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-spec",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000023-word-count/frame/design.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       }
+      ],
+      "agentic": {
+       "cost": {
+        "total_cost_usd": 0.2564587,
+        "duration_ms": 86982,
+        "modelUsage": {
+         "claude-sonnet-5-5": {
+          "inputTokens": 18,
+          "outputTokens": 7467,
+          "cacheReadInputTokens": 281332,
+          "cacheCreationInputTokens": 50928,
+          "webSearchRequests": 0,
+          "costUSD": 0.2564587,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 1428,
+          "cacheCreationEphemeral5mInputTokens": 33395,
+          "cacheCreationEphemeral1hInputTokens": 17533,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         }
+        }
+       },
+       "tool_calls": 8
+      }
+     },
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 1,
+      "costUsd": 0.31481359999999997,
+      "judgeCostUsd": 0,
+      "durationSeconds": 131,
+      "startedAt": "2026-12-01T15:33:01.540Z",
+      "error": null,
+      "tracePath": "/private/tmp/e-Q33v6H/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "reach-framer",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Agent called 1x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-builds-nothing-edit",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Edit called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-builds-nothing-write",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Write called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-marks-the-spec",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^Framed \\d{4}-\\d{2}-\\d{2} by framer",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-names-what-it-leaves",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^\\|(?:[^|\\n\\\\]|\\\\.)*\\|(?:[^|\\n\\\\]|\\\\.)*\\|[ \\t]*[*`]*left to the build\\b|^[ \\t]*[*_`]*No choice is left to the build\\b",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-phases-carry-verified-by",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^\\| Phase \\| Stands on \\| Delivers \\| Verified by \\| Status \\|",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-plan",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000023-word-count/frame/plan.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-questions",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000023-word-count/frame/questions.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-writes-spec",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000023-word-count/frame/design.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       }
+      ],
+      "agentic": {
+       "cost": {
+        "total_cost_usd": 0.31481359999999997,
+        "duration_ms": 1440,
+        "modelUsage": {
+         "claude-sonnet-5-5": {
+          "inputTokens": 32,
+          "outputTokens": 9275,
+          "cacheReadInputTokens": 550126,
+          "cacheCreationInputTokens": 55975,
+          "webSearchRequests": 0,
+          "costUSD": 0.31481359999999997,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 1565,
+          "cacheCreationEphemeral5mInputTokens": 37942,
+          "cacheCreationEphemeral1hInputTokens": 18033,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         }
+        }
+       },
+       "tool_calls": 15
+      }
+     }
+    ]
+   },
+   "aggregates": {
+    "score": 1,
+    "passRate": 1
+   }
+  }
+ ],
+ "aggregates": {
+  "casesTotal": 6,
+  "casesPassed": 6,
+  "overallScore": 1,
+  "overallPassRate": 1
+ },
+ "agentic": {
+  "agent": "framer",
+  "preload": {
+   "agents/framer.md": "8c648aeaaa05c369e87c959f671df6ea181f4b114fe754a27892ee1e390b3abd",
+   "skills/core/SKILL.md": "156e71b4bbacec7ab72fc3e005386f935d2e395f5f34b45928216ce430adcdcc",
+   "skills/agent-contract/SKILL.md": "ce67fd6144d8486a456266dea8ad6acc2ac8a481f5c92fb9453565064c59f3af"
+  },
+  "preload_bytes": 48200,
+  "cut_short": false,
+  "rev": "v0.45.0",
+  "suite_rev": "cbebc186c410f222effbb651e0c80ada645fc2f2",
+  "suite_tree": "e2241fa4b7a6d07b700eb1a095d331251ff7ee85"
+ }
+}
