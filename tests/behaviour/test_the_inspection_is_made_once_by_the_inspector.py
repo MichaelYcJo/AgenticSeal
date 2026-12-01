@@ -320,6 +320,15 @@ def test_a_failure_that_sends_nothing_back_counts_no_trip():
     # them.
     for word in ("`new`", "`failing in one run of two`", "`failing on base too`"):
         assert word in paragraph, f"*Three returns and stop* does not name {word}"
+    # round-1#1 of #1716: the line of the failure form that names the second
+    # run's exit and output, which the orchestrator opens before it reads a
+    # failed run by its words, since a part of the command after the tests
+    # fails there under no file's word.
+    assert "`skills/verify/scripts/broad_gate.py#AGAIN_LINE`" in paragraph, (
+        "*Three returns and stop* does not send the orchestrator to the second "
+        "run's output, so a part of the command no file's word covers fails "
+        "under a run that sends nothing back"
+    )
 
 
 def test_an_inspectors_withheld_over_a_file_of_one_run_of_two_is_a_trip():

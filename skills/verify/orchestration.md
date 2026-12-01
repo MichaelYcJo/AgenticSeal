@@ -134,15 +134,22 @@ reading sends to the implement and review loop, not the review chain's
 rounds. A `new` file of a failed gate run is a return and a trip, and so
 is the inspector's `withheld` over a file a passing run read `failing in
 one run of two`, where the diff reaches that file or the code its tests
-exercise (`agents/inspector.md` *Order of work*, step 3). A failed run
-whose files read only `failing in one run of two` or `failing on base too`
-shows no breakage the narrow scope missed, so it sends nothing back and
-counts no trip: the orchestrator runs the gate again with nothing else
-running. Where that run fails the same way, the suite does not hold on this
-machine under the repository's own command, which is the person's under
-rule 1 of `templates/setup/config.md` *The criterion for choosing a value*,
-and the orchestrator names the files in its report to the person rather
-than run the gate a third time. A fourth trip is not another bug; it means the
+exercise (`agents/inspector.md` *Order of work*, step 3). Before it reads
+a failed run by its words, the orchestrator opens the output of the
+command's second run at `HEAD`, where the failure form names it with that
+run's exit on the line `skills/verify/scripts/broad_gate.py#AGAIN_LINE`
+gives. Where that run failed on a part of the command that no file's word
+covers, such as a lint or a type check after the tests, the run is read as
+a failing check that names no file, and a failure the branch brought there
+is a return and a trip. Otherwise, a failed run whose files read only
+`failing in one run of two` or `failing on base too` shows no breakage the
+narrow scope missed, so it sends nothing back and counts no trip: the
+orchestrator runs the gate again with nothing else running. Where that run
+fails the same way, the suite does not hold on this machine under the
+repository's own command, which is the person's under rule 1 of
+`templates/setup/config.md` *The criterion for choosing a value*, and the
+orchestrator names the files in its report to the person rather than run
+the gate a third time. A fourth trip is not another bug; it means the
 narrow scope is missing a class of breakage, which is an architecture
 question for the user, the same reading as the three-fix rule of
 `skills/implement/SKILL.md` *2. Implement test-first, and let each rule
