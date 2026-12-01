@@ -72,3 +72,29 @@ A note that is no verdict reason. The column `unfenced kinds` in `evals/proofer-
 target: dbd54a36 against 393d5078
 Verdict: withheld reason: a sentence the orchestrator's fix `dbd54a36` added to `frame/plan.md:101` does not hold: "the lines with no fence stand in cases whose `shape-findings` failed on both sides alike". Trace `015`'s three unfenced finding lines stand in `seeded-7a8899d5`, whose `shape-findings` passed 1 of 2 baseline runs and 0 of 2 new runs (`evals/proofer-phase-2.md:71`), as the same row says. The other unfenced lines, in traces `000`, `001`, `002`, `016` and `017`, do stand in cases that failed 0 of 2 on both sides (`evals/proofer-phase-2.md:31`, `:36`, `:78`)
 ```
+
+## Re-run at `692d8704`
+
+This run audits the commits after `dbd54a36`. `511e2835` commits the second verdict as written. `692d8704` touches only `frame/plan.md` and `evals/proofer-new-kinds.md` of the work item's records. No code path changed, so the claims of the two runs above still stand, and this run reads the two changed records against the evidence.
+
+### Claims re-run
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| The newest broad run stands at HEAD, or only the work item's records follow it | `trail/gate.md:4` | `git log --ignore-submodules=none --no-merges --name-only 46991a9a..HEAD ^393d5078` | holds: every commit after `46991a9a` touches only paths under `agentory/threads/1796088913-a-round-reads-the-plans-promises/` (executed) |
+| The pull request body is `pr.md` above the heading line and the records' text below it | the orchestrator's body file `body.md`, rewritten at 12:33 | `bin/agentic pr-body agentory/threads/1796088913-a-round-reads-the-plans-promises --body <scratch>/body.md --base 393d5078… --check` | holds: exit 0, "matches" (executed) |
+| Five of the six runs that wrote lines with no fence are of cases whose `shape-findings` failed every run on both sides, and run `015` is of `seeded-7a8899d5`, whose baseline passed it in one run of two | `frame/plan.md:101`, the sentence `692d8704` rewrote | read `proofer-new.raw/meta.json`'s trace map against `evals/proofer-phase-2.md` | holds: runs `000` and `001` are `replay-1793411151-r2` (`:31`), run `002` is `replay-1793419350-r2` (`:36`), and runs `016` and `017` are `seeded-ea73e94f` (`:78`), each 0 of 2 on both sides. Run `015` is `seeded-7a8899d5`, 1 of 2 baseline and 0 of 2 new (`:71`) (executed for the map at `b4eb46e3`, read here) |
+| The last column of `evals/proofer-new-kinds.md` lists every `kind:` line of the record, fenced or not | `evals/proofer-new-kinds.md:3` | read the 18 lines against my `count.py` output | holds: the column is labelled `kinds:`, and its values are unchanged from the output (read) |
+
+### The parties
+
+| Party | Says | Agrees with | Disagrees with |
+|---|---|---|---|
+| the design, the build, the last round, the changelog | unchanged since `b4eb46e3` | the first run's rows | none |
+| the orchestrator's part of the pull request body | unchanged `pr.md`; the body file was composed again at `692d8704` | `--check` exit 0 (executed) | none |
+| the orchestrator's account of its runs | `gaps.md:9` closes the eval row. `frame/plan.md:101` reads the `compare` failure, S8 and S12 from `evals/proofer-phase-2.md` and `evals/proofer-new-kinds.md`, and cites this inspection's first run for S8's two other conditions | the closed row, the grader figures, the counts, the fence sentences and the rewritten sentence on the runs with no fence (executed and read, as the tables above give) | none |
+
+```iadd
+target: 692d8704 against 393d5078
+Verdict: cleared
+```
