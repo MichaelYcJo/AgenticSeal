@@ -19,9 +19,11 @@ judged (`carried_by`). The arms:
                 grew past the key's `guide` and what the reader names as
                 not read are notices (`file_lengths`); its refusals print
                 before every other arm's lines, so the gate's quote of a
-                failing chain arm holds them, and its notices after every
-                other arm's lines, so they push no other arm's refusal out
-                of that quote; no root, as a check in CI finds where the
+                failing chain arm holds them, and its notices last, on
+                stdout after every other arm's lines or, where the check
+                ends with exit 2, on stderr after the reason, so they push
+                neither out of that quote; no root, as a check in CI finds
+                where the
                 root is local, reads no key
   trailer       on every pull request, a declaration or none: each
                 `IADD-Routing` trailer of the pull request's own commits
@@ -2227,7 +2229,9 @@ def main(argv=None):
 
 def _checked(args):
     """The check over parsed ARGS, for `main`, which reads a git that did
-    not answer. Returns the exit code."""
+    not answer before the file-length arm; a git that does not answer after
+    it is read here, so its line stands before the arm's notices. Returns
+    the exit code."""
     try:
         routing = sibling.load(ROUTING)
     except (OSError, SyntaxError, ImportError) as exc:
@@ -2301,14 +2305,18 @@ def _checked(args):
     kind = "error" if strict else "notice"
     # The file-length arm, on every pull request, declared or not.
     # `agentic gate` quotes the first lines of this check's output where its
-    # chain arm fails. The arm's refusals print before any other arm's line,
-    # so that quote holds them. Its notices print after every other arm's
-    # lines, whichever return ends the run: one stands for each file the
-    # change grew past the guide, and printed first they would fill the
-    # quote and push out the refusal another arm failed on.
+    # chain arm fails, stdout's before stderr's (`broad_gate.run`). The arm's
+    # refusals print before any other arm's line, so that quote holds them.
+    # Its notices print last, whichever way the run ends: on stdout after
+    # every other arm's lines where it ends with 0 or 1, and on stderr after
+    # the reason where it ends with 2. One stands for each file the change
+    # grew past the guide, and printed before that refusal or that reason
+    # they would fill the quote and push it out. GitHub's runner reads a
+    # workflow command on either stream.
     length_problems, length_notices = file_lengths(root, fork)
     for rel, line, message in length_problems:
         print(CONSOLE.annotate(kind, rel, line, message))
+    code = 2
     try:
         for rel, line, message in carried:
             print(CONSOLE.annotate("notice", rel, line, message))
@@ -2327,7 +2335,8 @@ def _checked(args):
                 print(CONSOLE.annotate("notice", rel, line, message))
             for rel, line, message in problems:
                 print(CONSOLE.annotate(kind, rel, line, message))
-            return 1 if (problems or length_problems) and strict else 0
+            code = 1 if (problems or length_problems) and strict else 0
+            return code
 
         # A declared work item's commit can write another work item's section
         # without touching its `routing.md`, so the diff's designs are read too.
@@ -2421,10 +2430,16 @@ def _checked(args):
             print(CONSOLE.annotate("notice", rel, line, message))
         for rel, line, message in problems:
             print(CONSOLE.annotate(kind, rel, line, message))
-        return 1 if (problems or length_problems) and strict else 0
+        code = 1 if (problems or length_problems) and strict else 0
+        return code
+    except GITCMD.Failed as unanswered:
+        # `main`'s line, said here so that it stands before the notices.
+        print(f"chain-check: {unanswered.line}", file=sys.stderr)
+        return 2
     finally:
+        said = sys.stderr if code == 2 else sys.stdout
         for rel, line, message in length_notices:
-            print(CONSOLE.annotate("notice", rel, line, message))
+            print(CONSOLE.annotate("notice", rel, line, message), file=said)
 
 
 if __name__ == "__main__":

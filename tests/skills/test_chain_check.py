@@ -4580,6 +4580,30 @@ def grown_past_the_guide(root):
     return [length_line(path, said) for path in paths]
 
 
+def stop_reader(monkeypatch, name, at=1):
+    """`chain.<NAME>` answering as itself before its AT-th call, and on that
+    call printing a reason on stderr and answering None, as each of the
+    check's readers does where it cannot read; the reason."""
+    real, calls = getattr(chain, name), []
+    said = f"chain-check: {name} could not read, in this case"
+
+    def stop(*args, **kwargs):
+        calls.append(args)
+        if len(calls) < at:
+            return real(*args, **kwargs)
+        print(said, file=sys.stderr)
+        return None
+
+    monkeypatch.setattr(chain, name, stop)
+    return said
+
+
+def gate_joined(seen):
+    """What `capsys` captured, SEEN, joined as `broad_gate.run` joins a
+    check's stdout and stderr before the gate quotes it."""
+    return seen.out + ("\n" if seen.out and seen.err else "") + seen.err
+
+
 class Test_file_lengths:
     """The two cases read one branch, and differ by whether a root stands
     in it holding the key."""
@@ -5413,6 +5437,55 @@ class Test_main:
         assert lines[-len(grown) :] == grown, out
         refusal = chain.UNDECLARED_TRAILER.format(sha=named[:8], item=ROUTED)
         assert refusal in quoting.Check("chain", code, out, None).first_lines(), out
+
+    @pytest.mark.parametrize(
+        "stop",
+        ["trailers", "rule_changes", "body", "edited_rule_changes", "originals", "git"],
+    )
+    def test_names_each_grown_file_after_the_reason_the_check_stopped(
+        self, branch, ready, monkeypatch, capsys, stop
+    ):
+        """Round 2's finding 1 of #1727, which reopens round 1's: each way
+        the check ends with exit 2 after the file-length arm says why on
+        stderr, which the gate quotes after stdout. The five returns of 2
+        that follow the arm, where the trailers, a design's rule changes,
+        the body, an edited design's rule changes or the originals cannot
+        be read, and a git read that did not answer, each leave the reason
+        in the gate's quote and the notices of the files the change grew
+        past the guide as the last lines of stderr. Seen red against the
+        check as round 1's fix pass left it, which printed the notices on
+        stdout, before every reason."""
+        root, _code = branch
+        grown = grown_past_the_guide(root)
+        commit(root, "the branch grows files past the guide")
+        asked = []
+        if stop == "trailers":
+            monkeypatch.setattr(chain, "routing_trailers", lambda root, base: None)
+            reason = "chain-check: cannot read the commits after main"
+        elif stop == "body":
+
+            def unreadable(*_args, **_kwargs):
+                raise chain.Unreadable("the body would not read, in this case")
+
+            monkeypatch.setattr(chain, "body", unreadable)
+            reason = "chain-check: the body would not read, in this case"
+        elif stop == "git":
+            asked = unanswered(monkeypatch, "merge-base", "--is-ancestor")
+        else:
+            name = "originals_of" if stop == "originals" else "rule_changes_of"
+            at = 2 if stop == "edited_rule_changes" else 1
+            reason = stop_reader(monkeypatch, name, at)
+        code = chain.main(["--baseline", "main", "--root", str(root)])
+        seen = capsys.readouterr()
+        if stop == "git":
+            assert len(asked) == 1, asked
+            reason = f"chain-check: {past_the_bound(asked[0])}"
+        joined = gate_joined(seen)
+        assert code == 2, joined
+        assert seen.err.splitlines()[-len(grown) :] == grown, joined
+        assert reason in quoting.Check("chain", code, joined, None).first_lines(), (
+            joined
+        )
 
     def test_accepts_a_key_that_names_no_path_with_one_notice_and_exit_0(
         self, undeclared, capsys
