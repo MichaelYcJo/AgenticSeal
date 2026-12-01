@@ -104,9 +104,10 @@ where `routing.md` answers `Implementation` with `the session`
 file*). The preflight and the broad run are yours, and no agent takes either.
 **Run `agentic gate --preflight --base <base>`; on its exit 0, with nothing else
 running, run `agentic gate --base <base> --record <item>`**, which takes the
-one broad pass now that the rounds have settled and, on a green run, writes
-`trail/gate.md`. `skills/verify/orchestration.md` *The broad gate* says what
-the run covers and what each word beside a failing file means. Send its
+one broad pass now that the rounds have settled and, on a green run,
+appends its run block to `trail/gate.md`. `skills/verify/orchestration.md`
+*The broad gate* says what the run covers and what each word beside a
+failing file means. Send its
 output to `<scratchpad>/<work-item-id>/gate.log`, making the directory
 first, and read the whole log and the exit code
 directly. **On exit 0 commit `trail/gate.md`, then write the pull request
@@ -144,8 +145,13 @@ every `gh api -X PATCH` of the body**, so the body holds `pr.md`, its
 `skills/commit-pr-convention/SKILL.md` *Pull request bodies* says which
 language each part is in.
 
-**On the broad run's exit 1 spawn nothing.** What the word beside each
-failing file tells you, and what you do at each word, are
+**On the broad run's exit 1 spawn nothing.** Where the failure form ends
+with the line `skills/verify/scripts/broad_gate.py#LINES_UNCOMMITTED`
+gives, the run wrote a line into `trail/gate.md` for each file it read
+`failing in one run of two` and appended no run block: commit that file
+alone, in a records commit of its own, before you spawn anything or run
+the gate again, so that no later party's commit carries it. What the word
+beside each failing file tells you, and what you do at each word, are
 `skills/verify/orchestration.md` *The broad gate*'s. A failing suite that
 names no file and counts sessions that stopped part-way, at exit 0 too, had
 a pytest session at `HEAD` stop before its end: `records/` in the kept

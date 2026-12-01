@@ -87,12 +87,17 @@ take another session's entry.
   (`skills/verify/scripts/broad_gate.py#ONE_OF_TWO`): one of the two runs
   at `HEAD` failed the file and the other's record holds it passing, so no
   run the gate took pins the failure on the tree, and it goes to no base.
-  The word alone is no return to the implement and review loop. On a run
-  that passed, the gate names each such file in its report and below the
-  run block of `trail/gate.md`, the inspector reads each against the diff
+  The word alone is no return to the implement and review loop. On every
+  run that reads such a file, passing or failing, the gate names it in its
+  report, and under `--record` writes a line for it into `trail/gate.md`:
+  below the run block on a run that passed
+  (`skills/verify/scripts/broad_gate.py#once_line`), and at the end of the
+  file, naming the run, on a run that failed, which appends no run block
+  (`skills/verify/scripts/broad_gate.py#failed_line`).
+  The inspector reads each such line against the diff
   (`agents/inspector.md` *Order of work*, step 3), and the orchestrator
   names the files in its report to the person. On a run that failed,
-  *Three returns and stop* below says what follows.
+  *Three returns and stop* below says what else follows.
 - **`new?`** (`skills/verify/scripts/broad_gate.py#NOT_MEASURED`), with a
   reason, means nothing at the base measured it: no pytest
   the `Broad gate` command ran left a record, because the command started
@@ -132,7 +137,7 @@ author cannot act on and is not allowed to fix.
 **Three returns and stop.** This counts the returns the broad gate's
 reading sends to the implement and review loop, not the review chain's
 rounds. A `new` file of a failed gate run is a return and a trip, and so
-is the inspector's `withheld` over a file a passing run read `failing in
+is the inspector's `withheld` over a file a gate run read `failing in
 one run of two`, where the diff reaches that file or the code its tests
 exercise (`agents/inspector.md` *Order of work*, step 3). Before it reads
 a failed run by its words, the orchestrator opens the output of the
@@ -144,7 +149,10 @@ a failing check that names no file, and a failure the branch brought there
 is a return and a trip. Otherwise, a failed run whose files read only
 `failing in one run of two` or `failing on base too` shows no breakage the
 narrow scope missed, so it sends nothing back and counts no trip: the
-orchestrator runs the gate again with nothing else running. Where that run
+orchestrator commits what the run wrote to `trail/gate.md`, as
+`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
+preflight to the open pull request* states, and runs the gate again with
+nothing else running. Where that run
 fails the same way, the suite does not hold on this machine under the
 repository's own command, which is the person's under rule 1 of
 `templates/setup/config.md` *The criterion for choosing a value*, and the

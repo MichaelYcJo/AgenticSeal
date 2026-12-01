@@ -281,7 +281,8 @@ def test_the_measurement_its_cost_and_its_limits_are_told_where_the_row_is_writt
         "`FAILED`",
         # The recorder's last line of a session, which the gate reads.
         "`end`",
-        # The record the gate does not write where the suite fails.
+        # The record the gate appends no run block to where the suite fails,
+        # and the lines of a failed run's files of one run of two to.
         "`trail/gate.md`",
     ):
         assert spelling in text, f"rule 3 does not carry: {spelling}"
@@ -354,6 +355,51 @@ def test_an_inspectors_withheld_over_a_file_of_one_run_of_two_is_a_trip():
     assert "`withheld`" in paragraph, (
         "*Three returns and stop* does not count the inspector's `withheld` "
         "over a file of one run of two"
+    )
+
+
+def test_a_failed_runs_files_of_one_run_of_two_are_recorded_and_committed():
+    """*Scope* items 3 and 7, and D10, of #1716. A run that fails writes a
+    line for each file it read `failing in one run of two` into
+    `trail/gate.md`, and the orchestrator commits that change before it
+    spawns anything or runs the gate again, so the inspector reads the
+    file whichever run comes next. The bullet of the word names the
+    function that writes a failed run's line; *Three returns and stop*
+    sends the orchestrator to the section that holds the commit; and that
+    section names the failure form's line that says the file is not
+    committed. How each says it is the proofer's to read."""
+    text = " ".join(
+        read_document(os.path.join("skills", "verify", "orchestration.md")).split()
+    )
+    start = text.index("**`failing in one run of two`**")
+    bullet = text[start : text.index("- **`new?`**", start)]
+    # The function that writes a failed run's line, beside the one that
+    # writes a passing run's.
+    assert "`skills/verify/scripts/broad_gate.py#failed_line`" in bullet, (
+        "the bullet of `failing in one run of two` does not say that a failed "
+        "run records the file in `trail/gate.md`"
+    )
+    start = text.index("**Three returns and stop.**")
+    paragraph = text[start : text.index("**Nothing edits between", start)]
+    # The section that holds the orchestrator's commit of `trail/gate.md`.
+    assert (
+        "`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the "
+        "preflight to the open pull request*"
+    ) in paragraph, (
+        "*Three returns and stop* runs the gate again without sending the "
+        "orchestrator to commit what the failed run wrote to `trail/gate.md`"
+    )
+    to_pr = " ".join(
+        read_document(
+            os.path.join("skills", "code-review", "gate-to-pull-request.md")
+        ).split()
+    )
+    start = to_pr.index("**On the broad run's exit 1 spawn nothing.**")
+    exit_1 = to_pr[start : to_pr.index("**Pass the base as a plain branch", start)]
+    # The failure form's last line where the failed run wrote the file.
+    assert "`skills/verify/scripts/broad_gate.py#LINES_UNCOMMITTED`" in exit_1, (
+        "the orchestrator's step at the broad run's exit 1 does not commit "
+        "what the failed run wrote to `trail/gate.md`"
     )
 
 
@@ -494,11 +540,13 @@ def test_the_inspector_names_the_one_write_its_definition_is_allowed():
 
 
 def test_the_inspector_reads_each_file_of_one_run_of_two_against_the_diff():
-    """*Scope* item 5 and S11 of #1716. Below the newest run block of
-    `trail/gate.md` the gate writes one line for each file the run's first
-    run at `HEAD` failed and its second passed. The inspector's order of
-    work reads each against the diff and withholds where the diff reaches
-    the file or what its tests exercise. Whether it reads the diff rightly
+    """*Scope* item 5 and S11 of #1716. Below the run block of a run that
+    passed on its second run at `HEAD`, the gate writes into `trail/gate.md`
+    one line for each file the first run failed, and at the end of the file
+    a run that failed writes one for each file it read `failing in one run
+    of two`. The inspector's order of work reads each line, wherever it
+    stands, against the diff and withholds where the diff reaches the file
+    or what its tests exercise. Whether it reads the diff rightly
     is the eval's and the run on the real path's; how the step words it is
     the proofer's to read."""
     text = inspector_text()
@@ -515,6 +563,13 @@ def test_the_inspector_reads_each_file_of_one_run_of_two_against_the_diff():
     assert "`skills/verify/scripts/broad_gate.py#once_line`" in order, (
         "the inspector's order of work does not say where the line it reads "
         "is written, so a path written as a JSON string reads as no line"
+    )
+    # *Scope* items 5 and 7 and S14: the function that writes a failed run's
+    # line, which stands at the end of the file and below no run block.
+    assert "`skills/verify/scripts/broad_gate.py#failed_line`" in order, (
+        "the inspector's order of work does not read the lines a failed run "
+        "wrote, so a file a failed run read `failing in one run of two` "
+        "reaches no read of the diff"
     )
 
 
