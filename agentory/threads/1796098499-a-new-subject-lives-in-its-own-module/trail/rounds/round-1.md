@@ -47,6 +47,11 @@ The fix keeps the refusals first, which `test_refuses_it_under_inspecting_on_the
 
 The module docstring at `chain_check.py:20-22` changes with it, to: "its refusals print before every other arm's line, so the gate's quote of a failing chain arm holds them, and its notices after every other arm's lines". A case owed in `tests/skills/test_chain_check.py` `Test_main`: a branch that grows more counted files past the guide than `QUOTED` and fails another arm under `--inspecting`. The case asserts that the other arm's refusal stands before the first notice of a grown file.
 
+```iadd
+verdict: fixed 6cad9ee3
+answer: The arm's refusals still print first, and its notices now print in a `finally` after every other arm's lines, whichever return ends `_checked`; the comment and the module docstring state both, as the paste-ready fix has them. The fix wraps the existing body in a `try` and adds no unit, and it replaces no mechanism, since what each arm decides and the exit code stay as they were. The class is each way `_checked` ends after the arm, read from its code at `6cad9ee3`: the return where nothing is declared, the four `return 2` paths, and the last return. The `finally` covers each, and a case holds each of the two that can exit 1: `test_names_each_grown_file_after_the_refusal_of_another_arm` fails the records arm under `--inspecting` with a work item declared, and `test_names_each_grown_file_after_a_trailer_refusal` fails a trailer with nothing declared. Each grows one file more past the guide than `broad_gate.QUOTED`, and asserts that the notices are the check's last lines and that the refusal stands in `broad_gate.Check.first_lines()`. Both were seen red against the check at `be667e29`, at the last-lines assertion (executed). `agentic mutate` on two breaks, the notices printed before the `try` again and the `finally` iterating nothing, read `red` in both cases, the first at the quote assertion and the second at the last-lines assertion (executed). On the real path, `agentic gate --preflight --base origin/main` in a scratch repository whose branch grew eleven files past the guide and carried a trailer naming no declared work item exited 1, and the trailer's refusal was the fifth line it quoted of the chain arm, before every notice of a grown file (executed). The other arms print their own notices before their refusals at both exits, as they did before this work, so enough of those notices can still push a refusal out of the quote; that order is outside this finding's class, and the hand-back names it for a follow-up.
+```
+
 ### 2. In CI, a counted file's path is printed into a workflow command unescaped
 
 ```iadd
@@ -89,6 +94,12 @@ def annotate(kind, path, line, message):
 ```
 
 A case owed in `tests/lib/test_console.py`, under `GITHUB_ACTIONS`: a path holding `,`, `:` and a line feed comes back as one line, with each of the three escaped in `file=`.
+
+```iadd
+verdict: fixed e5924a35
+location: `lib/console.py`, `tests/lib/test_console.py`
+answer: In CI `annotate` now escapes `%`, CR and LF in the message, and those three with `:` and `,` in the `file=` value, `%` first, as the paste-ready fix has it. The escapes stand in `annotate`'s body and not in a helper `_escaped`, since a new module-level name is a unit the frame does not hold (`skills/implement/fix-pass.md` *A fix that needs a unit the frame does not name waits for the fold*). The fix adds to the way that stands and replaces no mechanism. The class is every caller of `annotate`, listed by `git grep -n "annotate(" -- '*.py' ':!tests'`: at `e5924a35`, the eight calls in `skills/code-review/scripts/chain_check.py` and the one in `skills/verify/scripts/unverified_check.py`, which the fix in `annotate` reaches; the `annotate` of `evals/scripts/noninferiority.py` is another function. `test_accepts_a_path_and_a_message_escaped_as_the_runner_reads_them` holds the five escapes of the path, the three of the message, the `:` and `,` the message keeps, and the plain line outside CI. It was seen red against `annotate` at `be667e29`, which printed both raw (executed). `agentic mutate` read `red` on each of eight breaks: each of `%`, CR and LF taken out, `%` moved last, each of `:` and `,` taken out of the property, the message left unescaped, and `:` and `,` escaped in the message (executed). One break survived that case: `git_path(path)` replaced by `path`, which no input tells apart where `os.sep` is `/`. `test_accepts_a_windows_path_as_git_spells_it_before_it_is_escaped`, committed at `cfb3bda7`, monkeypatches `os.sep` and read `red` on it (executed). On the real path, the check run with `GITHUB_ACTIONS` set and a ready payload in a scratch repository refused `src/a,b:c.py` as `::error file=src/a%2Cb%3Ac.py,line=0::...` (executed); how GitHub's runner renders that line is a new row of `gaps.md` `## Not verified`, for a person at the run of Q1. Writers of workflow commands that do not go through `annotate`, in `.github/scripts/` and `.github/workflows/hygiene.yml`, are a sample found by `git grep -n '"::\|f"::\|::error\|::notice\|::warning'`; they stand outside this finding's class, and the hand-back names them for a follow-up.
+```
 
 ### 3. Three `to` texts of `## Rule changes` repeat `templates/setup/config.md` *File length*, which the template keeps after the settle
 
@@ -148,6 +159,12 @@ Overlap with the release: the work item of #1704, #1723 and #1725 quotes, as its
 
 After the fold, the run of the check this finding's evidence names prints none of the three notices.
 
+```iadd
+verdict: fixed be667e29
+location: `agentory/threads/1796098499-a-new-subject-lives-in-its-own-module/frame/design.md`
+answer: The framer's fold at `be667e29` has the four `to` texts the finding names cite `templates/setup/config.md` *File length* where they restated it, in the words of the paste-ready text, and leaves word for word the two spans the light-route work item quotes as its `from` (read: the `frame/design.md` hunks of `agentic range` from `7b08c1e6`). The fix pass edited no frame file. The finding's evidence command, `python3 skills/code-review/scripts/chain_check.py --baseline c81160aa --root <the branch worktree> --worktree`, run again after the pass's last fix commit, exited 0 and printed no notice that a `to` repeats a passage of the template (executed).
+```
+
 ### 4. The pull request body defers the platforms to the build, and no record the body carries names one
 
 ```iadd
@@ -167,6 +184,11 @@ gaps.md, a row of `## Not verified`:
   | the cases of `lib/file_length.py`, of the check's file-length arm and of the gate's lines, on Linux and Windows. The three phases ran them on macOS alone | the orchestrator, reading CI's runs on the pull request |
 
 pr.md:8: the quote is taken again from `frame/plan.md:83` as rewritten, since `agentic pr-body` refuses a quote its record no longer holds.
+```
+
+```iadd
+verdict: fixed f1cdce2d
+answer: `f1cdce2d` adds the row of `gaps.md` `## Not verified` that the sentence of `frame/plan.md` *Operational impact*, as the framer's fold rewrote it at `be667e29`, points at. The row says the cases of the reading, of the arm, of the gate's lines and of `annotate` ran on macOS alone in this fix pass, as `uname -srm` printed `Darwin 25.5.0 arm64` and the test runner's interpreter printed `macOS-26.5-arm64-arm-64bit-Mach-O 3.13.9`, and it gives Linux and Windows to the orchestrator, reading the `tests` workflow's legs on the pull request. The phase records name no platform, so the row states this pass's runs and not theirs. `pr.md` at HEAD already quotes the rewritten sentence, from `be667e29` (read), and the fix pass did not edit it. The finding's evidence command, `grep -rn -i "macos\|linux\|windows\|darwin\|platform" agentory/threads/1796098499-a-new-subject-lives-in-its-own-module`, run again after the pass's last fix commit, prints the new row at `gaps.md:10`, the rewritten sentence at `frame/plan.md:83` and its quote at `pr.md:9`; it also prints Q1 and its quote, which name GitHub Actions, the judgment row of this finding, and this record (executed). The fix pass's narrow set, `bin/test` on `tests/text`, `tests/behaviour`, `tests/test_workflows.py`, `tests/lib/test_file_length.py` and each test file under `tests/` that `git grep -l -e console -e chain_check` names, passed at `cfb3bda7` with 2954 passed and 12 skipped (executed); the full suite is the orchestrator's broad run. `changelog.md` is unchanged: neither fix changes a sentence it states, and its "at its own path" holds in CI now for a path holding a `,`.
 ```
 
 ## Confirmations
