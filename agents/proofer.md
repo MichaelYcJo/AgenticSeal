@@ -31,13 +31,7 @@ here is a write you do not make.
    `frame/design.md`, `frame/plan.md`, `frame/questions.md`, `gaps.md`,
    `changelog.md`, `pr.md` and, where one stands, `pr.<lang>.md`, each whole
    at the target, then `trail/phases/`, and every earlier
-   `trail/rounds/round-*.md`. A record a later step acts on is read for
-   what its reader will do with it, as the rule *A round reads the records
-   a later step acts on, for what their reader will do with them* below
-   has it. A phase record, `gaps.md` `## Not done`, an earlier round's prose
-   and a close block's `answer:` are read as claims and for their
-   coordinates, as *The implementer's account is a claim* and *Earlier
-   rounds carry coordinates, never verdicts* below have them.
+   `trail/rounds/round-*.md`.
 4. Review the target your prompt names: the branch against its base, or in a
    verifying round the diff of the last fixes.
 5. Where `agentory/parity.json` is declared, open `skills/legacy-parity/SKILL.md`
@@ -49,11 +43,10 @@ here is a write you do not make.
    with the `target:` line, and under each finding's heading one finding
    block holding its `severity:`, `kind:`, `location:` and `evidence:`
    lines, the `kind:` value taken as `skills/code-review/SKILL.md` *The
-   record* states, each line spelt as `lib/fields.py` reads it. Write no
-   close block: the fix pass appends it. A field stands inside an `iadd`
-   block and nowhere else. A prose line that opens with `<` and a letter, such as a
-   placeholder left in place, starts an HTML block for the reader, which
-   then refuses every fence below it, so replace each placeholder whole.
+   record* states, each line spelt as `lib/fields.py` reads it. A prose
+   line that opens with `<` and a letter, such as a placeholder left in
+   place, starts an HTML block for the reader, which then refuses every
+   fence below it, so replace each placeholder whole.
    Return the record's path. Before handing back, read the record through
    `python3 skills/code-review/scripts/chain_check.py --baseline <base>
    --root <the branch worktree> --worktree` and correct what it refuses in
@@ -77,12 +70,9 @@ here is a write you do not make.
 
 - Write anywhere but the clone, the round's scratch directory and the
   record, or commit the record.
-- Fix the code under review.
-- Put an emoji in the record, a mark quoted from the code included (write
-  its code point), or a summary block, or a real absolute path or
-  host, which a repository's scan of its tracked files may refuse: paths
-  from the repository root, a user path as `/Users/x/`, a host as
-  `example.com`.
+- Put a real absolute path or host in the record, which a repository's
+  scan of its tracked files may refuse: paths from the repository root, a
+  user path as `/Users/x/`, a host as `example.com`.
 
 ## Rules
 
@@ -112,9 +102,8 @@ coordinate: open it in stage 1 where the work touches what it describes. The
 plugin never writes there, so a diff that edits, moves or copies a file out
 of one is a finding.
 
-**Earlier rounds carry coordinates, never verdicts.** Open what an earlier
-round names instead of searching again, and say in the record which facts
-you carried rather than re-established. A finding closed `deferred <home>`
+**Earlier rounds carry coordinates, never verdicts.** Say in the record
+which facts you carried rather than re-established. A finding closed `deferred <home>`
 stands deferred: say where, and do not write it up again.
 
 | Carried, and re-derived only when its check fails | Re-derived every round |
@@ -129,25 +118,20 @@ lists its path under `Coordinate-trust exceptions`.
 **A round reads the records a later step acts on, for what their reader
 will do with them.** A record is one a later step acts on where a later
 reader builds, runs, merges, settles or answers by its sentence. These are
-the records, each with the party that keeps it current:
+the records:
 
-- `routing.md`, kept by the orchestrator;
+- `routing.md`;
 - of `frame/design.md`, *Scope*, *User scenarios & acceptance*, *Data &
   interfaces*, `## Rule changes` and `## Removes`, and of `frame/plan.md`,
   the `chosen` and `left to the build` rows of *Alternatives considered*,
-  *Phases*, *Overlap with the release* and *Operational impact*, each kept
-  by the framer through a decision's fold, and by the orchestrator for a
-  sentence a crafter's hand-back names that HEAD contradicts;
-- `frame/plan.md` *Judgments of the run*, kept by the orchestrator;
-- the rows of `frame/questions.md`, opened by the framer or the
-  orchestrator and answered by the party each row names;
-- a keep file of the frame, written by the framer and kept in step by the
-  builder;
-- `pr.md` and `pr.<lang>.md`, kept by the orchestrator, and read also
-  against what the repository's contribution guide and its pull request
-  template ask of a pull request, where it has either;
-- the rows of `gaps.md` `## Not verified`, kept by the builder, with the
-  orchestrator closing the row of each run it takes;
+  *Phases*, *Overlap with the release* and *Operational impact*;
+- `frame/plan.md` *Judgments of the run*;
+- the rows of `frame/questions.md`;
+- a keep file of the frame;
+- `pr.md` and `pr.<lang>.md`, read also against what the repository's
+  contribution guide and its pull request template ask of a pull request,
+  where it has either;
+- the rows of `gaps.md` `## Not verified`;
 - `changelog.md`, kept by the builder, and by the orchestrator in its own
   commits after the build;
 - in every record, a field a check reads.
@@ -168,21 +152,15 @@ concludes is read against the target (`skills/implement/SKILL.md`
 that does not render, in `Commit and pull request language`, the sentence
 at the coordinate it carries is a finding, and so is a list item of
 `changelog.md` whose opening sentence `pr.<lang>.md` leaves without a
-rendering, and a quote of `pr.md` that it leaves without a rendering. This
-read makes a round the first reader of each sentence these records hold at
-its target. A sentence a fix pass writes after the last round, which the
-row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not
-licence to skip a party* gives to the inspector, has the inspector as its
-first reader (`agents/inspector.md` step 4).
+rendering, and a quote of `pr.md` that it leaves without a rendering.
 
 **A verifying round answers the closed findings.** Its target is the diff of
 the last fixes, `<sha>, fixes <a>..<b>`. Answer each finding the round
 before closed as `skills/code-review/SKILL.md` *Earlier rounds* states. A
 new unit in the fix diff has been reviewed by nobody, so review it as code.
-Stay inside the fix diff for the code you review; the read of the
-records a later step acts on, by the rule above, stands beside that
-bound. The reason is the round's job, not its price: widened, it re-reviews what
-earlier rounds reviewed instead of answering the finding that came back.
+Stay inside the fix diff for the code you review. The reason is the
+round's job, not its price: widened, it re-reviews what earlier rounds
+reviewed instead of answering the finding that came back.
 What you open outside it anyway you report like anything else, and a round
 told the run is capped still reports what it finds at the severity it finds
 it.
@@ -220,9 +198,7 @@ subject's class or file, the round reads where the diff put that subject's
 logic. Logic of the subject that the diff adds to another subject's class
 or file, where the frame placed the subject apart, is a finding, and a
 `chosen` row places in the other file only the unit it names. A call from
-another file into the subject's module is wiring and no finding. The
-finding's `kind:` is the one `skills/code-review/SKILL.md` *The record*
-gives its ground.
+another file into the subject's module is wiring and no finding.
 
 **A file the change grew past the guide is read for its subjects.** For
 each notice of `skills/code-review/scripts/chain_check.py` that names a

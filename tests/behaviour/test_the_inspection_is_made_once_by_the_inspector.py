@@ -591,17 +591,29 @@ def test_the_inspector_cites_contract_rule_2():
 
 def test_the_inspector_carries_the_labels_its_claims_are_written_under():
     """Q5 again, from the other side: dropping `verify` from the spawn is only
-    correct if the conditions arrive some other way. The definition carries
-    the labels a result is written under; how it words the conditions is the
+    correct if the conditions arrive some other way. They arrive through
+    `agent-contract`, which the inspector preloads (the case above), whose
+    rule 4 states the labels a result is written under, and the definition
+    sends its report to that rule. Since #1748 the definition no longer
+    states `unverified` a second time. How it words the conditions is the
     proofer's to read."""
     text = " ".join(inspector_text().split())
+    # The contract rule number 4, which the inspector resolves for the labels
+    # its report's claims are written under.
+    assert "rule 4" in text, (
+        "the inspector's definition does not send its claims to contract rule 4"
+    )
+    contract = os.path.join(ROOT, "skills", "agent-contract", "SKILL.md")
+    with open(contract, encoding="utf-8") as handle:
+        rule = handle.read().split("\n## 4 ", 1)[1].split("\n## ", 1)[0]
+    rule = " ".join(rule.split())
     for condition in (
         # The two labels a claim of the inspector's hand-back is written under,
         # which the orchestrator reads.
         "`executed`",
         "`unverified`",
     ):
-        assert condition in text, (
-            f"the inspector's definition does not carry `{condition}`, and "
-            "`verify` is not in its `skills:` list to carry it instead"
+        assert condition in rule, (
+            f"contract rule 4 does not carry `{condition}`, and `verify` is "
+            "not in the inspector's `skills:` list to carry it instead"
         )

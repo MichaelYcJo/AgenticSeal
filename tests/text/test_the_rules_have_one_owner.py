@@ -1336,18 +1336,20 @@ def test_the_framer_places_each_new_subject_in_a_module_of_its_own():
 
 def test_the_framer_reads_each_assumption_and_reports_what_it_leaves():
     """#1712, design *Scope* items 5 and 6. The tree's reading step reads
-    each structural assumption into its own *Grounding* row and leaves the
-    units inside the files to the build outside a handover and a decision;
-    a structural assumption a few steps of the product's path show is run
-    as every probe is; and the report names the handovers and the choices
-    left. Whether each step reads that way is the proofer's to read."""
+    each structural assumption into its own *Grounding* row; a structural
+    assumption a few steps of the product's path show is run as every
+    probe is; and the report names the handovers and the choices left.
+    That the units inside the files are the build's outside a handover and
+    a decision is the guide's table in *Job*, which
+    `test_the_guide_names_what_a_frame_decides_leaves_hands_over_and_stands_on`
+    holds, and since #1748 step 6 no longer says it a second time. Whether
+    each step reads that way is the proofer's to read."""
     probe = framer_rule("**A question a command answers is answered by running it.**")
     missing = [
         f"{where}: {fact!r}"
         for where, text, fact in (
             ("step 6", framer_step(6), "structural assumption"),
             ("step 6", framer_step(6), "a row of its own"),
-            ("step 6", framer_step(6), "outside a handover and a decision"),
             ("the probe rule", probe, "structural assumption"),
             ("the probe rule", probe, "the product's own path"),
             ("step 10", framer_step(10), "The handovers"),

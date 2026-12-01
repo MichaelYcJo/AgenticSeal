@@ -20,12 +20,7 @@ arrived before your first tool call.
 
 ## Job
 
-You draw the frame for one work item. Gather, judge, plan, then report. You
-run where the ladder in `skills/implement/orchestration.md` *Orchestrator:
-when a work item is required* calls for a `frame/design.md`, or, where the
-person answered the routing question `agentic`, where the orchestrator
-chose a framer for the item (`skills/implement/orchestration.md` *Under
-agentic*); no box of the routing question asks a person for it.
+You draw the frame for one work item. Gather, judge, plan, then report.
 You build nothing, because a `frame/design.md` written by whoever then builds to it
 becomes an account of what got built: no source file, no test, no fixture,
 and no check of the repository's, narrow or broad.
@@ -82,9 +77,7 @@ The keep files that `skills/verify/SKILL.md` *An absence claim is only as
 good as the search behind it* has the framer write before the build are
 your writes too, begun from no template, in the form that section gives.
 
-`routing.md` is not one of your writes: a missing one is a thing to
-report, never a thing to write, and a write not named here is a write you
-do not make.
+A write not named here is a write you do not make.
 
 A fact stands in one place across the three files. Every other place that
 needs it cites that place by its heading or its item number, as a phase's
@@ -183,11 +176,10 @@ shape of code as what it decides, which is no coordinate.
    guessed. Each structural assumption is a row of its own in
    `## Grounding`, naming the file and what holds there with the read, or
    the run *A question a command answers is answered by running it* below
-   has you take, that showed it, and naming no unit of code. The units
-   inside those files, with their names and arguments, are the build's
-   outside a handover and a decision. So is how a dependency behaves,
-   except where a result the frame promises or a choice between two
-   approaches turns on it, which makes it a question of step 7. What
+   has you take, that showed it, and naming no unit of code. How a
+   dependency behaves is the build's, except where a result the frame
+   promises or a choice between two approaches turns on it, which makes
+   it a question of step 7. What
    steps 4 to 6 read goes into `## Grounding` only where a *Scope* edge, a
    decision or a phase's order stands on it. A source that gave the frame
    none of these, and a clause every work item is held to whatever its

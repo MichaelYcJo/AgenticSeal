@@ -583,12 +583,13 @@ def test_the_proofer_reads_where_the_diff_put_each_subject_the_frame_placed():
     subject in a module of its own and each `chosen` row that places a unit
     in another subject's class or file, the round reads where the diff put
     the subject's logic. Logic added to another subject's file where the
-    frame placed it apart is a finding, a call into the subject's module is
-    wiring and no finding, and the finding's `kind:` is the one the review
-    skill's *The record* gives its ground. Seen red against the definition
-    before the rule was written, and by `agentic mutate` with each fact
-    below broken in turn. Whether a diff's unit is logic or wiring is the
-    proofer's to judge."""
+    frame placed it apart is a finding, and a call into the subject's module
+    is wiring and no finding. Seen red against the definition before the
+    rule was written, and by `agentic mutate` with each fact below broken
+    in turn. The finding's `kind:` is the one the review skill's *The
+    record* gives every finding by its ground, and since #1748 the rule no
+    longer says so a second time, so the case holds the bullet there.
+    Whether a diff's unit is logic or wiring is the proofer's to judge."""
     rule = led(PROOFER, PLACEMENT_LEAD)
     for fact in (
         # The two places of the frame a placement stands in, which the
@@ -600,10 +601,17 @@ def test_the_proofer_reads_where_the_diff_put_each_subject_the_frame_placed():
         "where the diff put that subject's logic",
         "is a finding",
         "is wiring and no finding",
-        # The section that gives the finding's `kind:` by its ground.
-        f"`{REVIEW}` *The record*",
     ):
         assert fact in rule, f"{PROOFER} *{PLACEMENT_LEAD}* lost {fact!r}"
+    record = " ".join(section(read(REVIEW), "## The record").split())
+    for fact in (
+        # The bullet that gives every finding its `kind:`, and the value a
+        # finding takes where its ground is a `chosen` row that placed a
+        # unit in another subject's file.
+        "`kind:` names which of the round's reads found the defect",
+        "`decision changed`, where it is a `chosen` row",
+    ):
+        assert fact in record, f"{REVIEW} *The record* lost {fact!r}"
 
 
 def test_the_proofer_judges_each_file_grown_past_the_guide():
