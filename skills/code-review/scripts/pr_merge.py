@@ -80,6 +80,14 @@ Why each read is there:
   against `origin/<base>`, the base the orchestrator's procedure fetches
   before its wait, so a merge of the base that brought only the base's
   commits leaves the inspection standing, as it does at the pull request.
+  A merge after the inspection whose resolution changed a path other than
+  the closing records, or that `lib/merge_resolution.py` cannot read, has
+  lapsed it, as the arm reads each such merge, and the command refuses
+  with the arm's line naming the merge and merges nothing. That reading is
+  this machine's git's: a path a merge driver or a `merge.*` setting of
+  this machine resolved reads here as no change, while the pull request's
+  check, whose runner's git holds neither, names it and fails, so the
+  refusal for that merge comes from read 7, the checks.
   A base git cannot resolve is exit 2: against it
   `chain_check.py#follows` lists no commit after the inspection, and would
   clear an inspection a later commit lapsed. A stale one refuses more,

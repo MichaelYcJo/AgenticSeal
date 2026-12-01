@@ -42,6 +42,9 @@ chain = script("skills", "code-review", "scripts", "chain_check.py")
 fields = load_lib_module("fields.py", "agentic_fields_owner")
 gate = script("skills", "verify", "scripts", "broad_gate.py")
 wait = script("skills", "code-review", "scripts", "pr_wait.py")
+# The reading of a merge's resolution, whose command the owner section gives
+# the orchestrator.
+resolution = load_lib_module("merge_resolution.py", "agentic_merge_resolution_owner")
 LINE_KEYWORDS = tuple(
     f"`{keyword}`" for keyword in (fields.CONFIRMS, fields.REGRESSION, fields.REOPENS)
 )
@@ -797,9 +800,10 @@ def test_the_orchestrator_reads_mergeable_and_integrates_a_conflict_by_a_merge()
     read, before a push as well as after it, because a commit pushed to the
     branch of a merged pull request reaches no pull request, and the wait
     reads every workflow's checks rather than one workflow's run. A conflict
-    is integrated by a merge, never a rebase, and the chain check reads no
-    merge commit, so a resolution outside the records gets a verifying
-    round. #1222 adds a poll before the wait, because the wait run before a
+    is integrated by a merge, never a rebase, and the chain check's records
+    arm and broad gate arm read no merge commit, so a resolution outside the
+    records gets a verifying round. #1222 adds a poll before the wait,
+    because the wait run before a
     check has reported exits 1 without waiting, and counts the checks of
     `pull_request` runs alone. #1494 replaces the read, the poll and the wait
     with `agentic pr-wait`, which reads `gh`'s JSON and answers with an exit
@@ -820,7 +824,10 @@ def test_the_orchestrator_reads_mergeable_and_integrates_a_conflict_by_a_merge()
     read that shows the job standing in for the broad run passed rather
     than skipped, and the exit 0 row's citation of the section that gives
     that stand-in's conditions, and the case holds the command and the
-    citation."""
+    citation. #1709 has the inspection arm read the same command for each
+    merge after the inspection's commit, through `lib/merge_resolution.py`,
+    so the case reads the command from that module and holds the arm's
+    citation in the section."""
     text = flat(*ORCH)
     owner = text[
         text.index(
@@ -863,8 +870,11 @@ def test_the_orchestrator_reads_mergeable_and_integrates_a_conflict_by_a_merge()
         "`--no-merges`",
         # The command the orchestrator reads a merge's resolution with: each
         # path where the merge commit differs from git's own merge of its
-        # parents.
-        "`git show --remerge-diff --ignore-submodules=none --format= --name-only <merge>`",
+        # parents, as the inspection arm's reading runs it.
+        "`git " + " ".join(resolution.COMMAND) + " <merge>`",
+        # The arm that reads the same command for each merge after the
+        # inspection's commit.
+        "`skills/code-review/scripts/chain_check.py#inspection`",
         # The read that shows each job standing in for the broad run passed
         # and was not skipped, since the wait's exit 0 counts a skipped check.
         "`gh pr checks <N>`",

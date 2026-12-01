@@ -261,6 +261,26 @@ class Test_main:
         git(repo, "merge", "-q", "--no-edit", "base")
         assert run(asked(repo, question("Which scope?"))) == ""
 
+    def test_refuses_where_a_merge_resolved_by_hand_follows_the_verdict(self, tmp_path):
+        """#1709, S7. After the verdict, the base changes `f.txt`, which the
+        branch changed too, and the branch merges it with the conflict
+        resolved by hand. `cleared_at_head` reads that merge as the
+        inspection arm does, so the inspection has lapsed, the run goes on,
+        and the call is refused, naming the work item. Seen red against the
+        hook as #1672 left it, where the call went through."""
+        repo = declared(tmp_path / "repo")
+        (repo / "f.txt").write_text("the branch's\n", encoding="utf-8")
+        fork = inspected(repo)
+        git(repo, "switch", "-q", "-c", "base", fork)
+        (repo / "f.txt").write_text("the base's\n", encoding="utf-8")
+        git(repo, "commit", "-qam", "the base moves")
+        git(repo, "switch", "-q", BRANCH)
+        assert git(repo, "merge", "-q", "base", check=False).returncode == 1
+        (repo / "f.txt").write_text("resolved by hand\n", encoding="utf-8")
+        git(repo, "commit", "-qam", "merge the base, resolved by hand")
+        reason = refused(run(asked(repo, question("Which scope?"))))
+        assert ITEM + " on branch " + BRANCH in reason, reason
+
     def test_refuses_where_the_newest_verdict_is_withheld(self, tmp_path):
         """S4 of #1672. The newest verdict block reads `withheld` after one
         that read `cleared`, so the run goes on and the call is refused."""

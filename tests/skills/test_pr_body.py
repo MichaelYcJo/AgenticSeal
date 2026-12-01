@@ -1114,6 +1114,57 @@ class Test_inspection_mark:
         manifest = manifest_of(tmp_path, MANIFEST)
         assert PR.inspection_mark(str(item), str(repo), manifest) == (None, None)
 
+    @pytest.mark.parametrize("how", ["by hand", "three parents", "refused"])
+    def test_refuses_an_inspection_a_merge_lapsed(
+        self, repo, tmp_path, monkeypatch, how
+    ):
+        """#1709, S7: after the cleared inspection the branch merges the base
+        with a conflict resolved by hand, merges two branches of it at once,
+        or merges it cleanly where git refuses the reading's command, as a
+        git older than 2.36 refuses `--remerge-diff`. The mark reads the
+        inspection as the inspection arm does, through
+        `chain_check.py#follows_inspection`, so the work item is not cleared:
+        no mark, and nothing said. Seen red with the merges left unread."""
+        fork = git_in(repo, "rev-parse", "HEAD")
+        branch = git_in(repo, "branch", "--show-current")
+        write(repo, "CLAUDE.md", "the branch's line\n")
+        item = cleared_item(repo, base=fork)
+        sides = ["the-base"] if how != "three parents" else ["one", "two"]
+        for side in sides:
+            git_in(repo, "checkout", "-q", "-b", side, fork)
+            name = "CLAUDE.md" if how == "by hand" else f"{side}.txt"
+            write(repo, name, f"a line {side} gained\n")
+            git_in(repo, "add", "-A")
+            git_in(repo, "commit", "-qm", f"{side} moves")
+        if how == "three parents":
+            # The base holds both sides, so neither side's own commit reads
+            # as following the inspection, and the merge alone is read.
+            git_in(repo, "checkout", "-q", "-b", "the-base", fork)
+            git_in(repo, "merge", "-q", "--no-edit", *sides)
+        git_in(repo, "checkout", "-q", branch)
+        if how == "by hand":
+            merging = subprocess.run(
+                ["git", "-C", str(repo), "merge", "-q", "the-base"],
+                capture_output=True,
+            )
+            assert merging.returncode == 1, merging
+            write(repo, "CLAUDE.md", "resolved by hand\n")
+            git_in(repo, "add", "-A")
+            git_in(repo, "commit", "-qm", "merge the base, resolved by hand")
+        else:
+            git_in(repo, "merge", "-q", "--no-edit", *sides)
+        if how == "refused":
+            reader = PR.CHAIN.sibling.load(PR.CHAIN.MERGE_RESOLUTION_READER)
+            command = tuple(
+                "--no-such-option" if word == "--remerge-diff" else word
+                for word in reader.COMMAND
+            )
+            monkeypatch.setattr(reader, "COMMAND", command)
+        manifest = manifest_of(tmp_path, MANIFEST)
+        mark = PR.inspection_mark(str(item), str(repo), manifest, "the-base")
+        assert mark == (None, None)
+        assert PR.cleared_at_head(str(item), str(repo), "the-base") == (False, None)
+
     def test_refuses_an_inspection_whose_base_does_not_resolve(self, repo, tmp_path):
         """S3's class: `follows` lists the later commits against the base,
         and a base this repository cannot resolve lists none, so a lapsed

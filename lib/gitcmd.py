@@ -69,14 +69,19 @@ argument, as `--literal-pathspecs` or `--git-dir=<path>`.
 **`OLDEST` is the oldest git the scripts under `lib/`, `skills/` and
 `hooks/` are written for.** A person's machine runs them on the git it
 has. `OLDEST` is the version git's release notes give for the newest
-option those scripts pass: `rev-parse` learned `--end-of-options` in 2.30
-(`Documentation/RelNotes/2.30.0.txt`), and
+option those scripts pass and need git to read: `rev-parse` learned
+`--end-of-options` in 2.30 (`Documentation/RelNotes/2.30.0.txt`), and
 `skills/implement/scripts/range_read.py#_commit` passes it. The script
 whose command set that version asks `older` before its first command, so
 a person on an older git reads the cause, and not git's own refusal of
 the option mid-run. A change that adds a command only a newer git reads
 raises `OLDEST` in the same commit, names the option here, and moves the
-ask to its script. `older` reads the one line `git version` prints, and a
+ask to its script, unless the script reads git's refusal of the option as
+an answer that refuses. `lib/merge_resolution.py` passes `--remerge-diff`,
+which git learned in 2.36 (`Documentation/RelNotes/2.36.0.txt`), and reads
+a git that refuses it as one that cannot read the merge, which the
+inspection's readers refuse, so `OLDEST` does not move for it. `older`
+reads the one line `git version` prints, and a
 line in another shape refuses nothing. The floor is not stated of
 `.github/scripts/` and `evals/scripts/`, which run on GitHub's runners or
 at the owner's machine.
