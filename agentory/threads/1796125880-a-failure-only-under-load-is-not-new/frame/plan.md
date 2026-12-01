@@ -71,3 +71,4 @@ No other work item is open against the release branch: the spawn read `gh pr lis
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-12-01 | What did the orchestrator's reading of the frame against #1716 propose? 0 proposals; 0 agree, 0 agree with a change, 0 reject | the frame as committed at `83fc1d6c1`, read against the issue's *Asked* and *Done when* | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
