@@ -1,6 +1,7 @@
 # Pull-request checks for the IADD process, run against what the pull
-# request committed: the review chain's round record, and the `Mode` key of
-# `agentory/config.json`. The first check also reads the pull request's body
+# request committed: the review chain's round record, the line counts of
+# the files the `File length` key of `agentory/config.json` names, and that
+# file's `Mode` key. The first check also reads the pull request's body
 # against what `agentic pr-body` composes from those records.
 #
 # Setup: `agentic pr-checks install` writes this file to
@@ -10,6 +11,9 @@
 # below to the plugin version installed at that moment, so the checks come
 # from the release that wrote the file. The line moves when a person edits
 # it, or runs `agentic pr-checks remove` and then `agentic pr-checks install`.
+# A repository that sets the `File length` key moves it first, to a release
+# that carries the key: a check from an earlier release reads no limit, and
+# refuses a `trail/gate.md` whose run block holds a `grew:` line.
 #
 # Why it refuses in local mode: the checks read committed files
 # (`chain_check.py` lists `agentory/threads/` with `git ls-tree HEAD`), and local
@@ -77,8 +81,11 @@ jobs:
 
       # A work item routed "through the review chain" has to carry the round
       # record it claimed, and a commit with no `IADD-Routing` trailer, a
-      # teammate's among them, is not judged. What the check refuses, and
-      # when, is the plugin's
+      # teammate's among them, is not judged. On every pull request, declared
+      # or not, it also refuses each file past the `File length` key's
+      # limit that the key's exceptions do not name, and names each file the
+      # pull request grew past the key's guide. What the check refuses,
+      # and when, is the plugin's
       # `docs/checks/the-pull-request-check.md` *What the check reads at the
       # pull request*.
       - name: a declared review chain has the round record it claimed

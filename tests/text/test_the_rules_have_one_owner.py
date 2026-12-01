@@ -126,6 +126,13 @@ NARROWING = (
 FRAME_GUIDE = (
     "`agents/framer.md` *A frame states the plan and leaves the code to the build*"
 )
+# The paragraph that says which frame statements a fold after a build or a
+# fix answers (#1704, D14 of its work item's plan).
+NAME_FOLD = (
+    "the paragraph opening **A name is not folded** of "
+    "`skills/implement/orchestration.md` *Orchestrator: the order inside a "
+    "ticket*"
+)
 DESIGN_TEMPLATE = ("templates", "records", "sdd-design.md")
 # The builder's half of the guide, which the framer's half cites (#1712,
 # design *Data & interfaces* H4).
@@ -140,6 +147,10 @@ REAL_PATH = (
 REAL_PATH_LEAD = (
     "**A phase is verified by its suites, and each promise by a run on the real path.**"
 )
+# The framer's rule that defines a subject and places each new one (#1727,
+# D10 of its plan), and the citation the proofer names it by.
+SUBJECT_LEAD = "**A new subject lives in a module of its own.**"
+SUBJECT_RULE = "`agents/framer.md` *A new subject lives in a module of its own*"
 
 
 # rule -> (owner, the facts the owner states, {link carrier: the citation it
@@ -495,6 +506,55 @@ RULES = {
             FRAMER: BUILDERS_READING,
             FOLD: BUILDERS_READING,
             ORCH_IMPL: BUILDERS_READING,
+        },
+    ),
+    # #1727: one class collected each work item's methods, because no frame
+    # said where a new subject lives. The framer's definition says what a
+    # subject is and where a new one lives, and the proofer's rule on the
+    # placement cites it there rather than defining a subject a second time.
+    "38 a subject is defined once, where the framer places it": (
+        FRAMER,
+        (
+            # The bold sentence that opens the rule, which the link below
+            # names it by.
+            SUBJECT_LEAD,
+        ),
+        {PROOFER: SUBJECT_RULE},
+    ),
+    # #1704: the orchestrator folded every frame statement a crafter's
+    # hand-back named that HEAD contradicted, a unit's changed name among
+    # them, and the run of #1726 folded four wordings its crafter named and
+    # contradicted none. A fold after a build or a fix answers what a later
+    # reader stands on, and a difference in a name, an argument or a
+    # coordinate of the code stays in the phase record or the close block.
+    # The builder's read, the framer's fold, the orchestrator's fix pass and
+    # the review chain's fold after a fix pass cite the paragraph (A5 of the
+    # work item's design). Shown red at the tree before the paragraph was
+    # written, where the owner stated none of these and no carrier cited it.
+    "39 a fold after a build answers what a later reader stands on, and no name of the code": (
+        ORCH_IMPL,
+        (
+            # The bold sentence that opens the rule, which each link below
+            # names it by.
+            "**A name is not folded.**",
+            # The sentence after it, which says what a fold still answers.
+            "A fold after a build or a fix answers what a later reader stands "
+            "on, and no name of the code.",
+            # The differences no fold answers.
+            "only in the name of a unit of code, an argument of one or a coordinate",
+            # The coordinates a later step reads by their value, which a fold
+            # still answers.
+            "the `file:`, `section:` and `from:` of a `## Rule changes` operation",
+            "the coordinate of a `## Removes` row",
+            "a command of a *Verified by* cell",
+            # The words the crafter's hand-back names such a difference by.
+            "no statement to fold",
+        ),
+        {
+            FOLD: NAME_FOLD,
+            IMPLEMENT: NAME_FOLD,
+            FIX_PASS_PROCEDURE: NAME_FOLD,
+            ORCH: NAME_FOLD,
         },
     ),
 }
@@ -1228,6 +1288,50 @@ def test_the_guide_names_what_a_frame_decides_leaves_hands_over_and_stands_on():
         if gone in job
     ]
     assert not stale, f"`agents/framer.md` *Job* still says {stale}"
+
+
+def test_the_framer_places_each_new_subject_in_a_module_of_its_own():
+    """#1727, design A16 and *Scope* item 7. Each frame named a new unit as
+    a method of one class, and the class grew with each work item. The
+    framer's rule says what a subject is, places each new one in a module
+    of its own named by its file in a *Scope* item, has a frame that adds
+    a unit to another subject's class or file say why in a `chosen` row
+    beside a `rejected` row for the module of its own, and says a feature's
+    size is no reason for a file to grow; the guide's table names where
+    each new subject lives among what a frame states. Seen red against the
+    definition before the rule was written, and by `agentic mutate` with
+    each fact below broken in turn. Whether the rule reads as a placement a
+    round can hold is the proofer's to read."""
+    rule = framer_rule(SUBJECT_LEAD)
+    missing = [
+        fact
+        for fact in (
+            # D10's three kinds of subject and the root that wires them,
+            # which the proofer reads through its citation of this rule.
+            "one kind of input it handles",
+            "one judgment it makes",
+            "one effect it carries out",
+            "wires parts together and decides nothing is a subject of its own",
+            # Where a new subject lives, and the place the frame names it.
+            "a module of its own",
+            "names that module's file in a *Scope* item",
+            # The rows a frame writes where it places a unit in another
+            # subject's class or file, which a round holds word for word.
+            "a class or a file that answers for another subject",
+            "`chosen` row",
+            "`rejected` row for the module of its own",
+            # The reason the rule takes away.
+            "The size of a feature is no reason for a file to grow",
+        )
+        if fact not in rule
+    ]
+    assert not missing, f"`agents/framer.md` *{SUBJECT_LEAD[2:-2]}* lost {missing}"
+    # The row of the guide's first column, in `## Job`, that names the
+    # placement among what a frame states.
+    assert "| Where each new subject lives" in section(read(*FRAMER), "## Job"), (
+        "the guide's table in `agents/framer.md` *Job* has no row for where "
+        "each new subject lives"
+    )
 
 
 def test_the_framer_reads_each_assumption_and_reports_what_it_leaves():

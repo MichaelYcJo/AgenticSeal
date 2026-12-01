@@ -296,6 +296,76 @@ class Test_read:
         ]
 
     @pytest.mark.parametrize(
+        ("value", "guide"),
+        [
+            ("past 800: `lib/a.py` 912", "800"),
+            ("past 800: `lib/a.py` 912, `tests/test b.py` 1040", "800"),
+            ("past 3: `src/a, b.py` 4", "3"),
+        ],
+        ids=["one file", "two files, a path with a space", "a path with a comma"],
+    )
+    def test_accepts_a_grew_line_after_the_run_line(self, value, guide):
+        """#1727, H4: a run block holds one `grew:` line after its `run:`
+        line, `past <guide>: ` then one or more entries joined by `, `, each
+        a backticked path, a space and its count, and the reader refuses
+        nothing for it and hands back the guide at its line. Seen red
+        against the reader before #1727, which refused the line as no field
+        of a run block."""
+        text = block(f"run: {SHA} against {BASE}", f"grew: {value}")
+        found = fields.read(text, fields.GATE)
+        assert (found.refusals, found.notices) == ([], []), text
+        (read,) = found.blocks
+        said = read.fields[fields.GREW]
+        assert (said.value, said.line) == (value, line_of(text, f"grew: {value}"))
+        assert said.match["guide"] == guide
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            "past 800:",
+            "past 800: lib/a.py 912",
+            "past 800: `lib/a.py`",
+            "past 800: `lib/a.py` 912,",
+            "past 800: `lib/a.py` 912; `b.py` 900",
+            "past 0: `lib/a.py` 912",
+            "past 800: `lib/a.py` 0912",
+            "800: `lib/a.py` 912",
+            "past 800: `` 912",
+        ],
+        ids=[
+            "no entry",
+            "a path with no backticks",
+            "a path with no count",
+            "a trailing separator",
+            "another separator",
+            "a guide of 0",
+            "a count with a leading zero",
+            "no `past`",
+            "an empty path",
+        ],
+    )
+    def test_refuses_a_grew_value_outside_its_shape_with_the_shape(self, value):
+        """#1727, H4: a `grew:` value that does not read whole as the line's
+        shape is refused at its line with the shape, and the block is not
+        read. Seen red with the key's shape turned to any text."""
+        line = f"grew: {value}"
+        text = block(f"run: {SHA} against {BASE}", line)
+        says = fields.RUN_BLOCK.keys[fields.GREW].says
+        said = fields.SHAPE.format(line=line, key=fields.GREW, says=says)
+        found = fields.read(text, fields.GATE)
+        assert (found.blocks, found.refusals) == ([], [(line_of(text, line), said)])
+
+    def test_refuses_a_second_grew_line_at_its_line(self):
+        """#1727, H4: a run block holds one `grew:` line at most, so a
+        second is refused at its line. Seen red with the reader's refusal of
+        a second key removed, where it read both lines."""
+        first, second = "grew: past 3: `a.py` 4", "grew: past 3: `b.py` 5"
+        text = block(f"run: {SHA} against {BASE}", first, second)
+        found = fields.read(text, fields.GATE)
+        said = fields.TWICE.format(key=fields.GREW, kind="run")
+        assert (found.blocks, found.refusals) == ([], [(line_of(text, second), said)])
+
+    @pytest.mark.parametrize(
         "opener",
         [
             FENCE + "Iadd",
@@ -372,7 +442,7 @@ class Test_read:
         said = fields.NOT_A_FIELD.format(
             line=line,
             kind="verdict",
-            keys="`target:`, `original:` and `Verdict:`",
+            keys="`target:`, `original:`, `confirms:` and `Verdict:`",
         )
         assert (found.blocks, found.refusals) == ([], [(line_of(text, line), said)])
 
@@ -395,6 +465,81 @@ class Test_read:
         found = fields.read(finding, fields.ROUND_RECORD)
         assert (found.blocks, found.refusals) == ([], [(6, said)])
 
+    def test_accepts_confirms_lines_between_the_original_and_the_verdict(self):
+        """#1725, H7 of its work item's design: a verdict block holds any
+        number of `confirms:` lines, none among them, after its `target:`
+        and `original:` lines and before its `Verdict:` line, whatever the
+        verdict reads, and each comes back with its line and the finding it
+        names. A block with none holds no such key. Seen red against the
+        reader before the line, which refused it as no field of a verdict
+        block."""
+        lines = (
+            f"target: {SHA} against main",
+            f"original: {BASE}",
+            "confirms: round-3#1",
+            "confirms: round-3#4",
+        )
+        for said in ("cleared", "withheld reason: round-3#2 does not hold"):
+            text = inspection_record(block(*lines, f"Verdict: {said}"))
+            found = fields.read(text, fields.INSPECTION)
+            assert (found.refusals, found.notices) == ([], [])
+            [newest] = found.blocks
+            confirms = newest.fields[fields.CONFIRMS]
+            named = [(f.match["round"], f.match["finding"]) for f in confirms]
+            assert named == [("3", "1"), ("3", "4")]
+            assert [f.line for f in confirms] == [
+                line_of(text, "confirms: round-3#1"),
+                line_of(text, "confirms: round-3#4"),
+            ]
+        plain = fields.read(inspection_record(verdict()), fields.INSPECTION)
+        assert fields.CONFIRMS not in plain.blocks[0].fields
+
+    @pytest.mark.parametrize(
+        ("lines", "at", "said"),
+        [
+            # Two lines that name one finding.
+            (
+                ("confirms: round-3#1", "confirms: round-3#1", "Verdict: cleared"),
+                1,
+                fields.SAME.format(key="confirms:", value="round-3#1", kind="verdict"),
+            ),
+            # A line after the verdict.
+            (
+                ("Verdict: cleared", "confirms: round-3#1"),
+                1,
+                fields.PLACE.format(
+                    line="confirms: round-3#1",
+                    other="Verdict:",
+                    kind="verdict",
+                    order="`target:`, `original:`, `confirms:` and `Verdict:`",
+                ),
+            ),
+            # The original after a line.
+            (
+                ("confirms: round-3#1", f"original: {BASE}", "Verdict: cleared"),
+                1,
+                fields.PLACE.format(
+                    line=f"original: {BASE}",
+                    other="confirms:",
+                    kind="verdict",
+                    order="`target:`, `original:`, `confirms:` and `Verdict:`",
+                ),
+            ),
+        ],
+    )
+    def test_refuses_a_confirms_line_twice_or_out_of_its_place(self, lines, at, said):
+        """#1725, H7: two `confirms:` lines of one block that name one
+        finding are refused at the second, and a line standing after the
+        `Verdict:` line, or before the `original:` line, at whichever of
+        the two stands second. The block is read no further. Seen red
+        against the reader before the line."""
+        text = inspection_record(block(f"target: {SHA} against main", *lines))
+        found = fields.read(text, fields.INSPECTION)
+        assert (found.blocks, found.refusals) == (
+            [],
+            [(line_of(text, f"target: {SHA} against main") + 1 + at, said)],
+        )
+
     @pytest.mark.parametrize(
         ("line", "says"),
         [
@@ -402,6 +547,8 @@ class Test_read:
             ("Verdict: withheld", "Verdict:"),
             ("Verdict: cleared ", "Verdict:"),
             ("original: main", "original:"),
+            # #1725, H7: a confirmation names one finding of one round.
+            ("confirms: round-3", "confirms:"),
         ],
     )
     def test_refuses_a_value_outside_its_shape_with_the_shape(self, line, says):

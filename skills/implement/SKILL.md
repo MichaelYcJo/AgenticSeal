@@ -329,7 +329,13 @@ hand-back with its coordinate and the fact HEAD gives, and the orchestrator
 folds it in a commit of its own, or sends it to the framer where it is a
 handover or a `chosen` row, as `skills/implement/orchestration.md`
 *Orchestrator: the order inside a ticket* states; the orchestrator that
-builds does the same itself. That set is closed, and reading it
+builds does the same itself. Where the paragraph opening **A name is not
+folded** of `skills/implement/orchestration.md` *Orchestrator: the order
+inside a ticket* gives a contradicted frame statement no fold, the builder
+writes the difference as a departure in `trail/phases/phase-N.md`'s
+`## What this phase found`, or in a fix pass in the `answer:` of the close
+block of the finding whose fix made it, and the crafter's hand-back names
+it as no statement to fold. That set is closed, and reading it
 whole is contract rule 12's second method, so none of it is handed on as a
 sample. The lines the bound kept out of a hunk are not in that set: the
 builder opens the path at HEAD for them only where it cannot tell without

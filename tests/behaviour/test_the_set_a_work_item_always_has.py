@@ -93,6 +93,34 @@ def test_the_plan_template_carries_the_judgments_table():
     ), after[1]
 
 
+def test_the_judgments_placeholder_names_the_readings_row_and_the_departures():
+    """#1723, *Scope* item 8 and A8 of its work item's design. The
+    orchestrator fills *Judgments of the run* from the template, whose
+    placeholder lists the rows it writes, and a reading that proposed
+    nothing took none. The placeholder names the row of each reading, one
+    that proposed nothing among them, and the row of a defect found after
+    the spawn whose cause is the frame departing from the issue, by the
+    section that gives both rows their cells. Seen red against the
+    placeholder before the change. The rest of the placeholder is the
+    proofer's to read."""
+    tpl = read("templates", "records", "sdd-plan.md")
+    judgments = " ".join(tpl.split("\n## Judgments of the run\n")[1].split())
+    missing = [
+        fact
+        for fact in (
+            # The section the orchestrator resolves for both rows' cells.
+            "`skills/implement/orchestration.md` *The frame is read against "
+            "the issue at the spawn*",
+            # A reading with no proposal, which takes a row too.
+            "one that proposed nothing among them",
+            # The departure's row.
+            "a frame that departs from the issue",
+        )
+        if fact not in judgments
+    ]
+    assert not missing, f"the judgments placeholder no longer names {missing}"
+
+
 def test_the_plan_template_carries_the_overlap_table():
     """#1443, *Scope* items 1 and 6. The framer writes where its work meets
     the release's other work items and which merges first, and the

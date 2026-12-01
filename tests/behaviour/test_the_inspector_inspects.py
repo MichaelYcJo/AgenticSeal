@@ -85,7 +85,8 @@ class TestTemplate:
     def test_the_template_carries_the_tables_sections_and_verdict_block(self):
         """#1198, *Scope* item 3: the claims and the parties stand under the
         two headings the document cites, and the template's one verdict block
-        holds `target:`, the `original:` line and `Verdict:`, in that order.
+        holds `target:`, the `original:` line, the `confirms:` line (#1725)
+        and `Verdict:`, in that order.
         The columns of the tables for people are the proofer's to read. The
         run the inspector read is `trail/gate.md`'s, which the template no
         longer copies (#1319, D5)."""
@@ -93,12 +94,17 @@ class TestTemplate:
         lines = reader.readable(text)
         raw = text.split("\n")
         opener = raw.index(fields.OPENER)
-        # The block's opener, its three keys in order and its closing fence,
+        # The block's opener, its four keys in order and its closing fence,
         # which `chain_check.py#inspection` reads through `lib/fields.py`.
         assert raw.count(fields.OPENER) == 1
-        keys = [line.split(" ", 1)[0] for line in raw[opener + 1 : opener + 4]]
-        assert keys == [fields.TARGET, fields.ORIGINAL, fields.INSPECTOR_VERDICT]
-        assert raw[opener + 4] == fields.FENCE
+        keys = [line.split(" ", 1)[0] for line in raw[opener + 1 : opener + 5]]
+        assert keys == [
+            fields.TARGET,
+            fields.ORIGINAL,
+            fields.CONFIRMS,
+            fields.INSPECTOR_VERDICT,
+        ]
+        assert raw[opener + 5] == fields.FENCE
         # The two headings `docs/forms/the-inspection.md` *It checks a claim
         # against the fact, and the parties against each other.* cites,
         # which the inspector writes each act's row under.
@@ -145,6 +151,49 @@ class TestDefinition:
         assert (
             "`skills/implement/SKILL.md` *Document layout — two roots, three lifetimes*"
         ) in step, step
+
+    def test_step_4_gives_no_reason_for_a_name_no_fold_answers(self):
+        """#1704, A6 of its work item's design. A fold after a build no
+        longer answers a frame statement HEAD contradicts only in a name,
+        an argument or a coordinate of the code, so step 4, which withholds
+        over a frame sentence HEAD contradicts, would withhold over each
+        such name nobody folded. The step names that difference as no
+        `withheld` reason, by the paragraph that says which statements a
+        fold answers. Shown red with the sentence absent. Which statements
+        that paragraph excepts is the proofer's to read."""
+        step = between(INSPECTOR, "4. **The parties against each other.**", "5. **")
+        pinned = [
+            # The paragraph the inspector resolves for which statements a
+            # fold answers, which states the difference whole.
+            "the paragraph opening **A name is not folded** of "
+            "`skills/implement/orchestration.md` *Orchestrator: the order inside "
+            "a ticket* leaves unfolded",
+            # The verdict word `lib/fields.py` reads, which the difference
+            # does not give.
+            "gives no `withheld` reason",
+        ]
+        missing = [phrase for phrase in pinned if phrase not in step]
+        assert missing == [], missing
+
+    def test_step_4_names_a_frame_that_departs_from_the_issue_as_such(self):
+        """#1723, A9 of its work item's design. The inspector reads the
+        issue against the tree, and its verdict did not say whether a
+        defect it found was in the frame before the build, so no count
+        showed what the reading at the spawn missed. A `withheld` reason
+        whose cause is the frame departing from the issue names the
+        frame's coordinate and the issue's item, and says so. Seen red
+        with the sentence absent. How the step words it is the proofer's
+        to read."""
+        step = between(INSPECTOR, "4. **The parties against each other.**", "5. **")
+        pinned = [
+            # The verdict word `lib/fields.py` reads, whose reason carries
+            # the cause.
+            "the `withheld` reason names the frame's coordinate and the issue's item",
+            # The words the orchestrator reads the cause by.
+            "says the frame departs from the issue",
+        ]
+        missing = [phrase for phrase in pinned if phrase not in step]
+        assert missing == [], missing
 
     def test_step_4_reads_the_rows_of_the_runs_on_the_real_path(self):
         """#1702, design *Scope* item 22, round 1's finding 2. The
@@ -372,6 +421,80 @@ class TestDefinition:
         assert "`skills/code-review/scripts/chain_check.py#VERIFYING_ROUND`" in (
             paragraph
         ), paragraph
+
+    def test_step_4_confirms_each_close_of_a_small_pass_or_withholds(self):
+        """#1725, A18 and H9 of its work item's design: where the commits
+        after the last round record are small by count, the inspector reads
+        each `fixed` close the check names in the words of
+        `CONFIRMATION_OWED`, and each one of the last record that an earlier
+        verdict block confirmed, as a verifying round reads one, re-runs the
+        cases it names against the code before the fix, and reads the two
+        judged clauses of the test of a small change against the fix's
+        diff, each a row of `## Claims re-run`. A close that holds with
+        both clauses is named on a `confirms:` line; one that does not
+        holds no line and gives a `withheld` reason naming the finding, and
+        a failed clause says a verifying round reads the pass. A commit
+        after the record that no finding names is read as a fix no round
+        read. Shown red with the paragraph and step 5's line removed. How
+        the inspector reads a close is the proofer's to read."""
+        step_4 = between(INSPECTOR, "4. **", "5. **")
+        step_5 = between(INSPECTOR, "5. **", "6. **")
+        pinned = [
+            # The check's run whose lines name each finding owed, and the
+            # constant that holds their words.
+            "`python3 skills/code-review/scripts/chain_check.py --baseline "
+            "<base> --root <root> --inspecting`",
+            "`skills/code-review/scripts/chain_check.py#CONFIRMATION_OWED`",
+            # The findings an earlier block confirmed, which the check's run
+            # under `--inspecting` does not name, and only those of the last
+            # record, since a line naming another is refused.
+            "each finding of the last record that a `confirms:` line of the "
+            "newest verdict block already in `inspection.md` names",
+            # How a close is read, and the class the fix owes.
+            "`skills/code-review/SKILL.md` *Earlier rounds*",
+            "`skills/implement/fix-pass.md` *A fix covers the class, not the "
+            "coordinate*",
+            # The cases re-run, and the two judged clauses.
+            "against the code before the fix",
+            "the two judged clauses of `skills/implement/orchestration.md` "
+            "*A small change*",
+            "`## Claims re-run`",
+            # The line a confirmed close takes, and the verdict one that is not.
+            f"`{fields.CONFIRMS} round-<N>#<n>`",
+            f"`{fields.WITHHELD}` with a reason naming the finding as `round-<N>#<n>`",
+            "a verifying round reads the pass",
+            # A commit no finding names.
+            "a fix no round read",
+        ]
+        missing = [phrase for phrase in pinned if phrase not in step_4]
+        assert missing == [], missing
+        assert f"`{fields.CONFIRMS}` line" in step_5, step_5
+
+    def test_the_orchestration_weighs_the_judged_clauses_before_the_inspection(
+        self,
+    ):
+        """#1725, A19 and D10 of its work item's plan: where the check names a
+        finding of the pass's record in the words of `CONFIRMATION_OWED`,
+        the orchestrator reads that the commits are small by count, weighs
+        the two judged clauses of the test of a small change against the
+        pass's diff, and spawns the verifying round where either fails. The
+        words come from the module, so a change to the check's line turns
+        this red. Shown red with the sentences removed."""
+        text = " ".join(
+            (ROOT / "skills" / "code-review" / "orchestration.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        start = text.index("**Whether a round follows a fix pass is read off")
+        paragraph = text[start : text.index("**You end the rounds", start)]
+        for fact in (
+            f'"{chain.CONFIRMATION_OWED}"',
+            "`skills/code-review/scripts/chain_check.py#CONFIRMATION_OWED`",
+            "the two judged clauses of `skills/implement/orchestration.md` "
+            "*A small change*",
+            "where either fails, it spawns the verifying round",
+        ):
+            assert fact in paragraph, f"the paragraph lost {fact!r}"
 
     def test_the_inspection_rule_exempts_only_the_closing_records(self):
         """Round 1 of #969, finding 1. `chain_check.py#inspection` lets only
