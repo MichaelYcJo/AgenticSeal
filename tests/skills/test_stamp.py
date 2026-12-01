@@ -1893,6 +1893,17 @@ class Test_queue_for_written_inspection:
         assert len(notes(local.common)) == 2
 
     @pytest.mark.rule("stamp-drawn-once")
+    def test_a_stamps_file_named_for_the_commit_is_no_note_for_it(self, local):
+        """A values file that is not a note and is named for the commit
+        cleared again stands for no note: the note is queued."""
+        assert queue_local(local)
+        stamp.write_values(local.common, {"tree": "cccdddd"}, key=f"{ITEM_ID}-cccdddd")
+        write(item_dir(local), "inspection.md", inspection_text("cccdddd", local.base))
+        said = queue_local(local)
+        (note,) = notes(local.common)
+        assert said == [stamped_again(local.target, "cccdddd", note)]
+
+    @pytest.mark.rule("stamp-drawn-once")
     def test_a_note_names_no_branch_where_the_work_item_names_none(self, local):
         """The stamp's branch is the work item's `routing.md`'s, so a note
         for a work item without one carries none, and is still queued."""
@@ -2332,6 +2343,20 @@ class Test_drawings:
         path = stamp.write_values(str(opted / ".git"), note)
         directory = os.path.dirname(path)
         assert stamp.drawings(directory) == [(stamp.label(note), NOTE_ROWS, False)]
+        assert os.path.exists(stamp.drawn_path(path))
+
+    def test_draws_a_note_beside_a_malformed_sprite_where_a_stamp_waits(
+        self, opted, tmp_path, monkeypatch
+    ):
+        """A note is drawn with no disc, so a sprite that does not draw is no
+        reason to leave it pending, as it is for a stamp beside it."""
+        a_malformed_sprite(tmp_path, monkeypatch)
+        directory = str(opted / ".git")
+        stamp.write_values(directory, values(), now=1)
+        note = values(rows=NOTE_ROWS, note=True)
+        path = stamp.write_values(directory, note, now=2)
+        blocks = stamp.drawings(os.path.dirname(path))
+        assert blocks == [(stamp.label(note), NOTE_ROWS, False)]
         assert os.path.exists(stamp.drawn_path(path))
 
     @pytest.mark.parametrize(
