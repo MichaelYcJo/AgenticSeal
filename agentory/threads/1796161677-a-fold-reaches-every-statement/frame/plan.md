@@ -38,7 +38,7 @@ The tree as read at `806484e08`.
 
 | Phase | Stands on | Delivers | Verified by | Status |
 |---|---|---|---|---|
-| 1 | nothing | *Scope* items 1 to 3; H1 and H2 | `bin/test tests/<file> -q` on each test module the phase touches, and `bin/test tests/text tests/behaviour -q`. The issue's *Done when* is what a file of the tree states, so its run on the real path is a case that reads `skills/implement/orchestration.md` in the tree: for the first sentence the case of *Scope* item 3, seen red with the sentence taken out, and for the second the cases of A6, which stay green. No run starts an agent | |
+| 1 | nothing | *Scope* items 1 to 3; H1 and H2 | `bin/test tests/<file> -q` on each test module the phase touches, and `bin/test tests/text tests/behaviour -q`. The issue's *Done when* is what a file of the tree states, so its run on the real path is a case that reads `skills/implement/orchestration.md` in the tree: for the first sentence the case of *Scope* item 3, seen red with the sentence taken out, and for the second the cases of A6, which stay green. No run starts an agent | `a9d122f28` |
 
 ## Overlap with the release
 
