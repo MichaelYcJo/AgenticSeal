@@ -7,6 +7,7 @@
 | Planning | framer |
 | Implementation | crafter |
 | Automation | yes |
+| Merge | the orchestrator |
 | Branch | feat/1704-1723-1725-the-light-route-wins-where-a-change-is-small |
 
 Answered 2026-12-01 by the orchestrator, before the first edit.
@@ -21,6 +22,6 @@ On 2026-12-01 the owner asked the orchestrator to start framing milestone *the l
 - **Review, through the review chain:** #1725 changes what `chain_check.py` accepts. A defect there would show up as a gate that passes an unverified fix in every repository that runs the chain.
 - **Automation, yes:** under `agentic` the orchestrator writes `yes` for every item.
 - **Destination, open the pull request:** nothing asks for the branch back.
-- **No Merge row:** the owner delegated the merge into the release branch for the current release's items. This item ships in a later release, and nobody has asked question 3 of `skills/implement/routing-question.md` for it.
+- **Merge, the orchestrator:** on 2026-12-01, in the batch of the run that builds this item and #1727 for the release after 0.44.1, the owner answered question 3 of `skills/implement/routing-question.md` with *merge into the release branch*. In the same batch the owner asked the orchestrator to open the version move and the pull request from `release/next` into `main` once both items have merged; the merge into `main` stays the owner's.
 
 #1725 is a `feat:`, so the work item ships in a minor. The frame is drawn on the fix-pass and review texts as #1721 and #1724 leave them, read on their branch, since #1725 is framed after those items. The build starts once that release has shipped and this branch has taken in its base. The version moves at the release (`CONTRIBUTING.md`).
