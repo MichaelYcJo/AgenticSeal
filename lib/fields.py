@@ -75,6 +75,7 @@ ONE, AT_MOST_ONE = "one", "at most one"
 TARGET = "target:"
 ORIGINAL = "original:"
 SEVERITY = "severity:"
+KIND = "kind:"
 LOCATION = "location:"
 EVIDENCE = "evidence:"
 REGRESSION = "regression:"
@@ -89,6 +90,18 @@ RUN = "run:"
 CLEARED = "cleared"
 WITHHELD = "withheld"
 UNDECIDED = "undecided"
+
+# The six values of a finding's `kind:` line, each spelt as the line holds it:
+# which of a round's reads found the finding (`skills/code-review/SKILL.md`
+# *The record*).
+FINDING_KINDS = (
+    "promise not shown",
+    "handover mismatch",
+    "decision changed",
+    "frame gap",
+    "unforeseen defect",
+    "acted-on record",
+)
 
 COMMIT = r"[0-9a-f]{7,40}"
 PATH = r"`[^`\s:/#][^`\s:#]*"
@@ -122,7 +135,9 @@ class Kind:
 # The kinds. `verdict:` takes no `open`: a finding with no close block is
 # open. A finding's `severity:` and `evidence:` and a close's `answer:` take
 # any text, and the last two may be left out: no script decides on their
-# values, and `agentic pr-body` copies each block whole.
+# values, and `agentic pr-body` copies each block whole. A finding's `kind:`
+# takes one of `FINDING_KINDS` and may be left out, since a record written
+# before the line holds none; no script decides on which value it holds.
 ORIGINAL_SPEC = Spec(
     rf"(?P<commit>{COMMIT})",
     AT_MOST_ONE,
@@ -144,6 +159,13 @@ FINDING_BLOCK = Kind(
     "finding",
     {
         SEVERITY: Spec(r".*", ONE, "a severity is words after the key"),
+        KIND: Spec(
+            "|".join(re.escape(value) for value in FINDING_KINDS),
+            AT_MOST_ONE,
+            "a kind is one of "
+            + ", ".join(f"`{value}`" for value in FINDING_KINDS[:-1])
+            + f" or `{FINDING_KINDS[-1]}`, written exactly so",
+        ),
         LOCATION: Spec(
             rf"{PATH}{SPAN}`(?:, {PATH}{SPAN}`)*",
             ONE,

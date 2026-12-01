@@ -118,6 +118,104 @@ class Test_read:
         assert close[fields.ANSWER].value == ""
         assert found.blocks[4].fields[fields.VERDICT].match["commit"] == SHA
 
+    @pytest.mark.parametrize(
+        "value",
+        [
+            "promise not shown",
+            "handover mismatch",
+            "decision changed",
+            "frame gap",
+            "unforeseen defect",
+            "acted-on record",
+        ],
+    )
+    def test_accepts_a_kind_line_of_each_value_after_the_severity(self, value):
+        """#1703, S1 and handover H1: a finding block holds one `kind:` line
+        of six values, spelt exactly so, anywhere after the `severity:` line
+        that opens it, the template's second line or the last, and the
+        reader refuses nothing for it and hands back its value at its line.
+        Seen red against the reader as 0.44.0 shipped it, which refused the
+        line as no field of a finding block."""
+        second = block(
+            "severity: must", f"kind: {value}", "location: `a.py`", "evidence: x"
+        )
+        for text in (second, finding_with(f"kind: {value}")):
+            found = fields.read(text, fields.ROUND_RECORD)
+            assert (found.refusals, found.notices) == ([], []), text
+            (read,) = found.blocks
+            said = read.fields[fields.KIND]
+            assert (said.value, said.line) == (value, line_of(text, f"kind: {value}"))
+        assert value in fields.FINDING_KINDS
+
+    @pytest.mark.parametrize(
+        "line",
+        [
+            "kind: Frame gap",
+            "kind: frame gap ",
+            "kind: frame-gap",
+            "kind: gap",
+            "kind: frame gap, acted-on record",
+            "kind:",
+        ],
+    )
+    def test_refuses_a_kind_outside_the_six_naming_the_six(self, line):
+        """#1703, S2: a `kind:` value that is none of the six, in another
+        case, with a space after it or two at once, is refused at its line,
+        and the refusal names the six values in the spelling the reader
+        holds. Seen red with the key's shape widened to any words, where the
+        reader read each line."""
+        text = finding_with(line)
+        said = fields.SHAPE.format(
+            line=line,
+            key=fields.KIND,
+            says=fields.FINDING_BLOCK.keys[fields.KIND].says,
+        )
+        found = fields.read(text, fields.ROUND_RECORD)
+        assert (found.blocks, found.refusals) == ([], [(line_of(text, line), said)])
+        for value in (
+            "promise not shown",
+            "handover mismatch",
+            "decision changed",
+            "frame gap",
+            "unforeseen defect",
+            "acted-on record",
+        ):
+            assert f"`{value}`" in said, said
+
+    def test_refuses_a_second_kind_line_at_its_line(self):
+        """#1703, S2: a finding block holds one `kind:` line at most, so a
+        second is refused at its line, even where it repeats the first.
+        Seen red with the reader's refusal of a second key removed, where it
+        read both lines."""
+        text = block(
+            "severity: must",
+            "kind: frame gap",
+            "location: `a.py`",
+            "kind: frame gap",
+        )
+        second = line_of(text, "kind: frame gap", line_of(text, "kind: frame gap"))
+        found = fields.read(text, fields.ROUND_RECORD)
+        assert (found.blocks, found.refusals) == (
+            [],
+            [(second, fields.TWICE.format(key="kind:", kind="finding"))],
+        )
+
+    def test_accepts_a_finding_block_with_no_kind_line_as_before(self):
+        """#1703, S3: a finding block with no `kind:` line, as every record
+        written before the field holds, is read with the fields it holds and
+        no refusal. Seen red with the key's count turned from at most one to
+        one, where the reader refused the block at its opener."""
+        text = finding_with("regression: round-1#2")
+        found = fields.read(text, fields.ROUND_RECORD)
+        assert (found.refusals, found.notices) == ([], [])
+        (read,) = found.blocks
+        assert list(read.fields) == [
+            fields.SEVERITY,
+            fields.LOCATION,
+            fields.EVIDENCE,
+            fields.REGRESSION,
+        ]
+
     def test_refuses_confirms_none_at_its_line(self):
         """#1576, design S11: a confirmation names the earlier finding it
         confirms, and `none` is no spelling of it, so the line is refused at
@@ -536,6 +634,11 @@ class Test_module:
         lines = text.split("\n")
         for b in found.blocks:
             assert lines[b.line].startswith(b.kind.opener + " "), lines[b.line]
+        # #1703, H1: the finding block shows its `kind:` line second.
+        finding = found.blocks[1]
+        assert lines[finding.line + 1].startswith(fields.KIND + " "), lines[
+            finding.line + 1
+        ]
 
     def test_the_inspection_template_refuses_only_its_placeholders(self):
         """#1198's scenario *The templates parse*, for the inspection: every
