@@ -136,6 +136,10 @@ REAL_PATH = (
     "`agents/framer.md` *A phase is verified by its suites, and each promise "
     "by a run on the real path*"
 )
+# The framer's rule that defines a subject and places each new one (#1727,
+# design D10 of `frame/plan.md`), and the citation the proofer names it by.
+SUBJECT_LEAD = "**A new subject lives in a module of its own.**"
+SUBJECT_RULE = "`agents/framer.md` *A new subject lives in a module of its own*"
 # The bold sentence that opens that paragraph.
 REAL_PATH_LEAD = (
     "**A phase is verified by its suites, and each promise by a run on the real path.**"
@@ -496,6 +500,20 @@ RULES = {
             FOLD: BUILDERS_READING,
             ORCH_IMPL: BUILDERS_READING,
         },
+    ),
+    # #1727: a framer placed a new subject's units in the file of another,
+    # and a proofer reading the placement had its own sense of a subject.
+    # The framer's definition says what a subject is and where a new one
+    # lives, and the proofer's rule on the placement cites it there rather
+    # than defining a subject a second time.
+    "38 a subject is defined once, where the framer places it": (
+        FRAMER,
+        (
+            # The bold sentence that opens the rule, which the link below
+            # names it by.
+            SUBJECT_LEAD,
+        ),
+        {PROOFER: SUBJECT_RULE},
     ),
 }
 
@@ -1228,6 +1246,51 @@ def test_the_guide_names_what_a_frame_decides_leaves_hands_over_and_stands_on():
         if gone in job
     ]
     assert not stale, f"`agents/framer.md` *Job* still says {stale}"
+
+
+def test_the_framer_places_each_new_subject_in_a_module_of_its_own():
+    """#1727, design A16 and *Scope* item 7. A frame added a subject's units
+    to the file of another subject because the feature was large, and the
+    file grew with each work item. The framer's rule says what a subject
+    is, places each new one in a module of its own named by its file in a
+    *Scope* item, has a frame that adds a unit to another subject's class
+    or file say why in a `chosen` row beside a `rejected` row for the
+    module of its own, and says a feature's size is no reason for a file to
+    grow; the guide's table names where each new subject lives among what a
+    frame states. Seen red against the definition before the rule was
+    written, and by `agentic mutate` with the rule's sentences removed.
+    Whether the rule reads as a placement a round can hold is the proofer's
+    to read."""
+    rule = framer_rule(SUBJECT_LEAD)
+    missing = [
+        fact
+        for fact in (
+            # D10's three kinds of subject and the root that wires them,
+            # which the proofer reads through its citation of this rule.
+            "one kind of input it handles",
+            "one judgment it makes",
+            "one effect it carries out",
+            "wires parts together and decides nothing is a subject of its own",
+            # Where a new subject lives, and the place the frame names it.
+            "a module of its own",
+            "names that module's file in a *Scope* item",
+            # The rows a frame writes where it places a unit in another
+            # subject's class or file, which a round holds word for word.
+            "a class or a file that answers for another subject",
+            "`chosen` row",
+            "`rejected` row for the module of its own",
+            # The reason the rule takes away.
+            "The size of a feature is no reason for a file to grow",
+        )
+        if fact not in rule
+    ]
+    assert not missing, f"`agents/framer.md` *{SUBJECT_LEAD[2:-2]}* lost {missing}"
+    # The row of the guide's first column, in `## Job`, that names the
+    # placement among what a frame states.
+    assert "| Where each new subject lives" in section(read(*FRAMER), "## Job"), (
+        "the guide's table in `agents/framer.md` *Job* has no row for where "
+        "each new subject lives"
+    )
 
 
 def test_the_framer_reads_each_assumption_and_reports_what_it_leaves():

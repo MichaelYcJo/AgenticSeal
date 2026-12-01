@@ -37,6 +37,8 @@ What holds: <what, at `path:line`, and how this round confirmed it, executed or 
 
 What matched: <a claim of the frame or the build, at `path:line`, executed or read>
 
+One subject: `<the path the check's notice names>` <why the file the change grew past the guide still holds one subject, in one sentence>
+
 ## Not judged
 
 | What | Location | Who answers |
