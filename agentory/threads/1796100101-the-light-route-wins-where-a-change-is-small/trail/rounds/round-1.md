@@ -45,6 +45,11 @@ The fix keeps the check's run and adds the findings the newest earlier block con
 
 The second block goes into the `pinned` list of `test_step_4_confirms_each_close_of_a_small_pass_or_withholds`. The phrase is matched against the flattened step, so it spans the wrapped lines.
 
+```iadd
+verdict: fixed 4e80f62c
+answer: applied in the pass's own words, since the paste-ready text failed its reading: it has the inspector take each finding any `confirms:` line of the newest earlier block names, and where a round followed that inspection such a line names a finding of an earlier record, which an inspector that confirmed it again would write on a line `chain_check.py#records` refuses as naming no `fixed` finding of the last record. Step 4 of `agents/inspector.md` now takes each finding the check names in the words of `CONFIRMATION_OWED` "and each finding of the last record that a `confirms:` line of the newest verdict block already in `inspection.md` names", and says the check reads that earlier run's block while the inspector's own block is the one it reads next. `test_step_4_confirms_each_close_of_a_small_pass_or_withholds` pins that phrase, seen red with the step as `b1846740` holds it written over the file (`git show HEAD:agents/inspector.md`), failing at `assert missing == []` on that phrase alone, and green after. The class, every way a re-inspection or a block already present changes which closes the check names, was listed from `chain_check.py#records` and `#confirmations`, contract rule 12's second method: no `inspection.md`, no block, or a newest block with no `confirms:` line, where the check names every `fixed` finding of the small pass, the step's first clause; a newest block that confirms a finding of the last record, after a `withheld` verdict, a repair or a merge, where the check names none of it, the new clause; a newest block that confirms a finding of an earlier record, after a round followed the inspection, where the check names every `fixed` finding of the new last record and the stale line is a notice under `--inspecting`, which "of the last record" keeps the inspector from writing again; a tail no longer small, refused in the words of `VERIFYING_ROUND`, where the paragraph does not apply; and a finding fixed in the records alone, which owes no line and the step's earlier paragraph reads. The other texts that send a re-inspection, `skills/code-review/gate-to-pull-request.md` on a `withheld` repair and on the preflight and `skills/code-review/orchestration.md` *Orchestrator: the run ends with a verifying round*, spawn the inspector and name no set of closes, so they stand. No unit adds behaviour, so no mutation run is owed; the narrow set is in finding 5's `answer:`.
+```
+
 ### 2. Four texts still say a commit after the last round costs a verifying round, which the check no longer holds where the commits after the last round are small by count
 
 ```iadd
@@ -103,6 +108,12 @@ its commit after the last round otherwise costs a round
 the broad run, and keep the records*). A later row spends no round on
 ```
 
+```iadd
+verdict: fixed d26e14d9
+location: `skills/code-review/gate-to-pull-request.md`, `README.md`, `README.ko.md`, `skills/config/SKILL.md`, `lib/config.py`
+answer: applied the four paste-ready fixes as written, after reading each against the core's row and *Scope* item 17. The class, every sentence over the tree that states what follows a commit after the last round, was listed by `git grep -n -i -E "verifying round|after (the|its|a work item.s) last (round|record)|costs? (a|the|its)( verifying)? round|owes? (a|the|its)( verifying)? round|gives to a round|round of its own" -- . ':!agentory/threads' ':!tests' ':!evals' ':!CHANGELOG*'` at `b1846740`, which printed 89 lines, a sample under contract rules 12 and 19 since a statement in other words escapes it. Five more places beside the four stated the round as owed whatever the size, and this commit rewrote each, which is why they stand on this block's `location:`: the stated limit of `skills/code-review/gate-to-pull-request.md`, whose repair path now takes "a verifying round on its diff where the row *No fix that no round reads* ... gives it to a round"; the proofer paragraph of `README.md` and of `README.ko.md`, where the run's verifying round now stands "unless those fixes touched the records alone or are small by count, and the inspector reads them instead"; and the `Small change` bullet of `skills/config/SKILL.md` and the docstring of `lib/config.py`, whose "holds every last pass to a verifying round" a pass fixed in the records alone breaks, and which now read that the check "reads no last pass as small by count". Every other line the search printed cites the core's row or states the round's target, job or cost: `agents/proofer.md`, `agents/inspector.md`, `skills/code-review/SKILL.md`, the rest of `skills/code-review/orchestration.md` and `gate-to-pull-request.md`, `skills/implement/fix-pass.md`, `lib/fields.py`, `chain_check.py` and `templates/setup/config.md`; in the policy root `docs/running/the-run.md` defers to the core's row and `docs/checks/the-pull-request-check.md` takes the first operation of `## Rule changes`. The finding's search, run again at `0ef48642`, prints eleven lines: the four places, each now naming the core's row (`skills/implement/merge-order.md:33`, `skills/implement/orchestration.md:753` and `:770`, `skills/code-review/orchestration.md:255`), and the seven the round named, which stand for its reasons. No case pins any of these sentences, and the narrow set is in finding 5's `answer:`.
+```
+
 ### 3. The Korean README still tells a person that `agentic` makes a two-line fix itself as under `direct`
 
 ```iadd
@@ -119,6 +130,11 @@ Why it matters: *Scope* item 3 rewrites "each statement outside that file of wha
   돌릴지 고르는 길입니다. 문서의 오타처럼 코드도, 에이전트나 검사가 읽는
   글도 건드리지 않는 변경은 `direct` 와 같이 세션이 직접 고칩니다. 어떤 길을
   왜 골랐는지는 기록으로 남깁니다.
+```
+
+```iadd
+verdict: fixed d26e14d9
+answer: applied the paste-ready fix as written, read against `README.md:137-141`, whose condition it renders. The class, each statement of what `agentic` or `direct` takes in a Korean edition outside the policy root, was listed by `git ls-files '*.ko.md'` and `git grep -n "direct" -- '*.ko.md' ':!agentory/threads'`: `README.ko.md` is the only such edition, and its other two statements, at line 21 and in the `direct` bullet at line 150, say what `README.md` says at line 19 and line 148. The finding's search, run again at `0ef48642`, prints nothing.
 ```
 
 ### 4. *A small change* says each other text that needs the test cites it, and the core's row, the config skill's row and the check's docstring name the test without citing it
@@ -149,6 +165,11 @@ below because the commits after the last round record are held to it
 under every routing answer.
 ```
 
+```iadd
+verdict: fixed d26e14d9
+answer: applied the paste-ready sentence, rewrapped. The class, each text that needs the test, was listed by `git grep -n -i -E "small by count|small change|counted clause|judged clause" -- . ':!agentory/threads' ':!tests' ':!evals' ':!CHANGELOG*' ':!docs'` at `b1846740`, a sample under contract rules 12 and 19, and each place it printed now holds under the sentence: `agents/inspector.md` step 4 and `skills/code-review/orchestration.md` cite the subsection; the core's row cites `chain_check.py#records`, whose docstring names `lib/small_change.py`, whose docstring cites the subsection; `skills/config/SKILL.md` and `templates/setup/config.md` cite `templates/setup/config.md` *Small change*, which cites it; `lib/config.py` names `lib/small_change.py`. The finding's search, run again at `0ef48642`, prints those places and one this pass wrote, `README.md:297` under finding 2, which cites `skills/code-review/orchestration.md` *Orchestrator: the run ends with a verifying round*, which cites the core's row. `git grep -n "cites this subsection" -- tests` printed nothing, so no case pinned the old sentence. The narrow set is in finding 5's `answer:`.
+```
+
 ### 5. Three rows of `gaps.md` name the inspector's eval run as the run that answers them, and no case of that run exercises the sentences they name
 
 ```iadd
@@ -165,6 +186,11 @@ Why it matters: the three rows ask what an inspector spawned under the branch's 
 ```
 
 That sentence takes the place of "The run is the same three commands of `frame/plan.md` *Phases* row 3 that the row above names" (line 9), "that the rows above name" (line 13), and the three commands named in line 8. The rest of each row stands.
+
+```iadd
+verdict: fixed 0ef48642
+answer: applied the paste-ready sentence to the three rows, each naming in place of "a work item that exercises it" the run the orchestrator took for it: the cases `rule-inspector-name-unfolded`, `rule-inspector-frame-departs` and `rule-inspector-small-pass`, generated through `evals/scripts/rule_cases.py` beside `rule-inspector-cleared` in a clone of the tree at `31ca40a4`, each run once by `python3 evals/scripts/noninferiority.py run --agent inspector --tree <the clone> --case "inspector rule-inspector-<case>" --runs 1` on the model `evals/scripts/rule_cases.py#MODELS` gives an inspector case. The rows stay open for the orchestrator to close with what each run showed. The row of the small pass also names the closes an earlier verdict block confirmed, which finding 1's fix adds to the step, and the blank line inside the table, weighed by the round under *Confirmations*, went in the same edit. The rows of #1723's first and second *Done when* items name runs of their own and stand. The finding's search, run again at `0ef48642`, prints nothing and exits 1, since the three cases stand in the orchestrator's clone and not in the tree, as the rows say; `git grep -n -E "same three commands|three commands of"` over the work item's records outside `trail/` prints nothing. Narrow set, from the *Verified by* cells of phases 1 and 3, whose paths the fixes changed, executed over the tree `0ef48642` holds: `bin/test <the 32 test files outside tests/text and tests/behaviour that name a changed path> tests/text tests/behaviour -q`, 4430 passed and 12 skipped; `uvx ruff check` and `uvx ruff format --check` on `lib/config.py` and `tests/behaviour/test_the_inspector_inspects.py`, exit 0; the search of phase 1 printed nothing and exited 0, and the search of phase 2 printed nothing and exited 1. The run on the real path that covers `agents/inspector.md` is the orchestrator's, held by the open row of the small pass. Range read: `agentic range agentory/threads/1796100101-the-light-route-wins-where-a-change-is-small --from 31ca40a4 --out <scratch>/fix-1/range.txt` printed `agentic range: 31ca40a4b66cd27bee454a577404fb90b3a48920..0ef48642a60741c5aaa5445d99ea7eb88e8a2e57`, `wrote: <scratch>/fix-1/range.txt, 1110 lines` and `bound: 40 lines, printed hunks cut at it: 2`, and the file was read whole, its two cut hunks, of `agents/inspector.md` and of the A18 case, through their changed lines. It made no correction, so no command printed a correction's hunk. The sample of other statements is the searches of findings 1 to 4's `answer:` lines and `git grep -n -E "holds every last pass|holds the last pass|say(s)? why at the refusal" -- . ':!agentory/threads'`, which printed nothing after the fix. The read found no frame statement HEAD contradicts; two `## Removes` rows of `frame/design.md` name fewer places than held their sentence, the row of the two-line fix leaving out `README.ko.md` and the row of a commit owing a round whatever its size leaving out the places finding 2 rewrote, and neither is contradicted, so the pass names them to the orchestrator and folds nothing. The citation of "H8 of #1725's work item" in `chain_check.py#records`, weighed by the round under *Confirmations*, stays as the pointer the round called it.
+```
 
 ## Confirmations
 
