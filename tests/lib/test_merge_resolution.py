@@ -72,7 +72,7 @@ class Test_read:
         the merge was committed, is named, unquoted where git would quote it.
         Seen red with `SEPARATED` dropped from the command, where the
         quoted name stood in place of the path."""
-        name = "a b\tc.txt"
+        name = "caf\u00e9 a.txt"
         on_main(forked, {"f.txt": "the base's\n"})
         assert git(forked, "merge", "-q", "main", check=False).returncode == 1
         write(forked, "f.txt", "resolved by hand\n")
