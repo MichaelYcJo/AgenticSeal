@@ -40,10 +40,9 @@ DOC = "docs/a-document.md"
 # A configuration that would put text into what `git diff` prints, or take a
 # path out of it: an external diff and a textconv filter that each fail,
 # colour on every command, nearby hunks joined, and every submodule ignored.
-# The command switches each off, except the joining of nearby hunks in its
-# `git diff -W` print, as the script's docstring states under "Edge cases".
-# An oracle below asks git with `PLAIN`, the switches that bear on a text
-# path's print, which switch that joining off in its `-W` print too.
+# The command switches each off, as the script's docstring states under
+# "Edge cases". An oracle below asks git with `PLAIN`, the switches that bear
+# on a text path's print.
 HOSTILE = (
     ("diff.external", "false"),
     ("diff.hostile.textconv", "false"),
@@ -282,6 +281,46 @@ class Test_main:
         for path in ("lib/unit.py", renamed, tail):
             whole = git(repo, "diff", *PLAIN, "-W", base, head, "--", path).stdout
             assert whole in text
+
+    def test_accepts_two_changed_units_as_two_hunks_without_the_unit_between(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """A line changed in the first and in the third of three functions
+        of nine lines prints as two hunks, and no line of the second,
+        unchanged function prints, though `HOSTILE` sets
+        `diff.interHunkContext` to more than the lines between the two
+        changes: where the command leaves that joining on, `git diff -W`
+        gives one hunk holding all three functions. The second hunk's
+        header still names the second function, as the function line git
+        puts after a header, which is no line of the path printed."""
+        path = "lib/three.py"
+
+        def function(name, changed=None):
+            body = [
+                f"    {name}_{n} = {'changed' if n == changed else n}"
+                for n in range(1, 9)
+            ]
+            return [f"def {name}():", *body]
+
+        def three(changed=None):
+            lines = [
+                *function("first", changed),
+                "",
+                *function("second"),
+                "",
+                *function("third", changed),
+            ]
+            return "\n".join(lines) + "\n"
+
+        repo, base = built(tmp_path, {path: three()})
+        write(repo, path, three(changed=4))
+        commit_everything(repo, "change")
+        out = tmp_path / "read.txt"
+        code, said, _err = ran(monkeypatch, capsys, repo, repo / ITEM, base, out)
+        assert code == 0, said
+        own = part(written(out), RANGE.WHOLE_HEAD.format(path=path)).splitlines()
+        assert [line for line in function("second") if f" {line}" in own] == []
+        assert len([line for line in own if line.startswith("@@ ")]) == 2
 
     def test_accepts_a_hunk_inside_a_docstring_widened_to_its_paragraph(
         self, tmp_path, monkeypatch, capsys
