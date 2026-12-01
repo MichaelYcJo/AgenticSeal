@@ -7,14 +7,24 @@ once the work item is cleared* gives the orchestrator the command, and
 `skills/code-review/scripts/chain_check.py#follows_inspection` reads this
 module's answer for each merge commit after a cleared inspection's commit.
 Both run `COMMAND` with the merge after it, so the orchestrator, the
-proofer and the check list the same paths. The check adds `SEPARATED`,
-which changes only how git separates the paths and leaves them unquoted.
+proofer and the check list the same paths where their git merges under the
+same configuration. The check adds `SEPARATED`, which changes only how git
+separates the paths and leaves them unquoted.
+
+git's own merge is the one the git running the command makes, under that
+git's configuration. A conflict that a merge driver named in
+`.gitattributes` and defined in the merging machine's config resolved, or
+a path a `merge.*` setting of that machine changed, and which the git of
+the pull request's runner does not hold, is listed there as a path the
+resolution changed. The check's listing is the one that holds the gate, so
+the inspection such a merge follows has lapsed at the pull request's check
+while the orchestrator's run of the command prints nothing.
 
 `read` judges one commit:
 
 - a commit of exactly two parents for which the command exits 0 changed
   the paths the command prints, and none where it prints nothing, as for a
-  merge git made on its own;
+  merge the running git makes the same way;
 - a commit of any other count of parents cannot be read. git remerges a
   merge of two parents alone, and for one of more it exits 0 and prints a
   warning in place of a listing, so the parents are taken from git's own

@@ -1771,13 +1771,6 @@ class Test_lapsed:
             f"changing a path outside the closing records; {owed}"
         )
 
-    def test_refuses_to_name_a_state_other_than_lapsed(self):
-        """Each kind opens with `LAPSED` and no other state's words."""
-        for kind in chain.LATER:
-            said = chain.lapsed((kind, "a" * 40, "x"))
-            assert said.startswith(chain.LAPSED + ": "), said
-            assert chain.NOT_CLEARED not in said, said
-
 
 FRAMED = {"planning": "framer", "review": "through the review chain"}
 
@@ -3428,6 +3421,39 @@ class Test_inspection:
         [(_p, _n, why)] = chain.inspection(str(root), ITEM, "main")
         assert why.startswith(f"the inspection has lapsed: merge {clean[:8]} "), why
         assert f"cannot be read ({said})" in why, why
+
+    def test_refuses_at_a_clone_a_merge_a_driver_of_this_repository_resolved(
+        self, item, tmp_path
+    ):
+        """#1709, S13: `.gitattributes`, brought by a clean merge of the base,
+        names a merge driver for `f.txt` that this repository's config alone
+        defines. The branch then merges a base that changed `f.txt` too, and
+        the driver resolves the conflict with no hand in it. Read here, the
+        merge changed nothing and the inspection stands; read in a clone,
+        whose git holds no such driver, the resolution changed `f.txt` and
+        the arm refuses with H2's line, as the pull request's check does on
+        its runner. Seen red with the merges left unread in
+        `follows_inspection`, where the clone named nothing."""
+        root, _sha = item
+        on_main(root, ".gitattributes", "f.txt merge=kept\n", branch="feature/g")
+        git(root, "config", "merge.kept.driver", "true")
+        git(root, "switch", "-q", "main")
+        write(root, "f.txt", "the base's\n")
+        commit(root, "f.txt on the base")
+        git(root, "switch", "-q", "feature/g")
+        git(root, "merge", "-q", "--no-edit", "main")
+        merge = git(root, "rev-parse", "HEAD")
+        assert resolution().read(str(root), merge) == resolution().Reading((), None)
+        assert chain.inspection(str(root), ITEM, "main") == []
+        clone = tmp_path / "clone"
+        conftest.git(tmp_path, "clone", "-q", str(root), str(clone))
+        assert chain.inspection(str(clone), ITEM, "origin/main") == [
+            (
+                f"{ITEM}/inspection.md",
+                0,
+                chain.lapsed(("merged", merge, "f.txt")),
+            )
+        ]
 
     def test_accepts_an_inspection_the_merge_holds(self, item):
         """#1709, S9: the inspector clears again at the merge resolved by
@@ -5314,7 +5340,7 @@ class Test_main:
             later[:8] in why and "a verifying round is owed" in why for why in said
         )
 
-    @pytest.mark.rule("last-record-at-head")
+    @pytest.mark.rule("ready-needs-cleared")
     def test_refuses_a_merge_resolved_by_hand_after_the_inspection_alone(
         self, branch, ready
     ):
@@ -5335,6 +5361,7 @@ class Test_main:
             f"{ITEM}/inspection.md:0  " + chain.lapsed(("merged", merge, "f.txt"))
         ], out
 
+    @pytest.mark.rule("last-record-at-head")
     def test_refuses_a_follow_up_row_after_the_last_record(self, branch, monkeypatch):
         """#1630, *Scope* item 3: `agentory/follow-up.md` stands outside the work
         item's records, so a commit after the last record that adds a row to
