@@ -12,7 +12,7 @@ Carried from rounds 1 and 2, and not established again: what `lib/small_change.p
 
 ## Findings
 
-### 1. `agentic pr-body` refuses the work item at the target, because two closed rows of `gaps.md` now open with "closed #1723"
+### 1. `agentic pr-body` refuses the work item at the target, because two closed rows of `gaps.md` now open with `closed #1723`
 
 ```iadd
 severity: must
@@ -21,7 +21,7 @@ location: `agentory/threads/1796100101-the-light-route-wins-where-a-change-is-sm
 evidence: executed `bin/agentic pr-body agentory/threads/1796100101-the-light-route-wins-where-a-change-is-small --body <scratch>/body.md --base origin/release/next` in the round's clone at `21d48f1e`, exit 1, and the same command at `09075ced` and at `4f164167`, exit 0, and at `06f90713`, exit 1; executed `git grep -n -i -P '\b(close|closes|closed|fix|fixes|fixed|resolve|resolves|resolved)\s+#\d+\b' -- agentory/threads/1796100101-the-light-route-wins-where-a-change-is-small` at `21d48f1e`; read `lib/closing.py:20-31`, `skills/implement/SKILL.md:484-495`, `agents/inspector.md:73-80`
 ```
 
-Why it matters: the orchestrator closed the rows of #1723's two *Done when* items the way `skills/implement/SKILL.md:484-485` has a row closed, with the word `closed` before the item. Each item opens with `#1723`, so each row now reads "closed #1723's". `closed` is one of GitHub's closing keywords (`lib/closing.py#KEYWORDS`). `agentic pr-body` copies `gaps.md` below the `## From the records` line, and refuses a copied line that holds a closing keyword, so that no issue is closed from the records. At the target it prints two refusals and exits 1:
+Why it matters: the orchestrator closed the rows of #1723's two *Done when* items the way `skills/implement/SKILL.md:484-485` has a row closed, with the word `closed` before the item. Each item opens with `#1723`, so each row now reads `closed #1723's`. `closed` is one of GitHub's closing keywords (`lib/closing.py#KEYWORDS`). `agentic pr-body` copies `gaps.md` below the `## From the records` line, and refuses a copied line that holds a closing keyword, so that no issue is closed from the records. At the target it prints two refusals and exits 1:
 
 ```
 refused: agentory/threads/1796100101-the-light-route-wins-where-a-change-is-small/gaps.md:10: a closing keyword before #1723 would close that issue when this pull request ships; the `Closes` line is the orchestrator's alone, above `## From the records`, so write #1723 here in a code span
@@ -138,7 +138,7 @@ What matched: the prefix row of `frame/plan.md:121` names its question and then 
 
 Weighed and not a finding. Platform honesty in `CONTRIBUTING.md:395-398` asks for the platforms not tested where the change does process inspection. `lib/small_change.py` runs git as a subprocess and inspects no process, and CI runs the suite on Linux and Windows.
 
-Weighed and not a finding. The subjects of `06f90713` and `21d48f1e` hold "closes #1723's". GitHub reads a closing keyword in a commit message only where the commit reaches the default branch, and this work closes #1723 there in any case (`pr.md:2`). `gaps.md:13` holds a doubled comma after "`4e80f62c`", which reads badly and changes nothing its reader does. Finding 4's fix for row 13 removes it.
+Weighed and not a finding. The subjects of `06f90713` and `21d48f1e` hold `closes #1723's`. GitHub reads a closing keyword in a commit message only where the commit reaches the default branch, and this work closes `#1723` there in any case (`pr.md:2`). `gaps.md:13` holds a doubled comma after "`4e80f62c`", which reads badly and changes nothing its reader does. Finding 4's fix for row 13 removes it.
 
 Weighed and not a finding. Row 10's account names no commit. The run it closes is the row of `frame/plan.md` *Judgments of the run*, which stands at HEAD where its reader opens it.
 
