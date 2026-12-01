@@ -1254,11 +1254,11 @@ def test_the_framer_places_each_new_subject_in_a_module_of_its_own():
     of its own named by its file in a *Scope* item, has a frame that adds
     a unit to another subject's class or file say why in a `chosen` row
     beside a `rejected` row for the module of its own, and says a feature's
-    size is no reason for a file to grow; the guide's table names where each new subject lives among what a
-    frame states. Seen red against the definition before the rule was
-    written, and by `agentic mutate` with each fact below broken in turn.
-    Whether the rule reads as a placement a round can hold is the proofer's
-    to read."""
+    size is no reason for a file to grow; the guide's table names where
+    each new subject lives among what a frame states. Seen red against the
+    definition before the rule was written, and by `agentic mutate` with
+    each fact below broken in turn. Whether the rule reads as a placement a
+    round can hold is the proofer's to read."""
     rule = framer_rule(SUBJECT_LEAD)
     missing = [
         fact
