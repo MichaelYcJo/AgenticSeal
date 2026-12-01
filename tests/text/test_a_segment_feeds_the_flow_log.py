@@ -45,9 +45,13 @@ mode and the description of how the meter computes its columns, which
 
 import os
 
-from conftest import ROOT, flattened, read, section
+from conftest import ROOT, flattened, load_lib_module, read, section
 
 # No TARGET: its cases hold the flow log's measurement across skills/verify/orchestration.md and skills/verify/SKILL.md.
+
+# The reader of a round record's blocks, whose keys the run's table counts
+# findings by.
+fields = load_lib_module("fields.py", "agentic_fields_for_the_flow_log")
 
 # Since #940 the section is the orchestrator's, in the verify skill's
 # orchestration file; the crafter's and the inspector's `SKILL.md` no longer
@@ -216,6 +220,55 @@ def test_the_location_buckets_are_the_repositorys_own_definition_of_a_record():
         assert path in source, (
             f"the `Location` row no longer names {path} as a record path, so "
             "a finding about the run's own paperwork lands in the code bucket"
+        )
+
+
+def test_the_kind_row_counts_each_value_and_the_blocks_with_none():
+    """#1703, S6, S12 and H3: the run's table counts the findings by the
+    `kind:` line of each finding block, one count for each value the
+    reader holds and one, `no kind`, for a block written before the field,
+    so a rise in frame gaps shows in the flow log. The row stands after the
+    `Location` row, as H3 places it. How the orchestrator counts is its own
+    choice, and the row names no command."""
+    rows = [row[0] for row in run_table_rows()]
+    label, source = labelled("Findings by kind")
+    assert rows.index(label) == rows.index(labelled("Findings by `Location`")[0]) + 1
+    for fact in (
+        # The line the count is read from.
+        "`kind:`",
+        # The reader's values, one count each.
+        "`lib/fields.py#FINDING_KINDS`",
+        # The count of blocks with no such line, named as the table writes it.
+        "`no kind`",
+    ):
+        assert fact in source, f"the `Findings by kind` row no longer names {fact}"
+
+
+def test_the_row_after_the_kinds_counts_regression_and_recurs_lines_apart():
+    """#1721 and #1724, S10 and H5: the run's table counts the finding
+    blocks that carry a `regression:` line and those that carry a
+    `recurs:` line, a block that carries both counted in each, so the flow
+    log shows a fix-made defect apart from its kind and a unit found again,
+    which is the record the `recurs:` line is weighed by. The row stands
+    after the kind row, as H5 places it, and names each key as
+    `lib/fields.py` spells it. Seen red against the table before the row
+    was added, and by `agentic mutate` with a row put between the two, the
+    label's `regression:`, and each fact below removed in turn, each
+    failing at its own assertion. How the orchestrator counts is its own
+    choice, and the row names no command."""
+    rows = [row[0] for row in run_table_rows()]
+    label, source = labelled(f"`{fields.RECURS}`")
+    assert rows.index(label) == rows.index(labelled("Findings by kind")[0]) + 1
+    assert f"`{fields.REGRESSION}`" in label, label
+    for fact in (
+        # The two lines each count is read from.
+        f"`{fields.REGRESSION}`",
+        f"`{fields.RECURS}`",
+        # A block that carries both lines, which each count holds.
+        "counted in each",
+    ):
+        assert fact in source, (
+            f"the row of `{fields.RECURS}` lines no longer names {fact}"
         )
 
 

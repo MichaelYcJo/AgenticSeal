@@ -145,8 +145,8 @@ return.
    `git -C <root> diff <the last record's target>..HEAD -- agentory/threads/<item>/`,
    `<the last record's target>` being the commit its `target:` line names,
    and read against HEAD each sentence the diff adds or rewrites in the
-   records `agents/proofer.md` *Every round reads the work item's records
-   that state the present, whole, against its target* names, and each other
+   records `agents/proofer.md` *A round reads the records a later step acts
+   on, for what their reader will do with them* names, and each other
    statement in those records of a fact the diff changed. List those with
    `git -C <root> grep -n -F '<the fact's words>' -- agentory/threads/<item>/`,
    a sample under rule 12 and rule 19. That rule also says how a frame

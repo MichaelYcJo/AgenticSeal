@@ -128,17 +128,22 @@ def test_the_proofer_checks_its_record_in_the_branch_worktree():
     ), "the proofer's hand-back check names no `--root`, so it reads the session's tree"
 
 
-def test_the_proofer_keeps_its_rule_on_the_records_a_round_reads_whole():
-    """#1472, Scope item 7. Contract rule 12 told the proofer how to read a
-    fixing party's account of its own reading; the sentence left the
-    contract, which every agent preloads, for the proofer's rule on the
-    records a round reads whole (#1318). What the rule says is the proofer's
-    to read."""
+def test_the_proofer_keeps_its_rule_on_the_records_a_round_reads():
+    """#1472, Scope item 7, and #1703, H2. The proofer's rule on the records
+    a round reads is the one `skills/code-review/orchestration.md`,
+    `agents/inspector.md` step 4 and `skills/implement/orchestration.md`
+    *Under agentic* cite by its lead. #1703 narrowed it from every record
+    that states the present to the records a later step acts on, and
+    rewrote the lead with it. What the rule says is the proofer's to
+    read."""
     text = flat(read(os.path.join(ROOT, "agents", "proofer.md")))
     # The rule's bold lead, which `skills/code-review/orchestration.md` cites
     # in its verifying round's *Target* row and a reader of that row
     # resolves here.
-    lead = "**Every round reads the work item's records that state the present"
+    lead = (
+        "**A round reads the records a later step acts on, for what their "
+        "reader will do with them.**"
+    )
     assert lead in text, "`agents/proofer.md` lost its rule on the records"
 
 
@@ -284,6 +289,27 @@ def test_the_builder_reads_its_range_and_the_records_whole_before_it_closes():
     assert f"`skills/implement/SKILL.md` *{READ_WHOLE[:-1]}*" in order_of_work(), (
         "step 10 no longer cites the rule on reading the range whole"
     )
+
+
+def test_the_builders_read_of_a_hunk_stops_at_the_bound_the_file_names():
+    """#1705, design A11. `agentic range` cuts each hunk's paragraph and unit
+    at a bound, so the rule says where the builder finds the bound and a
+    cut, and that the lines a cut kept out are outside the closed set: a
+    rule that sent the builder to every cut hunk's unit would restore the
+    read the bound removes. Whether the sentences mean it is the round's
+    reading."""
+    said = flat(builder_rule(READ_WHOLE))
+    for fact in (
+        # The line of the range file that names the bound.
+        "the bound the file's second line names",
+        # Where the file marks a hunk the bound cut.
+        "says so on its header line",
+        # The lines a cut kept out are outside the set read whole.
+        "The lines the bound kept out of a hunk are not in that set",
+        # When the builder reads those lines, and where.
+        "opens the path at HEAD for them only where it cannot tell without them",
+    ):
+        assert fact in said, f"the rule lost {fact!r}"
 
 
 def test_the_account_of_the_read_quotes_its_commands_where_each_builder_writes_it():

@@ -86,9 +86,11 @@ class Test_read:
                 "## Findings\n\n### 1. a symptom\n",
                 block(
                     "severity: must",
+                    "kind: frame gap",
                     "location: `a/b.py:3-4`, `c.md`",
                     "evidence: read `a/b.py:3`",
                     "regression: round-1#2",
+                    "recurs: round-1#2",
                 ),
                 block("verdict: deferred #12", "answer:", "location: `d.py`"),
                 "### 2. another\n",
@@ -117,6 +119,156 @@ class Test_read:
         assert close[fields.VERDICT].match["home"] == "#12"
         assert close[fields.ANSWER].value == ""
         assert found.blocks[4].fields[fields.VERDICT].match["commit"] == SHA
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            "promise not shown",
+            "handover mismatch",
+            "decision changed",
+            "frame gap",
+            "unforeseen defect",
+            "acted-on record",
+        ],
+    )
+    def test_accepts_a_kind_line_of_each_value_after_the_severity(self, value):
+        """#1703, S1 and handover H1: a finding block holds one `kind:` line
+        of six values, spelt exactly so, anywhere after the `severity:` line
+        that opens it, the template's second line or the last, and the
+        reader refuses nothing for it and hands back its value at its line.
+        Seen red against the reader as 0.44.0 shipped it, which refused the
+        line as no field of a finding block."""
+        second = block(
+            "severity: must", f"kind: {value}", "location: `a.py`", "evidence: x"
+        )
+        for text in (second, finding_with(f"kind: {value}")):
+            found = fields.read(text, fields.ROUND_RECORD)
+            assert (found.refusals, found.notices) == ([], []), text
+            (read,) = found.blocks
+            said = read.fields[fields.KIND]
+            assert (said.value, said.line) == (value, line_of(text, f"kind: {value}"))
+        assert value in fields.FINDING_KINDS
+
+    @pytest.mark.parametrize(
+        "line",
+        [
+            "kind: Frame gap",
+            "kind: frame gap ",
+            "kind: frame-gap",
+            "kind: gap",
+            "kind: frame gap, acted-on record",
+            "kind:",
+        ],
+    )
+    def test_refuses_a_kind_outside_the_six_naming_the_six(self, line):
+        """#1703, S2: a `kind:` value that is none of the six, in another
+        case, with a space after it or two at once, is refused at its line,
+        and the refusal names the six values in the spelling the reader
+        holds. Seen red with the key's shape widened to any words, where the
+        reader read each line."""
+        text = finding_with(line)
+        said = fields.SHAPE.format(
+            line=line,
+            key=fields.KIND,
+            says=fields.FINDING_BLOCK.keys[fields.KIND].says,
+        )
+        found = fields.read(text, fields.ROUND_RECORD)
+        assert (found.blocks, found.refusals) == ([], [(line_of(text, line), said)])
+        for value in (
+            "promise not shown",
+            "handover mismatch",
+            "decision changed",
+            "frame gap",
+            "unforeseen defect",
+            "acted-on record",
+        ):
+            assert f"`{value}`" in said, said
+
+    def test_refuses_a_second_kind_line_at_its_line(self):
+        """#1703, S2: a finding block holds one `kind:` line at most, so a
+        second is refused at its line, even where it repeats the first.
+        Seen red with the reader's refusal of a second key removed, where it
+        read both lines."""
+        text = block(
+            "severity: must",
+            "kind: frame gap",
+            "location: `a.py`",
+            "kind: frame gap",
+        )
+        second = line_of(text, "kind: frame gap", line_of(text, "kind: frame gap"))
+        found = fields.read(text, fields.ROUND_RECORD)
+        assert (found.blocks, found.refusals) == (
+            [],
+            [(second, fields.TWICE.format(key="kind:", kind="finding"))],
+        )
+
+    @pytest.mark.parametrize(
+        "lines",
+        [
+            ("recurs: round-2#3",),
+            ("kind: frame gap", "recurs: round-12#10"),
+            ("regression: round-2#3", "recurs: round-2#3"),
+            ("recurs: round-1#1", "reopens: round-2#1"),
+        ],
+        ids=["alone", "beside kind", "beside regression", "beside reopens"],
+    )
+    def test_accepts_a_recurs_line_beside_each_line_a_finding_holds(self, lines):
+        """#1724, H1 and S1: a finding block holds one `recurs:` line naming
+        an earlier finding as `round-<N>#<n>`, anywhere after the `severity:`
+        line, alone, beside a `kind:` line, beside a `regression:` line or
+        beside a `reopens:` line, and the reader refuses nothing for it and
+        hands back the round and the finding it names at its line. Seen red
+        against the reader before #1724, which refused the line as no field
+        of a finding block."""
+        text = block("severity: must", *lines, "location: `a.py`")
+        found = fields.read(text, fields.ROUND_RECORD)
+        assert (found.refusals, found.notices) == ([], []), text
+        (read,) = found.blocks
+        said = read.fields[fields.RECURS]
+        value = next(ln for ln in lines if ln.startswith("recurs: "))[len("recurs: ") :]
+        assert (said.value, said.line) == (value, line_of(text, f"recurs: {value}"))
+        number, finding = value[len("round-") :].split("#")
+        assert (said.match["round"], said.match["finding"]) == (number, finding)
+
+    def test_refuses_a_second_recurs_line_at_its_line(self):
+        """#1724, S4: a finding block holds one `recurs:` line at most, so a
+        second is refused at its line, even where it names another finding.
+        Seen red with the reader's refusal of a second key removed, where it
+        read both lines."""
+        text = block(
+            "severity: must",
+            "location: `a.py`",
+            "recurs: round-1#1",
+            "recurs: round-1#2",
+        )
+        found = fields.read(text, fields.ROUND_RECORD)
+        assert (found.blocks, found.refusals) == (
+            [],
+            [
+                (
+                    line_of(text, "recurs: round-1#2"),
+                    fields.TWICE.format(key="recurs:", kind="finding"),
+                )
+            ],
+        )
+
+    def test_accepts_a_finding_block_with_no_kind_line_as_before(self):
+        """#1703, S3: a finding block with no `kind:` line, as every record
+        written before the field holds, is read with the fields it holds and
+        no refusal. Seen red with the key's count turned from at most one to
+        one, where the reader refused the block at its opener. The block
+        holds no `recurs:` line either, so it is #1724's S5 for the reader
+        too, seen red the same way with that key's count turned to one."""
+        text = finding_with("regression: round-1#2")
+        found = fields.read(text, fields.ROUND_RECORD)
+        assert (found.refusals, found.notices) == ([], [])
+        (read,) = found.blocks
+        assert list(read.fields) == [
+            fields.SEVERITY,
+            fields.LOCATION,
+            fields.EVIDENCE,
+            fields.REGRESSION,
+        ]
 
     def test_refuses_confirms_none_at_its_line(self):
         """#1576, design S11: a confirmation names the earlier finding it
@@ -365,13 +517,36 @@ class Test_read:
                     "",
                 )
             ),
+            *(
+                ("recurs:", value)
+                for value in (
+                    "round-2",
+                    "round-2#",
+                    "Round-2#3",
+                    "#3",
+                    "round-2#3.",
+                    "`round-2#3`",
+                    "round-02#3",
+                    "round-2#03",
+                    "round-0#1",
+                    "round-2#0",
+                    "round-2 #3",
+                    " round-2#3",
+                    "round-2#3, round-2#4",
+                    "round-2#3 round-1#1",
+                    "none",
+                    "",
+                )
+            ),
         ],
     )
     def test_refuses_a_round_value_outside_its_shape(self, key, value):
         """Every other value of a close's `verdict:`, `open` among them since
         a finding with no close block is open, of a `location:`, the
-        `path#unit` coordinate #923 leaked among them, and of a
-        `regression:` reference, refused at its line with its shape."""
+        `path#unit` coordinate #923 leaked among them, of a `regression:`
+        reference, and of a `recurs:` reference, a round with no finding
+        among them (#1724, S4), refused at its line with its shape, which for
+        `recurs:` states `round-<N>#<n>`."""
         line = f"{key} {value}"
         if key == "verdict:":
             text, kind = block(line, "answer:"), fields.CLOSE_BLOCK
@@ -380,6 +555,8 @@ class Test_read:
         said = fields.SHAPE.format(line=line, key=key, says=kind.keys[key].says)
         found = fields.read(text, fields.ROUND_RECORD)
         assert (found.blocks, found.refusals) == ([], [(line_of(text, line), said)])
+        if key == "recurs:":
+            assert "`round-<N>#<n>`" in said, said
 
     def test_the_verdict_shape_says_the_three_shapes(self):
         says = fields.VERDICT_BLOCK.keys[fields.INSPECTOR_VERDICT].says
@@ -536,6 +713,15 @@ class Test_module:
         lines = text.split("\n")
         for b in found.blocks:
             assert lines[b.line].startswith(b.kind.opener + " "), lines[b.line]
+        # #1703, H1: the finding block shows its `kind:` line second.
+        finding = found.blocks[1]
+        assert lines[finding.line + 1].startswith(fields.KIND + " "), lines[
+            finding.line + 1
+        ]
+        # #1724, H1: and its `recurs:` line last, after the `regression:` line.
+        last, before = lines[finding.end - 2], lines[finding.end - 3]
+        assert last.startswith(fields.RECURS + " "), last
+        assert before.startswith(fields.REGRESSION + " "), before
 
     def test_the_inspection_template_refuses_only_its_placeholders(self):
         """#1198's scenario *The templates parse*, for the inspection: every
