@@ -10,6 +10,7 @@ The issues left these judgments open, and the tree answered each. Their grounds 
 - Whether the verifying round is replaced or kept, and what becomes of the records-only pass and of a `rejected` close: `frame/plan.md` *Alternatives considered*, D7 and D8.
 - Who reads the two judged clauses for a pass: `frame/plan.md` *Alternatives considered*, D10.
 - What the Review bullet and the Planning bullet say: `frame/plan.md` *Alternatives considered*, D11 and D13.
+- Where the test of a small change stands, against #1704's first *Done when* item: `frame/plan.md` *Alternatives considered*, D19.
 - What is folded after a build, and what stays in the phase record: `frame/plan.md` *Alternatives considered*, D14, and `frame/design.md` *Grounding*, G3 and G4.
 - How the reading at the spawn is recorded, and whether a check holds the row: `frame/plan.md` *Alternatives considered*, D15.
 - Whether `agentic cost` reads the row or the orchestrator writes the counts: `frame/plan.md` *Alternatives considered*, D16, and `frame/design.md` *Grounding*, the row on `docs/running/the-run.md`.

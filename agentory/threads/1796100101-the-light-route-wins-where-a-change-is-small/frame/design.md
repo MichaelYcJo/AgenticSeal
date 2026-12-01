@@ -38,7 +38,7 @@ The tree as read at `1288de23`. The work item of #1721 and #1724 was read on its
 
 In scope, #1704:
 
-1. `skills/implement/orchestration.md` gains the subsection *A small change* under *Orchestrator: how the work is routed*, above *Under agentic*. It is the one statement of the test H1 gives. Each other text that needs the test cites the subsection and states no clause of it.
+1. `skills/implement/orchestration.md` gains the subsection *A small change* under *Orchestrator: how the work is routed*, above *Under agentic*. It is the one statement of the test H1 gives. Each other text that needs the test cites the subsection and states no clause of it. D19 holds why the test stands outside *Under agentic*.
 2. The Review bullet of *Under agentic* is rewritten as D11 states: `straight to the PR` where the change is small by *A small change*, and `through the review chain` otherwise. The sentence on a small change leaves the paragraph on work whose done is a person's eye (A2).
 3. The paragraph of *Under agentic* on `direct` is rewritten to the condition D12 states, and the sentence of *Orchestrator: when a work item is required* that calls the ladder's rung one of that paragraph's signals is rewritten with it (A3).
 4. The Planning bullet counts a document kept in two languages as one document (A4).
@@ -82,7 +82,7 @@ In the rows below, "the check" is `skills/code-review/scripts/chain_check.py`, "
 | Scenario | Given / When / Then | Verifiable how |
 |---|---|---|
 | A1. The test is stated once | Given the tree. Then `skills/implement/orchestration.md` *A small change* states the clauses of H1, and the number H2 gives as the default stands there and in `templates/setup/config.md` *Small change* as `lib/small_change.py` holds it | a case that reads the two files in the tree and the module's value |
-| A2. A small change takes the light route | Given *Under agentic*. Then its Review bullet sends a change that is small `straight to the PR` and cites *A small change*, and the paragraph on work whose done is a person's eye holds no sentence on a small change | a case that reads the section; the search of phase 1 |
+| A2. A small change takes the light route | Given *Under agentic*. Then its Review bullet sends a change that is small `straight to the PR` and names the heading *A small change* inside the bullet, and the paragraph on work whose done is a person's eye holds no sentence on a small change | a case that reads the Review bullet for the heading's name, and the heading in the file; the search of phase 1 |
 | A3. `direct` has a condition | Given *Under agentic*. Then its paragraph on `direct` states the condition of D12 and weighs no signal | a case that reads the section; the search of phase 1 |
 | A4. Two editions are one document | Given the Planning bullet. Then it says a document kept in two languages counts as one | a case that reads the bullet |
 | A5. A name is not folded | Given the files *Scope* item 5 names. Then each states the fold as D14 gives it, and none has the orchestrator fold a statement the build contradicts only in a name, an argument or a coordinate | a case over each file; the search of phase 1; the builder's read of those files whole, labelled `read` |
