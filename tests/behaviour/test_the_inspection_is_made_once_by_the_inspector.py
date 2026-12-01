@@ -333,8 +333,8 @@ def test_a_failure_that_sends_nothing_back_counts_no_trip():
 
 
 def test_an_inspectors_withheld_over_a_file_of_one_run_of_two_is_a_trip():
-    """*Scope* item 6 of #1716. A file the gate read `failing in one run of
-    two` on a run that passed reaches the inspector, and where the diff
+    """*Scope* item 6 of #1716. A file a gate run read `failing in one run
+    of two`, passing or failing, reaches the inspector, and where the diff
     reaches what the file tests the inspector withholds over it. *Three
     returns and stop* counts that verdict as a return and a trip, as it
     counts a `new` file, and names the definition the verdict comes from.
