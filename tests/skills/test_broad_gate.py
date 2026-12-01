@@ -1988,6 +1988,40 @@ class Test_gate:
         ]
         assert len(owed) == 1, out
 
+    @pytest.mark.parametrize("preflight", [True, False], ids=["preflight", "broad"])
+    def test_refuses_a_file_past_the_file_length_limit_through_the_chain_arm(
+        self, repo, tmp_path, monkeypatch, capsys, preflight
+    ):
+        """A3 of #1727: a tree holding a counted file past the `File length`
+        key's limit that no exception names fails the preflight and the
+        broad run, its failing form names the chain arm with the check's
+        refusal of the file among the lines it quotes, no other arm fails,
+        and no `trail/gate.md` is written. The broad run's suite is
+        answered, since the fact is the chain arm's. Seen red against
+        `chain_check.py` before #1727, which read no such key."""
+        value = {"limit": 2, "paths": ["src/**"]}
+        write(
+            repo, "agentory/config.json", config_of(SUITE_ROW, ("File length", value))
+        )
+        write(repo, "src/long.py", "a\nb\nc\n")
+        commit(repo, "a file past the limit")
+        if not preflight:
+            arms_answered(monkeypatch, gate.SUITE)
+        keep = tmp_path / "out"
+        ran = namespace(repo, keep, record=None if preflight else str(repo / ITEM))
+        ran.preflight = preflight
+        assert gate.gate(ran) == 1
+        out = capsys.readouterr().out
+        head = "PREFLIGHT FAILED   " if preflight else "BROAD GATE FAILED   "
+        assert out.startswith(head), out
+        assert re.search(r"^  chain +exit 1$", out, re.M), out
+        assert not re.search(r"^  mode ", out, re.M), out
+        refused = (
+            "src/long.py:0  3 lines, past the `limit` of 2 that `File length` sets"
+        )
+        assert any(refused in line for line in out.splitlines()), out
+        assert not (repo / ITEM / "trail" / "gate.md").exists()
+
     def test_refuses_a_preflight_with_a_record(self, repo, tmp_path):
         with pytest.raises(gate.Refused) as said:
             gate.gate(

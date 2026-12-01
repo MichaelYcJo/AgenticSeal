@@ -124,6 +124,17 @@ ROUTING = """# a work item -- routing
 FENCE = "`" * 3
 
 
+@pytest.fixture(autouse=True)
+def _worktree_held(monkeypatch):
+    """`chain.WORKTREE` put back after each case. `main` sets it from its
+    `--worktree`, and a case that runs `main` with the flag otherwise leaves
+    it set for the next case on its worker, whose direct call of a reader
+    then reads the disk: `Test_tracked_declarations` failed so after
+    `test_names_the_body_as_not_read_under_worktree`, at the base of #1727
+    as well."""
+    monkeypatch.setattr(chain, "WORKTREE", chain.WORKTREE)
+
+
 def close(verdict, answer="done", location=None):
     """A finding's close block as the fix pass appends it: its `verdict:`,
     its `answer:` and, where a fix went elsewhere, its `location:`."""
@@ -4511,6 +4522,63 @@ def records_read(monkeypatch, root, texts=None, listed=None):
     return chain.records(routing_module, str(root), ITEM, f"{ITEM}/routing.md", "main")
 
 
+# --- the `File length` key (#1727) --------------------------------------------
+
+length = load(ROOT / "lib" / "file_length.py", "file_length_for_chain_tests")
+LONG = "src/long.py"
+LISTED = "src/listed.py"
+# A key whose limit `limited` writes one unlisted file past, one listed file
+# past and one file past outside the globs.
+LIMITED = {
+    "limit": 3,
+    "paths": ["src/**"],
+    "exceptions": {LISTED: "a table generated from the schema"},
+}
+
+
+def limited(root, value=None, home=None):
+    """ROOT given the `File length` key VALUE, `LIMITED` where None, in the
+    root HOME, the tree's `agentory/` unless given, and three files past the
+    key's limit committed: `LONG`, which no exception names, `LISTED`, and
+    `docs/outside.py` outside the globs. The new HEAD."""
+    where = mark_root(home or root / "agentory")
+    text = config_json(("File length", LIMITED if value is None else value))
+    (where / "config.json").write_text(text, encoding="utf-8")
+    write(root, LONG, "a\nb\nc\nd\n")
+    write(root, LISTED, "a\nb\nc\nd\ne\n")
+    write(root, "docs/outside.py", "1\n2\n3\n4\n5\n6\n")
+    return commit(root, "files past the limit")
+
+
+def length_line(path, sentence):
+    """SENTENCE as the check prints it at PATH outside CI."""
+    return f"{path}:0  {sentence}"
+
+
+REFUSED_LONG = length_line(LONG, length.REFUSED.format(count=4, limit=3))
+AT_CONFIG = "agentory/config.json"
+
+
+class Test_file_lengths:
+    """The two cases read one branch, and differ by whether a root stands
+    in it holding the key."""
+
+    def test_accepts_a_repository_with_no_root_as_no_line(self, undeclared):
+        """A12, CI's half: a check that finds no root reads no key, and
+        names nothing about file lengths."""
+        fork = git(undeclared, "rev-parse", "main")
+        assert chain.file_lengths(str(undeclared), fork) == ([], [])
+
+    def test_refuses_an_unlisted_file_past_the_limit_at_its_own_path(self, undeclared):
+        """A1, A2 and A8: the one file past the limit that no exception
+        names is refused at its path, with line 0, and nothing is noticed."""
+        limited(undeclared)
+        fork = git(undeclared, "rev-parse", "main")
+        problems, notices = chain.file_lengths(str(undeclared), fork)
+        assert problems == [(LONG, 0, length.REFUSED.format(count=4, limit=3))]
+        assert notices == []
+
+
 @pytest.mark.rule("routing-read-first")
 class Test_main:
     @pytest.mark.rule("old-table-shape-refused")
@@ -5190,6 +5258,110 @@ class Test_main:
         code = chain.main(["--baseline", "no-such-ref", "--root", str(root)])
         assert code == 2
         assert "does not resolve" in capsys.readouterr().err
+
+    def test_refuses_an_unlisted_file_past_the_limit_where_nothing_is_declared(
+        self, undeclared, capsys
+    ):
+        """A1 of #1727, with no declaration: a ready pull request fails on
+        the one counted file past the limit that `exceptions` does not
+        name, at that file's path, and neither the listed file nor the one
+        outside the globs is named. Seen red against the check before
+        #1727, which judged the trailers alone and exited 0."""
+        limited(undeclared)
+        code, out = check(undeclared, capsys)
+        assert code == 1, out
+        assert REFUSED_LONG in out.splitlines(), out
+        assert LISTED not in out and "docs/outside.py" not in out, out
+
+    def test_refuses_an_unlisted_file_past_the_limit_where_a_work_item_is_declared(
+        self, branch, ready, monkeypatch, capsys
+    ):
+        """A1 of #1727, with a declaration: the branch that passes a ready
+        pull request fails once it holds the key and a file past the limit,
+        on that file alone. Seen red against the check before #1727."""
+        root, _code = branch
+        limited(root)
+        answered(monkeypatch)
+        code, out = check(root, capsys)
+        assert code == 1, out
+        assert REFUSED_LONG in out.splitlines(), out
+        assert len([ln for ln in out.splitlines() if "past the `limit`" in ln]) == 1
+
+    def test_accepts_the_refusal_printed_on_a_draft_with_exit_0(
+        self, undeclared, tmp_path, monkeypatch, capsys
+    ):
+        """A1 of #1727: a draft prints the same line and does not fail."""
+        limited(undeclared)
+        event(tmp_path, monkeypatch, True)
+        code, out = check(undeclared, capsys)
+        assert code == 0, out
+        assert REFUSED_LONG in out.splitlines(), out
+
+    def test_refuses_it_under_inspecting_on_the_line_after_the_first(
+        self, undeclared, capsys
+    ):
+        """A3 of #1727, the check's half: the gate's run, `--inspecting`,
+        fails on it, and its line stands directly under the line naming how
+        the run was judged, inside the lines the gate quotes of a failing
+        arm. Seen red against the check before #1727."""
+        limited(undeclared)
+        code, out = check(undeclared, capsys, chain.INSPECTING)
+        assert code == 1, out
+        assert out.splitlines()[1] == REFUSED_LONG, out
+
+    def test_accepts_a_key_that_names_no_path_with_one_notice_and_exit_0(
+        self, undeclared, capsys
+    ):
+        """A7 of #1727: a limit with no glob counts nothing and says so once
+        at the config, and the exit is what it is without the key."""
+        limited(undeclared, {"limit": 3})
+        code, out = check(undeclared, capsys)
+        assert code == 0, out
+        assert length_line(AT_CONFIG, length.NO_PATH) in out.splitlines(), out
+        assert "past the `limit`" not in out, out
+
+    def test_accepts_what_the_key_does_not_read_named_without_a_refusal(
+        self, undeclared, capsys
+    ):
+        """A10 of #1727: a member the grammar does not name, a glob that
+        matches no file and an exception that excuses no file are each one
+        notice at the config, and the exit code stays 0."""
+        value = {
+            "limit": 10,
+            "paths": ["src/**", "lib/**"],
+            "exceptions": {LISTED: "a table"},
+            "ceiling": 1,
+        }
+        limited(undeclared, value)
+        code, out = check(undeclared, capsys)
+        assert code == 0, out
+        lines = out.splitlines()
+        for sentence in (
+            length.UNKNOWN.format(name="ceiling"),
+            length.NO_MATCH.format(glob="lib/**"),
+            length.EXCUSES_NOTHING.format(path=LISTED),
+        ):
+            assert length_line(AT_CONFIG, sentence) in lines, out
+
+    def test_refuses_a_key_that_will_not_read_at_the_config(self, undeclared, capsys):
+        """A9 of #1727: a key that will not read is one refusal at the
+        config, a ready pull request fails, and no file is refused."""
+        limited(undeclared, {"limit": 0, "paths": ["src/**"]})
+        code, out = check(undeclared, capsys)
+        assert code == 1, out
+        why = "`limit` is 0, and it is a whole number of 1 or more"
+        said = length_line(AT_CONFIG, length.UNREADABLE.format(why=why))
+        assert said in out.splitlines(), out
+        assert LONG not in out, out
+
+    def test_refuses_a_file_past_the_limit_a_local_root_names(self, undeclared, capsys):
+        """A12 of #1727: at a local root the run on that machine reads the
+        key there, under the common git directory, and refuses the file."""
+        limited(undeclared, home=conftest.local_home(undeclared))
+        assert not (undeclared / "agentory").exists()
+        code, out = check(undeclared, capsys)
+        assert code == 1, out
+        assert REFUSED_LONG in out.splitlines(), out
 
 
 # --- retired ------------------------------------------------------------------------

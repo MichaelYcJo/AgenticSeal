@@ -6,8 +6,20 @@ Run by CI on every pull request (`.github/workflows/hygiene.yml`). It judges
 the `agentory/threads/<id>/routing.md` naming the pull request's branch and every
 one its own commits add or change. One that reached the branch inside another
 pull request's squash was judged at that pull request and is named, not
-judged (`carried_by`). The arms are nine:
+judged (`carried_by`). The arms:
 
+  file length   on every pull request, a declaration or none: the `File
+                length` key of `agentory/config.json`, at the root
+                `lib/optin.py#home_at` resolves, read by
+                `lib/file_length.py` over HEAD's tree against the merge
+                base, which holds every judgment of it; each counted file
+                past the key's `limit` that its `exceptions` do not name is
+                refused at its own path, a key that will not read is
+                refused at the config, and what the reader names as not
+                read is a notice (`file_lengths`); its lines print before
+                every other arm's, so the gate's quote of a failing chain
+                arm holds them; no root, as a check in CI finds where the
+                root is local, reads no key
   trailer       on every pull request, a declaration or none: each
                 `IADD-Routing` trailer of the pull request's own commits
                 names a work item a judged declaration names, or reads
@@ -174,6 +186,9 @@ READER = "lib/lines.py"
 ROUTING = "lib/routing.py"
 FIELDS_READER = "lib/fields.py"
 RULE_CHANGES_READER = "skills/settle/scripts/rule_changes.py"
+# `lib/file_length.py`, the one reader of the `File length` key and of the
+# line counts of the files it names, which the file-length arm prints.
+FILE_LENGTH_READER = "lib/file_length.py"
 # `skills/settle/scripts/rules.py`, the one reader of a `check:` line, which
 # `agentic rules --check` runs over the rule files. A user's CI clones the plugin
 # whole, so it stands here there too (`templates/setup/hygiene.yml`).
@@ -2122,6 +2137,22 @@ def merge_base(root, ref):
     return (out or "").strip() or None
 
 
+def file_lengths(root, fork):
+    """`(problems, notices)`, each `(path, 0, sentence)`, for the `File
+    length` key of the root `lib/optin.py#home_at` resolves at ROOT, as
+    `lib/file_length.py#read` reads HEAD's tree against FORK, the merge
+    base. The arm runs on every pull request, declared or not, and holds no
+    judgment of its own: what is counted, refused and named is the reader's.
+    No root, which is what a check in CI finds where the root is local,
+    reads no key and gives no line."""
+    reader = sibling.load(FILE_LENGTH_READER)
+    home = OPTIN.home_at(root, OPTIN.git_common_dir(root))
+    found = reader.read(root, home, fork)
+    problems = [(path, 0, said) for path, said in found.refusals]
+    notices = [(path, 0, said) for path, said in found.notices]
+    return problems, notices
+
+
 def settled(root, ref, directories):
     """The DIRECTORIES that stood at REF, each a settle where it is gone whole.
 
@@ -2263,6 +2294,16 @@ def _checked(args):
         )
     if WORKTREE:
         print("chain-check: reading the working tree (--worktree); CI reads HEAD")
+    kind = "error" if strict else "notice"
+    # The file-length arm, on every pull request, declared or not. Its lines
+    # print before any other arm's: `agentic gate` quotes the first lines of
+    # this check's output where its chain arm fails, and a refusal printed
+    # after an arm's notices would fall outside them.
+    length_problems, length_notices = file_lengths(root, fork)
+    for rel, line, message in length_problems:
+        print(CONSOLE.annotate(kind, rel, line, message))
+    for rel, line, message in length_notices:
+        print(CONSOLE.annotate("notice", rel, line, message))
     for rel, line, message in carried:
         print(CONSOLE.annotate("notice", rel, line, message))
     trailers = routing_trailers(root, args.baseline)
@@ -2274,14 +2315,13 @@ def _checked(args):
         return 2
     judged_ids = {os.path.basename(os.path.dirname(rel)) for rel in declarations}
     problems, notices = trailer_findings(trailers, judged_ids, local=local)
-    kind = "error" if strict else "notice"
     if not declarations:
         print(CONSOLE.annotate("notice", "", 0, why))
         for rel, line, message in notices:
             print(CONSOLE.annotate("notice", rel, line, message))
         for rel, line, message in problems:
             print(CONSOLE.annotate(kind, rel, line, message))
-        return 1 if problems and strict else 0
+        return 1 if (problems or length_problems) and strict else 0
 
     # A declared work item's commit can write another work item's section
     # without touching its `routing.md`, so the diff's designs are read too.
@@ -2375,7 +2415,7 @@ def _checked(args):
         print(CONSOLE.annotate("notice", rel, line, message))
     for rel, line, message in problems:
         print(CONSOLE.annotate(kind, rel, line, message))
-    return 1 if problems and strict else 0
+    return 1 if (problems or length_problems) and strict else 0
 
 
 if __name__ == "__main__":

@@ -2,7 +2,9 @@
 
 `config.json` sits in the root `lib/optin.py` resolves: one JSON object,
 one key per item, each value a string in the grammar
-`templates/setup/config.md` gives that key. Every absent key but four has a
+`templates/setup/config.md` gives that key, but `File length`'s, an object
+whose grammar and reader are `lib/file_length.py`, which reads it from the
+members `config_pairs` parses. Every absent key but four has a
 default, which is what every repository got before that key existed. An
 absent `Broad gate` is one exception: `agentic gate` names the key and exits 2
 with nothing run. `Commit and pull request language` and `Record language`
@@ -176,8 +178,10 @@ def config_value(pairs, key):
     A reader that took the last, as `json.loads` does, and a person editing
     the first are two answers to one file. So the one answer is a refusal,
     and what a caller does with it is its own kind's. **A value that is not
-    a string has no value either**: every key's grammar is a string's, and
-    a number or a list read as one would be a value nobody wrote. Every
+    a string has no value either**: every key this reader is asked for has
+    a string's grammar, and a number or a list read as one would be a value
+    nobody wrote. `File length`, whose value is an object, is never asked
+    of it: `lib/file_length.py#declared` reads that key from PAIRS. Every
     other key is read."""
     if pairs is None:
         return None, None
