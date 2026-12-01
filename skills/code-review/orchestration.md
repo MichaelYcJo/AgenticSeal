@@ -251,7 +251,8 @@ other finding takes a home that costs no round: rung 2, 3 or 4 of the homes
 fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence
 to skip a party* gives to the inspector. Rung 3 is such a home as a new issue,
 and as an `agentory/follow-up.md` row only where a round is still to come after
-the row's commit, because its commit after the last round costs a round
+the row's commit or the core's row gives that commit to the inspector, since
+its commit after the last round otherwise costs a round
 (`skills/implement/orchestration.md` *Orchestrator: drain the rows before
 the broad run, and keep the records*). A later row spends no round on
 a finding that is not a `must`, whatever document it cites. The first row

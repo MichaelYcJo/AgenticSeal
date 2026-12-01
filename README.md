@@ -293,7 +293,8 @@ change never reaches it: it reads the diff, the work item's records whole
 earlier round records. Each round writes `trail/rounds/round-N.md`, and the
 crafter closes each finding as fixed, rejected with its grounds, or deferred
 to a named home. The run ends with a verifying round, which reads the last
-fixes and the work item's records again
+fixes and the work item's records again, unless those fixes touched the
+records alone or are small by count, and the inspector reads them instead
 (`skills/code-review/orchestration.md` *Orchestrator: the run ends with a
 verifying round*). The session weighs after each round whether another one
 pays, and `docs/running/the-run.md` *The run* gives the point where it

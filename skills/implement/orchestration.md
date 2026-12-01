@@ -557,8 +557,11 @@ in, by the procedure `skills/implement/multi-repository.md` holds.
 ### A small change
 
 **A change is small where three clauses hold, and this subsection is the
-one statement of them.** Each other text that needs the test cites this
-subsection and states no clause of it. It stands outside *Under agentic*
+one statement of them.** Each other text that needs the test states no
+clause of it, and cites this subsection or a text whose citation leads
+here, as the row *No fix that no round reads* of `skills/core/SKILL.md`
+reaches it through `skills/code-review/scripts/chain_check.py#records`
+and `lib/small_change.py`. It stands outside *Under agentic*
 below because the commits after the last round record are held to it
 under every routing answer.
 
@@ -747,7 +750,9 @@ not something anyone can check, and it is not a way out.
 committed before the round that reads it.** Such a row is a
 `agentory/follow-up.md` row or a policy document written directly, and its
 commit is one that `docs/checks/the-pull-request-check.md` *What the check
-reads at the pull request* gives to a round. The orchestrator commits a
+reads at the pull request* gives to a round, unless the row *No fix that no
+round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a
+party* gives it to the inspector. The orchestrator commits a
 leftover a crafter's hand-back names before it spawns the round after that
 phase or fix pass, and a finding it defers in a round record before the
 verifying round, where another finding of that round takes a fix pass.
@@ -764,7 +769,8 @@ for the inspector (`skills/code-review/gate-to-pull-request.md`
 **A row that first arises once no round is to follow is weighed.** Its
 commit outside the work item's directory costs the verifying round
 `docs/checks/the-pull-request-check.md` *What the check reads at the pull
-request* names, and a home that needs no such commit costs none. The homes
+request* names, unless the core's row *No fix that no round reads* gives it
+to the inspector, and a home that needs no such commit costs none. The homes
 are those `docs/running/the-run.md` *The run* gives.
 
 A row is out when it stands at its destination below:

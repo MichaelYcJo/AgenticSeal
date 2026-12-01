@@ -138,9 +138,9 @@ pins. No key records that; the file is the record.
   each member accepts, what a member left out reads as, and the version
   line of `.github/workflows/hygiene.yml` a repository moves first, rather
   than restating it. A key that will not read gives no count, and the
-  pull request's check then holds every last pass to a verifying round
-  and says why at the refusal, so read the value back against that
-  section after the edit.
+  pull request's check then reads no last pass as small by count and says
+  why at the refusal it gives such a pass, so read the value back against
+  that section after the edit.
 - **`Reference specs`, `Pact` or `Pact signers`** is only a key too. Edit
   or add it in place, and point at
   `$CLAUDE_PLUGIN_ROOT/templates/setup/config.md` *Reference specs* or *Pact*

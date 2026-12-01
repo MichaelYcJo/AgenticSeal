@@ -45,8 +45,8 @@ which exits 1 on every refusal. `File length`, whose value is an object,
 is refused by `lib/file_length.py` where it will not read, and the pull
 request's check prints that refusal as it prints its others. `Small
 change`, whose value is an object too, is read by `lib/small_change.py`,
-which gives no count where it will not read, and the check then holds the
-last pass to a verifying round.
+which gives no count where it will not read, and the check then reads no
+last pass as small by count.
 
 The GFM table walker, which reads the tables of records, is
 `lib/tables.py`; no setting is read through it, and this module imports
