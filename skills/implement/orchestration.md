@@ -120,9 +120,10 @@ builder filled is no frame sentence to remove or narrow: it reaches the
 framer as a decision too, and the framer's fold answers it with a row the
 frame did not hold, as the same file states. Outside a gap, a handover and
 a `chosen` row, a fold whose source is what a fix or a build changed
-removes the frame sentence HEAD contradicts, or narrows it to what HEAD
-still holds, and writes no new account of what was built, since the code,
-its docstring, the phase record and the finding's close block hold that.
+removes the frame sentence HEAD contradicts, where the next paragraph gives
+it a fold, or narrows it to what HEAD still holds, and writes no new
+account of what was built, since the code, its docstring, the phase record
+and the finding's close block hold that.
 That fold is the orchestrator's, of a statement a crafter's hand-back
 names, and the framer's, of a round finding that says a frame sentence no
 longer holds. A statement found in a file the crafter writes, `gaps.md`
@@ -131,6 +132,28 @@ next round or phase. That fix pass is the
 implementer's, and `skills/code-review/orchestration.md` *Orchestrator: a
 phase is a fresh crafter, and a fix pass resumes the implementer* defines
 the implementer.
+
+**A name is not folded.** A fold after a build or a fix answers what a
+later reader stands on, and no name of the code. It answers a frame
+statement HEAD contradicts only where the build changed a promise, a row
+of *User scenarios &
+acceptance*; the scope, an item of *Scope*, a row of `## Removes`, an
+operation of `## Rule changes`, or a cell of *Phases* or *Operational
+impact*; or a handover or a `chosen` row; or where the build left a gap. A
+statement the build contradicts only in the name of a unit of code, an
+argument of one or a coordinate is not folded, inside one of those
+sentences too. The exception is a coordinate a later step reads by its
+value: the `file:`, `section:` and `from:` of a `## Rule changes`
+operation, the coordinate of a `## Removes` row, and a command of a
+*Verified by* cell. A frame leaves such names to the build
+(`agents/framer.md` *A frame states the plan and leaves the code to the
+build*), so no later reader acts on the frame's wording of one: the code
+and the builder's record of the difference hold it. The builder writes
+that record as `skills/implement/SKILL.md` *Before the builder closes a
+phase or a fix pass, its range and the work item's records are read whole
+against HEAD* states, and the crafter's hand-back names the difference as
+no statement to fold. Who folds each other statement, and how, are the
+paragraph above and the one below.
 
 **One fold reaches every statement of the fact it changes.** Before the
 spawn or the resume that will read the decisions, the orchestrator sends
@@ -144,9 +167,10 @@ fact and says that its coordinates are the statements the orchestrator has
 seen, not the whole list. The statements a crafter's hand-back names are
 its reading of a file it does not write, so the orchestrator reads each
 file that holds one whole against HEAD, not only the named line, and
-folds every statement HEAD contradicts, or sends it to the framer where
-it is a handover or a `chosen` row. In a section the frame dates to
-the commit it read, a statement of the tree is not folded, and a sentence
+folds each statement HEAD contradicts that the paragraph above gives a
+fold, or sends it to the framer where it is a handover or a `chosen` row.
+In a section the frame dates to the commit it read, a statement of the
+tree is not folded, and a sentence
 that says what the work does or concludes is rewritten with a decision's
 fact, and is otherwise folded as the paragraph opening **The framer writes
 a decision's fold** states; a section that states the tree with no date
@@ -502,6 +526,31 @@ the same
 question once and writes every answer into each gated repository it commits
 in, by the procedure `skills/implement/multi-repository.md` holds.
 
+### A small change
+
+**A change is small where three clauses hold, and this subsection is the
+one statement of them.** Each other text that needs the test cites this
+subsection and states no clause of it. It stands outside *Under agentic*
+below because the commits after the last round record are held to it
+under every routing answer.
+
+- **The counted clause.** The files the change's commits change, outside
+  its tests and outside the work item's records, number one or none, and
+  the lines those commits add and delete in those files number fewer than
+  the `lines` of `agentory/config.json`'s `Small change` key, 50 where the
+  key does not set it. Its tests are the paths the key's `tests` globs
+  match.
+- **The first judged clause.** A test holds the changed behaviour: a case
+  that fails with the change taken out.
+- **The second judged clause.** The change alters no format another
+  program reads, such as a message between processes, a stored file or a
+  field a check reads.
+
+For a route, the orchestrator applies the three clauses to the diff it
+expects. For the commits after the last round record, `lib/small_change.py`
+reads the counted clause, and the orchestrator and the inspector judge the
+other two.
+
 ### Under agentic
 
 **What `agentic` buys is time.** The orchestrator reads each work item's
@@ -510,22 +559,17 @@ two items of one batch may take different routes. What follows is what it
 weighs, not a sequence to run (`skills/core/SKILL.md` *A rule is guidance
 for a judgment, not a sequence to execute*).
 
-**`direct` is weighed on six signals, and none of them is a bound**: the
-change's size; what it touches; whether a gate, a hook or a check script is
-among what it touches; how a defect in it would show, as a suite that fails
-at the pull request or as an agent that misreads the text in a later run;
-who decides that the work is done, a test, a reviewer or a person's eye;
-and what a wrong result costs, behaviour or data that a later run inherits,
-or a minute's redo. A small change whose defect would show at once takes
-`direct`. A
-change that touches a gate or a hook takes a work item, because a defect
-there stops every session that runs it. So does a change that restates a
-rule other text states, because finding every statement of the rule is a
-reader's work (contract rule 12). The item's rung on the ladder of
-*Orchestrator: when a work item is required* below is read beside these
-signals and does not bound them: the ladder sorts by behaviour and not by
-size, so as the bound it would send a two-line fix of an agent's
-instructions through every party.
+**`direct` takes a change that touches no source and no text an agent or a
+check reads, such as a typo in a document or a comment.** It also takes
+work whose done is a person's eye where the paragraph opening **Work whose
+done is a person's eye is not routed through review rounds** sends it
+there. Every other change takes a work item, however small. A defect in
+a gate, a hook or a check script stops every session that runs it. A defect in other
+source, or in text an agent or a check reads, reaches every later run that
+inherits it rather than showing at once. A change that restates a rule
+other text states needs a reader to find every statement of the rule
+(contract rule 12). A small change among them takes the route the Review
+bullet below gives it.
 
 **Work whose done is a person's eye is not routed through review rounds.**
 Where what says the work is done is how a design reads, whether copy lands,
@@ -538,21 +582,23 @@ needs a work item because it also changes behaviour or data, the run takes
 the taste on a default written as one row of `frame/questions.md`, and the
 person's look at the pull request decides it, not a round. A person who
 wants that look in the middle of the run leaves box 1 of the routing
-question unchecked under `manual`. A change that is small, specified and
-held by a test needs no reader of its diff beside the inspector, and takes
-`straight to the PR`.
+question unchecked under `manual`.
 
 **Each row is chosen for what the item needs**, in the vocabulary of *What
 the answer writes* above:
 
 - **Planning**: `framer` where the issue leaves a design choice open, or
-  where the work changes a rule several documents state; `the session`
+  where the work changes a rule that more than one document states,
+  counting a document kept in two languages as one document; `the session`
   where the issue fixes the change at its coordinate; no row where the item
   needs no frame.
 - **Implementation**: by the criterion *What the answer writes* states.
-- **Review**: `through the review chain` where a reader independent of the
-  build is worth its rounds; `straight to the PR` where the inspector's single
-  reading of the diff against the issue is enough.
+- **Review**: `straight to the PR` where the change is small by *A small
+  change* above, and `through the review chain` otherwise. Work never
+  headed for a reviewer, which *Orchestrator: how the work is routed*
+  above sends `straight to the PR`, and work whose done is a person's eye,
+  which the paragraph opening **Work whose done is a person's eye is not
+  routed through review rounds** routes, keep their own sentences.
 - **Automation**: `yes` for every item. A person who wants a run that may
   stop to ask says so at the outset, by leaving box 1 of
   `skills/implement/routing-question.md` *Question 2, the boxes* unchecked
@@ -638,8 +684,9 @@ of the others*).
 **When a work item is required** — the same threshold the Design Gate uses,
 because they are the same judgment. Drawing no line is how the set quietly
 stops being written. Under `complete` and `manual` the rung decides what a
-work item writes; under `agentic` it is one signal of those *Under
-agentic* above weighs.
+work item writes. Under `agentic` it decides the same for each change the
+paragraph of *Under agentic* above that opens with `direct` does not send
+`direct`, and the Planning bullet there says who frames it.
 
 | Work | What to write |
 |---|---|

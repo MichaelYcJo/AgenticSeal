@@ -130,11 +130,15 @@ and describes no read in other words* states, each frame or `routing.md`
 statement that read names, and the sample of statements across the tree,
 as contract rule 12 asks of the party that fixes. The
 round that follows reads that account as a claim. Where the hand-back names
-a frame or `routing.md` statement, which the fix pass does not edit, the
-orchestrator folds each file that holds such a statement, read whole, as
+a frame or `routing.md` statement to fold, which the fix pass does not
+edit, the orchestrator folds each file that holds such a statement, read
+whole, as `skills/implement/orchestration.md` *Orchestrator: the order
+inside a ticket* states, in a commit of its own, before it spawns the
+verifying round, so the round and the next crafter read one rule. A
+difference the hand-back names as no statement to fold stays in the close
+block's `answer:`, by the paragraph opening **A name is not folded** of
 `skills/implement/orchestration.md` *Orchestrator: the order inside a
-ticket* states, in a commit of its own, before it spawns the verifying
-round, so the round and the next crafter read one rule. Last, the fix pass
+ticket*. Last, the fix pass
 appends the close block of every finding it answered, after its fix
 commits and the corrections its read made, because a `fixed` verdict names
 a commit that already exists, and leaves the round record uncommitted. A

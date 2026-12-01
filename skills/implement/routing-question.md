@@ -60,7 +60,7 @@ A single-select question, put alone:
 
 | Order | Label | Description |
 |---|---|---|
-| 1 | **agentic** | The orchestrator reads each work item's issue and the tree and chooses that item's route: which of the framer, `crafter` and `proofer` run. Where it judges a change small enough, such as a two-line fix, it takes `direct` for it. It writes each choice down with its grounds, and you are not asked the route again. |
+| 1 | **agentic** | The orchestrator reads each work item's issue and the tree and chooses that item's route: which of the framer, `crafter` and `proofer` run. Where a change touches no source and no text an agent or a check reads, a typo in a document for one, it takes `direct` for it. It writes each choice down with its grounds, and you are not asked the route again. |
 | 2 | **complete** | Every party runs: the framer frames it, `crafter` builds it, `proofer` reviews it, the orchestrator takes the broad run, the inspector audits it, and the pull request opens. **This is the last question the run puts to you: what it decided for you, and each act it left for you, stand at the top of the pull request.** |
 | 3 | **manual** | You set each part: the four boxes below are the answer. |
 | 4 | **direct** | This session writes the change itself: no agent, no work item, no frame, no review, no inspection and no `routing.md`. Where the root is shared, every commit ends with the trailer `IADD-Routing: no work item`, and the pull request's check only lists those commits. |

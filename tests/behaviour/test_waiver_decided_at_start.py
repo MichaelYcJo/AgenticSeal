@@ -445,7 +445,10 @@ def test_question_1_lists_the_four_modes_in_the_owners_order():
     as modes and listed `agentic`, `complete`, `manual`, `direct`, so the
     exit stays last. A mode's name does not say what it does, so the cell
     beside `agentic` has to say that `direct` is among its choices: a person
-    pressing it is leaving a two-line fix to land with no agent."""
+    pressing it is leaving a change that touches no source and no text an
+    agent or a check reads to land with no agent. #1704 gave `direct` that
+    condition under `agentic`, where the cell named a two-line fix before;
+    shown red with the cell as it stood then."""
     rows = labelled_table(read(*QUESTION), "Order", "Label")
     # The labels the orchestrator puts to the person in question 1's
     # `AskUserQuestion` call, in that order; label and position are the fact.
@@ -457,6 +460,11 @@ def test_question_1_lists_the_four_modes_in_the_owners_order():
     # one of the routes the orchestrator may take.
     assert "`direct`" in rows[0][2], (
         "`agentic`'s description does not say it may choose `direct`"
+    )
+    # The condition `skills/implement/orchestration.md` *Under agentic*
+    # gives `direct`, which the person reads before pressing the answer.
+    assert "touches no source and no text an agent or a check reads" in rows[0][2], (
+        "`agentic`'s description does not say when it chooses `direct`"
     )
 
 
@@ -608,6 +616,129 @@ def test_agentic_writes_automation_yes_and_is_offered_no_no():
     assert row + no not in agentic[0], (
         "*What each answer writes* offers `agentic` `Automation` = `no`"
     )
+
+
+def agentic_bullet(label):
+    """The bullet of `skills/implement/orchestration.md` *Under agentic* that
+    opens with LABEL in bold, from its label to the next bullet or blank
+    line, flattened."""
+    lines = section(read(*ORCH), "### Under agentic").splitlines()
+    lead = f"- **{label}**:"
+    starts = [i for i, ln in enumerate(lines) if ln.startswith(lead)]
+    assert len(starts) == 1, f"*Under agentic* has {len(starts)} `{lead}` bullets"
+    bullet = [lines[starts[0]]]
+    for ln in lines[starts[0] + 1 :]:
+        if not ln.strip() or ln.startswith("- "):
+            break
+        bullet.append(ln)
+    return flattened("\n".join(bullet))
+
+
+def agentic_paragraph(opening):
+    """The paragraph of `skills/implement/orchestration.md` *Under agentic*
+    whose text opens with OPENING, flattened."""
+    found = [
+        flattened(p)
+        for p in section(read(*ORCH), "### Under agentic").split("\n\n")
+        if flattened(p).startswith(opening)
+    ]
+    assert len(found) == 1, (
+        f"*Under agentic* holds {len(found)} paragraphs opening {opening!r}"
+    )
+    return found[0]
+
+
+SMALL_CHANGE = "### A small change"
+
+
+def test_the_test_of_a_small_change_is_stated_once_above_under_agentic():
+    """#1704 and #1725, A1 of their work item's design: the test of a small
+    change is stated once, in its own subsection directly above *Under
+    agentic*, with one counted clause and two judged clauses, and the
+    default of the count stands there. Shown red at the tree before the
+    subsection was written, where `section` found no such heading.
+    Whether the clauses read as H1 states them is the proofer's to read."""
+    text = read(*ORCH)
+    # The heading every other text cites the test by, and its place: the
+    # subsection the orchestrator reads before the routes under `agentic`.
+    headings = [ln for ln in text.splitlines() if ln.startswith("#")]
+    assert SMALL_CHANGE in headings, "the test of a small change has no heading"
+    assert headings[headings.index(SMALL_CHANGE) + 1] == "### Under agentic", (
+        "*A small change* does not stand directly above *Under agentic*"
+    )
+    body = flattened(section(text, SMALL_CHANGE))
+    missing = [
+        fact
+        for fact in (
+            # The leads of the three clauses.
+            "**The counted clause.**",
+            "**The first judged clause.**",
+            "**The second judged clause.**",
+            # The key a repository sets the count by, its member, and the
+            # default where the key does not set it (H2).
+            "`agentory/config.json`'s `Small change` key",
+            "`lines`",
+            "50 where the key does not set it",
+            # The module that reads the counted clause after the last round
+            # record (H3).
+            "`lib/small_change.py`",
+        )
+        if fact not in body
+    ]
+    assert not missing, f"*A small change* no longer states {missing}"
+
+
+def test_a_small_change_takes_the_light_route_by_the_review_bullet():
+    """#1704, A2: the Review bullet holds the light route's sentence, with a
+    test the orchestrator can fail, and names that test by its heading. The
+    sentence on a small change leaves the paragraph on work whose done is a
+    person's eye. The condition the bullet held before, which named no test,
+    is held gone by the search of phase 1 of the work item's plan. Shown red
+    with the bullet as it stood before the change. Whether the bullet's
+    other grounds read as D11 states is the proofer's to read."""
+    bullet = agentic_bullet(routing.REVIEW)
+    assert (
+        f"`{routing.DIRECT}` where the change is small by *A small change*" in bullet
+    ), "the Review bullet does not send a small change straight to the PR"
+    assert f"`{routing.CHAIN}` otherwise" in bullet, bullet
+    eye = agentic_paragraph(
+        "**Work whose done is a person's eye is not routed through review rounds.**"
+    )
+    assert "small" not in eye, (
+        "the paragraph on work whose done is a person's eye still routes a small change"
+    )
+
+
+def test_direct_has_a_condition_and_weighs_no_signal():
+    """#1704, A3, and Q2's answer: `direct` takes a change that touches no
+    source and no text an agent or a check reads, beside work whose done is
+    a person's eye, and the six signals go, with the ladder's sentence that
+    called the rung one of them. Shown red with the paragraph as it stood
+    before the change. Whether the paragraph's grounds read as D12 states
+    is the proofer's to read."""
+    direct = agentic_paragraph("**`direct` ")
+    assert (
+        "takes a change that touches no source and no text an agent or a check reads"
+        in direct
+    ), "the paragraph on `direct` does not state its condition"
+    # The paragraph that keeps the second condition, cited by its lead.
+    assert (
+        "the paragraph opening **Work whose done is a person's eye is not "
+        "routed through review rounds**" in direct
+    ), direct
+    assert "signal" not in direct, "the paragraph on `direct` still weighs signals"
+    ladder = flattened(
+        section(read(*ORCH), "## Orchestrator: when a work item is required")
+    )
+    assert "signal" not in ladder, "the ladder still calls the rung a signal"
+
+
+def test_the_planning_bullet_counts_two_editions_as_one_document():
+    """#1704, A4: a rule stated in one document and in its edition in
+    another language is stated in one document, so it takes no framer on
+    that ground. Shown red with the bullet as it stood before the change."""
+    bullet = agentic_bullet(routing.PLANNING)
+    assert "counting a document kept in two languages as one document" in bullet, bullet
 
 
 FRAMER = ("agents", "framer.md")

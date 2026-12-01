@@ -107,6 +107,11 @@ return.
    sentence there that says what the work does or concludes is one HEAD
    contradicts, the claim does not hold, and it is a `withheld` reason
    naming both coordinates, or the sentence and the fact HEAD gives. A
+   frame statement that the paragraph opening **A name is not folded** of
+   `skills/implement/orchestration.md` *Orchestrator: the order inside a
+   ticket* leaves unfolded, a name of the code the build changed, gives no
+   `withheld` reason anywhere in this step: the phase record or the close
+   block's `answer:` holds the difference. A
    statement of the tree in a section dated to the framer's commit reads as
    `skills/implement/SKILL.md` *Document layout — two roots, three
    lifetimes* states, and one the build moved is no disagreement. A fact

@@ -146,6 +146,29 @@ class TestDefinition:
             "`skills/implement/SKILL.md` *Document layout — two roots, three lifetimes*"
         ) in step, step
 
+    def test_step_4_gives_no_reason_for_a_name_no_fold_answers(self):
+        """#1704, A6 of its work item's design. A fold after a build no
+        longer answers a frame statement HEAD contradicts only in a name,
+        an argument or a coordinate of the code, so step 4, which withholds
+        over a frame sentence HEAD contradicts, would withhold over each
+        such name nobody folded. The step names that difference as no
+        `withheld` reason, by the paragraph that says which statements a
+        fold answers. Shown red with the sentence absent. Which statements
+        that paragraph excepts is the proofer's to read."""
+        step = between(INSPECTOR, "4. **The parties against each other.**", "5. **")
+        pinned = [
+            # The paragraph the inspector resolves for which statements a
+            # fold answers, which states the difference whole.
+            "the paragraph opening **A name is not folded** of "
+            "`skills/implement/orchestration.md` *Orchestrator: the order inside "
+            "a ticket* leaves unfolded",
+            # The verdict word `lib/fields.py` reads, which the difference
+            # does not give.
+            "gives no `withheld` reason",
+        ]
+        missing = [phrase for phrase in pinned if phrase not in step]
+        assert missing == [], missing
+
     def test_step_4_reads_the_rows_of_the_runs_on_the_real_path(self):
         """#1702, design *Scope* item 22, round 1's finding 2. The
         orchestrator's run on the real path left no record the inspector
