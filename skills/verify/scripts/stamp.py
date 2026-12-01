@@ -51,7 +51,8 @@ inspector runs `agentic stamp --inspection <path>` once after it
 writes `Verdict: cleared`, under either root; `queue_for_written_inspection`
 reads the file, and where it reads `cleared` and no earlier run or commit
 stamped it, writes the stamp's rows to a values file under the git common
-dir of the path's clone. `agentic stamp --stop` is the command of the
+dir of the path's clone; where one did, it prints one line saying so and the
+head the stamp was drawn at (`stamped_head`). `agentic stamp --stop` is the command of the
 plugin's `Stop` hook, which `hooks/hooks.json` registers: it draws
 each undrawn file of the clone the payload's `cwd` is in, once, at the end
 of the main session's turn. This module owns the file:
@@ -978,6 +979,22 @@ NOT_ON_BRANCH = (
     "{branch}, since its inspection.md names {target}, which {branch} does "
     "not hold; a new inspection at the head of {branch} draws it"
 )
+# The lines `queue_for_written_inspection` returns where the newest verdict
+# block reads `cleared` and the work item's stamp is counted already: the head
+# it was drawn at is the stamp the person saw, and the target is what this
+# inspection audited. No stamp is queued under any of the three.
+STAMPED_AGAIN = (
+    "agentic: no stamp was queued for {id}: its stamp is drawn already, at "
+    "{head}, and this inspection cleared it again at {target}"
+)
+STAMPED_SAME = (
+    "agentic: no stamp was queued for {id}: its stamp is drawn already, at "
+    "{head}, which is the commit this inspection cleared"
+)
+STAMPED_NO_HEAD = (
+    "agentic: no stamp was queued for {id}: its stamp is drawn already, and "
+    "the records name no head for it; this inspection cleared {target}"
+)
 
 
 def quote(path, windows=None):
@@ -1031,23 +1048,40 @@ def _chain_check():
     return sibling.load(CHAIN_CHECK)
 
 
+# The stamped head where the records name a stamp and no head: the work item
+# is stamped, and which commit its stamp named cannot be read.
+NO_HEAD = ""
+
+
 def already_queued(common, ident):
-    """True where a values file for work item `ident` stands in the clone's
-    values directory, pending or drawn. A work item is stamped once,
-    whatever commit its inspection audited, so the audited commit is not part
-    of the question. A name is `<ns>-<ident>-<target>.json`; a file an older
-    gate wrote is `<ns>-<tree>.json` and has no middle part to match. A
-    directory an earlier release made per session under it is not read
+    """None where no values file for work item `ident` stands in the clone's
+    values directory, pending or drawn; else the stamped head, the `tree` of
+    the oldest such file, or `NO_HEAD` where that file is not JSON holding
+    one. A work item is stamped once, whatever commit its inspection
+    audited, so the audited commit is not part of whether a stamp stands. A name is `<ns>-<ident>-<target>.json`; a file an older gate
+    wrote is `<ns>-<tree>.json` and has no middle part to match. A directory
+    an earlier release made per session under it is not read
     (`docs/checks/the-stamp.md` *The stamp*)."""
+    directory = values_dir(common)
     try:
-        names = os.listdir(values_dir(common))
+        names = os.listdir(directory)
     except OSError:
-        return False
-    for name in names:
-        parts = name.split("-")
-        if len(parts) == 3 and parts[1] == ident and name.endswith((PENDING, DRAWN)):
-            return True
-    return False
+        return None
+    found = sorted(
+        name
+        for name in names
+        if len(name.split("-")) == 3
+        and name.split("-")[1] == ident
+        and name.endswith((PENDING, DRAWN))
+    )
+    if not found:
+        return None
+    try:
+        with open(os.path.join(directory, found[0]), encoding="utf-8") as handle:
+            tree = json.load(handle).get("tree")
+    except (OSError, ValueError, AttributeError):
+        return NO_HEAD
+    return tree if isinstance(tree, str) and tree else NO_HEAD
 
 
 def inspection_rows(target, branch, base, ident, run, rounds):
@@ -1093,12 +1127,15 @@ def _target_of(chain, block):
 
 
 def cleared_before(chain, top, path, common=None, ident=None):
-    """True where `path`'s newest verdict block read `cleared` at a commit of
-    HEAD's history, whatever commit it audited, unless this clone recorded
-    refusing that `cleared` (`refused_here` of COMMON and work item IDENT,
-    where both are given). A version the reader refuses, or one holding no
-    verdict block, counts nothing. It is asked at a write no commit carries
-    yet, so HEAD itself counts.
+    """None where no version of `path` counts; else the commit the oldest
+    version that counts audited, a version counting where its newest verdict
+    block read `cleared` at a commit of HEAD's history, whatever commit it
+    audited, unless this clone recorded refusing that `cleared`
+    (`refused_here` of COMMON and work item IDENT, where both are given). A
+    version the reader refuses, or one holding no verdict block, counts
+    nothing. It is asked at a write no commit carries yet, so HEAD itself
+    counts. The oldest is the one a stamp was drawn at, so it is the head the
+    stamp names.
     A `cleared` in the history was stamped where it was made, in this clone or
     another, so what the history carries holds across clones, a rebase among
     them, and asks nothing of the row an agent writes. The history cannot
@@ -1109,7 +1146,8 @@ def cleared_before(chain, top, path, common=None, ident=None):
     refused at its write can still be committed, since no gate stops it, so
     its record is asked, as the earlier blocks are asked. A root commit
     has no parent: `git log` exits 128 and the history is empty."""
-    for sha in (_git(top, "log", "--format=%H", "HEAD", "--", path) or "").split():
+    shas = (_git(top, "log", "--format=%H", "HEAD", "--", path) or "").split()
+    for sha in reversed(shas):
         text = _git(top, "show", f"{sha}:{path}")
         newest, _earlier = _inspection_read(chain, text or "")
         if newest is None or not _cleared_by(chain, newest):
@@ -1117,8 +1155,8 @@ def cleared_before(chain, top, path, common=None, ident=None):
         target = _target_of(chain, newest)
         if common and ident and refused_here(common, ident, target):
             continue
-        return True
-    return False
+        return target
+    return None
 
 
 # --- a `cleared` this clone refused ------------------------------------------
@@ -1201,6 +1239,50 @@ def _newest_run(chain, text):
     return found.blocks[-1].fields[chain.FIELDS.RUN].match["commit"]
 
 
+def earlier_cleared(chain, earlier, common, ident):
+    """The commit the oldest of the EARLIER verdict blocks audited that reads
+    `cleared` and that this clone did not record refusing (`refused_here`),
+    or None where no block does."""
+    for block in earlier:
+        if _cleared_by(chain, block) and not refused_here(
+            common, ident, _target_of(chain, block)
+        ):
+            return _target_of(chain, block)
+    return None
+
+
+def stamped_head(chain, common, top, rel, ident, earlier):
+    """None where no stamp of work item IDENT counts; else the head of the
+    stamp a person saw, `NO_HEAD` where the records hold none. The three
+    records the rule counts are asked in the order of their weight: the
+    clone's values file, which is the one record of what was drawn, then an
+    earlier verdict block of the EARLIER blocks, then, where REL names the
+    file inside the worktree TOP, HEAD's history."""
+    head = already_queued(common, ident)
+    if head is None:
+        head = earlier_cleared(chain, earlier, common, ident)
+    if head is None and rel:
+        head = cleared_before(chain, top, rel, common, ident)
+    return head
+
+
+def _same_head(head, target):
+    """Whether the stamped HEAD and the audited TARGET are one commit as far
+    as the text can tell: the same spelling, or `_same_commit`'s."""
+    return head == target or _same_commit(head, target)
+
+
+def said_stamped(ident, head, target):
+    """The one line `--inspection` prints where work item IDENT is stamped
+    already, at HEAD (`NO_HEAD` where none is read), and the newest block
+    reads `cleared` at TARGET."""
+    if head == NO_HEAD:
+        return STAMPED_NO_HEAD.format(id=ident, target=target)
+    if _same_head(head, target):
+        return STAMPED_SAME.format(id=ident, head=head)
+    return STAMPED_AGAIN.format(id=ident, head=head, target=target)
+
+
 def _queue_values(
     chain, common, now, *, ident, target, base, gate_text, rounds, branch, item
 ):
@@ -1269,7 +1351,8 @@ def written_root(routing, records_root):
 def queue_for_written_inspection(path, now=None):
     """The lines `agentic stamp --inspection` says of the `inspection.md` at
     `path`, under either root: one where it queued the work item's stamp in
-    the clone `path` is in, one where its audited commit is off the work
+    the clone `path` is in, one where the work item is stamped already and at
+    which head (`said_stamped`), one where its audited commit is off the work
     item's branch, else none.
 
     It reads the file from disk once the inspector has written it, before it is
@@ -1287,10 +1370,13 @@ def queue_for_written_inspection(path, now=None):
     from HEAD, since the file is not yet committed), and the audited commit
     is an ancestor of the branch the work item's `routing.md` names in its
     `Branch` row; why a local root needs no history, and what the branch
-    keeps quiet, is that section's. Where the branch stands and
+    keeps quiet, is that section's. Where any of the first three counts a
+    stamp, the line is `said_stamped`'s and nothing is queued, whatever the
+    branch says. Where the branch stands and
     does not hold the audited commit, the refusal is recorded
     (`record_refusal`) and the one line returned is `NOT_ON_BRANCH`; a
-    branch that is gone or unnamed says nothing. Raises whatever reading the
+    branch that is gone or unnamed, for a work item no stamp counts, says
+    nothing. Raises whatever reading the
     records or writing the values raises; `main` names it and exits 2."""
     real = os.path.realpath(path)
     item = os.path.dirname(real)
@@ -1319,19 +1405,12 @@ def queue_for_written_inspection(path, now=None):
         return []
     target = _target_of(chain, newest)
     ident = item_value(item)
-    if any(
-        _cleared_by(chain, block)
-        and not refused_here(common, ident, _target_of(chain, block))
-        for block in earlier
-    ):
-        return []
-    if already_queued(common, ident):
-        return []
     rel = (
         _gitcmd().git_path(os.path.relpath(real, os.path.realpath(top))) if top else ""
     )
-    if rel and cleared_before(chain, top, rel, common, ident):
-        return []
+    head = stamped_head(chain, common, top, rel, ident, earlier)
+    if head is not None:
+        return [said_stamped(ident, head, target)]
     declared = routing.parse(_read(os.path.join(item, routing.FILENAME)) or "")
     branch = (declared or {}).get("branch")
     if not branch:
