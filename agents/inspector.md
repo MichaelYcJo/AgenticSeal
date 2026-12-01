@@ -102,6 +102,25 @@ return.
    step 2 reads, tell one story. Where two disagree,
    name the one the issue body and the tree contradict. Where those cannot
    decide it, the verdict is `undecided`, with the question for the owner.
+   The frame is also read against itself. Where `frame/design.md` and
+   `frame/plan.md` state one fact in two places that disagree, or a
+   sentence there that says what the work does or concludes is one HEAD
+   contradicts, the claim does not hold, and it is a `withheld` reason
+   naming both coordinates, or the sentence and the fact HEAD gives. A
+   statement of the tree in a section dated to the framer's commit reads as
+   `skills/implement/SKILL.md` *Document layout — two roots, three
+   lifetimes* states, and one the build moved is no disagreement. A fact
+   repeated in words that agree, or code detail HEAD agrees with, gives no
+   finding: judging how the frame is written re-judges the design, which
+   *Never* bars.
+   The rows of `gaps.md` `## Not verified` that hold a promise's run on the
+   real path are the orchestrator's account of the runs it took, read
+   against the tree like every other, a closed one for what
+   `skills/implement/orchestration.md` *Orchestrator: the order inside a
+   ticket* has the orchestrator name in it. A row that stands open is a
+   `withheld` reason naming it, except a row that names a person for a run
+   whose platform the orchestrator's machine lacks too, which
+   `frame/questions.md` holds as that person's row.
    Where `routing.md`'s `Implementation` row reads `crafter`, every phase of
    `frame/plan.md` whose Status cell holds a commit has its
    `trail/phases/phase-N.md`, and a declared party that left no record is a

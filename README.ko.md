@@ -9,19 +9,21 @@ Independent AI-Driven Development, 곧 IADD 를 실행하는 플러그인입니�
 에이전트들이 변경을 설계하고, 만들고, 리뷰하고, 검수합니다. 어떤 에이전트도
 자기 작업을 승인하지 않고, 실행은 커밋 하나에 묶인 검수로 끝납니다.
 
-[![tests](https://github.com/MichaelYcJo/AgenticSeal/actions/workflows/test.yml/badge.svg)](https://github.com/MichaelYcJo/AgenticSeal/actions/workflows/test.yml) · [English](./README.md) · **한국어**
+[![tests](https://github.com/MichaelYcJo/AgenticSeal/actions/workflows/test.yml/badge.svg)](https://github.com/MichaelYcJo/AgenticSeal/actions/workflows/test.yml) · [웹사이트](https://iadd-workflows.pages.dev/ko/) · [English](./README.md) · **한국어**
 
 agentic 은 Claude Code 플러그인입니다. 세션에 이슈 하나를 맡기면, 세션은
 시작할 때 이 작업을 어떤 길로 보낼지 묻습니다. 이것이 라우팅 질문입니다.
 세션이 권하는 답은 `agentic` 입니다. 이 답을 고르면 세션이 작업
-항목마다 어떤 에이전트가 필요한지와 실행 도중 사용자에게 물어도 되는지를
-정합니다.
+항목마다 어떤 에이전트가 필요한지를 정합니다.
 모든 에이전트가 필요한 항목이라면 에이전트들이 변경을 설계하고, 만들고,
 리뷰하고, 마지막에 검수(inspection)합니다.
 검수는 마지막 에이전트가 쓰는 판정입니다. 커밋 하나를 기준으로, 작업이
 이슈와 트리에 맞는다고 적습니다. 세션이 `direct` 처럼 직접 고친 변경이거나
 사용자가 브랜치를 돌려 달라고 한 경우가 아니면, 실행은 그 검수를 기록에 담은
-pull request 에서 끝납니다. 머지는 하지 않습니다. 머지는 사용자가 합니다.
+pull request 에서 끝납니다. `main` 으로의 머지는 릴리스이므로 실행이 하지
+않고, 언제나 사용자가 합니다. 릴리스 브랜치로의 머지는 사용자가 처음에 그
+머지를 맡긴 경우에만 실행이 하며, 그때도 검사가 통과하고 검수가 `cleared` 인
+pull request 만 머지합니다.
 
 라우팅 질문부터 최종 검수자(inspector)의 검수까지, 위에서 말한 일 전체를
 **IADD 프로세스**라고 부릅니다. 아래 그림이 그 흐름입니다. 다른
@@ -136,28 +138,44 @@ orchestrator 는 코어를 읽고, 사람이 정해야 할 것을 묻고, 에이
 `agentic` 입니다.
 
 - **agentic** 은 세션이 작업 항목마다 이슈와 저장소를 읽고, 어떤 에이전트를
-  돌릴지와 실행 도중 사용자에게 물어도 되는지를 고르는 길입니다. 게이트나 훅을
-  건드리지 않는 두 줄 수정처럼 충분히 작다고 판단한 변경은 `direct` 와 같이
-  세션이 직접 고칩니다. 어떤 길을 왜 골랐는지는 기록으로 남깁니다.
-- **complete** 는 모든 에이전트가 차례로 돌고, 그 뒤로는 사용자만 정할 수
-  있고 되돌리기 비싼 것만 사용자에게 묻는 길입니다.
+  돌릴지 고르는 길입니다. 게이트나 훅을 건드리지 않는 두 줄 수정처럼 충분히
+  작다고 판단한 변경은 `direct` 와 같이 세션이 직접 고칩니다. 어떤 길을 왜
+  골랐는지는 기록으로 남깁니다.
+- **complete** 는 모든 에이전트가 차례로 돌고, 이 질문 뒤로는 실행이
+  사용자에게 아무것도 묻지 않는 길입니다. 실행이 사용자 대신 정한 것과
+  사용자가 하도록 남긴 행동은 pull request 맨 위에 적힙니다.
 - **manual** 은 네 칸을 하나씩 고르는 길입니다. 실행 도중 사용자에게 물어도
   되는지, crafter 가 만드는지, proofer 가 리뷰하는지, pull request 를 여는지를
   각각 정합니다.
 - **direct** 는 세션이 에이전트도 프레임도 리뷰도 검수도 없이 직접 고치는
   길입니다.
 
+요청의 pull request 가 `main` 이 아니라 릴리스 브랜치로 간다면, 같은 묶음에서
+검사가 통과하고 검수가 `cleared` 가 된 pull request 를 세션이 그 브랜치로
+머지해도 되는지도 묻습니다. 이 질문의 두 답에는 표시가 붙지 않습니다.
+`main` 으로의 머지는 언제나 사용자가 합니다.
+
 답마다 무엇이 정해지는지는 `skills/implement/routing-question.md` 에 있고,
 그 답이 `agentory/threads/<id>/routing.md` 에 쓰는 행은
 `skills/implement/orchestration.md` *Orchestrator: how the work is routed*
 에 있습니다. pull request 의 검사는 이 파일을 읽고 브랜치가 어떤 길로
-보내졌는지 압니다. `complete` 는 이 파일의 `Automation` 행을 늘 `yes` 로 쓰고,
-`agentic` 은 항목에 따라 `yes` 를 고를 수 있습니다. 이 행이 `yes` 인
-실행에서는 저장소나 framer 가 답할 수 있는 것을 세션이 멈춰 묻지 않습니다.
-세션은 질문의 기본값으로 계속 만들고, 그 기본값을 작업 항목의
-`frame/questions.md` 에 적으며, pull request 본문이 그것을 밝혀 사용자가 뒤집을
-수 있게 합니다. 실행 도중에 사용자가 한 말은 그
-자리에서 반영하고, pull request 로 미루지 않습니다.
+보내졌는지 압니다. 첫 질문 묶음에 답한 뒤로는 브랜치의 내용에 관한 어떤
+결정으로도 실행이 멈추지 않습니다. 예외는 사용자가 `manual` 에서 실행 도중
+물어도 되는 실행을 고른 경우이고, 그때 이 파일의 `Automation` 행은 `no` 로
+쓰입니다. 저장소나 framer 가 답하지 못하는 질문이 생기면 세션은 질문의
+기본값으로 계속 만들고, 그 기본값을 작업 항목의 `frame/questions.md` 에
+적으며, pull request 본문이 그것을 밝혀 사용자가 뒤집을 수 있게 합니다.
+브랜치를 돌려 달라고 한 경우에는 그 브랜치에 커밋된 작업 항목의 `pr.md` 가
+그것을 밝힙니다. 배포나 작업 항목 자기 브랜치가 아닌 브랜치로의 push 처럼
+사용자의 컴퓨터를 떠나는 행동은 준비만 해 두고 같은 방식으로 사용자에게
+남기며, 실행은 pull request 까지, 또는 돌려줄 브랜치까지 갑니다. 사용자가
+맡긴 릴리스 브랜치로의 머지는 이렇게 남기는 행동이 아닙니다. 다만
+작업 항목 자기 브랜치의 push 와 pull request 열기, 그리고 플러그인 문서가
+실행에 시키는, 저장소 자체의 pull request 와 이슈와 CI 에 하는 쓰기는
+기다리지 않습니다. pull request 본문을 고쳐 쓰는 일이나 미룬 지적을 맡은
+이슈에 다는 코멘트가 그런 쓰기의 예입니다. 실행
+도중에 사용자가 한 말은 그 자리에서 반영하고, pull request 로 미루지
+않습니다.
 
 그다음 에이전트들이 차례로 일합니다. framer 는 설계를 맡는 에이전트입니다.
 저장소를 읽고 설계(design), 계획(plan), 질문(questions)을 씁니다. 그 뒤에
@@ -299,7 +317,8 @@ request 검사를 설치한 곳에서는, 리뷰 준비가 된 pull request 라�
 커밋에서 합격한 검수가 없거나, 마지막 수정을 어느 회차도 읽지 않았거나,
 본문이 그 커밋에서 `agentic pr-body` 가 만드는 본문과 다르면 검사가 실패합니다
 (`skills/core/SKILL.md` *Judgment is not licence to skip a party*). **체인은
-pull request 에서 끝나며, 머지에서 끝나지 않습니다.**
+pull request 에서 끝나고, 머지는 그 뒤에 옵니다. 머지는 사용자가 하거나,
+사용자가 맡긴 경우에는 실행이 릴리스 브랜치로 합니다.**
 
 ### 기록이 남는 곳
 
@@ -352,8 +371,10 @@ Claude Code 가 자기 이벤트에 맞춰 돌리는 플러그인의 훅입니�
 - **`PreToolUse`** 는 `AskUserQuestion` 호출마다 그 앞에서
   `hooks/ask-under-automation.py` 를 돌립니다. 세션이 질문하는 worktree 에
   브랜치가 체크아웃된 작업 항목의 `routing.md` 만 읽고, 다른 worktree 의 것은
-  읽지 않습니다. 그것이 `Automation` `yes` 로 읽히면, 질문마다
-  같은 줄에 `No default:` 와 이유를 적지 않은 그 호출 하나를 거절하고, 실행이
+  읽지 않습니다. 그 파일의 `Automation` 행이 `no` 가 아니거나 행이 아예
+  없고, 그 작업 항목의 `inspection.md` 가 HEAD 에서 cleared 로 읽히지 않으면
+  (cleared 로 읽히면 실행이 끝난 것입니다), 질문마다 같은 줄에
+  `No default:` 와 이유를 적지 않은 그 호출 하나를 거절하고, 실행이
   지킬 규칙(`docs/running/the-run.md` *The run*)과 호출을 통과시키는 꼴을
   세션에 알려 줍니다. 턴을 끝내지는 않습니다. 세션은 거절을 읽고 이어서
   갑니다. 다른 곳에서는 아무것도 찍지 않습니다.
@@ -407,7 +428,7 @@ fix pass 마다 디렉터리를 하나씩 따로 씁니다. 에이전트는 자�
 | `agentic cost --post` ([`docs/running/measuring-a-run.md`](docs/running/measuring-a-run.md)) | 사용자 저장소의 이슈. 사용자의 `gh` 로그인으로 닿는다 | `gh issue list` 로 `flow-measurement` 라벨이 붙은 이슈를 찾고, 그 라벨이 붙은 열린 이슈 하나에 `gh issue comment` 로 댓글을 하나 단다. 댓글에는 orchestrator 가 쓴 문장과 에이전트의 수치가 들어가고, 수치를 읽은 트랜스크립트는 하나하나 경로가 아니라 파일 이름으로만 적힌다. `--work-item` 을 붙이면 작업 항목의 디렉터리와 브랜치도 적히고, 세그먼트를 띄운 프롬프트가 함께 적은 다른 작업 항목의 디렉터리 이름도 적힌다. 다른 작업 항목은 기록 디렉터리와, 푸시했든 하지 않았든 모든 로컬 브랜치에서 읽는다. 명령의 글은 들어가지 않는다. 가장 오래 걸린 호출은 초와 종류로만 적힌다. `--work-item` 을 붙이면 올리든 올리지 않든 먼저 `gh api --paginate` 로 그 이슈의 댓글을 모두 읽는다. 이슈를 새로 열지는 않는다 | `--work-item` 을 붙여, 작업 항목의 실행이 끝날 때 orchestrator 가 돌린다. 릴리스 때도, 릴리스 pull request 가 머지되기 전에, 그 릴리스에 담긴 작업 항목마다 다시 돌린다. 사용자가 직접 쳐도 돈다. 그 라벨이 붙었던 이슈가 저장소에 한 번도 없었거나 `gh` 가 없으면 아무것도 올리지 않는다 |
 | `--inspecting` 없이 돌리는 `chain_check.py`, 곧 orchestrator 와 proofer 가 `--worktree` 로 읽는 실행 ([`skills/code-review/scripts/chain_check.py`](skills/code-review/scripts/chain_check.py)) | 사용자 저장소의 pull request. 사용자의 `gh` 로그인으로 닿는다 | `gh pr view --json isDraft` 로 브랜치의 pull request 가 draft 인지 묻는다. `agentic gate` 는 이 검사를 `--inspecting` 을 붙여 돌리므로, pull request 의 상태를 읽지 않고 `gh` 에 아무것도 묻지 않는다 | 그런 실행이 GitHub Actions 밖에서 돌 때마다. `gh` 가 PATH 에 없으면 묻지 않는다 |
 | `agentic settle` ([`skills/settle/SKILL.md`](skills/settle/SKILL.md)) | 사용자 저장소의 릴리스와 pull request. 사용자의 `gh` 로그인으로 닿는다 | 저장소의 릴리스를 `gh api --paginate` 로 읽는다. local 모드에서는 브랜치마다 한 번씩 `gh pr list --head <branch> --state merged` 도 보낸다 | 릴리스는, 릴리스된 작업 항목의 디렉터리에 changelog 가 있고 그 디렉터리를 지우려 할 때 릴리스 노트를 찾으려고 읽는다. pull request 는 local 모드에서 어느 브랜치가 머지되었는지 알려고 읽는다 |
-| IADD 프로세스 자체의 단계 ([`skills/code-review/orchestration.md`](skills/code-review/orchestration.md), [`skills/code-review/gate-to-pull-request.md`](skills/code-review/gate-to-pull-request.md)) | 사용자 저장소. 사용자의 `git` 과 `gh` 로그인으로 닿는다 | 이슈와 그 댓글, 최신 릴리스 노트를 읽는다. 작업 항목의 브랜치를 push 하고, `gh pr create` 로 pull request 를 열고, 그 본문을 고쳐 쓰고, 상태와 검사 결과를 읽고, GitHub Actions 워크플로 실행을 시작하기도 한다. 커밋하기 전에, 그리고 언어를 묻는 두 질문 옆에 보여 주려고 최근 pull request 목록을 본다. 릴리스 뒤에 작업 항목을 정리(settle)할 때 측정이 필요한 것이 있으면 이슈를 열기도 한다 | 이슈는 실행마다 읽는다. push 와 pull request 는 라우팅이 pull request 를 연다고 답한 곳에서만 일어난다 |
+| IADD 프로세스 자체의 단계 ([`skills/code-review/orchestration.md`](skills/code-review/orchestration.md), [`skills/code-review/gate-to-pull-request.md`](skills/code-review/gate-to-pull-request.md)) | 사용자 저장소. 사용자의 `git` 과 `gh` 로그인으로 닿는다 | 이슈와 그 댓글, 최신 릴리스 노트를 읽는다. 작업 항목의 브랜치를 push 하고, `gh pr create` 로 pull request 를 열고, 그 본문을 고쳐 쓰고, 상태와 검사 결과를 읽고, GitHub Actions 워크플로 실행을 시작하기도 한다. 사용자가 릴리스 브랜치로의 머지를 맡겼다면 `agentic pr-merge` 가 저장소의 기본 브랜치와, GitHub 가 base 와 head 를 비교한 결과를 읽고, `gh pr merge` 로 pull request 를 그 브랜치에 squash 머지한다. 커밋하기 전에, 그리고 언어를 묻는 두 질문 옆에 보여 주려고 최근 pull request 목록을 본다. 릴리스 뒤에 작업 항목을 정리(settle)할 때 측정이 필요한 것이 있으면 이슈를 열기도 한다 | 이슈는 실행마다 읽는다. push 와 pull request 는 라우팅이 pull request 를 연다고 답한 곳에서만 일어나고, 머지는 작업 항목의 `routing.md` 가 `Merge` `the orchestrator` 로 읽히는 곳에서만 일어난다 |
 | `agentic pr-checks install` 이 쓰는 pull request 검사 (`.github/workflows/hygiene.yml`) | GitHub. 사용자의 CI 러너에서 닿는다 | 이 플러그인의 저장소를, 그 파일을 쓴 릴리스에서 `git clone --depth 1` 로 받는다 | 검사를 설치한 저장소에서 pull request 마다 |
 
 사용자 컴퓨터에서 사용자나 세션이 시작하지 않아도 도는 것은 플러그인의 훅뿐입니다. 위
@@ -450,6 +471,11 @@ pull request 의 글을 올립니다. 그 일을 하려고 있는 단계입니�
   계약에는 `check:` 줄이 하나도 없어서, 이 명령은 그 규칙을 하나도 읽지
   않습니다. 그 규칙은 읽는 테스트가 있으면 그 테스트가 지키고, 없으면
   리뷰만 지킵니다 (`skills/settle/rule-changes.md` *A rule has one shape*).
+- **`agentic pr-merge` 밖에서 친 머지를 막는 것은 없습니다.** 이 명령은
+  `main` 으로 가는 pull request, 검사나 검수가 맞지 않는 pull request, 사용자가
+  맡기지 않은 pull request 를 거절합니다. 하지만 세션이 `gh pr merge` 를 직접
+  치면 그것을 지키는 것은
+  [`docs/running/the-run.md`](docs/running/the-run.md) *The run* 의 규칙뿐입니다.
 - **broad gate 를 한 번만 돌린다는 것은 에이전트가 따르는 규칙이지, 막는
   장치가 아닙니다.** 회차 도중에 세션이 전체 스위트를 돌려도 막는 것은
   없습니다. 되풀이한 실행은 `trail/gate.md` 에 드러나고, proofer 가 crafter 의

@@ -364,9 +364,13 @@ gives. Exit 1 means the base has moved past the run, and the stand-in has
 lapsed: the orchestrator merges the base again, that merge owes what this
 section gives a merge after the newest broad run, and its push starts the
 run that stands in, read again the same way. Any other exit code means the
-base was not read, and the stand-in does not count. The moment the owner
-presses merge comes after this read, and no read the orchestrator takes
-holds it.
+base was not read, and the stand-in does not count. The merge comes after
+this read: the owner's, which no read the orchestrator takes holds, or,
+where the work item's `routing.md` reads `Merge` `the orchestrator`,
+`agentic pr-merge`'s, which reads the base's tip again at the merge and
+refuses where HEAD does not hold it
+(`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
+preflight to the open pull request*).
 
 **A merge after the inspector's verdict owes `agentic pr-body --base <base>`
 on the body file, and owes the inspector again only where its resolution
@@ -453,11 +457,22 @@ opens that record when it writes the quote. `pr.md` holds no sentence of
 the orchestrator's own account: no sentence frames a quote or joins two,
 and no heading or bold lead-in of the orchestrator's stands in it. What
 the owner must see before the fold is quoted from the record that holds
-it, such as a default taken where `routing.md` reads `Automation` `yes`,
-from its `frame/questions.md` row, the framer's judgment left after the
-exchange from its `frame/plan.md` *Alternatives considered* row, and why
-the title takes its prefix from the orchestrator's row of `frame/plan.md`
-*Judgments of the run*, which it writes before `pr.md`. The broad run's
+it, and a decision quoted from a table row is quoted with the cell of the
+same row that names what was decided: two quote lines from that row, the
+naming cell's first, with no sentence joining them.
+A default the run took, and an act it left for the person
+(`docs/running/the-run.md` *The run*), is quoted from its
+`frame/questions.md` row as the `Question` cell, then the `Default until
+answered` cell, or the `Status` cell once the row is answered. The
+framer's judgment left after the exchange is quoted from its
+`frame/plan.md` *Alternatives considered* row as the `Approach` cell, then
+the `Verdict` cell. Why the title takes its prefix is quoted from the
+orchestrator's row of `frame/plan.md` *Judgments of the run*, which it
+writes before `pr.md`, as the `Judgment` cell, which names the question
+and its answer, then the `Grounds` cell.
+The orchestrator writes each row of *Judgments of the run* with a
+`Judgment` cell that names the question the judgment answers, then its
+answer, as `templates/records/sdd-plan.md` asks. The broad run's
 printed figures, a CI run taken after the rounds and the run's comparison
 table come after the last round, so none stands in `pr.md`: the copy
 carries `trail/gate.md`'s `run:` line, and the table goes to the flow log's

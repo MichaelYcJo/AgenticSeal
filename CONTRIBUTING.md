@@ -484,8 +484,8 @@ question is not its difficulty, it is when it arrives.
   whose repository holds an `agentory/` root, a `PreToolUse` entry matched
   to `AskUserQuestion` that runs `hooks/ask-under-automation.py`, which
   refuses a question while the work item checked out where it is asked
-  reads `Automation` `yes` and
-  the question does not state why its default cannot be taken, and a
+  does not read `Automation` `no`, its `inspection.md` is not cleared at
+  HEAD, and the question does not state why it goes to a person, and a
   `PostToolUse` entry matched to `Edit` that runs
   `hooks/edit-leaves-copies.py`, which names the places in a work item's
   records that still hold the words an edit of one of them replaced.

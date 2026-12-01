@@ -12,4 +12,4 @@
 
 ## Not done
 
-<what was within reach and deliberately not taken, with its grounds, or "nothing">
+<what was within reach and deliberately not taken, with its grounds; for a fix pass that appends no close block, also the account of its read and each gap of the frame it filled; or "nothing">

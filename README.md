@@ -9,17 +9,20 @@ The plugin that runs IADD, Independent AI-Driven Development: agents frame,
 build, review and inspect a change, no agent approves its own work, and the
 run ends in an inspection bound to a commit.
 
-[![tests](https://github.com/MichaelYcJo/AgenticSeal/actions/workflows/test.yml/badge.svg)](https://github.com/MichaelYcJo/AgenticSeal/actions/workflows/test.yml) · **English** · [한국어](./README.ko.md)
+[![tests](https://github.com/MichaelYcJo/AgenticSeal/actions/workflows/test.yml/badge.svg)](https://github.com/MichaelYcJo/AgenticSeal/actions/workflows/test.yml) · [Website](https://iadd-workflows.pages.dev) · **English** · [한국어](./README.ko.md)
 
 agentic is a Claude Code plugin. You hand the session an issue, and at
 the start it asks you how the work should be routed. Answer
 `agentic`, the answer it marks, and the session decides for each item which
-agents it needs and whether the run may stop to ask you. Where an item needs
-them all, agents frame the change, build it, review it and inspect it. Unless
+agents it needs. Where an item needs them all, agents frame the change,
+build it, review it and inspect it. Unless
 the session made the change itself, as under `direct`, or you asked for the
 branch back, the run ends at a pull request whose records carry an inspection: the
 last agent's written verdict that the work agrees with the issue and the
-tree at one commit. It never merges. Merging is yours.
+tree at one commit. The run never merges into `main`: that merge is a
+release, and always yours. It merges into a release branch only where you
+delegated that merge at the outset, and only a pull request whose checks
+passed and whose inspection is cleared.
 
 Everything above, from the routing question to the final inspector's
 verdict, is **the IADD process**, and the diagram below draws it.
@@ -132,29 +135,44 @@ and even for a typo fix, with the answer the session recommends marked.
 The question has four answers, and `agentic` is the one marked:
 
 - **agentic**: the session reads each item's issue and the repository, then
-  picks which agents run and whether the run may stop to ask you. A change
-  it judges small enough, such as a two-line fix that touches no gate or
-  hook, it makes itself as under `direct`. It writes down why it chose each
-  route.
-- **complete**: every party runs, and the run stops to ask you only what
-  only you can decide and would be costly to undo.
+  picks which agents run. A change it judges small enough, such as a
+  two-line fix that touches no gate or hook, it makes itself as under
+  `direct`. It writes down why it chose each route.
+- **complete**: every party runs, and the run asks you nothing after this
+  question. The top of the pull request names what the run decided for
+  you and each act it left for you to take.
 - **manual**: four boxes decide whether the run may stop to ask, whether
   the crafter builds, whether the proofer reviews, and whether a pull request
   opens.
 - **direct**: the session makes the change itself, with no agent, no frame,
   no review and no inspection.
 
+Where the request's pull requests go into a release branch rather than
+`main`, the batch also asks whether the session may merge each of them
+into that branch once its checks pass and its inspection is cleared. Neither
+answer is marked, and the merge into `main` is always yours.
+
 `skills/implement/routing-question.md` gives each answer, and
 `skills/implement/orchestration.md` *Orchestrator: how the work is routed*
 gives the rows an answer writes into
 `agentory/threads/<id>/routing.md`, the file the pull request's check reads to
-learn how the branch was routed. Where that file's `Automation` row reads
-`yes`, as `complete` always writes it and `agentic` may choose it, the
-session does not stop to ask what the repository or the framer can answer:
-it builds on the question's default, writes the default into the work item's
-`frame/questions.md`, and the pull request body names it for you to
-overturn. Whatever you say during the run is taken up then, not saved for
-the pull request.
+learn how the branch was routed. Once the batch is answered, the run stops
+for no decision about the branch's content, unless you chose under `manual`
+a run that may stop to ask, which writes that file's `Automation` row as
+`no`. Where the repository or the framer does not answer a question, the
+session builds on the question's default, writes the default into the work
+item's `frame/questions.md`, and the pull request body names it for you to
+overturn, or, where you asked for the branch back, the work item's `pr.md`
+on that branch does. An act that leaves your machine, such as a deployment
+or a push to a branch other than the work item's own, is prepared and left
+for you the same way, and the run goes on to its pull request, or to the
+branch it hands back. The merge into a release branch you delegated is not
+among those acts. The run does not wait to push its own branch, to open
+its pull request, or for what the plugin's procedures have it write to
+your own repository's pull requests, issues and CI, such as the body of
+its pull request or a comment on the issue a deferred finding belongs to.
+Whatever you say
+during the run is taken up then, not saved for the pull request.
 
 Then the parties work in turn. The framer reads the repository and writes
 the design, the plan and the questions. A decision made after that, such as
@@ -295,8 +313,9 @@ written in the pull request language. Where the pull-request checks are
 installed, they fail a ready pull request that lacks a cleared inspection at
 its head commit, whose last fixes no round read, or whose body is not what
 `agentic pr-body` composes at that commit (`skills/core/SKILL.md` *Judgment is
-not licence to skip a party*). **The chain ends at a pull request, never at
-a merge.**
+not licence to skip a party*). **The chain ends at a pull request, and a
+merge comes after it: yours, or the run's into a release branch where you
+delegated it.**
 
 ### Where the records live
 
@@ -352,12 +371,14 @@ writes into your settings.**
 - **`PreToolUse`**, before each `AskUserQuestion` call, runs
   `hooks/ask-under-automation.py`. It reads the `routing.md` of the work
   item on the branch the session's own worktree has checked out, and no
-  other worktree's. Where it reads
-  `Automation` `yes`, it refuses that one call unless each of its questions
-  holds `No default:` and a reason on the same line, and tells the session
-  the rule the run keeps (`docs/running/the-run.md` *The run*) and what lets
-  the call through. It never ends a turn: the session reads the refusal and
-  goes on. Anywhere else it prints nothing.
+  other worktree's. Where that file's `Automation` row does not read `no`,
+  an absent row among them, and the work item's `inspection.md` does not
+  read cleared at HEAD, which would say its run has ended, it refuses that
+  one call unless each of its questions holds `No default:` and a reason on
+  the same line, and tells
+  the session the rule the run keeps (`docs/running/the-run.md` *The run*)
+  and what lets the call through. It never ends a turn: the session reads
+  the refusal and goes on. Anywhere else it prints nothing.
 - **`PostToolUse`**, after each `Edit` call of the session or a subagent,
   runs `hooks/edit-leaves-copies.py`. Where the edited file is a work
   item's record under an `agentory/` root, outside its `trail/` and other than
@@ -409,7 +430,7 @@ it, or, in the last row, in your CI on a pull request.
 | `agentic cost --post` ([`docs/running/measuring-a-run.md`](docs/running/measuring-a-run.md)) | your repository's issues, through your `gh` login | `gh issue list` for the issues labelled `flow-measurement`, then one `gh issue comment` on the one open issue with that label. The comment holds the orchestrator's sentence and the agent's numbers, and names each transcript the numbers were read from by its file name, never by its path. With `--work-item`, it also names the work item's directory and branch, and the directory of each other work item a segment's spawn prompt also names, read from the records directory and from every local branch, pushed or not. It holds no command text: its slowest calls are listed by seconds and family alone. With `--work-item`, posting or not, it first reads every comment of that issue with `gh api --paginate`. It never opens an issue | with `--work-item`, when a work item's run ends, where the orchestrator runs it, and again at a release, before the release pull request merges, for each work item it ships; and whenever you type it. Nothing is posted where no issue of your repository has ever carried the label, or where `gh` is missing |
 | `chain_check.py` run without `--inspecting`, as the orchestrator's and the proofer's `--worktree` reads run it ([`skills/code-review/scripts/chain_check.py`](skills/code-review/scripts/chain_check.py)) | your repository's pull request, through your `gh` login | `gh pr view --json isDraft`, to learn whether the branch's pull request is a draft. `agentic gate` runs the check with `--inspecting`, which reads no pull request's state and asks `gh` nothing | each such run outside GitHub Actions, where `gh` is on the PATH |
 | `agentic settle` ([`skills/settle/SKILL.md`](skills/settle/SKILL.md)) | your repository's releases and pull requests, through your `gh` login | `gh api --paginate` of the repository's releases. In local mode, also `gh pr list --head <branch> --state merged`, once per branch | the releases, when a released work item's directory holds a changelog and is about to be removed, to find its release note. The pull requests in local mode, to learn which branches merged |
-| the IADD process's own steps ([`skills/code-review/orchestration.md`](skills/code-review/orchestration.md), [`skills/code-review/gate-to-pull-request.md`](skills/code-review/gate-to-pull-request.md)) | your repository, through your `git` and your `gh` login | reads the issue with its comments, and the latest release note. Pushes the work item's branch, opens the pull request with `gh pr create`, rewrites its body, reads its state and checks, and may start a GitHub Actions workflow run. Lists recent pull requests before a commit, and beside the two language questions. At a settle, may open an issue for a measurement | the issue is read in every run. The push and the pull request happen only where the routing answers that a pull request opens |
+| the IADD process's own steps ([`skills/code-review/orchestration.md`](skills/code-review/orchestration.md), [`skills/code-review/gate-to-pull-request.md`](skills/code-review/gate-to-pull-request.md)) | your repository, through your `git` and your `gh` login | reads the issue with its comments, and the latest release note. Pushes the work item's branch, opens the pull request with `gh pr create`, rewrites its body, reads its state and checks, and may start a GitHub Actions workflow run. Where you delegated the merge into a release branch, `agentic pr-merge` reads the repository's default branch and GitHub's compare of the base with the head, and squash-merges the pull request into that branch with `gh pr merge`. Lists recent pull requests before a commit, and beside the two language questions. At a settle, may open an issue for a measurement | the issue is read in every run. The push and the pull request happen only where the routing answers that a pull request opens, and the merge only where the work item's `routing.md` reads `Merge` `the orchestrator` |
 | the pull-request checks `agentic pr-checks install` writes (`.github/workflows/hygiene.yml`) | GitHub, from your CI runner | `git clone --depth 1` of this plugin's repository, at the release the file was written against | on each pull request, in a repository that installed the checks |
 
 The plugin's hooks are the only things on your machine that run without you or
@@ -454,6 +475,11 @@ after `!` in a session, or ask the session to run it.
   carry no line at all, so the command reads none of their rules: a rule there
   is held by the cases that read it where any do, and by review alone where
   none does (`skills/settle/rule-changes.md` *A rule has one shape*).
+- **Nothing refuses a merge typed outside `agentic pr-merge`.** The command
+  refuses a pull request into `main`, one whose checks or inspection do not
+  hold, and one you did not delegate, but a session that types
+  `gh pr merge` itself is held by the rule in
+  [`docs/running/the-run.md`](docs/running/the-run.md) *The run* alone.
 - **"Broad and once" is a rule the agents follow, not a gate.** Nothing stops
   a session from running the full suite mid-round. `trail/gate.md` makes a
   repeat visible, and the proofer audits the crafter's labels.

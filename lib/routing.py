@@ -25,10 +25,10 @@ not an answer somebody gave, so the pull request's check reads its branch as
 undeclared. Silence would make a corrupt file into the standing waiver
 `docs/running/the-review-and-parity-arms.md` refuses to build.
 
-Three of the rows are exceptions and none of them is a loophole. Nothing decides
-a commit on `Implementation`, `Planning` or `Automation` -- see `parse()` for
-why an absent or unreadable answer in any of them reads as unanswered instead
-of taking the whole declaration down with it.
+The optional rows are exceptions and none of them is a loophole. Nothing decides
+a commit on `Implementation`, `Planning`, `Automation` or `Merge` -- see
+`parse()` for why an absent or unreadable answer in any of them reads as
+unanswered instead of taking the whole declaration down with it.
 """
 
 import os
@@ -102,13 +102,32 @@ PLANNING_ANSWERS = (BY_FRAMER, BY_SESSION)
 #
 # The pull request's check decides nothing on it: it is a record the
 # orchestrator reads (`docs/running/the-run.md` *The run*). The plugin's
-# `PreToolUse` hook, `hooks/ask-under-automation.py`, reads a `yes` alone,
-# through `own_declarations`, and refuses an `AskUserQuestion` call while the
-# row of the work item checked out where the call is made reads it.
+# `PreToolUse` hook, `hooks/ask-under-automation.py`, reads the row through
+# `own_declarations`, and refuses an `AskUserQuestion` call while the row of
+# the work item checked out where the call is made does not read `no`, an
+# absent or unreadable row among them, except where that work item's
+# `inspection.md` is cleared at HEAD, since its run has ended.
 AUTOMATION = "Automation"
 AUTOMATION_YES = "yes"
 AUTOMATION_NO = "no"
 AUTOMATION_ANSWERS = (AUTOMATION_YES, AUTOMATION_NO)
+
+# The sixth row, and the second that is not a party who runs: it records
+# whether the person delegated, at the outset, the merge of this work item's
+# pull request into the release branch. `the orchestrator` is that
+# delegation, and `the person` keeps the merge the person's, as an absent or
+# unreadable row does: a permission is not granted on a default.
+#
+# The pull request's check decides nothing on it: the row is read at the
+# merge, by `agentic pr-merge` (`skills/code-review/scripts/pr_merge.py`),
+# which takes the work item checked out where it runs from
+# `own_declarations` and reads its `routing.md` as git carries it at HEAD.
+# It merges only where that row reads `the orchestrator`, and never into
+# the repository's default branch, whatever the row reads.
+MERGE = "Merge"
+MERGE_ORCHESTRATOR = "the orchestrator"
+MERGE_PERSON = "the person"
+MERGE_ANSWERS = (MERGE_ORCHESTRATOR, MERGE_PERSON)
 
 FILENAME = "routing.md"
 
@@ -206,12 +225,20 @@ def parse(text):
 
     `Automation` is the fifth row and it is read on the same looser terms, for
     the same reason one step further along: the pull request's check decides
-    nothing on it, and the plugin's `PreToolUse` hook reads a `yes` alone, so
-    an absent or unreadable row reads as never asked and that hook lets the
-    session's question through. A required row would
-    turn every declaration committed without it into "not a declaration",
+    nothing on it, and the plugin's `PreToolUse` hook lets the session's
+    question through only where the row reads `no` or the work item's
+    `inspection.md` is cleared at HEAD, so an absent or unreadable row reads
+    as never asked and that hook refuses on it as on a `yes`. A required row
+    would turn every declaration committed without it into "not a declaration",
     and the pull request's check would read every branch that already
     answered as undeclared.
+
+    `Merge` is the sixth row and it is read on `Automation`'s terms: the
+    pull request's check decides nothing on it, and its one reader,
+    `agentic pr-merge`, merges only where it reads `the orchestrator`, so an
+    absent or unreadable row reads as never asked and that command refuses
+    on it as on `the person`. Every declaration committed before the row
+    existed holds none, and reads as the merge left to the person.
 
     **What it reads is `table_rows`', which skips a row a renderer does not
     show**: a table wholly inside a fenced block, or inside a comment
@@ -238,6 +265,7 @@ def parse(text):
     implementation = found.get(IMPLEMENTATION)
     planning = found.get(PLANNING)
     automation = found.get(AUTOMATION)
+    merge = found.get(MERGE)
     if review not in REVIEW_ANSWERS:
         return None
     if destination not in DESTINATION_ANSWERS:
@@ -263,6 +291,11 @@ def parse(text):
         # nobody read are not the same fact, which is the whole reason the
         # unchecked half is a VALUE rather than an absence.
         "automation": automation if automation in AUTOMATION_ANSWERS else None,
+        # Absent and unreadable collapse here as well, and both read as the
+        # merge left to the person, which is what a merge nobody delegated
+        # is. `agentic pr-merge` names the value of an unreadable row from
+        # `table_rows` when it refuses on it.
+        "merge": merge if merge in MERGE_ANSWERS else None,
     }
 
 
@@ -370,10 +403,11 @@ def own_declarations(cwd):
     the settle after its release, so the directory's presence says nothing
     about whether its run goes on: a released item's `Automation` row still
     reads what its run answered, and it is read only from a worktree that
-    still has its branch checked out. A worktree left on a merged branch
-    keeps reading it until another branch is checked out there, which the
-    hook's refusal says, and that is the cost of reading git rather than a
-    guess.
+    still has its branch checked out. The hook drops a work item whose
+    `inspection.md` is cleared at HEAD, since its run has ended. A worktree
+    left on the branch of a run that ended without such an inspection keeps
+    reading it until another branch is checked out there, which the hook's
+    refusal says, and that is the cost of reading git rather than a guess.
 
     One `git rev-parse --show-toplevel --symbolic-full-name HEAD` in CWD
     gives the worktree's top directory, whose root `declarations` reads, and
