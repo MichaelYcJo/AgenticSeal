@@ -36,3 +36,35 @@ Not verified here: the full suite, the lint and the format check, which the orch
 target: 75fa3977 against 3ea40baa
 Verdict: withheld reason: frame/plan.md:76, the orchestrator's Judgments row rewritten at 75fa3977, says the outline weighing is one "which *Alternatives considered* holds no row for", and HEAD's frame/plan.md:22 is that row; and frame/questions.md:3, the framer's, says the tree or a probe answered each judgment below it, where :11, added at 4a943f85, is answered by the owner's comment (design F13) and was not left open by the issue
 ```
+
+## Re-run at 641ff43c
+
+This run audits what came after the block above's `target:`, `75fa3977`. Two commits follow it: `41b96b79` adds this file as the run above wrote it, unchanged (executed, `git diff --quiet 41b96b79 HEAD -- inspection.md` exit 0), and `641ff43c` changes `frame/plan.md` and `frame/questions.md` alone. The gate's commit `22d0e4c4` is still followed only by paths under `agentory/threads/1796088912-a-range-reads-the-change/` (executed, `git log --ignore-submodules=none --no-merges --name-only 22d0e4c4..HEAD ^3ea40baa`). The base still resolves to `3ea40baa` (executed). `bin/agentic pr-body agentory/threads/1796088912-a-range-reads-the-change --body <scratchpad>/1796088912-a-range-reads-the-change/body.md --base 3ea40baa118ea822946347b52cc6e9e0f3a243c0 --check` exited 0 with `matches:` at `641ff43c` (executed).
+
+## Claims re-run
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| The Judgment cell of the orchestrator's row now speaks of the frame as it stood when the comment came | `frame/plan.md:76`; the orchestrator's message for this run | `git diff 41b96b79 641ff43c`; read `frame/plan.md:22` and `:76` at HEAD | holds (executed, read): the cell reads "a weighing *Alternatives considered* held no row for when the comment came", which agrees with its *Grounds* cell and with the outline row at `:22`, which came after the comment |
+| The outline judgment no longer stands under the lead that says the issue left each judgment open and the tree or a probe answered it | `frame/questions.md:3-13`; the orchestrator's message | the same diff; read `frame/questions.md` at HEAD | holds (executed, read): the list under `:3` no longer holds the outline line. The sentence after the list says the issue did not leave that judgment open and the owner answered it in a comment on #1705, with its grounds at the outline row of `frame/plan.md` and design F13. That agrees with the issue's *Asked*, the comment, design F13 and the `rejected, by the owner's comment` cell at `frame/plan.md:22` |
+| No other statement in the records still says *Alternatives considered* holds no outline row, or that the outline judgment was the tree's or a probe's | the work item's records | `git grep -n -o -e '.\{40\}holds no row.\{30\}' -e '.\{40\}tree or a probe.\{40\}' -e '.\{40\}did not leave open.\{40\}' HEAD -- agentory/threads/1796088912-a-range-reads-the-change/` | holds (executed, a sample): it printed `frame/questions.md:3`, whose list no longer holds the outline line, and the run above in this file, which records what it read at `75fa3977` |
+
+No claim of the run above stands on a coordinate `641ff43c` touched. That commit changes no code, test, shipped text, phase record or round record. So the claims of the run above are carried and not re-run: the seen red, M9, M10, the narrow modules, the absence search, the *Removes* check, the second fix pass's read, the sample of `phase-1.md:53`, the docstring count and F13's spans.
+
+## The parties
+
+| Party | Says | Agrees with | Disagrees with |
+|---|---|---|---|
+| the design | unchanged since `75fa3977` | as the run above reads it | none |
+| the build | unchanged since `75fa3977`: `git diff --name-only 75fa3977 HEAD` names no path outside the work item's records | as the run above reads it | none |
+| the last round | round 2 and its fix pass, unchanged since `75fa3977` | as the run above reads it. The orchestrator's message says it takes the fix pass's account in `phase-1.md` as its own write, which answers round 2's *Not judged* row on that account; that is the orchestrator's claim, and the account's text was read against HEAD in the run above | none |
+| the changelog | unchanged since `75fa3977` | the code, as the run above reads it | none |
+| the orchestrator's part of the pull request body | `pr.md` unchanged since `75fa3977` | `agentic pr-body --check` exit 0 at HEAD (executed) | none |
+| the frame against itself | `frame/plan.md:76` and `frame/questions.md:3-13`, as `641ff43c` left them | `frame/plan.md:22`, design F13 and *Scope* item 12, the issue's *Asked*, the owner's comment of 2026-12-01T02:48:18Z | none. The orchestrator wrote the change to `frame/questions.md`, the framer's file, in its own commit. The run reads what the change says, which decides nothing the frame had not decided |
+
+Not verified here, as in the run above: the full suite, the lint and the format check, which the orchestrator ran at `22d0e4c4` (`trail/gate.md`), and which no commit since has a code path for; the mutations M1 to M8 and M11 to M17 and the read to line 1,400, which the crafter answers for. The orchestrator's run of `tests/test_censuses.py` at `641ff43c` is its claim, not re-run.
+
+```iadd
+target: 641ff43c against 3ea40baa
+Verdict: cleared
+```
