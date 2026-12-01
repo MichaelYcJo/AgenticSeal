@@ -530,8 +530,9 @@ class Test_read:
 
     def test_accepts_a_root_in_the_tree_named_by_its_path_from_the_top(self, tmp_path):
         """A12, the shared half: a root inside the repository is named by
-        its `/`-joined path from the top, as the check annotates a file,
-        and one outside it, as a local root is, by its own path."""
+        its `/`-joined path from the top, as the check annotates a file.
+        One outside it, as a local root is, is named by its own path, which
+        every other case of this class holds through `placed`."""
         root = tmp_path / "r"
         fork = history(root)
         where = home(root, config_json((length.KEY, key(paths=[]))))

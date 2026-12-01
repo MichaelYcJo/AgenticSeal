@@ -40,7 +40,9 @@ answer would be read as absent. A file that is there and will not read or
 parse, and a key written twice or holding no string, are refused by
 `config_pairs` and `config_value` rather than read as nothing, and a
 command prints the refusal and stops: exit 2, or exit 1 for `agentic pr-body`,
-which exits 1 on every refusal.
+which exits 1 on every refusal. `File length`, whose value is an object,
+is refused by `lib/file_length.py` where it will not read, and the pull
+request's check prints that refusal as it prints its others.
 
 The GFM table walker, which reads the tables of records, is
 `lib/tables.py`; no setting is read through it, and this module imports
