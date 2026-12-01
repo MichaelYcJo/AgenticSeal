@@ -897,6 +897,83 @@ def test_the_frame_reading_looks_for_a_gap():
     assert not missing, f"the frame's read no longer looks for {missing}"
 
 
+def reading_section():
+    """*The frame is read against the issue at the spawn*, flattened, up to
+    the next heading of its level or above."""
+    orchestration = flattened(read(*ORCH))
+    heading = "### The frame is read against the issue at the spawn"
+    assert heading in orchestration, "the orchestrator's section is gone"
+    rest = orchestration[orchestration.index(heading) + len(heading) :]
+    return heading + rest.split(" ## ", 1)[0].split(" ### ", 1)[0]
+
+
+def test_each_frame_reading_leaves_a_row_a_reading_with_no_proposal_among_them():
+    """#1723, A8 and H4 of its work item's design. A reading at the spawn
+    that proposed nothing took no row, so a frame the orchestrator read and
+    found sound and one it never read left the same records. Each reading
+    leaves one row of the plan's judgments, zero proposals among them, with
+    four counts and the frame's commit. Seen red against the section
+    before the rewrite. How the row's cells are worded is the proofer's to
+    read."""
+    section = reading_section()
+    missing = [
+        fact
+        for fact in (
+            # The rule's lead, which the orchestrator acts on and which says
+            # a reading with no proposal leaves a row.
+            "**Each reading leaves one row of `frame/plan.md` *Judgments of the "
+            "run*, a reading that proposed nothing among them.**",
+            # A count of zero is written, so a row of nothing found reads as
+            # a reading made.
+            "each written also where it is 0",
+            # The framer's three answers, one count each beside the
+            # proposals.
+            "agree, agree with a change and reject",
+            # The coordinate the row names, the frame the reading read.
+            "the commit of the frame the reading read",
+        )
+        if fact not in section
+    ]
+    assert not missing, f"the reading's row no longer says {missing}"
+
+
+def test_a_frame_departing_from_the_issue_found_after_the_spawn_takes_a_row():
+    """#1723, H5 of its work item's design. No record said whether a
+    defect a round or the inspector found had been in the frame before the
+    build, so nothing counted what the reading at the spawn missed. Such a
+    defect takes a row of the plan's judgments naming the finding or the
+    inspection, the frame's coordinate and the issue's item, and a fold's
+    row that holds it takes no second row. Seen red against the section
+    before the rule was written. How the cells are worded is the proofer's
+    to read."""
+    section = reading_section()
+    lead = (
+        "**A defect found after the spawn whose cause is a frame that departs "
+        "from the issue takes a row of `frame/plan.md` *Judgments of the run* "
+        "too.**"
+    )
+    assert lead in section, "the section lost the departure's row"
+    rule = section[section.index(lead) :].split(" **", 1)[0]
+    missing = [
+        fact
+        for fact in (
+            # The two parts of the issue a frame departs from.
+            "decisions or its *Done when*",
+            # How the row names a round's finding.
+            "`round-<N>#<n>`",
+            # How it names the inspection, by the line `lib/fields.py`
+            # reads.
+            "`target:` commit",
+            # The two coordinates the row's grounds name.
+            "the frame's coordinate",
+            # A fold's row that holds the cause, which takes no second row.
+            "no second row",
+        )
+        if fact not in rule
+    ]
+    assert not missing, f"the departure's row no longer says {missing}"
+
+
 def test_the_framer_leaves_a_mark_in_the_tree():
     """S12. Measured at the frame: 0 of 84 work items carry any mark in
     `frame/design.md`, and the definition asked for none.

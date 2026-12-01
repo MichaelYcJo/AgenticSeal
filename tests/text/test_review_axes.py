@@ -341,6 +341,28 @@ def test_a_frame_gap_goes_to_the_framer_and_never_to_a_fix_pass():
         assert fact in rule, f"the orchestrator's routing by kind lost {fact!r}"
 
 
+def test_the_orchestrator_reads_each_finding_for_a_frame_departing_from_the_issue():
+    """#1723, A9 of its work item's design. A round reads no issue, so a
+    round's record cannot say that a defect it found was a frame departing
+    from the issue. The orchestrator holds the issue and reads each finding
+    before it sends the finding on, so it reads each for that cause and
+    writes the row the reading's section gives such a defect. Seen red
+    against the paragraph before the sentence. How the paragraph words it
+    is the proofer's to read."""
+    rule = led(
+        "skills/code-review/orchestration.md",
+        "A round's findings go where their `kind:` line sends them",
+    )
+    for fact in (
+        # The cause the orchestrator reads each finding for.
+        "departs from the issue",
+        # The section the orchestrator resolves for the row it writes.
+        "`skills/implement/orchestration.md` *The frame is read against the "
+        "issue at the spawn*",
+    ):
+        assert fact in rule, f"the orchestrator's routing by kind lost {fact!r}"
+
+
 def test_a_later_round_re_runs_an_executed_line():
     """S9 (#985): an `evidence: executed` line is a command a later round can
     run again, and it carries where a verdict does not. A deleted probe comes

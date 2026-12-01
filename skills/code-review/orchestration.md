@@ -68,7 +68,11 @@ pass, as `skills/implement/fix-pass.md` *The close blocks, last* states.
 **A round's findings go where their `kind:` line sends them, before the
 fix pass.** The orchestrator reads each open finding's `kind:` line, whose
 values `skills/code-review/SKILL.md` *The record* defines, before it
-obtains the fix pass.
+obtains the fix pass. It also reads each open finding for one cause no
+round can name, since a round reads no issue: a frame that departs from
+the issue. For a finding of that cause it writes the row
+`skills/implement/orchestration.md` *The frame is read against the issue
+at the spawn* gives the defect, whatever the finding's `kind:` line reads.
 
 - A `frame gap` finding goes to the framer as a decision, by the fold of
   `skills/implement/orchestration.md` *Orchestrator: the order inside a

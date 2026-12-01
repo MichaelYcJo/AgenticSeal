@@ -165,11 +165,12 @@ agentic cost --work-item <the work item's directory> --post --says <file>
 The read comes first because the posting form sends the reading into the
 comment and shows the terminal only one state line. The `--says` file holds
 the orchestrator's sentence on what the readings say, read against the work
-item's records, then the run's table below, then the counts of the frame
-exchange. What each segment cost goes into this one comment, and no segment
-gets a comment of its own. The command finds the work item's segments by
-their spawn prompts naming its directory or the branch its `routing.md`
-names. A segment whose prompt also names another work item, as a framer's
+item's records, then the run's table below, whose rows carry the counts of
+the reading at the spawn. What each segment cost goes into this one
+comment, and no segment gets a comment of its own. The command finds the
+work item's segments by their spawn prompts naming its directory or the
+branch its `routing.md` names. A segment whose prompt also names another
+work item, as a framer's
 prompt names the release's other items (`skills/implement/merge-order.md`),
 is counted for each, and the reading names it with those items. Which run
 it belongs to is the orchestrator's judgment, written in the `--says`
@@ -240,6 +241,8 @@ commits between them, and no segment's numbers say what the run cost.
 | Findings by `Location`: record, code or tests, and docs | the `location:` line of each finding block. A record is anything under `agentory/threads/`, the work item's own documents, because a finding in one is about the run's own paperwork rather than about the tool. That path, not the whole of `agentory/`: every file the root holds outside `threads/`, each named in `docs/layout/the-record-layout.md` *agentory/*, is the repository's own and belongs under `docs` |
 | Findings by kind | the `kind:` line of each finding block in the round records: one count for each value of `lib/fields.py#FINDING_KINDS` that a block carries, and one count, named `no kind`, of the blocks that carry no such line, as a record written before the field does |
 | Findings with a `regression:` line, and with a `recurs:` line | those two lines of each finding block in the round records: one count of the blocks that carry a `regression:` line and one of the blocks that carry a `recurs:` line, a block that carries both being counted in each |
+| Reading at the spawn: proposals, agreed, agreed with a change, rejected | the four numbers of each row of `frame/plan.md` *Judgments of the run* that `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* gives a reading, summed where the plan holds more than one; `no reading: the session framed` where no framer drew the frame, and `no row` where a framer drew it and the plan holds no such row |
+| Departures of the frame from the issue found after the spawn: by a round, by the inspector | the rows of `frame/plan.md` *Judgments of the run* that `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* gives a defect whose cause is a frame that departs from the issue, a fold's row that holds the cause among them: one count of those naming a round's finding, and one of those naming the inspection |
 | Records' share of the diff | `git diff --numstat` against the base, the record paths above counted apart |
 | Model turns, output tokens, cache write and cache read | `session_cost.py`'s token line over the run's main transcript, the `*.jsonl` directly under the project directory and never one under a `<session-id>/subagents/`, given by path |
 | Segments: count, minutes and tokens per kind | the agent completion notices, or the subagent transcripts |

@@ -102,6 +102,11 @@ return.
    step 2 reads, tell one story. Where two disagree,
    name the one the issue body and the tree contradict. Where those cannot
    decide it, the verdict is `undecided`, with the question for the owner.
+   Where the account the issue body contradicts is the frame's, because
+   the frame leaves the issue's decisions or its *Done when*, the
+   `withheld` reason names the frame's coordinate and the issue's item, and
+   says the frame departs from the issue: the orchestrator counts that
+   reason as a defect the reading at the spawn missed.
    The frame is also read against itself. Where `frame/design.md` and
    `frame/plan.md` state one fact in two places that disagree, or a
    sentence there that says what the work does or concludes is one HEAD

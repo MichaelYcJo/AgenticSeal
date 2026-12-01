@@ -282,14 +282,42 @@ each party judges its own target
 (`skills/core/SKILL.md` *Each agent judges its own target, independently of
 the others*) and a second round would be the orchestrator overriding the
 framer. The spawn is the approval (`skills/implement/SKILL.md` *3. The SDD
-file set*), so a frame spawned as committed, with no proposal, takes no row
-of `frame/plan.md` *Judgments of the run*, and a question built on its
-default stands in `frame/questions.md` alone. The counts of the run's
-proposals, agreements, agreements with a change and rejections go into the
-run's comment on the flow log
+file set*), and a question built on a frame's default stands in
+`frame/questions.md` alone.
+
+**Each reading leaves one row of `frame/plan.md` *Judgments of the run*, a
+reading that proposed nothing among them.** The orchestrator writes the row
+once the framer has answered, or at once where the reading proposes
+nothing, and commits it before the first crafter spawn, or before its own
+first edit of the build where it builds itself. The row's `Judgment` cell
+asks what the reading proposed and answers with four numbers, each written
+also where it is 0: the proposals, then how many the framer answered with
+each of agree, agree with a change and reject. Its `Grounds` cell names
+the commit of the frame the reading read, as a coordinate, and its `Judged
+against` cell names this section. No script reads the row. A row of zero
+proposals records that the reading was made and found nothing, which a
+work item whose frame nobody read does not hold.
+
+**A defect found after the spawn whose cause is a frame that departs from
+the issue takes a row of `frame/plan.md` *Judgments of the run* too.** The
+frame departs from the issue where it leaves the issue's decisions or its
+*Done when*. The orchestrator writes the row where a round's finding it
+routes has that cause, as `skills/code-review/orchestration.md`
+*Orchestrator: a phase is a fresh crafter, and a fix pass resumes the
+implementer* has it read each finding before the fix pass, and where the
+inspector's `withheld` reason names that cause, as step 4 of
+`agents/inspector.md` has the reason say. The row's `Judgment` cell asks
+whether the frame reached the build departing from the issue and answers
+yes, naming the finding as `round-<N>#<n>` or the inspection by its
+`target:` commit. Its `Grounds` cell names the frame's coordinate and the
+decision or the *Done when* item of the issue it departs from. Where such
+a defect is also a decision the orchestrator sends to the framer, its row
+for that fold holds the cause and both coordinates, and no second row is
+written. The run's table carries the counts of these rows and of the
+readings' rows
 (`skills/verify/orchestration.md` *Measure the run, and feed the flow
-log*), and the settle weighs the exchange against what it cost under the
-core's mechanism rule.
+log*), and the settle weighs the reading at the spawn against what it cost
+and what it missed under the core's mechanism rule.
 
 **The spawn prompt is text an agent reads.** The orchestrator writes it to
 the rules of `skills/writing-style/SKILL.md` *에이전트와 검사가 읽는 글은 한

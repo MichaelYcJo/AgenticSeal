@@ -169,6 +169,26 @@ class TestDefinition:
         missing = [phrase for phrase in pinned if phrase not in step]
         assert missing == [], missing
 
+    def test_step_4_names_a_frame_that_departs_from_the_issue_as_such(self):
+        """#1723, A9 of its work item's design. The inspector reads the
+        issue against the tree, and its verdict did not say whether a
+        defect it found was in the frame before the build, so no count
+        showed what the reading at the spawn missed. A `withheld` reason
+        whose cause is the frame departing from the issue names the
+        frame's coordinate and the issue's item, and says so. Seen red
+        with the sentence absent. How the step words it is the proofer's
+        to read."""
+        step = between(INSPECTOR, "4. **The parties against each other.**", "5. **")
+        pinned = [
+            # The verdict word `lib/fields.py` reads, whose reason carries
+            # the cause.
+            "the `withheld` reason names the frame's coordinate and the issue's item",
+            # The words the orchestrator reads the cause by.
+            "says the frame departs from the issue",
+        ]
+        missing = [phrase for phrase in pinned if phrase not in step]
+        assert missing == [], missing
+
     def test_step_4_reads_the_rows_of_the_runs_on_the_real_path(self):
         """#1702, design *Scope* item 22, round 1's finding 2. The
         orchestrator's run on the real path left no record the inspector
