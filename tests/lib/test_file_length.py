@@ -384,7 +384,8 @@ class Test_read:
     def test_refuses_no_file_outside_the_globs(self, world, tmp_path):
         """A8: a file past the limit outside `paths` is never counted, and
         `tests/*.py` names the files directly under `tests/` and none
-        below it. Seen red with the globs read by `fnmatch`."""
+        below it. Seen red with the `glob` magic taken off each pathspec,
+        under which git's `*` matches across a `/`."""
         root, fork = world
         found = length.read(root, keyed(tmp_path, key()), fork)
         paths = [path for path, _count in found.counted]

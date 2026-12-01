@@ -1997,8 +1997,8 @@ class Test_gate:
         broad run, its failing form names the chain arm with the check's
         refusal of the file among the lines it quotes, no other arm fails,
         and no `trail/gate.md` is written. The broad run's suite is
-        answered, since the fact is the chain arm's. Seen red against
-        `chain_check.py` before #1727, which read no such key."""
+        answered, since the fact is the chain arm's. Seen red with the
+        check's call of `lib/file_length.py` taken out of its chain arm."""
         value = {"limit": 2, "paths": ["src/**"]}
         write(
             repo, "agentory/config.json", config_of(SUITE_ROW, ("File length", value))
