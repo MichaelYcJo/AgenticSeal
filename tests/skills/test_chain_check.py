@@ -1522,8 +1522,8 @@ class Test_channel:
         or the record itself, and one naming a finding the named record does
         not hold are each refused at the line. The refusal in the first
         record names `recurs:` among the lines a first record holds none of.
-        Seen red against the reader before #1724, which refused each line as
-        no field of a finding block and read no finding of round 2."""
+        Seen red with the `recurs:` references left out of those `channel`
+        checks, where it refused no line."""
         one = record("abc1234", [finding(1, "deferred #9", recurs="round-1#1")])
         two = record(
             "abc1234",

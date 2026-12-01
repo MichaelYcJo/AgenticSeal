@@ -86,6 +86,7 @@ class Test_read:
                 "## Findings\n\n### 1. a symptom\n",
                 block(
                     "severity: must",
+                    "kind: frame gap",
                     "location: `a/b.py:3-4`, `c.md`",
                     "evidence: read `a/b.py:3`",
                     "regression: round-1#2",
@@ -214,11 +215,11 @@ class Test_read:
     def test_accepts_a_recurs_line_beside_each_line_a_finding_holds(self, lines):
         """#1724, H1 and S1: a finding block holds one `recurs:` line naming
         an earlier finding as `round-<N>#<n>`, anywhere after the `severity:`
-        line, alone or beside a `kind:` line and a `regression:` or a
-        `reopens:` line, and the reader refuses nothing for it and hands back
-        the round and the finding it names at its line. Seen red against the
-        reader before #1724, which refused the line as no field of a finding
-        block."""
+        line, alone, beside a `kind:` line, beside a `regression:` line or
+        beside a `reopens:` line, and the reader refuses nothing for it and
+        hands back the round and the finding it names at its line. Seen red
+        against the reader before #1724, which refused the line as no field
+        of a finding block."""
         text = block("severity: must", *lines, "location: `a.py`")
         found = fields.read(text, fields.ROUND_RECORD)
         assert (found.refusals, found.notices) == ([], []), text
@@ -232,8 +233,8 @@ class Test_read:
     def test_refuses_a_second_recurs_line_at_its_line(self):
         """#1724, S4: a finding block holds one `recurs:` line at most, so a
         second is refused at its line, even where it names another finding.
-        Seen red against the reader before #1724, which refused the first
-        line as no field of a finding block."""
+        Seen red with the reader's refusal of a second key removed, where it
+        read both lines."""
         text = block(
             "severity: must",
             "location: `a.py`",
