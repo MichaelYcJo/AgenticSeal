@@ -104,12 +104,12 @@ In the rows below, "the check" is `skills/code-review/scripts/chain_check.py`, "
   file: docs/layout/one-root-by-lifetime.md
   section: What the repository decides for itself, and how it is read
   from: A key written twice, or one whose value is not a string, has no value, and every other key is read. Each value is a string in the grammar `templates/setup/config.md` gives its key, so a shell command carries a pipe as written.
-  to: A key written twice has no value, and neither has a key whose value is not of the JSON type `templates/setup/config.md` gives it, and every other key is read. Each value is a string in the grammar that file gives its key, so a shell command carries a pipe as written. `File length` is the exception, and its value is an object: its exceptions are a list of paths, each with a reason in a person's words, and a list the parser returns is read exactly where a string cut at a separator is not.
+  to: A key written twice has no value, and neither has a key whose value is not of the JSON type `templates/setup/config.md` gives it, and every other key is read. Each value is a string in the grammar that file gives its key, so a shell command carries a pipe as written. `File length` is the exception, and its value is an object: its exceptions are a list of paths, each with a reason, and `templates/setup/config.md` *File length* says why that list is read from the parser and not cut from a string.
 - change
   file: docs/layout/one-root-by-lifetime.ko.md
   section: 저장소가 스스로 정하는 것, 그리고 그것을 읽는 방법
   from: 두 번 적힌 키와 값이 문자열이 아닌 키는 값이 없고, 나머지 키는 읽습니다. 값은 모두 `templates/setup/config.md` 가 그 키에 정한 문법의 문자열이므로, 셸 명령은 파이프를 적힌 그대로 담습니다.
-  to: 두 번 적힌 키는 값이 없고, 값이 `templates/setup/config.md` 가 그 키에 정한 JSON 타입이 아닌 키도 값이 없으며, 나머지 키는 읽습니다. 값은 그 파일이 키에 정한 문법의 문자열이므로, 셸 명령은 파이프를 적힌 그대로 담습니다. `File length` 만은 예외로, 값이 객체입니다. 이 키의 예외 목록은 경로마다 사람이 쓴 이유가 붙는 목록이고, 파서가 돌려준 목록은 정확히 읽히지만 구분자로 자른 문자열은 그렇지 않습니다.
+  to: 두 번 적힌 키는 값이 없고, 값이 `templates/setup/config.md` 가 그 키에 정한 JSON 타입이 아닌 키도 값이 없으며, 나머지 키는 읽습니다. 값은 그 파일이 키에 정한 문법의 문자열이므로, 셸 명령은 파이프를 적힌 그대로 담습니다. `File length` 만은 예외로, 값이 객체입니다. 이 키의 예외 목록은 경로마다 이유가 붙는 목록이고, 그 목록을 문자열을 잘라서가 아니라 파서가 돌려준 값으로 읽는 까닭은 `templates/setup/config.md` *File length* 가 말합니다.
 - change
   file: docs/checks/the-pull-request-check.md
   section: What the check reads at the pull request
@@ -124,22 +124,15 @@ In the rows below, "the check" is `skills/code-review/scripts/chain_check.py`, "
     past its `guide` that the pull request grew.** The gate runs on the
     orchestrator's machine, and a pull request a person opens never passes
     through it, so the limit is held here as well. The key's home is
-    `templates/setup/config.md` *File length*, and `lib/file_length.py` is
-    its one reader, for this check and for `agentic gate`. The limit is
-    read of HEAD's tree whatever the pull request changed, so a tree that
-    passes holds no unlisted file past it. A file is refused at its own
-    path, and a draft prints the line and does not fail. A file grew where
-    its line count at HEAD is greater than at the merge base, and its
-    notice refuses nothing: whether a grown file still holds one subject is
-    the proofer's judgment at review, and a script that answered it would
-    judge meaning. A key that will not read is refused at
-    `agentory/config.json` and nothing is counted. A member the key's
-    grammar does not name, a glob that matches no file and an exception
-    that excuses no file are each named and decide nothing. A base the
-    check cannot diff ends it with exit 2 before this reading, as before
-    every other arm, so nothing is counted there. A repository
-    whose key names no path, and one whose root is local, get no check
-    here.
+    `templates/setup/config.md` *File length*, which states what is
+    counted, refused and named and what each state of the key does, a
+    `config.json` that will not read among them, and
+    `lib/file_length.py` is its one reader, for this check and for
+    `agentic gate`. A refusal fails a ready pull request and prints at a
+    draft, as every refusal of the check does, and a grown file's notice
+    refuses nothing. A base the check cannot diff ends it with exit 2
+    before this reading, as before every other arm, so nothing is counted
+    there.
     check: tests/skills/test_chain_check.py
 - change
   file: docs/checks/the-pull-request-check.md
@@ -155,7 +148,7 @@ In the rows below, "the check" is `skills/code-review/scripts/chain_check.py`, "
   file: docs/running/what-a-script-gates.md
   section: The checks
   from: names each test pin a `from` takes out and each run a `to` shares with another rule document, refusing neither;
-  to: names each test pin a `from` takes out and each run a `to` shares with another rule document, refusing neither; refuses at its own path a file past the `File length` key's `limit` that the key's `exceptions` do not name, and at `agentory/config.json` a key that will not read; names each file the change grew past the key's `guide`, each member of the key it does not read, each glob that matches no file and each exception that excuses none, refusing none of them;
+  to: names each test pin a `from` takes out and each run a `to` shares with another rule document, refusing neither; refuses at its own path a file past the `File length` key's `limit` that the key's `exceptions` do not name, and at `agentory/config.json` a key or a `config.json` that will not read; names each file the change grew past the key's `guide`, each member of the key it does not read, each glob that matches no file and each exception that excuses none, refusing none of them;
 - change
   file: docs/running/what-a-script-gates.md
   section: The checks
@@ -173,14 +166,11 @@ In the rows below, "the check" is `skills/code-review/scripts/chain_check.py`, "
     key's `guide`, in its report and in the run block it records, and
     refuses nothing for it.** The chain arm's output is kept in a file, so
     a notice printed only there would not reach the orchestrator or the
-    pull request. The gate prints one line for each such file in its
-    passing report, in its failing report and in the preflight's output,
-    and `agentic gate --record` writes them as the `grew:` line of the run
-    block, which `agentic pr-body` copies into the pull request body
-    beside the rounds. A file past the key's `limit` that no exception
-    names fails the run through the chain arm, in the preflight and in the
-    broad run, and the gate has no arm of its own for it. The reading is
-    `lib/file_length.py`'s, the one the pull request's check prints.
+    pull request. The gate therefore reads `lib/file_length.py`'s reading
+    itself, the one the pull request's check prints, and has no arm of its
+    own for a file past the `limit`. `templates/setup/config.md`
+    *File length* states which lines it prints, the `grew:` line it records
+    and what fails the run.
     check: tests/skills/test_broad_gate.py
 
 ## Removes
