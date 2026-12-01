@@ -455,9 +455,10 @@ the inspection arm of the pull request's check refuses
 composes no inspection mark, and `agentic pr-merge` refuses to merge. A
 merge whose command names nothing, or only those two files, brings the
 base's commits, each inspected in its own pull request, and git's own merge
-of them, and those readers read the work item as cleared after it. The orchestrator
-runs `agentic pr-body`, and spawns the inspector where one is owed, after
-the verifying round's record is committed where one is owed, and after the
+of them, and those readers read the work item as cleared after it. The
+orchestrator runs `agentic pr-body`, and spawns the inspector where one is
+owed, after the verifying round's record is committed where one is owed,
+and after the
 broad run's record is committed or, where the stand-in is taken, once its
 conditions above hold at HEAD. Before it spawns the inspector after a merge
 past the newest broad run, the orchestrator writes one row of
