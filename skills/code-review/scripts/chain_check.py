@@ -156,9 +156,9 @@ own run, in the preflight and in the broad run, before it writes
 `trail/gate.md` and the inspector `inspection.md`. Those two arms, the
 inspection's `original:` line, the records arm's inspector's confirmation
 owed and its refusal of a `confirms:` line, and the body arm, whose
-inspection mark stands on that inspection, print and do not fail. The run asks neither the event payload
-nor `gh` for the pull request's state, and judges every other arm as at a
-ready pull request.
+inspection mark stands on that inspection, print and do not fail. The run
+asks neither the event payload nor `gh` for the pull request's state, and
+judges every other arm as at a ready pull request.
 
 Exit: 0 nothing to refuse · 1 a refusal, each named `path:line  why` (a
 GitHub annotation in CI) · 2 the check could not run, a reader that will not
