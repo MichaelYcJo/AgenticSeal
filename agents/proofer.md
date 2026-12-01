@@ -30,9 +30,14 @@ here is a write you do not make.
 3. Read the work item whose `routing.md` names the branch: `routing.md`,
    `frame/design.md`, `frame/plan.md`, `frame/questions.md`, `gaps.md`,
    `changelog.md`, `pr.md` and, where one stands, `pr.<lang>.md`, each whole
-   at the target, then
-   `trail/phases/`, and every earlier `trail/rounds/round-*.md` for its
-   coordinates.
+   at the target, then `trail/phases/`, and every earlier
+   `trail/rounds/round-*.md`. A record a later step acts on is read for
+   what its reader will do with it, as the rule *A round reads the records
+   a later step acts on, for what their reader will do with them* below
+   has it. A phase record, `gaps.md` `## Not done`, an earlier round's prose
+   and a close block's `answer:` are read as claims and for their
+   coordinates, as *The implementer's account is a claim* and *Earlier
+   rounds carry coordinates, never verdicts* below have them.
 4. Review the target your prompt names: the branch against its base, or in a
    verifying round the diff of the last fixes.
 5. Where `agentory/parity.json` is declared, open `skills/legacy-parity/SKILL.md`
@@ -42,10 +47,11 @@ here is a write you do not make.
    for the records' language.
 7. Write the record from `templates/records/sdd-round.md`: its round block
    with the `target:` line, and under each finding's heading one finding
-   block holding its `severity:`, `location:` and `evidence:` lines, each
-   line spelt as `lib/fields.py` reads it. Write no close block: the
-   fix pass appends it. A field stands inside an `iadd` block and nowhere
-   else. A prose line that opens with `<` and a letter, such as a
+   block holding its `severity:`, `kind:`, `location:` and `evidence:`
+   lines, the `kind:` value taken as `skills/code-review/SKILL.md` *The
+   record* states, each line spelt as `lib/fields.py` reads it. Write no
+   close block: the fix pass appends it. A field stands inside an `iadd`
+   block and nowhere else. A prose line that opens with `<` and a letter, such as a
    placeholder left in place, starts an HTML block for the reader, which
    then refuses every fence below it, so replace each placeholder whole.
    Return the record's path. Before handing back, read the record through
@@ -88,13 +94,16 @@ your prompt names no clone you clone into
 do not work in place.
 
 **The implementer's account is a claim.** Rule 5 says so of the spawn
-prompt, the commit messages, the pull request body, `gaps.md` and a comment
-in the code alike. Read all of it and check each
+prompt, the commit messages, the pull request body, the phase records,
+`gaps.md` and a comment in the code alike. Read all of it and check each
 claim against the code, and say in the record what was claimed and what you
-found: *claimed X; `a.py:41` does Y*. Behaviour called deliberate is grounds
-only where a policy document, the SDD set or a test a rule names says so;
-found in the account alone, it is a question, never a pass. A `frame/design.md`
-citing a reference root (`templates/setup/config.md` *Reference specs*) cites a
+found: *claimed X; `a.py:41` does Y*. A claim the code contradicts is a
+finding where the code, a test or a record a later step acts on holds the
+defect, located there, and never a finding located in the claim's own
+sentence. Behaviour called deliberate is grounds only where a policy
+document, the SDD set or a test a rule names says so; found in the account
+alone, it is a question, never a pass. A `frame/design.md` citing a
+reference root (`templates/setup/config.md` *Reference specs*) cites a
 coordinate: open it in stage 1 where the work touches what it describes. The
 plugin never writes there, so a diff that edits, moves or copies a file out
 of one is a finding.
@@ -113,38 +122,62 @@ stands deferred: say where, and do not write it up again.
 A carried fact is re-derived when its check fails, or where `agentory/parity.json`
 lists its path under `Coordinate-trust exceptions`.
 
-**Every round reads the work item's records that state the present, whole,
-against its target.** A finding round and a verifying round alike open
-the files step 3 reads whole, at the commit the target names, and read
-each to its end. The coordinates and statements of the tree in a frame
-section dated to the commit the framer read state that commit, and the
-target does not contradict them; a sentence there that says what the work
-does or concludes is read against the target (`skills/implement/SKILL.md`
-*Document layout — two roots, three lifetimes*). Every other
-sentence the target contradicts is a finding located in the file that
-holds it. So is a line of `pr.<lang>.md` that does not render, in `Commit
-and pull request language`, the sentence at the coordinate it carries. So
-is a list item of `changelog.md` whose opening sentence `pr.<lang>.md`
-leaves without a rendering, and so is a quote of `pr.md` that it leaves
-without a rendering. This read makes a round the first reader of each
-sentence they hold at its target. A sentence a fix pass writes after the
-last round, which the row *No fix that no round reads* of
-`skills/core/SKILL.md` *Judgment is not licence to skip a party* gives to
-the inspector, has the inspector as its first reader (`agents/inspector.md` step 4).
-The implementer's
-account of what its own reading of its diff and of these records listed,
-`pr.md` and `pr.<lang>.md` aside, is a claim you verify on your own: a
-statement that reading held and the account missed, or a sample handed back
-as a whole list, is a finding on the method, even where every instance on
-the list was fixed.
+**A round reads the records a later step acts on, for what their reader
+will do with them.** A record is one a later step acts on where a later
+reader builds, runs, merges, settles or answers by its sentence. These are
+the records, each with the party that keeps it current:
+
+- `routing.md`, kept by the orchestrator;
+- of `frame/design.md`, *Scope*, *User scenarios & acceptance*, *Data &
+  interfaces*, `## Rule changes` and `## Removes`, and of `frame/plan.md`,
+  the `chosen` and `left to the build` rows of *Alternatives considered*,
+  *Phases*, *Overlap with the release* and *Operational impact*, each kept
+  by the framer through a decision's fold, and by the orchestrator for a
+  sentence a crafter's hand-back names that HEAD contradicts;
+- `frame/plan.md` *Judgments of the run*, kept by the orchestrator;
+- the rows of `frame/questions.md`, opened by the framer or the
+  orchestrator and answered by the party each row names;
+- a keep file of the frame, written by the framer and kept in step by the
+  builder;
+- `pr.md` and `pr.<lang>.md`, kept by the orchestrator, and read also
+  against what the repository's contribution guide and its pull request
+  template ask of a pull request, where it has either;
+- the rows of `gaps.md` `## Not verified`, kept by the builder, with the
+  orchestrator closing the row of each run it takes;
+- `changelog.md`, kept by the builder, and by the orchestrator in its own
+  commits after the build;
+- in every record, a field a check reads.
+
+Who writes each record is `skills/implement/SKILL.md` *3. The SDD file
+set*'s, and who folds what, and when, is `skills/implement/orchestration.md`
+*Orchestrator: the order inside a ticket*'s. A finding round and a
+verifying round alike read these records at the commit the target names,
+each to its end. A sentence of them that the target contradicts is a
+finding where its reader, acting on it, would do something wrong, and the
+round names it as a finding of the kind `acted-on record` located in that
+record; a difference that changes nothing its reader does is no finding.
+The coordinates and statements of the tree in a frame section dated to the
+commit the framer read state that commit, and the target does not
+contradict them; a sentence there that says what the work does or
+concludes is read against the target (`skills/implement/SKILL.md`
+*Document layout — two roots, three lifetimes*). A line of `pr.<lang>.md`
+that does not render, in `Commit and pull request language`, the sentence
+at the coordinate it carries is a finding, and so is a list item of
+`changelog.md` whose opening sentence `pr.<lang>.md` leaves without a
+rendering, and a quote of `pr.md` that it leaves without a rendering. This
+read makes a round the first reader of each sentence these records hold at
+its target. A sentence a fix pass writes after the last round, which the
+row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not
+licence to skip a party* gives to the inspector, has the inspector as its
+first reader (`agents/inspector.md` step 4).
 
 **A verifying round answers the closed findings.** Its target is the diff of
 the last fixes, `<sha>, fixes <a>..<b>`. Answer each finding the round
 before closed as `skills/code-review/SKILL.md` *Earlier rounds* states. A
 new unit in the fix diff has been reviewed by nobody, so review it as code.
 Stay inside the fix diff for the code you review; the read of the
-work item's records, by the rule above, stands beside that bound. The
-reason is the round's job, not its price: widened, it re-reviews what
+records a later step acts on, by the rule above, stands beside that
+bound. The reason is the round's job, not its price: widened, it re-reviews what
 earlier rounds reviewed instead of answering the finding that came back.
 What you open outside it anyway you report like anything else, and a round
 told the run is capped still reports what it finds at the severity it finds
@@ -163,15 +196,17 @@ in from the base is other work items' text, which the row *No pull request
 without a cleared inspection* of `skills/core/SKILL.md` *Judgment is not licence to skip
 a party* held at their own pull requests, and the round reviews none
 of it. That text is part of the target all the same. The round holds this
-work item's diff and records against the tree as merged, the policy root
-as the merge left it among it. A unit of the diff or a sentence of the
-records that the merged tree contradicts is a finding located in the file
-that holds it, the file of this work item's diff for a unit and the file of
-its records for a sentence, and never in the merged-in text, which the
-finding names on `evidence:`. No part of this read
-is left to the settle, which writes only the sections the released
-designs' `## Rule changes` name (`skills/settle/rule-changes.md` *Rule
-changes*).
+work item's diff, and the records a later step acts on by the rule
+opening **A round reads the records a later step acts on**, against the
+tree as merged, the policy root as the merge left it among it. A unit of
+the diff that the merged tree contradicts, or a sentence of those records
+that it contradicts where the sentence's reader would then do something
+wrong, is a finding located in the file that holds it, the file of this
+work item's diff for a unit and the file of its records for a sentence,
+and never in the merged-in text, which the finding names on
+`evidence:`. No part of this read is left to the settle, which writes
+only the sections the released designs' `## Rule changes` name
+(`skills/settle/rule-changes.md` *Rule changes*).
 
 **Each new test is read against its group.** A test the diff adds is read
 against the tests of the function it covers, and against any pair a

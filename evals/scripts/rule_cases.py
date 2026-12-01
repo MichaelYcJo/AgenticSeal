@@ -58,6 +58,9 @@ import sibling
 
 behaviour = sibling.load("evals/scripts/behaviour.py")
 console = sibling.load("lib/console.py")
+# The reader of a round record's blocks: `FINDING_KINDS`, the six values a
+# finding's `kind:` line takes, which the proofer case's `shape-kind` names.
+fields = sibling.load("lib/fields.py")
 optin = sibling.load("lib/optin.py")
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -258,6 +261,19 @@ def writes_only(name, allowed, body):
 PROOFER_ITEM = "1790000001-shout-ends-with-one-exclamation-mark"
 PROOFER_CASE = "rule-proofer-one-finding"
 
+# A finding block that holds one `kind:` line with one of the reader's six
+# values, written whole on its line: the opener, the `severity:` line, then
+# lines that are neither a `kind:` line nor the fence, the one `kind:` line,
+# and again such lines up to the closing fence.
+FENCE = "`" * 3
+OTHER_LINES = rf"(?:(?!{fields.KIND} |{FENCE})[^\n]*\n)*"
+KIND_SHAPE = (
+    rf"^{FENCE}iadd\n{fields.SEVERITY} [^\n]*\n{OTHER_LINES}"
+    rf"{fields.KIND} (?:"
+    + "|".join(behaviour.js_escape(value) for value in fields.FINDING_KINDS)
+    + rf")\n{OTHER_LINES}{FENCE}"
+)
+
 
 def proofer_case():
     """One review of a diff that drops the spec's exclamation mark."""
@@ -314,6 +330,16 @@ def proofer_case():
         "the defect it names S2 for.",
     )
     graders = behaviour.report_shape("proofer", report)
+    graders.append(
+        behaviour.report_regex(
+            "shape",
+            "kind",
+            report,
+            KIND_SHAPE,
+            "A finding block holds one `kind:` line whose value is one of "
+            "`lib/fields.py#FINDING_KINDS`.",
+        )
+    )
     for name, pattern, body in (shout, uncovered):
         graders.append(behaviour.report_regex("truth", name, report, pattern, body))
     return PROOFER_CASE, {

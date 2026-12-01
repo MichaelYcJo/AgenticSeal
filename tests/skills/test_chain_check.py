@@ -140,12 +140,16 @@ def finding(
     regression=None,
     reopens=None,
     evidence="read `f.txt:1`",
+    kind=None,
 ):
     """One `### ` section of `## Findings`, in `templates/records/sdd-round.md`'s
-    shape: its finding block, with an `evidence:` line reading `evidence`
-    or none where that is None, why it matters, the fix's fence, and a close
-    block reading `verdict`, or none where `verdict` is `open`."""
-    fields = [f"severity: {severity}", f"location: {location}"]
+    shape: its finding block, with a `kind:` line reading `kind` second
+    where it is given, an `evidence:` line reading `evidence` or none where
+    that is None, why it matters, the fix's fence, and a close block reading
+    `verdict`, or none where `verdict` is `open`."""
+    fields = [f"severity: {severity}"]
+    fields += [f"kind: {kind}"] if kind else []
+    fields += [f"location: {location}"]
     fields += [f"evidence: {evidence}"] if evidence is not None else []
     fields += [f"regression: {regression}"] if regression else []
     fields += [f"reopens: {reopens}"] if reopens else []
@@ -4422,6 +4426,25 @@ class Test_main:
         code, out = check(root, capsys)
         assert code == 0, out
         assert MERGED_ITEM not in out
+
+    def test_accepts_a_reviewed_branch_whose_finding_names_its_kind(
+        self, branch, ready, capsys
+    ):
+        """#1703, S1: a ready pull request whose round record's finding block
+        holds a `kind:` line passes the check, which reads the record
+        through `lib/fields.py` and decides nothing on the value. Seen red
+        against the reader as 0.44.0 shipped it, where the check refused the
+        line as no field of a finding block and exited 1."""
+        root, code_sha = branch
+        text = record(
+            code_sha, [finding(1, f"fixed {code_sha[:8]}", kind="unforeseen defect")]
+        )
+        write(root, f"{ITEM}/trail/rounds/round-1.md", text)
+        commit(root, "round 1 names the finding's kind")
+        inspect(root)
+        code, out = check(root, capsys)
+        assert code == 0, out
+        assert "kind:" not in out, out
 
     @pytest.mark.parametrize("world", ["branch", "bodied"])
     def test_asks_git_each_read_once_in_a_run(

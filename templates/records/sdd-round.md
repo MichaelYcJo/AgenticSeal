@@ -10,6 +10,7 @@ target: 1a2b3c4 against main
 
 ```iadd
 severity: must
+kind: unforeseen defect
 location: `path:12`
 evidence: read `path:12`
 regression: round-1#1

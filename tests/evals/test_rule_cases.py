@@ -21,6 +21,9 @@ PR = load_module(
     os.path.join(ROOT, "skills", "code-review", "scripts", "pr_body.py"),
     "pr_body_for_rule_cases",
 )
+# The reader of a round record's blocks, whose `FINDING_KINDS` a finding's
+# `kind:` line takes one of.
+FIELDS = load_module(os.path.join(ROOT, "lib", "fields.py"), "fields_for_rule_cases")
 
 RULE = "rule-proofer-one-finding"
 
@@ -278,6 +281,42 @@ class Test_proofer_case:
             "verdict: rejected\nanswer: x\n",
         )
         assert not found.search(closed_only), "a close block and no finding block"
+
+    def test_accepts_a_finding_block_holding_one_kind_line_of_each_value(self):
+        """#1703 *Scope* item 14, S8's shape: `shape-kind` finds a finding
+        block that holds one `kind:` line, for each value the reader holds
+        in `lib/fields.py#FINDING_KINDS`, after the `severity:` line."""
+        found, match = case_graders(RULE)["shape-kind"]
+        assert match == "contains"
+        for value in FIELDS.FINDING_KINDS:
+            kinded = OPEN_FINDING.replace(
+                "severity: should\n", f"severity: should\nkind: {value}\n"
+            )
+            assert found.search(kinded), value
+
+    def test_refuses_a_finding_block_with_no_kind_two_or_one_outside_the_six(
+        self,
+    ):
+        """#1703 *Scope* item 14: `shape-kind` finds no finding block that
+        holds no `kind:` line, one whose value is none of the six, or one
+        that holds two, and none where the line stands outside the block."""
+        found, _ = case_graders(RULE)["shape-kind"]
+        assert not found.search(OPEN_FINDING), "a block with no kind line"
+        line = "severity: should\n"
+        for kinds in (
+            "kind: frame-gap\n",
+            "kind: frame gap, should\n",
+            "kind: frame gap\nkind: frame gap\n",
+        ):
+            assert not found.search(OPEN_FINDING.replace(line, line + kinds)), kinds
+        # The line in the prose after the block, with the paste-ready fix's
+        # fence below it, which a pattern that read past the block's closing
+        # fence would take as the block's end.
+        outside = OPEN_FINDING.replace(
+            "Why it matters: S2.",
+            f"Why it matters: S2.\n\nkind: frame gap\n\n{FENCE}python\nx\n{FENCE}",
+        )
+        assert not found.search(outside), "a kind line outside the block"
 
 
 class Test_inspector_case:
