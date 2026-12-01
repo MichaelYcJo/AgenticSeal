@@ -1,0 +1,16 @@
+Closes #1704
+Closes #1723
+Closes #1725
+
+- "Which prefix does the pull request's title take? `feat:`" (`frame/plan.md` *Judgments of the run*)
+- "#1725 gives a repository a new key, `Small change`, and the verdict block a new line, `confirms:`, and the pull request check passes a last pass it refused before, so the work adds what a repository can do and the release that carries it is a minor. `routing.md` *Why this way* names #1725 a `feat:`, and #1704 and #1723 ride in the same work item" (`frame/plan.md` *Judgments of the run*)
+- "Which values does the plugin give `Small change` where a repository writes none: the line count, and the globs that name its tests? #1704 gives 50 for the count and names no paths. The tree holds no statement of where another repository keeps its tests, and no probe reads the layout of the repositories that install the plugin, so the default is a value somebody answers for." (`frame/questions.md` Q1)
+- "50 lines, and the three globs" (`frame/questions.md` Q1)
+- "Does a small change to source whose defect would show at once still go `direct`, with no work item? #1704 writes `direct` for a change that touches no source and no text an agent or a check reads, and does not say whether that replaces the six signals `skills/implement/orchestration.md` *Under agentic* weighs today. Which changes may reach the base with no inspection is what the product should be, and no reading of the tree decides it." (`frame/questions.md` Q2)
+- "Only the issue's condition, beside the one for work whose done is a person's eye" (`frame/questions.md` Q2)
+- "Is it accepted that a repository whose `.github/workflows/hygiene.yml` names a release from before this work fails its pull request check on a work item that left a small last pass to the inspection, until a person moves that line? The earlier check refuses the last record and the `confirms:` line (`frame/design.md` A20, G9, G16). The tree cannot say how many repositories run a workflow pinned to an earlier release, and no probe reads another repository's workflow." (`frame/questions.md` Q3)
+- "Accepted, and stated in `changelog.md` and in `frame/plan.md` *Operational impact*" (`frame/questions.md` Q3)
+- "The change makes the pull request check allow more: a last pass that is small by count passes with the inspector's confirmation where it was refused until a verifying round read it. The pull request says so, with the grounds of D7, as `CONTRIBUTING.md` *What a change to a gate must carry* asks. It adds no question to a person." (`frame/plan.md` *Operational impact*)
+- "A build of the plugin from before this work refuses a verdict block that holds a `confirms:` line, and refuses the last record in the words of `VERIFYING_ROUND` (A20). `templates/setup/hygiene.yml` clones the plugin at the version its line names, so a repository whose workflow names an earlier version fails its pull request check on a work item that left a small pass to the inspection, until a person moves that line to the release that carries this work, with `agentic pr-checks remove` and then `agentic pr-checks install`. `templates/setup/config.md` *Small change* and `changelog.md` say so, and `frame/questions.md` Q3 holds the break for a person." (`frame/plan.md` *Operational impact*)
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
