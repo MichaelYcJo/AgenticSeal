@@ -584,19 +584,33 @@ RULES = {
             "statement the work item's records hold, it searches",
             # The command the orchestrator types (H2).
             "`grep -rn -i -e <word> agentory/threads/<work-item-id>/`",
-            # The commits the search binds (A1).
-            "a fold of a statement a crafter's hand-back names, a narrowing "
-            "among them,",
-            "or a repair it makes in a record that a round's finding or the "
-            "inspector's `withheld` verdict names.",
-            # Each place the search prints is corrected or sent on (A2).
+            # The search binds every such commit, and the commits named are
+            # examples, not a closed list (A1, D2; round 1's finding 1).
+            "The search binds each such commit, whatever names the statement.",
+            "fold of a statement a crafter's hand-back names, a narrowing "
+            "among them, and a repair that a framer's hand-back, a round's "
+            "finding or the inspector's verdict names are examples of such a "
+            "commit, not a closed list.",
+            "A commit that only adds a row or a record changes no statement "
+            "and takes no search.",
+            # Each place the search prints is corrected or sent on (A2, D7).
             "corrects in that commit each place the search prints that states the fact",
+            "`routing.md`, `pr.md` or one of its rows of `frame/plan.md` "
+            "*Judgments of the run*",
+            # A frame sentence it may not change goes to the framer (A2, D7;
+            # round 1's finding 2).
+            "A place in a frame file goes to the framer as a decision",
+            "a sentence of *Scope* or *Phases* that the search prints during a repair",
             # The commit's body is the account (A3, H1).
             "The commit's body is the account of the search.",
             "It holds the command as the orchestrator ran it, with its words, "
             "even where the search printed no place the commit leaves.",
             "outside `trail/` and `inspection.md` that the commit leaves "
             "unchanged, each with its reason",
+            # A trail place the commit leaves is not named, and one a repair
+            # corrects is in the diff (H1; round 1's finding 3).
+            "a statement of a phase record that a repair corrects among them",
+            "no place under `trail/` or in `inspection.md` that the commit leaves",
             # The read after the commit stays (A4).
             "the second method of contract rule 12",
         ),

@@ -180,25 +180,33 @@ change of its own to a statement the work item's records hold, it searches
 the work item's directory for every other statement of the fact the
 commit changes, by each name and word the fact carries, with
 `grep -rn -i -e <word> agentory/threads/<work-item-id>/` and one
-`-e <word>` for each of them. Such a commit is a fold of a statement a
-crafter's hand-back names, a narrowing among them, or a repair it makes in
-a record that a round's finding or the inspector's `withheld` verdict
-names. Contract rule 19 asks for each correction in the commit that makes
-the change, so the search comes before that commit. The orchestrator
-corrects in that commit each place the search prints that states the fact
-and that it may change itself, by the paragraph opening **The framer
-writes a decision's fold** or by the file that gives it the repair. It
-sends each other such place where that paragraph sends it: a handover or
-a `chosen` row to the framer, and a statement in a file the crafter writes
-to a fix pass. The commit's body is the account of the search. It holds
-the command as the orchestrator ran it, with its words, even where the
-search printed no place the commit leaves. It names each place the command
-printed outside `trail/` and `inspection.md` that the commit leaves
-unchanged, each with its reason: the place states another fact, goes to
-the framer, or goes to a fix pass. It names no place the commit changed,
-which `git show <commit>` shows, and no place under `trail/` or in
-`inspection.md`, which record what a party read and stay as they are. A
-search on words is a sample, so after the commit the orchestrator reads
+`-e <word>` for each of them. The search binds each such commit, whatever
+names the statement. A fold of a statement a crafter's hand-back names, a
+narrowing among them, and a repair that a framer's hand-back, a round's
+finding or the inspector's verdict names are examples of such a commit,
+not a closed list. A commit that only adds a row or a record changes no
+statement and takes no search. Contract rule 19 asks for each correction
+in the commit that makes the change, so the search comes before that
+commit. The orchestrator corrects in that commit each place the search
+prints that states the fact and that it may change itself. That is a
+record it writes itself, which is `routing.md`, `pr.md` or one of its rows
+of `frame/plan.md` *Judgments of the run*; a statement the paragraph
+opening **The framer writes a decision's fold** gives it to fold; or, in a
+repair, a record that the file giving the repair lets it change. Each
+other such place has one of two routes. A place in a frame file goes to
+the framer as a decision: a handover, a `chosen` row, and a sentence of
+*Scope* or *Phases* that the search prints during a repair are among
+them. A statement in a file the crafter writes goes to a fix pass. The
+commit's body is the account of the search. It holds the command as the
+orchestrator ran it, with its words, even where the search printed no
+place the commit leaves. It names each place the command printed outside
+`trail/` and `inspection.md` that the commit leaves unchanged, each with
+its reason: the place states another fact, goes to the framer, or goes to
+a fix pass. It names no place the commit changed, which
+`git show <commit>` shows, a statement of a phase record that a repair
+corrects among them. It names no place under `trail/` or in
+`inspection.md` that the commit leaves, since such a place records what a
+party read or did. A search on words is a sample, so after the commit the orchestrator reads
 that commit and each file of the work item's directory that states the
 present whole against HEAD, the second method of contract rule 12; a
 decision's fold is read by the framer that writes it.
