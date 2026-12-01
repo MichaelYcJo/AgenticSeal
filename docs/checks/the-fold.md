@@ -17,7 +17,11 @@ session writes each section in its own words, a reader could only guess at
 that from words, and the settle's pull request states each decision for the
 owner to review. A pull request that removes part of a directory, a
 `gaps.md` from a directory that stays, or a row from a table is still a
-deletion. `chain-check` asks one predicate, `chain_check.py#settled`. A pull request outside a
+deletion. `chain-check` and `.github/scripts/publish_release_note.py` ask one
+predicate, `chain_check.py#settled`. The check asks it of a pull
+request's removed directories against the merge base, and the note
+asks it of each commit of a release's range against that commit's
+parent, where the range added no changelog fragment. A pull request outside a
 settle that removes a whole work item directory reads as a settle too; its
 diff shows the removal to its review.
 check: a-settle-is-no-deletion

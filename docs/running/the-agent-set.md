@@ -47,13 +47,12 @@ check: tests/censuses.py
 specification written by whoever then builds against it stops being a
 contract and becomes an account of what got built, which leaves the review's
 first stage comparing the work with its own description of itself. So the
-frame, what the work is, how it is phased and what only a person can decide,
+frame, what the work is, how it is phased and what stands open with who answers it,
 is drawn by one agent, and the building is another's. The builder's first act
 on a drawing is to say whether it holds, because a drawing can be wrong about
 the tree it describes and the cheapest moment to find out is before anything
 is spent. The readiness and decomposition questions belong to the frame,
-because they are about work nobody has started. So does a question whose
-answer is a behaviour, a time or an output a read-only command gives: the
+because they are about work nobody has started. So does a question the plan turns on whose answer is a behaviour, a time or an output a read-only command gives: the
 framer runs that probe outside the tree before it writes anything down, and
 only a question no probe can run in its environment reaches the build as a
 row.
@@ -201,9 +200,8 @@ which the settle reads (`docs/running/the-run.md` *The run*).
 
 **A fix that needs a unit the frame does not name waits for the framer's
 fold, which designs the unit before the fix pass builds it, and every other
-fold after a fix or a build only removes or narrows what HEAD contradicts.**
-The framer judges what the work should be, so it designs the unit, and the
-crafter builds it to that design. What a unit is, the fix pass's stop and
+fold after a fix or a build, except the fold of a gap of the frame and the fold of a handover or a `chosen` row the build could not keep, only removes or narrows what HEAD contradicts.**
+The framer judges what the work should be, so it designs the unit, and the crafter builds it to that design. For the same reason the framer's fold decides a gap of the frame that a builder filled, and rewrites a handover or a `chosen` row the build could not keep, since a later phase or another reader stands on each. What a unit is, the fix pass's stop and
 its reason are `skills/implement/fix-pass.md` *A fix that needs a unit the
 frame does not name waits for the fold*. The order and the narrowing are
 `skills/implement/orchestration.md` *Orchestrator: the order inside a

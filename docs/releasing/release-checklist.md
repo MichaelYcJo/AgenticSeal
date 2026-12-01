@@ -10,7 +10,7 @@ running.
 
 ## Before starting
 
-- [ ] Every work item of the release is squash-merged into `release/vX.Y.Z`
+- [ ] Every work item of the release is squash-merged into `release/next`
       and no check of its pull request was red **at the commit that
       merged**. The rulesets hold the `lint` and `release` jobs there
       (`docs/releasing/branch-and-release.md` *Work accumulates on a
@@ -24,13 +24,14 @@ running.
       **Never rebase a work item's branch, for any reason.**
       `skills/code-review/orchestration.md` *Orchestrator: the pull request
       opens once the work item is cleared* states the rule and its reason.
-- [ ] **The milestone `release: X.Y.Z` holds what this release is actually
-      carrying, and nothing else.** Every open issue in it that is not
-      shipping moves to another milestone now, a planning act that needs no
-      code. Left, the release pull request goes red when it opens:
-      `release_completeness_check.py` refuses while the milestone claims an
-      open issue the release branch does not carry, and names each one, at
-      the worst moment to do the planning.
+- [ ] **`plugin.json` on `release/next` moves to the number the release's
+commit subjects read, in the last pull request into it**: the
+settle's below where the release settles, and otherwise one that moves
+the version alone (`docs/releasing/branch-and-release.md` *Cutting a
+release*). After `git fetch origin`,
+`HEAD_SHA=origin/release/next REPO=<owner>/<repo> python3 .github/scripts/release_completeness_check.py`
+prints the number. A release holds what merged when it is cut, so no
+issue moves between milestones first.
 
 ## Settle what earlier releases left behind
 
@@ -135,44 +136,38 @@ that record and not from memory.
 ## The release pull request
 
 ```bash
-gh pr create --base main --head release/vX.Y.Z \
+gh pr create --base main --head release/next \
   --title "release: X.Y.Z symptoms: <the symptoms the release answers>" --body-file <file>
 ```
 
-**The orchestrator opens the release pull request once the last pull
-request into `release/vX.Y.Z` has merged, and the owner's one required act
+**The orchestrator opens the release pull request once the pull
+request that moves the version has merged into `release/next`, and the owner's one required act
 at a release is its merge.** The reads below and the boxes of *After the
 merge* are reports that fail nothing.
 A release pull request opened earlier takes each later squash merge into
 the branch as a push to its head. Its `tests` run then reads a tree the
 merged pull request tested on its own merge ref only where nothing else
-merged into the branch after that test started, since `main` stays where
-the release branch was cut unless a hotfix moves it. Where something did,
+merged into the branch after that test started, since `main` stays where `release/next` last merged into it, and
+nothing else moves it. Where something did,
 the run is the first to read the two together, and the one run after the
 last merge reads them together as well. Opened after the last merge, it
-runs `tests` once, on the tree the release ships, and what no pull request
-into `release/vX.Y.Z` runs answers once: the `tests` workflow's ubuntu
-3.14 and macOS legs, `release-report`, and the `hygiene` workflow's
-version and milestone steps. A defect that only the ubuntu 3.14 or the
-macOS leg meets is fixed by a pull request into `release/vX.Y.Z`, which
-the release pull request's next run reads. The orchestrator reads that
+runs `tests` once, on the tree the release ships, and what no pull
+request into `release/next` runs answers once: the `tests` workflow's ubuntu
+3.14 and macOS legs, `release-report`, and the `hygiene` workflow's version step and release check. A defect that only the ubuntu 3.14 or the macOS leg meets is fixed
+by a pull request into `release/next`, which the release pull
+request's next run reads, and whose push the number is read at again. The orchestrator reads that
 moment from two commands after `git fetch origin`.
-`gh pr list --base release/vX.Y.Z --state open` lists no pull request; a
-settle's pull request closes no issue, so only this command sees it. And the
-release pull request's own milestone check exits 0 and prints its
-`M (open in 'release: X.Y.Z')` line, run as
+`gh pr list --base release/next --state open` lists no pull request;
+a settle's pull request closes no issue, so only this command sees it.
+And the release check exits 0 and prints the number its subjects read
+beside the version `plugin.json` holds, run as
 `python3 .github/scripts/release_completeness_check.py` with
-`HEAD_BRANCH=release/vX.Y.Z`, `HEAD_SHA=origin/release/vX.Y.Z` and `REPO`
-set to what `gh repo view --json nameWithOwner --jq .nameWithOwner`
-prints. Exit 0 alone does not read the moment: the script also exits 0
-when the branch name is not a release name and when no milestone of that
-title exists, and then prints a line saying so in place of the `M` line.
-That check fails the release pull request while the milestone claims an
-issue the branch does not carry, and names each one. An issue it names
-that no branch is building is the milestone box of *Before starting*, left
-undone. Where it fails for another reason, a patch carrying a `feat:` or a
-label on an issue the branch does not carry, its `::error::` line names the
-repair.
+`HEAD_SHA=origin/release/next` and `REPO` set to what
+`gh repo view --json nameWithOwner --jq .nameWithOwner` prints. Where
+it fails, its `::error::` line names the repair: a `plugin.json` moved
+to a number the subjects do not read, or a `merged: next` label on an
+issue the branch does not carry. A pull request squashed into
+`release/next` while the release pull request is open ships with it.
 check: tests/github/test_release_completeness_check.py
 
 Press ***Create a merge commit***, never squash: the review records name the
@@ -209,7 +204,7 @@ branch adds after the newest tag `main` holds:
 
 ```bash
 git diff --name-only --diff-filter=A \
-  "$(git describe --tags --abbrev=0 origin/main)..origin/release/vX.Y.Z" \
+  "$(git describe --tags --abbrev=0 origin/main)..origin/release/next" \
   -- 'agentory/threads/*/routing.md'
 ```
 
@@ -227,15 +222,26 @@ releases whose logs have already closed. No CI step can run it, because
 the transcripts are on the machine that ran the work and on no runner.
 check: tests/skills/test_session_cost.py
 
+**Where the release carries settles alone, the release pull
+request's body is its release note.** A settle writes no changelog
+fragment, so the publish workflow puts the body of the release pull
+request whose merge commit the tag names where any other note carries
+the fragments (`docs/releasing/branch-and-release.md` *Cutting a
+release*). The orchestrator writes that body for a user reading the
+note: what the release changed, and what it costs an installed
+repository. A sentence in it saying that the note is still to be
+written would be published with it.
+check: tests/github/test_publish_release_note.py
+
 ### What a release pull request is held to
 
 **A loaded file naming a version at or above the running one is a timer.** A
 document that names a version which does not exist yet goes red on the commit
 that writes it rather than on the release that ships it, so the refusal
 covers every version at or above the running one rather than the running one
-alone, less the versions this repository has tagged: from the release's
-merge until the next release's first pull request moves the version, the
-running version is one that has already shipped, and a tag is what says so.
+alone, less the versions this repository has tagged: on `release/next`, until the release's last pull request moves the
+version, the running version is one that has already shipped, and a
+tag is what says so.
 Three exemptions, each argued where the rule is: the illustrative version
 this repository already writes, records of a moment under
 `docs/experiments/`, and a version belonging to another product.
@@ -280,17 +286,21 @@ python3 .github/scripts/plugin_directory_check.py   # what the marketplace files
       box confirms the workflow fired; it is not where the note gets
       written.** Nothing there means the job went red or never ran, and
       `gh run list --workflow publish-release.yml` says which. A run that
-      created no tag says why on its tag step's `no tag:` line: the push did
-      not move `plugin.json`'s version, which the release's first pull
-      request owed, or `vX.Y.Z` already names another commit. The job fails
-      where GitHub refuses the tag; for a tag whose range added no changelog
-      fragment the previous version tag does not already hold; for a `v*`
-      tag that is not `vX.Y.Z`; and when a `gh` call it makes fails. A
+      created no tag says why on its tag step's `no tag:` line: the push did not move `plugin.json`'s version, which the release's
+last pull request into `release/next` owed, or `vX.Y.Z` already names another commit. The job fails where GitHub refuses the tag; for a tag whose range
+added no changelog fragment the previous version tag does not already
+hold and carries more than settles, as
+`docs/releasing/branch-and-release.md` *Cutting a release* reads a
+range; for a range of settles alone whose release pull request cannot
+be read or has an empty body; for a `v*` tag that is not `vX.Y.Z`; and
+when a `gh` call it makes fails. A
       title that is the bare tag name is not one of them: the tagged commit
       held no `release:` line the job could read, and its log gives the
-      shape it expected and the line it found. Where the job log says the
-      pull requests could not be listed, the note went out as the theme line
-      and the fragments alone, which one `gh release edit` repairs. After
+      shape it expected and the line it found. Where the job log says one of the release's pull requests could not
+be read, the note went out with no summary of the pull requests: the
+theme line and the fragments, or for a range of settles alone the
+release pull request's body with no theme line. One `gh release edit`
+repairs either. After
       the note, the same workflow's `mark` job attaches `mark.png` and
       rewrites the header, as `docs/releasing/branch-and-release.md`
       *Cutting a release* says. Where the header still
@@ -366,17 +376,16 @@ the changelog fragments.
       It skips what is already closed and reaches the rest; `DRY_RUN=1` in
       front of it prints the plan and writes nothing.
 
-Leave the `merged: X.Y.Z` labels where they are. They accumulate, one per
-release, and that is deliberate: deleting a label deletes it from every issue
-that ever carried it, which falsifies the record the label was created to
-leave.
+The close-issues run takes `merged: next` off each issue it closes.
+Leave the `merged: X.Y.Z` labels of the releases before #1671 where
+they are: deleting a label deletes it from every issue that ever
+carried it, which falsifies the record the label was created to leave.
 
-- [ ] Local `release/vX.Y.Z` and `main` fast-forwarded.
-- [ ] The next release branch is cut from `main`, not from this one, named
-      for the version its milestone `release: X.Y.Z` carries, and its first
-      pull request moves `plugin.json` to that version.
+- [ ] Local `release/next` and `main` fast-forwarded.
 
-**The milestone `release: X.Y.Z` is closed once the close-issues run has closed its
-issues, by `gh api -X PATCH repos/<owner>/<repo>/milestones/<number> -f state=closed`.**
-Nothing else closes it: `.github/scripts/close_issues_on_release.py` closes each issue
-and leaves the milestone open with none in it, which reads as a release still in flight.
+**Each goal milestone the close-issues run left with no open issue
+is closed, by
+`gh api -X PATCH repos/<owner>/<repo>/milestones/<number> -f state=closed`.**
+Nothing else closes it: `.github/scripts/close_issues_on_release.py`
+closes each issue and leaves the milestone open with none in it,
+which reads as a goal still in progress.

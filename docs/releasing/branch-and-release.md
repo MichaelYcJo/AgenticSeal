@@ -27,20 +27,19 @@ git fetch origin --tags
 git describe --tags origin/main   # must name the release, not "<tag>-N-g<sha>"
 ```
 
-**The version moves at the start of a release, in the first pull request
-into `release/vX.Y.Z`.** The branch is cut with its version already named,
-the version of its milestone `release: X.Y.Z`, and nobody installs from a
-release branch, because the marketplace clone tracks `main`. Moved at the
-end, the version would need a pull request of its own, because the `release`
-ruleset takes no direct push and has no bypass actor, and that pull request
-would be one more wait at the end of every release. The party that writes
-the changelog fragment of the release's first work item moves it in the
-commit that adds the fragment: the last phase's crafter where a crafter
-builds the work item, and the orchestrator where the session does. Which
-work item carries the move is the orchestrator's choice
-(`skills/implement/orchestration.md` *Orchestrator: how the work is
-routed*), and every later pull request into the branch leaves it. What
-holds a release whose first pull request did not move it is
+**The version moves at the end of a release, in the last pull
+request into `release/next` before the release pull request opens, to
+the number the release's commit subjects read.** A number written
+before the work is a prediction kept beside the tree, so the number is
+read when the release is cut (*Work accumulates on a release branch*
+below). The `release` ruleset takes no direct push and has no bypass
+actor, so the move is a pull request: the settle's, where the release
+settles, and otherwise one the orchestrator opens that moves the
+version alone, titled `chore:`, whose commit carries
+`IADD-Routing: no work item`. A work item's pull request leaves the
+version alone. Nobody installs from `release/next`, because the
+marketplace clone tracks `main`. What holds a release whose last pull
+request did not move it is
 the `hygiene` workflow, which fails a release pull request, one whose base
 is `main`, that changes a file under a top-level directory `dist` holds and
 an installed copy reads, without moving the version. What `dist` holds is
@@ -73,18 +72,29 @@ hand fires the publish workflow too.
   found. Which fragments it reads is `docs/layout/the-record-layout.md` *A change
   writes fragments, never a shared file*, each read at the newest commit of
   the range that holds it, so a work item a settle removed before the tag
-  still has its entry. It goes red on a tag whose range added no
-  fragment the previous tag does not already hold, which is the release
-  shipping unexplained. The note opens with a header, one HTML paragraph
+  still has its entry. It goes red on a tag whose range added no fragment the previous tag
+does not already hold, which is the release shipping unexplained,
+unless the range carries settles alone. A range carries settles alone
+where every commit in it other than a merge removes whole a work item
+directory that stood at its parent, which `chain_check.py#settled`
+reads as `docs/checks/the-fold.md` *The fold, and what tells it from a
+deletion* states. A settle writes no fragment (`skills/settle/SKILL.md`
+*A settle is not a work item*), so such a release's note carries the
+body of the release pull request whose merge commit is the tagged
+commit where any other note carries the fragments, and the job goes
+red where that body cannot be read or is empty. The run that publishes
+it created the release, so the mark runs on it as on any other. The note opens with a header, one HTML paragraph
   holding the release's counts as text, one per line: the pull requests
   merged, the issues they closed, and the outside contributors where there
   are any. The paragraph's opening and closing tags keep the mark from
   matching a longer line of counts, so the mark finds only the whole header.
-  The release's theme follows it, the first sentence
-  of its milestone's description with a leading `Purpose:` left out; a
-  milestone that cannot be read leaves the note without one and never fails
-  the job. A summary read from the pull requests merged into
-  `release/vX.Y.Z` follows: one fold per conventional-commit type, its
+  The release's theme follows it, the first sentence of the body of
+the release pull request whose merge commit the tag names. For a note
+of fragments, a body that cannot be read leaves the note without one
+and never fails the job; a note of settles alone, whose changes are
+that body, carries none. A summary read from the pull requests whose squash commits the
+tag's range holds, each named by the `(#N)` its subject ends with,
+follows: one fold per conventional-commit type, its
   summary the type's name and the number of pull requests under it, and in
   it one line per pull request with the issues it closed, a
   `### 🙌 Thanks to` line for every author other than the repository owner
@@ -205,11 +215,11 @@ anyone is told. Batching tags is therefore not a way to release less often:
 it ships the content and announces nothing, the same silence as an untagged
 release.
 
-So `main` moves once per release, and work collects on a branch cut for that
-release.
+So `main` moves once per release, and work collects on one
+integration branch, `release/next`, which carries no number.
 
 ```
-main ──cut──▶ release/vX.Y.Z ──cut──▶ feature branches
+main ──cut once──▶ release/next ──cut──▶ feature branches
                     ▲                        │
                     └────── squash ──────────┘
                     │
@@ -224,16 +234,18 @@ rule and the paragraphs below are why.
 
 | From | To | How | The button on GitHub |
 |---|---|---|---|
-| `main` | `release/vX.Y.Z` | cut a branch | — |
-| `release/vX.Y.Z` | a feature branch | cut a branch | — |
-| a feature branch | `release/vX.Y.Z` | **squash** | *Squash and merge* |
-| `release/vX.Y.Z` | `main` | **3-way merge** | *Create a merge commit* |
-| a hotfix branch | `main` | **3-way merge** | *Create a merge commit* |
+| `main` | `release/next` | cut a branch, once | — |
+| `release/next` | a feature branch | cut a branch | — |
+| a feature branch | `release/next` | **squash** | *Squash and merge* |
+| `release/next` | `main` | **3-way merge** | *Create a merge commit* |
 
-The last two rows are one rule: **anything reaching `main` is a merge commit.**
-A hotfix squash costs nothing only while no round record names its commits,
-and that is a condition nobody should have to check at the merge button, so
-the ruleset does not offer the choice.
+**Nothing reaches `main` but the release pull request from
+`release/next`, as a merge commit.** An urgent fix squashes into
+`release/next`, and the release is cut then. A branch merged into
+`main` beside it puts a version move on `main` that `release/next`
+does not hold, and the next release pull request then conflicts on
+`plugin.json`: a squash records no parent, so no pull request into
+`release/next` can resolve it (#1671).
 
 **What breaks when the last row is squashed.** A squash discards every commit
 the release branch wrote, and anything naming one of them by SHA stops
@@ -279,8 +291,8 @@ branch pattern, so two of them can disagree on purpose.
 
 GitHub hides the merge methods a ruleset excludes, so the wrong button is not
 offered. Both rulesets require a pull request, so neither branch takes a
-direct push. No workflow can therefore commit the version to a release
-branch, which is why the version moves in the release's first pull request.
+direct push. No workflow can therefore commit the version to `release/next`,
+which is why the version moves in a pull request into it.
 
 **Both rulesets require the `lint` job of `.github/workflows/test.yml` and
 the `release` job of `.github/workflows/hygiene.yml` to pass at the commit
@@ -298,10 +310,14 @@ be up to date with its base before it merges. Requiring it would make the
 second of two work items running side by side merge the release branch in
 once the first lands, which is often after the second's broad run and
 inspection. The chain check reads no merge commit, so it passes that merge
-(`skills/code-review/scripts/chain_check.py#follows`). The merge still
-moves HEAD past the work item's broad run and inspection, and the orchestrator
-then runs both again (`skills/code-review/orchestration.md` *Orchestrator:
-the pull request opens once the work item is cleared*). There are no bypass actors
+(`skills/code-review/scripts/chain_check.py#follows`). The merge still moves HEAD past the work item's broad run and
+inspection. What the merge owes then is
+`skills/code-review/orchestration.md` *Orchestrator: the pull request
+opens once the work item is cleared*'s: a round where the merge's
+resolution changed a path outside the work item's records, the broad
+run again or the pull request's checks in its place, and the inspector
+again where the resolution changed a path other than the work item's
+`trail/gate.md` and `inspection.md`. There are no bypass actors
 and no override, so the rule applies to the owner too. A required check
 that is red is answered by the commit that turns it green. Where the check
 refused correct work, it is answered by fixing the check, never by passing
@@ -309,10 +325,12 @@ it. The settings are outside the tree:
 `gh api repos/<owner>/<repo>/rulesets/<id>` reads them, and no case reads
 them.
 
-- **`release/vX.Y.Z` is cut from `main`.** Not from the previous release
-  branch, and not from a long-lived branch that outlives its release. An
-  accumulation branch that survives a release has to be brought back to `main`
-  afterwards, and nothing enforces that.
+- **`release/next` is cut from `main` once, and never again.** The
+release pull request merges its tip into `main`, so after the merge
+`main` holds everything `release/next` held, and the next release's
+range, read from their merge base, holds only what squashed in after.
+Nothing has to be brought back, because nothing reaches `main` but the
+release pull request.
 - **Feature branches are cut from the release branch** and squash back into
   it. One squashed commit per branch, so the release branch reads as the
   changelog it is about to become.
@@ -329,16 +347,17 @@ them.
   Keeping the branch is still worth something: it leaves the rounds and the
   verdict readable on a branch nobody merged, which is the only place the
   reason it was not merged is written down.
-- **The release branch merges into `main` as a merge commit**, carrying no
-  commit of its own, because the version moved in the release's first pull
-  request. The publish workflow then tags the merge commit. It is also the moment every issue this release closes gets closed, by a workflow
+- **`release/next` merges into `main` as a merge commit**, carrying no
+commit of its own, because the version moved in the last pull request
+into it. The publish workflow then tags the merge commit. It is also the moment every issue this release closes gets closed, by a workflow
   rather than by anybody's hand; the paragraphs below say how, and what a
   feature pull request writes so it has something to read.
 - Feature pull requests write their entry to
-  `agentory/threads/<work-item-id>/changelog.md` and leave `plugin.json` alone,
-  except the release's first, which moves it. The hygiene workflow asks for
-  the moved version only when the base is `main`, where it holds a release
-  whose first pull request did not move it.
+`agentory/threads/<work-item-id>/changelog.md` and leave `plugin.json`
+alone. The hygiene workflow asks for the moved version only when the
+base is `main`, where it holds a release whose last pull request did
+not move it, and one that moved it to a number its subjects do not
+read.
 
 **The changelog entries arrive as fragments, and the release note is built
 from them at the tag.** Which file a change writes, and why, is
@@ -359,16 +378,11 @@ branch keeps one entry per change; a merge commit into `main` keeps
 `git log --first-parent main` at one line per release. Reversing them buries
 the release history under every review round.
 
-**A closing keyword does nothing when the base is `release/vX.Y.Z`.** GitHub
+**A closing keyword does nothing when the base is `release/next`.** GitHub
 acts on `Closes #N` only when the pull request carrying it merges into the
 repository's default branch, and that branch is `main`. A branch cut from the
 release branch merges back into it, so nothing reads the keyword, the merge
 goes through, and the issue is still open afterwards.
-
-The base is what decides this, not the kind of branch. A hotfix taken straight
-into `main` has its `Closes #N` fire, so a hotfix that goes to `main` writes
-the keyword and gets the close. What follows is about everything that goes to
-the release branch first, which is nearly everything.
 
 **Such a pull request left no LINK either, though the mention survives.** The
 formal link, the one in an issue's sidebar and the one `gh pr view --json
@@ -435,7 +449,26 @@ read it as two either.
 `Part of #N` remains the form for a pull request that advances an issue without
 finishing it. It links for a reader and asks nothing to close.
 
-**The version is named at the cut, a `feat:` ships in the planned minor whose goal it shares, and the prefix is never lowered to fit the number.** A release's milestone, `release: X.Y.Z`, names the version before its first work item starts, and the branch is cut as `release/vX.Y.Z` for it. A release that carries a `feat:` is a minor, and every other prefix fits a patch; `skills/commit-pr-convention/SKILL.md` *Commit messages* says which change takes which prefix. A planned minor is a category with one goal, which its milestone's description states (`docs/releasing/issues-and-milestones.md` *A milestone answers when, and takes three shapes*), and the `feat:`s that share that goal ship together in it, so one minor is not made for each `feat:`. A `feat:` lands in a milestone when an issue titled `feat:` is filed into it or moved into it, or when a pull request takes `feat:` where its issue had another prefix. When it lands in a milestone numbered as a patch, its issue moves to the planned minor whose goal it shares. Where no planned minor shares its goal, or the work that follows needs it in effect before that minor ships, that milestone and every later planned `release:` milestone are renamed one step forward in one act instead, each keeping the step it had from the milestone before it, and every description is rewritten for the new numbers. A rename made because the work that follows needs the `feat:` sooner states its grounds in the renamed milestone's description: the work item that needs it, and why the minor that shares its goal ships too late. A `feat:` already squashed onto a patch's branch stays in that release's range, because the release pull request's reading counts it after a revert as well, so its repair is the same rename. A release branch already cut is cut again under the new name from the old one, and the new branch's first pull request moves `plugin.json` to the new version. Until a branch is cut under a name, the planned milestones' names follow their goals, and a regrouping renames them in one act, back as well as forward, with every description rewritten. Once a branch is cut, its name is never pulled back: a minor that carries no `feat:` ships as the minor it was named, because the branch, the `merged:` labels and `plugin.json` already carry that name. The release pull request refuses a patch-numbered release whose own commit subjects carry a `feat:`, and names each one. The reading is exact.
+**A release takes its number when it is cut, from what merged, and
+the prefix is never lowered to fit the number.** A `feat:` among the
+commit subjects the release brings to `main`, read from the merge base
+of `main` and the release pull request's head, makes the release the
+next minor of the version `main` holds, and their absence makes it the
+next patch; `skills/commit-pr-convention/SKILL.md` *Commit messages*
+says which change takes which prefix. The prefix is each pull
+request's own judgment and a script reads it exactly, so no person
+approves the number: asking one at every release is the costliest step
+`skills/core/SKILL.md` *The first value: efficient development through
+the IADD process* names. A major is the owner's word alone: a release
+pull request that moves the major, to a version whose minor and patch
+are 0, is not read against the subjects and says so. The release pull
+request refuses a `plugin.json` moved to another version than the one
+read, and names the number and each `feat:` subject. The reading counts
+the one spelling `feat:`, and names a subject whose first word is
+`feat` spelt otherwise as not read. A reverted squash stays in the
+range, so a reverted `feat:` still makes a minor. No milestone and no
+branch carries a number before the cut, so nothing is renamed when a
+`feat:` lands.
 check: a-patch-carries-no-feat
 
 **`main` stays the default branch.** A fresh marketplace clone lands on the
