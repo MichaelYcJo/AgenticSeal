@@ -901,6 +901,28 @@ class Test_run_side:
         }
         assert not (tmp_path / "e-Cost01").exists()
 
+    @pytest.mark.parametrize(
+        "given, want",
+        [
+            (["--model", "claude-sonnet-5-5"], ["--model", "claude-sonnet-5-5"]),
+            ([], []),
+        ],
+        ids=["a model given", "none given"],
+    )
+    def test_accepts_the_model_given_and_hands_none_otherwise(
+        self, tmp_path, monkeypatch, given, want
+    ):
+        """The cases set their model in `case.yaml`; `--model` overrides it
+        for every case, and without it each case runs on its own."""
+        plugin = plugin_tree(tmp_path / "plugin")
+        sent = []
+        monkeypatch.setattr(NI, "call_eval", lambda command, env: sent.append(command))
+        argv = ["run", "--agent", "proofer", "--tree", str(plugin), *given]
+        with pytest.raises(SystemExit, match="claude plugin eval wrote no JSON"):
+            NI.main([*argv, "--out", str(tmp_path / "side.json")])
+        at = [i for i, part in enumerate(sent[0]) if part == "--model"]
+        assert [sent[0][j] for i in at for j in (i, i + 1)] == want
+
     def test_refuses_a_run_with_no_agent_or_an_eval_that_wrote_nothing(
         self, tmp_path, monkeypatch
     ):
