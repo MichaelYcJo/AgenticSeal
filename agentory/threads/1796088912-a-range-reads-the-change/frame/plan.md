@@ -70,4 +70,4 @@ The work adds no migration, no environment variable, no dependency and no argume
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-01 | Which prefix the pull request's title takes: `fix:` | The command already printed each hunk with the text around it, and the defect is that the widening had no bound, so a one-line change printed thousands of lines; the work bounds what exists and adds no command, and the issue's title carries `fix:` | `~/.claude/skills/commit-pr-convention/SKILL.md` *커밋 메시지*, the prefix table |
