@@ -90,6 +90,84 @@ route the orchestrator's row of `frame/plan.md` *Judgments of the run*
 gives it, and its `answer:` names that row.
 check: tests/text/test_the_rules_have_one_owner.py
 
+## A fix covers the class, not the coordinate
+
+**A fix that replaces a mechanism first lists what the replaced code
+handles.** A fix replaces a mechanism where it takes out the way a unit
+reaches a decision, which is the command, the query or the data the unit
+reads, or the comparison it decides by, and puts another way in its place.
+A fix that adds a branch, a guard or a case to the way that stands
+replaces none. Before it changes the code, the fix pass lists what the
+replaced lines handle: each kind of input they decide, read from those
+lines and from what the thing they read returns, and not from the cases in
+view, which is contract rule 12's second method. Each item of the list is
+one the fix keeps or one the fix drops. The defect the finding names is one
+the fix drops, and the close's `answer:` says why each other dropped item
+goes. Each kept item is held by a case that passes against the code before
+the change. Where a case of the tree already holds the item, the fix pass
+names that case and writes none. A case the fix pass writes for a kept item
+is green before the change, so its red is contract rule 15's, shown before
+the change by breaking the replaced lines' handling of that item alone.
+Only then does the fix pass change the code, and each of those cases passes
+after the change. A paste-ready fix that replaces a mechanism is held to
+the same order: the list the round wrote for it, as
+`skills/code-review/SKILL.md` *A paste-ready fix that replaces a mechanism
+names what the replaced code handles* asks, is a claim, and the fix pass
+makes its own list from the replaced lines. The close's `answer:` names
+each item the replaced lines handled, with the case that holds it or with
+why the fix drops it.
+
+**A case that holds the fix of a race opens the race's window.** A fix of a
+race is a fix of a defect in which what a second actor does, between the
+read that decides and the write that acts, changes the result. The case
+that holds such a fix holds the first actor inside that window while the
+second actor acts. It holds no other condition that alone keeps the code
+from the act the race lets through, since a case that stays green with the
+fix taken out shows nothing of the race. The case is seen red against the
+code before the fix, and its failing line is the race's, as contract rule
+15 reads a failing line. The close's `answer:` names the case and what
+holds the first actor inside the window. Where the fix pass can open the
+window in no case, it writes no case in the race's name, and the `answer:`
+says that no case opens the window and what the pass tried.
+
+**A mutant that survives in a fix pass is closed before the hand-back.** A
+mutant survives where a mutation run of the fix pass leaves every case
+green, as `agentic mutate` reports with `SURVIVED`. The fix pass closes it
+in one of two ways: with a case seen red on that mutant, or with grounds
+that the mutant is equivalent, which means that no input changes what a
+caller or a reader of the unit observes under it. The fix pass does not
+name a surviving mutant as a follow-up, in a row of `gaps.md` or in its
+hand-back. It writes no `fixed` close for a finding while a mutant of that
+finding's fix survives with neither. The close's `answer:` names each
+mutant that survived a mutation run of the fix, with the case that turns it
+red or the grounds that it is equivalent.
+
+**A finding with a `recurs:` line is owed the whole class of its unit.**
+The line says that the finding stands in a function or a method that a
+finding of an earlier round named, as `skills/code-review/SKILL.md` *A
+finding in a unit an earlier finding named carries a `recurs:` line* has
+the round write it. Where the fix pass closes such a finding `fixed`, it
+owes the whole class of the unit the finding's grounds name, and not the
+one coordinate, whether or not its prompt names the class. It lists every
+path into and out of the unit: each way the unit is entered that its code
+tells apart, and each way it ends, with what it leaves behind. It reads the
+paths from the unit's code at the pass's HEAD, which is contract rule 12's
+second method. It holds each path with one case, naming a case of the tree
+where one holds the path and writing one where none does, and it fixes in
+the same pass each path whose case shows a defect. A fix among them that
+needs a unit the frame does not name waits, as *A fix that needs a unit the
+frame does not name waits for the fold* states. Where one path takes an
+open set of inputs, one case holds the path, and the `answer:` states the
+rule the path decides by and lists no shapes, as
+`skills/code-review/orchestration.md` *Orchestrator: the run ends with a
+verifying round* has a fix state a rule, since a list of an open set gains
+a shape at each pass. A finding the pass closes `rejected`, or leaves
+to another home, owes no list. The close's `answer:` names each path into
+and out of the unit with the case that holds it. Each list this section
+asks of an `answer:` stays in its one line of prose, which the verifying
+round reads as a claim and no script reads.
+check: tests/text/test_review_axes.py
+
 ## The narrow set, then the read of the range
 
 Once the fixes are committed, the fix pass takes what the *Verified by*
@@ -148,8 +226,9 @@ finding's `verdict:` decides it, and severity is for people* gives the
 values its `verdict:` takes, and `docs/forms/the-round-record.md` *The fix
 pass appends one close block per finding and edits nothing else in the
 file* gives when the block carries a `location:` line of its own. Its
-`answer:` says what was done. Where a finding's `evidence:` line names the
-command that lists each place stating a fact, as
+`answer:` says what was done, and holds each list *A fix covers the class,
+not the coordinate* asks of the fix. Where a finding's `evidence:` line
+names the command that lists each place stating a fact, as
 `skills/code-review/SKILL.md` *A paste-ready fix reaches every statement of
 the fact it repairs, or names where it stops* asks, the fix pass runs it
 again after its last fix commit, and the close block's `answer:` names each

@@ -224,6 +224,44 @@ build phase made is new work, and its finding takes neither a `regression:`
 nor a `reopens:` line, even where the round that finds it reads that phase.
 check: tests/text/test_review_axes.py tests/text/test_the_rules_have_one_owner.py
 
+**A finding in a unit an earlier finding named carries a `recurs:` line.**
+The proofer writes the line, as `recurs: round-<N>#<n>`, on each finding of
+which a place its `location:` names stands in a function or a method where
+a place named by the `location:` of a finding of an earlier round of the
+same work item also stood, each place judged in the code at its own
+round's `target:`. That holds whatever the earlier finding's verdict, and
+with or without a `regression:` or `reopens:` line on the new finding. The
+line names the newest such earlier finding, and the lowest-numbered of
+them where its round holds several. The finding's grounds name the
+function or the method the two findings share. A finding none of whose
+places stands in a function or a method takes no `recurs:` line, and a
+first record holds none. Whether two findings share a unit is this round's
+judgment: the check reads the line's shape and that it names a finding of
+an earlier record, and nothing more. The line names no close: a finding
+the round before closed `fixed <commit>` or `rejected` is named by its
+`confirms:`, `reopens:` or `regression:` line whether or not a `recurs:`
+line also names it. The fix pass that closes the new finding `fixed` owes
+the unit's whole class, as `skills/implement/fix-pass.md` *A fix covers
+the class, not the coordinate* states.
+
+**A close is confirmed only where the fix covered its class.** Before a
+verifying round writes a `confirms:` line on a finding closed `fixed`, it
+reads the close's `answer:` as a claim, against the fix's diff and the unit
+at the round's `target:`, for each list `skills/implement/fix-pass.md` *A
+fix covers the class, not the coordinate* has the fix owe: what the
+replaced code handled, where the fix replaced a mechanism; the case that
+opens the window, where the fix is of a race; each mutant that survived a
+mutation run of the fix; and each path into and out of the unit, where the
+finding's block holds a `recurs:` line. Each of these is a finding: a list
+the fix owed that the `answer:` lacks, an item or a path the list lacks, a
+kept item or a path that no case holds, a case of a race's fix that does
+not open the window, and a surviving mutant handed on. Such a finding takes
+its `regression:` or `reopens:` line as the paragraphs above state, and its
+`recurs:` line by the rule above. Whether a fix replaced a mechanism, and
+whether a defect is a race, is this round's own judgment, whatever the
+`answer:` says.
+check: tests/text/test_review_axes.py tests/skills/test_chain_check.py
+
 ## The record
 
 A round writes `agentory/threads/<work-item-id>/trail/rounds/round-N.md` from
@@ -268,7 +306,9 @@ and vocabulary words a checker reads stay English
   changes where that is elsewhere, because a `fixed` commit must touch one.
 - Each finding's section holds one finding block, opened by its
   `severity:` line and holding its `kind:`, `location:` and `evidence:`
-  lines, and a `regression:` or `reopens:` line where one is owed. The
+  lines, a `regression:` or `reopens:` line where one is owed, and a
+  `recurs:` line where the finding stands in a unit an earlier finding
+  named (*Earlier rounds*). The
   round writes no close block: a finding with none is open, and the fix
   pass appends it with its `verdict:` and `answer:` lines. The check
   refuses a finding whose block is missing or lacks its `severity:` or
@@ -347,6 +387,16 @@ since a statement of the fact in other words escapes it, and the grounds
 say so. The snippet covers each place the command printed; where one
 snippet cannot cover them, say in the grounds which statements it leaves and
 that the fix pass owes them too.
+
+**A paste-ready fix that replaces a mechanism names what the replaced code
+handles.** A fix replaces a mechanism as `skills/implement/fix-pass.md` *A
+fix that replaces a mechanism first lists what the replaced code handles*
+defines it: it takes out the way a unit reaches a decision and puts another
+way in its place. Where a round's paste-ready fix does that, the finding's
+grounds list what the replaced lines handle, each kind of input they
+decide, and say which of those the fix keeps, and the snippet keeps each of
+them. A snippet that drops an item the replaced lines handled reaches the
+fix pass as the repair, and the item returns as the next round's finding.
 
 **A finding is not closed too early.**
 

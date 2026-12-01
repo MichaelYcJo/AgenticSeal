@@ -3,7 +3,11 @@ original's resolution order and the list of the original's output surface in
 `legacy-parity`, with the framer's step that sends it to that list, an
 earlier round's `executed` line, and since #1703 the frame's promises, the
 records a later step acts on, the kind a finding takes, and where the
-orchestrator sends a finding of each kind.
+orchestrator sends a finding of each kind. Since #1721 and #1724 it holds
+what a fix pass owes a finding's class, which a verifying round reads before
+it confirms the close, the `recurs:` line a round writes on a finding in a
+unit an earlier finding named, and the orchestrator's reading of that line
+as a signal.
 
 The comparison axes themselves are the proofer's to walk and to read: a
 table of them pinned by its row labels turned red at a rewording and said
@@ -15,7 +19,7 @@ import re
 from conftest import load_lib_module, read, section
 from test_the_record_is_written_in_words import PARITY_REVIEW, PARITY_WORDS
 
-# No TARGET: its cases hold what a review round reads across the parity skill, the review skill and its orchestrator's half, the round record's form, and the framer's and the proofer's definitions.
+# No TARGET: its cases hold what a review round reads across the parity skill, the review skill and its orchestrator's half, the fix pass's file, the round record's form, and the framer's and the proofer's definitions.
 
 # The reader of `routing.md`, whose `REVIEW_ANSWERS` a comparison's record is
 # keyed by.
@@ -355,3 +359,166 @@ def test_a_later_round_re_runs_an_executed_line():
     assert "`evidence: executed`" in rounds, (
         "`skills/code-review/SKILL.md` *Earlier rounds* lost `evidence: executed`"
     )
+
+
+FIX_PASS = "skills/implement/fix-pass.md"
+ORCH = "skills/code-review/orchestration.md"
+# The section of the fix pass's file that holds what a fix owes a finding's
+# class, which the review skill and the orchestrator's half cite.
+CLASS_HEADING = "## A fix covers the class, not the coordinate"
+# The four bold leads of that section, in the order #1721's H3 gives them.
+CLASS_LEADS = (
+    "A fix that replaces a mechanism first lists what the replaced code handles.",
+    "A case that holds the fix of a race opens the race's window.",
+    "A mutant that survives in a fix pass is closed before the hand-back.",
+    f"A finding with a `{fields.RECURS}` line is owed the whole class of its unit.",
+)
+# The review skill's three rules of #1721's H4: two under `## Earlier
+# rounds`, and one after the rule on a paste-ready fix's statements.
+RECURS_LEAD = (
+    f"A finding in a unit an earlier finding named carries a `{fields.RECURS}` line."
+)
+CONFIRMED_LEAD = "A close is confirmed only where the fix covered its class."
+REPLACES_LEAD = (
+    "A paste-ready fix that replaces a mechanism names what the replaced code handles."
+)
+
+
+def opened(text):
+    """The bold lead that opens each paragraph of TEXT, in order, each
+    paragraph folded onto one line."""
+    paragraphs = [" ".join(p.split()) for p in text.split("\n\n")]
+    return [p[2 : p.index("**", 2)] for p in paragraphs if p.startswith("**")]
+
+
+def test_the_fix_pass_owes_the_class_in_one_section_of_four_rules():
+    """#1721 and #1724, S7 and H3: the fix pass's file holds one section on
+    what a fix owes beyond the coordinate a finding named, between the stop
+    for a unit the frame does not name and the narrow set, and its four
+    paragraphs open with H3's leads in H3's order, the fourth naming the
+    line as `lib/fields.py#RECURS` spells it. A fix pass opens this file
+    before it judges the first finding, so a rule elsewhere is not read at
+    the act. Seen red against the file before the section was written, and
+    with each lead removed in turn. Whether each paragraph says what the
+    pass owes is the proofer's to read."""
+    text = read(FIX_PASS)
+    headings = [line for line in text.split("\n") if line.startswith("## ")]
+    assert CLASS_HEADING in headings, f"{FIX_PASS} lost {CLASS_HEADING!r}"
+    at = headings.index(CLASS_HEADING)
+    # The two sections H3 places it between, which the fix pass reads
+    # before and after it.
+    assert headings[at - 1 : at + 2] == [
+        "## A fix that needs a unit the frame does not name waits for the fold",
+        CLASS_HEADING,
+        "## The narrow set, then the read of the range",
+    ], headings
+    body = section(text, CLASS_HEADING)
+    assert opened(body) == list(CLASS_LEADS), opened(body)
+    first = led(FIX_PASS, CLASS_LEADS[0])
+    for fact in (
+        # The round's rule whose list the fix pass reads as a claim.
+        f"`{REVIEW}` *{REPLACES_LEAD[:-1]}*",
+        # The contract rules the list's method and a kept item's red come from.
+        "contract rule 12",
+        "contract rule 15",
+    ):
+        assert fact in first, f"{FIX_PASS} *{CLASS_LEADS[0]}* lost {fact!r}"
+    # The verdict `agentic mutate` prints for a mutant no case turned red.
+    assert "`SURVIVED`" in led(FIX_PASS, CLASS_LEADS[2]), (
+        f"{FIX_PASS} *{CLASS_LEADS[2]}* no longer names `SURVIVED`"
+    )
+    # The section of the same file that stops a fix needing a unit the frame
+    # does not name, which binds each fix of a path the class owes.
+    assert f"*{headings[at - 1][3:]}*" in led(FIX_PASS, CLASS_LEADS[3]), (
+        f"{FIX_PASS} *{CLASS_LEADS[3]}* no longer cites the stop for a new unit"
+    )
+
+
+def test_the_review_skill_holds_the_three_class_rules_where_h4_places_them():
+    """#1721 and #1724, S7 and H4: the review skill holds the rule that
+    marks a finding in a unit an earlier finding named and the rule that
+    confirms a close only where the fix covered its class under `## Earlier
+    rounds`, and the rule on a paste-ready fix that replaces a mechanism
+    after the rule on a paste-ready fix's statements and before the rule on
+    a finding closed too early. The proofer opens the skill at step 1 and
+    reaches *Earlier rounds* in a verifying round, so a rule elsewhere is
+    not read at the act. Seen red against the file before the rules were
+    written, and with each lead removed in turn. What each rule asks is the
+    proofer's to read."""
+    text = read(REVIEW)
+    rounds = opened(section(text, "## Earlier rounds"))
+    for lead in (RECURS_LEAD, CONFIRMED_LEAD):
+        assert lead in rounds, f"{REVIEW} *Earlier rounds* lost {lead!r}"
+    leads = opened(text)
+    assert leads.index(REPLACES_LEAD) == (
+        leads.index(
+            "A paste-ready fix reaches every statement of the fact it repairs, "
+            "or names where it stops."
+        )
+        + 1
+    ), leads
+    assert leads.index("A finding is not closed too early.") == (
+        leads.index(REPLACES_LEAD) + 1
+    ), leads
+    marks = led(REVIEW, RECURS_LEAD)
+    for fact in (
+        # The line as the proofer writes it, its value in the shape the
+        # reader holds a reference to.
+        f"`{fields.RECURS} round-<N>#<n>`",
+        # The unit H1 defines, the earlier finding the line names, and the
+        # tie between findings of one round.
+        "a function or a method",
+        "newest",
+        "lowest-numbered",
+    ):
+        assert fact in marks, f"{REVIEW} *{RECURS_LEAD}* lost {fact!r}"
+    # The section whose lists a verifying round reads in a close's `answer:`.
+    assert f"`{FIX_PASS}` *{CLASS_HEADING[3:]}*" in led(REVIEW, CONFIRMED_LEAD), (
+        f"{REVIEW} *{CONFIRMED_LEAD}* no longer cites the fix pass's section"
+    )
+
+
+def test_the_record_names_the_recurs_line_as_the_reader_spells_it():
+    """#1724, S7 and H1: the bullet of the review skill's *The record* that
+    names the lines of a finding block names the `recurs:` line in the
+    spelling `lib/fields.py#RECURS` holds, so a proofer that writes the
+    line as the skill spells it is not refused by the reader. Seen red
+    against the bullet before the line was added. When the line is owed is
+    the proofer's to read."""
+    record = section(read(REVIEW), "## The record")
+    bullet = record.split("\n- Each finding's section holds one finding block", 1)[1]
+    bullet = " ".join(bullet.split("\n- ", 1)[0].split())
+    assert f"`{fields.RECURS}`" in bullet, (
+        f"{REVIEW} *The record* names no `{fields.RECURS}` line in a finding block"
+    )
+
+
+def test_the_orchestrator_reads_a_recurs_line_as_a_signal_and_routes_nothing():
+    """#1724, S7 and *Scope* item 8: the orchestrator's row of signals that
+    a run is not converging names a finding that carries a `recurs:` line,
+    and the paragraph on a mechanism whose edges each fix pass chased says
+    the line marks that signal for one unit, cites the fix pass's section
+    the fix pass owes the class by and the round's rule that marks the
+    finding, and says the orchestrator routes nothing on the line. Seen red
+    against the file before the line was added. How the orchestrator
+    weighs the signal is the proofer's to read."""
+    run = section(read(ORCH), "## Orchestrator: the run ends with a verifying round")
+    row = next(
+        line
+        for line in run.split("\n")
+        if line.startswith("| The signals that the run is not converging |")
+    )
+    assert f"`{fields.RECURS}`" in row, f"{ORCH} names no `recurs:` line as a signal"
+    chased = led(
+        ORCH,
+        "Where the signal is one mechanism whose edges each fix pass chased",
+    )
+    for fact in (
+        f"`{fields.RECURS}`",
+        f"`{FIX_PASS}` *{CLASS_HEADING[3:]}*",
+        f"`{REVIEW}` *{RECURS_LEAD[:-1]}*",
+        "routes nothing on the line",
+    ):
+        assert fact in chased, (
+            f"{ORCH} *Where the signal is one mechanism* lost {fact!r}"
+        )
