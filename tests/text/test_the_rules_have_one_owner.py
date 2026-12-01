@@ -587,7 +587,8 @@ RULES = {
             # The commits the search binds (A1).
             "a fold of a statement a crafter's hand-back names, a narrowing "
             "among them,",
-            "the inspector's `withheld` verdict",
+            "or a repair it makes in a record that a round's finding or the "
+            "inspector's `withheld` verdict names.",
             # Each place the search prints is corrected or sent on (A2).
             "corrects in that commit each place the search prints that states the fact",
             # The commit's body is the account (A3, H1).
