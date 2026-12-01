@@ -33,6 +33,12 @@ the opening sentence names only the listed commits, so the paragraph has one
 reading.
 ```
 
+```iadd
+verdict: fixed bcefceeb0
+location: `skills/implement/orchestration.md:183-188`, `tests/text/test_the_rules_have_one_owner.py:587-595`, `agentory/threads/1796161677-a-fold-reaches-every-statement/changelog.md:3`, `agentory/threads/1796161677-a-fold-reaches-every-statement/changelog.md:9`
+answer: Built to the framer's fold at 99b563e4e (A1, D2 and the new rejected row): the paragraph now reads "The search binds each such commit, whatever names the statement", gives the fold, the narrowing and a repair that a framer's hand-back, a round's finding or the inspector's verdict names as "examples of such a commit, not a closed list", and adds "A commit that only adds a row or a record changes no statement and takes no search"; the Fixed item and the Process changes row of changelog.md carry the same facts (row's duplicated Why cell corrected in 26dc100f4), and 29b4a5990 rewrapped the paragraph's last lines to the wrap limit. Rule 40 pins the three new sentences in place of the old list's two phrases; it was seen red against bcefceeb0's parent text (test_the_owner_states_the_rule[40 ...] named the eight new phrases missing), and `agentic mutate` turned "are examples of such a commit, not a closed list." into "are the commits it binds." and "takes no search" into "takes the search too", each red, no mutant survived. The finding's command rerun at 26dc100f4, `git grep -n -F -e "withheld\` verdict names" HEAD -- skills agentory/threads/1796161677-a-fold-reaches-every-statement tests`, prints only `trail/rounds/round-1.md:20` and `:47`, this record's quotes of the old text, which stand as what the round read; frame/design.md A1 and frame/plan.md D2 no longer hold the phrase after 99b563e4e.
+```
+
 ### 2. A frame sentence the search prints during a repair has no route, and that is the issue's own case
 
 ```iadd
@@ -55,6 +61,12 @@ orchestrator corrects it in the repair's commit, which a rule must then give
 it, or it goes to the framer as a decision before the next spawn, with the
 body's reason "goes to the framer". The answer reaches the route list, the
 reason list of H1 and the changelog fragment alike.
+```
+
+```iadd
+verdict: fixed bcefceeb0
+location: `skills/implement/orchestration.md:190-199`, `tests/text/test_the_rules_have_one_owner.py:596-603`, `agentory/threads/1796161677-a-fold-reaches-every-statement/changelog.md:3`, `agentory/threads/1796161677-a-fold-reaches-every-statement/changelog.md:9`
+answer: Built to the framer's fold at 99b563e4e (A2, D7 and the new rejected row), which chose the second option: the paragraph names the three kinds of place the orchestrator may change itself, "a record it writes itself, which is `routing.md`, `pr.md` or one of its rows of `frame/plan.md` *Judgments of the run*", a statement the paragraph opening **The framer writes a decision's fold** gives it to fold, and in a repair a record the file giving the repair lets it change, then gives each other place one of two routes: "A place in a frame file goes to the framer as a decision: a handover, a `chosen` row, and a sentence of *Scope* or *Phases* that the search prints during a repair are among them", and a statement in a file the crafter writes to a fix pass. H1's reason "goes to the framer" already names that route, so the reason list stands. changelog.md's Fixed item and Process changes row carry the same routes. Rule 40 pins the list of the orchestrator's own records, the frame-file route and the repair's *Scope* or *Phases* sentence; seen red against bcefceeb0's parent text, and `agentic mutate` turned "A place in a frame file goes to the framer as a decision" into "...goes to a fix pass" and "`routing.md`, `pr.md` or one of its rows" into "`routing.md` or `pr.md`, not one of its rows", each red, no mutant survived. The finding's command rerun at 26dc100f4, `git grep -n -F -e 'to a fix pass' HEAD -- skills/implement/orchestration.md agentory/threads/1796161677-a-fold-reaches-every-statement`, prints: `skills/implement/orchestration.md:130`, the paragraph opening **The framer writes a decision's fold**, which states the fix-pass route for a file the crafter writes and is the rule the new sentence follows; `:199`, the new sentence; `changelog.md:3` and `:9`, rewritten here; `frame/design.md:54` (A2) and `:65` (H1) and `frame/plan.md:23` (D7) and `:25` (the rejected row on A2's old reading), the framer's, which now state the two routes; `trail/phases/phase-1.md:7` and `trail/rounds/round-1.md:42` and `:45`, records of what a party read, which stand.
 ```
 
 ### 3. The paragraph has trail/ places stay as they are, while the repair it binds rewrites a phase record under trail/
@@ -87,6 +99,12 @@ A place under `trail/` or in `inspection.md` that the commit leaves records what
 outside `trail/` and `inspection.md`, which record what a party read, though a statement in a phase record the repair may change is corrected in the commit
 ```
 
+```iadd
+verdict: fixed bcefceeb0
+location: `skills/implement/orchestration.md:205-209`, `tests/text/test_the_rules_have_one_owner.py:610-613`, `agentory/threads/1796161677-a-fold-reaches-every-statement/changelog.md:3`, `agentory/threads/1796161677-a-fold-reaches-every-statement/changelog.md:9`
+answer: H1 and D3 are the framer's and were folded at 99b563e4e in its own words; the paste-ready fix was read against that fold and written in the fold's words, not pasted. The paragraph now reads "It names no place the commit changed, which `git show <commit>` shows, a statement of a phase record that a repair corrects among them. It names no place under `trail/` or in `inspection.md` that the commit leaves, since such a place records what a party read or did", and "stay as they are" is gone; that a repair corrects a phase record's statement is the D7 clause "in a repair, a record that the file giving the repair lets it change", so the paste-ready fix's second sentence is not written again. changelog.md's Fixed item names the trail clause with the same scope, and its Process changes row excepts "a place under `trail/` or in `inspection.md`" only from what the body names. Rule 40 keeps the pin "outside `trail/` and `inspection.md` that the commit leaves unchanged, each with its reason" and adds the two new clauses; seen red against bcefceeb0's parent text, and `agentic mutate` turned "that the commit leaves" after `inspection.md` into ", and those places stay" and "corrects among them" into "corrects aside", each red, no mutant survived. The finding's command rerun at 26dc100f4, `git grep -n -F -e 'what a party read' HEAD -- skills agentory/threads/1796161677-a-fold-reaches-every-statement tests`, prints: `changelog.md:3`, the new clause "records what a party read or did"; `frame/design.md:65` (H1) and `frame/plan.md:26` (D3), the framer's, now scoped to a place the commit leaves; `frame/design.md:18` (G3, dated, the hook's own rule) and `routing.md:17`, which state other facts; `trail/rounds/round-1.md:66`, `:69`, `:71`, `:79`, `:84` and `:86`, this record's quotes and paste-ready fix, which stand. `skills/implement/orchestration.md` no longer prints, since its clause reads "records what a party read or did" after a line break.
+```
+
 ### 4. pr.md does not carry what the added step removes, which the contribution guide asks the body of a pull request that adds a rule to answer
 
 ```iadd
@@ -103,6 +121,11 @@ The fix quotes the row as `skills/code-review/orchestration.md` *Orchestrator: t
 ```markdown
 - "nothing in return for the search and the account the work adds" (`frame/design.md` *Removes*)
 - "Nothing can go. The read after the commit is the one method of contract rule 12 that makes the list whole, and a search on words is a sample. Contract rule 19 binds every agent and not the orchestrator alone. The hook of G3 finds a copy in the same words, which the search does not replace at an edit. No record at hand counts what the read after the commit caught, and the row of `agentory/follow-up.md` that #1614 sent there has the next release's classification read the narrowing" (`frame/design.md` *Removes*)
+```
+
+```iadd
+verdict: fixed a6171f152
+answer: The orchestrator made the repair in a6171f152, which added the paste-ready fix's two lines to pr.md after the D5 lines, and its body holds the search the paragraph asks for: `grep -rn -i -e 'Removes' -e 'nothing in return' agentory/threads/1796161677-a-fold-reaches-every-statement/` with the places it left. This fix pass read pr.md at 26dc100f4 against `frame/design.md:78`: both quoted cells stand there word for word, the naming cell first, each tagged (`frame/design.md` *Removes*). No commit of this pass touches pr.md.
 ```
 
 ## Confirmations
