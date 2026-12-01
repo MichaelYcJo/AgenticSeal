@@ -6,6 +6,7 @@
 |---|---|
 | the broad gate: the full suite, the repository-wide lint and the format check (`skills/agent-contract/SKILL.md` rule 2) | the orchestrator, once the review rounds settle |
 | whether the installed workflow, run by GitHub Actions on a ready pull request, refuses a file past the limit in a repository whose committed `agentory/config.json` holds the key. Phase 1 ran the workflow's own command line in a scratch repository with a payload of a ready pull request, and no machine of the build has GitHub Actions | a person, as row Q1 of `frame/questions.md` names |
+| what a proofer does under the tree's `agents/proofer.md` (A17, A18 of `frame/design.md`): over a scratch repository whose frame places a subject in a module of its own, whose build put that subject's logic into another subject's file and grew a counted file past the guide, the round record holds a finding for the placement and, for the grown file, a `One subject:` line or a finding to split it. Phase 3's text cases hold what the definition states; the run spawns an agent, which the crafter does not (`skills/agent-contract/SKILL.md` rule 6) | the orchestrator, who takes the run and closes this row as `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* states |
 
 ## Not done
 
