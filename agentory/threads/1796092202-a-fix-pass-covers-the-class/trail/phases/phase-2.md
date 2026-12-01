@@ -30,11 +30,11 @@
 | `skills/implement/fix-pass.md` | `` `SURVIVED` `` taken out | the third paragraph no longer names `SURVIVED` |
 | `skills/implement/fix-pass.md` | the citation of the stop for a new unit cut | the fourth paragraph no longer cites the stop |
 | `skills/code-review/SKILL.md` | the two leads under `## Earlier rounds` unbolded, one run each | *Earlier rounds* lost that lead |
-| `skills/code-review/SKILL.md` | the third rule's lead unbolded, then the lead before it, then the lead after it | the index of that lead in the list of leads |
+| `skills/code-review/SKILL.md` | the third rule's lead unbolded, then the lead before it, then the lead after it, one run each | the index of that lead in the list of leads |
 | `skills/code-review/SKILL.md` | `` `recurs: round-<N>#<n>` ``, `stands in a function or a method where`, `newest`, `lowest-numbered`, one run each | the first rule lost that fact |
 | `skills/code-review/SKILL.md` | the path dropped from the second rule's citation of the fix pass's section | the second rule no longer cites the section |
 | `skills/code-review/SKILL.md` | `` `recurs:` `` taken from the bullet of *The record* | the bullet names no `recurs:` line |
-| `skills/code-review/orchestration.md` | `a finding carries a `recurs:` line;` taken from the row of signals | the row names no `recurs:` line |
+| `skills/code-review/orchestration.md` | `` a finding carries a `recurs:` line; `` taken from the row of signals | the row names no `recurs:` line |
 | `skills/code-review/orchestration.md` | the sentence's `` `recurs:` ``, `routes nothing on the line`, and the path of each of the two citations, one run each | the paragraph lost that fact |
 | `skills/verify/orchestration.md` | the row removed | no row labelled `` `recurs:` `` |
 | `skills/verify/orchestration.md` | a row put between the kind row and the new one | `7 == (5 + 1)` |

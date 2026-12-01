@@ -445,8 +445,8 @@ def test_the_review_skill_holds_the_three_class_rules_where_h4_places_them():
     a finding closed too early. The proofer opens the skill at step 1 and
     reaches *Earlier rounds* in a verifying round, so a rule elsewhere is
     not read at the act. Seen red against the file before the rules were
-    written, and by `agentic mutate` with each of the four leads and each
-    fact below removed in turn, each failing at its own assertion. What
+    written, and by `agentic mutate` with each of the five leads it names
+    and each fact below removed in turn, each failing at its own assertion. What
     each rule asks is the proofer's to read."""
     text = read(REVIEW)
     rounds = opened(section(text, "## Earlier rounds"))
