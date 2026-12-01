@@ -252,8 +252,10 @@ def test_the_row_after_the_kinds_counts_regression_and_recurs_lines_apart():
     which is the record the `recurs:` line is weighed by. The row stands
     after the kind row, as H5 places it, and names each key as
     `lib/fields.py` spells it. Seen red against the table before the row
-    was added. How the orchestrator counts is its own choice, and the row
-    names no command."""
+    was added, and by `agentic mutate` with a row put between the two, the
+    label's `regression:`, and each fact below removed in turn, each
+    failing at its own assertion. How the orchestrator counts is its own
+    choice, and the row names no command."""
     rows = [row[0] for row in run_table_rows()]
     label, source = labelled(f"`{fields.RECURS}`")
     assert rows.index(label) == rows.index(labelled("Findings by kind")[0]) + 1

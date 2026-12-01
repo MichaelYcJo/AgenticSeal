@@ -399,8 +399,10 @@ def test_the_fix_pass_owes_the_class_in_one_section_of_four_rules():
     line as `lib/fields.py#RECURS` spells it. A fix pass opens this file
     before it judges the first finding, so a rule elsewhere is not read at
     the act. Seen red against the file before the section was written, and
-    with each lead removed in turn. Whether each paragraph says what the
-    pass owes is the proofer's to read."""
+    by `agentic mutate` with each lead, the heading after the section, and
+    each citation and name below removed in turn, each failing at its own
+    assertion. Whether each paragraph says what the pass owes is the
+    proofer's to read."""
     text = read(FIX_PASS)
     headings = [line for line in text.split("\n") if line.startswith("## ")]
     assert CLASS_HEADING in headings, f"{FIX_PASS} lost {CLASS_HEADING!r}"
@@ -443,8 +445,9 @@ def test_the_review_skill_holds_the_three_class_rules_where_h4_places_them():
     a finding closed too early. The proofer opens the skill at step 1 and
     reaches *Earlier rounds* in a verifying round, so a rule elsewhere is
     not read at the act. Seen red against the file before the rules were
-    written, and with each lead removed in turn. What each rule asks is the
-    proofer's to read."""
+    written, and by `agentic mutate` with each of the four leads and each
+    fact below removed in turn, each failing at its own assertion. What
+    each rule asks is the proofer's to read."""
     text = read(REVIEW)
     rounds = opened(section(text, "## Earlier rounds"))
     for lead in (RECURS_LEAD, CONFIRMED_LEAD):
@@ -467,7 +470,7 @@ def test_the_review_skill_holds_the_three_class_rules_where_h4_places_them():
         f"`{fields.RECURS} round-<N>#<n>`",
         # The unit H1 defines, the earlier finding the line names, and the
         # tie between findings of one round.
-        "a function or a method",
+        "stands in a function or a method where",
         "newest",
         "lowest-numbered",
     ):
@@ -483,8 +486,9 @@ def test_the_record_names_the_recurs_line_as_the_reader_spells_it():
     names the lines of a finding block names the `recurs:` line in the
     spelling `lib/fields.py#RECURS` holds, so a proofer that writes the
     line as the skill spells it is not refused by the reader. Seen red
-    against the bullet before the line was added. When the line is owed is
-    the proofer's to read."""
+    against the bullet before the line was added, and by `agentic mutate`
+    with the key removed from it. When the line is owed is the proofer's to
+    read."""
     record = section(read(REVIEW), "## The record")
     bullet = record.split("\n- Each finding's section holds one finding block", 1)[1]
     bullet = " ".join(bullet.split("\n- ", 1)[0].split())
@@ -500,8 +504,10 @@ def test_the_orchestrator_reads_a_recurs_line_as_a_signal_and_routes_nothing():
     the line marks that signal for one unit, cites the fix pass's section
     the fix pass owes the class by and the round's rule that marks the
     finding, and says the orchestrator routes nothing on the line. Seen red
-    against the file before the line was added. How the orchestrator
-    weighs the signal is the proofer's to read."""
+    against the file before the line was added, and by `agentic mutate`
+    with the row's key and each fact below removed in turn, each failing at
+    its own assertion. How the orchestrator weighs the signal is the
+    proofer's to read."""
     run = section(read(ORCH), "## Orchestrator: the run ends with a verifying round")
     row = next(
         line
