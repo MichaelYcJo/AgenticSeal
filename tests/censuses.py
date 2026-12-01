@@ -1028,6 +1028,9 @@ ALLOWED_DOMAINS = (
     "claude.com",  # official docs this plugin is built against
     "w3.org",  # the SVG namespace, which every SVG file must declare to open
     "img.shields.io",  # the host the release note's badges are drawn by (#1299)
+    # The IADD landing page, linked from both READMEs and the manifest's
+    # homepage until its own domain is assigned.
+    "iadd-workflows.pages.dev",
 )
 # A host allowed bare, or under the paths named for it, and nowhere else. The
 # developer portal sits under /directory on the product's own address, and it
