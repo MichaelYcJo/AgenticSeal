@@ -45,10 +45,12 @@ the newest verdict block of `inspection.md` reads `cleared` at a commit
 that only the closing records follow, so the mark means what the stamp
 means (`docs/checks/the-stamp.md` *The stamp*). It reads the row and HEAD in the work item's own
 checkout, and, for a work item under the common git directory, in the
-checkout the command runs in. A base the verdict block names that git
-cannot resolve there, and a cleared commit that checkout's HEAD does not
-hold, put no mark either, and are named, since whether the inspection has lapsed
-cannot then be read. The key's other
+checkout the command runs in. It reads the inspection against the base `agentic pr-body --base`
+names, the ref the pull request merges into, and against the base the
+verdict block names where none is given. A base that git cannot
+resolve there, and a cleared commit that checkout's HEAD does not hold,
+put no mark either, and are named, since whether the inspection has
+lapsed cannot then be read. The key's other
 values, and what the mark's address ties a body to, are
 `templates/setup/config.md` *The inspection mark*'s. The inspector's
 `agentic pr-body --check` runs before its own verdict exists, so the copy
@@ -82,9 +84,15 @@ check: tests/skills/test_pr_body.py
 **A work item's inspection is in one of three states, read from the
 newest verdict block of `inspection.md`.** It is *cleared* where that
 block reads `cleared` and names HEAD or a commit that only the closing
-records follow. It has *lapsed* where that block reads `cleared` and a
-commit that touches any other path follows the commit it names, and the
-inspector runs again at HEAD. It is *not cleared* in every other case: no
+records follow. It has *lapsed* where that block reads `cleared` and a commit of
+the branch's own that touches any other path follows the commit it
+names, and the inspector runs again at HEAD. A merge of the base is not
+a commit of the branch's own: the base's commits it brings were each
+inspected in their own pull request, and it owes the inspector again
+only where its resolution changed a path other than the closing
+records, as `skills/code-review/orchestration.md` *Orchestrator: the
+pull request opens once the work item is cleared* reads the merge
+commit. It is *not cleared* in every other case: no
 `inspection.md`, a newest block reading `withheld` or `undecided`, a block
 that does not parse, or a commit HEAD does not descend from. A ready pull
 request passes, and a body carries the inspection mark, only where the

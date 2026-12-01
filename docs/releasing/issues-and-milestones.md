@@ -11,52 +11,50 @@ what has to be in effect before the next work item starts.**
 
 | Prefix | Holds | Ends |
 |---|---|---|
-| `release:` | the work going out in that version | closed when the version ships |
+| none: the goal, named by what it builds | the work planned toward one goal, which ships in whichever release it has merged into when that release is cut | closed when its last issue closes |
 | `backlog:` | work with no release yet, bucketed by area | closed when the area is empty |
 | `log:` | **not work**: a record that is kept rather than finished | never closed: a log of each kind is always open in it |
 
-`release:` milestones carry the version's release date as their due date, and
-are closed when the release reaches `main`. An open milestone with a past due
-date reads as overdue, which is the tracker's way of saying a release shipped
-and nobody closed its milestone.
+**A planned milestone is named by its goal and never by a version
+number**, because a release takes its number only when it is cut
+(`docs/releasing/branch-and-release.md` *Work accumulates on a release
+branch*). An issue keeps its milestone whichever release ships it. A
+title holding a number is a prediction kept beside the tree, renamed
+by hand whenever a `feat:` lands. A `release: X.Y.Z` milestone on the
+tracker is a release that shipped under the rule before #1671, and
+stays as its record. A goal milestone is closed once its last issue
+closes.
 
 **A release is sized by what has to be in effect before the next work item
 starts, and not by a count.** One change that decides how the next ticket runs
 is a release on its own.
 
-**No number caps a release: whoever places an issue in a `release:`
-milestone judges whether the release has grown past what its description
-can make clear.** A number is read as a limit whatever it is called. It
+**No number caps a milestone: whoever places an issue in a goal
+milestone judges whether it has grown past what its description can
+make clear.** A number is read as a limit whatever it is called. It
 stops a release on the count while the description could still say what
 the release is about, and it says nothing of a release that grows too far
 under it. The description shows the judgment. Once it can no longer name
 the one purpose its issues share, or the grounds for their order, the
 release carries more than a reader can follow. An issue that does not
 have to be in effect before the next work item starts then moves to a
-later `release:` milestone, and a `feat:` moves only where
-`docs/releasing/branch-and-release.md` *Work accumulates on a release branch*
-sends it. The judgment weighs work items rather than ticket numbers.
+later goal's milestone. The judgment weighs work items rather than
+ticket numbers.
 One branch's leftovers arrive as several ticket numbers that a reader
 takes for several releases' worth of work, so a ticket set that will be
 one branch is judged as one item.
 
 **What the criterion does not change.** It decides a release's size and nothing
-else. A `release:` milestone is still the pool a release is cut from rather than
-the release itself, `backlog:` below is still the unscheduled pool, and nothing
-schedules from either: the one thing that reads a milestone checks a cut
-release against its pool and never decides what goes into one.
+else. A goal milestone is still a pool and not a release, `backlog:` below
+is still the unscheduled pool, nothing schedules from either, and no
+script reads either.
 
 `backlog:` is the unscheduled pool, and an issue leaves it in one act: the milestone
-changes. **A scheduled release milestone's description states the release's purpose and
-the grounds for the order its issues sit in**, and grounds belonging to one ticket sit
-on that ticket. A minor's purpose names the one goal its `feat:`s share, and a patch's
-purpose says it builds no `feat:`, so whether a `feat:` shares a minor's goal is judged
-against something written, by whoever files or moves it
-(`docs/releasing/branch-and-release.md` *Work accumulates on a release branch*). No
-label or field holds the goal, and no script
-reads it. So "what is in 1.2.3, and why in that order" is answered without opening a
-file. The number is illustrative, for the reason *A rolling log is titled after the
-version it rolled from* gives below.
+changes. **A goal milestone's description states the goal and the grounds
+for the order its issues sit in**, and grounds belonging to one ticket
+sit on that ticket. No label or field holds the goal, and no script
+reads it. So "what is this goal, and why in that order" is answered
+without opening a file, and what a release shipped is its note.
 
 `log:` is the shape that surprises people, and there is one of it:
 `log: measurement`. What it holds are not tasks. The open `flow-baseline`
@@ -173,8 +171,8 @@ two states.
 judgment is cheap at filing and expensive in a batch; a sweep is the batch,
 performed once, by the very party the label exists to spare. An old ticket
 gets the label the next time somebody opens it for another reason.
-**`merged: X.Y.Z` goes on earlier inside that same release**, at the squash
-onto the release branch: *A label says a ticket is already in, before the
+**`merged: next` goes on earlier inside that same release**, at the
+squash onto `release/next`: *A label says a ticket is already in, before the
 release ships* is that mechanism. It answers *is this in yet* while the
 release is being assembled; this one is spent only once the work is out. A
 label is the right home for the judgment for exactly that reason: it makes
@@ -196,75 +194,39 @@ as designed, at the worst possible moment.
 If a `log:` issue has been closed, reopen it rather than opening a new one:
 two open ones fail the same check from the other side.
 
-## One thing reads a milestone, and it can stop a release
-
-`.github/scripts/release_completeness_check.py` runs on a pull request from
-`release/vX.Y.Z` into `main` and reads the milestone `release: X.Y.Z`. It
-**refuses the release** while that milestone holds an open issue the release
-branch does not carry, and names each one. So a milestone left holding next
-quarter's work produces a red release pull request, at the moment the release
-is being cut, which is the worst moment to do the scheduling it is asking for.
-`docs/releasing/release-checklist.md` *Before starting* is where that act belongs:
-the box asking whether the milestone holds what the release is carrying is
-ticked before any of the release's cost is paid.
-
-What the gate compares the milestone against is the pull request bodies. It
-reads the release branch's own commit subjects, takes the `(#N)` a squash
-writes, fetches those bodies, and collects what their closing keywords name:
-the same readers, `lib/closing.py`, that
-`.github/scripts/close_issues_on_release.py` uses to close them when the
-release reaches `main`, imported rather than copied.
-`skills/implement/orchestration.md` *Orchestrator: the order inside a
-ticket* says the same thing from the ticket's side.
-
-**A missing `Closes #N` costs an issue that stays open, and something reports
-it.** An issue nobody claimed is in the milestone and never enters what the
-release carries, so it is indistinguishable from work that was never built,
-and the release is refused until somebody writes the keyword, moves the
-issue, or builds it. The failure lands on the release rather than on the work
-item that caused it.
-
-**The release check judges a release only under the two names the release
-automation writes: a head branch named `release/vX.Y.Z` and a milestone titled
-`release: X.Y.Z`.** A head branch named otherwise is judged as nothing: the
-check prints that it is not a `release/vX.Y.Z` branch and exits 0 before it
-reads a subject. A milestone of that version under another title is no
-milestone of the release: the milestone reading prints a warning that it
-verified nothing and passes, and only the reading of the subjects for a
-`feat:` can still refuse. So a release branch cut under another name, or a
-milestone retitled by hand, reaches `main` with nothing compared, and the
-printed line is its one trace. Whoever cuts the branch or titles the milestone
-writes those two spellings (`docs/releasing/branch-and-release.md` *Work
-accumulates on a release branch*).
-check: a-release-is-judged-under-its-two-names
-
 ## A label says a ticket is already in, before the release ships
 
-**An issue a pull request into a release branch claimed carries
-`merged: X.Y.Z` before the release ships.**
+**An issue a pull request into `release/next` claimed carries
+`merged: next` until the release ships.**
 An issue's state does not move until `main` moves, and `main` moves once per
 release. Without the label, for the length of a release a finished work item
 and one nobody has started look identical on the tracker.
 
-`.github/scripts/label_merged_on_release_branch.py` runs on a push to
-`release/*` and puts `merged: X.Y.Z` on every issue the arriving pull
-requests claimed, creating the label the first time. One query answers *what
-is already in*: `gh issue list --milestone "release: X.Y.Z"`, and the merged
-ones carry the label.
+`.github/scripts/label_merged_on_release_branch.py` runs on a push
+to `release/*` and, where the branch is `release/next`, puts
+`merged: next` on every issue the arriving pull requests claimed,
+creating the label the first time. One query answers *what is already
+in*: `gh issue list --label "merged: next"`. The label carries no
+number, because the number is read only when the release is cut.
 
 Three things about it are worth knowing before anyone tidies it.
 
 - **It never closes anything.** An issue closed at the release-branch merge
   is closed for something nobody has received; the close stays on `main`.
-- **The labels accumulate and are never removed**, one per release. Deleting
-  one deletes it from every issue that ever carried it, which falsifies the
-  record it was created to leave.
-- **A label is a cache and the commits are the truth.** The gate above
-  recomputes what the release carries from the branch itself and never asks
-  the labels, so a label write that failed cannot block a release. It does
-  compare the two and says which way they disagree: a label naming a release
-  the issue is not in **fails**, because that is always a hand-edit or a
-  squash subject that lost its `(#N)` and one command repairs it, while a
+- **`merged: next` comes off an issue when the release closes it**,
+  taken off by the close-issues workflow as `size: now` is, so the label
+  names only what is in and not yet shipped. The `merged: X.Y.Z` labels
+  of the releases before #1671 stay where they are: deleting one deletes
+  it from every issue that ever carried it, which falsifies the record
+  it was created to leave.
+- **A label is a cache and the commits are the truth.** The release
+  check, `.github/scripts/release_completeness_check.py`, recomputes what
+  the release carries from the branch itself and never asks the labels,
+  so a label write that failed cannot block a release. It does compare
+  the two and says which way they disagree: a `merged: next` on an issue
+  the release does not carry **fails**, because that is a hand-edit, a
+  squash subject that lost its `(#N)`, or a label the last release's
+  close did not take off, and one command repairs each, while a
   missing label only **reports**, because a release must not be held for a
   failure of the signal rather than of its contents.
 
@@ -274,8 +236,10 @@ check: tests/github/test_label_merged_on_release_branch.py
 
 **A closing keyword claims the one number after it.**
 `Closes #153 and #150` claims #153. The second number carries no keyword of
-its own, so nothing reads it as a claim: not GitHub, and not the script
-above, whose own comment says `Closes #1, #2` is not read as two either.
+its own, so nothing reads it as a claim: not GitHub, and not
+`lib/closing.py`, the reader the closer, the label workflow and the release
+check share, whose own comment says `Closes #1, #2` is not read as two
+either.
 
 **Write the keyword in front of every number**: `closes #153 and closes #150`.
 
@@ -352,16 +316,17 @@ bad    Round cap improvements
 ```
 
 **An issue takes the prefix the pull request that closes it will take, by the same
-table, and `chore:` is never its default.** A title read in the tracker, the milestone
-and the release note says what kind of change is coming, and a `chore:` on a change to
-what a party does makes a design change read as housekeeping. Who retitles an issue
-whose pull request takes another prefix is `skills/commit-pr-convention/SKILL.md`
-*Commit messages*, and where a `feat:` filed into a milestone numbered as a patch moves
-is `docs/releasing/branch-and-release.md` *Work accumulates on a release branch*.
+table, and `chore:` is never its default.** A title read in the tracker, the
+milestone and the release note says what kind of change is coming, and a `chore:` on
+a change to what a party does makes a design change read as housekeeping. Who
+retitles an issue whose pull request takes another prefix is
+`skills/commit-pr-convention/SKILL.md` *Commit messages*, and no milestone moves for
+it, since a release takes its number when it is cut.
 
 ## Reconstructing a missing milestone
 
-The signal is the tag, not the branch. For a closed issue with no milestone,
+The signal is the tag, not the branch or the milestone. For a closed
+issue, whose goal milestone names no release,
 find the pull request whose body names it with `Closes #N`, take that pull
 request's merge commit, and read the **first tag that contains it**: that is
 the release it shipped in.

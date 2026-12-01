@@ -241,6 +241,8 @@ nothing
 
 From `frame/questions.md`.
 
+### Rows
+
 | # | Question | Who can answer | Options | Default until answered | Status |
 |---|---|---|---|---|---|
 | Q1 | Which part first? | a person | (a) or (b) | (a) | open |
@@ -288,6 +290,15 @@ def item_of(tmp_path, records, own=OWN, rows=LANGUAGES, translations=None):
     if own is not None:
         (item / "pr.md").write_bytes(own.encode("utf-8"))
     return item
+
+
+# S9 of #1593: the refusal of a copied line that opens a fence its record
+# never closes, as a person reads it.
+UNCLOSED = (
+    "opens a fence that no line of the record closes, and GitHub shows every "
+    "line after it as code, the fold's end `</details>` among them; close the "
+    "fence"
+)
 
 
 def unsourced(text, texts):
@@ -467,18 +478,125 @@ class Test_compose:
         )
         assert unsourced(text, texts) == []
 
-    def test_accepts_every_question_row_as_written(self):
-        """S4, the class of #1060's and #857's withheld bodies, each of which
-        left an `open` row out: every table line is copied with its `Status`
-        cell as written, whatever its language, and the prose around the
-        table is not."""
-        questions = QUESTIONS.replace("| open |", "| 열림 |") + "\nA closing note.\n"
+    def test_accepts_every_line_of_the_questions_file_but_its_title(self):
+        """S2 and S4 of #1593, and S4 of #1103, the class of #1060's and
+        #857's withheld bodies, each of which left an `open` row out. Every
+        line of `frame/questions.md` but its title is copied in the file's
+        order: the judgments the tree answered above the table, the `## Rows`
+        heading one level down, so it nests under `## Questions`, every row
+        with its `Status` cell as written, whatever its language, and the
+        line after the table. Seen red against `_questions` as 0.41.0
+        shipped it, which copied only the lines of the table."""
+        judged = "The tree answered these:\n\n- Which reader: `lib/lines.py`.\n\n"
+        questions = (
+            QUESTIONS.replace("| open |", "| 열림 |").replace(
+                "## Rows\n", judged + "## Rows\n"
+            )
+            + "\nA closing note.\n"
+        )
         text = PR.compose(NAME, {"frame/questions.md": questions})
-        part = text[text.index("## Questions") :]
-        rows = [line for line in questions.split("\n") if line.startswith("|")]
-        assert part.split("\n")[4:8] == rows
-        assert "A closing note." not in text
-        assert "## Rows" not in text
+        assert section_of(text, "## Questions") == [
+            "## Questions",
+            "",
+            "From `frame/questions.md`.",
+            "",
+            "The tree answered these:",
+            "",
+            "- Which reader: `lib/lines.py`.",
+            "",
+            "### Rows",
+            "",
+            "| # | Question | Who can answer | Options | Default until answered "
+            "| Status |",
+            "|---|---|---|---|---|---|",
+            "| Q1 | Which part first? | a person | (a) or (b) | (a) | 열림 |",
+            "| Q2 | Which heading? | a person | (a) or (b) | (a) "
+            "| answered 2026-10-28 by the owner |",
+            "",
+            "A closing note.",
+            "",
+        ]
+
+    def test_accepts_a_table_with_no_row_as_its_fixed_line(self):
+        """S3 of #1593. A table that holds its header and its delimiter row
+        and no row under them is not copied, and the fixed line
+        `NO_QUESTION_ROW` stands where it stood, between the lines around
+        it. Seen red against `_questions` as 0.41.0 shipped it, which copied
+        the two lines of the table and nothing around them."""
+        questions = (
+            "# Questions for the planner: 1799000000-a-body\n\n"
+            "The tree answered these:\n\n"
+            "- Which reader: `lib/lines.py`.\n\n"
+            "| # | Question | Who can answer | Default until answered | Status |\n"
+            "|---|---|---|---|---|\n\n"
+            "A closing note.\n"
+        )
+        text = PR.compose(NAME, {"frame/questions.md": questions})
+        assert section_of(text, "## Questions") == [
+            "## Questions",
+            "",
+            "From `frame/questions.md`.",
+            "",
+            "The tree answered these:",
+            "",
+            "- Which reader: `lib/lines.py`.",
+            "",
+            "`frame/questions.md` holds a table with no row under its header.",
+            "",
+            "A closing note.",
+            "",
+        ]
+
+    def test_accepts_a_file_with_no_table_and_names_it(self):
+        """S5 of #1593. A `frame/questions.md` with no table line is copied
+        below its title like any other, and the fixed line
+        `NO_QUESTION_TABLE` follows the copy. Seen red against `_questions`
+        as 0.41.0 shipped it, which wrote that line alone and dropped the
+        prose."""
+        questions = (
+            "# Questions for the planner: 1799000000-a-body\n\n"
+            "Nothing in this work needed a person.\n"
+        )
+        text = PR.compose(NAME, {"frame/questions.md": questions})
+        assert section_of(text, "## Questions") == [
+            "## Questions",
+            "",
+            "From `frame/questions.md`.",
+            "",
+            "Nothing in this work needed a person.",
+            "",
+            "`frame/questions.md` holds no table line.",
+            "",
+        ]
+
+    def test_accepts_a_file_with_no_title_whole(self):
+        """S2 of #1593. The title left out is the first level 1 heading, so
+        a file that holds none is copied whole, its first heading one level
+        down. Seen red against `_questions` as 0.41.0 shipped it, which
+        copied only the lines of the table."""
+        questions = QUESTIONS.split("\n", 2)[2]
+        text = PR.compose(NAME, {"frame/questions.md": questions})
+        assert section_of(text, "## Questions") == [
+            "## Questions",
+            "",
+            "From `frame/questions.md`.",
+            "",
+            "### Rows",
+            "",
+            *questions.split("\n")[2:6],
+            "",
+        ]
+
+    def test_accepts_two_pipe_lines_with_no_delimiter_row_as_written(self):
+        """S3 of #1593. Two lines that open with a pipe and hold no
+        delimiter row are no table with an empty body, so they are copied
+        as written and `NO_QUESTION_ROW` does not stand for them. Green
+        against `_questions` as 0.41.0 shipped it, which copied every line
+        that opens with a pipe; seen red with the delimiter test of
+        `_rowless` removed."""
+        questions = "# Questions\n\n| a note |\n| another |\n"
+        text = PR.compose(NAME, {"frame/questions.md": questions})
+        assert section_of(text, "## Questions")[4:6] == ["| a note |", "| another |"]
 
     def test_accepts_a_missing_record_as_its_fixed_line(self):
         """S5. A record that is not there is named in its section, never
@@ -563,6 +681,15 @@ class Test_compose:
                 3,
                 "#7",
             ),
+            (
+                "frame/questions.md",
+                QUESTIONS.replace(
+                    "## Rows\n",
+                    "- The tree answered it, which closes #97.\n\n## Rows\n",
+                ),
+                3,
+                "#97",
+            ),
             ("changelog.md", CHANGELOG + "a note <!-- x --> Closes #5\n", 3, "#5"),
             ("changelog.md", CHANGELOG + "text <!-- Closes #5\n", 3, "#5"),
             (
@@ -577,6 +704,14 @@ class Test_compose:
                 3,
                 "begins with a `<!--` that no `-->` closes on the line",
             ),
+            (
+                "frame/questions.md",
+                QUESTIONS
+                + "\n```\n| Q3 | Which file? | a person | (a) | (a) | open |\n",
+                10,
+                UNCLOSED,
+            ),
+            ("changelog.md", CHANGELOG + "```\nan example\n", 3, UNCLOSED),
         ],
     )
     def test_refuses_a_record_it_cannot_copy_faithfully(self, rel, text, line, said):
@@ -598,7 +733,15 @@ class Test_compose:
         `-->` closes on the line, at its start or behind a list marker, is
         refused for the opener, with a keyword after it or without one:
         GitHub hides the lines that follow it, the fold's end among them
-        (#1405, and #1408 behind a list marker)."""
+        (#1405, and #1408 behind a list marker). A line of
+        `frame/questions.md` outside its table is a copied line too, and is
+        refused the same way (S6 of #1593, seen red against `_questions` as
+        0.41.0 shipped it, which did not copy the line and refused
+        nothing). A copied line that opens a fence no line of its record
+        closes is refused, in `frame/questions.md` and in `changelog.md`
+        alike: GitHub shows every line after it as code, the fold's end
+        among them (S9 of #1593, each row seen red with the refusal of
+        `_unfolded` removed, where nothing was refused)."""
         with pytest.raises(PR.Refused) as refused:
             PR.compose(NAME, {**RECORDS, rel: text})
         assert [(where, at) for where, at, _ in refused.value.causes] == [(rel, line)]

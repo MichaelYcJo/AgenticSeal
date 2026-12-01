@@ -20,10 +20,13 @@ writes the part of the body below the line `HEADING` holds from the records
 themselves: the changelog fragment, the plan's `## Phases` section and the
 phase records' paths, each round record's `iadd` blocks and its findings'
 headings, the broad run's `iadd` blocks, `gaps.md`'s `## Not verified` and
-`## Not done` sections, and every table line of `frame/questions.md`. It
-copies lines and composes none: no count, no summary, no rewording. Each
-section opens with a line of `FIXED` naming its source, and a record that is
-not there is named by its own line of `FIXED`.
+`## Not done` sections, and every line of `frame/questions.md` but its
+title, each heading among them one level down. It copies lines and composes
+none: no count, no summary, no rewording. Each section opens with a line of
+`FIXED` naming its source, and a record that is not there is named by its
+own line of `FIXED`. So is a table of `frame/questions.md` that holds no
+row, in the table's place, and a `frame/questions.md` that holds no table
+line, after its copy.
 
 One fixed line depends on a record's verdict: the inspection mark, `MARK`,
 the plugin's icon at the default branch of the plugin's repository, stands
@@ -86,7 +89,9 @@ hides what it holds, and a `<!--` with no `-->` after it on the line is
 text where other text stands before it. A copied line that begins with
 such a `<!--`, after nothing but spaces, tabs and block markers, is refused
 at its line whatever follows it, since GitHub hides the lines after it, the
-fold's end among them.
+fold's end among them. A copied line that opens a fence no line of its
+record closes is refused at its line too, since GitHub shows every line
+after it as code, the fold's end among them.
 
 Where the whole body, the first part, `HEADING` and the part below it,
 would pass `LIMIT`, GitHub's limit, counted in UTF-16 code units, the
@@ -198,9 +203,10 @@ except ImportError:
 # whose `HEADING` is the closing memo's section,
 # `lib/routing.py`, whose `round_number` is the one ordering rule of
 # round records and whose `optin` names a work item's files,
-# `lib/config.py`, the one reader of an `agentory/config.json` key, and
+# `lib/config.py`, the one reader of an `agentory/config.json` key,
 # `lib/closing.py`, whose `keywords_in` is the one reader of a closing
-# keyword. An absent file is `lib/sibling.py#load`'s sentence and exit 2. As
+# keyword, and `lib/tables.py`, whose `table_cells` splits a table row into
+# its cells. An absent file is `lib/sibling.py#load`'s sentence and exit 2. As
 # a command, a module that raises while it loads ends the run at exit 2;
 # imported, the error is raised to the importer.
 try:
@@ -209,6 +215,7 @@ try:
     ROUTING = sibling.load("lib/routing.py")
     CONFIG = sibling.load("lib/config.py")
     CLOSER = sibling.load("lib/closing.py")
+    TABLES = sibling.load("lib/tables.py")
 except (OSError, SyntaxError, ImportError, ValueError) as _exc:
     if __name__ != "__main__":
         raise
@@ -339,6 +346,7 @@ NO_GATE_BLOCK = f"`{GATE}` holds no run block."
 NO_NOT_VERIFIED = f"`{GAPS}` has no `{NOT_VERIFIED}` section."
 NO_NOT_DONE = f"`{GAPS}` has no `{NOT_DONE}` section."
 NO_QUESTION_TABLE = f"`{QUESTIONS}` holds no table line."
+NO_QUESTION_ROW = f"`{QUESTIONS}` holds a table with no row under its header."
 # The line a folded section holds under its heading for each record
 # `SECTIONS` names for it, in place of what it copies.
 FOLDED = (
@@ -427,6 +435,7 @@ FIXED = (
     NO_NOT_VERIFIED,
     NO_NOT_DONE,
     NO_QUESTION_TABLE,
+    NO_QUESTION_ROW,
     FOLDED,
 )
 
@@ -642,10 +651,12 @@ def _names(parts):
     return " then ".join(f"`{name}`" for name, _text in parts)
 
 
-def _cleared_at_head(item, root, base=None):
+def cleared_at_head(item, root, base=None):
     """`(cleared, note)`: whether `inspection.md` in the work item's directory
     ITEM is cleared at HEAD of the repository at ROOT, the way
-    `chain_check.py#inspection` asks it. Its blocks are read through
+    `chain_check.py#inspection` asks it. `inspection_mark` reads it for the
+    mark, and `hooks/ask-under-automation.py` reads it to drop a work item
+    whose run has ended. Its blocks are read through
     `lib/fields.py` with no refusal, the newest reads `cleared`, and
     `chain_check.py#follows` finds the commit its `target:` names to be
     HEAD or followed only by the closing records. The base `follows` reads
@@ -726,7 +737,7 @@ def inspection_mark(item, root, manifest=None, base=None):
     The mark is written where `MARK_KEY` in the root's `config.json` turns
     it on, as `lib/config.py#switch` reads it, and the work item is cleared
     at HEAD against BASE where it is given, and otherwise against the
-    inspection's own base (`_cleared_at_head`). An absent
+    inspection's own base (`cleared_at_head`). An absent
     or empty key, and a work item not cleared at HEAD, write no mark and say
     nothing. Any other value, a refused key, a base that does not resolve,
     a cleared commit HEAD does not hold, and a manifest the address cannot be
@@ -736,7 +747,7 @@ def inspection_mark(item, root, manifest=None, base=None):
     on, note = CONFIG.switch(OPTIN.home_at(root), MARK_KEY, NO_MARK)
     if not on:
         return None, note
-    cleared, note = _cleared_at_head(item, root, base)
+    cleared, note = cleared_at_head(item, root, base)
     if not cleared:
         return None, note
     return _mark_line(manifest or MANIFEST)
@@ -745,7 +756,11 @@ def inspection_mark(item, root, manifest=None, base=None):
 def _copied(rel, raw, first, stop):
     """The lines RAW holds from FIRST to STOP, each with its source `(REL,
     line)`, with blank lines at either end dropped."""
-    picked = [(raw[i], (rel, i + 1)) for i in range(first, stop)]
+    return _trimmed([(raw[i], (rel, i + 1)) for i in range(first, stop)])
+
+
+def _trimmed(picked):
+    """PICKED, `[(line, source)]`, with blank lines at either end dropped."""
     while picked and not picked[0][0].strip():
         picked.pop(0)
     while picked and not picked[-1][0].strip():
@@ -845,11 +860,6 @@ def _rounds(texts):
     return blocks
 
 
-def _tables(text):
-    """The indexes of TEXT's table lines, outside every fence."""
-    return [i for i, line in enumerate(READER.readable(text)) if line[:1] == TABLE]
-
-
 def _gate(texts):
     """The broad run's blocks, each copied whole through
     `lib/fields.py`, the reader the pull request's check reads them
@@ -878,18 +888,55 @@ def _gaps(texts, heading, missing):
     return [_fixed(heading), _fixed(FROM.format(path=GAPS)), _copied(GAPS, *found)]
 
 
+def _rowless(seen, tables):
+    """The first index of each table of SEEN, a record's `readable` lines,
+    that holds a header row and a delimiter row and no row under them: a run
+    of exactly two consecutive indexes of TABLES whose second line is a
+    delimiter row."""
+    runs = []
+    for i in sorted(tables):
+        if runs and runs[-1][-1] == i - 1:
+            runs[-1].append(i)
+        else:
+            runs.append([i])
+    return {
+        run[0]
+        for run in runs
+        if len(run) == 2 and READER.is_separator(TABLES.table_cells(seen[run[1]]))
+    }
+
+
 def _questions(texts):
+    """The section of `frame/questions.md`: `ASKED`, `FROM`, and every line
+    of the file but its title, the first line `readable` gives that is a
+    level 1 heading, with blank lines at either end dropped. A heading
+    among them is moved one level down, as `_round` moves a finding's, so
+    it nests under `ASKED`. A table that holds no row (`_rowless`) is
+    replaced by `NO_QUESTION_ROW`, and `NO_QUESTION_TABLE` follows the copy
+    where the file holds no table line."""
     if QUESTIONS not in texts:
         return [_fixed(ASKED), _fixed(ABSENT.format(path=QUESTIONS))]
-    tables = _tables(texts[QUESTIONS])
-    if not tables:
-        return [_fixed(ASKED), _fixed(NO_QUESTION_TABLE)]
+    seen = READER.readable(texts[QUESTIONS])
     raw = BLOCKS.gfm_lines(texts[QUESTIONS])
-    return [
-        _fixed(ASKED),
-        _fixed(FROM.format(path=QUESTIONS)),
-        [(raw[i], (QUESTIONS, i + 1)) for i in tables],
-    ]
+    title = next(
+        (i for i, line in enumerate(seen) if READER.heading_level(line) == 1), None
+    )
+    tables = {i for i, line in enumerate(seen) if line[:1] == TABLE}
+    rowless = _rowless(seen, tables)
+    picked = []
+    for i, line in enumerate(raw):
+        if i == title or i - 1 in rowless:
+            continue
+        if i in rowless:
+            picked.append((NO_QUESTION_ROW, None))
+        elif READER.heading_level(seen[i]) is not None:
+            picked.append(("#" + line.lstrip(" "), (QUESTIONS, i + 1)))
+        else:
+            picked.append((line, (QUESTIONS, i + 1)))
+    blocks = [_fixed(ASKED), _fixed(FROM.format(path=QUESTIONS)), _trimmed(picked)]
+    if not tables:
+        blocks.append(_fixed(NO_QUESTION_TABLE))
+    return blocks
 
 
 def _claims(rel, line, seen):
@@ -967,7 +1014,10 @@ def _unfolded(name, texts, mark=None, home=OPTIN.HOME):
     Refused at the record's line, over every section whether or not a fold
     later removes it, so a line passes or not whatever the other records'
     length: where a copied line is equal to `HEADING`, which would stand in
-    the copy as a second boundary line, or begins with a `<!--` that no
+    the copy as a second boundary line, or opens a fence that no line of
+    its record closes, as `READER.fence_spans` reads the record, since
+    GitHub would show every line after it as code and the fold's end among
+    them, or begins with a `<!--` that no
     `-->` closes on the line, as `CLOSER.COMMENT`'s second arm matches it at
     the line's start, since GitHub would hide the lines after it and the
     fold's end among them, or holds a `TAG` outside a fence, a comment and a
@@ -988,6 +1038,18 @@ def _unfolded(name, texts, mark=None, home=OPTIN.HOME):
     top += [(FOLD, None), (SUMMARY.format(home=home, name=name), None), ("", None)]
     copied = top + [pair for _heading, whole, _folded in sections for pair in whole]
     seen = {rel: READER.readable(text) for rel, text in texts.items()}
+    # The opener of each fence no line of the record closes. `fence_spans`
+    # reads `gfm_lines(text)`, the split every copied line's source counts
+    # from, so `line - 1` indexes it, and it is the walk `blank_fences`
+    # reads, so a line refused here is one `readable` blanked to the end.
+    unclosed = {
+        rel: {
+            first
+            for first, last in READER.fence_spans(BLOCKS.gfm_lines(text))
+            if last is None
+        }
+        for rel, text in texts.items()
+    }
     causes = []
     for said, (rel, line) in (pair for pair in copied if pair[1]):
         if said == HEADING:
@@ -996,6 +1058,16 @@ def _unfolded(name, texts, mark=None, home=OPTIN.HOME):
                     rel,
                     line,
                     f"reads `{HEADING}`, the line the body's two parts split at",
+                )
+            )
+        elif line - 1 in unclosed[rel]:
+            causes.append(
+                (
+                    rel,
+                    line,
+                    "opens a fence that no line of the record closes, and GitHub "
+                    "shows every line after it as code, the fold's end "
+                    f"`{FOLD_END}` among them; close the fence",
                 )
             )
         elif (opened := CLOSER.COMMENT.match(seen[rel][line - 1])) and (

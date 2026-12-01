@@ -72,8 +72,10 @@ take another session's entry.
   not this work's finding. Name it, record it as a follow-up, and it does
   not block.
 - **`new`** (`skills/verify/scripts/broad_gate.py#NEW`): this work broke it.
-  Back to the implement and review loop, and the broad gate runs again
-  afterwards.
+  Back to the implement and review loop.
+  `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
+  preflight to the open pull request* says what follows the repair's round
+  and when the broad gate runs again.
 - **`new?`** (`skills/verify/scripts/broad_gate.py#NOT_MEASURED`), with a
   reason, means nothing at the base measured it: no pytest
   the `Broad gate` command ran left a record, because the command started

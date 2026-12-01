@@ -4,9 +4,11 @@
 
 The tree as read at `<commit>`.
 
-<the existing code this builds on, by file:line, its constraints, and the failure scenario of the chosen approach: what breaks in six months>
+<the files the work builds on, each as its backticked path with the heading in italics where it has one, and no line number, and for each structural assumption the plan makes about one, the *Grounding* row of `frame/design.md` that shows it, cited and not restated. The failure scenario of each approach stands in its row of *Alternatives considered*>
 
 ## Alternatives considered
+
+<one row for each decision the build does not take again, each alternative dropped, and each choice left to the build, as `agents/framer.md` *A frame states the plan and leaves the code to the build* names them. A *Verdict* cell opens with one of three words, in lower case: `chosen` for a decision, followed by its reason; `rejected` for an alternative dropped; `left to the build` for a choice the build takes, followed by why no other person, program or later phase breaks on either way. Where the frame leaves no choice to the build, the line `No choice is left to the build.` stands under the table>
 
 | Approach | Failure scenario | Verdict |
 |---|---|---|
@@ -14,13 +16,15 @@ The tree as read at `<commit>`.
 
 ## Phases
 
-| Phase | Delivers | Verified by | Status |
-|---|---|---|---|
-| 1 | | | |
+<one row per phase, each a vertical slice, in the order the phases wait for each other. *Stands on* cites each handover of an earlier phase that the phase builds on, by its number in the design's *Data & interfaces*, or reads `nothing`. *Delivers* cites the design's *Scope* items by number, and the handovers the phase delivers by number. *Verified by* names the command of each suite the phase's change can fall in, and for each promise the phase delivers, a *Done when* item of the issue or, where it lists none, a row of the design's *User scenarios & acceptance*, one run on the real path with no stand-in: for a promise that a file of the tree states, a case reading that file in the tree and no copy of it, and for what a party or a program does under that file, a run that starts it. Where that run spawns an agent or needs a platform the build's machine lacks, the cell says which, and the orchestrator takes it, as `agents/framer.md` *A phase is verified by its suites, and each promise by a run on the real path* states>
+
+| Phase | Stands on | Delivers | Verified by | Status |
+|---|---|---|---|---|
+| 1 | | | | |
 
 ## Overlap with the release
 
-<each other open work item of the release that this work meets, as the spawn names them and as their frames stand where committed. What another item has branched, framed or merged is stated with the date or the commit it was read at, as contract rule 19 states; the *Merges first* cell is this work's conclusion and carries no date. When two items meet is defined once, in `agents/framer.md` *Order of work* step 4. A row names the file and the section both change, or the rule or check and what of the other's change it reads; the item that merges first, by its issue number; and why that order costs less. Where none meets, one sentence naming the items read and saying none meets this work; where the spawn names none, one sentence saying so>
+<each other open work item of the release that this work meets, as the spawn names them and as the issue orders this work against them, and as their frames stand where committed. What another item has branched, framed or merged is stated with the date or the commit it was read at, as contract rule 19 states; the *Merges first* cell is this work's conclusion and carries no date. When two items meet is defined once, in `agents/framer.md` *Order of work* step 4. A row names the file and the section both change, or the rule or check and what of the other's change it reads; the item that merges first, by its issue number; and why that order costs less. Where none meets, one sentence naming the items read and saying none meets this work; where neither the spawn nor the issue names one, one sentence saying so>
 
 | Work item | Where both change | Merges first | Grounds |
 |---|---|---|---|
@@ -32,7 +36,7 @@ The tree as read at `<commit>`.
 
 ## Judgments of the run
 
-<the orchestrator's row for each judgment it makes in the run: a round spawned past the default or the run ended, a regression's route, a leftover's home, a decision folded into the frame, why the pull request title takes its prefix, which `pr.md` quotes; the grounds in one or two sentences, and the document judged against as its backticked path and italic heading>
+<the orchestrator's row for each judgment it makes in the run: a round spawned past the default or the run ended, a regression's route, a leftover's home, a decision folded into the frame, why the pull request title takes its prefix, which `pr.md` quotes; the `Judgment` cell names the question the judgment answers, then its answer, as "Which prefix the pull request's title takes: `fix:`." does, in every row, since `pr.md` may quote any of them; the grounds in one or two sentences, and the document judged against as its backticked path and italic heading>
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|

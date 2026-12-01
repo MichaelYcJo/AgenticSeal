@@ -54,6 +54,7 @@ OPTIONAL_ROWS = (
     (routing.PLANNING, "planning"),
     (routing.IMPLEMENTATION, "implementation"),
     (routing.AUTOMATION, "automation"),
+    (routing.MERGE, "merge"),
 )
 
 
@@ -210,6 +211,16 @@ class Test_parse:
         for answer in routing.AUTOMATION_ANSWERS:
             parsed = routing.parse(with_row(routing.AUTOMATION, answer))
             assert parsed["automation"] == answer, answer
+
+    def test_accepts_the_merge_row_where_it_is_there(self):
+        """S2 of #1682 at the parser. `the orchestrator` is the person's
+        delegation of the merge into the release branch, and `the person`
+        keeps that merge the person's; both answers are read as written."""
+        assert routing.MERGE_ANSWERS == ("the orchestrator", "the person")
+        for answer in routing.MERGE_ANSWERS:
+            parsed = routing.parse(with_row(routing.MERGE, answer))
+            assert parsed["merge"] == answer, answer
+        assert routing.parse(two_axis_text())["merge"] is None
 
     def test_reads_an_escaped_pipe_and_an_open_row_as_cmark_gfm_does(self):
         """S1 and S2 of #1574. A `Branch` value holding an escaped pipe is the
@@ -385,6 +396,27 @@ class Test_parse:
             assert parsed["automation"] is None, spelling
             assert parsed["review"] == CHAIN, spelling
 
+    def test_refuses_an_unreadable_merge_answer(self):
+        """S2 of #1682 at the parser: a value that is neither answer reads as
+        never asked, and the declaration stands. `orchestrator` and `yes` are
+        what a session reaching for the idea writes, `the session` is another
+        row's answer, and the rest are the answer respelt; each lands on "the
+        person did not delegate the merge", which `agentic pr-merge` refuses
+        on."""
+        for spelling in (
+            "orchestrator",
+            "yes",
+            "the session",
+            "`the orchestrator`",
+            "The orchestrator",
+            "the Orchestrator",
+            "",
+        ):
+            parsed = routing.parse(with_row(routing.MERGE, spelling))
+            assert parsed is not None, f"`{spelling}` rejected the whole declaration"
+            assert parsed["merge"] is None, spelling
+            assert parsed["review"] == CHAIN, spelling
+
     def test_refuses_an_optional_label_written_twice_as_an_answer(self):
         """S5's second half. An optional label doubled is unanswered, on the
         terms an unreadable optional answer already has: the declaration stands.
@@ -396,10 +428,11 @@ class Test_parse:
         parsed = routing.parse(text)
         assert parsed is not None and parsed["review"] == CHAIN
         assert parsed["planning"] is None
-        for label in (routing.IMPLEMENTATION, routing.AUTOMATION):
+        for label in (routing.IMPLEMENTATION, routing.AUTOMATION, routing.MERGE):
             answers = {
                 routing.IMPLEMENTATION: routing.IMPLEMENTATION_ANSWERS,
                 routing.AUTOMATION: routing.AUTOMATION_ANSWERS,
+                routing.MERGE: routing.MERGE_ANSWERS,
             }[label]
             twice = with_row(label, answers[0]).replace(
                 "| Branch |", f"| {label} | {answers[0]} |\n| Branch |"
@@ -409,6 +442,7 @@ class Test_parse:
             assert {
                 routing.IMPLEMENTATION: parsed["implementation"],
                 routing.AUTOMATION: parsed["automation"],
+                routing.MERGE: parsed["merge"],
             }[label] is None, label
 
     def test_refuses_one_optional_axis_answering_for_the_other(self):
@@ -430,16 +464,17 @@ class Test_parse:
         assert parsed["planning"] is None
 
     def test_refuses_any_optional_row_answering_for_another(self, repo):
-        """Three optional rows read from one table is where a fold-together hides.
+        """The optional rows read from one table is where a fold-together hides.
 
         The case above pins the pair that existed before; this is the same
-        property over all three, which is the class rather than the two instances
-        of it (contract rule 12).
+        property over every optional row, which is the class rather than the
+        two instances of it (contract rule 12).
         """
         keys = {
             routing.PLANNING: ("planning", routing.BY_FRAMER),
             routing.IMPLEMENTATION: ("implementation", routing.BY_CRAFTER),
             routing.AUTOMATION: ("automation", routing.AUTOMATION_YES),
+            routing.MERGE: ("merge", routing.MERGE_ORCHESTRATOR),
         }
         for label, (key, answer) in keys.items():
             parsed = routing.parse(with_row(label, answer))

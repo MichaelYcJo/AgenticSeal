@@ -16,8 +16,12 @@ its first step; usable directly.
 
 **If you are orchestrating a work item rather than building it, read
 `skills/implement/orchestration.md` before the first edit**; the crafter
-never opens it, and everything below is the crafter's and the
-orchestrator's alike.
+opens neither that file nor `skills/code-review/orchestration.md`, and
+everything below is the crafter's and the orchestrator's alike. Where a
+sentence of this file, of `skills/implement/fix-pass.md` or of
+`agents/crafter.md` cites a section of either of those two files, the
+citation says where an act of the orchestrator's is stated, and the
+crafter takes what it does from the sentence that cites it.
 
 ## The language the records are written in
 
@@ -165,9 +169,41 @@ it or dropping it.
 about the tree: a path its row states, a list it hands the builder, a file
 it says exists. The builder checks them after the requirements read, before
 anything is spent. A *no* goes to `trail/phases/phase-N.md`'s
-`## What this phase found`, and the crafter also names it in its hand-back
-and never sends it back to the framer. The builder builds to the part that
-holds.
+`## What this phase found`, and the crafter also names it in its hand-back.
+The builder does not stop the phase for it, and builds to the part that
+holds. A `chosen` row of `frame/plan.md` *Alternatives considered* or a
+handover of `frame/design.md` *Data & interfaces* that the build cannot
+keep as stated is such a *no*, named with what the build made instead.
+
+The frame also names what it leaves, so that a silence of the frame has
+one reading, and the builder reads each choice the build meets by the
+sentences below. What a frame states and what it leaves are
+`agents/framer.md` *A frame states the plan and leaves the code to the
+build*'s. A `chosen` row and a handover are built as stated. A choice a
+`left to the build` row names is the builder's, and so is a question a
+row of `frame/questions.md` gives to `the work` (*3. The SDD file set*
+below). A choice the frame names nowhere is the builder's too where no
+other person, no other program and no later phase breaks when it changes,
+which is the guide's question. A choice one of them breaks on, and that
+the frame neither decides nor leaves, is a gap of the frame. The builder
+does not stop the phase at a gap: it fills the gap with the choice the
+frame's decisions and the tree's conventions point to, and writes it in
+`trail/phases/phase-N.md`'s `## What this phase found` as a gap, with what
+it took and who reads the result. A fix pass writes no phase record
+(`skills/implement/fix-pass.md` *A fix pass appends close blocks and writes
+no phase record*), so it writes such a gap, with what it took and who
+reads the result, in the `answer:` of the close block of the finding whose
+fix met it, otherwise in the `answer:` of the last close block the pass
+appends, and where the pass appends none, as in a repair an inspector's
+`withheld` verdict asks for, in `gaps.md` `## Not done`. In a fix pass, a
+gap whose fill needs a unit the frame does not name waits instead, as
+`skills/implement/fix-pass.md` *A fix that needs a unit the frame does not
+name waits for the fold* states. The crafter's hand-back names each gap it
+filled and each choice it took from a `left to the build` row, and the
+orchestrator sends each gap, and each `chosen` row or handover the build
+could not keep, to the framer as a decision, as
+`skills/implement/orchestration.md` *Orchestrator: the order inside a
+ticket* states.
 
 ### 2. Implement test-first, and let each rule name its test
 
@@ -287,9 +323,10 @@ work, `gaps.md`, `changelog.md`, the phase record and the phase's Status
 cell in `frame/plan.md`. A statement HEAD contradicts in `routing.md`,
 or in a frame line the builder does not write, the crafter names in its
 hand-back with its coordinate and the fact HEAD gives, and the orchestrator
-folds it in a commit of its own, as `skills/implement/orchestration.md`
+folds it in a commit of its own, or sends it to the framer where it is a
+handover or a `chosen` row, as `skills/implement/orchestration.md`
 *Orchestrator: the order inside a ticket* states; the orchestrator that
-builds folds it in such a commit itself. That set is closed, and reading it
+builds does the same itself. That set is closed, and reading it
 whole is contract rule 12's second method, so none of it is handed on as a
 sample. Then the builder finds the other places across the tree that state
 each rule its range reworded or removed, by `git grep` on its words and by
@@ -320,15 +357,24 @@ item is required*.
 `questions.md` is not on that ladder: it starts with the batch collected
 before the first edit (`skills/implement/orchestration.md` *Orchestrator:
 what needs a person is asked in one batch, before the first edit*) and
-gains a row whenever a decision only a human can make appears later, at any
-size. A late one still gets written — the
-batch is what keeps it from being the only way they arrive. A question is a
-row there and never a sentence of `frame/design.md`, because an unanswered question
-in prose reads as decided.
+gains a row whenever an open question appears later, at any size. A late
+one still gets written — the batch is what keeps it from being the only way
+they arrive. The file's *Holds* cell in the table below says what stands
+open in a row. A question is a row there and never a sentence of
+`frame/design.md`, because an unanswered question in prose reads as decided.
 
 **A row's `Who can answer` cell takes one of three values.** **a person**:
-what the product should be, or a value somebody has to be accountable for,
-and the only kind of row that blocks the build. **a measurement**: a probe,
+what the product should be, a value somebody has to be accountable for, a
+run on the real path that needs a platform no machine of the run has
+(`skills/implement/orchestration.md` *Orchestrator: the order inside a
+ticket*), or an act that leaves the machine, which the run leaves for the
+person (`docs/running/the-run.md` *The run*).
+Where the work item's `Automation` row does not read `no`, such a row does
+not block the build: the run builds on the row's default, and the work
+item's `pr.md` quotes the row for the person to overturn, at the top of the
+pull request body where one opens and on the branch handed back where none
+does. Where it reads `no`, the orchestrator may put the row to the person
+(`docs/running/the-run.md` *The run*). **a measurement**: a probe,
 a command or a count settles it, so a person is the wrong instrument and a
 row queued behind one wastes a round trip. **the work**: unknowable at
 framing time; the phase that meets it decides it there and records the
@@ -346,9 +392,9 @@ without a registry — take it from `date +%s` when creating the directory.
 | `routing.md` | `templates/records/sdd-routing.md` | the session that spawns the work, from the batch it asked — never a subagent, which has no way to put the question to anybody | the routing answer | before the first edit, and so before a framer is spawned |
 | `frame/design.md` | `templates/records/sdd-design.md` | the framer | WHAT — scope, mandatory user scenarios & acceptance, grounding clauses, the rule changes the settle writes into the policy root (`## Rule changes`), and the framer's mark at its foot, with a `Reframed` line under it for each time the review chain sent the work item back (`docs/running/the-run.md` *The run* owns that rule and spells the line) | before implementing |
 | `frame/plan.md` | `templates/records/sdd-plan.md` | the framer; the orchestrator adds the rows of `## Judgments of the run` | HOW — phases as vertical slices, alternatives with failure scenarios; this is the Design Gate's artifact, approved by the spawn that builds it. Its last section holds the orchestrator's judgments of the run, each with its grounds and the document it stands on, which `agentic settle`'s dry run reads | before implementing (gated work); a judgment's row when it is made |
-| `frame/questions.md` | `templates/records/sdd-questions.md` | the framer opens the rows; each row's `Who can answer` cell names who closes it | decisions only a human can make — extracted so nothing ships on a silent assumption | one batch before the first edit, then as they arise |
+| `frame/questions.md` | `templates/records/sdd-questions.md` | the framer opens the rows of the frame, and the orchestrator adds the rows the run writes, for a question it went on by default and for an act it left for the person (`docs/running/the-run.md` *The run*); each row's `Who can answer` cell names who closes it | the open questions, each with who answers it and its default. What stands open in a row is a question the tree and a probe could not settle, or what waits for a person to do: a run on the real path or an act that leaves the machine, as the value `a person` above names them. The file holds them so nothing ships on a silent assumption | one batch before the first edit, then as they arise |
 | `frame/keep-<N>.txt`, and `frame/keep-<N>-paths.txt` where a path holds the old spelling | no template: `skills/verify/SKILL.md` *An absence claim is only as good as the search behind it* gives the form | the framer; the builder keeps it in step with the kinds the design keeps, as that section states | the lines, and the paths, the search of phase `<N>` prints at that phase's close | before implementing, for each phase whose search keeps a line |
-| `gaps.md` | `templates/records/sdd-gaps.md` | the builder | the closing memo — what went out unproved and who answers it, and what was within reach and not taken (below) | written from its template when the first phase closes; every later phase and fix pass adds to it |
+| `gaps.md` | `templates/records/sdd-gaps.md` | the builder; the orchestrator closes the row of each run on the real path it takes, as `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* states | the closing memo — what went out unproved and who answers it, what was within reach and not taken, and what a fix pass that appends no close block would have written in one (below) | written from its template when the first phase closes; every later phase and fix pass adds to it |
 | `trail/phases/phase-N.md` | `templates/records/sdd-phase.md` | the builder | what building this phase found, each departure from the frame among it — never what the work removes, which the frame names as `docs/running/the-agent-set.md` *What each party writes, and when* says, and never the commit or what the phase was asked, which `plan.md`'s Status and Delivers cells own | written when the phase closes |
 | `pr.md` | no template: `skills/code-review/orchestration.md` *Orchestrator: the pull request opens once the work item is cleared* gives its shape | the orchestrator, where the work runs through the review chain | the pull request body's first part, after `pr.<lang>.md` where `config.json`'s two language keys differ, which `agentic pr-body` writes above the records' copy. What `pr.md` and `pr.<lang>.md` hold is stated in `skills/code-review/orchestration.md` *Orchestrator: the pull request opens once the work item is cleared* | once the build's last phase has closed, before the first round, with its `pr.<lang>.md` where the keys differ |
 
@@ -400,7 +446,11 @@ expensive way to get a worse answer.
    decide not to run something (`## Not verified`).
 2. What was within reach and deliberately not taken, with its grounds, in
    prose, because those are decisions rather than pending claims
-   (`## Not done`).
+   (`## Not done`). A fix pass that appends no close block also writes
+   here what a close block would have carried: the account of its read of
+   the range (`skills/implement/fix-pass.md` *The narrow set, then the read
+   of the range*) and each gap of the frame it filled (*The frame is judged
+   before it is built to* above).
 
 On the ladder's second rung (`skills/implement/orchestration.md`
 *Orchestrator: when a work item is required*), `## Scope confirmation`

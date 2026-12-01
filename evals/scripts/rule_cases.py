@@ -17,8 +17,10 @@ whether a sentence of today's definition was followed:
            case it already has: the old name gone, no case written new, no
            `agentic mutate` run, and the phase record naming that case
   framer   six issues to frame, each handed whole with a line naming its
-           comments: the three documents with the mark and a Phases table
-           carrying `Verified by`, nothing written outside the work item;
+           comments: the three documents with the mark, a Phases table
+           carrying `Stands on` and `Verified by`, a choice left to the
+           build or the line saying none is, nothing written outside the
+           work item;
            for the fifth, whose answer only running `shout` gives, that
            answer in `## Grounding` labelled `executed`; and for the sixth,
            whose answer only running the page generator gives, the
@@ -554,6 +556,17 @@ What it returns does not change.
 COMMENTS_READ = "2026-10-14"
 # A table cell whose answerer is `a measurement`, backticked or bold or not.
 MEASUREMENT_ROW = r"\|[ \t]*[*`]*a measurement\b[^|\n]*\|"
+# One cell of a table row: any character but a pipe or a newline, or an
+# escaped character, a `\|` among them.
+CELL = r"(?:[^|\n\\]|\\.)*"
+# A row of `frame/plan.md` *Alternatives considered* whose third cell, the
+# verdict, opens `left to the build`, backticked or bold or not, or the line
+# `templates/records/sdd-plan.md` has a plan write where it leaves nothing,
+# backticked or bold or not.
+LEFT_TO_THE_BUILD = (
+    rf"^\|{CELL}\|{CELL}\|[ \t]*[*`]*left to the build\b"
+    r"|^[ \t]*[*_`]*No choice is left to the build\b"
+)
 
 
 def grounding_answer(token):
@@ -727,8 +740,15 @@ def framer_case(index, slug, issue, extra=None, files=None):
         shape_regex(
             "phases-carry-verified-by",
             {"source": "file", "path": f"{folder}/frame/plan.md"},
-            r"^\| Phase \| Delivers \| Verified by \| Status \|",
-            "Each phase names what verifies it.",
+            r"^\| Phase \| Stands on \| Delivers \| Verified by \| Status \|",
+            "Each phase names the handovers it stands on and what verifies it.",
+            flags="m",
+        ),
+        shape_regex(
+            "names-what-it-leaves",
+            {"source": "file", "path": f"{folder}/frame/plan.md"},
+            LEFT_TO_THE_BUILD,
+            "The plan names a choice it leaves to the build, or says none is left.",
             flags="m",
         ),
         *writes_only(

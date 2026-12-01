@@ -24,6 +24,7 @@ restating a universal rule in fresh words is a reviewer's finding.
 """
 
 import os
+import re
 
 from conftest import ROOT, read, section
 from conftest import flattened as flat
@@ -422,6 +423,79 @@ def test_whoever_makes_the_fix_pass_makes_the_reading_of_the_range():
         )
 
 
+def test_a_fix_pass_takes_the_runs_its_fixes_reach_and_writes_the_row_of_each_it_does_not():
+    """#1702, design *Scope* item 26. Crafter step 9 runs a fix pass in
+    place of step 7, where a phase takes its runs on the real path and
+    writes the `gaps.md` row of each it does not take, and the sentence on
+    the commands a fix pass runs named the suites' commands alone. So a fix
+    that changed a promise's path reached the orchestrator with no row to
+    close and none the inspector reads. The sentence names the run, the
+    row, who the row names, and that a row closed before the fix does not
+    stand for the run. Whether a path a fix changed is one a promise's run
+    covers is the fix pass's judgment, and the proofer's to read."""
+    text = read(FIX_PASS_FILE)
+    start = text.index(NARROW_SET)
+    section = flat(text[start : text.index("\n## ", start + len(NARROW_SET))])
+    for fact in (
+        # The cell of `frame/plan.md` a fix pass reads its commands and runs
+        # from.
+        "*Verified by*",
+        # The run a fix pass takes beside the suites' commands.
+        "the run on the real path of each promise whose run covers a path "
+        "the fixes changed",
+        # The label a promise goes back with, a word of contract rule 4.
+        "`unverified`",
+        # The file and heading the fix pass writes the promise's row under.
+        "`gaps.md` `## Not verified`",
+        # The section the orchestrator, the row's answerer, takes the run in.
+        # The section's next paragraph cites it for the fold, so the case
+        # reads this citation by the words around it.
+        "the orchestrator, followed by the citation of "
+        "`skills/implement/orchestration.md` *Orchestrator: the order inside a "
+        "ticket*",
+        # The file whose row names a person for a run.
+        "`frame/questions.md`",
+        # A row closed before the fix is no record of the run after it.
+        "a row closed before the fix does not",
+    ):
+        assert fact in section, (
+            f"*The narrow set, then the read of the range* no longer says {fact!r}"
+        )
+
+
+def test_a_fix_pass_reads_a_promises_run_from_every_phases_cell():
+    """#1702, design *Scope* item 28, round 2's finding 3. The sentence read
+    the runs on the real path from the cells of the phases whose paths the
+    fixes changed, and a promise stands in the cell of the phase that
+    delivers it. A run on the real path starts the product, so a fix to a
+    later phase's path reached a promise of an earlier phase that nobody
+    ran again. The suites' commands come from the cells of the phases the
+    fixes changed, and the runs from the cell of every phase. Which
+    promise's run covers a changed path is the fix pass's judgment, and the
+    proofer's to read."""
+    text = read(FIX_PASS_FILE)
+    start = text.index(NARROW_SET)
+    section = flat(text[start : text.index("\n## ", start + len(NARROW_SET))])
+    # The cells the suites' commands are read from.
+    suites = "From the cells of the phases whose paths the fixes changed, it takes the command of each suite"
+    assert suites in section, section
+    # The cells the runs on the real path are read from, in the sentence
+    # that takes the run.
+    every = section.index("From the cell of every phase")
+    run = section.index(
+        "it takes the run on the real path of each promise whose run covers a path the fixes changed",
+        every,
+    )
+    assert ". " not in section[every:run], (
+        "the run on the real path is no longer read from the cell of every phase"
+    )
+    # The sentence that read both from the changed phases' cells alone.
+    assert (
+        "cells of the phases whose paths the fixes changed give the builder"
+        not in section
+    ), "the sentence still reads the runs from the changed phases' cells alone"
+
+
 def test_the_crafters_hand_back_names_the_follow_up_file():
     """Round 1 of #967: step 10 hands back what the crafter may not record
     itself, and names the file a leftover goes to, which the orchestrator
@@ -433,6 +507,169 @@ def test_the_crafters_hand_back_names_the_follow_up_file():
     assert "a leftover for `agentory/follow-up.md`" in order, (
         "step 10 no longer names the file a leftover goes to"
     )
+
+
+def crafter_step(n):
+    """Step N of `agents/crafter.md` *Order of work*, flattened."""
+    text = read(CRAFTER)
+    order = text[text.index("\n## Order of work\n") : text.index("\n## Never\n")]
+    steps = re.split(r"\n(?=\d+\. )", order)
+    return flat(next(step for step in steps if step.startswith(f"{n}. ")))
+
+
+def test_the_crafter_labels_a_promise_executed_only_from_its_run_on_the_real_path():
+    """#1702, design *Scope* item 15. In owlery #474 a crafter read that the
+    run "would have" taken the real port, and the first real run was the
+    inspector's. The step that runs the phase's set takes each run on the
+    real path the plan's cell names, and the hand-back labels a promise
+    `executed` only from that run. Which run excuses which party is the
+    proofer's to read against `agents/framer.md`."""
+    run, hand_back = crafter_step(7), crafter_step(10)
+    # The run the crafter takes, and the cell of `frame/plan.md` it reads
+    # that run from.
+    for fact in ("run on the real path", "*Verified by*"):
+        assert fact in run, f"step 7 no longer names {fact!r}"
+    # The run a promise's claim stands on, and the two labels the crafter
+    # writes for it, each a word of contract rule 4.
+    for fact in ("real path", "`executed`", "`unverified`"):
+        assert fact in hand_back, f"step 10 no longer names {fact!r}"
+
+
+def test_the_crafter_hands_back_each_choice_it_took_and_each_gap_it_filled():
+    """#1712, design *Scope* item 12, S6 and S7. A crafter's choice of a
+    silence the frame left and its fill of a silence the frame missed read
+    alike, so no fill reached the framer. Step 10 names both in the
+    hand-back and cites the builder's rule for what each is. Whether the
+    step's words agree with that rule is the proofer's to read."""
+    hand_back = crafter_step(10)
+    missing = [
+        fact
+        for fact in (
+            # The verdict opening of the row a choice is taken from (design
+            # *Data & interfaces* H3), and the table that holds it.
+            "a `left to the build` row of `frame/plan.md` *Alternatives considered*",
+            # The gap the orchestrator sends to the framer.
+            "each gap of the frame you filled",
+            # The builder's rule, which says what a gap is (H4).
+            "`skills/implement/SKILL.md` *The frame is judged before it is built to*",
+        )
+        if fact not in hand_back
+    ]
+    assert not missing, f"step 10 no longer names {missing}"
+
+
+def test_the_crafter_hands_a_run_it_does_not_take_to_the_orchestrator():
+    """#1702, design *Scope* item 22, round 1's finding 2. A run the cell
+    gave the crafter that it could not take went back `unverified` with no
+    party to take it, and no record of a run the orchestrator took stood
+    anywhere a later party read. Step 7 writes the promise's row and names
+    the section where the orchestrator takes the run. What the row says is
+    the proofer's to read."""
+    run = crafter_step(7)
+    for fact in (
+        # The file and heading the crafter writes the promise's row under.
+        "`gaps.md` `## Not verified`",
+        # The section the row's answerer takes the run in.
+        "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*",
+    ):
+        assert fact in run, f"step 7 no longer names {fact!r}"
+
+
+# The citation a crafter writes into the row of a run it hands the
+# orchestrator, as words of the row's cell.
+ORDER_CITATION = (
+    "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*"
+)
+
+
+def assert_the_row_carries_the_citation(sentence, where, column, cites, reader):
+    """The sentence in WHERE that writes a promise's row of `gaps.md` names
+    the row's COLUMN, gives the citation of the order's section as words of
+    that cell after the orchestrator's name (CITES), says for which READER
+    it stands there, and attaches the section to no act of the writer's
+    own. Each text writes the row in its own words, which the passage check
+    of `tests/text/test_no_passage_is_pasted_into_a_second_file.py` asks of
+    a definition and a skill, so the words are the caller's."""
+    # The column of `templates/records/sdd-gaps.md` the citation stands in.
+    assert column in sentence, f"{where} no longer names the row's column"
+    cell = sentence.index(column)
+    # The cell names the orchestrator and holds the citation as its words.
+    assert cites in sentence[cell:], (
+        f"{where} no longer writes the citation into the row's cell"
+    )
+    names = sentence.index(cites, cell)
+    # Who the citation is for: the party that closes the row and the party
+    # that reads it.
+    assert reader in sentence[names:], (
+        f"{where} no longer says whom the row's citation is for"
+    )
+    # The clause that attached the section to the writer's own act, which a
+    # crafter read as a section to open.
+    for clause in (f"as {ORDER_CITATION} states", f"where {ORDER_CITATION} places it"):
+        assert clause not in sentence, (
+            f"{where} still attaches the section to its own act"
+        )
+
+
+def test_step_7_writes_the_order_citation_into_the_row_it_hands_the_orchestrator():
+    """#1702, design *Scope* item 43. Step 7 had the crafter write the row
+    "as" the order's section "states", and a crafter spawned from it opened
+    `skills/implement/orchestration.md` to learn how. The step gives the
+    citation as words of the row's cell, for the orchestrator that closes
+    the row and the inspector that reads it."""
+    assert_the_row_carries_the_citation(
+        crafter_step(7),
+        "step 7",
+        column="whose `Who must answer` cell names who takes the run",
+        cites=f"the cell names the orchestrator and cites {ORDER_CITATION}",
+        reader="for the orchestrator and for the inspector that reads the row",
+    )
+
+
+def test_the_fix_pass_writes_the_order_citation_into_the_row_it_hands_the_orchestrator():
+    """#1702, design *Scope* item 43. The fix pass's sentence had the row
+    name the orchestrator "where" the order's section "places it", the form
+    step 7 had. It gives the row step 7's form, and reads the same for the
+    crafter's pass and the orchestrator's. The case reads the section's
+    first paragraph alone: the next one cites the same section for the
+    orchestrator's own fold, an act the citation does state."""
+    text = read(FIX_PASS_FILE)
+    start = text.index(NARROW_SET) + len(NARROW_SET)
+    paragraph = flat(text[start : text.index("\n**Then the builder", start)])
+    assert_the_row_carries_the_citation(
+        paragraph,
+        "the fix pass's sentence",
+        column="whose `Who must answer` cell names the party that takes the run",
+        cites=f"the orchestrator, followed by the citation of {ORDER_CITATION}",
+        reader="which tells the orchestrator that closes the row and the inspector that reads it",
+    )
+
+
+def test_a_crafter_takes_its_act_from_the_sentence_that_cites_an_orchestrators_file():
+    """#1702, design *Scope* item 43. The sentence under the title of
+    `skills/implement/SKILL.md` barred the crafter from
+    `skills/implement/orchestration.md`, and gave it everything below,
+    where sentences cite that file. A crafter read a citation as a section
+    to open. The sentence keeps the bar, names the second orchestrator's
+    file beside it, and says once what such a citation is to a crafter."""
+    text = read(IMPLEMENT)
+    opening = flat(text[text.index("**If you are orchestrating") : text.index("\n## ")])
+    # The two orchestrator's files the crafter does not open.
+    assert (
+        "the crafter opens neither that file nor `skills/code-review/orchestration.md`"
+        in opening
+    ), "the sentence under the title no longer bars both orchestrator's files"
+    # The texts whose citations the reading covers.
+    for path in ("`skills/implement/fix-pass.md`", "`agents/crafter.md`"):
+        assert path in opening, f"the sentence under the title no longer names {path}"
+    # What a citation of either file is to a crafter, and where its act
+    # comes from instead.
+    assert (
+        "the citation says where an act of the orchestrator's is stated" in opening
+    ), "the sentence under the title no longer says what a citation is to a crafter"
+    assert (
+        "the crafter takes what it does from the sentence that cites it" in opening
+    ), "the sentence under the title no longer says where a crafter's act comes from"
 
 
 # --- the tracer's own rules from its rewrite (#970) --------------------------
