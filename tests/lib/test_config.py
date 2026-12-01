@@ -460,16 +460,36 @@ class Test_config_value:
     def test_refuses_a_value_that_is_not_a_string_for_that_key_alone(
         self, config, tmp_path, value, kind
     ):
-        """S2. Every key's grammar is a string's, so a value of another JSON
-        type is no value: it is refused for its key, naming the type, and
-        every other key reads. Seen red against a reader that handed the
-        parsed value on."""
+        """S2. Every key's grammar but `File length`'s is a string's, so a
+        value of another JSON type is no value: it is refused for its key,
+        naming the type, and every other key reads. Seen red against a
+        reader that handed the parsed value on."""
         write_config(tmp_path, table(("Broad gate", value), ("Mode", "shared")))
         assert config.declared_value(str(tmp_path), "Broad gate") == (
             None,
             f"`Broad gate` holds a JSON {kind}, and its value is a string",
         )
         assert config.declared_mode(str(tmp_path)) == ("mode", "shared")
+
+    def test_accepts_every_other_key_beside_an_object_valued_file_length(
+        self, config, tmp_path
+    ):
+        """A11 of #1727: `File length` holds an object, which
+        `lib/file_length.py` reads, and a reader of any other key reads that
+        key beside it as it read a config without it, since the refusal of
+        a value that is not a string is its own key's alone. Seen red with
+        `config_value` taking every member that holds no string for the key
+        it was asked."""
+        length = {"limit": 800, "paths": ["src/**"], "exceptions": {"a.py": "why"}}
+        write_config(
+            tmp_path,
+            table(("Broad gate", "bin/test -q"), ("File length", length), ("Mode", "")),
+        )
+        assert config.declared_value(str(tmp_path), "Broad gate") == (
+            "bin/test -q",
+            None,
+        )
+        assert config.declared_mode(str(tmp_path)) == ("none", "")
 
 
 class Test_declared_mode:

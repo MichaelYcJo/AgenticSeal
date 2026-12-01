@@ -124,6 +124,17 @@ ROUTING = """# a work item -- routing
 FENCE = "`" * 3
 
 
+@pytest.fixture(autouse=True)
+def _worktree_held(monkeypatch):
+    """`chain.WORKTREE` put back after each case. `main` sets it from its
+    `--worktree`, and a case that runs `main` with the flag otherwise leaves
+    it set for the next case on its worker, whose direct call of a reader
+    then reads the disk: `Test_tracked_declarations` failed so after
+    `test_names_the_body_as_not_read_under_worktree`, at the base of #1727
+    as well."""
+    monkeypatch.setattr(chain, "WORKTREE", chain.WORKTREE)
+
+
 def close(verdict, answer="done", location=None):
     """A finding's close block as the fix pass appends it: its `verdict:`,
     its `answer:` and, where a fix went elsewhere, its `location:`."""
@@ -4511,6 +4522,108 @@ def records_read(monkeypatch, root, texts=None, listed=None):
     return chain.records(routing_module, str(root), ITEM, f"{ITEM}/routing.md", "main")
 
 
+# --- the `File length` key (#1727) --------------------------------------------
+
+length = load(ROOT / "lib" / "file_length.py", "file_length_for_chain_tests")
+LONG = "src/long.py"
+LISTED = "src/listed.py"
+# A key whose limit `limited` writes one unlisted file past, one listed file
+# past and one file past outside the globs.
+LIMITED = {
+    "limit": 3,
+    "paths": ["src/**"],
+    "exceptions": {LISTED: "a table generated from the schema"},
+}
+
+
+def limited(root, value=None, home=None):
+    """ROOT given the `File length` key VALUE, `LIMITED` where None, in the
+    root HOME, the tree's `agentory/` unless given, and three files past the
+    key's limit committed: `LONG`, which no exception names, `LISTED`, and
+    `docs/outside.py` outside the globs. The new HEAD."""
+    where = mark_root(home or root / "agentory")
+    text = config_json(("File length", LIMITED if value is None else value))
+    (where / "config.json").write_text(text, encoding="utf-8")
+    write(root, LONG, "a\nb\nc\nd\n")
+    write(root, LISTED, "a\nb\nc\nd\ne\n")
+    write(root, "docs/outside.py", "1\n2\n3\n4\n5\n6\n")
+    return commit(root, "files past the limit")
+
+
+def length_line(path, sentence):
+    """SENTENCE as the check prints it at PATH outside CI."""
+    return f"{path}:0  {sentence}"
+
+
+REFUSED_LONG = length_line(LONG, length.REFUSED.format(count=4, limit=3))
+AT_CONFIG = "agentory/config.json"
+# `agentic gate`, whose quote of a failing chain arm the order of the
+# check's lines is for.
+quoting = load(
+    ROOT / "skills" / "verify" / "scripts" / "broad_gate.py",
+    "broad_gate_for_chain_tests",
+)
+
+
+def grown_past_the_guide(root):
+    """ROOT given a `File length` key with a guide of 1 and one more file
+    added past it than `agentic gate` quotes lines of a failing arm, each
+    a notice of the check; the notices as the check prints them, in its
+    order. Nothing is committed."""
+    mark_root(root / "agentory")
+    text = config_json(("File length", {"guide": 1, "paths": ["src/**"]}))
+    (root / "agentory" / "config.json").write_text(text, encoding="utf-8")
+    paths = sorted(f"src/grown_{n}.py" for n in range(quoting.QUOTED + 1))
+    for path in paths:
+        write(root, path, "x\ny\n")
+    said = length.GREW.format(count=2, guide=1, was=0)
+    return [length_line(path, said) for path in paths]
+
+
+def stop_reader(monkeypatch, name, at=1):
+    """`chain.<NAME>` answering as itself before its AT-th call, and on that
+    call printing a reason on stderr and answering None, as each of the
+    check's readers does where it cannot read; the reason."""
+    real, calls = getattr(chain, name), []
+    said = f"chain-check: {name} could not read, in this case"
+
+    def stop(*args, **kwargs):
+        calls.append(args)
+        if len(calls) < at:
+            return real(*args, **kwargs)
+        print(said, file=sys.stderr)
+        return None
+
+    monkeypatch.setattr(chain, name, stop)
+    return said
+
+
+def gate_joined(seen):
+    """What `capsys` captured, SEEN, joined as `broad_gate.run` joins a
+    check's stdout and stderr before the gate quotes it."""
+    return seen.out + ("\n" if seen.out and seen.err else "") + seen.err
+
+
+class Test_file_lengths:
+    """The two cases read one branch, and differ by whether a root stands
+    in it holding the key."""
+
+    def test_accepts_a_repository_with_no_root_as_no_line(self, undeclared):
+        """A12, CI's half: a check that finds no root reads no key, and
+        names nothing about file lengths."""
+        fork = git(undeclared, "rev-parse", "main")
+        assert chain.file_lengths(str(undeclared), fork) == ([], [])
+
+    def test_refuses_an_unlisted_file_past_the_limit_at_its_own_path(self, undeclared):
+        """A1, A2 and A8: the one file past the limit that no exception
+        names is refused at its path, with line 0, and nothing is noticed."""
+        limited(undeclared)
+        fork = git(undeclared, "rev-parse", "main")
+        problems, notices = chain.file_lengths(str(undeclared), fork)
+        assert problems == [(LONG, 0, length.REFUSED.format(count=4, limit=3))]
+        assert notices == []
+
+
 @pytest.mark.rule("routing-read-first")
 class Test_main:
     @pytest.mark.rule("old-table-shape-refused")
@@ -5190,6 +5303,266 @@ class Test_main:
         code = chain.main(["--baseline", "no-such-ref", "--root", str(root)])
         assert code == 2
         assert "does not resolve" in capsys.readouterr().err
+
+    def test_refuses_an_unlisted_file_past_the_limit_where_nothing_is_declared(
+        self, undeclared, capsys
+    ):
+        """A1 of #1727, with no declaration: a ready pull request fails on
+        the one counted file past the limit that `exceptions` does not
+        name, at that file's path, and neither the listed file nor the one
+        outside the globs is named. Seen red against the check before
+        #1727, which judged the trailers alone and exited 0."""
+        limited(undeclared)
+        code, out = check(undeclared, capsys)
+        assert code == 1, out
+        assert REFUSED_LONG in out.splitlines(), out
+        assert LISTED not in out and "docs/outside.py" not in out, out
+
+    def test_refuses_an_unlisted_file_past_the_limit_where_a_work_item_is_declared(
+        self, branch, ready, monkeypatch, capsys
+    ):
+        """A1 of #1727, with a declaration: the branch that passes a ready
+        pull request fails once it holds the key and a file past the limit,
+        on that file alone. Seen red against the check before #1727."""
+        root, _code = branch
+        limited(root)
+        answered(monkeypatch)
+        code, out = check(root, capsys)
+        assert code == 1, out
+        assert REFUSED_LONG in out.splitlines(), out
+        assert len([ln for ln in out.splitlines() if "past the `limit`" in ln]) == 1
+
+    def test_accepts_the_refusal_printed_on_a_draft_with_exit_0(
+        self, undeclared, tmp_path, monkeypatch, capsys
+    ):
+        """A1 of #1727: a draft prints the same line and does not fail."""
+        limited(undeclared)
+        event(tmp_path, monkeypatch, True)
+        code, out = check(undeclared, capsys)
+        assert code == 0, out
+        assert REFUSED_LONG in out.splitlines(), out
+
+    def test_names_each_file_the_change_grew_past_the_guide_with_exit_0(
+        self, undeclared, capsys
+    ):
+        """A4 of #1727: with a guide and no limit, each counted file the
+        branch grew past the guide, the one it added among them, is one
+        notice at its own path naming its count, the guide and its count at
+        the merge base; the one it shrank, the one it left alone past the
+        guide and the one it grew to the guide and no further are not named;
+        and the ready pull request passes, since a notice changes no exit
+        code. Seen red against the reading as phase 1 of #1727 left it,
+        which printed no line for a grown file."""
+        root = undeclared
+        git(root, "switch", "-q", "main")
+        for path, n in (
+            ("src/grew.py", 2),
+            ("src/shrank.py", 6),
+            ("src/same.py", 5),
+            ("src/to_guide.py", 1),
+        ):
+            write(root, path, "x\n" * n)
+        commit(root, "the base's files")
+        git(root, "switch", "-q", "feature/t")
+        git(root, "merge", "-q", "--ff-only", "main")
+        where = mark_root(root / "agentory")
+        value = {"guide": 3, "paths": ["src/**"]}
+        text = config_json(("File length", value))
+        (where / "config.json").write_text(text, encoding="utf-8")
+        for path, n in (
+            ("src/added.py", 4),
+            ("src/grew.py", 5),
+            ("src/shrank.py", 4),
+            ("src/to_guide.py", 3),
+        ):
+            write(root, path, "x\n" * n)
+        commit(root, "the branch grows, adds and shrinks files")
+        code, out = check(root, capsys)
+        assert code == 0, out
+        grown = [
+            length_line("src/added.py", length.GREW.format(count=4, guide=3, was=0)),
+            length_line("src/grew.py", length.GREW.format(count=5, guide=3, was=2)),
+        ]
+        named = [ln for ln in out.splitlines() if "the change grew it past" in ln]
+        assert named == grown, out
+
+    def test_refuses_it_under_inspecting_on_the_line_after_the_first(
+        self, undeclared, capsys
+    ):
+        """A3 of #1727, the check's half: the gate's run, `--inspecting`,
+        fails on it, and its line stands directly under the line naming how
+        the run was judged, inside the lines the gate quotes of a failing
+        arm. Seen red against the check before #1727."""
+        limited(undeclared)
+        code, out = check(undeclared, capsys, chain.INSPECTING)
+        assert code == 1, out
+        assert out.splitlines()[1] == REFUSED_LONG, out
+
+    def test_names_each_grown_file_after_the_refusal_of_another_arm(
+        self, branch, capsys
+    ):
+        """Round 1's finding 1 of #1727, where a work item is declared: the
+        gate's run, `--inspecting`, fails on the records arm, which owes a
+        verifying round for the commit after the last one, and the notices
+        of the files the change grew past the guide, more than the gate
+        quotes, are the check's last lines. So the gate's quote of the
+        failing arm holds the refusal. Seen red against the check as phase 3
+        of #1727 left it, which printed the notices before every other
+        arm's line."""
+        root, _code = branch
+        grown = grown_past_the_guide(root)
+        commit(root, "the branch grows files past the guide")
+        code, out = check(root, capsys, chain.INSPECTING)
+        assert code == 1, out
+        lines = out.splitlines()
+        assert lines[-len(grown) :] == grown, out
+        quoted = quoting.Check("chain", code, out, None).first_lines()
+        assert any("a verifying round is owed" in ln for ln in quoted), out
+
+    def test_names_each_grown_file_after_a_trailer_refusal(
+        self, undeclared, monkeypatch, capsys
+    ):
+        """Round 1's finding 1 of #1727, where nothing is declared: a ready
+        pull request fails on a commit whose trailer names a work item no
+        declaration names, and the notices of the files the change grew
+        past the guide are the check's last lines, after that refusal.
+        Seen red against the check as phase 3 of #1727 left it."""
+        root = undeclared
+        grown = grown_past_the_guide(root)
+        named = commit_saying(root, "feat: grow", f"IADD-Routing: {ROUTED}")
+        answered(monkeypatch)
+        code, out = check(root, capsys)
+        assert code == 1, out
+        lines = out.splitlines()
+        assert lines[-len(grown) :] == grown, out
+        refusal = chain.UNDECLARED_TRAILER.format(sha=named[:8], item=ROUTED)
+        assert refusal in quoting.Check("chain", code, out, None).first_lines(), out
+
+    @pytest.mark.parametrize(
+        "stop",
+        ["trailers", "rule_changes", "body", "edited_rule_changes", "originals", "git"],
+    )
+    def test_names_each_grown_file_after_the_reason_the_check_stopped(
+        self, branch, ready, monkeypatch, capsys, stop
+    ):
+        """Round 2's finding 1 of #1727, which reopens round 1's: each way
+        the check ends with exit 2 after the file-length arm says why on
+        stderr, which the gate quotes after stdout. The five returns of 2
+        that follow the arm, where the trailers, a design's rule changes,
+        the body, an edited design's rule changes or the originals cannot
+        be read, and a git read that did not answer, each leave the reason
+        in the gate's quote and the notices of the files the change grew
+        past the guide as the last lines of stderr. Seen red against the
+        check as round 1's fix pass left it, which printed the notices on
+        stdout, before every reason."""
+        root, _code = branch
+        grown = grown_past_the_guide(root)
+        commit(root, "the branch grows files past the guide")
+        asked = []
+        if stop == "trailers":
+            monkeypatch.setattr(chain, "routing_trailers", lambda root, base: None)
+            reason = "chain-check: cannot read the commits after main"
+        elif stop == "body":
+
+            def unreadable(*_args, **_kwargs):
+                raise chain.Unreadable("the body would not read, in this case")
+
+            monkeypatch.setattr(chain, "body", unreadable)
+            reason = "chain-check: the body would not read, in this case"
+        elif stop == "git":
+            asked = unanswered(monkeypatch, "merge-base", "--is-ancestor")
+        else:
+            name = "originals_of" if stop == "originals" else "rule_changes_of"
+            at = 2 if stop == "edited_rule_changes" else 1
+            reason = stop_reader(monkeypatch, name, at)
+        code = chain.main(["--baseline", "main", "--root", str(root)])
+        seen = capsys.readouterr()
+        if stop == "git":
+            assert len(asked) == 1, asked
+            reason = f"chain-check: {past_the_bound(asked[0])}"
+        joined = gate_joined(seen)
+        assert code == 2, joined
+        assert seen.err.splitlines()[-len(grown) :] == grown, joined
+        assert not any(ln in seen.out.splitlines() for ln in grown), joined
+        assert reason in quoting.Check("chain", code, joined, None).first_lines(), (
+            joined
+        )
+
+    def test_names_each_grown_file_on_stderr_where_an_arm_raises(
+        self, branch, ready, monkeypatch, capsys
+    ):
+        """Round 2's finding 1 of #1727, the one way out after the
+        file-length arm that is not a return: an exception the check does
+        not catch leaves `main`, and the notices of the files the change
+        grew past the guide are on stderr, where the traceback that follows
+        them says why the check stopped. Seen red against the check as
+        round 1's fix pass left it, which printed them on stdout."""
+        root, _code = branch
+        grown = grown_past_the_guide(root)
+        commit(root, "the branch grows files past the guide")
+
+        def crash(*_args, **_kwargs):
+            raise RuntimeError("an arm raised, in this case")
+
+        monkeypatch.setattr(chain, "originals_of", crash)
+        with pytest.raises(RuntimeError):
+            chain.main(["--baseline", "main", "--root", str(root)])
+        seen = capsys.readouterr()
+        assert seen.err.splitlines()[-len(grown) :] == grown, gate_joined(seen)
+
+    def test_accepts_a_key_that_names_no_path_with_one_notice_and_exit_0(
+        self, undeclared, capsys
+    ):
+        """A7 of #1727: a limit with no glob counts nothing and says so once
+        at the config, and the exit is what it is without the key."""
+        limited(undeclared, {"limit": 3})
+        code, out = check(undeclared, capsys)
+        assert code == 0, out
+        assert length_line(AT_CONFIG, length.NO_PATH) in out.splitlines(), out
+        assert "past the `limit`" not in out, out
+
+    def test_accepts_what_the_key_does_not_read_named_without_a_refusal(
+        self, undeclared, capsys
+    ):
+        """A10 of #1727: a member the grammar does not name, a glob that
+        matches no file and an exception that excuses no file are each one
+        notice at the config, and the exit code stays 0."""
+        value = {
+            "limit": 10,
+            "paths": ["src/**", "lib/**"],
+            "exceptions": {LISTED: "a table"},
+            "ceiling": 1,
+        }
+        limited(undeclared, value)
+        code, out = check(undeclared, capsys)
+        assert code == 0, out
+        lines = out.splitlines()
+        for sentence in (
+            length.UNKNOWN.format(name="ceiling"),
+            length.NO_MATCH.format(glob="lib/**"),
+            length.EXCUSES_NOTHING.format(path=LISTED),
+        ):
+            assert length_line(AT_CONFIG, sentence) in lines, out
+
+    def test_refuses_a_key_that_will_not_read_at_the_config(self, undeclared, capsys):
+        """A9 of #1727: a key that will not read is one refusal at the
+        config, a ready pull request fails, and no file is refused."""
+        limited(undeclared, {"limit": 0, "paths": ["src/**"]})
+        code, out = check(undeclared, capsys)
+        assert code == 1, out
+        why = "`limit` is 0, and it is a whole number of 1 or more"
+        said = length_line(AT_CONFIG, length.UNREADABLE.format(why=why))
+        assert said in out.splitlines(), out
+        assert LONG not in out, out
+
+    def test_refuses_a_file_past_the_limit_a_local_root_names(self, undeclared, capsys):
+        """A12 of #1727: at a local root the run on that machine reads the
+        key there, under the common git directory, and refuses the file."""
+        limited(undeclared, home=conftest.local_home(undeclared))
+        assert not (undeclared / "agentory").exists()
+        code, out = check(undeclared, capsys)
+        assert code == 1, out
+        assert REFUSED_LONG in out.splitlines(), out
 
 
 # --- retired ------------------------------------------------------------------------

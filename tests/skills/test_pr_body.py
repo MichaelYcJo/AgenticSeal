@@ -1397,6 +1397,28 @@ class Test_main:
         assert PR.main([str(item), "--body", str(fresh)]) == 0
         assert fresh.read_bytes() == (OWN + EXPECTED).encode("utf-8")
 
+    def test_accepts_a_gate_record_whose_newest_run_names_grown_files(
+        self, tmp_path, capsys
+    ):
+        """A6 of #1727: a `trail/gate.md` whose newest run block holds a
+        `grew:` line is copied into the body's broad gate section with the
+        line as written, and `--check` accepts the body. Seen red with the
+        `grew:` key taken out of `lib/fields.py`'s run block, under which
+        the command refused the record at the line."""
+        grew = "grew: past 800: `lib/a.py` 912, `tests/test b.py` 1040"
+        newest = "run: 3333333 against 4444444\n"
+        text = GATE.replace(newest, f"{newest}{grew}\n")
+        item = item_of(tmp_path, {**RECORDS, "trail/gate.md": text})
+        body = tmp_path / "pr-body.md"
+        assert PR.main([str(item), "--body", str(body)]) == 0
+        written = body.read_text(encoding="utf-8")
+        assert f"```iadd\n{newest}{grew}\n```\n" in written, written
+        assert PR.main([str(item), "--body", str(body), "--check"]) == 0
+        assert capsys.readouterr().out.endswith(
+            f"matches: {body} is `pr.md` above `{PR.HEADING}` and the records' "
+            "text below it\n"
+        )
+
     def test_accepts_the_written_body_under_check_and_writes_nothing(
         self, tmp_path, capsys
     ):

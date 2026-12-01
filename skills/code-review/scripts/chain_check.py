@@ -6,8 +6,25 @@ Run by CI on every pull request (`.github/workflows/hygiene.yml`). It judges
 the `agentory/threads/<id>/routing.md` naming the pull request's branch and every
 one its own commits add or change. One that reached the branch inside another
 pull request's squash was judged at that pull request and is named, not
-judged (`carried_by`). The arms are nine:
+judged (`carried_by`). The arms:
 
+  file length   on every pull request, a declaration or none: the `File
+                length` key of `agentory/config.json`, at the root
+                `lib/optin.py#home_at` resolves, read by
+                `lib/file_length.py` over HEAD's tree against the merge
+                base, which holds every judgment of it; each counted file
+                past the key's `limit` that its `exceptions` do not name is
+                refused at its own path, a key that will not read is
+                refused at the config, and each counted file the change
+                grew past the key's `guide` and what the reader names as
+                not read are notices (`file_lengths`); its refusals print
+                before every other arm's lines, so the gate's quote of a
+                failing chain arm holds them, and its notices last, on
+                stdout after every other arm's lines or, where the check
+                ends with exit 2, on stderr after the reason, so they push
+                neither out of that quote; no root, as a check in CI finds
+                where the
+                root is local, reads no key
   trailer       on every pull request, a declaration or none: each
                 `IADD-Routing` trailer of the pull request's own commits
                 names a work item a judged declaration names, or reads
@@ -137,7 +154,8 @@ ready pull request.
 Exit: 0 nothing to refuse · 1 a refusal, each named `path:line  why` (a
 GitHub annotation in CI) · 2 the check could not run, a reader that will not
 load among the causes, and a git command that could not start or did not
-finish within `lib/gitcmd.py#TIMEOUT`, named in one line on stderr. A `gh`
+finish within `lib/gitcmd.py#TIMEOUT`, named in one line on stderr, which
+the file-length arm's notices follow where that arm ran. A `gh`
 that did not answer where no event payload exists reads as a pull request
 whose state is unknown. A line or a file the check did not read is printed
 `path:line  not read: <why>`, a notice annotation in CI and never an error,
@@ -174,6 +192,9 @@ READER = "lib/lines.py"
 ROUTING = "lib/routing.py"
 FIELDS_READER = "lib/fields.py"
 RULE_CHANGES_READER = "skills/settle/scripts/rule_changes.py"
+# `lib/file_length.py`, the one reader of the `File length` key and of the
+# line counts of the files it names, which the file-length arm prints.
+FILE_LENGTH_READER = "lib/file_length.py"
 # `skills/settle/scripts/rules.py`, the one reader of a `check:` line, which
 # `agentic rules --check` runs over the rule files. A user's CI clones the plugin
 # whole, so it stands here there too (`templates/setup/hygiene.yml`).
@@ -2122,6 +2143,23 @@ def merge_base(root, ref):
     return (out or "").strip() or None
 
 
+def file_lengths(root, fork):
+    """`(problems, notices)`, each `(path, 0, sentence)`, for the `File
+    length` key of the root `lib/optin.py#home_at` resolves at ROOT, as
+    `lib/file_length.py#read` reads HEAD's tree against FORK, the merge
+    base. The arm runs on every pull request, declared or not, and holds no
+    judgment of its own: what is counted, refused and named, each file
+    grown past the guide among the notices, is the reader's.
+    No root, which is what a check in CI finds where the root is local,
+    reads no key and gives no line."""
+    reader = sibling.load(FILE_LENGTH_READER)
+    home = OPTIN.home_at(root, OPTIN.git_common_dir(root))
+    found = reader.read(root, home, fork)
+    problems = [(path, 0, said) for path, said in found.refusals]
+    notices = [(path, 0, said) for path, said in found.notices]
+    return problems, notices
+
+
 def settled(root, ref, directories):
     """The DIRECTORIES that stood at REF, each a settle where it is gone whole.
 
@@ -2192,7 +2230,9 @@ def main(argv=None):
 
 def _checked(args):
     """The check over parsed ARGS, for `main`, which reads a git that did
-    not answer. Returns the exit code."""
+    not answer before the file-length arm; a git that does not answer after
+    it is read here, so its line stands before the arm's notices. Returns
+    the exit code."""
     try:
         routing = sibling.load(ROUTING)
     except (OSError, SyntaxError, ImportError) as exc:
@@ -2263,119 +2303,144 @@ def _checked(args):
         )
     if WORKTREE:
         print("chain-check: reading the working tree (--worktree); CI reads HEAD")
-    for rel, line, message in carried:
-        print(CONSOLE.annotate("notice", rel, line, message))
-    trailers = routing_trailers(root, args.baseline)
-    if trailers is None:
-        print(
-            f"chain-check: cannot read the commits after {args.baseline}",
-            file=sys.stderr,
-        )
-        return 2
-    judged_ids = {os.path.basename(os.path.dirname(rel)) for rel in declarations}
-    problems, notices = trailer_findings(trailers, judged_ids, local=local)
     kind = "error" if strict else "notice"
-    if not declarations:
-        print(CONSOLE.annotate("notice", "", 0, why))
-        for rel, line, message in notices:
+    # The file-length arm, on every pull request, declared or not.
+    # `agentic gate` quotes the first lines of this check's output where its
+    # chain arm fails, stdout's before stderr's (`broad_gate.run`). The arm's
+    # refusals print before any other arm's line, so that quote holds them.
+    # Its notices print last, whichever way the run ends: on stdout after
+    # every other arm's lines where it ends with 0 or 1, and on stderr after
+    # the reason where it ends with 2. One stands for each file the change
+    # grew past the guide, and printed before that refusal or that reason
+    # they would fill the quote and push it out. GitHub's runner reads a
+    # workflow command on either stream.
+    length_problems, length_notices = file_lengths(root, fork)
+    for rel, line, message in length_problems:
+        print(CONSOLE.annotate(kind, rel, line, message))
+    code = 2
+    try:
+        for rel, line, message in carried:
             print(CONSOLE.annotate("notice", rel, line, message))
-        for rel, line, message in problems:
-            print(CONSOLE.annotate(kind, rel, line, message))
-        return 1 if problems and strict else 0
+        trailers = routing_trailers(root, args.baseline)
+        if trailers is None:
+            print(
+                f"chain-check: cannot read the commits after {args.baseline}",
+                file=sys.stderr,
+            )
+            return 2
+        judged_ids = {os.path.basename(os.path.dirname(rel)) for rel in declarations}
+        problems, notices = trailer_findings(trailers, judged_ids, local=local)
+        if not declarations:
+            print(CONSOLE.annotate("notice", "", 0, why))
+            for rel, line, message in notices:
+                print(CONSOLE.annotate("notice", rel, line, message))
+            for rel, line, message in problems:
+                print(CONSOLE.annotate(kind, rel, line, message))
+            code = 1 if (problems or length_problems) and strict else 0
+            return code
 
-    # A declared work item's commit can write another work item's section
-    # without touching its `routing.md`, so the diff's designs are read too.
-    judged = {os.path.dirname(rel) for rel in declarations}
-    edited = [
-        item
-        for item in edited_work_items(root, args.baseline, paths, moved, work_items)
-        if item not in judged
-    ]
-    chained, direct = [], []
-    # What the rule-changes arm reads of the tree for pins and copies, read
-    # once on the first design with operations.
-    sources = {}
-    texts = {rel: read_record(root, rel) for rel in declarations}
-    by_settle = retired(root, fork, texts)
-    # The judged work items whose declaration reads, which the body arm
-    # chooses its one work item from.
-    bodied = []
-    for rel in declarations:
-        item = os.path.dirname(rel)
-        text = texts[rel]
-        if text is None:
-            if item in by_settle:
-                notices.append((rel, 0, SETTLE_SAYS))
-            else:
+        # A declared work item's commit can write another work item's section
+        # without touching its `routing.md`, so the diff's designs are read too.
+        judged = {os.path.dirname(rel) for rel in declarations}
+        edited = [
+            item
+            for item in edited_work_items(root, args.baseline, paths, moved, work_items)
+            if item not in judged
+        ]
+        chained, direct = [], []
+        # What the rule-changes arm reads of the tree for pins and copies, read
+        # once on the first design with operations.
+        sources = {}
+        texts = {rel: read_record(root, rel) for rel in declarations}
+        by_settle = retired(root, fork, texts)
+        # The judged work items whose declaration reads, which the body arm
+        # chooses its one work item from.
+        bodied = []
+        for rel in declarations:
+            item = os.path.dirname(rel)
+            text = texts[rel]
+            if text is None:
+                if item in by_settle:
+                    notices.append((rel, 0, SETTLE_SAYS))
+                else:
+                    problems.append(
+                        (
+                            rel,
+                            0,
+                            "git does not carry this file at HEAD: a declaration CI "
+                            "cannot open is not a declaration",
+                        )
+                    )
+                continue
+            declared = routing.parse(text)
+            if declared is None:
                 problems.append(
                     (
                         rel,
                         0,
-                        "git does not carry this file at HEAD: a declaration CI "
-                        "cannot open is not a declaration",
+                        "not a readable declaration: it needs a `Review`, a "
+                        "`Destination` and a `Branch` row",
                     )
                 )
-            continue
-        declared = routing.parse(text)
-        if declared is None:
-            problems.append(
-                (
-                    rel,
-                    0,
-                    "not a readable declaration: it needs a `Review`, a "
-                    "`Destination` and a `Branch` row",
-                )
-            )
-            continue
-        bodied.append(item)
-        problems.extend((rel, 0, p) for p in frame(routing, root, item, declared))
-        found = rule_changes_of(root, [item], notices, sources)
+                continue
+            bodied.append(item)
+            problems.extend((rel, 0, p) for p in frame(routing, root, item, declared))
+            found = rule_changes_of(root, [item], notices, sources)
+            if found is None:
+                return 2
+            problems.extend(found)
+            if declared["review"] == routing.CHAIN:
+                problems.extend(records(routing, root, item, rel, args.baseline))
+                chained.append(item)
+            else:
+                direct.append(item)
+            notices.extend(unread(routing, root, item, item in chained))
+            gate = broad_gate(root, item, args.baseline, notices)
+            gate += inspection(root, item, args.baseline, notices)
+            if args.inspecting:
+                notices.extend((p, n, f"{INSPECTING_SAYS}: {m}") for p, n, m in gate)
+            else:
+                problems.extend(gate)
+        text, said = (None, BODY_WORKTREE) if WORKTREE else pull_request_body()
+        try:
+            found, unread_body = body(root, bodied, text, said, args.baseline)
+        except Unreadable as exc:
+            print(f"chain-check: {exc}", file=sys.stderr)
+            return 2
+        notices.extend(unread_body)
+        if args.inspecting:
+            notices.extend((p, n, f"{BODY_INSPECTING_SAYS}: {m}") for p, n, m in found)
+        else:
+            problems.extend(found)
+        found = rule_changes_of(root, edited, notices, sources)
         if found is None:
             return 2
         problems.extend(found)
-        if declared["review"] == routing.CHAIN:
-            problems.extend(records(routing, root, item, rel, args.baseline))
-            chained.append(item)
-        else:
-            direct.append(item)
-        notices.extend(unread(routing, root, item, item in chained))
-        gate = broad_gate(root, item, args.baseline, notices)
-        gate += inspection(root, item, args.baseline, notices)
-        if args.inspecting:
-            notices.extend((p, n, f"{INSPECTING_SAYS}: {m}") for p, n, m in gate)
-        else:
-            problems.extend(gate)
-    text, said = (None, BODY_WORKTREE) if WORKTREE else pull_request_body()
-    try:
-        found, unread_body = body(root, bodied, text, said, args.baseline)
-    except Unreadable as exc:
-        print(f"chain-check: {exc}", file=sys.stderr)
-        return 2
-    notices.extend(unread_body)
-    if args.inspecting:
-        notices.extend((p, n, f"{BODY_INSPECTING_SAYS}: {m}") for p, n, m in found)
-    else:
-        problems.extend(found)
-    found = rule_changes_of(root, edited, notices, sources)
-    if found is None:
-        return 2
-    problems.extend(found)
-    found = originals_of(routing, root, home, paths, chained, direct)
-    if found is None:
-        return 2
-    for rel, line, message in found:
-        # The inspection's line is the inspector's to write, so `--inspecting` reads
-        # it as it reads every other inspection check.
-        if args.inspecting and rel.endswith(f"/{OPTIN.INSPECTION}"):
-            notices.append((rel, line, f"{INSPECTING_SAYS}: {message}"))
-        else:
-            problems.append((rel, line, message))
+        found = originals_of(routing, root, home, paths, chained, direct)
+        if found is None:
+            return 2
+        for rel, line, message in found:
+            # The inspection's line is the inspector's to write, so `--inspecting` reads
+            # it as it reads every other inspection check.
+            if args.inspecting and rel.endswith(f"/{OPTIN.INSPECTION}"):
+                notices.append((rel, line, f"{INSPECTING_SAYS}: {message}"))
+            else:
+                problems.append((rel, line, message))
 
-    for rel, line, message in notices:
-        print(CONSOLE.annotate("notice", rel, line, message))
-    for rel, line, message in problems:
-        print(CONSOLE.annotate(kind, rel, line, message))
-    return 1 if problems and strict else 0
+        for rel, line, message in notices:
+            print(CONSOLE.annotate("notice", rel, line, message))
+        for rel, line, message in problems:
+            print(CONSOLE.annotate(kind, rel, line, message))
+        code = 1 if (problems or length_problems) and strict else 0
+        return code
+    except GITCMD.Failed as unanswered:
+        # `main`'s line, said here so that it stands before the notices.
+        print(f"chain-check: {unanswered.line}", file=sys.stderr)
+        return 2
+    finally:
+        stream = sys.stderr if code == 2 else sys.stdout
+        for rel, line, message in length_notices:
+            print(CONSOLE.annotate("notice", rel, line, message), file=stream)
 
 
 if __name__ == "__main__":

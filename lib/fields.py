@@ -86,6 +86,7 @@ ANSWER = "answer:"
 CONFIRMS = "confirms:"
 INSPECTOR_VERDICT = "Verdict:"
 RUN = "run:"
+GREW = "grew:"
 
 # The inspector's three verdict words.
 CLEARED = "cleared"
@@ -242,6 +243,13 @@ VERDICT_BLOCK = Kind(
         ),
     },
 )
+# A run block's `grew:` line names each file the run read grown past the
+# `File length` key's guide, with its line count, and may be left out, since
+# a run that read no such file writes none. It states what the run at its
+# `run:` commit read, and no script decides on it: `agentic gate --record`
+# writes it and `agentic pr-body` copies the block whole. A path holds no
+# backtick, so each entry ends at its closing backtick.
+GREW_ENTRY = r"`[^`\r\n]+` [1-9][0-9]*"
 RUN_BLOCK = Kind(
     "run",
     {
@@ -249,6 +257,13 @@ RUN_BLOCK = Kind(
             rf"(?P<commit>{COMMIT}) against (?P<base>{COMMIT})",
             ONE,
             "a run is `<tree> against <base commit>`, each a commit's SHA",
+        ),
+        GREW: Spec(
+            rf"past (?P<guide>[1-9][0-9]*): {GREW_ENTRY}(?:, {GREW_ENTRY})*",
+            AT_MOST_ONE,
+            "it is `past <guide>: ` then one or more entries joined by `, `, "
+            "each a path in backticks, a space and its line count, the guide "
+            "and each count a whole number in digits",
         ),
     },
 )
