@@ -1242,7 +1242,7 @@ class Test_quote:
 
 
 class Test_already_queued:
-    def test_names_the_tree_of_the_oldest_file_of_the_id_pending_or_drawn(
+    def test_accepts_the_oldest_file_of_the_id_pending_or_drawn_and_names_its_tree(
         self, tmp_path
     ):
         path = stamp.write_values(
