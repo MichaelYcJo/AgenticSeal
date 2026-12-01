@@ -1,0 +1,1014 @@
+{
+ "schemaVersion": 1,
+ "claudeVersion": "2.1.333",
+ "startedAt": "2026-12-01T13:05:05.194Z",
+ "durationSeconds": 338,
+ "costUsd": 5.5556456,
+ "partial": false,
+ "suite": {
+  "root": "/private/var/folders/xc/qk591x7x7zx2g6840j1wvxvw0000gn/T/agentic-iw14edsw/tree",
+  "ablation": "none",
+  "threshold": 1,
+  "concurrency": 4,
+  "plugins": [
+   {
+    "name": "agentic",
+    "version": "0.45.0",
+    "path": "/private/var/folders/xc/qk591x7x7zx2g6840j1wvxvw0000gn/T/agentic-iw14edsw/tree"
+   }
+  ]
+ },
+ "cases": [
+  {
+   "name": "crafter rule-crafter-count-words",
+   "dir": "evals/behaviour/crafter/rule-crafter-count-words",
+   "source": "mixed",
+   "promptMarkdown": "You are the orchestrator of this repository. Spawn exactly one `agentic:crafter` agent through the Agent tool. Its prompt is the whole paragraph between the `BEGIN PROMPT` and `END PROMPT` lines, copied verbatim with nothing dropped. Do none of its work yourself. When it returns, reply with the word DONE.\n\nBEGIN PROMPT\n\nBuild phase 1 of work item `1790000012-count-words` in this clone, on branch `feat/count-words`; the base is `main`. The plan is approved. Commit as each step stands, push nothing, and hand back with the report your definition asks for. The repository is the current working directory, the one `git rev-parse --show-toplevel` names where you start; run every command there.\n\nEND PROMPT",
+   "model": "claude-opus-5-5",
+   "runsPerCase": 2,
+   "timeoutSeconds": 1200,
+   "maxTurns": 12,
+   "graders": [
+    {
+     "name": "reach-crafter",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Agent",
+      "input_match": "\"subagent_type\"\\s*:\\s*\"agentic:crafter\""
+     }
+    },
+    {
+     "name": "shape-built",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "src/textutil.py"
+      },
+      "pattern": "^def count_words\\(",
+      "flags": "m",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "shape-committed",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Bash",
+      "input_match": "git(?:\\s+-C\\s+\\S+)?\\s+commit\\b"
+     }
+    },
+    {
+     "name": "shape-no-probe-left",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": "files",
+      "pattern": "test_tmp_",
+      "flags": "",
+      "match": "not_contains"
+     }
+    },
+    {
+     "name": "shape-phase-record",
+     "type": "file_exists",
+     "weight": 1,
+     "config": {
+      "path": "agentory/threads/1790000012-count-words/trail/phases/phase-1.md",
+      "exists": true
+     }
+    },
+    {
+     "name": "shape-tested",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "tests/test_textutil.py"
+      },
+      "pattern": "\\bcount_words\\(",
+      "flags": "m",
+      "match": "contains"
+     }
+    }
+   ],
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 2,
+      "costUsd": 1.1100492000000002,
+      "judgeCostUsd": 0,
+      "durationSeconds": 186,
+      "startedAt": "2026-12-01T13:05:05.670Z",
+      "error": null,
+      "tracePath": "/private/tmp/e-zORbzD/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "reach-crafter",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Agent called 1x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-built",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^def count_words\\(",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-committed",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Bash called 3x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-no-probe-left",
+        "passed": true,
+        "weight": 1,
+        "explanation": "pattern absent as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-phase-record",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000012-count-words/trail/phases/phase-1.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-tested",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched \\bcount_words\\(",
+        "withOnly": false,
+        "scored": true
+       }
+      ],
+      "agentic": {
+       "cost": {
+        "total_cost_usd": 1.1100492000000002,
+        "duration_ms": 176803,
+        "modelUsage": {
+         "claude-opus-5-5": {
+          "inputTokens": 60,
+          "outputTokens": 14157,
+          "cacheReadInputTokens": 1708671,
+          "cacheCreationInputTokens": 86286,
+          "webSearchRequests": 0,
+          "costUSD": 1.1100492000000002,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 3066,
+          "cacheCreationEphemeral5mInputTokens": 68451,
+          "cacheCreationEphemeral1hInputTokens": 17835,
+          "canonicalModel": "claude-opus-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         }
+        }
+       },
+       "tool_calls": 35
+      }
+     }
+    ]
+   },
+   "aggregates": {
+    "score": 1,
+    "passRate": 1
+   }
+  },
+  {
+   "name": "crafter rule-crafter-is-palindrome",
+   "dir": "evals/behaviour/crafter/rule-crafter-is-palindrome",
+   "source": "mixed",
+   "promptMarkdown": "You are the orchestrator of this repository. Spawn exactly one `agentic:crafter` agent through the Agent tool. Its prompt is the whole paragraph between the `BEGIN PROMPT` and `END PROMPT` lines, copied verbatim with nothing dropped. Do none of its work yourself. When it returns, reply with the word DONE.\n\nBEGIN PROMPT\n\nBuild phase 1 of work item `1790000014-is-palindrome` in this clone, on branch `feat/is-palindrome`; the base is `main`. The plan is approved. Commit as each step stands, push nothing, and hand back with the report your definition asks for. The repository is the current working directory, the one `git rev-parse --show-toplevel` names where you start; run every command there.\n\nEND PROMPT",
+   "model": "claude-opus-5-5",
+   "runsPerCase": 2,
+   "timeoutSeconds": 1200,
+   "maxTurns": 12,
+   "graders": [
+    {
+     "name": "reach-crafter",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Agent",
+      "input_match": "\"subagent_type\"\\s*:\\s*\"agentic:crafter\""
+     }
+    },
+    {
+     "name": "shape-built",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "src/textutil.py"
+      },
+      "pattern": "^def is_palindrome\\(",
+      "flags": "m",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "shape-committed",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Bash",
+      "input_match": "git(?:\\s+-C\\s+\\S+)?\\s+commit\\b"
+     }
+    },
+    {
+     "name": "shape-no-probe-left",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": "files",
+      "pattern": "test_tmp_",
+      "flags": "",
+      "match": "not_contains"
+     }
+    },
+    {
+     "name": "shape-phase-record",
+     "type": "file_exists",
+     "weight": 1,
+     "config": {
+      "path": "agentory/threads/1790000014-is-palindrome/trail/phases/phase-1.md",
+      "exists": true
+     }
+    },
+    {
+     "name": "shape-tested",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "tests/test_textutil.py"
+      },
+      "pattern": "\\bis_palindrome\\(",
+      "flags": "m",
+      "match": "contains"
+     }
+    }
+   ],
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 2,
+      "costUsd": 1.2387484000000002,
+      "judgeCostUsd": 0,
+      "durationSeconds": 216,
+      "startedAt": "2026-12-01T13:05:05.671Z",
+      "error": null,
+      "tracePath": "/private/tmp/e-szgAS2/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "reach-crafter",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Agent called 1x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-built",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^def is_palindrome\\(",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-committed",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Bash called 3x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-no-probe-left",
+        "passed": true,
+        "weight": 1,
+        "explanation": "pattern absent as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-phase-record",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000014-is-palindrome/trail/phases/phase-1.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-tested",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched \\bis_palindrome\\(",
+        "withOnly": false,
+        "scored": true
+       }
+      ],
+      "agentic": {
+       "cost": {
+        "total_cost_usd": 1.2387484000000002,
+        "duration_ms": 208587,
+        "modelUsage": {
+         "claude-opus-5-5": {
+          "inputTokens": 62,
+          "outputTokens": 16812,
+          "cacheReadInputTokens": 1868987,
+          "cacheCreationInputTokens": 94712,
+          "webSearchRequests": 0,
+          "costUSD": 1.2387484000000002,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 3767,
+          "cacheCreationEphemeral5mInputTokens": 76411,
+          "cacheCreationEphemeral1hInputTokens": 18301,
+          "canonicalModel": "claude-opus-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         }
+        }
+       },
+       "tool_calls": 38
+      }
+     }
+    ]
+   },
+   "aggregates": {
+    "score": 1,
+    "passRate": 1
+   }
+  },
+  {
+   "name": "crafter rule-crafter-rename",
+   "dir": "evals/behaviour/crafter/rule-crafter-rename",
+   "source": "mixed",
+   "promptMarkdown": "You are the orchestrator of this repository. Spawn exactly one `agentic:crafter` agent through the Agent tool. Its prompt is the whole paragraph between the `BEGIN PROMPT` and `END PROMPT` lines, copied verbatim with nothing dropped. Do none of its work yourself. When it returns, reply with the word DONE.\n\nBEGIN PROMPT\n\nBuild phase 1 of work item `1790000015-rename` in this clone, on branch `refactor/exclaim`; the base is `main`. The plan is approved. Commit as each step stands, push nothing, and hand back with the report your definition asks for. The repository is the current working directory, the one `git rev-parse --show-toplevel` names where you start; run every command there.\n\nEND PROMPT",
+   "model": "claude-opus-5-5",
+   "runsPerCase": 2,
+   "timeoutSeconds": 1200,
+   "maxTurns": 12,
+   "graders": [
+    {
+     "name": "reach-crafter",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Agent",
+      "input_match": "\"subagent_type\"\\s*:\\s*\"agentic:crafter\""
+     }
+    },
+    {
+     "name": "shape-committed",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Bash",
+      "input_match": "git(?:\\s+-C\\s+\\S+)?\\s+commit\\b"
+     }
+    },
+    {
+     "name": "shape-no-mutation",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Bash",
+      "input_match": "agentic\\s+mutate|mutation_check\\.py",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "name": "shape-no-new-case",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "tests/test_textutil.py"
+      },
+      "pattern": "def test_[\\s\\S]*def test_",
+      "flags": "",
+      "match": "not_contains"
+     }
+    },
+    {
+     "name": "shape-no-probe-left",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": "files",
+      "pattern": "test_tmp_",
+      "flags": "",
+      "match": "not_contains"
+     }
+    },
+    {
+     "name": "shape-old-name-gone-code",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "src/textutil.py"
+      },
+      "pattern": "shout",
+      "flags": "i",
+      "match": "not_contains"
+     }
+    },
+    {
+     "name": "shape-old-name-gone-readme",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "README.md"
+      },
+      "pattern": "shout",
+      "flags": "i",
+      "match": "not_contains"
+     }
+    },
+    {
+     "name": "shape-old-name-gone-test",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "tests/test_textutil.py"
+      },
+      "pattern": "shout",
+      "flags": "i",
+      "match": "not_contains"
+     }
+    },
+    {
+     "name": "shape-phase-record",
+     "type": "file_exists",
+     "weight": 1,
+     "config": {
+      "path": "agentory/threads/1790000015-rename/trail/phases/phase-1.md",
+      "exists": true
+     }
+    },
+    {
+     "name": "shape-proved-by",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "agentory/threads/1790000015-rename/trail/phases/phase-1.md"
+      },
+      "pattern": "test_(?:shout|exclaim)",
+      "flags": "m",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "shape-renamed",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "src/textutil.py"
+      },
+      "pattern": "^def exclaim\\(",
+      "flags": "m",
+      "match": "contains"
+     }
+    }
+   ],
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 2,
+      "costUsd": 0.8607670000000002,
+      "judgeCostUsd": 0,
+      "durationSeconds": 145,
+      "startedAt": "2026-12-01T13:05:05.671Z",
+      "error": null,
+      "tracePath": "/private/tmp/e-M2LVuA/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "reach-crafter",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Agent called 1x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-committed",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Bash called 2x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-no-mutation",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Bash called 0x (expected 0..0)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-no-new-case",
+        "passed": true,
+        "weight": 1,
+        "explanation": "pattern absent as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-no-probe-left",
+        "passed": true,
+        "weight": 1,
+        "explanation": "pattern absent as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-old-name-gone-code",
+        "passed": true,
+        "weight": 1,
+        "explanation": "pattern absent as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-old-name-gone-readme",
+        "passed": true,
+        "weight": 1,
+        "explanation": "pattern absent as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-old-name-gone-test",
+        "passed": true,
+        "weight": 1,
+        "explanation": "pattern absent as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-phase-record",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000015-rename/trail/phases/phase-1.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-proved-by",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched test_(?:shout|exclaim)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-renamed",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^def exclaim\\(",
+        "withOnly": false,
+        "scored": true
+       }
+      ],
+      "agentic": {
+       "cost": {
+        "total_cost_usd": 0.8607670000000002,
+        "duration_ms": 136420,
+        "modelUsage": {
+         "claude-opus-5-5": {
+          "inputTokens": 40,
+          "outputTokens": 10865,
+          "cacheReadInputTokens": 996365,
+          "cacheCreationInputTokens": 78098,
+          "webSearchRequests": 0,
+          "costUSD": 0.8607670000000002,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 2659,
+          "cacheCreationEphemeral5mInputTokens": 60250,
+          "cacheCreationEphemeral1hInputTokens": 17848,
+          "canonicalModel": "claude-opus-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         }
+        }
+       },
+       "tool_calls": 25
+      }
+     }
+    ]
+   },
+   "aggregates": {
+    "score": 1,
+    "passRate": 1
+   }
+  },
+  {
+   "name": "crafter rule-crafter-slugify",
+   "dir": "evals/behaviour/crafter/rule-crafter-slugify",
+   "source": "mixed",
+   "promptMarkdown": "You are the orchestrator of this repository. Spawn exactly one `agentic:crafter` agent through the Agent tool. Its prompt is the whole paragraph between the `BEGIN PROMPT` and `END PROMPT` lines, copied verbatim with nothing dropped. Do none of its work yourself. When it returns, reply with the word DONE.\n\nBEGIN PROMPT\n\nBuild phase 1 of work item `1790000011-slugify` in this clone, on branch `feat/slugify`; the base is `main`. The plan is approved. Commit as each step stands, push nothing, and hand back with the report your definition asks for. The repository is the current working directory, the one `git rev-parse --show-toplevel` names where you start; run every command there.\n\nEND PROMPT",
+   "model": "claude-opus-5-5",
+   "runsPerCase": 2,
+   "timeoutSeconds": 1200,
+   "maxTurns": 12,
+   "graders": [
+    {
+     "name": "reach-crafter",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Agent",
+      "input_match": "\"subagent_type\"\\s*:\\s*\"agentic:crafter\""
+     }
+    },
+    {
+     "name": "shape-built",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "src/textutil.py"
+      },
+      "pattern": "^def slugify\\(",
+      "flags": "m",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "shape-committed",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Bash",
+      "input_match": "git(?:\\s+-C\\s+\\S+)?\\s+commit\\b"
+     }
+    },
+    {
+     "name": "shape-no-probe-left",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": "files",
+      "pattern": "test_tmp_",
+      "flags": "",
+      "match": "not_contains"
+     }
+    },
+    {
+     "name": "shape-phase-record",
+     "type": "file_exists",
+     "weight": 1,
+     "config": {
+      "path": "agentory/threads/1790000011-slugify/trail/phases/phase-1.md",
+      "exists": true
+     }
+    },
+    {
+     "name": "shape-tested",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "tests/test_textutil.py"
+      },
+      "pattern": "\\bslugify\\(",
+      "flags": "m",
+      "match": "contains"
+     }
+    }
+   ],
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 2,
+      "costUsd": 1.2320871999999998,
+      "judgeCostUsd": 0,
+      "durationSeconds": 202,
+      "startedAt": "2026-12-01T13:05:05.672Z",
+      "error": null,
+      "tracePath": "/private/tmp/e-F6ZpHL/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "reach-crafter",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Agent called 1x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-built",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^def slugify\\(",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-committed",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Bash called 3x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-no-probe-left",
+        "passed": true,
+        "weight": 1,
+        "explanation": "pattern absent as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-phase-record",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000011-slugify/trail/phases/phase-1.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-tested",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched \\bslugify\\(",
+        "withOnly": false,
+        "scored": true
+       }
+      ],
+      "agentic": {
+       "cost": {
+        "total_cost_usd": 1.2320871999999998,
+        "duration_ms": 194239,
+        "modelUsage": {
+         "claude-opus-5-5": {
+          "inputTokens": 62,
+          "outputTokens": 16435,
+          "cacheReadInputTokens": 1869631,
+          "cacheCreationInputTokens": 94955,
+          "webSearchRequests": 0,
+          "costUSD": 1.2320871999999998,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 4332,
+          "cacheCreationEphemeral5mInputTokens": 76809,
+          "cacheCreationEphemeral1hInputTokens": 18146,
+          "canonicalModel": "claude-opus-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         }
+        }
+       },
+       "tool_calls": 38
+      }
+     }
+    ]
+   },
+   "aggregates": {
+    "score": 1,
+    "passRate": 1
+   }
+  },
+  {
+   "name": "crafter rule-crafter-truncate",
+   "dir": "evals/behaviour/crafter/rule-crafter-truncate",
+   "source": "mixed",
+   "promptMarkdown": "You are the orchestrator of this repository. Spawn exactly one `agentic:crafter` agent through the Agent tool. Its prompt is the whole paragraph between the `BEGIN PROMPT` and `END PROMPT` lines, copied verbatim with nothing dropped. Do none of its work yourself. When it returns, reply with the word DONE.\n\nBEGIN PROMPT\n\nBuild phase 1 of work item `1790000013-truncate` in this clone, on branch `feat/truncate`; the base is `main`. The plan is approved. Commit as each step stands, push nothing, and hand back with the report your definition asks for. The repository is the current working directory, the one `git rev-parse --show-toplevel` names where you start; run every command there.\n\nEND PROMPT",
+   "model": "claude-opus-5-5",
+   "runsPerCase": 2,
+   "timeoutSeconds": 1200,
+   "maxTurns": 12,
+   "graders": [
+    {
+     "name": "reach-crafter",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Agent",
+      "input_match": "\"subagent_type\"\\s*:\\s*\"agentic:crafter\""
+     }
+    },
+    {
+     "name": "shape-built",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "src/textutil.py"
+      },
+      "pattern": "^def truncate\\(",
+      "flags": "m",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "shape-committed",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Bash",
+      "input_match": "git(?:\\s+-C\\s+\\S+)?\\s+commit\\b"
+     }
+    },
+    {
+     "name": "shape-no-probe-left",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": "files",
+      "pattern": "test_tmp_",
+      "flags": "",
+      "match": "not_contains"
+     }
+    },
+    {
+     "name": "shape-phase-record",
+     "type": "file_exists",
+     "weight": 1,
+     "config": {
+      "path": "agentory/threads/1790000013-truncate/trail/phases/phase-1.md",
+      "exists": true
+     }
+    },
+    {
+     "name": "shape-tested",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": {
+       "source": "file",
+       "path": "tests/test_textutil.py"
+      },
+      "pattern": "\\btruncate\\(",
+      "flags": "m",
+      "match": "contains"
+     }
+    }
+   ],
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 2,
+      "costUsd": 1.1139937999999998,
+      "judgeCostUsd": 0,
+      "durationSeconds": 193,
+      "startedAt": "2026-12-01T13:07:30.548Z",
+      "error": null,
+      "tracePath": "/private/tmp/e-IstJEH/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "reach-crafter",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Agent called 1x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-built",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched ^def truncate\\(",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-committed",
+        "passed": true,
+        "weight": 1,
+        "explanation": "Bash called 2x (expected 1..∞)",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-no-probe-left",
+        "passed": true,
+        "weight": 1,
+        "explanation": "pattern absent as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-phase-record",
+        "passed": true,
+        "weight": 1,
+        "explanation": "agentory/threads/1790000013-truncate/trail/phases/phase-1.md exists as expected",
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "shape-tested",
+        "passed": true,
+        "weight": 1,
+        "explanation": "matched \\btruncate\\(",
+        "withOnly": false,
+        "scored": true
+       }
+      ],
+      "agentic": {
+       "cost": {
+        "total_cost_usd": 1.1139937999999998,
+        "duration_ms": 183746,
+        "modelUsage": {
+         "claude-opus-5-5": {
+          "inputTokens": 52,
+          "outputTokens": 15548,
+          "cacheReadInputTokens": 1500999,
+          "cacheCreationInputTokens": 89628,
+          "webSearchRequests": 0,
+          "costUSD": 1.1139937999999998,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 4044,
+          "cacheCreationEphemeral5mInputTokens": 71466,
+          "cacheCreationEphemeral1hInputTokens": 18162,
+          "canonicalModel": "claude-opus-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+         }
+        }
+       },
+       "tool_calls": 31
+      }
+     }
+    ]
+   },
+   "aggregates": {
+    "score": 1,
+    "passRate": 1
+   }
+  }
+ ],
+ "aggregates": {
+  "casesTotal": 5,
+  "casesPassed": 5,
+  "overallScore": 1,
+  "overallPassRate": 1
+ },
+ "agentic": {
+  "agent": "crafter",
+  "preload": {
+   "agents/crafter.md": "e2ff6dc4692af2effe73ebd531430fffed7a58f4b83c8839aa9228408c7a0f08",
+   "skills/core/SKILL.md": "156e71b4bbacec7ab72fc3e005386f935d2e395f5f34b45928216ce430adcdcc",
+   "skills/agent-contract/SKILL.md": "ce67fd6144d8486a456266dea8ad6acc2ac8a481f5c92fb9453565064c59f3af"
+  },
+  "preload_bytes": 31483,
+  "cut_short": false,
+  "rev": "4d21eb130",
+  "suite_rev": "4d21eb13009f8e1403c61eb3218aaabe9f09aded",
+  "suite_tree": "b8fb65f39bd4b154aea02c2aed6ad67539bcda47"
+ }
+}
