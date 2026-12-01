@@ -11,7 +11,7 @@ The tree as read at `2d70b948`.
 | `docs/running/what-a-script-gates.md` *The checks* | The row of `agentic range` states what the command names as not printed, so it takes the hunks the bound cut (*Rule changes*) |
 | `skills/verify/SKILL.md` *An absence claim is only as good as the search behind it* | The second *Done when* line of the issue is an absence over the tree, so the phase's *Verified by* cell holds a search that prints no line, run at this commit first (F8) |
 
-Each fact below is one a *Scope* edge, a decision or the phase's order stands on. A probe's files stand under `/private/tmp/claude-501/-Users-michael-Documents-GitHub-AgenticSeal/08769d02-a346-45ef-92aa-39d6c530cebe/scratchpad/1796088912-a-range-reads-the-change/framer/`.
+Each fact below is one a *Scope* edge, a decision or the phase's order stands on. A probe's files stand under the framer's scratch directory, `<scratchpad>/1796088912-a-range-reads-the-change/framer/` (contract rule 17).
 
 | # | Fact | Label, and what gave it |
 |---|---|---|
