@@ -34,6 +34,12 @@ The sentences below stand in their sources at `98eec3a78`, with whitespace colla
 - "Whether a listed resolution is right is the inspector's to judge at its next run, and the proofer's where the orchestrator spawns a round on it." (`frame/plan.md` *Operational impact*)
 ```
 
+```iadd
+verdict: fixed 7db2fec2b
+location: `agentory/threads/1796161678-a-merge-after-the-inspection-lapses-it/pr.md`
+answer: The orchestrator's `7db2fec2b` added the three quote lines the finding proposed to `pr.md`, and the fix pass made no change for it. Read against the sources at HEAD `7db2fec2b`, whitespace collapsed, each quote stands in `frame/design.md` or `frame/plan.md`, executed by a Python read of both. The evidence command, `grep -n -F -e "Its record as that catch is empty" -e "inspector's to judge" -e "keeps the command" pr.md changelog.md` in the work item's directory, run again at `7db2fec2b`, prints three places and exits 0, where it printed nothing at `98eec3a78`. `pr.md:12` is the quote naming the inspector, and the proofer where a round is spawned, as the party that judges a listed resolution (`frame/plan.md` *Operational impact*). `pr.md:16` is the quote of the `## Removes` sentence that its record as the catch is empty. `pr.md:17` is the quote that the orchestrator keeps the command, which says the reading's cost stays. Each stands because it is the quote the finding asked for, and the command prints nothing from `changelog.md`, which the finding said states neither. The command is a search for three sentences, not a list of the places stating a fact, so it makes no class of its own and the fix owes no further list.
+```
+
 ## Confirmations
 
 ```iadd
