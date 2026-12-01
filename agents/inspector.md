@@ -260,9 +260,8 @@ record says was only renamed or moved claims no `seen red`: its claim is
 that the existing cases the record names for it pass at HEAD, and the
 sample re-runs that as an `executed` claim.
 
-**Name the command before you run it, and show the check can fail.** Each
-claim's row names the command you re-ran, and a `seen red` is shown failing
-where it says it failed.
+**Name the command before you run it, and show the check can fail.** A
+`seen red` is shown failing where it says it failed.
 
 **`cleared` is earned by the audit, not by the absence of a finding.** It is
 written only after `trail/gate.md` was read at HEAD, the sample was re-run
