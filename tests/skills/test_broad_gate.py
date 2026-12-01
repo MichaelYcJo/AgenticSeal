@@ -2164,6 +2164,51 @@ class Test_gate:
         assert "  tests/test_n.py  new\n" in out
         assert (keep / "suite-at-base.txt").is_file()
 
+    def test_refuses_a_second_run_that_exits_0_and_cannot_show_the_file_passing(
+        self, repo, tmp_path, monkeypatch, capsys
+    ):
+        """S5 of #1716. The row's first part exits 0 once the counter file
+        stands, so the second run here, and the base's, run no pytest and
+        exit 0 with no record. The second run cannot show the file the first
+        run failed passing, so the suite does not pass on it: the file goes
+        to the base, which reads it `new?`, and the gate fails."""
+        suite_alone(monkeypatch)
+        counter = tmp_path / "count"
+        fails_on_runs(repo, counter, once=(1,))
+        probe = (
+            f"{sys.executable} -c "
+            f'"import os, sys; sys.exit(0 if os.path.exists({str(counter)!r}) else 1)"'
+        )
+        write(repo, "agentory/config.json", config_of(f"{probe} || {SUITE_ROW}"))
+        keep = tmp_path / "out"
+        assert gate.gate(namespace(repo, keep, record=str(repo / ITEM))) == 1
+        out = capsys.readouterr().out
+        assert f"  tests/test_once.py  {gate.NO_RECORD}\n" in out, out
+        assert gate.ONE_OF_TWO + "\n" not in out
+        assert not (repo / ITEM / "trail" / "gate.md").exists()
+
+    def test_names_the_files_of_one_run_of_two_where_another_arm_fails(
+        self, repo, tmp_path, monkeypatch, capsys
+    ):
+        """H1 of #1716: where the suite passed on its second run here and
+        the chain arm failed, the failure form names no failing suite and
+        names the file under `ONCE_HEADING` all the same."""
+        real = gate.run
+
+        def run(name, command, root, keep, shell=False, env=None):
+            if name in (gate.CHAIN_NAME, gate.MODE_NAME):
+                code = 1 if name == gate.CHAIN_NAME else 0
+                return gate.Check(name, code, "x\n", os.path.join(keep, f"{name}.txt"))
+            return real(name, command, root, keep, shell=shell, env=env)
+
+        monkeypatch.setattr(gate, "run", run)
+        fails_on_runs(repo, tmp_path / "count", once=(1,))
+        assert gate.gate(namespace(repo, tmp_path / "out")) == 1
+        out = capsys.readouterr().out
+        assert re.search(r"^  chain +exit 1$", out, re.M), out
+        assert not re.search(r"^  suite ", out, re.M), out
+        assert f"{gate.ONCE_HEADING}\n  tests/test_once.py  {gate.ONE_OF_TWO}\n" in out
+
     def test_refuses_a_suite_a_test_stopped_at_exit_0(
         self, repo, tmp_path, monkeypatch, capsys
     ):
