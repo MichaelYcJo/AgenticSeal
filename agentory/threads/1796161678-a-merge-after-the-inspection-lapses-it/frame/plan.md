@@ -55,4 +55,4 @@ The inspection arm, `agentic pr-body`, `agentic pr-merge` and the hook start `gi
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-02 | What did the reading of the frame against the issue propose? 0 proposals; agree 0, agree with a change 0, reject 0. | The reading read the frame at `927a979e7` against the issue's *Asked*, its *Rewritten in place, not added to* and its *Done when*. The policy-root sentences the third *Done when* item reaches go to the settle by `## Rule changes`, a section that outranks the ticket, and `frame/questions.md` Q1 holds the owner's choice with that default. | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
