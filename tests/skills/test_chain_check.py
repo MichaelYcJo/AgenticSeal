@@ -5483,9 +5483,32 @@ class Test_main:
         joined = gate_joined(seen)
         assert code == 2, joined
         assert seen.err.splitlines()[-len(grown) :] == grown, joined
+        assert not any(ln in seen.out.splitlines() for ln in grown), joined
         assert reason in quoting.Check("chain", code, joined, None).first_lines(), (
             joined
         )
+
+    def test_names_each_grown_file_on_stderr_where_an_arm_raises(
+        self, branch, ready, monkeypatch, capsys
+    ):
+        """Round 2's finding 1 of #1727, the one way out after the
+        file-length arm that is not a return: an exception the check does
+        not catch leaves `main`, and the notices of the files the change
+        grew past the guide are on stderr, where the traceback that follows
+        them says why the check stopped. Seen red against the check as
+        round 1's fix pass left it, which printed them on stdout."""
+        root, _code = branch
+        grown = grown_past_the_guide(root)
+        commit(root, "the branch grows files past the guide")
+
+        def crash(*_args, **_kwargs):
+            raise RuntimeError("an arm raised, in this case")
+
+        monkeypatch.setattr(chain, "originals_of", crash)
+        with pytest.raises(RuntimeError):
+            chain.main(["--baseline", "main", "--root", str(root)])
+        seen = capsys.readouterr()
+        assert seen.err.splitlines()[-len(grown) :] == grown, gate_joined(seen)
 
     def test_accepts_a_key_that_names_no_path_with_one_notice_and_exit_0(
         self, undeclared, capsys
