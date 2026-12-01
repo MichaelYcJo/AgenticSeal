@@ -90,7 +90,12 @@ obtains the fix pass.
   item is cleared* states for the last two. A sentence of `gaps.md`, of
   `changelog.md` or of a keep file goes to the fix pass.
 - A finding of any other kind, and a finding whose block holds no `kind:`
-  line, goes to the fix pass, as this section states.
+  line, as a record written before the field holds, goes where its
+  `location:` sends it. One located in a record the bullet above names
+  goes as that bullet sends it. One located elsewhere in a frame file
+  goes to the framer's fold, as `skills/implement/orchestration.md`
+  *Orchestrator: the order inside a ticket* sends a round finding located
+  in a frame file. Any other goes to the fix pass, as this section states.
 
 **The crafter's fix pass appends one close block to each open finding of
 `trail/rounds/round-N.md`, and it edits nothing else in the record**
