@@ -134,5 +134,6 @@ in place of a fourth fix.
 **The broad gate is not yours, and its label is.** The run and the suite's
 label are rule 2's. When a broad gate failure is handed to you, act on
 the word beside each failing file: repair a `new` file, name a
-`failing on base too` file as a follow-up and do not chase it, and run a
-`new?` file at the base yourself before treating it as either.
+`failing on base too` file as a follow-up and do not chase it, do not chase
+a `failing in one run of two` file either, and run a `new?` file at the
+base yourself before treating it as `new` or as `failing on base too`.

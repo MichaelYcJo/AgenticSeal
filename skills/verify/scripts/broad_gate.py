@@ -47,18 +47,23 @@ report can quote a failing check's first lines and name where the rest is.
 A check that fails does not stop the ones after it: the failure form names
 every check that failed, which is what a reader acts on.
 
-**On a failing test the comparison against the base is reactive and
-mechanical** (`skills/verify/orchestration.md` *The broad gate*). The command runs with
-a pytest recorder of the gate's own loaded (`recording_env`), which writes
-down, inside each pytest process the command starts, every test it ran and its
-outcome. Only when the repository's command fails AND that record holds
-failing test files does the gate add a scratch worktree at `<base>`, run the
-command there once, unchanged, with the recorder loaded again, remove the
-worktree, and label each file `new`, `failing on base too`, or
-`new?` with the reason no run measured it, from the base's own record.
-No line pytest printed decides a word, and no file is appended to
-any run. It decides nothing about any of the words: they go in the report
-and the reader acts.
+**On a failing test the second run and the comparison against the base are
+reactive and mechanical** (`skills/verify/orchestration.md` *The broad
+gate*). The command runs with a pytest recorder of the gate's own loaded
+(`recording_env`), which writes down, inside each pytest process the command
+starts, every test it ran and its outcome. Only when the repository's command
+fails AND that record holds failing test files does the gate run the command
+a second time at `HEAD`, unchanged, in the repository root, with the recorder
+loaded under a key of its own, kept as `suite-again.txt`. A file either run
+failed that the other's record holds passing, with nothing left out, reads
+`failing in one run of two` (`words_of_two_runs`). Only for the files both
+runs failed, or that the other run cannot show passing, does the gate then
+add a scratch worktree at `<base>`, run the command there once, unchanged,
+with the recorder loaded again, remove the worktree, and label each file
+`new`, `failing on base too`, or `new?` with the reason no run measured it,
+from the base's own record. No line pytest printed decides a word, and no
+file is appended to any run. It decides nothing about any of the words: they
+go in the report and the reader acts.
 
 **It judges nothing and draws nothing.** The verdict word `cleared`
 is the inspector's, in `inspection.md`, and the stamp is drawn from that
@@ -77,7 +82,11 @@ counts a pytest session that did not pass, whatever the command's exit: a
 stop that chooses the exit code, as `pytest.exit()` and
 `os._exit()` do, can give 0 over tests that never ran, and an act after
 pytest's run loop, a later hook or a part of the command after pytest, can give
-0 over a test that failed. A run
+0 over a test that failed. The suite passes all the same where the command's
+second run at `HEAD` passes by its exit and its record, and holds passing
+every file the first run failed: then the passing form's suite counts are
+the second run's, and both forms name each such file under `ONCE_HEADING`,
+one row each with `failing in one run of two` (`once_rows`). A run
 that fails prints `BROAD GATE FAILED` with the same names and the failing
 checks with their first lines (`failed_form`). No run writes a values file
 or a drawing.
@@ -98,9 +107,12 @@ commit>`, and after it, where the run read a file grown past the guide,
 `grew: past <guide>: ` with each such file's path and count (`grew_value`),
 below the blocks of earlier runs, assembled and read by
 `lib/fields.py`, and appends nothing where the last block names the
-same commit against the same base (`write_gate_file`). It is the
-run's one record; `chain_check.py` reads its last block at the pull
-request.
+same commit against the same base (`write_gate_file`). Where the run passed
+on the command's second run at `HEAD`, one line follows the block for each
+file the first run failed, its path in backticks and the word `failing in
+one run of two` (`once_line`), outside every block, so no script reads it as
+a field. It is the run's one record; `chain_check.py` reads its last block at
+the pull request.
 
 **`--preflight` runs arms 2 and 3 alone, and writes nothing.** It is the
 orchestrator's step before it spawns the inspector: the same base resolved the
@@ -207,6 +219,9 @@ SUITE, CHAIN_NAME, MODE_NAME = ("suite", "chain", "mode")
 QUOTED = 8
 
 NEW, ON_BASE = "new", "failing on base too"
+# The word of a file one of the command's two runs at `HEAD` failed and the
+# other's record holds passing with nothing left out (`words_of_two_runs`).
+ONE_OF_TWO = "failing in one run of two"
 
 # How a panel value is cut, continued and marked — `PANEL_VALUE_WIDTH`,
 # `ELISION`, `fit`, `wrapped` and the owner's `SEP`, `ARROW` and `TICK` —
@@ -946,9 +961,10 @@ def run(name, command, root, keep, shell=False, env=None):
     `keep/<name>.txt`, and return it with the exit code read directly.
 
     A shell string is handed over as the key wrote it, on every platform:
-    `gate`'s `SUITE` and `compare_at_base`'s `suite-at-base` both arrive
-    here, and `gate` has refused, before either runs, a value the gate would
-    not run as the command it reads as (`not_as_written`).
+    `gate`'s `SUITE` and `AGAIN_RUN` and `compare_at_base`'s `suite-at-base`
+    each arrive here, and `gate` has refused, before any of them runs, a
+    value the gate would not run as the command it reads as
+    (`not_as_written`).
     """
     r = subprocess.run(
         command,
@@ -992,6 +1008,9 @@ RECORD_DIR_VARIABLE = "AGENTIC_RECORD_DIR"
 RECORDS = "records"
 # The kept name of the command's one run at the base.
 BASE_RUN = "suite-at-base"
+# The kept name of the command's second run at `HEAD`, taken where the
+# record of its first run there holds a failing file.
+AGAIN_RUN = "suite-again"
 
 
 def record_key(kind):
@@ -1404,12 +1423,40 @@ def base_word(record, code, path):
     return NOT_REACHED.format(code=code)
 
 
+def words_of_two_runs(first, first_code, second, second_code):
+    """{file: `ONE_OF_TWO` | None} over every file either run at `HEAD`
+    failed, the first run's in its record's order and then the second's,
+    read off the two runs' `RunRecord`s and exits.
+
+    A file one run fails reads `ONE_OF_TWO` where the other run's record
+    holds it passing with nothing left out, which is the table `base_word`
+    reads `new` by: a session of that run collected the file and nothing of
+    it failed, or no session collected it and the run exited 0; and no
+    session of it stopped part-way, left a report out of every list at a
+    non-zero exit, or wrote a line that did not parse. A file both runs
+    fail, or that the other run cannot show passing, is None: the base
+    reads it (`compare_at_base`)."""
+    words = {}
+    for path in [*first.failing, *second.failing]:
+        if path in words:
+            continue
+        if path in first.failing and path in second.failing:
+            words[path] = None
+            continue
+        other, code = (
+            (second, second_code) if path in first.failing else (first, first_code)
+        )
+        words[path] = ONE_OF_TWO if base_word(other, code, path) == NEW else None
+    return words
+
+
 def compare_at_base(root, base, command, files, keep):
     """{file: `new` | `failing on base too` | `new? …`}, read off a record
     the base's own pytest wrote — never inferred.
 
-    `files` are the failing files of the command's run at `HEAD`, as
-    `read_record` names them against `root`. A scratch worktree is added at
+    `files` are the failing files of the command's runs at `HEAD` that
+    `words_of_two_runs` sends to the base, as `read_record` names them
+    against `root`. A scratch worktree is added at
     `base`, the command runs there **once, unchanged** — nothing appended, no
     prefix cut — handed `recording_env` with a key of its own, its output
     kept as `suite-at-base.txt` and its record under `records/`, and the
@@ -1453,8 +1500,9 @@ def compare_at_base(root, base, command, files, keep):
     against this gate's key or its file.
 
     The `run` call stays in this function's own body, one call for the one
-    run: the shell sites are `gate` and this function, and a case holds
-    that.
+    run: the shell sites are `gate`, which runs the command once at `HEAD`
+    and a second time where the first run's record holds a failing file,
+    and this function.
     """
     scratch = tempfile.mkdtemp(prefix="agentic-gate-base-")
     added = git(root, "worktree", "add", "--detach", scratch, base)
@@ -1524,11 +1572,24 @@ def suite_counts(record):
     return ", ".join(said)
 
 
-def write_gate_file(item, tree, base, grew=None):
+def once_line(path):
+    """The line `trail/gate.md` holds below a run block for PATH, a file the
+    run's first run at `HEAD` failed and its second passed: the path in
+    backticks, or, where it holds a backtick or a line break
+    (`_left_out`), as JSON writes a string, so the line stays one line;
+    then `ONE_OF_TWO`."""
+    said = json.dumps(path, ensure_ascii=False) if _left_out(path) else f"`{path}`"
+    return f"{said} {ONE_OF_TWO}"
+
+
+def write_gate_file(item, tree, base, grew=None, once=()):
     """Append to `<item>/trail/gate.md` one run block, `run: <tree> against
     <base>`, with `grew: <GREW>` after it where GREW, `grew_value`'s, names
     a file, below the text already there, a work item's heading opening a
-    file that was not, and return its path. Nothing is appended where the
+    file that was not, and return its path. Directly below the block, one
+    `once_line` for each path of ONCE, the files the run's first run at
+    `HEAD` failed where its second passed; the lines stand outside every
+    block, so no reader takes them for a field. Nothing is appended where the
     last block the file holds names the same run, so one run holds one
     `grew:` line. Raises `Refused`, and
     writes nothing, where the file cannot be read or written, the run is not
@@ -1555,7 +1616,8 @@ def write_gate_file(item, tree, base, grew=None):
         raise Refused(f"agentic gate: {path} was not written: {exc}") from exc
     runs = fields.read(held, fields.GATE).blocks
     same = bool(runs) and runs[-1].fields[fields.RUN].value == value
-    text = held if same else held.rstrip("\n") + "\n\n" + block
+    lines = "".join(once_line(path) + "\n" for path in once)
+    text = held if same else held.rstrip("\n") + "\n\n" + block + lines
     # The file as it will stand is read back, the held file itself where its
     # last block already names this run: below a fence nobody closed the
     # block's closer closes that fence and no run reads, and a line the reader
@@ -1791,11 +1853,15 @@ def panel(
     return [None if row is None else (row[0], fit(row[1])) for row in rows]
 
 
-def failure_lines(check, verdicts=None, record=None):
+def failure_lines(check, verdicts=None, record=None, again=None):
     """What the failure form quotes for one check: its first lines, the
-    FAILED lines with their base verdict where there are any, the exit code,
+    failing files with their word where there are any, the exit code,
     and the file holding the rest. `record` is the `RunRecord` of the
-    command's run at `HEAD`, for the suite; None for every other check.
+    command's first run at `HEAD`, for the suite; None for every other
+    check. `again` is the `(Check, RunRecord)` of the command's second run
+    at `HEAD` where the gate took one, and the form ends with `AGAIN_LINE`:
+    that run's exit, its counts where `suite_counts` gives them, and the
+    file holding its output.
 
     **Where the record at `HEAD` left tests or collections out, it says how
     many.** `record.unplaced` is the count of
@@ -1863,19 +1929,51 @@ def failure_lines(check, verdicts=None, record=None):
         elif record is None or not record.sessions:
             lines.append(NO_RECORD_HERE)
     lines.append(f"full output: {check.path}")
+    if again is not None:
+        ran, ran_record = again
+        counts = suite_counts(ran_record)
+        lines.append(
+            AGAIN_LINE.format(
+                code=ran.code, counts=f", {counts}" if counts else "", path=ran.path
+            )
+        )
     return lines
 
 
-# The heading over a failing suite's files: compared at the base, named by
-# `FAILED` lines alone where no pytest at `HEAD` left a record, or not
-# compared because the base could not be checked out.
-COMPARED_AT_BASE = "failing test files, compared at the base:"
+# The heading over a failing suite's files: run a second time at `HEAD` and
+# compared at the base, named by `FAILED` lines alone where no pytest at
+# `HEAD` left a record, or not compared because the base could not be
+# checked out.
+COMPARED_AT_BASE = (
+    "failing test files, run a second time here, then compared at the base "
+    f"unless they read `{ONE_OF_TWO}`:"
+)
 NAMED_BY_FAILED_LINES = (
     "failing test files, named by FAILED lines; the base was not run:"
 )
 BASE_NOT_CHECKED_OUT = (
     "failing test files, not compared: the base could not be checked out:"
 )
+# The last line of a failing suite where the gate ran the command a second
+# time at `HEAD`, formatted with that run's exit, `, <counts>` or nothing,
+# and the file its output is kept in.
+AGAIN_LINE = "the command's second run here: exit {code}{counts}; full output: {path}"
+# The heading over the files a run that passed on its second run at `HEAD`
+# names, one row each in the failure form's row shape, in the passing form
+# and in the failure form where another arm failed.
+ONCE_HEADING = (
+    "failing test files of the command's first run here, which its second run "
+    "here passed:"
+)
+
+
+def once_rows(files):
+    """The heading and one row per file of FILES, `  <path>  ONE_OF_TWO`,
+    after a blank line; nothing where FILES is empty."""
+    if not files:
+        return []
+    return ["", ONCE_HEADING, *(f"  {path}  {ONE_OF_TWO}" for path in files)]
+
 
 # The line under the listing where the record at `HEAD` counted tests or
 # collections it wrote as no line, formatted with the count.
@@ -2047,11 +2145,11 @@ def gate(args, ascii_marks=False):
     if command is None:
         raise Refused(missing_row(home))
     # The one place the value is looked at before a shell is handed it, and
-    # the only one there needs to be: the other surface that runs the command
-    # (`compare_at_base`, which runs it once, unchanged, at the base) is
-    # reached only after the run below, so this refusal closes it by
-    # reachability rather than by a second guard in a second place. It runs
-    # the very command this refusal passed.
+    # the only one there needs to be: the other runs of the command (its
+    # second run at `HEAD`, and `compare_at_base`, which runs it once,
+    # unchanged, at the base) are reached only after the run below, so this
+    # refusal closes them by reachability rather than by a second guard in a
+    # second place. Each runs the very command this refusal passed.
     unrunnable = not_as_written(home, command, root)
     if unrunnable:
         raise Refused(unrunnable)
@@ -2116,11 +2214,42 @@ def gate(args, ascii_marks=False):
     # panel its counts.
     head_key = record_key("head")
     head = None
+    # The command's second run at `HEAD`, its record and the words of the
+    # files either run failed, where the first run's record holds a failing
+    # file; and whether the suite passed on that run.
+    again, words, passed_again = None, {}, False
     if not args.preflight:
         checks[SUITE] = run(
             SUITE, command, root, keep, shell=True, env=recording_env(keep, head_key)
         )
         head = read_record(records_dir(keep), head_key, root)
+        # A file the first run failed is run again here before anything is
+        # compared with the base: the whole command, unchanged, under a key
+        # of its own, so the second run meets the order, the shared state
+        # and the load of a run of the command as the first did. A file
+        # either run failed that the other holds passing reads
+        # `ONE_OF_TWO` and goes no further. The suite passes where the
+        # second run passes by its exit and its record and holds passing
+        # every file the first run failed: the gate cannot tell which part
+        # of the command gave an exit, so only a whole run that passed
+        # shows that nothing else failed.
+        if head.failing and (checks[SUITE].failed or head.unpassed):
+            again_key = record_key("head")
+            ran = run(
+                AGAIN_RUN,
+                command,
+                root,
+                keep,
+                shell=True,
+                env=recording_env(keep, again_key),
+            )
+            again = (ran, read_record(records_dir(keep), again_key, root))
+            words = words_of_two_runs(head, checks[SUITE].code, again[1], ran.code)
+            passed_again = (
+                not ran.failed
+                and not again[1].unpassed
+                and all(words[path] == ONE_OF_TWO for path in head.failing)
+            )
     # `--inspecting`: this run writes `trail/gate.md` after it passes, so
     # the check prints that one arm and does not fail on it. Under the flag
     # the check judges as at a ready pull request and reads no pull
@@ -2155,26 +2284,46 @@ def gate(args, ascii_marks=False):
         # record, so their exit is all there is to read.
         if not check.failed and not (name == SUITE and head.unpassed):
             continue
+        if name == SUITE and passed_again:
+            continue
         verdicts, record = None, None
         if name == SUITE:
-            # The failing files come from the record the command's pytest wrote
-            # here. Where no pytest left a record there is nothing to
-            # compare, so the `FAILED` lines only name the files, and the base
-            # is not run. A session that stopped part-way here is
-            # counted under the list, and so is a line of the
-            # record that did not parse. A suite failed at exit 0 for
-            # a stopped session holds a failing file only where a test failed
-            # before the stop, and only then is the base run. One failed at
-            # exit 0 for a red session holds the file that failed, and the
-            # base is run for it as for any failing suite.
+            # The failing files come from the records the command's pytest
+            # wrote here. Where no pytest left a record there is nothing to
+            # compare, so the `FAILED` lines only name the files, and neither
+            # the command's second run here nor the base is run. A session
+            # that stopped part-way here is counted under the list, and so is
+            # a line of the record that did not parse. A suite failed at exit
+            # 0 for a stopped session holds a failing file only where a test
+            # failed before the stop, and only then is the command run again.
+            # One failed at exit 0 for a red session holds the file that
+            # failed, and is run again as any failing suite is. The base is
+            # run for the files the two runs send there, and only for them.
             record = head
             if head.sessions:
-                files = list(head.failing)
-                if files:
-                    verdicts = compare_at_base(root, base.commit, command, files, keep)
+                if again is not None:
+                    sent = [path for path, word in words.items() if word is None]
+                    at_base = (
+                        compare_at_base(root, base.commit, command, sent, keep)
+                        if sent
+                        else {}
+                    )
+                    verdicts = {
+                        path: at_base[path] if word is None else word
+                        for path, word in words.items()
+                    }
             else:
                 verdicts = {f: NO_RECORD_AT_HEAD for f in failing_files(check.text)}
-        failures.append((name, failure_lines(check, verdicts, record)))
+        failures.append(
+            (
+                name,
+                failure_lines(
+                    check, verdicts, record, again if name == SUITE else None
+                ),
+            )
+        )
+    # The files a suite that passed on its second run names in either form.
+    once = list(head.failing) if passed_again else []
     sys.stderr.write(f"agentic gate: outputs kept under {keep}\n")
     if failures:
         form = failed_form(tree, base.commit, failures, branch, base.ref)
@@ -2183,6 +2332,7 @@ def gate(args, ascii_marks=False):
             # preflight. The form is kept in one place, and only its head is
             # the preflight's.
             form[0] = preflight_line(PREFLIGHT_FAILED, tree, base.commit)
+        form += once_rows(once)
         form += ["", *grew] if grew else []
         sys.stdout.write("\n".join(form) + "\n")
         return 1
@@ -2194,7 +2344,11 @@ def gate(args, ascii_marks=False):
 
     written = None
     if item is not None:
-        written = write_gate_file(item, tree, base.commit, grew_value(reading))
+        written = write_gate_file(
+            item, tree, base.commit, grew_value(reading), once=once
+        )
+    # The suite's counts are the run that passed: the second, where the
+    # first failed.
     rows = panel(
         tree,
         base,
@@ -2202,7 +2356,7 @@ def gate(args, ascii_marks=False):
         item,
         gate_copy(root, installed=getattr(args, "invoked_as", None)),
         branch=branch,
-        run=head,
+        run=again[1] if passed_again else head,
     )
     # One form on every stream: the head, the panel's rows as text,
     # and — the file being in the working tree while CI reads HEAD —
@@ -2212,6 +2366,7 @@ def gate(args, ascii_marks=False):
     names = stamp_module().cleared_names(tree, base.commit, branch, base.ref)
     lines = [GATE_PASSED.format(names=names)]
     lines += report_lines(rows, ascii_marks=args.shape or ascii_marks)
+    lines += once_rows(once)
     lines += ["", *grew] if grew else []
     uncommitted = uncommitted_line(root, written)
     if uncommitted:

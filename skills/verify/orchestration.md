@@ -60,10 +60,14 @@ this work is a wrong finding; passing over them is a silent pass. Both are
 avoided the same way: read the run against the base commit.
 
 **That comparison is reactive.** A baseline answers whose failure this is, so
-it is taken only once an unexplained failure appears. The gate takes it
-itself: it runs its whole command once more at the base and reads each failing
-file against that run, as `templates/setup/config.md` *The criterion for
-choosing a value*, rule 3, states. A file run at the base by hand runs in a
+it is taken only once an unexplained failure appears. The base's run does not
+meet the load `HEAD`'s run met, so the gate first runs its whole command a
+second time at `HEAD`. A file one of the two runs failed and the other holds
+passing reads `failing in one run of two`, and the suite passes where the
+second run passes. The gate then runs its whole command once more at the
+base for the other failing files alone, and reads each of them against that
+run. `templates/setup/config.md` *The criterion for choosing a value*, rule
+3, states each run and each word. A file run at the base by hand runs in a
 `git worktree add` of the base commit, never under `git stash`: every
 worktree and session of the clone shares the one stash stack, so a pop can
 take another session's entry.
@@ -71,11 +75,22 @@ take another session's entry.
 - **`failing on base too`** (`skills/verify/scripts/broad_gate.py#ON_BASE`):
   not this work's finding. Name it, record it as a follow-up, and it does
   not block.
-- **`new`** (`skills/verify/scripts/broad_gate.py#NEW`): this work broke it.
-  Back to the implement and review loop.
+- **`new`** (`skills/verify/scripts/broad_gate.py#NEW`): both runs at `HEAD`
+  failed it and the base did not, so this work broke it, the failures that
+  show only under the whole run's order or load among them. Back to the
+  implement and review loop.
   `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
   preflight to the open pull request* says what follows the repair's round
   and when the broad gate runs again.
+- **`failing in one run of two`**
+  (`skills/verify/scripts/broad_gate.py#ONE_OF_TWO`): one of the two runs
+  at `HEAD` failed the file and the other's record holds it passing, so no
+  run the gate took pins the failure on the tree, and it goes to no base.
+  It is no return to the implement and review loop. On a run that passed,
+  the gate names each such file in its report and below the run block of
+  `trail/gate.md`, and the orchestrator names the files in its report to
+  the person. On a run that failed, *Three returns and stop* below says what
+  follows.
 - **`new?`** (`skills/verify/scripts/broad_gate.py#NOT_MEASURED`), with a
   reason, means nothing at the base measured it: no pytest
   the `Broad gate` command ran left a record, because the command started
@@ -112,11 +127,21 @@ take another session's entry.
 Without the comparison, every failure that was already there is triage the
 author cannot act on and is not allowed to fix.
 
-**Three returns and stop.** This counts trips through the gate, not the
-review chain's rounds. A fourth trip is not another bug; it means the narrow
-scope is missing a class of breakage, which is an architecture question for
-the user, the same reading as the three-fix rule of `skills/implement/SKILL.md`
-*2. Implement test-first, and let each rule name its test*.
+**Three returns and stop.** This counts the returns a failed gate run sends
+to the implement and review loop, not the review chain's rounds, and a
+`new` file is a return and a trip. A failed run whose files read only
+`failing in one run of two` or `failing on base too` shows no breakage the
+narrow scope missed, so it sends nothing back and counts no trip: the
+orchestrator runs the gate again with nothing else running. Where that run
+fails the same way, the suite does not hold on this machine under the
+repository's own command, which is the person's under rule 1 of
+`templates/setup/config.md` *The criterion for choosing a value*, and the
+orchestrator names the files in its report to the person rather than run
+the gate a third time. A fourth trip is not another bug; it means the
+narrow scope is missing a class of breakage, which is an architecture
+question for the user, the same reading as the three-fix rule of
+`skills/implement/SKILL.md` *2. Implement test-first, and let each rule
+name its test*.
 
 **Nothing edits between the broad run and the PR.** The tree that passed is
 the tree that ships. One more small fix after the run means the run is stale,

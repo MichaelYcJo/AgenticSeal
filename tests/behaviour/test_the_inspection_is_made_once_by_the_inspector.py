@@ -270,9 +270,12 @@ def test_the_measurement_its_cost_and_its_limits_are_told_where_the_row_is_writt
         "`failing on base too`",
         "`new?`",
         "`new`",
-        # The files the gate writes the two runs into, which a reader opens.
+        # The word for a file one of the two runs here failed (#1716).
+        "`failing in one run of two`",
+        # The files the gate writes its runs into, which a reader opens.
         "`suite-at-base.txt`",
         "`suite.txt`",
+        "`suite-again.txt`",
         # The pytest line the gate reads a file from where no record was
         # left.
         "`FAILED`",
@@ -293,6 +296,30 @@ def test_the_measurement_its_cost_and_its_limits_are_told_where_the_row_is_writt
         "`bin/test -q \\| tee out.txt`",
     ):
         assert spelling in text, f"the allowed list does not carry: {spelling}"
+
+
+def test_a_failure_that_sends_nothing_back_counts_no_trip():
+    """S12 of #1716. The orchestrator's half of the broad gate gives the
+    word for a file one of the two runs at `HEAD` failed its own bullet,
+    with the constant the gate prints it from, and *Three returns and stop*
+    names the words that send nothing back beside the one that is a trip.
+    What the paragraph says of them is the proofer's to read."""
+    text = " ".join(
+        read_document(os.path.join("skills", "verify", "orchestration.md")).split()
+    )
+    # The bullet's bold lead and its coordinate, which the orchestrator reads
+    # beside the other words.
+    assert (
+        "**`failing in one run of two`** "
+        "(`skills/verify/scripts/broad_gate.py#ONE_OF_TWO`)"
+    ) in text
+    start = text.index("**Three returns and stop.**")
+    stop = text.index("**Nothing edits between the broad run and the PR.**")
+    paragraph = text[start:stop]
+    # The words the paragraph counts and does not count, as the gate prints
+    # them.
+    for word in ("`new`", "`failing in one run of two`", "`failing on base too`"):
+        assert word in paragraph, f"*Three returns and stop* does not name {word}"
 
 
 # =============================================================================
@@ -357,6 +384,12 @@ def test_the_crafters_gate_rule_names_the_failure_words_and_rule_2():
     assert "`failing on base too`" in rule and "`new?`" in rule, (
         "the crafter's gate rule stopped saying what the crafter does at the "
         "word beside a failing file, which is the half that is the crafter's own"
+    )
+    # S13 of #1716: the word for a file one of the gate's two runs at `HEAD`
+    # failed, which the crafter does not chase.
+    assert "`failing in one run of two`" in rule, (
+        "the crafter's gate rule does not say what the crafter does at "
+        "`failing in one run of two`"
     )
     # The contract rule number 2, which the crafter resolves for who runs
     # the broad gate.
