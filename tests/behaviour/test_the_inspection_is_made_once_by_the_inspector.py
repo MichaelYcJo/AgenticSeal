@@ -322,6 +322,32 @@ def test_a_failure_that_sends_nothing_back_counts_no_trip():
         assert word in paragraph, f"*Three returns and stop* does not name {word}"
 
 
+def test_an_inspectors_withheld_over_a_file_of_one_run_of_two_is_a_trip():
+    """*Scope* item 6 of #1716. A file the gate read `failing in one run of
+    two` on a run that passed reaches the inspector, and where the diff
+    reaches what the file tests the inspector withholds over it. *Three
+    returns and stop* counts that verdict as a return and a trip, as it
+    counts a `new` file, and names the definition the verdict comes from.
+    Which words it uses to say so are the proofer's to read."""
+    text = " ".join(
+        read_document(os.path.join("skills", "verify", "orchestration.md")).split()
+    )
+    start = text.index("**Three returns and stop.**")
+    stop = text.index("**Nothing edits between the broad run and the PR.**")
+    paragraph = text[start:stop]
+    # The path of the definition whose order of work writes the verdict, and
+    # the verdict word the orchestrator reads in its `inspection.md`.
+    assert "`agents/inspector.md`" in paragraph, (
+        "*Three returns and stop* does not name the inspector's definition, so "
+        "the orchestrator meets no trip for the inspector's verdict over a file "
+        "of one run of two"
+    )
+    assert "`withheld`" in paragraph, (
+        "*Three returns and stop* does not count the inspector's `withheld` "
+        "over a file of one run of two"
+    )
+
+
 # =============================================================================
 # Part 3 — the owner, and the fourth definition
 # =============================================================================
@@ -455,6 +481,31 @@ def test_the_inspector_names_the_one_write_its_definition_is_allowed():
     assert "`inspection.md`" in text, (
         "the permission does not say WHICH files, and a permission without a "
         "boundary is a general one"
+    )
+
+
+def test_the_inspector_reads_each_file_of_one_run_of_two_against_the_diff():
+    """*Scope* item 5 and S11 of #1716. Below the newest run block of
+    `trail/gate.md` the gate writes one line for each file the run's first
+    run at `HEAD` failed and its second passed. The inspector's order of
+    work reads each against the diff and withholds where the diff reaches
+    the file or what its tests exercise. Whether it reads the diff rightly
+    is the eval's and the run on the real path's; how the step words it is
+    the proofer's to read."""
+    text = inspector_text()
+    start = text.index("## Order of work")
+    stop = text.index("## Never")
+    order = " ".join(text[start:stop].split())
+    # The word the gate writes on each line, which the inspector looks for.
+    assert "`failing in one run of two`" in order, (
+        "the inspector's order of work does not read the files the gate read "
+        "`failing in one run of two`"
+    )
+    # The function that writes the line, which gives the inspector its shape:
+    # the path in backticks, or as JSON writes a string.
+    assert "`skills/verify/scripts/broad_gate.py#once_line`" in order, (
+        "the inspector's order of work does not say where the line it reads "
+        "is written, so a path written as a JSON string reads as no line"
     )
 
 
