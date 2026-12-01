@@ -2437,9 +2437,9 @@ def _checked(args):
         print(f"chain-check: {unanswered.line}", file=sys.stderr)
         return 2
     finally:
-        said = sys.stderr if code == 2 else sys.stdout
+        stream = sys.stderr if code == 2 else sys.stdout
         for rel, line, message in length_notices:
-            print(CONSOLE.annotate("notice", rel, line, message), file=said)
+            print(CONSOLE.annotate("notice", rel, line, message), file=stream)
 
 
 if __name__ == "__main__":
