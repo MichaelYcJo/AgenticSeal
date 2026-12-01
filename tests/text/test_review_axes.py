@@ -425,10 +425,19 @@ def test_the_fix_pass_owes_the_class_in_one_section_of_four_rules():
         "contract rule 15",
     ):
         assert fact in first, f"{FIX_PASS} *{CLASS_LEADS[0]}* lost {fact!r}"
-    # The verdict `agentic mutate` prints for a mutant no case turned red.
-    assert "`SURVIVED`" in led(FIX_PASS, CLASS_LEADS[2]), (
-        f"{FIX_PASS} *{CLASS_LEADS[2]}* no longer names `SURVIVED`"
-    )
+    mutant = led(FIX_PASS, CLASS_LEADS[2])
+    for fact in (
+        # The verdict `agentic mutate` prints for a mutant no case turned red.
+        "`SURVIVED`",
+        # Round 1's finding 2 and D17: where neither close holds, the
+        # finding stays open with no close block, the mutant is named in
+        # the memo's row of work not done, and the orchestrator's next act
+        # is cited from the section that gives an open finding a home.
+        "writes no close block for that finding",
+        "`gaps.md` `## Not done`",
+        "`docs/running/the-run.md` *The run*",
+    ):
+        assert fact in mutant, f"{FIX_PASS} *{CLASS_LEADS[2]}* lost {fact!r}"
     # The section of the same file that stops a fix needing a unit the frame
     # does not name, which binds each fix of a path the class owes.
     assert f"*{headings[at - 1][3:]}*" in led(FIX_PASS, CLASS_LEADS[3]), (

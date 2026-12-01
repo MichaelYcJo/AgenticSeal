@@ -136,11 +136,18 @@ green, as `agentic mutate` reports with `SURVIVED`. The fix pass closes it
 in one of two ways: with a case seen red on that mutant, or with grounds
 that the mutant is equivalent, which means that no input changes what a
 caller or a reader of the unit observes under it. The fix pass does not
-name a surviving mutant as a follow-up, in a row of `gaps.md` or in its
-hand-back. It writes no `fixed` close for a finding while a mutant of that
-finding's fix survives with neither. The close's `answer:` names each
-mutant that survived a mutation run of the fix, with the case that turns it
-red or the grounds that it is equivalent.
+hand a surviving mutant on as a follow-up for a later pass or a later work
+item, and writes no `fixed` close for a finding while a mutant of that
+finding's fix survives with neither. Where the fix pass can do neither, it
+writes no close block for that finding, which stays open, and both its
+hand-back and a row of `gaps.md` `## Not done` name the mutant, the cases
+the pass tried and why none turns it red. That is work not done, which
+contract rule 12 has a hand-back name, and no follow-up. The orchestrator
+then sends the finding to another fix pass with what the hand-back names,
+or gives it a home as `docs/running/the-run.md` *The run* gives one to a
+finding still open. The close's `answer:` names each mutant that survived
+a mutation run of the fix, with the case that turns it red or the grounds
+that it is equivalent.
 
 **A finding with a `recurs:` line is owed the whole class of its unit.**
 The line says that the finding stands in a function or a method that a
