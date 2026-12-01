@@ -361,6 +361,35 @@ class Test_main:
         assert RANGE.CUT not in part(text, RANGE.WHOLE_HEAD.format(path=path))
         assert RANGE.CUT_COUNT.format(bound=RANGE.BOUND, cut=0) in said.splitlines()
 
+    def test_accepts_a_unit_the_bound_spans_exactly_in_a_longer_paragraph_as_cut(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """Design A1 at its edge: a function whose first line stands `BOUND`
+        lines above the changed line and whose last stands `BOUND` lines
+        below it, between two functions with no blank line around them,
+        prints as `git diff -U<BOUND>` prints it, under the mark: the hunk
+        spans the unit `git diff -W` gives exactly, and the bound still kept
+        out the paragraph's lines on either side of it."""
+        path = "lib/packed.py"
+
+        def packed(changed=None):
+            body = [
+                f"    step_{n} = {'changed' if n == changed else n}"
+                for n in range(1, 2 * RANGE.BOUND + 1)
+            ]
+            around = ("def before():", "    x = 1", "def unit():")
+            return "\n".join([*around, *body, "def after():", "    y = 2"])
+
+        repo, base = built(tmp_path, {path: packed() + "\n"})
+        write(repo, path, packed(changed=RANGE.BOUND) + "\n")
+        head = commit_everything(repo, "change")
+        out = tmp_path / "read.txt"
+        code, said, _err = ran(monkeypatch, capsys, repo, repo / ITEM, base, out)
+        assert code == 0, said
+        whole = hunks(repo, base, head, path, RANGE.BOUND)
+        own = part(written(out), RANGE.WHOLE_HEAD.format(path=path))
+        assert own == cut(whole)
+
     @pytest.mark.parametrize(
         "above, below",
         [(0, 0), (1, 0), (0, 1)],
