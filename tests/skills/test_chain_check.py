@@ -4557,6 +4557,27 @@ def length_line(path, sentence):
 
 REFUSED_LONG = length_line(LONG, length.REFUSED.format(count=4, limit=3))
 AT_CONFIG = "agentory/config.json"
+# `agentic gate`, whose quote of a failing chain arm the order of the
+# check's lines is for.
+quoting = load(
+    ROOT / "skills" / "verify" / "scripts" / "broad_gate.py",
+    "broad_gate_for_chain_tests",
+)
+
+
+def grown_past_the_guide(root):
+    """ROOT given a `File length` key with a guide of 1 and one more file
+    added past it than `agentic gate` quotes lines of a failing arm, each
+    a notice of the check; the notices as the check prints them, in its
+    order. Nothing is committed."""
+    mark_root(root / "agentory")
+    text = config_json(("File length", {"guide": 1, "paths": ["src/**"]}))
+    (root / "agentory" / "config.json").write_text(text, encoding="utf-8")
+    paths = sorted(f"src/grown_{n}.py" for n in range(quoting.QUOTED + 1))
+    for path in paths:
+        write(root, path, "x\ny\n")
+    said = length.GREW.format(count=2, guide=1, was=0)
+    return [length_line(path, said) for path in paths]
 
 
 class Test_file_lengths:
@@ -5352,6 +5373,46 @@ class Test_main:
         code, out = check(undeclared, capsys, chain.INSPECTING)
         assert code == 1, out
         assert out.splitlines()[1] == REFUSED_LONG, out
+
+    def test_names_each_grown_file_after_the_refusal_of_another_arm(
+        self, branch, capsys
+    ):
+        """Round 1's finding 1 of #1727, where a work item is declared: the
+        gate's run, `--inspecting`, fails on the records arm, which owes a
+        verifying round for the commit after the last one, and the notices
+        of the files the change grew past the guide, more than the gate
+        quotes, are the check's last lines. So the gate's quote of the
+        failing arm holds the refusal. Seen red against the check as phase 3
+        of #1727 left it, which printed the notices before every other
+        arm's line."""
+        root, _code = branch
+        grown = grown_past_the_guide(root)
+        commit(root, "the branch grows files past the guide")
+        code, out = check(root, capsys, chain.INSPECTING)
+        assert code == 1, out
+        lines = out.splitlines()
+        assert lines[-len(grown) :] == grown, out
+        quoted = quoting.Check("chain", code, out, None).first_lines()
+        assert any("a verifying round is owed" in ln for ln in quoted), out
+
+    def test_names_each_grown_file_after_a_trailer_refusal(
+        self, undeclared, monkeypatch, capsys
+    ):
+        """Round 1's finding 1 of #1727, where nothing is declared: a ready
+        pull request fails on a commit whose trailer names a work item no
+        declaration names, and the notices of the files the change grew
+        past the guide are the check's last lines, after that refusal.
+        Seen red against the check as phase 3 of #1727 left it."""
+        root = undeclared
+        grown = grown_past_the_guide(root)
+        named = commit_saying(root, "feat: grow", f"IADD-Routing: {ROUTED}")
+        answered(monkeypatch)
+        code, out = check(root, capsys)
+        assert code == 1, out
+        lines = out.splitlines()
+        assert lines[-len(grown) :] == grown, out
+        refusal = chain.UNDECLARED_TRAILER.format(sha=named[:8], item=ROUTED)
+        assert refusal in quoting.Check("chain", code, out, None).first_lines(), out
 
     def test_accepts_a_key_that_names_no_path_with_one_notice_and_exit_0(
         self, undeclared, capsys
