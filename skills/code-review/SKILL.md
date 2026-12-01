@@ -89,9 +89,9 @@ step acts on: the phase records' account of the build, the history of the
 frame's folds, and phrasing. The records a later step acts on are those
 `agents/proofer.md` *A round reads the records a later step acts on, for
 what their reader will do with them* names, and a field a check reads stays
-in a round's read in every record, where the check would refuse it. A
-round raises no finding whose only ground is that the wording of a record
-no later step acts on differs from the code.
+in a round's read in every record, where the check would refuse it. Where
+a record no later step acts on words a fact otherwise than the code does,
+that difference alone grounds no finding.
 check: tests/text/test_review_axes.py
 
 **What the diff removes from a closing memo is read here and by no
