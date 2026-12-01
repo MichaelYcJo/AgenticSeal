@@ -43,7 +43,7 @@ Each fact below is labelled, with the command or the file that gave it.
 7. `skills/code-review/SKILL.md` states once what a round does not review: whether code outside the handovers and the fixed decisions matches a frame sentence word for word, and the wording of a record no later step acts on, which is the phase records' account of the build, the fold history and phrasing. A field a check reads stays in scope in every record, where the check would refuse it. A round raises no finding whose only ground is that such wording differs from the code.
 8. `skills/code-review/SKILL.md` *The record* states the six kinds and how a finding takes one (H1), and `agents/proofer.md` step 7 names the line among the block's lines.
 9. The two rules on a paste-ready fix keep their leads (H4). The statements a fix reaches are those in the code, the tests, the policy documents, the shipped texts and the acted-on records, so a statement in a record no later step acts on is none the fix owes.
-10. `skills/code-review/orchestration.md` says where a finding of each kind goes. A `frame gap` finding goes to the framer as a decision, by the fold of `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*, and never to a fix pass. An `acted-on record` finding goes to the party H2 names for that record. A finding of another kind goes to the fix pass as that file states at this commit. The section's rows and sentences that cite the old lead, or say a round reads the work item's records, cite H2.
+10. `skills/code-review/orchestration.md` says where a finding of each kind goes. A `frame gap` finding goes to the framer as a decision, by the fold of `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*, and never to a fix pass. An `acted-on record` finding goes to the party H2 names for that record, and `frame/plan.md` D15 says which party that is for a row of `frame/questions.md` and for a keep file. A finding of another kind goes to the fix pass as that file states at this commit. The section's rows and sentences that cite the old lead, or say a round reads the work item's records, cite H2.
 11. `agents/inspector.md` step 4 cites H2's lead where it cites the old one, and changes in nothing else (D9).
 12. The run's table of `skills/verify/orchestration.md` *Measure the run, and feed the flow log* gains the row H3 states.
 13. Two sentences outside those files state the old read and are rewritten in place: the row of `agentory/follow-up.md` that #1615 sent there, where it names the record rows of *Comparison axes*, names H2's read and says #1703 changed it; and the clause of `skills/implement/orchestration.md` *Under agentic* that G9 names cites H2's records.
@@ -102,20 +102,17 @@ The work adds no state that a concurrent run or an interrupted one can leave hal
     a record with a fact or with another record, and 43 of the 72 defects a
     commit after round 1 made stood in records (#1615). The rows are
     `skills/code-review/SKILL.md` *Comparison axes*'s, and the inspector's read
-  to: **A round reads the records a later step acts on, for what their
-    reader will do with them, and raises no finding whose only ground is
-    that the wording of a record no later step acts on differs from the
-    code; the inspector reads a fix pass that touched the records alone
-    over its diff, in place of a round.** Of the 214 findings in the round
-    records of the work items merged for one release of a repository that
-    runs the chain, 121 were located in the work item's own records, which
-    the release's settle rewrites or removes (#1703). In releases 0.0.2 to
-    0.0.4 of that repository, 8 of the 17 findings a first round missed
-    compared a record with a fact or with another record (#1615), so a
-    record a later step acts on stays in a round's read. Which records
-    those are and who keeps each current is the rule of `agents/proofer.md`
-    *Rules* that opens **A round reads the records a later step acts on**,
-    and the inspector's read
+  to: **A round's findings on a work item's records are bounded to the
+    records some later step acts on, and the inspector reads a fix pass
+    that touched the records alone over its diff, in place of a round.**
+    One release of a repository that runs the chain left 214 findings in
+    its round records, and 121 of them were located in the work items' own
+    records, which that release's settle then rewrote or removed (#1703).
+    In releases 0.0.2 to 0.0.4 of that repository, 8 of the 17 findings a
+    first round missed compared a record with a fact or with another
+    record (#1615), which is why the bound keeps the records a reader
+    still acts on. `agents/proofer.md` *Rules* names those records and the
+    keeper of each, and the inspector's read
 - change
   file: docs/forms/the-round-record.md
   section: The round record
