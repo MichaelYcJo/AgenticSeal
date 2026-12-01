@@ -366,10 +366,10 @@ class Test_main:
     ):
         """Design A1 at its edge: a function whose first line stands `BOUND`
         lines above the changed line and whose last stands `BOUND` lines
-        below it, between two functions with no blank line around them,
-        prints as `git diff -U<BOUND>` prints it, under the mark: the hunk
-        spans the unit `git diff -W` gives exactly, and the bound still kept
-        out the paragraph's lines on either side of it."""
+        below it, between two one-line functions with no blank line around
+        them, prints as `git diff -U<BOUND>` prints it, under the mark: the
+        hunk spans the unit `git diff -W` gives exactly, and the bound still
+        kept out the paragraph's line on either side of it."""
         path = "lib/packed.py"
 
         def packed(changed=None):
@@ -377,18 +377,21 @@ class Test_main:
                 f"    step_{n} = {'changed' if n == changed else n}"
                 for n in range(1, 2 * RANGE.BOUND + 1)
             ]
-            around = ("def before():", "    x = 1", "def unit():")
-            return "\n".join([*around, *body, "def after():", "    y = 2"])
+            lines = ["def before(): return 1", "def unit():", *body]
+            return "\n".join([*lines, "def after(): return 2"]) + "\n"
 
-        repo, base = built(tmp_path, {path: packed() + "\n"})
-        write(repo, path, packed(changed=RANGE.BOUND) + "\n")
+        repo, base = built(tmp_path, {path: packed()})
+        write(repo, path, packed(changed=RANGE.BOUND))
         head = commit_everything(repo, "change")
+        unit = git(repo, "diff", *PLAIN, "-W", base, head, "--", path).stdout
+        # The unit git gives is the function, from its first line to its
+        # last, `BOUND` lines on either side of the changed line.
+        assert f"\n@@ -2,{2 * RANGE.BOUND + 1} +2,{2 * RANGE.BOUND + 1} @@" in unit
         out = tmp_path / "read.txt"
         code, said, _err = ran(monkeypatch, capsys, repo, repo / ITEM, base, out)
         assert code == 0, said
-        whole = hunks(repo, base, head, path, RANGE.BOUND)
         own = part(written(out), RANGE.WHOLE_HEAD.format(path=path))
-        assert own == cut(whole)
+        assert own == cut(hunks(repo, base, head, path, RANGE.BOUND))
 
     @pytest.mark.parametrize(
         "above, below",
@@ -525,28 +528,31 @@ class Test_main:
     def test_accepts_a_joined_hunk_as_cut_where_the_hunk_joined_in_reaches_past(
         self, tmp_path, monkeypatch, capsys
     ):
-        """Design A7 and *Data & interfaces* H1: a line changed in a short
-        function, whose unit and paragraph fit within `BOUND`, and one
-        changed in the long function after it, whose unit reaches past
-        `BOUND`, print as one hunk, as `git diff -U<BOUND>` prints them,
-        under the mark, since the bound kept out a line of the second's
-        unit."""
+        """Design A7 and *Data & interfaces* H1: two lines changed in a short
+        function, the first in a paragraph that ends inside it and the
+        second in a paragraph that runs on, with no blank line, through the
+        long function after it, print as one hunk, as `git diff -U<BOUND>`
+        prints them, under the mark. The first line's paragraph and unit
+        fit within `BOUND`, so the mark stands for the bound keeping out
+        lines of the second's paragraph."""
         path = "lib/pair.py"
 
         def pair(changed=False):
             first = [f"    a_{n} = {n}" for n in range(1, 11)]
-            second = [f"    b_{n} = {n}" for n in range(1, 3 * RANGE.BOUND)]
-            # A blank line ends the short function's paragraph early in the
-            # long one.
-            second[3] = ""
+            last = [f"    c_{n} = {n}" for n in range(1, 8)]
             if changed:
-                first[5], second[6] = "    a_6 = 'changed'", "    b_7 = 'changed'"
-            lines = ["def first():", "", *first, "def second():", *second]
+                first[4], last[3] = "    a_5 = 'changed'", "    c_4 = 'changed'"
+            after = [f"    g_{n} = {n}" for n in range(1, 5 * RANGE.BOUND)]
+            lines = ["def f():", "", *first, "", *last, "def g():", *after]
             return "\n".join(lines) + "\n"
 
         repo, base = built(tmp_path, {path: pair()})
         write(repo, path, pair(changed=True))
         head = commit_everything(repo, "change")
+        unit = git(repo, "diff", *PLAIN, "-W", base, head, "--", path).stdout
+        # The unit git gives is the short function alone, which holds both
+        # changed lines.
+        assert re.findall(r"(?m)^@@ [^@]* @@", unit) == ["@@ -1,20 +1,20 @@"]
         out = tmp_path / "read.txt"
         code, said, _err = ran(monkeypatch, capsys, repo, repo / ITEM, base, out)
         assert code == 0, said
