@@ -1674,6 +1674,23 @@ NOT_PASSED_AT_EXIT_0 = (
     "the session ran every test it collected nor that nothing it ran failed"
 )
 
+# Pinned verbatim for the same reason (contract rule 14): the heading over a
+# failing suite's files, the line naming the second run's output, and the
+# heading over the files a run that passed on its second run names, each of
+# which a person reads to tell which run a word came from (#1716).
+COMPARED_AT_BASE = (
+    "failing test files, run a second time here, then compared at the base "
+    "unless they read `failing in one run of two`:"
+)
+AGAIN_LINE = (
+    "the command's second run here: exit 1, 1 failed, 1 passed; full output: "
+    "/k/suite-again.txt"
+)
+ONCE_HEADING = (
+    "failing test files of the command's first run here, which its second run "
+    "here passed:"
+)
+
 
 def a_counted_record(sessions=1, **counts):
     """A `RunRecord` of SESSIONS sessions whose counts are COUNTS."""
@@ -1795,16 +1812,11 @@ class Test_failure_lines:
             (again, a_counted_record(failed=1, passed=1)),
         )
         assert lines[1:4] == [
-            gate.COMPARED_AT_BASE,
+            COMPARED_AT_BASE,
             "  t/f.py  failing in one run of two",
             "  t/n.py  new",
         ]
-        assert lines[-2:] == [
-            "full output: /k/suite.txt",
-            gate.AGAIN_LINE.format(
-                code=1, counts=", 1 failed, 1 passed", path="/k/suite-again.txt"
-            ),
-        ]
+        assert lines[-2:] == ["full output: /k/suite.txt", AGAIN_LINE]
 
     def test_refuses_to_call_files_compared_where_no_record_was_left(self):
         check = gate.Check(gate.SUITE, 1, "", "/k/suite.txt")
@@ -2118,7 +2130,7 @@ class Test_gate:
         assert gate.gate(namespace(repo, keep, record=str(repo / ITEM))) == 0
         out = capsys.readouterr().out
         assert out.startswith("BROAD GATE PASSED   feature @ "), out
-        assert f"{gate.ONCE_HEADING}\n  tests/test_once.py  {gate.ONE_OF_TWO}\n" in out
+        assert f"\n\n{ONCE_HEADING}\n  tests/test_once.py  {gate.ONE_OF_TWO}\n" in out
         assert "suite   + 2 passed\n" in out
         assert (keep / f"{gate.AGAIN_RUN}.txt").is_file()
         assert not (keep / "suite-at-base.txt").exists()
