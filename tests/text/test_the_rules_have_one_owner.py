@@ -604,7 +604,7 @@ RULES = {
             "Each other such place goes to the party that keeps its record,",
             "`skills/code-review/orchestration.md` *A round's findings go "
             "where their `kind:` line sends them, before the fix pass*",
-            "the bullet opening \"An `acted-on record` finding\"",
+            'the bullet opening "An `acted-on record` finding"',
             # The commit's body is the account (A3, H1).
             "The commit's body is the account of the search.",
             "It holds the command as the orchestrator ran it, with its words, "
