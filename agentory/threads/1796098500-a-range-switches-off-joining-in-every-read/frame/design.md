@@ -15,8 +15,8 @@ G1: the `-W` call at `range_read.py` passes `--inter-hunk-context=0`, as its two
 
 In:
 
-1. `skills/implement/scripts/range_read.py`: the `-W` call passes `--inter-hunk-context=0`; the docstring's *Edge cases* bullet says the joining is switched off in every print, and drops the two sentences on what a configured `diff.interHunkContext` does to the `-W` print.
-2. `tests/skills/test_range_read.py`: one case under `HOSTILE`, a non-`.md` path holding three units with a change in the first and the third, holding that the second, unchanged unit's lines do not print; seen red at `8560441a`. The comment above `HOSTILE` drops its exception for the `-W` print.
+1. `skills/implement/scripts/range_read.py`: the `-W` call passes `--inter-hunk-context=0`; the docstring's *Edge cases* bullet says the joining is switched off in the `-U0` prints and in the `-W` print, and drops the two sentences on what a configured `diff.interHunkContext` does to the `-W` print.
+2. `tests/skills/test_range_read.py`: one case under `HOSTILE`, a non-`.md` path holding three units with a change in the first and the third, holding that the second, unchanged unit's lines do not print; seen red with the script as it stands at `8560441a`. The comment above `HOSTILE` drops its exception for the `-W` print.
 3. The work item's `changelog.md`.
 
 Out: the 40-line bound and the cut (#1705); every other option of the command's git calls.
@@ -25,7 +25,7 @@ Out: the 40-line bound and the cut (#1705); every other option of the command's 
 
 | Scenario | Given / When / Then | Verifiable how |
 |---|---|---|
-| S1 | Given a repository whose configuration sets `diff.interHunkContext` to 20, and a range that changes the first and the third of three functions of nine lines in one path that is not `.md`, when `agentic range` writes its file, then no line of the second function prints, and the two changed functions print as two hunks | the case of *Scope* item 2, seen red without the flag |
+| S1 | Given a repository whose configuration sets `diff.interHunkContext` to 20, and a range that changes the first and the third of three functions of nine lines in one path that is not `.md`, when `agentic range` writes its file, then no line of the second function prints, git's function label after a hunk's `@@` aside, and the two changed functions print as two hunks | the case of *Scope* item 2, seen red without the flag |
 | S2 | Given the same range under no such configuration, when `agentic range` writes its file, then the file is what it was before this work | the module's existing cases, unchanged and green |
 
 ## Data & interfaces

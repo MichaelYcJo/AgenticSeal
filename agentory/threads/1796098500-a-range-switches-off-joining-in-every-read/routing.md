@@ -23,4 +23,4 @@ On 2026-12-01 the owner took the orchestrator's recommendation to add #1726 to t
 - **Destination, open the pull request:** nothing asks for the branch back.
 - **Merge, the orchestrator:** the owner delegated the merge into the release branch for this release's run.
 
-The base is the release branch, which already holds #1705's bound. The only file this item changes is `skills/implement/scripts/range_read.py` and its test module, which #1721 and #1724 leave untouched, so either may merge first. The version moves at the release (`CONTRIBUTING.md`).
+The base is the release branch, which already holds #1705's bound. The code this item changes is `skills/implement/scripts/range_read.py` and its test module, besides the work item's own records, and #1721 and #1724 leave both untouched, so either may merge first. The version moves at the release (`CONTRIBUTING.md`).
