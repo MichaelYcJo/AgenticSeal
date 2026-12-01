@@ -90,7 +90,7 @@ take another session's entry.
   The word alone is no return to the implement and review loop. On a run
   that passed, the gate names each such file in its report and below the
   run block of `trail/gate.md`, the inspector reads each against the diff
-  (`agents/inspector.md` *Order of work*, step 2), and the orchestrator
+  (`agents/inspector.md` *Order of work*, step 3), and the orchestrator
   names the files in its report to the person. On a run that failed,
   *Three returns and stop* below says what follows.
 - **`new?`** (`skills/verify/scripts/broad_gate.py#NOT_MEASURED`), with a
@@ -134,7 +134,7 @@ reading sends to the implement and review loop, not the review chain's
 rounds. A `new` file of a failed gate run is a return and a trip, and so
 is the inspector's `withheld` over a file a passing run read `failing in
 one run of two`, where the diff reaches that file or the code its tests
-exercise (`agents/inspector.md` *Order of work*, step 2). A failed run
+exercise (`agents/inspector.md` *Order of work*, step 3). A failed run
 whose files read only `failing in one run of two` or `failing on base too`
 shows no breakage the narrow scope missed, so it sends nothing back and
 counts no trip: the orchestrator runs the gate again with nothing else

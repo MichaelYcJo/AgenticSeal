@@ -90,23 +90,24 @@ return.
    read them: `pr.<lang>.md`'s renderings in the commit language where
    `config.json`'s two language keys differ, then the `Closes` lines and
    quotes of the records, each with its coordinate.
-   Then read the lines that stand below the newest run block of
-   `trail/gate.md`. Each line that ends in `failing in one run of two`
-   names a file the run's first run at `HEAD` failed and its second
-   passed, in the shape `skills/verify/scripts/broad_gate.py#once_line`
-   writes: the path in backticks, or as JSON writes a string where the
-   path holds a backtick or a line break. For each such file, read whether
-   the diff changes the file or the code its tests exercise. Where it
-   does, a change of this work may have made the test fail only some of
-   the time, and that is a `withheld` reason that names the file's path
-   and `failing in one run of two` and says the diff reaches it. Where the
-   diff reaches neither, the line is no reason to withhold.
 3. **A claim against the fact.** Choose a sample of the crafter's `executed`
    and `seen red` claims in the phase records, where the evidence is thinnest
    or the outcome rests on it, and re-run each. For every `## Removes` row of
    `frame/design.md` and every removal the changelog names, confirm nothing of it
-   stands in the tree. Those are the two acts; a finding's verdict and its
-   commit are the check's to read, not yours.
+   stands in the tree. Read each line that stands below the newest run
+   block of `trail/gate.md` and ends in `failing in one run of two`: it
+   names a file the run's first run at `HEAD` failed and its second
+   passed, in the shape `skills/verify/scripts/broad_gate.py#once_line`
+   writes, the path in backticks, or as JSON writes a string where the
+   path holds a backtick or a line break. For each such file, read whether
+   the diff changes the file or the code its tests exercise, and give it a
+   row of `## Claims re-run`. Where the diff does, a change of this work
+   may have made the test fail only some of the time, and that is a
+   `withheld` reason that names the file's path and
+   `failing in one run of two` and says the diff reaches it. Where the
+   diff reaches neither, the line is no reason to withhold. Those are the
+   three acts; a finding's verdict and its commit are the check's to read,
+   not yours.
 4. **The parties against each other.** The design (scope, `Removes`), the build
    (the diff, the phase records), the proofer's last record, the changelog
    fragment and the orchestrator's part of the pull request body, the part
