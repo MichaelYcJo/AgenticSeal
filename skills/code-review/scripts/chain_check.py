@@ -1543,11 +1543,14 @@ def records(routing, root, item, rel, base, notices=None, owed=None):
     chain: no record; a record `round_of` cannot read; a finding with no
     close block; a `fixed` naming a commit HEAD does not descend from, or
     one that changed no path the finding's or its close's `location:` names
-    or lies under; what `channel` names between the rounds, a `fixed` of the
-    last record whose own `location:` names a place in the work item's own
-    records, and whose commit touched them alone, passing as read at HEAD by
-    the inspector; a last record
-    behind HEAD. A finding is named by its line and its heading.
+    or lies under; what `channel` names between the rounds, each `fixed` or
+    `rejected` finding the next record does not name among it, a `fixed` of
+    the last record whose own `location:` names a place in the work item's
+    own records, and whose commit touched them alone, passing as read at
+    HEAD by the inspector; a last record
+    behind HEAD. A finding is named by its line and its heading. This is
+    the rule the row *No fix that no round reads* of `skills/core/SKILL.md`
+    cites.
 
     **A last pass that is small by count is the inspection's** (H8 of
     #1725's work item). Each other `fixed` finding of the last record, and
