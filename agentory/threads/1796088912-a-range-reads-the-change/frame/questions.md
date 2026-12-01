@@ -8,6 +8,7 @@ The issue left these judgments open, and the tree or a probe answered each. Thei
 - Where the command names the bound, and where the number stands: `frame/plan.md` *Alternatives considered*, the rows on the number standing once and on the file's second line, and `frame/design.md` *Data & interfaces*.
 - What the builder does at a cut hunk: `frame/plan.md` *Alternatives considered*, the row on the builder opening the path.
 - Whether a text has a proofer read the range file: `frame/design.md` *Grounding* F6 and *Scope* item 6.
+- Whether a structural outline stands in place of the bound: `frame/plan.md` *Alternatives considered*, the row on an outline, and `frame/design.md` *Grounding* F13, the owner's comment.
 - Whether the policy root changes: `frame/design.md` *Rule changes*.
 - Where this work meets the release's other items: `frame/plan.md` *Overlap with the release*.
 
