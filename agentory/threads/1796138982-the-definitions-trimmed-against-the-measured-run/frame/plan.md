@@ -51,4 +51,5 @@ No migration, no new environment variable, no new dependency and no compatibilit
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-02 | What the reading of the frame against the issue proposed: 0 proposals; 0 agree, 0 agree with a change, 0 reject. | The reading read the frame at `47444fc06` against the issue's *What to do*, its test for a cut and its two *Done when* lines, and against #1756's rows. Each cut names where its rule still stands, the inspector's growth after `v0.45.0` and the noise of two runs a side stand as Q2 and Q1 with defaults, and no fact is stated twice and no phase stands on an empty cell. | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
+| 2026-12-02 | Which prefix the pull request's title takes: `refactor:`. | The change removes sentences that state a rule another text the same agent opens already states, so each agent meets the same rules from fewer bytes, which is the same kinds of outcome reached another way. `perf:` came closest, since the aim is a smaller preload, but no rule says the agent reads the definitions faster and the eval judges outcomes. | `skills/commit-pr-convention/SKILL.md` *Commit messages* |
