@@ -272,9 +272,14 @@ it as it stands: that command is the person's to type, and never yours. The
 inspector's hand-back carries that line; quote it in the turn's text. The line
 names the command because the plugin's `Stop` hook draws nothing where it
 cannot: a `python3` that cannot load `stamp.py`, or a working
-directory outside the clone. Where the hand-back carries no such line,
-no stamp was queued and none is drawn, and the pull request's check is what
-says the work item was cleared.
+directory outside the clone. Where the hand-back carries no line that names
+`agentic stamp --from`, the inspection queued neither a stamp nor a note, and
+the pull request's check is what says the work item was cleared. A line that
+says the work item's stamp is drawn already, and at which head, goes into the
+turn's text as it stands, since it is why the stamp the person saw names an
+earlier commit than the one the pull request opens on. Where that line names a
+note and `agentic stamp --from`, the `Stop` hook draws the note after your
+text, with no disc, and the command is the person's to type, as the stamp's is.
 
 **A refusal about the `Broad gate` key goes to a person, and the run stops
 until they answer.** Your broad run comes back exit 2 two ways that are
