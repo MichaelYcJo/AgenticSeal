@@ -1,8 +1,9 @@
 ---
 name: code-review
 description: |
-  The review chain's method: compliance with the frame first, then quality,
-  with earlier rounds' records read and their coordinates carried across sessions.
+  The review chain's method: the build held to what the frame promises and
+  fixes first, then the defects the plan did not foresee, with earlier
+  rounds' records read and their coordinates carried across sessions.
   Use when: a person asks to review a PR, a diff or a branch, or to re-review after
   fixes, in plain words and naming no skill, as in "review this PR <url>" or
   "검토해봐 <url>"; or when orchestrating reviewer agents.
@@ -20,23 +21,83 @@ last round record has no finding open.
 
 ## Two stages, in order
 
-1. **Compliance**: the code against the ratified documents above it, the
-   `docs/` policies first and then the work item's SDD set under
-   `agentory/threads/`. Look for behaviour that is missing and for behaviour
-   nobody asked for. Read the code, not the implementer's report of it.
-2. **Quality**, only after stage 1: correctness, error handling, security,
-   performance, test quality.
+1. **Compliance**: the build held to what the documents above the code
+   fix: the `docs/` policies first, then the frame's promises, its
+   handovers and its fixed decisions, and in a migration the original
+   (`skills/legacy-parity/SKILL.md` *Parity review*). Look for a promise the
+   build does not keep and for behaviour nobody asked for. Read the code,
+   not the implementer's report of it.
+2. **Quality**, only after stage 1: the defects the plan did not foresee,
+   which are races, failure paths, security, older builds and stored data,
+   and what a later agent would misread in a text it follows.
 
-The work item's phase records and `gaps.md` arrive in the diff and are the
-implementer's account, so stage 1 governs them. The departures from the
-frame each `trail/phases/phase-N.md` names and `gaps.md`'s `## Not verified`
-rows are claims to check. Settle what you can; what only a person can answer
-stays a question. Do not edit them.
+**A promise is read four ways.** A promise is a *Scope* item or a row of
+*User scenarios & acceptance* of the work item's `frame/design.md`. For
+each promise the round reads that the code keeps it, that a test holds it,
+that the test can fail, and that the run on the real path its phase's
+*Verified by* cell in `frame/plan.md` names was taken. Whether the test can
+fail is the build's `seen red` claim, read as a claim, and a probe settles
+it where reading cannot (`skills/verify/SKILL.md` *2. Able to fail*). Where
+the cell gives the run on the real path to the build, the round reads the
+build's label of it in the phase record. Where the cell gives the run to
+the orchestrator or to a person, the round reads that the promise's row of
+`gaps.md` `## Not verified` names that party, and the open row is no
+finding: those runs come after the last round
+(`skills/implement/orchestration.md` *Orchestrator: the order inside a
+ticket*). A promise the code does not keep, that no test holds, that only a
+test which cannot fail holds, or whose run the build owed does not show is
+a finding.
+check: tests/text/test_review_axes.py
+
+**A handover and a fixed decision are held word for word.** A handover is
+an `H<n>` row of `frame/design.md` *Data & interfaces*, and a fixed decision
+is a `chosen` row of `frame/plan.md` *Alternatives considered*. Another
+party, another program or a later phase stands on each, so the round
+compares the build with each word for word, and a difference is a finding.
+
+**A choice the frame leaves is judged as code.** The round reads the
+frame's silence as the builder does, by `skills/implement/SKILL.md` *The
+frame is judged before it is built to*. A choice a `left to the build` row
+names, and a choice the frame names nowhere that no other person, program
+or later phase breaks on when it changes, is the builder's: the round
+judges it by the code's quality and the repository's conventions, and no
+finding on it takes a frame sentence as its ground. A choice that one of
+them breaks on, that the frame neither decides nor leaves, and that no fold
+has answered at the round's target is a gap of the frame. The round names
+it as a finding of the kind `frame gap`. Its `location:` names where the
+build's choice shows, and its grounds name the choice the build took and
+the reader that breaks. It proposes no frame text: its fenced block
+describes the choice the frame leaves open, since the framer answers a gap
+with a handover, a `chosen` row or a `left to the build` row
+(`skills/implement/fold-and-reframe.md`).
+
+**A work item with no frame, or a frame with no such rows, is held to
+what it states.** Where the work item has no `frame/design.md`, the round
+has no promise, handover or fixed decision to hold the build to: stage 1
+reads the build against the policy documents, and the round's findings
+take the kind `unforeseen defect` or `acted-on record`. Where a frame holds
+no `H<n>` row and no `left to the build` row, as a frame written before
+those rows were asked for holds none, the round holds the build to its
+*Scope*, its acceptance rows, its *Data & interfaces* and the decisions its
+*Alternatives considered* states, and reads a choice the frame names
+nowhere by the question of the paragraph above.
+
+**What a round does not review.** A round does not review whether code
+outside the handovers and the fixed decisions matches a frame sentence
+word for word, and it does not review the wording of a record no later
+step acts on: the phase records' account of the build, the history of the
+frame's folds, and phrasing. The records a later step acts on are those
+`agents/proofer.md` *A round reads the records a later step acts on, for
+what their reader will do with them* names, and a field a check reads stays
+in a round's read in every record, where the check would refuse it. A
+round raises no finding whose only ground is that the wording of a record
+no later step acts on differs from the code.
+check: tests/text/test_review_axes.py
 
 **What the diff removes from a closing memo is read here and by no
 script.** A row of `## Not verified` is ended by marking it `closed`, not by
 taking it out (`skills/implement/SKILL.md` *4. The closing memo — only what
-the diff cannot show*). So stage 1 reads the diff of each `gaps.md` the
+the diff cannot show*). So a round reads the diff of each `gaps.md` the
 range changes for a row or a memo that left without the word `closed`, and
 each one is a finding. A row closed or reworded in place shows in a line
 diff as one line removed and one added, so a row has left only where no
@@ -80,33 +141,28 @@ Fix the axes before starting and cover all of them.
 | State transitions | against the state machine the policy or the design states, if one exists |
 | Concurrency & atomicity | what can change between the read that decides and the write that acts: state held across an external call or `await`, transaction boundary against lock scope, whether a retry executes twice |
 | Security | who can reach this path and as whom; the trust of every input that crosses an OS or process boundary; whether each failure fails open or closed; what a crafted name, path, or payload reaches |
-| Record against the code | each sentence of the work item's records that states what the code does or where it stands, against the code at the target. Open each coordinate the sentence names, a path, a `path#name` or a backticked path with an italic heading, and read whether it stands at the target and says what the sentence says |
-| Record against record | each fact a record states, against every other statement of it in the work item's records. List them with `grep -rn -F '<the fact's words>' agentory/threads/<item>/` at the target, which reads the records root wherever it stands, local mode's untracked one among them, a sample under contract rule 12 and contract rule 19, as *A paste-ready fix reaches every statement of the fact it repairs, or names where it stops* says of a finding's search |
-| Record against another work item's frame | each rule, section or file the records cite that another work item of the release changes, against that item's frame: the unsettled designs' `## Rule changes`, which with the policy root make the policy in force (`skills/implement/SKILL.md` *Document layout — two roots, three lifetimes*), and the rows of this item's `frame/plan.md` *Overlap with the release*. List them with `grep -n -F '<the section's heading>' agentory/threads/*/frame/design.md` at the target, outside the work item's own directory |
-| Figure against its text | each image or drawing a record holds, a drawn screen among them, against the sentences that say what it shows, and against the code that renders it where the work builds that code. Open the image |
 
 The rows *Concurrency & atomicity* and *Security* are not settled by
 following one request end to end: one asks what a second actor does while
 the first is mid-flight, the other what an input nobody sends in good faith
 does.
 
-The rows *Record against the code*, *Record against record*, *Record
-against another work item's frame* and *Figure against its text* are walked
-over the records `agents/proofer.md` *Every round reads the work item's
-records that state the present, whole, against its target* names, and that
-rule says which records they are and how a frame section dated to the
-framer's commit reads.
+A row that compares the code with a reference, the policy or the design,
+reads the reference stage 1 holds the build to: the policy documents, the
+frame's promises, its handovers and its fixed decisions, and in a migration
+the original. A frame sentence outside those is no reference a row
+compares with. What a round reads in a record is `agents/proofer.md` *A
+round reads the records a later step acts on, for what their reader will do
+with them*, and no row of the table.
 
-The response-shape row is walked from the reference to the code. The
-reference is what stage 1 reads above the code: the policy documents and the
-work item's `frame/design.md`, and in a migration the original as well
-(`skills/legacy-parity/SKILL.md` *Parity review*). The proofer looks in the
-code for each field the reference says the response carries, and a field it
-does not find there is a finding by default. A field the reference says the
-response leaves out and the code sends is a finding too. A field the code
-sends that the reference does not mention is the behaviour nobody asked for
-that stage 1 names. Reading from the code back to the reference finds only
-what the code has.
+The response-shape row is walked from the reference to the code, the
+original's as `skills/legacy-parity/SKILL.md` *Parity review* walks it.
+The proofer looks in the code for each field the reference says the
+response carries, and a field it does not find there is a finding by
+default. A field the reference says the response leaves out and the code
+sends is a finding too. A field the code sends that the reference does not
+mention is the behaviour nobody asked for that stage 1 names. Reading from
+the code back to the reference finds only what the code has.
 
 ### The table is a floor, not a ceiling
 
@@ -187,8 +243,10 @@ and vocabulary words a checker reads stay English
 - A finding is a defect. `must` is a compliance violation or a defect to fix
   before merge; `should` is a defect the release would ship, a tool doing
   something wrong or telling a person something wrong, to fix or say why
-  not. A wrong sentence an agent reads and acts on is `should`; a sentence
-  that only reads badly is no finding.
+  not. A wrong sentence an agent reads and acts on is `should`, as is a
+  sentence of a record a later step acts on whose reader, acting on it,
+  would do something wrong; a sentence that only reads badly is no
+  finding.
 - A case that holds no fact the frame states is weighed by what the release
   ships without the fix. Such a case is one whose assertions hold no
   behaviour that a *Scope* item, an acceptance row or a `check:` line of a
@@ -209,17 +267,39 @@ and vocabulary words a checker reads stay English
 - `location:` names every place the defect shows, and the path the fix
   changes where that is elsewhere, because a `fixed` commit must touch one.
 - Each finding's section holds one finding block, opened by its
-  `severity:` line and holding its `location:` and `evidence:` lines, and a
-  `regression:` or `reopens:` line where one is owed. The round writes no
-  close block: a finding with none is open, and the fix pass appends it with
-  its `verdict:` and `answer:` lines. The check refuses a finding whose block
-  is missing or lacks a line it holds one of.
+  `severity:` line and holding its `kind:`, `location:` and `evidence:`
+  lines, and a `regression:` or `reopens:` line where one is owed. The
+  round writes no close block: a finding with none is open, and the fix
+  pass appends it with its `verdict:` and `answer:` lines. The check
+  refuses a finding whose block is missing or lacks a line it holds one
+  of.
 - `evidence:` names what the claim rests on: `executed` and each command
   the round ran, or `read` and each `path:line` it opened. A claim that
   something is absent rests on a search, so its line is `executed`. No
   script decides on the line; the round reading the record does.
+- `kind:` names which of the round's reads found the defect. The proofer
+  writes one on each finding, a finding with a `regression:` or `reopens:`
+  line among them, and takes the first of these that applies:
+  `acted-on record`, where the defect is a sentence or a field of a record
+  `agents/proofer.md` *A round reads the records a later step acts on, for
+  what their reader will do with them* names; `handover mismatch`, where
+  the ground is an `H<n>` row; `decision changed`, where it is a `chosen`
+  row; `promise not shown`, where it is a promise the code does not keep,
+  no test holds, only a test which cannot fail holds, or whose run the
+  build owed does not show; `frame gap`, where it is a gap of the frame;
+  and `unforeseen defect` for every other finding, a policy clause the code
+  breaks and a difference from the original in a migration among them.
+  `lib/fields.py` refuses any other value and a second `kind:` line, and
+  reads a block with none, as a record written before the field holds. No
+  script decides on the value: the orchestrator sends a finding by it
+  (`skills/code-review/orchestration.md` *Orchestrator: a phase is a fresh
+  crafter, and a fix pass resumes the implementer*) and counts the
+  findings by it in the run's table (`skills/verify/orchestration.md`
+  *Measure the run, and feed the flow log*).
 - Each finding gives why it matters and its grounds, then the paste-ready
   fix in a fenced block, where the fix pass's close block will follow it.
+  A `frame gap` finding's fenced block describes the choice the frame
+  leaves open, and holds no frame text.
   The grounds open with why the earlier close does not hold where
   `reopens:` stands.
 - What this round confirmed holds is a confirmation block under
@@ -231,7 +311,7 @@ and vocabulary words a checker reads stay English
   block under it. A mark quoted from the code under review is written as its
   code point (`U+1F7E1`) or in words, never as the character.
 
-check: tests/skills/test_chain_check.py tests/text/test_the_record_is_written_in_words.py evals/behaviour/proofer/rule-proofer-one-finding/
+check: tests/skills/test_chain_check.py tests/text/test_the_record_is_written_in_words.py tests/text/test_review_axes.py evals/behaviour/proofer/rule-proofer-one-finding/
 
 **Paste-ready means the snippet cannot mislead on its own.** Mark a name the
 tree does not have at the line that uses it:
@@ -253,7 +333,10 @@ leaves the fact's other statements standing: the rest of the paragraph,
 a frame cell such as *Removes*, the name, docstring and comment of the case it
 changes, and every condition the sentence covers, such as a row that runs
 pytest once and one that runs it several times. Each of those returns as the
-next round's `regression:` or `reopens:` finding. Before writing the snippet,
+next round's `regression:` or `reopens:` finding. The statements a fix
+reaches stand in the code, the tests, the policy documents, the shipped
+texts and the records a later step acts on; a statement in a record no
+later step acts on is none the fix owes. Before writing the snippet,
 read the fact where it stands and list the statements it touches. A finding
 that says a sentence states a fact wrongly lists them with a command run at
 the round's target, such as `git grep -n -F '<the fact's words>' -- <paths>`,

@@ -580,8 +580,10 @@ the answer writes* above:
 weighed before `routing.md` is written.** The case to weigh is an issue
 whose parts differ in kind and each leave the tree whole at their own
 merge, such as a records migration, a rename, a loader and a docs rewrite.
-Every round reads its work item's frame and the records that state the
-present, and a finding round reads the whole range, so a split shrinks
+Every round reads its work item's frame and the records a later step acts
+on (`agents/proofer.md` *A round reads the records a later step acts on,
+for what their reader will do with them*), and a finding round reads the
+whole range, so a split shrinks
 what each round of each part reads; a verifying round's cost runs close to
 a finding round's for the same reason (`skills/code-review/orchestration.md`
 *Orchestrator: the run ends with a verifying round*). Each extra work item
