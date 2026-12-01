@@ -55,3 +55,4 @@ None. The work changes text the orchestrator reads and one test case, and it add
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-12-02 | What did the reading of the frame against the issue propose? 0 proposals; agree 0, agree with a change 0, reject 0. | The reading read the frame at `902d1fbf0` against the issue's *Done when*, that each sentence is taken, changed or declined in `skills/implement/orchestration.md`: D1 to D4 take the first with changes and D5 declines the second. | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
