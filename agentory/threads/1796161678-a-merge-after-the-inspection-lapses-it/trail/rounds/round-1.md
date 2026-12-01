@@ -57,6 +57,12 @@ nothing for a merge git made on its own.": which prints nothing for a merge
 git made on its own under the configuration the check runs with.
 ```
 
+```iadd
+verdict: fixed 252c824dd
+location: `lib/merge_resolution.py`, `skills/code-review/orchestration.md`, `skills/code-review/scripts/pr_merge.py`, `hooks/ask-under-automation.py`, `tests/skills/test_chain_check.py`, `agentory/threads/1796161678-a-merge-after-the-inspection-lapses-it/changelog.md`
+answer: Built to the fold `4e4782911` (*Scope* item 5, H1, S13), in the pass's own words where the snippet ran past the fold: the module docstring says the readers list the same paths where their git merges under the same configuration, defines git's own merge as the running git's, and says the check's listing holds the gate; the owner section's paragraph **What a merge owes a round** says the command prints what the running git's merge differs from and that a driver or `merge.*` setting of the orchestrator's machine resolves a path that machine's run does not print, and the paragraph **A merge after the inspector's verdict owes** says the check runs the command on its runner, names such a path there and not in the orchestrator's run, owes the inspector as for a hand's path, and that `agentic pr-body` and `agentic pr-merge`'s read 6 read it with the orchestrator's git while `agentic pr-merge` refuses at read 7, the checks; `pr_merge.py`'s bullet **The inspection is the inspection arm's own reading** says the same of read 6 and read 7; the hook's docstring adds the wrong allow after such a merge; the changelog fragment's entry adds the qualifier after "as before" and its `### Process changes` row adds the sentence (`fe2591015`). S13 is `Test_inspection::test_refuses_at_a_clone_a_merge_a_driver_of_this_repository_resolved`: a clean merge brings `.gitattributes` naming a driver the repository's config alone defines, a conflict in `f.txt` is then resolved by it, the reading in the repository names nothing and the arm stays silent, and in a `git clone` the arm refuses with H2's line; it was seen red by `bin/agentic mutate skills/code-review/scripts/chain_check.py --replace "only=CLOSING_RECORDS, merges=True" "only=CLOSING_RECORDS, merges=False"`, which read `red` at the clone's assertion, and no mutant survived. The evidence line's two `git grep` commands, run again at `fe2591015`, still print: `changelog.md:3`, whose "nothing for a merge git made on its own" the same entry now qualifies; `frame/design.md:65`, `:73` and `:93`, the framer's, which the fold left standing or qualified; `trail/phases/phase-1.md:57`, a run at `99347b1c3` on one machine; this record's own lines; `skills/code-review/orchestration.md:228`, another subject; `lib/merge_resolution.py:2` and `:14`, the first naming git's own merge and the second defining it as the running git's; `skills/code-review/orchestration.md:470`, inside the paragraph that now says the listing is the check's. The search is a sample (contract rule 12); a statement of the fact in other words escapes it. The narrow set, the phase's 102 files under `bin/test`, exited 0 at `c048c5001` (3065 passed, 12 skipped), and the keep-file search of phase 1 printed nothing and exited 0.
+```
+
 ### 2. The new process case took the `last-record-at-head` rule mark from the follow-up row case it was inserted above
 
 ```iadd
@@ -80,6 +86,11 @@ Why it matters: at `806484e08` the line `@pytest.mark.rule("last-record-at-head"
 ```
 
 The `ready-needs-cleared` mark on the new case is the fix pass's judgment. It is right where that rule's paragraph states what the case holds, and otherwise the case takes no mark. The `last-record-at-head` mark goes back to the follow-up row case either way.
+
+```iadd
+verdict: fixed 252c824dd
+answer: The `last-record-at-head` mark stands above `test_refuses_a_follow_up_row_after_the_last_record` again, and the process case takes `ready-needs-cleared`, since `docs/forms/the-inspection.md` *The three states*, the paragraph its `check:` line closes, says a lapsed inspection fails a ready pull request, which is what the case asserts at the check's exit and line. The narrow set exited 0 at `c048c5001`.
+```
 
 ### 3. `pr.md` answers none of what the contribution guide asks a pull request that changes a gate to answer in its body
 
@@ -110,6 +121,12 @@ frame/plan.md *Operational impact*, appended to its paragraph:
 Prompt budget: the change puts no question to a person. The hook refuses an agent's question in a worktree whose inspection a merge lapsed, and the marker with a reason passes it, as before the verdict. Platforms: the reading starts git through `lib/gitcmd.py#git` on every platform; the build ran on macOS with git 2.50.1, and Linux and Windows run in CI on the pull request.
 ```
 
+```iadd
+verdict: fixed ef9924e13
+location: `agentory/threads/1796161678-a-merge-after-the-inspection-lapses-it/pr.md`
+answer: The framer's fold `4e4782911` wrote the failure direction, the prompt budget, the platforms and what the gate reads into `frame/plan.md` *Operational impact*, and the orchestrator's `ef9924e13` quotes them in `pr.md`, beside the quotes of `frame/design.md` *Removes* and of the `chosen` row on git 2.30. The fix pass made no change for it.
+```
+
 ### 4. `Test_lapsed::test_refuses_to_name_a_state_other_than_lapsed` covers nothing the case beside it does not
 
 ```iadd
@@ -127,6 +144,11 @@ Why it matters: `test_accepts_each_kind_with_its_commit_and_what_follows` at 175
 # (lines 1774-1779); test_accepts_each_kind_with_its_commit_and_what_follows
 # keeps H2's opening words and the absence of another state's words for
 # every kind of `chain.LATER`.
+```
+
+```iadd
+verdict: fixed c048c5001
+answer: The method is gone (`252c824dd`), and the paste-ready deletion was not taken as it stood: it left `Test_lapsed` with no `test_refuses_` case, which `CONTRIBUTING.md` *The test layout* asks of each class and `bin/agentic layout --check` refused, failing `tests/behaviour/test_this_repository_passes_its_own_checks.py::Test_agentic_layout::test_accepts_this_repositorys_tests` in the narrow set at `252c824dd`. So `c048c5001` moves the first case's assertion for the `unread` kind, a merge whose resolution cannot be read, into `test_refuses_a_merge_it_cannot_read_saying_why`, and the first case keeps `after` and `merged`; no assertion was added, so the two cases share none. The moved case was seen red by `bin/agentic mutate skills/code-review/scripts/chain_check.py --replace "resolution cannot be read ({said}), so" "resolution cannot be read, so"`, which read `red` at its one assertion, and no mutant survived. `bin/agentic layout --check tests/skills/test_chain_check.py` exited 0, and the narrow set exited 0 at `c048c5001`.
 ```
 
 ## Confirmations
