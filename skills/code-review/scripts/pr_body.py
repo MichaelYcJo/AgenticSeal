@@ -658,8 +658,11 @@ def cleared_at_head(item, root, base=None):
     mark, and `hooks/ask-under-automation.py` reads it to drop a work item
     whose run has ended. Its blocks are read through
     `lib/fields.py` with no refusal, the newest reads `cleared`, and
-    `chain_check.py#follows` finds the commit its `target:` names to be
-    HEAD or followed only by the closing records. The base `follows` reads
+    `chain_check.py#follows_inspection`, the unit the inspection arm asks,
+    finds the commit its `target:` names to be HEAD or followed only by the
+    closing records, with each merge after it changing only those in its
+    resolution; a merge whose resolution changed another path, or cannot be
+    read, leaves the work item not cleared. The base `follows` reads
     against is BASE where it is given, the base the pull request's check
     runs against and its inspection arm reads, so a commit the base gained
     after the inspection, which the merge commit CI checks out reaches, is not
@@ -692,9 +695,7 @@ def cleared_at_head(item, root, base=None):
         return False, unseen.format(base=base)
     name = os.path.basename(os.path.normpath(os.path.abspath(item)))
     rel = f"{OPTIN.HOME}/{OPTIN.WORK_ITEMS}/{name}"
-    behind = CHAIN.follows(
-        root, target["commit"], base, rel, only=CHAIN.CLOSING_RECORDS
-    )
+    behind = CHAIN.follows_inspection(root, target["commit"], base, rel)
     if behind is not None and behind[0] in ("unseen", "off"):
         return False, NOT_IN_HISTORY.format(commit=target["commit"], root=root)
     return behind is None, None

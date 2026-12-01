@@ -28,7 +28,8 @@ The hook reads four things exactly and nothing else:
   after the verdict does not read as following it; with no merge there, it
   is the inspection's own base. A run resumed after its verdict commits
   outside the closing records, and its work item is read again from that
-  commit;
+  commit; a merge after the verdict whose resolution changed a path outside
+  them, or cannot be read, leaves the work item read in the same way;
 - the question list of the call's input, `tool_input["questions"]`, each
   question an object holding a string `question`;
 - in each question's text, `MARKER` in its one spelling, followed on the
@@ -66,8 +67,10 @@ the work item counts as not ended and the hook refuses as it did before it
 read inspections, since the reading only takes refusals away and a fact
 not read takes none. That reading's wrong allows are a question in the
 window after a clean verdict and before the run's next commit, one after a
-merge of the base whose resolution changed something and still owes the
-inspector, one after a merge of a branch other than the base, and one where
+merge of a branch other than the base, one after a merge whose conflict a
+merge driver or a `merge.*` setting of this machine resolved, which this
+machine's git reads as no change and the pull request's check, on a git
+without them, reads as lapsing the inspection, and one where
 the `rev-list` or a `diff-tree` that
 `skills/code-review/scripts/chain_check.py#follows` starts exits non-zero,
 which it reads as no later commit. A wrong allow costs one question that
@@ -78,7 +81,10 @@ asks from a linked worktree. For each kept work
 item whose `inspection.md` stands, it also starts one `git rev-list` for
 the newest merge and the commands `cleared_at_head` starts: a `rev-parse`
 of the base and of the cleared commit, an ancestry check, a `rev-list` of
-the commits after it and one `diff-tree` per such commit. Its command
+the commits after it with their parents, one `diff-tree` per such commit
+that is no merge, and, for each merge among them, the `rev-list` of its
+parents and the `git show --remerge-diff` that
+`lib/merge_resolution.py#read` starts. Its command
 in `hooks/hooks.json` ends with ` || exit 0`, so the command exits 0 whatever
 happens, a file its interpreter cannot load among them.
 """

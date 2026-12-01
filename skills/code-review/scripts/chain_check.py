@@ -96,9 +96,13 @@ judged (`carried_by`). The arms:
                 no run block, or with a line the reader refuses, fails
   inspection     the last verdict block of `inspection.md`, the newest run of
                 the inspector, read through `lib/fields.py`, names HEAD,
-                or every commit after it touches only the closing records,
-                and its `Verdict:` reads `cleared`; an inspection with no
-                verdict block, or with a line the reader refuses, fails
+                or every commit after it touches only the closing records
+                and every merge commit after it changed only those in its
+                resolution, as `lib/merge_resolution.py` reads one
+                (`follows_inspection`), and its `Verdict:` reads `cleared`;
+                an inspection with no verdict block, or with a line the
+                reader refuses, fails, and a merge whose resolution cannot
+                be read is refused as one that changed another path
   body          where the event payload holds `pull_request.body`, that
                 body is what `agentic pr-body` composes at HEAD for the one
                 judged work item that is not retired: its first part, the
@@ -208,6 +212,10 @@ FILE_LENGTH_READER = "lib/file_length.py"
 # count of the commits after the last round record, which the records arm
 # judges a last pass by.
 SMALL_CHANGE_READER = "lib/small_change.py"
+# `lib/merge_resolution.py`, the one reading of what a merge commit's
+# resolution changed, which the inspection's readers take for each merge
+# after the inspection's commit (`follows_inspection`).
+MERGE_RESOLUTION_READER = "lib/merge_resolution.py"
 # `skills/settle/scripts/rules.py`, the one reader of a `check:` line, which
 # `agentic rules --check` runs over the rule files. A user's CI clones the plugin
 # whole, so it stands here there too (`templates/setup/hygiene.yml`).
@@ -1052,16 +1060,22 @@ def records_only(root, item, commit):
     return bool(changed) and all(under(p, item) for p in changed)
 
 
-def follows(root, sha, base, item, only=None):
+def follows(root, sha, base, item, only=None, merges=False):
     """None where `sha` is HEAD or every commit after it on the branch
     touches only `item/` — only the files of `item/` named in `only`, where
-    it is given; else why not.
+    it is given — and, where `merges` is true, every merge commit after it
+    changed in its resolution only those files; else why not.
 
     `("unseen", sha, "")` for a commit this repository cannot resolve,
-    `("off", sha, "")` for one HEAD does not descend from, `("after",
-    commit, path)` for the first commit after it, oldest first, touching
-    `path` outside what may follow. Merge commits and the base's own commits
-    are not the branch's."""
+    `("off", sha, "")` for one HEAD does not descend from, and for the first
+    commit after it, oldest first, that does not hold: `("after", commit,
+    path)` for one touching `path` outside what may follow, `("merged",
+    merge, path)` for a merge whose resolution changed `path` outside it,
+    and `("unread", merge, why)` for a merge whose resolution
+    `lib/merge_resolution.py#read` cannot read, saying why. The base's own
+    commits are not the branch's. Without `merges` a merge commit is left
+    out, as `git rev-list --no-merges` lists the commits; with it, a merge is
+    read by what its resolution changed and not by what it brings."""
     allowed = None if only is None else {f"{item}/{name}" for name in only}
     full = git(root, "rev-parse", "--verify", "--quiet", f"{sha}^{{commit}}")
     if full is None:
@@ -1069,16 +1083,47 @@ def follows(root, sha, base, item, only=None):
     full = full.strip()
     if not GITCMD.is_ancestor(root, full, "HEAD"):
         return ("off", sha, "")
-    out = git(
-        root, "rev-list", "--reverse", "--no-merges", "HEAD", f"^{full}", f"^{base}"
-    )
-    for later in (out or "").split():
-        for path in touched(root, later) or []:
+    if merges:
+        out = git(
+            root, "rev-list", "--reverse", "--parents", "HEAD", f"^{full}", f"^{base}"
+        )
+        listed = [line.split() for line in (out or "").split("\n") if line.strip()]
+        later_commits = [(shas[0], len(shas) > 2) for shas in listed]
+    else:
+        out = git(
+            root, "rev-list", "--reverse", "--no-merges", "HEAD", f"^{full}", f"^{base}"
+        )
+        later_commits = [(later, False) for later in (out or "").split()]
+    for later, merge in later_commits:
+        if merge:
+            reading = sibling.load(MERGE_RESOLUTION_READER).read(root, later)
+            if reading.why is not None:
+                return ("unread", later, reading.why)
+            kind, paths = "merged", reading.paths
+        else:
+            kind, paths = "after", touched(root, later) or []
+        for path in paths:
             if not path.startswith(f"{item}/") or (
                 allowed is not None and path not in allowed
             ):
-                return ("after", later, path)
+                return (kind, later, path)
     return None
+
+
+def follows_inspection(root, sha, base, item):
+    """`follows` as the inspection's two readers ask it of the commit `sha`
+    its newest verdict block names: only the closing records may follow it,
+    and each merge commit after it is read by what its resolution changed.
+    `inspection` and `pr_body.py#cleared_at_head` both ask it here, so the
+    arm and the inspection mark read one answer."""
+    return follows(root, sha, base, item, only=CLOSING_RECORDS, merges=True)
+
+
+# Where a merge commit's answer says what such a merge owes.
+MERGE_OWES = (
+    "`skills/code-review/orchestration.md` *Orchestrator: the pull request "
+    "opens once the work item is cleared*"
+)
 
 
 def follows_reason(found, what, outside="the work item's records"):
@@ -1088,6 +1133,17 @@ def follows_reason(found, what, outside="the work item's records"):
         return f"{what} names `{sha}`, which this repository cannot resolve"
     if kind == "off":
         return f"{what} names `{sha}`, which HEAD does not descend from"
+    if kind == "merged":
+        return (
+            f"{what} is behind HEAD: merge {sha[:8]} after it changed `{path}` "
+            f"in its resolution, outside {outside}"
+        )
+    if kind == "unread":
+        return (
+            f"{what} is behind HEAD: merge {sha[:8]} after it is one whose "
+            f"resolution cannot be read ({path}), which counts as changing a "
+            f"path outside {outside}"
+        )
     return (
         f"{what} is behind HEAD: commit {sha[:8]} after it touches `{path}`, "
         f"outside {outside}"
@@ -1843,15 +1899,47 @@ NO_VERDICT_BLOCK = (
 )
 
 
+def lapsed(found):
+    """The problem of a newest block reading `cleared` that FOUND, the
+    answer of `follows_inspection`, says a commit or a merge follows: it
+    opens with `LAPSED`, names the commit, or the merge with the path its
+    resolution changed or why that cannot be read, and ends with the
+    inspector's run, after what a merge owes."""
+    kind, later, said = found
+    if kind == "merged":
+        return (
+            f"{LAPSED}: merge {later[:8]} after its commit changed `{said}` in "
+            f"its resolution, outside the closing records; what the merge owes "
+            f"is {MERGE_OWES}'s, and the inspector runs again"
+        )
+    if kind == "unread":
+        return (
+            f"{LAPSED}: merge {later[:8]} after its commit is one whose "
+            f"resolution cannot be read ({said}), so it counts as changing a "
+            f"path outside the closing records; what the merge owes is "
+            f"{MERGE_OWES}'s, and the inspector runs again"
+        )
+    return (
+        f"{LAPSED}: commit {later[:8]} after its commit touches `{said}`, "
+        "outside the closing records; the inspector runs again"
+    )
+
+
+# The kinds of `follows`'s answer that name a commit or a merge after the
+# commit asked about, as against one that cannot be read in this history.
+LATER = ("after", "merged", "unread")
+
+
 def inspection(root, item, base, notices=None):
     """[(path, line, problem)] for the work item's `inspection.md`: absent, a
     line `lib/fields.py` refuses, a fence nobody closed and a line that
     begins with `<!--` among them, no verdict block, or a newest block, the
-    last, naming a commit with anything but the closing records after it or
-    a verdict other than `cleared`. A newest block reading `cleared` that a
-    path outside the closing records follows is refused as `LAPSED`, and an
-    absent file and a verdict other than `cleared` as `NOT_CLEARED`. A fence
-    named as not read goes to NOTICES."""
+    last, naming a commit with anything but the closing records after it,
+    a merge after it whose resolution changed another path or cannot be
+    read (`follows_inspection`), or a verdict other than `cleared`. A newest
+    block reading `cleared` that such a commit or merge follows is refused
+    as `LAPSED` (`lapsed`), and an absent file and a verdict other than
+    `cleared` as `NOT_CLEARED`. A fence named as not read goes to NOTICES."""
     rel = f"{item}/{OPTIN.INSPECTION}"
     text = read_record(root, rel)
     if text is None:
@@ -1871,19 +1959,11 @@ def inspection(root, item, base, notices=None):
         return [(rel, 0, NO_VERDICT_BLOCK)]
     newest = verdicts[-1]
     sha = newest.fields[FIELDS.TARGET].match["commit"]
-    behind = follows(root, sha, base, item, only=CLOSING_RECORDS)
+    behind = follows_inspection(root, sha, base, item)
     cleared = FIELDS.verdict_word(newest) == FIELDS.CLEARED
-    if behind is not None and behind[0] == "after" and cleared:
-        _kind, later, path = behind
-        problems.append(
-            (
-                rel,
-                0,
-                f"{LAPSED}: commit {later[:8]} after its commit touches `{path}`, "
-                "outside the closing records; the inspector runs again",
-            )
-        )
-    elif behind is not None and behind[0] == "after":
+    if behind is not None and behind[0] in LATER and cleared:
+        problems.append((rel, 0, lapsed(behind)))
+    elif behind is not None and behind[0] in LATER:
         problems.append(
             (
                 rel,

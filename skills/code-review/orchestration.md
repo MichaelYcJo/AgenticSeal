@@ -379,8 +379,12 @@ the newest broad run owes no broad run beyond the one ahead.
 resolution changed.** Once the merge is committed, the orchestrator runs
 `git show --remerge-diff --ignore-submodules=none --format= --name-only <merge>`.
 It prints each path where the committed result differs from git's own
-merge of the two parents: a path resolved by hand, and no path for a clean
-merge or for a file git merged on its own. The flag keeps a moved
+merge of the two parents, the merge the git running the command makes
+under its own configuration: a path resolved by hand, and no path for a
+clean merge or for a file that git merges the same way. A path a merge
+driver or a `merge.*` setting of the orchestrator's machine resolved is
+one that machine's run does not print, and a git without that driver or
+setting prints. The flag keeps a moved
 submodule pointer in the listing. Where the command does not run, or the
 merge has more than two parents, for which the command exits 0 and prints
 its warning in place of a listing, the orchestrator treats the merge as one
@@ -388,9 +392,12 @@ whose resolution changed a path outside the work item's records. Where
 the command names a path outside `agentory/threads/<work-item-id>/`, the
 orchestrator spawns a verifying
 round on the resolution before the broad run or its stand-in below,
-because the chain check lists the branch's commits with `--no-merges` and
-leaves the base's own commits out, so it reads no merge commit
-(`skills/code-review/scripts/chain_check.py#follows`). That round's scope
+because the chain check's records arm and broad gate arm list the branch's
+commits with `--no-merges` and leave the base's own commits out, so they
+read no merge commit (`skills/code-review/scripts/chain_check.py#follows`).
+The check's inspection arm reads this command for each merge after the
+inspection's commit (`skills/code-review/scripts/chain_check.py#inspection`),
+for the inspector, and no arm reads it for a round. That round's scope
 is `agents/proofer.md` *A round after a merge of the base reviews the
 branch's own commits and the merge's resolution, and holds the work item
 against the merged tree*. Where the command names paths in the records
@@ -441,17 +448,30 @@ changed what the inspector read.** `<base>` is the ref the gate's report
 names on its `base` row, such as `origin/<branch>` after a fetch, and not a
 bare branch name, which `agentic pr-body` resolves to the local branch; so
 the inspection mark is read against the base the pull request's check
-reads. The inspector is owed again where the command
+reads. Where the command
 above names a path other than
 `agentory/threads/<work-item-id>/trail/gate.md` and
-`agentory/threads/<work-item-id>/inspection.md`, or where the merge is one
-the command cannot read. A merge whose command names nothing, or only those
-two files, brings the base's commits, each inspected in its own pull
-request, and git's own merge of them, and the inspection arm reads the work
-item as cleared after it
-(`skills/code-review/scripts/chain_check.py#inspection`). The orchestrator
-runs `agentic pr-body`, and spawns the inspector where one is owed, after
-the verifying round's record is committed where one is owed, and after the
+`agentory/threads/<work-item-id>/inspection.md`, or the merge is one
+the command cannot read, the inspection has lapsed and the inspector is
+owed again. Its readers run the same command on the merge and read it so:
+the inspection arm of the pull request's check refuses
+(`skills/code-review/scripts/chain_check.py#inspection`), `agentic pr-body`
+composes no inspection mark, and `agentic pr-merge` refuses to merge. The
+pull request's check runs the command on its runner, under that git's
+configuration, which holds no merge driver and no `merge.*` setting of the
+orchestrator's machine. So a path such a driver or setting resolved is
+named at the check and not by the orchestrator's run, the inspection arm
+refuses, and the inspector is owed as for a path resolved by hand
+(`lib/merge_resolution.py`); `agentic pr-body` and `agentic pr-merge`'s
+read of the inspection read it with the orchestrator's git and name
+nothing, and `agentic pr-merge` refuses at the pull request's checks. A
+merge whose command names nothing at the check, or only those two files,
+brings the base's commits, each inspected in its own pull request, and
+git's own merge of them, and those readers read the work item as cleared
+after it. The
+orchestrator runs `agentic pr-body`, and spawns the inspector where one is
+owed, after the verifying round's record is committed where one is owed,
+and after the
 broad run's record is committed or, where the stand-in is taken, once its
 conditions above hold at HEAD. Before it spawns the inspector after a merge
 past the newest broad run, the orchestrator writes one row of
