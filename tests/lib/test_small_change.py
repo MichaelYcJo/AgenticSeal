@@ -190,6 +190,18 @@ class Test_read:
         found = small.read(root, home, ITEM, target, "main")
         assert found == small.Reading(["src/a.py"], 2, True, [], None, 50)
 
+    def test_accepts_one_file_two_commits_change_as_one_file(self, branch):
+        """H3: the count sums the lines of each commit of the tail, and a
+        file two of them change is one file, so a second fix to the same
+        file keeps the pass small by count. Shown by mutation: a reader
+        that listed the file once per commit read two files."""
+        root, home, target = branch
+        fix_and_case(root)
+        write(root, "src/a.py", "line 0\nline 1\nfixed again\n")
+        commit_everything(root, "a second fix to the same file")
+        found = small.read(root, home, ITEM, target, "main")
+        assert found == small.Reading(["src/a.py"], 4, True, [], None, 50)
+
     def test_counts_a_test_where_tests_is_empty_or_names_another_glob(self, branch):
         """A14: where `tests` is an empty array no file is a test, so the
         same pass is two files and not small; where it names another glob,
