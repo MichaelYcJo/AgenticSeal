@@ -52,7 +52,12 @@ writes `Verdict: cleared`, under either root; `queue_for_written_inspection`
 reads the file, and where it reads `cleared` and no earlier run or commit
 stamped it, writes the stamp's rows to a values file under the git common
 dir of the path's clone; where one did, it prints one line saying so and the
-head the stamp was drawn at (`stamped_head`). `agentic stamp --stop` is the
+head the stamp was drawn at (`stamped_head`), and where the newest block
+audited another commit it also writes a note, once for that commit: a values
+file marked `NOTE` that `--stop` and `--from` draw with no disc, naming the
+stamped head and that commit, so the person who saw the stamp is told it
+cleared again. The note is no second stamp: the stamp is the work item's one
+disc, and `already_queued` reads past a note. `agentic stamp --stop` is the
 command of the plugin's `Stop` hook, which `hooks/hooks.json` registers: it
 draws each undrawn file of the clone the payload's `cwd` is in, once, at the end
 of the main session's turn. This module owns the file:
@@ -65,7 +70,7 @@ variable: the caller passes every place it writes.
 Usage:
   agentic stamp                      the stamp over sample rows, for a person
   agentic stamp --shape              the letter twin
-  agentic stamp --from <file>        a queued stamp's values file, drawn once
+  agentic stamp --from <file>        a queued stamp's or note's values file, drawn once
   agentic stamp --inspection <file>   queue the stamp of a cleared inspection.md
   agentic stamp --stop               draw at a `Stop`, the payload on stdin
 
@@ -564,6 +569,9 @@ LABEL_WIDTH = 7
 RULE_WIDTH = 30
 # The panel's first row, which is drawn as the title rather than as a row.
 TITLE_ROW = ("CLEARED", "")
+# The first row of a note (`NOTE`), which `text_lines` draws as it draws
+# `TITLE_ROW`: the work item cleared again at a commit its stamp does not name.
+NOTE_TITLE_ROW = ("CLEARED AGAIN", "")
 # The mark that leads a value and the style it is drawn in: a result row
 # that passed, green, and a row that is not a pass, dim.
 VALUE_MARKS = {"✓": "green", "·": "dim"}
@@ -586,10 +594,10 @@ def text_cells(text, style=None, fg=None):
 def text_lines(rows):
     """The text block of `rows`, as lines of cells.
 
-    Where the first row is the panel's title row, `("CLEARED", "")`, the
-    first line is `CLEARED ` bold in `TITLE_RED` and a dim rule of
-    `RULE_WIDTH` `─`, and the second is blank; rows without it draw no
-    title. Then one line per row: the label padded to `LABEL_WIDTH` and a
+    Where the first row is the panel's title row, `("CLEARED", "")`, or a
+    note's, `("CLEARED AGAIN", "")`, the first line is its word bold in
+    `TITLE_RED` and a dim rule of `RULE_WIDTH` `─`, and the second is blank;
+    rows without it draw no title. Then one line per row: the label padded to `LABEL_WIDTH` and a
     space, dim, and the value in the terminal's own foreground — a leading
     `✓ ` with the `✓` green, a leading `· ` with the `·` dim. A `None` row
     is a blank line; a `""` label is seven spaces and one, so its value
@@ -598,8 +606,8 @@ def text_lines(rows):
     report's, and a values file an older gate wrote draws its older rows in
     this layout."""
     rows, lines = list(rows), []
-    if rows and rows[0] is not None and tuple(rows[0]) == TITLE_ROW:
-        title = text_cells("CLEARED ", "bold", TITLE_RED)
+    if rows and rows[0] is not None and tuple(rows[0]) in (TITLE_ROW, NOTE_TITLE_ROW):
+        title = text_cells(f"{rows[0][0]} ", "bold", TITLE_RED)
         lines += [title + text_cells("─" * RULE_WIDTH, "dim"), []]
         rows = rows[1:]
     for row in rows:
@@ -665,8 +673,9 @@ def stamp(rows, shape=False, disc=True):
 
 def admitted(blocks, budget=MESSAGE_LIMIT):
     """The drawn blocks one `Stop` message carries under `budget`, oldest
-    first. `blocks` is `(label, rows)` per values file, oldest first; a
-    drawn block is its label and then its block form.
+    first. `blocks` is `(label, rows)` per values file, oldest first, or
+    `(label, rows, False)` for a note, which is drawn with no disc and never
+    tried with one; a drawn block is its label and then its block form.
 
     The owner's rule (#717): a stamp keeps its disc rather than share a
     message without it. So the message carries as many of the oldest blocks
@@ -687,7 +696,7 @@ def admitted(blocks, budget=MESSAGE_LIMIT):
     parameter so a case can drive both rungs."""
 
     def drawn(block, disc):
-        label, rows = block
+        label, rows = block[:2]
         text = "\n".join([label, *stamp(rows, disc=disc)])
         # `surrogatepass`: a values file is JSON, which can carry a lone
         # surrogate, and a size that raised would leave every file pending.
@@ -695,7 +704,7 @@ def admitted(blocks, budget=MESSAGE_LIMIT):
 
     out, used = [], -2
     for block in blocks:
-        text, size = drawn(block, True)
+        text, size = drawn(block, len(block) < 3 or block[2])
         if used + 2 + size > budget:
             break
         out.append(text)
@@ -805,6 +814,12 @@ def is_terminal(stream):
 VALUES_DIR = "agentic-stamp"
 PENDING = ".json"
 DRAWN = ".drawn.json"
+# The key that marks a values file a note: the work item cleared again at a
+# commit its stamp does not name (`queue_for_written_inspection`). A note
+# holds a stamp's keys beside it, so a copy of the plugin that does not know
+# the key reads `rows` and draws it as a stamp, with its disc. `--stop` and
+# `--from` of this copy draw it with none.
+NOTE = "note"
 
 VALUES_UNREADABLE = "agentic stamp: {path} cannot be read ({why}). Nothing was drawn."
 VALUES_MALFORMED = (
@@ -927,7 +942,8 @@ def label(values):
 
     A file carrying `branch` — `null` on a detached HEAD — gets
     `cleared_names`'s names and then ` · #<pr>` where the file names a pull
-    request. **A file without the key draws the older label**,
+    request, and `CLEARED AGAIN` leads where it carries the `NOTE` key.
+    **A file without the key draws the older label**,
     `CLEARED <tree> against <base> · <item>`: a file an older gate wrote may
     still be pending when a newer copy draws it."""
     item = values.get("item")
@@ -938,7 +954,8 @@ def label(values):
     names = cleared_names(
         values.get("tree"), values.get("base"), values.get("branch"), values.get("from")
     )
-    return f"CLEARED {names}{f' · {pr}' if pr else ''}{where}"
+    lead = "CLEARED AGAIN" if values.get(NOTE) else "CLEARED"
+    return f"{lead} {names}{f' · {pr}' if pr else ''}{where}"
 
 
 # --- the stamp, queued from a cleared inspection ------------------------------
@@ -983,10 +1000,19 @@ NOT_ON_BRANCH = (
 # block reads `cleared` and the work item's stamp is counted already: the head
 # it was drawn at is the stamp the person saw, and the target is what this
 # inspection audited. No stamp is queued under any of the three.
+# `STAMPED_AGAIN` is the one a note follows, and `NOTE_QUEUED` and
+# `NOTE_BEFORE` end it, as `QUEUED` names the way to draw the stamp by hand:
+# the note is a file a person may be told to draw too.
 STAMPED_AGAIN = (
     "agentic: no stamp was queued for {id}: its stamp is drawn already, at "
     "{head}, and this inspection cleared it again at {target}"
 )
+NOTE_QUEUED = (
+    "; a note that it cleared again is queued in {path}; the plugin's `Stop` "
+    "hook draws it at the end of the turn, and where none appears, "
+    "`agentic stamp --from {command}` draws it"
+)
+NOTE_BEFORE = "; the note for that commit is queued already"
 STAMPED_SAME = (
     "agentic: no stamp was queued for {id}: its stamp is drawn already, at "
     "{head}, which is the commit this inspection cleared"
@@ -1053,36 +1079,67 @@ def _chain_check():
 NO_HEAD = ""
 
 
-def already_queued(common, ident):
-    """None where no values file for work item `ident` stands in the clone's
-    values directory, pending or drawn; else the stamped head, the `tree` of
-    the oldest such file, or `NO_HEAD` where that file is not JSON holding
-    one. A work item is stamped once, whatever commit its inspection
-    audited, so the audited commit is not part of whether a stamp stands. A
-    name is `<ns>-<ident>-<target>.json`; a file an older gate wrote is
+def _standing(common, ident):
+    """The names, oldest first, of the values files of work item `ident` in the
+    clone's values directory, pending or drawn, a stamp's and a note's alike.
+    A name is `<ns>-<ident>-<target>.json`; a file an older gate wrote is
     `<ns>-<tree>.json` and has no middle part to match. A directory an earlier
     release made per session under it is not read
     (`docs/checks/the-stamp.md` *The stamp*)."""
-    directory = values_dir(common)
     try:
-        names = os.listdir(directory)
+        names = os.listdir(values_dir(common))
     except OSError:
-        return None
-    found = sorted(
+        return []
+    return sorted(
         name
         for name in names
         if len(name.split("-")) == 3
         and name.split("-")[1] == ident
         and name.endswith((PENDING, DRAWN))
     )
-    if not found:
-        return None
+
+
+def _json_of(common, name):
+    """The object the values file NAME holds, or None where it is not JSON or
+    not an object."""
     try:
-        with open(os.path.join(directory, found[0]), encoding="utf-8") as handle:
-            tree = json.load(handle).get("tree")
-    except (OSError, ValueError, AttributeError):
-        return NO_HEAD
-    return tree if isinstance(tree, str) and tree else NO_HEAD
+        with open(os.path.join(values_dir(common), name), encoding="utf-8") as handle:
+            data = json.load(handle)
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def already_queued(common, ident):
+    """None where no stamp's values file for work item `ident` stands in the
+    clone's values directory, pending or drawn; else the stamped head, the
+    `tree` of the oldest such file, or `NO_HEAD` where that file is not JSON
+    holding one. A note (`NOTE`) is no stamp: it names the commit a later
+    `cleared` audited, so it is read past, and a work item whose files are
+    all notes has none. A work item is stamped once, whatever commit its
+    inspection audited, so the audited commit is not part of whether a stamp
+    stands."""
+    for name in _standing(common, ident):
+        data = _json_of(common, name)
+        if data and data.get(NOTE):
+            continue
+        tree = (data or {}).get("tree")
+        return tree if isinstance(tree, str) and tree else NO_HEAD
+    return None
+
+
+def note_queued(common, ident, target):
+    """True where a note for work item `ident` stands in the values directory,
+    pending or drawn, named for the commit TARGET, a spelling `_same_commit`
+    matches among them: a note is queued once for each commit a `cleared`
+    audited."""
+    for name in _standing(common, ident):
+        named = name.split("-")[2]
+        named = named[: -len(DRAWN if named.endswith(DRAWN) else PENDING)]
+        data = _json_of(common, name)
+        if data and data.get(NOTE) and _same_head(named, target):
+            return True
+    return False
 
 
 def inspection_rows(target, branch, base, ident, run, rounds):
@@ -1284,6 +1341,40 @@ def said_stamped(ident, head, target):
     return STAMPED_AGAIN.format(id=ident, head=head, target=target)
 
 
+def _note_rows(ident, head, target):
+    """The rows of a note: the title, the commit this inspection cleared, the
+    head of the stamp the person saw, and the work item's id."""
+    return [
+        NOTE_TITLE_ROW,
+        ("tree", fit(target)),
+        ("stamped", fit(head)),
+        ("item", ident),
+    ]
+
+
+def _queue_note(common, now, *, ident, head, target, base, branch, item):
+    """The text `STAMPED_AGAIN` is followed by where the newest block cleared
+    TARGET, a commit the stamp, drawn at HEAD, does not name: `NOTE_BEFORE`
+    where a note for TARGET stands, else the note written under `common`,
+    which `NOTE_QUEUED` names. A note holds a stamp's keys and `NOTE`, with
+    `tree` the commit cleared again, so a reader that does not know the key
+    reads `rows` as a stamp's."""
+    if note_queued(common, ident, target):
+        return NOTE_BEFORE
+    values = {
+        "tree": target,
+        "base": base,
+        "from": None,
+        "branch": branch or None,
+        "pr": None,
+        "item": item,
+        NOTE: True,
+        "rows": _note_rows(ident, head, target),
+    }
+    path = write_values(common, values, now=now, key=f"{ident}-{target}")
+    return NOTE_QUEUED.format(path=path, command=quote(path))
+
+
 def _queue_values(
     chain, common, now, *, ident, target, base, gate_text, rounds, branch, item
 ):
@@ -1353,8 +1444,9 @@ def queue_for_written_inspection(path, now=None):
     """The lines `agentic stamp --inspection` says of the `inspection.md` at
     `path`, under either root: one where it queued the work item's stamp in
     the clone `path` is in, one where the work item is stamped already and at
-    which head (`said_stamped`), one where its audited commit is off the work
-    item's branch, else none.
+    which head (`said_stamped`), with the note it queued for another commit
+    or the word that one is queued (`_queue_note`), one where its audited
+    commit is off the work item's branch, else none.
 
     It reads the file from disk once the inspector has written it, before it is
     committed, in shared mode as in local mode (`docs/checks/the-stamp.md`
@@ -1372,8 +1464,8 @@ def queue_for_written_inspection(path, now=None):
     is an ancestor of the branch the work item's `routing.md` names in its
     `Branch` row; why a local root needs no history, and what the branch
     keeps quiet, is that section's. Where any of the first three counts a
-    stamp, the line is `said_stamped`'s and nothing is queued, whatever the
-    branch says. Where the branch stands and
+    stamp, the line is `said_stamped`'s and no stamp is queued, whatever
+    the branch says; the branch is read for the note's label alone. Where the branch stands and
     does not hold the audited commit, the refusal is recorded
     (`record_refusal`) and the one line returned is `NOT_ON_BRANCH`; a
     branch that is gone or unnamed, for a work item no stamp counts, says
@@ -1409,11 +1501,24 @@ def queue_for_written_inspection(path, now=None):
     rel = (
         _gitcmd().git_path(os.path.relpath(real, os.path.realpath(top))) if top else ""
     )
-    head = stamped_head(chain, common, top, rel, ident, earlier)
-    if head is not None:
-        return [said_stamped(ident, head, target)]
+    base = newest.fields[chain.FIELDS.TARGET].match["base"]
     declared = routing.parse(_read(os.path.join(item, routing.FILENAME)) or "")
     branch = (declared or {}).get("branch")
+    head = stamped_head(chain, common, top, rel, ident, earlier)
+    if head is not None:
+        line = said_stamped(ident, head, target)
+        if head != NO_HEAD and not _same_head(head, target):
+            line += _queue_note(
+                common,
+                now,
+                ident=ident,
+                head=head,
+                target=target,
+                base=base,
+                branch=branch,
+                item=item,
+            )
+        return [line]
     if not branch:
         return []
     # Precondition: `target` and the branch resolve in this clone; where
@@ -1434,7 +1539,7 @@ def queue_for_written_inspection(path, now=None):
         now,
         ident=ident,
         target=target,
-        base=newest.fields[chain.FIELDS.TARGET].match["base"],
+        base=base,
         gate_text=_read(os.path.join(item, *optin.GATE.split("/"))),
         rounds=rounds,
         branch=branch,
@@ -1496,8 +1601,9 @@ def toplevel(cwd):
 
 def drawings(directory):
     """The message block for every undrawn file in `directory`, oldest
-    first, for `fitted`. A block is `(label, rows)`, and each is built whole
-    and drawn with its disc before any file is claimed, so a file that is
+    first, for `fitted`. A block is `(label, rows)`, or `(label, rows,
+    False)` for a note, and each is built whole and drawn, a stamp with its
+    disc and a note with none, before any file is claimed, so a file that is
     not a stamp's values, whatever it fails on, is left where it is and takes
     no other file's drawing with it. The file
     can be written by one copy of the plugin and read by another, so a
@@ -1511,8 +1617,10 @@ def drawings(directory):
     for path in pending(directory):
         try:
             values = read_values(path)
+            note = bool(values.get(NOTE))
             block = (label(values), values["rows"])
-            stamp(values["rows"], shape=False)
+            block += (False,) if note else ()
+            stamp(values["rows"], shape=False, disc=not note)
         except Exception:
             continue
         ready.append((path, block))
@@ -1660,7 +1768,7 @@ def drawn_from(path, shape):
         drawn = path if path.endswith(DRAWN) else drawn_path(path)
         raise ValueError(VALUES_DRAWN.format(path=path, drawn=drawn))
     values = read_values(path)
-    lines = stamp(values["rows"], shape)
+    lines = stamp(values["rows"], shape, disc=not values.get(NOTE))
     if claim(path) is None:
         raise ValueError(VALUES_DRAWN.format(path=path, drawn=drawn_path(path)))
     return lines
