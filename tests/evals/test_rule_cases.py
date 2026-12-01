@@ -309,8 +309,12 @@ class Test_proofer_case:
             "kind: frame gap\nkind: frame gap\n",
         ):
             assert not found.search(OPEN_FINDING.replace(line, line + kinds)), kinds
+        # The line in the prose after the block, with the paste-ready fix's
+        # fence below it, which a pattern that read past the block's closing
+        # fence would take as the block's end.
         outside = OPEN_FINDING.replace(
-            "Why it matters: S2.", "kind: frame gap\nWhy it matters: S2."
+            "Why it matters: S2.",
+            f"Why it matters: S2.\n\nkind: frame gap\n\n{FENCE}python\nx\n{FENCE}",
         )
         assert not found.search(outside), "a kind line outside the block"
 

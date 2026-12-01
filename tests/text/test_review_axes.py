@@ -284,9 +284,14 @@ def test_the_review_skill_reads_a_promise_four_ways():
     finding. What each reading asks is the proofer's to read."""
     rule = led(REVIEW, "A promise is read four ways.")
     for reading in (
-        "the code keeps it",
-        "a test holds it",
-        "the test can fail",
+        # The four readings, each as the sentence that lists them says it;
+        # the paragraph says more of the third and the fourth after it.
+        "that the code keeps it",
+        "that a test holds it",
+        "that the test can fail",
+        "that the run on the real path",
+        # The cell that names the run, and the row of a run the build does
+        # not take.
         "*Verified by*",
         "`gaps.md` `## Not verified`",
     ):
