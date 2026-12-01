@@ -48,6 +48,12 @@ In:
    | *Order of work*, the steps | Went: the two sentences of step 3 that point at rules below it (R1), and the two sentences of step 7 that `skills/code-review/SKILL.md` *The record* states (R2). The `kind:` line of step 7 stayed, as #1756 asks. |
    | *Rules*: the paragraph on which records a round reads, and the list below it | Went: the party named beside each record (R4) and the two closing sentences on who reads a sentence first (R5). The list of the records and the rule on a finding stayed. |
    | *Rules*: the leads **A round reads the records a later step acts on, …**, **The implementer's account is a claim.** and **A round after a merge of the base …** | Stayed. Other files cite the first lead (H1), and what 0.44.1 added under the other two states where a finding is located and what a merge round holds against the merged tree, which no other sentence states. The verifying round's second statement of the records read went (R6). |
+7. Each sentence of a shipped text outside the three definitions that cites a section of a definition for a statement a row of `## Removes`, or a cut *Scope* item 5 added, took out of that section is rewritten in place to name where the statement stands (`round-1#1`). The fix pass that closes that finding builds it. The places are these, listed by the finding's first `evidence:` command and each citation it printed read against the cuts, which the framer ran again at `b7620dd32` (executed). The list is whole for a citation spelt `agents/<name>.md` and a sample for one that names a definition in other words:
+   - `skills/implement/orchestration.md` *What the answer writes*, the paragraph under **The declaration has one more row, and nobody is asked about it.**: it cites the framer's `## Job` for where the framer runs (R17), and names instead *Orchestrator: when a work item is required* and *Under agentic* of its own file;
+   - `skills/implement/routing-question.md` *Orchestrator: why the routing question is asked once, at the start*: it cites the framer's `## Job` for a missing `routing.md` being reported and not written (R18), and names instead step 1 of `agents/framer.md` *Order of work* and its *Never*;
+   - `skills/code-review/orchestration.md` *Orchestrator: a phase is a fresh crafter, and a fix pass resumes the implementer*, the bullet on an `acted-on record` finding: it cites the proofer's rule on the records for the party that keeps each record (R4), and cites that rule instead for the list of the records, with the keeper of each named by the rest of the same bullet.
+
+   No sentence goes: each is rewritten in place, so the fix adds no row to `## Removes`. A case under `tests/` that pins the words of one of them is repointed as *Scope* item 4 has it.
 
 Out:
 
@@ -68,10 +74,11 @@ Out:
 | S1 the preloads are smaller | Given the built tree and the `agents/` and `skills/` trees of `v0.45.0` extracted beside it, when `.github/scripts/release_report.py --against v0.45.0` prints its table, then the `preload proofer` row and the `preload framer` row each read fewer bytes now than at `v0.45.0`. The `preload inspector` row reads fewer bytes than G1's 41,380, and Q2 of `frame/questions.md` holds the case where it does not read fewer than at `v0.45.0` | the command of G1, run by the build at the phase's commit |
 | S2 no rule is lost | Given a row of `## Removes`, when a reader opens the coordinate its last cell names, then the rule the removed words stated stands there, in a text G4 or G3 shows the same agent has opened | the round's read of each row against the diff, and the cases *Scope* item 4 repoints |
 | S3 every citation still resolves | Given a file that cites a heading, a bold lead or a step number of one of the three definitions, when its reader opens the definition, then that heading, lead or step stands there (H1) | `tests/behaviour/test_a_cited_section_stands_in_its_file.py` for a heading and a lead; the round's read of the diff for a step number |
+| S8 a citation of what a section says | Given a sentence of a shipped text outside the three definitions that cites a definition's section for a statement, when its reader opens the section it names, then the statement stands there (*Scope* item 7) | the round that verifies the fix of `round-1#1`, by the finding's first `evidence:` command run at its target and each citation of a section the diff changed read against the diff |
 | S4 no grader is lower | Given the side recorded at `v0.45.0` for an agent and a side run on the built tree over the same suite, on Sonnet 5.5 with `--runs 2` and `--max-cost-usd 45`, when `compare` writes its record, then no grader passes fewer runs on the built side, read as Q1 of `frame/questions.md` has it | the orchestrator's runs named in `frame/plan.md` *Phases* |
 | S5 #1756 is answered | Given the pull request, when its reader looks for each row of #1756's table, then the body names what went or why the row stayed | `pr.md`'s quote of *Scope* item 6 |
 | S6 a cut the build cannot keep | Given a row of `## Removes` whose rule the build finds in no text the agent has opened, when the phase closes, then the words stand as they stood and the phase record names the row | the phase record, read by the round |
-| S7 an older build | Given a repository with an earlier release of the plugin installed, when an agent is spawned there, then it reads that release's definition whole. Nothing of this work reads or writes across releases, and nothing of it holds state a concurrent or interrupted run could leave half written | read: the change is to three text files |
+| S7 an older build | Given a repository with an earlier release of the plugin installed, when an agent is spawned there, then it reads that release's definition whole. Nothing of this work reads or writes across releases, and nothing of it holds state a concurrent or interrupted run could leave half written | read: the change is to text files, the three definitions and the skill files of *Scope* item 7 |
 
 ## Data & interfaces
 
@@ -83,7 +90,7 @@ Out:
 ## Rule changes
 
 - nothing
-  why: the work removes second statements from three agent definitions, which are no documents of the policy root, and every heading, lead and step number a policy document cites stands as it stood (H1).
+  why: the work removes second statements from three agent definitions and repoints the citations of *Scope* item 7 in three skill files, none of which is a document of the policy root, and every heading, lead and step number a policy document cites stands as it stood (H1).
 
 ## Removes
 
