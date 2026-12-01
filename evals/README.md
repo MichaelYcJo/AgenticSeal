@@ -40,10 +40,11 @@ The truth graders, the tokens read across every model, the spawned agent's
 included, and those tokens per tool call are written in the record and
 judge nothing, beside spend, wall seconds and the preload's bytes. The
 preload's bytes are read with no run: `.github/scripts/release_report.py`
-prints each agent's preload bytes against the last tag on every pull
-request into `main`. A side cut short, a case the baseline ran and the new
-side did not, whatever its graders, and a case run a different number of
-times each give no result, never a pass.
+prints each agent's preload bytes against the last tag, and their change
+since an older release tag, on every pull request into `main`. A side cut
+short, a case the baseline ran and the new side did not, whatever its
+graders, and a case run a different number of times each give no result,
+never a pass.
 `tests/evals/test_noninferiority.py` recomputes the record. Nothing in the tree
 makes a later edit owe a run. A record written before #1487 carries header
 rows `compare` no longer writes, which `check` and `model` read past.
