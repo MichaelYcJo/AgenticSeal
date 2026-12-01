@@ -291,6 +291,27 @@ def test_the_builder_reads_its_range_and_the_records_whole_before_it_closes():
     )
 
 
+def test_the_builders_read_of_a_hunk_stops_at_the_bound_the_file_names():
+    """#1705, design A11. `agentic range` cuts each hunk's paragraph and unit
+    at a bound, so the rule says where the builder finds the bound and a
+    cut, and that the lines a cut kept out are outside the closed set: a
+    rule that sent the builder to every cut hunk's unit would restore the
+    read the bound removes. Whether the sentences mean it is the round's
+    reading."""
+    said = flat(builder_rule(READ_WHOLE))
+    for fact in (
+        # The line of the range file that names the bound.
+        "the bound the file's second line names",
+        # Where the file marks a hunk the bound cut.
+        "says so on its header line",
+        # The lines a cut kept out are outside the set read whole.
+        "The lines the bound kept out of a hunk are not in that set",
+        # When the builder reads those lines, and where.
+        "opens the path at HEAD for them only where it cannot tell without them",
+    ):
+        assert fact in said, f"the rule lost {fact!r}"
+
+
 def test_the_account_of_the_read_quotes_its_commands_where_each_builder_writes_it():
     """#1624. The account of the read was asked for as a description, which
     a writer fills with the rule's words, and three accounts of #1623's run
