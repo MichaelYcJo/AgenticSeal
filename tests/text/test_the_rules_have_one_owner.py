@@ -595,18 +595,24 @@ RULES = {
             "and takes no search.",
             # Each place the search prints is corrected or sent on (A2, D7).
             "corrects in that commit each place the search prints that states the fact",
-            "`routing.md`, `pr.md` or one of its rows of `frame/plan.md` "
-            "*Judgments of the run*",
-            # A frame sentence it may not change goes to the framer (A2, D7;
-            # round 1's finding 2).
-            "A place in a frame file goes to the framer as a decision",
-            "a sentence of *Scope* or *Phases* that the search prints during a repair",
+            "a place in a record it keeps, and a place the text that gives it "
+            "the commit lets it change",
+            # Each other place goes to the party that keeps its record, and
+            # the paragraph lists no record and states no route of its own:
+            # it cites the bullet that names who keeps each record (A2, D7;
+            # round 2's finding 1).
+            "Each other such place goes to the party that keeps its record,",
+            "`skills/code-review/orchestration.md` *A round's findings go "
+            "where their `kind:` line sends them, before the fix pass*",
+            "the bullet opening \"An `acted-on record` finding\"",
             # The commit's body is the account (A3, H1).
             "The commit's body is the account of the search.",
             "It holds the command as the orchestrator ran it, with its words, "
             "even where the search printed no place the commit leaves.",
             "outside `trail/` and `inspection.md` that the commit leaves "
             "unchanged, each with its reason",
+            "the place states another fact, or goes to the party that keeps "
+            "its record, which the body names.",
             # A trail place the commit leaves is not named, and one a repair
             # corrects is in the diff (H1; round 1's finding 3).
             "a statement of a phase record that a repair corrects among them",
