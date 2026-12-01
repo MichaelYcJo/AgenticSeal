@@ -11,6 +11,7 @@ The ticket left these judgments open, and the tree, the ticket's own text or a p
 - Who judges whether the change made the test unsteady: D6, on G5.
 - How the trip count of *Three returns and stop* reads: D7.
 - Where the code stands: D8, on G6.
+- Which file keeps the reasons for the second run at `HEAD`: D9.
 - Where this work meets the release's other items: `frame/plan.md` *Overlap with the release*.
 
 The runs the build cannot take are the orchestrator's: the eval cases and the inspector's run on the real path in `frame/plan.md` *Phases*. Each spawns an agent, and none needs a platform the run's machines lack. No row is open.

@@ -31,7 +31,7 @@ In:
 
 1. `skills/verify/scripts/broad_gate.py`, and its module docstring. Where the record of the command's run at `HEAD` holds a failing file, the gate runs the command a second time at `HEAD`, unchanged, in the repository root, with the recorder loaded under a key of its own. It takes this run before any run at the base. Each failing file then reads the word that rows S1 to S6 of *User scenarios & acceptance* give it. The suite passes where the second run passes and its record shows each file the first run failed passing, as S5 reads a record (D2), and the gate runs the base only for the files S2, S3 and S5 send there. The failure form and the passing form name each file with its word (H1), and a run that passes writes H2 into `trail/gate.md` under `--record`.
 2. `templates/setup/config.md` *The criterion for choosing a value*, rule 3: the account of the comparison, and of its cost, rewritten in place to the second run at `HEAD`, the new word and the base run that follows only for the files it names. The cost becomes up to two more runs of the whole command, and only where the suite fails.
-3. `skills/verify/orchestration.md` *The broad gate*: the comparison paragraph, the bullet on `new`, a bullet for `failing in one run of two` (H1), and *Three returns and stop*, each rewritten in place to D7. A failed run whose files read only `failing in one run of two` or `failing on base too` sends nothing back and counts no trip, and the orchestrator runs the gate again with nothing else running. Where a second such run fails the same way, the suite does not hold on that machine under that command. That is the person's under rule 1 of *The criterion for choosing a value*, and the orchestrator names the files in its report for the person. On a run that passes with H1 lines, the orchestrator also names the files in its report (D5).
+3. `skills/verify/orchestration.md` *The broad gate*: the comparison paragraph, the bullet on `new`, a bullet for `failing in one run of two` (H1), and *Three returns and stop*, each rewritten in place to D7. Before it reads a failed run by its words, the orchestrator opens the output of the command's second run at `HEAD`, which the failure form names. Where that run failed on a part of the command that no file's word covers, such as a lint or a type check after the tests, the run is a failing check that names no file, and a failure the branch brought there is a return and a trip. Otherwise, a failed run whose files read only `failing in one run of two` or `failing on base too` sends nothing back and counts no trip, and the orchestrator runs the gate again with nothing else running. Where a second such run fails the same way, the suite does not hold on that machine under that command. That is the person's under rule 1 of *The criterion for choosing a value*, and the orchestrator names the files in its report for the person. On a run that passes with H1 lines, the orchestrator also names the files in its report (D5).
 4. `agents/crafter.md`, the paragraph opening **The broad gate is not yours, and its label is.**: at a file read `failing in one run of two` in a failure handed to it, the crafter does not chase the file.
 5. `agents/inspector.md` *Order of work*: for each file a line H2 names below the newest run block, the inspector reads whether the diff changes that file or the code its tests exercise. Where the diff does, the inspector writes H3.
 6. `skills/verify/orchestration.md` *The broad gate*, *Three returns and stop*: an inspector's H3 is a return to the implement and review loop and counts as a trip, as a `new` file does.
@@ -59,7 +59,7 @@ Out:
 | S9 A command that keeps state in the tree | Given the command keeps state in the working tree from one run to the next, as a pytest cache read by `--lf` or `--ff` does, then the second run reads that state as the command would on any later run. This is the command's own composition, which rule 3 of *The criterion for choosing a value* names as the repository's claim | the rule 3 text in `templates/setup/config.md`, read by the proofer |
 | S10 Older builds | Given a `trail/gate.md` holding H2, when the pull request check of `v0.44.1` or of this commit reads it, then it reads one run block per run and refuses no line (G2) | a case that writes the record through the gate and reads it back through `lib/fields.py`; G2 |
 | S11 The inspector's read | Given `trail/gate.md` names F with H2 below its newest run block, when the diff changes F or the code F's tests exercise, then the inspector writes H3. Where the diff reaches neither, H2 is no reason to withhold | phase 2's run on the real path, which the orchestrator takes |
-| S12 No trip for a failure that does not repeat | Given a gate run that failed with every file reading `failing in one run of two` or `failing on base too`, then the orchestrator sends nothing back to the implement and review loop and counts no trip. A `new` file, and H3, are each a return and a trip | a case reading `skills/verify/orchestration.md` in the tree |
+| S12 No trip for a failure that does not repeat | Given a gate run that failed with every file reading `failing in one run of two` or `failing on base too`, and whose second run at `HEAD` failed on no part of the command outside what those words cover, then the orchestrator sends nothing back to the implement and review loop and counts no trip. A `new` file, H3, and a failure the branch brought in a part of the command that no file's word covers, such as a lint or a type check after the tests that fails the second run, are each a return and a trip | a case reading `skills/verify/orchestration.md` in the tree |
 | S13 A mixed failure | Given the first run fails F and N, the second fails N alone, and the base passes N, then F reads `failing in one run of two` and N reads `new`, and the gate exits 1. The crafter repairs N and does not chase F | a case of the gate's test file; a case reading `agents/crafter.md` in the tree |
 
 ## Data & interfaces
@@ -81,23 +81,16 @@ Out:
   file: docs/running/the-broad-gate.md
   section: What the gate runs
   to: **A file that fails at `HEAD` is run again at `HEAD`, in the whole
-    command, before anything is compared with the base.** A test whose
-    result turns on timing or load can fail in one run and pass in the
-    next, and the base's run and `HEAD`'s run do not meet the same load,
-    so a comparison with the base alone reads such a test as this work's
-    breakage. The gate runs the command once more at `HEAD`, unchanged,
-    where the first run's record holds a failing file. A file that failed
-    in one of the two runs, and that the other run's record holds passing
-    with nothing left out, reads `failing in one run of two`. A file that
-    failed in both, or that the other run cannot show passing, is compared
-    with the base as before. The suite passes where the second run passes
-    and its record holds each file the first run failed passing with
-    nothing left out, since a run that exits 0 with no such record does not
-    show that the failure did not repeat.
-    Passing alone is never the evidence, because a file can pass alone and
-    still fail under the order, the shared state or the load the change
-    brought. `templates/setup/config.md` *The criterion for choosing a
-    value*, rule 3, states what each word means and what the runs cost.
+    command, before anything is compared with the base.** The run at the
+    base and the run at `HEAD` meet different load on the machine, so a
+    comparison with the base alone would send the work back for a failure
+    that the tree does not give again. Only a failure that repeats at
+    `HEAD` is compared with the base, and the base still tells a failure
+    it already had from one the branch brought.
+    `templates/setup/config.md` *The criterion for choosing a value*, rule
+    3, is the one home of the rest: why the second run is the whole
+    command, which word each file reads, when the suite passes on that run,
+    and what the runs cost.
     check: tests/skills/test_broad_gate.py
 - change
   file: docs/running/what-a-script-gates.md
@@ -114,7 +107,7 @@ Out:
 
 | Removes | Coordinate | Where it lands, or why it can go |
 |---|---|---|
-| The sentence that *Three returns and stop* counts every trip through the gate | `skills/verify/orchestration.md` *The broad gate* | The same paragraph, rewritten by *Scope* items 3 and 6 to count the returns a `new` file or H3 sends to the loop. A failed run that sends nothing back counted as a trip, so an unrelated timing test could stop a run that broke nothing, the cost the issue reports |
+| The sentence that *Three returns and stop* counts every trip through the gate | `skills/verify/orchestration.md` *The broad gate* | The same paragraph, rewritten by *Scope* items 3 and 6 to count the returns a `new` file, H3, or a failure the branch brought in a part of the command that no file's word covers sends to the loop. A failed run that sends nothing back counted as a trip, so an unrelated timing test could stop a run that broke nothing, the cost the issue reports |
 | The statement that the gate runs its whole command once more at the base for every failing file | `skills/verify/orchestration.md` *The broad gate*; `skills/verify/scripts/broad_gate.py`, module docstring | The same places, rewritten by *Scope* item 1 and item 3 to the second run at `HEAD`, followed by the base run only for the files S2, S3 and S5 send there |
 | The sentence that the cost is one more run of the whole command, and only when the suite fails | `templates/setup/config.md` *The criterion for choosing a value*, rule 3 | The same row, rewritten by *Scope* item 2 to up to two more runs |
 
