@@ -308,14 +308,15 @@ after, HEAD as the phase began or the commit
 `skills/implement/fix-pass.md` *The narrow set, then the read of the range*
 names for a pass, and `<file>` stands under the builder's scratch directory
 (contract rule 17). The builder reads that file to its last line. It holds
-every hunk of the range with the paragraph and the unit around it, a case's
-name, docstring and comments among them, a keep file's hunk alone at its
-own lines, and then each file of
+every hunk of the range with the paragraph and the unit around it, up to
+the bound the file's second line names: a line of the paragraph or unit,
+a case's name, docstring or comment among them, prints only where it
+stands no further than that bound from the hunk's own lines. A hunk the
+bound cut says so on its header line. A keep file's hunk prints alone at
+its own lines. After the hunks, the file holds each file of
 `agentory/threads/<work-item-id>/` that states the present, whole: `routing.md`,
 `frame/design.md`, `frame/plan.md`, `frame/questions.md`, `gaps.md` and
-`changelog.md`. A hunk prints no line of its paragraph or unit further
-from its own lines than the bound the file's second line names, and a hunk
-the bound cut says so on its header line. A coordinate or a
+`changelog.md`. A coordinate or a
 statement of the tree in a frame section dated to the commit the framer
 read states that commit, not the present, and a sentence there that says
 what the work does or concludes states the present (*Document layout — two
