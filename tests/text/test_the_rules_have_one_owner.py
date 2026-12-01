@@ -136,14 +136,14 @@ REAL_PATH = (
     "`agents/framer.md` *A phase is verified by its suites, and each promise "
     "by a run on the real path*"
 )
-# The framer's rule that defines a subject and places each new one (#1727,
-# design D10 of `frame/plan.md`), and the citation the proofer names it by.
-SUBJECT_LEAD = "**A new subject lives in a module of its own.**"
-SUBJECT_RULE = "`agents/framer.md` *A new subject lives in a module of its own*"
 # The bold sentence that opens that paragraph.
 REAL_PATH_LEAD = (
     "**A phase is verified by its suites, and each promise by a run on the real path.**"
 )
+# The framer's rule that defines a subject and places each new one (#1727,
+# D10 of its plan), and the citation the proofer names it by.
+SUBJECT_LEAD = "**A new subject lives in a module of its own.**"
+SUBJECT_RULE = "`agents/framer.md` *A new subject lives in a module of its own*"
 
 
 # rule -> (owner, the facts the owner states, {link carrier: the citation it
@@ -501,11 +501,10 @@ RULES = {
             ORCH_IMPL: BUILDERS_READING,
         },
     ),
-    # #1727: a framer placed a new subject's units in the file of another,
-    # and a proofer reading the placement had its own sense of a subject.
-    # The framer's definition says what a subject is and where a new one
-    # lives, and the proofer's rule on the placement cites it there rather
-    # than defining a subject a second time.
+    # #1727: one class collected each work item's methods, because no frame
+    # said where a new subject lives. The framer's definition says what a
+    # subject is and where a new one lives, and the proofer's rule on the
+    # placement cites it there rather than defining a subject a second time.
     "38 a subject is defined once, where the framer places it": (
         FRAMER,
         (
@@ -1249,16 +1248,15 @@ def test_the_guide_names_what_a_frame_decides_leaves_hands_over_and_stands_on():
 
 
 def test_the_framer_places_each_new_subject_in_a_module_of_its_own():
-    """#1727, design A16 and *Scope* item 7. A frame added a subject's units
-    to the file of another subject because the feature was large, and the
-    file grew with each work item. The framer's rule says what a subject
-    is, places each new one in a module of its own named by its file in a
-    *Scope* item, has a frame that adds a unit to another subject's class
-    or file say why in a `chosen` row beside a `rejected` row for the
-    module of its own, and says a feature's size is no reason for a file to
-    grow; the guide's table names where each new subject lives among what a
+    """#1727, design A16 and *Scope* item 7. Each frame named a new unit as
+    a method of one class, and the class grew with each work item. The
+    framer's rule says what a subject is, places each new one in a module
+    of its own named by its file in a *Scope* item, has a frame that adds
+    a unit to another subject's class or file say why in a `chosen` row
+    beside a `rejected` row for the module of its own, and says a feature's
+    size is no reason for a file to grow; the guide's table names where each new subject lives among what a
     frame states. Seen red against the definition before the rule was
-    written, and by `agentic mutate` with the rule's sentences removed.
+    written, and by `agentic mutate` with each fact below broken in turn.
     Whether the rule reads as a placement a round can hold is the proofer's
     to read."""
     rule = framer_rule(SUBJECT_LEAD)

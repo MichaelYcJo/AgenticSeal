@@ -564,9 +564,9 @@ def test_the_proofer_reads_where_the_diff_put_each_subject_the_frame_placed():
     frame placed it apart is a finding, a call into the subject's module is
     wiring and no finding, and the finding's `kind:` is the one the review
     skill's *The record* gives its ground. Seen red against the definition
-    before the rule was written, and by `agentic mutate` with the rule
-    removed. Whether a diff's unit is logic or wiring is the proofer's to
-    judge."""
+    before the rule was written, and by `agentic mutate` with each fact
+    below broken in turn. Whether a diff's unit is logic or wiring is the
+    proofer's to judge."""
     rule = led(PROOFER, PLACEMENT_LEAD)
     for fact in (
         # The two places of the frame a placement stands in, which the
@@ -593,8 +593,8 @@ def test_the_proofer_judges_each_file_grown_past_the_guide():
     `should` finding to split the file that quotes the notice and names
     the subjects and the cut. A verifying round weighs a notice only for a
     file its fix range changed. Seen red against the definition before the
-    rule was written, and by `agentic mutate` with the rule removed. Which
-    subjects a file holds is the proofer's to judge."""
+    rule was written, and by `agentic mutate` with each fact below broken
+    in turn. Which subjects a file holds is the proofer's to judge."""
     rule = led(PROOFER, GREW_LEAD)
     for fact in (
         # What the round reads, and when.
@@ -623,8 +623,8 @@ def test_the_proofer_finds_each_refusal_of_the_key_and_each_exception_nobody_dec
     entry a diff adds to the key's `exceptions` is a finding unless the
     frame names it, since its reason is a person's to give. Seen red
     against the definition before the rule was written, and by `agentic
-    mutate` with the rule removed. What the frame names is the proofer's
-    to read."""
+    mutate` with each fact below broken in turn. What the frame names is
+    the proofer's to read."""
     rule = led(PROOFER, LIMIT_LEAD)
     for fact in (
         # The refusal of a file past the limit, located at the file.
@@ -647,7 +647,8 @@ def test_step_seven_sends_each_line_on_the_key_to_the_rules_that_weigh_it():
     length` key are not lines of the record. The step cites the rules that
     weigh them, and names the one refusal of the record it leaves standing,
     so a refusal of the key is not read as a second such refusal. Seen red
-    against the step before the citations were written."""
+    against the step before the citations were written, and by `agentic
+    mutate` with each fact below broken in turn."""
     said = step(PROOFER, 7)
     for fact in (
         # The citations of the two rules, by their bold leads.
