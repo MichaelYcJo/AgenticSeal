@@ -592,7 +592,10 @@ RULES = {
             "corrects in that commit each place the search prints that states the fact",
             # The commit's body is the account (A3, H1).
             "The commit's body is the account of the search.",
-            "even where the search printed no place the commit leaves",
+            "It holds the command as the orchestrator ran it, with its words, "
+            "even where the search printed no place the commit leaves.",
+            "outside `trail/` and `inspection.md` that the commit leaves "
+            "unchanged, each with its reason",
             # The read after the commit stays (A4).
             "the second method of contract rule 12",
         ),
