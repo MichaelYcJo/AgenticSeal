@@ -52,9 +52,9 @@ writes `Verdict: cleared`, under either root; `queue_for_written_inspection`
 reads the file, and where it reads `cleared` and no earlier run or commit
 stamped it, writes the stamp's rows to a values file under the git common
 dir of the path's clone; where one did, it prints one line saying so and the
-head the stamp was drawn at (`stamped_head`). `agentic stamp --stop` is the command of the
-plugin's `Stop` hook, which `hooks/hooks.json` registers: it draws
-each undrawn file of the clone the payload's `cwd` is in, once, at the end
+head the stamp was drawn at (`stamped_head`). `agentic stamp --stop` is the
+command of the plugin's `Stop` hook, which `hooks/hooks.json` registers: it
+draws each undrawn file of the clone the payload's `cwd` is in, once, at the end
 of the main session's turn. This module owns the file:
 `queue_for_written_inspection` and `write_values`, `read_values`, `pending`
 and `claim`. Drawing claims the file first, by renaming it to `.drawn.json`,
@@ -1058,9 +1058,10 @@ def already_queued(common, ident):
     values directory, pending or drawn; else the stamped head, the `tree` of
     the oldest such file, or `NO_HEAD` where that file is not JSON holding
     one. A work item is stamped once, whatever commit its inspection
-    audited, so the audited commit is not part of whether a stamp stands. A name is `<ns>-<ident>-<target>.json`; a file an older gate
-    wrote is `<ns>-<tree>.json` and has no middle part to match. A directory
-    an earlier release made per session under it is not read
+    audited, so the audited commit is not part of whether a stamp stands. A
+    name is `<ns>-<ident>-<target>.json`; a file an older gate wrote is
+    `<ns>-<tree>.json` and has no middle part to match. A directory an earlier
+    release made per session under it is not read
     (`docs/checks/the-stamp.md` *The stamp*)."""
     directory = values_dir(common)
     try:
