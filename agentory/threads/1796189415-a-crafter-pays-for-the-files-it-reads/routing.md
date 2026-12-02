@@ -23,4 +23,4 @@ The owner answered question 1 of `skills/implement/routing-question.md` with `ag
 - **Merge, the orchestrator:** the owner's answer to question 3.
 - **Destination, open the pull request:** nothing in the issue or the batch asks for the branch back.
 
-The release's other work item is #1605, framed after this item merges. The version moves at the end of the release, in a pull request of its own, as the previous release's run did, so no work item of the release carries the move.
+This work item's pull request took `feat:` (`frame/questions.md` Q2), so the release's commit subjects read 0.48.0, and on 2026-12-02 the owner left the choice to the orchestrator, which took the item into the release and renamed the milestone `release: 0.48.0`. The release's other work item is #1605, framed after this item merges. The version moves at the end of the release, in a pull request of its own, as the previous release's run did, so no work item of the release carries the move.
