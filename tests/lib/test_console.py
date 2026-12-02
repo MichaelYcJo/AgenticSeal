@@ -121,7 +121,7 @@ class Test_workflow_command:
         said = console.workflow_command("notice", "m:1,2", "d/a,b:c%d\r\n.md", 7)
         assert said == "::notice file=d/a%2Cb%3Ac%25d%0D%0A.md,line=7::m:1,2"
 
-    def test_names_no_file_where_none_is_given(self):
+    def test_refuses_to_name_a_file_it_was_not_given(self):
         assert console.workflow_command("error", "m") == "::error::m"
         assert console.workflow_command("error", "m", None, 3) == "::error::m"
 

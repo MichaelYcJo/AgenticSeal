@@ -13,12 +13,17 @@ import subprocess
 import sys
 
 from conftest import ROOT, census_case
+from conftest import load_module as load
 
 TARGET = ".github/scripts/rules_notices.py"
 
 SCRIPT = os.path.join(ROOT, ".github", "scripts", "rules_notices.py")
 
 UNREAD = "# A\n\n## The heading\n\n**A rule.** Its why.\nCheck: tests/gone.py\n"
+
+
+def notices_module():
+    return load(SCRIPT, "agentic_rules_notices_for_tests")
 
 
 def run(root):
@@ -35,7 +40,7 @@ def tree(tmp_path, *names, text=UNREAD):
 
 
 class Test_notices:
-    def test_names_a_path_holding_a_comma_or_a_colon_by_its_escaped_value(
+    def test_accepts_a_path_holding_a_comma_or_a_colon_by_its_escaped_value(
         self, tmp_path
     ):
         """S5 of #1740. Each unread line is one notice whose `file=` value is
@@ -44,25 +49,32 @@ class Test_notices:
         `docs/a` and printed nothing for `docs/c:d.md`."""
         text = UNREAD.replace("Its why.", "Its 100%0A why.")
         tree(tmp_path, "a,b.md", "c:d.md", text=text)
-        done = run(tmp_path)
-        assert done.returncode == 0, done.stderr
         message = (
             "not read: The heading: `Check: tests/gone.py` opens like a check "
             "line and is not one, so it was not read: write `check: <targets>`"
         )
-        assert done.stdout.splitlines() == [
+        assert notices_module().notices(str(tmp_path)) == [
             f"::notice file=docs/a%2Cb.md,line=6::{message}",
             f"::notice file=docs/c%3Ad.md,line=6::{message}",
-        ], done.stdout
+        ]
 
-    def test_prints_nothing_for_a_tree_with_no_unread_line(self, tmp_path):
+    def test_refuses_to_name_a_line_where_no_line_is_unread(self, tmp_path):
         tree(tmp_path, "a.md", text="# A\n\n## H\n\nA rule.\ncheck: tests/gone.py\n")
-        done = run(tmp_path)
-        assert (done.returncode, done.stdout) == (0, ""), done
+        assert notices_module().notices(str(tmp_path)) == []
 
 
 class Test_main:
-    def test_prints_a_reason_and_no_notice_for_a_tree_rules_cannot_read(self, tmp_path):
+    def test_accepts_a_tree_and_prints_its_notices_alone_at_exit_0(self, tmp_path):
+        tree(tmp_path, "a,b.md", "c:d.md")
+        done = run(tmp_path)
+        assert done.returncode == 0, done.stderr
+        lines = done.stdout.splitlines()
+        assert len(lines) == 2, done.stdout
+        assert all(line.startswith("::notice file=docs/") for line in lines), lines
+
+    def test_refuses_a_tree_rules_cannot_read_with_a_reason_and_no_notice(
+        self, tmp_path
+    ):
         """S6 of #1740. A policy root whose index `rules.py` cannot read as
         text is reported on stderr at exit 2, and no notice is printed, even
         beside a document that holds an unread line."""
