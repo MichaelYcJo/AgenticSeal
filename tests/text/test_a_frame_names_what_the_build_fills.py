@@ -103,6 +103,7 @@ def test_a_list_the_frame_states_is_built_from_what_produces_its_members():
     assert "an acceptance row" in item
     assert "a placement in a *Scope* item" in item
     assert "its part of a handover" in item
+    assert "Where the list cannot be made whole before the build" in item
     assert (
         "one `left to the build` row leaves each member the list does not name" in item
     )
@@ -122,7 +123,10 @@ def test_another_place_that_states_what_the_work_changes_is_named_or_left():
         "one `left to the build` row that names a reader leaves each further place outside the policy root"
         in item
     )
+    assert "The search is a sample" in item
     assert "A further place in a document of the policy root is not left" in item
+    assert "because only an operation of `## Rule changes` changes it" in item
+    assert "it reaches you as a gap" in item
     assert "the frame cannot name each further place before the build" in item
 
 
@@ -134,6 +138,7 @@ def test_a_spelling_a_phase_matches_is_a_handover_or_names_its_reader():
     item = _item("A spelling a phase matches across a phase boundary.")
     assert "a plan of more than one phase" in item
     assert "in a handover" in item
+    assert "match by spelling or cite" in item
     assert "names the later phase as its reader" in item
     assert "Where the frame cannot state one before the build" in item
     assert "in the *Delivers* cell of the phase that re-points it" in item
@@ -148,7 +153,10 @@ def test_what_a_check_of_the_tree_holds_a_phases_commit_to_is_read_and_stated():
     item = _item("What a check of the tree holds a phase's commit to.")
     assert "`agentory/config.json`" in item
     assert "its check and the measure at the commit read" in item
+    assert "as the contribution guide" in item
     assert "where the content past it goes" in item
+    assert "or a `left to the build` row leaves the cut" in item
+    assert "the earlier phase's *Delivers* cell states what it writes" in item
     assert "a later phase's part is missing" in item
     assert "or the order of the phases changes" in item
 
@@ -160,6 +168,14 @@ def test_the_rule_names_where_a_row_that_names_a_reader_points():
     assert "`trail/phases/phase-N.md`" in rule
     assert "`## What this phase found`" in rule
     assert "writes nothing for a fact the work does not meet" in rule
+    assert "so a reader finds no row to mistake for a forgotten one" in rule
+    assert "A fact applies where the work meets it" in rule
+    assert "on the first ground of the guide, or on its second" in rule
+    assert "and the row says so" in rule
+    assert (
+        "A gap of a kind not listed here is still filled by the builder and decided by your fold"
+        in rule
+    )
     assert (
         "or on its second for a fact that a later phase or a party of the run stands on and that the frame cannot state before the build"
         in rule
@@ -188,6 +204,16 @@ def test_the_guide_gives_a_left_row_two_grounds_and_never_an_outside_reader():
     assert "never another program or a person outside the run" in guide
     assert "a `left to the build` row that names a reader" in guide
     assert "that the frame cannot state before the build" in guide
+    assert (
+        "that the frame does not state, and that the table's second column does not already leave"
+        in guide
+    )
+    assert "which the second ground below leaves" in guide
+    assert "and the record where that reader reads it" in guide
+    assert "The reader is a later phase of the work or a party of the run" in guide
+    assert "and no row leaves it" in guide
+    assert "A fix pass writes no phase record, so it writes what it took where" in guide
+    assert "gives a gap a fix pass fills" in guide
     assert "except a fact the frame cannot state before the build" in guide
     assert "`trail/phases/phase-N.md`" in guide
     assert "`## What this phase found`" in guide
