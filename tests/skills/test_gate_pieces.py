@@ -33,6 +33,9 @@ class Test_Refused:
             raise gate.Refused("agentic gate: nothing ran")
         assert isinstance(raised.value, Exception)
 
+    def test_refuses_to_pass_as_an_exit_or_an_interrupt(self):
+        assert not issubclass(gate.Refused, (SystemExit, KeyboardInterrupt))
+
 
 class Test_stamp_module:
     def test_accepts_stamp_py_loaded_once(self):
@@ -40,12 +43,21 @@ class Test_stamp_module:
         assert os.path.samefile(loaded.__file__, ROOT / gate.STAMP)
         assert gate.stamp_module() is loaded
 
+    def test_refuses_an_absent_file_with_the_loaders_exit_2(self, monkeypatch, capsys):
+        monkeypatch.setattr(gate, "STAMP", "skills/verify/scripts/absent_stamp.py")
+        with pytest.raises(SystemExit) as raised:
+            gate.stamp_module()
+        assert raised.value.code == 2
+        assert "absent_stamp.py" in capsys.readouterr().err
+
 
 class Test_gitcmd_module:
-    def test_accepts_lib_gitcmd_py_loaded_once(self):
+    def test_accepts_lib_gitcmd_py(self):
         loaded = gate.gitcmd_module()
         assert os.path.samefile(loaded.__file__, ROOT / "lib" / "gitcmd.py")
-        assert gate.gitcmd_module() is loaded
+
+    def test_refuses_to_load_a_second_copy(self):
+        assert gate.gitcmd_module() is gate.gitcmd_module()
 
 
 class Test_git:

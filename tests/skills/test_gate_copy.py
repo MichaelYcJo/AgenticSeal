@@ -88,14 +88,19 @@ class Test_gate_copy:
 
 
 class Test_running_line:
-    def test_accepts_the_running_copys_path_and_which_copy_it_is(self, tmp_path):
+    def test_accepts_a_root_the_running_copy_lies_under_as_the_trees(self):
         running = os.path.realpath(gate.RUNNING)
         version = gate.plugin_version(gate.gate_pieces.PLUGIN)
         assert gate.running_line(str(ROOT)) == (
             f"agentic gate: gate {running} (tree {version})"
         )
-        elsewhere = gate.running_line(str(tmp_path))
-        assert elsewhere == f"agentic gate: gate {running} (plugin {version})"
+
+    def test_refuses_to_call_the_copy_the_trees_under_another_root(self, tmp_path):
+        running = os.path.realpath(gate.RUNNING)
+        version = gate.plugin_version(gate.gate_pieces.PLUGIN)
+        assert gate.running_line(str(tmp_path)) == (
+            f"agentic gate: gate {running} (plugin {version})"
+        )
 
 
 test_census = census_case(TARGET)
