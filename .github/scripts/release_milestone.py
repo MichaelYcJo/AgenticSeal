@@ -6,8 +6,7 @@ A release milestone is titled `release: X.Y.Z`: the word `release:`, one
 space, and three decimal numbers joined by dots, with nothing before or
 after. The owner approves the number when the release's run starts, so the
 title is the owner's word and not a copy of the number the subjects read
-(`docs/releasing/issues-and-milestones.md` *A release milestone names the
-release while it is built*). The two differ for part of a release's life,
+(`docs/releasing/issues-and-milestones.md` holds the rule). The two differ for part of a release's life,
 before its `feat:` items have merged, so this reports and decides nothing:
 a title is tracker state a person edits, and no exit code rests on it
 (`skills/core/SKILL.md` *The rule a mechanism is kept against*). It reads

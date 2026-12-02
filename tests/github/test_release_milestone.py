@@ -77,13 +77,13 @@ def reported(monkeypatch, titles=(), refusal=None):
 
 
 class Test_judge:
-    def test_agrees_where_a_release_title_names_the_number_read(self):
+    def test_accepts_a_release_title_that_names_the_number_read(self):
         """S1."""
         out = lines_for([f"release: {NUMBER}"])
         assert [opening(x) for x in out] == ["milestone agrees:"], out
         assert f"release: {NUMBER}" in out[0], out
 
-    def test_reports_a_mismatch_naming_the_number_and_each_title(self):
+    def test_refuses_a_mismatch_by_naming_the_number_and_each_title(self):
         """S2. Nothing it prints is a workflow command: the report changes
         no exit code."""
         out = lines_for(["release: 0.9.1", "release: 0.12.0"])
@@ -167,31 +167,36 @@ class Test_judge:
 
 
 class Test_read_titles:
-    def test_reads_every_open_milestone_title_through_the_paginated_api(
+    def test_accepts_every_open_milestone_title_through_the_paginated_api(
         self, monkeypatch
     ):
         """S7: a title on a later page is read, because `gh` follows the
-        pages the command names. A title holding a line break comes back as
-        one title."""
+        pages the command names."""
         m = module()
-        tracker = Tracker(["a\nb", "release: 0.9.0"])
+        tracker = Tracker(["goal", "release: 0.9.0"])
         monkeypatch.setattr(m.closer, "run", tracker.run)
-        assert m.read_titles(REPO) == ["a\nb", "release: 0.9.0"]
+        assert m.read_titles(REPO) == ["goal", "release: 0.9.0"]
         (call,) = tracker.calls
         assert "--paginate" in call, call
         assert any(
             "repos/example/repo/milestones" in w and "state=open" in w for w in call
         ), call
 
+    def test_refuses_a_line_break_in_a_title_as_a_second_title(self, monkeypatch):
+        """S8's read: a title holding a line break comes back as one title."""
+        m = module()
+        monkeypatch.setattr(m.closer, "run", Tracker(["a\nb"]).run)
+        assert m.read_titles(REPO) == ["a\nb"]
+
 
 class Test_report:
-    def test_prints_the_judged_lines_from_the_tracker(self, monkeypatch):
+    def test_accepts_the_judged_lines_from_the_tracker(self, monkeypatch):
         """S1, through the read."""
         out, tracker = reported(monkeypatch, [f"release: {NUMBER}"])
         assert [opening(x) for x in out] == ["milestone agrees:"], out
         assert len(tracker.calls) == 1, tracker.calls
 
-    def test_a_refused_read_is_one_line_carrying_the_error(self, monkeypatch):
+    def test_refuses_a_refused_read_as_one_line_carrying_the_error(self, monkeypatch):
         """S5. The comparison did not run and the line says so; the error is
         escaped, so it cannot open a line of its own."""
         out, _ = reported(monkeypatch, refusal="`gh api` failed: 403\n::error::x")
