@@ -932,7 +932,7 @@ def tool_name(value):
 
 
 def load(path):
-    """Tool calls paired with their results, plus per-turn INPUT counts.
+    """Tool calls paired with their results, plus each turn's context, its whole input side.
 
     A turn is one assistant MESSAGE that carries at least one tool_use,
     keyed by the message id — a harness writes one message as one row per
@@ -1397,7 +1397,7 @@ def context_ends(turns):
 
 
 def token_thirds(turns):
-    """The mean input count over each third of the run, as whole numbers.
+    """The mean context over each third of the run, as whole numbers.
 
     **`count` answers for each value that enters; this answers for the sum.**
     Two counts it accepted as finite can add to one that is not, and this is

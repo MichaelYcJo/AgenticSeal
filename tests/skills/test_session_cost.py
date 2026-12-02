@@ -447,7 +447,7 @@ def three_parts(context):
 def turn_at(index, usage, uid):
     """One tool-call turn with its `usage` written out.
 
-    `token_thirds` needs three turns carrying a non-zero input count before
+    `token_thirds` needs three turns carrying a non-zero context before
     it computes anything, so a case about a non-finite input has to build
     three rather than reuse the one-call fixtures above.
 
