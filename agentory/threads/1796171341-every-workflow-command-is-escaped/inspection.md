@@ -40,3 +40,37 @@ The phase record's counts, 2256 passed and 11 skipped, and the broad run's 6242 
 target: 2012d01d8 against 25c8efa25
 Verdict: cleared
 ```
+
+## Re-audit at `1359af375` against `313a92766`
+
+The verdict at `2012d01d8` lapsed when `efedd4bad` touched `gaps.md` and a test file (executed, `chain_check.py --inspecting`, whose notice names that commit). The base `release/next` resolved to `313a92766` (`release/next@{upstream}`). Since the earlier block's `target:` came four commits: `09fd9764a`, which committed `inspection.md`; `1b0105dbe`, a merge of `313a92766`, which carries #1739, and `git show --remerge-diff --ignore-submodules=none --format= --name-only 1b0105dbe` printed no path (executed); `efedd4bad`, the crafter's repair of the Windows leg's failure of the case of S5; and `0db24674e`, the orchestrator's row in `frame/plan.md` *Judgments of the run*. `1359af375` then committed the broad run. This audit re-ran only the claims whose coordinates those commits touched, and read the parties again.
+
+The newest run of `trail/gate.md` names `0db24674e` against `313a92766`. It is an ancestor of HEAD, and `git log --ignore-submodules=none --no-merges --name-only 0db24674e..HEAD ^313a92766` lists `1359af375` alone, touching only `trail/gate.md` (executed). `trail/gate.md` holds no line naming a file `failing in one run of two` (executed, `grep`). `agentic pr-body <item> --body <file> --base 313a92766 --check` exited 0 and printed `matches` (executed). `python3 skills/code-review/scripts/chain_check.py --baseline 313a92766 --root <worktree> --inspecting` exited 0. It named no finding in the words of `CONFIRMATION_OWED`, and it named no verifying round as owed for the commits after round 1's `target:` (executed). The re-runs used a `git clone --no-local` of the worktree at `1359af375` under the inspector's scratch directory, `at-head-2/`, with `lib/console.py` restored to HEAD after each mutant.
+
+### Claims re-run
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| The changed test files pass at HEAD, after the merge and the repair | `trail/phases/phase-1.md:28` | `bin/test` over the eight files of the earlier run, `-q`, in `at-head-2/` | holds: 243 passed, exit 0 (executed). The one case more is the split of S5's case. |
+| The class search diffed against the keep file prints nothing and exits 0 after the merge of #1739 | `frame/plan.md:41` *Verified by*; the orchestrator's report of its run | the search of `frame/design.md` G8 `\| LC_ALL=C sort \| diff - <item>/frame/keep-1.txt`, from `at-head-2/`'s top level | holds: printed nothing, exit 0 (executed). The merge changed no path under `lib/` or `.github/`, and its diff of `skills/code-review/scripts/chain_check.py` adds no line holding `::` (executed, `git diff`). |
+| Each half of the split case of S5 fails on the mutant of `lib/console.py` that drops its escape, and the other cases stay green | `trail/phases/phase-1.md:26`; `frame/plan.md` *Judgments of the run*, the row of `efedd4bad` | in `at-head-2/`, `lib/console.py`'s `file=` pairs without `(",", "%2C")`, then without `(":", "%3A")`, then `BREAKS` without `("%", "%25")`, each followed by `bin/test tests/github/test_rules_notices.py -q -rA` | holds: with no `,` escape, the `,` half alone failed; with no `:` escape, the `:` half alone failed; with no `%` escape, the `,` half alone failed, on the heading's `100%250A`. The other four cases and the census case passed each time, 1 failed and 5 passed (executed). |
+| The `,` half's `%` now reaches the notice's message | the subject of `efedd4bad`; `trail/phases/phase-1.md:26` | the `%` mutant above | holds: the `,` half went red on it, so the `%` in the heading reaches the message (executed). The first draft's `%` stood in the rule's *why*, which `rules.py`'s reason for an unread line does not quote (read in the diff). |
+| The `:` half skips under `nt` with its reason, and `Test_main`'s tree holds no name with `:` | `gaps.md:8`; `trail/phases/phase-1.md:26` | read `tests/github/test_rules_notices.py` at HEAD | holds: `NO_COLON_IN_A_NAME` is `skipif(os.name == "nt", reason=...)` on the `:` half alone, and `Test_main` builds `a,b.md` and `c.md` (read). Its run on Windows is not taken here: the pull request's Windows leg answers it, the orchestrator's. |
+| The repair passes the counted clause, and needs no verifying round | `frame/plan.md` *Judgments of the run*, the row of `efedd4bad` | `git show --stat efedd4bad`; `chain_check.py --inspecting` above | holds: `efedd4bad` changes `tests/github/test_rules_notices.py`, `gaps.md` and `trail/phases/phase-1.md` alone, so no file outside its tests and the records changes, and the check named no verifying round (executed) |
+
+### The parties
+
+| Party | Says | Agrees with | Disagrees with |
+|---|---|---|---|
+| the design | S5 is held by a case in `tests/github/test_rules_notices.py` and the step case of `tests/behaviour/test_release_hygiene.py` | the repair, which keeps a case for each of the two paths in that file; the step case, which is unchanged and already skips under `nt` | none |
+| the build, `efedd4bad` against the two judged clauses | `trail/phases/phase-1.md:26` and `gaps.md:8` say the `:` half skips under `nt`, the `,` half runs everywhere, and each escape's mutant turns one half red | the first judged clause: each half fails with its escape taken out, as re-run above; the second judged clause: the commit changes a test file and records, and no format another program reads; the issue's *Done when* item 2, a case for the writer | none that a reader acts on. The phase sentence says "the other two cases of the file stay green", and four cases and the census case stay green under each mutant. Each case it could name stays green, so no reader is misled. |
+| the orchestrator's row, `0db24674e` | the repair owes no verifying round, and the inspector reads it | the chain check, which named no verifying round, and the re-runs above | none |
+| the last round | `trail/rounds/round-1.md`, unchanged since the earlier audit | HEAD | none |
+| the changelog | `changelog.md`, unchanged since the earlier audit | HEAD; the repair changes no behaviour the fragment states | none |
+| the orchestrator's part of the pull request body | `pr.md`, unchanged since the earlier audit, which `agentic pr-body --check` read at HEAD | the frame, as at the earlier audit | none |
+| `gaps.md` `## Not verified`, open rows | The Windows and `pytest-wide` legs, now naming the `:` half of S5 among the cases skipped under `nt`; the runner's display at the first `hygiene` run | the test file at HEAD | none withheld on, for the reason the earlier audit gives. The Windows leg's run after the repair is the orchestrator's, on the pull request. |
+
+```iadd
+target: 1359af375 against 313a92766
+Verdict: cleared
+```
