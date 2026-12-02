@@ -1,26 +1,22 @@
-"""`skills/verify/scripts/broad_gate.py`, one class per function.
+"""`skills/verify/scripts/broad_gate.py`, one class per function. The cases of
+the units the gate's other modules hold stand in the test files of those
+modules (`tests/skills/test_gate_*.py`), and each of them imports a helper
+from the file that owns it, never from this one.
 
 Rebuilt from the code by #942's phase 5, and again by #1581's phase 7. The
-pure units are driven with text and hand-built records, so no git and no
-shell runs under them. Git runs where the unit asks git a question: the
-base's resolution over one repository built once for the module, and the
-base comparison and the gate's own run over a fixture repository built once
-and copied for each case. Each world is one `git fast-import` (`history`).
-The cases about what the recorder writes for a session an act ended run a
-real pytest with the recorder in a directory with no git, and read the
-record back through `read_record`. The gate's own runs are one per kind of
-answer it gives a run; where a case's fact is one arm, the other arms are
-answered for it (`arms_answered`), and `a_recorded_run`, `a_cleared_run`, the
-preflight and the runs of a copied plugin keep every arm real. Each copy is
-the reset.
+units the root keeps, `failed_form`, `report_lines`, `uncommitted_line`,
+`gate` and `main`, are driven with text where they take it, and the gate's
+own runs run over a fixture repository built once (`_repo_template`, which
+`tests/skills/test_gate_compare.py` owns) and copied for each case. The gate's
+own runs are one per kind of answer it gives a run; where a case's fact is one
+arm, the other arms are answered for it (`arms_answered`), and
+`a_recorded_run`, `a_cleared_run`, the preflight and the runs of a copied
+plugin keep every arm real. Each copy is the reset.
 
-Phase 6 placed the light files' cases here as they stood. The cases of
-`not_as_written` that read a command name the way `cmd.exe` does (#1577)
-drive the Windows half with the platform passed in as an argument and a root
-built for the case; two cases of `run` run the machine's real shell, and only
-CI's `windows-latest` leg runs their `cmd.exe` path. The cases of `main` that
-run the command run it over a repository with a `feature` branch, built once
-(`_clearable_template`) and copied by the cases that write into it.
+The cases of `main` that run the command run it over a repository with a
+`feature` branch, built once (`_clearable_template`) and copied by the cases
+that write into it, and the cases of `Test_module` copy the plugin whole or
+with one part absent (`PARTS`).
 """
 
 import argparse
@@ -569,6 +565,7 @@ class Test_gate:
         suite fails, no `trail/gate.md` is written, and nothing runs at the
         base, because the record holds no failing file to compare. A test's
         `os._exit(0)`, which writes no `end` line, is
+        `tests/skills/test_gate_record.py`'s
         `Test_read_record::test_refuses_a_session_a_test_ended_with_os_exit_0`."""
         suite_alone(monkeypatch)
         write(
@@ -596,6 +593,7 @@ class Test_gate:
         file too, so the line carries the word the base's own run gave. The
         acts inside pytest that end a red session at 0, a late hook, an early
         one and `pytest_unconfigure`, are
+        `tests/skills/test_gate_record.py`'s
         `Test_read_record::test_refuses_a_red_session_an_act_after_the_run_loop_turned_to_exit_0`."""
         suite_alone(monkeypatch)
         failing_here(repo)
