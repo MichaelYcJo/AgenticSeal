@@ -60,6 +60,11 @@ its reader.
     assert "Where the frame cannot state one before the build" in item
 ```
 
+```iadd
+verdict: fixed 76e5ccfd7
+answer: The finding holds. The fold b705f5b30 made the second ground open only for a fact the frame cannot state before the build, and the three texts the paste-ready fix names now say so, in my own wording where the fix's lines had moved: the guide's paragraph excepts such a fact from "the frame states it precisely" and covers only what the frame does not state, the checklist rule leaves by the first ground or by the second for such a fact, and the third item leaves a spelling only where the frame cannot state it before the build. The second item's sentence on the search names that the frame cannot name each further place before the build. Cases added: the guide holds "except a fact the frame cannot state before the build" and "that the frame cannot state before the build", the rule and the third and second items hold their conditions; each went red under `agentic mutate` with its phrase removed (five mutants on `agents/framer.md`, none survived). The table row at `agents/framer.md` and the template's placeholder state the ground in summary and cite the guide, so they stand. The finding's search printed lines in the guide, the rule and its item, and the case at `tests/text/test_a_frame_names_what_the_build_fills.py:136`; the command `git grep -n -F -e 'second ground' -e 'names the later phase' -e 'Where one breaks' -e 'cannot state before the build' HEAD -- agents skills templates docs evals tests`, run again at the last fix commit, prints only the guide, the rule, item 3 and the cases, each with the condition. The first item's row on a list the build cannot make whole and the fourth item's cut stand as they read: the first already says the list cannot be made whole before the build, and the fourth leaves a cut the frame cannot place before the build. The other sentence of the rewritten texts that stood on the old fact, a stale comment at `tests/text/test_the_rules_have_one_owner.py` that said step 7 gives a choice "of format or structure", is corrected in the same commit. The changelog fragment carries the condition in its Fixed entry and its process row, in `df20da8ff`. Account of the read: at HEAD `5f71bf448`, `agentic range agentory/threads/1796177255-a-frame-names-what-the-build-fills --from 4a9a904b0 --out <scratch>/fix-1/range.txt` printed `agentic range: 4a9a904b049e65615198c7adff1e063f069b3038..df20da8ffd9510b2d5db5104a7d1feefb16fc135`, `754 lines` and `printed hunks cut at it: 0`, and was read to its last line; `git show 5f71bf448` printed the paragraphs the wrap check made me rewrap, which changed line breaks and no word. The frame files read whole state nothing HEAD contradicts. The sample, the `git grep` above, does not reach a sentence that says a second ground in other words.
+```
+
 ### 2. No case holds that the guide table's row on what a frame leaves never names an outside reader
 
 ```iadd
@@ -88,6 +93,11 @@ def test_the_guides_row_on_what_a_frame_leaves_gives_both_grounds():
     assert "never another program or a person outside the run" in row
 ```
 
+```iadd
+verdict: fixed 76e5ccfd7
+answer: The finding holds. `test_the_guides_row_on_what_a_frame_leaves_gives_both_grounds` now finds the one table row that opens "| The choices the framing met" and holds both its grounds and "never another program or a person outside the run". Seen red as the finding asks: `agentic mutate agents/framer.md` removing ", never another program or a person outside the run" from that row failed the case on the "never another program" assertion.
+```
+
 ### 3. `pr.md` does not say what the added rule removes, which `CONTRIBUTING.md` asks of a pull request that adds a rule
 
 ```iadd
@@ -105,6 +115,11 @@ Why it matters: `CONTRIBUTING.md` *What a change to a gate must carry* asks that
 ```
 
 The two lines go after the prefix quotes and before the attribution line of `pr.md`.
+
+```iadd
+verdict: fixed ea5eae6a5
+answer: The finding holds, and the orchestrator repaired it in `ea5eae6a5`, which quotes the work item's `## Removes` in `pr.md`.
+```
 
 ## Confirmations
 
