@@ -50,6 +50,11 @@ The repository's own rule asks that a change correct, in the same commit, every 
 # the plugin's shape is what the agent meets in production too.
 ```
 
+```iadd
+verdict: fixed ba7ed67a1
+answer: Both comments are rewritten as the finding's paste-ready text gives them, in `ba7ed67a1`: the comment above `OWN_PART` in `evals/scripts/rule_cases.py` lists the `Closes` line, the two quotes of the prefix row `INSPECTOR_PLAN_TAIL` holds and the attribution line, and the comment above `RECORD_LINES` numbers the plan's two lines first. The class was listed by reading the comment or docstring over each hunk of `ac919dfff` (`git show ac919dfff -- evals/scripts/rule_cases.py tests/evals tests/text`): `INSPECTOR_PLAN_TAIL`'s comment, the docstring of `inspector_case` and the docstring and comment of the case in `tests/evals/test_rule_cases.py` state the new content, and no third false comment stands (read; a sample by contract rule 12, since no command lists a comment that is false). The comments are prose that no case reads, so no case is written and no mutant applies. `python3 evals/scripts/rule_cases.py` run again writes no change to any scaffold (executed). `bin/test tests/evals tests/text/test_no_case_tells_the_agent_it_is_evaluated.py tests/behaviour/test_docs_line_wrap.py -q` exited 0 with 247 passed, and `uvx ruff check` and `uvx ruff format --check` over `evals/scripts`, `tests/evals` and `tests/text` exited 0.
+```
+
 ## Confirmations
 
 ```iadd
