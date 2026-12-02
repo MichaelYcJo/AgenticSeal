@@ -567,7 +567,7 @@ def posix_row_shell_or_skip():
     `;` and substitutes `$(…)` — the two things a `Broad gate` key's fixture
     can be ABOUT.
 
-    `broad_gate.run` hands the command to `subprocess(shell=True)`, which is
+    `gate_check.run` hands the command to `subprocess(shell=True)`, which is
     `/bin/sh` on POSIX and `%COMSPEC%` — normally `cmd.exe` — on Windows.
     `cmd.exe` has neither: `echo a; echo b` is one `echo` that succeeds, and
     `$(echo x)` is a literal argument. So a fixture row written to fail, or

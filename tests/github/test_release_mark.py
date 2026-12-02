@@ -502,8 +502,8 @@ class Test_suite_counts:
         tmp_path,
     ):
         """S9 and S12 of 1791384158. `(passed, skipped)` are the counts the
-        broad gate's own reader and counter give over the sessions carrying the
-        key, summed; xfails and xpasses are counted and neither passed nor
+        broad gate's own reader (`gate_record.py#read_record`) gives over the
+        sessions carrying the key, summed; xfails and xpasses are counted and neither passed nor
         skipped, as on pytest's line."""
         mod = release_mark()
         directory = recorded(

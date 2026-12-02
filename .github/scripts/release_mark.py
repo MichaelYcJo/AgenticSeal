@@ -29,7 +29,7 @@ or `skills/` imports this file, and the gates stay stdlib-only
 
 **The rows are a fixed set, read from what the tag carries.** The suite's
 counts come from the record the broad gate's recorder wrote for the run at
-the tag, read by the broad gate's own reader and counter (`suite_counts`),
+the tag, read by the broad gate's own reader (`gate_record.py#read_record`),
 the pull requests and their `chain: capped` labels from the one read the
 note already makes, of the pull requests whose `(#N)` ends a subject of the
 tag's range (`publish_release_note.py#merged_pulls`), and the work items,
@@ -220,11 +220,11 @@ def results(rows):
 # --- the sources ---------------------------------------------------------
 
 
-def gate():
-    """`skills/verify/scripts/broad_gate.py`, whose reader and counter the
-    broad gate's panel reads the same record with: one counter for the
-    panel and the release, and no second reader of what pytest printed."""
-    return module("skills/verify/scripts/broad_gate.py")
+def recorder():
+    """`skills/verify/scripts/gate_record.py`, whose reader the broad gate's
+    panel reads the same record with: one reader for the panel and the
+    release, and no second reader of what pytest printed."""
+    return module("skills/verify/scripts/gate_record.py")
 
 
 def suite_counts(directory, key):
@@ -232,7 +232,7 @@ def suite_counts(directory, key):
     under `directory` for the sessions carrying `key`.
 
     The run at the tag loads the recorder as the broad gate loads it
-    (`.github/workflows/publish-release.yml`), and `broad_gate.read_record`
+    (`.github/workflows/publish-release.yml`), and `gate_record.read_record`
     counts each report under the category pytest's own summary line counts
     it under. Raises `ValueError` where no directory or no key is named,
     where no session carries the key, where a line of a keyed record did not
@@ -245,7 +245,7 @@ def suite_counts(directory, key):
         raise ValueError("SUITE_RECORDS names no directory")
     if not key:
         raise ValueError("SUITE_KEY names no key")
-    record = gate().read_record(directory, key, CODE)
+    record = recorder().read_record(directory, key, CODE)
     if not record.sessions:
         raise ValueError(f"no record under {directory} carries the key {key}")
     if record.unread:

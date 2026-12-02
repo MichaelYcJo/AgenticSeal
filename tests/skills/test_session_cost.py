@@ -44,8 +44,8 @@ The guard on a derived number: Every site in `session_cost.py` that converts a n
 discharged — by a guard, or by an operand that cannot be a derived number.
 
 #192. `count` answers whether each value entering from a transcript is
-finite. `load` then adds a turn's `input_tokens` to its
-`cache_read_input_tokens`, and `token_thirds` sums those and divides. **Two
+finite. `load` then adds a turn's `input_tokens`, `cache_creation_input_tokens`
+and `cache_read_input_tokens`, and `token_thirds` sums those and divides. **Two
 values that each passed can make one that would not**, and the report ended
 with exit 1 and stdout empty on both the report and `--json`. Round 3 of #175
 closed that at one site. What is left is the class, and #192's own reading of
@@ -430,10 +430,24 @@ def paired(uid, start, end, command="pytest -q"):
     ]
 
 
+def three_parts(context):
+    """A `usage` block whose input side is `context` tokens, spread over the
+    three fields a call's context sums, each above zero for a context past 2.
+
+    A case that asserts a number beside its label uses this, so a count that
+    leaves one of the three out gives another number."""
+    write = (context - 1) // 2
+    return {
+        "input_tokens": 1,
+        "cache_creation_input_tokens": write,
+        "cache_read_input_tokens": context - 1 - write,
+    }
+
+
 def turn_at(index, usage, uid):
     """One tool-call turn with its `usage` written out.
 
-    `token_thirds` needs three turns carrying a non-zero input count before
+    `token_thirds` needs three turns carrying a non-zero context before
     it computes anything, so a case about a non-finite input has to build
     three rather than reuse the one-call fixtures above.
 
@@ -2225,7 +2239,7 @@ class Test_main:
         alike, which is worse than either shape #175 was opened for.
 
         Every usage field except `output_tokens` reaches that `round`, through
-        `load`'s `input_tokens + cache_read_input_tokens` pair. `output_tokens`
+        the sum of the three input fields `load` builds. `output_tokens`
         is the one field that does not, and it is the field the residual was
         first measured on — which is how a crash was recorded as printing `nan`
         at exit 0. So the fields are asserted apart rather than together."""
@@ -2286,7 +2300,8 @@ class Test_main:
         """`count` answers for each value that ENTERS. Nothing answered for what
         the arithmetic then MADE of two of them.
 
-        `load` adds `input_tokens` to `cache_read_input_tokens` per turn, and
+        `load` adds `input_tokens`, `cache_creation_input_tokens` and
+        `cache_read_input_tokens` per turn, and
         `token_thirds` sums a slice of those and divides. Two counts that each
         pass the finiteness question can add to one that does not — and the
         rounding at the end then raised `OverflowError` with stdout empty, on
@@ -2353,6 +2368,38 @@ class Test_main:
             # as an infinity for a reader to mistake for a measurement.
             for value in data["context_growth"]:
                 assert isinstance(value, int), f"{name}: {data['context_growth']}"
+            # The first call's sum has no float of its own: an infinity for two
+            # floats, an integer past the float range for two ints. Either end
+            # is charged 0, and the line that would carry it does not print.
+            if name in ("two-floats", "two-ints"):
+                assert data["first_call_context"] == 0, f"{name}: {data}"
+                assert "first call" not in proc.stdout, f"{name}: {proc.stdout}"
+
+    def test_a_non_finite_field_counts_as_zero_and_its_call_keeps_the_rest(
+        self, tmp_path
+    ):
+        """`count` answers 0 for a field that is an infinity, so a call whose
+        cache write is one still holds its other fields, and is the first call
+        with that context. A reader that let the infinity into the sum would
+        charge the whole end 0 and print no line."""
+        lines = []
+        for n in range(3):
+            usage = {"input_tokens": 10, "output_tokens": 1}
+            if n == 0:
+                usage = {
+                    "input_tokens": 10,
+                    "cache_creation_input_tokens": float("inf"),
+                    "cache_read_input_tokens": 30,
+                }
+            lines += turn_at(n, usage, f"i{n}")
+        path = tmp_path / "inf-write.jsonl"
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+        proc = run([str(path)])
+        assert proc.returncode == 0, proc.stderr
+        assert "first call 40," in proc.stdout, proc.stdout
+        data = json.loads(run(["--json", str(path)]).stdout)
+        assert data["first_call_context"] == 40, data
 
     def test_a_negative_span_says_what_it_actually_saw(self, tmp_path):
         """A span of zero and a negative span are not the same reading, and one
@@ -2518,9 +2565,9 @@ class Test_main:
 
         The threshold is a multiple of the FIRST third, so any positive last third
         clears a threshold of zero. A transcript whose first third overflowed and
-        whose last third is ordinary printed `0 -> 10 input tokens; later calls
-        cost more than the same call would have earlier` — the input had collapsed
-        by 307 orders of magnitude and the line said it grew.
+        whose last third is ordinary said that later calls cost more than the
+        same call would have earlier — the input had collapsed by 307 orders of
+        magnitude and the line said it grew.
 
         Which direction the reader was told depended on which third overflowed,
         which is why both are here: with the charged third LAST the line is
@@ -2542,12 +2589,22 @@ class Test_main:
 
             proc = run([str(path)])
             assert proc.returncode == 0, f"{name}: {proc.stderr}"
-            assert "context" not in proc.stdout, f"{name}: {proc.stdout}"
+            assert "later calls cost" not in proc.stdout, f"{name}: {proc.stdout}"
+            assert "mean of the" not in proc.stdout, f"{name}: {proc.stdout}"
 
             machine = run(["--json", str(path)])
             assert machine.returncode == 0, f"{name}: {machine.stderr}"
-            growth = json.loads(machine.stdout)["context_growth"]
+            data = json.loads(machine.stdout)
+            growth = data["context_growth"]
             assert growth[0 if odd_index == 0 else 2] == 0, f"{name}: {growth}"
+            # The end that sums past the float range is charged 0 and the line
+            # that would carry it does not print, in the report and in the
+            # JSON, which a strict reader refuses where it holds `Infinity`.
+            assert "inf" not in proc.stdout, f"{name}: {proc.stdout}"
+            assert "first call" not in proc.stdout, f"{name}: {proc.stdout}"
+            end = "first_call_context" if odd_index == 0 else "last_call_context"
+            assert data[end] == 0, f"{name}: {data[end]}"
+            assert "Infinity" not in machine.stdout, f"{name}: {machine.stdout}"
 
     def test_the_context_line_still_prints_where_the_baseline_is_real(self, tmp_path):
         """The conjunct above must not have bought its silence by silencing the
@@ -2561,7 +2618,144 @@ class Test_main:
 
         proc = run([str(path)])
         assert proc.returncode == 0, proc.stderr
-        assert "10 → 100 input tokens" in proc.stdout, proc.stdout
+        assert "mean of the first third 10" in proc.stdout, proc.stdout
+        assert "mean of the last third 100" in proc.stdout, proc.stdout
+        assert "later calls cost more" in proc.stdout, proc.stdout
+
+    # --- #1751: no number of the context line stands without its label ----------
+
+    def test_the_context_line_labels_each_number_it_prints(self, tmp_path):
+        """The first call, the first third's mean, the last third's mean and the
+        last call are four different numbers here, so a label that sits beside
+        the wrong one fails the case. Before #1751 the line printed the two means
+        with no word saying what either was.
+
+        Each call's context is input plus cache write plus cache read, so a count
+        that leaves the cache write out gives another number beside every label,
+        and the line says in words which three parts it adds."""
+        contexts = [5, 10, 15, 50, 50, 50, 100, 200, 300]
+        lines = []
+        for n, value in enumerate(contexts):
+            lines += turn_at(n, three_parts(value), f"l{n}")
+        path = tmp_path / "labelled.jsonl"
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+        proc = run([str(path)])
+        assert proc.returncode == 0, proc.stderr
+        for label, value in (
+            ("first call", 5),
+            ("mean of the first third", 10),
+            ("mean of the last third", 200),
+            ("last call", 300),
+        ):
+            assert re.search(rf"{label} {value}\b", proc.stdout), (
+                f"{label} {value}: {proc.stdout}"
+            )
+        assert "input + cache write + cache read" in proc.stdout, proc.stdout
+        assert "later calls cost more" in proc.stdout, proc.stdout
+
+    def test_a_run_that_did_not_grow_still_names_its_first_and_last_call(
+        self, tmp_path
+    ):
+        """Three counted calls whose means do not pass the threshold, and two
+        calls, which are too few for a mean: both print the first and the last
+        call's context and say nothing of later calls costing more. A transcript
+        with no counted call prints no context line."""
+        for name, inputs in (("flat", [10, 10, 10]), ("short", [7, 9])):
+            lines = []
+            for n, value in enumerate(inputs):
+                lines += turn_at(n, {"input_tokens": value}, f"f{n}")
+            path = tmp_path / f"{name}.jsonl"
+            path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+            proc = run([str(path)])
+            assert proc.returncode == 0, f"{name}: {proc.stderr}"
+            assert f"first call {inputs[0]}" in proc.stdout, f"{name}: {proc.stdout}"
+            assert f"last call {inputs[-1]}" in proc.stdout, f"{name}: {proc.stdout}"
+            assert "later calls cost" not in proc.stdout, f"{name}: {proc.stdout}"
+            assert "mean of the" not in proc.stdout, f"{name}: {proc.stdout}"
+
+        none = []
+        for n in range(3):
+            none += turn_at(n, {"input_tokens": 0}, f"z{n}")
+        path = tmp_path / "none.jsonl"
+        path.write_text("\n".join(none) + "\n", encoding="utf-8")
+        proc = run([str(path)])
+        assert proc.returncode == 0, proc.stderr
+        assert "first call" not in proc.stdout, proc.stdout
+        assert "last call" not in proc.stdout, proc.stdout
+
+    def test_the_json_carries_the_first_and_the_last_call_beside_the_growth(
+        self, tmp_path
+    ):
+        """`context_growth` keeps its three means, so a reader of an older
+        reading finds the key it read, and the two calls stand beside it. The
+        two calls and the three means are in the one count of three parts."""
+        contexts = [5, 10, 15, 50, 50, 50, 100, 200, 300]
+        lines = []
+        for n, value in enumerate(contexts):
+            lines += turn_at(n, three_parts(value), f"j{n}")
+        path = tmp_path / "json.jsonl"
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+        machine = run(["--json", str(path)])
+        assert machine.returncode == 0, machine.stderr
+        data = json.loads(machine.stdout)
+        assert data["context_growth"] == [10, 50, 200], machine.stdout
+        assert data["first_call_context"] == 5, machine.stdout
+        assert data["last_call_context"] == 300, machine.stdout
+
+    def test_a_calls_context_is_the_count_the_segments_column_takes(self, tmp_path):
+        """A call that carries a tool call has one context, whichever report
+        reads it: the `context` line and `--json` for the run, and
+        `largest_context` for the `--segments` column. A cache write of 20 beside
+        7 fresh and 300 read tokens is 327 to both, and never the 307 of a count
+        that leaves the write out."""
+        lines = context_turn(
+            0,
+            "a",
+            input_tokens=7,
+            cache_creation_input_tokens=20,
+            cache_read_input_tokens=300,
+        )
+        path = tmp_path / "one.jsonl"
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+        machine = run(["--json", str(path)])
+        assert machine.returncode == 0, machine.stderr
+        data = json.loads(machine.stdout)
+        assert data["first_call_context"] == 327, machine.stdout
+        assert data["last_call_context"] == 327, machine.stdout
+        assert load_script().largest_context(str(path)) == [327]
+
+    def test_a_cache_write_alone_makes_a_counted_call(self, tmp_path):
+        """A call whose context is a cache write and nothing else is a call that
+        read a context, so it is counted and the line prints."""
+        lines = context_turn(0, "a", cache_creation_input_tokens=40)
+        path = tmp_path / "write.jsonl"
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+        machine = run(["--json", str(path)])
+        assert machine.returncode == 0, machine.stderr
+        assert json.loads(machine.stdout)["first_call_context"] == 40, machine.stdout
+
+    def test_a_finite_end_that_is_a_float_prints_as_a_whole_number(self, tmp_path):
+        """A count a harness wrote as a float, finite, is a whole number on the
+        line and in the JSON, as a mean is, and not `100.4`."""
+        lines = []
+        for n, value in enumerate((100.4, 50, 200.6)):
+            lines += turn_at(n, {"input_tokens": value}, f"w{n}")
+        path = tmp_path / "float-ends.jsonl"
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+        proc = run([str(path)])
+        assert proc.returncode == 0, proc.stderr
+        assert "first call 100," in proc.stdout, proc.stdout
+        assert "last call 201 " in proc.stdout, proc.stdout
+        data = json.loads(run(["--json", str(path)]).stdout)
+        assert data["first_call_context"] == 100, data
+        assert isinstance(data["first_call_context"], int), data
+        assert isinstance(data["last_call_context"], int), data
 
     def test_a_negative_input_count_is_dropped_and_a_zero_is_dropped_with_it(
         self, tmp_path
@@ -2588,7 +2782,8 @@ class Test_main:
         assert proc.returncode == 0, proc.stderr
         assert json.loads(proc.stdout)["context_growth"] == [10, 10, 10], proc.stdout
         printed = run([str(path)])
-        assert "context" not in printed.stdout, printed.stdout
+        assert "mean of the" not in printed.stdout, printed.stdout
+        assert "later calls cost" not in printed.stdout, printed.stdout
 
         zeros = []
         for n in range(6):
@@ -6836,8 +7031,8 @@ class Test_largest_context:
 
     def test_accepts_every_input_field_of_a_turn(self, tmp_path):
         """S2. A turn's context is the tokens sent fresh, written to the cache
-        and read from it. `load`'s `turns` leave the cache write out, which is
-        why the column does not read them: 327 here, never 307."""
+        and read from it, so 327 here and never the 307 of a count that leaves
+        the cache write out. `load`'s `turns` sum the same three."""
         lines = context_turn(
             0,
             "a",

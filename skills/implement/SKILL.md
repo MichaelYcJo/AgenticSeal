@@ -287,21 +287,25 @@ revert through `git checkout -- <file>` restores the committed state and
 takes every uncommitted fix in that file with it; `agentic mutate` holds the
 bytes it read and compares the hash after the restore.
 
-**Mutation-test every unit that adds behaviour, one command each.** The
-builder breaks one unit, runs the cases that cover it, and watches one go
-red; a unit that stays green while broken has nothing behind it. A unit
-only renamed or moved adds nothing to break, and owes no run
-(`skills/verify/SKILL.md` *The narrow command still has to be able to
-fail*).
+**Mutation-test every unit that adds behaviour, and batch the mutants of one
+file in one call.** The builder breaks one unit at a time, runs the cases
+that cover it, and watches one go red; a unit that stays green while broken
+has nothing behind it. A unit only renamed or moved adds nothing to break,
+and owes no run (`skills/verify/SKILL.md` *The narrow command still has to be
+able to fail*). The mutants of one file whose cases one `--tests` command
+runs go in one `agentic mutate` call, one `--replace` pair each, with `-x` in
+`--tests`; a second call is for another file or for cases another command
+runs. `skills/verify/agentic-mutate.md` holds the verdicts of a batch.
 
 ```
-agentic mutate <file> --replace "<old>" "<new>" --tests "<the runner> <module> -k <cases>"
+agentic mutate <file> --replace "<old 1>" "<new 1>" --replace "<old 2>" "<new 2>" --tests "<the runner> <module> -x -k <cases>"
 ```
 
 Each run is bounded at 300 s unless `--timeout` says otherwise, and a
 timed-out run is a result to report. Where the runner starts pytest-xdist
 workers by default, the builder adds `-p no:xdist` for a handful of cases.
 `skills/verify/agentic-mutate.md` carries the verdicts and their exit codes.
+check: tests/behaviour/test_a_builder_batches_the_mutants_of_one_file.py
 
 **Three failed fixes stop the work.** The same bug through three failed
 fixes is the architecture talking: stop, and the next step is the

@@ -11,11 +11,12 @@ and drew the stamp, and CI reported seven places and exit 1 on the same
 branch, the same check and the same commit.
 
 What stays here are the cases that read a shipped document: the workflow's
-spellings held against the gate's, the documents and the gate's docstring
+spellings held against the gate's, the documents and the base module's docstring
 that say which base the gate asks about, and this file's own reader of the
-workflow driven over the shapes a base is spelled in. The resolver, the line
-it prints, the panel row the ref is printed on and the consumers it hands
-the commit to are `tests/skills/test_broad_gate.py`'s.
+workflow driven over the shapes a base is spelled in. The resolver and the
+line it prints are `tests/skills/test_gate_base.py`'s, the panel row the ref
+is printed on is `tests/skills/test_gate_report.py`'s, and the consumers the
+root hands the commit to are `tests/skills/test_broad_gate.py`'s.
 """
 
 import ast
@@ -27,10 +28,11 @@ from conftest import ROOT, code_lines, read
 from test_broad_gate import gate_module
 from workflows import load
 
-# No TARGET: its cases hold the base the broad gate reads across broad_gate.py, .github/workflows/hygiene.yml and the policy document that states it.
+# No TARGET: its cases hold the base the broad gate reads across broad_gate.py, gate_base.py, .github/workflows/hygiene.yml and the policy document that states it.
 
 
 GATE = os.path.join(ROOT, "skills", "verify", "scripts", "broad_gate.py")
+BASE_MODULE = os.path.join(ROOT, "skills", "verify", "scripts", "gate_base.py")
 HYGIENE = os.path.join(ROOT, ".github", "workflows", "hygiene.yml")
 
 # --- the two readers, held against each other --------------------------------
@@ -140,29 +142,31 @@ def test_the_gate_reaches_for_the_spelling_the_workflow_uses(tmp_path):
     assert_every_base_is_remote_tracking(workflow_base_arguments())
 
     mod = gate_module()
-    assert mod.REMOTE_LABEL == "origin/{ref}", mod.REMOTE_LABEL
-    assert mod.REMOTE_BASE.endswith(mod.REMOTE_LABEL), (
-        f"the gate's fallback {mod.REMOTE_BASE!r} is not the workflow's "
-        f"{mod.REMOTE_LABEL!r} under a full ref path"
+    assert mod.gate_base.REMOTE_LABEL == "origin/{ref}", mod.gate_base.REMOTE_LABEL
+    assert mod.gate_base.REMOTE_BASE.endswith(mod.gate_base.REMOTE_LABEL), (
+        f"the gate's fallback {mod.gate_base.REMOTE_BASE!r} is not the workflow's "
+        f"{mod.gate_base.REMOTE_LABEL!r} under a full ref path"
     )
-    assert REMOTE_TRACKING.startswith(mod.REMOTE_LABEL.format(ref="")), (
+    assert REMOTE_TRACKING.startswith(mod.gate_base.REMOTE_LABEL.format(ref="")), (
         f"the workflow spells the base {REMOTE_TRACKING!r} and the gate "
-        f"reaches for {mod.REMOTE_BASE!r}"
+        f"reaches for {mod.gate_base.REMOTE_BASE!r}"
     )
     # Formatted, not as written: the template doubles its braces to survive
     # `str.format`, so the literal it holds is `{ref}@{{upstream}}` and only
     # the filled value is the revision git is actually asked for.
-    assert mod.UPSTREAM_BASE.format(ref="base") == "base@{upstream}", mod.UPSTREAM_BASE
+    assert mod.gate_base.UPSTREAM_BASE.format(ref="base") == "base@{upstream}", (
+        mod.gate_base.UPSTREAM_BASE
+    )
 
     called = [
         node
         for node in ast.walk(ast.parse(read(GATE)))
         if isinstance(node, ast.Call)
-        and isinstance(node.func, ast.Name)
-        and node.func.id == "resolve_base"
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "resolve_base"
     ]
-    # One call of `resolve_base` in the gate's code, which Python runs where
-    # the gate builds a child check's base.
+    # One call of `gate_base.resolve_base` in the root's code, which Python
+    # runs where the gate builds a child check's base.
     assert len(called) == 1, (
         f"`resolve_base` is called {len(called)} times in broad_gate.py; the "
         "spelling above is only the workflow's while the gate still reaches "
@@ -183,7 +187,7 @@ POLICY = os.path.join(ROOT, "docs", "running", "the-broad-gate.md")
 # resolved, and what it is resolved TO. A mention of `origin/` in a table
 # three hundred lines from the sentence about the base is not the fact stated.
 #
-# `broad_gate.py` is NOT in this list and is checked below instead. Its
+# `gate_base.py` is NOT in this list and is checked below instead. Its
 # `REMOTE_BASE` and `UPSTREAM_BASE` constants sit in one block and carry both
 # words between them, so a whole-file block walk passes on the code whatever
 # the docstring says — a check that cannot fail, which is the counterfeit
@@ -223,14 +227,14 @@ def test_no_document_leaves_the_base_reading_as_the_ref_you_typed():
     )
 
 
-def test_the_gates_own_docstring_says_the_base_is_resolved():
+def test_the_base_modules_own_docstring_says_the_base_is_resolved():
     """The interface a reader meets before the code. Read as the module's
     docstring rather than as the file, because the file also holds the
     constants that name the same refs and would answer for it."""
-    doc = ast.get_docstring(ast.parse(read(GATE)))
-    assert doc, "broad_gate.py has no module docstring"
+    doc = ast.get_docstring(ast.parse(read(BASE_MODULE)))
+    assert doc, "gate_base.py has no module docstring"
     assert says_what_the_base_resolves_to(doc), (
-        "the gate's docstring describes the base without saying what it "
+        "the base module's docstring describes the base without saying what it "
         f"resolves to:\n{doc}"
     )
 
