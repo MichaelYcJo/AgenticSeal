@@ -5833,8 +5833,8 @@ class Test_main:
         """Round 2's finding 1 of #1727, the one way out after the
         file-length arm that is not a return: an exception the check does
         not catch leaves `main`, and the notices of the files the change
-        grew past the guide are on stderr, where the traceback that follows
-        them says why the check stopped. Seen red against the check as
+        grew past the guide are on stderr, after the traceback that says why
+        the check stopped. Seen red against the check as
         round 1's fix pass left it, which printed them on stdout."""
         root, _code = branch
         grown = grown_past_the_guide(root)
@@ -5844,7 +5844,7 @@ class Test_main:
             raise RuntimeError("an arm raised, in this case")
 
         monkeypatch.setattr(chain, "originals_of", crash)
-        with pytest.raises(RuntimeError):
+        with pytest.raises(SystemExit):
             chain.main(["--baseline", "main", "--root", str(root)])
         seen = capsys.readouterr()
         assert seen.err.splitlines()[-len(grown) :] == grown, gate_joined(seen)
@@ -5981,8 +5981,9 @@ class Test_main:
                 raise RuntimeError("an arm raised, in this case")
 
             monkeypatch.setattr(chain, "routing_trailers", crash)
-            with pytest.raises(RuntimeError):
+            with pytest.raises(SystemExit) as stopped:
                 chain.main(["--baseline", "main", "--root", str(root)])
+            assert stopped.value.code == 1
         if ends == "return":
             code = chain.main(["--baseline", "main", "--root", str(root)])
             assert code == 2
@@ -5990,12 +5991,14 @@ class Test_main:
         joined = gate_joined(seen)
         assert said not in seen.out, joined
         assert seen.err.count(said) == len(rels), joined
-        reason = "cannot read the commits after main" if ends == "return" else None
-        at = seen.err.index(reason) if reason else 0
-        assert at < seen.err.index(said), joined
-        if reason:
-            quoted = quoting.Check("chain", 2, joined, None).first_lines()
-            assert any(reason in ln for ln in quoted), joined
+        reason = (
+            "cannot read the commits after main"
+            if ends == "return"
+            else "Traceback (most recent call last)"
+        )
+        assert seen.err.index(reason) < seen.err.index(said), joined
+        quoted = quoting.Check("chain", 2 if ends == "return" else 1, joined, None)
+        assert any(reason in ln for ln in quoted.first_lines()), joined
 
 
 # --- the small pass the inspection confirms (#1725) ---------------------------------

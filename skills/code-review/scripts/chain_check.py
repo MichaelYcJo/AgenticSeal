@@ -17,10 +17,9 @@ judged (`carried_by`). The arms:
                 refused at its own path, a key that will not read is
                 refused at the config, and each counted file the change
                 grew past the key's `guide` and what the reader names as
-                not read are notices (`file_lengths`); its refusals print
-                before every other arm's lines (`Order:` below); no root, as
-                a check in CI finds where the
-                root is local, reads no key
+                not read are notices (`file_lengths`), each printed where
+                `Order:` below places it; no root, as a check in CI finds
+                where the root is local, reads no key
   trailer       on every pull request, a declaration or none: each
                 `IADD-Routing` trailer of the pull request's own commits
                 names a work item a judged declaration names, or reads
@@ -167,8 +166,9 @@ and, under `--worktree`, the line saying so; every refusal, the file-length
 arm's first and then the other arms' in the order they run; where the run
 ends with exit 2, its reason, on stderr; and last every notice the run
 prints, on stdout where it ends with 0 or 1 and on stderr after the reason
-where it ends with 2 or an exception leaves `main`, in the order the arms
-produced them with the file-length arm's last. No notice stands before a
+where it ends with 2 or an arm raises, in the order the arms produced them
+with the file-length arm's last; an arm that raises ends the run with exit 1,
+its traceback printed on stderr as the reason. No notice stands before a
 refusal or a reason, so the quote holds what failed the arm whatever number
 of notices the run prints.
 
@@ -189,6 +189,7 @@ import os
 import posixpath
 import re
 import sys
+import traceback
 
 if __name__ == "__main__":
     # Before the readers load below: a refusal printed at import must not
@@ -2490,12 +2491,10 @@ def _checked(args):
     if WORKTREE:
         print("chain-check: reading the working tree (--worktree); CI reads HEAD")
     kind = "error" if strict else "notice"
-    # The file-length arm, on every pull request, declared or not. Its
-    # refusals print before any other arm's line, and every notice of the
-    # run waits in `deferred` and prints last, the file-length arm's notices
-    # after the rest, whichever way the run ends (the `Order` paragraph of
-    # the module docstring). GitHub's runner reads a workflow command on
-    # either stream.
+    # The file-length arm, on every pull request, declared or not. Every
+    # notice of the run waits in `deferred` and prints in `finally`, where the
+    # `Order` paragraph of the module docstring places each line. GitHub's
+    # runner reads a workflow command on either stream.
     length_problems, length_notices = file_lengths(root, fork)
     for rel, line, message in length_problems:
         print(CONSOLE.annotate(kind, rel, line, message))
@@ -2622,6 +2621,13 @@ def _checked(args):
         # `main`'s line, said here so that it stands before the notices.
         print(f"chain-check: {unanswered.line}", file=sys.stderr)
         return 2
+    except Exception:
+        # An arm raised: its traceback is the reason, printed here so that it
+        # stands before the notices `finally` prints on stderr. The run exits
+        # 1, as an exception leaving the interpreter does, so no exit code
+        # moves.
+        traceback.print_exc()
+        raise SystemExit(1) from None
     finally:
         stream = sys.stderr if code == 2 else sys.stdout
         for rel, line, message in deferred + length_notices:
