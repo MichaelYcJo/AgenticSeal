@@ -2518,9 +2518,9 @@ class Test_main:
 
         The threshold is a multiple of the FIRST third, so any positive last third
         clears a threshold of zero. A transcript whose first third overflowed and
-        whose last third is ordinary printed `0 -> 10 input tokens; later calls
-        cost more than the same call would have earlier` — the input had collapsed
-        by 307 orders of magnitude and the line said it grew.
+        whose last third is ordinary said that later calls cost more than the
+        same call would have earlier — the input had collapsed by 307 orders of
+        magnitude and the line said it grew.
 
         Which direction the reader was told depended on which third overflowed,
         which is why both are here: with the charged third LAST the line is
@@ -2542,7 +2542,8 @@ class Test_main:
 
             proc = run([str(path)])
             assert proc.returncode == 0, f"{name}: {proc.stderr}"
-            assert "context" not in proc.stdout, f"{name}: {proc.stdout}"
+            assert "later calls cost" not in proc.stdout, f"{name}: {proc.stdout}"
+            assert "mean of the" not in proc.stdout, f"{name}: {proc.stdout}"
 
             machine = run(["--json", str(path)])
             assert machine.returncode == 0, f"{name}: {machine.stderr}"
@@ -2561,7 +2562,86 @@ class Test_main:
 
         proc = run([str(path)])
         assert proc.returncode == 0, proc.stderr
-        assert "10 → 100 input tokens" in proc.stdout, proc.stdout
+        assert "mean of the first third 10" in proc.stdout, proc.stdout
+        assert "mean of the last third 100" in proc.stdout, proc.stdout
+        assert "later calls cost more" in proc.stdout, proc.stdout
+
+    # --- #1751: no number of the context line stands without its label ----------
+
+    def test_the_context_line_labels_each_number_it_prints(self, tmp_path):
+        """The first call, the first third's mean, the last third's mean and the
+        last call are four different numbers here, so a label that sits beside
+        the wrong one fails the case. Before #1751 the line printed the two means
+        with no word saying what either was."""
+        inputs = [5, 10, 15, 50, 50, 50, 100, 200, 300]
+        lines = []
+        for n, value in enumerate(inputs):
+            lines += turn_at(n, {"input_tokens": value}, f"l{n}")
+        path = tmp_path / "labelled.jsonl"
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+        proc = run([str(path)])
+        assert proc.returncode == 0, proc.stderr
+        for label, value in (
+            ("first call", 5),
+            ("mean of the first third", 10),
+            ("mean of the last third", 200),
+            ("last call", 300),
+        ):
+            assert re.search(rf"{label} {value}\b", proc.stdout), (
+                f"{label} {value}: {proc.stdout}"
+            )
+        assert "later calls cost more" in proc.stdout, proc.stdout
+
+    def test_a_run_that_did_not_grow_still_names_its_first_and_last_call(
+        self, tmp_path
+    ):
+        """Three counted calls whose means do not pass the threshold, and two
+        calls, which are too few for a mean: both print the first and the last
+        call's context and say nothing of later calls costing more. A transcript
+        with no counted call prints no context line."""
+        for name, inputs in (("flat", [10, 10, 10]), ("short", [7, 9])):
+            lines = []
+            for n, value in enumerate(inputs):
+                lines += turn_at(n, {"input_tokens": value}, f"f{n}")
+            path = tmp_path / f"{name}.jsonl"
+            path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+            proc = run([str(path)])
+            assert proc.returncode == 0, f"{name}: {proc.stderr}"
+            assert f"first call {inputs[0]}" in proc.stdout, f"{name}: {proc.stdout}"
+            assert f"last call {inputs[-1]}" in proc.stdout, f"{name}: {proc.stdout}"
+            assert "later calls cost" not in proc.stdout, f"{name}: {proc.stdout}"
+            assert "mean of the" not in proc.stdout, f"{name}: {proc.stdout}"
+
+        none = []
+        for n in range(3):
+            none += turn_at(n, {"input_tokens": 0}, f"z{n}")
+        path = tmp_path / "none.jsonl"
+        path.write_text("\n".join(none) + "\n", encoding="utf-8")
+        proc = run([str(path)])
+        assert proc.returncode == 0, proc.stderr
+        assert "first call" not in proc.stdout, proc.stdout
+        assert "last call" not in proc.stdout, proc.stdout
+
+    def test_the_json_carries_the_first_and_the_last_call_beside_the_growth(
+        self, tmp_path
+    ):
+        """`context_growth` keeps its three means, so a reader of an older
+        reading finds the key it read, and the two calls stand beside it."""
+        inputs = [5, 10, 15, 50, 50, 50, 100, 200, 300]
+        lines = []
+        for n, value in enumerate(inputs):
+            lines += turn_at(n, {"input_tokens": value}, f"j{n}")
+        path = tmp_path / "json.jsonl"
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+        machine = run(["--json", str(path)])
+        assert machine.returncode == 0, machine.stderr
+        data = json.loads(machine.stdout)
+        assert data["context_growth"] == [10, 50, 200], machine.stdout
+        assert data["first_call_context"] == 5, machine.stdout
+        assert data["last_call_context"] == 300, machine.stdout
 
     def test_a_negative_input_count_is_dropped_and_a_zero_is_dropped_with_it(
         self, tmp_path
@@ -2588,7 +2668,8 @@ class Test_main:
         assert proc.returncode == 0, proc.stderr
         assert json.loads(proc.stdout)["context_growth"] == [10, 10, 10], proc.stdout
         printed = run([str(path)])
-        assert "context" not in printed.stdout, printed.stdout
+        assert "mean of the" not in printed.stdout, printed.stdout
+        assert "later calls cost" not in printed.stdout, printed.stdout
 
         zeros = []
         for n in range(6):

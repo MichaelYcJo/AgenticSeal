@@ -1206,6 +1206,8 @@ def analyse(calls, turns, delegated=()):
         # repeats lines already count it.
         "unnamed": (max(unnamed.items(), key=lambda kv: kv[1])[0] if unnamed else ""),
         "context_growth": token_thirds(turns),
+        "first_call_context": context_ends(turns)[0],
+        "last_call_context": context_ends(turns)[1],
     }
 
 
@@ -1377,6 +1379,18 @@ def measure_cycles(calls, turns):
             }
         )
     return {"found": len(spawn_cuts(calls)[0]), "rows": rows}
+
+
+def context_ends(turns):
+    """The context of the first and of the last counted call, in file order.
+
+    A counted call is one `token_thirds` counts: a turn whose input count is
+    positive, for the reason that function's filter gives. The count is the
+    one `token_thirds` averages, so the two calls and the three means are
+    numbers of one kind. A transcript with no counted call gives `[0, 0]`,
+    which the report reads as no line to print."""
+    inputs = [t[1] for t in turns if t[1] > 0]
+    return [inputs[0], inputs[-1]] if inputs else [0, 0]
 
 
 def token_thirds(turns):
@@ -2168,20 +2182,30 @@ def report(data, commands=True):
             + (f" ({minutes(exact)} of it identical)" if exact > 0 else "")
         )
     growth = data["context_growth"]
+    # Each number of the line stands beside a label that says what it is: the
+    # first and the last counted call's context, and a mean over a third of the
+    # calls. The two calls print for every transcript with a counted call,
+    # where the old line printed only past the threshold below.
+    if data["last_call_context"] > 0:
+        print(
+            f"  context            first call {data['first_call_context']:,}"
+            f" input tokens, last call {data['last_call_context']:,}"
+        )
     # `growth[0]` is 0 either because the file could not compute that third --
     # `token_thirds` charges 0 for a mean outside the range -- or because the
     # third really was zero, which `token_thirds`' own input filter already
     # excludes. Neither is a baseline a multiple can be taken of, and without
     # this conjunct any positive last third clears a threshold of zero: a
-    # transcript whose FIRST third overflows would print `0 -> 10 input
-    # tokens; later calls cost more`, where the input collapsed by 307 orders
-    # of magnitude. With the charged third LAST the line is suppressed
-    # instead, so which direction the reader is told would depend on which
-    # third overflowed. Same shape as the positive-span conjunct in `share`.
+    # transcript whose FIRST third overflows would say later calls cost more,
+    # where the input collapsed by 307 orders of magnitude. With the charged
+    # third LAST the line is suppressed instead, so which direction the
+    # reader is told would depend on which third overflowed. Same shape as
+    # the positive-span conjunct in `share`.
     if len(growth) == 3 and growth[0] > 0 and growth[2] > growth[0] * 1.5:
         print(
-            f"  context            {growth[0]:,} → {growth[2]:,} input tokens; "
-            f"later calls cost more than the same call would have earlier"
+            f"                     mean of the first third {growth[0]:,}, "
+            f"mean of the last third {growth[2]:,}: later calls cost more "
+            f"than the same call would have earlier"
         )
     if same <= 0:
         print("  nothing obvious — the command time is the command's own cost")

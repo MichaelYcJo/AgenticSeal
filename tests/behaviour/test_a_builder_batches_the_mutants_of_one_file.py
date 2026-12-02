@@ -1,0 +1,55 @@
+"""A builder batches the mutants of one file in one `agentic mutate` call.
+
+The rule stands in `skills/implement/SKILL.md` *2. Implement test-first, and
+let each rule name its test*, and `agents/crafter.md` step 6 cites it by its
+bold lead. The command already takes `--replace` more than once
+(`skills/verify/agentic-mutate.md`), so the rule is the one sentence that
+decided how many calls a builder makes for one file.
+
+The cases read the rule's lead, the batch it asks, its example with more
+than one `--replace` pair, and the crafter's citation of the lead.
+"""
+
+from conftest import read
+
+# No TARGET: its cases hold the rule across skills/implement/SKILL.md and agents/crafter.md.
+
+IMPLEMENT = ("skills", "implement", "SKILL.md")
+CRAFTER = ("agents", "crafter.md")
+LEAD = (
+    "**Mutation-test every unit that adds behaviour, and batch the mutants of one\n"
+    "file in one call.**"
+)
+
+
+def flat(text):
+    return " ".join(text.split())
+
+
+def rule():
+    """The rule from its bold lead through its `check:` line, whitespace
+    folded; "" where no paragraph opens with the lead."""
+    text = read(*IMPLEMENT)
+    lead = flat(LEAD)
+    folded = flat(text)
+    if lead not in folded:
+        return ""
+    start = folded.index(lead)
+    return folded[start : folded.index(" check: ", start)]
+
+
+def test_the_rule_asks_one_call_for_the_mutants_of_one_file():
+    body = rule()
+    assert body, "`skills/implement/SKILL.md` has no paragraph led by the batch lead"
+    assert "go in one `agentic mutate` call, one `--replace` pair each" in body
+    assert "one command each" not in body
+
+
+def test_its_example_shows_more_than_one_replace_pair():
+    assert rule().count("--replace") >= 3, rule()
+
+
+def test_the_crafter_cites_the_lead_the_rule_has():
+    assert "and batch the mutants of one file in one call* state" in flat(
+        read(*CRAFTER)
+    )
