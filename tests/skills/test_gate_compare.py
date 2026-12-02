@@ -32,6 +32,17 @@ OVERVIEW = (
 gate = load_module(ROOT / TARGET, "gate_compare_under_test")
 
 
+class Test_module:
+    def test_the_words_a_failing_file_reads_are_these(self):
+        """A person reads each of the three on the failure form and decides
+        from it whether the file is theirs to fix (contract rule 14)."""
+        assert (gate.NEW, gate.ON_BASE, gate.ONE_OF_TWO) == (
+            "new",
+            "failing on base too",
+            "failing in one run of two",
+        )
+
+
 class Test_failing_files:
     def test_accepts_each_file_once_in_first_seen_order(self):
         text = (

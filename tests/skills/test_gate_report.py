@@ -10,9 +10,11 @@ import conftest
 import pytest
 from conftest import (
     census_case,
+    config_json,
     load_module,
     write,
 )
+from conftest import commit_everything_as_e as commit
 from test_gate_file import a_reading
 from test_gate_record import a_record
 
@@ -26,6 +28,9 @@ gate_base = load_module(
 )
 gate_record = load_module(
     ROOT / "skills/verify/scripts/gate_record.py", "gate_record_beside_gate_report"
+)
+gate_compare = load_module(
+    ROOT / "skills/verify/scripts/gate_compare.py", "gate_compare_beside_gate_report"
 )
 stamp = gate.gate_pieces.stamp_module()
 
@@ -75,6 +80,44 @@ def a_round(*verdicts):
         f"{fence}iadd\ntarget: abc1234 against base\n{fence}\n\n## Findings\n\n{found}"
         "## Probes\n\n| Command | Result |\n|---|---|\n"
     )
+
+
+class Test_grown:
+    """`grown` reads the files the change grew past the guide against the
+    merge base of HEAD and the base it is handed; the `repo` fixture's
+    `feature/x` is a branch at the commit HEAD starts from."""
+
+    def test_accepts_a_file_the_branch_grew_past_the_guide(self, repo):
+        value = {"guide": 2, "paths": ["src/**"]}
+        write(repo, "agentory/config.json", config_json(("File length", value)))
+        write(repo, "src/long.py", "a\nb\nc\nd\n")
+        commit(repo, "a file the branch grew past the guide")
+        reading = gate.grown(str(repo), str(repo / "agentory"), "feature/x")
+        assert reading.grew == [("src/long.py", 4, 0)], reading
+        assert reading.guide == 2
+
+    def test_refuses_to_name_a_file_where_the_base_shares_no_commit_with_head(
+        self, repo
+    ):
+        value = {"guide": 2, "paths": ["src/**"]}
+        write(repo, "agentory/config.json", config_json(("File length", value)))
+        write(repo, "src/long.py", "a\nb\nc\nd\n")
+        commit(repo, "a file the branch grew past the guide")
+        reading = gate.grown(str(repo), str(repo / "agentory"), "0" * 40)
+        assert reading.grew == [], reading
+
+
+class Test_once_rows:
+    def test_accepts_the_heading_and_one_row_per_file_after_a_blank_line(self):
+        assert gate.once_rows(["a.py", "b c.py"]) == [
+            "",
+            gate.ONCE_HEADING,
+            f"  a.py  {gate_compare.ONE_OF_TWO}",
+            f"  b c.py  {gate_compare.ONE_OF_TWO}",
+        ]
+
+    def test_refuses_to_print_a_heading_over_no_file(self):
+        assert gate.once_rows([]) == []
 
 
 class Test_grew_lines:
