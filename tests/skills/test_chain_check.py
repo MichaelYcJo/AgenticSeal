@@ -5965,9 +5965,9 @@ class Test_main:
     ):
         """More declarations another pull request's squash carried than the
         gate quotes lines, each a notice, and the check ends with exit 2, or
-        with an exception leaving `main`. The reason, or the exception's
-        traceback, stands before every notice on stderr, and the notices are
-        not on stdout."""
+        with an arm raising, which prints its traceback and exits 1. The
+        reason, or the traceback, stands before every notice on stderr, and
+        the notices are not on stdout."""
         root = undeclared
         rels = [f"agentory/threads/{n}-carried/routing.md" for n in range(9)]
         monkeypatch.setattr(chain, "changed_routing", lambda *_args: rels)
