@@ -41,7 +41,7 @@ present hides exactly those.
 | `Commit and pull request language` | *none, as the paragraph below the table says* | the commit subject and body, the pull request title and body, and a review report posted as a pull-request comment |
 | `Record language` | *none, as the paragraph below the table says* | the prose of the work-item records `templates/setup/config.md` *Record language* lists |
 | `Mode` | *the folder decides* | which of the two places the root should live at |
-| `Broad gate` | *none: `agentic gate` refuses without it* | the one shell command line `agentic gate` runs once the review rounds settle: the full suite, the repository-wide lint, the typecheck |
+| `Broad gate` | *none: `agentic gate` refuses without it* | the one shell command line `agentic gate` runs once the build and any review rounds have ended: the full suite, the repository-wide lint, the typecheck |
 | `Document token ceiling` | *not declared: no length is checked* | the estimated tokens past which `agentic fold` reports a document of the policy root or of one of its groups as one to split |
 | `Policy root` | `docs` | the directory of the ratified policy documents, which the settle writes |
 | `Reference specs` | *every directory named `specs` outside the root* | the directories this repository kept its own specifications in, which the plugin reads as history and never takes |

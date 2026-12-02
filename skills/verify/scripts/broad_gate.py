@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""agentic gate — the one broad run, taken once after the rounds settle.
+"""agentic gate — the one broad run, taken once the build and any review rounds
+have ended.
 
 Contract rule 2 and `docs/running/the-broad-gate.md` say the full suite,
-the repository-wide lint and the typecheck run once, after the review rounds
-settle, and contract rule 2 forbids that run to every agent. This command is
-the run, as a thing the orchestrator types once, with nothing else running,
+the repository-wide lint and the typecheck are one run, taken once the build
+and any review rounds have ended, and contract rule 2 forbids that run to
+every agent. This command is the run, as a thing the orchestrator types once, with nothing else running,
 before it spawns the inspector. Each check's output goes to a file, so the
 hundreds of lines a suite prints stay out of the orchestrator's context, the
 one context a release cannot replace.
@@ -2498,8 +2499,8 @@ def main(argv=None, console_wants_ascii=False):
     streams. A caller in process names it, or gets the owner's marks."""
     parser = argparse.ArgumentParser(
         prog="agentic gate",
-        description="The one broad run, after the rounds settle: the "
-        "repository's command and the plugin's checks, then a report that "
+        description="The one broad run, once the build and any review rounds "
+        "have ended: the repository's command and the plugin's checks, then a report that "
         "says whether they passed. It judges nothing and draws nothing.",
     )
     parser.add_argument("--base", required=True, help="the branch this merges into")
