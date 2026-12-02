@@ -264,11 +264,14 @@ def report(claimed, mentioned, warnings, out=print):
     out(f"mentioned only (nothing closes these): {_list(mentioned)}")
     for kept, lost, sentence in warnings:
         out(
-            f"::warning::this sentence claims #{kept} and NOT #{lost}: "
-            f'"{_short(sentence)}" -- a closing keyword claims the one number '
-            f"that follows it, so #{lost} stays open. Write "
-            f"`closes #{lost}` in front of it, or move it out of the "
-            f"sentence if it was never a claim."
+            console.workflow_command(
+                "warning",
+                f"this sentence claims #{kept} and NOT #{lost}: "
+                f'"{_short(sentence)}" -- a closing keyword claims the one number '
+                f"that follows it, so #{lost} stays open. Write "
+                f"`closes #{lost}` in front of it, or move it out of the "
+                f"sentence if it was never a claim.",
+            )
         )
     if not warnings:
         out("no sentence claims one number and names another beside it")

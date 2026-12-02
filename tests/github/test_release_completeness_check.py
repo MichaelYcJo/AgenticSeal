@@ -161,6 +161,19 @@ class Test_judge:
         assert "D \\ L" in out and "#92" in out
         assert "::error::" not in out
 
+    def test_refuses_a_label_with_a_percent_unescaped_in_the_stray_refusal(
+        self, monkeypatch
+    ):
+        """S2 of #1740. The `L \\ D` line is formed through the same unit: a
+        label that holds `%` stays escaped in it. Seen red against the line
+        printed raw."""
+        mod = gate()
+        monkeypatch.setattr(mod.signal, "MERGED_LABEL", "merged%0A")
+        lines, failed = mod.judge({1}, {1, 2})
+        assert failed
+        (error,) = [line for line in lines if line.startswith("::error::")]
+        assert "'merged%250A'" in error, error
+
 
 class Test_number_read:
     @pytest.mark.rule("a-patch-carries-no-feat")
@@ -319,6 +332,17 @@ class Test_judge_number:
         assert not any("featured" in line for line in lines), (
             f"a word that only begins with feat is named: {lines}"
         )
+
+    def test_refuses_a_subject_with_a_percent_unescaped_in_the_head_refusal(self):
+        """S2 of #1740. A `feat:` subject is read from a commit, so a `%` in
+        it reaches the `::error::` line, and the line is formed through
+        `lib/console.py#workflow_command`. Seen red against the line printed
+        raw, which carried `100%0A` as the runner reads a line break."""
+        lines, failed = number_verdict(PATCH, ["feat: 100%0A cases (#10)"])
+        assert failed
+        assert lines[0].startswith("::error::the head moves plugin.json"), lines
+        assert "`feat: 100%250A cases (#10)`" in lines[0], lines[0]
+        assert "%0A" not in lines[0].replace("%250A", ""), lines[0]
 
 
 class Test_version_at:

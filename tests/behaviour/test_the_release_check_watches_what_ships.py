@@ -174,6 +174,18 @@ def refusal():
     return found.group(1)
 
 
+def test_the_refusal_holds_no_value_the_step_reads():
+    """S7 of #1740. A value the step reads from the base, `$old`, is printed
+    in a workflow command raw, and a `%` or a line break in it is read by the
+    runner as a command. The refusal carries no shell expansion, so no value
+    reaches it, and the plain log line before it names both versions. Seen
+    red against the refusal that ended `at $old.`"""
+    text = refusal()
+    assert "$" not in text and "`" not in text, text
+    step = release_step()
+    assert 'echo "version: $old -> $new"' in step, step
+
+
 def test_the_refusal_names_the_branch_a_contribution_goes_to():
     """#443. The real cause of the first refusal this step ever issued was the
     base branch, so the refusal names the branch a contribution's base
