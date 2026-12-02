@@ -864,8 +864,9 @@ class Test_compose:
         """S6 of #1743. A body past GitHub's limit folds the longest section
         first, a frame section among them: it keeps its heading and one fixed
         line naming its record, and the changelog's section stays whole. Seen
-        red against `compose` with the two sections left out of `SECTIONS`,
-        where the section was copied whole and the body passed the limit."""
+        red against `compose` as 0.47.0 shipped it, which wrote no such
+        section, and with the row of the section's builder given the other
+        file's path, where the fixed line named the wrong record."""
         text = PR.compose(NAME, {**RECORDS, rel: long()})
         assert units(text) <= LIMIT, units(text)
         assert section_of(text, heading) == [
@@ -2400,8 +2401,10 @@ class Test_main:
         """S8 of #1743. A `pr.md` committed before the first round that quotes
         a sentence of `frame/design.md`, as the earlier rule had it, composes
         and is checked as before, and the sentence then stands in the body
-        twice, once in the quote and once in the copy. Seen red with the quote
-        read against a record other than the one its coordinate names."""
+        twice, once in the quote and once in the copy. Seen red against
+        `compose` as 0.47.0 shipped it, where the sentence stood once. The
+        case holds the two together and does not hold the quote check, which
+        the earlier rule's cases above it do."""
         own = OWN + (
             '\n- "Nothing else goes." (`frame/design.md`, *Removes*)\n'
             '- "The writer." (`frame/design.md`, *Scope*)\n'

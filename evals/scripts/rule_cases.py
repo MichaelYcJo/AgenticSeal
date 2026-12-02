@@ -874,9 +874,9 @@ INSPECTOR_CHANGELOG = (
 )
 # Each case's `pr.md`, the orchestrator's part of the pull request body,
 # which it commits before `agentic gate --preflight` and `agentic pr-body`
-# writes above `pr_body.HEADING`: the `Closes` line, after the claim a case adds. The
-# body is this text as `write` leaves it, one line end after its last line,
-# then `pr_body.compose` over the case's records.
+# writes above `pr_body.HEADING`: the `Closes` line, after the claim a case
+# adds. The body is this text as `write` leaves it, one line end after its
+# last line, then `pr_body.compose` over the case's records.
 OWN_PART = "{extra}Closes #101.\n"
 # The record `agentic gate --record` writes, in `broad_gate.write_gate_file`'s
 # shape: the work item's heading and one run block. Its commits are

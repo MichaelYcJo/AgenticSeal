@@ -19,8 +19,8 @@ withheld verdicts are over a sentence of it that restates one wrongly. This
 writes the part of the body below the line `HEADING` holds from the records
 themselves: the changelog fragment, the section `REMOVES` of
 `frame/design.md` and the section `OPERATIONAL` of `frame/plan.md`, the plan's
-`## Phases` section and the phase records' paths, each round record's `iadd` blocks and its findings'
-headings, the broad run's `iadd` blocks, `gaps.md`'s `## Not verified` and
+`## Phases` section and the phase records' paths, each round record's `iadd`
+blocks and its findings' headings, the broad run's `iadd` blocks, `gaps.md`'s `## Not verified` and
 `## Not done` sections, and every line of `frame/questions.md` but its
 title, each heading among them one level down. It copies lines and composes
 none: no count, no summary, no rewording. Each section opens with a line of
@@ -67,8 +67,8 @@ any such file in name order. The file's middle part names its
 language for a person and is read by nothing here. The orchestrator commits
 the files before `agentic gate --preflight`, after any review rounds have
 ended (`skills/implement/orchestration.md` *Orchestrator: the order inside a
-ticket*), and a body file's earlier text is replaced whole. Both forms refuse at `config.json`
-where either key is absent, empty or refused, at the work item's directory
+ticket*), and a body file's earlier text is replaced whole. Both forms refuse
+at `config.json` where either key is absent, empty or refused, at the work item's directory
 where the keys differ and it holds no such file or more than one, at a
 file's line where it equals `HEADING`, and at `pr.md` where it is not
 there.
