@@ -6,7 +6,7 @@ The issue left these open, and the tree or a probe answered them, so they are no
 - Whether the split is a move apart from any behaviour change, and how a round reads it: D4 and D5, on G8 and G16.
 - Whether rule 3 is cut into rows or a section: D7, on G11.
 - Whether the crafter's guidance batches mutation runs, and whether the command allows it: D9, on G10.
-- What the `context` line says: D10, on G9.
+- What the `context` line says, and what it counts as a call's context: D10 and D15, on G9 and G14.
 - Which run delivers the first *Done when* line's reading, who takes it and what it is compared with: D8, phase 4's *Verified by* cell, and G14.
 - What share of a crafter's context its reads of the two files were: the transcript the issue measured is not on this machine (G13), three other crafters' transcripts were read in its place (G17), and no answer changes what this work builds, since D1 stands on the module rule and *Scope* item 7 of `frame/design.md` sends the comparison to the owner.
 - Whether the builder's closing read or the read of a spilled result changes: D11 and D12.
