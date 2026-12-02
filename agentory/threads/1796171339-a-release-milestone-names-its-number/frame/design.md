@@ -12,7 +12,7 @@ state, read on the date each row names.
 | G3 `skills/implement/SKILL.md` *Document layout — two roots, three lifetimes* | A work item whose subject is the policy root's text edits it in its pull request. This work's subject is the tracker's convention, which the documents of `docs/releasing/` state and no code carries out, so the build rewrites those documents in place (A1). |
 | G4 `docs/releasing/issues-and-milestones.md` *A milestone answers when, and takes three shapes* | It holds the rule this work changes: a planned milestone is named by its goal and never by a version number. A ticket ranks below it, and this ticket is the owner's request to change it. The owner approved a release's number and the opening of its `release:` milestone in this run's batch on 2026-12-02 (`routing.md` *Why this way*), so the frame builds the change and writes no row asking whether the policy yields. |
 | G5 `docs/running/the-run.md` *The run* | A write to the repository's own issues is the run's own act where a document of the plugin orders it of a run, and waits for the person otherwise. Opening a milestone, moving issues into it and editing its description are such writes, so *Scope* item 5 states them as acts the orchestrator takes, in a document the plugin ships. |
-| G6 `skills/implement/orchestration.md` *Orchestrator: how the work is routed* | The shipped skill leaves a release's version to the repository's convention. The skill's batch section therefore states the number's question for a repository whose policy keeps a release milestone, and the rule itself stands in this repository's own document (A2). |
+| G6 `skills/implement/orchestration.md` *Orchestrator: how the work is routed* | The shipped skill leaves a release's version to the repository's convention. The skill's batch section therefore states the number's question for a repository whose policy keeps a release milestone, and the rule itself stands in the document of the plugin's own repository, which the skill names as such (A2, *Scope* item 8). |
 | G7 `skills/commit-pr-convention/SKILL.md` *Commit messages* | The prefix states what the change is and is never chosen to fit a release number, and the orchestrator retitles an issue whose pull request takes another prefix. So a work item whose pull request takes a prefix that changes the release's number keeps the prefix, and its merge waits (S13, A9). |
 | G8 `CONTRIBUTING.md` *The test layout* | Each shipped module has one test file named after it, so *Scope* item 1 names the test file of the new module. |
 | G9 `docs/releasing/release-checklist.md` *What a release pull request is held to* | A loaded document that names a version at or above the running one fails `tests/behaviour/test_release_hygiene.py`. The texts this work writes name a release milestone as `release: X.Y.Z` and name no real version. |
@@ -180,11 +180,17 @@ In:
    person is asked in one batch, before the first edit* gains the
    number's question**, as one paragraph: in a repository whose policy
    keeps a release milestone, a request whose work lands on the release
-   branch carries the release's number in its batch, the paragraph says
-   what the orchestrator does where the batch reaches no person (S10),
-   and it cites the repository's own document for the rule, naming
-   *Scope* item 5's section as this repository's. It restates none of
-   that section.
+   branch while no release milestone is open carries the release's
+   number in its batch (S9). The paragraph says that a request which
+   finds the release milestone open proposes no number and joins it
+   (S12), and what the orchestrator does where the batch reaches no
+   person (S10). It sends the orchestrator to the document of the
+   repository it works in for the rule. It names *Scope* item 5's
+   section as the rule that the plugin's own repository keeps, in words
+   that an orchestrator in another repository cannot read as naming that
+   repository's policy: the skill ships to every repository, and there
+   the words "this repository" mean the repository the session works
+   in. It restates none of that section.
 9. The work item's changelog fragment, written as
    `docs/layout/the-record-layout.md` *A change writes fragments, never a
    shared file* states. This pull request moves no version.
