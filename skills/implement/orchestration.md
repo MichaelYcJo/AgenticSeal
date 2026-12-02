@@ -384,14 +384,16 @@ the batch is answered* sends it. A new request is asked a batch of its own,
 question 1 of `skills/implement/routing-question.md` among it.
 
 **In a repository whose policy keeps a release milestone, a request whose
-work lands on the release branch carries the release's number in its
-batch.** The orchestrator proposes it with its grounds, each issue's prefix
-among them, and the owner answers once. Where the batch reaches no person,
-the orchestrator opens no milestone, moves no issue and writes the proposal
-as a row of `frame/questions.md`. A milestone's shape is a tracker
-convention each repository owns, as the version is, so the rule is that
-repository's document, and this repository's is
-`docs/releasing/issues-and-milestones.md` *A release milestone names the
+work lands on the release branch while no release milestone is open
+carries the release's number in its batch.** The orchestrator proposes it
+with its grounds, each issue's prefix among them, and the owner answers
+once. A request that finds the release milestone open proposes no number
+and joins it. Where the batch reaches no person, the orchestrator opens no
+milestone, moves no issue and writes the proposal as a row of
+`frame/questions.md`. A milestone's shape is a tracker convention each
+repository owns, as the version is, so the rule is the document of the
+repository the session works in. The plugin's own repository keeps its rule
+in `docs/releasing/issues-and-milestones.md` *A release milestone names the
 release while it is built*. A repository whose policy keeps no such
 milestone asks nothing here.
 

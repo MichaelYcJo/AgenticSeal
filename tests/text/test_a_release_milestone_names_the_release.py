@@ -66,11 +66,15 @@ def test_accepts_a_batch_that_proposes_the_number_with_its_grounds():
 
 
 def test_refuses_a_batch_paragraph_that_restates_the_rule():
-    """The shipped skill's paragraph cites this repository's section and
+    """The shipped skill's paragraph cites the plugin's own repository's section and
     holds none of the description's parts."""
     body = section(ORCHESTRATION, BATCH)
     assert f"`docs/releasing/issues-and-milestones.md` *{SECTION}*" in body, body
     assert "repository whose policy keeps a release milestone" in body, body
+    assert "while no release milestone is open" in body, body
+    assert "A request that finds the release milestone open proposes no number" in body
+    assert "The plugin's own repository keeps its rule in" in body, body
+    assert "this repository" not in body, body
     assert "A repository whose policy keeps no such milestone asks nothing here" in body
     for part in ("`Goal:`", "`Number:`", "`Order:`", "Taken in during the run"):
         assert part not in body, part
@@ -172,9 +176,23 @@ def test_accepts_the_four_shapes_a_milestone_takes():
     assert "no script reads a goal, a `backlog:` or a `log:` milestone" in table, table
 
 
+# The texts #1769's *Scope* items 2 to 8 name, which S17 holds and no other.
+OLD_RULE_TEXTS = (
+    ".github/scripts/release_completeness_check.py",
+    ".github/scripts/publish_release_note.py",
+    ".github/workflows/hygiene.yml",
+    "tests/github/test_release_completeness_check.py",
+    "tests/github/test_publish_release_note.py",
+    "docs/releasing/issues-and-milestones.md",
+    "docs/releasing/branch-and-release.md",
+    "docs/releasing/release-checklist.md",
+    "skills/implement/orchestration.md",
+)
+
+
 def test_refuses_a_text_that_states_the_old_rule():
-    """S17: the search of `frame/plan.md` *Phases*, over the tree outside this
-    work item's directory, prints nothing."""
+    """S17: the search of `frame/plan.md` *Phases*, over the texts its *Scope*
+    items 2 to 8 name, prints nothing."""
     # Each sentence is held as its words, so no line of this file spells an
     # old sentence and the search of `frame/plan.md` *Phases* reads it clean.
     pattern = "|".join(
@@ -201,9 +219,7 @@ def test_refuses_a_text_that_states_the_old_rule():
             "-P",
             pattern,
             "--",
-            ".",
-            ":!agentory/threads/1796171339-a-release-milestone-names-its-number",
-            ":!tests/text/test_a_release_milestone_names_the_release.py",
+            *OLD_RULE_TEXTS,
         ],
         capture_output=True,
         text=True,

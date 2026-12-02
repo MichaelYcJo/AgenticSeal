@@ -11,4 +11,4 @@
 
 | Date | Change | Why | Source |
 |---|---|---|---|
-| 2026-12-02 | In a repository whose policy keeps a release milestone, a request whose work lands on the release branch carries the release's number in its batch: the orchestrator proposes it with each issue's prefix as grounds, opens the milestone on the owner's answer, and opens none where the batch reaches no person | A goal milestone never states which release ships an issue, and a number the owner did not approve cannot stand on the tracker | https://github.com/MichaelYcJo/AgenticSeal/issues/1769 |
+| 2026-12-02 | In a repository whose policy keeps a release milestone, a request whose work lands on the release branch while no release milestone is open carries the release's number in its batch: the orchestrator proposes it with each issue's prefix as grounds, opens the milestone on the owner's answer, and opens none where the batch reaches no person; a later request joins the open milestone | A goal milestone never states which release ships an issue, and a number the owner did not approve cannot stand on the tracker | https://github.com/MichaelYcJo/AgenticSeal/issues/1769 |
