@@ -313,7 +313,9 @@ architecture question, not a fourth fix.
 
 **Before the builder closes a phase or a fix pass, its range and the work
 item's records are read whole against HEAD.** After its last commit the
-builder runs `agentic range <item> --from <commit> --out <file>`. `<item>` is
+builder runs `agentic range <item> --from <commit> --out <file>` for a
+phase, and `agentic range <item> --from <commit> --out <file> --fix-pass`
+for a fix pass. `<item>` is
 the work item's directory, `--from` names the commit the range starts
 after, HEAD as the phase began or the commit
 `skills/implement/fix-pass.md` *The narrow set, then the read of the range*
@@ -324,10 +326,18 @@ the bound the file's second line names: a line of the paragraph or unit,
 a case's name, docstring or comment among them, prints only where it
 stands no further than that bound from the hunk's own lines. A hunk the
 bound cut says so on its header line. A keep file's hunk prints alone at
-its own lines. After the hunks, the file holds each file of
+its own lines. After the hunks, a phase's file holds each file of
 `agentory/threads/<work-item-id>/` that states the present, whole: `routing.md`,
 `frame/design.md`, `frame/plan.md`, `frame/questions.md`, `gaps.md` and
-`changelog.md`. A coordinate or a
+`changelog.md`. A fix pass's file holds `gaps.md` and `changelog.md` whole,
+the records the builder writes, and names `routing.md`, `frame/design.md`,
+`frame/plan.md` and `frame/questions.md` each as not printed whole, so the
+builder reads each of those by the hunks its range holds in it, and the
+set a fix pass reads whole is its hunks and those two records. A statement
+of `routing.md` or of a frame file that stands farther from every hunk
+than the bound is read whole after the pass: by the round that follows it
+(`agents/proofer.md` *Order of work*), or by the inspector where no round
+follows it (`agents/inspector.md` *Order of work*). A coordinate or a
 statement of the tree in a frame section dated to the commit the framer
 read states that commit, not the present, and a sentence there that says
 what the work does or concludes states the present (*Document layout — two
@@ -346,7 +356,8 @@ inside a ticket* gives a contradicted frame statement no fold, the builder
 writes the difference as a departure in `trail/phases/phase-N.md`'s
 `## What this phase found`, or in a fix pass in the `answer:` of the close
 block of the finding whose fix made it, and the crafter's hand-back names
-it as no statement to fold. That set is closed, and reading it
+it as no statement to fold. That set, a phase's or a fix pass's, is
+closed, and reading it
 whole is contract rule 12's second method, so none of it is handed on as a
 sample. The lines the bound kept out of a hunk are not in that set: the
 builder opens the path at HEAD for them only where it cannot tell without
@@ -362,10 +373,14 @@ reach is the proofer's share.
 **The account of that read quotes its commands and describes no read in
 other words.** It names the commit the read ran at, which is HEAD after
 the builder's last build or fix commit. It quotes, as typed, the
-`agentic range` line with the lines the command printed, each command that
-printed a correction's hunk after the commit that made the correction, and
-each `git grep` of the sample. Then it gives each statement the read leaves
-standing, with why, and where the part the sample did not reach stands.
+`agentic range` line with the lines the command printed, and beside them
+states the line of the file the read reached. A read that stopped short
+of the file's last line names the lines of the file it did not read, and
+what it read in their place, quoting each command of that read as typed.
+The account also quotes each command that printed a correction's hunk
+after the commit that made the correction, and each `git grep` of the
+sample. Then it gives each statement the read leaves standing, with why,
+and where the part the sample did not reach stands.
 The crafter writes the account in its hand-back. The orchestrator writes it
 in `trail/phases/phase-N.md` `## What this phase found` for a phase, which
 it commits last, and for a fix pass where `skills/implement/fix-pass.md`

@@ -178,7 +178,8 @@ TOOLS = {
     "range": (
         "skills/implement/scripts/range_read.py",
         "print a range's hunks with their paragraphs and units up to a bound, "
-        "and a work item's records whole",
+        "and a work item's records whole, or with --fix-pass those a fix pass "
+        "writes",
     ),
 }
 
