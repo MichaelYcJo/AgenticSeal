@@ -168,8 +168,8 @@ no statement to fold. Who folds each other statement, and how, are the
 paragraph above and the one below.
 
 **One fold reaches every statement of the fact it changes.** Before the
-spawn or the resume that will read the decisions, the orchestrator sends
-every decision then pending to the framer in one message, each with its
+next crafter spawns or is resumed to read the decisions, the orchestrator
+sends every decision then pending to the framer in one message, each with its
 grounds and the coordinates it stands on: the finding, the comment or the
 owner's words.
 The fact a decision changes often stands in sections the decision does not
