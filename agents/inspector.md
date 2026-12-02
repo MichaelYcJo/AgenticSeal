@@ -2,9 +2,9 @@
 name: inspector
 description: |
   The final, independent inspector. Spawn once per work item, before the pull
-  request opens: after the review rounds settle, the changelog fragment is
-  written, the orchestrator has run the broad gate, and `agentic pr-body` has
-  written the pull request body to a file. It audits every party's account
+  request opens: once the build and any review rounds have ended, the changelog
+  fragment is written, the orchestrator has run the broad gate, and
+  `agentic pr-body` has written the pull request body to a file. It audits every party's account
   against the issue and the tree, and writes the work item's `inspection.md`.
 model: opus
 skills:

@@ -101,8 +101,8 @@ version. What the whole run costs is a figure with a
 date and a machine, recorded in the work item that measured it, not here.
 
 **A contributor names a module.** The full suite is the orchestrator's, run
-once after the review rounds settle and before the inspector is spawned, and
-contract rule 2 in `skills/agent-contract/SKILL.md` forbids it to every
+once the build and any review rounds have ended and before the inspector is
+spawned, and contract rule 2 in `skills/agent-contract/SKILL.md` forbids it to every
 agent. A cheap runner
 does not widen that rule. What it makes cheap is `bin/test tests/<file> -q`,
 and that is the form a segment types.
@@ -211,8 +211,8 @@ passes a pull request that declares nothing, and
 
 The broad runs come once, at the end. The `verify` skill's scope rule applies
 to work on this repository too: narrow runs while the work is still being
-edited, everything after the review rounds settle, and nothing edited between
-that run and the pull request.
+edited, everything once the build and any review rounds have ended, and
+nothing edited between that run and the pull request.
 
 ## The test layout
 

@@ -227,8 +227,8 @@ key that is wrong from the moment it lands.
 
 The repository's own broad command (the full suite, the repository-wide
 lint, the typecheck) as **one shell command line**, run from the repository
-root by `agentic gate` once the review rounds settle. The plugin's own checks
-follow it and are not part of the key; the module docstring of
+root by `agentic gate` once the build and any review rounds have ended. The
+plugin's own checks follow it and are not part of the key; the module docstring of
 `skills/verify/scripts/broad_gate.py` lists them, in the order they run.
 `agentic gate --preflight` runs those checks alone, reading the key and not
 running its command, and writes nothing; the orchestrator runs it before

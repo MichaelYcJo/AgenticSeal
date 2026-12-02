@@ -3781,5 +3781,18 @@ class Test_main:
         assert stopped.value.code == 0
         assert capsys.readouterr().out.startswith("usage: agentic [-h]\n")
 
+    def test_the_gate_line_names_no_round_as_the_moment_alone(self, capsys, tmp_path):
+        """#1710: the line `agentic --help` prints for the gate said the run
+        came after the review rounds, so a person whose work item has no round
+        read no moment there. It names the build and any rounds (contract
+        rule 14)."""
+        with pytest.raises(SystemExit):
+            AGENTIC.main(["--help"], cwd=str(tmp_path))
+        shown = " ".join(capsys.readouterr().out.split())
+        assert (
+            "the one broad run, taken once the build and any review rounds have ended"
+            in shown
+        )
+
 
 test_census = census_case(TARGET)

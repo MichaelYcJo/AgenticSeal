@@ -104,7 +104,7 @@ where `routing.md` answers `Implementation` with `the session`
 file*). The preflight and the broad run are yours, and no agent takes either.
 **Run `agentic gate --preflight --base <base>`; on its exit 0, with nothing else
 running, run `agentic gate --base <base> --record <item>`**, which takes the
-one broad pass now that the rounds have settled and, on a green run,
+one broad pass now that the build and any review rounds have ended and, on a green run,
 appends its run block to `trail/gate.md`. `skills/verify/orchestration.md`
 *The broad gate* says what the run covers and what each word beside a
 failing file means. Send its
@@ -172,8 +172,8 @@ tell.** The gate resolves the base to the ref CI reads, in the order
 in your report to the person and not in the pull request body, where
 resolving the base moved it, where the run handed itself to the tree's copy
 of the gate, and its `outputs kept under agentic-gate-<random>/` line. Each is
-a fact a reader learns from nowhere else, and the gate prints it after the
-last round, so no record holds it and `pr.md` cannot quote it.
+a fact a reader learns from nowhere else, and the gate prints it after
+`pr.md` is committed, so no record holds it and `pr.md` cannot quote it.
 
 **Commit `inspection.md`; a verdict other than `cleared` opens no pull
 request.** `withheld` names the claim and the coordinate. Where the row *No

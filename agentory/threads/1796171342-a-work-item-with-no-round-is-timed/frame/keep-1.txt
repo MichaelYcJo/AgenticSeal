@@ -1,0 +1,34 @@
+README.md:    proofer -- rounds settle --> gate[broad gate: full suite, once]
+README.md:After the rounds, the session runs the broad gate once: the full suite, lint
+README.md:the crafter answers each finding in a fix pass. Once the rounds settle, the
+docs/checks/the-pull-request-check.md:`chain_check` of the tree it runs from. A record of an older shape under an item this pull request carries holds no round block, and is refused with the message that names the template. A work item in flight across a change to the grammar meets the change as its records stand: its round records are rewritten into blocks, and its `inspection.md` and `trail/gate.md` take a block below their old text when the inspector and `agentic gate --record` run again. An added field is never supplied after the round that would have written it, so an item whose records predate an added field merges before the change or has its rounds written after it. A record written before a line was added lacks
+docs/layout/the-record-layout.md:fix pass, a fix written after the last round, and an integration commit after a sibling's squash, which the
+docs/running/the-broad-gate.md:--record <item>` once the rounds settle, with nothing else running, commits
+docs/running/the-broad-gate.md:the typecheck are a **single act**, taken after the review rounds settle and
+skills/code-review/SKILL.md:finding: those runs come after the last round
+skills/code-review/gate-to-pull-request.md:the work item after the last round's `target:` commit, so a run taken
+skills/code-review/orchestration.md:fragment along* owns that rule. A fix written after the last round makes the
+skills/code-review/orchestration.md:its commit after the last round otherwise costs a round
+skills/code-review/orchestration.md:that changes any other path owes the broad run again, after the round that
+skills/code-review/orchestration.md:the orchestrator wrote after the last round came later. Before the fix
+skills/code-review/scripts/chain_check.py:# count of the commits after the last round record, which the records arm
+skills/config/SKILL.md:| `Small change` | *not declared: the plugin's bound and globs* | the bound of the counted clause of the test of a small change and the globs of the paths it reads as tests, as one JSON object: the `lines` the commits after the last round record stay under, and the `tests` they leave uncounted |
+skills/core/SKILL.md:| No fix that no round reads | every change after the last round is read by a round, or by the inspector where it touched the work item's records alone, each finding it closed located there on its own `location:` line, or is small by count and each close is confirmed | the same check's records arm, as `skills/code-review/scripts/chain_check.py#records` states |
+skills/implement/orchestration.md:   before the first round. The proofer's rounds follow. Once the last round
+skills/implement/orchestration.md:below because the commits after the last round record are held to it
+skills/implement/orchestration.md:expects. For the commits after the last round record, `lib/small_change.py`
+templates/setup/config.md:| `lines` | a JSON whole number of 1 or more. The commits after the last round record are small by count only where the lines they add and delete in their counted files number fewer | 50 |
+tests/behaviour/test_the_inspector_inspects.py:        after the last round record are small by count, the inspector reads
+tests/behaviour/test_the_inspector_inspects.py:        the orchestrator runs it once the round record is committed and
+tests/behaviour/test_waiver_decided_at_start.py:            # The module that reads the counted clause after the last round
+tests/skills/test_agentic.py:        came after the review rounds, so a person whose work item has no round
+tests/skills/test_broad_gate.py:        """#1710: `agentic gate --help` opened with a run "after the rounds
+tests/skills/test_chain_check.py:        commit(root, "a change after the last round, and files that are no round")
+tests/skills/test_chain_check.py:        later = commit(root, "a fix after the last round")
+tests/skills/test_chain_check.py:        later = commit(root, "a follow-up row after the last round")
+tests/text/test_a_moved_rule_leaves_its_definition.py:    `Implementation` with `the session`, nor its fix after the last round,
+tests/text/test_the_rules_have_one_owner.py:    "22 a change after the last round is read by a round, or by the inspector": (
+tests/text/test_the_rules_have_one_owner.py:    # for which runs a *Verified by* cell gives it, placed after the rounds
+tests/text/test_the_rules_have_one_owner.py:    # given by, and after the rounds the other case of the sentence names.
+tests/text/test_the_rules_have_one_owner.py:    the order, after the rounds and before the broad run, and its record is
+tests/text/test_the_settings_have_a_front_door.py:    # check for the commits after the last round record (#1704, #1725).
