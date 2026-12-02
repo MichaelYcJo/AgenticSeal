@@ -383,6 +383,20 @@ surfaces when a later work item starts goes where the paragraph opening *Once
 the batch is answered* sends it. A new request is asked a batch of its own,
 question 1 of `skills/implement/routing-question.md` among it.
 
+**In a repository whose policy keeps a release milestone, a request whose
+work lands on the release branch while no release milestone is open
+carries the release's number in its batch.** The orchestrator proposes it
+with its grounds, each issue's prefix among them, and the owner answers
+once. A request that finds the release milestone open proposes no number
+and joins it. Where the batch reaches no person, the orchestrator opens no
+milestone, moves no issue and writes the proposal as a row of
+`frame/questions.md`. A milestone's shape is a tracker convention each
+repository owns, as the version is, so the rule is the document of the
+repository the session works in. The plugin's own repository keeps its rule
+in `docs/releasing/issues-and-milestones.md` *A release milestone names the
+release while it is built*. A repository whose policy keeps no such
+milestone asks nothing here.
+
 The cost of a question is not its difficulty, it is when it arrives. Asked
 before the work starts, it costs a reply. Asked at minute thirty, it stops
 everything until someone is at the keyboard — and the longer a session is
@@ -788,10 +802,13 @@ party* gives it to the inspector. The orchestrator commits a
 leftover a crafter's hand-back names before it spawns the round after that
 phase or fix pass, and a finding it defers in a round record before the
 verifying round, where another finding of that round takes a fix pass.
+Where no round runs, no round reads such a row, and it moves out as every
+other row does, at the moment the next paragraph gives.
 
-**Every other row moves out once the last round record has no finding
-open, and before the orchestrator runs `agentic gate --preflight`**, whichever
-party `routing.md`'s `Implementation` row names: a row whose destination
+**Every other row moves out at the moment step 2 of *Orchestrator: the order
+inside a ticket* above gives for the runs on the real path, and before the
+orchestrator runs `agentic gate --preflight`**, whichever party
+`routing.md`'s `Implementation` row names: a row whose destination
 stands inside the work item's directory, and a row that makes no commit,
 such as an issue or a comment on one. The orchestrator opens the pull
 request, and every commit after the broad run leaves `trail/gate.md` stale
@@ -803,13 +820,15 @@ commit outside the work item's directory costs the verifying round
 `docs/checks/the-pull-request-check.md` *What the check reads at the pull
 request* names, unless the core's row *No fix that no round reads* gives it
 to the inspector, and a home that needs no such commit costs none. The homes
-are those `docs/running/the-run.md` *The run* gives.
+are those `docs/running/the-run.md` *The run* gives. Where no round runs,
+the fix is the build's and no round is owed to read it unless the route is
+raised, as step 2 of *Orchestrator: the order inside a ticket* above states.
 
 A row is out when it stands at its destination below:
 
 | Remaining item | Destination |
 |---|---|
-| Doable within this pull request | done now, by the party that builds the work item, and reviewed by a verifying round before the broad run, unless the inspector reads its fix, by the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party*. Once a row of `frame/plan.md` *Judgments of the run* judges the run excessive, only a `must`, or an item whose fix the inspector reads by that row of the core, is done now, and every other item takes a home that costs no round, as `skills/code-review/orchestration.md` *Orchestrator: the run ends with a verifying round* states |
+| Doable within this pull request | done now, by the party that builds the work item, and reviewed by a verifying round before the broad run where rounds run, unless the inspector reads its fix, by the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party*. Once a row of `frame/plan.md` *Judgments of the run* judges the run excessive, only a `must`, or an item whose fix the inspector reads by that row of the core, is done now, and every other item takes a home that costs no round, as `skills/code-review/orchestration.md` *Orchestrator: the run ends with a verifying round* states |
 | Waiting on prerequisite work | `agentory/follow-up.md` |
 | Needs a decision | the policy document's open-questions section: written there directly where the work item's subject is the policy root, and otherwise an `add` in `frame/design.md`'s `## Rule changes` (`skills/implement/SKILL.md` *Document layout — two roots, three lifetimes*) |
 

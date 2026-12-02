@@ -58,7 +58,7 @@ def test_the_orchestrator_is_given_the_stamps_commands_and_the_runs_lines():
     command that stays the person's to type. When the stamp is drawn, that
     the orchestrator draws none, and what it does with the inspector's line are
     the proofer's to read. Since #1579 that section stands in the file the
-    orchestrator opens once the last round has no finding open."""
+    orchestrator opens at the moment `skills/code-review/SKILL.md` names."""
     text = flat("skills", "code-review", "gate-to-pull-request.md")
     section = text.split(
         "## Orchestrator: from the preflight to the open pull request", 1

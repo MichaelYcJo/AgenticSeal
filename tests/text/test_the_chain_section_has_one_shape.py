@@ -1,8 +1,8 @@
 """A chain-routed pull request body carries the chain in one shape: what
 the rounds found is the copy's *Review rounds* section (#1044). The run's
 comparison table opened the orchestrator's part until #1415, which made that
-part the work item's `pr.md`, read by every round; the table comes after the
-last round, so it goes to the flow log's comment alone, and the skill names
+part the work item's `pr.md`, read by every round; the table comes after
+`pr.md` is committed, so it goes to the flow log's comment alone, and the skill names
 the section that owns its rows as the table's one destination.
 
 Two bodies of the same chain came out unreadable side by side. PR #162 wrote

@@ -4,7 +4,7 @@ What the issue tracker's fields mean here, and which of them anything reads.
 `docs/releasing/branch-and-release.md` owns the merge rules, `docs/running/the-run.md`
 the round cap, and this document the tracker's conventions.
 
-## A milestone answers when, and takes three shapes
+## A milestone answers when, and takes four shapes
 
 **A milestone answers *when* and never a release's size, which is decided by
 what has to be in effect before the next work item starts.**
@@ -12,26 +12,25 @@ what has to be in effect before the next work item starts.**
 | Prefix | Holds | Ends |
 |---|---|---|
 | none: the goal, named by what it builds | the work planned toward one goal, which ships in whichever release it has merged into when that release is cut | closed when its last issue closes |
+| `release: X.Y.Z` | the issues one release is being built from, once a run has started and the owner has approved its number | closed after the release reaches `main` |
 | `backlog:` | work with no release yet, bucketed by area | closed when the area is empty |
 | `log:` | **not work**: a record that is kept rather than finished | never closed: a log of each kind is always open in it |
 
-**A planned milestone is named by its goal and never by a version
-number**, because a release takes its number only when it is cut
-(`docs/releasing/branch-and-release.md` *Work accumulates on a release
-branch*). An issue keeps its milestone whichever release ships it. A
-title holding a number is a prediction kept beside the tree, renamed
-by hand whenever a `feat:` lands. A `release: X.Y.Z` milestone on the
-tracker is a release that shipped under the rule before #1671, and
-stays as its record. A goal milestone is closed once its last issue
-closes.
+**A goal milestone is named by what it builds and carries no number**,
+because work is planned before any run has started, when nobody can
+number the release that will ship it. A goal milestone is a pool: an
+issue stays in it until a run takes the issue into a release, and it is
+closed once its last issue closes. What a run builds a release from is
+the `release:` shape, and *A release milestone names the release while it
+is built* below holds that rule.
 
 **A release is sized by what has to be in effect before the next work item
 starts, and not by a count.** One change that decides how the next ticket runs
 is a release on its own.
 
-**No number caps a milestone: whoever places an issue in a goal
-milestone judges whether it has grown past what its description can
-make clear.** A number is read as a limit whatever it is called. It
+**No number caps a milestone: whoever places an issue in a goal or
+release milestone judges whether it has grown past what its description
+can make clear.** A number is read as a limit whatever it is called. It
 stops a release on the count while the description could still say what
 the release is about, and it says nothing of a release that grows too far
 under it. The description shows the judgment. Once it can no longer name
@@ -47,13 +46,14 @@ one branch is judged as one item.
 **What the criterion does not change.** It decides a release's size and nothing
 else. A goal milestone is still a pool and not a release, `backlog:` below
 is still the unscheduled pool, nothing schedules from either, and no
-script reads either.
+script reads a goal, a `backlog:` or a `log:` milestone for a release's
+number.
 
 `backlog:` is the unscheduled pool, and an issue leaves it in one act: the milestone
-changes. **A goal milestone's description states the goal and the grounds
-for the order its issues sit in**, and grounds belonging to one ticket
-sit on that ticket. No label or field holds the goal, and no script
-reads it. So "what is this goal, and why in that order" is answered
+changes. **A goal or release milestone's description states the goal and
+the grounds for the order its issues sit in**, and grounds belonging to
+one ticket sit on that ticket. No label or field holds the goal, and no
+script reads it. So "what is this goal, and why in that order" is answered
 without opening a file, and what a release shipped is its note.
 
 `log:` is the shape that surprises people, and there is one of it:
@@ -63,6 +63,92 @@ the open `flow-measurement` issue is this version's rolling log. Either
 issue can close: the rolling log is closed and replaced when a release
 ships, and the durable log is a ledger that can roll to a new issue. One of
 each kind is always open, so the milestone never closes.
+
+## A release milestone names the release while it is built
+
+**A run that builds a release opens one milestone, `release: X.Y.Z`, and
+the number in it is the owner's approval, given in the batch the run
+asks.** A goal milestone says when work was planned and never which
+release ships it, so without this milestone the tracker states no
+release an issue is in until the release's note does. The title is the
+owner's word and no copy of what the commit subjects read:
+`.github/scripts/release_milestone.py` prints where the two differ and
+decides nothing on it. The release still takes the number its commit
+subjects read when it is cut (`docs/releasing/branch-and-release.md`
+*Cutting a release*), and the milestone names the number approved at the
+start. A title is exactly the word `release:`, one space and three
+decimal numbers joined by dots, with nothing before or after, and one
+open milestone carries such a title for the release being built.
+
+**The orchestrator proposes the number in the batch, with its grounds,
+and the owner answers once.** Where a request's work lands on the release
+branch and no release milestone is open, the batch holds one question
+that proposes the number: the next minor of the version the release
+branch's `plugin.json` holds where an issue the request names, or a
+subject already merged for the release, carries `feat:`, and the next
+patch otherwise. The question names each issue's prefix as its grounds.
+The owner answers with the number proposed or another number, and a
+major, whose minor and patch are 0, is the owner's word alone. A batch
+that reaches no person opens no milestone and moves no issue: the
+orchestrator writes the proposal as a row of `frame/questions.md` that a
+person answers in the request's first work item, and the release check
+prints `milestone absent:` until the owner answers.
+
+**The orchestrator opens the milestone on the owner's answer.** It opens
+a milestone titled as above, moves each issue the request names into it
+from its goal or `backlog:` milestone, and writes the description. The
+number and the approval, with its date, are also written in `routing.md`
+*Why this way* of each work item the request opens. A goal milestone is
+not closed at the move: the release checklist closes it after the
+release merges, once no open issue is left in it.
+
+**The description holds five parts in this order, each a paragraph that
+opens with its label.**
+
+- `Goal:` the one purpose the release's issues share.
+- `Number:` the number, the version it is the next minor or patch of, the
+  prefix of each issue it was read from, and the owner's approval with
+  its date.
+- `Order:` the order the run takes the issues in with the grounds for
+  each, and where issues run side by side, that they do and where their
+  merge order is stated, which the description does not restate.
+- `Taken in during the run:` each issue a later request added, with its
+  date, or `none yet`.
+- `Left to a later release:` each issue left, with why, or `none yet`.
+
+The description holds no cut point: `release/next` is cut once and not
+per release, so the commit the release's range starts at is a fact
+`git merge-base` gives for `main` and the release branch, and a copy in a
+description goes stale at the next merge into `main`. A rename adds its
+reason to the `Number:` part.
+
+**A later request joins the open milestone and opens no second one.** A
+request whose batch finds a release milestone open proposes no number: the
+orchestrator moves the request's issues in and adds each to *Taken in
+during the run* with the date. A session that finds the milestone open
+with an issue of its own request not yet in it, as after an interruption,
+does the same.
+
+**An issue whose prefix would change the number is the owner's decision,
+and the prefix is never lowered to fit a number.** Where an issue's
+prefix, with the prefixes already in the milestone, reads another number
+than the title's, the orchestrator at a batch asks the owner whether the
+release takes it. The two answers are the title renamed or the issue left
+to a later release. After the batch, where a work item's pull request
+takes such a prefix, the prefix stays, the orchestrator retitles the
+issue as *An issue is titled like a commit* below says, does not merge
+the pull request into the release branch, and writes a row of
+`frame/questions.md` that a person answers. Where the owner takes the
+issue, the orchestrator renames the milestone and writes the reason in its
+description in one act. An issue left is named in *Left to a later
+release* and stays in, or returns to, its goal or `backlog:` milestone.
+
+**The release's milestone is read at the cut and closed after the
+merge.** `docs/releasing/release-checklist.md` *The release pull request*
+says what the orchestrator does with the lines of the release check, and
+*After the merge* closes the milestone with the goal milestones the move
+emptied.
+check: tests/text/test_a_release_milestone_names_the_release.py
 
 ## A label answers *what it is about*, and survives the move
 
@@ -320,13 +406,15 @@ table, and `chore:` is never its default.** A title read in the tracker, the
 milestone and the release note says what kind of change is coming, and a `chore:` on
 a change to what a party does makes a design change read as housekeeping. Who
 retitles an issue whose pull request takes another prefix is
-`skills/commit-pr-convention/SKILL.md` *Commit messages*, and no milestone moves for
-it, since a release takes its number when it is cut.
+`skills/commit-pr-convention/SKILL.md` *Commit messages*. An issue in an
+open release milestone whose new prefix changes the release's number is
+held as *A release milestone names the release while it is built* says.
 
 ## Reconstructing a missing milestone
 
 The signal is the tag, not the branch or the milestone. For a closed
-issue, whose goal milestone names no release,
+issue whose milestone names no release, because it is a goal milestone or
+the issue closed before a release milestone was opened for it,
 find the pull request whose body names it with `Closes #N`, take that pull
 request's merge commit, and read the **first tag that contains it**: that is
 the release it shipped in.

@@ -311,6 +311,23 @@ class Test_report:
         assert len(annotations) == 1, lines
         assert "#11" in annotations[0] and "#22" in annotations[0]
 
+    def test_escapes_the_sentence_it_quotes_as_the_runner_unescapes_it(self):
+        """S1 of #1740. A `%` in the sentence, and a line break the check folds
+        away before it prints, cannot make the warning two commands: the
+        quoted sentence carries `%25` for each `%` and the line stays one.
+        Seen red against the warning printed raw, which left `%0A` for the
+        runner to unescape into a line break."""
+        lines = []
+        check.report(
+            *check.read("Closes #11 and #22 at 100%0A::error::forged"),
+            out=lines.append,
+        )
+        (warning,) = [line for line in lines if line.startswith("::warning::")]
+        assert "at 100%250A::error::forged" in warning, warning
+        assert "\n" not in warning and "%0A" not in warning.replace("%250A", ""), (
+            warning
+        )
+
     def test_the_two_lists_say_what_closes_and_what_does_not(self):
         """The author acts on these two lines. A rename that leaves `read()` alone
         changes what they are told and no case notices."""
