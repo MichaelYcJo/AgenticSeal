@@ -18,7 +18,7 @@ judged (`carried_by`). The arms:
                 refused at the config, and each counted file the change
                 grew past the key's `guide` and what the reader names as
                 not read are notices (`file_lengths`); its refusals print
-                before every other arm's lines (`Exit:` below); no root, as
+                before every other arm's lines (`Order:` below); no root, as
                 a check in CI finds where the
                 root is local, reads no key
   trailer       on every pull request, a declaration or none: each
