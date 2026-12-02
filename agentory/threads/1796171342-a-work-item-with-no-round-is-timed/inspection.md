@@ -57,3 +57,51 @@ confirms: round-1#1
 confirms: round-1#2
 Verdict: cleared
 ```
+
+## Re-inspection at `7252db05f` against `313a92766`
+
+The block above lapsed when `bb92cd022` touched `frame/keep-1.txt`. The base
+`release/next` now resolves to `313a92766` through `release/next@{upstream}`.
+That commit is the squash of #1739, PR #1773. Since `db1943c3f` the branch
+carries four commits:
+- `531cc2282`, the earlier `inspection.md`;
+- `f3a2f071f`, a merge of `313a92766`, whose `git show --remerge-diff
+  --ignore-submodules=none --name-only` names no path;
+- `bb92cd022`, the crafter's integration, which touches `frame/keep-1.txt` and
+  `trail/phases/phase-1.md` alone;
+- `7252db05f`, the broad run's record.
+
+`git diff --name-only 313a92766...HEAD` outside `agentory/` lists the same
+files `25c8efa25...db1943c3f` listed, so the branch's own diff is unchanged.
+`db1943c3f..HEAD` outside `agentory/` changes only the files #1739 brought:
+`skills/code-review/scripts/chain_check.py`, `tests/skills/test_broad_gate.py`
+and `tests/skills/test_chain_check.py`. The runs below were taken in the
+scratch clone, checked out at `7252db05f`.
+
+### Claims re-run
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| The newest broad run stands at HEAD or is followed by the work item's records alone | `trail/gate.md`, its last block | `git log --ignore-submodules=none --no-merges --name-only bb92cd022..HEAD ^313a92766` | holds: `bb92cd022` is an ancestor of HEAD, and the one commit after it, `7252db05f`, touches `trail/gate.md` alone. No line names a file `failing in one run of two` |
+| The body's copy of the records is what the records give at HEAD | the body file the orchestrator names | `agentic pr-body <item> --body <file> --base 313a92766 --check` | holds: exit 0 |
+| The broad run passed at `bb92cd022` against `313a92766` | `trail/gate.md`, its last block | Read the orchestrator's `gate2.log` under the work item's scratchpad | holds: `BROAD GATE PASSED ... @ bb92cd022 against origin/release/next @ 313a92766`, 6231 passed and 11 skipped, chain exit 0, exit 0. No broad run was taken here (contract rule 2) |
+| The phase's search prints nothing against the keep file after the merge, and the line `bb92cd022` adds is the one the merge brought | `trail/phases/phase-1.md`, the paragraph `bb92cd022` adds; `frame/keep-1.txt` | The search of `frame/plan.md` *Phases* from the top level at HEAD; `git grep -n -F 'a change after the last round, and files that are no round' -- tests` | holds: nothing printed, `diff` exit 0. The fixture line stands once, at `tests/skills/test_chain_check.py:5950`. It names a commit a fixture makes after the last round record, the first kind of `frame/design.md` *Scope* item 8's table |
+| The cases in the files the merge touched, and the five new cases, pass at HEAD | `trail/phases/phase-1.md:27`; `trail/rounds/round-1.md` findings 1 and 2 | `bin/test tests/skills/test_broad_gate.py tests/skills/test_agentic.py tests/test_run_tests.py tests/text/test_broad_gate_rule.py tests/text/test_the_rules_have_one_owner.py -q`; `bin/agentic gate --help` | holds: 777 passed, 1 skipped. The description still opens "The one broad run, once the build and any review rounds have ended:" |
+| The closes the earlier block confirmed still hold | the `confirms:` lines of the block above | The search above, which would print finding 1's removed assertion in `tests/skills/test_broad_gate.py` if the merge had brought it back; `python3 skills/code-review/scripts/chain_check.py --baseline 313a92766 --root <clone> --inspecting` | holds: the search exits 0, and the cases of finding 2 pass in the run above. The merge touched no line of `tests/text/test_broad_gate_rule.py` or `tests/skills/test_agentic.py`, so the red and mutant runs above still describe them. The check exits 0, names no finding with `CONFIRMATION_OWED` and reads the inspection as lapsed by `bb92cd022` alone |
+
+### The parties
+
+| Party | Says | Agrees with | Disagrees with |
+|---|---|---|---|
+| the design | As in the earlier table. *Overlap with the release* orders #1739 to merge first, and puts its integration of the test file and a re-run of the search inside this item | The base: #1739 landed in `313a92766` before this branch's merge, and the integration was one keep line and a re-run of the search | none |
+| the build | `trail/phases/phase-1.md` adds that the merge brought one fixture line, which the search printed once and which now stands in the keep file | The search and the grep above | none |
+| the last round | As in the earlier table | The re-runs above | none |
+| the changelog | Unchanged since the earlier block | The diff, which is unchanged outside the records | none |
+| the orchestrator's part of the pull request body | Unchanged `pr.md` | The body check above | none. `gaps.md` `## Not verified` still names the run at `bd7e8ae97`, and that run block still stands in `trail/gate.md`. The run after the merge is the newer block beside it, which the body's copy of `trail/gate.md` carries |
+
+```iadd
+target: 7252db05f against 313a92766
+confirms: round-1#1
+confirms: round-1#2
+Verdict: cleared
+```
