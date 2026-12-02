@@ -43,6 +43,12 @@ assert "A contribution writes no frame" in gate, (
 )
 ```
 
+```iadd
+verdict: fixed 258e6773b
+answer: The framer's fold `eedfd4825` decided the frame side (design *Scope* item 8, S17, plan A14). The build writes it into `CONTRIBUTING.md` *What a change to a gate must carry*: the paragraph on a work item's frame now ends "A contribution writes no frame (*What a contribution is not asked for*), so its pull request body states the answers itself", and the closing sentence reads "Both are answered in the pull request body, by that copy or in the contribution's own words, or they are not answered". The class of statements that made the frame the one home was listed by `git grep -n -i -E 'two sections|answered in|## Removes`?.{0,20}(listed|goes)|what goes is listed' -- . ':!agentory/threads' ':!tests' ':!docs' ':!skills/code-review/scripts'` and `git grep -n -E 'frame/design.md.{0,12}Removes' -- CONTRIBUTING.md .github README.md` (a sample, as contract rule 12 calls a search on words), and it printed one more place, the bullet *What it removes* of the same section, which said "What goes is listed under its `frame/design.md`'s `## Removes`"; finding 1's snippet did not cover it, so it now reads "For a work item, what goes is listed under its `frame/design.md`'s `## Removes` ... A contribution with no frame lists it in the pull request body". `.github/PULL_REQUEST_TEMPLATE.md` sends a contributor to the section and states no home of its own, so it stands. The case `test_the_frames_two_sections_are_where_a_pull_requests_answers_stand` turns from the absence guard into the presence of both homes (S17): three phrases for the contribution's home and an absence guard on "answered in those two sections or they are not answered". It was red against `CONTRIBUTING.md` at `36bd9b422` on "A contribution writes no frame" (executed). `agentic mutate` broke each clause: removing the sentence that the body states the answers itself first stayed green, because the case pinned only "A contribution writes no frame", so the case now pins "so its pull request body states the answers itself" too and the same mutant goes red (`5adc2ed2d`); removing "by that copy or in the contribution's own words" went red, and removing the bullet's last sentence went red. Not mutated: the absence guard on the old closing sentence, and the case's earlier facts on the frame home, which the earlier phase's mutants reached.
+```
+
+
 ### 2. The inspector's step 2 has it judge which lines `pr.md` owes without reading `frame/questions.md` or `routing.md`, which two of those lines come from
 
 ```iadd
@@ -62,6 +68,12 @@ Why it matters: step 2 lists what the inspector reads: the issue, the diff, `fra
 
 The case `test_the_inspector_reads_pr_md_against_the_owners_list_and_each_rendering_at_its_coordinate` (`tests/text/test_the_rules_have_one_owner.py:2165`) gains `"`frame/questions.md`"` among the facts step 2 holds.
 
+```iadd
+verdict: fixed 4ec75676e
+answer: Step 2 of `agents/inspector.md` now reads `frame/questions.md` and `routing.md` beside `frame/design.md` and `frame/plan.md`, the sources of H2's lines (c) and (e). `test_the_inspector_reads_pr_md_against_the_owners_list_and_each_rendering_at_its_coordinate` gained both names and was red on "step 2 of the inspector lost '`frame/questions.md`'" against the text at `36bd9b422`. That first failure hid whether `routing.md` was red too, so a mutant took each name out of the new text alone: the case failed on `routing.md` for the first and on `frame/questions.md` for the second, each on the fact it names (executed). The other facts of the case were not mutated again.
+```
+
+
 ### 3. `templates/setup/config.md` *What no key governs* does not name the two headings `agentic pr-body` now reads literally
 
 ```iadd
@@ -80,6 +92,12 @@ Why it matters: the list names the section headings a checker reads literally, w
   it does those two of `gaps.md`; a `frame/design.md`'s `## Rule changes` heading, the
 ```
 
+```iadd
+verdict: fixed 4ec75676e
+answer: `templates/setup/config.md` *What no key governs* now lists `## Operational impact` of `frame/plan.md` and `## Removes` of `frame/design.md` beside `## Phases`, as headings `agentic pr-body` copies a section under. The case that derives the list from the checkers' constants, `test_the_exclusion_list_holds_every_string_a_checker_matches` in `tests/behaviour/test_the_pull_request_language_is_the_repositorys.py`, gained `body.REMOVES` and `body.OPERATIONAL` in `_literal_strings`, and was red for each of the two literals before the template changed, naming the missing one (executed). A mutant took each heading out of the list alone and the case for that heading went red. The other places the frame's *Scope* item 13 says restate nothing of the list were left as they stand.
+```
+
+
 ### 4. The new S9 case holds nothing its group did not already hold, and passed against the code before the build
 
 ```iadd
@@ -97,6 +115,12 @@ Why it matters: `test_writes_the_same_bytes_at_each_run_and_replaces_a_cut_short
 # (lines 2420-2433). S9 rests on the reading the frame's row names and on
 # test_accepts_pr_md_above_the_heading_whatever_the_body_held.
 ```
+
+```iadd
+verdict: fixed 4ec75676e
+answer: `test_writes_the_same_bytes_at_each_run_and_replaces_a_cut_short_file` is deleted from `tests/skills/test_pr_body.py`, since `test_accepts_pr_md_above_the_heading_whatever_the_body_held` holds the replacement of a file whole and the frame's S9 row names its proof as a read and the existing cases. Phase 1's record `trail/phases/phase-1.md` still says the S9 case passed against the old code, which was true of the case when it stood and describes a phase's build, so it is left as the record of that phase. The read of the range ran at `258e6773b` after the last fix commit: `bin/agentic range agentory/threads/1796181342-the-pr-body-copies-what-the-thread-holds --from 36bd9b422 --out <scratch>/crafter-2/range3.txt` printed `agentic range: 36bd9b422f6ca686f4369232183b37421a2bd733..258e6773bd482271c2a16a95c63381a4a6ce2f56`, `wrote: ..., 1022 lines` and `bound: 40 lines, printed hunks cut at it: 2`. I read the hunks of `CONTRIBUTING.md`, `agents/inspector.md`, `templates/setup/config.md` and the three test files, and the records printed whole. Reading the hunks showed three lines of `agents/inspector.md` past the wrap, which `tests/behaviour/test_docs_line_wrap.py` named, and they were rewrapped before the commit `4ec75676e`. The statements of the fold `eedfd4825` that the range holds are the framer's and stand. The changelog fragment names the contribution's own answers and the inspector's two further reads (`258e6773b`). Narrow set: `bin/test tests/text tests/behaviour -q` exited 0 (1044 passed, 11 skipped); `bin/test tests/skills/test_pr_body.py tests/skills/test_chain_check.py tests/github/test_publish_release_note.py tests/skills/test_rules.py tests/evals/test_rule_cases.py -q` exited 0 (640 passed); `uvx ruff check` and `uvx ruff format --check` over `tests/text`, `tests/behaviour` and `tests/skills/test_pr_body.py` exited 0.
+```
+
 
 ## Confirmations
 
