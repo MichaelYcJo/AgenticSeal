@@ -94,4 +94,4 @@ move.
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-02 | What did the reading of the frame against the issue propose? 0 proposals; agree 0, agree with a change 0, reject 0 | the frame at `69bb17d88`, read against #1769's points 1 to 6 and its *Done when* | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
