@@ -44,8 +44,8 @@ The guard on a derived number: Every site in `session_cost.py` that converts a n
 discharged — by a guard, or by an operand that cannot be a derived number.
 
 #192. `count` answers whether each value entering from a transcript is
-finite. `load` then adds a turn's `input_tokens` to its
-`cache_read_input_tokens`, and `token_thirds` sums those and divides. **Two
+finite. `load` then adds a turn's `input_tokens`, `cache_creation_input_tokens`
+and `cache_read_input_tokens`, and `token_thirds` sums those and divides. **Two
 values that each passed can make one that would not**, and the report ended
 with exit 1 and stdout empty on both the report and `--json`. Round 3 of #175
 closed that at one site. What is left is the class, and #192's own reading of
@@ -428,6 +428,20 @@ def paired(uid, start, end, command="pytest -q"):
         at(start, [use(uid, command)], f"call-{uid}", {"output_tokens": 1}),
         at(end, [{"type": "tool_result", "tool_use_id": uid}]),
     ]
+
+
+def three_parts(context):
+    """A `usage` block whose input side is `context` tokens, spread over the
+    three fields a call's context sums, each above zero for a context past 2.
+
+    A case that asserts a number beside its label uses this, so a count that
+    leaves one of the three out gives another number."""
+    write = (context - 1) // 2
+    return {
+        "input_tokens": 1,
+        "cache_creation_input_tokens": write,
+        "cache_read_input_tokens": context - 1 - write,
+    }
 
 
 def turn_at(index, usage, uid):
@@ -2225,7 +2239,7 @@ class Test_main:
         alike, which is worse than either shape #175 was opened for.
 
         Every usage field except `output_tokens` reaches that `round`, through
-        `load`'s `input_tokens + cache_read_input_tokens` pair. `output_tokens`
+        the sum of the three input fields `load` builds. `output_tokens`
         is the one field that does not, and it is the field the residual was
         first measured on — which is how a crash was recorded as printing `nan`
         at exit 0. So the fields are asserted apart rather than together."""
@@ -2239,6 +2253,15 @@ class Test_main:
                     "input_tokens": 10,
                     "output_tokens": 1,
                     "cache_read_input_tokens": float("nan"),
+                },
+            ),
+            (
+                "cache-write-nan",
+                1,
+                {
+                    "input_tokens": 10,
+                    "output_tokens": 1,
+                    "cache_creation_input_tokens": float("nan"),
                 },
             ),
             ("output-nan", 2, {"input_tokens": 10, "output_tokens": float("nan")}),
@@ -2286,7 +2309,8 @@ class Test_main:
         """`count` answers for each value that ENTERS. Nothing answered for what
         the arithmetic then MADE of two of them.
 
-        `load` adds `input_tokens` to `cache_read_input_tokens` per turn, and
+        `load` adds `input_tokens`, `cache_creation_input_tokens` and
+        `cache_read_input_tokens` per turn, and
         `token_thirds` sums a slice of those and divides. Two counts that each
         pass the finiteness question can add to one that does not — and the
         rounding at the end then raised `OverflowError` with stdout empty, on
@@ -2572,11 +2596,15 @@ class Test_main:
         """The first call, the first third's mean, the last third's mean and the
         last call are four different numbers here, so a label that sits beside
         the wrong one fails the case. Before #1751 the line printed the two means
-        with no word saying what either was."""
-        inputs = [5, 10, 15, 50, 50, 50, 100, 200, 300]
+        with no word saying what either was.
+
+        Each call's context is input plus cache write plus cache read, so a count
+        that leaves the cache write out gives another number beside every label,
+        and the line says in words which three parts it adds."""
+        contexts = [5, 10, 15, 50, 50, 50, 100, 200, 300]
         lines = []
-        for n, value in enumerate(inputs):
-            lines += turn_at(n, {"input_tokens": value}, f"l{n}")
+        for n, value in enumerate(contexts):
+            lines += turn_at(n, three_parts(value), f"l{n}")
         path = tmp_path / "labelled.jsonl"
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -2591,6 +2619,7 @@ class Test_main:
             assert re.search(rf"{label} {value}\b", proc.stdout), (
                 f"{label} {value}: {proc.stdout}"
             )
+        assert "input + cache write + cache read" in proc.stdout, proc.stdout
         assert "later calls cost more" in proc.stdout, proc.stdout
 
     def test_a_run_that_did_not_grow_still_names_its_first_and_last_call(
@@ -2628,11 +2657,12 @@ class Test_main:
         self, tmp_path
     ):
         """`context_growth` keeps its three means, so a reader of an older
-        reading finds the key it read, and the two calls stand beside it."""
-        inputs = [5, 10, 15, 50, 50, 50, 100, 200, 300]
+        reading finds the key it read, and the two calls stand beside it. The
+        two calls and the three means are in the one count of three parts."""
+        contexts = [5, 10, 15, 50, 50, 50, 100, 200, 300]
         lines = []
-        for n, value in enumerate(inputs):
-            lines += turn_at(n, {"input_tokens": value}, f"j{n}")
+        for n, value in enumerate(contexts):
+            lines += turn_at(n, three_parts(value), f"j{n}")
         path = tmp_path / "json.jsonl"
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -2642,6 +2672,40 @@ class Test_main:
         assert data["context_growth"] == [10, 50, 200], machine.stdout
         assert data["first_call_context"] == 5, machine.stdout
         assert data["last_call_context"] == 300, machine.stdout
+
+    def test_a_calls_context_is_the_count_the_segments_column_takes(self, tmp_path):
+        """A call that carries a tool call has one context, whichever report
+        reads it: the `context` line and `--json` for the run, and
+        `largest_context` for the `--segments` column. A cache write of 20 beside
+        7 fresh and 300 read tokens is 327 to both, and never the 307 of a count
+        that leaves the write out."""
+        lines = context_turn(
+            0,
+            "a",
+            input_tokens=7,
+            cache_creation_input_tokens=20,
+            cache_read_input_tokens=300,
+        )
+        path = tmp_path / "one.jsonl"
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+        machine = run(["--json", str(path)])
+        assert machine.returncode == 0, machine.stderr
+        data = json.loads(machine.stdout)
+        assert data["first_call_context"] == 327, machine.stdout
+        assert data["last_call_context"] == 327, machine.stdout
+        assert load_script().largest_context(str(path)) == [327]
+
+    def test_a_cache_write_alone_makes_a_counted_call(self, tmp_path):
+        """A call whose context is a cache write and nothing else is a call that
+        read a context, so it is counted and the line prints."""
+        lines = context_turn(0, "a", cache_creation_input_tokens=40)
+        path = tmp_path / "write.jsonl"
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+        machine = run(["--json", str(path)])
+        assert machine.returncode == 0, machine.stderr
+        assert json.loads(machine.stdout)["first_call_context"] == 40, machine.stdout
 
     def test_a_negative_input_count_is_dropped_and_a_zero_is_dropped_with_it(
         self, tmp_path
@@ -6917,8 +6981,8 @@ class Test_largest_context:
 
     def test_accepts_every_input_field_of_a_turn(self, tmp_path):
         """S2. A turn's context is the tokens sent fresh, written to the cache
-        and read from it. `load`'s `turns` leave the cache write out, which is
-        why the column does not read them: 327 here, never 307."""
+        and read from it, so 327 here and never the 307 of a count that leaves
+        the cache write out. `load`'s `turns` sum the same three."""
         lines = context_turn(
             0,
             "a",

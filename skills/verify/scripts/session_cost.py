@@ -806,7 +806,7 @@ def count(value):
     alike.
 
     Every usage field except `output_tokens` reaches that `round`, through
-    the `input_tokens + cache_read_input_tokens` pair `load` builds. That
+    the sum of `CONTEXT_FIELDS` that `load` builds. That
     exception is why a probe on `output_tokens` alone reads as harmless: it
     is the one field where the crash does not happen."""
     if isinstance(value, bool) or not isinstance(value, (int, float)):
@@ -1030,11 +1030,15 @@ def load(path):
             # tokens once per call.
             #
             # **Input-side fields only, and the first row is the right one for
-            # them.** `input_tokens` and `cache_read_input_tokens` are fixed
-            # when the request is made, so every row of a split message
-            # repeats them unchanged -- identical first-row and last-row over
-            # 13,425 messages -- so the growth across rows that `token_totals`
-            # takes the maximum over does not reach this reader.
+            # them.** `CONTEXT_FIELDS` are fixed when the request is made, so
+            # every row of a split message repeats them unchanged -- the first
+            # and the last row of 13,425 messages read identical in
+            # `input_tokens` and `cache_read_input_tokens`, and in two crafter
+            # transcripts of 2026-12-02 no split message differs in any of the
+            # three -- so the growth across rows that `token_totals` takes the
+            # maximum over does not reach this reader. A call's context is the
+            # sum of the three, the count `largest_context` takes for the same
+            # message.
             #
             # The tuple carries no `output_tokens`: that is the one field that
             # does grow across rows, so the first row's value is a partial
@@ -1045,8 +1049,7 @@ def load(path):
                 turns.append(
                     (
                         stamp,
-                        count(usage.get("input_tokens"))
-                        + count(usage.get("cache_read_input_tokens")),
+                        sum(count(usage.get(field)) for field in CONTEXT_FIELDS),
                     )
                 )
     calls.sort(key=lambda c: c["start"])
@@ -1384,7 +1387,7 @@ def measure_cycles(calls, turns):
 def context_ends(turns):
     """The context of the first and of the last counted call, in file order.
 
-    A counted call is one `token_thirds` counts: a turn whose input count is
+    A counted call is one `token_thirds` counts: a turn whose context is
     positive, for the reason that function's filter gives. The count is the
     one `token_thirds` averages, so the two calls and the three means are
     numbers of one kind. A transcript with no counted call gives `[0, 0]`,
@@ -1986,9 +1989,10 @@ def largest_context(path, cuts=()):
 
     **A turn's context is its input side, all of it**: `CONTEXT_FIELDS`, each
     at the largest value its message's rows reached. `load`'s `turns` carry
-    two of the three, for messages that call a tool only, and `token_thirds`
-    reads them for the run's `context` line; that line keeps its meaning
-    because this reads beside `turns` rather than through them.
+    the same sum, for messages that call a tool only, and `token_thirds` and
+    `context_ends` read them for the run's `context` line, so a call's
+    context is one number in both reports. This reads beside `turns` and not
+    through them because it also counts a message that calls no tool.
 
     A window with no message in it answers None, never 0: a zero would read
     as a turn that sent nothing where there is no turn. Where there are cuts,
@@ -2189,7 +2193,8 @@ def report(data, commands=True):
     if data["last_call_context"] > 0:
         print(
             f"  context            first call {data['first_call_context']:,}"
-            f" input tokens, last call {data['last_call_context']:,}"
+            f", last call {data['last_call_context']:,}"
+            f" (input + cache write + cache read tokens)"
         )
     # `growth[0]` is 0 either because the file could not compute that third --
     # `token_thirds` charges 0 for a mean outside the range -- or because the
