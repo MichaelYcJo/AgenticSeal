@@ -29,7 +29,7 @@ gate_pieces = sibling.load("skills/verify/scripts/gate_pieces.py")
 # `main` runs it in place of the running copy, with the same argument vector, and
 # says so; every run's stderr names which copy ran, `tree` or `plugin`, with
 # its version, and the panel's `gate` row says `tree <version>` where that
-# copy's bytes differ from the one the caller invoked, or where no invoked
+# copy's files differ from the one the caller invoked, or where no invoked
 # copy was handed over to compare — the tree's copy run directly, or
 # redirected by an installed copy that sets no `INVOKED_AS_VAR`
 # (`gate_copy`). A
