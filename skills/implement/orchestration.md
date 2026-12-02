@@ -51,9 +51,9 @@ lifetimes* states (contract rule 11).
    on the real path: each run a phase's *Verified by* cell gives it, as
    `agents/framer.md` *A phase is verified by its suites, and each promise
    by a run on the real path* states, and each run a phase or a fix pass
-   handed back `unverified`. A fix that a
-   failing run causes is read by a round like any other fix, and the run
-   is taken again once that round leaves no finding open. Where no round
+   handed back `unverified`. A fix that a failing run causes is read by a
+   round like any other fix, and the run is taken again once that round
+   leaves no finding open. Where no round
    runs, that fix is the build's, and no round is owed to read it unless
    the route is raised as *Orchestrator: how the work is routed* below
    states; the run is taken again after the fix and before the preflight.
