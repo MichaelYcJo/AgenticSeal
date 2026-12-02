@@ -96,8 +96,9 @@ Edge cases, stated here and held by no other text:
 - A rename is read as git reads one with `--no-renames`: the old path
   deleted and the new one added, which prints whole.
 - In local mode the records stand under the common git directory, which no
-  commit holds, so they are read on disk and their line says so
-  (`ON_DISK`, `ABSENT_ON_DISK`); the range itself is still read from git.
+  commit holds, so each record the file prints whole is read on disk and
+  its line says so (`ON_DISK`, `ABSENT_ON_DISK`); the range itself is still
+  read from git.
   A record read on disk is decoded by `lib/gitcmd.py#decoded`, so its
   lines end in LF alone where the disk holds CRLF, as a record read from
   git does.
