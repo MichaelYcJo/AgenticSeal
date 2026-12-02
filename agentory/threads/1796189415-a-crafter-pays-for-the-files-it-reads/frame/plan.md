@@ -84,4 +84,4 @@ No migration, no new environment variable and no new dependency.
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-02 | What did the orchestrator's reading of the frame against the issue propose? 2 proposals: 0 agree, 2 agree with a change, 0 reject | The reading read the frame at `10ca22808`; the framer's answer is `745462fab` | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
