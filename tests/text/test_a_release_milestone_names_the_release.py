@@ -175,10 +175,20 @@ def test_accepts_the_four_shapes_a_milestone_takes():
 def test_refuses_a_text_that_states_the_old_rule():
     """S17: the search of `frame/plan.md` *Phases*, over the tree outside this
     work item's directory, prints nothing."""
-    pattern = (
-        r"[Nn]o milestone names|No milestone and no|A planned milestone is named"
-        r"|takes three shapes|no issue moves between|no milestone moves"
-        r"|so no person approves|It reads no milestone and"
+    # Each sentence is held as its words, so no line of this file spells an
+    # old sentence and the search of `frame/plan.md` *Phases* reads it clean.
+    pattern = "|".join(
+        "[ ]".join(words)
+        for words in (
+            ("[Nn]o", "milestone", "names"),
+            ("No", "milestone", "and", "no"),
+            ("A", "planned", "milestone", "is", "named"),
+            ("takes", "three", "shapes"),
+            ("no", "issue", "moves", "between"),
+            ("no", "milestone", "moves"),
+            ("so", "no", "person", "approves"),
+            ("It", "reads", "no", "milestone", "and"),
+        )
     )
     done = subprocess.run(
         [
