@@ -148,7 +148,13 @@ jobs:
       # `split` is empty on ubuntu, so each ubuntu leg runs the whole suite
       # as one job. `store` is empty everywhere but Windows, and it follows the
       # split because it is about the session the split leaves.
+      # #1605's measuring aid, `tests/phase_clock.py`: `tests/conftest.py`
+      # loads it where `PHASE_CLOCK_OUT` names a file, and only a Windows
+      # shard of a `workflow_dispatch` run is given a name. The step that
+      # follows the upload of the shard's part uploads the file it writes.
       - run: pytest tests/ -q -n auto --durations=50 -rfEs --no-fold-skipped ${{ matrix.split }} ${{ matrix.store }}
+        env:
+          PHASE_CLOCK_OUT: ${{ (github.event_name == 'workflow_dispatch' && matrix.store != '') && format('{0}/phase-clock.jsonl', runner.temp) || '' }}
       # A shard's part, uploaded whether its cases passed or failed: a red
       # case still has a price. Only where `store` is set, because anywhere
       # else `.test_durations` is the union the shard restored, and a part
@@ -166,6 +172,14 @@ jobs:
           if-no-files-found: error
           overwrite: true
           retention-days: 7
+      - if: always() && github.event_name == 'workflow_dispatch' && matrix.store != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase-clock-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/phase-clock.jsonl
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 90
 
   # The legs a pull request into `release/*` does not run, `pytest` above
   # says why (#1516). The steps are `pytest`'s, through the YAML alias, and
