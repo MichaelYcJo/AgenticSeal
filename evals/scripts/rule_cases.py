@@ -874,9 +874,13 @@ INSPECTOR_CHANGELOG = (
 )
 # Each case's `pr.md`, the orchestrator's part of the pull request body,
 # which it commits before `agentic gate --preflight` and `agentic pr-body`
-# writes above `pr_body.HEADING`: the `Closes` line, after the claim a case
-# adds. The body is this text as `write` leaves it, one line end after its
-# last line, then `pr_body.compose` over the case's records.
+# writes above `pr_body.HEADING`: after the claim a case adds, the lines
+# `skills/code-review/orchestration.md` *Orchestrator: the pull request opens
+# once the work item is cleared* lists for a work item with no question row
+# and no judgment of the framer left standing, which are the `Closes` line,
+# the two quotes of the prefix row `INSPECTOR_PLAN_TAIL` holds and the
+# attribution line. The body is this text as `write` leaves it, one line end
+# after its last line, then `pr_body.compose` over the case's records.
 OWN_PART = (
     "{extra}Closes #101.\n\n"
     '- "Which prefix the pull request\'s title takes: `fix:`." '
