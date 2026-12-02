@@ -36,8 +36,8 @@ decision with its reason, except a fact the frame cannot state before the
 build, which the second ground below leaves. A choice or a fact that the
 framing met, that the frame does not state, and that the table's second
 column does not already leave, is named as left to the build, in a
-`left to the build` row of `plan.md` that gives one of two grounds. The first is why no other person, no other program and no later
-phase breaks on either way. The second is for a fact that a reader stands
+`left to the build` row of `plan.md` that gives one of two grounds. The first is why no other person, no other
+program and no later phase breaks on either way. The second is for a fact that a reader stands
 on and that the frame cannot state before the build: the reader that stands
 on what the build takes, and the record where that reader reads it. The
 reader is a later phase of the work or a party of the run, which are the
@@ -344,8 +344,8 @@ the place its item names, or left by a `left to the build` row in the
 verdict's opening that the template gives, on the first ground of the
 guide, or on its second for a fact that a later phase or a party of the run
 stands on and that the frame cannot state before the build. A frame writes
-nothing for a fact the work does not meet, so a reader finds no row to mistake for a forgotten one. The record a row that
-names a reader points to is `trail/phases/phase-N.md` under
+nothing for a fact the work does not meet, so a reader finds no row to
+mistake for a forgotten one. The record a row that names a reader points to is `trail/phases/phase-N.md` under
 `## What this phase found`, and the row says so. A gap of a kind not listed
 here is still filled by the builder and decided by your fold.
 
