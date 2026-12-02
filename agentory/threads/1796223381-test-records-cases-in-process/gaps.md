@@ -9,3 +9,5 @@
 ## Not done
 
 Nothing the phase left within reach. The probe's case is not mutated and not seen red because it asserts nothing (`trail/phases/phase-1.md` *What this phase found*).
+
+The conversion of the 17 cases and the run after it (*Scope* items 4 to 6, H4, H5) were within reach and not taken. The predicted saving is 1.63 s against D5's 6.60 s, so by D5 phase 2 builds *Scope* item 7 and no row of H5 stands. `trail/phases/phase-2.md` *What this phase found* holds the reading and the draft of H6. The draft is not opened as an issue, because Q1 of `frame/questions.md` goes to a person and runs on its default.
