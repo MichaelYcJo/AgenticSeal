@@ -72,10 +72,14 @@ class Tracker:
     `versions` maps a ref to the version `plugin.json` holds there, as
     `git show <ref>:.claude-plugin/plugin.json` answers it."""
 
-    def __init__(self, versions=None, label=(), subjects=()):
+    def __init__(
+        self, versions=None, label=(), subjects=(), milestones=(), refusal=None
+    ):
         self.versions = dict(versions or {"origin/main": BASE_VERSION, "HEAD": MINOR})
         self.label = list(label)
         self.subjects = list(subjects)
+        self.milestones = list(milestones)
+        self.refusal = refusal
         self.calls = []
 
     def run(self, *args):
@@ -90,6 +94,10 @@ class Tracker:
             return "\n".join(self.subjects) + "\n"
         if args[:3] == ("gh", "issue", "list"):
             return json.dumps([{"number": n} for n in self.label])
+        if args[:2] == ("gh", "api"):
+            if self.refusal:
+                raise SystemExit(self.refusal)
+            return "".join(json.dumps(t) + "\n" for t in self.milestones)
         raise AssertionError(f"unexpected command: {args}")
 
     def call_with(self, *needles):
@@ -346,14 +354,11 @@ class Test_version_at:
 
 
 class Test_main:
-    def test_accepts_a_run_that_reads_no_milestone_and_no_head_name(
-        self, monkeypatch, capsys
-    ):
-        """S6 of #1671. No milestone names a release before its cut, and the
-        number is read from `plugin.json`, so the check asks the tracker for
-        no milestone and judges a run that names no head branch by the one
-        reading. Every call is recorded, and the fake tracker answers no
-        `gh api` call."""
+    def test_accepts_a_run_that_names_no_head_branch(self, monkeypatch, capsys):
+        """S6 of #1671, what stays of it: the number is read from
+        `plugin.json`, and a run that names no head branch is judged by the
+        one reading. Every call is recorded, and the milestone read is the
+        one `gh api` call (#1769)."""
         m = gate()
         tracker = Tracker(label=[88], subjects=["fix: a thing (#100)"])
         tracker.versions["HEAD"] = PATCH
@@ -363,7 +368,63 @@ class Test_main:
         assert "nothing to judge" not in out, out
         assert f"number read: {PATCH}" in out, out
         assert not [a for a in tracker.calls if "--milestone" in a], tracker.calls
-        assert not [a for a in tracker.calls if a[:2] == ("gh", "api")], tracker.calls
+        assert len([a for a in tracker.calls if a[:2] == ("gh", "api")]) == 1, (
+            tracker.calls
+        )
+
+    def test_prints_the_milestone_agreeing_with_the_number_read(
+        self, monkeypatch, capsys
+    ):
+        """S1 of #1769, through the wiring: the line follows the number
+        reading's, and the exit code is what the two readings give."""
+        m = gate()
+        tracker = Tracker(
+            label=[88],
+            subjects=["fix: a thing (#100)"],
+            milestones=[f"release: {PATCH}"],
+        )
+        tracker.versions["HEAD"] = PATCH
+        wire(monkeypatch, m, tracker, {100: "Closes #88"})
+        assert m.main() == 0
+        out = capsys.readouterr().out
+        assert re.search(
+            r"^milestone agrees: .*release: " + re.escape(PATCH), out, re.M
+        ), out
+        assert out.index(f"number read: {PATCH}") < out.index("milestone agrees:"), out
+
+    def test_a_milestone_naming_another_number_is_printed_and_fails_nothing(
+        self, monkeypatch, capsys
+    ):
+        """S2 of #1769, through the wiring: a mismatch is a line, and a run
+        that would exit 0 exits 0. No `::error::` line is for it."""
+        m = gate()
+        tracker = Tracker(
+            label=[88], subjects=["fix: a thing (#100)"], milestones=["release: 0.12.0"]
+        )
+        tracker.versions["HEAD"] = PATCH
+        wire(monkeypatch, m, tracker, {100: "Closes #88"})
+        assert m.main() == 0
+        out = capsys.readouterr().out
+        assert re.search(r"^milestone mismatch: .*" + re.escape(PATCH), out, re.M), out
+        assert "::error::" not in out, out
+
+    def test_a_refused_milestone_read_is_a_line_and_the_readings_still_run(
+        self, monkeypatch, capsys
+    ):
+        """S5 of #1769: the tracker refuses the read, the line says the
+        comparison did not run, and the number and the labels are judged and
+        decide the exit code, a failing one among them."""
+        m = gate()
+        tracker = Tracker(
+            label=[88, 77], subjects=[FEAT], refusal="`gh api` failed: 403"
+        )
+        tracker.versions["HEAD"] = PATCH
+        wire(monkeypatch, m, tracker, {10: "Closes #88"})
+        assert m.main() == 1
+        out = capsys.readouterr().out
+        assert re.search(r"^milestone not read: .*did not run", out, re.M), out
+        assert "::error::the head moves plugin.json" in out, out
+        assert "::error::L \\ D" in out, out
 
     @pytest.mark.rule("a-patch-carries-no-feat")
     def test_refuses_a_patch_where_a_feat_reads_a_minor_on_one_read_of_the_subjects(

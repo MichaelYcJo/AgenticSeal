@@ -126,8 +126,10 @@ jobs:
       # number from the release's own commit subjects, a `feat:` among them
       # making the next minor and its absence the next patch, and refuses a
       # head that moves the version to another number. A major is the
-      # owner's word and is printed as not read. It reads no milestone and
-      # no head branch name.
+      # owner's word and is printed as not read. It reads no head branch
+      # name. It reads the open milestones' titles, and prints how the
+      # one titled `release: X.Y.Z` stands against the number read: plain
+      # lines that fail nothing (`.github/scripts/release_milestone.py`).
       #
       # It also refuses a `merged: next` label on an issue the release does
       # not carry, `L \ D`, computed from the release's own commits rather

@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
 """A release ships at the number its own commit subjects read, and every issue
-labelled `merged: next` is one it carries.
+labelled `merged: next` is one it carries; and the open release milestone is
+reported against that number.
 
-Both questions are asked here by the machine, at the release pull request,
-which is the last moment anybody is looking. Both read the same subjects:
-`git log --format=%s` from the merge base of the base and the head to the
-head, read once.
+The first two questions are asked here by the machine, at the release pull
+request, which is the last moment anybody is looking. Both read the same
+subjects: `git log --format=%s` from the merge base of the base and the
+head to the head, read once.
 
 **The number (#1671).** `plugin.json` is read at the base and at the head. A
 subject that opens with `feat:` makes the release the next minor of the
 base's version, `A.(B+1).0`, and the absence of one makes it the next
 patch, `A.B.(C+1)`. Each pull request's prefix was its writer's judgment
 (`skills/commit-pr-convention/SKILL.md` *Commit messages*), and this reads
-the prefixes exactly, so no person approves the number.
+the prefixes exactly. The owner approves a number of its own when the
+release's run starts, as the title of a milestone, and the comparison below
+reports it.
 
     head moved to the number read      passes
     head moved to another version      FAILS, naming the number and each
@@ -53,6 +56,16 @@ this recomputes D in full from the release's own range.
     D \\ L   reports, passes. The signal missed one, and a release must not
             be held for a failure of the signal rather than of its contents
 
+**The milestone (#1769).** The number read is also handed to
+`release_milestone.py`, which reads the open milestones from the tracker and
+prints one line for how the one titled `release: X.Y.Z` stands against it,
+each line opening `milestone agrees:`, `milestone mismatch:`,
+`milestone absent:` or `milestone not read:`. The two numbers differ for
+part of a release's life, before its `feat:` items have merged, so these
+lines are plain output: none is an error and none changes the exit code. A
+refused read is a `milestone not read:` line, and the two readings above
+still run.
+
 It writes nothing anywhere. Exit 0 or 1.
 
 Environment: every entry the step in `.github/workflows/hygiene.yml` passes,
@@ -69,7 +82,9 @@ What each entry's absence does:
     `BASE`      exit 0   the default `origin/main`, the ref the range is
                          measured FROM and the base version is read at,
                          which is what a release pull request wants
-    `GH_TOKEN`  exit 1   `gh issue list ... failed` -- loud
+    `GH_TOKEN`  exit 1   `gh issue list ... failed` -- loud; the read of the
+                         open milestones, which the same token makes, is a
+                         `milestone not read:` line where it is refused
 
 One absence is silent, and it is not caught here: the case
 `tests/text/test_the_release_check_runs_from_its_step.py#test_every_input_the_script_reads_is_handed_to_it_by_the_step`
@@ -93,6 +108,7 @@ import sibling  # noqa: E402
 signal = sibling.load(".github/scripts/label_merged_on_release_branch.py")
 closer = signal.closer
 console = sibling.load("lib/console.py")
+release_milestone = sibling.load(".github/scripts/release_milestone.py")
 
 # Where the version a release ships at stands, read at a commit as the
 # version step of `.github/workflows/hygiene.yml` reads it.
@@ -299,10 +315,16 @@ def main():
 
     # Read once and handed to both readings.
     subjects = subjects_since(merge_base(base, point), point)
+    base_version = version_at(base)
     number_lines, number_failed = judge_number(
-        version_at(base), version_at(point), subjects
+        base_version, version_at(point), subjects
     )
     for line in number_lines:
+        print(line)
+    # Plain lines, and the exit code below rests on none of them.
+    for line in release_milestone.report(
+        repo, base_version, number_read(base_version, subjects)
+    ):
         print(line)
 
     carried = set(signal.issues_in(repo, subjects))
