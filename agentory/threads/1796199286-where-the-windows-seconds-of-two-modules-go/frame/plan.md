@@ -57,13 +57,13 @@ The spawn names #1751 and #1605 as the release's items, and `gh issue list --mil
 
 ## Operational impact
 
-No migration, environment variable, dependency or compatibility break. Phase 1's commit carries the aid of *Scope* item 1 and the wiring that loads it, which may change `.github/workflows/test.yml` and `tests/conftest.py`, and phase 2 removes both, so the base receives the comment of *Scope* item 5 alone.
+No migration, environment variable, dependency or compatibility break. Phase 1's commits carry the aid of *Scope* item 1, the wiring that loads it in `.github/workflows/test.yml` and `tests/conftest.py`, and the change to `tests/behaviour/test_the_windows_leg_runs_in_shards_that_make_the_whole.py` that leaves the aid's upload out of the case that counts the `pytest` job's upload steps. Phase 2 removes the aid and its wiring and reverts that case, so the base receives the comment of *Scope* item 5 alone.
 
 What `CONTRIBUTING.md` *What a change to a gate must carry* asks of the change to `.github/workflows/test.yml`:
 
 - **Failure direction:** none. The change is a comment, and every job, step and command of the workflow runs as it ran at `7a86a7be3`.
 - **Prompt budget:** none. The change puts no question in front of a person.
-- **Platforms not tested:** the three runs of *Scope* item 2 run the aid on every leg the dispatch runs. The comment changes no leg.
+- **Platforms not tested:** the three runs of *Scope* item 2 load the aid on the four Windows shards of each `workflow_dispatch` run alone, and their ubuntu and macOS legs load nothing. The comment changes no leg.
 - **What it reads:** the workflow reads nothing new.
 - **What it removes:** `## Removes` of `frame/design.md`.
 
@@ -72,3 +72,4 @@ What `CONTRIBUTING.md` *What a change to a gate must carry* asks of the change t
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
 | 2026-12-02 | What did the orchestrator's reading of the frame against the issue propose? 0 proposals: 0 agree, 0 agree with a change, 0 reject | The reading read the frame at `2f8f4d4b8` against the issue's three *Done when* lines and its two explanations. It weighed one candidate and sent none. Q1 left to a person whether the drafted issues open, and `docs/running/the-run.md` *The run* counts among the run's own writes an issue that a leftover finding opens, which a recommendation of the reading is not. D2's runs before the rounds are an input of phase 2 and were weighed as the frame's judgment | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
+| 2026-12-02 | Two decisions after phase 1 go to the framer in one fold. First, phase 1 filled a gap of the frame: H1 asks child process counts for each phase alone, A1 asks them for each share, and a phase's count cannot split a build from a copy within one setup, so the aid records `fixtures[].children` beside each fixture's seconds, which phase 2 reads. Second, *Operational impact* says the wiring may change `.github/workflows/test.yml` and `tests/conftest.py` and that the runs load the aid on every leg the dispatch runs; the build also changed `tests/behaviour/test_the_windows_leg_runs_in_shards_that_make_the_whole.py`, whose case counts the `pytest` job's upload steps, and loads the aid on the four Windows shards of a `workflow_dispatch` run alone, so phase 2's removal and A7's list name that file | Phase 1's record `trail/phases/phase-1.md` at `a3b9b9304` and its hand-back | `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*, the paragraph opening **The framer writes a decision's fold** |
