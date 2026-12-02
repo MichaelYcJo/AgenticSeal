@@ -56,8 +56,8 @@ is a write you do not make.
    `trail/phases/phase-N.md`'s `## What this phase found`.
 6. Commit, then run `agentic mutate` over each unit that adds behaviour, as
    `skills/implement/SKILL.md` *Commit before you mutate, and restore from
-   `agentic mutate`'s copy* and *Mutation-test every unit that adds behaviour,
-   and batch the mutants of one file in one call* state.
+   `agentic mutate`'s copy* and *Mutation-test every unit that adds behaviour*
+   state.
 7. Run the set the *Phase boundary* row of `skills/verify/SKILL.md` *Scope:
    cheap and often, broad and once* names, under the commands that row
    states, and each run on the real path the phase's *Verified by* cell

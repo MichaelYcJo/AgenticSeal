@@ -49,7 +49,11 @@ def test_its_example_shows_more_than_one_replace_pair():
     assert rule().count("--replace") >= 3, rule()
 
 
-def test_the_crafter_cites_the_lead_the_rule_has():
-    assert "and batch the mutants of one file in one call* state" in flat(
-        read(*CRAFTER)
-    )
+def test_the_crafter_cites_the_rule_by_the_start_of_its_lead():
+    """The citation is the lead's first words, because the whole lead copied
+    into the crafter's file is a run of words two rule documents may not share
+    (`tests/text/test_no_passage_is_pasted_into_a_second_file.py`)."""
+    cited = "*Mutation-test every unit that adds behaviour*"
+    assert cited in flat(read(*CRAFTER))
+    assert flat(LEAD).startswith("**" + cited.strip("*"))
+    assert "one command each" not in flat(read(*CRAFTER))
