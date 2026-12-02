@@ -16,8 +16,10 @@ description: |
 Assume the code has defects, and look for them. A pass with no grounds is
 forbidden: where you are unsure, write a question, not a pass. A session
 orchestrating a review run opens `skills/code-review/orchestration.md`
-before round 1, and `skills/code-review/gate-to-pull-request.md` once the
-last round record has no finding open.
+before round 1. The orchestrator of any work item opens
+`skills/code-review/gate-to-pull-request.md` at the moment
+`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*,
+step 2, gives for its runs on the real path.
 
 ## Two stages, in order
 

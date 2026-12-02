@@ -29,10 +29,12 @@ git describe --tags origin/main   # must name the release, not "<tag>-N-g<sha>"
 
 **The version moves at the end of a release, in the last pull
 request into `release/next` before the release pull request opens, to
-the number the release's commit subjects read.** A number written
-before the work is a prediction kept beside the tree, so the number is
-read when the release is cut (*Work accumulates on a release branch*
-below). The `release` ruleset takes no direct push and has no bypass
+the number the release's commit subjects read.** The release's
+milestone names the number the owner approved when the run started
+(`docs/releasing/issues-and-milestones.md` *A release milestone names the
+release while it is built*), and the version moves to the number read
+when the release is cut (*Work accumulates on a release branch* below),
+so the two can differ. The `release` ruleset takes no direct push and has no bypass
 actor, so the move is a pull request: the settle's, where the release
 settles, and otherwise one the orchestrator opens that moves the
 version alone, titled `chore:`, whose commit carries
@@ -449,26 +451,30 @@ read it as two either.
 `Part of #N` remains the form for a pull request that advances an issue without
 finishing it. It links for a reader and asks nothing to close.
 
-**A release takes its number when it is cut, from what merged, and
-the prefix is never lowered to fit the number.** A `feat:` among the
+**A release ships at the number its commit subjects read when it is cut,
+and the prefix is never lowered to fit the number.** A `feat:` among the
 commit subjects the release brings to `main`, read from the merge base
 of `main` and the release pull request's head, makes the release the
 next minor of the version `main` holds, and their absence makes it the
 next patch; `skills/commit-pr-convention/SKILL.md` *Commit messages*
 says which change takes which prefix. The prefix is each pull
-request's own judgment and a script reads it exactly, so no person
-approves the number: asking one at every release is the costliest step
-`skills/core/SKILL.md` *The first value: efficient development through
-the IADD process* names. A major is the owner's word alone: a release
+request's own judgment and a script reads it exactly. The owner approves
+the number once, in the batch of the request that starts the run, and
+that approval is the title of the release's milestone; where the number
+read at the cut is another, the release check prints
+`milestone mismatch:` and the orchestrator names it in the release pull
+request's body (`docs/releasing/release-checklist.md` *The release pull
+request*). A major is the owner's word alone: a release
 pull request that moves the major, to a version whose minor and patch
 are 0, is not read against the subjects and says so. The release pull
 request refuses a `plugin.json` moved to another version than the one
 read, and names the number and each `feat:` subject. The reading counts
 the one spelling `feat:`, and names a subject whose first word is
 `feat` spelt otherwise as not read. A reverted squash stays in the
-range, so a reverted `feat:` still makes a minor. No milestone and no
-branch carries a number before the cut, so nothing is renamed when a
-`feat:` lands.
+range, so a reverted `feat:` still makes a minor. The release branch
+carries no number before the cut, and the milestone's title is renamed
+only by the orchestrator, where the owner takes an issue that changes it
+or after the merge, and never because a `feat:` landed.
 check: a-patch-carries-no-feat
 
 **`main` stays the default branch.** A fresh marketplace clone lands on the

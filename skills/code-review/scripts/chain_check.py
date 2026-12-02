@@ -17,14 +17,9 @@ judged (`carried_by`). The arms:
                 refused at its own path, a key that will not read is
                 refused at the config, and each counted file the change
                 grew past the key's `guide` and what the reader names as
-                not read are notices (`file_lengths`); its refusals print
-                before every other arm's lines, so the gate's quote of a
-                failing chain arm holds them, and its notices last, on
-                stdout after every other arm's lines or, where the check
-                ends with exit 2, on stderr after the reason, so they push
-                neither out of that quote; no root, as a check in CI finds
-                where the
-                root is local, reads no key
+                not read are notices (`file_lengths`), each printed where
+                `Order:` below places it; no root, as a check in CI finds
+                where the root is local, reads no key
   trailer       on every pull request, a declaration or none: each
                 `IADD-Routing` trailer of the pull request's own commits
                 names a work item a judged declaration names, or reads
@@ -164,11 +159,23 @@ inspection mark stands on that inspection, print and do not fail. The run
 asks neither the event payload nor `gh` for the pull request's state, and
 judges every other arm as at a ready pull request.
 
+Order: the lines print in the order `agentic gate` quotes them, its quote of
+a failing chain arm being the first lines of stdout followed by stderr
+(`broad_gate.py#Check.first_lines`): the line naming how the run was judged
+and, under `--worktree`, the line saying so; every refusal, the file-length
+arm's first and then the other arms' in the order they run; where the run
+ends with exit 2, its reason, on stderr; and last every notice the run
+prints, on stdout where it ends with 0 or 1 and on stderr after the reason
+where it ends with 2 or an arm raises, in the order the arms produced them
+with the file-length arm's last; an arm that raises ends the run with exit 1,
+its traceback printed on stderr as the reason. No notice stands before a
+refusal or a reason, so the quote holds what failed the arm whatever number
+of notices the run prints.
+
 Exit: 0 nothing to refuse · 1 a refusal, each named `path:line  why` (a
 GitHub annotation in CI) · 2 the check could not run, a reader that will not
 load among the causes, and a git command that could not start or did not
-finish within `lib/gitcmd.py#TIMEOUT`, named in one line on stderr, which
-the file-length arm's notices follow where that arm ran. A `gh`
+finish within `lib/gitcmd.py#TIMEOUT`, named in one line on stderr. A `gh`
 that did not answer where no event payload exists reads as a pull request
 whose state is unknown. A line or a file the check did not read is printed
 `path:line  not read: <why>`, a notice annotation in CI and never an error,
@@ -182,6 +189,7 @@ import os
 import posixpath
 import re
 import sys
+import traceback
 
 if __name__ == "__main__":
     # Before the readers load below: a refusal printed at import must not
@@ -2483,23 +2491,16 @@ def _checked(args):
     if WORKTREE:
         print("chain-check: reading the working tree (--worktree); CI reads HEAD")
     kind = "error" if strict else "notice"
-    # The file-length arm, on every pull request, declared or not.
-    # `agentic gate` quotes the first lines of this check's output where its
-    # chain arm fails, stdout's before stderr's (`broad_gate.run`). The arm's
-    # refusals print before any other arm's line, so that quote holds them.
-    # Its notices print last, whichever way the run ends: on stdout after
-    # every other arm's lines where it ends with 0 or 1, and on stderr after
-    # the reason where it ends with 2. One stands for each file the change
-    # grew past the guide, and printed before that refusal or that reason
-    # they would fill the quote and push it out. GitHub's runner reads a
-    # workflow command on either stream.
+    # The file-length arm, on every pull request, declared or not. Every
+    # notice of the run waits in `deferred` and prints in `finally`, where the
+    # `Order` paragraph of the module docstring places each line. GitHub's
+    # runner reads a workflow command on either stream.
     length_problems, length_notices = file_lengths(root, fork)
     for rel, line, message in length_problems:
         print(CONSOLE.annotate(kind, rel, line, message))
     code = 2
+    deferred = list(carried)
     try:
-        for rel, line, message in carried:
-            print(CONSOLE.annotate("notice", rel, line, message))
         trailers = routing_trailers(root, args.baseline)
         if trailers is None:
             print(
@@ -2510,9 +2511,8 @@ def _checked(args):
         judged_ids = {os.path.basename(os.path.dirname(rel)) for rel in declarations}
         problems, notices = trailer_findings(trailers, judged_ids, local=local)
         if not declarations:
-            print(CONSOLE.annotate("notice", "", 0, why))
-            for rel, line, message in notices:
-                print(CONSOLE.annotate("notice", rel, line, message))
+            deferred.append(("", 0, why))
+            deferred.extend(notices)
             for rel, line, message in problems:
                 print(CONSOLE.annotate(kind, rel, line, message))
             code = 1 if (problems or length_problems) and strict else 0
@@ -2612,8 +2612,7 @@ def _checked(args):
             else:
                 problems.append((rel, line, message))
 
-        for rel, line, message in notices:
-            print(CONSOLE.annotate("notice", rel, line, message))
+        deferred.extend(notices)
         for rel, line, message in problems:
             print(CONSOLE.annotate(kind, rel, line, message))
         code = 1 if (problems or length_problems) and strict else 0
@@ -2622,9 +2621,16 @@ def _checked(args):
         # `main`'s line, said here so that it stands before the notices.
         print(f"chain-check: {unanswered.line}", file=sys.stderr)
         return 2
+    except Exception:
+        # An arm raised: its traceback is the reason, printed here so that it
+        # stands before the notices `finally` prints on stderr. The run exits
+        # 1, as an exception leaving the interpreter does, so no exit code
+        # moves.
+        traceback.print_exc()
+        raise SystemExit(1) from None
     finally:
         stream = sys.stderr if code == 2 else sys.stdout
-        for rel, line, message in length_notices:
+        for rel, line, message in deferred + length_notices:
             print(CONSOLE.annotate("notice", rel, line, message), file=stream)
 
 
