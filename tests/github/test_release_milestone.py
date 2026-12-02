@@ -101,10 +101,13 @@ class Test_judge:
     @pytest.mark.parametrize("title", ["release: 1.2", "Release: 1.2.3"])
     def test_names_a_near_title_as_not_read_and_compares_nothing_with_it(self, title):
         """S4. A title that opens with `release:` and is not H3's form is
-        named, and it is neither an agreement nor a mismatch."""
+        named, and it is neither an agreement nor a mismatch. S3: no open
+        milestone carries a release title, so `milestone absent:` is printed
+        beside the near title's line."""
         out = lines_for([title])
         kinds = [opening(x) for x in out]
         assert "milestone not read:" in kinds, out
+        assert "milestone absent:" in kinds, out
         assert "milestone agrees:" not in kinds, out
         assert "milestone mismatch:" not in kinds, out
         assert title in "\n".join(out), out
