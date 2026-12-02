@@ -2,6 +2,7 @@
 .github/scripts/release_mark.py:    return f"::warning::{message}"
 .github/scripts/release_mark.py:here is one log line and one `::warning::` with an exit of 0, and nothing is
 .github/scripts/release_mark.py:refuses, are named on a `::warning::` line, and the results still go in.
+.github/scripts/rules_notices.py:on the pull request: `::notice file=<path>,line=<line>::not read: <heading>:
 .github/workflows/hygiene.yml:            echo "::error::this PR changes what ships and leaves plugin.json at the base's version, which the log line starting with version: names. If this is the release pull request, move the version in a pull request into release/next — an update keyed to it reaches nobody. If this is a contribution, the base branch is the cause and not the version: a pull request into main is a release here, and contributions go to release/next instead. Change the base rather than plugin.json — see CONTRIBUTING.md, 'Opening a pull request'."
 .github/workflows/hygiene.yml:            echo "::warning::README.md and README.ko.md did not change together — check whether the other one needs the same edit"
 .github/workflows/publish-release.yml:# log line and a `::warning::` with an exit of 0: the note is already out,
