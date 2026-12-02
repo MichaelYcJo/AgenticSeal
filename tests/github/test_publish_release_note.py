@@ -28,9 +28,9 @@ that ships a release fires, and a tag pushed by hand (#1117):
 
 #1053 removed the gathered release files, so the fragments are read from the
 history at the tag (S1, S5, S6), and the note carries the release's theme
-under its header (#1153). Since #1671 no milestone names a release, so the
-theme is the first sentence of the body of the release pull request whose
-merge commit the tag names, and a note of settles alone carries none (S10).
+under its header (#1153). Since #1671 the theme is the first sentence of the
+body of the release pull request whose merge commit the tag names, and no
+milestone is read for it; a note of settles alone carries none (S10).
 The summary's pull requests are the ones whose `(#N)` ends a subject of the
 tag's range (S9).
 

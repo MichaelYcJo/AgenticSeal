@@ -43,8 +43,10 @@ the issues they closed, and the outside contributors where there are any.
 **The release's theme follows it**, the first sentence of the body of the
 release pull request, the one merged into `main` whose merge commit is the
 tagged commit. A note of settles alone carries none, since that body stands
-whole beneath it. No milestone is read: a release takes its number when it
-is cut, so no milestone names one (#1671).
+whole beneath it. No milestone is read: the theme is the one sentence the
+orchestrator writes for the note's reader at the top of the release pull
+request's body, and a milestone's `Goal:` part is a description a person
+edits and can say another thing.
 
 The fragments are also a page of reasoning per change, and a note that is
 only that reads as a wall of prose to somebody asking what changed. So
