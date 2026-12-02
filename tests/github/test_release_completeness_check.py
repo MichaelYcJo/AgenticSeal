@@ -190,6 +190,30 @@ class Test_number_read:
         assert gate().number_read(BASE_VERSION, [subject]) == PATCH
 
 
+class Test_judge_number_escape:
+    def test_escapes_a_subject_in_the_head_refusal(self):
+        """S2 of #1740. A `feat:` subject is read from a commit, so a `%` in
+        it reaches the `::error::` line, and the line is formed through
+        `lib/console.py#workflow_command`. Seen red against the line printed
+        raw, which carried `100%0A` as the runner reads a line break."""
+        lines, failed = number_verdict(PATCH, ["feat: 100%0A cases (#10)"])
+        assert failed
+        assert lines[0].startswith("::error::the head moves plugin.json"), lines
+        assert "`feat: 100%250A cases (#10)`" in lines[0], lines[0]
+        assert "%0A" not in lines[0].replace("%250A", ""), lines[0]
+
+    def test_escapes_the_label_in_the_stray_refusal(self, monkeypatch):
+        """S2 of #1740. The `L \\ D` line is formed through the same unit: a
+        label that holds `%` stays escaped in it. Seen red against the line
+        printed raw."""
+        mod = gate()
+        monkeypatch.setattr(mod.signal, "MERGED_LABEL", "merged%0A")
+        lines, failed = mod.judge({1}, {1, 2})
+        assert failed
+        (error,) = [line for line in lines if line.startswith("::error::")]
+        assert "'merged%250A'" in error, error
+
+
 class Test_judge_number:
     @pytest.mark.rule("a-patch-carries-no-feat")
     def test_accepts_a_head_moved_to_the_minor_a_feat_reads(self):

@@ -1255,17 +1255,12 @@ def test_the_pull_request_checks_the_chain_it_was_routed_to():
 
 
 RULES_STEP = "the check lines rules.py did not read"
-RULES_COMMAND = "python3 skills/settle/scripts/rules.py --check"
+RULES_COMMAND = "python3 .github/scripts/rules_notices.py"
 
 
-@pytest.mark.skipif(os.name == "nt", reason="the step runs under bash on Linux")
-def test_the_check_lines_rules_did_not_read_reach_the_pull_request(tmp_path):
-    """Round 6 of #1167, finding 3: `agentic rules --check` gates inside the
-    suite, whose capture keeps its output, so the hygiene step is where a
-    line it names as not read reaches the pull request: the step's own shell,
-    run over a tree holding one, prints it as a notice annotation at its
-    file and line, pinned whole (contract rule 14), and exits 0 whatever the
-    check's exit. Seen red against the workflow with no such step."""
+def rules_step_script():
+    """The script of the one step called `RULES_STEP`, its command replaced
+    with this checkout's interpreter and module, over `{root}`."""
     workflow = load(os.path.join(".github", "workflows", "hygiene.yml"))
     steps = [
         step
@@ -1276,30 +1271,74 @@ def test_the_check_lines_rules_did_not_read_reach_the_pull_request(tmp_path):
     assert len(steps) == 1, f"{len(steps)} steps are called {RULES_STEP!r}"
     script = steps[0]["run"]
     # The command the step runs, which the case replaces with this checkout's
-    # interpreter and script; one occurrence is what the replacement reaches.
+    # interpreter and module; one occurrence is what the replacement reaches.
     assert script.count(RULES_COMMAND) == 1, script
-    rules = os.path.join(ROOT, "skills", "settle", "scripts", "rules.py")
-    script = script.replace(
-        RULES_COMMAND, f'"{sys.executable}" "{rules}" --check --root "{tmp_path}"'
+    module = os.path.join(ROOT, ".github", "scripts", "rules_notices.py")
+    return script.replace(RULES_COMMAND, f'"{sys.executable}" "{module}" "{{root}}"')
+
+
+def run_rules_step(root):
+    return subprocess.run(
+        ["bash", "-eo", "pipefail", "-c", rules_step_script().format(root=root)],
+        capture_output=True,
+        encoding="utf-8",
+        cwd=root,
     )
+
+
+@pytest.mark.skipif(os.name == "nt", reason="the step runs under bash on Linux")
+def test_the_check_lines_rules_did_not_read_reach_the_pull_request(tmp_path):
+    """Round 6 of #1167, finding 3: `agentic rules --check` gates inside the
+    suite, whose capture keeps its output, so the hygiene step is where a
+    line it names as not read reaches the pull request: the step's own shell,
+    run over a tree holding one, prints it as a notice annotation at its
+    file and line, pinned whole (contract rule 14), and exits 0 whatever the
+    check's exit. Seen red against the workflow with no such step."""
     (tmp_path / "docs").mkdir()
     (tmp_path / "docs" / "a.md").write_text(
         "# A\n\n## The heading\n\n**A rule.** Its why.\nCheck: tests/gone.py\n"
         "check: tests/gone.py\n",
         encoding="utf-8",
     )
-    done = subprocess.run(
-        ["bash", "-eo", "pipefail", "-c", script],
-        capture_output=True,
-        encoding="utf-8",
-        cwd=tmp_path,
-    )
+    done = run_rules_step(tmp_path)
     assert done.returncode == 0, done.stderr
     assert done.stdout == (
         "::notice file=docs/a.md,line=6::not read: The heading: `Check: "
         "tests/gone.py` opens like a check line and is not one, so it was not "
         "read: write `check: <targets>`\n"
     ), done.stdout
+
+
+@pytest.mark.skipif(os.name == "nt", reason="the step runs under bash on Linux")
+def test_the_check_lines_step_names_a_path_holding_a_comma_or_a_colon(tmp_path):
+    """S5 of #1740. Over documents at `docs/a,b.md` and `docs/c:d.md`, each
+    holding an unread line, the step prints one notice for each with the
+    `file=` value escaped, and exits 0. Seen red against the step's `sed`,
+    which named the first `docs/a` and printed nothing for the second."""
+    (tmp_path / "docs").mkdir()
+    for name in ("a,b.md", "c:d.md"):
+        (tmp_path / "docs" / name).write_text(
+            "# A\n\n## H\n\nA rule.\nCheck: tests/gone.py\n", encoding="utf-8"
+        )
+    done = run_rules_step(tmp_path)
+    assert done.returncode == 0, done.stderr
+    assert [line.split("::", 2)[1] for line in done.stdout.splitlines()] == [
+        "notice file=docs/a%2Cb.md,line=6",
+        "notice file=docs/c%3Ad.md,line=6",
+    ], done.stdout
+
+
+@pytest.mark.skipif(os.name == "nt", reason="the step runs under bash on Linux")
+def test_the_check_lines_step_passes_where_the_tree_cannot_be_read(tmp_path):
+    """S6 of #1740. A report, not a gate: where `rules.py` cannot read the
+    tree the step prints no notice, its log carries the reason, and it exits
+    0."""
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "README.md").write_bytes(b"\xff\xfe\x00")
+    done = run_rules_step(tmp_path)
+    assert done.returncode == 0, done.stderr
+    assert done.stdout == "", done.stdout
+    assert "could not be read as text" in done.stderr, done.stderr
 
 
 def test_the_chain_check_loads_the_one_reader():

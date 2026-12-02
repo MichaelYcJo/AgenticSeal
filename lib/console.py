@@ -69,9 +69,19 @@ this file among them:
 
 What must not diverge is the ANSWER, which is written down here.
 
+`workflow_command` is the one spelling of a workflow command, `::error::`,
+`::warning::` or `::notice::`, and the one owner of its escape: a script that
+prints a value in such a line forms the line through it. It reads no
+environment variable, so the line is the same wherever it runs. The one
+script that does not load this module for it, `.github/scripts/release_mark.py`,
+spells the message's escape inline, for the reason it spells the loop above,
+and `tests/behaviour/test_the_mark_escapes_as_the_console_does.py` holds the
+two spellings equal.
+
 `annotate` is the one spelling of a line a check prints about a file: a
 GitHub annotation in CI, a plain line anywhere else. `agentic unverified` and
-`chain-check` print through it. It names the file as git spells it,
+`chain-check` print through it, and in CI it forms the line through
+`workflow_command`. It names the file as git spells it,
 `lib/gitcmd.py#git_path`, which it imports when it is called in CI rather
 than at the top of this file. A load of this module then reads nothing
 beside the standard library, so an entry point that loads it for
@@ -113,11 +123,38 @@ def to_utf8():
             stream.reconfigure(encoding="utf-8", errors=errors)
 
 
+# The runner ends the command at a line break and a property's value at `,`,
+# and unescapes `%25`, `%0D` and `%0A` in the message and in a property, and
+# `%3A` and `%2C` in a property alone. `%` goes first, so no escape the later
+# ones write is escaped again.
+BREAKS = (("%", "%25"), ("\r", "%0D"), ("\n", "%0A"))
+
+
+def workflow_command(kind, message, path=None, line=None):
+    """`::<kind>::<message>`, or `::<kind> file=<path>,line=<line>::<message>`
+    where PATH is given: a workflow command, each value escaped as GitHub's
+    runner unescapes it, so a value holding `%` or a line break stays one
+    message of one line, and none of it is read as a command of its own.
+    PATH is taken as it stands, so a caller names it as git spells it. This
+    reads no environment variable: the line is a workflow command wherever
+    it runs, and `annotate` is the writer that falls back to a plain line."""
+    for old, new in BREAKS:
+        message = message.replace(old, new)
+    where = ""
+    if path:
+        name = path
+        for old, new in (*BREAKS, (":", "%3A"), (",", "%2C")):
+            name = name.replace(old, new)
+        where = f" file={name},line={line}"
+    return f"::{kind}{where}::{message}"
+
+
 def annotate(kind, path, line, message):
     """A GitHub annotation in CI, a plain line anywhere else. In CI the path
     and the message are escaped as GitHub's runner unescapes a workflow
-    command, so a path holding `,`, `:` or a line break stays one property
-    of one line, and no part of it is read as a command of its own."""
+    command (`workflow_command`), so a path holding `,`, `:` or a line break
+    stays one property of one line, and no part of it is read as a command
+    of its own."""
     if os.environ.get("GITHUB_ACTIONS"):
         # An annotation is matched against the diff by path, and GitHub spells
         # those the way git does. `agentic unverified` passes
@@ -126,20 +163,7 @@ def annotate(kind, path, line, message):
         # wherever that command runs on a Windows runner.
         from gitcmd import git_path
 
-        # The runner ends the command at a line break and a property's value
-        # at `,`, and unescapes `%25`, `%0D` and `%0A` in the message and in a
-        # property, and `%3A` and `%2C` in a property alone. `%` goes first,
-        # so no escape the later ones write is escaped again.
-        breaks = (("%", "%25"), ("\r", "%0D"), ("\n", "%0A"))
-        for old, new in breaks:
-            message = message.replace(old, new)
-        where = ""
-        if path:
-            name = git_path(path)
-            for old, new in (*breaks, (":", "%3A"), (",", "%2C")):
-                name = name.replace(old, new)
-            where = f" file={name},line={line}"
-        return f"::{kind}{where}::{message}"
+        return workflow_command(kind, message, git_path(path) if path else None, line)
     return f"{path}:{line}  {message}" if path else message
 
 

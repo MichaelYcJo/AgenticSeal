@@ -105,6 +105,27 @@ class Test_annotate:
         assert console.annotate("notice", None, 1, "m") == line
 
 
+class Test_workflow_command:
+    """`workflow_command` is the one spelling of a workflow command, and the
+    one owner of its escape (#1740). It reads no environment variable, so the
+    line is the same in CI and outside it."""
+
+    def test_accepts_a_message_escaped_as_the_runner_unescapes_it(self, monkeypatch):
+        monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+        assert (
+            console.workflow_command("warning", "100%0A::error::x\r\ny: a,b")
+            == "::warning::100%250A::error::x%0D%0Ay: a,b"
+        )
+
+    def test_accepts_a_file_and_a_line_with_the_property_escaped(self):
+        said = console.workflow_command("notice", "m:1,2", "d/a,b:c%d\r\n.md", 7)
+        assert said == "::notice file=d/a%2Cb%3Ac%25d%0D%0A.md,line=7::m:1,2"
+
+    def test_names_no_file_where_none_is_given(self):
+        assert console.workflow_command("error", "m") == "::error::m"
+        assert console.workflow_command("error", "m", None, 3) == "::error::m"
+
+
 class Test_write_output:
     """`write_output` came here from `.github/scripts/publish_release_note.py`
     (#1573), so that `tag_release.py` reads it without loading the release

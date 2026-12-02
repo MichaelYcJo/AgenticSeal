@@ -401,8 +401,22 @@ ASSET = "mark.png"
 # does not turn it on is the switch's sentence, closed by `NO_IMAGE` and
 # printed after `IMAGE_WARNING`.
 MARK_KEY = "Release note inspection mark"
-IMAGE_WARNING = "::warning::release mark image: "
+IMAGE_WARNING = "release mark image: "
 NO_IMAGE = "the note's header holds the results without the mark's image"
+
+
+def workflow_warning(message):
+    """`::warning::<message>`, the message escaped as GitHub's runner unescapes
+    it: `%` first, then carriage return and line feed, so a value that holds
+    one stays one message of one line. `lib/console.py#workflow_command` owns
+    this answer, and `tests/behaviour/test_the_mark_escapes_as_the_console_does.py`
+    holds this copy equal to it. It is spelt here, as the loop under
+    `__main__` is, because this script loads the tree's modules only when
+    first asked, and a load of `lib/console.py` in the handler of `main` that
+    ends in a traceback would end the job in a non-zero exit."""
+    for old, new in (("%", "%25"), ("\r", "%0D"), ("\n", "%0A")):
+        message = message.replace(old, new)
+    return f"::warning::{message}"
 
 
 def mark_on(root):
@@ -540,7 +554,7 @@ def mark_release(tag, repo, dry):
     # a refusal of the draw's over an image it does not show.
     on, unread = mark_on(ROOT)
     if unread:
-        print(IMAGE_WARNING + unread)
+        print(workflow_warning(IMAGE_WARNING + unread))
     if on:
         # The upload names the asset after the file, so a run that uploads
         # writes `ASSET` in a directory of its own; `MARK_PNG` is a dry run's.
@@ -617,7 +631,7 @@ def main():
             reason = f"{type(problem).__name__}: {problem}"
         reason = " ".join(reason.split())
         print(f"no mark: {reason} -- the note stays as it was published")
-        print(f"::warning::release mark skipped: {reason}")
+        print(workflow_warning(f"release mark skipped: {reason}"))
     return 0
 
 
