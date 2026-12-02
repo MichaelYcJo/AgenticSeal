@@ -66,4 +66,4 @@ None: no migration, no environment variable, no dependency and no break. This pu
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-02 | What did the reading of the frame against the issue propose? 0 proposals; agree 0, agree with a change 0, reject 0 | the frame at `e59fe0ae4`, read against #1710's *Asked*, *Rewritten in place, not added to* and *Done when* | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
