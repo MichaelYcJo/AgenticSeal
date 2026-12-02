@@ -109,7 +109,7 @@ def test_the_unmeasured_word_says_so_and_every_reader_is_told_it():
     `new`, and the `new?` bullet names the files a reader sent to the base
     opens. What each document says of the word is the proofer's to read."""
     gate = gate_module()
-    assert gate.NOT_MEASURED == "new? not measured"
+    assert gate.gate_compare.NOT_MEASURED == "new? not measured"
     earns = (
         "A command earns the measured word by letting every pytest it runs load "
         "the gate's recorder: it adds to the PYTHONPATH and PYTEST_ADDOPTS the "
@@ -128,15 +128,15 @@ def test_the_unmeasured_word_says_so_and_every_reader_is_told_it():
         "new? not measured: no pytest the command ran here left a record of the "
         f"gate's recorder ({causes}suite.txt), so this file is named only by a "
         f"FAILED line of suite.txt and the base was not run. {earns}"
-    ) == gate.NO_RECORD_AT_HEAD
+    ) == gate.gate_compare.NO_RECORD_AT_HEAD
     assert (
         "new? not measured: the command ran once at the base, and no pytest it ran "
         f"there left a record of the gate's recorder ({causes}suite-at-base.txt; "
         f"records/ is beside it). {earns}"
-    ) == gate.NO_RECORD
+    ) == gate.gate_compare.NO_RECORD
     # The reframe's S27: what the record at `HEAD` left out is counted, and
     # the failure form says how many.
-    assert gate.UNPLACED.format(count=1) == (
+    assert gate.gate_report.UNPLACED.format(count=1) == (
         "1 of the tests and collections the command's pytest reported had no file "
         "of their own and are in no list: a test a conftest or a plugin parents "
         "to the session or to a directory, a failed collection of the whole "
@@ -145,7 +145,7 @@ def test_the_unmeasured_word_says_so_and_every_reader_is_told_it():
     )
     # #825 round 4's 🟡 2, the part its fix left: `new` from a base record
     # that left anything out is not measured.
-    assert gate.UNPLACED_AT_BASE.format(count=2) == (
+    assert gate.gate_compare.UNPLACED_AT_BASE.format(count=2) == (
         "new? not measured: the command ran once at the base, and its sessions that "
         "ended non-zero left 2 of the tests and collections their pytest "
         "reported in no list, such as "
@@ -157,7 +157,7 @@ def test_the_unmeasured_word_says_so_and_every_reader_is_told_it():
     # stopped part-way is not measured either -- and #849 round 1's 🟡 1: a
     # session pytest stopped itself is one.
     # #852: the stops the `end` line now names are among the causes.
-    assert gate.UNENDED_AT_BASE.format(count=1) == (
+    assert gate.gate_compare.UNENDED_AT_BASE.format(count=1) == (
         "new? not measured: the command ran once at the base, and 1 of its pytest "
         "sessions stopped part-way, because the process died or the recorder "
         "stopped writing before the session's end line, or pytest stopped the "
@@ -167,7 +167,7 @@ def test_the_unmeasured_word_says_so_and_every_reader_is_told_it():
         "(kept as suite-at-base.txt, with records/ beside it)"
     )
     # #849 round 1's 🟡 2: the same at `HEAD`, under the list.
-    assert gate.UNENDED_HERE.format(count=1) == (
+    assert gate.gate_report.UNENDED_HERE.format(count=1) == (
         "1 of the command's pytest sessions here stopped part-way, because the "
         "process died or the recorder stopped writing before the session's end "
         "line, or pytest stopped the session (an interrupt, pytest.exit(), -x "
@@ -177,14 +177,14 @@ def test_the_unmeasured_word_says_so_and_every_reader_is_told_it():
     )
     # #869: a line of a keyed record that did not parse, at the base and
     # under the list at `HEAD`.
-    assert gate.UNREAD_AT_BASE.format(count=1) == (
+    assert gate.gate_compare.UNREAD_AT_BASE.format(count=1) == (
         "new? not measured: the command ran once at the base, and 1 of the lines "
         "in the records its pytest wrote there did not parse as the recorder's "
         "and each was passed over, so one may have held this file's failure "
         "and whether the base fails it was not measured (kept as "
         "suite-at-base.txt, with records/ beside it)"
     )
-    assert gate.UNREAD_HERE.format(count=1) == (
+    assert gate.gate_report.UNREAD_HERE.format(count=1) == (
         "1 of the lines in the records the command's pytest wrote here did not "
         "parse as the recorder's and each was passed over, so a failing test "
         "may be in no list and the suite's counts are not given (each "
@@ -194,7 +194,7 @@ def test_the_unmeasured_word_says_so_and_every_reader_is_told_it():
     # reasons above quote and a reader finds on `suite.txt`.
     with open(RECORDER_SOURCE, encoding="utf-8") as handle:
         assert "agentic_pytest_record: no record written" in handle.read()
-    assert gate.NOT_REACHED.format(code=2) == (
+    assert gate.gate_compare.NOT_REACHED.format(code=2) == (
         "new? not measured: the command ran once at the base and exited 2, and no "
         "pytest it ran there collected this file, so the run may have ended "
         "before reaching it and whether the base fails it was not measured "
@@ -314,7 +314,7 @@ def test_a_failure_that_sends_nothing_back_counts_no_trip():
     # beside the other words.
     assert (
         "**`failing in one run of two`** "
-        "(`skills/verify/scripts/broad_gate.py#ONE_OF_TWO`)"
+        "(`skills/verify/scripts/gate_compare.py#ONE_OF_TWO`)"
     ) in text
     start = text.index("**Three returns and stop.**")
     stop = text.index("**Nothing edits between the broad run and the PR.**")
@@ -327,7 +327,7 @@ def test_a_failure_that_sends_nothing_back_counts_no_trip():
     # run's exit and output, which the orchestrator opens before it reads a
     # failed run by its words, since a part of the command after the tests
     # fails there under no file's word.
-    assert "`skills/verify/scripts/broad_gate.py#AGAIN_LINE`" in paragraph, (
+    assert "`skills/verify/scripts/gate_report.py#AGAIN_LINE`" in paragraph, (
         "*Three returns and stop* does not send the orchestrator to the second "
         "run's output, so a part of the command no file's word covers fails "
         "under a run that sends nothing back"
@@ -377,7 +377,7 @@ def test_a_failed_runs_files_of_one_run_of_two_are_recorded_and_committed():
     bullet = text[start : text.index("- **`new?`**", start)]
     # The function that writes a failed run's line, beside the one that
     # writes a passing run's.
-    assert "`skills/verify/scripts/broad_gate.py#failed_line`" in bullet, (
+    assert "`skills/verify/scripts/gate_file.py#failed_line`" in bullet, (
         "the bullet of `failing in one run of two` does not say that a failed "
         "run records the file in `trail/gate.md`"
     )
@@ -562,13 +562,13 @@ def test_the_inspector_reads_each_file_of_one_run_of_two_against_the_diff():
     )
     # The function that writes the line, which gives the inspector its shape:
     # the path in backticks, or as JSON writes a string.
-    assert "`skills/verify/scripts/broad_gate.py#once_line`" in order, (
+    assert "`skills/verify/scripts/gate_file.py#once_line`" in order, (
         "the inspector's order of work does not say where the line it reads "
         "is written, so a path written as a JSON string reads as no line"
     )
     # *Scope* items 5 and 7 and S14: the function that writes a failed run's
     # line, which stands at the end of the file and below no run block.
-    assert "`skills/verify/scripts/broad_gate.py#failed_line`" in order, (
+    assert "`skills/verify/scripts/gate_file.py#failed_line`" in order, (
         "the inspector's order of work does not read the lines a failed run "
         "wrote, so a file a failed run read `failing in one run of two` "
         "reaches no read of the diff"

@@ -21,6 +21,11 @@ PLUGIN = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
 # read by more than one part, so each is named once, here.
 STAMP = "skills/verify/scripts/stamp.py"
 OPTIN = "lib/optin.py"
+# `chain_check.py`, which the chain arm runs and whose record reader the
+# report reads, and `lib/routing.py`, whose `rounds` lists a work item's round
+# records and whose `current_branch` names the branch checked out.
+CHAIN_CHECK = "skills/code-review/scripts/chain_check.py"
+ROUTING = "lib/routing.py"
 
 # `lib/sibling.py` loads every other module a part reads. The root spells
 # the refusal for its absence, since the root is what runs first.

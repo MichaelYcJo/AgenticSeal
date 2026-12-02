@@ -1,0 +1,220 @@
+"""`skills/verify/scripts/gate_compare.py`, one class per function. The cases
+stood in `tests/skills/test_broad_gate.py` until #1751's phase 3 moved the
+units with them. `_repo_template` is the fixture repository the comparison
+runs over and the gate's own runs copy: a repository on `feature`, one commit
+ahead of `base`, with two more branches that hold a red suite; the gate's own
+test file imports it with `ITEM` and `OVERVIEW`."""
+
+import pathlib
+import shutil
+
+import conftest
+import pytest
+from conftest import (
+    census_case,
+    git,
+    git_out,
+    load_module,
+)
+from test_gate_base import history
+from test_gate_key import SUITE_ROW, config_of
+from test_gate_record import FAILING_TEST, PASSING_TEST, a_record
+from test_settle import past_the_bound, unanswered
+
+TARGET = "skills/verify/scripts/gate_compare.py"
+
+ROOT = pathlib.Path(conftest.ROOT)
+ITEM = "agentory/threads/1799000001-a-gated-work-item"
+OVERVIEW = (
+    "# overview\n\n## Not verified\n\n- nothing\n  why: the fixture verifies nothing\n"
+)
+
+gate = load_module(ROOT / TARGET, "gate_compare_under_test")
+
+
+class Test_failing_files:
+    def test_accepts_each_file_once_in_first_seen_order(self):
+        text = (
+            "FAILED tests/b c.py::t - x\nFAILED tests/a.py::t\n"
+            "FAILED tests/b c.py::u - y\n  FAILED not/at/the/start.py::t\n"
+        )
+        assert gate.failing_files(text) == ["tests/b c.py", "tests/a.py"]
+
+    def test_refuses_a_line_that_is_not_a_failure(self):
+        assert gate.failing_files("PASSED tests/a.py::t\nERROR tests/b.py\n") == []
+
+
+class Test_base_word:
+    def test_accepts_a_file_the_base_fails_or_passes(self):
+        record = a_record(
+            sessions=1, failing={"a.py": None}, collected={"a.py", "b.py"}
+        )
+        assert gate.base_word(record, 1, "a.py") == gate.ON_BASE
+        assert gate.base_word(record, 1, "b.py") == gate.NEW
+        assert gate.base_word(a_record(sessions=1), 0, "c.py") == gate.NEW
+
+    def test_refuses_new_where_the_base_did_not_measure_the_file(self):
+        assert gate.base_word(a_record(), 0, "a.py") == gate.NO_RECORD
+        assert gate.base_word(a_record(sessions=1), 4, "a.py") == (
+            gate.NOT_REACHED.format(code=4)
+        )
+
+    @pytest.mark.parametrize(
+        ("fields", "word"),
+        [
+            ({"unplaced_red": 2, "unended": 1, "unread": 1}, "UNPLACED_AT_BASE"),
+            ({"unended": 3, "unread": 1}, "UNENDED_AT_BASE"),
+            ({"unread": 4}, "UNREAD_AT_BASE"),
+        ],
+    )
+    def test_refuses_new_from_a_record_that_left_something_out(self, fields, word):
+        record = a_record(sessions=1, collected={"a.py"}, **fields)
+        count = next(iter(fields.values()))
+        assert gate.base_word(record, 1, "a.py") == getattr(gate, word).format(
+            count=count
+        )
+
+
+class Test_words_of_two_runs:
+    def test_accepts_a_file_one_run_fails_and_the_other_holds_passing(self):
+        """S1 and S4 of #1716: a file the first run fails and the second
+        holds passing with nothing left out reads `failing in one run of
+        two`, and so does a file the second run alone fails that the first
+        holds passing, or never collected in a run that exited 0."""
+        first = a_record(sessions=1, failing={"f.py": None}, collected={"f.py", "g.py"})
+        second = a_record(
+            sessions=1, failing={"g.py": None}, collected={"f.py", "g.py"}
+        )
+        assert gate.words_of_two_runs(first, 1, second, 1) == {
+            "f.py": gate.ONE_OF_TWO,
+            "g.py": gate.ONE_OF_TWO,
+        }
+        late = a_record(sessions=1, failing={"h.py": None}, collected={"h.py"})
+        assert gate.words_of_two_runs(a_record(sessions=1), 0, late, 1) == {
+            "h.py": gate.ONE_OF_TWO
+        }
+
+    @pytest.mark.parametrize(
+        ("fields", "code"),
+        [
+            ({"sessions": 0}, 1),
+            ({"collected": set()}, 2),
+            ({"unended": 1}, 1),
+            ({"unplaced_red": 1}, 1),
+            ({"unread": 1}, 0),
+            ({"failing": {"f.py": None}}, 1),
+        ],
+        ids=[
+            "no-record",
+            "not-collected-at-a-non-zero-exit",
+            "stopped-part-way",
+            "left-reports-out",
+            "unread-line",
+            "failed-in-both",
+        ],
+    )
+    def test_refuses_the_word_where_the_other_run_cannot_show_the_file_passing(
+        self, fields, code
+    ):
+        """S2 and S5 of #1716: a file both runs fail, or that the other
+        run's record cannot show passing, is sent to the base, which the
+        words give as None; the same test holds a file the second run alone
+        fails against the first run's record."""
+        values = {"sessions": 1, "collected": {"f.py"}}
+        values.update(fields)
+        other = a_record(**values)
+        failing = a_record(sessions=1, failing={"f.py": None}, collected={"f.py"})
+        assert gate.words_of_two_runs(failing, 1, other, code) == {"f.py": None}
+        if "failing" not in fields:
+            assert gate.words_of_two_runs(other, code, failing, 1) == {"f.py": None}
+
+
+@pytest.fixture(scope="module")
+def _repo_template(tmp_path_factory):
+    """A repository on `feature`, one commit ahead of `base`, which holds a
+    one-test suite, the config key and an overview. Two branches start from
+    `base` beside it and are never checked out: `red-base` adds a failing
+    `tests/test_two.py`, and `red-elsewhere` a failing `tests/test_red.py`,
+    the bases a comparison asks about. Built once, and copied for each case
+    by `tests/conftest.py#repo`."""
+    d = tmp_path_factory.mktemp("gate-template") / "repo"
+    history(
+        d,
+        (
+            "base",
+            None,
+            {
+                "tests/test_one.py": PASSING_TEST,
+                "agentory/config.json": config_of(),
+                "agentory/README.md": conftest.ROOT_MARKER + "\n",
+                f"{ITEM}/gaps.md": OVERVIEW,
+            },
+        ),
+        ("red-base", "base", {"tests/test_two.py": FAILING_TEST}),
+        ("red-elsewhere", "base", {"tests/test_red.py": FAILING_TEST}),
+        ("feature", "base", {"README.md": "# a fixture\n"}),
+        head="feature",
+    )
+    return d
+
+
+class Test_compare_at_base:
+    """`compare_at_base` reads the base's commit and never `HEAD`'s, so a
+    case gives it the base it asks about: `base`, which lacks
+    `tests/test_two.py`, or `red-base` or `red-elsewhere` of
+    `_repo_template`."""
+
+    def test_accepts_a_file_the_base_never_had_as_new(self, repo, tmp_path):
+        words = gate.compare_at_base(
+            str(repo), "base", SUITE_ROW, ["tests/test_two.py"], str(tmp_path)
+        )
+        assert words == {"tests/test_two.py": gate.NEW}
+        assert (tmp_path / "suite-at-base.txt").is_file()
+        assert len(git_out(repo, "worktree", "list").splitlines()) == 1
+
+    def test_accepts_a_file_the_base_fails_too(self, repo, tmp_path):
+        words = gate.compare_at_base(
+            str(repo), "red-base", SUITE_ROW, ["tests/test_two.py"], str(tmp_path)
+        )
+        assert words == {"tests/test_two.py": gate.ON_BASE}
+
+    def test_refuses_new_for_a_file_a_red_base_never_collected(self, repo, tmp_path):
+        """The base's run exited non-zero and never collected the file, so it
+        may have stopped before reaching it, and the word carries the exit."""
+        words = gate.compare_at_base(
+            str(repo), "red-elsewhere", SUITE_ROW, ["tests/test_two.py"], str(tmp_path)
+        )
+        assert words == {"tests/test_two.py": gate.NOT_REACHED.format(code=1)}
+
+    def test_refuses_to_compare_at_a_base_that_cannot_be_checked_out(
+        self, repo, tmp_path
+    ):
+        words = gate.compare_at_base(
+            str(repo), "0" * 40, SUITE_ROW, ["a.py", "b.py"], str(tmp_path)
+        )
+        assert words == {"a.py": gate.NOT_CHECKED_OUT, "b.py": gate.NOT_CHECKED_OUT}
+
+    def test_refuses_to_let_a_removal_git_did_not_answer_replace_the_words(
+        self, repo, tmp_path, monkeypatch, capsys
+    ):
+        """#1573: the scratch worktree is removed in a `finally`, and a
+        removal past `lib/gitcmd.py#TIMEOUT` names the worktree it left on
+        stderr while the words the run gave stand. Seen red against
+        `broad_gate.py` before #1573, where `subprocess.TimeoutExpired`
+        replaced them."""
+        asked = unanswered(monkeypatch, "worktree", "remove")
+        words = gate.compare_at_base(
+            str(repo), "base", SUITE_ROW, ["tests/test_two.py"], str(tmp_path)
+        )
+        assert words == {"tests/test_two.py": gate.NEW}
+        (held,) = asked
+        scratch = held[-1]
+        assert capsys.readouterr().err == (
+            f"agentic gate: the scratch worktree {scratch} was not removed: "
+            f"{past_the_bound(held)}\n"
+        )
+        shutil.rmtree(scratch, ignore_errors=True)
+        git(repo, "worktree", "prune")
+
+
+test_census = census_case(TARGET)

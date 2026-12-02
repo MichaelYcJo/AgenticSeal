@@ -2,6 +2,17 @@
 """Which commit `agentic gate` takes as the base, and the ref it came from:
 `resolve_base` answers a `Base`, and `moved_line` says how the resolved
 commit differs from the ref the caller typed.
+
+**The base is a resolved commit, never the ref as typed.** `--base` is
+resolved once before anything runs, to the ref CI will read: the given ref's
+upstream where the checkout declares one, else `refs/remotes/origin/<base>`,
+else the ref as given. Every consumer takes that commit, including the
+scratch worktree and the `Broad gate` cell. A branch name in a local checkout
+is a LOCAL ref and a runner has no local branches, so a checkout one commit
+behind its remote would pass green over a question nobody asked while CI
+refuses the same commit on the same check. Where resolving MOVES the answer
+one line says so and the run continues; where it does not, nothing extra
+prints. Nothing is fetched.
 """
 
 import os

@@ -2,6 +2,17 @@
 """The `Broad gate` key of `agentory/config.json`: where its root is, its
 value, the refusal for a key that is absent, and the refusal for a value the
 gate would not run as the command it reads as (`not_as_written`).
+
+The command is the repository's own broad command, one shell command line the
+repository wrote for itself. **The key is refused three ways, and all three
+are exit 2 with nothing run**: no key at all, because a run over a command
+nobody chose is the counterfeit `verify` names; a config that will not read,
+or a key written twice or holding no string, which is refused rather than
+read as absent; or a value this gate would not run as the command it reads
+as — the whole command wrapped in backticks or in `$(…)`, ending in a single
+`&`, or, where the shell is `cmd.exe`, naming a command that starts in a
+directory with `/`. No refusal names a command to write: the key is a
+person's, and the message says where they answer it.
 """
 
 import json

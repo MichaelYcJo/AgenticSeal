@@ -348,13 +348,13 @@ RULES = {
     "27 what the word beside a failing file tells the orchestrator": (
         VERIFY_ORCH,
         (
-            # The three words `broad_gate.py#ON_BASE`, `#NEW` and
+            # The three words `gate_compare.py#ON_BASE`, `#NEW` and
             # `#NOT_MEASURED` print, which the orchestrator reads in the
             # gate's output. `NOT_MEASURED` opens with its word and goes on
             # to say why.
-            f"`{gate.ON_BASE}`",
-            f"`{gate.NEW}`",
-            f"`{gate.NOT_MEASURED.split()[0]}`",
+            f"`{gate.gate_compare.ON_BASE}`",
+            f"`{gate.gate_compare.NEW}`",
+            f"`{gate.gate_compare.NOT_MEASURED.split()[0]}`",
         ),
         {},
     ),

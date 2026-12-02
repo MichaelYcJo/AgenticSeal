@@ -14,16 +14,9 @@ What it does, in order, from the repository root:
 
   1. the repository's own broad command — the `Broad gate` key of
      `agentory/config.json`, one shell command line the repository wrote for
-     itself. **The key is refused three ways, and all three are exit 2 with
-     nothing run**: no key at all, because a run over a command nobody
-     chose is the counterfeit `verify` names; a config that will not read,
-     or a key written twice or holding no string, which is refused rather
-     than read as absent; or a value this gate would not run as the
-     command it reads as — the whole command wrapped in backticks or in
-     `$(…)`, ending in a single `&`, or, where the shell is `cmd.exe`,
-     naming a command that starts in a directory with `/`. No refusal
-     names a command to write: the key is a person's, and the message says
-     where they answer it
+     itself, run once under the recorder. A key that is absent, will not
+     read or would not run as the command it reads as is exit 2 with
+     nothing run (`gate_key.py`)
   2. `chain_check.py --baseline <base> --inspecting`   judged as at a ready
      pull request whatever the pull request's state, which the check does
      not read under the flag, with `trail/gate.md`, which this run is about
@@ -31,16 +24,8 @@ What it does, in order, from the repository root:
      rather than judged
   3. `agentic.py mode --check`            the `Mode` key and the folder agree
 
-**`<base>` above is a resolved commit, never the ref as typed.** `--base` is
-resolved once before anything runs, to the ref CI will read: the given ref's
-upstream where the checkout declares one, else `refs/remotes/origin/<base>`,
-else the ref as given. Every consumer takes that commit, including the
-scratch worktree and the `Broad gate` cell. A branch name in a local checkout
-is a LOCAL ref and a runner has no local branches, so a checkout one commit
-behind its remote would pass green over a question nobody asked while CI
-refuses the same commit on the same check. Where resolving MOVES the answer
-one line says so and the run continues; where it does not, nothing extra
-prints. Nothing is fetched.
+`<base>` above is a resolved commit, never the ref as typed, and every
+consumer takes that commit (`gate_base.py`).
 
 Every exit code is read directly off the subprocess (contract rule 1),
 and every check's output is kept in a file under `--keep-output` so the
@@ -48,23 +33,9 @@ report can quote a failing check's first lines and name where the rest is.
 A check that fails does not stop the ones after it: the failure form names
 every check that failed, which is what a reader acts on.
 
-**On a failing test the second run and the comparison against the base are
-reactive and mechanical** (`skills/verify/orchestration.md` *The broad
-gate*). The command runs with a pytest recorder of the gate's own loaded
-(`recording_env`), which writes down, inside each pytest process the command
-starts, every test it ran and its outcome. Only when the repository's command
-fails AND that record holds failing test files does the gate run the command
-a second time at `HEAD`, unchanged, in the repository root, with the recorder
-loaded under a key of its own, kept as `suite-again.txt`. A file either run
-failed that the other's record holds passing, with nothing left out, reads
-`failing in one run of two` (`words_of_two_runs`). Only for the files both
-runs failed, or that the other run cannot show passing, does the gate then
-add a scratch worktree at `<base>`, run the command there once, unchanged,
-with the recorder loaded again, remove the worktree, and label each file
-`new`, `failing on base too`, or `new?` with the reason no run measured it,
-from the base's own record. No line pytest printed decides a word, and no
-file is appended to any run. It decides nothing about any of the words: they
-go in the report and the reader acts.
+**On a failing test the command runs a second time at `HEAD`, and the files
+both runs failed are compared against the base**, each given a word from a
+record the command's own pytest wrote (`gate_record.py`, `gate_compare.py`).
 
 **It judges nothing and draws nothing.** The verdict word `cleared`
 is the inspector's, in `inspection.md`, and the stamp is drawn from that
@@ -72,10 +43,7 @@ verdict at its commit, never from this run. A run that passes prints one
 form on every stream: `BROAD GATE PASSED   <branch> @ <tree> against <ref>
 @ <base commit>`, the branch left out on a detached HEAD and the ref left
 out where it is the commit itself; under it the panel's rows as
-plain text (`panel`, `report_lines`) — the tree and its branch, the base
-and the ref it came from, the work item, the suite's counts, the chain's
-exit, and the round count when `--record` names a work item, with the
-deferred findings' homes beneath it (`rounds_rows`); and last, where git
+plain text (`report_lines`, `gate_report.py`); and last, where git
 still sees `trail/gate.md` uncommitted, one line saying so: CI reads HEAD. The owner's marks are
 written in ASCII on a console that is not UTF-8, or under `--shape`. A run
 fails where a check exits non-zero, and where the suite's record at `HEAD`
@@ -92,35 +60,9 @@ that fails prints `BROAD GATE FAILED` with the same names and the failing
 checks with their first lines (`failed_form`). No run writes a values file
 or a drawing.
 
-**Each file the change grew past the `File length` key's guide is one line
-of every form**, the passing and the failing one and both of the
-preflight's, with its count and the guide (`grew_lines`). The lines stand
-after a blank line below the rest of a form, and in the passing form above
-the line on an uncommitted `trail/gate.md`.
-The gate reads `lib/file_length.py#read` itself, against the merge base of
-HEAD and `<base>`, since the chain arm's notices stay in its kept output.
-It refuses nothing for a grown file: a file past the key's limit fails the
-chain arm.
-
-`--record <item>` writes `<item>/trail/gate.md`, on either routing answer.
-On success it appends one `iadd` block holding `run: <tree> against <base
-commit>`, and after it, where the run read a file grown past the guide,
-`grew: past <guide>: ` with each such file's path and count (`grew_value`),
-below the blocks of earlier runs, assembled and read by
-`lib/fields.py`, and appends nothing where the last block names the
-same commit against the same base (`write_gate_file`). Where the run passed
-on the command's second run at `HEAD`, one line follows the block for each
-file the first run failed, its path in backticks and the word `failing in
-one run of two` (`once_line`), outside every block, so no script reads it as
-a field. It is the run's one record; `chain_check.py` reads its last block at
-the pull request. A run that fails appends no run block. Where it read a
-file `failing in one run of two`, from either run at `HEAD`, it appends at
-the end of the file, which it makes under the same heading where none
-stands, one line for each such file: `once_line`'s, then `, in a failed run
-at <tree> against <base commit>` (`failed_line`, `write_failed_lines`),
-outside every block, and the failure form's last line says the file is not
-committed (`LINES_UNCOMMITTED`). The inspector reads those lines against the
-diff, and the pull request check reads them as prose.
+`--record <item>` writes `<item>/trail/gate.md` after a run
+(`gate_file.py`), and each file the change grew past the `File length`
+key's guide is one line of every form (`gate_report.py`).
 
 **`--preflight` runs arms 2 and 3 alone, and writes nothing.** It is the
 orchestrator's step before it spawns the inspector: the same base resolved the
@@ -153,11 +95,7 @@ refused, with nothing run, `--record` given among the refusals.
 """
 
 import argparse
-import json
 import os
-import re
-import secrets
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -198,1159 +136,18 @@ gate_copy = sibling.load("skills/verify/scripts/gate_copy.py")
 gate_base = sibling.load("skills/verify/scripts/gate_base.py")
 gate_key = sibling.load("skills/verify/scripts/gate_key.py")
 gate_check = sibling.load("skills/verify/scripts/gate_check.py")
+gate_record = sibling.load("skills/verify/scripts/gate_record.py")
+gate_compare = sibling.load("skills/verify/scripts/gate_compare.py")
+gate_file = sibling.load("skills/verify/scripts/gate_file.py")
+gate_report = sibling.load("skills/verify/scripts/gate_report.py")
 
 AGENTIC_SCRIPT = os.path.join(
     gate_pieces.PLUGIN, "skills", "implement", "scripts", "agentic.py"
 )
-# The chain arm runs the check as a process, and passes the check's own
-# `INSPECTING`, read from the module `main` loads before any arm runs.
-CHAIN_CHECK = "skills/code-review/scripts/chain_check.py"
-CHAIN = os.path.join(gate_pieces.PLUGIN, *CHAIN_CHECK.split("/"))
-# `lib/fields.py`, which assembles the run block `--record` appends and
-# reads the blocks already there.
-FIELDS_READER = "lib/fields.py"
-# `lib/routing.py`, whose `rounds` lists a work item's round records and
-# whose `current_branch` names the branch checked out.
-ROUTING = "lib/routing.py"
-# `lib/file_length.py`, the one reader of the `File length` key, whose
-# reading names the files the change grew past the key's guide.
-FILE_LENGTH_READER = "lib/file_length.py"
-
-NEW, ON_BASE = "new", "failing on base too"
-# The word of a file one of the command's two runs at `HEAD` failed and the
-# other's record holds passing with nothing left out (`words_of_two_runs`).
-ONE_OF_TWO = "failing in one run of two"
-
-# How a panel value is cut, continued and marked — `PANEL_VALUE_WIDTH`,
-# `ELISION`, `fit`, `wrapped` and the owner's `SEP`, `ARROW` and `TICK` —
-# is `stamp.py`'s, which composes the stamp's rows
-# from a `cleared` inspection; this gate's report reads them through
-# `stamp_module()`, so the two write a row by one set of rules.
-
-
-# pytest's short-summary line for a failed test, `FAILED path::name - why`,
-# printed under `-q` too. Read only where the command's run at `HEAD` left no
-# record (`failing_files`), to name the files that read `NO_RECORD_AT_HEAD`;
-# the path may hold a space.
-FAILED_RE = re.compile(r"^FAILED\s+(.+?)::", re.M)
-
-
-# --- the reactive base comparison ------------------------------------------
-#
-# Which pytest process printed a line is not inferred, from the command's
-# text or from what pytest printed: each such inference fixed one case and
-# moved the guess one level up. The gate loads a recorder of its own into
-# every run it measures, and the pytest process that collected a test is
-# the process that writes that test's outcome down. No line pytest printed
-# is read for a word, and no file is appended to any run.
-
-# The recorder's directory, which holds the recorder and nothing else, so the
-# command's interpreter is shown nothing else of this plugin's through
-# `PYTHONPATH`. Beside this file, so a tree that ships its own gate ships its
-# own recorder with it (`gate_copy`).
-RECORDER_DIR = os.path.join(HERE, "pytest_record")
-RECORDER = "agentic_pytest_record"
-# The four variables a measured run is handed, and the directory under the
-# kept output the records go in. The two the recorder reads are its own
-# module's names, written again here rather than imported, because the
-# recorder runs in the command's interpreter and this file is never loaded there.
-RECORD_KEY_VARIABLE = "AGENTIC_RECORD_KEY"
-RECORD_DIR_VARIABLE = "AGENTIC_RECORD_DIR"
-RECORDS = "records"
-# The kept name of the command's one run at the base.
-BASE_RUN = "suite-at-base"
-# The kept name of the command's second run at `HEAD`, taken where the
-# record of its first run there holds a failing file.
-AGAIN_RUN = "suite-again"
-
-
-def record_key(kind):
-    """A key made fresh for one run: `head-<16 hex>` or `base-<16 hex>`.
-
-    Fresh per run is what makes a record left in the directory by anything
-    else — an earlier gate run into the same `--keep-output`, a test that
-    writes there — carry another key, so the reader passes over it."""
-    return f"{kind}-{secrets.token_hex(8)}"
-
-
-def records_dir(keep):
-    """The absolute directory every record of this gate run goes in. Absolute,
-    because the command may `cd` before it starts pytest."""
-    return os.path.join(os.path.abspath(keep), RECORDS)
-
-
-def recording_env(keep, key):
-    """The environment a run the gate measures is handed: this
-    process's own, with the recorder's directory first on `PYTHONPATH`,
-    ` -p agentic_pytest_record` appended to whatever `PYTEST_ADDOPTS` holds,
-    and the recorder's two variables set — the records directory, made here,
-    and `key`.
-
-    Every pytest the command starts inherits all four. The first session in a
-    process that finds the key claims it and takes it out of that process's
-    environment, so a pytest it starts in turn — one a test spawns, an xdist
-    worker — records nothing. A command that replaces either variable rather than
-    adding to it takes the recorder away from its runs; `templates/setup/config.md`
-    rule 3 says what that costs."""
-    env = dict(os.environ)
-    directory = records_dir(keep)
-    os.makedirs(directory, exist_ok=True)
-    env["PYTHONPATH"] = os.pathsep.join(
-        part for part in (RECORDER_DIR, env.get("PYTHONPATH")) if part
-    )
-    env["PYTEST_ADDOPTS"] = f"{env.get('PYTEST_ADDOPTS', '')} -p {RECORDER}".lstrip()
-    env[RECORD_DIR_VARIABLE] = directory
-    env[RECORD_KEY_VARIABLE] = key
-    return env
-
-
-class RunRecord:
-    """What the records carrying one key say about the run they came from.
-
-    `sessions` is how many pytest sessions claimed the key. `failing` holds
-    every file with a failing test, in any phase, or a failed collection, in
-    the order the records first name it; `collected` every file any line
-    names. A file is its path made relative to the run's worktree and
-    spelled with `/`, or its absolute path where it lies outside the
-    worktree. `unread` counts the lines of the keyed files that did not
-    parse as an object, which the recorder never writes; another
-    run's file is not counted. `counts` is how many reports pytest's own
-    summary line counts under each category, over the keyed sessions, in
-    the order each category was first written: a `test` line under its
-    `category`, a failed collection under `error` and a skipped one under
-    `skipped`, as pytest's terminal reporter counts them. `unplaced` sums the
-    `end` lines' counts of the tests and collections the recorder wrote as
-    no line, for want of a file of their own;
-    `unplaced_red` sums only those of sessions whose `end` line shows a
-    non-zero exit, because a session that exited 0 failed nothing, counted
-    or not. `unended` counts the sessions that stopped
-    part-way: those whose record holds no `end` line, because the process
-    died or the recorder stopped writing; those whose `end` line says
-    pytest stopped the session -- an interrupt, `pytest.exit()`, `-x` or
-    `--maxfail`, a plugin's stop; and those whose `end` line shows an
-    exit `RAN_TO_ITS_END` does not hold, the net for a stop no hook showed.
-    `unpassed` counts the sessions that did not pass:
-    every session `unended` counts, and every one whose `end` line shows an
-    exit `PASSED_EXITS` does not hold, a red session that stopped nothing
-    among them.
-
-    Named apart from `Record`, which is a round record's home."""
-
-    __slots__ = (
-        "collected",
-        "counts",
-        "failing",
-        "sessions",
-        "unended",
-        "unpassed",
-        "unplaced",
-        "unplaced_red",
-        "unread",
-    )
-
-    def __init__(self):
-        self.sessions, self.unread, self.unplaced = 0, 0, 0
-        self.unplaced_red, self.unended, self.unpassed = 0, 0, 0
-        self.failing, self.collected, self.counts = {}, set(), {}
-
-
-def record_path(path, worktree):
-    """`path` as the comparison names a file: its `realpath` made relative to
-    the `realpath` of `worktree`, with `/`, or its `realpath` where it is not
-    under the worktree.
-
-    `realpath` on both sides is not optional: pytest reports its rootdir
-    resolved, and on macOS a `mkdtemp` directory and that rootdir spell one
-    place `/var/…` and `/private/var/…`.
-    """
-    real = os.path.realpath(path)
-    try:
-        rel = os.path.relpath(real, os.path.realpath(worktree))
-    except ValueError:
-        # Another drive on Windows: not under the worktree.
-        return real
-    if rel.split(os.sep)[0] == os.pardir:
-        return real
-    return rel.replace(os.sep, "/")
-
-
-# The `end` exits of a pytest session that ran to its end. A
-# stop is read off the `end` line's `stopped` first: what pytest
-# handed `pytest_keyboard_interrupt` and the session's `shouldfail` and
-# `shouldstop`, which the recorder writes. The exit is the net for a stop no
-# hook shows. pytest defines six, and its `wrap_session` gives each one this
-# way:
-#
-#   0 OK, 1 TESTS_FAILED, 5 NO_TESTS_COLLECTED -- the run loop ran every test
-#     it collected, or there were none. Held here. A stopped session gives
-#     them too, and `stopped` is what tells it apart: `pytest.exit` with a
-#     `returncode` of 0, 1 or 5 chooses one (an `exit` entry), and a run
-#     without xdist that `-x` or `--maxfail` stops exits 1 (a `failures`
-#     entry). A failed collection under `-x` exits 1 where another collector
-#     starts after it, and 2 where it was the last one collected.
-#   2 INTERRUPTED -- a `KeyboardInterrupt`, `pytest.exit()` with no code, the
-#     run loop's `Interrupted`: a failed collection without `-x` or
-#     `--continue-on-collection-errors` (no test runs), xdist under `-x` or
-#     `--maxfail`, and `--stepwise` or another plugin that sets `shouldstop`.
-#     Each also puts an entry in `stopped`.
-#   3 INTERNAL_ERROR -- the run loop raised, a hook among the causes; and a
-#     `pytest.exit()` in an xdist worker, which reaches the controller as an
-#     internal error with no hook called.
-#   4 USAGE_ERROR -- pytest refused an argument after the session started,
-#     a `-k` expression it cannot parse among them; no test runs.
-#
-# Any other value is a return code `pytest.exit` or a plugin chose, and is no
-# exit of a session that ran to its end. Every exit above was measured with
-# the recorder loaded on pytest 6.1, 7.0 and 9.1, and so was every stop
-# `stopped` carries, on the same three builds and on 9.1 with pytest-xdist
-# 3.8 under `-n 2`. One kind of stop shows in neither. A stop raised
-# before the recorder writes its `session` line, such as a `pytest.exit()`
-# in a conftest's `pytest_configure`, leaves no record of that session, and
-# the gate reads the run as though that session never started: on the
-# command's exit and the other sessions' records. A `pytest.exit()` raised
-# by a `pytest_sessionfinish` hook that runs after the recorder's is no
-# stop: it comes after the run loop, which ran every test, and it can only
-# choose the command's exit. A red session under it still fails the run it
-# is in on its `end` line's exit (`PASSED_EXITS`). One over-strictness is named
-# rather than closed: pytest sets `shouldfail` after the test that reaches
-# `-x` or `--maxfail`, last test or not, so a session whose limit fell on
-# its last test ran every test and still reads unended.
-RAN_TO_ITS_END = (0, 1, 5)
-
-# The `end` exits of a pytest session that passed: one that ran to its
-# end and failed nothing, or collected nothing. The exit is the one pytest's
-# run loop gave, because `wrap_session` hands the same value to every
-# `pytest_sessionfinish` hook, the recorder's among them. What runs after the
-# loop can change the command's exit and not this one: a hook that sets
-# `session.exitstatus`, before the recorder's or after it, a later one that
-# raises `pytest.exit()`, a `pytest_unconfigure` that ends the process, or a
-# part of the command after pytest, such as `; true` or a pipe. So a session
-# whose `end` line reads 1 failed a test, whatever the command exited, and the gate
-# fails the run it is in on it; the suite passes only where the command's
-# second run at `HEAD` passes (`gate`).
-PASSED_EXITS = (0, 5)
-
-# The category pytest's terminal reporter counts a collect report under
-# (`TerminalReporter.pytest_collectreport`): a failed collection is an
-# `error` on its summary line and a skipped one a `skipped`.
-COLLECT_CATEGORY = {"failed": "error", "skipped": "skipped"}
-
-
-def read_record(directory, key, worktree):
-    """The `RunRecord` of every `*.jsonl` under `directory` whose first line
-    — the recorder's `session` line — carries `key`, with paths named against
-    `worktree`.
-
-    Pure, apart from reading the files. A file whose first line does not
-    carry this key is another run's and is passed over whole, whatever its
-    name says, and none of its lines is counted; a line of a keyed file that
-    does not parse as an object is counted in `unread` and passed over, and
-    a blank line is passed over uncounted. Every line naming a path is a
-    test or a failed or skipped collection, and its `outcome` says whether
-    it failed. A file's lines are read as a set for the lists — xdist's
-    controller is handed one failed collection once per worker — so a
-    collection is counted once
-    per session however often its line was written, and a `test` line once
-    per line, as pytest counts each report. A `test` line whose `category`
-    is not a word, or is `""`, counts under none. Files are
-    read in the order they were last written, so where a command runs pytest
-    twice the first runner's files come first. A directory that cannot be
-    listed, or a file that cannot be read, holds no record. An `end` line's
-    `unplaced`, where it is an integer, is added to the record's, and to its
-    `unplaced_red` too where that line's `exitstatus` is not 0. A keyed file
-    with no `end` line, with an `end` line whose `stopped` is not an empty
-    list — a stop pytest showed, or a value the recorder never writes — or
-    with an `end` line whose `exitstatus` is not in `RAN_TO_ITS_END`, adds
-    one to `unended`, and one to `unpassed` too. A keyed file whose `end`
-    line's `stopped` is an empty list and whose `exitstatus` is in
-    `RAN_TO_ITS_END` but not in `PASSED_EXITS`, a red session, adds one to
-    `unpassed` alone."""
-    record = RunRecord()
-    try:
-        names = os.listdir(directory)
-    except OSError:
-        return record
-    found = []
-    for name in names:
-        if not name.endswith(".jsonl"):
-            continue
-        path = os.path.join(directory, name)
-        try:
-            with open(path, encoding="utf-8", errors="replace") as handle:
-                found.append((os.stat(path).st_mtime_ns, name, handle.read()))
-        except OSError:
-            continue
-    for _, _, text in sorted(found):
-        parsed, unread = [], 0
-        # exempt from splitlines: the recorder's JSON lines, which escape every separator
-        for line in text.splitlines():
-            if not line.strip():
-                continue
-            try:
-                value = json.loads(line)
-            except ValueError:
-                unread += 1
-                continue
-            if isinstance(value, dict):
-                parsed.append(value)
-            else:
-                unread += 1
-        if not parsed or parsed[0].get("key") != key:
-            continue
-        record.sessions += 1
-        record.unread += unread
-        # A session stopped part-way where it wrote no `end` line -- its
-        # process died, or its recorder stopped writing -- where its `end`
-        # line says pytest stopped it, or where that line shows an exit no
-        # session that ran to its end gives.
-        ends = [value for value in parsed[1:] if value.get("kind") == "end"]
-        stopped = not ends or any(
-            end.get("stopped") != [] or end.get("exitstatus") not in RAN_TO_ITS_END
-            for end in ends
-        )
-        if stopped:
-            record.unended += 1
-        # A session that ran to its end passed where its exit says it failed
-        # nothing, whatever the command exited after the run loop.
-        if stopped or any(end.get("exitstatus") not in PASSED_EXITS for end in ends):
-            record.unpassed += 1
-        collections = set()
-        for value in parsed[1:]:
-            unplaced = value.get("unplaced")
-            if value.get("kind") == "end" and type(unplaced) is int:
-                record.unplaced += unplaced
-                # A session that exited 0 failed nothing, counted or not.
-                if value.get("exitstatus") != 0:
-                    record.unplaced_red += unplaced
-            path_of = value.get("path")
-            if not isinstance(path_of, str):
-                continue
-            named = record_path(path_of, worktree)
-            record.collected.add(named)
-            if value.get("outcome") == "failed":
-                record.failing.setdefault(named, None)
-            category = None
-            if value.get("kind") == "test":
-                category = value.get("category")
-            elif value.get("kind") == "collect":
-                seen = (value.get("nodeid"), value.get("outcome"))
-                if seen not in collections:
-                    collections.add(seen)
-                    category = COLLECT_CATEGORY.get(value.get("outcome"))
-            if isinstance(category, str) and category:
-                record.counts[category] = record.counts.get(category, 0) + 1
-    return record
-
-
-def failing_files(text):
-    """The test files pytest's `FAILED` lines name, in first-seen order —
-    read only where the command's run at `HEAD` left no record carrying its key,
-    and each of them then reads `NO_RECORD_AT_HEAD`."""
-    return list(dict.fromkeys(FAILED_RE.findall(text)))
-
-
-# What a file reads where no run measured it. Each starts `new?`, so it
-# is never read as `new`, and says the comparison was not measured.
-NOT_MEASURED = f"{NEW}? not measured"
-# How a command earns the measured word, said by both reasons that are about
-# a command whose pytest did not load the recorder.
-EARNS_THE_WORD = (
-    "A command earns the measured word by letting every pytest it runs load the "
-    "gate's recorder: it adds to the PYTHONPATH and PYTEST_ADDOPTS the gate "
-    "hands it rather than replacing them, and runs pytest in that "
-    "environment rather than one it builds, through any wrapper"
-)
-# What a missing record means, said by both reasons: every cause, never one
-# of them as the only one. The records alone cannot tell the three apart,
-# so the sentence names each and where it shows: a command that started no
-# pytest -- a part before its runner failed, the module's case A5, or a
-# command with no runner at all -- prints no pytest output; a pytest that
-# loaded no recorder prints its own; and the recorder's warning is
-# `agentic_pytest_record: no record written: <error>`.
-NO_RECORD_CAUSES = (
-    "the command started no pytest, because a part before its runner failed or "
-    "it has none; none it started loaded the recorder; or the one that did "
-    "could not write its record and warned 'agentic_pytest_record: no record "
-    "written' in {kept}"
-)
-# Where the command's run at `HEAD` left no record carrying its key: the files
-# come from the `FAILED` lines of `suite.txt`, and the base is not run.
-NO_RECORD_AT_HEAD = (
-    f"{NOT_MEASURED}: no pytest the command ran here left a record of the gate's "
-    f"recorder ({NO_RECORD_CAUSES.format(kept='suite.txt')}), so this file is "
-    "named only by a FAILED line of suite.txt and the base was not run. "
-    f"{EARNS_THE_WORD}"
-)
-# Where the command's run at the base left no record carrying the base's key.
-NO_RECORD = (
-    f"{NOT_MEASURED}: the command ran once at the base, and no pytest it ran there "
-    "left a record of the gate's recorder "
-    f"({NO_RECORD_CAUSES.format(kept='suite-at-base.txt')}; records/ is beside "
-    f"it). {EARNS_THE_WORD}"
-)
-# Formatted with the exit of the command's run at the base, where no session
-# of that run collected the file and the run did not exit 0.
-NOT_REACHED = (
-    f"{NOT_MEASURED}: the command ran once at the base and exited {{code}}, and no "
-    "pytest it ran there collected this file, so the run may have ended before "
-    "reaching it and whether the base fails it was not measured (kept as "
-    "suite-at-base.txt, with records/ beside it). A file the branch added "
-    "reads this way wherever the base's own command already fails"
-)
-
-
-# Formatted with the base record's `unplaced_red` count, where a file would
-# read `new` from a base record one of whose sessions ended non-zero and left
-# tests or collections out of every list: one of them may be this file's
-# failure, so `new` is not measured: an xdist worker that dies in a test's
-# setup before any report of it reaches the controller leaves such a test
-# out. A session that exited 0 failed nothing, so what it left out cannot
-# be. A red session whose left-out reports all passed
-# still turns `new` into this: the limit rule 3 names.
-UNPLACED_AT_BASE = (
-    f"{NOT_MEASURED}: the command ran once at the base, and its sessions that "
-    "ended non-zero left {count} of the tests and collections their pytest "
-    "reported in no list, "
-    "such as a test whose xdist worker died before any report of it arrived, "
-    "so one of them may be this file's failure and whether the base fails it "
-    "was not measured (kept as suite-at-base.txt, with records/ beside it)"
-)
-
-
-# Formatted with how many of the base's sessions stopped part-way, where a
-# file would read `new`, so what such a session held passing may not have
-# finished. It wrote no `end` line: its process died, as plain pytest does on
-# a test that calls `os._exit` or segfaults, or its recorder stopped
-# writing. Or its `end` line says pytest stopped the session, or shows an
-# exit `RAN_TO_ITS_END` does not hold: pytest ended the session itself. Checked
-# after `UNPLACED_AT_BASE`, whose count is the one a red session can give.
-UNENDED_AT_BASE = (
-    f"{NOT_MEASURED}: the command ran once at the base, and {{count}} of its pytest "
-    "sessions stopped part-way, because the process died or the recorder "
-    "stopped writing before the session's end line, or pytest stopped the "
-    "session (an interrupt, pytest.exit(), -x or --maxfail, a plugin's stop) "
-    "or ended it on an error of its own, so this file's tests there may not "
-    "have finished and whether the base fails it was not measured (kept as "
-    "suite-at-base.txt, with records/ beside it)"
-)
-
-
-# Formatted with how many lines of the base's keyed records did not parse as
-# the recorder's, where a file would read `new`. The recorder writes
-# one JSON object per line, so such a line was written by something else or
-# cut short, and it may have held this file's failing test. Checked after
-# `UNENDED_AT_BASE`: a session that died part-way can leave a cut last line,
-# and its reason is the one that names the cause. A file the record holds
-# failing still reads `failing on base too`: what the record does hold is
-# kept.
-UNREAD_AT_BASE = (
-    f"{NOT_MEASURED}: the command ran once at the base, and {{count}} of the lines "
-    "in the records its pytest wrote there did not parse as the recorder's and "
-    "each was passed over, so one may have held this file's failure and "
-    "whether the base fails it was not measured (kept as suite-at-base.txt, "
-    "with records/ beside it)"
-)
-
-
-# Where the scratch worktree at the base could not be added.
-NOT_CHECKED_OUT = f"{NEW}? the base could not be checked out for comparison"
-
-
-def base_word(record, code, path):
-    """The word `path` reads from the base's `RunRecord` and the exit of the
-    run that wrote it — the five rows of `compare_at_base`'s table, and
-    `new` given only where the record left nothing out."""
-    if not record.sessions:
-        return NO_RECORD
-    if path in record.failing:
-        return ON_BASE
-    if path in record.collected or code == 0:
-        if record.unplaced_red:
-            return UNPLACED_AT_BASE.format(count=record.unplaced_red)
-        if record.unended:
-            return UNENDED_AT_BASE.format(count=record.unended)
-        if record.unread:
-            return UNREAD_AT_BASE.format(count=record.unread)
-        return NEW
-    return NOT_REACHED.format(code=code)
-
-
-def words_of_two_runs(first, first_code, second, second_code):
-    """{file: `ONE_OF_TWO` | None} over every file either run at `HEAD`
-    failed, the first run's in its record's order and then the second's,
-    read off the two runs' `RunRecord`s and exits.
-
-    A file one run fails reads `ONE_OF_TWO` where the other run's record
-    holds it passing with nothing left out, which is the table `base_word`
-    reads `new` by: a session of that run collected the file and nothing of
-    it failed, or no session collected it and the run exited 0; and no
-    session of it stopped part-way, left a report out of every list at a
-    non-zero exit, or wrote a line that did not parse. A file both runs
-    fail, or that the other run cannot show passing, is None: the base
-    reads it (`compare_at_base`)."""
-    words = {}
-    for path in [*first.failing, *second.failing]:
-        if path in words:
-            continue
-        if path in first.failing and path in second.failing:
-            words[path] = None
-            continue
-        other, code = (
-            (second, second_code) if path in first.failing else (first, first_code)
-        )
-        words[path] = ONE_OF_TWO if base_word(other, code, path) == NEW else None
-    return words
-
-
-def compare_at_base(root, base, command, files, keep):
-    """{file: `new` | `failing on base too` | `new? …`}, read off a record
-    the base's own pytest wrote — never inferred.
-
-    `files` are the failing files of the command's runs at `HEAD` that
-    `words_of_two_runs` sends to the base, as `read_record` names them
-    against `root`. A scratch worktree is added at
-    `base`, the command runs there **once, unchanged** — nothing appended, no
-    prefix cut — handed `recording_env` with a key of its own, its output
-    kept as `suite-at-base.txt` and its record under `records/`, and the
-    worktree is removed whatever happened. Each file is named against the
-    scratch worktree the way it was named against `root`, and reads one row
-    of this table:
-
-      - no session carries the base's key: `NO_RECORD`;
-      - a failing test or a failed collection of the file: `failing on base
-        too`;
-      - the file collected, and nothing of it failed: `new`;
-      - the file in no session, and the command exited 0: `new` — the
-        command ran to its end at the base and never collected the file, so
-        the base cannot fail a test it did not run;
-      - the file in no session, and the command exited non-zero:
-        `NOT_REACHED` with the exit — a part that failed before a later
-        runner, `-x`, an interrupt, a crash, or simply a file the branch
-        added on a base whose command is already red.
-
-    Either `new` reads `UNPLACED_AT_BASE` with the count instead where a
-    session of the base that ended non-zero left any test or collection out
-    of every list: one of them may be the file's failure — an xdist worker
-    that died in a test's setup, before any report of it reached the
-    controller, is one — so the record cannot say the file passed. A session
-    that exited 0 failed nothing, so what it left out cannot be. Where no
-    such count is given, either `new` reads `UNENDED_AT_BASE` instead where a
-    session of the base stopped part-way: it wrote no `end` line, as plain
-    pytest a test kills with `os._exit` writes none, or its `end`
-    line shows an exit `RAN_TO_ITS_END` does not hold, as a
-    `KeyboardInterrupt` in a test and xdist under `-x` give.
-    `failing on base too` is not affected.
-
-    The process that collected a test is the process that wrote its line,
-    so there is no `whose` to decide: a test that runs pytest itself starts
-    a pytest with no key, which records nothing, and a second runner in the
-    command writes its own session with its own paths. Each line names its file
-    by the path pytest holds for the test or the collector, carried on the
-    report from the process that held it, and never by a name pytest made
-    from that path, so no rootdir and no argument enters it. What
-    `templates/setup/config.md` rule 3 names as left open is a test written
-    against this gate's key or its file.
-
-    The `run` call stays in this function's own body, one call for the one
-    run: the shell sites are `gate`, which runs the command once at `HEAD`
-    and a second time where the first run's record holds a failing file,
-    and this function.
-    """
-    scratch = tempfile.mkdtemp(prefix="agentic-gate-base-")
-    added = gate_pieces.git(root, "worktree", "add", "--detach", scratch, base)
-    if added is None:
-        # The worktree that was not added still leaves the directory
-        # `mkdtemp` made, and nothing below runs to remove it.
-        shutil.rmtree(scratch, ignore_errors=True)
-        return {f: NOT_CHECKED_OUT for f in files}
-    try:
-        key = record_key("base")
-        ran = gate_check.run(
-            BASE_RUN,
-            command,
-            scratch,
-            keep,
-            shell=True,
-            env=recording_env(keep, key),
-        )
-        record = read_record(records_dir(keep), key, scratch)
-        return {f: base_word(record, ran.code, f) for f in files}
-    finally:
-        # A removal git did not answer names the worktree left behind and
-        # does not replace the words the run above gave.
-        try:
-            gate_pieces.git(root, "worktree", "remove", "--force", scratch)
-        except gate_pieces.gitcmd_module().Failed as unanswered:
-            sys.stderr.write(
-                f"agentic gate: the scratch worktree {scratch} was not removed: "
-                f"{unanswered.line}\n"
-            )
-
-
-# --- what the panel reads --------------------------------------------------
-
-
-# The order pytest's summary line prints the categories in, from its
-# `KNOWN_TYPES` with the two no report carries left out (`deselected`,
-# `warnings`); a category outside it follows, in the order it was first
-# written, as pytest prints one.
-SUMMARY_ORDER = ("failed", "passed", "skipped", "xfailed", "xpassed", "error")
-# The one category pytest's line pluralises among those a report carries.
-PLURALS = {"error": "errors"}
-
-
-def suite_counts(record):
-    """The suite's counts as pytest's summary line prints them, without its
-    clock — `1 failed, 767 passed, 1 error` — read off the `RunRecord` of
-    the command's run, or None.
-
-    Every number is a count of lines the command's own pytest wrote, under
-    the category pytest's own line counts each report under (`read_record`),
-    so nothing the command PRINTS can reach it. None where no session
-    carries the key, where a keyed file holds a line that did not parse —
-    a count that passed a line over is not one anybody can vouch for —
-    where a report was counted under no category because it had no file of
-    its own (`unplaced`, which pytest's own line counted), or where no
-    report was counted at all."""
-    if not record.sessions or record.unread or record.unplaced or not record.counts:
-        return None
-    known = [name for name in SUMMARY_ORDER if name in record.counts]
-    other = [name for name in record.counts if name not in SUMMARY_ORDER]
-    said = []
-    for name in known + other:
-        count = record.counts[name]
-        word = PLURALS.get(name, name) if count != 1 else name
-        said.append(f"{count} {word}")
-    return ", ".join(said)
-
-
-def once_line(path):
-    """The line `trail/gate.md` holds below a run block for PATH, a file the
-    run's first run at `HEAD` failed and its second passed: the path in
-    backticks, or, where it holds a backtick or a line break
-    (`_left_out`), as JSON writes a string, so the line stays one line;
-    then `ONE_OF_TWO`."""
-    said = json.dumps(path, ensure_ascii=False) if _left_out(path) else f"`{path}`"
-    return f"{said} {ONE_OF_TWO}"
-
-
-def failed_line(path, tree, base):
-    """The line `trail/gate.md` holds for PATH, a file a run that failed
-    read `ONE_OF_TWO`: `once_line`'s, then `, in a failed run at <tree>
-    against <base>`, the run as a run block's `run:` line spells it, since
-    the line stands under no block that names it."""
-    return f"{once_line(path)}, in a failed run at {tree} against {base}"
-
-
-def _held_record(item):
-    """(path, text) of `<item>/trail/gate.md`: the text it holds, or a work
-    item's heading where no file stands. Raises `Refused` where the file
-    cannot be read."""
-    # `lib/optin.py#GATE` is `/`-joined; split on `/`, the disk path takes
-    # the platform's separator throughout.
-    path = os.path.join(item, *sibling.load(gate_pieces.OPTIN).GATE.split("/"))
-    try:
-        with open(path, encoding="utf-8") as handle:
-            return path, handle.read()
-    except FileNotFoundError:
-        name = os.path.basename(os.path.normpath(item))
-        return path, f"# {name} {chr(0x2014)} broad gate\n"
-    except (OSError, UnicodeDecodeError) as exc:
-        raise gate_pieces.Refused(
-            f"agentic gate: {path} could not be read ({exc})"
-        ) from exc
-
-
-def _write_record(item, path, text):
-    """Write TEXT to PATH, `<item>/trail/gate.md`. Raises `Refused` where it
-    cannot be written."""
-    try:
-        # `trail/` is made in a thread that has none yet, and never a
-        # thread: an `--record` naming no directory is refused at the open.
-        if os.path.isdir(item):
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="utf-8", newline="\n") as handle:
-            handle.write(text)
-    except OSError as exc:
-        raise gate_pieces.Refused(
-            f"agentic gate: {path} could not be written ({exc})"
-        ) from exc
-
-
-def write_failed_lines(item, tree, base, files):
-    """Append to `<item>/trail/gate.md`, below the text already there and a
-    work item's heading opening a file that was not, one `failed_line` for
-    each path of FILES, the files a run that failed read `ONE_OF_TWO`, and
-    return its path; None, with nothing written, where FILES is empty. No
-    run block is appended: the pull request check takes the last block for
-    the newest run that passed. The lines stand outside every block, so no
-    reader takes them for a field. Raises `Refused`, and writes nothing,
-    where the file cannot be read or written, or where the file as it will
-    stand is one the reader refuses at a line."""
-    if not files:
-        return None
-    path, held = _held_record(item)
-    lines = "".join(failed_line(name, tree, base) + "\n" for name in files)
-    text = held.rstrip("\n") + "\n\n" + lines
-    # The file as it will stand is read back: a line the reader refuses, an
-    # `iadd` fence nobody closed above these lines among them, is refused at
-    # the pull request, and here a person can fix the file.
-    fields = sibling.load(FIELDS_READER)
-    after = fields.read(text, fields.GATE)
-    if after.refusals:
-        line, why = after.refusals[0]
-        raise gate_pieces.Refused(
-            f"agentic gate: {path} was not written: line {line}: {why}"
-        )
-    _write_record(item, path, text)
-    return path
-
-
-def write_gate_file(item, tree, base, grew=None, once=()):
-    """Append to `<item>/trail/gate.md` one run block, `run: <tree> against
-    <base>`, with `grew: <GREW>` after it where GREW, `grew_value`'s, names
-    a file, below the text already there, a work item's heading opening a
-    file that was not, and return its path. Directly below the block, one
-    `once_line` for each path of ONCE, the files the run's first run at
-    `HEAD` failed where its second passed; the lines stand outside every
-    block, so no reader takes them for a field. Nothing is appended where the
-    last block the file holds names the same run, so one run holds one
-    `grew:` line. Raises `Refused`, and
-    writes nothing, where the file cannot be read or written, the run is not
-    one the reader reads, or the file as it will stand, the held file where
-    nothing is appended, is one the reader refuses at a line or reads with
-    another run last."""
-    path, held = _held_record(item)
-    fields = sibling.load(FIELDS_READER)
-    value = f"{tree} against {base}"
-    pairs = [(fields.RUN, value)] + ([(fields.GREW, grew)] if grew else [])
-    try:
-        block = fields.assemble(pairs, fields.GATE)
-    except ValueError as exc:
-        raise gate_pieces.Refused(
-            f"agentic gate: {path} was not written: {exc}"
-        ) from exc
-    runs = fields.read(held, fields.GATE).blocks
-    same = bool(runs) and runs[-1].fields[fields.RUN].value == value
-    lines = "".join(once_line(path) + "\n" for path in once)
-    text = held if same else held.rstrip("\n") + "\n\n" + block + lines
-    # The file as it will stand is read back, the held file itself where its
-    # last block already names this run: below a fence nobody closed the
-    # block's closer closes that fence and no run reads, and a line the reader
-    # refuses is refused at the pull request. Either is refused here, where a
-    # person can fix the file.
-    after = fields.read(text, fields.GATE)
-    if after.refusals:
-        line, why = after.refusals[0]
-        raise gate_pieces.Refused(
-            f"agentic gate: {path} was not written: line {line}: {why}"
-        )
-    if not after.blocks or after.blocks[-1].fields[fields.RUN].value != value:
-        raise gate_pieces.Refused(
-            f"agentic gate: {path} was not written: the reader reads no run block "
-            "at its end, since a fence above the block hides it"
-        )
-    if same:
-        return path
-    _write_record(item, path, text)
-    return path
-
-
-# --- the files the change grew past the guide ---------------------------------
-#
-# The chain arm's output is kept in a file, so a notice the check prints for a
-# grown file would reach neither the orchestrator nor the pull request. The
-# gate reads the same reading itself, `lib/file_length.py#read`, and names
-# each grown file in every form it prints and in the run block it records,
-# which `agentic pr-body` copies into the pull request body. It refuses
-# nothing for a grown file: a file past the limit fails the run through the
-# chain arm. The report's words are read by a person and by the orchestrator,
-# and no script parses them.
-GREW_LINE = (
-    "grew past the `guide` of {guide} that `File length` sets: {path}, {count} lines"
-)
-# Appended to the line of a file whose path holds a backtick or a line break,
-# which the `grew:` line cannot hold; the path is then written as JSON writes
-# a string, so the line stays one line.
-LEFT_OUT = (
-    "; its path holds a backtick or a line break, so a recorded run leaves it "
-    "out of the `grew:` line"
-)
-
-
-def grown(root, home, base):
-    """The reading of `lib/file_length.py#read` of HEAD's tree at ROOT, for
-    the `File length` key of the root HOME, against the merge base of HEAD
-    and the commit BASE, as the chain arm's check reads it. Where the two
-    share no commit, the reading is handed no merge base and names no grown
-    file. No root and no key are a reading that names nothing."""
-    fork = (gate_pieces.git(root, "merge-base", base, "HEAD") or "").strip() or None
-    return sibling.load(FILE_LENGTH_READER).read(root, home, fork)
-
-
-def _left_out(path):
-    """Whether PATH holds what the `grew:` line cannot: a backtick, which
-    ends an entry, or a line break, which ends the line."""
-    return any(char in path for char in "`\r\n")
-
-
-def grew_value(reading):
-    """The value of the `grew:` line for READING's grown files, `past
-    <guide>: ` then each file's backticked path and count joined by `, `,
-    in the reading's order, which is git's; None where no file grew, and
-    where every grown file's path is left out (`_left_out`)."""
-    entries = [
-        f"`{path}` {count}" for path, count, _was in reading.grew if not _left_out(path)
-    ]
-    if not entries:
-        return None
-    return f"past {reading.guide}: " + ", ".join(entries)
-
-
-def grew_lines(reading):
-    """One report line per file READING names as grown past the guide, with
-    its count and the guide: the path in backticks, or, where the `grew:`
-    line leaves it out, as JSON writes a string, with `LEFT_OUT`."""
-    lines = []
-    for path, count, _was in reading.grew:
-        said = json.dumps(path, ensure_ascii=False) if _left_out(path) else f"`{path}`"
-        line = GREW_LINE.format(guide=reading.guide, path=said, count=count)
-        lines.append(line + (LEFT_OUT if _left_out(path) else ""))
-    return lines
-
-
-def rounds_rows(item):
-    """The `rounds` row and, where a finding was deferred, the row beneath it.
-
-    `<R>` is the count of round records. The row beneath counts the findings
-    of every record that `chain_check.record_findings` reads as `deferred`, and
-    lists their distinct homes after `→` in the order met. A home reaches
-    the panel as ASCII, anything outside it reading `?`, because the letter
-    twin maps only the owner's characters. A record the check's reader
-    refuses anything of adds nothing beneath."""
-    records = sibling.load(ROUTING).rounds(item)
-    rows = [("rounds", str(len(records)))]
-    # `main` loaded the check before any arm ran and the chain arm read its
-    # `INSPECTING`, so this is the module the process already holds.
-    chain = sibling.load(CHAIN_CHECK)
-    stamp = gate_pieces.stamp_module()
-    count, homes = 0, []
-    for path in records:
-        try:
-            with open(path, encoding="utf-8") as handle:
-                text = handle.read()
-        except (OSError, UnicodeDecodeError):
-            continue
-        found, errors = chain.record_findings(text, path)
-        for kind, home in [] if errors else [f.verdict for f in found]:
-            if kind != chain.DEFERRED:
-                continue
-            home = home.encode("ascii", "replace").decode("ascii")
-            if home not in homes:
-                homes.append(home)
-            count += 1
-    if count and homes:
-        pieces = [f"{count} deferred {stamp.ARROW}", f" {homes[0]}"]
-        rows += stamp.wrapped("", pieces + [f", {home}" for home in homes[1:]])
-    elif count:
-        rows.append(("", f"{count} deferred"))
-    return rows
-
-
-def panel(
-    tree,
-    base,
-    checks,
-    item,
-    copy=None,
-    branch=None,
-    run=None,
-):
-    """The report's rows, as `(label, value)`, with `""` as the label of a row
-    that continues the one above it and `None` for the blank line
-    between the identity rows and the result rows. Printed as text
-    under the `BROAD GATE PASSED` line (`report_lines`); they are no
-    stamp's, and carry no title row.
-
-    `base` is a `Base`. `copy` is `gate_copy`'s value and None leaves the
-    `gate` row out; `branch` is `lib/routing.py#current_branch`'s, None on
-    a detached HEAD;
-    `run` is the `RunRecord` of the command's run here, whose `suite_counts`
-    the `suite` row prints — never the command's printed output, which
-    a test can print into.
-
-      tree      <tree>
-                <branch>                   absent on a detached HEAD
-      base      <commit>  <Base.ref>       the commit alone where the ref IS it
-      item      <id>                       absent without --record
-      gate      tree <version>             only where `gate_copy` says so
-      (blank)                              `None`
-      suite     ✓ <recorded counts>        joined by ` · `, wrapped onto `""`
-                                           rows; `exit N` where there are none
-      chain    ✓ exit <code>              read off the chain's own check
-      rounds    <R>                        absent without --record
-                <k> deferred → <homes>     only where k > 0 (`rounds_rows`)
-
-    **The result rows carry a `✓`, and the blank before them is a row**, as
-    the owner designed the panel (#832): a `✓` where the arm's count or exit
-    was read, `chain ✓ exit <code>`.
-    `exit N` stays where a row has no count to print, because then it is the
-    only statement of what that arm did. The failure form keeps every arm's
-    exit code (`failure_lines`). The text block does not know which label
-    starts the result rows, so the blank before them is `None` here rather
-    than a rule there.
-
-    **The values are the owner's characters** — ` · ` (`SEP`), `→`
-    (`ARROW`) and `✓ ` (`TICK`), `stamp`'s. A console that is not
-    UTF-8 prints `·` and `→` as `?`, and that console is served where the
-    report is printed:
-    `report_lines` maps the three to ASCII there, and the values stay what
-    the owner chose.
-
-    **The panel keeps its width, and nothing on it is cut by the frame.**
-    A value is given `PANEL_VALUE_WIDTH` columns, the widest that keeps a
-    stamp inside 80, and the owner chose continuation rows over a wider
-    stamp (#666). So the branch goes on the row under
-    its label, where it has the whole width; a list — the suite's counts,
-    the deferred homes — continues on further rows (`wrapped`); and every
-    value passes through `fit` on the way out, which elides
-    only a name: a branch keeps its HEAD, whose issue number is what a
-    reader matches to a ticket, and a ref keeps its TAIL, because for the
-    `origin/<base>` a runner reads the prefix is the part a reader can infer.
-    The ref shares the `base` row with its commit, two spaces
-    after it, so it is elided to the room the commit leaves. Where step 1
-    lands on a second remote the prefix is NOT inferable, and the line the
-    gate prints is what names that ref in full — it fires whenever the given
-    and resolved commits differ; the `BROAD GATE PASSED` line names it in
-    full as well.
-
-    **Where the moved-base line does not fire, the ref on the `base` row is
-    the only statement a reader gets.** `moved_line` stays silent where the
-    two bases agree, so a fork whose base and `origin`'s name one commit
-    renders a long `other/…` ref as its tail with the remote hidden — the
-    stated cost of keeping the tail.
-
-    **No row says `lint`.** The command is one shell command line and
-    nothing in it says which part is a linter (`templates/setup/config.md`
-    *Broad gate*), so `("lint", "clean")` over a command with no linter in
-    it would be the gate's report asserting a check that never ran."""
-    stamp = gate_pieces.stamp_module()
-    fit = stamp.fit
-    rows = [("tree", tree)]
-    if branch:
-        rows.append(("", fit(branch)))
-    if stamp.ref_is_commit(base.ref, base.commit):
-        rows.append(("base", base.commit))
-    else:
-        room = stamp.PANEL_VALUE_WIDTH - len(f"{base.commit}  ")
-        ref = fit(base.ref, keep="tail", width=room)
-        rows.append(("base", f"{base.commit}  {ref}"))
-    if item is not None:
-        rows.append(("item", stamp.item_value(item)))
-    if copy:
-        rows.append(("gate", copy))
-    rows.append(None)
-    counts = suite_counts(run) if run is not None else None
-    tick, sep = stamp.TICK, stamp.SEP
-    if counts:
-        first, *more = counts.split(", ")
-        rows += stamp.wrapped(
-            gate_check.SUITE, [tick + first, *(sep + part for part in more)]
-        )
-    else:
-        rows.append((gate_check.SUITE, f"exit {checks[gate_check.SUITE].code}"))
-    rows.append(
-        (gate_check.CHAIN_NAME, f"{tick}exit {checks[gate_check.CHAIN_NAME].code}")
-    )
-    if item is not None:
-        rows += rounds_rows(item)
-    return [None if row is None else (row[0], fit(row[1])) for row in rows]
-
-
-def failure_lines(check, verdicts=None, record=None, again=None):
-    """What the failure form quotes for one check: its first lines, the
-    failing files with their word where there are any, the exit code,
-    and the file holding the rest. `record` is the `RunRecord` of the
-    command's first run at `HEAD`, for the suite; None for every other
-    check. `again` is the `(Check, RunRecord)` of the command's second run
-    at `HEAD` where the gate took one, and the form ends with `AGAIN_LINE`:
-    that run's exit, its counts where `suite_counts` gives them, and the
-    file holding its output.
-
-    **Where the record at `HEAD` left tests or collections out, it says how
-    many.** `record.unplaced` is the count of
-    them — a test with no file of its own, a report a plugin built without
-    its path — and each is in no list above, so a person reading the list
-    alone would not know they ran.
-
-    **Where a session at `HEAD` stopped part-way, it says how many did.**
-    `record.unended` is the count of them. The test a
-    session stopped in may have written no failing line — one that kills
-    plain pytest writes only its passing setup, and a `KeyboardInterrupt`
-    writes no call — and the tests it never reached wrote none, so its file
-    can be in no list above.
-
-    **A session at `HEAD` that did not pass fails the suite, whatever the
-    command's exit, unless the command's second run there passes.**
-    `record.unpassed` is the count of them: every
-    session that stopped part-way, and every red one. So a failing `suite`
-    whose exit is 0 says first, under its own lines and above any file list,
-    why it failed (`NOT_PASSED_AT_EXIT_0`): a stop that chooses the exit code
-    can give 0 over tests that never ran, and over a test that failed before
-    it, and an act after pytest's run loop, a later hook or a part of the
-    command, can give 0 over a test that failed.
-
-    **Where a line of the record at `HEAD` did not parse, it says how
-    many.** `record.unread` is the count of them; the gate passed each over,
-    so a failing test it named is in no list above.
-
-    **A failing `suite` ends with the counts its pytest recorded**,
-    `suite_counts` of `record`, in pytest's own words and never read off
-    what the command printed. **Where no pytest the command ran left a
-    record, it says so**: the exit code alone reads as tests failing,
-    and it is equally what a shell prints when the command never reached the
-    suite —
-    `cmd.exe` exits 1 with a "not recognized" line in the machine's own
-    language — so the line names every cause of a missing record and says
-    the exit is not a count. Where a record holds lines that did not parse,
-    `UNREAD_HERE` has already said why no count follows."""
-    lines = [f"exit {check.code}", *check.first_lines()]
-    # Only the suite is handed a record, and it reaches here at exit 0 only
-    # where the record counts a session that did not pass.
-    if check.code == 0 and record is not None and record.unpassed:
-        lines.append(NOT_PASSED_AT_EXIT_0)
-    if verdicts:
-        # Where no pytest at `HEAD` left a record the base is not run, and
-        # every row says so; nor is it where the base could not be checked
-        # out. The heading does not claim otherwise.
-        words = set(verdicts.values())
-        if words == {NO_RECORD_AT_HEAD}:
-            lines.append(NAMED_BY_FAILED_LINES)
-        elif words == {NOT_CHECKED_OUT}:
-            lines.append(BASE_NOT_CHECKED_OUT)
-        else:
-            lines.append(COMPARED_AT_BASE)
-        lines.extend(f"  {f}  {word}" for f, word in verdicts.items())
-    if record is not None and record.unplaced:
-        lines.append(UNPLACED.format(count=record.unplaced))
-    if record is not None and record.unended:
-        lines.append(UNENDED_HERE.format(count=record.unended))
-    if record is not None and record.unread:
-        lines.append(UNREAD_HERE.format(count=record.unread))
-    if check.name == gate_check.SUITE:
-        counts = suite_counts(record) if record is not None else None
-        if counts:
-            lines.append(counts)
-        elif record is None or not record.sessions:
-            lines.append(NO_RECORD_HERE)
-    lines.append(f"full output: {check.path}")
-    if again is not None:
-        ran, ran_record = again
-        counts = suite_counts(ran_record)
-        lines.append(
-            AGAIN_LINE.format(
-                code=ran.code, counts=f", {counts}" if counts else "", path=ran.path
-            )
-        )
-    return lines
-
-
-# The heading over a failing suite's files: run a second time at `HEAD` and
-# compared at the base, named by `FAILED` lines alone where no pytest at
-# `HEAD` left a record, or not compared because the base could not be
-# checked out.
-COMPARED_AT_BASE = (
-    "failing test files, run a second time here, then compared at the base "
-    f"unless they read `{ONE_OF_TWO}`:"
-)
-NAMED_BY_FAILED_LINES = (
-    "failing test files, named by FAILED lines; the base was not run:"
-)
-BASE_NOT_CHECKED_OUT = (
-    "failing test files, not compared: the base could not be checked out:"
-)
-# The last line of a failing suite where the gate ran the command a second
-# time at `HEAD`, formatted with that run's exit, `, <counts>` or nothing,
-# and the file its output is kept in.
-AGAIN_LINE = "the command's second run here: exit {code}{counts}; full output: {path}"
-# The heading over the files a run that passed on its second run at `HEAD`
-# names, one row each in the failure form's row shape, in the passing form
-# and in the failure form where another arm failed.
-ONCE_HEADING = (
-    "failing test files of the command's first run here, which its second run "
-    "here passed:"
-)
-
-
-def once_rows(files):
-    """The heading and one row per file of FILES, `  <path>  ONE_OF_TWO`,
-    after a blank line; nothing where FILES is empty."""
-    if not files:
-        return []
-    return ["", ONCE_HEADING, *(f"  {path}  {ONE_OF_TWO}" for path in files)]
-
-
-# The line under the listing where the record at `HEAD` counted tests or
-# collections it wrote as no line, formatted with the count.
-UNPLACED = (
-    "{count} of the tests and collections the command's pytest reported had no "
-    "file of their own and are in no list: a test a conftest or a plugin "
-    "parents to the session or to a directory, a failed collection of the "
-    "whole session, or a report a plugin built without its path (counted as "
-    "unplaced on the end line of each record under records/)"
-)
-
-# The line under the listing where a session of the command's pytest at
-# `HEAD` stopped part-way, formatted with how many did: the test it stopped in
-# may have written no failing line, and the tests it never reached wrote none,
-# so their file can be in no list above.
-UNENDED_HERE = (
-    "{count} of the command's pytest sessions here stopped part-way, because the "
-    "process died or the recorder stopped writing before the session's end "
-    "line, or pytest stopped the session (an interrupt, pytest.exit(), -x or "
-    "--maxfail, a plugin's stop) or ended it on an error of its own, so a test "
-    "it stopped in may be in no list and the tests it never reached are in "
-    "none (each session's record is under records/)"
-)
-
-# The line under a failing suite's own lines where the command exited 0 and
-# the gate failed it on a session at `HEAD` that did not pass. A test that
-# calls `pytest.exit()` with a return code of 0, or ends its process
-# with `os._exit(0)`, stops the session there with the command still at exit
-# 0, and that exit holds whether or not a test failed before the stop. A
-# session whose `end` line reads exit 1 failed a test, and a later hook or a
-# part of the command after pytest chose the command's exit of 0
-# (`PASSED_EXITS`).
-NOT_PASSED_AT_EXIT_0 = (
-    "the command exited 0, and the gate fails the suite all the same because a "
-    "pytest session it ran did not pass by its own record: either it stopped "
-    "part-way, and a stop such as pytest.exit() or os._exit() chooses the exit "
-    "code itself, or it ended with exit 1, and a later hook or a part of the "
-    "command after pytest chose the command's exit; so an exit of 0 says neither that "
-    "the session ran every test it collected nor that nothing it ran failed"
-)
-
-# The line under the listing where a line of the records the command's
-# pytest wrote at `HEAD` did not parse as the recorder's, formatted with how
-# many: the gate passed each over, so a failing test it named may be in
-# no list, and no count of the suite is printed.
-UNREAD_HERE = (
-    "{count} of the lines in the records the command's pytest wrote here did not "
-    "parse as the recorder's and each was passed over, so a failing test may "
-    "be in no list and the suite's counts are not given (each session's "
-    "record is under records/)"
-)
-
-# The line a failing `suite` gets where no pytest the command ran left a
-# record, in place of the counts. Every cause of a missing
-# record, never one of them as the only one (`NO_RECORD_CAUSES`); a pytest
-# that died part-way is not among them, because it left a record and
-# `UNENDED_HERE` counts it.
-NO_RECORD_HERE = (
-    "no pytest the command ran here left a record of the gate's recorder "
-    f"({NO_RECORD_CAUSES.format(kept='suite.txt')}), so this exit code is not "
-    "a count of failing tests"
-)
+# The chain arm runs the check as a process (`gate_pieces.CHAIN_CHECK`), and
+# passes the check's own `INSPECTING`, read from the module `main` loads
+# before any arm runs.
+CHAIN = os.path.join(gate_pieces.PLUGIN, *gate_pieces.CHAIN_CHECK.split("/"))
 
 
 # --- the command -------------------------------------------------------------
@@ -1496,7 +293,7 @@ def gate(args, ascii_marks=False):
     # which branch, and the branch is what matches a line to its work. None
     # on a detached HEAD, and where git did not answer for the branch, reads
     # as *leave the branch out*.
-    branch = sibling.load(ROUTING).current_branch(root) or None
+    branch = sibling.load(gate_pieces.ROUTING).current_branch(root) or None
     item = None
     if args.record:
         if args.preflight:
@@ -1533,7 +330,7 @@ def gate(args, ascii_marks=False):
     # outcome: the failure loop below takes from it whether a session
     # did not pass, its failing files and its counts, and the
     # panel its counts.
-    head_key = record_key("head")
+    head_key = gate_record.record_key("head")
     head = None
     # The command's second run at `HEAD`, its record and the words of the
     # files either run failed, where the first run's record holds a failing
@@ -1546,9 +343,9 @@ def gate(args, ascii_marks=False):
             root,
             keep,
             shell=True,
-            env=recording_env(keep, head_key),
+            env=gate_record.recording_env(keep, head_key),
         )
-        head = read_record(records_dir(keep), head_key, root)
+        head = gate_record.read_record(gate_record.records_dir(keep), head_key, root)
         # A file the first run failed is run again here before anything is
         # compared with the base: the whole command, unchanged, under a key
         # of its own, so the second run meets the order, the shared state
@@ -1560,30 +357,33 @@ def gate(args, ascii_marks=False):
         # of the command gave an exit, so only a whole run that passed
         # shows that nothing else failed.
         if head.failing and (checks[gate_check.SUITE].failed or head.unpassed):
-            again_key = record_key("head")
+            again_key = gate_record.record_key("head")
             ran = gate_check.run(
-                AGAIN_RUN,
+                gate_record.AGAIN_RUN,
                 command,
                 root,
                 keep,
                 shell=True,
-                env=recording_env(keep, again_key),
+                env=gate_record.recording_env(keep, again_key),
             )
-            again = (ran, read_record(records_dir(keep), again_key, root))
-            words = words_of_two_runs(
+            again = (
+                ran,
+                gate_record.read_record(gate_record.records_dir(keep), again_key, root),
+            )
+            words = gate_compare.words_of_two_runs(
                 head, checks[gate_check.SUITE].code, again[1], ran.code
             )
             passed_again = (
                 not ran.failed
                 and not again[1].unpassed
-                and all(words[path] == ONE_OF_TWO for path in head.failing)
+                and all(words[path] == gate_compare.ONE_OF_TWO for path in head.failing)
             )
     # `--inspecting`: this run writes its run block to `trail/gate.md`
     # after it passes, so the check prints that one arm and does not fail
     # on it. Under the flag
     # the check judges as at a ready pull request and reads no pull
     # request's state, so nothing is written into the environment for it.
-    inspecting = sibling.load(CHAIN_CHECK).INSPECTING
+    inspecting = sibling.load(gate_pieces.CHAIN_CHECK).INSPECTING
     checks[gate_check.CHAIN_NAME] = gate_check.run(
         gate_check.CHAIN_NAME,
         [py, CHAIN, "--baseline", base.commit, "--root", root, inspecting],
@@ -1598,8 +398,8 @@ def gate(args, ascii_marks=False):
     # The files the change grew past the `File length` key's guide, read
     # once for every form below and for the record: the chain arm printed
     # them into its kept output, which no form quotes on a passing arm.
-    reading = grown(root, home, base.commit)
-    grew = grew_lines(reading)
+    reading = gate_report.grown(root, home, base.commit)
+    grew = gate_report.grew_lines(reading)
 
     failures = []
     for name, check in checks.items():
@@ -1634,7 +434,9 @@ def gate(args, ascii_marks=False):
                 if again is not None:
                     sent = [path for path, word in words.items() if word is None]
                     at_base = (
-                        compare_at_base(root, base.commit, command, sent, keep)
+                        gate_compare.compare_at_base(
+                            root, base.commit, command, sent, keep
+                        )
                         if sent
                         else {}
                     )
@@ -1643,11 +445,14 @@ def gate(args, ascii_marks=False):
                         for path, word in words.items()
                     }
             else:
-                verdicts = {f: NO_RECORD_AT_HEAD for f in failing_files(check.text)}
+                verdicts = {
+                    f: gate_compare.NO_RECORD_AT_HEAD
+                    for f in gate_compare.failing_files(check.text)
+                }
         failures.append(
             (
                 name,
-                failure_lines(
+                gate_report.failure_lines(
                     check, verdicts, record, again if name == gate_check.SUITE else None
                 ),
             )
@@ -1661,11 +466,15 @@ def gate(args, ascii_marks=False):
         # against the diff. A preflight never gets here with `item`.
         written = None
         if item is not None:
-            written = write_failed_lines(
+            written = gate_file.write_failed_lines(
                 item,
                 tree,
                 base.commit,
-                [path for path, word in words.items() if word == ONE_OF_TWO],
+                [
+                    path
+                    for path, word in words.items()
+                    if word == gate_compare.ONE_OF_TWO
+                ],
             )
         form = failed_form(tree, base.commit, failures, branch, base.ref)
         if args.preflight:
@@ -1673,7 +482,7 @@ def gate(args, ascii_marks=False):
             # preflight. The form is kept in one place, and only its head is
             # the preflight's.
             form[0] = preflight_line(PREFLIGHT_FAILED, tree, base.commit)
-        form += once_rows(once)
+        form += gate_report.once_rows(once)
         form += ["", *grew] if grew else []
         uncommitted = uncommitted_line(root, written, LINES_UNCOMMITTED)
         if uncommitted:
@@ -1688,12 +497,12 @@ def gate(args, ascii_marks=False):
 
     written = None
     if item is not None:
-        written = write_gate_file(
-            item, tree, base.commit, grew_value(reading), once=once
+        written = gate_file.write_gate_file(
+            item, tree, base.commit, gate_file.grew_value(reading), once=once
         )
     # The suite's counts are the run that passed: the second, where the
     # first failed.
-    rows = panel(
+    rows = gate_report.panel(
         tree,
         base,
         checks,
@@ -1712,7 +521,7 @@ def gate(args, ascii_marks=False):
     )
     lines = [GATE_PASSED.format(names=names)]
     lines += report_lines(rows, ascii_marks=args.shape or ascii_marks)
-    lines += once_rows(once)
+    lines += gate_report.once_rows(once)
     lines += ["", *grew] if grew else []
     uncommitted = uncommitted_line(root, written)
     if uncommitted:
@@ -1842,7 +651,7 @@ def main(argv=None, console_wants_ascii=False):
         # arm runs: a copy of the plugin without it is the loader's sentence
         # and exit 2, with no arm run, where the suite would otherwise run
         # first and the chain arm then fail.
-        sibling.load(CHAIN_CHECK)
+        sibling.load(gate_pieces.CHAIN_CHECK)
         return gate(args, console_wants_ascii)
     except gate_pieces.Refused as exc:
         sys.stderr.write(str(exc) + "\n")

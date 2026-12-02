@@ -604,7 +604,7 @@ def text_lines(rows):
     foreground — a leading `✓ ` with the `✓` green, a leading `· ` with the
     `·` dim. A `None` row is a blank line; a `""` label is seven spaces and one, so its value
     stands under the value above it. The rows are drawn as given:
-    `inspection_rows` owns the stamp's shape, `broad_gate.panel` the gate's
+    `inspection_rows` owns the stamp's shape, `gate_report.panel` the gate's
     report's, and a values file an older gate wrote draws its older rows in
     this layout."""
     rows, lines = list(rows), []
@@ -756,7 +756,7 @@ def ref_is_commit(ref, base):
     """True where `ref` names nothing the commit `base` does not: no ref at
     all, or a ref `_same_commit` reads as `base`'s commit. The one reading
     of *the ref is the commit*, asked by `cleared_names` for the lines and by
-    `broad_gate.panel` for the row under `base`, so the two cannot disagree
+    `gate_report.panel` for the row under `base`, so the two cannot disagree
     about when a ref is worth printing."""
     if ref is None or ref == "":
         return True

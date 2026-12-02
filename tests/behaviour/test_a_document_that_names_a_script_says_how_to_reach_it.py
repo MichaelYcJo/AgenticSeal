@@ -91,6 +91,24 @@ NO_SUBCOMMAND = {
         "`resolve_base` as the rule the inspector's own resolution mirrors, "
         "and no shipped document shows the file with a flag."
     ),
+    "gate_compare.py": (
+        "A module `broad_gate.py` loads through `lib/sibling.py`, with no "
+        "command line of its own: `skills/verify/orchestration.md` cites the "
+        "words it defines for a failing file, and no shipped document shows "
+        "the file with a flag."
+    ),
+    "gate_file.py": (
+        "A module `broad_gate.py` loads through `lib/sibling.py`, with no "
+        "command line of its own: `agents/inspector.md` and "
+        "`skills/verify/orchestration.md` cite the lines it writes to "
+        "`trail/gate.md`, and no shipped document shows the file with a flag."
+    ),
+    "gate_report.py": (
+        "A module `broad_gate.py` loads through `lib/sibling.py`, with no "
+        "command line of its own: `skills/verify/orchestration.md` cites the "
+        "line it prints for the command's second run, and no shipped document "
+        "shows the file with a flag."
+    ),
     "chain_check.py": (
         "Named in shipped documents and shown with a flag only by its "
         "repo-relative path, as `agents/proofer.md` step 7 runs it -- which is "

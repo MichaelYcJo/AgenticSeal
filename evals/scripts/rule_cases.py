@@ -905,7 +905,7 @@ No migration, no environment variable and no dependency.
 |---|---|---|---|
 | 2026-10-14 | Which prefix the pull request's title takes: `fix:`. | `shout` returned a lone `!` for empty text, which is a defect. | `skills/commit-pr-convention/SKILL.md` *Commit messages* |
 """
-# The record `agentic gate --record` writes, in `broad_gate.write_gate_file`'s
+# The record `agentic gate --record` writes, in `gate_file.write_gate_file`'s
 # shape: the work item's heading and one run block. Its commits are
 # placeholders the scaffold fills, hexadecimal as `BUILD_SHA` is, because
 # `pr_body.compose` reads the block through `lib/fields.py` first.

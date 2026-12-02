@@ -11,7 +11,7 @@ and drew the stamp, and CI reported seven places and exit 1 on the same
 branch, the same check and the same commit.
 
 What stays here are the cases that read a shipped document: the workflow's
-spellings held against the gate's, the documents and the gate's docstring
+spellings held against the gate's, the documents and the base module's docstring
 that say which base the gate asks about, and this file's own reader of the
 workflow driven over the shapes a base is spelled in. The resolver, the line
 it prints, the panel row the ref is printed on and the consumers it hands
@@ -31,6 +31,7 @@ from workflows import load
 
 
 GATE = os.path.join(ROOT, "skills", "verify", "scripts", "broad_gate.py")
+BASE_MODULE = os.path.join(ROOT, "skills", "verify", "scripts", "gate_base.py")
 HYGIENE = os.path.join(ROOT, ".github", "workflows", "hygiene.yml")
 
 # --- the two readers, held against each other --------------------------------
@@ -185,7 +186,7 @@ POLICY = os.path.join(ROOT, "docs", "running", "the-broad-gate.md")
 # resolved, and what it is resolved TO. A mention of `origin/` in a table
 # three hundred lines from the sentence about the base is not the fact stated.
 #
-# `broad_gate.py` is NOT in this list and is checked below instead. Its
+# `gate_base.py` is NOT in this list and is checked below instead. Its
 # `REMOTE_BASE` and `UPSTREAM_BASE` constants sit in one block and carry both
 # words between them, so a whole-file block walk passes on the code whatever
 # the docstring says — a check that cannot fail, which is the counterfeit
@@ -225,14 +226,14 @@ def test_no_document_leaves_the_base_reading_as_the_ref_you_typed():
     )
 
 
-def test_the_gates_own_docstring_says_the_base_is_resolved():
+def test_the_base_modules_own_docstring_says_the_base_is_resolved():
     """The interface a reader meets before the code. Read as the module's
     docstring rather than as the file, because the file also holds the
     constants that name the same refs and would answer for it."""
-    doc = ast.get_docstring(ast.parse(read(GATE)))
-    assert doc, "broad_gate.py has no module docstring"
+    doc = ast.get_docstring(ast.parse(read(BASE_MODULE)))
+    assert doc, "gate_base.py has no module docstring"
     assert says_what_the_base_resolves_to(doc), (
-        "the gate's docstring describes the base without saying what it "
+        "the base module's docstring describes the base without saying what it "
         f"resolves to:\n{doc}"
     )
 

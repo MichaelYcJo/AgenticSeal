@@ -25,7 +25,6 @@ run the command run it over a repository with a `feature` branch, built once
 
 import argparse
 import ast
-import json
 import os
 import pathlib
 import re
@@ -41,12 +40,14 @@ from conftest import (
     git,
     git_out,
     load_module,
-    symlink_or_skip,
     write,
 )
 from conftest import commit_everything_as_e as commit
 from test_gate_base import history, short
+from test_gate_compare import ITEM, OVERVIEW, _repo_template  # noqa: F401
 from test_gate_key import OLD_KEY, ROW, SUITE_ROW, config_of
+from test_gate_record import FAILING_TEST, a_stop
+from test_gate_report import NOT_PASSED_AT_EXIT_0, ONCE_HEADING, a_round
 from test_settle import past_the_bound, unanswered
 
 TARGET = "skills/verify/scripts/broad_gate.py"
@@ -54,7 +55,6 @@ TARGET = "skills/verify/scripts/broad_gate.py"
 ROOT = pathlib.Path(conftest.ROOT)
 CHAIN = ROOT / "skills" / "code-review" / "scripts" / "chain_check.py"
 READER = ROOT / "lib" / "lines.py"
-ITEM = "agentory/threads/1799000001-a-gated-work-item"
 # The record's path as the gate prints it: `os.path.relpath`, so with the
 # platform's separator.
 RECORD_REL = os.path.join(*ITEM.split("/"), "trail", "gate.md")
@@ -71,62 +71,11 @@ def gate_module():
     return load_module(GATE, "agentic_broad_gate_for_cmd")
 
 
-PASSING_TEST = "def test_one():\n    assert True\n"
-FAILING_TEST = "def test_two():\n    assert False, 'planted'\n"
-OVERVIEW = (
-    "# overview\n\n## Not verified\n\n- nothing\n  why: the fixture verifies nothing\n"
-)
 # The live session's id. The conftest clears it before each case, and a
 # fixture scoped to the module, such as `a_recorded_run`, starts the gate
 # before that, so `clean_env` leaves it out of the gate's environment. No
 # `GITHUB_` variable is listed: the conftest removes them all at import.
 AMBIENT = ("CLAUDE_CODE_SESSION_ID",)
-
-
-def a_record(**fields):
-    """A `RunRecord` with FIELDS set and every other field empty."""
-    record = gate.RunRecord()
-    for name, value in fields.items():
-        setattr(record, name, value)
-    return record
-
-
-def jsonl(directory, name, *lines, mtime=None):
-    """One record file of NAME under DIRECTORY, a JSON object or raw text per
-    line; MTIME, where given, is its modification time in nanoseconds."""
-    path = pathlib.Path(directory) / name
-    path.parent.mkdir(parents=True, exist_ok=True)
-    text = "".join(
-        (line if isinstance(line, str) else json.dumps(line)) + "\n" for line in lines
-    )
-    path.write_text(text, encoding="utf-8")
-    if mtime is not None:
-        os.utime(path, ns=(mtime, mtime))
-    return path
-
-
-def session(key):
-    return {"kind": "session", "key": key}
-
-
-def a_test(path, outcome="passed", category="passed", when="call"):
-    return {
-        "kind": "test",
-        "nodeid": f"{path}::t",
-        "when": when,
-        "outcome": outcome,
-        "path": path,
-        "category": category,
-    }
-
-
-def end(exitstatus=0, stopped=(), unplaced=0):
-    return {
-        "kind": "end",
-        "exitstatus": exitstatus,
-        "stopped": None if stopped is None else list(stopped),
-        "unplaced": unplaced,
-    }
 
 
 def clean_env():
@@ -136,7 +85,61 @@ def clean_env():
 # --- the module as a whole ------------------------------------------------------
 
 
+# The gate's parts, each `skills/verify/scripts/gate_<part>.py`, which the root
+# loads and a copy of the plugin has to hold whole.
+PARTS = (
+    "pieces",
+    "copy",
+    "base",
+    "key",
+    "check",
+    "record",
+    "compare",
+    "file",
+    "report",
+)
+
+
 class Test_module:
+    @pytest.mark.parametrize("absent", PARTS)
+    def test_refuses_a_copy_that_lacks_one_part_in_the_loaders_sentence(
+        self, tmp_path, absent
+    ):
+        """A6. A copy of the plugin that holds the root and every part but
+        one exits 2 with the loader's one sentence naming the absent part by
+        its path, and nothing ran: no check was started and no output kept."""
+        scripts = tmp_path / "plugin" / "skills" / "verify" / "scripts"
+        scripts.mkdir(parents=True)
+        shutil.copy(ROOT / TARGET, scripts / "broad_gate.py")
+        for part in PARTS:
+            if part != absent:
+                shutil.copy(
+                    ROOT / TARGET.replace("broad_gate", f"gate_{part}"), scripts
+                )
+        (tmp_path / "plugin" / "lib").mkdir()
+        for name in ("sibling.py", "console.py"):
+            shutil.copy(ROOT / "lib" / name, tmp_path / "plugin" / "lib")
+        keep = tmp_path / "out"
+        out = subprocess.run(
+            [
+                sys.executable,
+                str(scripts / "broad_gate.py"),
+                "--base",
+                "x",
+                "--keep-output",
+                str(keep),
+            ],
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=120,
+            cwd=tmp_path,
+        )
+        assert out.returncode == 2, (out.returncode, out.stderr)
+        said = gate.sibling.MISSING.format(path=str(scripts / f"gate_{absent}.py"))
+        assert out.stderr == said + "\n", out.stderr
+        assert out.stdout == "" and not keep.exists()
+
     def test_a_script_copied_alone_exits_2_and_names_what_it_misses(self, tmp_path):
         """S4 of #1482. A copy of this script taken without its siblings
         exits 2, with the loader's one sentence naming the absent
@@ -177,811 +180,11 @@ class Test_module:
         ]
         assert len(reads) == 1, [node.lineno for node in reads]
 
-    def test_a_file_the_gate_wrote_is_read_by_the_check(self, tmp_path):
-        """#1198, *Scope* item 2: the run block the gate appends is the one
-        `chain_check.py#broad_gate` reads, through the same reader."""
-        path = gate.write_gate_file(str(tmp_path), "abc1234", "def5678")
-        text = pathlib.Path(path).read_text(encoding="utf-8")
-        found = chain.FIELDS.read(text, chain.FIELDS.GATE)
-        assert (found.refusals, found.notices) == ([], [])
-        (run,) = found.blocks
-        assert run.fields[chain.FIELDS.RUN].match["commit"] == "abc1234"
-
-
-# --- the base comparison ----------------------------------------------------------------
-
-
-class Test_record_key:
-    def test_accepts_the_kind_before_sixteen_hex_digits(self):
-        kind, digits = gate.record_key("head").split("-")
-        assert kind == "head" and len(digits) == 16 and int(digits, 16) >= 0
-
-    def test_refuses_to_give_two_runs_one_key(self):
-        assert len({gate.record_key("base") for _ in range(8)}) == 8
-
-
-class Test_recording_env:
-    def test_accepts_what_the_caller_set_and_adds_the_recorder(
-        self, tmp_path, monkeypatch
-    ):
-        monkeypatch.chdir(tmp_path)
-        monkeypatch.setenv("PYTHONPATH", "/theirs")
-        monkeypatch.setenv("PYTEST_ADDOPTS", "-q")
-        env = gate.recording_env("kept", "head-1")
-        assert env["PYTHONPATH"] == os.pathsep.join([gate.RECORDER_DIR, "/theirs"])
-        assert env["PYTEST_ADDOPTS"] == f"-q -p {gate.RECORDER}"
-        assert env[gate.RECORD_KEY_VARIABLE] == "head-1"
-        assert env[gate.RECORD_DIR_VARIABLE] == str(tmp_path / "kept" / "records")
-        assert os.path.isdir(env[gate.RECORD_DIR_VARIABLE])
-
-    def test_refuses_to_leave_an_empty_part_where_nothing_was_set(
-        self, tmp_path, monkeypatch
-    ):
-        monkeypatch.delenv("PYTHONPATH", raising=False)
-        monkeypatch.delenv("PYTEST_ADDOPTS", raising=False)
-        env = gate.recording_env(str(tmp_path), "k")
-        assert env["PYTHONPATH"] == gate.RECORDER_DIR
-        assert env["PYTEST_ADDOPTS"] == f"-p {gate.RECORDER}"
-
-
-class Test_record_path:
-    def test_accepts_a_path_under_the_worktree_as_relative(self, tmp_path):
-        assert gate.record_path(str(tmp_path / "t" / "a.py"), str(tmp_path)) == "t/a.py"
-
-    def test_accepts_a_worktree_spelled_through_a_link(self, tmp_path):
-        (tmp_path / "real").mkdir()
-        symlink_or_skip(tmp_path / "real", tmp_path / "link")
-        path = str(tmp_path / "real" / "t.py")
-        assert gate.record_path(path, str(tmp_path / "link")) == "t.py"
-
-    def test_refuses_to_name_a_path_outside_relatively(self, tmp_path):
-        outside = tmp_path / "other" / "t.py"
-        assert gate.record_path(str(outside), str(tmp_path / "w")) == os.path.realpath(
-            outside
-        )
-
-
-# The acts after pytest's run loop that turn a red session's row exit into 0
-# (#1301, G1 of its frame), each a `tests/conftest.py`. The fourth, a part of
-# the row after pytest, is the row's own composition, and `Test_gate` runs it
-# through the gate as `ROW_OR_INTERPRETER`.
-LATE_ACTS = {
-    "late-pytest-exit-0": (
-        "import pytest\n\n\n@pytest.hookimpl(trylast=True)\n"
-        "def pytest_sessionfinish(session):\n"
-        "    pytest.exit('late', returncode=0)\n"
-    ),
-    "early-exitstatus-0": (
-        "import pytest\n\n\n@pytest.hookimpl(tryfirst=True)\n"
-        "def pytest_sessionfinish(session):\n"
-        "    session.exitstatus = 0\n"
-    ),
-    "unconfigure-os-exit-0": (
-        "import os\n\n\ndef pytest_unconfigure(config):\n    os._exit(0)\n"
-    ),
-}
-
-
-def a_stop(stop):
-    """A test file whose first test runs STOP and whose second would fail."""
-    return (
-        "import os\n\nimport pytest\n\n\n"
-        f"def test_a():\n    {stop}\n\n\n"
-        "def test_b():\n    assert False, 'never reached'\n"
-    )
-
-
-def recorded(tmp_path, files, row=SUITE_ROW):
-    """ROW run in a directory holding FILES and no repository, through `run`
-    with the recorder loaded, as `gate` runs its row; the check and the
-    record `read_record` reads back."""
-    root = tmp_path / "root"
-    for rel, text in files.items():
-        write(root, rel, text)
-    keep = tmp_path / "keep"
-    keep.mkdir()
-    key = gate.record_key("head")
-    check = gate.gate_check.run(
-        gate.gate_check.SUITE,
-        row,
-        str(root),
-        str(keep),
-        shell=True,
-        env=gate.recording_env(str(keep), key),
-    )
-    return check, gate.read_record(gate.records_dir(str(keep)), key, str(root))
-
-
-class Test_read_record:
-    @pytest.mark.parametrize("act", list(LATE_ACTS), ids=list(LATE_ACTS))
-    def test_refuses_a_red_session_an_act_after_the_run_loop_turned_to_exit_0(
-        self, tmp_path, act
-    ):
-        """S1 and S2 of #1301, over a real pytest. A test fails, and a hook
-        after the recorder's raises `pytest.exit(returncode=0)`, a hook before
-        it sets the session's exit status, or a `pytest_unconfigure` ends the
-        process. The row exits 0, and the record still reads a session that
-        ran to its end at exit 1: it did not pass, it stopped nothing, and it
-        names the file that failed. `failure_lines` reads such a record as
-        `NOT_PASSED_AT_EXIT_0` with no `UNENDED_HERE`, and `Test_gate` runs
-        the gate over a red session the row's own composition ends at 0."""
-        check, record = recorded(
-            tmp_path,
-            {
-                "tests/test_one.py": PASSING_TEST,
-                "tests/test_two.py": FAILING_TEST,
-                "tests/conftest.py": LATE_ACTS[act],
-            },
-        )
-        assert check.code == 0, check.text
-        assert (record.sessions, record.unpassed, record.unended) == (1, 1, 0)
-        assert list(record.failing) == ["tests/test_two.py"]
-        assert record.counts == {"failed": 1, "passed": 1}
-
-    def test_refuses_a_session_a_test_ended_with_os_exit_0(self, tmp_path):
-        """S2 of #883, over a real pytest. `os._exit(0)` in a test leaves the
-        row at 0 with a later test never run, and writes no `end` line: the
-        session stopped part-way and did not pass, and no file failed, so
-        the gate has nothing to compare at the base."""
-        check, record = recorded(
-            tmp_path, {"tests/test_stop.py": a_stop("os._exit(0)")}
-        )
-        assert check.code == 0, check.text
-        assert (record.sessions, record.unpassed, record.unended) == (1, 1, 1)
-        assert record.failing == {}
-
-    def test_accepts_a_green_session_a_late_hook_exits_with_0(self, tmp_path):
-        """S3 of #1301, over a real pytest. A late `pytest_sessionfinish`
-        hook runs after the run loop and cannot skip a test, so over a green
-        session the record reads a session that passed and stopped
-        nothing, and the gate passes it as it passes `a_recorded_run`."""
-        check, record = recorded(
-            tmp_path,
-            {
-                "tests/test_one.py": PASSING_TEST,
-                "tests/conftest.py": LATE_ACTS["late-pytest-exit-0"],
-            },
-        )
-        assert check.code == 0, check.text
-        assert (record.sessions, record.unpassed, record.unended) == (1, 0, 0)
-        assert record.counts == {"passed": 1}
-
-    def test_accepts_its_keys_files_in_the_order_they_were_written(self, tmp_path):
-        # Written b, c, a, last modified c, a, b, and named a, b, c: the order
-        # read is the third, whatever the directory lists first.
-        for name, at in (("b", 3), ("c", 1), ("a", 2)):
-            jsonl(
-                tmp_path,
-                f"{name}.jsonl",
-                session("k"),
-                a_test(f"/w/{name}.py", "failed", "failed"),
-                end(1),
-                mtime=at * 1_000_000_000,
-            )
-        record = gate.read_record(str(tmp_path), "k", "/w")
-        assert record.sessions == 3
-        assert list(record.failing) == ["c.py", "a.py", "b.py"]
-        assert record.counts == {"failed": 3}
-        assert record.unended == 0
-
-    def test_accepts_one_collection_per_session_however_often_written(self, tmp_path):
-        collect = {
-            "kind": "collect",
-            "nodeid": "t/c.py",
-            "outcome": "failed",
-            "path": "/w/t/c.py",
-        }
-        skipped = dict(collect, nodeid="t/s.py", outcome="skipped", path="/w/t/s.py")
-        jsonl(tmp_path, "a.jsonl", session("k"), collect, collect, skipped, end(2))
-        record = gate.read_record(str(tmp_path), "k", "/w")
-        assert record.counts == {"error": 1, "skipped": 1}
-        assert list(record.failing) == ["t/c.py"]
-        assert record.collected == {"t/c.py", "t/s.py"}
-
-    def test_refuses_another_runs_file_and_counts_none_of_it(self, tmp_path):
-        jsonl(tmp_path, "a.jsonl", session("other"), a_test("/w/a.py", "failed"), "x")
-        jsonl(tmp_path, "b.txt", session("k"))
-        record = gate.read_record(str(tmp_path), "k", "/w")
-        assert (record.sessions, record.unread, record.failing) == (0, 0, {})
-        assert gate.read_record(str(tmp_path / "missing"), "k", "/w").sessions == 0
-
-    def test_refuses_to_trust_a_line_that_is_no_object(self, tmp_path):
-        jsonl(tmp_path, "a.jsonl", session("k"), "not json", "[1]", "", end(0))
-        assert gate.read_record(str(tmp_path), "k", "/w").unread == 2
-
-    @pytest.mark.parametrize(
-        "ending",
-        [[], [end(0, stopped=["exit"])], [end(2)], [end(0, stopped=None)]],
-        ids=["no-end", "stopped", "interrupted", "stopped-unknown"],
-    )
-    def test_refuses_to_call_a_session_that_stopped_part_way_ended(
-        self, tmp_path, ending
-    ):
-        jsonl(tmp_path, "a.jsonl", session("k"), a_test("/w/a.py"), *ending)
-        record = gate.read_record(str(tmp_path), "k", "/w")
-        # A session that stopped part-way did not pass either (#1301).
-        assert (record.unended, record.unpassed) == (1, 1)
-
-    def test_refuses_to_call_a_session_that_ended_with_exit_1_passed(self, tmp_path):
-        """S5 of #1301. An `end` line with `stopped` `[]` passed at exit 0 or
-        5 alone: exit 1 adds one to `unpassed` and nothing to `unended`, and a
-        stopped session adds one to each."""
-        for name, ending in (
-            ("a", end(0)),
-            ("b", end(5)),
-            ("c", end(1)),
-            ("d", end(0, stopped=["exit"])),
-        ):
-            jsonl(tmp_path, f"{name}.jsonl", session("k"), a_test("/w/a.py"), ending)
-        record = gate.read_record(str(tmp_path), "k", "/w")
-        assert (record.sessions, record.unpassed, record.unended) == (4, 2, 1)
-
-    def test_refuses_to_count_unplaced_reports_of_a_session_that_passed_as_red(
-        self, tmp_path
-    ):
-        jsonl(tmp_path, "a.jsonl", session("k"), end(0, unplaced=2))
-        jsonl(tmp_path, "b.jsonl", session("k"), end(1, unplaced=3))
-        jsonl(tmp_path, "c.jsonl", session("k"), end(1, unplaced="3"))
-        record = gate.read_record(str(tmp_path), "k", "/w")
-        assert (record.unplaced, record.unplaced_red) == (5, 3)
-
-
-class Test_failing_files:
-    def test_accepts_each_file_once_in_first_seen_order(self):
-        text = (
-            "FAILED tests/b c.py::t - x\nFAILED tests/a.py::t\n"
-            "FAILED tests/b c.py::u - y\n  FAILED not/at/the/start.py::t\n"
-        )
-        assert gate.failing_files(text) == ["tests/b c.py", "tests/a.py"]
-
-    def test_refuses_a_line_that_is_not_a_failure(self):
-        assert gate.failing_files("PASSED tests/a.py::t\nERROR tests/b.py\n") == []
-
-
-class Test_base_word:
-    def test_accepts_a_file_the_base_fails_or_passes(self):
-        record = a_record(
-            sessions=1, failing={"a.py": None}, collected={"a.py", "b.py"}
-        )
-        assert gate.base_word(record, 1, "a.py") == gate.ON_BASE
-        assert gate.base_word(record, 1, "b.py") == gate.NEW
-        assert gate.base_word(a_record(sessions=1), 0, "c.py") == gate.NEW
-
-    def test_refuses_new_where_the_base_did_not_measure_the_file(self):
-        assert gate.base_word(a_record(), 0, "a.py") == gate.NO_RECORD
-        assert gate.base_word(a_record(sessions=1), 4, "a.py") == (
-            gate.NOT_REACHED.format(code=4)
-        )
-
-    @pytest.mark.parametrize(
-        ("fields", "word"),
-        [
-            ({"unplaced_red": 2, "unended": 1, "unread": 1}, "UNPLACED_AT_BASE"),
-            ({"unended": 3, "unread": 1}, "UNENDED_AT_BASE"),
-            ({"unread": 4}, "UNREAD_AT_BASE"),
-        ],
-    )
-    def test_refuses_new_from_a_record_that_left_something_out(self, fields, word):
-        record = a_record(sessions=1, collected={"a.py"}, **fields)
-        count = next(iter(fields.values()))
-        assert gate.base_word(record, 1, "a.py") == getattr(gate, word).format(
-            count=count
-        )
-
-
-class Test_words_of_two_runs:
-    def test_accepts_a_file_one_run_fails_and_the_other_holds_passing(self):
-        """S1 and S4 of #1716: a file the first run fails and the second
-        holds passing with nothing left out reads `failing in one run of
-        two`, and so does a file the second run alone fails that the first
-        holds passing, or never collected in a run that exited 0."""
-        first = a_record(sessions=1, failing={"f.py": None}, collected={"f.py", "g.py"})
-        second = a_record(
-            sessions=1, failing={"g.py": None}, collected={"f.py", "g.py"}
-        )
-        assert gate.words_of_two_runs(first, 1, second, 1) == {
-            "f.py": gate.ONE_OF_TWO,
-            "g.py": gate.ONE_OF_TWO,
-        }
-        late = a_record(sessions=1, failing={"h.py": None}, collected={"h.py"})
-        assert gate.words_of_two_runs(a_record(sessions=1), 0, late, 1) == {
-            "h.py": gate.ONE_OF_TWO
-        }
-
-    @pytest.mark.parametrize(
-        ("fields", "code"),
-        [
-            ({"sessions": 0}, 1),
-            ({"collected": set()}, 2),
-            ({"unended": 1}, 1),
-            ({"unplaced_red": 1}, 1),
-            ({"unread": 1}, 0),
-            ({"failing": {"f.py": None}}, 1),
-        ],
-        ids=[
-            "no-record",
-            "not-collected-at-a-non-zero-exit",
-            "stopped-part-way",
-            "left-reports-out",
-            "unread-line",
-            "failed-in-both",
-        ],
-    )
-    def test_refuses_the_word_where_the_other_run_cannot_show_the_file_passing(
-        self, fields, code
-    ):
-        """S2 and S5 of #1716: a file both runs fail, or that the other
-        run's record cannot show passing, is sent to the base, which the
-        words give as None; the same test holds a file the second run alone
-        fails against the first run's record."""
-        values = {"sessions": 1, "collected": {"f.py"}}
-        values.update(fields)
-        other = a_record(**values)
-        failing = a_record(sessions=1, failing={"f.py": None}, collected={"f.py"})
-        assert gate.words_of_two_runs(failing, 1, other, code) == {"f.py": None}
-        if "failing" not in fields:
-            assert gate.words_of_two_runs(other, code, failing, 1) == {"f.py": None}
-
-
-# --- what the report reads --------------------------------------------------------
-
-
-class Test_suite_counts:
-    def test_accepts_the_counts_in_pytests_order_and_words(self):
-        record = a_record(
-            sessions=1, counts={"weird": 1, "error": 2, "passed": 3, "failed": 1}
-        )
-        assert gate.suite_counts(record) == "1 failed, 3 passed, 2 errors, 1 weird"
-
-    @pytest.mark.parametrize(
-        "fields",
-        [{}, {"unread": 1}, {"unplaced": 1}, {"counts": {}}],
-        ids=["no-session", "unread", "unplaced", "nothing-counted"],
-    )
-    def test_refuses_a_count_nobody_can_vouch_for(self, fields):
-        values = {"sessions": 1, "counts": {"passed": 1}}
-        values.update(fields)
-        if not fields:
-            values["sessions"] = 0
-        assert gate.suite_counts(a_record(**values)) is None
-
-
-def a_round(*verdicts):
-    """A round record in `templates/records/sdd-round.md`'s shape, one finding per
-    `verdict:` value, each closed by a close block reading it, none where it
-    is `open`."""
-    fence = "`" * 3
-    found = "".join(
-        f"### {n}. x\n\n{fence}iadd\nseverity: should\nlocation: `a:{n}`\n"
-        f"evidence: read `a:{n}`\n{fence}\n\nwhy\n\n"
-        + (
-            ""
-            if verdict == "open"
-            else f"{fence}iadd\nverdict: {verdict}\nanswer:\n{fence}\n\n"
-        )
-        for n, verdict in enumerate(verdicts, 1)
-    )
-    return (
-        "# r — review round 1\n\n"
-        f"{fence}iadd\ntarget: abc1234 against base\n{fence}\n\n## Findings\n\n{found}"
-        "## Probes\n\n| Command | Result |\n|---|---|\n"
-    )
-
 
 # A run block naming the run `write_gate_file(..., "aaa1111", "bbb2222")`
 # writes, held as the last block of a gate record.
-SAME_RUN = "`" * 3 + "iadd\nrun: aaa1111 against bbb2222\n" + "`" * 3 + "\n"
 
 
-class Test_write_gate_file:
-    def test_accepts_a_second_run_appended_below_the_first(self, tmp_path):
-        """#1198, *Scope* item 2: each green run appends one run block below
-        the blocks already there, so the last is the newest, and a file the
-        record had no block in keeps its text above the first one."""
-        record = tmp_path / "trail" / "gate.md"
-        record.parent.mkdir()
-        old = "| Field | Value |\n|---|---|\n| Broad gate | aaa1111 against base1 |\n"
-        record.write_text(old, encoding="utf-8")
-        gate.write_gate_file(str(tmp_path), "aaa1111", "bbb2222")
-        path = gate.write_gate_file(str(tmp_path), "ccc3333", "bbb2222")
-        text = pathlib.Path(path).read_text(encoding="utf-8")
-        assert path == os.path.join(str(tmp_path), "trail", "gate.md")
-        assert text.startswith(old), text
-        found = chain.FIELDS.read(text, chain.FIELDS.GATE)
-        assert [b.fields[chain.FIELDS.RUN].value for b in found.blocks] == [
-            "aaa1111 against bbb2222",
-            "ccc3333 against bbb2222",
-        ]
-
-    def test_accepts_a_first_run_under_the_work_items_heading(self, tmp_path):
-        item = tmp_path / "1799000000-an-item"
-        item.mkdir()
-        path = gate.write_gate_file(str(item), "aaa1111", "bbb2222")
-        assert pathlib.Path(path).read_text(encoding="utf-8") == (
-            "# 1799000000-an-item \u2014 broad gate\n\n"
-            "```iadd\nrun: aaa1111 against bbb2222\n```\n"
-        )
-
-    def test_refuses_to_record_one_run_twice(self, tmp_path):
-        """A re-run over an unchanged checkout appends nothing where the last
-        block names the same run; the same commit against another base is
-        another run."""
-        gate.write_gate_file(str(tmp_path), "aaa1111", "bbb2222")
-        path = gate.write_gate_file(str(tmp_path), "aaa1111", "bbb2222")
-        once = pathlib.Path(path).read_text(encoding="utf-8")
-        assert once.count("run: ") == 1, once
-        gate.write_gate_file(str(tmp_path), "aaa1111", "ccc3333")
-        text = pathlib.Path(path).read_text(encoding="utf-8")
-        assert text.count("run: aaa1111") == 2, text
-        # The last block is the one asked: a re-run of the newest run appends
-        # nothing, and a run an earlier block names is appended again.
-        gate.write_gate_file(str(tmp_path), "aaa1111", "ccc3333")
-        gate.write_gate_file(str(tmp_path), "aaa1111", "bbb2222")
-        text = pathlib.Path(path).read_text(encoding="utf-8")
-        assert text.count("run: aaa1111 against ccc3333") == 1, text
-        assert text.count("run: aaa1111 against bbb2222") == 2, text
-
-    @pytest.mark.parametrize(
-        "held",
-        [
-            "# x\n\na note\n\n" + "`" * 3 + "\n",
-            "<!-- a note -->\n\n# x\n",
-            "# x\n\n" + SAME_RUN + "\n<!-- a note -->\n",
-            "# x\n\n" + SAME_RUN + "\na note\n\n" + "`" * 3 + "\n",
-        ],
-        ids=[
-            "a fence nobody closed",
-            "a comment line",
-            "a comment line below the same run",
-            "a fence nobody closed below the same run",
-        ],
-    )
-    def test_refuses_a_file_whose_new_run_the_reader_would_not_read(
-        self, tmp_path, held
-    ):
-        """Round 1 of #1198, finding 2, and round 2, finding 1: the file as
-        it will stand is read back, the held file itself where its last block
-        already names the run. Below a fence nobody closed the new block's
-        closer closes that fence and no run block reads; a comment line is
-        refused at the pull request. Each is refused here, where a person can
-        fix the file, and the file is left as it was."""
-        record = tmp_path / "trail" / "gate.md"
-        record.parent.mkdir()
-        record.write_text(held, encoding="utf-8")
-        with pytest.raises(gate.gate_pieces.Refused, match="was not written"):
-            gate.write_gate_file(str(tmp_path), "aaa1111", "bbb2222")
-        assert record.read_text(encoding="utf-8") == held
-
-    def test_accepts_a_grew_line_after_the_run_line(self, tmp_path):
-        """A5 and H4 of #1727: a run given the files it read grown past the
-        guide writes them as one `grew:` line after its `run:` line, in the
-        block it appends, and the reader reads the line back. Seen red
-        against `write_gate_file` before #1727, which took no such line."""
-        grew = "past 3: `src/a.py` 4, `src/b c.py` 5"
-        path = gate.write_gate_file(str(tmp_path), "aaa1111", "bbb2222", grew)
-        text = pathlib.Path(path).read_text(encoding="utf-8")
-        assert text.endswith(
-            f"```iadd\nrun: aaa1111 against bbb2222\ngrew: {grew}\n```\n"
-        ), text
-        (found,) = chain.FIELDS.read(text, chain.FIELDS.GATE).blocks
-        assert found.fields[chain.FIELDS.GREW].value == grew
-
-    def test_refuses_a_second_grew_line_for_one_run(self, tmp_path):
-        """A15 of #1727: a second run of the tree and base the last block
-        names appends nothing, so the record holds one `grew:` line for the
-        run. Seen red with the reading of the last block's run taken out of
-        `write_gate_file`, which appended a second block."""
-        grew = "past 3: `src/a.py` 4"
-        gate.write_gate_file(str(tmp_path), "aaa1111", "bbb2222", grew)
-        path = gate.write_gate_file(str(tmp_path), "aaa1111", "bbb2222", grew)
-        text = pathlib.Path(path).read_text(encoding="utf-8")
-        assert text.count("grew: ") == 1, text
-
-    def test_accepts_a_line_per_file_of_one_run_of_two_below_the_run_block(
-        self, tmp_path
-    ):
-        """H2 and S10 of #1716: a run that passed on its second run here
-        appends, directly below its run block, one line per file its first
-        run failed, outside every block. The reader reads one run block per
-        run and refuses no line, also where a later run is appended below
-        those lines, and a re-run of the same run appends nothing."""
-        once = ["tests/b.py", "tests/a`b.py"]
-        gate.write_gate_file(str(tmp_path), "aaa1111", "bbb2222", once=once)
-        path = gate.write_gate_file(str(tmp_path), "aaa1111", "bbb2222", once=once)
-        text = pathlib.Path(path).read_text(encoding="utf-8")
-        assert text.endswith(
-            "```iadd\nrun: aaa1111 against bbb2222\n```\n"
-            "`tests/b.py` failing in one run of two\n"
-            '"tests/a`b.py" failing in one run of two\n'
-        ), text
-        gate.write_gate_file(str(tmp_path), "ccc3333", "bbb2222")
-        text = pathlib.Path(path).read_text(encoding="utf-8")
-        found = chain.FIELDS.read(text, chain.FIELDS.GATE)
-        assert (found.refusals, found.notices) == ([], [])
-        assert [b.fields[chain.FIELDS.RUN].value for b in found.blocks] == [
-            "aaa1111 against bbb2222",
-            "ccc3333 against bbb2222",
-        ]
-        assert text.count("failing in one run of two") == 2, text
-
-    def test_refuses_a_run_the_reader_would_refuse(self, tmp_path):
-        with pytest.raises(
-            gate.gate_pieces.Refused, match="does not read whole as `run: <value>`"
-        ):
-            gate.write_gate_file(str(tmp_path), "HEAD", "main")
-        assert not (tmp_path / "trail" / "gate.md").exists()
-
-    def test_refuses_a_file_that_cannot_be_written_or_read(self, tmp_path):
-        with pytest.raises(gate.gate_pieces.Refused, match="could not be written"):
-            gate.write_gate_file(str(tmp_path / "no-such-item"), "aaa1111", "bbb2222")
-        (tmp_path / "trail").mkdir()
-        (tmp_path / "trail" / "gate.md").write_bytes(b"\xff\xfe")
-        with pytest.raises(gate.gate_pieces.Refused, match="could not be read"):
-            gate.write_gate_file(str(tmp_path), "aaa1111", "bbb2222")
-
-
-class Test_write_failed_lines:
-    def test_accepts_a_line_per_file_at_the_files_end_and_no_run_block(self, tmp_path):
-        """H2, D10 and S14 of #1716: a run that failed appends no run block
-        and, at the end of the file, one line per file it read `failing in
-        one run of two`, naming the failed run. A file that was not opens
-        with the work item's heading. A run that passes later appends its
-        block below the lines, and the reader reads that block alone and
-        refuses no line; a failed run after it appends below the block."""
-        item = tmp_path / "1799000000-an-item"
-        item.mkdir()
-        files = ["tests/b.py", "tests/a`b.py"]
-        path = gate.write_failed_lines(str(item), "aaa1111", "bbb2222", files)
-        assert pathlib.Path(path).read_text(encoding="utf-8") == (
-            "# 1799000000-an-item — broad gate\n\n"
-            "`tests/b.py` failing in one run of two, in a failed run at "
-            "aaa1111 against bbb2222\n"
-            '"tests/a`b.py" failing in one run of two, in a failed run at '
-            "aaa1111 against bbb2222\n"
-        )
-        gate.write_gate_file(str(item), "aaa1111", "bbb2222")
-        gate.write_failed_lines(str(item), "ccc3333", "bbb2222", ["tests/c.py"])
-        text = pathlib.Path(path).read_text(encoding="utf-8")
-        assert text.endswith(
-            "```iadd\nrun: aaa1111 against bbb2222\n```\n\n"
-            "`tests/c.py` failing in one run of two, in a failed run at "
-            "ccc3333 against bbb2222\n"
-        ), text
-        found = chain.FIELDS.read(text, chain.FIELDS.GATE)
-        assert (found.refusals, found.notices) == ([], [])
-        assert [b.fields[chain.FIELDS.RUN].value for b in found.blocks] == [
-            "aaa1111 against bbb2222"
-        ]
-
-    def test_refuses_to_write_where_no_file_reads_one_run_of_two(self, tmp_path):
-        """A failed run that read no file `failing in one run of two`
-        writes nothing, and makes no file."""
-        assert gate.write_failed_lines(str(tmp_path), "aaa1111", "bbb2222", []) is None
-        assert not (tmp_path / "trail").exists()
-
-    @pytest.mark.parametrize(
-        "held",
-        ["<!-- a note -->\n\n# x\n", "# x\n\n" + "`" * 3 + "iadd\n"],
-        ids=["a comment line", "a block nobody closed"],
-    )
-    def test_refuses_a_file_the_reader_would_refuse(self, tmp_path, held):
-        """The file as it will stand is read back: a line the reader refuses
-        is refused at the pull request, and a block nobody closed hides the
-        lines below it from the reader. Each is refused here, where a person
-        can fix the file, and the file is left as it was."""
-        record = tmp_path / "trail" / "gate.md"
-        record.parent.mkdir()
-        record.write_text(held, encoding="utf-8")
-        with pytest.raises(gate.gate_pieces.Refused, match="was not written"):
-            gate.write_failed_lines(str(tmp_path), "aaa1111", "bbb2222", ["t.py"])
-        assert record.read_text(encoding="utf-8") == held
-
-
-def a_reading(*grew, guide=3):
-    """A reading of `lib/file_length.py` naming GREW, `(path, count, count
-    at the base)` each, grown past GUIDE."""
-    return argparse.Namespace(grew=list(grew), guide=guide)
-
-
-class Test_grew_value:
-    def test_accepts_each_grown_file_in_the_readings_order(self):
-        """H4 of #1727: `past <guide>: ` then each file as a backticked path
-        and its count, joined by `, `, in the order the reading gives."""
-        found = a_reading(("src/b.py", 5, 2), ("src/a b.py", 4, 0))
-        assert gate.grew_value(found) == "past 3: `src/b.py` 5, `src/a b.py` 4"
-
-    def test_refuses_a_path_holding_a_backtick_or_a_line_break(self):
-        """H4 of #1727: a path that holds a backtick or a line break is left
-        out of the line, and a reading whose every grown path is left out,
-        like one that names none, gives no line. Seen red with the test of
-        the path taken out, where the value held the path and the reader
-        refused it."""
-        found = a_reading(("src/a`b.py", 5, 0), ("src/ok.py", 4, 0), ("src/a\nb", 6, 0))
-        assert gate.grew_value(found) == "past 3: `src/ok.py` 4"
-        assert gate.grew_value(a_reading(("src/a\rb", 6, 0))) is None
-        assert gate.grew_value(a_reading()) is None
-
-
-class Test_grew_lines:
-    def test_accepts_one_line_per_grown_file_with_its_count_and_the_guide(self):
-        """A5 of #1727: one report line per grown file, in the reading's
-        order, naming the file in backticks, its count and the guide, and
-        none for a reading that names no file."""
-        found = a_reading(("src/b.py", 4, 0), ("src/a b.py", 5, 1))
-        assert gate.grew_lines(found) == [
-            gate.GREW_LINE.format(guide=3, path="`src/b.py`", count=4),
-            gate.GREW_LINE.format(guide=3, path="`src/a b.py`", count=5),
-        ]
-        assert gate.grew_lines(a_reading()) == []
-
-    def test_refuses_a_path_the_grew_line_cannot_hold_naming_it_left_out(self):
-        """H4 of #1727: a file whose path holds a backtick or a line break
-        keeps its report line, with the path written as JSON writes a
-        string so the line stays one line, and the line says the recorded
-        run leaves it out. Seen red with the JSON spelling taken out, and
-        with `LEFT_OUT` taken out, each where the line named the path as
-        any other."""
-        found = a_reading(("src/a`b.py", 5, 1), ("src/a\nb", 6, 0))
-        assert gate.grew_lines(found) == [
-            gate.GREW_LINE.format(guide=3, path='"src/a`b.py"', count=5)
-            + gate.LEFT_OUT,
-            gate.GREW_LINE.format(guide=3, path='"src/a\\nb"', count=6) + gate.LEFT_OUT,
-        ]
-
-
-# The table the old generator's records carried, which the check's reader
-# refuses.
-OLD_RECORD = (
-    "# r — review round 1\n\n## Verdicts\n\n"
-    "| # | Finding | Location | Verdict | Grounds |\n|---|---|---|---|---|\n"
-    "| 1 | x | `a:1` | deferred #9 | g |\n"
-)
-
-
-class Test_rounds_rows:
-    def test_accepts_the_count_and_every_records_deferred_homes(self, tmp_path):
-        """`deferred` is counted through the check's reader, so a record it
-        refuses adds nothing beneath `rounds`, and the records it reads add
-        every home they name."""
-        item = tmp_path / "1799000002-x"
-        write(item, "trail/rounds/round-1.md", a_round("deferred #7", "fixed abc1234"))
-        write(item, "trail/rounds/round-2.md", a_round("deferred #8"))
-        write(item, "trail/rounds/round-3.md", a_round("deferred #9", "deferred"))
-        write(item, "trail/rounds/round-4.md", a_round("**deferred** #9"))
-        write(item, "trail/rounds/round-5.md", OLD_RECORD)
-        write(
-            item,
-            "trail/rounds/round-6.md",
-            a_round("deferred #9").replace("verdict:", "V:"),
-        )
-        rows = gate.rounds_rows(str(item))
-        assert rows == [("rounds", "6"), ("", "2 deferred → #7, #8")], rows
-
-    def test_refuses_a_deferral_row_where_nothing_was_deferred(self, tmp_path):
-        item = tmp_path / "1799000003-y"
-        assert gate.rounds_rows(str(item)) == [("rounds", "0")]
-        write(item, "trail/rounds/round-1.md", a_round("fixed abc1234"))
-        assert gate.rounds_rows(str(item)) == [("rounds", "1")]
-
-
-def checks(suite=0, chain_code=0):
-    return {
-        gate.gate_check.SUITE: gate.gate_check.Check(
-            gate.gate_check.SUITE, suite, "", "/k/suite.txt"
-        ),
-        gate.gate_check.CHAIN_NAME: gate.gate_check.Check(
-            gate.gate_check.CHAIN_NAME, chain_code, "", "/k/chain.txt"
-        ),
-    }
-
-
-class Test_panel:
-    def test_accepts_a_run_with_counts_a_branch_and_a_ref(self, tmp_path):
-        base = gate.gate_base.Base("base", "aaa1111", "origin/base", "bbb2222")
-        run = a_record(sessions=1, counts={"passed": 3, "skipped": 1})
-        rows = gate.panel("ccc3333", base, checks(), None, branch="feature", run=run)
-        assert rows == [
-            ("tree", "ccc3333"),
-            ("", "feature"),
-            ("base", "bbb2222  origin/base"),
-            None,
-            ("suite", "✓ 3 passed · 1 skipped"),
-            ("chain", "✓ exit 0"),
-        ]
-
-    def test_accepts_the_item_and_the_gate_row(self, tmp_path):
-        base = gate.gate_base.Base("main", "aaa1111", "main", "aaa1111")
-        item = tmp_path / "1799000005-z"
-        item.mkdir()
-        rows = gate.panel("c", base, checks(), str(item), "tree 1.0")
-        assert ("item", "1799000005") in rows
-        assert ("gate", "tree 1.0") in rows
-        assert rows[-1] == ("rounds", "0")
-
-    def test_refuses_to_print_a_ref_that_is_the_commit_or_counts_it_has_not(self):
-        base = gate.gate_base.Base("aaa1111", "aaa1111", "aaa1111", "aaa1111")
-        rows = gate.panel("c", base, checks(suite=0), None, run=None)
-        assert ("base", "aaa1111") in rows
-        assert ("suite", "exit 0") in rows
-        assert not any(row and row[0] in ("", "item", "gate") for row in rows)
-
-    def test_refuses_a_value_wider_than_the_frame_and_continues_a_list(self):
-        width = stamp.PANEL_VALUE_WIDTH
-        long_ref = "origin/" + "r" * 60
-        base = gate.gate_base.Base("x", "aaa1111", long_ref, "bbb2222")
-        counts = {name: 1000 for name in ("failed", "passed", "skipped", "xfailed")}
-        rows = gate.panel(
-            "t" * 50,
-            base,
-            checks(),
-            None,
-            branch="b" * 60,
-            run=a_record(sessions=1, counts=counts),
-        )
-        assert all(row is None or len(row[1]) <= width for row in rows), rows
-        assert ("", "b" * (width - 3) + "...") in rows
-        ((_, based),) = [row for row in rows if row and row[0] == "base"]
-        assert based.startswith("bbb2222  ...") and based.endswith("rrr")
-        suite = [row for row in rows if row and row[0] in ("suite", "")][1:]
-        assert suite[0][1].startswith("✓ 1000 failed")
-        assert suite[1][0] == "" and suite[1][1].endswith("1000 xfailed")
-        assert long_ref.startswith("origin/") and len(based) == width
-
-    def test_the_panel_prints_the_ref_on_the_base_row(self):
-        """The ref beside the base commit is the half of the stamp a reader uses
-        to tell a fresh base from a stale one. Since #832's S5a it is the `base`
-        row itself, beside the commit, and the panel has no `from` row."""
-        mod = gate_module()
-        base = mod.gate_base.Base("base", "aaaaaaa", "origin/base", "bbbbbbb")
-        checks = {
-            name: mod.gate_check.Check(name, 0, "1 passed in 0.1s", "out.txt")
-            for name in (mod.gate_check.SUITE, mod.gate_check.CHAIN_NAME)
-        }
-        rows = mod.panel("ccccccc", base, checks, None)
-        labels = [row[0] for row in rows if row]
-        assert "from" not in labels, f"the panel still has a `from` row: {labels}"
-        assert ("base", "bbbbbbb  origin/base") in rows, rows
-
-
-# Pinned verbatim, because a person reads it on the failure form and decides
-# from it whether to open the kept file (contract rule 14). It names every
-# cause of a missing record, never one as the only one (#825, #869).
-NO_RECORD_HERE = (
-    "no pytest the command ran here left a record of the gate's recorder (the "
-    "command started no pytest, because a part before its runner failed or it has none; "
-    "none it started loaded the recorder; or the one that did could not write "
-    "its record and warned 'agentic_pytest_record: no record written' in "
-    "suite.txt), so this exit code is not a count of failing tests"
-)
-
-# Pinned verbatim for the same reason (contract rule 14): it is the one line
-# that says why a suite whose command exited 0 failed (#883, #1301).
-NOT_PASSED_AT_EXIT_0 = (
-    "the command exited 0, and the gate fails the suite all the same because a "
-    "pytest session it ran did not pass by its own record: either it stopped "
-    "part-way, and a stop such as pytest.exit() or os._exit() chooses the exit "
-    "code itself, or it ended with exit 1, and a later hook or a part of the "
-    "command after pytest chose the command's exit; so an exit of 0 says "
-    "neither that "
-    "the session ran every test it collected nor that nothing it ran failed"
-)
-
-# Pinned verbatim for the same reason (contract rule 14): the heading over a
-# failing suite's files, the line naming the second run's output, and the
-# heading over the files a run that passed on its second run names, each of
-# which a person reads to tell which run a word came from (#1716).
-COMPARED_AT_BASE = (
-    "failing test files, run a second time here, then compared at the base "
-    "unless they read `failing in one run of two`:"
-)
-AGAIN_LINE = (
-    "the command's second run here: exit 1, 1 failed, 1 passed; full output: "
-    "/k/suite-again.txt"
-)
-ONCE_HEADING = (
-    "failing test files of the command's first run here, which its second run "
-    "here passed:"
-)
 # The failure form's last line where a run that failed wrote its files of one
 # run of two into `trail/gate.md`, which the orchestrator commits on (#1716,
 # D10), at `RECORD_REL`.
@@ -990,158 +193,6 @@ LINES_UNCOMMITTED = (
     f"{RECORD_REL} and not committed; commit it before you spawn anything or "
     "run the gate again"
 )
-
-
-def a_counted_record(sessions=1, **counts):
-    """A `RunRecord` of SESSIONS sessions whose counts are COUNTS."""
-    record = gate.RunRecord()
-    record.sessions, record.counts = sessions, dict(counts)
-    return record
-
-
-class Test_failure_lines:
-    @pytest.mark.parametrize(
-        "name, text, record, said",
-        [
-            # #448's case: the shell never reached the suite. The wording is
-            # the machine's own language, which is why the line does not read it.
-            (
-                "suite",
-                "'bin' is not recognized as an internal or external command,\n",
-                None,
-                True,
-            ),
-            ("suite", "", a_counted_record(sessions=0), True),
-            # A printed summary is no record (#869): the form says no record.
-            ("suite", "F\n1 failed in 0.01s\n", None, True),
-            # A record's counts are what the form shows instead.
-            ("suite", "", a_counted_record(failed=1), False),
-            ("suite", "", a_counted_record(error=1), False),
-            # Any other check's output was never a pytest run.
-            ("ledger", "BROKEN a#b@c\n", None, False),
-        ],
-    )
-    def test_a_failing_suite_with_no_record_says_it_is_not_a_count(
-        self, name, text, record, said
-    ):
-        """A5. The line is keyed on what is missing, a record of the row's own
-        pytest, and not on an exit code: `cmd.exe` exits 1 for a command it
-        cannot find, which is pytest's own 1; nor on a summary the row printed,
-        which anything the row runs can print (#869)."""
-        gate = gate_module()
-        lines = gate.failure_lines(
-            gate.gate_check.Check(name, 1, text, "/x/out.txt"), None, record
-        )
-        assert (NO_RECORD_HERE in lines) is said, lines
-        assert lines[0] == "exit 1", lines
-        assert lines[-1] == "full output: /x/out.txt", lines
-        if name == "suite" and not said:
-            assert gate.suite_counts(record) in lines, lines
-        assert not hasattr(gate, "NO_SUMMARY")
-
-    def test_accepts_a_failing_suite_compared_at_the_base_with_its_counts(self):
-        check = gate.gate_check.Check(
-            gate.gate_check.SUITE, 1, "first\nsecond\n", "/k/suite.txt"
-        )
-        record = a_record(sessions=1, counts={"failed": 1}, unended=2, unpassed=2)
-        lines = gate.failure_lines(check, {"t/a.py": gate.NEW}, record)
-        assert lines[:4] == ["exit 1", "first", "second", gate.COMPARED_AT_BASE]
-        assert lines[4] == "  t/a.py  new"
-        assert lines[5] == gate.UNENDED_HERE.format(count=2)
-        assert lines[-2:] == ["1 failed", "full output: /k/suite.txt"]
-        assert NOT_PASSED_AT_EXIT_0 not in lines
-
-    def test_accepts_a_suite_that_exited_0_and_says_why_it_failed(self):
-        """S4 of #883 and #1301: the line comes for an exit of 0 alone, after
-        the check's first lines and ahead of the count of stopped sessions,
-        and a red session that stopped nothing gets it with no such count."""
-        check = gate.gate_check.Check(
-            gate.gate_check.SUITE, 0, "first\n", "/k/suite.txt"
-        )
-        record = a_record(sessions=1, counts={"passed": 1}, unended=1, unpassed=1)
-        lines = gate.failure_lines(check, None, record)
-        assert lines == [
-            "exit 0",
-            "first",
-            NOT_PASSED_AT_EXIT_0,
-            gate.UNENDED_HERE.format(count=1),
-            "1 passed",
-            "full output: /k/suite.txt",
-        ]
-        red = a_record(sessions=1, counts={"failed": 1}, unpassed=1)
-        assert gate.failure_lines(check, None, red) == [
-            "exit 0",
-            "first",
-            NOT_PASSED_AT_EXIT_0,
-            "1 failed",
-            "full output: /k/suite.txt",
-        ]
-        finished = a_record(sessions=1, counts={"passed": 1})
-        assert NOT_PASSED_AT_EXIT_0 not in gate.failure_lines(check, None, finished)
-
-    def test_accepts_the_exit_0_line_above_the_files_and_at_no_other_exit(self):
-        """#883 round 1: a test failed before the stop, so the suite at exit 0
-        lists a file, and the line still comes directly under the check's
-        first lines. An interrupt, an internal error or a usage error with a
-        stopped session exits 2, 3 or 4, and the line is never said there."""
-        record = a_record(
-            sessions=1, counts={"failed": 1, "passed": 1}, unended=1, unpassed=1
-        )
-        check = gate.gate_check.Check(
-            gate.gate_check.SUITE, 0, "first\n", "/k/suite.txt"
-        )
-        lines = gate.failure_lines(check, {"t/a.py": gate.NEW}, record)
-        assert lines[:5] == [
-            "exit 0",
-            "first",
-            NOT_PASSED_AT_EXIT_0,
-            gate.COMPARED_AT_BASE,
-            "  t/a.py  new",
-        ]
-        for code in (2, 3, 4):
-            check = gate.gate_check.Check(
-                gate.gate_check.SUITE, code, "first\n", "/k/suite.txt"
-            )
-            assert NOT_PASSED_AT_EXIT_0 not in gate.failure_lines(check, None, record)
-
-    def test_accepts_the_word_of_one_run_of_two_and_names_the_second_runs_output(
-        self,
-    ):
-        """H1 of #1716: a file the two runs here read `failing in one run of
-        two` stands in the row shape of every other word, and the form names
-        where the second run's output is kept, with that run's exit and
-        counts."""
-        check = gate.gate_check.Check(gate.gate_check.SUITE, 1, "", "/k/suite.txt")
-        again = gate.gate_check.Check(gate.AGAIN_RUN, 1, "", "/k/suite-again.txt")
-        lines = gate.failure_lines(
-            check,
-            {"t/f.py": gate.ONE_OF_TWO, "t/n.py": gate.NEW},
-            a_counted_record(failed=2),
-            (again, a_counted_record(failed=1, passed=1)),
-        )
-        assert lines[1:4] == [
-            COMPARED_AT_BASE,
-            "  t/f.py  failing in one run of two",
-            "  t/n.py  new",
-        ]
-        assert lines[-2:] == ["full output: /k/suite.txt", AGAIN_LINE]
-
-    def test_refuses_to_call_files_compared_where_no_record_was_left(self):
-        check = gate.gate_check.Check(gate.gate_check.SUITE, 1, "", "/k/suite.txt")
-        lines = gate.failure_lines(check, {"t/a.py": gate.NO_RECORD_AT_HEAD}, None)
-        assert gate.NAMED_BY_FAILED_LINES in lines
-        assert gate.COMPARED_AT_BASE not in lines
-        assert lines[-2] == gate.NO_RECORD_HERE
-        lost = gate.failure_lines(check, {"t/a.py": gate.NOT_CHECKED_OUT}, a_record())
-        assert gate.BASE_NOT_CHECKED_OUT in lost
-
-    def test_refuses_counts_for_a_record_that_passed_lines_over(self):
-        check = gate.gate_check.Check(gate.gate_check.SUITE, 1, "", "/k/suite.txt")
-        record = a_record(sessions=1, counts={"failed": 1}, unread=1, unplaced=2)
-        lines = gate.failure_lines(check, None, record)
-        assert gate.UNPLACED.format(count=2) in lines
-        assert gate.UNREAD_HERE.format(count=1) in lines
-        assert "1 failed" not in lines
 
 
 class Test_failed_form:
@@ -1170,35 +221,6 @@ class Test_report_lines:
 
 
 # --- the run, over a fixture repository ---------------------------------------------
-
-
-@pytest.fixture(scope="module")
-def _repo_template(tmp_path_factory):
-    """A repository on `feature`, one commit ahead of `base`, which holds a
-    one-test suite, the config key and an overview. Two branches start from
-    `base` beside it and are never checked out: `red-base` adds a failing
-    `tests/test_two.py`, and `red-elsewhere` a failing `tests/test_red.py`,
-    the bases a comparison asks about. Built once, and copied for each case
-    by `tests/conftest.py#repo`."""
-    d = tmp_path_factory.mktemp("gate-template") / "repo"
-    history(
-        d,
-        (
-            "base",
-            None,
-            {
-                "tests/test_one.py": PASSING_TEST,
-                "agentory/config.json": config_of(),
-                "agentory/README.md": conftest.ROOT_MARKER + "\n",
-                f"{ITEM}/gaps.md": OVERVIEW,
-            },
-        ),
-        ("red-base", "base", {"tests/test_two.py": FAILING_TEST}),
-        ("red-elsewhere", "base", {"tests/test_red.py": FAILING_TEST}),
-        ("feature", "base", {"README.md": "# a fixture\n"}),
-        head="feature",
-    )
-    return d
 
 
 def failing_here(repo):
@@ -1273,74 +295,15 @@ def namespace(repo, keep, base="base", record=None, preflight=False):
     )
 
 
-class Test_compare_at_base:
-    """`compare_at_base` reads the base's commit and never `HEAD`'s, so a
-    case gives it the base it asks about: `base`, which lacks
-    `tests/test_two.py`, or `red-base` or `red-elsewhere` of
-    `_repo_template`."""
-
-    def test_accepts_a_file_the_base_never_had_as_new(self, repo, tmp_path):
-        words = gate.compare_at_base(
-            str(repo), "base", SUITE_ROW, ["tests/test_two.py"], str(tmp_path)
-        )
-        assert words == {"tests/test_two.py": gate.NEW}
-        assert (tmp_path / "suite-at-base.txt").is_file()
-        assert len(git_out(repo, "worktree", "list").splitlines()) == 1
-
-    def test_accepts_a_file_the_base_fails_too(self, repo, tmp_path):
-        words = gate.compare_at_base(
-            str(repo), "red-base", SUITE_ROW, ["tests/test_two.py"], str(tmp_path)
-        )
-        assert words == {"tests/test_two.py": gate.ON_BASE}
-
-    def test_refuses_new_for_a_file_a_red_base_never_collected(self, repo, tmp_path):
-        """The base's run exited non-zero and never collected the file, so it
-        may have stopped before reaching it, and the word carries the exit."""
-        words = gate.compare_at_base(
-            str(repo), "red-elsewhere", SUITE_ROW, ["tests/test_two.py"], str(tmp_path)
-        )
-        assert words == {"tests/test_two.py": gate.NOT_REACHED.format(code=1)}
-
-    def test_refuses_to_compare_at_a_base_that_cannot_be_checked_out(
-        self, repo, tmp_path
-    ):
-        words = gate.compare_at_base(
-            str(repo), "0" * 40, SUITE_ROW, ["a.py", "b.py"], str(tmp_path)
-        )
-        assert words == {"a.py": gate.NOT_CHECKED_OUT, "b.py": gate.NOT_CHECKED_OUT}
-
-    def test_refuses_to_let_a_removal_git_did_not_answer_replace_the_words(
-        self, repo, tmp_path, monkeypatch, capsys
-    ):
-        """#1573: the scratch worktree is removed in a `finally`, and a
-        removal past `lib/gitcmd.py#TIMEOUT` names the worktree it left on
-        stderr while the words the run gave stand. Seen red against
-        `broad_gate.py` before #1573, where `subprocess.TimeoutExpired`
-        replaced them."""
-        asked = unanswered(monkeypatch, "worktree", "remove")
-        words = gate.compare_at_base(
-            str(repo), "base", SUITE_ROW, ["tests/test_two.py"], str(tmp_path)
-        )
-        assert words == {"tests/test_two.py": gate.NEW}
-        (held,) = asked
-        scratch = held[-1]
-        assert capsys.readouterr().err == (
-            f"agentic gate: the scratch worktree {scratch} was not removed: "
-            f"{past_the_bound(held)}\n"
-        )
-        shutil.rmtree(scratch, ignore_errors=True)
-        git(repo, "worktree", "prune")
-
-
 class Test_uncommitted_line:
     def test_accepts_a_written_file_git_sees_uncommitted(self, repo):
-        path = gate.write_gate_file(str(repo / ITEM), "ccc3333", "bbb2222")
+        path = gate.gate_file.write_gate_file(str(repo / ITEM), "ccc3333", "bbb2222")
         assert gate.uncommitted_line(str(repo), path) == gate.CELL_UNCOMMITTED.format(
             path=RECORD_REL
         )
 
     def test_refuses_a_committed_file_and_no_file(self, repo):
-        path = gate.write_gate_file(str(repo / ITEM), "ccc3333", "bbb2222")
+        path = gate.gate_file.write_gate_file(str(repo / ITEM), "ccc3333", "bbb2222")
         commit(repo, "the record")
         assert gate.uncommitted_line(str(repo), path) is None
         assert gate.uncommitted_line(str(repo), None) is None
@@ -1353,7 +316,7 @@ ROW_OR_INTERPRETER = f"{SUITE_ROW} || {sys.executable} -c pass"
 
 
 @pytest.fixture(scope="module")
-def a_recorded_run(tmp_path_factory, _repo_template):
+def a_recorded_run(tmp_path_factory, _repo_template):  # noqa: F811
     """One green run through `--record`, started as a person starts it, read
     by the cases that only read what it printed and kept. Under a directory
     whose name holds a space, so the paths it prints are read with one."""
@@ -1420,7 +383,7 @@ class Test_gate:
         assert "  tests/test_two.py  new\n" in out
         assert "1 failed, 1 passed" in out
         assert not (repo / ITEM / "trail" / "gate.md").exists()
-        again = keep / f"{gate.AGAIN_RUN}.txt"
+        again = keep / f"{gate.gate_record.AGAIN_RUN}.txt"
         assert again.is_file()
         assert f"; full output: {again}\n" in out
 
@@ -1438,9 +401,12 @@ class Test_gate:
         assert gate.gate(namespace(repo, keep, record=str(repo / ITEM))) == 0
         out = capsys.readouterr().out
         assert out.startswith("BROAD GATE PASSED   feature @ "), out
-        assert f"\n\n{ONCE_HEADING}\n  tests/test_once.py  {gate.ONE_OF_TWO}\n" in out
+        assert (
+            f"\n\n{ONCE_HEADING}\n  tests/test_once.py  {gate.gate_compare.ONE_OF_TWO}\n"
+            in out
+        )
         assert "suite   + 2 passed\n" in out
-        assert (keep / f"{gate.AGAIN_RUN}.txt").is_file()
+        assert (keep / f"{gate.gate_record.AGAIN_RUN}.txt").is_file()
         assert not (keep / "suite-at-base.txt").exists()
         tree, base = short(repo, "HEAD"), short(repo, "base")
         record = (repo / ITEM / "trail" / "gate.md").read_text(encoding="utf-8")
@@ -1466,8 +432,8 @@ class Test_gate:
         assert gate.gate(namespace(repo, keep, record=str(repo / ITEM))) == 1
         out = capsys.readouterr().out
         assert out.startswith("BROAD GATE FAILED   "), out
-        assert f"  tests/test_first.py  {gate.ONE_OF_TWO}\n" in out
-        assert f"  tests/test_second.py  {gate.ONE_OF_TWO}\n" in out
+        assert f"  tests/test_first.py  {gate.gate_compare.ONE_OF_TWO}\n" in out
+        assert f"  tests/test_second.py  {gate.gate_compare.ONE_OF_TWO}\n" in out
         assert not (keep / "suite-at-base.txt").exists()
         tree, base = short(repo, "HEAD"), short(repo, "base")
         record = (repo / ITEM / "trail" / "gate.md").read_text(encoding="utf-8")
@@ -1527,7 +493,7 @@ class Test_gate:
         keep = tmp_path / "out"
         assert gate.gate(namespace(repo, keep, record=str(repo / ITEM))) == 1
         out = capsys.readouterr().out
-        assert f"  tests/test_f.py  {gate.ONE_OF_TWO}\n" in out
+        assert f"  tests/test_f.py  {gate.gate_compare.ONE_OF_TWO}\n" in out
         assert "  tests/test_n.py  new\n" in out
         assert (keep / "suite-at-base.txt").is_file()
         tree, base = short(repo, "HEAD"), short(repo, "base")
@@ -1557,8 +523,8 @@ class Test_gate:
         keep = tmp_path / "out"
         assert gate.gate(namespace(repo, keep, record=str(repo / ITEM))) == 1
         out = capsys.readouterr().out
-        assert f"  tests/test_once.py  {gate.NO_RECORD}\n" in out, out
-        assert gate.ONE_OF_TWO + "\n" not in out
+        assert f"  tests/test_once.py  {gate.gate_compare.NO_RECORD}\n" in out, out
+        assert gate.gate_compare.ONE_OF_TWO + "\n" not in out
         assert not (repo / ITEM / "trail" / "gate.md").exists()
 
     def test_names_the_files_of_one_run_of_two_where_another_arm_fails(
@@ -1585,7 +551,10 @@ class Test_gate:
         out = capsys.readouterr().out
         assert re.search(r"^  chain +exit 1$", out, re.M), out
         assert not re.search(r"^  suite ", out, re.M), out
-        assert f"{gate.ONCE_HEADING}\n  tests/test_once.py  {gate.ONE_OF_TWO}\n" in out
+        assert (
+            f"{gate.gate_report.ONCE_HEADING}\n  tests/test_once.py  {gate.gate_compare.ONE_OF_TWO}\n"
+            in out
+        )
         text = (repo / ITEM / "trail" / "gate.md").read_text(encoding="utf-8")
         assert text.endswith(
             "\n\n`tests/test_once.py` failing in one run of two, in a failed run "
@@ -1613,7 +582,7 @@ class Test_gate:
         assert out.startswith("BROAD GATE FAILED   feature @ ")
         assert re.search(r"^  suite +exit 0$", out, re.M), out
         assert f"  {NOT_PASSED_AT_EXIT_0}\n" in out
-        assert f"  {gate.UNENDED_HERE.format(count=1)}\n" in out
+        assert f"  {gate.gate_report.UNENDED_HERE.format(count=1)}\n" in out
         assert not (repo / ITEM / "trail" / "gate.md").exists()
         assert not (keep / "suite-at-base.txt").exists()
 
@@ -1640,7 +609,7 @@ class Test_gate:
         assert f"  {NOT_PASSED_AT_EXIT_0}\n" in out
         assert "  tests/test_two.py  failing on base too\n" in out
         assert "1 failed, 1 passed" in out
-        assert gate.UNENDED_HERE.format(count=1) not in out
+        assert gate.gate_report.UNENDED_HERE.format(count=1) not in out
         assert not (repo / ITEM / "trail" / "gate.md").exists()
         assert (keep / "suite-at-base.txt").is_file()
 
@@ -1812,7 +781,7 @@ class Test_gate:
         assert gate.gate(ran) == code
         out = capsys.readouterr().out
         assert out.startswith(head), out
-        said = gate.GREW_LINE.format(guide=2, path="`src/long.py`", count=4)
+        said = gate.gate_report.GREW_LINE.format(guide=2, path="`src/long.py`", count=4)
         assert said in out.splitlines(), out
         written = repo / ITEM / "trail" / "gate.md"
         if head.startswith("BROAD GATE PASSED"):
@@ -2111,7 +1080,7 @@ class Test_main:
         scripts = tmp_path / "plugin" / "skills" / "verify" / "scripts"
         scripts.mkdir(parents=True)
         shutil.copy(ROOT / TARGET, scripts / "broad_gate.py")
-        for part in ("pieces", "copy", "base", "key", "check"):
+        for part in PARTS:
             shutil.copy(ROOT / TARGET.replace("broad_gate", f"gate_{part}"), scripts)
         (tmp_path / "plugin" / "lib").mkdir()
         for name in ("sibling.py", "console.py"):

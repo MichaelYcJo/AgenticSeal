@@ -1242,9 +1242,11 @@ class Test_module:
             (real(root / "tests" / "test_zbroken.py"), "failed"),
         }, lines
         gate = the_gate()
-        record = gate.read_record(str(records), KEY, str(root))
+        record = gate.gate_record.read_record(str(records), KEY, str(root))
         assert record.counts["skipped"] == 2, record.counts
-        assert gate.suite_counts(record) == printed_counts(result.stdout), result.stdout
+        assert gate.gate_report.suite_counts(record) == printed_counts(result.stdout), (
+            result.stdout
+        )
 
     @pytest.mark.parametrize("code", [0, 1, 5, None], ids=["0", "1", "5", "none"])
     def test_a_pytest_exit_in_a_test_is_written_as_a_stop_whatever_code_it_chose(
