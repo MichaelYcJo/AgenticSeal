@@ -111,13 +111,19 @@ class Test_judge:
 
     @pytest.mark.parametrize(
         "title",
-        ["release: 0.9.0 ", " release: 0.9.0", "release:  0.9.0", "release: 0.9.0\n"],
+        [
+            "release: 0.9.0 ",
+            "release:  0.9.0",
+            "release: 0.9.0\n",
+            "release: 0.9.0-rc1",
+        ],
     )
     def test_reads_one_spelling_of_the_title_and_nothing_around_it(self, title):
         """S4 and H3: nothing before or after, one space after the colon.
         The trailing line break is the one a `$` anchor would let through."""
         out = lines_for([title])
-        assert "milestone agrees:" not in [opening(x) for x in out], out
+        kinds = [opening(x) for x in out]
+        assert kinds == ["milestone not read:"], out
 
     def test_a_major_is_the_owners_word_and_is_not_read_against_the_subjects(self):
         """S6. The major moves above the base's, with minor and patch 0."""
