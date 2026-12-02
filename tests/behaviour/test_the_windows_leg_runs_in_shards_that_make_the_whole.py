@@ -174,12 +174,7 @@ def test_the_upload_step_runs_always_and_only_where_store_is_set():
     (pytest_at,) = [
         i for i, step in enumerate(steps) if "pytest tests/" in step.get("run", "")
     ]
-    # #1605's measuring aid uploads its own record from a second step.
-    found = [
-        (i, s)
-        for i, s in uploads(steps)
-        if not s.get("with", {}).get("name", "").startswith("phase-clock-")
-    ]
+    found = uploads(steps)
     assert len(found) == 1, found
     at, step = found[0]
     assert at > pytest_at, "the part is uploaded before pytest wrote it"

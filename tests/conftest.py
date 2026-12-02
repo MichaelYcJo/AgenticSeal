@@ -20,11 +20,6 @@ import tempfile
 
 import pytest
 
-# The measuring aid of #1605, `tests/phase_clock.py`, loads where the
-# environment names the file it writes to, and nowhere else.
-if os.environ.get("PHASE_CLOCK_OUT"):
-    pytest_plugins = ["phase_clock"]
-
 # pytest's default `prepend` import mode puts a test file's own directory on
 # `sys.path` as it imports that file. A test file that imports a helper from
 # a test file in another directory under `tests/` would then find it only
