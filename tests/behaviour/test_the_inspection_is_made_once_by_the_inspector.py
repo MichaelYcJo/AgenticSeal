@@ -295,10 +295,11 @@ def test_the_measurement_its_cost_and_its_limits_are_told_where_the_row_is_writt
         assert spelling not in row, f"rule 3's row still carries: {spelling}"
     # #1301: the two rows of *Everything else stays legal* that a red pytest
     # under a composition reaches cite the section.
+    # Each of the two rows names the section, and not one of them for both.
+    for opening in ("| `;`, `\\|\\|`, quotes", "| a pipe |"):
+        composed = next(line for line in text.splitlines() if line.startswith(opening))
+        assert "(*What the gate reads when a test fails* below)" in composed, opening
     for spelling in (
-        # The citation of the section, which a person reading the allowed list
-        # resolves to the account below it.
-        "(*What the gate reads when a test fails* below)",
         # The pipe a person may compose the command with, as the row spells
         # it in the table.
         "`bin/test -q \\| tee out.txt`",
