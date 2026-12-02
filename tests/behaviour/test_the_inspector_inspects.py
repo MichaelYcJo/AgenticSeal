@@ -266,7 +266,7 @@ class TestDefinition:
         )
         # The citation of the gate's resolver, which the inspector's order
         # mirrors.
-        assert "`broad_gate.py#resolve_base`" in intro, intro
+        assert "`gate_base.py#resolve_base`" in intro, intro
         # The three refs, in order, and the `git` command the inspector runs to
         # resolve `<base>`; the commands are the fact.
         assert (

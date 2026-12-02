@@ -380,8 +380,8 @@ here rather than paid for by a refusal:
 | Stays legal | What it costs |
 |---|---|
 | `$(…)` **inside** a longer line | nothing. `pytest -n $(nproc)` still runs as the command it reads as |
-| `;`, `\|\|`, quotes, redirection, variables, globs | the command answers with whatever the composition the repository wrote answers with. That is the repository's own claim about itself, which is what this key already is. A pytest session the command runs that did not pass by its own record still fails the suite, whatever the composition exits, unless the command's second run passes (rule 3 of *The criterion for choosing a value* below) |
-| a pipe | the same, and one thing more. A piped command exits with the pipe's LAST status, so `bin/test -q \| tee out.txt` exits 0 whenever `tee` does. That exit is the repository's own claim about itself, and the gate still fails the suite where a pytest session under the pipe did not pass by its own record and the command's second run does not pass (rule 3 of *The criterion for choosing a value* below). A JSON string carries a pipe as written, so the value holds it with nothing escaped |
+| `;`, `\|\|`, quotes, redirection, variables, globs | the command answers with whatever the composition the repository wrote answers with. That is the repository's own claim about itself, which is what this key already is. A pytest session the command runs that did not pass by its own record still fails the suite, whatever the composition exits, unless the command's second run passes (*What the gate reads when a test fails* below) |
+| a pipe | the same, and one thing more. A piped command exits with the pipe's LAST status, so `bin/test -q \| tee out.txt` exits 0 whenever `tee` does. That exit is the repository's own claim about itself, and the gate still fails the suite where a pytest session under the pipe did not pass by its own record and the command's second run does not pass (*What the gate reads when a test fails* below). A JSON string carries a pipe as written, so the value holds it with nothing escaped |
 | an `&` anywhere but at the end | the command before it is backgrounded and its status discarded, exactly as a `;` discards one. Unlike a `;`, it may still be running when the gate reports, writing into the tree the report is about. That is `/bin/sh`; `cmd.exe` sequences the two commands instead, so nothing is left running and the status read is the second command's. Telling an operator `&` from a `2>&1` or a quoted `&` needs the shell parser this list exists to avoid, so it stays the repository's own composition. The **trailing** form is refused, because nothing composes after it and the whole line goes to the background |
 
 ### The criterion for choosing a value
@@ -393,7 +393,132 @@ mentions the key links here.
 |---|---|---|
 | 1 | A check that is red repository-wide for reasons unrelated to any branch does not belong in the command | It would block every future work item for something none of them caused, and a gate that always fails is read as noise and then ignored |
 | 2 | A command that **fixes** the tree (`--fix`, `--write`, a formatter in write mode) is not a gate command | A gate asks what is wrong. One that changes the answer while reading it can only come back green, which is the counterfeit `skills/verify/SKILL.md` names |
-| 3 | Every pytest the command runs keeps the environment the gate hands it | On a failing test the gate reads each failing file against a second run of the command at `HEAD` and, where that run does not settle it, against the base, from records, never from what pytest printed. It runs the command with a pytest recorder of its own loaded: the recorder's directory first on `PYTHONPATH`, `-p agentic_pytest_record` appended to `PYTEST_ADDOPTS`, and a key made fresh for the run. The first pytest session in each process that finds the key takes it out of that process's environment and writes down every test it ran with its outcome, and every file it could not collect, each by the path pytest collected it from, under `records/` in the kept output. A pytest a test starts, and an xdist worker, inherit no key and write nothing, so nothing a test prints or runs changes a word. The failing files are the ones that record holds failing, listed from the repository root with `/`. **Then the command runs a second time at `HEAD`, unchanged**, in the repository root, with the recorder under a key of its own, kept as `suite-again.txt`. A file either run failed that the other run's record holds passing, as the table below reads `new` and with nothing left out, reads `failing in one run of two` and goes no further: a test whose result turns on timing or load can fail in one run and pass in the next. The second run is the whole command and never one file, because a file that passes alone can still fail under the order, the shared state or the load the whole command brings. The suite passes where the second run passes by its exit and its record and holds passing every file the first run failed; otherwise it fails, whatever word each file reads. Under `--record`, a run that fails appends no run block to `trail/gate.md`, and appends at the end of the file one line for each file it read `failing in one run of two`, naming the failed run's tree and base, for the inspector to read against the diff. A command that keeps state in the working tree from one run to the next, as a pytest cache read by `--lf` or `--ff` does, has its second run read that state as any later run of it would, which is the command's own composition and the repository's claim. **Then, for the files both runs failed or that the other run cannot show passing, and only for them, the command runs once more, unchanged, at the base** (nothing appended, no part cut, every part run as written) in a scratch worktree the gate removes afterwards, kept as `suite-at-base.txt`, and each file reads one row of a table: where no pytest at the base left a record (the command ended before it started one, none loaded the recorder, or the one that did could not write its record and warned in `suite-at-base.txt`), `new?`; where the base's record holds a failing test or a failed collection of the file, `failing on base too`; where it holds the file and nothing of it failed, `new`; where it does not hold the file and the command exited 0, `new`, because the command ran to its end and never collected the file; and where it does not hold the file and the command exited otherwise, `new?` naming the exit, because the run may have ended before reaching it; so a file the branch added reads `new?` wherever the base's command already fails. Either `new` reads `new?` naming the count instead where a session of the base that ended non-zero left any test or collection out of every list, because one of them may be the file's failure: a test whose xdist worker died in its setup, before any report of it reached the controller, is one. A session that exited 0 failed nothing, so what it left out cannot be. One over-strictness is named rather than closed: a red session whose left-out reports all passed, such as a passing item a conftest parents to the session, still turns `new` into `new?`. Either `new` reads `new?` naming the count, too, where a session of the base stopped part-way, so the file's tests there may not have finished: it wrote no `end` line to its record, because its process died, as plain pytest does on a test that calls `os._exit` or segfaults, or its recorder stopped writing, a disk that filled among the causes; or its `end` line says pytest stopped it (an interrupt, `pytest.exit()` whatever code it chose, `-x` or `--maxfail`, a plugin's stop) or shows an exit other than 0, 1 and 5. Where a red session also left reports out, that count is the one named. Where no pytest the command ran at `HEAD` left a record, for any of those causes, the files come from its `FAILED` lines, each file reads `new?` with the reason, and neither the second run nor the base is run; where one runner loaded it and another did not, the other's failures stay in `suite.txt` and out of the list. **The cost is up to two more runs of the whole command, and only when the suite fails**, whatever the number of failing files: the second run at `HEAD`, and the run at the base where a file goes there. A failure the second run does not repeat costs the one run. Every part of the command runs in each of them as written, so a part after the runner that the first run never reached, because `&&` stopped at its failing suite, runs in the second run wherever its suite passes, as any run of the command does, and at the base wherever the base's suite passes, its writes inside the scratch worktree removed with it and its writes outside it kept. So the runner may come first or last, and the order is the repository's trade: either way the command runs whole each time. **A command earns the measured word** by letting every pytest it runs load the recorder: it adds to the `PYTHONPATH` and `PYTEST_ADDOPTS` the gate hands it rather than replacing them, and runs pytest in that environment rather than in one it builds. A runner started by `tox`, `nox`, `env -i`, a container or a wrapper that rebuilds the environment without either variable writes no record, and so does a command that sets `PYTEST_ADDOPTS` to a value of its own; its files read `new?`. A command that keeps `PYTEST_ADDOPTS` and loses `PYTHONPATH` fares worse (one that replaces `PYTHONPATH`, an interpreter run with `-I` or `-E`, a wrapper that passes `PYTEST_ADDOPTS` or `PYTEST_*` on and not `PYTHONPATH`): pytest cannot import the module the `-p` names and exits 1 before any test runs, so the command fails at the gate. The person writing the command puts its directory in front of the variable instead (`PYTHONPATH=src:$PYTHONPATH` under `/bin/sh`), and passes `PYTHONPATH` on wherever `PYTEST_ADDOPTS` goes. The record names each file by the path pytest itself holds for the test or the collector, read in the process that holds it (an xdist worker too) and carried on the report, never by a name pytest made from that path, so a file outside the rootdir, a `--pyargs` module wherever Python imports it from and a collector a conftest builds are each named by their own path. It leaves three kinds of report out of every list, counts them on the record's `end` line, and the gate says how many under the failing files: a test with no file of its own, which a conftest or a plugin parents to the session or to a directory; a failed collection of the whole session, which is where pytest 7 lays a conftest's import error anywhere below the root; and a report that reached the recorder without its path, one a plugin built or rebuilt itself, unless the same xdist worker's last report was of the same test and not its teardown, as a test whose worker crashed in its body has; a report's node id alone never places it, because two tests can share one. The gate also says there how many sessions at `HEAD` stopped part-way, because the test such a session stopped in may be in no list. Where one did, the suite fails even where the command exited 0, as it does when a test calls `pytest.exit()` with a return code of 0 or `os._exit(0)`, because a stop that chooses the exit code says neither that the session ran every test it collected nor that nothing it ran failed. So does a session whose `end` line shows exit 1 with nothing stopping it, whatever the command exited: that exit is the one pytest's run loop gave, which pytest hands every `pytest_sessionfinish` hook alike, so an act after the loop that turns the command's exit into 0 does not change it. Such an act is a hook that sets the session's exit status, a later `pytest_sessionfinish` hook that raises `pytest.exit()`, a `pytest_unconfigure` hook that ends the process, or a part of the command after pytest, such as `; true` or a pipe. In either case, unless the second run at `HEAD` passes as above, the failure form says so, and no run block is appended to `trail/gate.md`. One stop is out of the record's reach. A stop raised before the recorder writes a session's first line, such as a `pytest.exit()` in a conftest's `pytest_configure`, leaves no record of that session, so the gate reads the run as though that session never started: it judges the run on the command's exit and on the records the command's other sessions left, where there are any. The path travels as a report attribute of the recorder's own, so a plugin that writes reports whole, pytest-reportlog's `--report-log` among them, writes it into the command's own log while the gate measures the command. One limit is named rather than closed: a test written to append to the record file the recorder is writing, or to write a record of its own with the gate's key, can put a line into a keyed record |
+| 3 | Every pytest the command runs keeps the environment the gate hands it | The gate reads a failing test from a recorder it loads into the command's environment and never from what pytest printed, so a command that rebuilds that environment cannot be measured. *What the gate reads when a test fails* below gives each run, each word the gate prints and what the measurement costs. |
+
+### What the gate reads when a test fails
+
+This section is the account of rule 3 of *The criterion for choosing a value* above, and
+the rule's row cites it.
+
+On a failing test the gate reads each failing file against a second run of the command
+at `HEAD` and, where that run does not settle it, against the base, from records, never
+from what pytest printed. It runs the command with a pytest recorder of its own loaded:
+the recorder's directory first on `PYTHONPATH`, `-p agentic_pytest_record` appended to
+`PYTEST_ADDOPTS`, and a key made fresh for the run. The first pytest session in each
+process that finds the key takes it out of that process's environment and writes down
+every test it ran with its outcome, and every file it could not collect, each by the
+path pytest collected it from, under `records/` in the kept output. A pytest a test
+starts, and an xdist worker, inherit no key and write nothing, so nothing a test prints
+or runs changes a word. The failing files are the ones that record holds failing, listed
+from the repository root with `/`.
+
+**Then the command runs a second time at `HEAD`, unchanged**, in the repository root,
+with the recorder under a key of its own, kept as `suite-again.txt`. A file either run
+failed that the other run's record holds passing, as the table below reads `new` and
+with nothing left out, reads `failing in one run of two` and goes no further: a test
+whose result turns on timing or load can fail in one run and pass in the next. The
+second run is the whole command and never one file, because a file that passes alone can
+still fail under the order, the shared state or the load the whole command brings. The
+suite passes where the second run passes by its exit and its record and holds passing
+every file the first run failed; otherwise it fails, whatever word each file reads.
+Under `--record`, a run that fails appends no run block to `trail/gate.md`, and appends
+at the end of the file one line for each file it read `failing in one run of two`,
+naming the failed run's tree and base, for the inspector to read against the diff. A
+command that keeps state in the working tree from one run to the next, as a pytest cache
+read by `--lf` or `--ff` does, has its second run read that state as any later run of it
+would, which is the command's own composition and the repository's claim.
+
+**Then, for the files both runs failed or that the other run cannot show passing, and
+only for them, the command runs once more, unchanged, at the base** (nothing appended,
+no part cut, every part run as written) in a scratch worktree the gate removes
+afterwards, kept as `suite-at-base.txt`, and each file reads one row of a table: where
+no pytest at the base left a record (the command ended before it started one, none
+loaded the recorder, or the one that did could not write its record and warned in
+`suite-at-base.txt`), `new?`; where the base's record holds a failing test or a failed
+collection of the file, `failing on base too`; where it holds the file and nothing of it
+failed, `new`; where it does not hold the file and the command exited 0, `new`, because
+the command ran to its end and never collected the file; and where it does not hold the
+file and the command exited otherwise, `new?` naming the exit, because the run may have
+ended before reaching it; so a file the branch added reads `new?` wherever the base's
+command already fails. Either `new` reads `new?` naming the count instead where a
+session of the base that ended non-zero left any test or collection out of every list,
+because one of them may be the file's failure: a test whose xdist worker died in its
+setup, before any report of it reached the controller, is one. A session that exited 0
+failed nothing, so what it left out cannot be. One over-strictness is named rather than
+closed: a red session whose left-out reports all passed, such as a passing item a
+conftest parents to the session, still turns `new` into `new?`. Either `new` reads
+`new?` naming the count, too, where a session of the base stopped part-way, so the
+file's tests there may not have finished: it wrote no `end` line to its record, because
+its process died, as plain pytest does on a test that calls `os._exit` or segfaults, or
+its recorder stopped writing, a disk that filled among the causes; or its `end` line
+says pytest stopped it (an interrupt, `pytest.exit()` whatever code it chose, `-x` or
+`--maxfail`, a plugin's stop) or shows an exit other than 0, 1 and 5. Where a red
+session also left reports out, that count is the one named. Where no pytest the command
+ran at `HEAD` left a record, for any of those causes, the files come from its `FAILED`
+lines, each file reads `new?` with the reason, and neither the second run nor the base
+is run; where one runner loaded it and another did not, the other's failures stay in
+`suite.txt` and out of the list.
+
+**The cost is up to two more runs of the whole command, and only when the suite fails**,
+whatever the number of failing files: the second run at `HEAD`, and the run at the base
+where a file goes there. A failure the second run does not repeat costs the one run.
+Every part of the command runs in each of them as written, so a part after the runner
+that the first run never reached, because `&&` stopped at its failing suite, runs in the
+second run wherever its suite passes, as any run of the command does, and at the base
+wherever the base's suite passes, its writes inside the scratch worktree removed with it
+and its writes outside it kept. So the runner may come first or last, and the order is
+the repository's trade: either way the command runs whole each time.
+
+**A command earns the measured word** by letting every pytest it runs load the recorder:
+it adds to the `PYTHONPATH` and `PYTEST_ADDOPTS` the gate hands it rather than replacing
+them, and runs pytest in that environment rather than in one it builds. A runner started
+by `tox`, `nox`, `env -i`, a container or a wrapper that rebuilds the environment
+without either variable writes no record, and so does a command that sets
+`PYTEST_ADDOPTS` to a value of its own; its files read `new?`. A command that keeps
+`PYTEST_ADDOPTS` and loses `PYTHONPATH` fares worse (one that replaces `PYTHONPATH`, an
+interpreter run with `-I` or `-E`, a wrapper that passes `PYTEST_ADDOPTS` or `PYTEST_*`
+on and not `PYTHONPATH`): pytest cannot import the module the `-p` names and exits 1
+before any test runs, so the command fails at the gate. The person writing the command
+puts its directory in front of the variable instead (`PYTHONPATH=src:$PYTHONPATH` under
+`/bin/sh`), and passes `PYTHONPATH` on wherever `PYTEST_ADDOPTS` goes.
+
+The record names each file by the path pytest itself holds for the test or the
+collector, read in the process that holds it (an xdist worker too) and carried on the
+report, never by a name pytest made from that path, so a file outside the rootdir, a
+`--pyargs` module wherever Python imports it from and a collector a conftest builds are
+each named by their own path. It leaves three kinds of report out of every list, counts
+them on the record's `end` line, and the gate says how many under the failing files: a
+test with no file of its own, which a conftest or a plugin parents to the session or to
+a directory; a failed collection of the whole session, which is where pytest 7 lays a
+conftest's import error anywhere below the root; and a report that reached the recorder
+without its path, one a plugin built or rebuilt itself, unless the same xdist worker's
+last report was of the same test and not its teardown, as a test whose worker crashed in
+its body has; a report's node id alone never places it, because two tests can share one.
+
+The gate also says there how many sessions at `HEAD` stopped part-way, because the test
+such a session stopped in may be in no list. Where one did, the suite fails even where
+the command exited 0, as it does when a test calls `pytest.exit()` with a return code of
+0 or `os._exit(0)`, because a stop that chooses the exit code says neither that the
+session ran every test it collected nor that nothing it ran failed. So does a session
+whose `end` line shows exit 1 with nothing stopping it, whatever the command exited:
+that exit is the one pytest's run loop gave, which pytest hands every
+`pytest_sessionfinish` hook alike, so an act after the loop that turns the command's
+exit into 0 does not change it. Such an act is a hook that sets the session's exit
+status, a later `pytest_sessionfinish` hook that raises `pytest.exit()`, a
+`pytest_unconfigure` hook that ends the process, or a part of the command after pytest,
+such as `; true` or a pipe. In either case, unless the second run at `HEAD` passes as
+above, the failure form says so, and no run block is appended to `trail/gate.md`. One
+stop is out of the record's reach. A stop raised before the recorder writes a session's
+first line, such as a `pytest.exit()` in a conftest's `pytest_configure`, leaves no
+record of that session, so the gate reads the run as though that session never started:
+it judges the run on the command's exit and on the records the command's other sessions
+left, where there are any.
+
+The path travels as a report attribute of the recorder's own, so a plugin that writes
+reports whole, pytest-reportlog's `--report-log` among them, writes it into the
+command's own log while the gate measures the command. One limit is named rather than
+closed: a test written to append to the record file the recorder is writing, or to write
+a record of its own with the gate's key, can put a line into a keyed record
 
 ## Reference specs
 

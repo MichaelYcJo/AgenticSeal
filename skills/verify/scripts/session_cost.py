@@ -806,7 +806,7 @@ def count(value):
     alike.
 
     Every usage field except `output_tokens` reaches that `round`, through
-    the `input_tokens + cache_read_input_tokens` pair `load` builds. That
+    the sum of `CONTEXT_FIELDS` that `load` builds. That
     exception is why a probe on `output_tokens` alone reads as harmless: it
     is the one field where the crash does not happen."""
     if isinstance(value, bool) or not isinstance(value, (int, float)):
@@ -932,7 +932,7 @@ def tool_name(value):
 
 
 def load(path):
-    """Tool calls paired with their results, plus per-turn INPUT counts.
+    """Tool calls paired with their results, plus each turn's context, its whole input side.
 
     A turn is one assistant MESSAGE that carries at least one tool_use,
     keyed by the message id — a harness writes one message as one row per
@@ -1030,11 +1030,15 @@ def load(path):
             # tokens once per call.
             #
             # **Input-side fields only, and the first row is the right one for
-            # them.** `input_tokens` and `cache_read_input_tokens` are fixed
-            # when the request is made, so every row of a split message
-            # repeats them unchanged -- identical first-row and last-row over
-            # 13,425 messages -- so the growth across rows that `token_totals`
-            # takes the maximum over does not reach this reader.
+            # them.** `CONTEXT_FIELDS` are fixed when the request is made, so
+            # every row of a split message repeats them unchanged -- the first
+            # and the last row of 13,425 messages read identical in
+            # `input_tokens` and `cache_read_input_tokens`, and in two crafter
+            # transcripts of 2026-12-02 no split message differs in any of the
+            # three -- so the growth across rows that `token_totals` takes the
+            # maximum over does not reach this reader. A call's context is the
+            # sum of the three, the count `largest_context` takes for the same
+            # message.
             #
             # The tuple carries no `output_tokens`: that is the one field that
             # does grow across rows, so the first row's value is a partial
@@ -1045,8 +1049,7 @@ def load(path):
                 turns.append(
                     (
                         stamp,
-                        count(usage.get("input_tokens"))
-                        + count(usage.get("cache_read_input_tokens")),
+                        sum(count(usage.get(field)) for field in CONTEXT_FIELDS),
                     )
                 )
     calls.sort(key=lambda c: c["start"])
@@ -1206,6 +1209,8 @@ def analyse(calls, turns, delegated=()):
         # repeats lines already count it.
         "unnamed": (max(unnamed.items(), key=lambda kv: kv[1])[0] if unnamed else ""),
         "context_growth": token_thirds(turns),
+        "first_call_context": context_ends(turns)[0],
+        "last_call_context": context_ends(turns)[1],
     }
 
 
@@ -1379,8 +1384,32 @@ def measure_cycles(calls, turns):
     return {"found": len(spawn_cuts(calls)[0]), "rows": rows}
 
 
+def context_ends(turns):
+    """The context of the first and of the last counted call, in file order.
+
+    A counted call is one `token_thirds` counts: a turn whose context is
+    positive, for the reason that function's filter gives. The count is the
+    one `token_thirds` averages, so the two calls and the three means are
+    numbers of one kind. Two counts `count` accepted as finite can sum to one
+    that is not, or to an integer no float holds, and such an end is charged
+    0, as `token_thirds` charges a mean it cannot compute, never carried out
+    as an infinity a reader would take for a measurement. A finite end is
+    rounded to a whole number. A transcript with no counted call gives
+    `[0, 0]`, and the report prints no line where either end is 0."""
+    inputs = [t[1] for t in turns if t[1] > 0]
+    if not inputs:
+        return [0, 0]
+    ends = []
+    for end in (inputs[0], inputs[-1]):
+        try:
+            ends.append(round(end) if math.isfinite(end) else 0)
+        except (OverflowError, ValueError):
+            ends.append(0)
+    return ends
+
+
 def token_thirds(turns):
-    """The mean input count over each third of the run, as whole numbers.
+    """The mean context over each third of the run, as whole numbers.
 
     **`count` answers for each value that enters; this answers for the sum.**
     Two counts it accepted as finite can add to one that is not, and this is
@@ -1972,9 +2001,10 @@ def largest_context(path, cuts=()):
 
     **A turn's context is its input side, all of it**: `CONTEXT_FIELDS`, each
     at the largest value its message's rows reached. `load`'s `turns` carry
-    two of the three, for messages that call a tool only, and `token_thirds`
-    reads them for the run's `context` line; that line keeps its meaning
-    because this reads beside `turns` rather than through them.
+    the same sum, for messages that call a tool only, and `token_thirds` and
+    `context_ends` read them for the run's `context` line, so a call's
+    context is one number in both reports. This reads beside `turns` and not
+    through them because it also counts a message that calls no tool.
 
     A window with no message in it answers None, never 0: a zero would read
     as a turn that sent nothing where there is no turn. Where there are cuts,
@@ -2168,20 +2198,32 @@ def report(data, commands=True):
             + (f" ({minutes(exact)} of it identical)" if exact > 0 else "")
         )
     growth = data["context_growth"]
+    # Each number of the line stands beside a label that says what it is: the
+    # first and the last counted call's context, and a mean over a third of the
+    # calls. The two calls print for every transcript whose first and last
+    # counted call each hold a finite count above zero, where the old line
+    # printed only past the threshold below.
+    if data["first_call_context"] > 0 and data["last_call_context"] > 0:
+        print(
+            f"  context            first call {data['first_call_context']:,}"
+            f", last call {data['last_call_context']:,}"
+            f" (input + cache write + cache read tokens)"
+        )
     # `growth[0]` is 0 either because the file could not compute that third --
     # `token_thirds` charges 0 for a mean outside the range -- or because the
     # third really was zero, which `token_thirds`' own input filter already
     # excludes. Neither is a baseline a multiple can be taken of, and without
     # this conjunct any positive last third clears a threshold of zero: a
-    # transcript whose FIRST third overflows would print `0 -> 10 input
-    # tokens; later calls cost more`, where the input collapsed by 307 orders
-    # of magnitude. With the charged third LAST the line is suppressed
-    # instead, so which direction the reader is told would depend on which
-    # third overflowed. Same shape as the positive-span conjunct in `share`.
+    # transcript whose FIRST third overflows would say later calls cost more,
+    # where the input collapsed by 307 orders of magnitude. With the charged
+    # third LAST the line is suppressed instead, so which direction the
+    # reader is told would depend on which third overflowed. Same shape as
+    # the positive-span conjunct in `share`.
     if len(growth) == 3 and growth[0] > 0 and growth[2] > growth[0] * 1.5:
         print(
-            f"  context            {growth[0]:,} → {growth[2]:,} input tokens; "
-            f"later calls cost more than the same call would have earlier"
+            f"                     mean of the first third {growth[0]:,}, "
+            f"mean of the last third {growth[2]:,}: later calls cost more "
+            f"than the same call would have earlier"
         )
     if same <= 0:
         print("  nothing obvious — the command time is the command's own cost")

@@ -1,9 +1,10 @@
 """The inspection is made once, by the inspector, and what the documents say of it.
 
 Issue #30. The stamp's own cases, `skills/verify/scripts/stamp.py` one
-class per function, are `tests/skills/test_stamp.py`, and the gate's,
-`skills/verify/scripts/broad_gate.py`, are `tests/skills/test_broad_gate.py`, since
-#942.
+class per function, are `tests/skills/test_stamp.py`, and the gate's, the
+root `skills/verify/scripts/broad_gate.py` and each `gate_*.py` part beside
+it, are the test file of each module under `tests/skills/`, since #942 and
+#1751.
 
 Part 2 holds the cases about the gate command that read a document's prose
 or this repository's config. Part 3 holds the cases that read the agent
@@ -14,9 +15,9 @@ import os
 import re
 
 import pytest
-from conftest import ROOT, load_module
+from conftest import ROOT, load_module, section
 
-# No TARGET: its cases hold the broad gate row and the inspection across broad_gate.py, the policy, templates/setup/config.md, skills/verify/orchestration.md and the agent definitions.
+# No TARGET: its cases hold the broad gate row and the inspection across broad_gate.py, gate_key.py, gate_compare.py, gate_file.py, gate_report.py, the policy, templates/setup/config.md, skills/verify/orchestration.md and the agent definitions.
 
 
 GATE = os.path.join(ROOT, "skills", "verify", "scripts", "broad_gate.py")
@@ -53,18 +54,20 @@ def test_this_repositorys_own_config_is_answered_exactly_as_before():
     command in a directory of the root, as `bin/test` is.
     """
     module = gate_module()
-    config = module.sibling.load(module.CONFIG_READER)
+    config = module.sibling.load(module.gate_key.CONFIG_READER)
     home = os.path.join(ROOT, "agentory")
 
     assert config.declared_mode(home) == ("mode", "shared"), config.declared_mode(home)
     pairs, refusal = config.config_pairs(home)
     assert refusal is None, refusal
-    command = module.broad_command(home)
+    command = module.gate_key.broad_command(home)
     assert command and (KEY, command) in pairs, (
         f"the command the gate reads is not the key as written:\n{command}"
     )
-    assert module.not_as_written(home, command, ROOT) is None, command
-    on_cmd = module.not_as_written(home, command, ROOT, windows=True, comspec="cmd.exe")
+    assert module.gate_key.not_as_written(home, command, ROOT) is None, command
+    on_cmd = module.gate_key.not_as_written(
+        home, command, ROOT, windows=True, comspec="cmd.exe"
+    )
     assert on_cmd is None, on_cmd
 
 
@@ -107,7 +110,7 @@ def test_the_unmeasured_word_says_so_and_every_reader_is_told_it():
     `new`, and the `new?` bullet names the files a reader sent to the base
     opens. What each document says of the word is the proofer's to read."""
     gate = gate_module()
-    assert gate.NOT_MEASURED == "new? not measured"
+    assert gate.gate_compare.NOT_MEASURED == "new? not measured"
     earns = (
         "A command earns the measured word by letting every pytest it runs load "
         "the gate's recorder: it adds to the PYTHONPATH and PYTEST_ADDOPTS the "
@@ -126,15 +129,15 @@ def test_the_unmeasured_word_says_so_and_every_reader_is_told_it():
         "new? not measured: no pytest the command ran here left a record of the "
         f"gate's recorder ({causes}suite.txt), so this file is named only by a "
         f"FAILED line of suite.txt and the base was not run. {earns}"
-    ) == gate.NO_RECORD_AT_HEAD
+    ) == gate.gate_compare.NO_RECORD_AT_HEAD
     assert (
         "new? not measured: the command ran once at the base, and no pytest it ran "
         f"there left a record of the gate's recorder ({causes}suite-at-base.txt; "
         f"records/ is beside it). {earns}"
-    ) == gate.NO_RECORD
+    ) == gate.gate_compare.NO_RECORD
     # The reframe's S27: what the record at `HEAD` left out is counted, and
     # the failure form says how many.
-    assert gate.UNPLACED.format(count=1) == (
+    assert gate.gate_report.UNPLACED.format(count=1) == (
         "1 of the tests and collections the command's pytest reported had no file "
         "of their own and are in no list: a test a conftest or a plugin parents "
         "to the session or to a directory, a failed collection of the whole "
@@ -143,7 +146,7 @@ def test_the_unmeasured_word_says_so_and_every_reader_is_told_it():
     )
     # #825 round 4's 🟡 2, the part its fix left: `new` from a base record
     # that left anything out is not measured.
-    assert gate.UNPLACED_AT_BASE.format(count=2) == (
+    assert gate.gate_compare.UNPLACED_AT_BASE.format(count=2) == (
         "new? not measured: the command ran once at the base, and its sessions that "
         "ended non-zero left 2 of the tests and collections their pytest "
         "reported in no list, such as "
@@ -155,7 +158,7 @@ def test_the_unmeasured_word_says_so_and_every_reader_is_told_it():
     # stopped part-way is not measured either -- and #849 round 1's 🟡 1: a
     # session pytest stopped itself is one.
     # #852: the stops the `end` line now names are among the causes.
-    assert gate.UNENDED_AT_BASE.format(count=1) == (
+    assert gate.gate_compare.UNENDED_AT_BASE.format(count=1) == (
         "new? not measured: the command ran once at the base, and 1 of its pytest "
         "sessions stopped part-way, because the process died or the recorder "
         "stopped writing before the session's end line, or pytest stopped the "
@@ -165,7 +168,7 @@ def test_the_unmeasured_word_says_so_and_every_reader_is_told_it():
         "(kept as suite-at-base.txt, with records/ beside it)"
     )
     # #849 round 1's 🟡 2: the same at `HEAD`, under the list.
-    assert gate.UNENDED_HERE.format(count=1) == (
+    assert gate.gate_report.UNENDED_HERE.format(count=1) == (
         "1 of the command's pytest sessions here stopped part-way, because the "
         "process died or the recorder stopped writing before the session's end "
         "line, or pytest stopped the session (an interrupt, pytest.exit(), -x "
@@ -175,14 +178,14 @@ def test_the_unmeasured_word_says_so_and_every_reader_is_told_it():
     )
     # #869: a line of a keyed record that did not parse, at the base and
     # under the list at `HEAD`.
-    assert gate.UNREAD_AT_BASE.format(count=1) == (
+    assert gate.gate_compare.UNREAD_AT_BASE.format(count=1) == (
         "new? not measured: the command ran once at the base, and 1 of the lines "
         "in the records its pytest wrote there did not parse as the recorder's "
         "and each was passed over, so one may have held this file's failure "
         "and whether the base fails it was not measured (kept as "
         "suite-at-base.txt, with records/ beside it)"
     )
-    assert gate.UNREAD_HERE.format(count=1) == (
+    assert gate.gate_report.UNREAD_HERE.format(count=1) == (
         "1 of the lines in the records the command's pytest wrote here did not "
         "parse as the recorder's and each was passed over, so a failing test "
         "may be in no list and the suite's counts are not given (each "
@@ -192,7 +195,7 @@ def test_the_unmeasured_word_says_so_and_every_reader_is_told_it():
     # reasons above quote and a reader finds on `suite.txt`.
     with open(RECORDER_SOURCE, encoding="utf-8") as handle:
         assert "agentic_pytest_record: no record written" in handle.read()
-    assert gate.NOT_REACHED.format(code=2) == (
+    assert gate.gate_compare.NOT_REACHED.format(code=2) == (
         "new? not measured: the command ran once at the base and exited 2, and no "
         "pytest it ran there collected this file, so the run may have ended "
         "before reaching it and whether the base fails it was not measured "
@@ -244,21 +247,25 @@ def test_the_unmeasured_word_says_so_and_every_reader_is_told_it():
 
 
 def test_the_measurement_its_cost_and_its_limits_are_told_where_the_row_is_written():
-    """S15 of #789 and S19 of #825 (contract rule 14). Rule 3 of *The
-    criterion for choosing a value* is the one home of how the gate measures
-    a command at the base, what that costs, and which commands it cannot
-    measure, so the spellings a reader acts on are pinned there: the words
-    the gate prints, the files and the line it reads and writes, and the
-    variables and the flag it hands a command. Its sentences are the
-    proofer's to read. S6 of #1301: the two rows of *Everything else stays
-    legal* that let a command compose after pytest cite rule 3."""
+    """S15 of #789 and S19 of #825 (contract rule 14). *What the gate reads
+    when a test fails* is the one home of how the gate measures a command at
+    the base, what that costs, and which commands it cannot measure, so the
+    spellings a reader acts on are pinned there: the words the gate prints,
+    the files and the line it reads and writes, and the variables and the
+    flag it hands a command. Rule 3 of *The criterion for choosing a value*
+    holds the rule and cites that section, and holds none of those
+    spellings (#1751, row A8). Its sentences are the proofer's to read.
+    S6 of #1301: the two rows of *Everything else stays legal* that let a
+    command compose after pytest cite that section."""
     with open(
         os.path.join(ROOT, "templates", "setup", "config.md"), encoding="utf-8"
     ) as handle:
         text = handle.read()
+    account = section(text, "### What the gate reads when a test fails")
+    row = next(line for line in text.splitlines() if line.startswith("| 3 | "))
+    # The row of rule 3 cites the section, and the account stands there alone.
+    assert "*What the gate reads when a test fails*" in row
     for spelling in (
-        # The row of rule 3, which the citations below resolve to.
-        "| 3 |",
         # The plugin flag the gate appends to `PYTEST_ADDOPTS`, and the two
         # variables it hands the command, which a person writing the key
         # keeps.
@@ -285,13 +292,15 @@ def test_the_measurement_its_cost_and_its_limits_are_told_where_the_row_is_writt
         # and the lines of a failed run's files of one run of two to.
         "`trail/gate.md`",
     ):
-        assert spelling in text, f"rule 3 does not carry: {spelling}"
+        assert spelling in account, f"the section does not carry: {spelling}"
+        assert spelling not in row, f"rule 3's row still carries: {spelling}"
     # #1301: the two rows of *Everything else stays legal* that a red pytest
-    # under a composition reaches cite rule 3.
+    # under a composition reaches cite the section.
+    # Each of the two rows names the section, and not one of them for both.
+    for opening in ("| `;`, `\\|\\|`, quotes", "| a pipe |"):
+        composed = next(line for line in text.splitlines() if line.startswith(opening))
+        assert "(*What the gate reads when a test fails* below)" in composed, opening
     for spelling in (
-        # The citation of rule 3, which a person reading the allowed list
-        # resolves to the row above.
-        "rule 3 of *The criterion for choosing a value*",
         # The pipe a person may compose the command with, as the row spells
         # it in the table.
         "`bin/test -q \\| tee out.txt`",
@@ -312,7 +321,7 @@ def test_a_failure_that_sends_nothing_back_counts_no_trip():
     # beside the other words.
     assert (
         "**`failing in one run of two`** "
-        "(`skills/verify/scripts/broad_gate.py#ONE_OF_TWO`)"
+        "(`skills/verify/scripts/gate_compare.py#ONE_OF_TWO`)"
     ) in text
     start = text.index("**Three returns and stop.**")
     stop = text.index("**Nothing edits between the broad run and the PR.**")
@@ -325,7 +334,7 @@ def test_a_failure_that_sends_nothing_back_counts_no_trip():
     # run's exit and output, which the orchestrator opens before it reads a
     # failed run by its words, since a part of the command after the tests
     # fails there under no file's word.
-    assert "`skills/verify/scripts/broad_gate.py#AGAIN_LINE`" in paragraph, (
+    assert "`skills/verify/scripts/gate_report.py#AGAIN_LINE`" in paragraph, (
         "*Three returns and stop* does not send the orchestrator to the second "
         "run's output, so a part of the command no file's word covers fails "
         "under a run that sends nothing back"
@@ -375,7 +384,7 @@ def test_a_failed_runs_files_of_one_run_of_two_are_recorded_and_committed():
     bullet = text[start : text.index("- **`new?`**", start)]
     # The function that writes a failed run's line, beside the one that
     # writes a passing run's.
-    assert "`skills/verify/scripts/broad_gate.py#failed_line`" in bullet, (
+    assert "`skills/verify/scripts/gate_file.py#failed_line`" in bullet, (
         "the bullet of `failing in one run of two` does not say that a failed "
         "run records the file in `trail/gate.md`"
     )
@@ -560,13 +569,13 @@ def test_the_inspector_reads_each_file_of_one_run_of_two_against_the_diff():
     )
     # The function that writes the line, which gives the inspector its shape:
     # the path in backticks, or as JSON writes a string.
-    assert "`skills/verify/scripts/broad_gate.py#once_line`" in order, (
+    assert "`skills/verify/scripts/gate_file.py#once_line`" in order, (
         "the inspector's order of work does not say where the line it reads "
         "is written, so a path written as a JSON string reads as no line"
     )
     # *Scope* items 5 and 7 and S14: the function that writes a failed run's
     # line, which stands at the end of the file and below no run block.
-    assert "`skills/verify/scripts/broad_gate.py#failed_line`" in order, (
+    assert "`skills/verify/scripts/gate_file.py#failed_line`" in order, (
         "the inspector's order of work does not read the lines a failed run "
         "wrote, so a file a failed run read `failing in one run of two` "
         "reaches no read of the diff"

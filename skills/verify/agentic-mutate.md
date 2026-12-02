@@ -10,7 +10,9 @@ command, its verdicts with their exit codes, and its bound.
 
 The unit an implementer has just added can be a constant, a flipped
 comparison or a sentence a case pins. The break is whatever makes that unit
-wrong, so the loop is one command per break:
+wrong, and each break is written, run and restored alone. A call takes one
+break, as below, or the batch that **Several mutants of one file go in one
+call** states:
 
 ```
 agentic mutate <file> --replace "<old>" "<new>" --tests "bin/test tests/<module>.py -q -k <cases> -p no:xdist"

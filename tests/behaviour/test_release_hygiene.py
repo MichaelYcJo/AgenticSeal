@@ -127,7 +127,7 @@ RECORDS_OF_A_MOMENT = (
 VERSIONS_OF_ANOTHER_PRODUCT = {
     # The policy states which gits a git-side decision was measured to hold
     # on, and that is the class the `agentic.py` row for `2.50.1` and the
-    # `broad_gate.py` row below name: a property read off an unnamed git is
+    # `gate_base.py` row below name: a property read off an unnamed git is
     # not a measurement.
     ("skills/implement/scripts/agentic.py", "4.4.17"): (
         "the zip specification's, APPNOTE's section number that `unsafe`'s "
@@ -139,7 +139,7 @@ VERSIONS_OF_ANOTHER_PRODUCT = {
         "codes were measured. An exit code read off an unnamed git is not a "
         "measurement, and no release of agentic makes the number wrong (#111)"
     ),
-    ("skills/verify/scripts/broad_gate.py", "2.54.0"): (
+    ("skills/verify/scripts/gate_base.py", "2.54.0"): (
         "git's, named in `names_a_branch`'s docstring as the build on which "
         "`--branch` was measured to EXPAND `@{-N}` and then check what it "
         "expanded to. A property read off an unnamed git is not a "
@@ -153,7 +153,7 @@ VERSIONS_OF_ANOTHER_PRODUCT = {
         "gh's, named in the module docstring as the tag of `cli/cli` whose "
         "`pkg/cmd/pr/checks/aggregate.go` puts `CANCELLED` in the `cancel` "
         "bucket, the grounds for reading a cancelled check as not passed. The "
-        "class is the `broad_gate.py` row's: a loaded file naming the tool "
+        "class is the `gate_base.py` row's: a loaded file naming the tool "
         "build a reading was taken on, and no release of agentic makes "
         "the number wrong"
     ),

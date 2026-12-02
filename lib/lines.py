@@ -470,7 +470,7 @@ def readable(text):
     answers `docs/checks/the-fold.md` *The fold, and what tells it from a
     deletion* gives: a fence nobody closed is blanked to the end, and the
     readers that judge a record refuse the table it hid as absent, while
-    `broad_gate.py`'s label, which never stops a run that passed, is
+    `gate_report.py`'s label, which never stops a run that passed, is
     printed without it.
 
     **A comment is text here.** A record carries no HTML comment, so this

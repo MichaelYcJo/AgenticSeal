@@ -426,7 +426,7 @@ and does not run them again when the base moves. So before the
 orchestrator treats the pull request as checked and ends its run, it
 fetches the base and runs `git -C <root> merge-base --is-ancestor <base> HEAD`,
 with `<base>` resolved as `agentic gate` resolves it
-(`skills/verify/scripts/broad_gate.py#resolve_base`). Exit 0 means every
+(`skills/verify/scripts/gate_base.py#resolve_base`). Exit 0 means every
 run at HEAD tested the tree that merging HEAD into the base as it stands
 gives. Exit 1 means the base has moved past the run, and the stand-in has
 lapsed: the orchestrator merges the base again, that merge owes what this

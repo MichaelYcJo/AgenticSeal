@@ -41,7 +41,7 @@ Where the session has no tracker, it names a file holding the issue body too,
 and you read that file.
 The base arrives as a plain branch name, which may be missing
 here or behind its remote, so resolve it once as `agentic gate` does
-(`broad_gate.py#resolve_base`): take the first of `<name>@{upstream}`,
+(`gate_base.py#resolve_base`): take the first of `<name>@{upstream}`,
 `origin/<name>` and `<name>` that `git -C <root> rev-parse --verify --quiet`
 answers, and every `<base>` below is the commit it prints, never the ref,
 since the at-base clone holds the commit and not the remote-tracking ref.
@@ -102,10 +102,10 @@ return.
    stands in the tree. Read every line of `trail/gate.md` that names a
    file `failing in one run of two`, wherever it stands in the file. A
    line that ends in those words stands directly below a run block, in the
-   shape `skills/verify/scripts/broad_gate.py#once_line` writes, and names
+   shape `skills/verify/scripts/gate_file.py#once_line` writes, and names
    a file that run's first run at `HEAD` failed and its second passed. A
    line that goes on to name a failed run's tree and base, in the shape
-   `skills/verify/scripts/broad_gate.py#failed_line` writes, names a file
+   `skills/verify/scripts/gate_file.py#failed_line` writes, names a file
    a run that failed read so, and is read whichever run came after it.
    Either names the path in backticks, or as JSON writes a string where
    the path holds a backtick or a line break. For each such file, read

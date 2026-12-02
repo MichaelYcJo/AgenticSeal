@@ -100,7 +100,13 @@ AFTER_THE_INSPECTION = (
     "opens once the work item is cleared*"
 )
 CONTRIBUTING = ("CONTRIBUTING.md",)
-CRITERION_OWNER = "`templates/setup/config.md` *The criterion for choosing a value*"
+# The sentence both carriers say it in: the section holds rules 1 and 2 and
+# the row of rule 3, whose account stands in *What the gate reads when a test
+# fails* below it (#1751).
+CRITERION_OWNER = (
+    "`templates/setup/config.md` *The criterion for choosing a value* owns the "
+    "criterion"
+)
 FRAGMENT_OWNER = (
     "`docs/layout/the-record-layout.md` *A commit after the build brings its "
     "changelog fragment along*"
@@ -348,13 +354,13 @@ RULES = {
     "27 what the word beside a failing file tells the orchestrator": (
         VERIFY_ORCH,
         (
-            # The three words `broad_gate.py#ON_BASE`, `#NEW` and
+            # The three words `gate_compare.py#ON_BASE`, `#NEW` and
             # `#NOT_MEASURED` print, which the orchestrator reads in the
             # gate's output. `NOT_MEASURED` opens with its word and goes on
             # to say why.
-            f"`{gate.ON_BASE}`",
-            f"`{gate.NEW}`",
-            f"`{gate.NOT_MEASURED.split()[0]}`",
+            f"`{gate.gate_compare.ON_BASE}`",
+            f"`{gate.gate_compare.NEW}`",
+            f"`{gate.gate_compare.NOT_MEASURED.split()[0]}`",
         ),
         {},
     ),
@@ -367,7 +373,7 @@ RULES = {
     "28 the order the base is resolved in": (
         BROAD_GATE,
         (
-            # The two refs `broad_gate.py#resolve_base` tries before the ref
+            # The two refs `gate_base.py#resolve_base` tries before the ref
             # as given, which a person doubting an inspection checks the printed
             # base against.
             "`<base>@{upstream}`",
