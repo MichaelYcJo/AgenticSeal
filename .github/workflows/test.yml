@@ -7,8 +7,9 @@ on:
   pull_request:
   # A pushed branch measured without a pull request (#841): a branch whose
   # routing stops before the pull request runs nothing on push, and the
-  # Windows leg's own `--durations` table and the `durations` job's
-  # `test-durations` artifact are the only per-case figures for it.
+  # `durations` job's `test-durations` artifact is the only per-case figure
+  # for it, beside the single phases the Windows leg's own `--durations`
+  # table prints.
   workflow_dispatch:
 
 # A newer push to an open pull request cancels this workflow's run of the
@@ -118,7 +119,9 @@ jobs:
       # MSYS2 runtime per invocation. Those figures, and the windows leg's 198s
       # against ubuntu's 24s that they explained, are from the suite as it
       # stood then; by 2026-10-06 the windows job took 37-40 minutes. The
-      # current per-case figures are each leg's own `--durations` table below.
+      # current figures are each leg's own `--durations` table below, which
+      # prints single phases, and on Windows the `test-durations` artifact,
+      # which sums each case's phases.
       # Each test builds its own repository under `tmp_path`, or copies one a
       # session or module fixture built once in its own worker and only reads
       # (#841), so no test writes where another reads, the spawns can be run
@@ -147,7 +150,7 @@ jobs:
           key: test-durations-${{ github.run_id }}
           restore-keys: test-durations-
           enableCrossOsArchive: true
-      # `--durations=50`: each leg prints its own slowest cases, so a figure
+      # `--durations=50`: each leg prints its own 50 slowest phases, so a figure
       # for one operating system is read off that operating system (#841).
       # `-rfEs --no-fold-skipped`: each leg's short summary names every case
       # it skipped, with pytest's reason, beside every case that failed or
