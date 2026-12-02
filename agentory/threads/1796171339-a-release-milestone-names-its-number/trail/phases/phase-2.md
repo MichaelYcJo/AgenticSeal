@@ -65,7 +65,7 @@ new test file unchanged after one reformat, before the commit. No file under
 **The read of the range.** `agentic range
 agentory/threads/1796171339-a-release-milestone-names-its-number --from
 0ad1db76a --out <scratch>/range.txt`, run at `225209d7f`, printed 1107
-lines, read in its hunks and the changelog, plan, gaps and routing files
+lines, then once more at `b403f211d` for the one commit after it, `4e9161f2e`, which rewrote the search case's pattern, read in its hunks and the changelog, plan, gaps and routing files
 whole. Statements HEAD contradicts: none in the files this phase writes;
 none in `routing.md` or the frame lines it does not write. The read caught
 the matching of the search (above). The sample of the old rule's other
