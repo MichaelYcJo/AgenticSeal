@@ -13,7 +13,7 @@
 
 **A statement the change contradicted, rewritten in place.** `tests/text/test_the_rules_have_one_owner.py` row 39 pinned the phrase "an argument of one or a coordinate" of the paragraph **A name is not folded**. The paragraph's new wording ends the list with a count, so that row's phrase is now "an argument of one, a coordinate or a count of what the build produced". The full run of `tests/text` and `tests/behaviour` caught it; the edit is in the same commit as the paragraph (contract rule 19). Judged against that test's own header, which says each row pins the owner's wording.
 
-**Each case was seen red twice.** Against the two files as they stood at the phase's start (`git stash` of both, six cases, six failures), then, after the commit, one `agentic mutate` for each pinned sentence of `skills/implement/SKILL.md` and `skills/implement/orchestration.md`: twelve mutants, each removing or reversing one sentence, and each went red on the assertion that names it (S7, the S9 sentence of the orchestrator's paragraph, S10 twice, S11 twice, S8 twice, S9 twice). None survived. Judged against contract rule 15.
+**Each case was seen red twice.** Against the two files as they stood at the phase's start (`git stash` of both, six cases, six failures), then, after the commit, one `agentic mutate` for each pinned sentence of `skills/implement/SKILL.md` and `skills/implement/orchestration.md`: twelve mutants, each removing or reversing one sentence, and each went red on the assertion that names it (S7, the S9 sentence of the orchestrator's paragraph, S10 twice, S11 twice, S8 twice, the builder's S9 three times). None survived. Judged against contract rule 15.
 
 **Choices taken from the rows left to the build.**
 
