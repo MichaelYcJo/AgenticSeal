@@ -104,6 +104,7 @@ def test_a_list_the_frame_states_is_built_from_what_produces_its_members():
     assert "a placement in a *Scope* item" in item
     assert "its part of a handover" in item
     assert "Where the list cannot be made whole before the build" in item
+    assert "a result or a placement by a list" in item
     assert "the cases of an input" in item
     assert "the units of a file the work splits or moves" in item
     assert "the members of a class a rule names" in item
