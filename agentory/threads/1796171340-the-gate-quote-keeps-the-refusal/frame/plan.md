@@ -58,4 +58,4 @@ refusals ahead of its notices.
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-02 | What did the reading of the frame against the issue propose? 0 proposals; agree 0, agree with a change 0, reject 0 | the frame at `a78153aff`, read against #1739's *Done when* | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
