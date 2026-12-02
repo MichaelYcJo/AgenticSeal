@@ -32,7 +32,7 @@ The tree as read at `<commit>`.
 
 ## Operational impact
 
-<migrations, new environment variables, new dependencies and compatibility breaks a deployer must not miss; where this pull request carries the release's version move, that it does, the phase whose commit adding `changelog.md` carries it, and the file or the command that phase reads the version from, with a version number stated only of a named moment, as contract rule 19 states>
+<migrations, new environment variables, new dependencies and compatibility breaks a deployer must not miss; where this pull request carries the release's version move, that it does, the phase whose commit adding `changelog.md` carries it, and the file or the command that phase reads the version from, with a version number stated only of a named moment, as contract rule 19 states; what the repository's contribution guide and its pull request template ask a pull request to state, where no other record `agentic pr-body` copies holds it; `agentic pr-body` copies the section whole into the body, above the fold>
 
 ## Judgments of the run
 

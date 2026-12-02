@@ -84,10 +84,16 @@ return.
    `frame/design.md`, `frame/plan.md`, every `trail/phases/phase-N.md`, every
    `trail/rounds/round-N.md`, `changelog.md`, and the part of the pull
    request body above that line, its first part, which the orchestrator
-   wrote as `pr.md`, and `pr.<lang>.md` where one stands, before the rounds
-   read them: `pr.<lang>.md`'s renderings in the commit language where
-   `config.json`'s two language keys differ, then the `Closes` lines and
-   quotes of the records, each with its coordinate.
+   wrote as `pr.md`, and `pr.<lang>.md` where one stands. No round read
+   either file, so you read each of its lines: `pr.md` against the list
+   that `skills/code-review/orchestration.md` *Orchestrator: the pull
+   request opens once the work item is cleared* gives for what it holds,
+   and `pr.<lang>.md`, where `config.json`'s two language keys differ,
+   against the sentence at the coordinate each line carries. A `Closes` or
+   `Part of` line the issue does not bear out, a line of that list that
+   `pr.md` owes and lacks, and a rendering that does not say what its
+   sentence says are each a `withheld` reason that names the line or the
+   row.
 3. **A claim against the fact.** Choose a sample of the crafter's `executed`
    and `seen red` claims in the phase records, where the evidence is thinnest
    or the outcome rests on it, and re-run each. For every `## Removes` row of

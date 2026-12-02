@@ -420,10 +420,16 @@ adds any mechanism by what it takes away:
   where only such a change passes through a gap in that kind of gate, the
   pull request does not close the gap.
 
+A work item's frame holds these answers: the failure direction, the prompt
+budget, the platforms not tested and what the gate reads stand in
+`frame/plan.md` *Operational impact*, and what the change removes in
+`frame/design.md` `## Removes`. `agentic pr-body` copies both sections into
+the pull request body.
+
 The prompt budget and what a change removes are the two a passing suite
 cannot report on: nothing counts interruptions, and nothing weighs a
-mechanism's catches against its cost. Both are answered in the pull request
-body or they are not answered. `skills/implement/orchestration.md`
+mechanism's catches against its cost. Both are answered in those two
+sections or they are not answered. `skills/implement/orchestration.md`
 *Orchestrator: what needs a person is asked in one batch, before the first
 edit* holds the reasoning the budget is drawn against: the cost of a
 question is not its difficulty, it is when it arrives.

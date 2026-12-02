@@ -85,7 +85,7 @@ in. `commit-pr-convention` reads this key before writing any of them. The
 value is a language's English name, such as `English`, `Korean` or
 `Japanese`, because the reader is a model choosing prose, not a lookup table.
 
-In the body of a pull request routed through the review chain, the key
+In the body of a work item's pull request, the key
 governs the lines of the work item's `pr.md` that quote no record: its
 `Closes`, `Part of` and attribution lines. `pr.md` stands in the body's
 first part, above the line `skills/code-review/scripts/pr_body.py#HEADING`
