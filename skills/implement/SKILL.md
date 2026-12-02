@@ -377,10 +377,10 @@ the builder's last build or fix commit. It quotes, as typed, the
 states the line of the file the read reached. A read that stopped short
 of the file's last line names the lines of the file it did not read, and
 what it read in their place, quoting each command of that read as typed.
-The account also quotes each
-command that printed a correction's hunk after the commit that made the
-correction, and each `git grep` of the sample. Then it gives each statement the read leaves
-standing, with why, and where the part the sample did not reach stands.
+The account also quotes each command that printed a correction's hunk
+after the commit that made the correction, and each `git grep` of the
+sample. Then it gives each statement the read leaves standing, with why,
+and where the part the sample did not reach stands.
 The crafter writes the account in its hand-back. The orchestrator writes it
 in `trail/phases/phase-N.md` `## What this phase found` for a phase, which
 it commits last, and for a fix pass where `skills/implement/fix-pass.md`
