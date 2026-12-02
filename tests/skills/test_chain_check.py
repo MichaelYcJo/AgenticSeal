@@ -4892,101 +4892,6 @@ def gate_joined(seen):
     return seen.out + ("\n" if seen.out and seen.err else "") + seen.err
 
 
-class Test_the_refusal_stands_before_the_notices:
-    """#1739: every notice the check prints stands after every refusal and
-    after an exit 2's reason, so the first lines `agentic gate` quotes of a
-    failing chain arm hold what failed it, whatever number of notices the
-    run prints. Each case is seen red against the check before #1739."""
-
-    @pytest.mark.parametrize("is_draft", [False, True], ids=["ready", "draft"])
-    def test_prints_a_trailer_refusal_before_more_notices_than_the_gate_quotes(
-        self, undeclared, tmp_path, monkeypatch, capsys, is_draft
-    ):
-        """Nothing is declared, and more commits read `no work item` than
-        the gate quotes lines, each a notice, beside one commit naming a
-        work item no declaration names. A ready pull request fails and the
-        quote holds that refusal; a draft prints the same lines in the same
-        order and passes."""
-        root = undeclared
-        event(tmp_path, monkeypatch, is_draft)
-        for n in range(quoting.QUOTED + 1):
-            commit_saying(root, f"chore: {n}", "IADD-Routing: no work item")
-        named = commit_saying(root, "feat: the one", f"IADD-Routing: {ROUTED}")
-        answered(monkeypatch)
-        code, out = check(root, capsys)
-        assert code == (0 if is_draft else 1), out
-        refusal = chain.UNDECLARED_TRAILER.format(sha=named[:8], item=ROUTED)
-        lines = out.splitlines()
-        (at,) = [i for i, ln in enumerate(lines) if refusal in ln]
-        notices = [i for i, ln in enumerate(lines) if "carries `IADD-Routing: no" in ln]
-        (nothing,) = [i for i, ln in enumerate(lines) if "declared neither way" in ln]
-        assert len(notices) == quoting.QUOTED + 1, out
-        assert at < min(notices) and at < nothing, out
-        assert refusal in quoting.Check("chain", code, out, None).first_lines(), out
-
-    def test_prints_a_declared_runs_refusal_before_the_notices_it_gathered(
-        self, branch, capsys
-    ):
-        """A work item is declared and more files stand under its
-        `trail/rounds/` that are no `round-N.md` than the gate quotes lines,
-        each a notice, and a verifying round is owed, a refusal under
-        `--inspecting`. The quote holds the refusal, each notice prints
-        once, and the notices of the files grown past the guide stand last."""
-        root, _code = branch
-        for n in range(quoting.QUOTED + 1):
-            write(root, f"{ROUNDS}/note-{n}.md", "x\n")
-        grown = grown_past_the_guide(root)
-        commit(root, "a change after the last round, and files that are no round")
-        code, out = check(root, capsys, chain.INSPECTING)
-        assert code == 1, out
-        lines = out.splitlines()
-        notices = [i for i, ln in enumerate(lines) if "is no `round-N.md`" in ln]
-        (at,) = [i for i, ln in enumerate(lines) if "a verifying round is owed" in ln]
-        assert len(notices) == quoting.QUOTED + 1, out
-        assert at < min(notices) and max(notices) < len(lines) - len(grown), out
-        assert lines[-len(grown) :] == grown, out
-        quoted = quoting.Check("chain", code, out, None).first_lines()
-        assert any("a verifying round is owed" in ln for ln in quoted), out
-
-    @pytest.mark.parametrize("ends", ["return", "raise"])
-    def test_prints_the_reason_before_the_carried_notices_where_the_check_stops(
-        self, undeclared, monkeypatch, capsys, ends
-    ):
-        """More declarations another pull request's squash carried than the
-        gate quotes lines, each a notice, and the check ends with exit 2, or
-        with an exception leaving `main`. The reason, or the exception's
-        traceback, stands before every notice on stderr, and the notices are
-        not on stdout."""
-        root = undeclared
-        rels = [f"agentory/threads/{n}-carried/routing.md" for n in range(9)]
-        monkeypatch.setattr(chain, "changed_routing", lambda *_args: rels)
-        monkeypatch.setattr(chain, "carried_by", lambda *_args: ("a" * 40, "squash"))
-        said = chain.CARRIED_SAYS.format(sha="a" * 8, subject="squash")
-        if ends == "return":
-            monkeypatch.setattr(chain, "routing_trailers", lambda root, base: None)
-        else:
-
-            def crash(*_args, **_kwargs):
-                raise RuntimeError("an arm raised, in this case")
-
-            monkeypatch.setattr(chain, "routing_trailers", crash)
-            with pytest.raises(RuntimeError):
-                chain.main(["--baseline", "main", "--root", str(root)])
-        if ends == "return":
-            code = chain.main(["--baseline", "main", "--root", str(root)])
-            assert code == 2
-        seen = capsys.readouterr()
-        joined = gate_joined(seen)
-        assert said not in seen.out, joined
-        assert seen.err.count(said) == len(rels), joined
-        reason = "cannot read the commits after main" if ends == "return" else None
-        at = seen.err.index(reason) if reason else 0
-        assert at < seen.err.index(said), joined
-        if reason:
-            quoted = quoting.Check("chain", 2, joined, None).first_lines()
-            assert any(reason in ln for ln in quoted), joined
-
-
 class Test_file_lengths:
     """The two cases read one branch, and differ by whether a root stands
     in it holding the key."""
@@ -5997,6 +5902,100 @@ class Test_main:
         code, out = check(undeclared, capsys)
         assert code == 1, out
         assert REFUSED_LONG in out.splitlines(), out
+
+    # The cases below are #1739's: every notice the check prints stands after
+    # every refusal and after an exit 2's reason, so the first lines `agentic
+    # gate` quotes of a failing chain arm hold what failed it, whatever number
+    # of notices the run prints. Each was seen red against the check before
+    # #1739.
+
+    @pytest.mark.parametrize("is_draft", [False, True], ids=["ready", "draft"])
+    def test_prints_a_trailer_refusal_before_more_notices_than_the_gate_quotes(
+        self, undeclared, tmp_path, monkeypatch, capsys, is_draft
+    ):
+        """Nothing is declared, and more commits read `no work item` than
+        the gate quotes lines, each a notice, beside one commit naming a
+        work item no declaration names. A ready pull request fails and the
+        quote holds that refusal; a draft prints the same lines in the same
+        order and passes."""
+        root = undeclared
+        event(tmp_path, monkeypatch, is_draft)
+        for n in range(quoting.QUOTED + 1):
+            commit_saying(root, f"chore: {n}", "IADD-Routing: no work item")
+        named = commit_saying(root, "feat: the one", f"IADD-Routing: {ROUTED}")
+        answered(monkeypatch)
+        code, out = check(root, capsys)
+        assert code == (0 if is_draft else 1), out
+        refusal = chain.UNDECLARED_TRAILER.format(sha=named[:8], item=ROUTED)
+        lines = out.splitlines()
+        (at,) = [i for i, ln in enumerate(lines) if refusal in ln]
+        notices = [i for i, ln in enumerate(lines) if "carries `IADD-Routing: no" in ln]
+        (nothing,) = [i for i, ln in enumerate(lines) if "declared neither way" in ln]
+        assert len(notices) == quoting.QUOTED + 1, out
+        assert at < min(notices) and at < nothing, out
+        assert refusal in quoting.Check("chain", code, out, None).first_lines(), out
+
+    def test_prints_a_declared_runs_refusal_before_the_notices_it_gathered(
+        self, branch, capsys
+    ):
+        """A work item is declared and more files stand under its
+        `trail/rounds/` that are no `round-N.md` than the gate quotes lines,
+        each a notice, and a verifying round is owed, a refusal under
+        `--inspecting`. The quote holds the refusal, each notice prints
+        once, and the notices of the files grown past the guide stand last."""
+        root, _code = branch
+        for n in range(quoting.QUOTED + 1):
+            write(root, f"{ROUNDS}/note-{n}.md", "x\n")
+        grown = grown_past_the_guide(root)
+        commit(root, "a change after the last round, and files that are no round")
+        code, out = check(root, capsys, chain.INSPECTING)
+        assert code == 1, out
+        lines = out.splitlines()
+        notices = [i for i, ln in enumerate(lines) if "is no `round-N.md`" in ln]
+        (at,) = [i for i, ln in enumerate(lines) if "a verifying round is owed" in ln]
+        assert len(notices) == quoting.QUOTED + 1, out
+        assert at < min(notices) and max(notices) < len(lines) - len(grown), out
+        assert lines[-len(grown) :] == grown, out
+        quoted = quoting.Check("chain", code, out, None).first_lines()
+        assert any("a verifying round is owed" in ln for ln in quoted), out
+
+    @pytest.mark.parametrize("ends", ["return", "raise"])
+    def test_prints_the_reason_before_the_carried_notices_where_the_check_stops(
+        self, undeclared, monkeypatch, capsys, ends
+    ):
+        """More declarations another pull request's squash carried than the
+        gate quotes lines, each a notice, and the check ends with exit 2, or
+        with an exception leaving `main`. The reason, or the exception's
+        traceback, stands before every notice on stderr, and the notices are
+        not on stdout."""
+        root = undeclared
+        rels = [f"agentory/threads/{n}-carried/routing.md" for n in range(9)]
+        monkeypatch.setattr(chain, "changed_routing", lambda *_args: rels)
+        monkeypatch.setattr(chain, "carried_by", lambda *_args: ("a" * 40, "squash"))
+        said = chain.CARRIED_SAYS.format(sha="a" * 8, subject="squash")
+        if ends == "return":
+            monkeypatch.setattr(chain, "routing_trailers", lambda root, base: None)
+        else:
+
+            def crash(*_args, **_kwargs):
+                raise RuntimeError("an arm raised, in this case")
+
+            monkeypatch.setattr(chain, "routing_trailers", crash)
+            with pytest.raises(RuntimeError):
+                chain.main(["--baseline", "main", "--root", str(root)])
+        if ends == "return":
+            code = chain.main(["--baseline", "main", "--root", str(root)])
+            assert code == 2
+        seen = capsys.readouterr()
+        joined = gate_joined(seen)
+        assert said not in seen.out, joined
+        assert seen.err.count(said) == len(rels), joined
+        reason = "cannot read the commits after main" if ends == "return" else None
+        at = seen.err.index(reason) if reason else 0
+        assert at < seen.err.index(said), joined
+        if reason:
+            quoted = quoting.Check("chain", 2, joined, None).first_lines()
+            assert any(reason in ln for ln in quoted), joined
 
 
 # --- the small pass the inspection confirms (#1725) ---------------------------------
