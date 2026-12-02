@@ -95,6 +95,26 @@ def copy_origin(root, plugin=gate_pieces.PLUGIN, running=None):
     return gate_pieces.stamp_module().fit(f"{origin} {plugin_version(plugin)}")
 
 
+def gate_files(script):
+    """The base names of the gate's own files in the directory of `script`:
+    the root and each `gate_*.py` part, sorted. The copy that runs is these
+    files, so a branch that changed a part changed the copy. Raises
+    `OSError` where the directory cannot be listed."""
+    root = os.path.basename(script)
+    return sorted(
+        name
+        for name in os.listdir(os.path.dirname(script))
+        if name == root or (name.startswith("gate_") and name.endswith(".py"))
+    )
+
+
+def _same_bytes(mine, theirs):
+    """Whether the two files hold the same bytes. Raises `OSError` where
+    either cannot be read, which `gate_copy` reads as different."""
+    with open(mine, "rb") as a, open(theirs, "rb") as b:
+        return a.read() == b.read()
+
+
 def gate_copy(root, plugin=gate_pieces.PLUGIN, running=None, installed=None):
     """The panel's `gate` row, or None where it would say nothing.
 
@@ -104,7 +124,7 @@ def gate_copy(root, plugin=gate_pieces.PLUGIN, running=None, installed=None):
     NOT the copy the caller invoked:
 
       - the running copy lies under the gated root, AND
-      - its bytes differ from `installed`, the copy the caller invoked, whose
+      - its files differ from `installed`, the copy the caller invoked, whose
         path the redirect hands the child in `INVOKED_AS_VAR` and `main`
         passes here; or `installed` is None — the tree's copy invoked
         directly, or redirected by an installed copy that sets no
@@ -114,11 +134,14 @@ def gate_copy(root, plugin=gate_pieces.PLUGIN, running=None, installed=None):
     A repository that ships no gate runs the invoked copy, which is not under
     its root, so it gets no row: there the row would carry no information.
 
-    **Two bounds, named rather than claimed.** It compares one file, so a
-    tree that changed a sibling arm (`chain_check.py`, say) and not
-    `broad_gate.py` prints no row although the arms it runs are the tree's;
-    and an installed copy that cannot be read counts as different, so the row
-    prints. Versions are not compared: within a release cycle the tree's
+    **Two bounds, named rather than claimed.** It compares the gate's own
+    files, the root and each `gate_*.py` part beside it (`gate_files`), so a
+    tree that changed a sibling arm (`chain_check.py`, say) or the recorder's
+    directory and none of them prints no row although the arms it runs are
+    the tree's, and a file named `gate_<x>.py` that is no part of the gate
+    counts as one; and an installed copy that cannot be listed or read counts
+    as different, so the row prints. A part that stands in one copy and not
+    in the other counts as different. Versions are not compared: within a release cycle the tree's
     `plugin.json` equals the installed one until the release bumps it, so a
     branch that changed the gate would print nothing exactly when it matters.
     """
@@ -129,9 +152,15 @@ def gate_copy(root, plugin=gate_pieces.PLUGIN, running=None, installed=None):
         return None
     if installed:
         try:
-            with open(running, "rb") as mine, open(installed, "rb") as theirs:
-                if mine.read() == theirs.read():
-                    return None
+            names = gate_files(running)
+            if names == gate_files(installed) and all(
+                _same_bytes(
+                    os.path.join(os.path.dirname(running), name),
+                    os.path.join(os.path.dirname(installed), name),
+                )
+                for name in names
+            ):
+                return None
         except OSError:
             pass
     return copy_origin(root, plugin, running)

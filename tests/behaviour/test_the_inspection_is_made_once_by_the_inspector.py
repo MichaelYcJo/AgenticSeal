@@ -1,9 +1,10 @@
 """The inspection is made once, by the inspector, and what the documents say of it.
 
 Issue #30. The stamp's own cases, `skills/verify/scripts/stamp.py` one
-class per function, are `tests/skills/test_stamp.py`, and the gate's,
-`skills/verify/scripts/broad_gate.py`, are `tests/skills/test_broad_gate.py`, since
-#942.
+class per function, are `tests/skills/test_stamp.py`, and the gate's, the
+root `skills/verify/scripts/broad_gate.py` and each `gate_*.py` part beside
+it, are the test file of each module under `tests/skills/`, since #942 and
+#1751.
 
 Part 2 holds the cases about the gate command that read a document's prose
 or this repository's config. Part 3 holds the cases that read the agent

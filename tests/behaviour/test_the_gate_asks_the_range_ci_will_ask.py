@@ -13,9 +13,10 @@ branch, the same check and the same commit.
 What stays here are the cases that read a shipped document: the workflow's
 spellings held against the gate's, the documents and the base module's docstring
 that say which base the gate asks about, and this file's own reader of the
-workflow driven over the shapes a base is spelled in. The resolver, the line
-it prints, the panel row the ref is printed on and the consumers it hands
-the commit to are `tests/skills/test_broad_gate.py`'s.
+workflow driven over the shapes a base is spelled in. The resolver and the
+line it prints are `tests/skills/test_gate_base.py`'s, the panel row the ref
+is printed on is `tests/skills/test_gate_report.py`'s, and the consumers the
+root hands the commit to are `tests/skills/test_broad_gate.py`'s.
 """
 
 import ast
@@ -27,7 +28,7 @@ from conftest import ROOT, code_lines, read
 from test_broad_gate import gate_module
 from workflows import load
 
-# No TARGET: its cases hold the base the broad gate reads across broad_gate.py, .github/workflows/hygiene.yml and the policy document that states it.
+# No TARGET: its cases hold the base the broad gate reads across broad_gate.py, gate_base.py, .github/workflows/hygiene.yml and the policy document that states it.
 
 
 GATE = os.path.join(ROOT, "skills", "verify", "scripts", "broad_gate.py")

@@ -1390,10 +1390,22 @@ def context_ends(turns):
     A counted call is one `token_thirds` counts: a turn whose context is
     positive, for the reason that function's filter gives. The count is the
     one `token_thirds` averages, so the two calls and the three means are
-    numbers of one kind. A transcript with no counted call gives `[0, 0]`,
-    which the report reads as no line to print."""
+    numbers of one kind. Two counts `count` accepted as finite can sum to one
+    that is not, or to an integer no float holds, and such an end is charged
+    0, as `token_thirds` charges a mean it cannot compute, never carried out
+    as an infinity a reader would take for a measurement. A finite end is
+    rounded to a whole number. A transcript with no counted call gives
+    `[0, 0]`, and the report prints no line where either end is 0."""
     inputs = [t[1] for t in turns if t[1] > 0]
-    return [inputs[0], inputs[-1]] if inputs else [0, 0]
+    if not inputs:
+        return [0, 0]
+    ends = []
+    for end in (inputs[0], inputs[-1]):
+        try:
+            ends.append(round(end) if math.isfinite(end) else 0)
+        except (OverflowError, ValueError):
+            ends.append(0)
+    return ends
 
 
 def token_thirds(turns):
@@ -2188,9 +2200,10 @@ def report(data, commands=True):
     growth = data["context_growth"]
     # Each number of the line stands beside a label that says what it is: the
     # first and the last counted call's context, and a mean over a third of the
-    # calls. The two calls print for every transcript with a counted call,
-    # where the old line printed only past the threshold below.
-    if data["last_call_context"] > 0:
+    # calls. The two calls print for every transcript whose first and last
+    # counted call each hold a finite count above zero, where the old line
+    # printed only past the threshold below.
+    if data["first_call_context"] > 0 and data["last_call_context"] > 0:
         print(
             f"  context            first call {data['first_call_context']:,}"
             f", last call {data['last_call_context']:,}"

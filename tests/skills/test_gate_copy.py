@@ -86,6 +86,53 @@ class Test_gate_copy:
         outside = str(tmp_path / "elsewhere")
         assert gate.gate_copy(outside, plugin, str(running), None) is None
 
+    def test_accepts_a_tree_whose_roots_agree_and_one_part_differs(self, tmp_path):
+        """Row A10. The root and every other part hold the same bytes, and one
+        `gate_*.py` part differs, so the tree's parts ran and the row prints. A
+        part that stands in one copy and not in the other is a difference too."""
+        plugin = a_plugin(tmp_path / "plugin", "1.2.3")
+        for side in ("repo", "installed"):
+            write(tmp_path, f"{side}/broad_gate.py", "root\n")
+            write(tmp_path, f"{side}/gate_key.py", "key\n")
+        write(tmp_path, "repo/gate_report.py", "mine\n")
+        write(tmp_path, "installed/gate_report.py", "theirs\n")
+        running = str(tmp_path / "repo/broad_gate.py")
+        installed = str(tmp_path / "installed/broad_gate.py")
+        root = str(tmp_path / "repo")
+        assert gate.gate_copy(root, plugin, running, installed) == "tree 1.2.3"
+
+        (tmp_path / "installed/gate_report.py").unlink()
+        assert gate.gate_copy(root, plugin, running, installed) == "tree 1.2.3"
+
+        write(tmp_path, "installed/gate_report.py", "mine\n")
+        assert gate.gate_copy(root, plugin, running, installed) is None
+        (tmp_path / "repo/gate_report.py").unlink()
+        assert gate.gate_copy(root, plugin, running, installed) == "tree 1.2.3"
+
+    def test_refuses_two_copies_whose_every_gate_file_agrees(self, tmp_path):
+        """Row A10. Equal bytes over the root and each part print no row, and a
+        file that is no part of the gate and differs does not print one."""
+        plugin = a_plugin(tmp_path / "plugin", "1.2.3")
+        for side in ("repo", "installed"):
+            write(tmp_path, f"{side}/broad_gate.py", "root\n")
+            write(tmp_path, f"{side}/gate_key.py", "key\n")
+        write(tmp_path, "repo/chain_check.py", "mine\n")
+        write(tmp_path, "installed/chain_check.py", "theirs\n")
+        running = str(tmp_path / "repo/broad_gate.py")
+        installed = str(tmp_path / "installed/broad_gate.py")
+        root = str(tmp_path / "repo")
+        assert gate.gate_copy(root, plugin, running, installed) is None
+
+    def test_accepts_an_installed_copy_that_cannot_be_read_as_different(self, tmp_path):
+        """Row A10. A directory that cannot be listed, or a file that cannot be
+        read, counts as different, so the row prints."""
+        plugin = a_plugin(tmp_path / "plugin", "1.2.3")
+        write(tmp_path, "repo/broad_gate.py", "root\n")
+        root = str(tmp_path / "repo")
+        running = str(tmp_path / "repo/broad_gate.py")
+        missing = str(tmp_path / "gone/broad_gate.py")
+        assert gate.gate_copy(root, plugin, running, missing) == "tree 1.2.3"
+
 
 class Test_running_line:
     def test_accepts_a_root_the_running_copy_lies_under_as_the_trees(self):

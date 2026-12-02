@@ -2562,8 +2562,17 @@ class Test_main:
 
             machine = run(["--json", str(path)])
             assert machine.returncode == 0, f"{name}: {machine.stderr}"
-            growth = json.loads(machine.stdout)["context_growth"]
+            data = json.loads(machine.stdout)
+            growth = data["context_growth"]
             assert growth[0 if odd_index == 0 else 2] == 0, f"{name}: {growth}"
+            # The end that sums past the float range is charged 0 and the line
+            # that would carry it does not print, in the report and in the
+            # JSON, which a strict reader refuses where it holds `Infinity`.
+            assert "inf" not in proc.stdout, f"{name}: {proc.stdout}"
+            assert "first call" not in proc.stdout, f"{name}: {proc.stdout}"
+            end = "first_call_context" if odd_index == 0 else "last_call_context"
+            assert data[end] == 0, f"{name}: {data[end]}"
+            assert "Infinity" not in machine.stdout, f"{name}: {machine.stdout}"
 
     def test_the_context_line_still_prints_where_the_baseline_is_real(self, tmp_path):
         """The conjunct above must not have bought its silence by silencing the
@@ -2697,6 +2706,24 @@ class Test_main:
         machine = run(["--json", str(path)])
         assert machine.returncode == 0, machine.stderr
         assert json.loads(machine.stdout)["first_call_context"] == 40, machine.stdout
+
+    def test_a_finite_end_that_is_a_float_prints_as_a_whole_number(self, tmp_path):
+        """A count a harness wrote as a float, finite, is a whole number on the
+        line and in the JSON, as a mean is, and not `100.4`."""
+        lines = []
+        for n, value in enumerate((100.4, 50, 200.6)):
+            lines += turn_at(n, {"input_tokens": value}, f"w{n}")
+        path = tmp_path / "float-ends.jsonl"
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+        proc = run([str(path)])
+        assert proc.returncode == 0, proc.stderr
+        assert "first call 100," in proc.stdout, proc.stdout
+        assert "last call 201 " in proc.stdout, proc.stdout
+        data = json.loads(run(["--json", str(path)]).stdout)
+        assert data["first_call_context"] == 100, data
+        assert isinstance(data["first_call_context"], int), data
+        assert isinstance(data["last_call_context"], int), data
 
     def test_a_negative_input_count_is_dropped_and_a_zero_is_dropped_with_it(
         self, tmp_path
