@@ -1,13 +1,13 @@
 """A builder batches the mutants of one file in one `agentic mutate` call.
 
 The rule stands in `skills/implement/SKILL.md` *2. Implement test-first, and
-let each rule name its test*, and `agents/crafter.md` step 6 cites it by its
-bold lead. The command already takes `--replace` more than once
+let each rule name its test*, and `agents/crafter.md` step 6 cites it by the
+start of its bold lead. The command already takes `--replace` more than once
 (`skills/verify/agentic-mutate.md`), so the rule is the one sentence that
 decided how many calls a builder makes for one file.
 
 The cases read the rule's lead, the batch it asks, its example with more
-than one `--replace` pair, and the crafter's citation of the lead.
+than one `--replace` pair, and the crafter's citation of the lead's start.
 """
 
 from conftest import read
