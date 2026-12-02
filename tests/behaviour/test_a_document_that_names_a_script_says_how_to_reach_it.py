@@ -85,6 +85,12 @@ NO_SUBCOMMAND = {
         "`lib/sibling.py`, with no "
         "command line of its own: no shipped document shows it with a flag."
     ),
+    "gate_base.py": (
+        "A module `broad_gate.py` loads through `lib/sibling.py`, with no "
+        "command line of its own: `agents/inspector.md` cites its "
+        "`resolve_base` as the rule the inspector's own resolution mirrors, "
+        "and no shipped document shows the file with a flag."
+    ),
     "chain_check.py": (
         "Named in shipped documents and shown with a flag only by its "
         "repo-relative path, as `agents/proofer.md` step 7 runs it -- which is "

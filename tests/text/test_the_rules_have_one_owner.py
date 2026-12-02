@@ -367,7 +367,7 @@ RULES = {
     "28 the order the base is resolved in": (
         BROAD_GATE,
         (
-            # The two refs `broad_gate.py#resolve_base` tries before the ref
+            # The two refs `gate_base.py#resolve_base` tries before the ref
             # as given, which a person doubting an inspection checks the printed
             # base against.
             "`<base>@{upstream}`",

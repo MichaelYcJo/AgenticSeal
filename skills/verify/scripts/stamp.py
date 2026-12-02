@@ -744,7 +744,7 @@ def cleared_names(tree, base, branch=None, ref=None):
         the caller may have typed forty characters where the gate prints
         eight, and a branch named `b` is not the commit `b1e2…`
 
-    `ref` is the RESOLVED ref (`broad_gate.Base.ref`), the one CI reads, not
+    `ref` is the RESOLVED ref (`gate_base.Base.ref`), the one CI reads, not
     the spelling the caller typed, so a reader can tell `origin/<base>` from
     a local ref a week behind it."""
     named = f"{branch} @ {tree}" if branch else f"{tree}"

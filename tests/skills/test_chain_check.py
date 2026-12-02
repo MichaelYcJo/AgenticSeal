@@ -4861,7 +4861,7 @@ def grown_past_the_guide(root):
     mark_root(root / "agentory")
     text = config_json(("File length", {"guide": 1, "paths": ["src/**"]}))
     (root / "agentory" / "config.json").write_text(text, encoding="utf-8")
-    paths = sorted(f"src/grown_{n}.py" for n in range(quoting.QUOTED + 1))
+    paths = sorted(f"src/grown_{n}.py" for n in range(quoting.gate_check.QUOTED + 1))
     for path in paths:
         write(root, path, "x\ny\n")
     said = length.GREW.format(count=2, guide=1, was=0)
@@ -4887,7 +4887,7 @@ def stop_reader(monkeypatch, name, at=1):
 
 
 def gate_joined(seen):
-    """What `capsys` captured, SEEN, joined as `broad_gate.run` joins a
+    """What `capsys` captured, SEEN, joined as `gate_check.run` joins a
     check's stdout and stderr before the gate quotes it."""
     return seen.out + ("\n" if seen.out and seen.err else "") + seen.err
 
@@ -5755,7 +5755,7 @@ class Test_main:
         assert code == 1, out
         lines = out.splitlines()
         assert lines[-len(grown) :] == grown, out
-        quoted = quoting.Check("chain", code, out, None).first_lines()
+        quoted = quoting.gate_check.Check("chain", code, out, None).first_lines()
         assert any("a verifying round is owed" in ln for ln in quoted), out
 
     def test_names_each_grown_file_after_a_trailer_refusal(
@@ -5775,7 +5775,9 @@ class Test_main:
         lines = out.splitlines()
         assert lines[-len(grown) :] == grown, out
         refusal = chain.UNDECLARED_TRAILER.format(sha=named[:8], item=ROUTED)
-        assert refusal in quoting.Check("chain", code, out, None).first_lines(), out
+        assert (
+            refusal in quoting.gate_check.Check("chain", code, out, None).first_lines()
+        ), out
 
     @pytest.mark.parametrize(
         "stop",
@@ -5823,9 +5825,10 @@ class Test_main:
         assert code == 2, joined
         assert seen.err.splitlines()[-len(grown) :] == grown, joined
         assert not any(ln in seen.out.splitlines() for ln in grown), joined
-        assert reason in quoting.Check("chain", code, joined, None).first_lines(), (
-            joined
-        )
+        assert (
+            reason
+            in quoting.gate_check.Check("chain", code, joined, None).first_lines()
+        ), joined
 
     def test_names_each_grown_file_on_stderr_where_an_arm_raises(
         self, branch, ready, monkeypatch, capsys
@@ -5920,7 +5923,7 @@ class Test_main:
         order and passes."""
         root = undeclared
         event(tmp_path, monkeypatch, is_draft)
-        for n in range(quoting.QUOTED + 1):
+        for n in range(quoting.gate_check.QUOTED + 1):
             commit_saying(root, f"chore: {n}", "IADD-Routing: no work item")
         named = commit_saying(root, "feat: the one", f"IADD-Routing: {ROUTED}")
         answered(monkeypatch)
@@ -5931,9 +5934,11 @@ class Test_main:
         (at,) = [i for i, ln in enumerate(lines) if refusal in ln]
         notices = [i for i, ln in enumerate(lines) if "carries `IADD-Routing: no" in ln]
         (nothing,) = [i for i, ln in enumerate(lines) if "declared neither way" in ln]
-        assert len(notices) == quoting.QUOTED + 1, out
+        assert len(notices) == quoting.gate_check.QUOTED + 1, out
         assert at < min(notices) and at < nothing, out
-        assert refusal in quoting.Check("chain", code, out, None).first_lines(), out
+        assert (
+            refusal in quoting.gate_check.Check("chain", code, out, None).first_lines()
+        ), out
 
     def test_prints_a_declared_runs_refusal_before_the_notices_it_gathered(
         self, branch, capsys
@@ -5944,7 +5949,7 @@ class Test_main:
         `--inspecting`. The quote holds the refusal, each notice prints
         once, and the notices of the files grown past the guide stand last."""
         root, _code = branch
-        for n in range(quoting.QUOTED + 1):
+        for n in range(quoting.gate_check.QUOTED + 1):
             write(root, f"{ROUNDS}/note-{n}.md", "x\n")
         grown = grown_past_the_guide(root)
         commit(root, "a change after the last round, and files that are no round")
@@ -5953,10 +5958,10 @@ class Test_main:
         lines = out.splitlines()
         notices = [i for i, ln in enumerate(lines) if "is no `round-N.md`" in ln]
         (at,) = [i for i, ln in enumerate(lines) if "a verifying round is owed" in ln]
-        assert len(notices) == quoting.QUOTED + 1, out
+        assert len(notices) == quoting.gate_check.QUOTED + 1, out
         assert at < min(notices) and max(notices) < len(lines) - len(grown), out
         assert lines[-len(grown) :] == grown, out
-        quoted = quoting.Check("chain", code, out, None).first_lines()
+        quoted = quoting.gate_check.Check("chain", code, out, None).first_lines()
         assert any("a verifying round is owed" in ln for ln in quoted), out
 
     @pytest.mark.parametrize("ends", ["return", "raise"])
@@ -5997,7 +6002,9 @@ class Test_main:
             else "Traceback (most recent call last)"
         )
         assert seen.err.index(reason) < seen.err.index(said), joined
-        quoted = quoting.Check("chain", 2 if ends == "return" else 1, joined, None)
+        quoted = quoting.gate_check.Check(
+            "chain", 2 if ends == "return" else 1, joined, None
+        )
         assert any(reason in ln for ln in quoted.first_lines()), joined
 
 

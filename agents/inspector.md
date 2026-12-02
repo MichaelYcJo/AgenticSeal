@@ -41,7 +41,7 @@ Where the session has no tracker, it names a file holding the issue body too,
 and you read that file.
 The base arrives as a plain branch name, which may be missing
 here or behind its remote, so resolve it once as `agentic gate` does
-(`broad_gate.py#resolve_base`): take the first of `<name>@{upstream}`,
+(`gate_base.py#resolve_base`): take the first of `<name>@{upstream}`,
 `origin/<name>` and `<name>` that `git -C <root> rev-parse --verify --quiet`
 answers, and every `<base>` below is the commit it prints, never the ref,
 since the at-base clone holds the commit and not the remote-tracking ref.

@@ -140,29 +140,31 @@ def test_the_gate_reaches_for_the_spelling_the_workflow_uses(tmp_path):
     assert_every_base_is_remote_tracking(workflow_base_arguments())
 
     mod = gate_module()
-    assert mod.REMOTE_LABEL == "origin/{ref}", mod.REMOTE_LABEL
-    assert mod.REMOTE_BASE.endswith(mod.REMOTE_LABEL), (
-        f"the gate's fallback {mod.REMOTE_BASE!r} is not the workflow's "
-        f"{mod.REMOTE_LABEL!r} under a full ref path"
+    assert mod.gate_base.REMOTE_LABEL == "origin/{ref}", mod.gate_base.REMOTE_LABEL
+    assert mod.gate_base.REMOTE_BASE.endswith(mod.gate_base.REMOTE_LABEL), (
+        f"the gate's fallback {mod.gate_base.REMOTE_BASE!r} is not the workflow's "
+        f"{mod.gate_base.REMOTE_LABEL!r} under a full ref path"
     )
-    assert REMOTE_TRACKING.startswith(mod.REMOTE_LABEL.format(ref="")), (
+    assert REMOTE_TRACKING.startswith(mod.gate_base.REMOTE_LABEL.format(ref="")), (
         f"the workflow spells the base {REMOTE_TRACKING!r} and the gate "
-        f"reaches for {mod.REMOTE_BASE!r}"
+        f"reaches for {mod.gate_base.REMOTE_BASE!r}"
     )
     # Formatted, not as written: the template doubles its braces to survive
     # `str.format`, so the literal it holds is `{ref}@{{upstream}}` and only
     # the filled value is the revision git is actually asked for.
-    assert mod.UPSTREAM_BASE.format(ref="base") == "base@{upstream}", mod.UPSTREAM_BASE
+    assert mod.gate_base.UPSTREAM_BASE.format(ref="base") == "base@{upstream}", (
+        mod.gate_base.UPSTREAM_BASE
+    )
 
     called = [
         node
         for node in ast.walk(ast.parse(read(GATE)))
         if isinstance(node, ast.Call)
-        and isinstance(node.func, ast.Name)
-        and node.func.id == "resolve_base"
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "resolve_base"
     ]
-    # One call of `resolve_base` in the gate's code, which Python runs where
-    # the gate builds a child check's base.
+    # One call of `gate_base.resolve_base` in the root's code, which Python
+    # runs where the gate builds a child check's base.
     assert len(called) == 1, (
         f"`resolve_base` is called {len(called)} times in broad_gate.py; the "
         "spelling above is only the workflow's while the gate still reaches "

@@ -9,7 +9,7 @@ away, and their output is executed in their place. The measured pair is the
 whole of why this exists — the same content exits 1 bare and exited 0 wrapped,
 with the failure still on the screen.
 
-`tests/skills/test_broad_gate.py` holds the executed half: the gate refusing
+`tests/skills/test_gate_key.py` holds the executed half: the gate refusing
 each form and letting the others run (`Test_wholly_substituted`,
 `Test_not_as_written`), and the refusal it prints where the key is absent
 (`Test_missing_row`). What is pinned HERE is what a person reads and acts
@@ -21,7 +21,7 @@ refusal to a person instead of letting it choose are the proofer's to read.
 """
 
 from conftest import read, section
-from test_broad_gate import unquoted_flat
+from test_gate_key import unquoted_flat
 
 # No TARGET: its cases hold the broad gate row across templates/setup/config.md, skills/config/SKILL.md and the two orchestration documents.
 
@@ -187,7 +187,7 @@ def test_the_config_skill_points_at_the_section_and_names_the_refused_forms():
 # failed: *a session that meets the refusal anyway is told to bring it to a
 # person rather than to choose — and something checks that, since a sentence
 # is what failed here.* The something is the refusal the gate prints, which
-# `tests/skills/test_broad_gate.py`'s `Test_missing_row` reads, and the
+# `tests/skills/test_gate_key.py`'s `Test_missing_row` reads, and the
 # command below that answers it; the orchestration's sentences on it are the
 # proofer's to read.
 

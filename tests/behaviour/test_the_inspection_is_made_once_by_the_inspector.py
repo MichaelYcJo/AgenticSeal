@@ -53,18 +53,20 @@ def test_this_repositorys_own_config_is_answered_exactly_as_before():
     command in a directory of the root, as `bin/test` is.
     """
     module = gate_module()
-    config = module.sibling.load(module.CONFIG_READER)
+    config = module.sibling.load(module.gate_key.CONFIG_READER)
     home = os.path.join(ROOT, "agentory")
 
     assert config.declared_mode(home) == ("mode", "shared"), config.declared_mode(home)
     pairs, refusal = config.config_pairs(home)
     assert refusal is None, refusal
-    command = module.broad_command(home)
+    command = module.gate_key.broad_command(home)
     assert command and (KEY, command) in pairs, (
         f"the command the gate reads is not the key as written:\n{command}"
     )
-    assert module.not_as_written(home, command, ROOT) is None, command
-    on_cmd = module.not_as_written(home, command, ROOT, windows=True, comspec="cmd.exe")
+    assert module.gate_key.not_as_written(home, command, ROOT) is None, command
+    on_cmd = module.gate_key.not_as_written(
+        home, command, ROOT, windows=True, comspec="cmd.exe"
+    )
     assert on_cmd is None, on_cmd
 
 

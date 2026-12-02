@@ -161,7 +161,7 @@ judges every other arm as at a ready pull request.
 
 Order: the lines print in the order `agentic gate` quotes them, its quote of
 a failing chain arm being the first lines of stdout followed by stderr
-(`broad_gate.py#Check.first_lines`): the line naming how the run was judged
+(`gate_check.py#Check.first_lines`): the line naming how the run was judged
 and, under `--worktree`, the line saying so; every refusal, the file-length
 arm's first and then the other arms' in the order they run; where the run
 ends with exit 2, its reason, on stderr; and last every notice the run

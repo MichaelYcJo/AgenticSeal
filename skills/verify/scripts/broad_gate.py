@@ -154,11 +154,9 @@ refused, with nothing run, `--record` given among the refusals.
 
 import argparse
 import json
-import ntpath
 import os
 import re
 import secrets
-import shlex
 import shutil
 import subprocess
 import sys
@@ -167,42 +165,23 @@ import tempfile
 # --- where the pieces are ------------------------------------------------
 #
 # Resolved relative to this file, never to the caller's cwd, so the command
-# works from the plugin cache and from a clone alike. `lib/config.py` is
-# loaded through `lib/sibling.py` the way `chain_check.py` loads
-# `lib/routing.py`: it is the one reader of `agentory/config.json`, and a second
-# reader would answer a different question about the same file. The modules
-# loaded are named as `lib/sibling.py#load` names them.
+# works from the plugin cache and from a clone alike. The modules loaded are
+# named as `lib/sibling.py#load` names them.
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-PLUGIN = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
-STAMP = "skills/verify/scripts/stamp.py"
-AGENTIC_SCRIPT = os.path.join(PLUGIN, "skills", "implement", "scripts", "agentic.py")
-# The chain arm runs the check as a process, and passes the check's own
-# `INSPECTING`, read from the module `main` loads before any arm runs.
-CHAIN_CHECK = "skills/code-review/scripts/chain_check.py"
-CHAIN = os.path.join(PLUGIN, *CHAIN_CHECK.split("/"))
-CONFIG_READER = "lib/config.py"
-# `lib/fields.py`, which assembles the run block `--record` appends and
-# reads the blocks already there.
-FIELDS_READER = "lib/fields.py"
-OPTIN = "lib/optin.py"
-# `lib/routing.py`, whose `rounds` lists a work item's round records and
-# whose `current_branch` names the branch checked out.
-ROUTING = "lib/routing.py"
-# `lib/file_length.py`, the one reader of the `File length` key, whose
-# reading names the files the change grew past the key's guide.
-FILE_LENGTH_READER = "lib/file_length.py"
 
 # `lib/sibling.py` loads every other module this command reads, and an
 # absent one is its sentence and exit 2. Where it is absent itself, the
 # refusal is the same sentence about it, spelt here because the file that
 # holds the sentence is the one missing.
-sys.path.insert(0, os.path.join(PLUGIN, "lib"))
+LIB = os.path.normpath(os.path.join(HERE, "..", "..", "..", "lib"))
+sys.path.insert(0, LIB)
 try:
     import sibling
 except ImportError:
     sys.stderr.write(
         "cannot read "
-        + os.path.join(PLUGIN, "lib", "sibling.py")
+        + os.path.join(LIB, "sibling.py")
         + ", which this command loads. It ships in the plugin beside this "
         "script; a copy of one script taken on its own is not a plugin. "
         "Nothing was read.\n"
@@ -211,20 +190,31 @@ except ImportError:
 
 console = sibling.load("lib/console.py")
 
-KEY = "Broad gate"
+# The gate's parts, one subject each, stand beside this file and are loaded
+# as every other module is. This file wires them and keeps the order of the
+# run and the report's forms.
+gate_pieces = sibling.load("skills/verify/scripts/gate_pieces.py")
+gate_copy = sibling.load("skills/verify/scripts/gate_copy.py")
+gate_base = sibling.load("skills/verify/scripts/gate_base.py")
+gate_key = sibling.load("skills/verify/scripts/gate_key.py")
+gate_check = sibling.load("skills/verify/scripts/gate_check.py")
 
-# The checks, by the name the report prints for each. The first is the
-# repository's own command; the panel reads its `suite` and `lint` from that
-# one run, because the command carries both.
-#
-# There is no count in this comment on purpose: every document that states a
-# count has to be found again when an arm is added, and the module
-# docstring's numbered list is where the arms are listed.
-SUITE, CHAIN_NAME, MODE_NAME = ("suite", "chain", "mode")
-
-# How many lines of a failing check's output the report quotes before naming
-# the file that holds the rest.
-QUOTED = 8
+AGENTIC_SCRIPT = os.path.join(
+    gate_pieces.PLUGIN, "skills", "implement", "scripts", "agentic.py"
+)
+# The chain arm runs the check as a process, and passes the check's own
+# `INSPECTING`, read from the module `main` loads before any arm runs.
+CHAIN_CHECK = "skills/code-review/scripts/chain_check.py"
+CHAIN = os.path.join(gate_pieces.PLUGIN, *CHAIN_CHECK.split("/"))
+# `lib/fields.py`, which assembles the run block `--record` appends and
+# reads the blocks already there.
+FIELDS_READER = "lib/fields.py"
+# `lib/routing.py`, whose `rounds` lists a work item's round records and
+# whose `current_branch` names the branch checked out.
+ROUTING = "lib/routing.py"
+# `lib/file_length.py`, the one reader of the `File length` key, whose
+# reading names the files the change grew past the key's guide.
+FILE_LENGTH_READER = "lib/file_length.py"
 
 NEW, ON_BASE = "new", "failing on base too"
 # The word of a file one of the command's two runs at `HEAD` failed and the
@@ -243,753 +233,6 @@ ONE_OF_TWO = "failing in one run of two"
 # record (`failing_files`), to name the files that read `NO_RECORD_AT_HEAD`;
 # the path may hold a space.
 FAILED_RE = re.compile(r"^FAILED\s+(.+?)::", re.M)
-
-
-class Refused(Exception):
-    """A reason nothing ran (exit 2)."""
-
-
-def stamp_module():
-    """`stamp.py`, loaded once per process: `panel` asks it the one
-    question both of them answer (`ref_is_commit`), and a case drives
-    `panel` without a gate around it to have loaded it."""
-    return sibling.load(STAMP)
-
-
-def gitcmd_module():
-    """`lib/gitcmd.py`, loaded once per process: absent, it is the loader's
-    sentence and exit 2."""
-    return sibling.load("lib/gitcmd.py")
-
-
-def git(root, *args):
-    """stdout of a git call in `root` through `lib/gitcmd.py#git`, or None
-    on a non-zero exit. A git that did not answer raises
-    `lib/gitcmd.py#Failed`, which `main` reads as the gate's refusal."""
-    r = gitcmd_module().git(root, *args)
-    return r.stdout if r.returncode == 0 else None
-
-
-# --- which copy of the gate runs, and the stamp says which ------------------
-#
-# `agentic gate` on the Bash tool's PATH is the installed plugin's, and this
-# script resolves every arm relative to itself (`PLUGIN`, above). So a branch
-# that changes the gate would be measured by the copy that predates the
-# change: an installed copy can run fewer arms than the tree holds, and refuse
-# a state the branch has repaired. CI runs the checkout's
-# scripts (`.github/workflows/hygiene.yml`), and the gate exists to say what CI
-# will say (`docs/running/the-broad-gate.md`), so the checkout's copy is the one that
-# asks the question the merge is judged by. Where the gated tree ships one,
-# `main` runs it in place of this file, with the same argument vector, and
-# says so; every run's stderr names which copy ran, `tree` or `plugin`, with
-# its version, and the panel's `gate` row says `tree <version>` where that
-# copy's bytes differ from the one the caller invoked, or where no invoked
-# copy was handed over to compare — the tree's copy run directly, or
-# redirected by an installed copy that sets no `INVOKED_AS_VAR`
-# (`gate_copy`). A
-# tree that breaks an arm passes itself — that is the stated cost, named
-# in the report by `tree` and caught at the pull request by the same scripts.
-
-GATE_REL = os.path.join("skills", "verify", "scripts", "broad_gate.py")
-# `lib/core.py`, the one reader of a plugin's `.claude-plugin/plugin.json`.
-CORE = "lib/core.py"
-
-
-def shipped_gate(root):
-    """The gate the tree at `root` ships, or None.
-
-    None where the tree has no `skills/verify/scripts/broad_gate.py`, which is
-    every repository that installs the plugin rather than developing it — for
-    them nothing about the run changes. None too where that file IS this one
-    by `os.path.realpath`, which is what keeps the tree's own copy from
-    re-running itself: the redirected-to copy finds itself under the root and
-    goes on to `gate()`.
-    """
-    candidate = os.path.join(root, GATE_REL)
-    if not os.path.isfile(candidate):
-        return None
-    if os.path.realpath(candidate) == os.path.realpath(__file__):
-        return None
-    return candidate
-
-
-def plugin_version(plugin):
-    """`version` from `<plugin>/.claude-plugin/plugin.json`, or `?` where the
-    file cannot be read or does not say -- a run never stops on the
-    manifest. The manifest is read by `lib/core.py#manifest`, which loads
-    as every other `lib/` module does: absent, it is the loader's sentence
-    and exit 2."""
-    version = sibling.load(CORE).manifest(plugin).get("version")
-    return str(version) if version else "?"
-
-
-def copy_origin(root, plugin=PLUGIN, running=None):
-    """`tree <version>` where the running copy lies under the gated root,
-    `plugin <version>` otherwise, the version read from the running copy's
-    own `plugin.json` — which copy ran, as the stderr line says it on every
-    run (`running_line`) and the panel's `gate` row says it where it differs.
-
-    A path does not fit `PANEL_VALUE_WIDTH`; a version alone does not tell a
-    branch cut from the tag apart from the tag. The pair says where the copy
-    came from and which release it belongs to, and the line `main` writes to
-    stderr carries the path in full, the way `moved_line` carries what the
-    panel cannot. Elided at the frame (`fit`), so a long
-    version is a shorter label and never a wider row. `running` is this
-    file unless a case names another. The two paths are compared resolved.
-    """
-    running = __file__ if running is None else running
-    tree = root is not None and gitcmd_module().inside(
-        os.path.realpath(running), os.path.realpath(root)
-    )
-    origin = "tree" if tree else "plugin"
-    return stamp_module().fit(f"{origin} {plugin_version(plugin)}")
-
-
-def gate_copy(root, plugin=PLUGIN, running=None, installed=None):
-    """The panel's `gate` row, or None where it would say nothing.
-
-    In this repository every run is redirected to the tree's copy, so a row
-    printed on every run would read `tree <version>` every time and tell
-    nobody anything. It prints only where the copy that measured the tree is
-    NOT the copy the caller invoked:
-
-      - the running copy lies under the gated root, AND
-      - its bytes differ from `installed`, the copy the caller invoked, whose
-        path the redirect hands the child in `INVOKED_AS_VAR` and `main`
-        passes here; or `installed` is None — the tree's copy invoked
-        directly, or redirected by an installed copy that sets no
-        `INVOKED_AS_VAR`, either way with no path handed over — which is the
-        direction that says more when it cannot tell.
-
-    A repository that ships no gate runs the invoked copy, which is not under
-    its root, so it gets no row: there the row would carry no information.
-
-    **Two bounds, named rather than claimed.** It compares one file, so a
-    tree that changed a sibling arm (`chain_check.py`, say) and not
-    `broad_gate.py` prints no row although the arms it runs are the tree's;
-    and an installed copy that cannot be read counts as different, so the row
-    prints. Versions are not compared: within a release cycle the tree's
-    `plugin.json` equals the installed one until the release bumps it, so a
-    branch that changed the gate would print nothing exactly when it matters.
-    """
-    running = __file__ if running is None else running
-    if root is None or not gitcmd_module().inside(
-        os.path.realpath(running), os.path.realpath(root)
-    ):
-        return None
-    if installed:
-        try:
-            with open(running, "rb") as mine, open(installed, "rb") as theirs:
-                if mine.read() == theirs.read():
-                    return None
-        except OSError:
-            pass
-    return copy_origin(root, plugin, running)
-
-
-def running_line(root):
-    """The one stderr line every run carries once the root has resolved:
-    the running copy's absolute path and which copy it is."""
-    return f"agentic gate: gate {os.path.realpath(__file__)} ({copy_origin(root)})"
-
-
-def redirect_line(root, shipped):
-    """What `main` writes before handing the run to the tree's own copy."""
-    return (
-        f"agentic gate: {root} ships its own gate; running {shipped} "
-        f"(tree {plugin_version(root)}) in place of "
-        f"{os.path.realpath(__file__)} (plugin {plugin_version(PLUGIN)})"
-    )
-
-
-# --- which base, and it is the one CI will read ----------------------------
-#
-# `.github/workflows/hygiene.yml` spells every base it takes
-# `origin/${{ github.base_ref }}`, at its four base-taking steps. That is not
-# a choice the workflow made: a runner's checkout has no local branch, so the
-# remote-tracking ref is the only thing that resolves there. A gate that took
-# the ref AS TYPED would resolve the LOCAL one, and the two part as soon as
-# the local ref falls behind: the gate passes a branch green that CI refuses
-# at the same commit.
-#
-# `tests/behaviour/test_the_gate_asks_the_range_ci_will_ask.py` holds this spelling
-# against the workflow's, so the two readers cannot drift apart in silence.
-REMOTE_BASE = "refs/remotes/origin/{ref}"
-REMOTE_LABEL = "origin/{ref}"
-UPSTREAM_BASE = "{ref}@{{upstream}}"
-
-
-class Base:
-    """Which commit the gate compares against, and where that spelling came
-    from: the caller's `--base`, the ref the resolution landed on, and both
-    refs' commits.
-
-    `commit` is what every check is handed, because anything recorded as
-    evidence names a commit rather than a ref: a ref re-resolves and a commit
-    does not. `ref` is what a
-    person reads, in the panel and in the line below.
-
-    `commit` is None for a base that resolves nowhere. That is not this
-    unit's refusal to raise: `gate()` owns the message, and the message has
-    to quote the spelling the caller typed rather than a resolution of it.
-    """
-
-    __slots__ = ("commit", "given", "given_commit", "ref")
-
-    def __init__(self, given, given_commit, ref, commit):
-        self.given, self.given_commit = given, given_commit
-        self.ref, self.commit = ref, commit
-
-    @property
-    def moved(self):
-        """True where resolving changed the answer — including the case where
-        the given spelling names no commit in this checkout at all, which is
-        an ordinary clone that never made a local branch for its base."""
-        return self.commit != self.given_commit
-
-
-def moved_line(root, base):
-    """The one line printed where resolving the base MOVED the answer, or
-    None where the given spelling and the resolved one are the same commit.
-
-    Printed and then the run continues, rather than refused: a refusal's only
-    repair is a `git fetch` and a second nine-minute gate, performed by a
-    person the run has no way to ask, and it would fire on the ordinary
-    release case where a sibling merges while this branch is open.
-
-    **Nothing prints where the two agree.** A line on every run is a line
-    people learn to skip.
-
-    Two fillings, because a given spelling can name no commit at all. A clone
-    that never made a local branch for its base is an ordinary checkout, and
-    resolving it in silence would be the very defect this repairs — so
-    `Base.moved` compares commits, and `None` is not a hash.
-
-    **It never says CI reads a ref CI does not read.** Step 1 of the rule is
-    `<base>@{upstream}`, which a clone tracking a second remote — a fork with
-    an upstream — answers with something that is not `origin/<base>`, and the
-    workflow spells `origin/<base>` literally. Where the two part, the line
-    says what THIS checkout declares and names the ref a runner would read
-    beside it. `skills/code-review/gate-to-pull-request.md` has the
-    orchestrator quote this line, so a sentence that can be wrong here is
-    wrong in what a person reads.
-
-    **And it names a runner's ref only where a runner could hold one.** One
-    spelling would over-claim the clause above: `--base @{-1}` passes
-    `names_a_branch`, because `check-ref-format --branch` expands `@{-N}`
-    before it checks, and the runner label built out of it is `origin/@{-1}`
-    — a name no ref can have. `a_runner_could_hold` asks git about the
-    constructed label, and where git refuses it the line says the runner has
-    no counterpart for that spelling instead of naming one.
-
-    **The counts name what they are measured against.** `1 ahead, 0 behind`
-    has no subject and both refs are in the sentence, so the reading that
-    makes it true is the nearer noun rather than anything stated."""
-    if not base.moved:
-        return None
-    runner = REMOTE_LABEL.format(ref=base.given)
-    if base.ref == runner:
-        reads = f"CI reads {base.ref}, which is {base.commit}"
-    elif a_runner_could_hold(root, runner):
-        reads = (
-            f"this checkout says {base.given} tracks {base.ref}, which is "
-            f"{base.commit} — not the {runner} a runner reads"
-        )
-    else:
-        reads = (
-            f"this checkout says {base.given} tracks {base.ref}, which is "
-            f"{base.commit}; a runner's checkout has no counterpart for "
-            f"{base.given}"
-        )
-    if base.given_commit is None:
-        return (
-            f"agentic gate: --base {base.given} names no commit in this "
-            f"checkout; {reads}. Every check below was asked about {base.ref}."
-        )
-    # `--left-right` counts each side of the symmetric difference: what the
-    # given spelling holds that the resolved one does not, then the reverse.
-    counts = git(
-        root, "rev-list", "--count", "--left-right", f"{base.given}...{base.ref}"
-    )
-    apart = ""
-    if counts and len(counts.split()) == 2:
-        behind, ahead = counts.split()
-        apart = f" — {base.ref} is {ahead} ahead and {behind} behind {base.given}"
-    return (
-        f"agentic gate: --base {base.given} is {base.given_commit} in this "
-        f"checkout; {reads}{apart}. Every check below was asked about "
-        f"{base.ref}."
-    )
-
-
-def short_commit(root, rev):
-    """`rev`'s short commit hash, or None where it names no commit."""
-    out = git(root, "rev-parse", "--short", f"{rev}^{{commit}}")
-    return out.strip() if out and out.strip() else None
-
-
-def names_a_branch(root, given):
-    """True where `given` is a spelling a branch could have.
-
-    Asked of git rather than of a pattern written here, because the rule this
-    guards — which remote-tracking ref a BRANCH corresponds to — is meaningful
-    only for a branch name, and git already owns what one is.
-
-    **`--branch` EXPANDS `@{-N}` and then checks what it expanded to.** That
-    is the property, and it is not the same as refusing everything carrying
-    `@{…}`. On git 2.54.0, `@{-1}` is accepted and the command prints
-    the branch it expanded to (`base`); `HEAD`, `HEAD~1`, `base@{u}` and
-    `topic@{1}` are each refused with *is not a valid branch name*. `base`,
-    `release/vX.Y.Z` and a short SHA are accepted. The SHA being accepted is
-    right: it is a legal branch name, and no ref exists for it, so it reaches
-    the fallback either way.
-
-    `@{-1}` being accepted is right too — it does name a branch, so taking
-    that branch's upstream is coherent. What it is NOT is a spelling a
-    runner's checkout can build a remote-tracking ref out of, and that is a
-    different question, asked of git separately in `a_runner_could_hold`.
-    """
-    return git(root, "check-ref-format", "--branch", given) is not None
-
-
-def a_runner_could_hold(root, ref):
-    """True where `ref` is a name a ref in a runner's checkout could have.
-
-    A different question from `names_a_branch`, and it has to be, because
-    `--branch` expands `@{-N}` before it checks: `@{-1}` passes that call and
-    the `origin/@{-1}` built out of it is not a name any ref can have. Git
-    refuses the whole name here, so `origin/@{-1}` comes back False while
-    `origin/base` comes back True.
-
-    Asked of git rather than of a pattern written here, because a
-    hand-written guard closes the spelling in front of it and moves the
-    defect one step down instead of closing the class, as a guard on `HEAD`
-    alone moves it to `origin/HEAD` (`resolve_base`).
-    """
-    return git(root, "check-ref-format", ref) is not None
-
-
-def resolve_base(root, given):
-    """`--base` as CI will read it, as a `Base`.
-
-    Three steps, in order:
-
-      1. `<given>@{upstream}` — what THIS checkout says the base tracks. It
-         comes first because in a clone whose base branch tracks a second
-         remote (a fork with an upstream), reaching for `origin/` would
-         compare against the fork's stale copy.
-      2. `refs/remotes/origin/<given>` — the spelling the workflow uses
-         literally, and what a runner always has.
-      3. the ref as given. A base with no remote-tracking counterpart — never
-         pushed, a bare SHA, a repository with no remote at all — resolves to
-         itself, and every gate fixture in the suite is that repository.
-         **What does NOT stay the same there is what the consumers are
-         handed.** The resolution turns the ref into its commit for them too,
-         so that repository's `Broad gate` cell, its `BROAD GATE FAILED` line and the
-         baselines the child checks quote back all name a hash where the
-         caller typed a branch.
-
-    Nothing is fetched. A remote-tracking ref is only as fresh as the last
-    fetch, and a check does not move refs to make itself pass: an
-    unattended run may have no credentials. What this buys
-    is that the gate asks the question the merge is judged by; what it cannot
-    buy is that the answer is current, which is why the ref is named in what
-    a person reads.
-    """
-    given_commit = short_commit(root, given)
-    # Both steps are asked only of a spelling a BRANCH could have.
-    # `@{upstream}` is a suffix on any revision expression, so
-    # `HEAD@{upstream}` answers for the branch the checkout is sitting on
-    # rather than for the one `--base` named; and a clone creates
-    # `refs/remotes/origin/HEAD`, so guarding step 1 alone would move the same
-    # defect one step down and resolve `--base HEAD` to `origin/HEAD`. A short
-    # SHA is a legal branch name and needs no guard: neither ref exists for
-    # it, so it reaches the fallback.
-    if names_a_branch(root, given):
-        tracked = git(
-            root, "rev-parse", "--abbrev-ref", UPSTREAM_BASE.format(ref=given)
-        )
-        if tracked and tracked.strip():
-            name = tracked.strip()
-            commit = short_commit(root, name)
-            if commit is not None:
-                return Base(given, given_commit, name, commit)
-        commit = short_commit(root, REMOTE_BASE.format(ref=given))
-        if commit is not None:
-            return Base(given, given_commit, REMOTE_LABEL.format(ref=given), commit)
-    return Base(given, given_commit, given, given_commit)
-
-
-def agentory_home(root):
-    """The shared place `optin.home_paths` gives where it is the root, else
-    `<git-common-dir>/agentory/`, else None — the places every `agentory/…` path in
-    this plugin resolves to (contract rule 11), read in that order. Each is
-    the root only where `lib/optin.py#marked` finds the marker, so an `agentory/`
-    the project keeps for itself is never read for a command. The answer is
-    `lib/optin.py#marked_home`'s; the scratch opt-out is not read here,
-    because a throwaway repository still runs its broad command when
-    somebody asks for it."""
-    return sibling.load(OPTIN).marked_home(root) or None
-
-
-def broad_command(home):
-    """The `Broad gate` key's value, or None for every way of not having
-    one: no file, no key, and an empty value.
-
-    **What will not read is refused, not read as no key**: a config
-    `lib/config.py#config_pairs` refuses, one that will not read or
-    parse, and a `Broad gate` key written twice or holding no string. Each
-    raises `Refused` naming the path, so the broad gate exits 2 with
-    nothing run. Read as no key, an unreadable file would be reported
-    as a missing one, which sends a person to add a key the file already
-    holds, and a doubled key would run one of its commands."""
-    config = sibling.load(CONFIG_READER)
-    pairs, refused = config.config_pairs(home)
-    if refused is not None:
-        raise Refused(f"agentic gate: {refused}. Nothing ran")
-    value, refused = config.config_value(pairs, KEY)
-    if refused is not None:
-        raise Refused(
-            f"agentic gate: {config.config_path(home)}: {refused}. Nothing ran"
-        )
-    return value or None
-
-
-def missing_row(home):
-    """The refusal for a `Broad gate` key the config does not hold.
-
-    It names no command to write and prints no key to type. The only reader
-    standing here is a session, so a message asking for the command asks
-    for the one thing the key may not be: a session's own choice. A session
-    that met such a message after its review rounds had settled ran four
-    candidate commands, chose one, wrote the key, and told the owner
-    afterwards. The message says whose the key is and where they answer
-    it."""
-    return (
-        f"agentic gate: {sibling.load(CONFIG_READER).config_path(home)} has no "
-        f"`{KEY}` key, so "
-        "there is no command to run — and choosing one is not this "
-        "session's to do. There is no default because the key is a thing a "
-        "person wrote, and what the broad run covers is exactly that "
-        "(`skills/verify/SKILL.md` *The Inspection Test*): a session that picks a "
-        "command here checks its own choice.\n"
-        "Take it to whoever owns the repository. `/agentic:config` is where "
-        "they answer it — it shows every key and adds this one — and "
-        "`templates/setup/config.md` *The criterion for choosing "
-        "a value* is what they choose against. Nothing ran."
-    )
-
-
-# --- looking at the value before a shell gets it -------------------------
-
-
-def wholly_substituted(value):
-    """The opening delimiter of a command substitution wrapping the WHOLE
-    value — `` ` `` or `$(` — or None where nothing wraps it.
-
-    A pair that closes early wraps a part rather than the whole, and a part
-    is the repository's own composition: `pytest -n $(nproc)` still runs as
-    the command it reads as. So `$(a) && b` reads as None here, and so does
-    `` `a` && `b` `` — a value nothing in this module claims to catch. Both
-    fall out of one reading, which is the point: what is refused is a form,
-    not the characters in it.
-    """
-    if len(value) > 1 and value[0] == "`" == value[-1]:
-        return "`" if "`" not in value[1:-1] else None
-    if not value.startswith("$(") or not value.endswith(")"):
-        return None
-    depth = 0
-    for i, char in enumerate(value[1:], 1):
-        if char == "(":
-            depth += 1
-        elif char == ")":
-            depth -= 1
-            if depth == 0:
-                return "$(" if i == len(value) - 1 else None
-    return None
-
-
-# --- what `cmd.exe` reads as a command name ----------------------------------
-#
-# `subprocess.run(..., shell=True)` on Windows runs `%COMSPEC% /c "<string>"`,
-# and `COMSPEC` is `cmd.exe` unless somebody changed it. `cmd.exe` reads a `/`
-# in a command NAME as the start of a switch, so `bin/test -q` runs a command
-# called `bin` with the argument `/test`, prints "not recognized" in the
-# machine's own language, and exits 1, which the failure form then reports as
-# the suite failing (#448). `not_as_written` refuses that name, and nothing
-# is rewritten.
-
-CMD_EXE = "cmd.exe"
-# Each can move where `cmd.exe` ends a command: a `"` hides a separator, a `^`
-# escapes one, and a `%VAR%` can expand to one. The reading stops at the first.
-CMD_CUT = '"^%'
-# The words after which `cmd.exe` reads the next word as a command name.
-CMD_SEPARATORS = ("&&", "||", "&", "|")
-CMD_WORD = re.compile(r"[^ \t]+")
-
-
-def cmd_exe_reads(windows=None, comspec=None):
-    """Whether `subprocess.run(..., shell=True)` hands its string to
-    `cmd.exe`: Windows, where `COMSPEC` names `cmd.exe` or is unset, which
-    Python answers with `cmd.exe` too.
-
-    `not_as_written` reads a command name for `cmd.exe` only, and this is
-    where it asks. Keyed on the shell and not on `os.name` alone, because a
-    Windows machine can name a POSIX shell in `COMSPEC`
-    (`tests/conftest.py#posix_row_shell_or_skip` exists for that machine),
-    and a POSIX shell runs `bin/test` as written. `windows` and `comspec`
-    default to this machine's, and are arguments so that both branches can
-    be driven from either platform; `stamp.py#quote`'s docstring says
-    what reading `os.name` in the body costs.
-    """
-    if windows is None:
-        windows = os.name == "nt"
-    if not windows:
-        return False
-    if comspec is None:
-        comspec = os.environ.get("COMSPEC")
-    # `ntpath` whatever this machine is: `C:\Windows\System32\cmd.exe` has no
-    # `/` in it for `posixpath.basename` to split at.
-    return not comspec or ntpath.basename(comspec.strip().strip('"')).lower() == CMD_EXE
-
-
-def cmd_cut(value):
-    """Where the reading of VALUE stops: its first `"`, `^` or `%`, or its
-    length where it holds none."""
-    found = [at for at in map(value.find, CMD_CUT) if at >= 0]
-    return min(found, default=len(value))
-
-
-def command_names(text):
-    """Each word of TEXT read as a command name, with its offset, in the
-    order they stand: TEXT split at blanks and tabs, and a word is a command
-    name where it is the first, or where the word before it is exactly one
-    of `CMD_SEPARATORS`."""
-    before = None
-    for match in CMD_WORD.finditer(text):
-        if before is None or before in CMD_SEPARATORS:
-            yield match.start(), match.group()
-        before = match.group()
-
-
-def names_in_a_directory(command, is_directory):
-    """`(refused, not_read)`: the command names of COMMAND that start in a
-    directory with `/`, split in two at `cmd_cut`. A name that ends before
-    the cut is refused. A name that reaches the cut, holding its character,
-    or stands past it is named as not read and never refused, so no refusal
-    speaks of a spelling past the cut. Two lists of words in the order they
-    stand, as the blank split of COMMAND gives them.
-
-    A name starts in a directory where it holds a `/` and `is_directory`
-    answers true for the part before its first `/`. The scan does no I/O of
-    its own: `not_as_written` asks the root the command runs in (`in_root`).
-    """
-    cut = cmd_cut(command)
-    refused, not_read = [], []
-    for at, word in command_names(command):
-        if "/" in word and is_directory(word.split("/", 1)[0]):
-            (refused if at + len(word) <= cut else not_read).append(word)
-    return refused, not_read
-
-
-def listed(words):
-    """WORDS in backticks, the last joined with `and`."""
-    *rest, last = [f"`{word}`" for word in words]
-    return f"{', '.join(rest)} and {last}" if rest else last
-
-
-def backslashed(value, refused):
-    """VALUE with `/` written `\\` in each word read as a command name that
-    REFUSED holds and that ends before `cmd_cut`, and every other character
-    where it was. A word spelt the same as an argument keeps its `/`, and so
-    does the same name where it stands again past the cut."""
-    out = list(value)
-    cut = cmd_cut(value)
-    for at, word in command_names(value):
-        if at + len(word) <= cut and word in refused:
-            out[at : at + len(word)] = word.replace("/", "\\")
-    return "".join(out)
-
-
-def in_root(root):
-    """The directory question `names_in_a_directory` asks, put to ROOT: an
-    empty part, `.` and `..` each name a directory there, and on Windows so
-    does a drive such as `C:`, which `os.path.join` there answers with a
-    directory on that drive."""
-    return lambda part: os.path.isdir(os.path.join(root, part))
-
-
-def not_read_line(config, value, not_read):
-    """The one line naming the words the reading stopped before, or ""."""
-    if not not_read:
-        return ""
-    return (
-        f"agentic gate: the gate stopped reading the `{KEY}` key in {config} at its "
-        f"first `{value[cmd_cut(value)]}`, which can move where cmd.exe ends a "
-        f"command, so it did not read {listed(dict.fromkeys(not_read))}. Read as "
-        "a command name, each starts in a directory, and cmd.exe would read its "
-        "`/` as the start of a switch."
-    )
-
-
-def not_as_written(home, command, root, windows=None, comspec=None):
-    """The refusal for a `Broad gate` value the gate would not run as the
-    command it reads as — or None for every value it would.
-
-    **The criterion has two halves: the value must run as the command it
-    reads as, and the exit code the gate reads must be that command's.**
-    `templates/setup/config.md` *Broad gate* owns it, owns the list of refused
-    forms and owns the list of what stays allowed, each with its reason.
-    This function is the half that acts; a form belongs here only by failing
-    one of those halves there.
-
-    Four forms fail one. The whole value wrapped in backticks, or in the
-    `$(…)` spelling of the same thing, runs the checks first, DISCARDS their
-    exit status, and executes their output as a command: the same content
-    exits 1 bare and 0 wrapped, with the failure still on the screen. A
-    trailing `&` backgrounds the line, so the shell answers 0 before any
-    check has finished. And where the shell is `cmd.exe` (`cmd_exe_reads`
-    with `windows` and `comspec`, this machine's by default), a command name
-    that starts in a directory with `/` runs the part before the `/` as the
-    command (`names_in_a_directory`).
-
-    **What `cmd.exe` reads is read only as far as it is read exactly.** The
-    value is read up to its first `"`, `^` or `%`, split at blanks and tabs,
-    and a word is a command name where it is the first or follows a word
-    that is exactly `&&`, `||`, `&` or `|`: within that part no quote hides
-    a separator and no caret escapes one. A name is refused where the part
-    before its first `/` is a directory under ROOT, the root the command
-    runs in, or on Windows a drive (`in_root`). A word that reaches the cut,
-    holding its character, or stands past it is never refused: where the
-    same reading would refuse it, it is named on one stderr line before the
-    run, or inside the refusal, and decides nothing. A name `cmd.exe` reads where
-    this reading takes no command name, such as after a separator glued to
-    a word in `a&& bin/x`, is neither refused nor named:
-    `templates/setup/config.md` *Broad gate* states the rule the reading
-    decides by and what a key that leaves it does.
-
-    The key as meant removes the form its refusal names and nothing else, so
-    a key that holds a second refused form is refused for it on the next
-    run, by name.
-
-    Everything else stays legal, a pipe included, because the value is an
-    arbitrary shell command line by design and telling a status-discarding
-    `;` from one inside a quoted argument needs a shell parser — whose own
-    failure modes would make legitimate values unwritable.
-
-    Nothing is stripped or rewritten. A value silently repaired here leaves
-    the file still wrong and teaches the next person that it was right.
-    """
-    config = sibling.load(CONFIG_READER).config_path(home)
-    value = command.strip()
-    opener = wholly_substituted(value)
-    unread = ""
-    if opener == "`":
-        form = "is the whole command wrapped in backticks"
-        does = (
-            "so a shell reads it as command substitution: the checks run "
-            "first, their exit status is DISCARDED, and their output is then "
-            "executed as a command. What this gate would read is that "
-            "command's exit code and not the checks'"
-        )
-        meant = value[1:-1].strip()
-    elif opener == "$(":
-        form = "is the whole command wrapped in `$(…)`"
-        does = (
-            "which is command substitution in its other spelling and does "
-            "the same thing: the checks' exit status is DISCARDED and their "
-            "output is executed as a command in its place"
-        )
-        meant = value[2:-1].strip()
-    elif value.endswith("&") and not value.endswith("&&"):
-        form = "ends in a single `&`"
-        does = (
-            "so `/bin/sh` backgrounds the whole line and answers 0 before any "
-            "check has finished. A pass read from that 0 covers nothing that "
-            "ran. Under `cmd.exe` the same character separates two commands "
-            "instead, which is a different wrong answer refused for the same "
-            "reason: the exit code read is not the checks'"
-        )
-        meant = value[:-1].strip()
-    else:
-        if not cmd_exe_reads(windows, comspec):
-            return None
-        refused, not_read = names_in_a_directory(value, in_root(root))
-        unread = not_read_line(config, value, not_read)
-        if not refused:
-            if unread:
-                sys.stderr.write(unread + "\n")
-            return None
-        names = list(dict.fromkeys(refused))
-        meant = backslashed(value, names)
-        turned = [name.replace("/", "\\") for name in names]
-        form = f"starts a command name in a directory with `/`: {listed(names)}"
-        does = (
-            "and the shell here is cmd.exe, which reads a `/` in a command "
-            "name as the start of a switch, so it runs the part before the `/` "
-            "as the command, which fails before any check has run, and the "
-            f"report reads as the suite failing. cmd.exe runs {listed(turned)}, "
-            "and `/bin/sh` reads that spelling as another name, so a key run "
-            "under both shells names its commands with no directory in front, "
-            "and hands a script's path to an interpreter as an argument"
-        )
-    return (
-        f"agentic gate: the `{KEY}` key in {config} {form}, {does}.\n"
-        f"    as written: {json.dumps({KEY: value}, ensure_ascii=False)[1:-1]}\n"
-        f"    as meant:   {json.dumps({KEY: meant}, ensure_ascii=False)[1:-1]}\n"
-        "Nothing ran, and nothing was repaired: the key is a person's to "
-        "write, and a value quietly fixed here would leave the file still "
-        "wrong. `templates/setup/config.md` *Broad gate* lists what is refused "
-        "and what stays allowed, with the reason for each, and "
-        "`/agentic:config` is the door to the key."
-    ) + (f"\n{unread}" if unread else "")
-
-
-# --- running one check ---------------------------------------------------
-
-
-class Check:
-    """One check's name, exit code, output text and where the output is."""
-
-    def __init__(self, name, code, text, path):
-        self.name, self.code, self.text, self.path = name, code, text, path
-
-    @property
-    def failed(self):
-        return self.code != 0
-
-    def first_lines(self, n=QUOTED):
-        # exempt from splitlines: a tool's output
-        lines = [ln.rstrip() for ln in self.text.splitlines() if ln.strip()]
-        return lines[:n]
-
-
-def run(name, command, root, keep, shell=False, env=None):
-    """Run one check from the repository root, keep its output under
-    `keep/<name>.txt`, and return it with the exit code read directly.
-
-    A shell string is handed over as the key wrote it, on every platform:
-    `gate`'s `SUITE` and `AGAIN_RUN` and `compare_at_base`'s `suite-at-base`
-    each arrive here, and `gate` has refused, before any of them runs, a
-    value the gate would not run as the command it reads as
-    (`not_as_written`).
-    """
-    r = subprocess.run(
-        command,
-        cwd=root,
-        shell=shell,
-        capture_output=True,
-        encoding="utf-8",
-        errors="replace",
-        env=env,
-    )
-    text = r.stdout + ("\n" if r.stdout and r.stderr else "") + r.stderr
-    path = os.path.join(keep, f"{name}.txt")
-    with open(path, "w", encoding="utf-8") as handle:
-        handle.write(f"$ {command if shell else shlex.join(command)}\n")
-        handle.write(f"exit {r.returncode}\n\n")
-        handle.write(text)
-    return Check(name, r.returncode, text, path)
 
 
 # --- the reactive base comparison ------------------------------------------
@@ -1514,7 +757,7 @@ def compare_at_base(root, base, command, files, keep):
     and this function.
     """
     scratch = tempfile.mkdtemp(prefix="agentic-gate-base-")
-    added = git(root, "worktree", "add", "--detach", scratch, base)
+    added = gate_pieces.git(root, "worktree", "add", "--detach", scratch, base)
     if added is None:
         # The worktree that was not added still leaves the directory
         # `mkdtemp` made, and nothing below runs to remove it.
@@ -1522,7 +765,7 @@ def compare_at_base(root, base, command, files, keep):
         return {f: NOT_CHECKED_OUT for f in files}
     try:
         key = record_key("base")
-        ran = run(
+        ran = gate_check.run(
             BASE_RUN,
             command,
             scratch,
@@ -1536,8 +779,8 @@ def compare_at_base(root, base, command, files, keep):
         # A removal git did not answer names the worktree left behind and
         # does not replace the words the run above gave.
         try:
-            git(root, "worktree", "remove", "--force", scratch)
-        except gitcmd_module().Failed as unanswered:
+            gate_pieces.git(root, "worktree", "remove", "--force", scratch)
+        except gate_pieces.gitcmd_module().Failed as unanswered:
             sys.stderr.write(
                 f"agentic gate: the scratch worktree {scratch} was not removed: "
                 f"{unanswered.line}\n"
@@ -1605,7 +848,7 @@ def _held_record(item):
     cannot be read."""
     # `lib/optin.py#GATE` is `/`-joined; split on `/`, the disk path takes
     # the platform's separator throughout.
-    path = os.path.join(item, *sibling.load(OPTIN).GATE.split("/"))
+    path = os.path.join(item, *sibling.load(gate_pieces.OPTIN).GATE.split("/"))
     try:
         with open(path, encoding="utf-8") as handle:
             return path, handle.read()
@@ -1613,7 +856,9 @@ def _held_record(item):
         name = os.path.basename(os.path.normpath(item))
         return path, f"# {name} {chr(0x2014)} broad gate\n"
     except (OSError, UnicodeDecodeError) as exc:
-        raise Refused(f"agentic gate: {path} could not be read ({exc})") from exc
+        raise gate_pieces.Refused(
+            f"agentic gate: {path} could not be read ({exc})"
+        ) from exc
 
 
 def _write_record(item, path, text):
@@ -1627,7 +872,9 @@ def _write_record(item, path, text):
         with open(path, "w", encoding="utf-8", newline="\n") as handle:
             handle.write(text)
     except OSError as exc:
-        raise Refused(f"agentic gate: {path} could not be written ({exc})") from exc
+        raise gate_pieces.Refused(
+            f"agentic gate: {path} could not be written ({exc})"
+        ) from exc
 
 
 def write_failed_lines(item, tree, base, files):
@@ -1652,7 +899,9 @@ def write_failed_lines(item, tree, base, files):
     after = fields.read(text, fields.GATE)
     if after.refusals:
         line, why = after.refusals[0]
-        raise Refused(f"agentic gate: {path} was not written: line {line}: {why}")
+        raise gate_pieces.Refused(
+            f"agentic gate: {path} was not written: line {line}: {why}"
+        )
     _write_record(item, path, text)
     return path
 
@@ -1678,7 +927,9 @@ def write_gate_file(item, tree, base, grew=None, once=()):
     try:
         block = fields.assemble(pairs, fields.GATE)
     except ValueError as exc:
-        raise Refused(f"agentic gate: {path} was not written: {exc}") from exc
+        raise gate_pieces.Refused(
+            f"agentic gate: {path} was not written: {exc}"
+        ) from exc
     runs = fields.read(held, fields.GATE).blocks
     same = bool(runs) and runs[-1].fields[fields.RUN].value == value
     lines = "".join(once_line(path) + "\n" for path in once)
@@ -1691,9 +942,11 @@ def write_gate_file(item, tree, base, grew=None, once=()):
     after = fields.read(text, fields.GATE)
     if after.refusals:
         line, why = after.refusals[0]
-        raise Refused(f"agentic gate: {path} was not written: line {line}: {why}")
+        raise gate_pieces.Refused(
+            f"agentic gate: {path} was not written: line {line}: {why}"
+        )
     if not after.blocks or after.blocks[-1].fields[fields.RUN].value != value:
-        raise Refused(
+        raise gate_pieces.Refused(
             f"agentic gate: {path} was not written: the reader reads no run block "
             "at its end, since a fence above the block hides it"
         )
@@ -1731,7 +984,7 @@ def grown(root, home, base):
     and the commit BASE, as the chain arm's check reads it. Where the two
     share no commit, the reading is handed no merge base and names no grown
     file. No root and no key are a reading that names nothing."""
-    fork = (git(root, "merge-base", base, "HEAD") or "").strip() or None
+    fork = (gate_pieces.git(root, "merge-base", base, "HEAD") or "").strip() or None
     return sibling.load(FILE_LENGTH_READER).read(root, home, fork)
 
 
@@ -1780,7 +1033,7 @@ def rounds_rows(item):
     # `main` loaded the check before any arm ran and the chain arm read its
     # `INSPECTING`, so this is the module the process already holds.
     chain = sibling.load(CHAIN_CHECK)
-    stamp = stamp_module()
+    stamp = gate_pieces.stamp_module()
     count, homes = 0, []
     for path in records:
         try:
@@ -1881,7 +1134,7 @@ def panel(
     nothing in it says which part is a linter (`templates/setup/config.md`
     *Broad gate*), so `("lint", "clean")` over a command with no linter in
     it would be the gate's report asserting a check that never ran."""
-    stamp = stamp_module()
+    stamp = gate_pieces.stamp_module()
     fit = stamp.fit
     rows = [("tree", tree)]
     if branch:
@@ -1901,10 +1154,14 @@ def panel(
     tick, sep = stamp.TICK, stamp.SEP
     if counts:
         first, *more = counts.split(", ")
-        rows += stamp.wrapped(SUITE, [tick + first, *(sep + part for part in more)])
+        rows += stamp.wrapped(
+            gate_check.SUITE, [tick + first, *(sep + part for part in more)]
+        )
     else:
-        rows.append((SUITE, f"exit {checks[SUITE].code}"))
-    rows.append((CHAIN_NAME, f"{tick}exit {checks[CHAIN_NAME].code}"))
+        rows.append((gate_check.SUITE, f"exit {checks[gate_check.SUITE].code}"))
+    rows.append(
+        (gate_check.CHAIN_NAME, f"{tick}exit {checks[gate_check.CHAIN_NAME].code}")
+    )
     if item is not None:
         rows += rounds_rows(item)
     return [None if row is None else (row[0], fit(row[1])) for row in rows]
@@ -1980,7 +1237,7 @@ def failure_lines(check, verdicts=None, record=None, again=None):
         lines.append(UNENDED_HERE.format(count=record.unended))
     if record is not None and record.unread:
         lines.append(UNREAD_HERE.format(count=record.unread))
-    if check.name == SUITE:
+    if check.name == gate_check.SUITE:
         counts = suite_counts(record) if record is not None else None
         if counts:
             lines.append(counts)
@@ -2117,7 +1374,7 @@ def failed_form(tree, base, failures, branch=None, ref=None):
     first lines of what it printed, as the gate kept them. `branch` and `ref`
     None leave their half out, which is the line a caller that names neither
     gets."""
-    names = stamp_module().cleared_names(tree, base, branch, ref)
+    names = gate_pieces.stamp_module().cleared_names(tree, base, branch, ref)
     out = [GATE_FAILED.format(names=names), ""]
     # The widest name present, not a literal 8, so a name longer than the
     # pad does not set that one check's first line a column out from every
@@ -2137,7 +1394,7 @@ def report_lines(rows, ascii_marks=False):
     same bytes on a terminal as on a pipe. `ascii_marks` writes the owner's
     `·`, `✓`, `─` and `→` as the letter twin does, for a console that is not
     UTF-8 or for `--shape`."""
-    stamp = stamp_module()
+    stamp = gate_pieces.stamp_module()
     out = []
     for cells in stamp.text_lines(rows):
         line = "".join(char or " " for char, _fg, _bg, _style in cells)
@@ -2182,38 +1439,42 @@ def gate(args, ascii_marks=False):
     terminal and a pipe, and nothing is drawn on either."""
     # `toplevel` raises where git did not answer, so a git that hung is not
     # read as no repository.
-    root = sibling.load(OPTIN).toplevel(os.path.abspath(args.root or os.getcwd()))
+    root = sibling.load(gate_pieces.OPTIN).toplevel(
+        os.path.abspath(args.root or os.getcwd())
+    )
     if not root:
-        raise Refused(
+        raise gate_pieces.Refused(
             f"agentic gate: {args.root or os.getcwd()} is not in a git repository — "
             "nothing ran"
         )
-    home = agentory_home(root)
+    home = gate_key.agentory_home(root)
     if home is None:
         # The two places as `optin.home_paths` gives them, as `agentic mode`
         # prints them.
-        shared, local = sibling.load(OPTIN).home_paths(root)
-        raise Refused(
+        shared, local = sibling.load(gate_pieces.OPTIN).home_paths(root)
+        raise gate_pieces.Refused(
             f"agentic gate: {root} has no agentory/ root at either place a root lives "
             f"(`{shared}`, `{local}`, its README.md opening with the marker) — "
             "this repository is not opted in, and there is no config to read a "
             "command from. Nothing ran"
         )
-    command = broad_command(home)
+    command = gate_key.broad_command(home)
     if command is None:
-        raise Refused(missing_row(home))
+        raise gate_pieces.Refused(gate_key.missing_row(home))
     # The one place the value is looked at before a shell is handed it, and
     # the only one there needs to be: the other runs of the command (its
     # second run at `HEAD`, and `compare_at_base`, which runs it once,
     # unchanged, at the base) are reached only after the run below, so this
     # refusal closes them by reachability rather than by a second guard in a
     # second place. Each runs the very command this refusal passed.
-    unrunnable = not_as_written(home, command, root)
+    unrunnable = gate_key.not_as_written(home, command, root)
     if unrunnable:
-        raise Refused(unrunnable)
-    head = git(root, "rev-parse", "--short", "HEAD")
+        raise gate_pieces.Refused(unrunnable)
+    head = gate_pieces.git(root, "rev-parse", "--short", "HEAD")
     if head is None:
-        raise Refused(f"agentic gate: {root} has no HEAD to run over — nothing ran")
+        raise gate_pieces.Refused(
+            f"agentic gate: {root} has no HEAD to run over — nothing ran"
+        )
     # The one read of `args.base` in this file, and the count is held by a
     # case: a seventh consumer written later cannot take the unresolved value
     # without that case going red. Every check below asks `base.commit`,
@@ -2222,9 +1483,9 @@ def gate(args, ascii_marks=False):
     # `moved_line`, which exists to say how that spelling differs from what
     # it resolved to, and the refusal below, which names the spelling that
     # resolved to nothing.
-    base = resolve_base(root, args.base)
+    base = gate_base.resolve_base(root, args.base)
     if base.commit is None:
-        raise Refused(
+        raise gate_pieces.Refused(
             f"agentic gate: --base {base.given} does not resolve in {root} — nothing "
             "ran. A base that cannot be checked out is a base nothing can be "
             "compared against"
@@ -2239,10 +1500,12 @@ def gate(args, ascii_marks=False):
     item = None
     if args.record:
         if args.preflight:
-            raise Refused(PREFLIGHT_RECORD)
+            raise gate_pieces.Refused(PREFLIGHT_RECORD)
         item = os.path.abspath(args.record)
         if not os.path.isdir(item):
-            raise Refused(f"agentic gate: --record {args.record} is not a directory")
+            raise gate_pieces.Refused(
+                f"agentic gate: --record {args.record} is not a directory"
+            )
     keep = args.keep_output or tempfile.mkdtemp(prefix="agentic-gate-")
     os.makedirs(keep, exist_ok=True)
     py = sys.executable
@@ -2253,11 +1516,11 @@ def gate(args, ascii_marks=False):
     # orchestrator to quote the gate's lines and let the reader judge them,
     # so the command is written here, on stderr: `run` writes it only to the
     # kept output file, which the report does not quote.
-    said = moved_line(root, base)
+    said = gate_base.moved_line(root, base)
     if said:
         sys.stderr.write(said + "\n")
     sys.stderr.write(
-        f"agentic gate: `{KEY}` says: {command}"
+        f"agentic gate: `{gate_key.KEY}` says: {command}"
         + (ROW_NOT_RUN if args.preflight else "")
         + "\n"
     )
@@ -2277,8 +1540,13 @@ def gate(args, ascii_marks=False):
     # file; and whether the suite passed on that run.
     again, words, passed_again = None, {}, False
     if not args.preflight:
-        checks[SUITE] = run(
-            SUITE, command, root, keep, shell=True, env=recording_env(keep, head_key)
+        checks[gate_check.SUITE] = gate_check.run(
+            gate_check.SUITE,
+            command,
+            root,
+            keep,
+            shell=True,
+            env=recording_env(keep, head_key),
         )
         head = read_record(records_dir(keep), head_key, root)
         # A file the first run failed is run again here before anything is
@@ -2291,9 +1559,9 @@ def gate(args, ascii_marks=False):
         # every file the first run failed: the gate cannot tell which part
         # of the command gave an exit, so only a whole run that passed
         # shows that nothing else failed.
-        if head.failing and (checks[SUITE].failed or head.unpassed):
+        if head.failing and (checks[gate_check.SUITE].failed or head.unpassed):
             again_key = record_key("head")
-            ran = run(
+            ran = gate_check.run(
                 AGAIN_RUN,
                 command,
                 root,
@@ -2302,7 +1570,9 @@ def gate(args, ascii_marks=False):
                 env=recording_env(keep, again_key),
             )
             again = (ran, read_record(records_dir(keep), again_key, root))
-            words = words_of_two_runs(head, checks[SUITE].code, again[1], ran.code)
+            words = words_of_two_runs(
+                head, checks[gate_check.SUITE].code, again[1], ran.code
+            )
             passed_again = (
                 not ran.failed
                 and not again[1].unpassed
@@ -2314,16 +1584,16 @@ def gate(args, ascii_marks=False):
     # the check judges as at a ready pull request and reads no pull
     # request's state, so nothing is written into the environment for it.
     inspecting = sibling.load(CHAIN_CHECK).INSPECTING
-    checks[CHAIN_NAME] = run(
-        CHAIN_NAME,
+    checks[gate_check.CHAIN_NAME] = gate_check.run(
+        gate_check.CHAIN_NAME,
         [py, CHAIN, "--baseline", base.commit, "--root", root, inspecting],
         root,
         keep,
     )
     # No `--root`: `agentic.py mode` resolves the repository from the working
     # directory, which `run` already sets to the tree being gated.
-    checks[MODE_NAME] = run(
-        MODE_NAME, [py, AGENTIC_SCRIPT, "mode", "--check"], root, keep
+    checks[gate_check.MODE_NAME] = gate_check.run(
+        gate_check.MODE_NAME, [py, AGENTIC_SCRIPT, "mode", "--check"], root, keep
     )
     # The files the change grew past the `File length` key's guide, read
     # once for every form below and for the record: the chain arm printed
@@ -2342,12 +1612,12 @@ def gate(args, ascii_marks=False):
         # session whose `end` line reads exit 1. The other arms have no
         # record, so their exit is all there is to read. A suite whose second
         # run here passed is no failure, whatever its first run gave.
-        if not check.failed and not (name == SUITE and head.unpassed):
+        if not check.failed and not (name == gate_check.SUITE and head.unpassed):
             continue
-        if name == SUITE and passed_again:
+        if name == gate_check.SUITE and passed_again:
             continue
         verdicts, record = None, None
-        if name == SUITE:
+        if name == gate_check.SUITE:
             # The failing files come from the records the command's pytest
             # wrote here. Where no pytest left a record there is nothing to
             # compare, so the `FAILED` lines only name the files, and neither
@@ -2378,7 +1648,7 @@ def gate(args, ascii_marks=False):
             (
                 name,
                 failure_lines(
-                    check, verdicts, record, again if name == SUITE else None
+                    check, verdicts, record, again if name == gate_check.SUITE else None
                 ),
             )
         )
@@ -2428,7 +1698,7 @@ def gate(args, ascii_marks=False):
         base,
         checks,
         item,
-        gate_copy(root, installed=getattr(args, "invoked_as", None)),
+        gate_copy.gate_copy(root, installed=getattr(args, "invoked_as", None)),
         branch=branch,
         run=again[1] if passed_again else head,
     )
@@ -2437,7 +1707,9 @@ def gate(args, ascii_marks=False):
     # the line saying so, only where git still sees it uncommitted. Nothing
     # is drawn and no values file is written: the stamp is the inspector's,
     # queued at the write of an `inspection.md` reading `cleared`.
-    names = stamp_module().cleared_names(tree, base.commit, branch, base.ref)
+    names = gate_pieces.stamp_module().cleared_names(
+        tree, base.commit, branch, base.ref
+    )
     lines = [GATE_PASSED.format(names=names)]
     lines += report_lines(rows, ascii_marks=args.shape or ascii_marks)
     lines += once_rows(once)
@@ -2487,7 +1759,7 @@ def uncommitted_line(root, path, said=CELL_UNCOMMITTED):
     # spellings of one file relate by `../..` and git reads the path as
     # outside the repository.
     rel = os.path.relpath(os.path.realpath(path), os.path.realpath(root))
-    status = git(root, "status", "--porcelain", "--", rel)
+    status = gate_pieces.git(root, "status", "--porcelain", "--", rel)
     if not (status and status.strip()):
         return None
     return said.format(path=rel)
@@ -2544,13 +1816,15 @@ def main(argv=None, console_wants_ascii=False):
     # Loaded before `lib/optin.py`, which imports it, so a copy of the
     # plugin without it is the loader's sentence about this file. A git
     # command that did not answer, at any step, is the gate's refusal.
-    failed = gitcmd_module().Failed
+    failed = gate_pieces.gitcmd_module().Failed
     try:
-        root = sibling.load(OPTIN).toplevel(os.path.abspath(known.root or os.getcwd()))
+        root = sibling.load(gate_pieces.OPTIN).toplevel(
+            os.path.abspath(known.root or os.getcwd())
+        )
         if root:
-            shipped = shipped_gate(root)
+            shipped = gate_copy.shipped_gate(root)
             if shipped is not None:
-                sys.stderr.write(redirect_line(root, shipped) + "\n")
+                sys.stderr.write(gate_copy.redirect_line(root, shipped) + "\n")
                 handed = sys.argv[1:] if argv is None else list(argv)
                 env = {**os.environ, INVOKED_AS_VAR: os.path.realpath(__file__)}
                 return subprocess.run(
@@ -2563,14 +1837,14 @@ def main(argv=None, console_wants_ascii=False):
         # redirect it never made.
         args.invoked_as = os.environ.pop(INVOKED_AS_VAR, None) or None
         if root:
-            sys.stderr.write(running_line(root) + "\n")
+            sys.stderr.write(gate_copy.running_line(root) + "\n")
         # The check whose `INSPECTING` the chain arm passes, loaded before any
         # arm runs: a copy of the plugin without it is the loader's sentence
         # and exit 2, with no arm run, where the suite would otherwise run
         # first and the chain arm then fail.
         sibling.load(CHAIN_CHECK)
         return gate(args, console_wants_ascii)
-    except Refused as exc:
+    except gate_pieces.Refused as exc:
         sys.stderr.write(str(exc) + "\n")
         return 2
     except failed as unanswered:
@@ -2583,6 +1857,6 @@ if __name__ == "__main__":
     # process found it — before `console.to_utf8()` moves every stream to
     # UTF-8 (`skills/verify/scripts/stamp.py#pick_shape` says why).
     # exempt from entry_point: stdout is asked how the process found it before console.to_utf8() moves it to UTF-8
-    _ascii = not sibling.load(STAMP).is_utf8(sys.stdout)
+    _ascii = not sibling.load(gate_pieces.STAMP).is_utf8(sys.stdout)
     console.to_utf8()
     sys.exit(main(console_wants_ascii=_ascii))
