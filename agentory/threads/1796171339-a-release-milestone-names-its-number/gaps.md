@@ -5,11 +5,14 @@
 | Item | Who must answer |
 |---|---|
 | The `release` job's `GITHUB_TOKEN`, with `issues: read`, lists the repository's open milestones on GitHub's runner. No machine of the build holds that token, and the step runs on a release pull request alone (`frame/design.md` G15). A refusal costs one `milestone not read:` line (S5, executed through the fake tracker), and the job is not held. | the orchestrator, from the `release` job's log of the release pull request that ships this work, which closes `frame/questions.md` Q3 (`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*) |
-| The broad gate: the full suite, the repository-wide lint and the format check at HEAD. This phase ran `ruff check` and `ruff format --check` over its six Python files, and `bin/test` over the files named in `trail/phases/phase-1.md`, and no more. | the orchestrator, after the review rounds settle |
+| The broad gate: the full suite, the repository-wide lint and the format check at HEAD. Phase 1 ran `ruff check` and `ruff format --check` over its six Python files, and `bin/test` over the files named in `trail/phases/phase-1.md`. Phase 2 ran `ruff check` and `ruff format` over its test file and the module whose docstring it changed, and `bin/test` over `tests/text`, `tests/behaviour`, `tests/github/test_release_milestone.py` and `tests/github/test_release_completeness_check.py`, and no more. | the orchestrator, after the review rounds settle |
+| The release milestone on the tracker reads as `frame/design.md` H3 and H2 state: the open milestone `release: 0.47.0` is read with `gh api 'repos/<owner>/<repo>/milestones?state=open&per_page=100'`, its title compared with H3, and its description edited to H2's five parts in order (it opened with a `Cut point:` paragraph at the frame's reading, `frame/design.md` G14, which H2 drops). A build writes nothing to the tracker, so the milestone's description was not touched. | the orchestrator, which takes this run and closes the row (`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*) |
+| An orchestrator holds out an issue whose prefix changes an open release milestone's number, and renames the milestone and writes the reason in one act (`frame/design.md` S13, `frame/questions.md` Q2). The case reads the rule in the tree, and no run on the real path met such an issue. | a person, in the first release that meets such an issue, as `frame/questions.md` Q2 states |
 
 ## Not done
 
-Nothing of phase 1's scope is left. Phase 2 owns the citation of
+Nothing of the two phases' scope is left. The citation of
 `docs/releasing/issues-and-milestones.md` *A release milestone names the
-release while it is built*, which `.github/scripts/release_milestone.py`
-cannot cite before the section stands (`trail/phases/phase-1.md`).
+release while it is built* stands in `.github/scripts/release_milestone.py`
+since phase 2. No mutation run was owed in phase 2: no unit adds behaviour,
+since the phase changes documents, a docstring and cases that read them.
