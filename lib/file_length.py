@@ -44,9 +44,9 @@ the file is opened, from the root the caller hands in, which
 `lib/optin.py#home_at` resolves: the tree's in shared mode, the one under
 the common git directory in local mode, where a check in CI finds none.
 `skills/code-review/scripts/chain_check.py` prints the reading's lines on
-every pull request, and `skills/verify/scripts/broad_gate.py` names its
-grown files in its report and in the `grew:` line of the run block it
-records. Each line is `(path, sentence)`: a refusal or a notice at a
+every pull request, `skills/verify/scripts/gate_report.py` names its
+grown files in its report, and `skills/verify/scripts/gate_file.py` in the
+`grew:` line of the run block it records. Each line is `(path, sentence)`: a refusal or a notice at a
 counted file's path, or at the config's path, from the top of the
 repository where the root stands in the tree and as it stands on the disk
 where the root is local.

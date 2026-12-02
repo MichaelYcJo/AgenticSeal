@@ -69,16 +69,16 @@ passing reads `failing in one run of two`, and the suite passes where the
 second run passes and its record holds passing each file the first run
 failed. The gate then runs its whole command once more at the base for the
 other failing files alone, and reads each of them against that run.
-`templates/setup/config.md` *The criterion for choosing a value*, rule 3,
-states each run and each word. A file run at the base by hand runs in a
+`templates/setup/config.md` *What the gate reads when a test fails* states
+each run and each word. A file run at the base by hand runs in a
 `git worktree add` of the base commit, never under `git stash`: every
 worktree and session of the clone shares the one stash stack, so a pop can
 take another session's entry.
 
-- **`failing on base too`** (`skills/verify/scripts/broad_gate.py#ON_BASE`):
+- **`failing on base too`** (`skills/verify/scripts/gate_compare.py#ON_BASE`):
   not this work's finding. Name it, record it as a follow-up, and it does
   not block.
-- **`new`** (`skills/verify/scripts/broad_gate.py#NEW`): both runs at `HEAD`
+- **`new`** (`skills/verify/scripts/gate_compare.py#NEW`): both runs at `HEAD`
   failed it and the base did not, so this work broke it, the failures that
   show only under the whole run's order or load among them. Back to the
   implement and review loop.
@@ -86,21 +86,21 @@ take another session's entry.
   preflight to the open pull request* says what follows the repair's round
   and when the broad gate runs again.
 - **`failing in one run of two`**
-  (`skills/verify/scripts/broad_gate.py#ONE_OF_TWO`): one of the two runs
+  (`skills/verify/scripts/gate_compare.py#ONE_OF_TWO`): one of the two runs
   at `HEAD` failed the file and the other's record holds it passing, so no
   run the gate took pins the failure on the tree, and it goes to no base.
   The word alone is no return to the implement and review loop. On every
   run that reads such a file, passing or failing, the gate names it in its
   report, and under `--record` writes a line for it into `trail/gate.md`:
   below the run block on a run that passed
-  (`skills/verify/scripts/broad_gate.py#once_line`), and at the end of the
+  (`skills/verify/scripts/gate_file.py#once_line`), and at the end of the
   file, naming the run, on a run that failed, which appends no run block
-  (`skills/verify/scripts/broad_gate.py#failed_line`).
+  (`skills/verify/scripts/gate_file.py#failed_line`).
   The inspector reads each such line against the diff
   (`agents/inspector.md` *Order of work*, step 3), and the orchestrator
   names the files in its report to the person. On a run that failed,
   *Three returns and stop* below says what else follows.
-- **`new?`** (`skills/verify/scripts/broad_gate.py#NOT_MEASURED`), with a
+- **`new?`** (`skills/verify/scripts/gate_compare.py#NOT_MEASURED`), with a
   reason, means nothing at the base measured it: no pytest
   the `Broad gate` command ran left a record, because the command started
   no pytest, none it started loaded the gate's recorder, or the one that
@@ -129,7 +129,7 @@ take another session's entry.
   path; the failure form says how many there were. Nor, where a session at
   `HEAD` stopped part-way, is the test it stopped in, nor a test named on a
   line of the record that did not parse; the failure form counts both too.
-  `templates/setup/config.md` *The criterion for choosing a value*, rule 3, says
+  `templates/setup/config.md` *What the gate reads when a test fails* says
   which commands the gate cannot measure and how a command earns the
   measured word.
 
@@ -144,7 +144,7 @@ one run of two`, where the diff reaches that file or the code its tests
 exercise (`agents/inspector.md` *Order of work*, step 3). Before it reads
 a failed run by its words, the orchestrator opens the output of the
 command's second run at `HEAD`, where the failure form names it with that
-run's exit on the line `skills/verify/scripts/broad_gate.py#AGAIN_LINE`
+run's exit on the line `skills/verify/scripts/gate_report.py#AGAIN_LINE`
 gives. Where that run failed on a part of the command that no file's word
 covers, such as a lint or a type check after the tests, the run is read as
 a failing check that names no file, and a failure the branch brought there

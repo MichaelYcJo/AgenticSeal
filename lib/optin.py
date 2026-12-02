@@ -288,7 +288,7 @@ def marked_home(root, common=None):
     """The first of `home_paths(root, common)` that is a directory whose
     `README.md` opens with `MARKER`, or "": `home_at` without the opt-out,
     for the one reader that runs in a throwaway repository too,
-    `broad_gate.py#agentory_home`."""
+    `gate_key.py#agentory_home`."""
     for found in home_paths(root, common):
         if found and os.path.isdir(found) and marked(found):
             return found
