@@ -3794,5 +3794,20 @@ class Test_main:
             in shown
         )
 
+    def test_the_range_line_names_the_records_a_fix_pass_prints_whole(
+        self, capsys, tmp_path
+    ):
+        """#1787: `agentic range --fix-pass` prints whole only the records a
+        fix pass writes, so the line `agentic --help` prints for `range`
+        says the records print whole in a phase's read alone (contract
+        rule 14)."""
+        with pytest.raises(SystemExit):
+            AGENTIC.main(["--help"], cwd=str(tmp_path))
+        shown = " ".join(capsys.readouterr().out.split())
+        assert (
+            "and a work item's records whole, or with --fix-pass those a fix "
+            "pass writes" in shown
+        )
+
 
 test_census = census_case(TARGET)
