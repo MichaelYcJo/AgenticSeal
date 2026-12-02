@@ -104,6 +104,10 @@ def test_a_list_the_frame_states_is_built_from_what_produces_its_members():
     assert "a placement in a *Scope* item" in item
     assert "its part of a handover" in item
     assert "Where the list cannot be made whole before the build" in item
+    assert "the cases of an input" in item
+    assert "the units of a file the work splits or moves" in item
+    assert "the members of a class a rule names" in item
+    assert "and not from the members in view" in item
     assert (
         "one `left to the build` row leaves each member the list does not name" in item
     )
@@ -124,6 +128,9 @@ def test_another_place_that_states_what_the_work_changes_is_named_or_left():
         in item
     )
     assert "The search is a sample" in item
+    assert "changes, moves or removes a rule's sentence" in item
+    assert "a unit that another file imports or cites" in item
+    assert "and name each place the search prints" in item
     assert "A further place in a document of the policy root is not left" in item
     assert "because only an operation of `## Rule changes` changes it" in item
     assert "it reaches you as a gap" in item
@@ -139,6 +146,7 @@ def test_a_spelling_a_phase_matches_is_a_handover_or_names_its_reader():
     assert "a plan of more than one phase" in item
     assert "in a handover" in item
     assert "match by spelling or cite" in item
+    assert "that one phase's build writes and another phase's code" in item
     assert "names the later phase as its reader" in item
     assert "Where the frame cannot state one before the build" in item
     assert "in the *Delivers* cell of the phase that re-points it" in item
@@ -154,6 +162,9 @@ def test_what_a_check_of_the_tree_holds_a_phases_commit_to_is_read_and_stated():
     assert "`agentory/config.json`" in item
     assert "its check and the measure at the commit read" in item
     assert "as the contribution guide" in item
+    assert "found by reading the checks that read the whole tree" in item
+    assert "where the build can pass the limit" in item
+    assert "such as a citation of a section a later phase writes" in item
     assert "where the content past it goes" in item
     assert "or a `left to the build` row leaves the cut" in item
     assert "the earlier phase's *Delivers* cell states what it writes" in item
@@ -170,6 +181,9 @@ def test_the_rule_names_where_a_row_that_names_a_reader_points():
     assert "writes nothing for a fact the work does not meet" in rule
     assert "so a reader finds no row to mistake for a forgotten one" in rule
     assert "A fact applies where the work meets it" in rule
+    assert "says what meeting it is and how you find out" in rule
+    assert "stated in the place its item names" in rule
+    assert "left by a `left to the build` row in the verdict's opening" in rule
     assert "on the first ground of the guide, or on its second" in rule
     assert "and the row says so" in rule
     assert (
@@ -212,6 +226,8 @@ def test_the_guide_gives_a_left_row_two_grounds_and_never_an_outside_reader():
     assert "and the record where that reader reads it" in guide
     assert "The reader is a later phase of the work or a party of the run" in guide
     assert "and no row leaves it" in guide
+    assert "What such an outside reader stands on is stated" in guide
+    assert "The record is the phase record of the phase that takes the choice" in guide
     assert "A fix pass writes no phase record, so it writes what it took where" in guide
     assert "gives a gap a fix pass fills" in guide
     assert "except a fact the frame cannot state before the build" in guide
