@@ -223,6 +223,9 @@ def test_the_guide_gives_a_left_row_two_grounds_and_never_an_outside_reader():
         in guide
     )
     assert "which the second ground below leaves" in guide
+    assert "A choice or a fact that the framing met" in guide
+    assert "is named as left to the build" in guide
+    assert "row of `plan.md` that gives one of two grounds" in guide
     assert "and the record where that reader reads it" in guide
     assert "The reader is a later phase of the work or a party of the run" in guide
     assert "and no row leaves it" in guide
