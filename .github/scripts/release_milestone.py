@@ -115,7 +115,7 @@ def judge(titles, base, number):
             + ", ".join(quoted(t) for t in release)
             + ". The orchestrator names it in the release pull request's body"
         )
-    elif not major and not near:
+    elif not major:
         lines.append(
             f"milestone absent: no open milestone has a release title, so "
             f"nothing is compared with {number}"

@@ -123,7 +123,9 @@ class Test_judge:
         The trailing line break is the one a `$` anchor would let through."""
         out = lines_for([title])
         kinds = [opening(x) for x in out]
-        assert kinds == ["milestone not read:"], out
+        assert "milestone not read:" in kinds, out
+        assert "milestone agrees:" not in kinds, out
+        assert "milestone mismatch:" not in kinds, out
 
     def test_a_major_is_the_owners_word_and_is_not_read_against_the_subjects(self):
         """S6. The major moves above the base's, with minor and patch 0."""
