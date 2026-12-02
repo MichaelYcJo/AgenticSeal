@@ -98,7 +98,14 @@ row the build could not keep as stated (each as
 `skills/implement/SKILL.md` *The frame is judged before it is built to*
 has the builder name it), an owner's remark, an issue comment, a
 prevention home, a scope a spawn gives beyond a plan row, or the version
-move. These are examples of the rule, not a closed list. The orchestrator
+move. These are examples of the rule, not a closed list. A choice a
+builder took under a `left to the build` row of the frame, and an answer a
+builder gave a question that a row of `frame/questions.md` gives to `the
+work`, is no decision: the orchestrator sends nothing to the framer for
+it, and no sentence of the frame is rewritten for it. The builder's
+record of what it took is the phase record, as `skills/implement/SKILL.md`
+*The frame is judged before it is built to* states, and a row whose
+ground the build found false is a gap, which is a decision. The orchestrator
 sends a finding whose fix needs such a unit to the framer with the round's
 other decisions, before the fix pass, where its paste-ready fix or its
 grounds show the unit, and when the fix pass's hand-back names it
@@ -141,7 +148,9 @@ of *User scenarios & acceptance*; the scope, an item of *Scope*, a row of
 *Operational impact*; or a handover or a `chosen` row; or where the build
 left a gap. A
 statement the build contradicts only in the name of a unit of code, an
-argument of one or a coordinate is not folded, inside one of those
+argument of one, a coordinate or a count of what the build produced, such
+as the lines a file came out at or the cases a test file holds, is not
+folded, inside one of those
 sentences too. The exception is a coordinate a later step reads by its
 value: the `file:`, `section:` and `from:` of a `## Rule changes`
 operation, the coordinate of a `## Removes` row, and a command of a
@@ -301,6 +310,11 @@ code to the build* defines it, and for a gap of the frame, as
 `skills/implement/SKILL.md` *The frame is judged before it is built to*
 defines one, such as a later phase whose `Stands on` cell is empty, or
 reads `nothing` where the phase builds on what an earlier phase leaves.
+It also looks for a fact of `agents/framer.md` *Each fact of the checklist
+is stated, or left to the build in so many words* that the work meets and
+the frame neither states nor leaves, and for a `left to the build` row
+whose reader is another program or a person outside the run, which that
+rule does not allow.
 Each reading goes to the framer in one message, as a proposal with its
 grounds and coordinates and never as an instruction. The framer answers each with
 agree, agree with a change, or reject with grounds, folds what it agreed

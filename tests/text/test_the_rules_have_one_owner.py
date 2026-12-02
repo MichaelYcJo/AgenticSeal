@@ -550,7 +550,8 @@ RULES = {
             "A fold after a build or a fix answers what a later reader stands "
             "on, and no name of the code.",
             # The differences no fold answers.
-            "only in the name of a unit of code, an argument of one or a coordinate",
+            "only in the name of a unit of code, an argument of one, a coordinate "
+            "or a count of what the build produced",
             # The coordinates a later step reads by their value, which a fold
             # still answers.
             "the `file:`, `section:` and `from:` of a `## Rule changes` operation",

@@ -182,7 +182,14 @@ sentences below. What a frame states and what it leaves are
 build*'s. A `chosen` row and a handover are built as stated. A choice a
 `left to the build` row names is the builder's, and so is a question a
 row of `frame/questions.md` gives to `the work` (*3. The SDD file set*
-below). A choice the frame names nowhere is the builder's too where no
+below). Where the row names a reader, the builder writes what it took in
+`trail/phases/phase-N.md`'s `## What this phase found`, where that reader
+reads it, and in a fix pass where the sentences below give a gap a fix
+pass fills. Where the build finds the row's ground false, because a
+reader the row does not name breaks on the choice or the reader it names
+cannot read the record it names, the choice is a gap of the frame, filled
+and named as the sentences below state, and it goes to the framer as every
+gap does. A choice the frame names nowhere is the builder's too where no
 other person, no other program and no later phase breaks when it changes,
 which is the guide's question. A choice one of them breaks on, and that
 the frame neither decides nor leaves, is a gap of the frame. The builder
