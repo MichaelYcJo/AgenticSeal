@@ -71,4 +71,4 @@ What `CONTRIBUTING.md` *What a change to a gate must carry* asks of the change t
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-02 | What did the orchestrator's reading of the frame against the issue propose? 0 proposals: 0 agree, 0 agree with a change, 0 reject | The reading read the frame at `2f8f4d4b8` against the issue's three *Done when* lines and its two explanations. It weighed one candidate and sent none. Q1 left to a person whether the drafted issues open, and `docs/running/the-run.md` *The run* counts among the run's own writes an issue that a leftover finding opens, which a recommendation of the reading is not. D2's runs before the rounds are an input of phase 2 and were weighed as the frame's judgment | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
