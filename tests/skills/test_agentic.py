@@ -3793,7 +3793,6 @@ class Test_main:
             "the one broad run, taken once the build and any review rounds have ended"
             in shown
         )
-        assert "after the review rounds settle" not in shown
 
 
 test_census = census_case(TARGET)

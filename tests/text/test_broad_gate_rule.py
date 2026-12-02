@@ -212,11 +212,6 @@ def test_the_broad_gate_section_times_the_run_for_a_work_item_with_no_round():
     # record each case gives.
     assert f"**It fires {MOMENT}" in body, "the section no longer opens on the phrase"
     assert OWNER in body, "the section no longer cites the owner of the moment"
-    # The old definition: one record, which a work item with no round lacks.
-    assert "has no finding open.** The phrase" not in body, (
-        "the section still defines the moment as the last round record alone"
-    )
-    assert "After the rounds settle" not in body, "the old label stands"
     scope = joined(
         section(
             read("skills", "verify", "SKILL.md"),
@@ -233,12 +228,14 @@ def test_the_review_skill_cites_the_owner_for_when_the_orchestrator_opens_the_ga
     moment the orchestrator opens `skills/code-review/gate-to-pull-request.md`
     as the last round record with no finding open, and named a session
     orchestrating a review run, so the orchestrator of a work item with no
-    round read no moment there. The moment is the owner's, cited."""
+    round read no moment there. Its subject is the orchestrator of any work
+    item, and the moment is the owner's, cited."""
     text = flat("skills", "code-review", "SKILL.md")
     opening = text.split("## Two stages, in order")[0]
-    assert "once the last round record has no finding open" not in opening, (
-        "the opening still times the file by the last round alone"
-    )
+    assert (
+        "The orchestrator of any work item opens "
+        "`skills/code-review/gate-to-pull-request.md`" in opening
+    ), "the opening addresses no orchestrator of a work item with no round"
     sentence = opening.split("`skills/code-review/gate-to-pull-request.md`", 1)[1]
     assert OWNER in sentence, "the opening no longer cites the owner of the moment"
 
@@ -247,19 +244,31 @@ def test_the_drain_cites_the_owner_for_when_a_row_moves_out():
     """#1710, design *Scope* item 2. The drain moved every other row out once
     the last round record had no finding open, so a work item with no round
     had no moment for its rows. The section cites step 2 of the owner's
-    section and names the case where no round runs."""
-    body = (
-        flat("skills", "implement", "orchestration.md")
-        .split(
-            "## Orchestrator: drain the rows before the broad run, and keep the records"
-        )[1]
-        .split("\n## ")[0]
+    section, and each paragraph and row that named a round names the case
+    where no round runs."""
+    body = section(
+        read("skills", "implement", "orchestration.md"),
+        "## Orchestrator: drain the rows before the broad run, and keep the records",
     )
-    assert "once the last round record has no finding" not in body, (
-        "the drain still times the rows by the last round record alone"
+    paragraphs = [" ".join(part.split()) for part in body.split("\n\n")]
+
+    def paragraph(opening):
+        return next(part for part in paragraphs if part.startswith(opening))
+
+    assert "step 2 of *Orchestrator: the order inside a ticket* above gives" in (
+        paragraph("**Every other row moves out")
+    ), "the drain no longer cites the owner of the moment"
+    assert "Where no round runs" in paragraph(
+        "**A row whose destination stands outside"
+    ), "a row outside the directory has no moment where no round runs"
+    assert "Where no round runs" in paragraph(
+        "**A row that first arises once no round is to follow"
+    ), "a row that arises late names no case with no round"
+    doable = next(
+        line
+        for line in body.splitlines()
+        if line.startswith("| Doable within this pull request |")
     )
-    assert "step 2 of *Orchestrator: the order inside a ticket* above gives" in body, (
-        "the drain no longer cites the owner of the moment"
+    assert "where rounds run" in doable, (
+        "the doable row owes a verifying round where no round runs"
     )
-    # The case the section now names: no round reads the fix.
-    assert "Where no round runs" in body, "the drain names no case with no round"

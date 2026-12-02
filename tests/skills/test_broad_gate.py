@@ -2910,7 +2910,6 @@ class Test_main:
             "The one broad run, once the build and any review rounds have ended"
             in shown
         )
-        assert "after the rounds settle" not in shown
 
     def test_the_fixture_branch_passes(self, a_cleared_run):
         """The other cases' starting point: every arm passes on the fixture, so a

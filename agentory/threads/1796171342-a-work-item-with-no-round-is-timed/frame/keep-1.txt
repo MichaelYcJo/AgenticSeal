@@ -21,16 +21,11 @@ templates/setup/config.md:| `lines` | a JSON whole number of 1 or more. The comm
 tests/behaviour/test_the_inspector_inspects.py:        after the last round record are small by count, the inspector reads
 tests/behaviour/test_the_inspector_inspects.py:        the orchestrator runs it once the round record is committed and
 tests/behaviour/test_waiver_decided_at_start.py:            # The module that reads the counted clause after the last round
-tests/skills/test_agentic.py:        assert "after the review rounds settle" not in shown
 tests/skills/test_agentic.py:        came after the review rounds, so a person whose work item has no round
 tests/skills/test_broad_gate.py:        """#1710: `agentic gate --help` opened with a run "after the rounds
-tests/skills/test_broad_gate.py:        assert "after the rounds settle" not in shown
 tests/skills/test_chain_check.py:        later = commit(root, "a fix after the last round")
 tests/skills/test_chain_check.py:        later = commit(root, "a follow-up row after the last round")
 tests/text/test_a_moved_rule_leaves_its_definition.py:    `Implementation` with `the session`, nor its fix after the last round,
-tests/text/test_broad_gate_rule.py:    assert "After the rounds settle" not in body, "the old label stands"
-tests/text/test_broad_gate_rule.py:    assert "once the last round record has no finding open" not in opening, (
-tests/text/test_broad_gate_rule.py:    assert "once the last round record has no finding" not in body, (
 tests/text/test_the_rules_have_one_owner.py:    "22 a change after the last round is read by a round, or by the inspector": (
 tests/text/test_the_rules_have_one_owner.py:    # for which runs a *Verified by* cell gives it, placed after the rounds
 tests/text/test_the_rules_have_one_owner.py:    # given by, and after the rounds the other case of the sentence names.
