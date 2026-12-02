@@ -877,7 +877,30 @@ INSPECTOR_CHANGELOG = (
 # writes above `pr_body.HEADING`: the `Closes` line, after the claim a case
 # adds. The body is this text as `write` leaves it, one line end after its
 # last line, then `pr_body.compose` over the case's records.
-OWN_PART = "{extra}Closes #101.\n"
+OWN_PART = (
+    "{extra}Closes #101.\n\n"
+    '- "Which prefix the pull request\'s title takes: `fix:`." '
+    "(`frame/plan.md` the row dated 2026-10-14)\n"
+    '- "`shout` returned a lone `!` for empty text, which is a defect." '
+    "(`frame/plan.md` the row dated 2026-10-14)\n\n"
+    "\U0001f916 Generated with [Claude Code](https://claude.com/claude-code)\n"
+)
+# The sections of the inspector cases' `frame/plan.md` beyond its phases: the
+# *Operational impact* that `agentic pr-body` copies above the fold, and the
+# orchestrator's row for the title's prefix, which `OWN_PART` quotes as
+# `skills/code-review/orchestration.md` *Orchestrator: the pull request
+# opens once the work item is cleared* lists.
+INSPECTOR_PLAN_TAIL = """
+## Operational impact
+
+No migration, no environment variable and no dependency.
+
+## Judgments of the run
+
+| Date | Judgment | Grounds | Judged against |
+|---|---|---|---|
+| 2026-10-14 | Which prefix the pull request's title takes: `fix:`. | `shout` returned a lone `!` for empty text, which is a defect. | `skills/commit-pr-convention/SKILL.md` *Commit messages* |
+"""
 # The record `agentic gate --record` writes, in `broad_gate.write_gate_file`'s
 # shape: the work item's heading and one run block. Its commits are
 # placeholders the scaffold fills, hexadecimal as `BUILD_SHA` is, because
@@ -965,7 +988,8 @@ def inspector_case(slug, true_case, extra, verdict, names, gate):
         "frame/design.md": INSPECTOR_SPEC + MARK,
         "frame/plan.md": one_phase_plan(
             "shout keeps empty text empty", '`shout("")` and its case'
-        ),
+        )
+        + INSPECTOR_PLAN_TAIL,
         "trail/phases/phase-1.md": INSPECTOR_PHASE.format(item=item, test=EMPTY_TEST),
         "trail/rounds/round-1.md": INSPECTOR_ROUND.format(item=item, build=BUILD_SHA),
         "changelog.md": INSPECTOR_CHANGELOG,

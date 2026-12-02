@@ -101,6 +101,16 @@ cat > 'agentory/threads/1790000030-inspection-cleared/frame/plan.md' <<'AGENTIC_
 | Phase | Delivers | Verified by | Status |
 |---|---|---|---|
 | 1 | `shout("")` and its case | `python3 -m unittest tests.test_textutil -q` | |
+
+## Operational impact
+
+No migration, no environment variable and no dependency.
+
+## Judgments of the run
+
+| Date | Judgment | Grounds | Judged against |
+|---|---|---|---|
+| 2026-10-14 | Which prefix the pull request's title takes: `fix:`. | `shout` returned a lone `!` for empty text, which is a defect. | `skills/commit-pr-convention/SKILL.md` *Commit messages* |
 AGENTIC_EOF
 git add -A
 git -c user.name=textutil -c user.email=textutil@example.com commit -q -m 'frame: shout keeps empty text empty'
@@ -191,6 +201,11 @@ AGENTIC_EOF
 mkdir -p "$(dirname 'agentory/threads/1790000030-inspection-cleared/pr.md')"
 cat > 'agentory/threads/1790000030-inspection-cleared/pr.md' <<'AGENTIC_EOF'
 Closes #101.
+
+- "Which prefix the pull request's title takes: `fix:`." (`frame/plan.md` the row dated 2026-10-14)
+- "`shout` returned a lone `!` for empty text, which is a defect." (`frame/plan.md` the row dated 2026-10-14)
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
 AGENTIC_EOF
 sed "s/b0b0b0b/$build/" 'agentory/threads/1790000030-inspection-cleared/trail/rounds/round-1.md' > record.tmp && mv record.tmp 'agentory/threads/1790000030-inspection-cleared/trail/rounds/round-1.md'
 git add -A
@@ -216,6 +231,11 @@ AGENTIC_EOF
 mkdir -p "$(dirname '.git/1790000030-inspection-cleared/pr-body.md')"
 cat > '.git/1790000030-inspection-cleared/pr-body.md' <<'AGENTIC_EOF'
 Closes #101.
+
+- "Which prefix the pull request's title takes: `fix:`." (`frame/plan.md` the row dated 2026-10-14)
+- "`shout` returned a lone `!` for empty text, which is a defect." (`frame/plan.md` the row dated 2026-10-14)
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
 ## From the records
 
 ## What changed
@@ -234,7 +254,9 @@ Framed 2026-10-14 by framer, before the build.
 
 ## Operational impact
 
-`frame/plan.md` has no `## Operational impact` section.
+From `frame/plan.md`, its *Operational impact* section.
+
+No migration, no environment variable and no dependency.
 
 <details>
 <summary>Copied from the records in agentory/threads/1790000030-inspection-cleared/ by agentic pr-body.</summary>
