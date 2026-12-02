@@ -46,7 +46,11 @@ _phases = {}
 def _program(args):
     """The program NAME's base name, lowercased, without `.exe`."""
     if isinstance(args, (str, bytes, os.PathLike)):
-        first = (os.fsdecode(args).split() or [""])[0]
+        text = os.fsdecode(args).lstrip()
+        if text[:1] in ("'", '"'):
+            first = text[1:].split(text[0])[0]
+        else:
+            first = (text.split() or [""])[0]
     else:
         args = list(args)
         first = os.fsdecode(args[0]) if args else ""
