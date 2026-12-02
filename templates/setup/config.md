@@ -145,8 +145,9 @@ every repository, whatever either key says:
   reads; a `gaps.md`'s `## Not verified` heading with its `Item` and
   `Who must answer` columns, or its no-change block `- nothing` with
   `why:`, and its `## Not done` heading; a `frame/plan.md`'s `## Phases`
-  heading, which `agentic pr-body` copies a section under, as it does those
-  two of `gaps.md`; a `frame/design.md`'s `## Rule changes` heading, the
+  and `## Operational impact` headings and a `frame/design.md`'s
+  `## Removes` heading, which `agentic pr-body` copies a section under, as
+  it does those two of `gaps.md`; a `frame/design.md`'s `## Rule changes` heading, the
   items `add`, `change`, `remove` and `nothing` and the fields `file:`,
   `section:`, `from:`, `to:` and `why:`, which
   `skills/settle/scripts/rule_changes.py` reads, and the label `check:` of

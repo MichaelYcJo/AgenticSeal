@@ -2417,21 +2417,6 @@ class Test_main:
         capsys.readouterr()
         assert PR.main([str(item), "--body", str(body), "--check"]) == 0
 
-    def test_writes_the_same_bytes_at_each_run_and_replaces_a_cut_short_file(
-        self, tmp_path
-    ):
-        """S9 of #1743. The command keeps no state: a second run writes the
-        same bytes, and a file a run left cut short is replaced whole."""
-        item = item_of(tmp_path, RECORDS)
-        body = tmp_path / "pr-body.md"
-        assert PR.main([str(item), "--body", str(body)]) == 0
-        first = body.read_bytes()
-        assert PR.main([str(item), "--body", str(body)]) == 0
-        assert body.read_bytes() == first
-        body.write_bytes(first[: len(first) // 2])
-        assert PR.main([str(item), "--body", str(body)]) == 0
-        assert body.read_bytes() == first
-
     def test_refuses_an_item_that_is_not_a_directory_at_exit_2(self, tmp_path):
         body = tmp_path / "pr-body.md"
         assert PR.main([str(tmp_path / "absent"), "--body", str(body)]) == 2

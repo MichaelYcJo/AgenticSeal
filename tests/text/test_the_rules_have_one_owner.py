@@ -2179,6 +2179,10 @@ def test_the_inspector_reads_pr_md_against_the_owners_list_and_each_rendering_at
         if part.startswith("2. ")
     )
     for fact in (
+        # The sources of the owner's lines (c) and (e), which the inspector
+        # reads to tell a line `pr.md` owes and lacks (round 1's finding 2).
+        "`frame/questions.md`",
+        "`routing.md`",
         "No round read either file",
         "`skills/code-review/orchestration.md` *Orchestrator: the pull request "
         "opens once the work item is cleared*",
@@ -2201,7 +2205,9 @@ def test_the_frames_two_sections_are_where_a_pull_requests_answers_stand():
     `CONTRIBUTING.md` says the failure direction, the prompt budget, the
     platforms not tested and what the gate reads stand in
     `frame/plan.md` *Operational impact*, what the change removes in
-    `frame/design.md` `## Removes`, and that `agentic pr-body` copies both."""
+    `frame/design.md` `## Removes`, and that `agentic pr-body` copies both;
+    and, for a contribution that writes no frame, that its own pull request
+    body states them (S17, round 1's finding 1)."""
     template = section(read(*PLAN_TEMPLATE), "## Operational impact")
     template = flattened(template)
     assert "`agentic pr-body` copies the section whole into the body" in template
@@ -2217,10 +2223,21 @@ def test_the_frames_two_sections_are_where_a_pull_requests_answers_stand():
         assert fact in gate, (
             f"`CONTRIBUTING.md` *What a change to a gate must carry* lost {fact!r}"
         )
-    assert (
-        "Both are answered in the pull request body or they are not answered"
-        not in (gate)
-    ), "`CONTRIBUTING.md` still says the answers stand in the body with no home"
+    # S17 of #1743: the second home. A contribution writes no frame, so the
+    # guide tells it to state the answers in its body in its own words, in
+    # the closing sentence and in the bullet on what a change removes.
+    for fact in (
+        "A contribution writes no frame",
+        "by that copy or in the contribution's own words",
+        "A contribution with no frame lists it in the pull request body",
+    ):
+        assert fact in gate, (
+            f"`CONTRIBUTING.md` no longer says where a contribution with no "
+            f"frame answers: {fact!r} is gone"
+        )
+    assert "answered in those two sections or they are not answered" not in gate, (
+        "`CONTRIBUTING.md` makes the frame the one home of the answers"
+    )
 
 
 def test_the_readmes_do_not_have_the_proofer_read_pr_md():

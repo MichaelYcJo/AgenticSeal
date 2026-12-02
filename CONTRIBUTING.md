@@ -401,9 +401,10 @@ adds any mechanism by what it takes away:
   says why none can go, and with either answer what that one caught against
   what it costs. `skills/core/SKILL.md` *The rule a mechanism is kept
   against* is why.
-  What goes is listed under its `frame/design.md`'s `## Removes`, which the review
-  reads against the diff; `docs/running/the-agent-set.md` *What each party
-  writes, and when* is the rule.
+  For a work item, what goes is listed under its `frame/design.md`'s
+  `## Removes`, which the review reads against the diff;
+  `docs/running/the-agent-set.md` *What each party writes, and when* is the
+  rule. A contribution with no frame lists it in the pull request body.
 - **What it reads.** A pull request that adds or changes a gate names the
   form the gate reads, what the gate names as a line it did not read, and
   the agent and the step that judge the meaning of the same text. The gate
@@ -424,12 +425,14 @@ A work item's frame holds these answers: the failure direction, the prompt
 budget, the platforms not tested and what the gate reads stand in
 `frame/plan.md` *Operational impact*, and what the change removes in
 `frame/design.md` `## Removes`. `agentic pr-body` copies both sections into
-the pull request body.
+the pull request body. A contribution writes no frame (*What a contribution
+is not asked for*), so its pull request body states the answers itself.
 
 The prompt budget and what a change removes are the two a passing suite
 cannot report on: nothing counts interruptions, and nothing weighs a
-mechanism's catches against its cost. Both are answered in those two
-sections or they are not answered. `skills/implement/orchestration.md`
+mechanism's catches against its cost. Both are answered in the pull request
+body, by that copy or in the contribution's own words, or they are not
+answered. `skills/implement/orchestration.md`
 *Orchestrator: what needs a person is asked in one batch, before the first
 edit* holds the reasoning the budget is drawn against: the cost of a
 question is not its difficulty, it is when it arrives.

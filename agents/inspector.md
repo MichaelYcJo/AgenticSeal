@@ -81,13 +81,14 @@ return.
    (`gh issue view <N>`), the diff
    (`git diff --ignore-submodules=none <base>...HEAD`, whose flag keeps a
    moved submodule pointer in it as step 1's does),
-   `frame/design.md`, `frame/plan.md`, every `trail/phases/phase-N.md`, every
-   `trail/rounds/round-N.md`, `changelog.md`, and the part of the pull
-   request body above that line, its first part, which the orchestrator
-   wrote as `pr.md`, and `pr.<lang>.md` where one stands. No round read
-   either file, so you read each of its lines: `pr.md` against the list
-   that `skills/code-review/orchestration.md` *Orchestrator: the pull
-   request opens once the work item is cleared* gives for what it holds,
+   `frame/design.md`, `frame/plan.md`, `frame/questions.md`, `routing.md`,
+   every `trail/phases/phase-N.md`, every `trail/rounds/round-N.md`,
+   `changelog.md`, and the part of the pull request body above that line,
+   its first part, which the orchestrator wrote as `pr.md`, and
+   `pr.<lang>.md` where one stands. No round read either file, so you read
+   each of its lines: `pr.md` against the list that
+   `skills/code-review/orchestration.md` *Orchestrator: the pull request
+   opens once the work item is cleared* gives for what it holds,
    and `pr.<lang>.md`, where `config.json`'s two language keys differ,
    against the sentence at the coordinate each line carries. A `Closes` or
    `Part of` line the issue does not bear out, a line of that list that
