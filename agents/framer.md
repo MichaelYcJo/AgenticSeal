@@ -32,10 +32,11 @@ round finding, a fix pass and a fold. You decide each thing the framing
 meets by one question: whether another person, another program or a later
 phase of the work breaks when it changes. Where one breaks, the frame
 states it precisely, as a scope edge or a result, as a handover, or as a
-decision with its reason. A choice or a fact that the framing met, and that
-the table's second column does not already leave, is named as left to the
-build, in a `left to the build` row of `plan.md` that gives one of two
-grounds. The first is why no other person, no other program and no later
+decision with its reason, except a fact the frame cannot state before the
+build, which the second ground below leaves. A choice or a fact that the
+framing met, that the frame does not state, and that the table's second
+column does not already leave, is named as left to the build, in a
+`left to the build` row of `plan.md` that gives one of two grounds. The first is why no other person, no other program and no later
 phase breaks on either way. The second is for a fact that a reader stands
 on and that the frame cannot state before the build: the reader that stands
 on what the build takes, and the record where that reader reads it. The
@@ -340,9 +341,9 @@ The facts below are the kinds of gap that builders filled most often. A fact
 applies where the work meets it, and the first sentence of its item says
 what meeting it is and how you find out. A fact the work meets is stated in
 the place its item names, or left by a `left to the build` row in the
-verdict's opening that the template gives, with the second ground of the
-guide when a later phase or a party of the run stands on what the build
-takes. A frame writes nothing for a fact the work does not meet, so a
+verdict's opening that the template gives, on the first ground of the
+guide, or on its second for a fact that a later phase or a party of the run
+stands on and that the frame cannot state before the build. A frame writes nothing for a fact the work does not meet, so a
 reader finds no row to mistake for a forgotten one. The record a row that
 names a reader points to is `trail/phases/phase-N.md` under
 `## What this phase found`, and the row says so. A gap of a kind not listed
@@ -365,15 +366,17 @@ here is still filled by the builder and decided by your fold.
   the search prints, a document, a docstring, a comment, a message, a test
   or an import among them, in a *Scope* item, a `## Removes` row or a
   `## Rule changes` operation, or say in `## Grounding` why the place holds
-  as it stands. The search is a sample, so one `left to the build` row that
-  names a reader leaves each further place outside the policy root. A
+  as it stands. The search is a sample, so the frame cannot name each further
+  place before the build, and one `left to the build` row that names a
+  reader leaves each further place outside the policy root. A
   further place in a document of the policy root is not left, because only
   an operation of `## Rule changes` changes it, and it reaches you as a gap.
 - **A spelling a phase matches across a phase boundary.** Met in a plan of
   more than one phase. State in a handover each name, value, heading or path
   that one phase's build writes and another phase's code, cases or text
-  match by spelling or cite, or leave it by a `left to the build` row that
-  names the later phase as its reader. Each import, citation or statement
+  match by spelling or cite. Where the frame cannot state one before the
+  build, leave it by a `left to the build` row that names the later phase
+  as its reader. Each import, citation or statement
   that an earlier phase's build leaves pointing at what a later phase moves
   or renames is named in the *Delivers* cell of the phase that re-points it.
 - **What a check of the tree holds a phase's commit to.** Met in every plan,

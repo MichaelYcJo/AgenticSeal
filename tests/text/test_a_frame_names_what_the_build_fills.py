@@ -123,6 +123,7 @@ def test_another_place_that_states_what_the_work_changes_is_named_or_left():
         in item
     )
     assert "A further place in a document of the policy root is not left" in item
+    assert "the frame cannot name each further place before the build" in item
 
 
 def test_a_spelling_a_phase_matches_is_a_handover_or_names_its_reader():
@@ -134,6 +135,7 @@ def test_a_spelling_a_phase_matches_is_a_handover_or_names_its_reader():
     assert "a plan of more than one phase" in item
     assert "in a handover" in item
     assert "names the later phase as its reader" in item
+    assert "Where the frame cannot state one before the build" in item
     assert "in the *Delivers* cell of the phase that re-points it" in item
 
 
@@ -158,6 +160,10 @@ def test_the_rule_names_where_a_row_that_names_a_reader_points():
     assert "`trail/phases/phase-N.md`" in rule
     assert "`## What this phase found`" in rule
     assert "writes nothing for a fact the work does not meet" in rule
+    assert (
+        "or on its second for a fact that a later phase or a party of the run stands on and that the frame cannot state before the build"
+        in rule
+    )
 
 
 def test_the_guides_table_leaves_a_count_and_a_placement_to_every_build():
@@ -181,6 +187,8 @@ def test_the_guide_gives_a_left_row_two_grounds_and_never_an_outside_reader():
     assert "the orchestrator, the proofer and the inspector" in guide
     assert "never another program or a person outside the run" in guide
     assert "a `left to the build` row that names a reader" in guide
+    assert "that the frame cannot state before the build" in guide
+    assert "except a fact the frame cannot state before the build" in guide
     assert "`trail/phases/phase-N.md`" in guide
     assert "`## What this phase found`" in guide
     assert "as a result, a handover or a decision" in guide, (
@@ -189,12 +197,20 @@ def test_the_guide_gives_a_left_row_two_grounds_and_never_an_outside_reader():
 
 
 def test_the_guides_row_on_what_a_frame_leaves_gives_both_grounds():
-    """S6, the first column's row of the guide's table."""
-    table = _job_table()
+    """S6, the first column's row of the guide's table, which also never
+    names a reader outside the run."""
+    rows = [
+        line
+        for line in section(read(FRAMER), "## Job").splitlines()
+        if line.startswith("| The choices the framing met")
+    ]
+    assert len(rows) == 1, rows
+    row = rows[0]
     assert (
         "why no reader breaks on either way, or the reader that stands on what the build takes"
-        in table
+        in row
     )
+    assert "never another program or a person outside the run" in row
 
 
 def test_step_7_and_the_residue_rule_deny_neither_ground():

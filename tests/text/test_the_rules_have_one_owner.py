@@ -1310,7 +1310,7 @@ def test_a_question_that_changes_nothing_built_is_no_row_of_the_questions():
         assert gone not in residue, f"the residue rule still says {gone!r}"
     # The step the rule cites for such a question.
     assert "as step 7 states" in residue, residue
-    # The row step 7 gives a choice of format or structure, in the verdict
+    # The row step 7 gives a choice the frame leaves, in the verdict
     # opening of design *Data & interfaces* H3.
     assert "a `left to the build` row" in framer_step(7), framer_step(7)
 
