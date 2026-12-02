@@ -146,6 +146,7 @@ class Test_judge:
         kinds = [opening(x) for x in out]
         assert "milestone agrees:" in kinds, out
         assert "milestone mismatch:" not in kinds, out
+        assert "release: 0.9.1" in out[0], "the other open title is not named"
 
     def test_no_line_opens_with_text_a_title_supplied(self):
         """S8. A title that holds a line break or `::` reaches the output
