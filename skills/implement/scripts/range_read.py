@@ -160,7 +160,8 @@ RECORDS = (
 )
 
 # The records a fix pass's read prints whole: the two the builder writes. The
-# round after the pass reads every record of `RECORDS` whole.
+# other records of `RECORDS` are read whole after the pass, by the round that
+# follows it or, where no round follows it, by the inspector.
 FIX_PASS = (optin.GAPS, optin.CHANGELOG)
 
 # The paths printed a paragraph at a time, with no unit `git diff -W` gives.
