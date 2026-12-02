@@ -20,9 +20,9 @@ writes the part of the body below the line `HEADING` holds from the records
 themselves: the changelog fragment, the section `REMOVES` of
 `frame/design.md` and the section `OPERATIONAL` of `frame/plan.md`, the plan's
 `## Phases` section and the phase records' paths, each round record's `iadd`
-blocks and its findings' headings, the broad run's `iadd` blocks, `gaps.md`'s `## Not verified` and
-`## Not done` sections, and every line of `frame/questions.md` but its
-title, each heading among them one level down. It copies lines and composes
+blocks and its findings' headings, the broad run's `iadd` blocks,
+`gaps.md`'s `## Not verified` and `## Not done` sections, and every line of
+`frame/questions.md` but its title, each heading among them one level down. It copies lines and composes
 none: no count, no summary, no rewording. Each section opens with a line of
 `FIXED` naming its source, and a record that is not there is named by its
 own line of `FIXED`. So is a table of `frame/questions.md` that holds no
@@ -68,10 +68,10 @@ language for a person and is read by nothing here. The orchestrator commits
 the files before `agentic gate --preflight`, after any review rounds have
 ended (`skills/implement/orchestration.md` *Orchestrator: the order inside a
 ticket*), and a body file's earlier text is replaced whole. Both forms refuse
-at `config.json` where either key is absent, empty or refused, at the work item's directory
-where the keys differ and it holds no such file or more than one, at a
-file's line where it equals `HEADING`, and at `pr.md` where it is not
-there.
+at `config.json` where either key is absent, empty or refused, at the work
+item's directory where the keys differ and it holds no such file or more than
+one, at a file's line where it equals `HEADING`, and at `pr.md` where it is
+not there.
 
 Each line of `pr.md` in the quote form is read against the record it
 quotes, and `pr.<lang>.md` is not read for quotes. The form is the one
