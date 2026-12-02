@@ -58,3 +58,5 @@ No migration, no new environment variable and no new dependency. An annotation w
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-12-02 | What did the reading of the frame against the issue propose? 0 proposals; agree 0, agree with a change 0, reject 0 | the frame at `4e6e67bf1`, read against #1740's *Done when* | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
+| 2026-12-02 | Which of #1740 and #1769 merges first, where this plan's *Overlap with the release* orders #1769 first and #1769's orders #1740 first? #1740 merges first, out of this plan's stated order | #1769's frame at `69bb17d88` has its new comparison print plain lines and no workflow command (its `frame/design.md` H1, and A5 of its `frame/plan.md` *Alternatives considered*), so merging #1769 first brings no raw writer into this work's phase search; this work is one phase and #1769 two, so this work is likelier cleared first, and #1769's plan leaves its build free to use this work's unit once it has merged | `skills/implement/merge-order.md` *Orchestrator: the order the work items of a release merge in* |
