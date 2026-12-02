@@ -5,9 +5,9 @@
 | Item | Who must answer |
 |---|---|
 | The broad gate over HEAD: the full suite, the repository-wide lint and format check, on each leg of CI. This run's `ruff` and `bin/test` covered the files the phase changed, and the files that read a path it changed, on one machine. | the orchestrator, by the broad run (contract rule 2); cited as `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* |
-| The Windows and `pytest-wide` legs of the suite. The cases of `tests/github/test_rules_notices.py` and the hygiene step's cases run `bash` or a path holding `:`, which the case skips under `os.name == "nt"` where it must; no run was made on a Windows machine. | the orchestrator, through the broad run (`frame/plan.md` *Phases*, phase 1 *Verified by*) |
+| The Windows and `pytest-wide` legs of the suite. The hygiene step's cases run `bash` and a path holding `:`, and are skipped under `os.name == "nt"`; no run was made on a Windows machine. | the orchestrator, through the broad run (`frame/plan.md` *Phases*, phase 1 *Verified by*) |
 | That GitHub's runner reads the escaped lines as annotations whose shown text is the original value: the five escapes of `frame/design.md` H1 are the runner's documented unescape, which this run reproduces by string and has not seen on a runner. | the orchestrator, at the first run of the pull request's `hygiene` checks, where the claims, release and `rules_notices.py` steps print the lines |
-| S6 where a module `rules.py` loads is absent: the case holds a tree whose policy index cannot be read, and reads `lib/sibling.py`'s sentence at exit 2 from its docstring, which the step's `|| true` passes. | the proofer, by reading `.github/scripts/rules_notices.py` against `lib/sibling.py` |
+| S6 where a module that `rules.py` loads is absent: the case holds a tree whose policy index cannot be read, and the absent-module path is read, not run, as `lib/sibling.py`'s sentence at exit 2, which the step passes by its `or true` | the proofer, by reading `.github/scripts/rules_notices.py` against `lib/sibling.py` |
 
 ## Not done
 
