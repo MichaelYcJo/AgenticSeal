@@ -3,6 +3,7 @@ stood in `tests/skills/test_broad_gate.py` until #1751's phase 2 moved the
 units with them."""
 
 import json
+import os
 import pathlib
 
 import conftest
@@ -84,6 +85,17 @@ class Test_gate_copy:
         assert gate.gate_copy(root, plugin, str(running), str(installed)) is None
         outside = str(tmp_path / "elsewhere")
         assert gate.gate_copy(outside, plugin, str(running), None) is None
+
+
+class Test_running_line:
+    def test_accepts_the_running_copys_path_and_which_copy_it_is(self, tmp_path):
+        running = os.path.realpath(gate.RUNNING)
+        version = gate.plugin_version(gate.gate_pieces.PLUGIN)
+        assert gate.running_line(str(ROOT)) == (
+            f"agentic gate: gate {running} (tree {version})"
+        )
+        elsewhere = gate.running_line(str(tmp_path))
+        assert elsewhere == f"agentic gate: gate {running} (plugin {version})"
 
 
 test_census = census_case(TARGET)
