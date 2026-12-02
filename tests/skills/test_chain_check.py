@@ -4930,12 +4930,12 @@ class Test_the_refusal_stands_before_the_notices:
         """A work item is declared and more files stand under its
         `trail/rounds/` that are no `round-N.md` than the gate quotes lines,
         each a notice, and a verifying round is owed, a refusal under
-        `--inspecting`. The quote holds the refusal, and each notice prints
-        once."""
+        `--inspecting`. The quote holds the refusal, each notice prints
+        once, and the notices of the files grown past the guide stand last."""
         root, _code = branch
         for n in range(quoting.QUOTED + 1):
             write(root, f"{ROUNDS}/note-{n}.md", "x\n")
-            write(root, f"src/after_{n}.py", "x\ny\n")
+        grown = grown_past_the_guide(root)
         commit(root, "a change after the last round, and files that are no round")
         code, out = check(root, capsys, chain.INSPECTING)
         assert code == 1, out
@@ -4943,7 +4943,8 @@ class Test_the_refusal_stands_before_the_notices:
         notices = [i for i, ln in enumerate(lines) if "is no `round-N.md`" in ln]
         (at,) = [i for i, ln in enumerate(lines) if "a verifying round is owed" in ln]
         assert len(notices) == quoting.QUOTED + 1, out
-        assert at < min(notices), out
+        assert at < min(notices) and max(notices) < len(lines) - len(grown), out
+        assert lines[-len(grown) :] == grown, out
         quoted = quoting.Check("chain", code, out, None).first_lines()
         assert any("a verifying round is owed" in ln for ln in quoted), out
 
