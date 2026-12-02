@@ -47,13 +47,10 @@ import functools
 import json
 import os
 import pathlib
-import platform
 import re
 import shutil
-import statistics
 import subprocess
 import sys
-import time
 
 import conftest
 import pytest
@@ -6607,101 +6604,6 @@ class Test_module:
         reader = plugin / "lib" / "lines.py"
         said = chain.sibling.MISSING.format(path=str(reader))
         assert done.stderr == said + "\n", done.stderr
-
-    def test_times_one_records_case_in_three_parts(
-        self, _branch_template, ready, tmp_path, monkeypatch, capsys
-    ):
-        """#1792, H1 of its frame. A probe that phase 2 removes: it times the
-        state of `Test_records`' first case in the parts a Windows leg's
-        seconds are made of, over five fresh copies of the module's branch,
-        and reports them as the reason of its skip, which every leg's
-        summary prints whole under `--no-fold-skipped`. A repetition holds
-        the build and the count of the `git` processes it starts, one run
-        through `entry` and one call of `chain.main` in the process with
-        the count of its `subprocess.run` calls and the seconds spent in
-        them, the process run's count of `git` processes from
-        `GIT_TRACE2_EVENT` over one more run, and the exit code of each run.
-        The two timed runs alternate which goes first."""
-        template, code_sha = _branch_template
-        real = subprocess.run
-        seen = []
-
-        def counted(*args, **kwargs):
-            started = time.perf_counter()
-            try:
-                return real(*args, **kwargs)
-            finally:
-                seen.append(time.perf_counter() - started)
-
-        def metered(call, *args):
-            """`call(*args)`'s value, with the seconds it took and the seconds
-            and the count of the `subprocess.run` calls inside it."""
-            seen.clear()
-            monkeypatch.setattr(subprocess, "run", counted)
-            started = time.perf_counter()
-            try:
-                value = call(*args)
-            finally:
-                took = time.perf_counter() - started
-                monkeypatch.setattr(subprocess, "run", real)
-            return value, took, sum(seen), len(seen)
-
-        def built(root):
-            small_pass(root, code_sha, files={"tests/test_f.py": "def test(): pass\n"})
-            confirming(root, "round-1#1")
-
-        reps = []
-        for n in range(5):
-            root = tmp_path / f"r{n}"
-            shutil.copytree(template, root)
-            _, build_s, _, build_gits = metered(built, root)
-            timed = {}
-            for run in ("process", "inproc") if n % 2 == 0 else ("inproc", "process"):
-                if run == "process":
-                    (code, _out), took, _, _ = metered(entry, root)
-                    timed.update(process_s=took, process_exit=code)
-                else:
-                    (code, _out), took, in_git_s, in_gits = metered(check, root, capsys)
-                    timed.update(
-                        inproc_s=took,
-                        inproc_exit=code,
-                        inproc_gits=in_gits,
-                        inproc_git_s=in_git_s,
-                    )
-            trace = tmp_path / f"trace{n}"
-            trace.mkdir()
-            monkeypatch.setenv("GIT_TRACE2_EVENT", str(trace))
-            code, _out = entry(root)
-            monkeypatch.delenv("GIT_TRACE2_EVENT")
-            reps.append(
-                {
-                    "build_s": build_s,
-                    "build_gits": build_gits,
-                    **timed,
-                    "process_gits": len(os.listdir(trace)),
-                    "process_traced_exit": code,
-                }
-            )
-        started = time.perf_counter()
-        real([sys.executable, "-c", "pass"], check=True)
-        bare = time.perf_counter() - started
-
-        def median(key):
-            return statistics.median(r[key] for r in reps)
-
-        keys = ("build_s", "build_gits", "process_s", "inproc_s", "inproc_gits")
-        report = {
-            "platform": sys.platform,
-            "python": platform.python_version(),
-            "bare_python_s": bare,
-            "median": {
-                **{k: median(k) for k in keys},
-                "inproc_git_s": median("inproc_git_s"),
-                "process_gits": median("process_gits"),
-            },
-            "reps": reps,
-        }
-        pytest.skip("records-split " + json.dumps(report, sort_keys=True))
 
     def test_the_framers_mark_is_the_last_line_a_renderer_shows(self):
         """S10 of #664. The mark stands after a U+2028 on the file's last line,
