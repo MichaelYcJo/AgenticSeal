@@ -187,3 +187,88 @@ def test_the_broad_gate_section_names_the_preflight():
     )
     # The command the orchestrator runs before the inspector is spawned.
     assert PREFLIGHT in text, "the broad gate section does not name the preflight"
+
+
+# The owner of the moment the texts below cite, and the phrase the texts that
+# only describe when the broad run comes use (#1710).
+OWNER = "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*"
+MOMENT = "once the build and any review rounds have ended"
+
+
+def test_the_broad_gate_section_times_the_run_for_a_work_item_with_no_round():
+    """#1710, design *Scope* items 4 and 5. The section defined the moment its
+    title phrase names as the last round record alone, so a work item routed
+    `straight to the PR` found no record to read. The section keeps its point,
+    that the moment is read from a record, and cites the owner for which record
+    that is in each case; the label of the scope table's last row, which the
+    section quotes, is the same phrase. Whether the owner's sentence names both
+    cases is the case of `tests/text/test_the_rules_have_one_owner.py`'s."""
+    body = joined(
+        section(
+            read("skills", "verify", "orchestration.md"), "## The broad gate"
+        ).split("\n")
+    )
+    # The phrase that heads the section, and the owner a reader opens for the
+    # record each case gives.
+    assert f"**It fires {MOMENT}" in body, "the section no longer opens on the phrase"
+    assert OWNER in body, "the section no longer cites the owner of the moment"
+    scope = joined(
+        section(
+            read("skills", "verify", "SKILL.md"),
+            "## Scope: cheap and often, broad and once",
+        ).split("\n")
+    )
+    assert "**Once the build and any review rounds have ended** |" in scope, (
+        "the scope table's last row no longer carries the phrase the section quotes"
+    )
+
+
+def test_the_review_skill_cites_the_owner_for_when_the_orchestrator_opens_the_gate_file():
+    """#1710, design *Scope* item 3. The paragraph under the title gave the
+    moment the orchestrator opens `skills/code-review/gate-to-pull-request.md`
+    as the last round record with no finding open, and named a session
+    orchestrating a review run, so the orchestrator of a work item with no
+    round read no moment there. Its subject is the orchestrator of any work
+    item, and the moment is the owner's, cited."""
+    text = flat("skills", "code-review", "SKILL.md")
+    opening = text.split("## Two stages, in order")[0]
+    assert (
+        "The orchestrator of any work item opens "
+        "`skills/code-review/gate-to-pull-request.md`" in opening
+    ), "the opening addresses no orchestrator of a work item with no round"
+    sentence = opening.split("`skills/code-review/gate-to-pull-request.md`", 1)[1]
+    assert OWNER in sentence, "the opening no longer cites the owner of the moment"
+
+
+def test_the_drain_cites_the_owner_for_when_a_row_moves_out():
+    """#1710, design *Scope* item 2. The drain moved every other row out once
+    the last round record had no finding open, so a work item with no round
+    had no moment for its rows. The section cites step 2 of the owner's
+    section, and each paragraph and row that named a round names the case
+    where no round runs."""
+    body = section(
+        read("skills", "implement", "orchestration.md"),
+        "## Orchestrator: drain the rows before the broad run, and keep the records",
+    )
+    paragraphs = [" ".join(part.split()) for part in body.split("\n\n")]
+
+    def paragraph(opening):
+        return next(part for part in paragraphs if part.startswith(opening))
+
+    assert "step 2 of *Orchestrator: the order inside a ticket* above gives" in (
+        paragraph("**Every other row moves out")
+    ), "the drain no longer cites the owner of the moment"
+    assert "Where no round runs" in paragraph(
+        "**A row whose destination stands outside"
+    ), "a row outside the directory has no moment where no round runs"
+    assert "Where no round runs" in paragraph(
+        "**A row that first arises once no round is to follow"
+    ), "a row that arises late names no case with no round"
+    doable = next(
+        line
+        for line in body.splitlines()
+        if line.startswith("| Doable within this pull request |")
+    )
+    assert "where rounds run" in doable, (
+        "the doable row owes a verifying round where no round runs"
+    )

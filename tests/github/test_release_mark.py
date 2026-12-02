@@ -893,6 +893,27 @@ class Test_main:
         )
         assert warnings == expected, out
 
+    def test_escapes_a_value_in_each_of_its_two_warnings(
+        self, monkeypatch, tmp_path, capsys
+    ):
+        """S3 of #1740. A value of the key and a `TAG` that hold `%` reach the
+        two `::warning::` lines, and each message stays one line with `%`
+        written `%25`, as the runner unescapes it, and the exit stays 0. Seen
+        red against the lines printed raw, which left `%0A` to be read as a
+        line break."""
+        mod, _hub = wired(monkeypatch, tmp_path, body=note(), mark="50%0A::error::x")
+        assert mod.main() == 0
+        out = capsys.readouterr().out.splitlines()
+        (image,) = [line for line in out if line.startswith("::warning::")]
+        assert "reads `50%250A::error::x`, not `yes`" in image, image
+        monkeypatch.setenv("TAG", "v1%0A::x")
+        assert mod.main() == 0
+        out = capsys.readouterr().out.splitlines()
+        skipped = [line for line in out if line.startswith("::warning::")]
+        assert skipped == [
+            "::warning::release mark skipped: 'v1%250A::x' is not a vX.Y.Z tag"
+        ], out
+
     @pytest.mark.parametrize("mark", ["yes", None], ids=["yes", "absent"])
     def test_a_second_run_finds_no_header_to_replace_and_writes_nothing(
         self, monkeypatch, tmp_path, capsys, mark

@@ -110,7 +110,7 @@ jobs:
             # first-time contributor's, and the message named `plugin.json` —
             # the one file a contribution must not touch. Pinned in
             # `tests/behaviour/test_the_release_check_watches_what_ships.py`.
-            echo "::error::this PR changes what ships and leaves plugin.json at $old. If this is the release pull request, move the version in a pull request into release/next — an update keyed to it reaches nobody. If this is a contribution, the base branch is the cause and not the version: a pull request into main is a release here, and contributions go to release/next instead. Change the base rather than plugin.json — see CONTRIBUTING.md, 'Opening a pull request'."
+            echo "::error::this PR changes what ships and leaves plugin.json at the base's version, which the log line starting with version: names. If this is the release pull request, move the version in a pull request into release/next — an update keyed to it reaches nobody. If this is a contribution, the base branch is the cause and not the version: a pull request into main is a release here, and contributions go to release/next instead. Change the base rather than plugin.json — see CONTRIBUTING.md, 'Opening a pull request'."
             exit 1
           fi
 
@@ -171,13 +171,14 @@ jobs:
       # A report, not a gate: `agentic rules --check` gates inside
       # `tests/behaviour/test_this_repository_passes_its_own_checks.py`, whose
       # capture keeps its output, so the
-      # lines it names as not read are printed here as notices (#1167).
+      # lines it names as not read are printed here as notices (#1167), by
+      # a module that takes each one's fields from `rules.py`'s readers and
+      # escapes them through `lib/console.py` (#1740).
       # Pinned in `tests/behaviour/test_release_hygiene.py`.
       - name: the check lines rules.py did not read
         shell: bash
         run: |
-          out=$(python3 skills/settle/scripts/rules.py --check) || true
-          printf '%s\n' "$out" | sed -n 's/^agentic rules: not read: \([^:]*\):\([0-9]*\): /::notice file=\1,line=\2::not read: /p'
+          python3 .github/scripts/rules_notices.py || true
 
       # A reminder, not a gate: the language policy keeps the Korean README a
       # human-facing mirror, and mirrors drift one edit at a time.

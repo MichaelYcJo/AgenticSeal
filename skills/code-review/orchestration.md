@@ -371,7 +371,7 @@ changes conflict with this one has landed on the base. Where a work item's
 `frame/plan.md` *Overlap with the release* orders this branch after another
 work item, the orchestrator merges the base into this branch once that item
 has landed, before this branch's next round, or before its broad run where
-its rounds have ended. So a round already owed reads the resolution, and
+no round is to follow. So a round already owed reads the resolution, and
 the broad run and the inspector read the merged tree once: a merge before
 the newest broad run owes no broad run beyond the one ahead.
 
@@ -514,7 +514,9 @@ Its cases see what a `pull_request` run's cases see, because
 `tests/conftest.py` removes every `GITHUB_` variable at import. It cannot
 have a pull request's merge commit, or the `hygiene` workflow, which starts
 only on a `pull_request` event. A leg that fails there is a defect like any a round
-finds, and it is repaired before the rounds settle. Under `stop before the
+finds, and it is repaired before the runs on the real path that
+`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*,
+step 2, places. Under `stop before the
 pull request` push nothing: name the platform risk in the hand-back, for
 whoever opens the pull request.
 
@@ -556,8 +558,8 @@ and its answer, then the `Grounds` cell.
 The orchestrator writes each row of *Judgments of the run* with a
 `Judgment` cell that names the question the judgment answers, then its
 answer, as `templates/records/sdd-plan.md` asks. The broad run's
-printed figures, a CI run taken after the rounds and the run's comparison
-table come after the last round, so none stands in `pr.md`: the copy
+printed figures, a CI run taken after the build and the run's comparison
+table come after `pr.md` is committed, so none stands in `pr.md`: the copy
 carries `trail/gate.md`'s `run:` line, and the table goes to the flow log's
 comment alone (`skills/verify/orchestration.md` *Measure the run, and
 feed the flow log*).

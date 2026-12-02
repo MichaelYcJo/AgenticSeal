@@ -198,12 +198,15 @@ def judge(carried, labels):
     if stray:
         failed = True
         lines.append(
-            f"::error::L \\ D — {len(stray)} issue(s) carry {label!r} and are "
-            f"not in this release: {listed(stray)}. A {label!r} on an issue "
-            f"this release does not carry is a hand-edit, a squash subject "
-            f"that lost its `(#N)`, or a label the last release's close did "
-            f"not take off; `gh issue edit <n> --remove-label {label!r}` "
-            f"repairs it"
+            console.workflow_command(
+                "error",
+                f"L \\ D — {len(stray)} issue(s) carry {label!r} and are "
+                f"not in this release: {listed(stray)}. A {label!r} on an issue "
+                f"this release does not carry is a hand-edit, a squash subject "
+                f"that lost its `(#N)`, or a label the last release's close did "
+                f"not take off; `gh issue edit <n> --remove-label {label!r}` "
+                f"repairs it",
+            )
         )
 
     unlabelled = carried - labels
@@ -273,14 +276,17 @@ def judge_number(base, head, subjects):
         failed = True
         named = "; ".join(f"`{s}`" for s in counted) or "none"
         lines.append(
-            f"::error::the head moves plugin.json to {head}, and the subjects "
-            f"read {number}: {base} with {len(counted)} feat: subject(s) "
-            f"makes the next {kind}. The feat: subjects: {named}. A feat: "
-            f"makes a minor, and every other prefix a patch. The repair is to "
-            f"move plugin.json to {number} in a pull request into "
-            f"{signal.INTEGRATION_BRANCH}; a major, whose minor and patch are "
-            f"0, is the owner's word alone. The prefix states what the change "
-            f"is and is never lowered to fit the number"
+            console.workflow_command(
+                "error",
+                f"the head moves plugin.json to {head}, and the subjects "
+                f"read {number}: {base} with {len(counted)} feat: subject(s) "
+                f"makes the next {kind}. The feat: subjects: {named}. A feat: "
+                f"makes a minor, and every other prefix a patch. The repair is to "
+                f"move plugin.json to {number} in a pull request into "
+                f"{signal.INTEGRATION_BRANCH}; a major, whose minor and patch are "
+                f"0, is the owner's word alone. The prefix states what the change "
+                f"is and is never lowered to fit the number",
+            )
         )
 
     lines.append(

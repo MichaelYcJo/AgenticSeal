@@ -54,8 +54,7 @@ SKILL = ("skills", "code-review", "SKILL.md")
 # The orchestrator's half of the review skill (#265).
 ORCH = ("skills", "code-review", "orchestration.md")
 # The steps from the preflight to the open pull request, cut from `ORCH` in
-# #1579 so the orchestrator opens them once the last round has no finding
-# open.
+# #1579 so the orchestrator opens them at the moment `SKILL` names.
 GATE_TO_PR = ("skills", "code-review", "gate-to-pull-request.md")
 PROOFER = ("agents", "proofer.md")
 IMPLEMENT = ("skills", "implement", "SKILL.md")

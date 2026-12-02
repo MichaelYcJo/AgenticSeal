@@ -89,8 +89,8 @@ carries the `Broad gate` question and the two language questions.
    **The second question is the `Broad gate` key, and it is a proposal
    rather than a blank.** That key is the one value in this flow only a
    person can write (`templates/setup/config.md` *Broad gate* says why it has no
-   default). Unasked, it reaches the person as the gate's refusal after the
-   review rounds have settled. A repository being opted in may not yet know
+   default). Unasked, it reaches the person as the gate's refusal once the
+   build and any review rounds have ended. A repository being opted in may not yet know
    its broad command, so **what the machine can derive is offered, the
    person picks, and nothing is guessed.**
 
@@ -129,7 +129,7 @@ carries the `Broad gate` question and the two language questions.
    **Offer a decline, and say what it costs.** *Not yet* is a real answer:
    one written to get past a question is worse than none. The cost is one
    sentence: the first `agentic gate` run refuses with nothing run, and that
-   refusal lands after the review rounds have settled. `/agentic:config`
+   refusal lands once the build and any review rounds have ended. `/agentic:config`
    fills the key in at any point before then.
 
    **The third and fourth questions are the two language keys, with the
