@@ -8,6 +8,8 @@ decided how many calls a builder makes for one file.
 
 The cases read the rule's lead, the batch it asks, its example with more
 than one `--replace` pair, and the crafter's citation of the lead's start.
+`skills/verify/agentic-mutate.md` asks no command for each break above the
+batch it states (#1751, row A4).
 """
 
 from conftest import read
@@ -16,6 +18,7 @@ from conftest import read
 
 IMPLEMENT = ("skills", "implement", "SKILL.md")
 CRAFTER = ("agents", "crafter.md")
+MUTATE = ("skills", "verify", "agentic-mutate.md")
 LEAD = (
     "**Mutation-test every unit that adds behaviour, and batch the mutants of one\n"
     "file in one call.**"
@@ -57,3 +60,17 @@ def test_the_crafter_cites_the_rule_by_the_start_of_its_lead():
     assert cited in flat(read(*CRAFTER))
     assert flat(LEAD).startswith("**" + cited.strip("*"))
     assert "one command each" not in flat(read(*CRAFTER))
+
+
+def test_the_commands_own_document_asks_no_call_for_each_break():
+    """Its sentence above the one-pair example once said "so the loop is one
+    command per break", over the paragraph that batches them. It now says a
+    call takes one break or the batch, and the paragraph stands."""
+    text = flat(read(*MUTATE))
+    assert "one command per break" not in text
+    assert (
+        "each break is written, run and restored alone. A call takes one break, "
+        "as below, or the batch that **Several mutants of one file go in one "
+        "call** states:"
+    ) in text
+    assert "**Several mutants of one file go in one call.**" in text

@@ -14,7 +14,7 @@ import os
 import re
 
 import pytest
-from conftest import ROOT, load_module
+from conftest import ROOT, load_module, section
 
 # No TARGET: its cases hold the broad gate row and the inspection across broad_gate.py, the policy, templates/setup/config.md, skills/verify/orchestration.md and the agent definitions.
 
@@ -246,21 +246,25 @@ def test_the_unmeasured_word_says_so_and_every_reader_is_told_it():
 
 
 def test_the_measurement_its_cost_and_its_limits_are_told_where_the_row_is_written():
-    """S15 of #789 and S19 of #825 (contract rule 14). Rule 3 of *The
-    criterion for choosing a value* is the one home of how the gate measures
-    a command at the base, what that costs, and which commands it cannot
-    measure, so the spellings a reader acts on are pinned there: the words
-    the gate prints, the files and the line it reads and writes, and the
-    variables and the flag it hands a command. Its sentences are the
-    proofer's to read. S6 of #1301: the two rows of *Everything else stays
-    legal* that let a command compose after pytest cite rule 3."""
+    """S15 of #789 and S19 of #825 (contract rule 14). *What the gate reads
+    when a test fails* is the one home of how the gate measures a command at
+    the base, what that costs, and which commands it cannot measure, so the
+    spellings a reader acts on are pinned there: the words the gate prints,
+    the files and the line it reads and writes, and the variables and the
+    flag it hands a command. Rule 3 of *The criterion for choosing a value*
+    holds the rule and cites that section, and holds none of those
+    spellings (#1751, row A8). Its sentences are the proofer's to read.
+    S6 of #1301: the two rows of *Everything else stays legal* that let a
+    command compose after pytest cite that section."""
     with open(
         os.path.join(ROOT, "templates", "setup", "config.md"), encoding="utf-8"
     ) as handle:
         text = handle.read()
+    account = section(text, "### What the gate reads when a test fails")
+    row = next(line for line in text.splitlines() if line.startswith("| 3 | "))
+    # The row of rule 3 cites the section, and the account stands there alone.
+    assert "*What the gate reads when a test fails*" in row
     for spelling in (
-        # The row of rule 3, which the citations below resolve to.
-        "| 3 |",
         # The plugin flag the gate appends to `PYTEST_ADDOPTS`, and the two
         # variables it hands the command, which a person writing the key
         # keeps.
@@ -287,13 +291,14 @@ def test_the_measurement_its_cost_and_its_limits_are_told_where_the_row_is_writt
         # and the lines of a failed run's files of one run of two to.
         "`trail/gate.md`",
     ):
-        assert spelling in text, f"rule 3 does not carry: {spelling}"
+        assert spelling in account, f"the section does not carry: {spelling}"
+        assert spelling not in row, f"rule 3's row still carries: {spelling}"
     # #1301: the two rows of *Everything else stays legal* that a red pytest
-    # under a composition reaches cite rule 3.
+    # under a composition reaches cite the section.
     for spelling in (
-        # The citation of rule 3, which a person reading the allowed list
-        # resolves to the row above.
-        "rule 3 of *The criterion for choosing a value*",
+        # The citation of the section, which a person reading the allowed list
+        # resolves to the account below it.
+        "(*What the gate reads when a test fails* below)",
         # The pipe a person may compose the command with, as the row spells
         # it in the table.
         "`bin/test -q \\| tee out.txt`",

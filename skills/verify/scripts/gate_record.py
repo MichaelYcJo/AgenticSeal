@@ -79,7 +79,7 @@ def recording_env(keep, key):
     environment, so a pytest it starts in turn — one a test spawns, an xdist
     worker — records nothing. A command that replaces either variable rather than
     adding to it takes the recorder away from its runs; `templates/setup/config.md`
-    rule 3 says what that costs."""
+    *What the gate reads when a test fails* says what that costs."""
     env = dict(os.environ)
     directory = records_dir(keep)
     os.makedirs(directory, exist_ok=True)

@@ -111,7 +111,8 @@ NOT_REACHED = (
 # setup before any report of it reaches the controller leaves such a test
 # out. A session that exited 0 failed nothing, so what it left out cannot
 # be. A red session whose left-out reports all passed
-# still turns `new` into this: the limit rule 3 names.
+# still turns `new` into this: the limit that `templates/setup/config.md`
+# *What the gate reads when a test fails* names.
 UNPLACED_AT_BASE = (
     f"{NOT_MEASURED}: the command ran once at the base, and its sessions that "
     "ended non-zero left {count} of the tests and collections their pytest "
@@ -253,8 +254,8 @@ def compare_at_base(root, base, command, files, keep):
     by the path pytest holds for the test or the collector, carried on the
     report from the process that held it, and never by a name pytest made
     from that path, so no rootdir and no argument enters it. What
-    `templates/setup/config.md` rule 3 names as left open is a test written
-    against this gate's key or its file.
+    `templates/setup/config.md` *What the gate reads when a test fails* names
+    as left open is a test written against this gate's key or its file.
 
     The `run` call stays in this function's own body, one call for the one
     run: the shell sites are `gate`, which runs the command once at `HEAD`

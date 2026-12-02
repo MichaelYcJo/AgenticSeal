@@ -100,7 +100,13 @@ AFTER_THE_INSPECTION = (
     "opens once the work item is cleared*"
 )
 CONTRIBUTING = ("CONTRIBUTING.md",)
-CRITERION_OWNER = "`templates/setup/config.md` *The criterion for choosing a value*"
+# The sentence both carriers say it in: the section holds rules 1 and 2 and
+# the row of rule 3, whose account stands in *What the gate reads when a test
+# fails* below it (#1751).
+CRITERION_OWNER = (
+    "`templates/setup/config.md` *The criterion for choosing a value* owns the "
+    "criterion"
+)
 FRAGMENT_OWNER = (
     "`docs/layout/the-record-layout.md` *A commit after the build brings its "
     "changelog fragment along*"

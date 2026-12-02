@@ -69,8 +69,8 @@ passing reads `failing in one run of two`, and the suite passes where the
 second run passes and its record holds passing each file the first run
 failed. The gate then runs its whole command once more at the base for the
 other failing files alone, and reads each of them against that run.
-`templates/setup/config.md` *The criterion for choosing a value*, rule 3,
-states each run and each word. A file run at the base by hand runs in a
+`templates/setup/config.md` *What the gate reads when a test fails* states
+each run and each word. A file run at the base by hand runs in a
 `git worktree add` of the base commit, never under `git stash`: every
 worktree and session of the clone shares the one stash stack, so a pop can
 take another session's entry.
@@ -129,7 +129,7 @@ take another session's entry.
   path; the failure form says how many there were. Nor, where a session at
   `HEAD` stopped part-way, is the test it stopped in, nor a test named on a
   line of the record that did not parse; the failure form counts both too.
-  `templates/setup/config.md` *The criterion for choosing a value*, rule 3, says
+  `templates/setup/config.md` *What the gate reads when a test fails* says
   which commands the gate cannot measure and how a command earns the
   measured word.
 
