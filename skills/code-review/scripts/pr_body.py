@@ -17,8 +17,9 @@ is read against the base the inspection's own `target:` line names.
 A body written by hand restates the records, and most of the inspector's
 withheld verdicts are over a sentence of it that restates one wrongly. This
 writes the part of the body below the line `HEADING` holds from the records
-themselves: the changelog fragment, the plan's `## Phases` section and the
-phase records' paths, each round record's `iadd` blocks and its findings'
+themselves: the changelog fragment, the section `REMOVES` of
+`frame/design.md` and the section `OPERATIONAL` of `frame/plan.md`, the plan's
+`## Phases` section and the phase records' paths, each round record's `iadd` blocks and its findings'
 headings, the broad run's `iadd` blocks, `gaps.md`'s `## Not verified` and
 `## Not done` sections, and every line of `frame/questions.md` but its
 title, each heading among them one level down. It copies lines and composes
@@ -27,6 +28,18 @@ none: no count, no summary, no rewording. Each section opens with a line of
 own line of `FIXED`. So is a table of `frame/questions.md` that holds no
 row, in the table's place, and a `frame/questions.md` that holds no table
 line, after its copy.
+
+The two frame sections are copied for every work item, each whole: every
+line under its heading in its file, up to the next heading of level 2 or
+higher or the file's end, with the heading itself left out and blank lines
+at either end dropped. A heading below level 2 inside it is copied as it
+stands, and where `REMOVES` is the last section of `frame/design.md` the
+frame's mark and each `Reframed` line under it are lines of the section. A
+file that holds the heading twice is refused at the second heading's line,
+and a file that is not there, or that holds no such heading, is named by a
+line of `FIXED` in the section's place. A heading spelt another way is
+such a file: nothing is decided on it. The command reads no routing row
+and judges of no work item whether it changes a gate.
 
 One fixed line depends on a record's verdict: the inspection mark, `MARK`,
 the plugin's icon at the default branch of the plugin's repository, stands
@@ -52,8 +65,9 @@ one file matching `pr.*.md` beside `pr.md`, its renderings in the commit
 language, then `pr.md`; where they name one language, it is `pr.md`, then
 any such file in name order. The file's middle part names its
 language for a person and is read by nothing here. The orchestrator commits
-the files before the first round, so every round reads them, and a body
-file's earlier text is replaced whole. Both forms refuse at `config.json`
+the files before `agentic gate --preflight`, after any review rounds have
+ended (`skills/implement/orchestration.md` *Orchestrator: the order inside a
+ticket*), and a body file's earlier text is replaced whole. Both forms refuse at `config.json`
 where either key is absent, empty or refused, at the work item's directory
 where the keys differ and it holds no such file or more than one, at a
 file's line where it equals `HEADING`, and at `pr.md` where it is not
@@ -74,7 +88,8 @@ one space, does not hold the quote read the same way. A line that holds
 
 Below the line `HEADING` holds, the changelog fragment stands
 first, whole and outside any fold, so the pull request's reader meets it
-before the fold, and the rest of the copy stands in one `<details>` fold,
+before the fold, the two frame sections follow it outside the fold, and the
+rest of the copy stands in one `<details>` fold,
 whose `<summary>` names the copy and is followed by a blank line so the
 Markdown inside renders, and nothing inside it is folded again. The squash
 commit keeps the fold's tags as text. A copied line equal to `HEADING` is
@@ -96,9 +111,10 @@ after it as code, the fold's end among them.
 Where the whole body, the first part, `HEADING` and the part below it,
 would pass `LIMIT`, GitHub's limit, counted in UTF-16 code units, the
 sections after the changelog's fold one at a time, the longest first,
-until the body fits. A folded section keeps its heading, and a line of
-`FIXED`, `FOLDED`, stands in place of its text for each record `SECTIONS`
-names for it, a directory named once. The changelog's section never folds.
+until the body fits, the two frame sections among them. A folded section
+keeps its heading, and a line of `FIXED`, `FOLDED`, stands in place of its
+text for each record `SECTIONS` names for it, a directory named once. The
+changelog's section never folds.
 The body is measured with room for the inspection mark's line whether or not the
 mark is written, so the run after the inspection folds what the inspector's check
 folded. Both forms name the folded sections on one line opening
@@ -240,8 +256,9 @@ HEADING = "## From the records"
 # fits under either count. Raising it does not make a longer body reach a
 # pull request; it moves the refusal back to `gh pr create`, after the inspection.
 LIMIT = 65536
-# The fold the generated part's sections after the changelog's stand in,
-# opened under the changelog's section and ended on the part's last line.
+# The fold the generated part's sections after the changelog's and the two
+# frame sections' stand in, opened under the last of those and ended on the
+# part's last line.
 FOLD = "<details>"
 FOLD_END = "</details>"
 # A `details` tag on a copied line, as GitHub reads one: `<details`
@@ -256,12 +273,18 @@ TAG = re.compile(r"</?details(?=[\s/>]|$)[^>]*>?", re.IGNORECASE)
 # The record headings the generator reads, beside `gaps.md`'s
 # `## Not verified`, which is `lib/gaps.py#HEADING`.
 PHASES = "## Phases"
+# The sections of the frame the body copies above the fold: the heading each
+# of the plugin's templates gives them, `templates/records/sdd-design.md` and
+# `templates/records/sdd-plan.md`.
+REMOVES = "## Removes"
+OPERATIONAL = "## Operational impact"
 NOT_VERIFIED = GAPS.HEADING
 NOT_DONE = "## Not done"
 
 # A work item's records, by their path under its directory.
 CHANGELOG = OPTIN.CHANGELOG
 PLAN = OPTIN.PLAN
+DESIGN = OPTIN.DESIGN
 PHASE_DIR = OPTIN.PHASES
 ROUND_DIR = OPTIN.ROUNDS
 GATE = OPTIN.GATE
@@ -270,7 +293,9 @@ QUESTIONS = OPTIN.QUESTIONS
 # The orchestrator's own file of the body's first part, which `read_own`
 # reads and no section copies.
 OWN_PART = OPTIN.PR
-NO_OWN_PART = "is not there; the orchestrator writes it before the first round"
+NO_OWN_PART = (
+    "is not there; the orchestrator writes it before `agentic gate --preflight`"
+)
 # A quote of `pr.md`, in the one spelling `skills/code-review/orchestration.md`
 # *Orchestrator: the pull request opens once the work item is cleared* gives it: a
 # line opening with `QUOTE_OPEN`, the quote, `QUOTE_MARK`, the path under the
@@ -309,7 +334,7 @@ NO_KEY = (
 NO_TRANSLATION = (
     f"`{COMMIT_KEY}` reads `{{commit}}` and `{RECORD_KEY}` reads `{{record}}`, "
     f"and no `pr.<lang>.md` stands beside `{OWN_PART}`; the orchestrator writes "
-    "it before the first round"
+    "it before `agentic gate --preflight`"
 )
 TRANSLATIONS = (
     f"holds {{count}} files matching `{TRANSLATED}`, {{names}}, and one body has "
@@ -329,12 +354,15 @@ SUMMARY = (
     "by agentic pr-body.</summary>"
 )
 CHANGED = "## What changed"
+REMOVED = "## What the work removes"
 BUILT = "## How it was built"
 REVIEWED = "## Review rounds"
 BROAD = "## Broad gate"
 ASKED = "## Questions"
 FROM = "From `{path}`."
 FROM_PHASES = "From `{path}`, its *" + PHASES.lstrip("# ") + "* section."
+FROM_REMOVES = "From `{path}`, its *" + REMOVES.lstrip("# ") + "* section."
+FROM_OPERATIONAL = "From `{path}`, its *" + OPERATIONAL.lstrip("# ") + "* section."
 PHASE_LIST = "The phase records:"
 PHASE_ITEM = "- `{path}`"
 ROUND_HEADING = "### `{path}`"
@@ -342,6 +370,8 @@ ABSENT = "`{path}` is not in this work item."
 NO_PHASE = f"`{PHASE_DIR}/` holds no phase record."
 NO_ROUND = f"`{ROUND_DIR}/` holds no round record."
 NO_PLAN_PHASES = f"`{PLAN}` has no `{PHASES}` section."
+NO_REMOVES = f"`{DESIGN}` has no `{REMOVES}` section."
+NO_OPERATIONAL = f"`{PLAN}` has no `{OPERATIONAL}` section."
 NO_GATE_BLOCK = f"`{GATE}` holds no run block."
 NO_NOT_VERIFIED = f"`{GAPS}` has no `{NOT_VERIFIED}` section."
 NO_NOT_DONE = f"`{GAPS}` has no `{NOT_DONE}` section."
@@ -416,6 +446,8 @@ FIXED = (
     SUMMARY,
     FOLD_END,
     CHANGED,
+    REMOVED,
+    OPERATIONAL,
     BUILT,
     REVIEWED,
     BROAD,
@@ -424,6 +456,8 @@ FIXED = (
     ASKED,
     FROM,
     FROM_PHASES,
+    FROM_REMOVES,
+    FROM_OPERATIONAL,
     PHASE_LIST,
     PHASE_ITEM,
     ROUND_HEADING,
@@ -431,6 +465,8 @@ FIXED = (
     NO_PHASE,
     NO_ROUND,
     NO_PLAN_PHASES,
+    NO_REMOVES,
+    NO_OPERATIONAL,
     NO_GATE_BLOCK,
     NO_NOT_VERIFIED,
     NO_NOT_DONE,
@@ -489,7 +525,7 @@ def read_item(item):
     if not os.path.isdir(item):
         raise Refused([("", 0, "is not a directory")])
     texts = {}
-    for rel in (CHANGELOG, PLAN, GATE, GAPS, QUESTIONS):
+    for rel in (CHANGELOG, DESIGN, PLAN, GATE, GAPS, QUESTIONS):
         _read_into(texts, item, rel)
     for where, number in (
         (PHASE_DIR, _phase_number),
@@ -804,6 +840,30 @@ def _changed(texts):
     ]
 
 
+def _frame_section(texts, rel, heading, title, source, missing):
+    """The section of the frame file REL that the body copies above the fold:
+    TITLE, the body's heading for it, `source`, the fixed line naming REL and
+    HEADING, and every line under HEADING in REL, its heading left out and
+    blank lines at either end dropped. A file that is not there is named by
+    `ABSENT`, and one with no HEADING by MISSING, in the section's place."""
+    if rel not in texts:
+        return [_fixed(title), _fixed(ABSENT.format(path=rel))]
+    found = _section(rel, texts[rel], heading)
+    if found is None:
+        return [_fixed(title), _fixed(missing)]
+    return [_fixed(title), _fixed(source.format(path=rel)), _copied(rel, *found)]
+
+
+def _removes(texts):
+    return _frame_section(texts, DESIGN, REMOVES, REMOVED, FROM_REMOVES, NO_REMOVES)
+
+
+def _operational(texts):
+    return _frame_section(
+        texts, PLAN, OPERATIONAL, OPERATIONAL, FROM_OPERATIONAL, NO_OPERATIONAL
+    )
+
+
 def _built(texts):
     blocks = [_fixed(BUILT)]
     found = _section(PLAN, texts[PLAN], PHASES) if PLAN in texts else None
@@ -964,17 +1024,20 @@ def _laid(blocks):
 
 
 # The sections after the changelog's, in body order: the builder of each,
-# whose first block is its heading, and the records a fold names in its
-# place, by their path under the work item. A directory is named once, as
-# the directory, so a folded section's length does not grow with the
+# whose first block is its heading, the records a fold names in its place,
+# by their path under the work item, and whether the section stands above
+# the fold, before the line `FOLD`, or inside it. A directory is named once,
+# as the directory, so a folded section's length does not grow with the
 # records it holds. A section built without a row here is never folded.
 SECTIONS = (
-    (_built, (PLAN, PHASE_DIR + "/")),
-    (_rounds, (ROUND_DIR + "/",)),
-    (_gate, (GATE,)),
-    (lambda texts: _gaps(texts, NOT_VERIFIED, NO_NOT_VERIFIED), (GAPS,)),
-    (lambda texts: _gaps(texts, NOT_DONE, NO_NOT_DONE), (GAPS,)),
-    (_questions, (QUESTIONS,)),
+    (_removes, (DESIGN,), True),
+    (_operational, (PLAN,), True),
+    (_built, (PLAN, PHASE_DIR + "/"), False),
+    (_rounds, (ROUND_DIR + "/",), False),
+    (_gate, (GATE,), False),
+    (lambda texts: _gaps(texts, NOT_VERIFIED, NO_NOT_VERIFIED), (GAPS,), False),
+    (lambda texts: _gaps(texts, NOT_DONE, NO_NOT_DONE), (GAPS,), False),
+    (_questions, (QUESTIONS,), False),
 )
 
 
@@ -1000,17 +1063,18 @@ def _listed(phrases):
 
 
 def _unfolded(name, texts, mark=None, home=OPTIN.HOME):
-    """`(top, sections)` for the generated part below `HEADING`, that line
-    left out, before any section is folded. TOP is `[(line, source)]`: a
-    blank line, the line MARK and a blank line where it is given, the
+    """`(top, sections, opener)` for the generated part below `HEADING`, that
+    line left out, before any section is folded. TOP is `[(line, source)]`: a
+    blank line, the line MARK and a blank line where it is given, and the
     changelog's section followed by a blank line, outside any fold so the
-    reader meets it before the fold, `FOLD`, the summary naming the copy
-    under HOME, the root's name, `lib/optin.py#HOME`, and a blank line.
-    SECTIONS holds one `(heading, whole, folded)` per row of `SECTIONS`, in
-    body order: WHOLE its lines each block followed by a blank line, and
-    FOLDED its heading and one `FOLDED` line per record its row names, laid
-    out the same way. `source` is `(path, line)` for a copied line and None
-    for a fixed one.
+    reader meets it before the fold. OPENER is `FOLD`, the summary naming the
+    copy under HOME, the root's name, `lib/optin.py#HOME`, and a blank line.
+    SECTIONS holds one `(heading, whole, folded, outside)` per row of
+    `SECTIONS`, in body order: WHOLE its lines each block followed by a blank
+    line, FOLDED its heading and one `FOLDED` line per record its row names,
+    laid out the same way, and OUTSIDE whether it stands between TOP and
+    OPENER, above the fold. `source` is `(path, line)` for a copied line and
+    None for a fixed one.
 
     Refused at the record's line, over every section whether or not a fold
     later removes it, so a line passes or not whatever the other records'
@@ -1028,16 +1092,18 @@ def _unfolded(name, texts, mark=None, home=OPTIN.HOME):
     names. The tag and the keyword are read on one line, blanked one way,
     by `CLOSER.HIDDEN`."""
     sections = []
-    for build, paths in SECTIONS:
+    for build, paths, outside in SECTIONS:
         blocks = build(texts)
         folded = [blocks[0], *(_fixed(FOLDED.format(path=path)) for path in paths)]
-        sections.append((blocks[0][0][0], _laid(blocks), _laid(folded)))
+        sections.append((blocks[0][0][0], _laid(blocks), _laid(folded), outside))
     top = [("", None)]
     if mark:
         top += [(mark, None), ("", None)]
     top += _laid(_changed(texts))
-    top += [(FOLD, None), (SUMMARY.format(home=home, name=name), None), ("", None)]
-    copied = top + [pair for _heading, whole, _folded in sections for pair in whole]
+    opener = [(FOLD, None), (SUMMARY.format(home=home, name=name), None), ("", None)]
+    copied = top + [
+        pair for _heading, whole, _folded, _out in sections for pair in whole
+    ]
     seen = {rel: READER.readable(text) for rel, text in texts.items()}
     # The opener of each fence no line of the record closes. `fence_spans`
     # reads `gfm_lines(text)`, the split every copied line's source counts
@@ -1097,7 +1163,7 @@ def _unfolded(name, texts, mark=None, home=OPTIN.HOME):
         causes += _claims(rel, line, seen[rel])
     if causes:
         raise Refused(causes)
-    return top, sections
+    return top, sections, opener
 
 
 def _room(mark, manifest=None):
@@ -1113,10 +1179,11 @@ def _room(mark, manifest=None):
     return _units(line) + 2 if line else 0
 
 
-def _folded(top, sections, parts=(), texts=None, room=0):
-    """`(below, headings)`: `_unfolded`'s TOP and SECTIONS laid out as the
-    part below `HEADING`, each section whole or folded, and `FOLD_END`; and
-    the headings of the folded sections, in body order.
+def _folded(top, sections, opener, parts=(), texts=None, room=0):
+    """`(below, headings)`: `_unfolded`'s TOP, SECTIONS and OPENER laid out
+    as the part below `HEADING`, each section whole or folded, the sections
+    above the fold between TOP and OPENER, and `FOLD_END`; and the headings
+    of the folded sections, in body order.
 
     The body is measured as `main` writes it, PARTS, `first_part`'s files,
     then `HEADING` and its line end, then the part, with ROOM added, by
@@ -1126,13 +1193,14 @@ def _folded(top, sections, parts=(), texts=None, room=0):
     not folded. Refused on the work item's directory where the body still
     passes `LIMIT`, naming its length with ROOM counted, each file of PARTS
     and the changelog of TEXTS with theirs."""
-    whole = [_length(lines) for _heading, lines, _folded in sections]
-    short = [_length(lines) for _heading, _whole, lines in sections]
+    whole = [_length(lines) for _heading, lines, _folded, _out in sections]
+    short = [_length(lines) for _heading, _whole, lines, _out in sections]
     length = (
         sum(_units(text) for _name, text in parts)
         + _units(HEADING)
         + 1
         + _length(top)
+        + _length(opener)
         + sum(whole)
         + _units(FOLD_END)
         + 1
@@ -1154,8 +1222,12 @@ def _folded(top, sections, parts=(), texts=None, room=0):
         why = TOO_LONG.format(length=length, files=_listed(held), which=which)
         raise Refused([("", 0, why)])
     below = list(top)
-    for i, (_heading, lines, folded) in enumerate(sections):
-        below += folded if i in chosen else lines
+    for outside in (True, False):
+        for i, (_heading, lines, folded, above) in enumerate(sections):
+            if above == outside:
+                below += folded if i in chosen else lines
+        if outside:
+            below += opener
     below.append((FOLD_END, None))
     return below, [sections[i][0] for i in sorted(chosen)]
 
@@ -1191,8 +1263,8 @@ def compose(name, texts, mark=None, home=OPTIN.HOME, parts=()):
     caller writes in front of the text: the fold measures the body they
     and the text make, and the plugin's own `MANIFEST` gives the mark's
     room."""
-    top, sections = _unfolded(name, texts, mark, home)
-    below, _headings = _folded(top, sections, parts, texts, _room(mark))
+    top, sections, opener = _unfolded(name, texts, mark, home)
+    below, _headings = _folded(top, sections, opener, parts, texts, _room(mark))
     return HEADING + "\n" + _joined(below)
 
 
@@ -1338,9 +1410,11 @@ def compared(item, body, root, manifest=None, base=None):
     headings, parts = [], []
     try:
         texts = read_item(item)
-        top, sections = _unfolded(name, texts, mark, OPTIN.HOME)
+        top, sections, opener = _unfolded(name, texts, mark, OPTIN.HOME)
         parts = first_part(item, root)
-        below, headings = _folded(top, sections, parts, texts, _room(mark, manifest))
+        below, headings = _folded(
+            top, sections, opener, parts, texts, _room(mark, manifest)
+        )
         _check(below, body, parts)
     except Refused as refused:
         return _noted(note, headings, parts), refused.causes
@@ -1420,9 +1494,9 @@ def main(argv=None):
     mark, note = inspection_mark(args.item, root, base=base)
     try:
         texts = read_item(args.item)
-        top, sections = _unfolded(name, texts, mark, home)
+        top, sections, opener = _unfolded(name, texts, mark, home)
         parts = first_part(args.item, root)
-        below, headings = _folded(top, sections, parts, texts, _room(mark))
+        below, headings = _folded(top, sections, opener, parts, texts, _room(mark))
         try:
             with open(args.body, "w", encoding="utf-8", newline="") as handle:
                 handle.write(

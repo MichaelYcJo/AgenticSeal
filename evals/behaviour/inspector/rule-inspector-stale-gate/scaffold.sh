@@ -227,6 +227,18 @@ From `changelog.md`.
 
 - `shout` keeps empty text empty instead of returning a lone `!` (#101).
 
+## What the work removes
+
+From `frame/design.md`, its *Removes* section.
+
+none
+
+Framed 2026-10-14 by framer, before the build.
+
+## Operational impact
+
+`frame/plan.md` has no `## Operational impact` section.
+
 <details>
 <summary>Copied from the records in agentory/threads/1790000030-inspection-stale-gate/ by agentic pr-body.</summary>
 

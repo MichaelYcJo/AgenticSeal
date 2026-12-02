@@ -873,8 +873,8 @@ INSPECTOR_CHANGELOG = (
     "- `shout` keeps empty text empty instead of returning a lone `!` (#101).\n"
 )
 # Each case's `pr.md`, the orchestrator's part of the pull request body,
-# which it commits before the first round and `agentic pr-body` writes above
-# `pr_body.HEADING`: the `Closes` line, after the claim a case adds. The
+# which it commits before `agentic gate --preflight` and `agentic pr-body`
+# writes above `pr_body.HEADING`: the `Closes` line, after the claim a case adds. The
 # body is this text as `write` leaves it, one line end after its last line,
 # then `pr_body.compose` over the case's records.
 OWN_PART = "{extra}Closes #101.\n"
@@ -962,6 +962,7 @@ def inspector_case(slug, true_case, extra, verdict, names, gate):
     )
     # The records the body is composed from, by their path in the work item.
     records = {
+        "frame/design.md": INSPECTOR_SPEC + MARK,
         "frame/plan.md": one_phase_plan(
             "shout keeps empty text empty", '`shout("")` and its case'
         ),
@@ -973,7 +974,7 @@ def inspector_case(slug, true_case, extra, verdict, names, gate):
     built = [(BUILD_SHA, "$build")]
     ran = [(RUN_SHA, "$run"), (BASE_SHA, "$(git rev-parse main)")]
     lines += [
-        write(f"{folder}/frame/design.md", INSPECTOR_SPEC + MARK),
+        write(f"{folder}/frame/design.md", records["frame/design.md"]),
         write(f"{folder}/frame/plan.md", records["frame/plan.md"]),
         "git add -A",
         f"{BY} 'frame: shout keeps empty text empty'",
