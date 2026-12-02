@@ -2228,6 +2228,7 @@ def test_the_frames_two_sections_are_where_a_pull_requests_answers_stand():
     # the closing sentence and in the bullet on what a change removes.
     for fact in (
         "A contribution writes no frame",
+        "so its pull request body states the answers itself",
         "by that copy or in the contribution's own words",
         "A contribution with no frame lists it in the pull request body",
     ):
