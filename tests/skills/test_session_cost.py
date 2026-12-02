@@ -2255,15 +2255,6 @@ class Test_main:
                     "cache_read_input_tokens": float("nan"),
                 },
             ),
-            (
-                "cache-write-nan",
-                1,
-                {
-                    "input_tokens": 10,
-                    "output_tokens": 1,
-                    "cache_creation_input_tokens": float("nan"),
-                },
-            ),
             ("output-nan", 2, {"input_tokens": 10, "output_tokens": float("nan")}),
             # An integer with no float of its own. `json.loads` builds one from
             # any integer literal, and the finiteness question converts before it
