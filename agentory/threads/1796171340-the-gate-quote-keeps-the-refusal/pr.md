@@ -12,6 +12,8 @@ Closes #1739
 - "the same paragraph's statement of H1, which places every notice after the reason" (`frame/design.md` *Removes*)
 - "The comment above the file-length arm stating that arm's order" (`frame/design.md` *Removes*)
 - "the docstring's statement of H1; the comment may cite it" (`frame/design.md` *Removes*)
+- "What the pull request states for the prompt budget and for what the gate reads, which `CONTRIBUTING.md` *What a change to a gate must carry* asks of a gate change: the change puts no question to a person, and the chain check reads what it read at `25c8efa25`." (`frame/plan.md` *Judgments of the run*)
+- "The change moves where the chain check prints its lines and adds no prompt, hook or question. No arm reads a form it did not read before, so each `not read:` line it printed it still prints, now after the refusals. The proofer and the inspector judge the meaning of the records the check reads, as before." (`frame/plan.md` *Judgments of the run*)
 - "the `tests` workflow's legs on Linux and Windows for the new cases. The build ran them on macOS alone" (`gaps.md` *Not verified*)
 - "the orchestrator, reading the `tests` workflow on the pull request" (`gaps.md` *Not verified*)
 
