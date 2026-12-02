@@ -533,7 +533,8 @@ def gate(args, ascii_marks=False):
 # The one variable the gate reads, and it sets it itself: `main`
 # hands the tree's copy, on the redirect, the realpath of the copy the caller
 # invoked, and nobody else sets or reads it. `gate_copy` compares the two
-# files' bytes to decide whether the panel's `gate` row says anything.
+# copies' gate files, the root and each `gate_*.py` part beside it, to decide
+# whether the panel's `gate` row says anything.
 # Absent, the running copy was invoked directly, or redirected by an installed
 # copy that sets no such variable.
 INVOKED_AS_VAR = "AGENTIC_GATE_INVOKED_AS"

@@ -7,6 +7,7 @@ import os
 import pathlib
 
 import conftest
+import pytest
 from conftest import (
     census_case,
     load_module,
@@ -123,15 +124,56 @@ class Test_gate_copy:
         root = str(tmp_path / "repo")
         assert gate.gate_copy(root, plugin, running, installed) is None
 
-    def test_accepts_an_installed_copy_that_cannot_be_read_as_different(self, tmp_path):
-        """Row A10. A directory that cannot be listed, or a file that cannot be
-        read, counts as different, so the row prints."""
+    def test_accepts_an_installed_copy_that_cannot_be_listed_as_different(
+        self, tmp_path
+    ):
+        """Row A10. A copy whose directory cannot be listed counts as
+        different, so the row prints."""
         plugin = a_plugin(tmp_path / "plugin", "1.2.3")
         write(tmp_path, "repo/broad_gate.py", "root\n")
         root = str(tmp_path / "repo")
         running = str(tmp_path / "repo/broad_gate.py")
         missing = str(tmp_path / "gone/broad_gate.py")
         assert gate.gate_copy(root, plugin, running, missing) == "tree 1.2.3"
+
+    def test_accepts_a_part_of_the_installed_copy_that_cannot_be_read_as_different(
+        self, tmp_path
+    ):
+        """Row A10. A copy that lists, with a part that cannot be opened as a
+        file, counts as different, so the row prints. The part is a directory
+        under the part's name, which needs no permission bits: `open` raises
+        `IsADirectoryError` on POSIX and `PermissionError` on Windows, both
+        `OSError`, and the case holds for root and on either platform."""
+        plugin = a_plugin(tmp_path / "plugin", "1.2.3")
+        write(tmp_path, "repo/broad_gate.py", "root\n")
+        write(tmp_path, "repo/gate_report.py", "part\n")
+        write(tmp_path, "installed/broad_gate.py", "root\n")
+        (tmp_path / "installed/gate_report.py").mkdir()
+        root = str(tmp_path / "repo")
+        running = str(tmp_path / "repo/broad_gate.py")
+        installed = str(tmp_path / "installed/broad_gate.py")
+        assert gate.gate_copy(root, plugin, running, installed) == "tree 1.2.3"
+
+    def test_accepts_a_part_withheld_by_its_permission_bits_as_different(
+        self, tmp_path
+    ):
+        """Row A10. The same given by the other way a file cannot be read: its
+        mode is 0. It needs a platform where mode bits stop the reader and a
+        user they stop, so it skips on Windows and under root, where the case
+        above holds the given."""
+        plugin = a_plugin(tmp_path / "plugin", "1.2.3")
+        write(tmp_path, "repo/broad_gate.py", "root\n")
+        write(tmp_path, "repo/gate_report.py", "part\n")
+        write(tmp_path, "installed/broad_gate.py", "root\n")
+        write(tmp_path, "installed/gate_report.py", "part\n")
+        withheld = tmp_path / "installed/gate_report.py"
+        withheld.chmod(0)
+        if os.access(withheld, os.R_OK):
+            pytest.skip("mode bits do not stop this user or platform from reading")
+        root = str(tmp_path / "repo")
+        running = str(tmp_path / "repo/broad_gate.py")
+        installed = str(tmp_path / "installed/broad_gate.py")
+        assert gate.gate_copy(root, plugin, running, installed) == "tree 1.2.3"
 
 
 class Test_running_line:

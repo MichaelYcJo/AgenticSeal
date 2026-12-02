@@ -2368,6 +2368,38 @@ class Test_main:
             # as an infinity for a reader to mistake for a measurement.
             for value in data["context_growth"]:
                 assert isinstance(value, int), f"{name}: {data['context_growth']}"
+            # The first call's sum has no float of its own: an infinity for two
+            # floats, an integer past the float range for two ints. Either end
+            # is charged 0, and the line that would carry it does not print.
+            if name in ("two-floats", "two-ints"):
+                assert data["first_call_context"] == 0, f"{name}: {data}"
+                assert "first call" not in proc.stdout, f"{name}: {proc.stdout}"
+
+    def test_a_non_finite_field_counts_as_zero_and_its_call_keeps_the_rest(
+        self, tmp_path
+    ):
+        """`count` answers 0 for a field that is an infinity, so a call whose
+        cache write is one still holds its other fields, and is the first call
+        with that context. A reader that let the infinity into the sum would
+        charge the whole end 0 and print no line."""
+        lines = []
+        for n in range(3):
+            usage = {"input_tokens": 10, "output_tokens": 1}
+            if n == 0:
+                usage = {
+                    "input_tokens": 10,
+                    "cache_creation_input_tokens": float("inf"),
+                    "cache_read_input_tokens": 30,
+                }
+            lines += turn_at(n, usage, f"i{n}")
+        path = tmp_path / "inf-write.jsonl"
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+        proc = run([str(path)])
+        assert proc.returncode == 0, proc.stderr
+        assert "first call 40," in proc.stdout, proc.stdout
+        data = json.loads(run(["--json", str(path)]).stdout)
+        assert data["first_call_context"] == 40, data
 
     def test_a_negative_span_says_what_it_actually_saw(self, tmp_path):
         """A span of zero and a negative span are not the same reading, and one

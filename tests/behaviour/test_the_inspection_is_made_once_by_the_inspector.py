@@ -17,7 +17,7 @@ import re
 import pytest
 from conftest import ROOT, load_module, section
 
-# No TARGET: its cases hold the broad gate row and the inspection across broad_gate.py, the policy, templates/setup/config.md, skills/verify/orchestration.md and the agent definitions.
+# No TARGET: its cases hold the broad gate row and the inspection across broad_gate.py, gate_key.py, gate_compare.py, gate_file.py, gate_report.py, the policy, templates/setup/config.md, skills/verify/orchestration.md and the agent definitions.
 
 
 GATE = os.path.join(ROOT, "skills", "verify", "scripts", "broad_gate.py")

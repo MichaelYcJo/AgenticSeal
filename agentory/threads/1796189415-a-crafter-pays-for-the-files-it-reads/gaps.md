@@ -36,4 +36,4 @@ Phase 4's scope was left whole, with these left standing on purpose:
 
 Phase 5's scope was left whole, with this left standing on purpose:
 
-- A non-finite cache write on one call has no case of its own. The case written for it stayed green with `count` taken out of the sum, because `token_thirds` drops a context that is not above zero before it takes a mean, so a second guard holds it, and the case was dropped (`trail/phases/phase-5.md`).
+- A non-finite cache write on one call is held by `test_a_non_finite_field_counts_as_zero_and_its_call_keeps_the_rest`, added in the fix pass of round 2. The case written in phase 5 was a NaN, which stayed green with `count` taken out of the sum because a NaN is dropped by the filter above zero; that is equivalent for a NaN and not for an infinity, which `count` charges 0 and the mutant carries into the sum (`trail/phases/phase-5.md`).
