@@ -265,8 +265,6 @@ def test_the_proofer_names_each_record_a_later_step_acts_on_and_its_keeper():
         "*Judgments of the run*",
         "`frame/questions.md`",
         "keep file",
-        "`pr.md`",
-        "`pr.<lang>.md`",
         "`gaps.md` `## Not verified`",
         "`changelog.md`",
         "a field a check reads",

@@ -984,6 +984,8 @@ def _literal_strings():
         checks.LABEL.strip(),
         body.HEADING,
         body.PHASES,
+        body.REMOVES,
+        body.OPERATIONAL,
         body.NOT_DONE,
         unverified.HEADING,
         unverified.CLOSED,

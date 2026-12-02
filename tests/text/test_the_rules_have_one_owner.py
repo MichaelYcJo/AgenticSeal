@@ -1012,7 +1012,8 @@ def test_the_order_places_the_runs_on_the_real_path_where_no_round_runs():
     work item routed `straight to the PR`, which has no round, found no
     place for them, and its orchestrator went from the build to the
     preflight. The sentence places the runs for such an item too, once
-    `pr.md` is committed and before the preflight, and says that a fix a
+    the build's last phase has closed and before the preflight (#1743), and
+    says that a fix a
     failing run causes there is the build's unless the route is raised.
     Whether the place agrees with the routing section's raise is the
     proofer's to read."""
@@ -1029,7 +1030,7 @@ def test_the_order_places_the_runs_on_the_real_path_where_no_round_runs():
     ), "the order no longer places the runs of a work item with no round"
     span = order[rounds : order.index("`agentic gate --preflight`")]
     # The record committed before the runs where no round runs.
-    assert "once `pr.md` is committed" in span, (
+    assert "once the build's last phase has closed" in span, (
         "the order no longer names when the runs come where no round runs"
     )
     # The section that raises the route of a fix a round should read.
@@ -1897,3 +1898,353 @@ def test_the_orchestrators_run_judgments_are_rows_of_the_plan():
     # The citation the orchestrator resolves to write a decision folded into
     # the frame.
     assert JUDGMENTS in the_order(), "a folded decision's grounds have no home"
+
+
+# --- #1743 and #1771: `pr.md` is written after the rounds, and the frame's two
+# sections reach the body by copy ---------------------------------------------
+
+README = ("README.md",)
+README_KO = ("README.ko.md",)
+RECORDS_README = ("agentory", "README.md")
+RECORDS_README_TEMPLATE = ("templates", "setup", "agentory-README.md")
+VERIFY_ORCH = ("skills", "verify", "orchestration.md")
+THE_ORDER = (
+    "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*"
+)
+THE_REVIEW_CHAIN_CONDITION = "where the work runs through the review chain"
+
+
+def paragraph(parts, lead):
+    """The one paragraph of the file at PARTS that opens with LEAD, flattened."""
+    found = [
+        p
+        for p in (flattened(p) for p in read(*parts).split("\n\n"))
+        if p.startswith(lead)
+    ]
+    assert len(found) == 1, (
+        f"{'/'.join(parts)} holds {len(found)} paragraphs opening {lead!r}"
+    )
+    return found[0]
+
+
+def pr_md_owner():
+    """The owner's paragraph of what `pr.md` holds, flattened, with the list
+    that stands under it in the file."""
+    text = read(*ORCH)
+    lead = "**The pull request body's first part is the work item's `pr.md`"
+    start = text.index(lead)
+    return flattened(text[start : text.index("\n\n**Where `config.json`", start)])
+
+
+def test_the_owner_lists_the_lines_pr_md_holds_and_no_other_quote():
+    """S10 of #1743, `frame/design.md` H2. `pr.md` holds six kinds of line,
+    and the owner lists each: the `Closes` and `Part of` lines, the two
+    quote lines of the title's prefix judgment, the question and default of
+    each `a person` row, the framer's judgment left standing, the
+    sentence of `routing.md` that says the two language keys are a default,
+    and the attribution line. It says `pr.md` holds no other quote, and that
+    `agentic pr-body` copies the two frame sections, so no quote of them
+    stands in `pr.md`. Whether each line of the list is what the quote
+    rule meant is the inspector's to read."""
+    owner = pr_md_owner()
+    for fact in (
+        "`Closes`",
+        "`Part of`",
+        "`frame/plan.md` *Judgments of the run*",
+        "`Judgment` cell",
+        "`Grounds` cell",
+        "`frame/questions.md`",
+        "`Who can answer`",
+        "`a person`",
+        "`Question` cell",
+        "`Default until answered`",
+        "`Status` cell",
+        "`frame/plan.md` *Alternatives considered*",
+        "`Approach` cell",
+        "`Verdict` cell",
+        "`routing.md` *Why this way*",
+        "the attribution line",
+        "no other quote",
+        "`## Removes` of `frame/design.md`",
+        "*Operational impact* of `frame/plan.md`",
+        "`agentic pr-body`",
+    ):
+        assert fact in owner, f"the owner of what `pr.md` holds lost {fact!r}"
+    # Each line the list gives is a line of the rule: a quote "of the work
+    # item's records" is the free choice the list replaced.
+    assert "quotes of the work item's records" not in owner, (
+        "the owner still lets `pr.md` quote any record"
+    )
+    assert "What the owner must see before the fold is quoted from the record" not in (
+        owner
+    ), "the owner still orders a quote of whatever the owner must see"
+
+
+def test_the_owner_cites_the_order_for_the_moment_and_names_the_inspector_as_the_reader():
+    """S10 and S13 of #1743. The owner of what `pr.md` holds states neither
+    the moment nor a round that reads the file: it cites step 2 of the order
+    for the moment, says no round reads `pr.md` or `pr.<lang>.md`, and names
+    the inspector as their reader. The paragraph on `pr.<lang>.md` names the
+    inspector too, and carries no sentence of a round that reads it."""
+    owner = pr_md_owner()
+    assert THE_ORDER in owner, "the owner no longer cites the order for the moment"
+    assert "before it spawns the first round" not in owner, (
+        "the owner still gives the moment as before the first round"
+    )
+    assert "Every round reads `pr.md`" not in owner, (
+        "the owner still has every round read `pr.md`"
+    )
+    assert "No review round reads `pr.md` or `pr.<lang>.md`" in owner, (
+        "the owner no longer says no round reads the two files"
+    )
+    assert "the inspector reads" in owner, (
+        "the owner no longer names the inspector as their reader"
+    )
+    language = paragraph(ORCH, "**Where `config.json`'s `Commit and pull request")
+    assert "every round reads it whole" not in language, (
+        "the paragraph on `pr.<lang>.md` still has every round read it"
+    )
+    assert "the inspector reads it" in language, (
+        "the paragraph on `pr.<lang>.md` no longer names its reader"
+    )
+    fold = paragraph(ORCH, "**Where a fix pass or a fold changes a sentence that")
+    assert "before it spawns the next round" not in fold, (
+        "the paragraph on a changed rendering still gives a round as the next act"
+    )
+    assert "round finding located in" not in fold, (
+        "the paragraph on a changed rendering still holds a round finding in `pr.md`"
+    )
+    assert "before it runs `agentic pr-body` again" in fold, (
+        "the paragraph on a changed rendering no longer says when the rewrite is made"
+    )
+
+
+def test_the_order_writes_pr_md_after_the_runs_and_the_drain_and_before_the_preflight():
+    """S11 and S12 of #1743, `frame/design.md` H3. Step 2 of the order puts
+    the prefix row of `frame/plan.md` *Judgments of the run* and `pr.md`
+    after the last round leaves no finding open, after the orchestrator's
+    runs on the real path and the drain, and before `agentic gate
+    --preflight`; where no round runs, the runs come once the build's last
+    phase has closed. No sentence gives `pr.md` a place before the rounds.
+    Whether the sentences say who writes and who commits is the proofer's
+    to read."""
+    order = the_order()
+    rounds = order.index("The proofer's rounds follow")
+    preflight = order.index("`agentic gate --preflight`")
+    real_path = order.index(REAL_PATH)
+    drain_cite = "*Orchestrator: drain the rows before the broad run"
+    prefix_row = "the prefix row of `frame/plan.md` *Judgments of the run*"
+    for fact in (drain_cite, prefix_row):
+        assert fact in order, f"the order no longer names {fact!r}"
+    drain = order.index(drain_cite)
+    prefix = order.index(prefix_row)
+    assert "`pr.md`" in order[prefix:], (
+        "the order no longer names `pr.md` after the row"
+    )
+    written = order.index("`pr.md`", prefix)
+    assert rounds < real_path < drain < prefix < written < preflight, (
+        "the order no longer places `pr.md` after the runs on the real path "
+        "and the drain, and before `agentic gate --preflight`"
+    )
+    assert "before the first round" not in order, (
+        "the order still gives `pr.md` a place before the first round"
+    )
+    assert "once `pr.md` is committed" not in order, (
+        "the order still gives the no-round moment as `pr.md` committed"
+    )
+    # The no-round moment of the runs, and the commit that holds the file.
+    assert "once the build's last phase has closed where" in order, (
+        "the order no longer gives the build's last phase as the no-round moment"
+    )
+    assert "commits them before `agentic gate --preflight`" in order, (
+        "the order no longer has `pr.md` committed before the preflight"
+    )
+    # The step that sends the body's `Closes` line does not condition the
+    # writer on the route.
+    assert THE_REVIEW_CHAIN_CONDITION not in order, (
+        "step 3 of the order still conditions `pr.md` on the review chain"
+    )
+
+
+def test_each_text_that_names_who_writes_pr_md_names_the_orchestrator_with_no_condition():
+    """S13 of #1743. Every work item with a directory has a `pr.md`, so a text
+    that names its writer or its moment names the orchestrator with no
+    condition on the route and cites the owner of the moment, step 2 of the
+    order. The case reads each text of `frame/design.md` *Scope* item 6 that
+    an agent reads."""
+    row = next(
+        flattened(line)
+        for line in read(*IMPLEMENT).splitlines()
+        if line.startswith("| `pr.md` |")
+    )
+    assert THE_REVIEW_CHAIN_CONDITION not in row, (
+        "the `pr.md` row of the file set still conditions its writer on the route"
+    )
+    assert THE_ORDER in row, "the `pr.md` row no longer cites the order for its moment"
+    assert "before the first round" not in row, (
+        "the `pr.md` row still gives the first round as its moment"
+    )
+
+    body = paragraph(CONVENTION, "**A work item has a body in two parts")
+    assert THE_ORDER in body, "the convention no longer cites the order for the moment"
+    assert "before the first round" not in body, (
+        "the convention still gives the first round as `pr.md`'s moment"
+    )
+    convention = flat(*CONVENTION)
+    assert "A work item routed through the review chain has a body" not in convention, (
+        "the convention still limits the body of two parts to the review chain"
+    )
+    assert "`pr.md` states a round's fact only as a quote" not in convention, (
+        "the convention still has `pr.md` state a round's fact"
+    )
+    why = convention[convention.index("**Why there**") :]
+    assert "so every round reads it" not in why[:400], (
+        "the convention still has every round read `pr.<lang>.md`"
+    )
+    assert "the inspector reads it" in why[:400], (
+        "the convention no longer names the reader of `pr.<lang>.md`"
+    )
+
+    config = flat(*CONFIG_TEMPLATE)
+    assert "In the body of a pull request routed through the review chain" not in (
+        config
+    ), "the language template still limits the key's reach to the review chain"
+    assert "In the body of a work item's pull request" in config
+
+    outside = flat(*OUTSIDE_THE_REVIEW)
+    assert "리뷰 체인을 거친 작업 항목의 PR 본문은 두 부분" not in outside, (
+        "the writing style still limits the body of two parts to the review chain"
+    )
+    assert "리뷰 체인을 거치지 않은 PR 본문에 적용된다" not in outside, (
+        "the writing style still tells the two kinds of body apart by the chain"
+    )
+    assert "`## Removes`" in outside and "`## Operational impact`" in outside, (
+        "the writing style no longer lists the two sections the copy holds"
+    )
+
+    for parts in (RECORDS_README, RECORDS_README_TEMPLATE):
+        assert "read by every round" not in flat(*parts), (
+            f"{'/'.join(parts)} still has every round read `pr.md`"
+        )
+    assert "whose first part every round reads" not in flat(*VERIFY_ORCH), (
+        "the verify orchestration still has every round read the body's first part"
+    )
+
+
+def test_the_proofer_names_neither_pr_md_nor_its_rendering_and_reads_the_frames_two_sections():
+    """S14 of #1743. No round reads `pr.md` or `pr.<lang>.md`, so neither
+    file stands in `agents/proofer.md`. The round reads `## Removes` of
+    `frame/design.md` and *Operational impact* of `frame/plan.md`, which the
+    body copies, also against what the repository's contribution guide and
+    its pull request template ask of a pull request. The row promises what
+    the file states: no run starts a proofer under it."""
+    text = flat(*PROOFER)
+    for name in ("`pr.md`", "`pr.<lang>.md`"):
+        assert name not in text, f"`agents/proofer.md` still names {name}"
+    rule = paragraph(
+        PROOFER, "**A round reads the records a later step acts on, for what"
+    )
+    item = next(
+        part
+        for part in read(*PROOFER).split("\n- ")
+        if part.startswith("of `frame/design.md`, *Scope*")
+    )
+    item = flattened(item)
+    for fact in (
+        "`## Removes`",
+        "*Operational impact*",
+        "also against what the repository's contribution guide and its pull "
+        "request template ask of a pull request",
+    ):
+        assert fact in item, f"the proofer's list item lost {fact!r}"
+    assert "A line of `pr.<lang>.md`" not in rule, (
+        "the proofer still holds a finding on a rendering of `pr.<lang>.md`"
+    )
+
+
+def test_the_inspector_reads_pr_md_against_the_owners_list_and_each_rendering_at_its_coordinate():
+    """S15 of #1743, `frame/design.md` *Scope* item 7. Step 2 says no round
+    read the first part, and has the inspector read each line of `pr.md`
+    against the list the owner of what `pr.md` holds gives, and each line of
+    `pr.<lang>.md` against the sentence at its coordinate. A `Closes` or
+    `Part of` line the issue does not bear out, a line of the list that
+    `pr.md` owes and lacks and a rendering that does not say what its
+    sentence says are each a `withheld` reason. The inspector suite's run is
+    the orchestrator's, and this case holds the text."""
+    step = next(
+        flattened(part)
+        for part in re.split(
+            r"\n(?=\d+\. )", section(read(*INSPECTOR), "## Order of work")
+        )
+        if part.startswith("2. ")
+    )
+    for fact in (
+        # The sources of the owner's lines (c) and (e), which the inspector
+        # reads to tell a line `pr.md` owes and lacks (round 1's finding 2).
+        "`frame/questions.md`",
+        "`routing.md`",
+        "No round read either file",
+        "`skills/code-review/orchestration.md` *Orchestrator: the pull request "
+        "opens once the work item is cleared*",
+        "`Closes`",
+        "`Part of`",
+        "`pr.<lang>.md`",
+        "`withheld`",
+    ):
+        assert fact in step, f"step 2 of the inspector lost {fact!r}"
+    assert "before the rounds read them" not in step, (
+        "step 2 of the inspector still says a round read the first part"
+    )
+
+
+def test_the_frames_two_sections_are_where_a_pull_requests_answers_stand():
+    """#1743, `frame/design.md` *Scope* item 8. The plan template's
+    *Operational impact* placeholder asks for what the repository's
+    contribution guide and its pull request template ask a pull request to
+    state, and says `agentic pr-body` copies the section whole into the body.
+    `CONTRIBUTING.md` says the failure direction, the prompt budget, the
+    platforms not tested and what the gate reads stand in
+    `frame/plan.md` *Operational impact*, what the change removes in
+    `frame/design.md` `## Removes`, and that `agentic pr-body` copies both;
+    and, for a contribution that writes no frame, that its own pull request
+    body states them (S17, round 1's finding 1)."""
+    template = section(read(*PLAN_TEMPLATE), "## Operational impact")
+    template = flattened(template)
+    assert "`agentic pr-body` copies the section whole into the body" in template
+    assert "pull request template" in template
+    gate = flattened(
+        section(read(*CONTRIBUTING), "## What a change to a gate must carry")
+    )
+    for fact in (
+        "`frame/plan.md` *Operational impact*",
+        "`frame/design.md` `## Removes`",
+        "`agentic pr-body` copies",
+    ):
+        assert fact in gate, (
+            f"`CONTRIBUTING.md` *What a change to a gate must carry* lost {fact!r}"
+        )
+    # S17 of #1743: the second home. A contribution writes no frame, so the
+    # guide tells it to state the answers in its body in its own words, in
+    # the closing sentence and in the bullet on what a change removes.
+    for fact in (
+        "A contribution writes no frame",
+        "so its pull request body states the answers itself",
+        "by that copy or in the contribution's own words",
+        "A contribution with no frame lists it in the pull request body",
+    ):
+        assert fact in gate, (
+            f"`CONTRIBUTING.md` no longer says where a contribution with no "
+            f"frame answers: {fact!r} is gone"
+        )
+    assert "answered in those two sections or they are not answered" not in gate, (
+        "`CONTRIBUTING.md` makes the frame the one home of the answers"
+    )
+
+
+def test_the_readmes_do_not_have_the_proofer_read_pr_md():
+    """#1743, `frame/design.md` *Scope* item 6. The records the proofer reads
+    whole no longer include `pr.md`, in the English and in the Korean
+    README."""
+    assert "`changelog.md` and `pr.md` among them" not in flat(*README)
+    assert "`changelog.md`, `pr.md` 등" not in flat(*README_KO)
+    assert "`pr.md` 와 기록의 원문 그대로인지" in flat(*README_KO)

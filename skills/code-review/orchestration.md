@@ -88,11 +88,9 @@ at the spawn* gives the defect, whatever the finding's `kind:` line reads.
   of the run*, goes to the framer's fold, as a round finding that says a
   frame sentence no longer holds does. A row of `frame/questions.md` goes
   to the party that opened it, or to the party the row names where the
-  defect is in its answer. A sentence of `routing.md`, of *Judgments of
-  the run*, of `pr.md` or of `pr.<lang>.md` is the orchestrator's, which
-  commits the repair before the fix pass, as the paragraph on
-  `pr.<lang>.md` in *Orchestrator: the pull request opens once the work
-  item is cleared* states for the last two. A sentence of `gaps.md`, of
+  defect is in its answer. A sentence of `routing.md` or of *Judgments of
+  the run* is the orchestrator's, which commits the repair before the fix
+  pass. A sentence of `gaps.md`, of
   `changelog.md` or of a keep file goes to the fix pass.
 - A finding of any other kind, and a finding whose block holds no `kind:`
   line, as a record written before the field holds, goes where its
@@ -522,15 +520,34 @@ whoever opens the pull request.
 
 **The pull request body's first part is the work item's `pr.md`, opened by
 its `pr.<lang>.md` where the two language keys differ, as the paragraph on
-`pr.<lang>.md` below says. The orchestrator writes `pr.md` once the build's
-last phase has closed and commits it before it spawns the first round.**
-Where no round runs, the orchestrator writes it before the broad run.
-Every round reads `pr.md` at its target, so no sentence of the body
-reaches the inspector unread. `pr.md` holds the `Closes` and `Part of` lines,
-quotes of the work item's records, and the attribution line. `pr.md` quotes
-no sentence of `changelog.md`, because `agentic pr-body` writes the fragment
-whole under the line `skills/code-review/scripts/pr_body.py#HEADING` holds,
-above the fold, so the reader meets it there and a fix to a changelog
+`pr.<lang>.md` below says. The orchestrator writes `pr.md` for every work
+item at the moment `skills/implement/orchestration.md` *Orchestrator: the
+order inside a ticket*, step 2, gives.**
+No review round reads `pr.md` or `pr.<lang>.md`, and the inspector reads
+both (`agents/inspector.md` *Order of work*, step 2). `pr.md` holds these
+lines and no other quote:
+
+- the `Closes` and `Part of` lines;
+- why the title takes its prefix, as two quote lines from the
+  orchestrator's row of `frame/plan.md` *Judgments of the run*: the
+  `Judgment` cell, then the `Grounds` cell;
+- for each row of `frame/questions.md` whose `Who can answer` cell reads
+  `a person`: the `Question` cell, then the `Default until answered` cell,
+  or the `Status` cell once the row is answered;
+- for each row of `frame/plan.md` *Alternatives considered* that holds a
+  judgment of the framer left standing against the orchestrator, after the
+  exchange at the spawn or after a decision the framer rejected: the
+  `Approach` cell, then the `Verdict` cell;
+- where the orchestrator wrote the two language keys as a default, the
+  sentence of `routing.md` *Why this way* that says so;
+- the attribution line.
+
+What the work removes and what a deployer must not miss are no quote of
+`pr.md`: `agentic pr-body` copies `## Removes` of `frame/design.md` and
+*Operational impact* of `frame/plan.md`, each whole, above the fold. `pr.md`
+quotes no sentence of `changelog.md`, because `agentic pr-body` writes the
+fragment whole under the line `skills/code-review/scripts/pr_body.py#HEADING`
+holds, above the fold, so the reader meets it there and a fix to a changelog
 sentence touches no `pr.md`. A quote is one line in one spelling,
 ``- "<the sentence>" (`<path>` <coordinate>)``, where `<path>` is the
 record's path under the work item's directory and `<coordinate>` the
@@ -540,21 +557,9 @@ stand in the file its path names
 (`skills/code-review/scripts/pr_body.py#first_part`). The orchestrator
 opens that record when it writes the quote. `pr.md` holds no sentence of
 the orchestrator's own account: no sentence frames a quote or joins two,
-and no heading or bold lead-in of the orchestrator's stands in it. What
-the owner must see before the fold is quoted from the record that holds
-it, and a decision quoted from a table row is quoted with the cell of the
-same row that names what was decided: two quote lines from that row, the
-naming cell's first, with no sentence joining them.
-A default the run took, and an act it left for the person
-(`docs/running/the-run.md` *The run*), is quoted from its
-`frame/questions.md` row as the `Question` cell, then the `Default until
-answered` cell, or the `Status` cell once the row is answered. The
-framer's judgment left after the exchange is quoted from its
-`frame/plan.md` *Alternatives considered* row as the `Approach` cell, then
-the `Verdict` cell. Why the title takes its prefix is quoted from the
-orchestrator's row of `frame/plan.md` *Judgments of the run*, which it
-writes before `pr.md`, as the `Judgment` cell, which names the question
-and its answer, then the `Grounds` cell.
+and no heading or bold lead-in of the orchestrator's stands in it. A quote
+of a table row is two quote lines from that row, the cell that names what
+was decided first, with no sentence joining them.
 The orchestrator writes each row of *Judgments of the run* with a
 `Judgment` cell that names the question the judgment answers, then its
 answer, as `templates/records/sdd-plan.md` asks. The broad run's
@@ -574,24 +579,26 @@ the fragment's order. Then comes each quote of `pr.md`, in `pr.md`'s order,
 with the coordinate the quote carries in `pr.md`. It holds nothing else. It
 renders no other sentence of the fragment, which stands whole in `Record
 language` under the line `skills/code-review/scripts/pr_body.py#HEADING`
-holds, above the fold. It holds no `Closes`, `Part of` or attribution line,
+holds, above the fold, and neither of the two frame sections the copy
+carries. It holds no `Closes`, `Part of` or attribution line,
 which `pr.md` already holds in that language, and no sentence of the
 orchestrator's own. `<lang>` is the orchestrator's spelling for the file's
 own language, the commit language, such as `ko`. `agentic pr-body` writes it
-above `pr.md`, so the body opens in the team's language, and every round
+above `pr.md`, so the body opens in the team's language, and the inspector
 reads it whole beside `pr.md`. Where the two keys name one language, no
 `pr.<lang>.md` is written.
 
-**Where a fix pass or a fold changes a sentence that `pr.<lang>.md`
-renders, the orchestrator rewrites each rendering that stood on it, and
-commits them before it spawns the next round.** A quote of `pr.md` whose
-sentence changed is rewritten where `agentic pr-body` refuses it, or earlier
-where a hand-back names it or the plugin's `PostToolUse` hook,
+**Where a fix pass or a fold changes a sentence that `pr.md` quotes or that
+`pr.<lang>.md` renders after the orchestrator has committed them, the
+orchestrator rewrites the quote and each rendering that stood on it, and
+commits them before it runs `agentic pr-body` again.** A quote of `pr.md`
+whose sentence changed is rewritten where `agentic pr-body` refuses it, or
+earlier where a hand-back names it or the plugin's `PostToolUse` hook,
 `hooks/edit-leaves-copies.py`, names it after the edit of its source. A
-round finding located in `pr.md` or `pr.<lang>.md` is the orchestrator's
-to repair, since no crafter writes either: the orchestrator commits the
-repair before the fix pass, and the pass's close block reads
-`fixed <that commit>`, as for a finding located in a frame file.
+`withheld` reason located in `pr.md` or `pr.<lang>.md` is repaired as
+`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
+preflight to the open pull request* states for a repair the inspector
+reads.
 
 **A session that has compacted hands the next round to a fresh one, and the
 round record is the handoff.** A compacted context holds a summary of what

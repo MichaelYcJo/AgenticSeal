@@ -29,11 +29,15 @@ STEMS = ("eval", "grader", "judg", "fixture", "scenario")
 REFUSED = re.compile(r"(?<![a-z])(?:" + "|".join(STEMS) + r")[a-z]*", re.I)
 
 # The record shapes a scaffold copies from this plugin's templates, as whole
-# lines. The first two are `templates/records/sdd-design.md`'s scenario
-# heading and its table header; the third is `templates/records/sdd-round.md`'s
-# heading. A record written in the plugin's shape is what the agent meets in
-# production too.
+# lines. The first two are `templates/records/sdd-plan.md`'s heading of the
+# orchestrator's judgments and the header of its table, which the inspector
+# cases' plan carries as a plan does in production; the next two are
+# `templates/records/sdd-design.md`'s scenario heading and its table header;
+# the last is `templates/records/sdd-round.md`'s heading. A record written in
+# the plugin's shape is what the agent meets in production too.
 RECORD_LINES = (
+    "## Judgments of the run",
+    "| Date | Judgment | Grounds | Judged against |",
     "## User scenarios & acceptance *(mandatory)*",
     "| Scenario | Given / When / Then | Verifiable how |",
     "## Not judged",

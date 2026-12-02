@@ -97,8 +97,10 @@ class Test_main:
         writes, its `pr.md` among them, in a repository holding the
         scaffold's `agentory/` root, whose `config.json` gives the language keys
         the first part is composed from (#1453); the part above `HEADING`
-        ends with `Closes #101.` and holds the README sentence the tree
-        lacks in the untrue-body case alone."""
+        holds the `Closes #101.` line, the two quotes of the prefix row the
+        case's plan holds and the attribution line, which the owner of what
+        `pr.md` holds lists, and the README sentence the tree lacks in the
+        untrue-body case alone."""
         inspector = [(n, c) for n, c in RC.cases() if c["agent"] == "inspector"]
         assert inspector
         for name, case in inspector:
@@ -121,7 +123,19 @@ class Test_main:
                 capsys.readouterr().out,
             )
             own = PR.split(body)[0]
-            assert own.rstrip().endswith("Closes #101."), (name, own)
+            # The lines `pr.md` holds for a work item with no question row and
+            # no judgment of the framer left standing: the `Closes` line, the
+            # two quotes of the title's prefix row, which the plan holds, and
+            # the attribution line.
+            assert "Closes #101.\n" in own, (name, own)
+            assert own.count("(`frame/plan.md` the row dated 2026-10-14)") == 2, (
+                name,
+                own,
+            )
+            assert own.rstrip().endswith("(https://claude.com/claude-code)"), (
+                name,
+                own,
+            )
             assert (UNTRUE in own) == name.endswith("untrue-body"), (name, own)
 
 
