@@ -12,6 +12,7 @@ import os
 import subprocess
 import sys
 
+import pytest
 from conftest import ROOT, census_case
 from conftest import load_module as load
 
@@ -39,23 +40,37 @@ def tree(tmp_path, *names, text=UNREAD):
     return tmp_path
 
 
+MESSAGE = (
+    "not read: The heading: `Check: tests/gone.py` opens like a check "
+    "line and is not one, so it was not read: write `check: <targets>`"
+)
+# A name holding `:` is a file on POSIX and, on NTFS, a stream of the file
+# before it, so the tree this case builds holds no such document there.
+NO_COLON_IN_A_NAME = pytest.mark.skipif(
+    os.name == "nt", reason="NTFS reads `c:d.md` as a stream of `c`, not a file"
+)
+
+
 class Test_notices:
-    def test_accepts_a_path_holding_a_comma_or_a_colon_by_its_escaped_value(
-        self, tmp_path
-    ):
-        """S5 of #1740. Each unread line is one notice whose `file=` value is
-        the document's path escaped, and whose message holds `%` as `%25`.
-        Seen red against the step's `sed`, which named `docs/a,b.md` as
-        `docs/a` and printed nothing for `docs/c:d.md`."""
-        text = UNREAD.replace("Its why.", "Its 100%0A why.")
-        tree(tmp_path, "a,b.md", "c:d.md", text=text)
-        message = (
-            "not read: The heading: `Check: tests/gone.py` opens like a check "
-            "line and is not one, so it was not read: write `check: <targets>`"
-        )
+    def test_accepts_a_path_holding_a_comma_by_its_escaped_value(self, tmp_path):
+        """S5 of #1740, the `,` half, on every platform. The notice's `file=`
+        value is the document's path escaped, and its message holds the heading's `%` as
+        `%25`. Seen red against the step's `sed`, which named `docs/a,b.md`
+        as `docs/a`."""
+        text = UNREAD.replace("The heading", "The 100%0A heading")
+        tree(tmp_path, "a,b.md", text=text)
         assert notices_module().notices(str(tmp_path)) == [
-            f"::notice file=docs/a%2Cb.md,line=6::{message}",
-            f"::notice file=docs/c%3Ad.md,line=6::{message}",
+            "::notice file=docs/a%2Cb.md,line=6::"
+            + MESSAGE.replace("The heading", "The 100%250A heading")
+        ]
+
+    @NO_COLON_IN_A_NAME
+    def test_accepts_a_path_holding_a_colon_by_its_escaped_value(self, tmp_path):
+        """S5 of #1740, the `:` half, where a file can hold one. Seen red
+        against the step's `sed`, which printed nothing for `docs/c:d.md`."""
+        tree(tmp_path, "c:d.md")
+        assert notices_module().notices(str(tmp_path)) == [
+            "::notice file=docs/c%3Ad.md,line=6::" + MESSAGE
         ]
 
     def test_refuses_to_name_a_line_where_no_line_is_unread(self, tmp_path):
@@ -65,7 +80,7 @@ class Test_notices:
 
 class Test_main:
     def test_accepts_a_tree_and_prints_its_notices_alone_at_exit_0(self, tmp_path):
-        tree(tmp_path, "a,b.md", "c:d.md")
+        tree(tmp_path, "a,b.md", "c.md")
         done = run(tmp_path)
         assert done.returncode == 0, done.stderr
         lines = done.stdout.splitlines()
