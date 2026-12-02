@@ -13,19 +13,21 @@ contract rule 6 withholds posting from every agent.
 
 ## The broad gate
 
-**It fires after the review rounds settle, never before them.** Nothing broad
-runs at the handoff to review; the hand-back carries the suite as
+**It fires once the build and any review rounds have ended, never before
+that.** Nothing broad runs at the handoff to review; the hand-back carries the suite as
 `unverified`, and that label is what keeps the narrow scope honest.
 `skills/verify/SKILL.md` *Scope: cheap and often, broad and once* holds the
 reason: a run taken before the rounds is spent by the first finding. Findings
 are the expected case rather than the exception: the review chain runs three
 finding rounds by default (`docs/running/the-run.md` *The run*).
 
-**"After the rounds settle" is a row, not a moment, and this is the row: the
-last `trail/rounds/round-N.md` has no finding open.** The phrase alone names no
-particular rounds: a work item has build phases with a progression of their
-own and a review chain with its own, so a reader who reaches for the moment
-has to guess, and one who reaches for the record does not.
+**"Once the build and any review rounds have ended" is a row, not a moment,
+and a record gives it:** which record, for a work item with rounds and for one
+with none, is stated by `skills/implement/orchestration.md` *Orchestrator: the
+order inside a ticket*, step 2. The phrase alone names no particular record: a
+work item has build phases with a progression of their own and may have a
+review chain with its own, so a reader who reaches for the moment has to
+guess, and one who reaches for the record does not.
 
 **It belongs to the orchestrator, and the four conditions of
 `skills/verify/SKILL.md` are the whole of the run.** No agent runs it:

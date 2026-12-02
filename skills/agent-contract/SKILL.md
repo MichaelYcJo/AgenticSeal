@@ -21,8 +21,8 @@ the pipe's status and is always 0.
 ## 2 Narrow and often; the broad gate is the orchestrator's
 
 Run the tests for the slice you touched while you work. The broad gate — the
-full suite, the repository-wide lint, the typecheck — is one act, taken once
-after the review rounds settle, and no agent runs any of the three. Hand over
+full suite, the repository-wide lint, the typecheck — is one act, taken once the
+build and any review rounds have ended, and no agent runs any of the three. Hand over
 with the suite labelled `unverified` and the orchestrator named as its answerer: a
 suite that is not mentioned reads as a suite that passed.
 

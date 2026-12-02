@@ -2893,6 +2893,25 @@ class Test_main:
         assert out.returncode == 0, out.stderr
         assert out.stdout.startswith("usage: agentic gate")
 
+    def test_the_description_names_no_round_as_the_moment_alone(self):
+        """#1710: `agentic gate --help` opened with a run "after the rounds
+        settle", so a person whose work item has no round read no moment
+        there. It names the build and any rounds (contract rule 14)."""
+        out = subprocess.run(
+            [sys.executable, str(ROOT / TARGET), "--help"],
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=120,
+        )
+        assert out.returncode == 0, out.stderr
+        shown = " ".join(out.stdout.split())
+        assert (
+            "The one broad run, once the build and any review rounds have ended"
+            in shown
+        )
+        assert "after the rounds settle" not in shown
+
     def test_the_fixture_branch_passes(self, a_cleared_run):
         """The other cases' starting point: every arm passes on the fixture, so a
         refusal below is the one thing each case changed."""

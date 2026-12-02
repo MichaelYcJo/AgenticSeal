@@ -115,7 +115,7 @@ PLUGIN = os.path.normpath(os.path.join(LIB, ".."))
 TOOLS = {
     "gate": (
         "skills/verify/scripts/broad_gate.py",
-        "the one broad run, taken once after the review rounds settle",
+        "the one broad run, taken once the build and any review rounds have ended",
     ),
     "settle": (
         "skills/settle/scripts/settle.py",
