@@ -43,3 +43,50 @@ No `agentory/parity.json` is tracked, so no comparison with an original is owed.
 target: 2861e935a against 321e6108f
 Verdict: withheld reason: round-2#1, the fix pass's close at trail/rounds/round-2.md:40, claims that every clause of design S1 to S4 in the checklist's items is pinned and that every removal its probe left green is pre-existing prose; at HEAD the same probe leaves 16 removals green, not the 19 the close counts, and one of them, " a result or a placement by a list:" at agents/framer.md:355, is new text stating design S1's clause "a rule, a result or a placement by a list" whose removal leaves tests/text/test_a_frame_names_what_the_build_fills.py green and which no test of the tree holds, so the close does not hold and is not confirmed
 ```
+
+## Re-run at de6b5b493
+
+This run audits what came after the block above's `target:`, `2861e935a`. Five commits follow it:
+
+- `c79350f8b` adds this file as the run above wrote it. `git diff --quiet c79350f8b HEAD -- inspection.md` exits 0, so the file is unchanged since.
+- `e01f85f3c` adds one assertion to `tests/text/test_a_frame_names_what_the_build_fills.py`.
+- `ce38276f3` rewrites the `answer:` of round-2#1's close in place.
+- `0f53362db` rewrites one row of `frame/plan.md` *Judgments of the run* and adds another.
+- `de6b5b493` records a broad run in `trail/gate.md`.
+
+`git diff --name-only 2861e935a HEAD` names no path outside the work item's records and that one test module. The base has not moved: `git log 321e6108f..origin/release/next` prints nothing. The `at-head` clone was moved to `de6b5b493` for this run.
+
+## Claims re-run
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| The broad run stands at HEAD, or at a commit that only the work item's records follow | `trail/gate.md:8` | `git merge-base --is-ancestor 0f53362db HEAD`; `git log --ignore-submodules=none --no-merges --name-only 0f53362db..HEAD ^321e6108f` | holds: the commit is an ancestor of HEAD, and the one commit after it, `de6b5b493`, touches `trail/gate.md` alone. No line of the file names a file `failing in one run of two`. Executed |
+| The recomposed body file is `pr.md` above the line and the records' text below it | the orchestrator's message for this run | `bin/agentic pr-body <item> --body <file> --base 321e6108f --check` | holds: exit 0, `matches`. Executed |
+| `e01f85f3c` pins item 1's clause: removing it fails the new assertion, and no case held it before | `trail/rounds/round-2.md:40`, the corrected close | probe `test_tmp_inspector_mutants_2.py`, run once in `at-head`. N1 removes " a result or a placement by a list:" from `agents/framer.md`. N1b makes the same removal with the module restored from `2861e935a` | holds: N1 exits 1 at `tests/text/test_a_frame_names_what_the_build_fills.py:107`, `assert "a result or a placement by a list" in item`, and N1b exits 0. `git status --short` in the clone was empty afterwards. Executed |
+| The corrected close: the probe leaves 16 removals green before the fix. After the fix, 15 remain: 14 stand word for word at `321e6108f`, and the fifteenth, "What the table's second column names is left to every build,", rewords the base's "What that column names" and no design row states it | `trail/rounds/round-2.md:40` | `test_tmp_inspector_sentences.py`, the fix pass's probe pointed at `at-head`, run once; each green unit, whitespace-flattened, searched in `git show 321e6108f:agents/framer.md`, also flattened | holds. 15 removals are green at HEAD, the run above's 16 less item 1's clause. 13 units stand in the base as written. "or as a decision with its reason," stands there with a full stop where HEAD has a comma before the exception the fold added, so its words are the base's. The fifteenth is the rewording the close names. Design S5 holds the table's cells and not that sentence (read: `frame/design.md:83`). Executed and read |
+| The work's test modules pass at HEAD | `trail/rounds/round-2.md:40`, the narrow run | the five-module `bin/test ... -q -p no:xdist` of the run above, in `at-head` | holds: exit 0, 161 passed. The new assertion adds no case, so the count is unchanged. Executed |
+| The commits after round 2's record are small by count, and round-2#1's confirmation is owed | `frame/plan.md:79` | `python3 skills/code-review/scripts/chain_check.py --baseline 321e6108f --root <repo> --inspecting` | holds: exit 0. The check names `round-2.md:39` as owing the inspector's confirmation, and names this file as behind HEAD at `e01f85f3c`, which this run answers. Executed |
+| The two judged clauses of *A small change* hold for the fix, `e01f85f3c` included | `frame/plan.md:79` | `git diff 2861e935a..HEAD -- tests`, read; N1 | holds. The added assertion fails with its clause removed. The fix changes one test module, which no other program reads as a format. Executed and read |
+
+No claim of the run above stands on a coordinate these commits touched, other than round-2#1's close and the module that `e01f85f3c` changed, which are re-run above. The other claims are carried and not re-run: the seen red against the base, M1 to M7, the removals, and the `gaps.md` rows. The commits change no shipped text, no phase record, no design, no changelog and no `pr.md`.
+
+## The parties
+
+| Party | Says | Agrees with | Disagrees with |
+|---|---|---|---|
+| the design | unchanged since `2861e935a` | as the run above reads it | none |
+| the build | `e01f85f3c` adds the assertion for design S1's clause, and nothing outside `tests/` changed | design S1 and the corrected close. Executed | none |
+| the last round | round 2, whose fix pass's close of round-2#1 `ce38276f3` rewrote in place | the corrected close re-run above: the class is now whole as the method reaches it, and the two judged clauses hold. Executed and read | none |
+| the changelog | unchanged since `2861e935a` | the code, as the run above reads it | none |
+| the orchestrator's part of the pull request body | `pr.md` unchanged since `2861e935a` | `agentic pr-body --check` exit 0 at HEAD. Executed | none |
+| the orchestrator's rows in `frame/plan.md` *Judgments of the run* | `:79` now says the inspection at `c79350f8b` withheld the close, `e01f85f3c` fixes its reason, and the fix is small by the same clauses. `:80` judges that the recurring claim "the cases pin every clause" takes no new prevention home, because `skills/implement/fix-pass.md` **A mutant that survives in a fix pass is closed before the hand-back** and contract rules 12 and 15 already hold the act | the tree: `e01f85f3c` changes one test module. The paragraph `:80` cites stands in `skills/implement/fix-pass.md`, and the paragraph it is judged against stands at `skills/implement/orchestration.md:290`. Its three occurrences match `trail/phases/phase-1.md:15` against round-1#2, round-2#1, and the run above. Read | none |
+
+No `agentory/parity.json` is tracked, so no comparison with an original is owed.
+
+Not verified here: the full suite, the lint and the format check. The orchestrator ran them at `0f53362db` (`trail/gate.md`), and this audit did not re-run them (contract rule 2).
+
+```iadd
+target: de6b5b493 against 321e6108f
+confirms: round-2#1
+Verdict: cleared
+```
