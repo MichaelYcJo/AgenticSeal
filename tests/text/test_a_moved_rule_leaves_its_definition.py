@@ -262,7 +262,15 @@ def test_the_builder_reads_its_range_and_the_records_whole_before_it_closes():
     the rule to `skills/implement/SKILL.md`, said of the builder, so that an
     orchestrator that builds a phase reads it too, and gave it `agentic range`,
     the command that prints what it asks to be read (#1624). Step 10 of
-    `agents/crafter.md` cites it, not restating it."""
+    `agents/crafter.md` cites it, not restating it.
+
+    #1787 split the records part by the act: a phase's file prints the six
+    records whole, and a fix pass's file, written with `--fix-pass`, prints
+    whole only the two records the builder writes, since from the command's
+    first release to #1787 no account and no judgment row held a catch from
+    the whole print of the other four in a fix pass. A statement of those
+    four that no hunk reaches is read by the party that reads the pass next,
+    which the rule names."""
     paragraph = builder_rule(READ_WHOLE)
     # The rule's bold lead, which step 10 and `skills/implement/fix-pass.md`
     # cite in italics and a reader of either resolves here.
@@ -282,6 +290,15 @@ def test_the_builder_reads_its_range_and_the_records_whole_before_it_closes():
         "`gaps.md` `## Not done`",
         # The contract rule whose second method the closed set is read by.
         "contract rule 12",
+        # The command a fix pass's builder types, with the flag that prints
+        # whole only the records it writes (#1787, H1).
+        "agentic range <item> --from <commit> --out <file> --fix-pass",
+        # The two records a fix pass's file prints whole.
+        "holds `gaps.md` and `changelog.md` whole",
+        # The parties that read whole, after the pass, a frame or
+        # `routing.md` statement no hunk of its range reaches.
+        "`agents/proofer.md` *Order of work*",
+        "`agents/inspector.md` *Order of work*",
     ):
         assert fact in said, f"the rule lost {fact!r}"
     # The citation of the rule in italics, which step 10's reader resolves to
@@ -318,11 +335,20 @@ def test_the_account_of_the_read_quotes_its_commands_where_each_builder_writes_i
     described more than their commands printed. The account quotes the
     commands, and the rule names where the crafter and the orchestrator each
     write it; whether an account says more than its commands is the next
-    round's reading."""
+    round's reading.
+
+    #1787: builders that did not read a file to its last line said so in
+    places no record kept, so the account names the line the read reached,
+    and for a read that stopped short what was read in place of the rest."""
     said = flat(builder_rule(ACCOUNT))
     for fact in (
         # The command whose line the account quotes as typed.
         "`agentic range`",
+        # The line of the file the read reached, beside the command's lines.
+        "the line of the file the read reached",
+        # What a read that stopped short states in place of the lines it
+        # did not read.
+        "what it read in their place",
         # The command of the sample the account quotes.
         "`git grep`",
         # Where the orchestrator writes the account for a phase.
@@ -423,8 +449,8 @@ def test_whoever_makes_the_fix_pass_makes_the_reading_of_the_range():
     (owlery#236). Since #1628 and #1629 the rule names the builder and
     stands in `skills/implement/SKILL.md`, so the paragraph cites it and
     keeps what is the pass's own: the commit its range starts after, the
-    fold before the close blocks, and where the orchestrator writes the
-    account."""
+    flag its file is written with (#1787), the fold before the close
+    blocks, and where the orchestrator writes the account."""
     text = read(FIX_PASS_FILE)
     start = text.index(NARROW_SET)
     section = flat(text[start : text.index("\n## ", start + len(NARROW_SET))])
@@ -435,6 +461,8 @@ def test_whoever_makes_the_fix_pass_makes_the_reading_of_the_range():
         f"`skills/implement/SKILL.md` *{ACCOUNT[:-1]}*",
         # The line of the round record whose commit the range starts after.
         "`target:`",
+        # The flag a fix pass writes its range file with (#1787, H1).
+        "`--fix-pass`",
         # The section the orchestrator folds a frame or `routing.md`
         # statement by, as it folds one a crafter's hand-back names.
         "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*",

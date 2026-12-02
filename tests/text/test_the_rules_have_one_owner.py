@@ -1155,27 +1155,46 @@ def test_the_steps_from_the_preflight_on_wait_for_the_runs_on_the_real_path():
 
 
 def test_the_framer_folds_a_decision_it_is_sent():
-    """#1442, Scope item 5. The framer is resumed or spawned again with the
-    decisions made after its frame was committed. The rule cites the
-    sections and the contract rules the framer opens to answer them, and
-    the table it writes a rejected decision into. The regression route keeps
-    its own half of the rule, which rule 16 of `RULES` reads.
+    """#1442, Scope item 5. The framer is spawned again with the decisions
+    made after its frame was committed. The rule cites the sections and the
+    contract rules the framer opens to answer them, and the table it writes
+    a rejected decision into. The regression route keeps its own half of the
+    rule, which rule 16 of `RULES` reads.
 
     #1473 moved the rule to `skills/implement/fold-and-reframe.md`, so a first
     frame does not preload it, and `agents/framer.md` names that file. Its
     four citations that resolved only inside the definition now name
-    `agents/framer.md` or the contract."""
+    `agents/framer.md` or the contract.
+
+    #1786, design row A2: every fold is a fresh framer spawn, so neither the
+    fold file nor the definition's rule that names it says a framer is
+    resumed, and the fold file says what a framer spawned for a fold
+    reads."""
     path = "/".join(FOLD)
+    framer = flat(*FRAMER)
     # The path of the file a framer sent a fold opens.
-    assert f"`{path}`" in flat(*FRAMER), (
+    assert f"`{path}`" in framer, (
         f"`agents/framer.md` no longer names `{path}`, so a framer sent a "
         "fold does not know where the rule stands"
     )
+    lead = "Before you answer a decision to fold or a `regression:` routed to you"
+    names = [p for p in read(*FRAMER).split("\n\n") if lead in flattened(p)]
+    assert len(names) == 1, f"`agents/framer.md` holds {len(names)} rules led {lead!r}"
+    names = flattened(names[0])
     text = flat(*FOLD)
+    # No fold resumes the framer (#1786), so neither text offers it the resume.
+    for where, said in (
+        (f"the rule of `agents/framer.md` that names `{path}`", names),
+        (f"`{path}`", text),
+    ):
+        assert "resum" not in said, f"{where} still says a framer may be resumed"
     lead = "You have two routes back: a decision's fold, and the review chain's regression."
     start = text.index(lead)
     rule = text[start : text.index("check:", start)]
     for fact in (
+        # What every framer spawned for a fold reads (#1786).
+        "Spawned for a fold, you read `frame/design.md`, `frame/plan.md` and "
+        "`frame/questions.md`",
         # The section the framer resolves for how it answers a decision.
         "`agents/framer.md` *An orchestrator's reading of the frame is "
         "answered in one exchange*",
@@ -1187,13 +1206,59 @@ def test_the_framer_folds_a_decision_it_is_sent():
         "contract rule 12",
         # The table whose row the framer reads with `plan.md`.
         "*Judgments of the run*",
-        # The steps a framer spawned fresh for a fold does not repeat: #1702
+        # The steps a framer spawned for a fold does not repeat: #1702
         # split the reading into what every work item reads and what is read
         # for a question the plan turns on, and moved the tree's reading to
         # the step after them.
         "`agents/framer.md` *Order of work* steps 4 and 5",
     ):
         assert fact in rule, f"the framer's fold no longer says {fact!r}"
+
+
+def test_a_fold_is_a_fresh_framer_spawn():
+    """#1786, design row A1. The orchestrator spawns a fresh framer for each
+    fold and resumes none, and the rule gives its grounds: what a resume
+    carries into the fold's calls and writes to the cache again, the frame
+    every fold reads whole, and where what a fresh fold gives up stands. It
+    cites #1786 for the readings and copies no token count, since every
+    orchestrator reads the file whole. Whether the sentences state those
+    grounds is the proofer's to read."""
+    lead = "A fold is a fresh framer's, whether or not the session that framed still exists."
+    rule = [
+        flattened(p)
+        for p in section(
+            read(*ORCH_IMPL), "## Orchestrator: the order inside a ticket"
+        ).split("\n\n")
+        if flattened(p).startswith(f"**{lead}**")
+    ]
+    assert len(rule) == 1, (
+        f"*Orchestrator: the order inside a ticket* holds {len(rule)} rules led {lead!r}"
+    )
+    rule = rule[0]
+    missing = [
+        fact
+        for fact in (
+            "spawns a fresh framer for each fold and resumes none",
+            # What the spawn prompt hands the framer.
+            "the decisions and the commit at which the frame was last written",
+            "`skills/implement/fold-and-reframe.md`",
+            # The grounds: the context a resume carries, and its cache write.
+            "into every call of the fold",
+            "at the price of a cache write",
+            # Where what a fresh fold gives up stands.
+            "`frame/design.md` *Grounding*",
+            "`frame/plan.md` *Alternatives considered*",
+            "a gap of the frame",
+            # The issue that holds the readings.
+            "#1786",
+            # The reading at the spawn is no fold.
+            "*The frame is read against the issue at the spawn*",
+        )
+        if fact not in rule
+    ]
+    assert not missing, f"the rule of a fold's spawn no longer says {missing}"
+    counts = re.findall(r"(?<![#\d])\d{1,3}(?:,\d{3})+|(?<![#\d])\d{4,}", rule)
+    assert not counts, f"the rule of a fold's spawn copies the counts {counts}"
 
 
 def test_the_framer_reads_the_guide_before_its_first_step():

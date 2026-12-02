@@ -204,8 +204,9 @@ run over the path as it stood before.
 
 **Then the builder makes the reading `skills/implement/SKILL.md` *Before
 the builder closes a phase or a fix pass, its range and the work item's
-records are read whole against HEAD* asks for, over the range that starts
-after the commit the round record's `target:` line names, or after the
+records are read whole against HEAD* asks for, with `--fix-pass`, over
+the range that starts after the commit the round record's `target:` line
+names, or after the
 commit the `target:` line of the newest `inspection.md` block names where
 the pass makes the repair an inspector's `withheld` verdict asks for.** The
 orchestrator's pass folds a statement HEAD contradicts in `routing.md`,

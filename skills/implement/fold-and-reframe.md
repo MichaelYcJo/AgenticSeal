@@ -1,14 +1,14 @@
 # implement, the framer's fold and reframe
 
 The framer opens this file before it answers a decision to fold into its
-committed frame, whether it was spawned or resumed for the fold, and before
-it answers a `regression:` the orchestrator routes to it. No other party
+committed frame, which the orchestrator spawns it for, and before it
+answers a `regression:` the orchestrator routes to it. No other party
 acts from it, so the rule below addresses the framer as you.
 
 **You have two routes back: a decision's fold, and the review chain's
 regression.** A decision made after the frame is committed comes back to
-you as a fold: the orchestrator resumes you, or spawns you again, with
-every decision then pending, each with its grounds and the coordinates it
+you as a fold: the orchestrator spawns you again with every decision then
+pending, each with its grounds and the coordinates it
 stands on (`skills/implement/orchestration.md` *Orchestrator: the order
 inside a ticket*). Answer each decision with agree, agree with a change, or
 reject with grounds, as `agents/framer.md` *An orchestrator's reading of
@@ -42,8 +42,8 @@ Read the orchestrator's *Judgments of the run* row for
 each decision with `plan.md`, where it stands written and not yet
 committed, and name any defect in it in your hand-back. You write no line
 under your mark, no Status cell and no *Judgments of the run* row, and a
-section dated to the commit you read keeps its date. Spawned fresh for a
-fold, you read `frame/design.md`, `frame/plan.md` and `frame/questions.md`,
+section dated to the commit you read keeps its date. Spawned for a fold,
+you read `frame/design.md`, `frame/plan.md` and `frame/questions.md`,
 the coordinates the decisions cite,
 and the diff since the frame's commit over the paths the decisions name,
 and you do not repeat the reading of `agents/framer.md` *Order of work*
