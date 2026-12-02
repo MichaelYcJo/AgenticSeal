@@ -65,4 +65,4 @@ No migration, environment variable, dependency or compatibility break, and no ga
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-03 | What did the reading of the frame against the issue propose? Proposals 1; agree 0; agree with a change 1; reject 0. P1: phase 2's conversion is decided after A1's Windows reading by a figure the frame states now, rather than made whatever the reading shows; the framer agreed with a change, taking the threshold from the issue's own check, the spread of G1's three `Test_records` sums (6.60 s), and naming `Closes` above it and `Part of` below it | The frame read: `dce673f7e`, against #1792's two steps and its last paragraph. The framer's G4 and G5 show on macOS that the conversion removes the interpreter's part alone while both runs start the same 38 `git` processes, and the issue says its measurement gives no lower bound, so a conversion made whatever step 1 shows would make step 1 decide nothing (`skills/core/SKILL.md` *The first value: efficient development through the IADD process*) | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
