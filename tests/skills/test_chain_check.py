@@ -4919,8 +4919,9 @@ class Test_the_refusal_stands_before_the_notices:
         lines = out.splitlines()
         (at,) = [i for i, ln in enumerate(lines) if refusal in ln]
         notices = [i for i, ln in enumerate(lines) if "carries `IADD-Routing: no" in ln]
+        (nothing,) = [i for i, ln in enumerate(lines) if "declared neither way" in ln]
         assert len(notices) == quoting.QUOTED + 1, out
-        assert at < min(notices), out
+        assert at < min(notices) and at < nothing, out
         assert refusal in quoting.Check("chain", code, out, None).first_lines(), out
 
     def test_prints_a_declared_runs_refusal_before_the_notices_it_gathered(
