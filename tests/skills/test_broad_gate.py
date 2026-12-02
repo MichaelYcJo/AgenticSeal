@@ -2455,6 +2455,47 @@ class Test_gate:
         ]
         assert len(owed) == 1, out
 
+    def test_quotes_the_trailer_refusal_beside_more_notices_than_it_quotes(
+        self, repo, tmp_path, capsys
+    ):
+        """#1739: a branch that declares no work item, with more commits
+        reading `IADD-Routing: no work item` than the gate quotes lines, each
+        a notice of the chain check, and one commit whose trailer names no
+        declared work item, fails the preflight, and the chain arm's quoted
+        lines hold that trailer's refusal. Seen red against `chain_check.py`
+        before #1739, which printed every notice before the refusal, so the
+        quote held notices alone."""
+        identity = ["-c", "user.email=e@example.com", "-c", "user.name=e"]
+        for n in range(gate.QUOTED + 1):
+            git(
+                repo,
+                *identity,
+                "commit",
+                "-q",
+                "--allow-empty",
+                "-m",
+                f"chore: {n}",
+                "-m",
+                "IADD-Routing: no work item",
+            )
+        git(
+            repo,
+            *identity,
+            "commit",
+            "-q",
+            "--allow-empty",
+            "-m",
+            "chore: the one",
+            "-m",
+            "IADD-Routing: no-such-item",
+        )
+        keep = tmp_path / "out"
+        assert gate.gate(namespace(repo, keep, preflight=True)) == 1
+        out = capsys.readouterr().out
+        assert out.startswith("PREFLIGHT FAILED   "), out
+        assert re.search(r"^  chain +exit 1$", out, re.M), out
+        assert "no-such-item" in out, out
+
     @pytest.mark.parametrize("preflight", [True, False], ids=["preflight", "broad"])
     def test_refuses_a_file_past_the_file_length_limit_through_the_chain_arm(
         self, repo, tmp_path, monkeypatch, capsys, preflight
