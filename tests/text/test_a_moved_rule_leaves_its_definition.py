@@ -268,8 +268,9 @@ def test_the_builder_reads_its_range_and_the_records_whole_before_it_closes():
     records whole, and a fix pass's file, written with `--fix-pass`, prints
     whole only the two records the builder writes, since from the command's
     first release to #1787 no account and no judgment row held a catch from
-    the whole print of the other four in a fix pass. A statement of those four that no hunk reaches
-    is read by the party that reads the pass next, which the rule names."""
+    the whole print of the other four in a fix pass. A statement of those
+    four that no hunk reaches is read by the party that reads the pass next,
+    which the rule names."""
     paragraph = builder_rule(READ_WHOLE)
     # The rule's bold lead, which step 10 and `skills/implement/fix-pass.md`
     # cite in italics and a reader of either resolves here.
