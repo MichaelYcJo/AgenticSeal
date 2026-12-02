@@ -4,7 +4,7 @@
 
 | Item | Who must answer |
 |---|---|
-| The broad gate (the full suite, the repository-wide lint and the typecheck) at the build's last commit | the orchestrator, who takes it as `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* gives it; the build ran the narrow sets of the phase's *Verified by* cell only (contract rule 2) |
+| closed the broad gate (the full suite, the repository-wide lint and the typecheck) at the build's last commit | the orchestrator's `agentic gate --record` at `bd7e8ae97`, after round 1 and its fix pass: 6225 passed and 11 skipped, chain exit 0; its run block stands in `trail/gate.md` |
 
 ## Not done
 
