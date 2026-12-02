@@ -182,7 +182,14 @@ sentences below. What a frame states and what it leaves are
 build*'s. A `chosen` row and a handover are built as stated. A choice a
 `left to the build` row names is the builder's, and so is a question a
 row of `frame/questions.md` gives to `the work` (*3. The SDD file set*
-below). A choice the frame names nowhere is the builder's too where no
+below). Where the row names a reader, the builder writes what it took in
+`trail/phases/phase-N.md`'s `## What this phase found`, where that reader
+reads it, and in a fix pass where the sentences below give a gap a fix
+pass fills. Where the build finds the row's ground false, because a
+reader the row does not name breaks on the choice or the reader it names
+cannot read the record it names, the choice is a gap of the frame, filled
+and named as the sentences below state, and it goes to the framer as every
+gap does. A choice the frame names nowhere is the builder's too where no
 other person, no other program and no later phase breaks when it changes,
 which is the guide's question. A choice one of them breaks on, and that
 the frame neither decides nor leaves, is a gap of the frame. The builder
@@ -408,7 +415,7 @@ without a registry — take it from `date +%s` when creating the directory.
 | `frame/keep-<N>.txt`, and `frame/keep-<N>-paths.txt` where a path holds the old spelling | no template: `skills/verify/SKILL.md` *An absence claim is only as good as the search behind it* gives the form | the framer; the builder keeps it in step with the kinds the design keeps, as that section states | the lines, and the paths, the search of phase `<N>` prints at that phase's close | before implementing, for each phase whose search keeps a line |
 | `gaps.md` | `templates/records/sdd-gaps.md` | the builder; the orchestrator closes the row of each run on the real path it takes, as `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* states | the closing memo — what went out unproved and who answers it, what was within reach and not taken, and what a fix pass that appends no close block would have written in one (below) | written from its template when the first phase closes; every later phase and fix pass adds to it |
 | `trail/phases/phase-N.md` | `templates/records/sdd-phase.md` | the builder | what building this phase found, each departure from the frame among it — never what the work removes, which the frame names as `docs/running/the-agent-set.md` *What each party writes, and when* says, and never the commit or what the phase was asked, which `plan.md`'s Status and Delivers cells own | written when the phase closes |
-| `pr.md` | no template: `skills/code-review/orchestration.md` *Orchestrator: the pull request opens once the work item is cleared* gives its shape | the orchestrator, where the work runs through the review chain | the pull request body's first part, after `pr.<lang>.md` where `config.json`'s two language keys differ, which `agentic pr-body` writes above the records' copy. What `pr.md` and `pr.<lang>.md` hold is stated in `skills/code-review/orchestration.md` *Orchestrator: the pull request opens once the work item is cleared* | once the build's last phase has closed, before the first round, with its `pr.<lang>.md` where the keys differ |
+| `pr.md` | no template: `skills/code-review/orchestration.md` *Orchestrator: the pull request opens once the work item is cleared* gives its shape | the orchestrator | the pull request body's first part, after `pr.<lang>.md` where `config.json`'s two language keys differ, which `agentic pr-body` writes above the records' copy. What `pr.md` and `pr.<lang>.md` hold is stated in `skills/code-review/orchestration.md` *Orchestrator: the pull request opens once the work item is cleared* | at the moment `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*, step 2, gives, with its `pr.<lang>.md` where the keys differ |
 
 Reading `plan.md` and spawning the build is the approval, and no line
 records it: the phase's Status cell is the trace that the build happened.

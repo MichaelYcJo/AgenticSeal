@@ -128,7 +128,8 @@ tracks, and `agentic pr-body` reads the local branch, which can stand
 behind it. It writes `pr.<lang>.md` where the
 two language keys differ, then `pr.md`, then the line
 `skills/code-review/scripts/pr_body.py#HEADING` holds, then the changelog
-fragment, then the rest of the records' copy in one fold, as
+fragment, then `## Removes` of `frame/design.md` and *Operational impact*
+of `frame/plan.md`, then the rest of the records' copy in one fold, as
 `docs/forms/the-inspection.md` *The inspection* states, and replaces
 whatever the file held. On exit 1 its `refused:` lines name a record's file
 and line, `pr.md` and `pr.<lang>.md` among the records, a language key

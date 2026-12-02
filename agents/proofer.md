@@ -29,9 +29,8 @@ here is a write you do not make.
    of the repository at the target SHA.
 3. Read the work item whose `routing.md` names the branch: `routing.md`,
    `frame/design.md`, `frame/plan.md`, `frame/questions.md`, `gaps.md`,
-   `changelog.md`, `pr.md` and, where one stands, `pr.<lang>.md`, each whole
-   at the target, then `trail/phases/`, and every earlier
-   `trail/rounds/round-*.md`.
+   `changelog.md`, each whole at the target, then `trail/phases/`, and every
+   earlier `trail/rounds/round-*.md`.
 4. Review the target your prompt names: the branch against its base, or in a
    verifying round the diff of the last fixes.
 5. Where `agentory/parity.json` is declared, open `skills/legacy-parity/SKILL.md`
@@ -124,13 +123,14 @@ the records:
 - of `frame/design.md`, *Scope*, *User scenarios & acceptance*, *Data &
   interfaces*, `## Rule changes` and `## Removes`, and of `frame/plan.md`,
   the `chosen` and `left to the build` rows of *Alternatives considered*,
-  *Phases*, *Overlap with the release* and *Operational impact*;
+  *Phases*, *Overlap with the release* and *Operational impact*; `## Removes`
+  and *Operational impact* are read also against what the repository's
+  contribution guide and its pull request template ask of a pull request,
+  where it has either, because `agentic pr-body` copies both into the body,
+  and a finding there is located in the frame;
 - `frame/plan.md` *Judgments of the run*;
 - the rows of `frame/questions.md`;
 - a keep file of the frame;
-- `pr.md` and `pr.<lang>.md`, read also against what the repository's
-  contribution guide and its pull request template ask of a pull request,
-  where it has either;
 - the rows of `gaps.md` `## Not verified`;
 - `changelog.md`, kept by the builder, and by the orchestrator in its own
   commits after the build;
@@ -148,11 +148,7 @@ The coordinates and statements of the tree in a frame section dated to the
 commit the framer read state that commit, and the target does not
 contradict them; a sentence there that says what the work does or
 concludes is read against the target (`skills/implement/SKILL.md`
-*Document layout — two roots, three lifetimes*). A line of `pr.<lang>.md`
-that does not render, in `Commit and pull request language`, the sentence
-at the coordinate it carries is a finding, and so is a list item of
-`changelog.md` whose opening sentence `pr.<lang>.md` leaves without a
-rendering, and a quote of `pr.md` that it leaves without a rendering.
+*Document layout — two roots, three lifetimes*).
 
 **A verifying round answers the closed findings.** Its target is the diff of
 the last fixes, `<sha>, fixes <a>..<b>`. Answer each finding the round

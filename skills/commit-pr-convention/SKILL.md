@@ -60,10 +60,9 @@ spelling the first place and stopping.
 That key governs the **commit subject and body**, the **pull request title and
 body** (all four, because a squash makes them one text) and the **review
 report posted as a pull-request comment**, which is prose for whoever opens
-that pull request. In the body of a work item routed through the review
-chain it governs the lines of `pr.md` that quote no record and, where the
-two keys differ, the whole of `pr.<lang>.md`, as *Pull request bodies*
-below says.
+that pull request. In the body of a work item's pull request it governs
+the lines of `pr.md` that quote no record and, where the two keys differ,
+the whole of `pr.<lang>.md`, as *Pull request bodies* below says.
 
 **It does not govern the work-item records.** They follow a second key,
 `Record language`, read by the `implement` and `code-review` skills, and
@@ -228,14 +227,16 @@ carries this at length; this file carries the prefix in front of it.
 `writing-style`'s, and the writer reads it **before** writing, not after:
 structure that came out wrong is not recovered by fixing sentences.
 
-**A work item routed through the review chain has a body in two parts, and
-the orchestrator's comes first.** The first part is the work item's
-`pr.md`, opened by its mirror where the two keys name different languages
-(below). The orchestrator commits `pr.md` before the first round, and
+**A work item has a body in two parts, and the orchestrator's comes
+first.** The first part is the work item's `pr.md`, opened by its mirror
+where the two keys name different languages (below). The orchestrator
+commits `pr.md` at the moment `skills/implement/orchestration.md`
+*Orchestrator: the order inside a ticket*, step 2, gives, and
 `agentic pr-body` writes the first part above the line
 `skills/code-review/scripts/pr_body.py#HEADING` holds, then the second part
 under that line from the work item's other records: the changelog fragment
-first, and the rest inside one `<details>` fold. What `pr.md` and
+first, then `## Removes` of `frame/design.md` and *Operational impact* of
+`frame/plan.md`, and the rest inside one `<details>` fold. What `pr.md` and
 `pr.<lang>.md` hold is stated in `skills/code-review/orchestration.md`
 *Orchestrator: the pull request opens once the work item is cleared*. The
 `Closes`, `Part of` and attribution lines of `pr.md` are in the language
@@ -245,10 +246,10 @@ records' own text; nobody rewrites either, and the second part is never
 translated.
 
 **What the rounds found is the copy's *Review rounds* section**, copied from
-the round records, and `pr.md` states a round's fact only as a quote of its
-record. The run's comparison table is not in the body: it goes to the flow
-log's comment alone (`skills/verify/orchestration.md` *Measure the run,
-and feed the flow log*, which owns its rows).
+the round records of a work item routed through the review chain. The
+run's comparison table is not in the body: it goes to the flow log's
+comment alone (`skills/verify/orchestration.md` *Measure the run, and feed
+the flow log*, which owns its rows).
 
 **Why the title takes its prefix, and the kind that came closest where one
 did, is one row of `frame/plan.md` *Judgments of the run*, which `pr.md`
@@ -269,9 +270,9 @@ mirror is written.
   `<root>/threads/<work-item-id>/pr.ko.md`; one whose records are Korean
   and whose team writes English keeps `pr.en.md`. `<root>` resolves the way
   the language section above resolves it.
-- **Why there**: it is a record of the work item, as `pr.md` is, so every
-  round reads it at its target, and `agentic pr-body` copies it into the body,
-  where a reader of the pull request reads it in either mode.
+- **Why there**: it is a record of the work item, as `pr.md` is, so the
+  inspector reads it, and `agentic pr-body` copies it into the body, where a
+  reader of the pull request reads it in either mode.
 - **Not a hosted document or artifact.** A hosted document is private by
   default, so its link in a public pull request opens for nobody but its
   author; it stays readable only through a share somebody makes by hand; and
