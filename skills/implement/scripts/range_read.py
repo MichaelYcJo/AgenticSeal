@@ -2,10 +2,12 @@
 """agentic range: the read a builder makes of its range and of the work item's
 records before it closes a phase or a fix pass, printed into one file.
 
-  agentic range <item> --from <commit> --out <file>
+  agentic range <item> --from <commit> --out <file> [--fix-pass]
 
 `<item>` is the work item's directory, `--from` the commit the range starts
 after, and `--out` the file the command writes, replacing what it held.
+`--fix-pass` takes no value: it is the read of a fix pass, and changes only
+which records print whole (below).
 
 The file opens with the line `RANGE_LINE`, both commits as full hashes, and
 the line `BOUND_LINE`, which names the bound below. Then comes each path
@@ -57,17 +59,26 @@ driver's pattern stands in git's configuration, which no commit carries,
 and a function-name pattern the plugin shipped would be a list of
 spellings for each language.
 
-Then come the work item's records that state the present, `RECORDS`, each
-whole as HEAD holds it under a line naming its path (`RECORD`), and one HEAD
-does not hold is named as absent (`ABSENT`). No line is shortened or
-wrapped, and no record is cut at the bound.
+Then come the work item's records that state the present, `RECORDS`, in
+that order. Without `--fix-pass`, the read of a phase, each prints whole as
+HEAD holds it under a line naming its path (`RECORD`). With it, only
+`FIX_PASS` print whole, and each other record is named on a line of its own
+as not printed whole (`BY_HUNKS`): a hunk the range holds in it still prints
+above, with the other paths. A record to print whole that HEAD does not
+hold is named as absent (`ABSENT`). No line is shortened or wrapped, and no
+record is cut at the bound.
 
 To standard output it prints the range, the file's path with the number of
-lines written (`WROTE`), the bound with the number of printed hunks it cut
-(`CUT_COUNT`), each path it named and did not print
-(`NOT_PRINTED`, `ABSENT`), and each tracked path with an uncommitted change,
-which it names as not read (`NOT_READ`): the file holds HEAD's text, and
-the change on disk is in it nowhere.
+lines written (`WROTE`), the bytes of the file, of its hunks and of its
+records (`SIZE`), the bound with the number of printed hunks it cut
+(`CUT_COUNT`), each path it named and did not print (`NOT_PRINTED`,
+`ABSENT`), each record it named as not printed whole (`NOT_WHOLE`), and
+each tracked path with an uncommitted change, which it names as not read
+(`NOT_READ`): the file holds HEAD's text, and the change on disk is in it
+nowhere. The hunks are the file's lines from its third to the line before
+the first record's, the records its lines from that one to its end, and
+the two lines that open the file are in neither; each is counted in the
+bytes the file holds on disk.
 
 It judges nothing. Whether a printed statement is one HEAD contradicts is
 the builder's reading of the file, and the next round's.
@@ -147,6 +158,10 @@ RECORDS = (
     optin.CHANGELOG,
 )
 
+# The records a fix pass's read prints whole: the two the builder writes. The
+# round after the pass reads every record of `RECORDS` whole.
+FIX_PASS = (optin.GAPS, optin.CHANGELOG)
+
 # The paths printed a paragraph at a time, with no unit `git diff -W` gives.
 PROSE = ".md"
 
@@ -188,11 +203,14 @@ RECORD = "==> {path}: whole at HEAD <=="
 ABSENT = "==> {path}: not at HEAD <=="
 ON_DISK = "==> {path}: whole on disk, since the root is local <=="
 ABSENT_ON_DISK = "==> {path}: not on disk, since the root is local <=="
+BY_HUNKS = "==> {path}: not printed whole, since --fix-pass prints it by its hunks <=="
 
 SUMMARY = "agentic range: {start}..{head}"
 WROTE = "wrote: {out}, {lines} lines"
+SIZE = "bytes: {total} in the file, {hunks} in its hunks, {records} in its records"
 CUT_COUNT = "bound: {bound} lines, printed hunks cut at it: {cut}"
 NOT_PRINTED = "not printed: {path}, {why}"
+NOT_WHOLE = "not printed whole: {path}, since --fix-pass prints it by its hunks"
 NOT_READ = "not read: {path} has an uncommitted change, which the file does not hold"
 
 
@@ -451,14 +469,20 @@ def _own_lines(root, start, head, path):
     return [found.group(0) if (found := HUNK.match(line)) else line for line in printed]
 
 
-def _records(root, head, item, rel):
-    """`(lines, absent)`: the lines that print the work item's records whole,
-    and the path of each one not there."""
-    lines, absent = [], []
+def _records(root, head, item, rel, whole=RECORDS):
+    """`(lines, absent, by_hunks)`: the lines that print each of the work
+    item's records in WHOLE whole and name each other one as not printed
+    whole, the path of each record in WHOLE not there, and the path of each
+    record not in WHOLE."""
+    lines, absent, by_hunks = [], [], []
     if rel is None:
         for name in RECORDS:
             path = os.path.join(item, *name.split("/"))
             shown = gitcmd.git_path(os.path.relpath(path, root))
+            if name not in whole:
+                lines.append(BY_HUNKS.format(path=shown))
+                by_hunks.append(shown)
+                continue
             try:
                 with open(path, "rb") as f:
                     text = gitcmd.decoded(f.read())
@@ -467,19 +491,23 @@ def _records(root, head, item, rel):
                 absent.append(shown)
                 continue
             lines += [ON_DISK.format(path=shown), *_lines(text)]
-        return lines, absent
+        return lines, absent, by_hunks
     paths = [f"{rel}/{name}" for name in RECORDS]
     held = set(
         _fields(_git(root, "ls-tree", "-r", "-z", "--name-only", head, "--", *paths))
     )
-    for path in paths:
+    for name, path in zip(RECORDS, paths, strict=True):
+        if name not in whole:
+            lines.append(BY_HUNKS.format(path=path))
+            by_hunks.append(path)
+            continue
         if path not in held:
             lines.append(ABSENT.format(path=path))
             absent.append(path)
             continue
         text = _git(root, "cat-file", "blob", f"{head}:{path}")
         lines += [RECORD.format(path=path), *_lines(text)]
-    return lines, absent
+    return lines, absent, by_hunks
 
 
 def _uncommitted(root):
@@ -491,11 +519,19 @@ def _uncommitted(root):
     return [field[3:] for field in _fields(out)]
 
 
-def _read(item, start, cwd):
-    """`(text, summary)`: the file's text, and the summary's lines but the
-    one `WROTE` gives, which `main` prints second once the file is written,
-    for the range from START to HEAD and the work item ITEM, read from CWD.
-    `Refused` or `lib/gitcmd.py#Failed` where no file can be written.
+def _text(lines):
+    """LINES as the file holds them, each ended by LF."""
+    return "".join(line + "\n" for line in lines)
+
+
+def _read(item, start, cwd, fix_pass=False):
+    """`(parts, summary)`: the file's text as its three parts, the two lines
+    that open it, its hunks and its records, and the summary's lines but the
+    two `WROTE` and `SIZE` give, which `main` prints second and third once
+    the file is written, for the range from START to HEAD and the work item
+    ITEM, read from CWD, the records `FIX_PASS` alone whole where FIX_PASS
+    holds. `Refused` or `lib/gitcmd.py#Failed` where no file can be
+    written.
 
     The git that answers is asked its version before any other command,
     since `_commit` passes `rev-parse` an option `lib/gitcmd.py#OLDEST`
@@ -507,11 +543,11 @@ def _read(item, start, cwd):
     head = _commit(root, "HEAD")
     start = _commit(root, start)
     _ancestor(root, start, head)
-    lines = [
+    opening = [
         RANGE_LINE.format(start=start, head=head),
         BOUND_LINE.format(bound=BOUND),
     ]
-    summary, cuts = [], 0
+    lines, summary, cuts = [], [], 0
     binary = _binary(root, start, head)
     for path, status, gitlink in _changed(root, start, head):
         if status == "D":
@@ -530,11 +566,12 @@ def _read(item, start, cwd):
             printed, cut = _prose(root, start, head, path, unit=not prose)
             lines += [(PROSE_HEAD if prose else WHOLE_HEAD).format(path=path), *printed]
             cuts += cut
-    records, absent = _records(root, head, full, rel)
-    lines += records
+    whole = FIX_PASS if fix_pass else RECORDS
+    records, absent, by_hunks = _records(root, head, full, rel, whole)
     summary += [NOT_PRINTED.format(path=path, why="absent") for path in absent]
+    summary += [NOT_WHOLE.format(path=path) for path in by_hunks]
     summary += [NOT_READ.format(path=path) for path in _uncommitted(root)]
-    return "".join(line + "\n" for line in lines), [
+    return (_text(opening), _text(lines), _text(records)), [
         SUMMARY.format(start=start, head=head),
         CUT_COUNT.format(bound=BOUND, cut=cuts),
         *summary,
@@ -547,7 +584,7 @@ def main(argv=None):
         description="Print into one file every hunk of a range with its "
         f"paragraph and its unit, up to {BOUND} lines on either side of the "
         "hunk's own lines, then the work item's records that state the "
-        "present, whole.",
+        "present, whole, or with --fix-pass gaps.md and changelog.md alone.",
     )
     parser.add_argument("item", help="the work item's directory")
     parser.add_argument(
@@ -560,15 +597,23 @@ def main(argv=None):
     parser.add_argument(
         "--out", required=True, metavar="FILE", help="the file to write, replaced"
     )
+    parser.add_argument(
+        "--fix-pass",
+        action="store_true",
+        help="the read of a fix pass: print gaps.md and changelog.md whole, and "
+        "routing.md and the frame files by their hunks alone",
+    )
     args = parser.parse_args(argv)
     try:
-        text, summary = _read(args.item, args.start, os.getcwd())
+        parts, summary = _read(args.item, args.start, os.getcwd(), args.fix_pass)
     except Refused as refused:
         print(f"agentic range: {refused}", file=sys.stderr)
         return 2
     except gitcmd.Failed as failed:
         print(f"agentic range: {failed.line}", file=sys.stderr)
         return 2
+    text = "".join(parts)
+    _opening, hunks, records = (len(part.encode("utf-8")) for part in parts)
     try:
         with open(args.out, "w", encoding="utf-8", newline="") as handle:
             handle.write(text)
@@ -579,6 +624,7 @@ def main(argv=None):
         return 2
     print(summary[0])
     print(WROTE.format(out=args.out, lines=text.count("\n")))
+    print(SIZE.format(total=len(text.encode("utf-8")), hunks=hunks, records=records))
     for line in summary[1:]:
         print(line)
     return 0

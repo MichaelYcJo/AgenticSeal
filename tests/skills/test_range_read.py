@@ -83,11 +83,11 @@ def built(tmp_path, files):
     return repo, commit_everything(repo, "base")
 
 
-def ran(monkeypatch, capsys, repo, item, start, out):
-    """`agentic range ITEM --from START --out OUT` run in REPO: the exit code,
-    the summary it printed and what it wrote to stderr."""
+def ran(monkeypatch, capsys, repo, item, start, out, *more):
+    """`agentic range ITEM --from START --out OUT`, then MORE, run in REPO:
+    the exit code, the summary it printed and what it wrote to stderr."""
     monkeypatch.chdir(repo)
-    code = RANGE.main([str(item), "--from", start, "--out", str(out)])
+    code = RANGE.main([str(item), "--from", start, "--out", str(out), *more])
     said = capsys.readouterr()
     return code, said.out, said.err
 
@@ -727,6 +727,133 @@ class Test_main:
         gaps = os.path.relpath(item / "gaps.md", repo).replace(os.sep, "/")
         assert RANGE.ABSENT_ON_DISK.format(path=gaps) in text
         assert RANGE.NOT_PRINTED.format(path=gaps, why="absent") in said
+
+    def test_accepts_with_fix_pass_a_frame_files_hunk_and_two_records_whole(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """Design A1: over a range that changes one sentence of
+        `frame/design.md` and no other record, `--fix-pass` prints the
+        design's hunk with its paragraph, `gaps.md` and `changelog.md` whole
+        as HEAD has them, and no whole text of `routing.md` or of a frame
+        file: the design's other paragraph, the plan and the questions
+        print nowhere. Each of those four is named as not printed whole, in
+        the file and in the summary."""
+        records = {
+            "frame/design.md": "# Design\n\nThe paragraph that changes.\n"
+            "A sentence to change.\n\nAn unchanged paragraph of the design.\n",
+            "frame/plan.md": "# Plan\n\nA line of the plan.\n",
+            "frame/questions.md": "# Questions\n\nA line of the questions.\n",
+            "gaps.md": "# Closing memo\n\nA line of the memo.\n",
+            "changelog.md": "### Fixed\n\n- A line of the changelog.\n",
+        }
+        repo, base = built(
+            tmp_path, {f"{ITEM}/{name}": text for name, text in records.items()}
+        )
+        design = f"{ITEM}/frame/design.md"
+        write(repo, design, records["frame/design.md"].replace("to change", "changed"))
+        commit_everything(repo, "change the design")
+        out = tmp_path / "read.txt"
+        code, said, _err = ran(
+            monkeypatch, capsys, repo, repo / ITEM, base, out, "--fix-pass"
+        )
+        assert code == 0, said
+        text = written(out)
+        own = part(text, RANGE.PROSE_HEAD.format(path=design))
+        assert "The paragraph that changes." in own
+        assert "+A sentence changed." in own
+        for name in ("gaps.md", "changelog.md"):
+            record = RANGE.RECORD.format(path=f"{ITEM}/{name}") + "\n" + records[name]
+            assert record in text
+        for gone in ("An unchanged", "line of the plan", "line of the questions"):
+            assert gone not in text
+        four = ("routing.md", "frame/design.md", "frame/plan.md", "frame/questions.md")
+        for name in four:
+            assert RANGE.RECORD.format(path=f"{ITEM}/{name}") not in text
+            assert RANGE.BY_HUNKS.format(path=f"{ITEM}/{name}") in text
+            assert RANGE.NOT_WHOLE.format(path=f"{ITEM}/{name}") in said.splitlines()
+
+    def test_accepts_with_fix_pass_an_absent_record_named_as_absent(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """Design A4: where HEAD holds neither `gaps.md` nor `changelog.md`,
+        `--fix-pass` names each as absent, in the file and in the summary,
+        as the command does without the flag."""
+        repo, base = built(tmp_path, {DOC: document()})
+        write(repo, DOC, document(last=LAST[:3]))
+        commit_everything(repo, "change")
+        out = tmp_path / "read.txt"
+        code, said, _err = ran(
+            monkeypatch, capsys, repo, repo / ITEM, base, out, "--fix-pass"
+        )
+        assert code == 0, said
+        text = written(out)
+        for name in ("gaps.md", "changelog.md"):
+            path = f"{ITEM}/{name}"
+            assert RANGE.ABSENT.format(path=path) in text
+            assert RANGE.NOT_PRINTED.format(path=path, why="absent") in said
+
+    def test_accepts_with_fix_pass_a_local_root_reading_two_records_on_disk(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """Design A5: under a root in the git directory, `--fix-pass` reads
+        `gaps.md` on disk and prints it whole, names `changelog.md` as not
+        on disk, and names `routing.md`, which stands on disk, as not
+        printed whole, its text in the file nowhere."""
+        repo = tmp_path / "repo"
+        repo.mkdir()
+        git(repo, "init", "-q")
+        git(repo, "config", "user.email", "t@t.example")
+        git(repo, "config", "user.name", "t")
+        write(repo, "f.txt", "one\n")
+        base = commit_everything(repo, "base")
+        write(repo, "f.txt", "two\n")
+        commit_everything(repo, "change")
+        item = local_home(repo) / "threads" / "1700000000-a-work-item"
+        item.mkdir(parents=True)
+        (item / "routing.md").write_bytes(b"# Routing, local\n")
+        (item / "gaps.md").write_bytes(b"# Closing memo, local\n")
+        out = tmp_path / "read.txt"
+        code, said, _err = ran(monkeypatch, capsys, repo, item, base, out, "--fix-pass")
+        assert code == 0, said
+        text = written(out)
+
+        def shown(name):
+            return os.path.relpath(item / name, repo).replace(os.sep, "/")
+
+        memo = RANGE.ON_DISK.format(path=shown("gaps.md")) + "\n# Closing memo, local\n"
+        assert memo in text
+        assert RANGE.ABSENT_ON_DISK.format(path=shown("changelog.md")) in text
+        assert "Routing, local" not in text
+        assert RANGE.BY_HUNKS.format(path=shown("routing.md")) in text
+        assert RANGE.NOT_WHOLE.format(path=shown("routing.md")) in said.splitlines()
+
+    @pytest.mark.parametrize("more", [(), ("--fix-pass",)], ids=["phase", "fix-pass"])
+    def test_accepts_the_bytes_of_the_file_and_of_its_two_parts_in_the_summary(
+        self, tmp_path, monkeypatch, capsys, more
+    ):
+        """Design A3: with the flag and without it, the summary names the
+        bytes of the file, of its hunks, from its third line to the line
+        before the first record's, and of its records, from that line to its
+        end, each as the file on disk holds them. The hunks and a record
+        hold a character UTF-8 writes in two bytes, so a count of characters
+        fails here."""
+        repo, base = built(
+            tmp_path,
+            {DOC: document(), f"{ITEM}/gaps.md": "# Closing memo\n\nCafé.\n"},
+        )
+        write(repo, DOC, document(last=["Last paragraph, résumé.", *LAST[1:]]))
+        commit_everything(repo, "change")
+        out = tmp_path / "read.txt"
+        code, said, _err = ran(monkeypatch, capsys, repo, repo / ITEM, base, out, *more)
+        assert code == 0, said
+        data = out.read_bytes()
+        assert len(data) != len(data.decode("utf-8"))
+        opening = data.index(b"\n", data.index(b"\n") + 1) + 1
+        records = data.index(f"\n==> {ITEM}/routing.md: ".encode()) + 1
+        size = RANGE.SIZE.format(
+            total=len(data), hunks=records - opening, records=len(data) - records
+        )
+        assert size in said.splitlines()
 
     def test_accepts_a_binary_path_by_name_and_does_not_print_it(
         self, tmp_path, monkeypatch, capsys
