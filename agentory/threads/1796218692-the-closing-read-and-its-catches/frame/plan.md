@@ -51,4 +51,4 @@ A builder in this repository whose installed `agentic` is older than the release
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-02 | What did the reading of the frame against the issue propose? Proposals 3; agree 2; agree with a change 1; reject 0. P1: the framer takes `frame/questions.md` Q1 and Q2 by their probes rather than leave them to the orchestrator; it took both (G3b, G5b) and closed the rows. P2: *Scope* item 6's row states its threshold as a share; the framer agreed with a change, adding a floor of classed findings below which the row names each finding for the owner. P3: D2 and G6 state the bytes `--fix-pass` removes, and *Scope* item 6 compares against the file the flag leaves | The frame read: `d77275b29`, against #1787's *Asked* and *Done when*. P1 stands on `agents/framer.md`, which has the framer answer from the tree and its probes what they can answer, and on the cost of a fold and a rebuild where an answer after the build sends D2 back | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
