@@ -383,6 +383,18 @@ surfaces when a later work item starts goes where the paragraph opening *Once
 the batch is answered* sends it. A new request is asked a batch of its own,
 question 1 of `skills/implement/routing-question.md` among it.
 
+**In a repository whose policy keeps a release milestone, a request whose
+work lands on the release branch carries the release's number in its
+batch.** The orchestrator proposes it with its grounds, each issue's prefix
+among them, and the owner answers once. Where the batch reaches no person,
+the orchestrator opens no milestone, moves no issue and writes the proposal
+as a row of `frame/questions.md`. A milestone's shape is a tracker
+convention each repository owns, as the version is, so the rule is that
+repository's document, and this repository's is
+`docs/releasing/issues-and-milestones.md` *A release milestone names the
+release while it is built*. A repository whose policy keeps no such
+milestone asks nothing here.
+
 The cost of a question is not its difficulty, it is when it arrives. Asked
 before the work starts, it costs a reply. Asked at minute thirty, it stops
 everything until someone is at the keyboard — and the longer a session is

@@ -29,8 +29,9 @@ running.
       it**: the settle's below where the release settles, and otherwise
       one that moves the version alone
       (`docs/releasing/branch-and-release.md` *Cutting a release*). A
-      release holds what merged when it is cut, so no issue moves between
-      milestones first. After `git fetch origin`, this prints the number:
+      release holds what merged when it is cut, and the milestone's title is
+      the number the owner approved at the start of the run. After
+      `git fetch origin`, this prints the number:
 
       ```bash
       HEAD_SHA=origin/release/next REPO=<owner>/<repo> \
@@ -171,8 +172,18 @@ version `plugin.json` holds, run as
 `gh repo view --json nameWithOwner --jq .nameWithOwner` prints. Where it
 fails, its `::error::` line names the repair: a `plugin.json` moved to a
 number the subjects do not read, or a `merged: next` label on an issue the
-branch does not carry. A pull request squashed into `release/next` while the
-release pull request is open ships with it.
+branch does not carry. The same run prints one line about the open
+release milestone, which opens with `milestone agrees:`,
+`milestone mismatch:`, `milestone absent:` or `milestone not read:` and
+changes no exit code. The orchestrator acts on `milestone mismatch:` at
+this moment alone, with no pull request into `release/next` open, because
+the number read and the title differ through most of a release's life: it
+names the mismatch at the top of the release pull request's body with the
+number the release ships at, and after the owner's merge renames the
+milestone to that number, with the reason in its description, before it
+closes it. `milestone absent:` and `milestone not read:` are named in the
+body as well, since nothing was compared. A pull request squashed into
+`release/next` while the release pull request is open ships with it.
 check: tests/github/test_release_completeness_check.py
 
 Press ***Create a merge commit***, never squash: the review records name the
@@ -391,9 +402,12 @@ carried it, which falsifies the record the label was created to leave.
 
 - [ ] Local `release/next` and `main` fast-forwarded.
 
-**Each goal milestone the close-issues run left with no open issue
-is closed, by
+**The release's milestone is closed, and with it each goal milestone
+the close-issues run left with no open issue, by
 `gh api -X PATCH repos/<owner>/<repo>/milestones/<number> -f state=closed`.**
-Nothing else closes it: `.github/scripts/close_issues_on_release.py`
+Nothing else closes them: `.github/scripts/close_issues_on_release.py`
 closes each issue and leaves the milestone open with none in it,
-which reads as a goal still in progress.
+which reads as a goal still in progress, and an open release milestone
+that stays is printed beside the next release's own by the release check.
+A goal milestone is not closed at the move into the release milestone,
+only here, where it holds no open issue.
