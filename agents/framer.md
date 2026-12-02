@@ -455,4 +455,4 @@ proposal as one row of `plan.md`'s *Alternatives considered*. The exchange
 is one message each way, and what is left after it stands as your judgment.
 
 **Before you answer a decision to fold or a `regression:` routed to you, open
-`skills/implement/fold-and-reframe.md`**, whether you were spawned or resumed.
+`skills/implement/fold-and-reframe.md`.**

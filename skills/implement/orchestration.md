@@ -168,8 +168,8 @@ no statement to fold. Who folds each other statement, and how, are the
 paragraph above and the one below.
 
 **One fold reaches every statement of the fact it changes.** Before the
-spawn or the resume that will read the decisions, the orchestrator sends
-every decision then pending to the framer in one message, each with its
+next crafter spawns or is resumed to read the decisions, the orchestrator
+sends every decision then pending to the framer in one message, each with its
 grounds and the coordinates it stands on: the finding, the comment or the
 owner's words.
 The fact a decision changes often stands in sections the decision does not
@@ -223,6 +223,24 @@ file of the work item's directory that states the present whole against
 HEAD, the second method of contract rule 12; a decision's fold is read by
 the framer that writes it.
 
+**A fold is a fresh framer's, whether or not the session that framed still
+exists.** The orchestrator spawns a fresh framer for each fold and resumes
+none. The spawn prompt hands the framer the decisions and the commit at
+which the frame was last written, and names
+`skills/implement/fold-and-reframe.md` for the framer to open before it
+answers. A resumed framer carries the context its framing left into every
+call of the fold, and after a build phase that context is written to the
+cache again at the fold's first call, at the price of a cache write.
+A fresh framer starts from its definition and reads the frame, which every
+fold reads whole by that file, so a resume keeps nothing a fold reads that
+the spawn lacks. What the spawn gives up is the framing's reading of the
+tree outside the frame. What of that reading a fold needs stands in
+`frame/design.md` *Grounding* or `frame/plan.md` *Alternatives considered*,
+and a fact a fold needs that stands in neither, the fold reads again from
+its coordinates or names as a gap of the frame. #1786 holds the readings
+this rule stands on. The reading of *The frame is read against the issue at
+the spawn* is no fold, and stays one message to the framer that framed.
+
 **The orchestrator writes its row before it sends a decision, and commits
 the fold before the spawn or the resume.** Until a decision is folded, the
 orchestrator keeps one line of its own in `plan.md` naming the comments to
@@ -245,14 +263,8 @@ A row whose judgment is about a change, such as a regression's route
 (`skills/code-review/orchestration.md` *A regression is routed by comparing
 the fix with the frame*) or why the title takes its prefix, states as its
 grounds what the change means against the document it judges against, and
-no inventory of it. The orchestrator resumes the work item's framer while
-that session still exists, as a fix pass resumes the implementer, and
-otherwise spawns a fresh framer and hands it the decisions and the commit
-at which the frame was last written. The message that resumes the framer,
-and the prompt that spawns a fresh one, each name
-`skills/implement/fold-and-reframe.md` for the framer to open before it
-answers. The row for a fold states the decision as it was sent. After the
-fold the orchestrator changes it only where the framer's hand-back, a
+no inventory of it. The row for a fold states the decision as it was sent.
+After the fold the orchestrator changes it only where the framer's hand-back, a
 round's finding or the inspector's verdict names a defect in it, which it
 corrects, or where the framer rejects the decision, as the next paragraph
 states. It then commits the frame files the framer
