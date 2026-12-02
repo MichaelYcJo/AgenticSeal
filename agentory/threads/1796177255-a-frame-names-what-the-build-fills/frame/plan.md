@@ -72,4 +72,4 @@ None for an installed repository: no migration, environment variable or dependen
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-02 | What did the orchestrator's reading of the frame against the issue propose? 0 proposals: 0 agree, 0 agree with a change, 0 reject. | The reading read the frame at `09c0c90d8` against the issue's two *Done when* items, which *Scope* items 2 and 7 with design S1 to S4 and S7 answer. | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
