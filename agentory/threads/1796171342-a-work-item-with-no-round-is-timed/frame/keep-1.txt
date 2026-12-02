@@ -23,6 +23,7 @@ tests/behaviour/test_the_inspector_inspects.py:        the orchestrator runs it 
 tests/behaviour/test_waiver_decided_at_start.py:            # The module that reads the counted clause after the last round
 tests/skills/test_agentic.py:        came after the review rounds, so a person whose work item has no round
 tests/skills/test_broad_gate.py:        """#1710: `agentic gate --help` opened with a run "after the rounds
+tests/skills/test_chain_check.py:        commit(root, "a change after the last round, and files that are no round")
 tests/skills/test_chain_check.py:        later = commit(root, "a fix after the last round")
 tests/skills/test_chain_check.py:        later = commit(root, "a follow-up row after the last round")
 tests/text/test_a_moved_rule_leaves_its_definition.py:    `Implementation` with `the session`, nor its fix after the last round,
