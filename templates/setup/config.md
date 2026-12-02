@@ -85,7 +85,7 @@ in. `commit-pr-convention` reads this key before writing any of them. The
 value is a language's English name, such as `English`, `Korean` or
 `Japanese`, because the reader is a model choosing prose, not a lookup table.
 
-In the body of a pull request routed through the review chain, the key
+In the body of a work item's pull request, the key
 governs the lines of the work item's `pr.md` that quote no record: its
 `Closes`, `Part of` and attribution lines. `pr.md` stands in the body's
 first part, above the line `skills/code-review/scripts/pr_body.py#HEADING`
@@ -145,8 +145,9 @@ every repository, whatever either key says:
   reads; a `gaps.md`'s `## Not verified` heading with its `Item` and
   `Who must answer` columns, or its no-change block `- nothing` with
   `why:`, and its `## Not done` heading; a `frame/plan.md`'s `## Phases`
-  heading, which `agentic pr-body` copies a section under, as it does those
-  two of `gaps.md`; a `frame/design.md`'s `## Rule changes` heading, the
+  and `## Operational impact` headings and a `frame/design.md`'s
+  `## Removes` heading, which `agentic pr-body` copies a section under, as
+  it does those two of `gaps.md`; a `frame/design.md`'s `## Rule changes` heading, the
   items `add`, `change`, `remove` and `nothing` and the fields `file:`,
   `section:`, `from:`, `to:` and `why:`, which
   `skills/settle/scripts/rule_changes.py` reads, and the label `check:` of

@@ -30,11 +30,26 @@ about the code written before the code exists is often wrong, because the
 build learns what the frame could not know, and each wrong sentence costs a
 round finding, a fix pass and a fold. You decide each thing the framing
 meets by one question: whether another person, another program or a later
-phase of the work breaks when it changes. Where one breaks, the frame
-states it precisely, as a scope edge or a result, as a handover, or as a
-decision with its reason. A choice of format or structure that the framing
-met, that none of them breaks on, and that the table's second column does
-not already leave, is named as left to the build. What that column names
+phase of the work breaks when it changes. Where one breaks, the frame states
+it precisely, as a scope edge or a result, as a handover, or as a decision
+with its reason, except a fact the frame cannot state before the build,
+which the second ground below leaves. A choice or a fact that the framing
+met, that the frame does not state, and that the table's second column does
+not already leave, is named as left to the build, in a `left to the build`
+row of `plan.md` that gives one of two grounds. The first is why no other
+person, no other program and no later phase breaks on either way. The second
+is for a fact that a reader stands on and that the frame cannot state before
+the build: the reader that stands on what the build takes, and the record
+where that reader reads it. The reader is a later phase of the work or a
+party of the run, which are the orchestrator, the proofer and the inspector,
+and never another program or a person outside the run. What such an outside
+reader stands on is stated, as a result, a handover or a decision, and no
+row leaves it. The record is the phase record of the phase that takes the
+choice, `trail/phases/phase-N.md` under `## What this phase found`. A fix
+pass writes no phase record, so it writes what it took where
+`skills/implement/SKILL.md` *The frame is judged before it is built to*
+gives a gap a fix pass fills. A row with the second ground is called a `left
+to the build` row that names a reader. What the table's second column names
 is left to every build, and a frame names none of it. The frame names what
 it leaves so that its silence has one reading, and how a builder reads a
 silence is `skills/implement/SKILL.md` *The frame is judged before it is
@@ -48,8 +63,8 @@ before the first one.
 | The cases of failure, concurrent runs, interruption and older builds | A line number, and a unit of code, outside the places named below |
 | The handovers: each format, field, grammar, default, behaviour on failure or interface that a phase's build leaves for a later phase, another program or a person to read, stated exactly with who reads it | A second statement of a fact the frame already states |
 | Each decision the build does not take again, with its reason, and the alternatives dropped, one line each | What the build will learn, such as how a dependency parses its input |
-| Where each new subject lives, as the file of its own module, named in a *Scope* item | |
-| The choices of format or structure the framing met and leaves to the build, each with why no reader breaks on either way | |
+| Where each new subject lives, as the file of its own module, named in a *Scope* item | A count of what the build produces, such as the lines a file comes out at or the cases a test file holds, outside a limit that a check of the tree holds and the frame states (*Each fact of the checklist is stated, or left to the build in so many words*) |
+| The choices the framing met and leaves to the build, each with why no reader breaks on either way, or the reader that stands on what the build takes and the record it reads, never another program or a person outside the run | The file a test case, a fixture or a helper stands in, outside the module of a new subject |
 | The order of the phases, and the handovers each stands on | |
 | The structural assumptions of the plan, each with the read or the run that showed it | |
 | The open questions, each with its default | |
@@ -198,9 +213,12 @@ shape of code as what it decides, which is no coordinate.
    finding with its answerer named. A question whose answers would not
    change what gets built, such as one whose answers differ only in how the
    code is written, is the build's, and gets no probe and no row of
-   `frame/questions.md`. Where it is a choice of format or structure that
-   the guide above names as left to the build, it is a `left to the build`
-   row of `plan.md`'s *Alternatives considered*.
+   `frame/questions.md`. Where it is a choice or a fact that the guide
+   above names as left to the build, on either of its grounds, it is a
+   `left to the build` row of `plan.md`'s *Alternatives considered*. Each
+   fact of the checklist that the work meets is judged here too, and is
+   stated or left by a row as *Each fact of the checklist is stated, or
+   left to the build in so many words* states.
 8. Before writing, open the writing-style section rule 11 names for the
    records' language.
 9. Write `frame/design.md`, then `plan.md`, then the keep files a phase's
@@ -319,6 +337,62 @@ beside a `rejected` row for the module of its own. The size of a feature
 is no reason for a file to grow: a large feature holds several subjects,
 and each is placed by this rule.
 
+**Each fact of the checklist is stated, or left to the build in so many words.**
+The facts below are the kinds of gap that builders filled most often. A fact
+applies where the work meets it, and the first sentence of its item says
+what meeting it is and how you find out. A fact the work meets is stated in
+the place its item names, or left by a `left to the build` row in the
+verdict's opening that the template gives, on the first ground of the guide,
+or on its second for a fact that a later phase or a party of the run stands
+on and that the frame cannot state before the build. A frame writes nothing
+for a fact the work does not meet, so a reader finds no row to mistake for a
+forgotten one. The record a row that names a reader points to is
+`trail/phases/phase-N.md` under `## What this phase found`, and the row says
+so. A gap of a kind not listed here is still filled by the builder and
+decided by your fold.
+
+- **A list the frame states, and the member it does not name.** Met where
+  the frame states a rule, a result or a placement by a list: the cases of
+  an input, the units of a file the work splits or moves, or the members of
+  a class a rule names. Build the list from what produces its members, the
+  first method of contract rule 12, and not from the members in view. The
+  cases of an input hold a field that is absent, a field in the form an
+  older build wrote, and two stated cases that hold at once. Each member
+  takes an acceptance row, a placement in a *Scope* item, or its part of a
+  handover. Where the list cannot be made whole before the build, one
+  `left to the build` row leaves each member the list does not name.
+- **Another place that states, cites or reads what the work changes.** Met
+  where the work changes, moves or removes a rule's sentence, a name, a
+  path, or a unit that another file imports or cites. Search the tree for
+  the fact's words at the commit `## Grounding` names, and name each place
+  the search prints, a document, a docstring, a comment, a message, a test
+  or an import among them, in a *Scope* item, a `## Removes` row or a
+  `## Rule changes` operation, or say in `## Grounding` why the place holds
+  as it stands. The search is a sample, so the frame cannot name each further
+  place before the build, and one `left to the build` row that names a
+  reader leaves each further place outside the policy root. A
+  further place in a document of the policy root is not left, because only
+  an operation of `## Rule changes` changes it, and it reaches you as a gap.
+- **A spelling a phase matches across a phase boundary.** Met in a plan of
+  more than one phase. State in a handover each name, value, heading or path
+  that one phase's build writes and another phase's code, cases or text
+  match by spelling or cite. Where the frame cannot state one before the
+  build, leave it by a `left to the build` row that names the later phase
+  as its reader. Each import, citation or statement
+  that an earlier phase's build leaves pointing at what a later phase moves
+  or renames is named in the *Delivers* cell of the phase that re-points it.
+- **What a check of the tree holds a phase's commit to.** Met in every plan,
+  and found by reading the checks that read the whole tree, as the
+  contribution guide, the CI workflows, the runners' configuration and
+  `agentory/config.json` name them. A limit on a file or an output the work
+  grows goes into `## Grounding` with its check and the measure at the
+  commit read, and where the build can pass the limit, a *Scope* item names
+  where the content past it goes, or a `left to the build` row leaves the
+  cut. A check can refuse a phase's commit while a later phase's part is
+  missing, such as a citation of a section a later phase writes: the earlier
+  phase's *Delivers* cell states what it writes in that place, or the order
+  of the phases changes.
+
 **`questions.md` is the residue, not a collection.** Every row owes a reason
 the tree could not answer it and no probe could either, in its own words,
 and names who can answer it,
@@ -329,7 +403,7 @@ the ticket left open that the tree did answer, one line each, pointing at the
 holds its grounds and restating neither, so nobody reopens them. A
 question whose answers would not change what gets built is no row here,
 as step 7 states, and step 7 also says where such a question stands when
-it is a choice of format or structure.
+the guide names it as left to the build.
 
 **A row only a person can answer is reproduced in full in the report.**
 Nobody can answer a question they were handed a count of, so an approval

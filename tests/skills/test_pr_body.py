@@ -49,6 +49,26 @@ PLAN = """\
 None.
 """
 
+DESIGN = """\
+# Design: 1799000000-a-body
+
+## Scope
+
+1. The writer.
+
+## Removes
+
+| Removes | Coordinate | Where it lands |
+|---|---|---|
+| the old rule | `skills/x.md` | gone |
+
+### A note
+
+Nothing else goes.
+
+Framed 2026-12-02 by framer, before the build.
+"""
+
 ROUND_1 = """\
 # Review round 1: 1799000000-a-body
 
@@ -136,6 +156,7 @@ QUESTIONS = """\
 
 RECORDS = {
     "changelog.md": CHANGELOG,
+    "frame/design.md": DESIGN,
     "frame/plan.md": PLAN,
     "trail/phases/phase-1.md": "# Phase 1: 1799000000-a-body\n",
     "trail/phases/phase-2.md": "# Phase 2: 1799000000-a-body\n",
@@ -148,7 +169,8 @@ RECORDS = {
 
 # S1: the fixture's generated part, written out section for section as
 # `frame/design.md` *Data & interfaces* lays it out: the line it opens
-# with, the changelog's section outside any fold (#1478), then one fold
+# with, the changelog's section outside any fold (#1478), the two sections
+# of the frame the body copies outside it too (#1743), then one fold
 # whose summary names the copy, a blank line after the summary, the other
 # sections, and the fold's end.
 EXPECTED = """\
@@ -160,6 +182,26 @@ From `changelog.md`.
 
 - **The pull request body copies the records.** `agentic pr-body` writes it (#1).
 - 본문의 사실은 기록에서 옵니다.
+
+## What the work removes
+
+From `frame/design.md`, its *Removes* section.
+
+| Removes | Coordinate | Where it lands |
+|---|---|---|
+| the old rule | `skills/x.md` | gone |
+
+### A note
+
+Nothing else goes.
+
+Framed 2026-12-02 by framer, before the build.
+
+## Operational impact
+
+From `frame/plan.md`, its *Operational impact* section.
+
+None.
 
 <details>
 <summary>Copied from the records in agentory/threads/1799000000-a-body/ by agentic pr-body.</summary>
@@ -340,10 +382,10 @@ FOLDED_NOT_VERIFIED = (
 
 # The length of the body S5's case refuses, with every section a fold shortens
 # folded: its `pr.md`, the heading line, and the copy under it with the room
-# of the fixture's mark. `## Broad gate`, `## Not verified` and `## Not done`
-# stay whole there, since each one's fold line is longer than its copy, so
-# folding them as well would lengthen the body.
-LENGTH = 71276
+# of the fixture's mark. `## Broad gate`, `## Not verified`, `## Not done` and
+# `## Operational impact` stay whole there, since each one's fold line is
+# longer than its copy, so folding them as well would lengthen the body.
+LENGTH = 71510
 
 
 def units(text):
@@ -369,13 +411,13 @@ def long_questions(rows, cell="x" * 90):
 
 def section_of(text, heading):
     """The lines of TEXT from the line HEADING to the next `## ` line, or to
-    the fold's end."""
+    the fold's start or end."""
     lines = text.split("\n")
     first = lines.index(heading)
     stop = next(
         i
         for i in range(first + 1, len(lines))
-        if lines[i].startswith("## ") or lines[i] == "</details>"
+        if lines[i].startswith("## ") or lines[i] in (PR.FOLD, "</details>")
     )
     return lines[first:stop]
 
@@ -634,7 +676,7 @@ class Test_compose:
         0.37.1 shipped it, which put them inside the fold."""
         texts = {rel: text for rel, text in RECORDS.items() if rel != "changelog.md"}
         lines = PR.compose(NAME, texts).split("\n")
-        assert lines[: lines.index(PR.FOLD)] == [
+        assert lines[: lines.index("## What the work removes")] == [
             "## From the records",
             "",
             "## What changed",
@@ -642,6 +684,200 @@ class Test_compose:
             "`changelog.md` is not in this work item.",
             "",
         ]
+
+    def test_accepts_the_two_frame_sections_above_the_fold_whole(self):
+        """S1 of #1743, H1. The `## Removes` section of `frame/design.md` and
+        the `## Operational impact` section of `frame/plan.md` stand under the
+        changelog's section and before the fold, each with a heading of its own
+        and one fixed line naming its file and section, then every line under
+        its heading in the file, the sub-heading and the frame's mark among
+        them. Seen red against `compose` as 0.47.0 shipped it, which copied
+        neither."""
+        lines = PR.compose(NAME, RECORDS).split("\n")
+        before = lines[: lines.index(PR.FOLD)]
+        assert before[before.index("## What the work removes") :] == [
+            "## What the work removes",
+            "",
+            "From `frame/design.md`, its *Removes* section.",
+            "",
+            *DESIGN.split("\n")[8:-1],
+            "",
+            "## Operational impact",
+            "",
+            "From `frame/plan.md`, its *Operational impact* section.",
+            "",
+            "None.",
+            "",
+        ]
+        assert lines.index("## What changed") < lines.index("## What the work removes")
+
+    @pytest.mark.parametrize(
+        "rel, heading, line",
+        [
+            ("frame/design.md", "## What the work removes", "`frame/design.md`"),
+            ("frame/plan.md", "## Operational impact", "`frame/plan.md`"),
+        ],
+    )
+    def test_names_a_frame_file_that_is_not_there_in_its_section(
+        self, rel, heading, line
+    ):
+        """S2 of #1743. Where the work item has no `frame/design.md`, or no
+        `frame/plan.md`, the section for that file holds its heading and the
+        one fixed line that says the file is not in the work item. Seen red
+        against `compose` as 0.47.0 shipped it, which wrote no such section."""
+        texts = {k: v for k, v in RECORDS.items() if k != rel}
+        text = PR.compose(NAME, texts)
+        assert section_of(text, heading) == [
+            heading,
+            "",
+            f"{line} is not in this work item.",
+            "",
+        ]
+
+    @pytest.mark.parametrize(
+        "rel, old, new, heading, said",
+        [
+            (
+                "frame/design.md",
+                "## Removes",
+                "## Remove",
+                "## What the work removes",
+                "`frame/design.md` has no `## Removes` section.",
+            ),
+            (
+                "frame/plan.md",
+                "## Operational impact",
+                "## Operational impacts",
+                "## Operational impact",
+                "`frame/plan.md` has no `## Operational impact` section.",
+            ),
+        ],
+    )
+    def test_names_a_section_the_frame_file_lacks_and_decides_nothing_on_a_neighbour(
+        self, rel, old, new, heading, said
+    ):
+        """S3 of #1743. A frame file with no such heading, here one spelt
+        another way, gives the section its heading and one fixed line naming
+        the file and the heading it lacks, and the command composes. Seen red
+        against `compose` as 0.47.0 shipped it, which wrote no such section."""
+        texts = {**RECORDS, rel: RECORDS[rel].replace(old, new)}
+        assert section_of(PR.compose(NAME, texts), heading) == [
+            heading,
+            "",
+            said,
+            "",
+        ]
+
+    @pytest.mark.parametrize(
+        "rel, heading, text",
+        [
+            ("frame/design.md", "## Removes", DESIGN + "\n## Removes\n\nagain\n"),
+            (
+                "frame/plan.md",
+                "## Operational impact",
+                PLAN + "\n## Operational impact\n\nagain\n",
+            ),
+        ],
+    )
+    def test_refuses_a_frame_file_that_holds_a_heading_twice(self, rel, heading, text):
+        """S4 of #1743. A file that holds either heading twice is refused at
+        the second heading's line, since copying one would leave the other
+        out. Seen red against `compose` as 0.47.0 shipped it, which read
+        neither heading."""
+        with pytest.raises(PR.Refused) as refused:
+            PR.compose(NAME, {**RECORDS, rel: text})
+        second = text.split("\n").index(heading, text.split("\n").index(heading) + 1)
+        assert [(where, at) for where, at, _ in refused.value.causes] == [
+            (rel, second + 1)
+        ]
+        assert f"a second `{heading}` section" in refused.value.causes[0][2]
+
+    def test_refuses_nothing_written_for_a_frame_file_that_holds_a_heading_twice(
+        self, tmp_path, capsys
+    ):
+        """S4 of #1743, through the command: exit 1 on one `refused:` line
+        naming the file and the second heading's line, and the body file left
+        as it stood."""
+        design = DESIGN + "\n## Removes\n\nagain\n"
+        item = item_of(tmp_path, {**RECORDS, "frame/design.md": design})
+        body = tmp_path / "pr-body.md"
+        body.write_bytes(b"as it stood\n")
+        assert PR.main([str(item), "--body", str(body)]) == 1
+        second = design.split("\n").index("## Removes", 8) + 1
+        assert capsys.readouterr().out == (
+            f"refused: agentory/threads/{NAME}/frame/design.md:{second}: a second "
+            "`## Removes` section; the body copies one\n"
+        )
+        assert body.read_bytes() == b"as it stood\n"
+
+    @pytest.mark.parametrize(
+        "rel, text, line",
+        [
+            (
+                "frame/design.md",
+                DESIGN.replace(
+                    "Nothing else goes.", "Nothing else goes, which closes #31."
+                ),
+                15,
+            ),
+            (
+                "frame/plan.md",
+                PLAN.replace("None.", "Nothing, and this fixes #32."),
+                12,
+            ),
+            ("frame/design.md", DESIGN + "\na <details> tag\n", 19),
+            ("frame/plan.md", PLAN + "\n```\nan example\n", 14),
+        ],
+    )
+    def test_refuses_a_line_of_a_frame_section_the_body_cannot_hold(
+        self, rel, text, line
+    ):
+        """S5 of #1743. A line of either section meets the refusals every
+        copied line meets: a closing keyword before an issue number outside a
+        code span, a `details` tag, and a fence its file does not close, each
+        refused at that file's line. Seen red against `compose` as 0.47.0
+        shipped it, which copied neither section and refused nothing."""
+        with pytest.raises(PR.Refused) as refused:
+            PR.compose(NAME, {**RECORDS, rel: text})
+        assert [(where, at) for where, at, _ in refused.value.causes] == [(rel, line)]
+
+    @pytest.mark.parametrize(
+        "rel, long, heading",
+        [
+            (
+                "frame/design.md",
+                lambda: DESIGN.replace(
+                    "Nothing else goes.", "\n\n".join(["x" * 90] * 760)
+                ),
+                "## What the work removes",
+            ),
+            (
+                "frame/plan.md",
+                lambda: PLAN.replace("None.", "\n\n".join(["x" * 90] * 760)),
+                "## Operational impact",
+            ),
+        ],
+    )
+    def test_folds_a_frame_section_by_the_rule_the_others_follow(
+        self, rel, long, heading
+    ):
+        """S6 of #1743. A body past GitHub's limit folds the longest section
+        first, a frame section among them: it keeps its heading and one fixed
+        line naming its record, and the changelog's section stays whole. Seen
+        red against `compose` as 0.47.0 shipped it, which wrote no such
+        section, and with the row of the section's builder given the other
+        file's path, where the fixed line named the wrong record."""
+        text = PR.compose(NAME, {**RECORDS, rel: long()})
+        assert units(text) <= LIMIT, units(text)
+        assert section_of(text, heading) == [
+            heading,
+            "",
+            FOLDED.format(path=rel),
+            "",
+        ]
+        assert section_of(text, "## What changed") == section_of(
+            EXPECTED, "## What changed"
+        )
 
     @pytest.mark.parametrize(
         "rel, text, line, said",
@@ -1564,7 +1800,7 @@ class Test_main:
         assert PR.main(argv) == 1
         assert capsys.readouterr().out == (
             f"refused: agentory/threads/{NAME}/pr.md: is not there; the orchestrator "
-            "writes it before the first round\n"
+            "writes it before `agentic gate --preflight`\n"
         )
         assert body.read_bytes() == EXPECTED.encode("utf-8")
 
@@ -1642,14 +1878,14 @@ class Test_main:
         """*Scope* item 1 of #1612. A quote whose file will not read as
         UTF-8 text is refused at its line, naming the path and the error,
         and the run does not end on the decode error."""
-        own = '- "English" (`frame/design.md`, line 1)\n\nCloses #1.\n'
+        own = '- "English" (`routing.md`, line 1)\n\nCloses #1.\n'
         item = item_of(tmp_path, RECORDS, own=own)
-        (item / "frame" / "design.md").write_bytes(b"\xff English\n")
+        (item / "routing.md").write_bytes(b"\xff English\n")
         body = tmp_path / "pr-body.md"
         capsys.readouterr()
         assert PR.main([str(item), "--body", str(body)]) == 1
         assert capsys.readouterr().out.startswith(
-            f"refused: agentory/threads/{NAME}/pr.md:1: names `frame/design.md`, "
+            f"refused: agentory/threads/{NAME}/pr.md:1: names `routing.md`, "
             "which cannot be read as UTF-8 text ("
         )
 
@@ -1841,7 +2077,7 @@ class Test_main:
                 {},
                 "`Commit and pull request language` reads `Korean` and `Record "
                 "language` reads `English`, and no `pr.<lang>.md` stands beside "
-                "`pr.md`; the orchestrator writes it before the first round",
+                "`pr.md`; the orchestrator writes it before `agentic gate --preflight`",
             ),
             (
                 {"pr.ko.md": TRANSLATION, "pr.ja.md": "A rendering.\n"},
@@ -1940,9 +2176,16 @@ class Test_main:
         command writes the file again, `--check` exits 0. Seen red against
         `_composed` as 0.37.1 shipped it, where that body matched."""
         item = item_of(tmp_path, RECORDS)
-        changed = EXPECTED[EXPECTED.index("## What changed") : EXPECTED.index(PR.FOLD)]
+        changed = EXPECTED[
+            EXPECTED.index("## What changed") : EXPECTED.index(
+                "## What the work removes"
+            )
+        ]
         fold = EXPECTED[EXPECTED.index(PR.FOLD) : EXPECTED.index("## How it was built")]
-        stale = EXPECTED.replace(changed + fold, fold + changed, 1)
+        frame = EXPECTED[
+            EXPECTED.index("## What the work removes") : EXPECTED.index(PR.FOLD)
+        ]
+        stale = EXPECTED.replace(changed + frame + fold, fold + changed + frame, 1)
         assert stale != EXPECTED
         body = tmp_path / "pr-body.md"
         body.write_bytes((OWN + stale).encode("utf-8"))
@@ -1952,7 +2195,7 @@ class Test_main:
         assert capsys.readouterr().out == (
             f"refused: pr-body.md:5: reads ``, then `<details>`, then `{summary}`, "
             "which the records do not give\n"
-            "refused: pr-body.md:15: lacks ``, a fixed line, then `<details>`, a "
+            "refused: pr-body.md:35: lacks ``, a fixed line, then `<details>`, a "
             f"fixed line, then `{summary}`, a fixed line\n"
         )
         assert body.read_bytes() == (OWN + stale).encode("utf-8")
@@ -2121,6 +2364,58 @@ class Test_main:
         assert PR.main([str(item), "--body", str(body), "--check"]) == 1
         out = capsys.readouterr().out
         assert out.startswith(f"refused: pr-body.md:{line}: reads `From `gaps.md`.`")
+
+    def test_refuses_a_body_without_the_two_frame_sections_until_written_again(
+        self, tmp_path, capsys
+    ):
+        """S7 of #1743. A body as 0.47.0 wrote it, without the two frame
+        sections, exits 1 under `--check`, naming at the body's line each
+        line it lacks, the section's heading among them; once the command
+        writes the file again, `--check` exits 0. Seen red against `compose`
+        as 0.47.0 shipped it, where that body matched."""
+        item = item_of(tmp_path, RECORDS)
+        body = tmp_path / "pr-body.md"
+        assert PR.main([str(item), "--body", str(body)]) == 0
+        written = body.read_bytes().decode("utf-8")
+        frame = written[
+            written.index("## What the work removes") : written.index(PR.FOLD)
+        ]
+        stale = written.replace(frame, "", 1)
+        assert stale != written
+        body.write_bytes(stale.encode("utf-8"))
+        capsys.readouterr()
+        assert PR.main([str(item), "--body", str(body), "--check"]) == 1
+        out = capsys.readouterr().out
+        assert out.startswith(
+            "refused: pr-body.md:12: lacks ``, a fixed line, then "
+            "`## What the work removes`, a fixed line, then ``, a fixed line"
+        )
+        assert "`## Operational impact`" in out
+        assert PR.main([str(item), "--body", str(body)]) == 0
+        capsys.readouterr()
+        assert PR.main([str(item), "--body", str(body), "--check"]) == 0
+
+    def test_composes_a_pr_md_of_the_earlier_rule_that_quotes_a_frame_sentence(
+        self, tmp_path, capsys
+    ):
+        """S8 of #1743. A `pr.md` committed before the first round that quotes
+        a sentence of `frame/design.md`, as the earlier rule had it, composes
+        and is checked as before, and the sentence then stands in the body
+        twice, once in the quote and once in the copy. Seen red against
+        `compose` as 0.47.0 shipped it, where the sentence stood once. The
+        case holds the two together and does not hold the quote check, which
+        the earlier rule's cases above it do."""
+        own = OWN + (
+            '\n- "Nothing else goes." (`frame/design.md`, *Removes*)\n'
+            '- "The writer." (`frame/design.md`, *Scope*)\n'
+        )
+        item = item_of(tmp_path, RECORDS, own=own)
+        body = tmp_path / "pr-body.md"
+        assert PR.main([str(item), "--body", str(body)]) == 0
+        text = body.read_bytes().decode("utf-8")
+        assert text.count("Nothing else goes.") == 2
+        capsys.readouterr()
+        assert PR.main([str(item), "--body", str(body), "--check"]) == 0
 
     def test_refuses_an_item_that_is_not_a_directory_at_exit_2(self, tmp_path):
         body = tmp_path / "pr-body.md"

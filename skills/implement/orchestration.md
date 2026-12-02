@@ -44,21 +44,25 @@ lifetimes* states (contract rule 11).
    reads the frame against the issue, settles what it finds with the framer
    and spawns the crafter, or builds itself where `routing.md` answers
    `Implementation` with `the session` (*The frame is read against the
-   issue at the spawn* below). Once the build's last phase has closed, the
-   orchestrator writes and commits the work item's `pr.md`, the pull request body's
-   first part, with its `pr.<lang>.md` where the two language keys differ,
-   before the first round. The proofer's rounds follow. Once the last round
-   leaves no finding open, or once `pr.md` is committed where `routing.md`
-   answers `Review` with `straight to the PR` and no round runs, the
-   orchestrator takes its runs on the real path: each run a phase's
-   *Verified by* cell gives it, as `agents/framer.md` *A phase is verified
-   by its suites, and each promise by a run on the real path* states, and
-   each run a phase or a fix pass handed back `unverified`. A fix that a
-   failing run causes is read by a round like any other fix, and the run
-   is taken again once that round leaves no finding open. Where no round
+   issue at the spawn* below). The proofer's rounds follow the build's last
+   phase. Once the last round leaves no finding open, or once the build's
+   last phase has closed where `routing.md` answers `Review` with
+   `straight to the PR` and no round runs, the orchestrator takes its runs
+   on the real path: each run a phase's *Verified by* cell gives it, as
+   `agents/framer.md` *A phase is verified by its suites, and each promise
+   by a run on the real path* states, and each run a phase or a fix pass
+   handed back `unverified`. A fix that a failing run causes is read by a
+   round like any other fix, and the run is taken again once that round
+   leaves no finding open. Where no round
    runs, that fix is the build's, and no round is owed to read it unless
    the route is raised as *Orchestrator: how the work is routed* below
    states; the run is taken again after the fix and before the preflight.
+   The orchestrator then drains the rows (*Orchestrator: drain the rows
+   before the broad run, and keep the records* below), writes the prefix row
+   of `frame/plan.md` *Judgments of the run* and the work item's `pr.md`, the
+   pull request body's first part, with its `pr.<lang>.md` where the two
+   language keys differ, and commits them before `agentic gate --preflight`,
+   for every work item and whichever route it takes.
    Then come `agentic gate --preflight` and `agentic gate --record`, both
    run by the orchestrator, then
    `agentic pr-body`, which the orchestrator runs to write the pull request
@@ -81,9 +85,8 @@ lifetimes* states (contract rule 11).
    to the open pull request, a merge from the base among them, because the
    repair's round and audit clone again. No agent removes a scratch
    directory (contract rule 17).
-3. The pull request body carries `Closes #N`, from the work item's `pr.md`
-   where the work runs through the review chain; the release workflow
-   closes the ticket when the release reaches `main`.
+3. The pull request body carries `Closes #N`, from the work item's `pr.md`;
+   the release workflow closes the ticket when the release reaches `main`.
 
 **A decision made after the frame is committed is folded, in place, into
 `frame/design.md` or `plan.md` before the next crafter spawns or is
@@ -98,7 +101,14 @@ row the build could not keep as stated (each as
 `skills/implement/SKILL.md` *The frame is judged before it is built to*
 has the builder name it), an owner's remark, an issue comment, a
 prevention home, a scope a spawn gives beyond a plan row, or the version
-move. These are examples of the rule, not a closed list. The orchestrator
+move. These are examples of the rule, not a closed list. A choice a
+builder took under a `left to the build` row of the frame, and an answer a
+builder gave a question that a row of `frame/questions.md` gives to `the
+work`, is no decision: the orchestrator sends nothing to the framer for
+it, and no sentence of the frame is rewritten for it. The builder's
+record of what it took is the phase record, as `skills/implement/SKILL.md`
+*The frame is judged before it is built to* states, and a row whose
+ground the build found false is a gap, which is a decision. The orchestrator
 sends a finding whose fix needs such a unit to the framer with the round's
 other decisions, before the fix pass, where its paste-ready fix or its
 grounds show the unit, and when the fix pass's hand-back names it
@@ -141,7 +151,9 @@ of *User scenarios & acceptance*; the scope, an item of *Scope*, a row of
 *Operational impact*; or a handover or a `chosen` row; or where the build
 left a gap. A
 statement the build contradicts only in the name of a unit of code, an
-argument of one or a coordinate is not folded, inside one of those
+argument of one, a coordinate or a count of what the build produced, such
+as the lines a file came out at or the cases a test file holds, is not
+folded, inside one of those
 sentences too. The exception is a coordinate a later step reads by its
 value: the `file:`, `section:` and `from:` of a `## Rule changes`
 operation, the coordinate of a `## Removes` row, and a command of a
@@ -301,6 +313,11 @@ code to the build* defines it, and for a gap of the frame, as
 `skills/implement/SKILL.md` *The frame is judged before it is built to*
 defines one, such as a later phase whose `Stands on` cell is empty, or
 reads `nothing` where the phase builds on what an earlier phase leaves.
+It also looks for a fact of `agents/framer.md` *Each fact of the checklist
+is stated, or left to the build in so many words* that the work meets and
+the frame neither states nor leaves, and for a `left to the build` row
+whose reader is another program or a person outside the run, which that
+rule does not allow.
 Each reading goes to the framer in one message, as a proposal with its
 grounds and coordinates and never as an instruction. The framer answers each with
 agree, agree with a change, or reject with grounds, folds what it agreed
