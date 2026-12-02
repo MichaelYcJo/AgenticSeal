@@ -43,6 +43,7 @@ python3 -I <scripts>/checks.py <runs> <runs>/base/.test_durations r1 r2 r3
 gh run view <run id> --json jobs --jq '.jobs[] | select(.name|test("windows";"i")) | [.databaseId,.name,.conclusion] | @tsv'
 gh api repos/{owner}/{repo}/actions/jobs/<job id>/logs > <job id>.log
 python3 -I <scripts>/fiftieth.py <job id>.log ...
+python3 -I <scripts>/union.py <runs> r1 r2 r3
 ```
 
 `shares.py`, which prints the shares of H3 and the processes of each share by program, for each run and module:
@@ -306,6 +307,28 @@ for path in sys.argv[1:]:
     print(path.split("/")[-1], "table lines", len(rows), "50th", " ".join(rows[49].split()[1:3]), "session_s", session, "module lines", modules)
 ```
 
+`union.py`, which prints what the union holds for the `Test_records::` entries, for the rest of `test_chain_check.py` and for `test_settle.py`, the sums the later-run checks of the issue drafts read:
+
+```python
+"""union.py RUNS_DIR RUN [RUN ...]: for each run, the seconds the `test-durations` union
+holds for the `Test_records::` entries of tests/skills/test_chain_check.py, for the module's
+other entries, and for the whole of tests/skills/test_settle.py."""
+
+import json
+import sys
+from pathlib import Path
+
+CHAIN = "tests/skills/test_chain_check.py::"
+SETTLE = "tests/skills/test_settle.py::"
+for run in sys.argv[2:]:
+    union = json.loads((Path(sys.argv[1]) / run / "test-durations" / ".test_durations").read_text())
+    records = sum(v for k, v in union.items() if k.startswith(CHAIN + "Test_records::"))
+    chain = sum(v for k, v in union.items() if k.startswith(CHAIN))
+    rest = {k for k in union if k.startswith(CHAIN) and not k.startswith(CHAIN + "Test_records::")}
+    settle = sum(v for k, v in union.items() if k.startswith(SETTLE))
+    print(run, "Test_records %.2f" % records, "chain_check_without_it %.2f" % (chain - records), "cases %d" % len(rest), "settle %.2f" % settle)
+```
+
 ### The reading (H3)
 
 A module's total is the sum of its cases' seconds in the run's `test-durations` union, as the issue and `CONTRIBUTING.md` *The test layout* count it (D4). The shares are over the same cases, from H1's record. **Executed**: `median.py < shares.out`.
@@ -499,7 +522,7 @@ D7 names `call` of each module as the large share, so there are two recommendati
 2. **`test_chain_check.py`, `call`, the other 299 cases: start fewer `git` processes.** They cost 168.7 s in the median run, 56.0% of the total, for 2,716 counted processes at a fitted 0.0578 s. Each 100 processes the cases and the check start less saves about 5.8 s in the median run, and 5.6 s to 7.4 s over the three.
 3. **`test_settle.py`, `call`: start fewer `git` processes.** The 182 cases that start no `python` process cost 51.9 s in the median run (r1), 75.0% of the total, for 844 processes at a fitted 0.060 s. Each 100 processes fewer saves about 6.0 s in the median run, and 5.6 s to 6.7 s over the three. `Test_main`'s 84 cases carry 28.3 s of it with 465 processes.
 
-A later run shows the saving of each from the union alone, so no aid is needed: the sum of the entries with the case's prefix in the `test-durations` artifact of a `workflow_dispatch` run or of the newest push run on `main`, read as the issue drafts say.
+A later run shows the saving of each from the union alone, so no aid is needed: the sum of the entries with the case's prefix in the `test-durations` artifact of a `workflow_dispatch` run or of the newest push run on `main`, read as the issue drafts say. An entry holds a case's setup, call and teardown, so each draft's later-run baseline is a union sum, which `union.py` prints for the three runs, and not the `call` seconds above it.
 
 ### Issue drafts (H5)
 
@@ -519,7 +542,7 @@ Body:
 >
 > The saving is at most 66.4 s of the median run, which is the cases' cost less 19 cases at the module's average of 0.573 s. The measurement gives no lower bound.
 >
-> A later run shows it: the sum of the `tests/skills/test_chain_check.py::Test_records::` entries in the `test-durations` artifact of a `workflow_dispatch` run of `tests`, against 77.3 s here. The command is `python3 -I -c` over `.test_durations` as `gh run download <run id> -n test-durations` writes it.
+> A later run shows it: the sum of the `tests/skills/test_chain_check.py::Test_records::` entries in the `test-durations` artifact of a `workflow_dispatch` run of `tests`, against 83.9 s here (81.0 s, 83.9 s and 87.6 s over the three runs). An entry of the artifact holds a case's setup and teardown beside its `call`, so this sum is not the 77.3 s of `call` above. The command is `python3 -I -c` over `.test_durations` as `gh run download <run id> -n test-durations` writes it.
 
 **Draft 2**
 
@@ -533,7 +556,7 @@ Body:
 >
 > Each 100 processes fewer saves about 5.8 s in the median run, 5.6 s to 7.4 s over the three. The measurement does not say how many can go.
 >
-> A later run shows it by the union alone: the module's total in the `test-durations` artifact, less the `Test_records::` entries, against 168.7 s here, and by the count of `git` processes of a local run with the method of #1604.
+> A later run shows it by the union alone: the module's total in the `test-durations` artifact less the `Test_records::` entries, against 217.4 s here (183.7 s, 217.4 s and 265.7 s over the three runs). That figure holds the 303 cases outside `Test_records`, the four other cases that start `python` among them, and each case's setup and teardown beside its `call`, so it is not the 168.7 s of `call` above.
 
 **Draft 3**
 
