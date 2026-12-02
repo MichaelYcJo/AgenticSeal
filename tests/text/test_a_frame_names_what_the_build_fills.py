@@ -36,13 +36,13 @@ RESIDUE_LEAD = "**`questions.md` is the residue, not a collection.**"
 
 def _paragraph(text, lead):
     """The blocks of TEXT from the one block that opens with LEAD up to the
-    next block that opens with a bold lead, flattened to one line."""
+    next block that opens with a bold lead, a heading or a table, flattened to one line."""
     blocks = text.split("\n\n")
     starts = [i for i, block in enumerate(blocks) if block.startswith(lead)]
     assert len(starts) == 1, f"the text holds {len(starts)} blocks opening {lead!r}"
     taken = [blocks[starts[0]]]
     for block in blocks[starts[0] + 1 :]:
-        if block.startswith("**") or block.startswith("#"):
+        if block.startswith(("**", "#", "|")):
             break
         taken.append(block)
     return flattened("\n\n".join(taken))
