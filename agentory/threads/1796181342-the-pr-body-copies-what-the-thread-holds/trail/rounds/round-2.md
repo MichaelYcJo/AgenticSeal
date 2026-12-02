@@ -28,6 +28,12 @@ The orchestrator's `agentic gate --preflight` holds the records arm before the p
 verdict: fixed 4ec75676e
 ```
 
+```iadd
+verdict: fixed ec9f5633c
+answer: The `verdict:` line of round 1's finding 1 now reads `fixed 4ec75676e`, the commit that wrote the `CONTRIBUTING.md` sentences, and the commit `ec9f5633c` changes that line alone. The form takes one commit on a `fixed` line (`lib/fields.py`, a verdict is `fixed <commit>`), so `5adc2ed2d`, which pinned one phrase in the case, is not named; it is in the history, and its path `tests/text/test_the_rules_have_one_owner.py` is on the finding's `location:` line besides. The `answer:` line of that block is unchanged. `python3 skills/code-review/scripts/chain_check.py --baseline 47ff8bac1 --root . --worktree` no longer prints a refusal at `round-1.md:47` (executed). The class the finding names, every `fixed` close of every record, was listed by that check: it prints nothing else for a close block of this work item, and the lines it still prints are this round's two open findings before these blocks, the missing gate record, the missing inspection and the seven test-pin notices at `frame/design.md:124`, `:129` and `:134`, which were open before.
+```
+
+
 ### 2. Design *Scope* item 10 still says each case on `pr_body.py` for S1 to S9 was seen red, and S9's case never was and is now deleted
 
 ```iadd
@@ -46,6 +52,12 @@ The search on `S1 to S9` printed three statements in this work item. `frame/desi
 ```
 
 The rest of item 10 stays as the fold left it.
+
+```iadd
+verdict: fixed f168481d5
+answer: The framer's fold `f168481d5` rewrote design *Scope* item 10 and S9's *Verifiable how* cell, and plan *Phases* row 1's *Delivers* cell, so no sentence outside the frame changes for this finding. After the fold `grep -n 'S1 to S9\|S1 to S8'` over `frame/design.md` and `frame/plan.md` prints the places the fold states, and `git grep -n -F 'S1 to S9' -- . ':!agentory/threads/1796181342-the-pr-body-copies-what-the-thread-holds/trail/rounds'` prints, besides the frame's own lines, `frame/design.md:41`, which says the results are S1 to S9 and states no red claim, the judgment row of this fold, and the records of two other work items; none says that every case of S1 to S9 of this work item was seen red (executed; a sample, since a statement in other words escapes it). `trail/phases/phase-1.md` still says the S9 case passed against the old code, which was true of the case when it stood.
+```
+
 
 ## Confirmations
 
