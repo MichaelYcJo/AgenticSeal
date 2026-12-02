@@ -1,0 +1,13 @@
+# Closing memo: where the Windows seconds of two modules go (#1605)
+
+## Not verified
+
+| Item | Who must answer |
+|---|---|
+| The three Windows runs of *Scope* item 2 (H2 of `frame/design.md`), and with them whether the aid loads and records on the Windows leg: the aid was run on this machine under pytest 8.3.4 with pytest-xdist 3.6.1 and pytest-split 0.11.0 and under pytest 9.2.0 with the same plugins, with `-n auto --splits 4 --store-durations --clean-durations`, over `tests/skills/test_settle.py`, never on Windows and never over `pytest tests/`. The orchestrator pushes the branch and takes each run as `gh workflow run test.yml --ref perf/1605-the-slowest-windows-cases-start-almost-no-git`, three times, then reads each run's jobs and artifacts. A run's record is the artifacts `phase-clock-1` to `phase-clock-4`, one for each Windows shard (`strategy.job-index` of the `pytest` job's four Windows entries), each the file `phase-clock.jsonl`, and its union is the artifact `test-durations`. They download with `gh run download <run id> -D <directory> -n test-durations -n phase-clock-1 -n phase-clock-2 -n phase-clock-3 -n phase-clock-4`. Before the second and third dispatch, the orchestrator checks on the first run that each of the four `phase-clock-N` artifacts exists, that its file is not empty, and that it holds three lines for each case of the shard's part in `test-durations-N`, which `phase-1.md` shows as the check on this machine; a missing artifact or a short file is a defect of the aid, and goes back to a crafter before more runs are taken. It closes the row by naming the command it ran, the commit the runs ran at, and each run's ID with the attempt whose union and record the reading is to read | the orchestrator (`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*) |
+| The aid's own cost on the Windows leg: Popen is wrapped for each process of a run, and the record is written line by line by the controller. Its effect on a module's total is A6's comparison of the reading against run 46835309197, and it is unmeasured on any machine before the runs | phase 2, by A6 of `frame/design.md`, once the runs exist |
+
+## Not done
+
+- **Mutation testing of the aid through a case in the tree.** The aid has no test file (G11 of `frame/design.md`), and phase 2 removes it, so no case stays beside it to mutate against. The mutants ran against a probe kept in the scratch directory, which `phase-1.md` describes: 9 mutants of `tests/phase_clock.py` over the two commits, all red.
+- **A per-case table of the record in the phase record.** D9 of `frame/plan.md` keeps the record in the runs' artifacts.
