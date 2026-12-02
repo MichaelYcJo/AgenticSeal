@@ -6,6 +6,7 @@ here."""
 
 import os
 import pathlib
+import shlex
 import stat
 import sys
 
@@ -28,6 +29,12 @@ gate_key = load_module(
 )
 
 
+class Test_module:
+    def test_the_report_names_each_check_by_one_word(self):
+        names = (gate.SUITE, gate.CHAIN_NAME, gate.MODE_NAME)
+        assert names == ("suite", "chain", "mode")
+
+
 class Test_Check:
     def test_accepts_a_zero_exit_as_passed_and_quotes_its_lines(self):
         check = gate.Check("x", 0, "a\n\n  \nb  \n", "/k/x.txt")
@@ -39,6 +46,12 @@ class Test_Check:
 
 
 class Test_run:
+    def test_accepts_the_command_as_the_first_line_of_the_kept_file(self, tmp_path):
+        command = [sys.executable, "-c", "print('x')"]
+        check = gate.run("x", command, str(tmp_path), str(tmp_path))
+        kept = pathlib.Path(check.path).read_text(encoding="utf-8").splitlines()
+        assert kept[0] == "$ " + shlex.join(command)
+
     def test_accepts_a_command_and_keeps_both_streams_and_the_exit(self, tmp_path):
         code = "import sys; print('out'); print('err', file=sys.stderr); sys.exit(3)"
         check = gate.run(
