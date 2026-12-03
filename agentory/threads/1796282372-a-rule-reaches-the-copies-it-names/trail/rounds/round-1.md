@@ -58,6 +58,12 @@ The search above printed these statements of the fact. The snippets cover the ru
 
 The H2 measure the phase record quotes is taken again after the fix and quoted in the `answer:`.
 
+```iadd
+verdict: fixed 0789d3882
+location: `skills/agent-contract/SKILL.md`, `skills/implement/fold-and-reframe.md`, `tests/text/test_a_rule_reaches_the_copies_it_names.py`, `agentory/threads/1796282372-a-rule-reaches-the-copies-it-names/changelog.md`
+answer: Rule 19's first paragraph now says the search runs on each name and word the fact carries, not on the amended wording (`0789d3882`, the finding's text with its wrap). The S1 case pins that sentence and was shown red with `agentic mutate` putting back "each name the fact carries" and "not on the amended sentence's words", both red, none survived. The statements of the same fact in files the pass writes were corrected: the fold's "finds stating the fact under none of those names" is now "under none of the names and words it listed" (`skills/implement/fold-and-reframe.md:38`, outside the finding's `location:`, named above), the S1 case's name and docstring, the S2 case's name, the S5 case's name, docstring and assertion, and `changelog.md` in `95c35751b` (the bold line, the rule sentence, "lists the fact's names and words" and the Why cell). The evidence command `git grep -n -i -e "name the fact carries" -e "names the fact carries" -e "name and word" -e "fact's names" -- .` was run again after the last fix commit and prints, outside `trail/rounds/round-1.md`: `skills/agent-contract/SKILL.md:191`, `skills/implement/fold-and-reframe.md:31` and `skills/implement/orchestration.md:193`, which say "name and word"; the test file, which now says it; `changelog.md` lines 3 and 9, which say it; `frame/design.md:37`, `:63`, `:66`, `:84`, `:88`, `:107`, `:115` and `:132` and `frame/plan.md:60`, the framer's fold of `47696468d` (it states the fact as names and words); and `trail/phases/phase-1.md:13` and `:16`, which stay. `trail/phases/phase-1.md` states what the phase found at `853c41558`, its Status cell's commit: its row for item 1 reads "The search runs on each name the fact carries, a row's number among them", and HEAD holds "each name and word the fact carries, a row's number among them" in rule 19 and the S1 case; its H2 line, "Shortening the wording of items 1 and 3 ... brought it under", stays as it reads. H2 after the fix, `wc -c skills/agent-contract/SKILL.md` at `95c35751b`: 14,439 bytes, 407 over the 14,032 of `9a8378d52`, so the bound of fewer than 410 holds. Probes: `bin/test tests/text tests/behaviour -q` at `95c35751b`, 1071 passed and 19 skipped; the five modules of the phase's second set were not re-run, since the fix touches no file they read beyond the text rule 19 states. The range was read with `agentic range agentory/threads/1796282372-a-rule-reaches-the-copies-it-names --from f736789b2 --out <scratch>/range.txt --fix-pass` at `95c35751b`, 439 lines, bound 40, none cut, read to the last line; the first run at `0789d3882` reported `not read: ... changelog.md has an uncommitted change`, which `95c35751b` committed, and was re-run. The frame files were read by their hunks, which the fold made, and no statement of `routing.md` or the frame stands in a hunk that HEAD contradicts.
+```
+
 ### 2. The first `to` of `## Rule changes` copies a run of rule 19's new words into the policy document
 
 ```iadd
@@ -77,6 +83,12 @@ The reworded lines below cleared the notice when the round's clone held them (se
     order of the release's other items, whoever chose it, and a phase's
     result that waits on such a state. Whether a sentence
     states the fact is the reader's judgment, so no script reads for one.
+```
+
+```iadd
+verdict: fixed 47696468d
+location: `agentory/threads/1796282372-a-rule-reaches-the-copies-it-names/frame/design.md`
+answer: The framer's fold of round 1, `47696468d`, wrote the first `to` of `## Rule changes` in its own words ("the merge order of the release's other items, whoever chose it"), so it no longer repeats a run of rule 19's words, and took finding 1's "name and word" into the same `to`. This pass changed no line of it.
 ```
 
 ## Confirmations
