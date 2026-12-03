@@ -20,8 +20,8 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
 ## Orchestrator: the order inside a ticket
 
 1. The orchestrator branches from the branch the pull request lands on,
-   which the paragraph opening **Which branch the pull request lands on is
-   decided with the routing question** below decides, and writes
+   which it decides as the paragraph opening **The orchestrator decides
+   which branch the pull request lands on** below states, and writes
    `routing.md` before the first edit (*Orchestrator: how the work is
    routed* below).
    The orchestrator makes the branch with `git switch`, and a worktree only
@@ -589,8 +589,9 @@ work item writes no declaration, and where the root is shared each of its
 commits' trailers reads `no work item`
 (`skills/commit-pr-convention/SKILL.md`).
 
-**Which branch the pull request lands on is decided with the routing
-question.** A pull request into the release branch is not a release: its
+**The orchestrator decides which branch the pull request lands on, from
+the release branch the repository keeps, and puts no question about it to
+the person.** A pull request into the release branch is not a release: its
 entry accumulates unreleased. Whether it moves the version is the
 repository's convention. Where the repository names the version when it
 cuts the release branch, as a branch named `release/vX.Y.Z` does, the
