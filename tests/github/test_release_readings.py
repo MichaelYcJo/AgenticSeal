@@ -331,6 +331,19 @@ class Test_as_text:
         assert "~~~~\n<details>\n~~~\n</details>\n~~~~  \n" in text
         assert text.endswith("out &lt;b>\n")
 
+    @pytest.mark.parametrize(
+        "line",
+        [
+            pytest.param("~~~", id="the other character"),
+            pytest.param("    ```", id="four spaces of indent"),
+        ],
+    )
+    def test_a_line_that_closes_nothing_leaves_the_fence_open(self, line):
+        """A closer is the opener's character, indented three spaces at most;
+        the text after a line that is no closer is still inside the fence."""
+        text = readings().as_text(f"{MARK}\n```\n{line}\n<a>\n```\nout <b>")
+        assert f"{line}\n<a>\n```\nout &lt;b>" in text, text
+
     def test_a_crlf_body_closes_its_fence(self):
         text = readings().as_text(f"{MARK}\r\n```\r\n<a>\r\n```\r\nout <b>\r\n")
         assert "<a>" in text and "out &lt;b>" in text
@@ -341,6 +354,9 @@ class Test_as_text:
             pytest.param("an escaped \\`<details>\\` tick", id="escaped backticks"),
             pytest.param("`` a ` <details> ``` b", id="runs of other lengths"),
             pytest.param("`a\nb` <details> `c`", id="a pair that spans lines"),
+            pytest.param("```<details>``", id="a run read from its second backtick"),
+            pytest.param("`a\n>\n<details>\nb`", id="a quote's blank line between"),
+            pytest.param("`a\r\n\r\n<details>\r\nb`", id="a CRLF blank line between"),
         ],
     )
     def test_a_backtick_the_renderer_reads_as_no_span_hides_no_tag(self, prose):
