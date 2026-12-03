@@ -6,9 +6,10 @@ the same kinds of gap in a frame again and again, and each fill cost the
 orchestrator a spawn of the framer to fold it: a member a frame's own list
 did not name, another place that states what the work changes, a spelling a
 phase matches across a phase boundary, and what a check of the tree holds a
-phase's commit to. `agents/framer.md` *Rules* now holds the rule that states
-them, `Each fact of the checklist is stated, or left to the build in so many
-words`, and `agents/framer.md` *Job* and the plan template give a
+phase's commit to. `skills/implement/framing.md` *Rules* holds the rule that
+states them, `Each fact of the checklist is stated, or left to the build in
+so many words`, since #1772 moved a first frame's rules there from
+`agents/framer.md`; `agents/framer.md` *Job* and the plan template give a
 `left to the build` row the two grounds a fact a later phase stands on needs.
 
 Each case reads the file in the tree and pins a sentence of it. A sentence
@@ -22,9 +23,12 @@ import os
 
 from conftest import ROOT, flattened, read, section
 
-# No TARGET: its cases hold sentences across the framer's definition and the plan template.
+# No TARGET: its cases hold sentences across the framer's definition, the file of a first frame's method and the plan template.
 
 FRAMER = os.path.join(ROOT, "agents", "framer.md")
+# The file of a first frame's order and rules, which holds the checklist
+# rule and the step that judges each question since #1772.
+FRAMING = os.path.join(ROOT, "skills", "implement", "framing.md")
 PLAN_TEMPLATE = os.path.join(ROOT, "templates", "records", "sdd-plan.md")
 
 LEAD = (
@@ -49,12 +53,12 @@ def _paragraph(text, lead):
 
 
 def _rule():
-    return _paragraph(section(read(FRAMER), "## Rules"), LEAD)
+    return _paragraph(section(read(FRAMING), "## Rules"), LEAD)
 
 
 def _item(lead):
     """The list item of the checklist rule that opens with the bold LEAD."""
-    rule = section(read(FRAMER), "## Rules")
+    rule = section(read(FRAMING), "## Rules")
     at = rule.index(LEAD)
     body = rule[at:]
     marker = f"- **{lead}**"
@@ -72,20 +76,22 @@ def _job_table():
 
 
 def _step(number):
-    steps = section(read(FRAMER), "## Order of work")
+    """Step NUMBER of `skills/implement/framing.md` *Order of work*."""
+    steps = section(read(FRAMING), "## Order of work")
     at = steps.index(f"\n{number}. ")
     nxt = steps.index(f"\n{number + 1}. ")
     return flattened(steps[at:nxt])
 
 
-def test_the_rule_stands_under_its_lead_and_step_7_cites_it():
+def test_the_rule_stands_under_its_lead_and_step_5_cites_it():
     """H1. The lead is spelled as the handover spells it, because phase 2's
-    text and the citation check read it by spelling, and the framer's step 7
-    sends the judging framer to it."""
+    text and the citation check read it by spelling, and the step that
+    judges each question, step 5 of `skills/implement/framing.md` since
+    #1772, sends the judging framer to it."""
     assert _rule().startswith(LEAD)
     assert (
         "*Each fact of the checklist is stated, or left to the build in so many words*"
-        in _step(7)
+        in _step(5)
     )
 
 
@@ -185,7 +191,12 @@ def test_the_rule_names_where_a_row_that_names_a_reader_points():
     assert "says what meeting it is and how you find out" in rule
     assert "stated in the place its item names" in rule
     assert "left by a `left to the build` row in the verdict's opening" in rule
-    assert "on the first ground of the guide, or on its second" in rule
+    # The guide stands in `agents/framer.md` *Job*, so the rule names its
+    # file and lead since #1772 moved the rule out of that file.
+    assert (
+        "on the first ground of the guide of `agents/framer.md` *A frame states "
+        "the plan and leaves the code to the build*, or on its second" in rule
+    )
     assert "and the row says so" in rule
     assert (
         "A gap of a kind not listed here is still filled by the builder and decided by your fold"
@@ -259,14 +270,16 @@ def test_the_guides_row_on_what_a_frame_leaves_gives_both_grounds():
     assert "never another program or a person outside the run" in row
 
 
-def test_step_7_and_the_residue_rule_deny_neither_ground():
+def test_step_5_and_the_residue_rule_deny_neither_ground():
     """S6. Both texts said a left choice was one of format or structure,
-    which a fact a later phase stands on is not."""
-    assert "of format or structure" not in _step(7)
+    which a fact a later phase stands on is not. The step that judges each
+    question is step 5 of `skills/implement/framing.md` since #1772; the
+    residue rule stays in `agents/framer.md`."""
+    assert "of format or structure" not in _step(5)
     assert "of format or structure" not in _paragraph(
         section(read(FRAMER), "## Rules"), RESIDUE_LEAD
     )
-    assert "`left to the build` row" in _step(7)
+    assert "`left to the build` row" in _step(5)
 
 
 def test_the_plan_template_gives_both_grounds_of_the_verdict():

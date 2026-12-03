@@ -6,9 +6,9 @@ The tree as read at `<commit>`.
 
 | Policy clause | What it fixes for this work |
 |---|---|
-| <the backticked path, then the heading in italics, and no line number> | <the *Scope* edge, the decision or the phase's order of this work that stands on the clause, as `agents/framer.md` *Order of work* step 6 states> |
+| <the backticked path, then the heading in italics, and no line number> | <the *Scope* edge, the decision or the phase's order of this work that stands on the clause, as `skills/implement/framing.md` *Order of work* step 4 states> |
 
-<each fact a *Scope* edge, a decision or a phase's order stands on, labelled executed or read, with the command or the file that gave it; each structural assumption of the plan is such a fact and a row of its own, as `agents/framer.md` *Order of work* step 6 states; an account of the code as it stands is no such fact>
+<each fact a *Scope* edge, a decision or a phase's order stands on, labelled executed or read, with the command or the file that gave it; each structural assumption of the plan is such a fact and a row of its own, as `skills/implement/framing.md` *Order of work* step 4 states; an account of the code as it stands is no such fact>
 
 ## Scope
 

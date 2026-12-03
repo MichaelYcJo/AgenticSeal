@@ -79,14 +79,15 @@ def test_the_list_of_the_originals_surface_has_one_home_and_one_writer():
 
 def test_the_framer_is_sent_to_the_section_that_asks_for_the_list():
     """#15, the scenario *The frame lists the surface*, the framer's half:
-    its definition names the parity config at step 4, and the section that
-    says what the *Grounding* lists is the one it is sent to there. The
-    config alone says that the original ranks between the ticket and the
-    code, and nothing of what the frame lists."""
-    said = step("agents/framer.md", 4)
+    the order of a first frame names the parity config at its step 2, in
+    `skills/implement/framing.md` since #1772, and the section that says
+    what the *Grounding* lists is the one it is sent to there. The config
+    alone says that the original ranks between the ticket and the code, and
+    nothing of what the frame lists."""
+    said = step("skills/implement/framing.md", 2)
     # The citation the framer resolves to the section above.
     assert f"`{PARITY}` *The original's coordinates*" in said, (
-        "`agents/framer.md` step 4 does not send the framer to the list"
+        "`skills/implement/framing.md` step 2 does not send the framer to the list"
     )
 
 

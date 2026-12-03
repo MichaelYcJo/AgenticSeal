@@ -954,3 +954,117 @@ def test_each_file_the_proofer_opens_names_its_reader_and_the_step():
         assert "`agents/proofer.md`" in opening and step in opening, (
             f"`{path}` does not name the place of the definition that opens it"
         )
+
+
+# --- the first part of #1772, a first frame's method -------------------------
+
+FRAMER = os.path.join(ROOT, "agents", "framer.md")
+FRAMING = os.path.join("skills", "implement", "framing.md")
+FOLD = os.path.join("skills", "implement", "fold-and-reframe.md")
+
+# The leads of the five rules of `agents/framer.md` *Rules* that a first
+# frame acts on and that stand in `skills/implement/framing.md` *Rules*.
+MOVED_OUT_OF_FRAMER = (
+    "**A search you write into a cell is run before the cell states its result.**",
+    "**A phase is verified by its suites, and each promise by a run on the real path.**",
+    "**Each fact of the checklist is stated, or left to the build in so many words.**",
+    "**Bound each call, not the reading.**",
+    "**An orchestrator's reading of the frame is answered in one exchange.**",
+)
+# The first words of the steps of a first frame that stand in
+# `skills/implement/framing.md` *Order of work*, one for each step moved.
+MOVED_FRAMER_STEPS = (
+    "Open `skills/implement/SKILL.md` and read three sections",
+    "Read these for every work item",
+    "Read the rest only for a question the plan turns on",
+    "Read the tree for the files the work builds on",
+    "Judge each question the plan turns on",
+    "Write `frame/design.md`, then `plan.md`, then the keep files",
+    "What the frame decided, one line each",
+)
+
+
+def framer_step(n):
+    """Step N of `agents/framer.md` *Order of work*, flattened."""
+    steps = re.split(r"\n(?=\d+\. )", section(read(FRAMER), "## Order of work"))
+    return flat(next(step for step in steps if step.startswith(f"{n}. ")))
+
+
+def test_the_framer_keeps_no_rule_or_step_of_a_first_frame():
+    """Scope items 2 and 10 of #1772, H1. The order of a first frame and the
+    five rules for writing one stand in `skills/implement/framing.md`, which
+    a fold does not open unless a decision has it write what one of them
+    governs, and not in the definition every spawn preloads. One assertion
+    per lead and per step, so a failure names which."""
+    framer = flat(read(FRAMER))
+    for lead in MOVED_OUT_OF_FRAMER:
+        assert lead not in framer, (
+            f"`agents/framer.md` holds {lead} again, which `{FRAMING}` holds"
+        )
+        assert lead in flat(section(read(FRAMING), "## Rules")), (
+            f"`{FRAMING}` *Rules* does not hold {lead}"
+        )
+    order = flat(section(read(FRAMING), "## Order of work"))
+    for step in MOVED_FRAMER_STEPS:
+        assert step not in framer, (
+            f"`agents/framer.md` holds the step opening {step!r} again"
+        )
+        assert step in order, f"`{FRAMING}` *Order of work* lost {step!r}"
+    # The paragraph of *Rules* that sent a fold to its file, which step 3
+    # now holds (R3 of the design's `## Removes`).
+    assert "**Before you answer a decision to fold" not in framer
+
+
+def test_the_framers_step_3_sends_each_kind_of_spawn_to_its_file():
+    """Scope items 2 and 10 of #1772. Step 3 of `agents/framer.md` names the
+    file a frame's drawing follows, the file a fold or a routed
+    `regression:` opens in its place, and the one condition under which a
+    fold opens the first. A definition that named neither would leave a
+    framer acting without the order it lost."""
+    step = framer_step(3)
+    for fact in (
+        # The file a framer spawned to draw a frame opens, and what of it it
+        # follows.
+        "open `skills/implement/framing.md` and follow its *Order of work*",
+        # The file a fold and a routed `regression:` open in its place.
+        "`skills/implement/fold-and-reframe.md`",
+        "a routed `regression:`",
+        # The one case in which a fold opens the first file.
+        "only where a decision has you write what one of its rules governs",
+    ):
+        assert fact in step, f"step 3 of `agents/framer.md` does not say {fact!r}"
+
+
+def test_framing_opens_by_naming_its_reader_and_the_step():
+    """H5 of #1772. `skills/implement/framing.md` opens, under its title, by
+    naming the party that opens it and the step of its definition that
+    sends it there, as the core says of every supporting file."""
+    opening = flat(read(FRAMING).split("\n\n", 2)[1])
+    assert opening.startswith("The framer opens this file"), (
+        f"`{FRAMING}` does not open by naming its reader"
+    )
+    assert "step 3 of `agents/framer.md` *Order of work*" in opening, (
+        f"`{FRAMING}` does not name the step of the definition that opens it"
+    )
+
+
+def test_the_mark_rule_leaves_what_a_design_owes_to_the_repositorys_policy():
+    """Scope items 8 and 10 of #1772. The framer's rule on a mark asked a
+    `## Removes` row of every design that adds a mechanism, while the core
+    says its test governs this plugin's own mechanisms and leaves a user's
+    repository to its own policy. The rule keeps its lead and says what a
+    design owes is the repository's policy to say; the fold's file cites
+    the rule on a removal for a unit's `## Removes` row."""
+    raw = read(FRAMER)
+    lead = "**A mark is not the answer to a blocked step.**"
+    rule = next(flat(p) for p in raw.split("\n\n") if flat(p).startswith(lead))
+    assert (
+        "is the repository's policy to say "
+        "(`skills/core/SKILL.md` *The rule a mechanism is kept against*)"
+    ) in rule, "the rule on a mark does not leave what a design owes to the policy"
+    assert "names in `## Removes` what it takes out in return" not in rule, (
+        "the rule on a mark still asks a `## Removes` row of every design"
+    )
+    fold = flat(read(FOLD))
+    assert "`agents/framer.md` *A removal is named once, at the frame*" in fold
+    assert "`agents/framer.md` *A mark is not the answer to a blocked step*" not in fold
