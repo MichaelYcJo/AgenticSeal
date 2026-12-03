@@ -530,18 +530,19 @@ file whether it declares `workflow_dispatch`, as `skills/verify/SKILL.md`
 *The answerer has to exist* reads a trigger. Under `stop before the pull
 request` the orchestrator pushes nothing, dispatches nothing and names the
 platform risk in the hand-back, for whoever opens the pull request.
-Otherwise, where that workflow declares `workflow_dispatch`, the
-orchestrator pushes the branch once the build's last phase closes, runs
-`gh workflow run <that workflow> --ref <branch>`, and reads that run's
-result before it takes the broad run. A dispatched run cannot have a pull
-request's merge commit, and it does not start the `hygiene` workflow,
-which starts only on a `pull_request` event. A leg that fails there is a
-defect like any a round finds, and it is repaired before the runs on the
-real path that `skills/implement/orchestration.md` *Orchestrator: the
-order inside a ticket*, step 2, places. Where the repository has no such
-workflow, or that workflow declares no `workflow_dispatch`, the
-orchestrator dispatches nothing and names the platform risk in its
-hand-back.
+Under `open the pull request`, where that workflow declares
+`workflow_dispatch`, the orchestrator pushes the branch once the build's
+last phase closes, runs `gh workflow run <that workflow> --ref <branch>`,
+and reads that run's result before it takes the broad run. A dispatched
+run cannot have a pull request's merge commit, and it does not start the
+`hygiene` workflow, which starts only on a `pull_request` event. A leg
+that fails there is a defect like any a round finds, and it is repaired
+before the runs on the real path that `skills/implement/orchestration.md`
+*Orchestrator: the order inside a ticket*, step 2, places. Under `open the
+pull request`,
+where the repository has no such workflow, or that workflow declares no
+`workflow_dispatch`, the orchestrator dispatches nothing and names the
+platform risk in its hand-back.
 
 **The pull request body's first part is the work item's `pr.md`, opened by
 its `pr.<lang>.md` where the two language keys differ, as the paragraph on
