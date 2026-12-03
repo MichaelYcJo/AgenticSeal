@@ -12,7 +12,7 @@ The issue left these judgments open, and the tree answered each for this part. T
 - Whether a case holds a rewritten sentence: `frame/plan.md` *Alternatives considered*, A4 and A4a.
 - Which sentences fail the issue's questions, and the reading each keeps: `frame/design.md` *Scope*, item 4.
 - Who includes an item of `agentory/follow-up.md` and who deletes its row: `frame/plan.md` *Alternatives considered*, A6 and A6a.
-- When the `Planning` row is written, and what the tracer is sent: `frame/plan.md` *Alternatives considered*, A7, A7a, A8 and A8a.
+- When the `Planning` row is written, and what the tracer is sent: `frame/plan.md` *Alternatives considered*, A7, A7a, A8 and A8a, and for the policy root's sentence on the tracer `frame/design.md` `## Rule changes`.
 - Whether the exchange at the spawn has one home: `frame/plan.md` *Alternatives considered*, A9 and A9a.
 
 | # | Question | Who can answer | Options & what each implies | Default until answered | Status |
