@@ -6,7 +6,9 @@
                                 open row, the files named like a record and not
                                 read, the judgments of each run, those of
                                 the plans the two newest removing commits
-                                deleted, and what `--apply` removes
+                                deleted, the commits after the newest of them
+                                that add no work item, and what `--apply`
+                                removes
   settle --apply                remove each released work item directory whose
                                 record holds no open row and whose version's
                                 published note, where one is read, carries
@@ -63,10 +65,12 @@ the settling session's to judge. Every row of every released
 against` cell, with its work item's round count; a heading near the
 section's, and a section whose table it cannot read, are named as not read.
 After them come the rows of the `frame/plan.md` files commits on
-`--released-at` deleted from work items with no directory in the tree, the
-plans earlier settles removed: each read at its removing commit's parent by
-the same reader, grouped the same way, with the release whose tag holds the
-commit that added it and the removing commit's `(#N)`. The plans of the two
+`--released-at` deleted from work items with no directory in the tree,
+under a records root of any name (`<name>/threads/<id>/frame/plan.md`,
+`<name>` one directory at the repository's top, read from the history),
+the plans earlier settles removed: each read at its removing commit's parent
+by the same reader, grouped the same way, with the release whose tag holds
+the commit that added it and the removing commit's `(#N)`. The plans of the two
 newest removing commits are read (`EARLIER_WINDOW`), and a last line counts
 the older removing commits left out; `--all-earlier` reads them all and
 prints no such line. The texts and the adding commits are each read in one
@@ -76,6 +80,20 @@ batch would read as two names, is named as not read and never asked for.
 A `git` that fails there is named, and no row is matched to another:
 whether two rows are one kind is the settling session's to judge. Nothing
 is refused or held in the dry run.
+
+After them come the commits that add no work item
+(`no_item_commits.py#listing`, `no_item_listing`): each non-merge commit
+on `--released-at` after the newest removing commit that adds no file inside
+a `<name>/threads/<id>/` directory and carries no `IADD-Routing` or
+`Seal-Routing` trailer naming a work item, which is where a `direct` change a
+squash merge took stands, since the merge keeps its diff and drops its
+trailer. Where no commit removed a plan the range opens after the oldest
+commit adding a file inside a work item's directory, and the section's first
+line names it. It is printed where it lists a commit or says why it lists
+none, with `--all-earlier` as without it, and not in local mode, where no ref
+holds the root, or under `--apply` or `--draft`. The script decides none of
+the listed commits to be a route: a settle's commit and a commit that moves
+the version stand there too.
 
 **`--from` reads a directory a person names, and writes nothing there.**
 Each `--from DIR` is read from the directory this runs in, and names a
@@ -205,6 +223,7 @@ OPTIN = "lib/optin.py"
 ROUTING = "lib/routing.py"
 RULES = "skills/settle/scripts/rule_changes.py"
 FOLD_CHECK = "skills/settle/scripts/fold_check.py"
+NO_ITEM = "skills/settle/scripts/no_item_commits.py"
 TABLES = "lib/tables.py"
 GITCMD = "lib/gitcmd.py"
 
@@ -317,6 +336,38 @@ def resolves(root, ref):
 # The `(#N)` GitHub appends to a pull request's title when it squashes, at
 # the end of the commit's subject.
 PULL_REQUEST_RE = re.compile(r"\(#(\d+)\)$")
+# The header a `--format=%x01%H %h %s` log prints for each commit: U+0001,
+# the full hash, the short hash and the subject. Read whole, so that a path
+# of the repository that opens with U+0001 is not read as a commit.
+COMMIT_FIELD_RE = re.compile(r"\x01([0-9a-f]{40,64}) ([0-9a-f]+) (.*)")
+
+
+def pull_request_number(subject):
+    """The digits of the `(#N)` that ends the stripped SUBJECT, or None.
+    Where a title ends with its issue, as `... (#7) (#42)` does, the last is
+    the pull request's, because GitHub appends it after the title. This is
+    the one reader of that number, so the release note's link, which this
+    plugin's own publish workflow writes, and any other reader of it cannot
+    name different pull requests."""
+    found = PULL_REQUEST_RE.search(subject.strip())
+    return int(found.group(1)) if found else None
+
+
+def listed_paths(listed):
+    """`(commit, path)` for each path the `git log -z --name-only
+    --format=%x01%H %h %s` output LISTED names, in the order git printed
+    them, `commit` being `[hash, short hash, subject]`. `-z` ends each path
+    with a NUL and quotes none, whatever `core.quotePath` says; a commit's
+    field is the header of `COMMIT_FIELD_RE`, and the path that follows it
+    opens with a newline."""
+    commit = None
+    for field in listed.split("\0"):
+        field = field.lstrip("\n")
+        header = COMMIT_FIELD_RE.match(field)
+        if header:
+            commit = list(header.groups())
+        elif field and commit is not None:
+            yield commit, field
 
 
 def adding_commits(root, revisions, pathspec):
@@ -325,12 +376,7 @@ def adding_commits(root, revisions, pathspec):
     repository at ROOT, adds, from the oldest commit there that adds it.
     One `git log`, whatever the number of paths.
 
-    The number is the digits of the `(#N)` that ends the commit's stripped
-    subject. Where a title ends with its issue, as `... (#7) (#42)` does, the
-    last is the pull request's, because GitHub appends it after the title.
-    This is the one reader of that number, so the release note's link,
-    which this plugin's own publish workflow writes, and any other reader
-    of it cannot name different pull requests.
+    The number is `pull_request_number` of the commit's subject.
 
     `--full-history` walks every parent, because a release's tag is a merge
     into `main` whose first parent never held the path. A merge
@@ -352,21 +398,13 @@ def adding_commits(root, revisions, pathspec):
         "--",
         pathspec,
     )
-    added, commit = {}, None
     # The log lists the newest commit first, so the oldest add of a path is
-    # the one written last. A commit's field opens with U+0001, as in
-    # `earlier_judgments`, and the path that follows it opens with a newline.
-    for field in listed.split("\0"):
-        field = field.lstrip("\n")
-        if field.startswith("\x01"):
-            commit = field[1:].split(" ", 2)
-        elif field and commit is not None:
-            added[field] = commit
-    out = {}
-    for path, (full, short, subject) in added.items():
-        found = PULL_REQUEST_RE.search(subject.strip())
-        out[path] = (full, short, int(found.group(1)) if found else None)
-    return out
+    # the one written last.
+    added = {path: commit for commit, path in listed_paths(listed)}
+    return {
+        path: (full, short, pull_request_number(subject))
+        for path, (full, short, subject) in added.items()
+    }
 
 
 def adding_commit(root, revisions, path):
@@ -909,6 +947,36 @@ EARLIER_OLDER = (
     "{commits} removed plans this section did not read; "
     "`agentic settle --all-earlier` reads them"
 )
+# The section after it, the commits no work item holds: where a squash merge
+# kept no trailer, a commit that adds no file inside a work item's directory
+# is the one fact that stays. The heading says who judges which of them is a
+# route.
+NO_ITEM_HEADING = (
+    "the commits that add no work item: each commit on `--released-at` after "
+    "the newest commit that\nremoved a plan, or after the oldest commit that "
+    "adds a file inside a work item's directory\nwhere none did, that is no "
+    "merge, adds no file inside a `<name>/threads/<id>/` directory and\n"
+    "carries no `IADD-Routing` or `Seal-Routing` trailer naming a work item, "
+    "newest first. A\nsquash merge drops the trailer a branch commit carried "
+    "and keeps its diff, so a `direct`\nroute stands here. A settle's commit "
+    "and a commit that moves the version stand here and\nare no route; the "
+    "settling session reads each line (`skills/settle/SKILL.md`):"
+)
+# A listed commit's line ends with this where it carries a trailer that reads
+# `no work item`.
+NO_ITEM_TRAILER = "  (carries `{trailer}`)"
+# The range opened after the oldest commit adding a work item's file, because
+# no commit of the ref removed a plan.
+NO_ITEM_START = (
+    "no commit on {ref} removed a plan, so the range opens after {short}, the "
+    "oldest commit that adds a file inside a work item's directory"
+)
+# No commit to open the range after: the ref holds none of either kind.
+NO_ITEM_NO_START = (
+    "no commit on {ref} removed a plan or adds a file inside a work item's "
+    "directory, so no commit was listed"
+)
+NO_ITEM_UNLISTED = "not listed: {why}"
 NO_RELEASE_TAG = "no `vX.Y.Z` tag holds {commit}, the commit that added its plan"
 NO_ADDING_COMMIT = "no commit on {ref} adds its plan"
 # A removed plan whose `<short>^:<path>` git holds no file's text for.
@@ -1185,32 +1253,121 @@ def plan_rows(text):
     )
 
 
-def removed_plan_re(specs):
-    """A path the history lists that is a work item's plan under SPECS
-    (`threads`), and nothing else, its id captured."""
-    return re.compile(rf"{re.escape(specs)}/([^/]+)/{re.escape(PLAN)}")
+def removed_plan_re():
+    """A path the history lists that is a work item's plan under any records
+    root, `<name>/<threads>/<id>/frame/plan.md` with `<name>` one directory
+    at the repository's top of any name, and nothing else, the id captured.
+    `<threads>` is `WORK_ITEMS`, and `<id>` is a work item's id,
+    `<unix-epoch-seconds>-<slug>` (`skills/implement/SKILL.md`). The names an earlier root took are the
+    history's, so none is kept here."""
+    return re.compile(
+        rf"[^/]+/{re.escape(WORK_ITEMS)}/([0-9]+-[^/]+)/{re.escape(PLAN)}"
+    )
 
 
-def earlier_judgments(root, ref, present, specs, every=False):
+def deleted_plans(root, ref, present):
+    """`[(commit, id, path)]` for the plans commits on REF deleted under a
+    records root of any name (`removed_plan_re`) whose work items have no
+    directory among PRESENT, newest commit first, `commit` being `[hash,
+    short hash, subject]`. Each work item is listed once, at the newest
+    commit that deleted its plan under any name, so a commit that only moves
+    a plan from one root's name to another's lists none of it. One `git log
+    -z --no-renames --full-history --diff-filter=D` of REF lists the
+    deletions, over the whole history because the names are not known
+    beforehand: `-z` so that no path is quoted, and `--no-renames` so that a
+    deletion beside a similar added path, such as another work item's plan,
+    is not paired with it as a rename. A merge shows no diff in it, so a
+    deletion is listed at the commit that made it, and a plan only a
+    merge's own resolution deleted is not listed. Raises `RuntimeError`,
+    saying what `git` said, where it fails."""
+    listed = git_out(
+        root,
+        "log",
+        "-z",
+        "--no-renames",
+        "--full-history",
+        "--diff-filter=D",
+        "--name-only",
+        "--format=%x01%H %h %s",
+        ref,
+    )
+    deleted, seen = [], set()
+    removed_plan = removed_plan_re()
+    for commit, path in listed_paths(listed):
+        matched = removed_plan.fullmatch(path)
+        if not matched or matched.group(1) in seen:
+            continue
+        seen.add(matched.group(1))
+        if matched.group(1) not in present:
+            deleted.append((commit, matched.group(1), path))
+    return deleted
+
+
+def removed_by(deleted):
+    """The full hash of each commit that deleted a plan of DELETED
+    (`deleted_plans`), newest first, each once."""
+    return list(dict.fromkeys(full for (full, _s, _t), _i, _p in deleted))
+
+
+def removing_commits(root, ref, present):
+    """The full hash of each removing commit on REF, newest first, before the
+    window of the default dry run applies: a commit at which a plan is read
+    by `earlier_judgments`, so one whose every deleted plan is read at a newer
+    deletion, or belongs to a directory among PRESENT, is none. `[]` where no
+    commit removed a plan. Raises `RuntimeError`, saying what `git` said,
+    where it fails."""
+    return removed_by(deleted_plans(root, ref, present))
+
+
+def adding_plans(root, ref):
+    """`{id: (commit, short hash, pull request number or None)}` for the
+    work items whose `frame/plan.md` a commit on REF adds under a records
+    root of any name (`removed_plan_re`), from the oldest commit that adds
+    the plan of the work item under any name. One `git log` over the whole
+    history, with `--no-renames` and `-z` as `adding_commits` has them.
+    Raises `RuntimeError`, saying what `git` said, where it fails."""
+    listed = git_out(
+        root,
+        "log",
+        "-z",
+        "--no-renames",
+        "--full-history",
+        "--diff-filter=A",
+        "--name-only",
+        "--format=%x01%H %h %s",
+        ref,
+    )
+    plan = removed_plan_re()
+    added = {}
+    # The log lists the newest commit first, so the oldest add of a work
+    # item's plan is the one written last.
+    for (full, short, subject), path in listed_paths(listed):
+        if matched := plan.fullmatch(path):
+            added[matched.group(1)] = (full, short, pull_request_number(subject))
+    return added
+
+
+def earlier_judgments(root, ref, present, every=False):
     """`(groups, unread, older)` for the `frame/plan.md` files commits on REF
-    deleted under SPECS (`threads`) whose work items have no directory among
-    PRESENT, the ids `work_items(records, specs)` lists: the plans earlier
-    settles removed. A removing commit is one at which a plan is read here,
-    so a commit whose every deleted plan is read at a newer deletion, or
-    belongs to a directory that stands, is none. The plans of the
-    `EARLIER_WINDOW` newest removing commits are read, and under EVERY those
-    of all of them.
+    deleted under a records root of any name (`removed_plan_re`) whose work
+    items have no directory among PRESENT, the ids `work_items(records,
+    specs)` lists: the plans earlier settles removed. A removing commit is
+    one at which a plan is read here (`removing_commits`), so a commit whose
+    every deleted plan is read at a newer deletion, or belongs to a
+    directory that stands, is none. The plans of the `EARLIER_WINDOW` newest
+    removing commits are read, and under EVERY those of all of them.
 
       groups  `[(judged against, [(id, released, removed, [(coordinate,
               date, judgment, grounds)])])]`, grouped by the `Judged
               against` cell exactly as written, in the order first met:
               the removing commits newest first, and within one commit the
               plans in the order git lists them. `released` is the lowest
-              `vX.Y.Z` tag that holds the commit adding the plan
-              (`adding_commits`, `versions`), or the sentence saying none
+              `vX.Y.Z` tag that holds the commit adding the plan under any
+              name (`adding_plans`, `versions`), or the sentence saying none
               does. `removed` is `(short hash, pull request number or
-              None)`, the number read by `PULL_REQUEST_RE`. A coordinate is
-              `<short>^:agentory/threads/<id>/frame/plan.md:<line>`
+              None)`, the number read by `pull_request_number`. A coordinate
+              is `<short>^:<name>/threads/<id>/frame/plan.md:<line>`, the
+              path at the commit's parent
       unread  `[(where, why)]`: what `plan_rows` names for a plan, a plan
               git holds no text for, with what `git cat-file` answered, and
               a plan whose path holds a newline, which the batch cannot
@@ -1221,55 +1378,20 @@ def earlier_judgments(root, ref, present, specs, every=False):
               batched read that fails leaves it standing, since the
               deletions it counts were listed
 
-    One `git log -z --no-renames --full-history --diff-filter=D` of REF over
-    `agentory/threads` lists the deletions: `-z` so that no path is quoted,
-    and `--no-renames` so that a deletion beside a similar added path, such
-    as another work item's plan, is not paired with it as a rename. A merge shows no diff in it, so a
-    deletion is listed at the commit that made it, and a plan only a
-    merge's own resolution deleted is not listed. Each plan is read once,
-    at the parent of the newest commit that deleted it. The plans' texts
-    (`blobs`) and their adding commits (`adding_commits`) are each read
-    in one batched call, and the tags that hold those in the three of
-    `versions`, so the calls made do not grow with the number of plans.
-    Nothing here matches, counts or filters a row by its cells: whether
-    two rows are one kind is the settling session's to judge."""
+    Each plan is read once, at the parent of the newest commit that deleted
+    it (`deleted_plans`). The plans' texts (`blobs`) and their adding
+    commits (`adding_plans`) are each read in one batched call, and the
+    tags that hold those in the three of `versions`, so the calls made do
+    not grow with the number of plans. Nothing here matches, counts or
+    filters a row by its cells: whether two rows are one kind is the
+    settling session's to judge."""
     try:
-        listed = git_out(
-            root,
-            "log",
-            "-z",
-            "--no-renames",
-            "--full-history",
-            "--diff-filter=D",
-            "--name-only",
-            "--format=%x01%H %h %s",
-            ref,
-            "--",
-            specs,
-        )
+        deleted = deleted_plans(root, ref, present)
     except RuntimeError as failed:
         return [], [("", str(failed))], 0
-    deleted, seen = [], set()
-    commit = None
-    removed_plan = removed_plan_re(specs)
-    # `-z` ends each path with a NUL and quotes none, whatever
-    # `core.quotePath` says; a commit's field opens with U+0001, which no
-    # path under SPECS starts with, and the path that follows it opens with
-    # a newline.
-    for line in listed.split("\0"):
-        line = line.lstrip("\n")
-        if line.startswith("\x01"):
-            commit = line[1:].split(" ", 2)
-            continue
-        matched = removed_plan.fullmatch(line)
-        if not matched or commit is None or line in seen:
-            continue
-        seen.add(line)
-        if matched.group(1) not in present:
-            deleted.append((commit, matched.group(1), line))
     # The log lists commits newest first, so the removing commits are met in
     # that order, and the window is the deletions of the first ones met.
-    removing = list(dict.fromkeys(full for (full, _s, _t), _i, _p in deleted))
+    removing = removed_by(deleted)
     older = 0
     if not every and len(removing) > EARLIER_WINDOW:
         kept = set(removing[:EARLIER_WINDOW])
@@ -1288,7 +1410,7 @@ def earlier_judgments(root, ref, present, specs, every=False):
         return [], split, older
     try:
         texts = blobs(root, [f"{full}^:{path}" for (full, _s, _t), _i, path in deleted])
-        added = adding_commits(root, ref, specs)
+        added = adding_plans(root, ref)
         labels = versions(root)
     except RuntimeError as failed:
         return [], [("", str(failed))], older
@@ -1302,7 +1424,7 @@ def earlier_judgments(root, ref, present, specs, every=False):
                 (f"{work_item_id}  {where}", NO_PLAN_TEXT.format(answer=answer))
             )
             continue
-        adding, added_short, _number = added.get(path, (None, None, None))
+        adding, added_short, _number = added.get(work_item_id, (None, None, None))
         if adding is None:
             released = NO_ADDING_COMMIT.format(ref=ref)
         elif (tag := labels.get(adding)) is None:
@@ -1311,8 +1433,7 @@ def earlier_judgments(root, ref, present, specs, every=False):
             released = f"released in {tag}"
         rows, whys = plan_rows(text)
         unread += [(f"{work_item_id}  {where}", why) for why in whys]
-        number = PULL_REQUEST_RE.search(subject.strip())
-        removed = (short, int(number.group(1)) if number else None)
+        removed = (short, pull_request_number(subject))
         for line, date, judgment, grounds, against in rows:
             members = groups.setdefault(against, {})
             members.setdefault(work_item_id, (released, removed, []))[2].append(
@@ -1326,6 +1447,33 @@ def earlier_judgments(root, ref, present, specs, every=False):
         unread,
         older,
     )
+
+
+def no_item_listing(root, ref, present):
+    """`(note, listed)` for the commits of REF that add no work item: the
+    reading `no_item_commits.py#listing` makes of the range that opens after
+    the newest removing commit (`removing_commits`), or, where none removed a
+    plan, after the oldest commit adding a file inside a work item's
+    directory. `listed` is its `[(short hash, date, subject, trailer)]`.
+    `note` is the one sentence the section opens with, and is "" where the
+    section needs none: `NO_ITEM_START` where the range opened after a work
+    item's first commit and commits are listed, `NO_ITEM_NO_START` where the
+    ref holds no commit to open it after, and `NO_ITEM_UNLISTED` with what git
+    said where a `git` fails, in which case none is listed. This script
+    matches no commit to a route: whether a listed commit is one is the
+    settling session's to judge."""
+    try:
+        removing = removing_commits(root, ref, present)
+        start, listed = sibling.load(NO_ITEM).listing(
+            root, ref, removing[0] if removing else None, git_out
+        )
+    except RuntimeError as failed:
+        return NO_ITEM_UNLISTED.format(why=failed), []
+    if removing:
+        return "", listed
+    if start is None:
+        return NO_ITEM_NO_START.format(ref=ref), []
+    return (NO_ITEM_START.format(ref=ref, short=start[1]) if listed else ""), listed
 
 
 def facts(root, op, rules):
@@ -1499,7 +1647,8 @@ def survey(root, ref, home=None, every=False):
         "rows": open_rows(root, records, ids, reader, specs),
         "misplaced": [(i, held) for i in ids if (held := misplaced(records, i, specs))],
         "judgments": judgments(records, ids, specs),
-        "earlier": earlier_judgments(root, ref, present, specs, every),
+        "earlier": earlier_judgments(root, ref, present, every),
+        "no_item": ("", []) if local else no_item_listing(root, ref, present),
         "nothing": sibling.load(ITEMS).NOTHING,
     }
     found["citations"], found["readers"] = citations(root, ids, specs)
@@ -1705,7 +1854,7 @@ def citations(root, work_item_ids, specs):
 def report(found, ref, out):
     """The dry run: the groups, the designs to read whole, the open rows, the
     files named like a record and not read, the judgments, the judgments
-    earlier settles removed, the documents of
+    earlier settles removed, the commits that add no work item, the documents of
     the named directories where `main` put them in FOUND, and what `--apply`
     removes. It refuses nothing, so it exits 0. In local mode
     it names the root first, lists each released work item with the pull
@@ -1814,6 +1963,14 @@ def report(found, ref, out):
         if older:
             commits = console.plural(older, "older commit")
             write(f"\n{EARLIER_OLDER.format(commits=commits)}\n")
+    note, listed = found["no_item"]
+    if note or listed:
+        write(f"\n{NO_ITEM_HEADING}\n")
+        if note:
+            write(f"    {note}\n")
+        for short, date, subject, trailer in listed:
+            said = NO_ITEM_TRAILER.format(trailer=trailer) if trailer else ""
+            write(f"    {short}  {date}  {subject}{said}\n")
     if "documents" in found:
         write("\n")
         write_documents(found["documents"], out)

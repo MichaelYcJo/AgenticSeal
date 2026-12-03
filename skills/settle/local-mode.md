@@ -43,6 +43,10 @@ request's merge commit, whatever the merge method was.
   directory from the git directory, and no commit holds it, so the history
   holds an earlier plan only where the repository once committed its
   `agentory/` root. Where none did, the section is not printed.
+- **The commits that add no work item.** The section is not printed. No ref
+  holds a local root, so every commit adds no file under it, and a
+  local-mode commit carries no trailer, so nothing in git tells a `direct`
+  commit from another.
 - **What the dry run adds.** Its first line names the root's path and says
   it is local mode. Each released work item is listed with its pull
   request's number and its merge commit, for the settle's pull request body

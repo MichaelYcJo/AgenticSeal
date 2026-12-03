@@ -317,6 +317,7 @@ def answered(monkeypatch, repo, real=(), unreleased=(), merged=()):
       merge_order        the merge commits in the order handed, on one line
                          of history
       earlier_judgments  no plan removed
+      no_item_listing    no commit listed
       git_fields         every file on disk: what git lists where it all
                          is committed. `documents`, its other caller, reads
                          git under REAL
@@ -352,6 +353,7 @@ def answered(monkeypatch, repo, real=(), unreleased=(), merged=()):
         (rule_changes, "merge_order"): merge_order,
         (rule_changes, "_ancestor"): lambda root, a, b: placed[a] < placed[b],
         (settle, "earlier_judgments"): lambda *_args: ([], [], 0),
+        (settle, "no_item_listing"): lambda *_args: ("", []),
         (settle, "git_fields"): lambda root, *args: drawn_files(root),
         (settle, "notes"): lambda root, ref, ids, specs: {
             i: (False, settle.NO_FRAGMENT.format(ref=ref)) for i in ids
@@ -663,6 +665,18 @@ def earlier_block(text):
     return text.split(f"\n{settle.EARLIER_HEADING}\n")[1].split(
         f"\n\n{settle.REMOVES_HEADING}"
     )[0]
+
+
+def no_item_block(text):
+    """The dry run's section of the commits that add no work item, without
+    its heading, up to the next section or the closing line."""
+    block = text.split(f"\n{settle.NO_ITEM_HEADING}\n")[1]
+    return block.split(f"\n\n{settle.REMOVES_HEADING}")[0].split("\n\nNothing was")[0]
+
+
+def dated(repo, commit):
+    """COMMIT's commit date as the dry run prints it."""
+    return git_out(repo, "log", "-1", "--format=%cs", commit)
 
 
 def not_read(name, rel, place):
@@ -1661,7 +1675,7 @@ class Test_report:
         """#1281, round 1, finding 2, design *Scope* item 1. One commit
         deletes a work item's plan and adds another's from the same text, so
         git's rename detection would pair the two and list no deletion. Seen
-        red with `--no-renames` alone removed from `earlier_judgments`."""
+        red with `--no-renames` alone removed from `deleted_plans`."""
         git_out(shared_repo, "config", "diff.renames", "true")
         old, new = "1700000001-old", "1700000002-new"
         plan = judgments_plan([("2026-10-01", "ended the rounds", "y", "z")])
@@ -1690,10 +1704,10 @@ class Test_report:
         self, shared_repo, monkeypatch
     ):
         """#1481, design *Scope* item 4. The adding commits are read in one
-        `git log` over `agentory/threads`, so a commit that deletes one plan and
+        `git log` of the ref, so a commit that deletes one plan and
         adds another from the same text is read as the add it is, and the
         second plan's line names the release that holds it. Seen red with
-        `--no-renames` alone removed from `adding_commits`."""
+        `--no-renames` alone removed from `adding_plans`."""
         git_out(shared_repo, "config", "diff.renames", "true")
         old, new = "1700000001-old", "1700000002-new"
         plan = judgments_plan([("2026-10-01", "ended the rounds", "y", "z")])
@@ -1720,6 +1734,257 @@ class Test_report:
         assert code == 0, text
         assert f"\n    {new}  released in v0.2.0; removed by " in text, text
 
+    def test_a_plan_removed_under_an_earlier_root_name_is_read(
+        self, shared_repo, monkeypatch
+    ):
+        """#1732, design S1. A plan a commit deleted under `seal/threads/`,
+        a root name the standing root does not hold, is read at its removing
+        commit's parent and printed at that path, in the default dry run and
+        under `--all-earlier` alike. Seen red against the deletions' `git
+        log` limited to the standing root's `threads` directory."""
+        old = "1700000001-old"
+        held = f"seal/threads/{old}"
+        plan = judgments_plan([("2026-10-01", "ended the rounds", "y", "z")])
+        ids = committed(
+            shared_repo,
+            ("the old work item (#3)", {f"{held}/frame/plan.md": plan}, "v0.1.0"),
+            ("settle 0.1.0 (#7)", {held: None}, None),
+        )
+        short = ids["settle 0.1.0 (#7)"][1]
+        standing(shared_repo, "1700000002-new")
+        answered(monkeypatch, shared_repo, real={"earlier_judgments"})
+        for extra in ((), ("--all-earlier",)):
+            code, text = at(shared_repo, "main", *extra)
+            assert code == 0, text
+            assert earlier_block(text) == (
+                "\njudged against: z\n"
+                f"    {old}  released in v0.1.0; removed by {short} (#7)\n"
+                f"        {short}^:{held}/frame/plan.md:7  2026-10-01  "
+                "ended the rounds\n"
+                "            grounds: y"
+            ), text
+
+    def test_a_commit_that_renames_the_root_is_no_removing_commit(
+        self, shared_repo, monkeypatch
+    ):
+        """#1732, design S2. A work item whose plan one commit moves from
+        `iadd/threads/` to `agentory/threads/` and a later settle deletes is
+        read once, at the settle's parent, and the moving commit takes no
+        place among the two the default dry run reads: with an older settle
+        before them, both settles' plans are read and no line counts older
+        removing commits. Seen red with the once-only check keyed by the
+        path and not by the work item."""
+        first, second = "1700000001-first", "1700000002-second"
+        plan = judgments_plan([("2026-10-01", "ended the rounds", "y", "z")])
+        again = judgments_plan([("2026-10-02", "moved and ended", "y", "z")])
+        ids = committed(
+            shared_repo,
+            (
+                "the first work item (#1)",
+                {f"iadd/threads/{first}/frame/plan.md": plan},
+                None,
+            ),
+            (
+                "the second work item (#2)",
+                {f"iadd/threads/{second}/frame/plan.md": again},
+                None,
+            ),
+            ("settle 0.1.0 (#3)", {f"iadd/threads/{first}": None}, None),
+            (
+                "rename the root (#4)",
+                {
+                    f"iadd/threads/{second}/frame/plan.md": None,
+                    f"agentory/threads/{second}/frame/plan.md": again,
+                },
+                None,
+            ),
+            ("settle 0.2.0 (#5)", {f"agentory/threads/{second}": None}, None),
+        )
+        standing(shared_repo, "1700000009-new")
+        answered(monkeypatch, shared_repo, real={"earlier_judgments"})
+        code, text = at(shared_repo, "main")
+        assert code == 0, text
+        block = earlier_block(text)
+        later, older = ids["settle 0.2.0 (#5)"][1], ids["settle 0.1.0 (#3)"][1]
+        assert f"{later}^:agentory/threads/{second}/frame/plan.md:7" in block, block
+        assert f"{older}^:iadd/threads/{first}/frame/plan.md:7" in block, block
+        assert ids["rename the root (#4)"][1] not in block, block
+        assert "did not read" not in block, block
+        assert block.count("2026-10-02  moved and ended") == 1, block
+
+    def test_a_plan_moved_between_root_names_whose_directory_stands_is_not_read(
+        self, shared_repo, monkeypatch
+    ):
+        """#1732, design S3. A plan one commit moves from `iadd/threads/` to
+        `agentory/threads/`, whose directory stands, is no earlier settle's
+        removal: the section is not printed. Seen red with the exclusion of
+        `work_items(records)` alone removed."""
+        name = "1700000001-a"
+        plan = judgments_plan([("2026-10-01", "x", "y", "z")])
+        committed(
+            shared_repo,
+            ("the work item (#1)", {f"iadd/threads/{name}/frame/plan.md": plan}, None),
+            (
+                "rename the root (#2)",
+                {
+                    f"iadd/threads/{name}/frame/plan.md": None,
+                    f"agentory/threads/{name}/frame/plan.md": plan,
+                },
+                None,
+            ),
+        )
+        standing(shared_repo, name)
+        answered(monkeypatch, shared_repo, real={"earlier_judgments"})
+        code, text = at(shared_repo, "main")
+        assert code == 0, text
+        assert settle.EARLIER_HEADING not in text, text
+
+    def test_a_moved_plans_release_is_the_oldest_commit_adding_it_under_any_name(
+        self, shared_repo, monkeypatch
+    ):
+        """#1732, design S4. A plan added under `iadd/threads/` by a commit
+        `v1.0.0` holds, moved to `agentory/threads/` by a commit only
+        `v2.0.0` holds, and removed there, is released in `v1.0.0`. Seen red
+        with the adding commits read under the standing root's name alone."""
+        name = "1700000001-a"
+        plan = judgments_plan([("2026-10-01", "x", "y", "z")])
+        ids = committed(
+            shared_repo,
+            (
+                "the work item (#1)",
+                {f"iadd/threads/{name}/frame/plan.md": plan},
+                "v1.0.0",
+            ),
+            (
+                "rename the root (#2)",
+                {
+                    f"iadd/threads/{name}/frame/plan.md": None,
+                    f"agentory/threads/{name}/frame/plan.md": plan,
+                },
+                "v2.0.0",
+            ),
+            ("settle 2.0.0 (#3)", {f"agentory/threads/{name}": None}, None),
+        )
+        standing(shared_repo, "1700000009-new")
+        answered(monkeypatch, shared_repo, real={"earlier_judgments"})
+        code, text = at(shared_repo, "main")
+        assert code == 0, text
+        short = ids["settle 2.0.0 (#3)"][1]
+        assert f"\n    {name}  released in v1.0.0; removed by {short} (#3)\n" in text
+
+    def test_a_removed_plan_under_an_earlier_name_that_cannot_be_read_is_named(
+        self, shared_repo, monkeypatch
+    ):
+        """#1732, design S6. A removed plan under `seal/threads/` holding a
+        near heading is named as not read at `<short>^:seal/threads/...`,
+        as one under the standing name is, and none of its rows is printed.
+        Seen red with the reader left to the standing name."""
+        old = "1700000001-old"
+        held = f"seal/threads/{old}"
+        plan = judgments_plan(
+            [("2026-10-01", "x", "y", "z")], heading="## Judgments Of The Run"
+        )
+        ids = committed(
+            shared_repo,
+            ("the old work item (#3)", {f"{held}/frame/plan.md": plan}, None),
+            ("settle 0.1.0 (#7)", {held: None}, None),
+        )
+        short = ids["settle 0.1.0 (#7)"][1]
+        standing(shared_repo, "1700000002-new")
+        answered(monkeypatch, shared_repo, real={"earlier_judgments"})
+        code, text = at(shared_repo, "main")
+        assert code == 0, text
+        assert earlier_block(text) == (
+            f"    {old}  {short}^:{held}/frame/plan.md  not read: "
+            "line 3: `## Judgments Of The Run` opens like `## Judgments of the "
+            "run` and is not it, so none of its rows were read"
+        ), text
+
+    def test_a_path_opening_with_the_commit_marker_is_no_commit(
+        self, shared_repo, monkeypatch
+    ):
+        """#1732, design *Scope* item 1. The deletions are read over the whole
+        history, so a deleted path of the repository that opens with U+0001
+        and reads like a commit's header is a path and no commit: the plan
+        the same commit deleted is still read at that commit's parent. Seen
+        red with the header test read loosely."""
+        old = "1700000001-old"
+        held = f"agentory/threads/{old}"
+        odd = "\x01ab cd ef"
+        plan = judgments_plan([("2026-10-01", "ended the rounds", "y", "z")])
+        try:
+            ids = committed(
+                shared_repo,
+                (
+                    "the old work item (#3)",
+                    {f"{held}/frame/plan.md": plan, odd: "x\n"},
+                    None,
+                ),
+                ("settle 0.1.0 (#7)", {held: None, odd: None}, None),
+            )
+        except (subprocess.CalledProcessError, OSError) as refused:
+            pytest.skip(
+                f"this machine cannot hold a path opening with U+0001: {refused}"
+            )
+        short = ids["settle 0.1.0 (#7)"][1]
+        standing(shared_repo, "1700000002-new")
+        answered(monkeypatch, shared_repo, real={"earlier_judgments"})
+        code, text = at(shared_repo, "main")
+        assert code == 0, text
+        assert f"    {short}^:{held}/frame/plan.md:7  " in earlier_block(text), text
+
+    def test_removing_commits_lists_each_newest_first_and_none_where_none_removed(
+        self, shared_repo
+    ):
+        """#1732, handover H1. `removing_commits` lists the full hash of each
+        commit that removed a plan under a root of any name, newest first,
+        none for a commit that only moves a plan, `[]` for a ref no commit
+        removed a plan on, and raises `RuntimeError` where its `git` fails.
+        Seen red with the function not yet there."""
+        first, second = "1700000001-first", "1700000002-second"
+        plan = judgments_plan([("2026-10-01", "x", "y", "z")])
+        ids = committed(
+            shared_repo,
+            ("the first (#1)", {f"seal/threads/{first}/frame/plan.md": plan}, None),
+            ("settle 0.1.0 (#2)", {f"seal/threads/{first}": None}, None),
+            ("the second (#3)", {f"iadd/threads/{second}/frame/plan.md": plan}, None),
+            (
+                "rename the root (#4)",
+                {
+                    f"iadd/threads/{second}/frame/plan.md": None,
+                    f"agentory/threads/{second}/frame/plan.md": plan,
+                },
+                None,
+            ),
+            ("settle 0.2.0 (#5)", {f"agentory/threads/{second}": None}, None),
+        )
+        wanted = [ids["settle 0.2.0 (#5)"][0], ids["settle 0.1.0 (#2)"][0]]
+        assert settle.removing_commits(shared_repo, "main", set()) == wanted
+        assert (
+            settle.removing_commits(shared_repo, ids["the first (#1)"][0], set()) == []
+        )
+        with pytest.raises(RuntimeError):
+            settle.removing_commits(shared_repo, "no-such-ref", set())
+
+    @pytest.mark.parametrize("name", ["pool", "2024", "thread-pool"])
+    def test_a_projects_own_threads_directory_is_no_removed_work_item(
+        self, shared_repo, name
+    ):
+        """#1732 round 1, finding 1, and round 2, finding 1. A deleted
+        `src/threads/<name>/frame/plan.md` whose NAME has no digits and no
+        dash, digits and no dash, or a dash and no leading digits, is a
+        project's file and no work item's plan: `removing_commits` and
+        `deleted_plans` list none of it, so it opens no range. Seen red with
+        each half of the id shape taken out of `removed_plan_re`."""
+        plan = judgments_plan([("2026-10-01", "x", "y", "z")])
+        committed(
+            shared_repo,
+            ("add the dir (#1)", {f"src/threads/{name}/frame/plan.md": plan}, None),
+            ("drop the dir (#2)", {f"src/threads/{name}": None}, None),
+        )
+        assert settle.removing_commits(shared_repo, "main", set()) == []
+        assert settle.deleted_plans(shared_repo, "main", set()) == []
+
     @pytest.mark.parametrize("added_by", ["an untagged commit", "no commit"])
     def test_names_a_plan_no_tag_holds_and_a_removal_no_number_names(
         self, shared_repo, monkeypatch, added_by
@@ -1743,7 +2008,7 @@ class Test_report:
             + ", the commit that added its plan"
         )
         if added_by == "no commit":
-            monkeypatch.setattr(settle, "adding_commits", lambda *_: {})
+            monkeypatch.setattr(settle, "adding_plans", lambda *_: {})
             released = "no commit on main adds its plan"
         standing(shared_repo, "1700000002-new")
         answered(monkeypatch, shared_repo, real={"earlier_judgments"})
@@ -2164,6 +2429,198 @@ class Test_report:
         assert code == 0, text
         said = settle.UNORDERED_LOCAL.format(a="1700000001-a", b="1700000002-b")
         assert f"    {said}" in group_text(text), text
+
+    def test_a_commit_that_adds_no_work_item_is_listed_after_the_newest_removing_commit(
+        self, shared_repo, monkeypatch
+    ):
+        """#1732, design S8, S9 and S12. After the newest removing commit a
+        commit that adds no file inside a work item's directory is listed
+        with its short hash, its date and its subject; the commit that adds
+        a work item's file, the removing commit and the commit before it are
+        not. Seen red with the section's reader unwired, and with the range opened
+        by the fallback in place of the removing commit."""
+        held = "seal/threads/1700000001-old"
+        ids = committed(
+            shared_repo,
+            ("before the settle (#2)", {"lib/early.py": "e"}, None),
+            (
+                "the old work item (#3)",
+                {
+                    f"{held}/frame/plan.md": judgments_plan(
+                        [("2026-10-01", "x", "y", "z")]
+                    )
+                },
+                "v0.1.0",
+            ),
+            ("settle 0.1.0 (#7)", {held: None}, None),
+            ("a direct change (#8)", {"lib/x.py": "x"}, None),
+            (
+                "a work item (#9)",
+                {"agentory/threads/1700000002-new/routing.md": "r"},
+                None,
+            ),
+        )
+        standing(shared_repo, "1700000002-new")
+        answered(
+            monkeypatch, shared_repo, real={"earlier_judgments", "no_item_listing"}
+        )
+        short = ids["a direct change (#8)"][1]
+        for extra in ((), ("--all-earlier",)):
+            code, text = at(shared_repo, "main", *extra)
+            assert code == 0, text
+            assert no_item_block(text) == (
+                f"    {short}  {dated(shared_repo, short)}  a direct change (#8)"
+            ), text
+
+    def test_a_commit_whose_trailer_reads_no_work_item_is_listed_with_it(
+        self, shared_repo, monkeypatch
+    ):
+        """#1732, design S10 and S11. A listed commit carrying `IADD-Routing:
+        no work item`, or `Seal-Routing: no work item` as an older build
+        wrote it, says so on its line; a commit whose trailer names a work
+        item is not listed. Seen red with the trailer's line not printed."""
+        held = "seal/threads/1700000001-old"
+        trailer = "\n\nIADD-Routing: no work item"
+        ids = committed(
+            shared_repo,
+            ("the old work item (#3)", {f"{held}/frame/plan.md": "# x\n"}, "v0.1.0"),
+            ("settle 0.1.0 (#7)", {held: None}, None),
+            ("no route" + trailer, {"a.txt": "a"}, None),
+            ("older build\n\nSeal-Routing: no work item", {"b.txt": "b"}, None),
+            ("named\n\nIADD-Routing: 1700000002-new", {"c.txt": "c"}, None),
+        )
+        standing(shared_repo, "1700000002-new")
+        answered(monkeypatch, shared_repo, real={"no_item_listing"})
+        code, text = at(shared_repo, "main")
+        assert code == 0, text
+        newer, older = ids["older build"][1], ids["no route"][1]
+        assert no_item_block(text) == (
+            f"    {newer}  {dated(shared_repo, newer)}  older build"
+            f"{settle.NO_ITEM_TRAILER.format(trailer='Seal-Routing: no work item')}\n"
+            f"    {older}  {dated(shared_repo, older)}  no route"
+            f"{settle.NO_ITEM_TRAILER.format(trailer='IADD-Routing: no work item')}"
+        ), text
+
+    def test_a_ref_with_no_removing_commit_opens_the_range_after_its_first_work_item(
+        self, shared_repo, monkeypatch
+    ):
+        """#1732, design S13. Where no commit removed a plan the range opens
+        after the oldest commit that adds a file inside a work item's
+        directory, the section says which, and a commit before it is not
+        listed. Seen red with the line naming the opening commit left out."""
+        ids = committed(
+            shared_repo,
+            ("before the plugin (#1)", {"lib/early.py": "e"}, None),
+            (
+                "the first work item (#2)",
+                {"agentory/threads/1700000001-first/routing.md": "r"},
+                None,
+            ),
+            ("a direct change (#3)", {"lib/x.py": "x"}, None),
+        )
+        standing(shared_repo, "1700000001-first")
+        answered(monkeypatch, shared_repo, real={"no_item_listing"})
+        code, text = at(shared_repo, "main")
+        assert code == 0, text
+        opened, direct = (
+            ids["the first work item (#2)"][1],
+            ids["a direct change (#3)"][1],
+        )
+        assert no_item_block(text) == (
+            f"    {settle.NO_ITEM_START.format(ref='main', short=opened)}\n"
+            f"    {direct}  {dated(shared_repo, direct)}  a direct change (#3)"
+        ), text
+
+    def test_a_ref_with_no_commit_to_start_from_says_so_and_lists_none(
+        self, shared_repo, monkeypatch
+    ):
+        """#1732, design S13. A ref on which no commit removed a plan or
+        added a work item's file gets one line saying it found no commit to
+        start from. Seen red with the line left out, where the section would
+        read as no `direct` route."""
+        standing(shared_repo, "1700000001-first")
+        answered(monkeypatch, shared_repo, real={"no_item_listing"})
+        code, text = at(shared_repo, "main")
+        assert code == 0, text
+        assert no_item_block(text) == (
+            f"    {settle.NO_ITEM_NO_START.format(ref='main')}"
+        ), text
+
+    def test_a_git_that_cannot_list_the_commits_is_named_and_refuses_nothing(
+        self, shared_repo, monkeypatch
+    ):
+        """#1732, design S14. A `git log` of the range that fails is named
+        with what git said, no commit is listed, and the dry run exits 0.
+        Seen red with the line naming the failure left out."""
+        standing(shared_repo, "1700000001-first")
+        answered(monkeypatch, shared_repo, real={"no_item_listing"})
+        real = settle.git_run
+
+        def git_run(root, *args, given=None):
+            if args[0] == "log" and "--no-merges" in args:
+                raise RuntimeError("git said no")
+            return real(root, *args, given=given)
+
+        monkeypatch.setattr(settle, "git_run", git_run)
+        code, text = at(shared_repo, "main")
+        assert code == 0, text
+        assert no_item_block(text) == (
+            f"    {settle.NO_ITEM_UNLISTED.format(why='git said no')}"
+        ), text
+
+    def test_the_section_is_not_printed_where_nothing_is_listed(
+        self, shared_repo, monkeypatch
+    ):
+        """#1732, design S16. A range in which each commit adds a work item's
+        file, or is the removing commit, prints no section. Seen red with the
+        heading written whatever the listing holds."""
+        held = "seal/threads/1700000001-old"
+        committed(
+            shared_repo,
+            ("the old work item (#3)", {f"{held}/frame/plan.md": "# x\n"}, "v0.1.0"),
+            ("settle 0.1.0 (#7)", {held: None}, None),
+            (
+                "a work item (#9)",
+                {"agentory/threads/1700000002-new/routing.md": "r"},
+                None,
+            ),
+        )
+        standing(shared_repo, "1700000002-new")
+        answered(monkeypatch, shared_repo, real={"no_item_listing"})
+        code, text = at(shared_repo, "main")
+        assert code == 0, text
+        assert settle.NO_ITEM_HEADING not in text, text
+
+    def test_a_ref_whose_last_commit_adds_its_first_work_item_prints_no_section(
+        self, shared_repo, monkeypatch
+    ):
+        """#1732, design S13 and S16. Where no commit removed a plan and the
+        commit that opens the range is the ref's last, nothing is listed and
+        no section is printed, the line naming the opening commit among it.
+        Seen red with that line written whether or not a commit is listed."""
+        committed(
+            shared_repo,
+            (
+                "the first work item (#2)",
+                {"agentory/threads/1700000001-first/routing.md": "r"},
+                None,
+            ),
+        )
+        standing(shared_repo, "1700000001-first")
+        answered(monkeypatch, shared_repo, real={"no_item_listing"})
+        code, text = at(shared_repo, "main")
+        assert code == 0, text
+        assert settle.NO_ITEM_HEADING not in text, text
+
+    def test_the_section_is_not_printed_in_local_mode(self, local_repo, monkeypatch):
+        """#1732, design S15. A local root prints no section though its
+        history holds a ref with no commit to start from, which would print
+        one line. Seen red with the local-mode guard removed."""
+        local_item(local_repo, "1700000001-a", "feat/1-a")
+        answered(monkeypatch, local_repo, real={"no_item_listing"})
+        code, text = at(local_repo, "main")
+        assert code == 0, text
+        assert settle.NO_ITEM_HEADING not in text, text
 
 
 def records_in_place(tmp_path, name):
