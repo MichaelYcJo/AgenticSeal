@@ -84,8 +84,8 @@ before a work item's first edit wherever either is missing
 The refusal stands at the pull request body because the body's language is
 the one the team reads. Nothing reads the keys at a commit.
 
-It governs prose and nothing else, and the exclusions are what make it safe
-to change:
+The `Commit and pull request language` key governs prose and nothing else,
+and the exclusions below are what make that key safe to change:
 
 - **The prefix vocabulary is not translated.** `feat:`, `fix:`, `docs:` stay
   as they are in every repository. They are scanned in a log and parsed by

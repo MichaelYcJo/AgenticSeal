@@ -167,11 +167,13 @@ carries the `Broad gate` question and the two language questions.
    **Then the `Broad gate` key, where a command was chosen.** The file
    holds `Mode` and the two language keys, so the orchestrator adds the
    `Broad gate` key the way `/agentic:config` step 3 adds one: the key
-   alone, `"Broad gate": "<command>"`. A JSON file carries no prose, so the
-   two lists and the criterion are read in
-   `$CLAUDE_PLUGIN_ROOT/templates/setup/config.md` *Broad gate* and never
-   copied into the config, where a frozen copy would say something false
-   at the plugin's next release. The orchestrator edits `config.json`
+   alone, `"Broad gate": "<command>"`. A JSON file carries no prose, so
+   what the orchestrator reads under
+   `$CLAUDE_PLUGIN_ROOT/templates/setup/config.md` *Broad gate* is never
+   copied into the config: the `Refused` and `Stays legal` tables under
+   *What is refused, and what stays allowed*, and the rules under *The
+   criterion for choosing a value*. A frozen copy would say something
+   false at the plugin's next release. The orchestrator edits `config.json`
    itself because no command writes the key: `skills/implement/scripts/agentic.py`'s
    writer is the `Mode` key's, and `skills/config/SKILL.md` *What this does
    not do* refuses a generic setter for a file people edit by hand.
