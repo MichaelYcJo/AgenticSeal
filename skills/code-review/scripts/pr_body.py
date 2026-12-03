@@ -232,8 +232,9 @@ except ImportError:
 # round records and whose `optin` names a work item's files,
 # `lib/config.py`, the one reader of an `agentory/config.json` key,
 # `lib/closing.py`, whose `keywords_in` is the one reader of a closing
-# keyword, and `lib/tables.py`, whose `table_cells` splits a table row into
-# its cells. An absent file is `lib/sibling.py#load`'s sentence and exit 2. As
+# keyword, `lib/tables.py`, whose `table_cells` splits a table row into
+# its cells, and `lib/screenshots.py`, whose `links` writes the screenshots'
+# links. An absent file is `lib/sibling.py#load`'s sentence and exit 2. As
 # a command, a module that raises while it loads ends the run at exit 2;
 # imported, the error is raised to the importer.
 try:
@@ -243,6 +244,7 @@ try:
     CONFIG = sibling.load("lib/config.py")
     CLOSER = sibling.load("lib/closing.py")
     TABLES = sibling.load("lib/tables.py")
+    SHOTS = sibling.load("lib/screenshots.py")
 except (OSError, SyntaxError, ImportError, ValueError) as _exc:
     if __name__ != "__main__":
         raise
@@ -388,6 +390,11 @@ NO_NOT_VERIFIED = f"`{GAPS}` has no `{NOT_VERIFIED}` section."
 NO_NOT_DONE = f"`{GAPS}` has no `{NOT_DONE}` section."
 NO_QUESTION_TABLE = f"`{QUESTIONS}` holds no table line."
 NO_QUESTION_ROW = f"`{QUESTIONS}` holds a table with no row under its header."
+# The section of the screenshots' links, which stands after `OPERATIONAL`,
+# above the fold, and is never folded (`_shots`). The links under it are
+# `lib/screenshots.py#links`'.
+SHOTS_HEADING = "## Screenshots"
+SHOTS_FROM = f"From the files git carries under `{SHOTS.DIR}/` at HEAD."
 # The line a folded section holds under its heading for each record
 # `SECTIONS` names for it, in place of what it copies.
 FOLDED = (
@@ -494,6 +501,8 @@ FIXED = (
     NO_QUESTION_TABLE,
     NO_QUESTION_ROW,
     FOLDED,
+    SHOTS_HEADING,
+    SHOTS_FROM,
 )
 
 
@@ -834,6 +843,16 @@ def inspection_mark(item, root, manifest=None, base=None):
     return _mark_line(manifest or MANIFEST)
 
 
+def _leads(item, root, manifest=None, base=None):
+    """`(mark, links, note)` for the work item's directory ITEM in the
+    repository at ROOT: `inspection_mark`'s mark, `lib/screenshots.py#links`'s
+    `[(path, line)]`, and the one sentence `agentic pr-body` prints about
+    them, the two sentences joined by `; `, or None. Nothing here refuses."""
+    mark, note = inspection_mark(item, root, manifest, base)
+    links, why = SHOTS.links(item, root)
+    return mark, links, "; ".join(said for said in (note, why) if said) or None
+
+
 def _copied(rel, raw, first, stop):
     """The lines RAW holds from FIRST to STOP, each with its source `(REL,
     line)`, with blank lines at either end dropped."""
@@ -1085,6 +1104,23 @@ SECTIONS = (
 )
 
 
+def _shots(links):
+    """The lines of the screenshots' section for LINKS, `lib/screenshots.py#links`'s
+    `[(path, line)]`: `SHOTS_HEADING`, `SHOTS_FROM` and each link, laid out as
+    `_laid` lays a section, the file's path from the repository's top the
+    source of its link. Empty where LINKS is, so a work item with no
+    screenshot has no section."""
+    if not links:
+        return []
+    return _laid(
+        [
+            _fixed(SHOTS_HEADING),
+            _fixed(SHOTS_FROM),
+            [(line, path) for path, line in links],
+        ]
+    )
+
+
 def _units(text):
     """TEXT's length as `LIMIT` is held to it: its UTF-16 code units, two
     for a character outside the Basic Multilingual Plane and one for every
@@ -1223,20 +1259,24 @@ def _room(mark, manifest=None):
     return _units(line) + 2 if line else 0
 
 
-def _folded(top, sections, opener, parts=(), texts=None, room=0):
+def _folded(top, sections, opener, parts=(), texts=None, room=0, links=()):
     """`(below, headings)`: `_unfolded`'s TOP, SECTIONS and OPENER laid out
     as the part below `HEADING`, each section whole or folded, the sections
-    above the fold between TOP and OPENER, and `FOLD_END`; and the headings
-    of the folded sections, in body order.
+    above the fold between TOP and OPENER, the screenshots' section of LINKS
+    (`_shots`) after them and before OPENER, and `FOLD_END`; and the
+    headings of the folded sections, in body order.
 
     The body is measured as `main` writes it, PARTS, `first_part`'s files,
-    then `HEADING` and its line end, then the part, with ROOM added, by
-    `_units`. Where it passes `LIMIT`, the sections fold one at a time, the
-    longest first and, between two of one length, the earlier, until the
-    body fits; a section whose folded form is not shorter than its copy is
-    not folded. Refused on the work item's directory where the body still
-    passes `LIMIT`, naming its length with ROOM counted, each file of PARTS
-    and the changelog of TEXTS with theirs."""
+    then `HEADING` and its line end, then the part, the screenshots' section
+    among it, with ROOM added, by `_units`. Where it passes `LIMIT`, the
+    sections fold one at a time, the longest first and, between two of one
+    length, the earlier, until the body fits; a section whose folded form is
+    not shorter than its copy is not folded, and the screenshots' section
+    is never folded. Refused on the work item's directory where the body
+    still passes `LIMIT`, naming its length with ROOM counted, each file of
+    PARTS and the changelog of TEXTS with theirs, and the screenshots'
+    section with its."""
+    shots = _shots(links)
     whole = [_length(lines) for _heading, lines, _folded, _out in sections]
     short = [_length(lines) for _heading, _whole, lines, _out in sections]
     length = (
@@ -1245,6 +1285,7 @@ def _folded(top, sections, opener, parts=(), texts=None, room=0):
         + 1
         + _length(top)
         + _length(opener)
+        + _length(shots)
         + sum(whole)
         + _units(FOLD_END)
         + 1
@@ -1262,6 +1303,8 @@ def _folded(top, sections, opener, parts=(), texts=None, room=0):
         if texts and CHANGELOG in texts:
             files.append((CHANGELOG, texts[CHANGELOG]))
         held = [f"`{name}` holds {_units(text):,}" for name, text in files]
+        if shots:
+            held.append(f"`{SHOTS_HEADING}` holds {_length(shots):,}")
         which = "one of them" if len(held) > 1 else "it"
         why = TOO_LONG.format(length=length, files=_listed(held), which=which)
         raise Refused([("", 0, why)])
@@ -1271,7 +1314,7 @@ def _folded(top, sections, opener, parts=(), texts=None, room=0):
             if above == outside:
                 below += folded if i in chosen else lines
         if outside:
-            below += opener
+            below += shots + opener
     below.append((FOLD_END, None))
     return below, [sections[i][0] for i in sorted(chosen)]
 
@@ -1298,17 +1341,19 @@ def _joined(below):
     return "\n".join(line for line, _source in below) + "\n"
 
 
-def compose(name, texts, mark=None, home=OPTIN.HOME, parts=()):
+def compose(name, texts, mark=None, home=OPTIN.HOME, parts=(), links=()):
     """The generated part of the body for the work item called NAME, from
     `read_item`'s mapping TEXTS: `HEADING`, then the part `_folded` lays
-    out, the inspection mark MARK first where `inspection_mark` gave one, the summary
-    naming the copy under HOME, the fold's end the last. PARTS are the
+    out, the inspection mark MARK first where `inspection_mark` gave one, the
+    screenshots' section of LINKS, `lib/screenshots.py#links`'s `[(path,
+    line)]`, after the sections above the fold, the summary naming the copy
+    under HOME, the fold's end the last. PARTS are the
     files of the body's first part, as `first_part` gives them, which the
     caller writes in front of the text: the fold measures the body they
     and the text make, and the plugin's own `MANIFEST` gives the mark's
     room."""
     top, sections, opener = _unfolded(name, texts, mark, home)
-    below, _headings = _folded(top, sections, opener, parts, texts, _room(mark))
+    below, _headings = _folded(top, sections, opener, parts, texts, _room(mark), links)
     return HEADING + "\n" + _joined(below)
 
 
@@ -1346,9 +1391,14 @@ def _body(path):
 
 
 def _source(pair):
+    """The words naming where PAIR, `(line, source)`, comes from: a fixed
+    line, the link of a file when SOURCE is its path from the repository's
+    top, as git gives it, or a record's line."""
     line, source = pair
     if source is None:
         return f"`{line}`, a fixed line"
+    if isinstance(source, str):
+        return f"`{line}`, the link of `{source}`"
     return f"`{line}` at `{source[0]}:{source[1]}`"
 
 
@@ -1449,7 +1499,7 @@ def compared(item, body, root, manifest=None, base=None):
     body's, empty where BODY is that composition. `main --check` and the
     pull request's check, `chain_check.py#body`, both call this, so the
     body is read by one code path at the inspector and at the pull request."""
-    mark, note = inspection_mark(item, root, manifest, base)
+    mark, links, note = _leads(item, root, manifest, base)
     name = os.path.basename(os.path.normpath(os.path.abspath(item)))
     headings, parts = [], []
     try:
@@ -1457,7 +1507,7 @@ def compared(item, body, root, manifest=None, base=None):
         top, sections, opener = _unfolded(name, texts, mark, OPTIN.HOME)
         parts = first_part(item, root)
         below, headings = _folded(
-            top, sections, opener, parts, texts, _room(mark, manifest)
+            top, sections, opener, parts, texts, _room(mark, manifest), links
         )
         _check(below, body, parts)
     except Refused as refused:
@@ -1535,12 +1585,14 @@ def main(argv=None):
             "and the records' text below it"
         )
         return 0
-    mark, note = inspection_mark(args.item, root, base=base)
+    mark, links, note = _leads(args.item, root, base=base)
     try:
         texts = read_item(args.item)
         top, sections, opener = _unfolded(name, texts, mark, home)
         parts = first_part(args.item, root)
-        below, headings = _folded(top, sections, opener, parts, texts, _room(mark))
+        below, headings = _folded(
+            top, sections, opener, parts, texts, _room(mark), links
+        )
         try:
             with open(args.body, "w", encoding="utf-8", newline="") as handle:
                 handle.write(

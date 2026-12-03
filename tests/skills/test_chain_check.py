@@ -3872,7 +3872,10 @@ def composed_body(root, item=ITEM):
     name = os.path.basename(item)
     parts = PR_BODY.first_part(path, str(root))
     own = "".join(text for _name, text in parts)
-    return own + PR_BODY.compose(name, PR_BODY.read_item(path), mark, parts=parts)
+    links, _why = PR_BODY.SHOTS.links(path, str(root))
+    return own + PR_BODY.compose(
+        name, PR_BODY.read_item(path), mark, parts=parts, links=links
+    )
 
 
 def payload(tmp_path, monkeypatch, body, draft=False):
@@ -4026,6 +4029,63 @@ class Test_body:
         git(root, "merge", "-q", "--no-ff", "feature/g", "-m", "the CI merge")
         monkeypatch.setenv("GITHUB_HEAD_REF", "feature/g")
         payload(tmp_path, monkeypatch, written)
+        code, out = check(root, capsys)
+        assert code == 0, out
+        assert body_lines(out) == [], out
+
+    def test_refuses_a_body_lacking_a_screenshots_link_naming_the_file(
+        self, bodied, tmp_path, monkeypatch, capsys
+    ):
+        """S2 (#1730). A branch that committed a screenshot, its body
+        composed with the link, passes; the same body with the link's line
+        taken out, as a body written before the work or by hand, fails a
+        ready pull request on a line of the body arm naming the file by its
+        path. Seen red with the links left out of `compared`, where both
+        bodies passed."""
+        root, _early, _late = bodied
+        path = f"{ITEM}/screenshots/one.png"
+        write(root, path, "one\n")
+        held = commit(root, "the screenshot")
+        written = composed_body(root)
+        line = f"- ![one.png](../blob/{held}/{path}?raw=true)"
+        assert line in written.split("\n")
+        monkeypatch.setenv("GITHUB_HEAD_REF", "feature/g")
+        payload(tmp_path, monkeypatch, written)
+        answered(monkeypatch)
+        code, out = check(root, capsys)
+        assert body_lines(out) == [], out
+        assert code == 0, out
+        payload(tmp_path, monkeypatch, written.replace(line + "\n", ""))
+        code, out = check(root, capsys)
+        assert code == 1, out
+        [said] = body_lines(out)
+        assert said.startswith(f"{ITEM}:0  the pull request's body, line "), said
+        assert f"the link of `{path}`" in said, said
+
+    def test_accepts_the_links_at_a_merge_past_a_later_base_commit_and_a_later_record(
+        self, bodied, tmp_path, monkeypatch, capsys
+    ):
+        """S5 (#1730), at the checkout CI makes. The body composed at the
+        branch's head holds a link at the commit that added the screenshot;
+        a commit of the records alone follows it, another pull request lands
+        on the base, and the merge commit the check runs at names the same
+        commit, so the arm passes the body."""
+        root, _early, _late = bodied
+        path = f"{ITEM}/screenshots/one.png"
+        write(root, path, "one\n")
+        held = commit(root, "the screenshot")
+        write(root, f"{ITEM}/gaps.md", "# Closing memo\n\n## Not done\n\nnothing\n")
+        commit(root, "a record")
+        written = composed_body(root)
+        assert f"{held}/{path}?raw=true" in written
+        git(root, "switch", "-q", "main")
+        write(root, "g.txt", "another pull request\n")
+        commit(root, "another pull request lands on the base")
+        git(root, "switch", "-q", "--detach", "main")
+        git(root, "merge", "-q", "--no-ff", "feature/g", "-m", "the CI merge")
+        monkeypatch.setenv("GITHUB_HEAD_REF", "feature/g")
+        payload(tmp_path, monkeypatch, written)
+        answered(monkeypatch)
         code, out = check(root, capsys)
         assert code == 0, out
         assert body_lines(out) == [], out
