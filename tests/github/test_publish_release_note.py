@@ -1674,8 +1674,9 @@ RELEASE_FORBIDDEN = 'HTTP/2.0 403 Forbidden\nContent-Type: x\n\n{"message":"x"}'
 RELEASE_PRESENT = 'HTTP/2.0 200 OK\nContent-Type: x\n\n{"tag_name":"v1.2.3"}'
 
 
-# Linux refuses a single argument longer than this many bytes, the bound a
-# note passed as one argument would meet (#1804).
+# Linux's bound on a single argument, its closing NUL counted, so an argument
+# of this many bytes or more is refused: the bound a note passed as one
+# argument would meet (#1804).
 ARG_BOUND = 131_072
 
 

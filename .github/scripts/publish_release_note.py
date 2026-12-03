@@ -990,7 +990,8 @@ def notes_file(body):
     removed once the block ends.
 
     A note goes to `gh` as a file and never as one argument, since Linux
-    refuses a single argument longer than 131,072 bytes. The file stands
+    refuses a single argument of 131,072 bytes or more, its closing NUL
+    counted in the bound. The file stands
     alone in a temporary directory and is closed before `gh` opens it, which
     a Windows leg needs, and holds BODY as UTF-8 with its line ends as they
     are, so the note `gh` reads is BODY on every platform."""
