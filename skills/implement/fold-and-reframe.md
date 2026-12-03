@@ -3,7 +3,7 @@
 The framer opens this file before it answers a decision to fold into its
 committed frame, which the orchestrator spawns it for, and before it
 answers a `regression:` the orchestrator routes to it. No other party
-acts from it, so the rule below addresses the framer as you.
+acts from it, so the rules below address the framer as you.
 
 **You have two routes back: a decision's fold, and the review chain's
 regression.** A decision made after the frame is committed comes back to

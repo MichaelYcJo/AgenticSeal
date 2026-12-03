@@ -123,12 +123,12 @@ Out, with why:
   file: docs/layout/the-record-layout.md
   section: agentory/threads/<work-item-id>/
   from: what was not verified and who answers it, and what was within reach and deliberately not taken
-  to: what was not verified and who answers it, and what its `## Not done` section holds, which `skills/implement/SKILL.md` *4. The closing memo — only what the diff cannot show* defines
+  to: what was not verified and who answers it, and what its `## Not done` section holds, which `skills/implement/SKILL.md` *4. The closing memo holds only what the diff cannot show* defines
 - change
   file: docs/layout/the-record-layout.md
   section: agentory/threads/<work-item-id>/
   from: What went out unproved and what was within reach and not taken is `gaps.md`.
-  to: What went out unproved is `gaps.md`, and so is what its `## Not done` section holds, which `skills/implement/SKILL.md` *4. The closing memo — only what the diff cannot show* defines.
+  to: What went out unproved is `gaps.md`, and so is what its `## Not done` section holds, which `skills/implement/SKILL.md` *4. The closing memo holds only what the diff cannot show* defines.
 
 ## Removes
 

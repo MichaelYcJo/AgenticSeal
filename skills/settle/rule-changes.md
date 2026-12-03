@@ -11,7 +11,7 @@ and the index each `file:` is picked from.
 A work item whose subject is the code states the rules it changes in its
 design's `## Rule changes` section, one item per operation; which work item
 edits the policy root directly instead is `skills/implement/SKILL.md`
-*Document layout — two roots, three lifetimes*'s. The operation's line
+*Document layout*'s. The operation's line
 comes first, then one field per line, indented two spaces:
 
 ```

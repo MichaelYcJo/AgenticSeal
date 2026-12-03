@@ -128,8 +128,8 @@ return.
    `withheld` reason anywhere in this step: the phase record or the close
    block's `answer:` holds the difference. A
    statement of the tree in a section dated to the framer's commit reads as
-   `skills/implement/SKILL.md` *Document layout — two roots, three
-   lifetimes* states, and one the build moved is no disagreement. A fact
+   `skills/implement/SKILL.md` *Document layout* states, and one the build moved
+   is no disagreement. A fact
    repeated in words that agree, or code detail HEAD agrees with, gives no
    finding: judging how the frame is written re-judges the design, which
    *Never* bars.

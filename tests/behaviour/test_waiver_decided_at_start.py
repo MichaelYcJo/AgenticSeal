@@ -75,9 +75,8 @@ def in_force(rel, section):
     """The policy in force at SECTION of REL, flattened: the section as the
     policy root holds it, with each pending `## Rule changes` item for that
     section applied, a `change` replacing its `from` and an `add` appended
-    (`skills/implement/SKILL.md` *Document layout — two roots, three
-    lifetimes*). #1148 moved the routing rows' grounds from the orchestration
-    skill to the policy root through its rule changes, so these cases read
+    (`skills/implement/SKILL.md` *Document layout*). #1148 moved the routing
+    rows' grounds from the orchestration skill to the policy root through its rule changes, so these cases read
     the grounds where they stand before the settle and after it alike."""
     from conftest import load_lib_module, load_module
 
@@ -829,8 +828,7 @@ def test_the_framer_writes_rule_changes_from_the_index():
     assert "picked from the index, `<policy root>/README.md`" in framer
     # The citation of the policy-in-force model, which the framer resolves.
     assert (
-        "the policy in force as "
-        + ("`skills/implement/SKILL.md` *Document layout — two roots, three lifetimes*")
+        "the policy in force as " + ("`skills/implement/SKILL.md` *Document layout*")
         in framer
     )
 
@@ -1164,11 +1162,18 @@ def test_the_skill_names_where_a_late_finding_goes():
     """Once the batch is answered the session runs to the pull request, and
     what surfaces after it is written down rather than raised. The skill
     names the three places it goes; the rule's sentences are the proofer's
-    to read. The paragraph is in the orchestrator's half since #1312."""
-    skill = read(*ORCH)
-    # The two paths and the closing memo's `## Not done` section, which the
-    # session resolves to write a late finding down.
-    for destination in ("questions.md", "agentory/follow-up.md", "Not done"):
+    to read. The paragraph is in the orchestrator's half since #1312, and it
+    sends a leftover finding to the home the policy root gives it."""
+    skill = flattened(read(*ORCH))
+    # The file a person's decision goes to, the paragraph of the policy root
+    # that gives a leftover finding its home, and the closing memo's
+    # `## Not done` section, which the orchestrator resolves to write a late
+    # finding down.
+    for destination in (
+        "questions.md",
+        "`docs/running/the-run.md` *The run* on a leftover finding",
+        "Not done",
+    ):
         assert destination in skill, (
             f"the skill lost `{destination}` as somewhere a late finding goes"
         )

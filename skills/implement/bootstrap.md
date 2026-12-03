@@ -11,8 +11,10 @@ goes back to `skills/implement/orchestration.md` for the routing question.
 When a root or file this skill needs does not exist, the orchestrator creates
 it from `templates/` in this plugin and continues. In particular:
 
-- `agentory/README.md`, which says what the root holds and names the section of
-  `skills/implement/SKILL.md` that states the export rules. Its first line
+- `agentory/README.md`, which says what the root holds and, under *Export
+  rules*, cites `skills/implement/orchestration.md` *Orchestrator: drain the
+  rows before the broad run, and keep the records* for where the rows still
+  open in a work item's directory move. Its first line
   is the marker the gates read, so the file is copied from
   `templates/setup/agentory-README.md` as it stands.
 - **Not** policy documents. A repository that has none has none; judge from
@@ -21,8 +23,9 @@ it from `templates/` in this plugin and continues. In particular:
   repository this plugin touches.
 
 **When no `agentory/` whose `README.md` opens with the marker exists at either
-place, the orchestrator asks once, in the one call step 1 states, before
-creating anything, then does two more things before continuing.**
+place, the orchestrator asks in the one call step 1 states before it
+creates anything, and puts the one question of step 3 once the root
+stands.**
 Creating the root is what opts the repository in: from the next command on,
 the `agentic` commands and the pull request's check read it. Where the root
 lands, committed with the repository or under the git directory on this
@@ -158,7 +161,7 @@ carries the `Broad gate` question and the two language questions.
    `config.json` holding `Mode` and nothing else, and the root's
    `README.md` already names `templates/setup/config.md` as the
    documentation of every key. So the orchestrator adds the two keys to
-   that file's object, each as `"<key>": "<answer>"`, with nothing beside
+   the object of `config.json`, each as `"<key>": "<answer>"`, with nothing beside
    them.
 
    **Then the `Broad gate` key, where a command was chosen.** The file
@@ -168,17 +171,15 @@ carries the `Broad gate` question and the two language questions.
    two lists and the criterion are read in
    `$CLAUDE_PLUGIN_ROOT/templates/setup/config.md` *Broad gate* and never
    copied into the config, where a frozen copy would say something false
-   at the plugin's next release. No command does this and none is being
-   added: `skills/implement/scripts/agentic.py`'s writer is the `Mode` key's,
-   and `skills/config/SKILL.md` *What this does not do* refuses a generic
-   setter for a file people edit by hand.
+   at the plugin's next release. The orchestrator edits `config.json`
+   itself because no command writes the key: `skills/implement/scripts/agentic.py`'s
+   writer is the `Mode` key's, and `skills/config/SKILL.md` *What this does
+   not do* refuses a generic setter for a file people edit by hand.
 
    **A decline writes nothing at all.** No key, no sentinel, no note. A
    repository that declined and one that was never asked meet the same
    refusal at the same moment and are told the same correct thing, so a trace
-   would separate two states nothing treats differently. The `Mode` key is
-   the opposite: its absence makes a root somebody chose and a root nobody
-   chose the same bytes.
+   would separate two states nothing treats differently.
 2. The orchestrator says in three lines what it created, that its presence
    at that place with the marker as its README's first line is the opt-in,
    and what each part of the root is for. The

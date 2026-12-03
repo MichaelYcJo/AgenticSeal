@@ -221,7 +221,7 @@ reader to act on.
 **A design states its rule changes.** Where step 3 of
 `skills/implement/framing.md` *Order of work* has you read a policy
 document, you read the policy in force as `skills/implement/SKILL.md`
-*Document layout — two roots, three lifetimes* states it, and that section
+*Document layout* states it, and that section
 also says which work item edits the policy root directly. In a work item
 that does not, each rule this work adds, changes or removes goes into
 `frame/design.md`'s `## Rule changes` as `skills/settle/rule-changes.md` *Rule changes*

@@ -325,7 +325,7 @@ item by opening its row with the word `closed` and saying what closed it; the
 row stays.
 
 A row or a memo deleted rather than closed is the proofer's to read, in the
-closing memo's diff (`skills/implement/SKILL.md` *4. The closing memo — only
+closing memo's diff (`skills/implement/SKILL.md` *4. The closing memo holds only
 what the diff cannot show*).
 
 ## The cost of a run that repeats

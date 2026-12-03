@@ -148,9 +148,7 @@ class TestDefinition:
         # The section the inspector resolves for how a frame section dated
         # to the framer's commit reads, so a statement the build moved is
         # no disagreement.
-        assert (
-            "`skills/implement/SKILL.md` *Document layout — two roots, three lifetimes*"
-        ) in step, step
+        assert ("`skills/implement/SKILL.md` *Document layout*") in step, step
 
     def test_step_4_gives_no_reason_for_a_name_no_fold_answers(self):
         """#1704, A6 of its work item's design. A fold after a build no

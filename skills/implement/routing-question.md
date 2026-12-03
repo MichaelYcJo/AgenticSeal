@@ -33,9 +33,9 @@ means something under three of question 1's answers, where the boxes mean
 something under one, and a call of its own would add a wait under
 `agentic` and `complete`. No answer of question 1 writes the `Merge` row.
 Under `manual` the second call follows the first at once, before the first
-edit. `AskUserQuestion` allows at most four options per question, and
-three presets beside the four boxes would be seven, which is why the shape
-is two questions rather than one.
+edit. Three presets beside the four boxes would pass the cap on a
+question's options that *Question 2, the boxes* states in its paragraph on
+the ceiling, which is why the shape is two questions rather than one.
 
 **The routing question is the orchestrator's, whether or not a framer runs.**
 A subagent in this harness has no `AskUserQuestion` and no equivalent, so a
@@ -97,8 +97,9 @@ A `multiSelect` question, asked only under `manual`.
 **The order is the specification.** The first box is a property of the run;
 the three below name parties, in the order they run. A reader meeting four
 boxes of apparently the same kind reads the first as a fourth party to switch
-on, and the separation is the cheapest defence against it. A list that
-generates these carries the order.
+on, and the separation is the cheapest defence against it. The
+orchestrator puts the boxes in its `AskUserQuestion` call in the order of
+the table below.
 
 | Order | Box | Checked | Not checked |
 |---|---|---|---|
@@ -171,9 +172,10 @@ ask is the person's choice, made by leaving box 1 unchecked under `manual`
 
 **A question in this batch names its answers, and every answer continues.**
 "Should I release this?" and "should the proofer review it?" both have a `no`
-that leads nowhere — the session that answers it is holding finished work with
-no destination, which is a gate wearing the shape of a question. A yes/no is
-the tell. Ask which of two named paths instead, and say what each one does.
+that leads nowhere: under it, the orchestrator holds finished work with no
+destination. So the orchestrator puts no yes-or-no question whose `no`
+leaves finished work with no destination. It asks instead which of two
+named paths the work takes, and says what each one does.
 
 ## Orchestrator: the two language keys
 

@@ -15,13 +15,15 @@ orchestrator reads `skills/implement/bootstrap.md` first.
 both. The crafter opens that one at its first step and never this one,
 because asking a person and writing `routing.md` are acts
 `agents/crafter.md` leaves to the orchestrator. Every `agentory/…` path here
-resolves as `skills/implement/SKILL.md` *Document layout — two roots, three
-lifetimes* states (contract rule 11).
+resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 11).
 
 ## Orchestrator: the order inside a ticket
 
-1. The orchestrator branches from the release branch and writes `routing.md`
-   before the first edit (*Orchestrator: how the work is routed* below).
+1. The orchestrator branches from the branch the pull request lands on,
+   which the paragraph opening **Which branch the pull request lands on is
+   decided with the routing question** below decides, and writes
+   `routing.md` before the first edit (*Orchestrator: how the work is
+   routed* below).
    The orchestrator makes the branch with `git switch`, and a worktree only
    where another session works in the same clone at the same time.
    Before the first edit the orchestrator holds the core once, which the
@@ -37,9 +39,10 @@ lifetimes* states (contract rule 11).
    contract rule 5, a fact that text states of a commit, a run or the tree
    is one that a command the orchestrator ran printed or a file it opened
    showed, and a fact it holds from its memory of the run it opens again
-   before it writes it. Where the orchestrator builds or fixes itself, every
-   rule of that file binds it as the builder `skills/implement/SKILL.md`
-   *The builder is the party that builds a phase or makes a fix pass* names.
+   before it writes it. Where the orchestrator builds or fixes itself, each
+   rule of `skills/implement/SKILL.md` that names the builder and each rule
+   of the contract binds it, as `skills/implement/SKILL.md` *The builder is
+   the party that builds a phase or makes a fix pass* states.
 2. The framer writes `frame/design.md`, `plan.md` and `questions.md`. The orchestrator
    reads the frame against the issue, settles what it finds with the framer
    and spawns the crafter, or builds itself where `routing.md` answers
@@ -71,7 +74,7 @@ lifetimes* states (contract rule 11).
    pull request opens once the work item is cleared* owns when). The record
    of each run the orchestrator takes is the promise's row of `gaps.md`
    `## Not verified`, which the builder writes and the orchestrator closes
-   in the form `skills/implement/SKILL.md` *4. The closing memo — only what
+   in the form `skills/implement/SKILL.md` *4. The closing memo holds only what
    the diff cannot show* gives, naming the command it ran and the commit it
    ran at; until the row is closed, a claim of the promise stays
    `unverified`. A run that needs a platform the orchestrator's machine
@@ -85,8 +88,12 @@ lifetimes* states (contract rule 11).
    to the open pull request, a merge from the base among them, because the
    repair's round and audit clone again. No agent removes a scratch
    directory (contract rule 17).
-3. The pull request body carries `Closes #N`, from the work item's `pr.md`;
-   the release workflow closes the ticket when the release reaches `main`.
+3. The pull request body carries, from the work item's `pr.md`, `Closes #N`
+   where the work item finishes its issue, and `Part of #N` where it
+   advances its issue without finishing it, as each part but the one that
+   finishes an issue split into work items does (*Under agentic* below).
+   The release workflow closes the issue a `Closes #N` names when the
+   release reaches `main`.
 
 **A decision made after the frame is committed is folded, in place, into
 `frame/design.md` or `plan.md` before the next crafter spawns or is
@@ -187,7 +194,7 @@ that says what the work does or concludes is rewritten with a decision's
 fact, and is otherwise folded as the paragraph opening **The framer writes
 a decision's fold** states; a section that states the tree with no date
 gets the date and keeps its text (`skills/implement/SKILL.md` *Document
-layout — two roots, three lifetimes*). Before the orchestrator commits a
+layout*). Before the orchestrator commits a
 change of its own to a statement the work item's records hold, it searches
 the work item's directory for every other statement of the fact the
 commit changes, by each name and word the fact carries, with
@@ -237,9 +244,9 @@ the spawn lacks. What the spawn gives up is the framing's reading of the
 tree outside the frame. What of that reading a fold needs stands in
 `frame/design.md` *Grounding* or `frame/plan.md` *Alternatives considered*,
 and a fact a fold needs that stands in neither, the fold reads again from
-its coordinates or names as a gap of the frame. #1786 holds the readings
-this rule stands on. The reading of *The frame is read against the issue at
-the spawn* is no fold, and stays one message to the framer that framed.
+its coordinates or names as a gap of the frame. The reading of *The frame
+is read against the issue at the spawn* is no fold, and stays one message
+to the framer that framed.
 
 **The orchestrator writes its row before it sends a decision, and commits
 the fold before the spawn or the resume.** Until a decision is folded, the
@@ -276,11 +283,14 @@ after the exchange of *The frame is read against the issue at the spawn*
 does.** The orchestrator rewrites its row of *Judgments of the run* to
 record the rejection and what the decision's source takes instead, a
 finding's route or the next spawn's scope, and quotes the framer's
-*Alternatives considered* row in the work item's `pr.md`. The version move
-and a prevention home are folded as an owner's decision is, because another
-rule gives each to the orchestrator to decide: the move by *Orchestrator:
-how the work is routed*, and the home by the paragraph opening *A problem
-that recurs within a run gets a prevention home at once*. Where a crafter
+*Alternatives considered* row in the work item's `pr.md`. The framer folds
+the version move and a prevention home as each was made, as it folds a
+decision the owner made, because another rule gives each to the
+orchestrator to decide: the move by *Orchestrator: how the work is routed*,
+and the home by the paragraph opening *A problem that recurs within a run
+gets a prevention home at once*. Where the framer judges that one of them
+conflicts with the tree, its hand-back names the conflict
+(`skills/implement/fold-and-reframe.md`). Where a crafter
 builds the work item that carries the move and its `frame/plan.md`
 *Operational impact* does not name it, the framer folds the move into that
 section before the orchestrator spawns the last phase, because the crafter
@@ -342,8 +352,8 @@ each party judges its own target
 (`skills/core/SKILL.md` *Each agent judges its own target, independently of
 the others*) and a second round would be the orchestrator overriding the
 framer. The spawn is the approval (`skills/implement/SKILL.md` *3. The SDD
-file set*), and a question built on a frame's default stands in
-`frame/questions.md` alone.
+file set*), and a default the build goes on is recorded by its row of
+`frame/questions.md` and by no other line.
 
 **Each reading leaves one row of `frame/plan.md` *Judgments of the run*, a
 reading that proposed nothing among them.** The orchestrator writes the row
@@ -428,8 +438,8 @@ milestone asks nothing here.
 
 The cost of a question is not its difficulty, it is when it arrives. Asked
 before the work starts, it costs a reply. Asked at minute thirty, it stops
-everything until someone is at the keyboard — and the longer a session is
-meant to run unattended, the more of it a late question wastes. Asking one at
+everything until someone is at the keyboard. The longer a session is meant
+to run unattended, the more of it a late question wastes. Asking one at
 a time is the same failure spread out: three interruptions cost three waits.
 
 Two things sharpen the list:
@@ -453,10 +463,6 @@ Two things sharpen the list:
   different answers change what gets built does the work actually have to
   wait.
 
-Something a session cannot do for itself belongs on the same list — widening
-its own permissions, for one, which the harness blocks by design. Better
-found in the first minute than at the commit.
-
 **A rule that restricts what agents may do in a run comes only from the
 person's answer in this run's batch or from a policy document.** The
 orchestrator writes such a rule under `## Why this way` in the work item's
@@ -469,23 +475,25 @@ the person can lift, and under `Automation` `yes` nobody is there to lift it.
 
 **Once the batch is answered, the session runs to the pull request, through
 every work item the request names.** What surfaces after it is written down
-rather than raised: a decision only a person
-can make goes to `questions.md`, a finding you neither fixed nor answered to
-`agentory/follow-up.md` with an answerer named — a deferral to nobody is how
-"someone will look at it" becomes nobody did (`skills/verify/SKILL.md` *The
-answerer has to exist*) — and what was deliberately left goes to the closing
-memo's Not done section. Each is named in the PR body, because a leftover
-nobody can find was not handed over.
+rather than raised. A decision only a person
+can make goes to `questions.md`. A finding the run neither fixed nor
+answered goes to the home the paragraph of `docs/running/the-run.md` *The
+run* on a leftover finding gives it, with its answerer named, because a
+deferral to nobody is how "someone will look at it" becomes nobody did
+(`skills/verify/SKILL.md` *The answerer has to exist*). What was
+deliberately left goes to the closing memo's Not done section. Each is
+named in the PR body, because a leftover nobody can find was not handed
+over.
 
 ## Orchestrator: how the work is routed
 
 The orchestrator opens `skills/implement/routing-question.md` when it puts
 the batch of questions, the routing question among them, to a person, and
 where either of the two language keys is missing from `config.json` under
-the `agentory/` root, which it reads before the routing commit. That file holds
-the routing question's two calls, question 3 on the merge, what each
-answer writes, how a question of the batch is worded, and what the batch
-does about the two keys.
+the `agentory/` root, which it reads before the routing commit.
+`skills/implement/routing-question.md` holds the routing question's two
+calls, question 3 on the merge, what each answer writes, how a question of
+the batch is worded, and what the batch does about the two keys.
 
 ### What the answer writes
 
@@ -512,11 +520,12 @@ where the batch reaches no person. `agentic pr-merge` reads it, and the
 pull request's check decides nothing on it.
 
 **`Implementation` is answered by whether the work is finding out or writing
-down.** Finding out is a step to send to `tracer`, and the orchestrator that
-reads the facts back and writes the code still answers `the session`;
+down.** Finding out what an original does, in a repository that declares
+`agentory/parity.json`, is a step to send to `tracer`, and the orchestrator
+that reads the facts back and writes the code still answers `the session`;
 `crafter` answers where the diff is large enough to threaten what the
 orchestrator still has to hold (`docs/running/the-agent-set.md` *What a spawn
-costs*). The file ends with `## Why this way`: one or two sentences where
+costs*). `routing.md` ends with `## Why this way`: one or two sentences where
 the person chose the rows, and where the orchestrator chose them under
 `agentic`, the grounds *Under agentic* asks for, which the inspector reads
 against the diff (`agents/inspector.md` step 4).
@@ -525,20 +534,14 @@ against the diff (`agents/inspector.md` step 4).
 hook puts the rule for the run in front of the orchestrator at each
 `AskUserQuestion` call.** The rule is the paragraph of
 `docs/running/the-run.md` *The run* that opens **After the batch asked
-before the first edit**, and the orchestrator follows it. The hook,
-`hooks/ask-under-automation.py`, refuses an `AskUserQuestion` call while the
-`routing.md` of the work item whose branch is checked out in the worktree
-the call is made from does not read `no`, an absent or unreadable row among
-them, and that work item's `inspection.md` is not cleared at HEAD, which
-would say its run has ended. Its refusal prints that paragraph, that work
-item and the questions that do not state why they go to a person. A run in
-another worktree of the repository is another session's, and refuses
-nothing here.
-It lets a call through where each question of the call holds, in its text,
-the marker `hooks/ask-under-automation.py#MARKER` gives, followed on the
-same line by the reason, such as that the person asked for the question
-during the run. The hook does not judge whether a question goes to a
-person: the orchestrator writes why, and the person reads it in the
+before the first edit**, and the orchestrator follows it. That paragraph
+also states when the hook, `hooks/ask-under-automation.py`, refuses a call
+and what lets a call through. In each question it puts to a person while
+the row does not read `no`, the orchestrator writes the marker
+`hooks/ask-under-automation.py#MARKER` gives, and on the marker's line the
+reason the question goes to a person, such as that the person asked for it
+during the run. The hook does not judge whether a question goes to
+a person: the orchestrator writes why, and the person reads it in the
 question. The pull request's check decides nothing on the row.
 
 **The declaration has one more row, and nobody is asked about it.**
@@ -548,20 +551,21 @@ question. The pull request's check decides nothing on the row.
 | Planning | `framer` or `the session`, OPTIONAL; absent reads as unanswered |
 
 It is a record, not a box. The question grows only where a decision is a
-person's, and this one is not: *Orchestrator: when a work item is
-required* and *Under agentic* say where the framer runs. The orchestrator
-fills the row from what happened:
-`framer` where the subagent drew the frame, `the session` where the
-orchestrator drew it, and no row where no frame was called for or chosen.
+person's, and this one is not. The row names who draws the frame, and the
+orchestrator writes it with the other rows, before the first edit: under
+`agentic` as the **Planning** bullet of *Under agentic* gives it, and under
+`complete` and `manual` as `framer` where the first rung of *Orchestrator:
+when a work item is required* calls for a frame. No row is written where no
+frame is called for or chosen.
 
 **The orchestrator writes the answer down before the first edit**, in
 `agentory/threads/<work-item-id>/routing.md`, from
 `templates/records/sdd-routing.md`, and commits it, because the check happens
 at the pull request and CI sees only what is in the tree. Below the SDD ladder
-this may be the only file a work item gets. No check refuses an earlier edit;
-the pull request's check judges the declared work item, and a session that
-declares nothing is the limit
-`docs/checks/the-routing-check.md` states.
+this may be the only file a work item gets. No check refuses an earlier edit,
+and the pull request's check judges the declared work item: a session that
+declares nothing is not caught, as `docs/checks/the-routing-check.md` *A
+session that declares nothing is not caught* states.
 
 **The orchestrator writes the file with the `Write` tool, then commits it.**
 The commit goes as every commit does: each work item's `routing.md` in a
@@ -711,7 +715,7 @@ the answer writes* above:
   stop to ask says so at the outset, by leaving box 1 of
   `skills/implement/routing-question.md` *Question 2, the boxes* unchecked
   under `manual`; the orchestrator choosing such a run for them would be the
-  AI deciding to ask the person first (#1675). A question the run meets
+  AI deciding to ask the person first. A question the run meets
   goes on its default. An act that leaves the machine is left for the
   person, except the acts `docs/running/the-run.md` *The run* names as the
   run's own: pushing the work item's branch, opening its pull request, and
@@ -725,7 +729,7 @@ the answer writes* above:
   orchestrator's choice. A delegation is a permission the session does not
   have, and the orchestrator granting it to itself would be the run
   choosing for the person what only the person may grant, as choosing
-  `Automation` `no` for them would be (#1675). Where question 3 was not
+  `Automation` `no` for them would be. Where question 3 was not
   put, no row is written.
 - **Destination**: `open the pull request`, as under `complete`, unless the
   issue or the person's words in the batch ask for the branch back.
@@ -789,17 +793,18 @@ of the others*).
 
 ## Orchestrator: when a work item is required
 
-**When a work item is required** — the same threshold the Design Gate uses,
-because they are the same judgment. Drawing no line is how the set quietly
-stops being written. Under `complete` and `manual` the rung decides what a
-work item writes. Under `agentic` it decides the same for each change the
-paragraph of *Under agentic* above that opens with `direct` does not send
-`direct`, and the Planning bullet there says who frames it.
+**When a work item is required**, and which files of the SDD set it writes,
+is decided by the rung of the table below that the work stands on. Drawing
+no line is how the set quietly stops being written. Under `complete` and
+`manual` the rung decides this for every change. Under `agentic` it
+decides it for each change the paragraph of *Under agentic* above that
+opens with `direct` does not send `direct`, and the Planning bullet there
+says who frames it.
 
 | Work | What to write |
 |---|---|
-| It **alters observable behaviour** — a gate's verdict, a hook's output, a skill's or agent's instructions, a public API, text a person reads and acts on. Or it changes a value someone waits on or is limited by — a timeout, a retry count, a rate, a size cap — and NAMING that value is what puts it on this rung | `frame/design.md` and `plan.md` **before** implementing — approval of `plan.md` IS the gate — then the closing memo |
-| It alters none of that and is more than one line — a refactor, a performance pass, a formatting sweep, a test that pins what already holds. These four are DEFAULTS, not a closed list: a performance pass that moves a timeout a person waits on belongs on the rung above, and the value's name is what moves it | the closing memo. A one-line scope confirmation replaces the plan |
+| It **alters observable behaviour**: a gate's verdict, a hook's output, a skill's or agent's instructions, a public API, text a person reads and acts on. Or it changes a value someone waits on or is limited by, such as a timeout, a retry count, a rate or a size cap, and NAMING that value is what puts it on this rung | `frame/design.md` and `plan.md` **before** implementing, with `plan.md` approved as `skills/implement/SKILL.md` *3. The SDD file set* states, then the closing memo |
+| It alters none of that and is more than one line: a refactor, a performance pass, a formatting sweep, a test that pins what already holds. These four are DEFAULTS, not a closed list: a performance pass that moves a timeout a person waits on belongs on the rung above, and the value's name is what moves it | the closing memo. A one-line scope confirmation replaces the plan |
 | A typo, a config value, a one-line fix | nothing |
 
 **Behaviour, not file count, and the difference runs both ways.**
@@ -807,14 +812,14 @@ paragraph of *Under agentic* above that opens with `direct` does not send
 - **One file, and it qualifies.** A change to an agent's persona is two files
   of wording, and wording is what a session reads and acts on, so it needs a
   plan at file one.
-- **Many files, and it does not.** Copying test repositories instead of
-  running `git init` for each touched many files and altered nothing
-  anyone can observe — no verdict, no output, no instruction. The suite runs
-  faster and says the same things.
+- **Many files, and it does not.** A change to how the tests build their
+  fixtures can touch many files and alter nothing anyone can observe: no
+  verdict, no output and no instruction changes. The suite runs faster and
+  says the same things.
 
-A count also has to say **when** it is taken, and the gate it guards — plan
-approval — exists only before the first edit (issue #35); a test with no
-number has no such moment, so the question stops needing an answer.
+The ladder counts neither files nor lines, because a count of either is
+known only once the edit is made, and the approval of `plan.md` that a
+count would guard comes before the first edit.
 
 The way out of a default is to NAME the value a person waits on or is
 limited by, which a reader can open and check. *I judged it observable* is
@@ -860,7 +865,7 @@ A row is out when it stands at its destination below:
 |---|---|
 | Doable within this pull request | done now, by the party that builds the work item, and reviewed by a verifying round before the broad run where rounds run, unless the inspector reads its fix, by the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party*. Once a row of `frame/plan.md` *Judgments of the run* judges the run excessive, only a `must`, or an item whose fix the inspector reads by that row of the core, is done now, and every other item takes a home that costs no round, as `skills/code-review/orchestration.md` *Orchestrator: the run ends with a verifying round* states |
 | Waiting on prerequisite work | `agentory/follow-up.md` |
-| Needs a decision | the policy document's open-questions section: written there directly where the work item's subject is the policy root, and otherwise an `add` in `frame/design.md`'s `## Rule changes` (`skills/implement/SKILL.md` *Document layout — two roots, three lifetimes*) |
+| Needs a decision | the policy document's open-questions section: written there directly where the work item's subject is the policy root, and otherwise an `add` in `frame/design.md`'s `## Rule changes` (`skills/implement/SKILL.md` *Document layout*) |
 
 Each finding that moves out reads `deferred <home>` in its round record. The
 records themselves stay through the merge, and leave with their work item's
@@ -877,7 +882,7 @@ repository.
 | What the orchestrator has | Where the orchestrator writes it |
 |---|---|
 | a decision about the work item in progress or a file it changes, with its grounds | the work item's records, as `skills/core/SKILL.md` *A judgment stands on a source document, and is written down with both* states |
-| a lesson about how an act is done | the file the act is read from, through the work item in progress where that work item changes the file: a skill or an agent definition edited in place, or a policy document, edited in place where the work item's subject is the policy root and through its `## Rule changes` otherwise (`skills/implement/SKILL.md` *Document layout — two roots, three lifetimes*) |
+| a lesson about how an act is done | the file the act is read from, through the work item in progress where that work item changes the file: a skill or an agent definition edited in place, or a policy document, edited in place where the work item's subject is the policy root and through its `## Rule changes` otherwise (`skills/implement/SKILL.md` *Document layout*) |
 | a lesson or a decision whose home no work item in progress changes | an issue that names the home, in the tracker of the repository that holds the home. Where the home is a file the plugin ships and the run is in another repository, the orchestrator names the lesson and the file in its report to the person, who can take it to the tracker the plugin's `.claude-plugin/plugin.json` names under `repository`; it edits no installed copy, which stays on one machine and is replaced at the next update |
 | a reading of what a run cost | the place `skills/verify/orchestration.md` *Measure the run, and feed the flow log* names for that reading |
 
