@@ -24,14 +24,13 @@ pull requests its range merged and `place` for the block the note ends with:
     publish job's exit is what it would be without the readings: a note
     that is published and misses a block is fixable in one edit, and a failed
     job at the tag is a release that stops after `main` moved.
-  - **A reading is written as text.** Each `<` outside a code span and a
-    fenced block becomes `&lt;`, as `publish_release_note.py#kind_and_text`
-    writes a title, so a tag a reading quotes opens or closes no fold of
-    the note. The first line, the mark, is an HTML comment that draws
-    nothing, and stays as it is. A fenced block and a code span are read as
-    GitHub's renderer reads them (`OPENER`, `closes`, `SPAN_OR_LT`), and a
-    fence the reading leaves open is closed at its end, since the renderer
-    runs an open fence to the end of the note.
+  - **A reading is written as text, inside a quote.** Each `<` that no
+    backslash escapes becomes `&lt;`, inside code as well, so a tag a
+    reading quotes opens or closes no fold of the note, and each line after
+    the first is quoted, so GitHub closes a fence the reading leaves open
+    where the quote ends. Nothing reads the reading's Markdown. The first
+    line, the mark, is an HTML comment that draws nothing, and stays as it
+    is.
   - **A note past GitHub's limit on a release body carries each reading as
     its link alone.** The limit is 125,000 characters, and the readings stop
     `MARK_ROOM` short of it, because the mark job replaces the note's header
@@ -79,7 +78,7 @@ BODY_LIMIT = 125_000
 # marked_header`, which holds one badge `<img>` per result row and the mark's
 # image. The readings stop this far short of `BODY_LIMIT`, so that edit of a
 # note at the edge still fits. The longest header the mark writes, with the
-# image on, a 40-character commit, three branches, counts of three thousand
+# image on, a 40-character commit, two branches, counts of three thousand
 # and a repository name of 140 characters, is about 2,000 characters longer
 # than the header it replaces (`tests/github/test_release_readings.py`
 # measures it). The value is twice that, which leaves room for more branches.
@@ -93,31 +92,8 @@ NO_PULLS = (
     "was gathered."
 )
 
-# A fenced block's opener as GitHub reads one: indented three spaces at most,
-# of three or more backticks whose info string holds none, or of three or
-# more tildes.
-OPENER = re.compile(r"^ {0,3}(`{3,}(?=[^`]*$)|~{3,})")
-
-# A backslash and the character it escapes, a code span as GitHub reads one,
-# or a `<` outside either. A span opens at a run of backticks and ends at the
-# next run of the same length, within one paragraph, and no backslash escapes
-# inside it. An escaped backtick opens none.
-SPAN_OR_LT = re.compile(
-    r"\\.|(?<!`)(`+)(?!`)(?:[^\n]|\n(?![ \t\r>]*(?:\n|\Z)))*?(?<!`)\1(?!`)|<",
-    re.S,
-)
-
-
-def closes(line, fence):
-    """Whether LINE, its line ending removed, closes the block FENCE opened:
-    the same character, at least as long, indented three spaces at most and
-    followed by spaces alone."""
-    found = re.fullmatch(r" {0,3}(`+|~+)[ \t]*", line)
-    return (
-        found is not None
-        and found.group(1)[0] == fence[0]
-        and len(found.group(1)) >= len(fence)
-    )
+# A backslash and the character it escapes, or a `<`.
+LT = re.compile(r"\\.|<", re.S)
 
 
 class Reading(NamedTuple):
@@ -224,40 +200,24 @@ def gather(repo, pulls):
 
 
 def as_text(body):
-    """BODY written as text: each `<` outside a code span and a fenced block
-    is `&lt;`, the first line, the mark, left as it is.
+    """BODY written as text: each `<` that no backslash escapes is `&lt;`,
+    and each line after the first is quoted; the first line, the mark, is
+    left as it is.
 
-    A fenced block and a code span are read as GitHub reads them (`OPENER`,
-    `closes`, `SPAN_OR_LT`). A fence the reading leaves open is closed at the
-    reading's end, because GitHub runs an open fence to the end of the note,
-    over the fold's close and every reading after this one."""
+    Nothing here reads a fence or a code span, since a reading of Markdown
+    that differs from GitHub's lets a tag through or a fence run on. A `<`
+    written `&lt;` opens no tag anywhere, and shows as `&lt;` inside code.
+    The quote is a container: GitHub closes a fence or any other block the
+    reading leaves open where the quote ends, at the blank line `fold`
+    writes after the reading, so nothing the reading holds runs over the
+    fold's close or the readings after it."""
     first, newline, rest = body.partition("\n")
-    out, prose, fence = [], [], None
-
-    def flush():
-        if prose:
-            text = "\n".join(prose)
-            out.append(SPAN_OR_LT.sub(lambda m: "&lt;" if m[0] == "<" else m[0], text))
-            prose.clear()
-
-    for line in rest.split("\n"):
-        bare = line.rstrip("\r")
-        if fence is not None:
-            out.append(line)
-            if closes(bare, fence):
-                fence = None
-            continue
-        opened = OPENER.match(bare)
-        if opened:
-            flush()
-            fence = opened.group(1)
-            out.append(line)
-            continue
-        prose.append(line)
-    flush()
-    if fence is not None:
-        out.append(fence)
-    return first + newline + "\n".join(out)
+    text = LT.sub(lambda m: "&lt;" if m[0] == "<" else m[0], rest)
+    return (
+        first
+        + newline
+        + "\n".join("> " + line if line.strip() else ">" for line in text.split("\n"))
+    )
 
 
 def link(reading):

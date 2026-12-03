@@ -255,20 +255,20 @@ class Test_gather:
 
 
 class Test_as_text:
-    def test_refuses_a_tag_outside_a_code_span_and_a_fence(self):
-        """S15. `<details>` and `</details>` in prose become `&lt;...`, so
-        they open and close no fold; the same tags inside a code span and
-        inside a fenced block stay as they are, since a renderer draws them as
-        code. Seen red with the escape removed."""
-        body = (
-            f"{MARK}\nA <details> tag and `<details>` here.\n\n"
-            "```\n</details>\n```\n\nAnd </details> after.\n"
+    def test_refuses_every_tag_no_backslash_escapes_and_quotes_each_line(self):
+        """S15. A `<` becomes `&lt;` in prose, in a code span and in a fence,
+        a backslash's `<` stays, and each line after the mark is quoted."""
+        text = readings().as_text(
+            f"{MARK}\nA <details> and `</details>`, \\<b>\n\n```\n<a>\n```"
         )
-        text = readings().as_text(body)
-        assert text.splitlines()[0] == MARK
-        assert "A &lt;details> tag and `<details>` here." in text
-        assert "```\n</details>\n```" in text
-        assert "And &lt;/details> after." in text
+        assert text.splitlines() == [
+            MARK,
+            "> A &lt;details> and `&lt;/details>`, \\<b>",
+            ">",
+            "> ```",
+            "> &lt;a>",
+            "> ```",
+        ], text
 
     def test_an_unclosed_html_comment_hides_nothing_below_it(self):
         """A `<!--` with no end would hide the rest of the note from a
@@ -279,18 +279,52 @@ class Test_as_text:
     def test_accepts_the_first_line_as_it_is(self):
         assert readings().as_text(f"{MARK}\r\nbody\r\n").startswith(f"{MARK}\r\n")
 
-    def test_a_fence_that_never_closes_is_closed_at_the_readings_end(self):
-        """GitHub runs an open fence to the end of the note, so the later
-        readings, the fold's close and the line for the unread pull requests
-        would all draw as code. The reading closes it, and what it holds
-        stays as code, as GitHub draws it."""
+    def test_a_blank_line_of_a_crlf_body_is_a_quote_line_alone(self):
+        text = readings().as_text(f"{MARK}\r\na\r\n\r\nb")
+        assert text.split("\n")[1:] == ["> a\r", ">", "> b"], text
+
+    @pytest.mark.parametrize(
+        "prose",
+        [
+            pytest.param("```\n<details>\n", id="a fence that never closes"),
+            pytest.param("    ```\n<details>\n```\n", id="indented four spaces"),
+            pytest.param(
+                "```a`b\n<details>\n```\n", id="a backtick in the info string"
+            ),
+            pytest.param("~~~~\n</details>\n~~~\n", id="a shorter tilde closer"),
+            pytest.param("```\r\n<a>\r\n```\r\nout <b>\r\n", id="CRLF"),
+            pytest.param("an escaped \\`<details>\\` tick", id="escaped backticks"),
+            pytest.param("`a\nb` <details> `c`", id="a pair that spans lines"),
+            pytest.param(
+                "`a\n<details>\nb`", id="an HTML block under an open backtick"
+            ),
+            pytest.param(
+                "`a\n</details>\nb`", id="a closing tag under an open backtick"
+            ),
+            pytest.param("`a\n# <details> b`", id="a heading under an open backtick"),
+            pytest.param("`a\n- <details> b`", id="a list item under an open backtick"),
+            pytest.param(
+                "`a | b\n--- | ---\n<details> | c`", id="a table under an open backtick"
+            ),
+            pytest.param("- ```\n  x\n  ```", id="a fence in a list item"),
+            pytest.param(
+                "- x\n  ```\n  y\n<details>", id="an item's fence ended by a tag"
+            ),
+            pytest.param("`` a ` <details> ``` b", id="runs of other lengths"),
+            pytest.param("`a\n>\n<details>\nb`", id="a quote's blank line between"),
+            pytest.param(
+                "1. ```\n   <details>\n<details>", id="an ordered item's fence"
+            ),
+        ],
+    )
+    def test_nothing_a_reading_holds_reaches_past_it(self, prose):
+        """S15 and H3, rendered: one fold, the next reading's link, and the
+        line for unread pull requests outside any code."""
         mod = readings()
-        text = mod.as_text(f"{MARK}\n```\n<details>\n")
-        assert text.endswith("```\n<details>\n\n```"), text
         found = mod.Gathered(
             [
                 mod.Reading(
-                    3, "https://x/3", "2026-12-03T10:03:00Z", f"{MARK}\n```\n<details>"
+                    3, "https://x/3", "2026-12-03T10:03:00Z", f"{MARK}\nsays\n\n{prose}"
                 ),
                 mod.Reading(4, "https://x/4", "2026-12-03T10:04:00Z", READING),
             ],
@@ -299,78 +333,8 @@ class Test_as_text:
         )
         html = render(mod.block(found))
         assert html.count("<details>") == 1 and html.count("</details>") == 1, html
+        assert '<a href="https://x/4">#4</a>' in html, html
         assert "<p>" + mod.UNREAD.format(named="#5") in html, html[-300:]
-
-    @pytest.mark.parametrize(
-        "opener",
-        [
-            pytest.param("    ```", id="indented four spaces"),
-            pytest.param("```a`b", id="a backtick in the info string"),
-        ],
-    )
-    def test_a_line_the_renderer_does_not_read_as_an_opener_opens_no_fence(
-        self, opener
-    ):
-        """GitHub draws the first as an indented code line and the second as
-        a paragraph, so a `<details>` below either is raw HTML unless it is
-        escaped."""
-        mod = readings()
-        text = mod.as_text(f"{MARK}\n{opener}\n<details>\n```\n")
-        assert "&lt;details>" in text
-        html = render(mod.block(found_of(mod, 3)).replace(READING, text))
-        assert html.count("<details>") == 1, html
-
-    def test_a_tilde_fence_holds_its_tags_and_a_shorter_closer_does_not_close_it(
-        self,
-    ):
-        """A closer is the same character, at least as long, followed by
-        spaces alone."""
-        mod = readings()
-        body = f"{MARK}\n~~~~\n<details>\n~~~\n</details>\n~~~~  \nout <b>\n"
-        text = mod.as_text(body)
-        assert "~~~~\n<details>\n~~~\n</details>\n~~~~  \n" in text
-        assert text.endswith("out &lt;b>\n")
-
-    @pytest.mark.parametrize(
-        "line",
-        [
-            pytest.param("~~~", id="the other character"),
-            pytest.param("    ```", id="four spaces of indent"),
-        ],
-    )
-    def test_a_line_that_closes_nothing_leaves_the_fence_open(self, line):
-        """A closer is the opener's character, indented three spaces at most;
-        the text after a line that is no closer is still inside the fence."""
-        text = readings().as_text(f"{MARK}\n```\n{line}\n<a>\n```\nout <b>")
-        assert f"{line}\n<a>\n```\nout &lt;b>" in text, text
-
-    def test_a_crlf_body_closes_its_fence(self):
-        text = readings().as_text(f"{MARK}\r\n```\r\n<a>\r\n```\r\nout <b>\r\n")
-        assert "<a>" in text and "out &lt;b>" in text
-
-    @pytest.mark.parametrize(
-        "prose",
-        [
-            pytest.param("an escaped \\`<details>\\` tick", id="escaped backticks"),
-            pytest.param("`` a ` <details> ``` b", id="runs of other lengths"),
-            pytest.param("`a\nb` <details> `c`", id="a pair that spans lines"),
-            pytest.param("```<details>``", id="a run read from its second backtick"),
-            pytest.param("`a\n>\n<details>\nb`", id="a quote's blank line between"),
-            pytest.param("`a\r\n\r\n<details>\r\nb`", id="a CRLF blank line between"),
-        ],
-    )
-    def test_a_backtick_the_renderer_reads_as_no_span_hides_no_tag(self, prose):
-        """A span opens at a run of backticks and ends at the next run of the
-        same length in the paragraph; a backslash escapes a backtick outside
-        a span. A `<details>` that GitHub does not read as inside one is
-        escaped."""
-        mod = readings()
-        text = mod.as_text(f"{MARK}\n{prose}")
-        assert render(text).count("<details>") == 0, text
-
-    def test_a_tag_inside_a_span_across_lines_stays_as_it_is(self):
-        text = readings().as_text(f"{MARK}\n`a\n<details>\nb`")
-        assert "\n<details>\n" in text
 
 
 def found_of(mod, *numbers, unread=(), no_pulls=False):
@@ -395,14 +359,15 @@ class Test_block:
     def test_accepts_readings_as_a_fold_counted_in_its_summary(self):
         """H3. The fold's summary names the count, and each reading is a link
         to its comment followed by its body. Seen red with the count not
-        computed."""
+        computed. The body is quoted under its link."""
         mod = readings()
         text = mod.block(found_of(mod, 3, 4))
+        quoted = f"{MARK}\n> {SENTENCE}\n>\n> ```\n> segment  tokens\n> ```"
         assert text == (
             "<details>\n"
             "<summary>📏 Readings — what each work item's run cost (2)</summary>\n\n"
-            f"[#3](https://x/3)\n\n{READING.strip()}\n\n"
-            f"[#4](https://x/4)\n\n{READING.strip()}\n\n"
+            f"[#3](https://x/3)\n\n{quoted}\n\n"
+            f"[#4](https://x/4)\n\n{quoted}\n\n"
             "</details>"
         ), text
 

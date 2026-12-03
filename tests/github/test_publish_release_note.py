@@ -598,8 +598,9 @@ class Test_main:
         full = f"<details>\n<summary>{mod.FULL_SUMMARY}</summary>"
         fold = "<summary>📏 Readings — what each work item's run cost (1)</summary>"
         assert body.index(full) < body.index(fold), body
+        quoted = f"{mark}\n> The run read cheap.\n>\n> ```\n> the numbers\n> ```"
         assert body.endswith(
-            f"{fold}\n\n[#11]({owner['html_url']})\n\n{owner['body'].strip()}\n\n</details>"
+            f"{fold}\n\n[#11]({owner['html_url']})\n\n{quoted}\n\n</details>"
         ), body[-400:]
         assert "forged" not in body
         assert "#11" in capsys.readouterr().out
