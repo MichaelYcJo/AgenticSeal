@@ -117,9 +117,9 @@ def test_every_shipped_command_is_classified():
 # what it describes, cited where it was read, and never written. Each names
 # the row by pointing at `templates/setup/config.md` *Reference specs* rather
 # than restating its grammar, so the grammar has one home. The framer and the
-# crafter are told by `skills/implement/SKILL.md` *Document layout — two
-# roots, three lifetimes*, which the crafter's step 1 and the framer's *A
-# design states its rule changes* open (#1313). How each paragraph says it
+# crafter are told by `skills/implement/SKILL.md` *Document layout*,
+# which the crafter's step 1 and the framer's *A design states its rule
+# changes* open (#1313). How each paragraph says it
 # is the proofer's to read; the case below reads the citation and the facts
 # a reader acts on in the paragraph that holds it.
 

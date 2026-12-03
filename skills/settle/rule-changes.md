@@ -11,7 +11,7 @@ and the index each `file:` is picked from.
 A work item whose subject is the code states the rules it changes in its
 design's `## Rule changes` section, one item per operation; which work item
 edits the policy root directly instead is `skills/implement/SKILL.md`
-*Document layout — two roots, three lifetimes*'s. The operation's line
+*Document layout*'s. The operation's line
 comes first, then one field per line, indented two spaces:
 
 ```
@@ -67,7 +67,8 @@ comes first, then one field per line, indented two spaces:
 `skills/settle/scripts/rule_changes.py` is the one reader.
 `chain-check` asks the same reader at the pull request, for each work item
 whose `routing.md` it judges and, on a pull request that declares at least
-one work item, for every work item `frame/design.md` its own commits add or change
+one work item, for the `frame/design.md` of every work item that the pull
+request's own commits add or change
 (`docs/checks/the-pull-request-check.md` *What the check reads at the pull
 request*).
 
@@ -140,7 +141,7 @@ excused, with the work item that removes it, and is no refusal. A pending
 root is local no line is excused. Whether
 a target really enforces its rule, whether a rule with no check line has a
 case it should name, and whether two rules contradict each other, it cannot
-read: that is review's, and it is review's to find.
+read, and review reads them.
 
 ## The index
 

@@ -148,9 +148,7 @@ class TestDefinition:
         # The section the inspector resolves for how a frame section dated
         # to the framer's commit reads, so a statement the build moved is
         # no disagreement.
-        assert (
-            "`skills/implement/SKILL.md` *Document layout — two roots, three lifetimes*"
-        ) in step, step
+        assert ("`skills/implement/SKILL.md` *Document layout*") in step, step
 
     def test_step_4_gives_no_reason_for_a_name_no_fold_answers(self):
         """#1704, A6 of its work item's design. A fold after a build no
@@ -407,7 +405,9 @@ class TestDefinition:
             .split()
         )
         start = text.index("**Whether a round follows a fix pass is read off")
-        paragraph = text[start : text.index("**You end the rounds", start)]
+        paragraph = text[
+            start : text.index("**The orchestrator ends the rounds", start)
+        ]
         # The command the orchestrator runs, as the proofer runs it at its
         # hand-back.
         assert (
@@ -486,7 +486,9 @@ class TestDefinition:
             .split()
         )
         start = text.index("**Whether a round follows a fix pass is read off")
-        paragraph = text[start : text.index("**You end the rounds", start)]
+        paragraph = text[
+            start : text.index("**The orchestrator ends the rounds", start)
+        ]
         for fact in (
             f'"{chain.CONFIRMATION_OWED}"',
             "`skills/code-review/scripts/chain_check.py#CONFIRMATION_OWED`",

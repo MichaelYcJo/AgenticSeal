@@ -11,24 +11,31 @@ description: |
   built-in command and not this skill.
 ---
 
-# code-review — compliance first, then quality
+# code-review, compliance first, then quality
 
-Assume the code has defects, and look for them. A pass with no grounds is
-forbidden: where you are unsure, write a question, not a pass. A session
-orchestrating a review run opens `skills/code-review/orchestration.md`
-before round 1. The orchestrator of any work item opens
+The proofer opens this file at step 1 of `agents/proofer.md` *Order of
+work* and follows it, and each instruction of the file that names no actor
+binds the proofer. The orchestrator reads this file with
+`skills/code-review/orchestration.md`. A session orchestrating a review
+run opens `skills/code-review/orchestration.md` before round 1. The
+orchestrator of any work item opens
 `skills/code-review/gate-to-pull-request.md` at the moment
 `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*,
 step 2, gives for its runs on the real path.
 
+The proofer assumes the code has defects, and looks for them. A pass with
+no grounds is forbidden: where the proofer is unsure, it writes a
+question, not a pass.
+
 ## Two stages, in order
 
 1. **Compliance**: the build held to what the documents above the code
-   fix: the `docs/` policies first, then the frame's promises, its
-   handovers and its fixed decisions, and in a migration the original
-   (`skills/legacy-parity/SKILL.md` *Parity review*). Look for a promise the
-   build does not keep and for behaviour nobody asked for. Read the code,
-   not the implementer's report of it.
+   fix: the policy documents of the policy root first
+   (`skills/implement/SKILL.md` *Document layout*), then the frame's
+   promises, its handovers and its fixed decisions, and in a migration the
+   original (`skills/legacy-parity/SKILL.md` *Parity review*). Look for a
+   promise the build does not keep and for behaviour nobody asked for. Read
+   the code, not the implementer's report of it.
 2. **Quality**, only after stage 1: the defects the plan did not foresee,
    which are races, failure paths, security, older builds and stored data,
    and what a later agent would misread in a text it follows.
@@ -98,7 +105,7 @@ check: tests/text/test_review_axes.py
 
 **What the diff removes from a closing memo is read here and by no
 script.** A row of `## Not verified` is ended by marking it `closed`, not by
-taking it out (`skills/implement/SKILL.md` *4. The closing memo — only what
+taking it out (`skills/implement/SKILL.md` *4. The closing memo holds only what
 the diff cannot show*). So a round reads the diff of each `gaps.md` the
 range changes for a row or a memo that left without the word `closed`, and
 each one is a finding. A row closed or reworded in place shows in a line
@@ -136,10 +143,10 @@ Fix the axes before starting and cover all of them.
 | Inputs | names, types, required/optional, defaults, accepted ranges |
 | Authorization | who acts/queries as whom; self/admin/other branches |
 | Query scope | which set is targeted: period, ownership, status filters |
-| Exclusions & boundaries | excluded states, overlap conditions, **boundary values** (rarely written down — most frequent divergence point) |
+| Exclusions & boundaries | excluded states, overlap conditions, **boundary values**, which are rarely written down and are where the code most often diverges |
 | Deliberate non-exclusions | what the policy or the design intentionally does *not* filter; new code tends to "clean it up" |
 | Ordering, dedup, response shape | sort keys, tie-breaking, dedup basis, included/excluded fields, walked from the reference's fields to the code's |
-| Error paths | failure conditions, codes, messages; failure vs. empty result. Count **new failure paths the change introduces** separately — someone must classify each as fix or regression |
+| Error paths | failure conditions, codes, messages; failure vs. empty result. Count **new failure paths the change introduces** separately, since each has to be classified as a fix or a regression |
 | State transitions | against the state machine the policy or the design states, if one exists |
 | Concurrency & atomicity | what can change between the read that decides and the write that acts: state held across an external call or `await`, transaction boundary against lock scope, whether a retry executes twice |
 | Security | who can reach this path and as whom; the trust of every input that crosses an OS or process boundary; whether each failure fails open or closed; what a crafted name, path, or payload reaches |
@@ -171,37 +178,36 @@ the code back to the reference finds only what the code has.
 An axis nobody wrote down leaves no trace when it is skipped. So
 name this change's own axes before starting: money and rounding, time zones,
 resource lifetime, migration ordering, pagination while writes land, whatever
-the diff touches. Walk them like the rest. An axis you could not judge is a
-row of `## Not judged`, never a silent pass.
+the diff touches. Walk them like the rest. An axis the proofer could not
+judge is a row of `## Not judged`, never a silent pass.
 
 ## Probes and regression tests
 
 | | What | Handling |
 |---|---|---|
-| Probe | a temporary test that settles what reading cannot | you write it, named `test_tmp_*`, and run it once; contract rule 7 says where it is deleted and where it stays; what it settled goes into the record's `## Probes` |
-| Regression test | a test that should exist and does not, judged by `skills/verify/SKILL.md` *The narrow command still has to be able to fail*: a rename or a move owes no case written new and no mutation run, so neither is missing from one | you do not write it: it is a `should` finding whose `location:` names the file it belongs in |
+| Probe | a temporary test that settles what reading cannot | the proofer writes it, named `test_tmp_*`, and runs it once; contract rule 7 says where it is deleted and where it stays; what it settled goes into the record's `## Probes` |
+| Regression test | a test that should exist and does not, judged by `skills/verify/SKILL.md` *The narrow command still has to be able to fail*: a rename or a move owes no case written new and no mutation run, so neither is missing from one | the proofer does not write it: it is a `should` finding whose `location:` names the file it belongs in |
 
-Contract rule 7 is about leavings, not files: outside the scratch directory,
-a worktree, a branch or a virtual environment a probe made for itself goes
-too. Batch the probe cases into one file and run it once. Never probe what
+Batch the probe cases into one file and run it once. Never probe what
 reading answers: a schema constraint, an enum or a default settles whether
-a state can exist. Leave a `test_tmp_*` file another session made alone.
+a state can exist.
 
 A fixture chain is `&&`, never `|`: a pipe feeds one command's output to the
 next instead of ordering them, and the chain can sit waiting on stdin with
-nothing arriving. Give any call that could run long a timeout you chose
-rather than one you assumed.
+nothing arriving. Give any call that could run long a timeout the proofer
+chose rather than one it assumed.
 check: tests/behaviour/test_a_probe_that_commits_says_so.py
 
 ## Earlier rounds
 
 Read the work item's earlier `trail/rounds/round-*.md` before starting. What
 carries is **where to look, not what was concluded**: open the coordinates
-an earlier round names instead of searching again, and reach your own
-verdict on the code as it stands, since a fix made for round 2 can break an
-axis round 1 found clean. Where you weigh an earlier finding, re-run its
-`evidence: executed` line rather than re-deriving the claim; a probe it names
-is written again from its `## Probes` row. A record written before the
+an earlier round names instead of searching again, and reach this round's
+own verdict on the code as it stands, since a fix made for round 2 can
+break an axis round 1 found clean. Where the proofer weighs an earlier
+finding, it re-runs the finding's `evidence: executed` line rather than
+re-deriving the claim; a probe that line names is written again from its
+`## Probes` row. A record written before the
 `evidence:` field lacks the line, and that is no finding.
 
 Every finding the round before closed `fixed <commit>` or `rejected` is
@@ -238,13 +244,15 @@ them where its round holds several. The finding's grounds name the
 function or the method the two findings share. A finding none of whose
 places stands in a function or a method takes no `recurs:` line, and a
 first record holds none. Whether two findings share a unit is this round's
-judgment: the check reads the line's shape and that it names a finding of
-an earlier record, and nothing more. The line names no close: a finding
-the round before closed `fixed <commit>` or `rejected` is named by its
-`confirms:`, `reopens:` or `regression:` line whether or not a `recurs:`
-line also names it. The fix pass that closes the new finding `fixed` owes
-the unit's whole class, as `skills/implement/fix-pass.md` *A fix covers
-the class, not the coordinate* states.
+judgment: the chain check, `skills/code-review/scripts/chain_check.py`,
+reads the line's shape and that it names a finding of an earlier record,
+and nothing more, and "the check" below in this file means that script.
+The line names no close: a finding the round before closed
+`fixed <commit>` or `rejected` is named by its `confirms:`, `reopens:` or
+`regression:` line whether or not a `recurs:` line also names it. The fix
+pass that closes the new finding `fixed` owes the unit's whole class, as
+`skills/implement/fix-pass.md` *A fix covers the class, not the
+coordinate* states.
 
 **A close is confirmed only where the fix covered its class.** Before a
 verifying round writes a `confirms:` line on a finding closed `fixed`, it
@@ -272,13 +280,11 @@ A round writes `agentory/threads/<work-item-id>/trail/rounds/round-N.md` from
 alone, and `lib/fields.py` is the one statement of each block's lines
 and the shape of each value. A line outside a block is prose and no field.
 The check also reads the `## Findings` heading and each finding's
-`### <n>. <symptom>` heading, as the template shows them. The prose follows
-`Record language` in the `agentory/` root's `config.json`
-(`templates/setup/config.md` *Record language*), and what an absent key
-does is `templates/setup/config.md` *An absent language key is a refusal
-at the pull request body, and never at a commit*. The field names, headings
-and vocabulary words a checker reads stay English
-(`templates/setup/config.md` *What no key governs*).
+`### <n>. <symptom>` heading, as the template shows them. The language of
+the record's prose, which the `Record language` key names, what an absent
+key does and what stays English are contract rule 11's, and the field
+names, the headings and the vocabulary words a checker reads, which the
+round writes, are among what stays English.
 
 - A finding is a defect. `must` is a compliance violation or a defect to fix
   before merge; `should` is a defect the release would ship, a tool doing
@@ -359,14 +365,15 @@ check: tests/skills/test_chain_check.py tests/text/test_the_record_is_written_in
 tree does not have at the line that uses it:
 
 ```python
-if requester != order["paid_by"]:   # NAME NOT IN TREE — no order schema found
+if requester != order["paid_by"]:   # NAME NOT IN TREE: no order schema found
     raise PermissionError(...)
 ```
 
 Where too many names are missing, describe the change in sentences and say
-which document would have to exist. A fix touching an OS boundary — path
-resolution, file modes, symlinks, a subprocess's working directory, encoding
-— states the precondition it assumes beside the line, or says it has none.
+which document would have to exist. A fix touching an OS boundary, such as
+path resolution, file modes, symlinks, a subprocess's working directory or
+encoding, states the precondition it assumes beside the line, or says it
+has none.
 
 **A paste-ready fix reaches every statement of the fact it repairs, or names
 where it stops.** A fix pass that finds the snippet holds applies it as
@@ -403,8 +410,12 @@ fix pass as the repair, and the item returns as the next round's finding.
 **A finding is not closed too early.**
 
 - An enumeration over an unbounded domain, of keywords, spellings or
-  constructs, narrows a finding and does not close it; the verdict says so,
-  and the limit goes to the skill's Known limits or a `deferred <home>`.
+  constructs, narrows a finding and does not close it. Whoever writes the
+  finding's close block says in its `answer:` that the enumeration is a
+  sample, as contract rule 12 has a sample named, and what the enumeration
+  does not reach takes a home `docs/running/the-run.md` *The run* gives.
+  Where the finding stays open for that part, its verdict reads
+  `deferred <home>`.
 - A mutation score licenses *tested*, never *safe*: say so where the number
   is reported.
 - A claim a fix writes into a document closes when a test pins the document,

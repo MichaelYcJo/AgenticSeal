@@ -54,8 +54,7 @@ from conftest import ROOT, flattened, load_lib_module, read, section
 fields = load_lib_module("fields.py", "agentic_fields_for_the_flow_log")
 
 # Since #940 the section is the orchestrator's, in the verify skill's
-# orchestration file; the crafter's and the inspector's `SKILL.md` no longer
-# carries it.
+# orchestration file; `skills/verify/SKILL.md` no longer carries it.
 SKILL = os.path.join(ROOT, "skills", "verify", "orchestration.md")
 CRAFTERS_SKILL = os.path.join(ROOT, "skills", "verify", "SKILL.md")
 

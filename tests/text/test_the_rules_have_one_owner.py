@@ -796,12 +796,13 @@ def test_the_orchestrator_writes_the_body_file_the_inspector_reads():
 def test_the_owner_names_the_dispatch_command():
     """S4 of #943 and #1058. The owner section names the run that pays for
     the other platforms before the pull request opens, as the command the
-    orchestrator types; why that run sees what a `pull_request` run sees,
-    and the limit left, are the proofer's to read."""
+    orchestrator types. The section names the workflow by its role, since
+    the skill is read in every repository that runs the chain; the trigger
+    it reads first, and the limit left, are the proofer's to read."""
     text = flat(*ORCH)
-    # The command the orchestrator types to dispatch the `tests` workflow on
-    # its branch.
-    assert "run `gh workflow run tests --ref <branch>`" in text
+    # The command the orchestrator types to dispatch the repository's
+    # workflow that runs its tests on the other platforms, on its branch.
+    assert "runs `gh workflow run <that workflow> --ref <branch>`" in text
 
 
 def test_the_orchestrator_reads_mergeable_and_integrates_a_conflict_by_a_merge():
@@ -843,7 +844,11 @@ def test_the_orchestrator_reads_mergeable_and_integrates_a_conflict_by_a_merge()
     owner = text[
         text.index(
             "## Orchestrator: the pull request opens once the work item is cleared"
-        ) : (text.index("## Orchestrator: verify before posting"))
+        ) : (
+            text.index(
+                "## Orchestrator: verify the proofer's report before acting on it"
+            )
+        )
     ]
     steps = flat(*GATE_TO_PR).split(
         "## Orchestrator: from the preflight to the open pull request", 1
@@ -994,7 +999,7 @@ def test_the_orchestrator_takes_its_runs_on_the_real_path_after_the_rounds_and_b
         # The file and heading of the row that records each run.
         "`gaps.md` `## Not verified`",
         # The section whose form the orchestrator closes the row in.
-        "`skills/implement/SKILL.md` *4. The closing memo — only what the diff "
+        "`skills/implement/SKILL.md` *4. The closing memo holds only what the diff "
         "cannot show*",
         # The file that holds a run no party's machine can take as a
         # person's row.
@@ -1099,7 +1104,7 @@ def test_the_steps_from_the_preflight_on_wait_for_the_runs_on_the_real_path():
     )
     # The condition on the steps from the preflight on: the runs, named
     # before the changelog's state, and the section that places them.
-    start = text.index("You take them once")
+    start = text.index("The orchestrator takes them once")
     condition = text[start : text.index("has reached its destination", start)]
     assert "runs on the real path" in condition, (
         "the steps from the preflight on no longer wait for the runs on the real path"
@@ -1232,9 +1237,8 @@ def test_a_fold_is_a_fresh_framer_spawn():
     fold and resumes none, and the rule gives its grounds: what a resume
     carries into the fold's calls and writes to the cache again, the frame
     every fold reads whole, and where what a fresh fold gives up stands. It
-    cites #1786 for the readings and copies no token count, since every
-    orchestrator reads the file whole. Whether the sentences state those
-    grounds is the proofer's to read."""
+    copies no token count, since every orchestrator reads the file whole.
+    Whether the sentences state those grounds is the proofer's to read."""
     lead = "A fold is a fresh framer's, whether or not the session that framed still exists."
     rule = [
         flattened(p)
@@ -1261,8 +1265,6 @@ def test_a_fold_is_a_fresh_framer_spawn():
             "`frame/design.md` *Grounding*",
             "`frame/plan.md` *Alternatives considered*",
             "a gap of the frame",
-            # The issue that holds the readings.
-            "#1786",
             # The reading at the spawn is no fold.
             "*The frame is read against the issue at the spawn*",
         )

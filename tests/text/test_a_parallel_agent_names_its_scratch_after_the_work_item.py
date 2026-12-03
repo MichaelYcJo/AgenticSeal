@@ -215,7 +215,7 @@ def test_the_capture_example_is_not_a_name_every_session_shares():
         "machine would also pick"
     )
     start = text.index("**Capture once, filter locally.**")
-    example = text[start : text.index("The tell is a second invocation", start)]
+    example = text[start : text.index("The sign of a repeat is a second call", start)]
     # The path the example's capture file stands under, which a reader
     # copies.
     assert "<scratchpad>/<work-item-id>/" in example, (

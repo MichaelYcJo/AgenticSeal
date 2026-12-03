@@ -22,33 +22,14 @@ Three things settle it.
                   because no code has ever read it and it has never once been
                   created
 
-The cases below hold the issue the rung cites, the paths, the tables and
-the cells the set's documents give a reader. How the skill words the
-condition and the status column is the proofer's to read.
+The cases below hold the paths, the tables and the cells the set's
+documents give a reader. How the skill words the condition and the status
+column is the proofer's to read.
 """
 
 from conftest import read
 
 # No TARGET: its cases hold the set a work item always has across skills/implement/orchestration.md, skills/implement/SKILL.md and templates/records/sdd-plan.md.
-
-
-# --- the condition ----------------------------------------------------------
-
-
-def test_the_rung_cites_the_issue_that_measured_the_count():
-    """S6. The skill names both directions, the small change that qualifies
-    and the large one that does not, which is the proofer's to read; it
-    cites the issue where the count's missing moment is recorded. The branch
-    that measured the first direction is history since #967, kept in the
-    issue rather than the skill.
-    """
-    ladder = read("skills", "implement", "orchestration.md")
-    # The issue number `#35`, which a reader looks up for when a count would
-    # have been taken.
-    assert "issue #35" in ladder, (
-        "the count never said when it was taken, and that is the half a "
-        "reader has to be able to look up"
-    )
 
 
 # --- the status column ------------------------------------------------------

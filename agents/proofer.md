@@ -149,7 +149,7 @@ The coordinates and statements of the tree in a frame section dated to the
 commit the framer read state that commit, and the target does not
 contradict them; a sentence there that says what the work does or
 concludes is read against the target (`skills/implement/SKILL.md`
-*Document layout — two roots, three lifetimes*).
+*Document layout*).
 
 **A verifying round answers the closed findings.** Its target is the diff of
 the last fixes, `<sha>, fixes <a>..<b>`. Answer each finding the round

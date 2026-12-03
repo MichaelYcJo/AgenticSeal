@@ -7,8 +7,7 @@ disable-model-invocation: true
 # /agentic:config, what this repository decided and how to decide otherwise
 
 `agentory/config.json` holds what a repository says about itself, one JSON
-object with one key per item. Four keys have no default, the two language
-keys, `Mode` and `Broad gate`, and the table below says what each absent key
+object with one key per item. The table below says what each absent key
 means. A person runs this command to see every key and to change one; the
 session running it follows the procedure below. First setup asks its
 questions once and never again, and this command is how a person answers
@@ -80,13 +79,14 @@ pins. No key records that; the file is the record.
   root's `README.md` already names it. A JSON file carries no prose, so
   nothing from the template is copied beside a key.
 
-  **The two lists and the criterion are pointed at, never copied down.** They
-  are the plugin's, they change when the plugin changes, and a frozen copy
-  anywhere in somebody's repository is a copy that says something false
-  about the tool at the next release, which is what the criterion's one-home
-  rule is for. Point at `$CLAUDE_PLUGIN_ROOT/templates/setup/config.md`
-  *Broad gate* for both. The `Broad gate` value is one shell command line,
-  run from the repository root.
+  **`templates/setup/config.md` *Broad gate* is pointed at, never copied
+  down.** That section, and its *The criterion for choosing a value*, are
+  the plugin's and change when the plugin changes, so a copy of either in a
+  repository's own files says something false about the tool at the
+  plugin's next release. Point at
+  `$CLAUDE_PLUGIN_ROOT/templates/setup/config.md` *Broad gate*. The
+  `Broad gate` value is one shell command line, run from the repository
+  root.
 
   **How to choose that value is written down, and not here.**
   `templates/setup/config.md` *The criterion for choosing a value* owns the
@@ -154,9 +154,10 @@ pins. No key records that; the file is the record.
   out is sent to `agentic pr-checks install` or `agentic pr-checks remove`.
 
 **4. Say what happened beyond the key.** A language key changes a key. The
-`Mode` key moves a directory and stages a commit, and the line the switch
-prints about the pull-request checks says what it left under `.github/`.
-The person needs to see that list rather than *done*.
+switch the `Mode` key asks for moves the directory and stages the move, and
+the line the switch prints about the pull-request checks says what it left
+under `.github/`. The person is shown what moved, what was staged and that
+line, rather than *done*.
 
 ## Before switching to shared, say what cannot be undone
 
@@ -173,9 +174,9 @@ Say it before running the command, not after. Local mode exists for the
 repository whose tree must not carry this plugin's files, and shared is the
 direction that cannot be walked back.
 
-Going the other way costs something different and it is not a secret either:
-every other clone loses the records at the next pull. `agentic export` here and
-`agentic import` there is how a teammate gets a copy.
+A switch to local costs every other clone the records at its next pull.
+`agentic export` here and `agentic import` there is how a teammate gets a
+copy.
 
 ## What this does not do
 
@@ -186,4 +187,4 @@ every other clone loses the records at the next pull. `agentic export` here and
   evidence chain every gate here reads. That stays a deliberate act done by
   hand, and `agentic export` first is the order.
 - **It does not replace the file.** A person can still open `config.json` and
-  edit it. This is a door to the room, not a gate in front of it.
+  edit it.

@@ -1,0 +1,1 @@
+skills/settle/rule-changes.md:  opens like it and is not it, such as `nothing — <why>` or `- Nothing`, is no

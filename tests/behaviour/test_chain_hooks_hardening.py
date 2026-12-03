@@ -315,19 +315,24 @@ def test_the_review_skill_opens_the_core_once_where_it_orchestrates():
     """#1430 *Scope* item 3. A plain review request reaches `code-review`,
     so where it orchestrates a review it holds the core from the plugin's
     `SessionStart` hook, and opens the file itself where the hook printed
-    nothing into the session. Since #1579 the sentence stands in the
-    opening of the skill's orchestrator half, which the proofer never
-    opens, so the case reads that opening, up to its first section. The
-    opening names the hook's output and the file; its sentence is the
-    proofer's to read."""
+    nothing into the session. Step 1 of the order inside a ticket states
+    that, and the case below holds it there, so the skill's orchestrator
+    half, which the proofer never opens, cites that step for the core in
+    the paragraph that cites it for the contract. The case reads that
+    paragraph for the citation; its sentences are the proofer's to read."""
     from conftest import flat
 
     text = flat("skills", "code-review", "orchestration.md")
-    text = text.split("## Orchestrator:", 1)[0]
-    # The opening of the hook's output, which the session looks for in its
-    # context, and the path of the core it opens where none stands.
-    assert "`IADD core from`" in text
-    assert "`skills/core/SKILL.md`" in text
+    start = text.index("**That contract binds the orchestrator too**")
+    paragraph = text[start : text.index("## Orchestrator:", start)]
+    # The step the orchestrator opens for the contract, and the sentence
+    # that sends it to the same step for how it holds the core.
+    assert (
+        "step 1 of `skills/implement/orchestration.md` *Orchestrator: the order "
+        "inside a ticket*"
+    ) in paragraph, paragraph
+    core = "The same step states how the orchestrator holds the core."
+    assert core in paragraph, paragraph
 
 
 def test_the_orchestrator_holds_the_core_once_before_the_first_edit():
