@@ -175,9 +175,9 @@ nothing refreshes it by hand. Every `tests` run that runs the Windows leg
 measures it: each Windows shard runs with `--store-durations
 --clean-durations` and uploads the part it wrote, and the `durations` job
 unions the parts, writes each shard's measured seconds and their spread to
-its summary, and uploads the union as the `test-durations` artifact. On a run that is no pull request's, a push
-to `main` among them, the job also saves the union to the cache under a key
-starting `test-durations-`, and each Windows shard restores the newest
+its summary, and uploads the union as the `test-durations` artifact. On a
+run that is no pull request's, a push to `main` among them, the job also
+saves the union to the cache under a key starting `test-durations-`, and each Windows shard restores the newest
 such key before it divides. `.gitignore` names `.test_durations`, so
 a restored or downloaded copy is never committed. Where no cache matches,
 or the cache was evicted, every shard splits by count: the shards come out

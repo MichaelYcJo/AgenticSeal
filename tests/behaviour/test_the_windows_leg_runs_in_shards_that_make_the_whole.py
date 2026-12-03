@@ -22,9 +22,9 @@ once each, every other entry carries no split, and the pytest line hands
 the split to pytest.
 
 Every run that runs the Windows leg measures the file as well (#931). Each
-Windows entry carries `store`, the pytest line hands it to pytest after the split, and pytest-split
-then writes that shard's own session to `.test_durations`; a step uploads it
-as the shard's part, and the `durations` job unions the four parts through
+Windows entry carries `store`, the pytest line hands it to pytest after the
+split, and pytest-split then writes that shard's own session to
+`.test_durations`; a step uploads it as the shard's part, and the `durations` job unions the four parts through
 `.github/scripts/durations_union.py` into the `test-durations` artifact. A
 part nobody uploads, or one that is the union the shard restored, makes a
 union that is not the suite, so the cases below hold the entries, the line,
