@@ -563,7 +563,7 @@ class Test_refuse_home_python:
             return python if prefix is not None or code else None
 
         def run(command, **kwargs):
-            asked.append(("run", command[0]))
+            asked.append(("run", command[0], kwargs["env"]["PATH"]))
             return types.SimpleNamespace(returncode=code, stdout=f"{prefix}\n")
 
         monkeypatch.setattr(NI.shutil, "which", which)
@@ -582,7 +582,10 @@ class Test_refuse_home_python:
     ):
         python, asked = self.interpreter(monkeypatch, tmp_path, str(tmp_path / "out"))
         REFUSE("/the/side/path")
-        assert asked == [("which", "python3", "/the/side/path"), ("run", python)]
+        assert asked == [
+            ("which", "python3", "/the/side/path"),
+            ("run", python, "/the/side/path"),
+        ]
 
     def test_refuses_an_interpreter_whose_prefix_lies_under_the_home_directory(
         self, monkeypatch, tmp_path, capsys
