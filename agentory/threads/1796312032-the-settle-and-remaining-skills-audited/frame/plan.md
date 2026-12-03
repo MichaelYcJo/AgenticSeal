@@ -81,4 +81,5 @@ This work changes text files that the settling session, the agents, the orchestr
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-04 | What did the reading of the frame against the issue propose? 0 proposals. | The frame at `6a7c7344b`, read against the five questions of #1772's *Asked*, the milestone's order and the code-review part's frame at `13509cfc2`. F16's and F35's readings, which the framer named for this reading, each keep what the tree's other sentences state: `skills/writing-style/outside-the-review.md` has the sentence rules hold for a conversation with the user, and the builder is the party that pins a behaviour with a test. The code-review part adds a citation to `skills/writing-style/SKILL.md` *여럿이 가질 수 있는 것은 누구 것인지 밝힌다*, a heading H1 here does not rename. | `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*, the paragraph opening **The frame is read against the issue at the spawn** |
+| 2026-12-04 | Which model builds each phase? All three on the crafter's own model, Opus 5.5. | Each phase rewrites sentences row by row to a reading the row states, phase 2 in Korean rules no case pins (A7), so only the rounds read them, and a cheaper model would weigh those readings less surely. | `docs/running/the-agent-set.md` *What a spawn costs* |
