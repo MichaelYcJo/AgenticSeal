@@ -48,12 +48,10 @@ others, which are files and no lines of output, and an action a `uses:` step
 runs, whose stop would end with its own step. A command's spelling stays
 `lib/console.py`'s, the one owner of a workflow command and its escape.
 
-**Every `run:` step is held to this wrapper.** The census in
-`tests/behaviour/test_every_step_runs_its_command_between_a_stop_and_a_resume.py`
-reads each `run:` step of the workflows and of `templates/setup/hygiene.yml`,
-and refuses one whose script holds no `lib/stop_commands.py`, unless the line
-directly above the step reads `# exempt from stop_commands: <why>`, with the
-reason the step's output carries no value.
+**A step whose output carries a value runs its command through this
+wrapper.** A step that is no such step carries `# exempt from stop_commands:
+<why>` on the line directly above the step, with the reason its output
+carries no value.
 
 Standard library only.
 """
