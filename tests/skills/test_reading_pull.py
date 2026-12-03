@@ -103,7 +103,7 @@ class Test_choose:
 
 
 class Test_select:
-    def test_asks_one_listing_of_the_branchs_pull_requests_in_every_state(self):
+    def test_accepts_one_listing_of_the_branchs_pull_requests_in_every_state(self):
         """H2: the one call, with the branch after `--head` and `--state all`,
         and nothing that writes."""
         run = runner(listing((12, "OPEN")))
@@ -129,7 +129,7 @@ class Test_select:
         state, payload = PULL.select("b", runner("", code=None, err=line))
         assert (state, payload) == (PULL.UNREADABLE, line)
 
-    def test_a_failed_listing_is_unreadable_with_its_first_line(self):
+    def test_refuses_a_failed_listing_as_unreadable_with_its_first_line(self):
         state, payload = PULL.select(
             "b", runner("", code=1, err="HTTP 401\nsecond line")
         )
