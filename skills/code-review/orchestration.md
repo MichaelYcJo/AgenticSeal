@@ -357,9 +357,10 @@ The framer's route:
 **The pull request opens ready, once the work item is cleared, and CI runs
 then.** Where `Destination` reads `open the pull request`, the
 orchestrator may push the branch at any point while the work is built and
-reviewed: the check the plugin ships runs on a pull request alone, so a
-push before the pull request starts none of it, and what else a push
-starts is the repository's own. Under `stop before the pull request`
+reviewed: the `hygiene` workflow the plugin ships starts only on a
+`pull_request` event, so a push before the pull request starts none of
+it, and what else a push starts is the repository's own. Under `stop
+before the pull request`
 nothing is pushed, and the branch is handed back committed and unpushed.
 The steps from the preflight to the open pull request are
 `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
@@ -526,19 +527,21 @@ the broad run.** Line endings, the shell and the Python version are such
 risks. The run is a dispatch of the repository's workflow that runs its
 tests on the other platforms. The orchestrator reads in that workflow's
 file whether it declares `workflow_dispatch`, as `skills/verify/SKILL.md`
-*The answerer has to exist* reads a trigger. Where it does, the
+*The answerer has to exist* reads a trigger. Under `stop before the pull
+request` the orchestrator pushes nothing, dispatches nothing and names the
+platform risk in the hand-back, for whoever opens the pull request.
+Otherwise, where that workflow declares `workflow_dispatch`, the
 orchestrator pushes the branch once the build's last phase closes, runs
 `gh workflow run <that workflow> --ref <branch>`, and reads that run's
 result before it takes the broad run. A dispatched run cannot have a pull
-request's merge commit, and it does not start the `hygiene` workflow, the
-check the plugin ships, which starts only on a `pull_request` event. A leg
-that fails there is a defect like any a round finds, and it is repaired
-before the runs on the real path that `skills/implement/orchestration.md`
-*Orchestrator: the order inside a ticket*, step 2, places. Where no
-workflow of the repository declares `workflow_dispatch`, the orchestrator
-dispatches nothing and names the platform risk in its hand-back. Under
-`stop before the pull request` the orchestrator pushes nothing and names
-the platform risk in the hand-back, for whoever opens the pull request.
+request's merge commit, and it does not start the `hygiene` workflow,
+which starts only on a `pull_request` event. A leg that fails there is a
+defect like any a round finds, and it is repaired before the runs on the
+real path that `skills/implement/orchestration.md` *Orchestrator: the
+order inside a ticket*, step 2, places. Where the repository has no such
+workflow, or that workflow declares no `workflow_dispatch`, the
+orchestrator dispatches nothing and names the platform risk in its
+hand-back.
 
 **The pull request body's first part is the work item's `pr.md`, opened by
 its `pr.<lang>.md` where the two language keys differ, as the paragraph on
