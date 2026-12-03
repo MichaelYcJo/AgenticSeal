@@ -13,12 +13,12 @@
 # What the pin decides: the checks run from the release the gate record of
 # the pull request's work item names, so the release that composed the
 # records and the pull request's body is the one that checks them. The pin
-# is the release the second step runs `checks_release.py` from, and the
+# is the release the step after the clone runs `checks_release.py` from, and the
 # release the checks run from where no record names one: a pull request
 # with no work item, a record written before the gate named its release,
 # and a record the plugin's own repository writes from its tree. So nobody
 # moves the line at a release. A workflow written before the release that
-# added the second step has none, runs its pin on every pull request, and
+# added that step has none, runs its pin on every pull request, and
 # there refuses the `plugin:` line a newer gate writes; `agentic pr-checks
 # remove` and then `agentic pr-checks install` write it again, once.
 # A repository that sets the `File length` key writes its records with a

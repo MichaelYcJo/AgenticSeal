@@ -478,7 +478,7 @@ def command(run):
 def test_the_steps_the_template_shares_have_one_source():
     """#1055 S9 and S10. Each step the template names stands in this
     repository's `hygiene.yml` under the same name and runs the same command,
-    once the template's prefix for the plugin's clone is off: the repository
+    once the template's prefix for the root the checks run from is off: the repository
     runs the checker from its own tree, so a change to it is checked by
     itself. The repository's copy carries the one-line pointer and no other
     comment, and the template's comment on the chain step names the review
