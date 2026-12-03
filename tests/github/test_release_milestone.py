@@ -84,12 +84,12 @@ class Test_judge:
         assert f"release: {NUMBER}" in out[0], out
 
     def test_refuses_a_mismatch_by_naming_the_number_and_each_title(self):
-        """S2. Nothing it prints is a workflow command: the report changes
-        no exit code."""
+        """S2. The report is plain lines, and the step's wrapper keeps a
+        value in them from being read as a workflow command: the report
+        changes no exit code."""
         out = lines_for(["release: 0.9.1", "release: 0.12.0"])
         assert [opening(x) for x in out] == ["milestone mismatch:"], out
         assert NUMBER in out[0] and "0.9.1" in out[0] and "0.12.0" in out[0], out
-        assert not any(x.startswith("::") for x in out), out
 
     def test_names_an_absent_milestone_where_no_release_title_is_open(self):
         """S3. A goal, `backlog:` and `log:` milestone are not release

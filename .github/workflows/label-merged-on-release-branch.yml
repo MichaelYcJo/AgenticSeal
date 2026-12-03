@@ -48,4 +48,4 @@ jobs:
           AFTER: ${{ github.event.after }}
           REPO: ${{ github.repository }}
         shell: bash
-        run: python3 .github/scripts/label_merged_on_release_branch.py
+        run: python3 lib/stop_commands.py python3 .github/scripts/label_merged_on_release_branch.py

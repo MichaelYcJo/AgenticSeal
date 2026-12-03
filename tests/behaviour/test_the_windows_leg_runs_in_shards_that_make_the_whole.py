@@ -46,7 +46,7 @@ import sys
 
 import pytest
 from conftest import COLLECTED_NODE_IDS, ROOT
-from workflows import load, pytest_jobs
+from workflows import bare, load, pytest_jobs
 
 # No TARGET: its cases read every node id the suite collects, and hold the shards across .github/workflows/test.yml and .github/scripts/durations_union.py.
 
@@ -128,9 +128,9 @@ def test_the_pytest_line_hands_the_split_to_pytest():
     """The split, then the store (#931): pytest-split reads both, and the
     store is about the session the split leaves, so it follows it."""
     runs = [
-        step["run"]
+        bare(step["run"])
         for step in job("pytest")["steps"]
-        if step.get("run", "").startswith("pytest ")
+        if bare(step.get("run", "")).startswith("pytest ")
     ]
     assert len(runs) == 1, runs
     # The two matrix expressions the runner expands at the end of the pytest
@@ -195,7 +195,7 @@ def union_step(steps):
     (at,) = [
         i for i, step in enumerate(steps) if "durations_union.py" in step.get("run", "")
     ]
-    words = steps[at]["run"].split()
+    words = bare(steps[at]["run"]).split()
     assert words[:2] == ["python", ".github/scripts/durations_union.py"], words
     names, values = words[2::2], words[3::2]
     assert (
@@ -285,7 +285,9 @@ def test_a_run_that_is_no_pull_request_saves_the_union_and_each_split_shard_rest
     shards = job("pytest")["steps"]
     restore = cache_step(shards, "restore")
     (pytest_at,) = [
-        i for i, step in enumerate(shards) if step.get("run", "").startswith("pytest ")
+        i
+        for i, step in enumerate(shards)
+        if bare(step.get("run", "")).startswith("pytest ")
     ]
     assert shards.index(restore) < pytest_at, "the union is restored after the split"
     assert restore.get("if") == "matrix.split != ''", restore

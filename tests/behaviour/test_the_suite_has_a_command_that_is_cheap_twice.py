@@ -15,7 +15,7 @@ import subprocess
 import pytest
 from conftest import ROOT, flat, flattened, read, section
 from test_run_tests import rt
-from workflows import load, pytest_jobs
+from workflows import bare, load, pytest_jobs
 
 # No TARGET: its cases list every command under bin/, and hold the runner's floor and tests/requirements.txt across .github/workflows/test.yml, CONTRIBUTING.md and the agent definitions.
 
@@ -126,9 +126,9 @@ def test_ci_installs_the_requirements_file():
     line is its one home, with its version."""
     for name, job in suite_jobs().items():
         installs = [
-            step["run"].split()
+            bare(step["run"]).split()
             for step in job["steps"]
-            if step.get("run", "").startswith("pip install")
+            if bare(step.get("run", "")).startswith("pip install")
         ]
         assert installs, f"`{name}` installs nothing"
         # The file, which every run of the suite installs.

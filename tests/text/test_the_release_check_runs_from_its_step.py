@@ -10,7 +10,7 @@ import os
 import re
 
 from conftest import ROOT, census_case, code_lines
-from workflows import load
+from workflows import bare, load
 
 TARGET = ".github/workflows/hygiene.yml"
 
@@ -32,7 +32,7 @@ def hygiene_step():
 
 def guarded_script():
     """The gate step's script, with its shell comments off."""
-    return "\n".join(code_lines(hygiene_step()["run"]))
+    return bare("\n".join(code_lines(hygiene_step()["run"])))
 
 
 def test_the_gate_runs_only_for_a_release_pull_request():

@@ -50,8 +50,12 @@ runs, whose stop would end with its own step. A command's spelling stays
 
 **A step whose output carries a value runs its command through this
 wrapper.** A step that is no such step carries `# exempt from stop_commands:
-<why>` on the line directly above the step, with the reason its output
-carries no value.
+<why>` on the line directly above the line that opens the step with `- `,
+indented as that line is, with the reason its output carries no value.
+`tests/behaviour/test_every_run_step_runs_through_the_stop.py` reads every
+`run:` step of `.github/workflows/*.yml` and of `templates/setup/hygiene.yml`
+and refuses a step with neither, and an exemption above a step that runs
+through this wrapper.
 
 Standard library only.
 """
