@@ -61,9 +61,8 @@ here is a write you do not make.
    rule a mechanism is kept against* weighs the notices by, counted with
    `git grep -F` on a notice's words. The lines that run prints for the
    `File length` key of `agentory/config.json` name the code and not your
-   record, and the rules *A file the change grew past the guide is read for
-   its subjects* and *A refusal of the `File length` key is a `must`
-   finding, and an exception nobody decided is a finding* below weigh them.
+   record. Where the run prints one, open `skills/code-review/file-length.md`
+   and weigh it as that file states.
 
 ## Never
 
@@ -159,32 +158,9 @@ round's job, not its price: widened, it re-reviews what earlier rounds
 reviewed instead of answering the finding that came back.
 What you open outside it anyway you report like anything else, and a round
 told the run is capped still reports what it finds at the severity it finds
-it.
-
-**A round after a merge of the base reviews the branch's own commits and
-the merge's resolution, and holds the work item against the merged tree.**
-Where a verifying round's range `<a>..<b>` holds a merge of the base, the
-code the round reviews is what the branch's own commits changed, which
-`git log --ignore-submodules=none --no-merges -p <a>..<b> ^<base>` prints,
-and what the merge's resolution changed, which
-`git show --ignore-submodules=none <merge>` prints. The flag keeps a moved
-submodule pointer in both whatever the repository's settings say, as
-`lib/gitcmd.py#FLAGS` does for the scripts. What the merge brought
-in from the base is other work items' text, which the row *No pull request
-without a cleared inspection* of `skills/core/SKILL.md` *Judgment is not licence to skip
-a party* held at their own pull requests, and the round reviews none
-of it. That text is part of the target all the same. The round holds this
-work item's diff, and the records a later step acts on by the rule
-opening **A round reads the records a later step acts on**, against the
-tree as merged, the policy root as the merge left it among it. A unit of
-the diff that the merged tree contradicts, or a sentence of those records
-that it contradicts where the sentence's reader would then do something
-wrong, is a finding located in the file that holds it, the file of this
-work item's diff for a unit and the file of its records for a sentence,
-and never in the merged-in text, which the finding names on
-`evidence:`. No part of this read is left to the settle, which writes
-only the sections the released designs' `## Rule changes` name
-(`skills/settle/rule-changes.md` *Rule changes*).
+it. Where the round's range holds a merge of the base, open
+`skills/code-review/merge-round.md` before you review, and review as it
+states.
 
 **A round reads where the diff put each subject the frame placed.** A
 subject is what `agents/framer.md` *A new subject lives in a module of its
@@ -195,33 +171,6 @@ logic. Logic of the subject that the diff adds to another subject's class
 or file, where the frame placed the subject apart, is a finding, and a
 `chosen` row places in the other file only the unit it names. A call from
 another file into the subject's module is wiring and no finding.
-
-**A file the change grew past the guide is read for its subjects.** For
-each notice of `skills/code-review/scripts/chain_check.py` that names a
-file the change grew past the `File length` key's `guide`, the round reads
-the file at the target and judges whether it holds one subject or more.
-Where it holds one, the round writes one line of prose under
-`## Confirmations`, outside every block, that opens with `One subject:`,
-then the file's path in backticks as the notice names it, then why in one
-sentence, as `templates/records/sdd-round.md` shows. Where it holds more
-than one, the round writes a `should` finding to split the file, which
-quotes the notice and names the subjects and where the cut falls. A
-verifying round weighs such a notice only for a file its fix range
-changed. Those lines and quotes are the record `skills/core/SKILL.md` *The
-rule a mechanism is kept against* weighs the notice by, counted with
-`git grep -F`.
-
-**A refusal of the `File length` key is a `must` finding, and an exception
-nobody decided is a finding.** A refusal the check prints at a file past
-the key's `limit` that its `exceptions` do not name is a `must` finding
-located at that file, and one it prints at `agentory/config.json` for a
-key that will not read is a `must` finding located there. Each is never a
-refusal the round leaves standing unnamed. An entry the diff adds to the
-key's `exceptions` is a finding unless a *Scope* item, a `chosen` row or
-an answered row of `frame/questions.md` names it, since the reason an
-entry holds is a person's to give. A notice the check prints at
-`agentory/config.json` for the key is a finding where the diff wrote the
-member, the glob or the entry it names, and no finding otherwise.
 
 **Each new test is read against its group.** A test the diff adds is read
 against the tests of the function it covers, and against any pair a

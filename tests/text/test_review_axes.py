@@ -203,6 +203,9 @@ def test_the_resolution_order_ends_with_the_caller_asking():
 
 REVIEW = "skills/code-review/SKILL.md"
 PROOFER = "agents/proofer.md"
+# The file the proofer opens at step 7 where the run prints a line for the
+# `File length` key, which holds the two rules on those lines.
+FILE_LENGTH = "skills/code-review/file-length.md"
 # The lead of the proofer's rule on the records a round reads, which the
 # review skill, the orchestrator's halves and the inspector cite.
 RECORDS_LEAD = (
@@ -623,7 +626,7 @@ def test_the_proofer_judges_each_file_grown_past_the_guide():
     file its fix range changed. Seen red against the definition before the
     rule was written, and by `agentic mutate` with each fact below broken
     in turn. Which subjects a file holds is the proofer's to judge."""
-    rule = led(PROOFER, GREW_LEAD)
+    rule = led(FILE_LENGTH, GREW_LEAD)
     for fact in (
         # What the round reads, and when.
         "at the target",
@@ -641,7 +644,7 @@ def test_the_proofer_judges_each_file_grown_past_the_guide():
         # The bound of a verifying round.
         "A verifying round weighs such a notice only for a file its fix range changed",
     ):
-        assert fact in rule, f"{PROOFER} *{GREW_LEAD}* lost {fact!r}"
+        assert fact in rule, f"{FILE_LENGTH} *{GREW_LEAD}* lost {fact!r}"
 
 
 def test_the_proofer_finds_each_refusal_of_the_key_and_each_exception_nobody_decided():
@@ -653,7 +656,7 @@ def test_the_proofer_finds_each_refusal_of_the_key_and_each_exception_nobody_dec
     against the definition before the rule was written, and by `agentic
     mutate` with each fact below broken in turn. What the frame names is
     the proofer's to read."""
-    rule = led(PROOFER, LIMIT_LEAD)
+    rule = led(FILE_LENGTH, LIMIT_LEAD)
     for fact in (
         # The refusal of a file past the limit, located at the file.
         "past the key's `limit`",
@@ -666,22 +669,23 @@ def test_the_proofer_finds_each_refusal_of_the_key_and_each_exception_nobody_dec
         "a *Scope* item, a `chosen` row or an answered row of `frame/questions.md`",
         "a person's to give",
     ):
-        assert fact in rule, f"{PROOFER} *{LIMIT_LEAD}* lost {fact!r}"
+        assert fact in rule, f"{FILE_LENGTH} *{LIMIT_LEAD}* lost {fact!r}"
 
 
 def test_step_seven_sends_each_line_on_the_key_to_the_rules_that_weigh_it():
     """#1727, *Scope* item 9: the proofer's step 7 runs the pull request
     check over its record, and the lines the check prints for the `File
-    length` key are not lines of the record. The step cites the rules that
-    weigh them, and names the one refusal of the record it leaves standing,
-    so a refusal of the key is not read as a second such refusal. Seen red
-    against the step before the citations were written, and by `agentic
-    mutate` with each fact below broken in turn."""
+    length` key are not lines of the record. The step sends the proofer to
+    the file that holds the rules that weigh them, where the run prints one,
+    and names the one refusal of the record it leaves standing, so a refusal
+    of the key is not read as a second such refusal. Seen red against the
+    step before the path was written, and by `agentic mutate` with each fact
+    below broken in turn."""
     said = step(PROOFER, 7)
     for fact in (
-        # The citations of the two rules, by their bold leads.
-        f"*{GREW_LEAD[:-1]}*",
-        f"*{LIMIT_LEAD[:-1]}*",
+        # The file that holds the two rules, and when the step opens it.
+        f"`{FILE_LENGTH}`",
+        "Where the run prints one",
         # The one refusal of the record the round leaves standing.
         "the one refusal of your record you leave standing",
     ):

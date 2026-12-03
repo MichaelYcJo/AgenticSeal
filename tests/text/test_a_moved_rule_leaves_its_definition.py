@@ -864,3 +864,93 @@ def test_the_core_says_what_a_supporting_file_opens_with():
         "that sends it there, names the supporting file."
     ) in core, "the core's sentence on supporting files is not the one the tree keeps"
     assert "names each supporting file with the step that opens it" not in core
+
+
+# --- the first part of #1772, the proofer's rules for two kinds of round ------
+
+PROOFER = os.path.join(ROOT, "agents", "proofer.md")
+MERGE_ROUND = os.path.join("skills", "code-review", "merge-round.md")
+FILE_LENGTH = os.path.join("skills", "code-review", "file-length.md")
+
+# The leads of the three rules of `agents/proofer.md` *Rules* that stand in
+# the file a round opens where its range holds a merge of the base, or where
+# the run prints a line for the `File length` key, each with the file that
+# holds it and the first words of the paragraph that follows the lead.
+MOVED_OUT_OF_PROOFER = {
+    "the rule on a round after a merge of the base": (
+        "**A round after a merge of the base reviews the branch's own commits and "
+        "the merge's resolution, and holds the work item against the merged tree.**",
+        MERGE_ROUND,
+    ),
+    "the rule on a file grown past the guide": (
+        "**A file the change grew past the guide is read for its subjects.**",
+        FILE_LENGTH,
+    ),
+    "the rule on a refusal of the `File length` key": (
+        "**A refusal of the `File length` key is a `must` finding, and an "
+        "exception nobody decided is a finding.**",
+        FILE_LENGTH,
+    ),
+}
+
+
+def test_the_proofer_keeps_no_rule_a_file_it_opens_holds():
+    """Scope items 3, 4 and 10 of #1772. The three rules the proofer opens a
+    file for stand under their leads in that file and not in the
+    definition, which would state each twice. One case per rule, so a
+    failure names which."""
+    proofer = flat(read(PROOFER))
+    for act, (lead, home) in MOVED_OUT_OF_PROOFER.items():
+        assert flat(lead) not in proofer, (
+            f"`agents/proofer.md` holds {act} again, which `{home}` holds"
+        )
+        assert flat(lead) in flat(read(home)), f"`{home}` does not hold {act}"
+
+
+def test_the_proofer_names_each_file_it_opens_and_when():
+    """Scope items 3, 4 and 10 of #1772. The rule on a verifying round names
+    the merge round's file and the condition that opens it, and step 7 names
+    the file of the `File length` rules and the condition that opens it. A
+    definition that names neither leaves a reader that meets the condition
+    acting without the rule."""
+    proofer = read(PROOFER)
+    verifying = flat(
+        next(
+            p
+            for p in proofer.split("\n\n")
+            if p.startswith("**A verifying round answers the closed findings.**")
+        )
+    )
+    assert "`skills/code-review/merge-round.md`" in verifying, (
+        "the rule on a verifying round does not name the file of the merge round"
+    )
+    assert "holds a merge of the base" in verifying, (
+        "the rule on a verifying round does not say when the proofer opens it"
+    )
+    order = proofer[
+        proofer.index("\n## Order of work\n") : proofer.index("\n## Never\n")
+    ]
+    step_7 = flat(order[order.index("7. Write the record") :])
+    assert "`skills/code-review/file-length.md`" in step_7, (
+        "step 7 does not name the file of the `File length` rules"
+    )
+    assert "Where the run prints one" in step_7, (
+        "step 7 does not say when the proofer opens that file"
+    )
+
+
+def test_each_file_the_proofer_opens_names_its_reader_and_the_step():
+    """H5 of #1772. A supporting file opens, under its title, by naming the
+    party that opens it and where, as the core says of every supporting
+    file."""
+    for path, step in (
+        (MERGE_ROUND, "rule on a verifying round"),
+        (FILE_LENGTH, "step 7"),
+    ):
+        opening = flat(read(path).split("\n\n", 2)[1])
+        assert opening.startswith("The proofer opens this file"), (
+            f"`{path}` does not open by naming its reader"
+        )
+        assert "`agents/proofer.md`" in opening and step in opening, (
+            f"`{path}` does not name the place of the definition that opens it"
+        )
