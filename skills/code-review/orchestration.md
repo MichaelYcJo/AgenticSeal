@@ -405,9 +405,9 @@ read no merge commit (`skills/code-review/scripts/chain_check.py#follows`).
 The check's inspection arm reads this command for each merge after the
 inspection's commit (`skills/code-review/scripts/chain_check.py#inspection`),
 for the inspector, and no arm reads it for a round. That round's scope
-is `skills/code-review/merge-round.md` *A round after a merge of the base reviews the
-branch's own commits and the merge's resolution, and holds the work item
-against the merged tree*. Where the command names paths in the records
+is `skills/code-review/merge-round.md` *A round after a merge of the base
+reviews the branch's own commits and the merge's resolution, and holds the
+work item against the merged tree*. Where the command names paths in the records
 alone, no round is owed, and the inspector reads them. Where it names
 nothing, no round is owed.
 

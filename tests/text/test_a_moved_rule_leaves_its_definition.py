@@ -875,7 +875,7 @@ FILE_LENGTH = os.path.join("skills", "code-review", "file-length.md")
 # The leads of the three rules of `agents/proofer.md` *Rules* that stand in
 # the file a round opens where its range holds a merge of the base, or where
 # the run prints a line for the `File length` key, each with the file that
-# holds it and the first words of the paragraph that follows the lead.
+# holds it.
 MOVED_OUT_OF_PROOFER = {
     "the rule on a round after a merge of the base": (
         "**A round after a merge of the base reviews the branch's own commits and "
