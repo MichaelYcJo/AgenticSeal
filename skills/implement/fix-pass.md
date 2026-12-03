@@ -244,8 +244,15 @@ again after its last fix commit, and the close block's `answer:` names each
 place it still prints with why that place stands, or says that it prints
 none.
 The pass edits nothing else in the record: the finding's own block is the
-proofer's (`docs/forms/the-round-record.md` *The round record*). The
-build's phases keep their records.
+proofer's (`docs/forms/the-round-record.md` *The round record*). A phase
+record states what its phase found at the commit its Status cell in
+`frame/plan.md` names, so a sentence of it that a fix makes false of HEAD
+stays as it reads, and the `answer:` of the close block of the finding
+whose fix made it false names that sentence and what HEAD holds. A
+sentence that was false of its own commit is no such sentence, and a
+repair may correct it, as `skills/implement/orchestration.md`, the
+paragraph opening **One fold reaches every statement of the fact it
+changes**, has the orchestrator's repair do.
 Last, after its last fix commit and its corrections, the fix pass appends
 the close block of every finding it answered, and commits none of them:
 the orchestrator commits the round record as the pass left it.

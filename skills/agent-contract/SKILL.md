@@ -187,52 +187,56 @@ hides it from the next reader.
 
 `skills/core/SKILL.md` *The rule a mechanism is kept against* states the
 rule. What stood on the old fact, which the same commit removes or
-corrects, is every other sentence, case and citation stating it, found at
-least with `git grep` on its words; rule 12 calls that a sample. A
-correction written beside the sentence it corrects leaves both for the next
-reader to choose between.
+corrects, is every other sentence, case and citation stating it. The search
+runs on each name and word the fact carries, an identifier, a path, a
+value, a heading or a row's number as `G9`, not on the amended wording;
+rule 12 calls that a sample. It misses a sentence that states the fact in
+other words, counts the list it changes, or says *the same* of the amended
+one; reading each sentence of the records that state the present for the
+fact finds those. A correction written beside the sentence it corrects
+leaves both for the next reader to choose between.
 
-What a change writes states no count and no universal about the tree that
-a later change can make false without editing the sentence. A count is a
+What a change writes states no count and no universal about the tree that a
+later change can make false without editing the sentence. A count is a
 number of files, rows, callers, places or rounds. A universal is a claim
 that every one, none or only one of them holds something. Such a sentence
-holds none of the words of the list it stands on, so the `git grep` this
-rule asks of the next change does not find it, and it stays false until a
-reader meets it. In its place the text names the members, or cites the
-list, the section or the command that lists them. A count stands only in
-the sentence that opens the list it counts, or beside the list, where a
-change to the list meets it. An item's own number, such as *Scope* item 3,
-is a coordinate and not a count. A universal that states a rule, what must
-hold, is the rule and stays.
+holds none of the words of the list it stands on, so the search this rule
+asks of the next change does not find it, and it stays false until a reader
+meets it. In its place the text names the members, or cites the list, the
+section or the command that lists them. A count stands only in the sentence
+that opens the list it counts, the one its members follow. An item's own
+number, such as *Scope* item 3, is a coordinate and not a count. A
+universal that states a rule, what must hold, is the rule and stays.
 
 Nor does what a change writes state the value of a state outside the work
 item's branch that a later act can make false with no commit on that
 branch. A branch's name or tip, the branch a pull request merges into, a
-tag, the version a release carries, and what another work item has
-branched, framed or been ordered to do are examples of such a state, not a
-list of it, and a sentence that predicts the state after a later act is
-held the same way. The acts that change it, a cut, a rename, another pull
-request's merge, a tag or a deleted branch, make no commit on the work
-item's branch, so no change searches for the sentence as this rule's first
-paragraph asks, and no round is owed that would read it. In its place the
-text states what the work item decided and names each thing by the role it
-plays, such as the release branch, the release's first pull request or the
-item that carries the version move, and where a reader needs the value, it
-names the file or the command that reads it at that time. A count, a
-universal or a value stated of a named commit, a published release, a
-dated measurement, or a date or a cut the sentence names is a claim about
-that moment and stays, and a release still open is no such moment. A line
-of the plugin's forms that a check reads by value keeps the value its form
-gives it: the `Branch` row of `routing.md`, and the `target:` line of a
-round record and of `inspection.md`. A value whose source is a file the
-work item's own commit has written is a state of its branch, not one
-outside it, and a sentence that states it stays: the version that the work
-item carrying the move has written to the version file, and states in its
-`changelog.md`, is one. Before that commit, the number is a prediction of
-a state outside the branch, held as this paragraph holds every such
-prediction. The rule reaches every text a
-change writes: a record, a document, a comment, a docstring, and a
-paste-ready fix written for another party to apply.
+tag, the version a release carries, what another work item has branched,
+framed or been ordered to do, and the order in which the release's other
+items merge, even where the run chose it, are examples of such a state, not
+a list of it, and a sentence that predicts the state after a later act, or
+a phase's result that waits on it, is held the same way. The acts that
+change it, a cut, a rename, another pull request's merge, a tag or a
+deleted branch, make no commit on the work item's branch, so no change
+searches for the sentence as this rule's first paragraph asks, and no round
+is owed that would read it. In its place the text states what the work item
+decided and names each thing by the role it plays, such as the release
+branch, the release's first pull request or the item that carries the
+version move, and where a reader needs the value, it names the file or the
+command that reads it at that time. A count, a universal or a value stated
+of a named commit, a published release, a dated measurement, or a date or a
+cut the sentence names is a claim about that moment and stays, and a
+release still open is no such moment. A line of the plugin's forms that a
+check reads by value keeps the value its form gives it: the `Branch` row of
+`routing.md`, and the `target:` line of a round record and of
+`inspection.md`. A value whose source is a file the work item's own commit
+has written is a state of its branch, not one outside it, and a sentence
+that states it stays: the version that the work item carrying the move has
+written to the version file, and states in its `changelog.md`, is one.
+Before that commit, the number is a prediction of a state outside the
+branch, held as this paragraph holds every such prediction. The rule
+reaches every text a change writes: a record, a document, a comment, a
+docstring, and a paste-ready fix written for another party to apply.
 
 ## 21 Write each command so Claude Code's parser can read it
 
