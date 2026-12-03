@@ -6,6 +6,8 @@
 |---|---|
 | The broad gate (the full suite, the repository-wide lint and the typecheck) at the commit of phase 1, which `agents/crafter.md` and contract rule 2 leave to the orchestrator: `unverified` | the orchestrator, at the broad run, `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* |
 | What a settling session does under the sentences phase 1 rewrote in `skills/settle/SKILL.md`, `skills/settle/rule-changes.md` and `skills/settle/local-mode.md`: no run starts an agent or a settle for this work (`frame/plan.md` *Phases*), `unverified` | the repository owner, who chose for #1772 that no eval comparison runs; the review rounds read each rewritten sentence against its row (S4, S5) |
+| The broad gate at the commit of phase 2, `ec69b308d`, which `agents/crafter.md` and contract rule 2 leave to the orchestrator: `unverified` | the orchestrator, at the broad run, `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* |
+| What an agent or a session writes under the sentences phase 2 rewrote in `skills/writing-style/SKILL.md` and `skills/writing-style/outside-the-review.md`: no run starts an agent for this work (`frame/plan.md` *Phases*), `unverified` | the repository owner, who chose for #1772 that no eval comparison runs; the review rounds read each rewritten sentence against its row (S4, S5) and each line G6 lists against the kinds of *Scope* item 2 |
 
 ## Not done
 
