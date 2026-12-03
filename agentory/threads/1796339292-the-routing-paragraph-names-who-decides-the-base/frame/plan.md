@@ -20,7 +20,7 @@ No choice is left to the build.
 
 | Phase | Stands on | Delivers | Verified by | Status |
 |---|---|---|---|---|
-| 1 | nothing | *Scope* items 1 and 2 | `uv run --no-project tests/run_tests.py tests/text -q`; S2 by `git grep -n -F 'The orchestrator decides'` over `skills/implement/orchestration.md` | |
+| 1 | nothing | *Scope* items 1 and 2 | `uv run --no-project tests/run_tests.py tests/text -q`; S2 by `git grep -n -F 'The orchestrator decides'` over `skills/implement/orchestration.md` | a81a8411d |
 
 ## Overlap with the release
 
