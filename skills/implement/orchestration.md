@@ -591,9 +591,10 @@ commits' trailers reads `no work item`
 
 **The orchestrator decides which branch the pull request lands on, from
 the release branch the work item stands in, or from the default branch
-where the repository keeps no release branch, and puts no question about it
-to the person.** A pull request into the release branch is not a release:
-its entry accumulates unreleased. Whether it moves the version is the
+where the repository keeps no release branch or a case below takes
+`main`, and puts no question about it to the person.** A pull request
+into the release branch is not a release: its entry accumulates
+unreleased. Whether it moves the version is the
 repository's convention. Where the repository names the version when it
 cuts the release branch, as a branch named `release/vX.Y.Z` does, the
 version moves to that name in the first pull request into the branch, and
