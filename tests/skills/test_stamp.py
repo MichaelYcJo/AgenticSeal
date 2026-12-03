@@ -1125,6 +1125,41 @@ class Test_write_values:
         assert tail == "tree.json" and int(moment) > 10**18, later
 
 
+    def test_takes_a_later_moment_for_each_write_where_the_clock_reads_one_value(
+        self, tmp_path, monkeypatch
+    ):
+        monkeypatch.setattr(stamp.time, "time_ns", lambda: 5 * 10**18)
+        first = stamp.write_values(str(tmp_path), values(), key="z-1")
+        second = stamp.write_values(str(tmp_path), values(), key="a-2")
+        third = stamp.write_values(str(tmp_path), values(), key="a-2")
+        names = [os.path.basename(p) for p in (first, second, third)]
+        assert names == sorted(names) and len(set(names)) == 3, names
+        assert len(os.listdir(os.path.dirname(first))) == 3
+
+    def test_takes_a_moment_later_than_every_standing_values_file(self, tmp_path):
+        directory = tmp_path / "agentic-stamp"
+        directory.mkdir()
+        far = 9 * 10**18
+        for name in (
+            f"{far}-1-a.drawn.json",
+            f"{far + 5}-x.json",
+            f".{far + 50}-hidden.json",
+            f"{far + 60}-other.tmp",
+            f"{far + 70}.json",
+            "notes-1.json",
+        ):
+            (directory / name).write_text("{}", encoding="utf-8")
+        written = os.path.basename(stamp.write_values(str(tmp_path), {}))
+        assert written == f"{far + 6}-tree.json"
+
+    def test_writes_a_moment_its_caller_passes_as_given(self, tmp_path):
+        directory = tmp_path / "agentic-stamp"
+        directory.mkdir()
+        (directory / "900-x.json").write_text("{}", encoding="utf-8")
+        written = os.path.basename(stamp.write_values(str(tmp_path), {}, now=5, key="k"))
+        assert written == "5-k.json"
+
+
 class Test_read_values:
     @pytest.mark.parametrize(
         "scale", [None, 0.9, "large"], ids=["none", "an-older-gates", "a-word"]
@@ -1919,10 +1954,18 @@ class Test_queue_for_written_inspection:
         assert len(notes(local.common)) == 2
 
     @pytest.mark.rule("stamp-drawn-once")
-    def test_a_stamps_file_named_for_the_commit_is_no_note_for_it(self, local):
+    def test_a_stamps_file_named_for_the_commit_is_no_note_for_it(
+        self, local, monkeypatch
+    ):
         """A values file that is not a note and is named for the commit
-        cleared again stands for no note: the note is queued."""
+        cleared again stands for no note: the note is queued. The module's
+        clock reads one value for every write and the commit cleared again
+        has a name that sorts before the stamp's commit, so only the writer's
+        own order of the moments keeps the plain file after the stamp."""
+        monkeypatch.setattr(stamp.time, "time_ns", lambda: 5 * 10**18)
         later = on_branch_commit(local)
+        while later >= local.target:
+            later = on_branch_commit(local)
         assert queue_local(local)
         stamp.write_values(local.common, {"tree": later}, key=f"{ITEM_ID}-{later}")
         write(item_dir(local), "inspection.md", inspection_text(later, local.base))
