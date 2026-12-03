@@ -14,7 +14,7 @@ The tree as read at `f369a4315`.
 | `NamedTemporaryFile` left open while `gh` runs | on a Windows leg `gh` cannot open a file another process holds open, so the cases fail there (G5) | rejected |
 | `--notes-file -` with the note on stdin | `lib/gitcmd.py#gh` takes no input today, so the change grows the runner every caller shares, and the issue's *Done when* asks for the file `gh` was given | rejected |
 | The unit copied into each script | two copies of one fact, which `skills/core/SKILL.md` *The rule a mechanism is kept against* forbids, where `release_mark.py` already loads `publish_release_note.py` (G3) | rejected |
-| The unit's name, and whether it is a context manager or a function taking the call | left to the build: only the two scripts and their cases call it, and no other program or later phase reads its shape | left to the build |
+| The unit's name, and whether it is a context manager or a function taking the call | none found: either shape gives `gh` the same file | left to the build: only the two scripts and their cases call it, and no other program or later phase reads its shape |
 
 ## Phases
 
