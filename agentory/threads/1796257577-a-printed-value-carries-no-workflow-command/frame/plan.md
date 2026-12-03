@@ -83,5 +83,4 @@ This work item does not carry the release's version move.
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
 | 2026-12-03 | What did the reading of the frame against the issue propose? Proposals 3; agree 1; agree with a change 2; reject 0. P1: the runner leaving a command between the stop and resume lines unread is the guarantee the defence stands on, so a probe the orchestrator dispatches answers it in place of a person's reading of the runner source; agreed with a change, the probe a temporary job of `.github/workflows/test.yml` with its control lines and a queued notice. P2: *Overlap with the release* names that #1584's clone of an older release would lack the wrapper; agreed with a change, the fallback named as #1584's to decide. P3: *Out of scope* states that the wrapper does not answer the runner's file commands or the pull request's own code; agreed | The frame read: `e5ec17a55`, against #1770's *Done when* and its comment. Contract rule 13 (a defence resting on a platform guarantee) for P1; the decision in #1584's body for P2 | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
