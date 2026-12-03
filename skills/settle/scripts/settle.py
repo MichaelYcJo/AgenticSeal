@@ -1206,17 +1206,16 @@ def plan_rows(text):
     )
 
 
-def removed_plan_re(specs):
+def removed_plan_re():
     """A path the history lists that is a work item's plan under any records
     root, `<name>/<threads>/<id>/frame/plan.md` with `<name>` one directory
     at the repository's top of any name, and nothing else, the id captured.
-    `<threads>` is the last directory of SPECS (`threads`). The names an
-    earlier root took are the history's, so none is kept here."""
-    leaf = specs.rsplit("/", 1)[-1]
-    return re.compile(rf"[^/]+/{re.escape(leaf)}/([^/]+)/{re.escape(PLAN)}")
+    `<threads>` is `WORK_ITEMS`. The names an earlier root took are the
+    history's, so none is kept here."""
+    return re.compile(rf"[^/]+/{re.escape(WORK_ITEMS)}/([^/]+)/{re.escape(PLAN)}")
 
 
-def deleted_plans(root, ref, present, specs):
+def deleted_plans(root, ref, present):
     """`[(commit, id, path)]` for the plans commits on REF deleted under a
     records root of any name (`removed_plan_re`) whose work items have no
     directory among PRESENT, newest commit first, `commit` being `[hash,
@@ -1243,7 +1242,7 @@ def deleted_plans(root, ref, present, specs):
         ref,
     )
     deleted, seen = [], set()
-    removed_plan = removed_plan_re(specs)
+    removed_plan = removed_plan_re()
     for commit, path in listed_paths(listed):
         matched = removed_plan.fullmatch(path)
         if not matched or matched.group(1) in seen:
@@ -1260,17 +1259,17 @@ def removed_by(deleted):
     return list(dict.fromkeys(full for (full, _s, _t), _i, _p in deleted))
 
 
-def removing_commits(root, ref, present, specs):
+def removing_commits(root, ref, present):
     """The full hash of each removing commit on REF, newest first, before the
     window of the default dry run applies: a commit at which a plan is read
     by `earlier_judgments`, so one whose every deleted plan is read at a newer
     deletion, or belongs to a directory among PRESENT, is none. `[]` where no
     commit removed a plan. Raises `RuntimeError`, saying what `git` said,
     where it fails."""
-    return removed_by(deleted_plans(root, ref, present, specs))
+    return removed_by(deleted_plans(root, ref, present))
 
 
-def adding_plans(root, ref, specs):
+def adding_plans(root, ref):
     """`{id: (commit, short hash, pull request number or None)}` for the
     work items whose `frame/plan.md` a commit on REF adds under a records
     root of any name (`removed_plan_re`), from the oldest commit that adds
@@ -1288,7 +1287,7 @@ def adding_plans(root, ref, specs):
         "--format=%x01%H %h %s",
         ref,
     )
-    plan = removed_plan_re(specs)
+    plan = removed_plan_re()
     added = {}
     # The log lists the newest commit first, so the oldest add of a work
     # item's plan is the one written last.
@@ -1298,7 +1297,7 @@ def adding_plans(root, ref, specs):
     return added
 
 
-def earlier_judgments(root, ref, present, specs, every=False):
+def earlier_judgments(root, ref, present, every=False):
     """`(groups, unread, older)` for the `frame/plan.md` files commits on REF
     deleted under a records root of any name (`removed_plan_re`) whose work
     items have no directory among PRESENT, the ids `work_items(records,
@@ -1337,7 +1336,7 @@ def earlier_judgments(root, ref, present, specs, every=False):
     filters a row by its cells: whether two rows are one kind is the
     settling session's to judge."""
     try:
-        deleted = deleted_plans(root, ref, present, specs)
+        deleted = deleted_plans(root, ref, present)
     except RuntimeError as failed:
         return [], [("", str(failed))], 0
     # The log lists commits newest first, so the removing commits are met in
@@ -1361,7 +1360,7 @@ def earlier_judgments(root, ref, present, specs, every=False):
         return [], split, older
     try:
         texts = blobs(root, [f"{full}^:{path}" for (full, _s, _t), _i, path in deleted])
-        added = adding_plans(root, ref, specs)
+        added = adding_plans(root, ref)
         labels = versions(root)
     except RuntimeError as failed:
         return [], [("", str(failed))], older
@@ -1571,7 +1570,7 @@ def survey(root, ref, home=None, every=False):
         "rows": open_rows(root, records, ids, reader, specs),
         "misplaced": [(i, held) for i in ids if (held := misplaced(records, i, specs))],
         "judgments": judgments(records, ids, specs),
-        "earlier": earlier_judgments(root, ref, present, specs, every),
+        "earlier": earlier_judgments(root, ref, present, every),
         "nothing": sibling.load(ITEMS).NOTHING,
     }
     found["citations"], found["readers"] = citations(root, ids, specs)

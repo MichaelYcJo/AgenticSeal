@@ -1661,7 +1661,7 @@ class Test_report:
         """#1281, round 1, finding 2, design *Scope* item 1. One commit
         deletes a work item's plan and adds another's from the same text, so
         git's rename detection would pair the two and list no deletion. Seen
-        red with `--no-renames` alone removed from `earlier_judgments`."""
+        red with `--no-renames` alone removed from `deleted_plans`."""
         git_out(shared_repo, "config", "diff.renames", "true")
         old, new = "1700000001-old", "1700000002-new"
         plan = judgments_plan([("2026-10-01", "ended the rounds", "y", "z")])
@@ -1886,6 +1886,39 @@ class Test_report:
             "run` and is not it, so none of its rows were read"
         ), text
 
+    def test_a_path_opening_with_the_commit_marker_is_no_commit(
+        self, shared_repo, monkeypatch
+    ):
+        """#1732, design *Scope* item 1. The deletions are read over the whole
+        history, so a deleted path of the repository that opens with U+0001
+        and reads like a commit's header is a path and no commit: the plan
+        the same commit deleted is still read at that commit's parent. Seen
+        red with the header test read loosely."""
+        old = "1700000001-old"
+        held = f"agentory/threads/{old}"
+        odd = "\x01ab cd ef"
+        plan = judgments_plan([("2026-10-01", "ended the rounds", "y", "z")])
+        try:
+            ids = committed(
+                shared_repo,
+                (
+                    "the old work item (#3)",
+                    {f"{held}/frame/plan.md": plan, odd: "x\n"},
+                    None,
+                ),
+                ("settle 0.1.0 (#7)", {held: None, odd: None}, None),
+            )
+        except (subprocess.CalledProcessError, OSError) as refused:
+            pytest.skip(
+                f"this machine cannot hold a path opening with U+0001: {refused}"
+            )
+        short = ids["settle 0.1.0 (#7)"][1]
+        standing(shared_repo, "1700000002-new")
+        answered(monkeypatch, shared_repo, real={"earlier_judgments"})
+        code, text = at(shared_repo, "main")
+        assert code == 0, text
+        assert f"    {short}^:{held}/frame/plan.md:7  " in earlier_block(text), text
+
     def test_removing_commits_lists_each_newest_first_and_none_where_none_removed(
         self, shared_repo
     ):
@@ -1912,20 +1945,12 @@ class Test_report:
             ("settle 0.2.0 (#5)", {f"agentory/threads/{second}": None}, None),
         )
         wanted = [ids["settle 0.2.0 (#5)"][0], ids["settle 0.1.0 (#2)"][0]]
+        assert settle.removing_commits(shared_repo, "main", set()) == wanted
         assert (
-            settle.removing_commits(shared_repo, "main", set(), "agentory/threads")
-            == wanted
-        )
-        assert (
-            settle.removing_commits(
-                shared_repo, ids["the first (#1)"][0], set(), "agentory/threads"
-            )
-            == []
+            settle.removing_commits(shared_repo, ids["the first (#1)"][0], set()) == []
         )
         with pytest.raises(RuntimeError):
-            settle.removing_commits(
-                shared_repo, "no-such-ref", set(), "agentory/threads"
-            )
+            settle.removing_commits(shared_repo, "no-such-ref", set())
 
     @pytest.mark.parametrize("added_by", ["an untagged commit", "no commit"])
     def test_names_a_plan_no_tag_holds_and_a_removal_no_number_names(
