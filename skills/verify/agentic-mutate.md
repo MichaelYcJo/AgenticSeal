@@ -15,8 +15,11 @@ break, as below, or the batch that **Several mutants of one file go in one
 call** states:
 
 ```
-agentic mutate <file> --replace "<old>" "<new>" --tests "bin/test tests/<module>.py -q -k <cases> -p no:xdist"
+agentic mutate <file> --replace "<old>" "<new>" --tests "<the runner> tests/<module>.py -q -k <cases> -p no:xdist"
 ```
+
+`<the runner>` stands for the repository's own test command, and the
+example shows a repository whose tests run under pytest.
 
 `<old>` is literal text and must occur exactly once in the file, or nothing
 is written; `<new>` may be empty, which deletes. Any UTF-8 text file can be
@@ -49,9 +52,10 @@ version and the error's line: the cases may run under another interpreter
 that reads the file. No other kind of file is compiled or parsed, a `.md`,
 a `.yml`, a JSON or TOML file and a script with no `.py` suffix among them,
 so a mutant its loader cannot parse can still read `red`. Two limits stay
-beside that one. The compile uses the grammar of the interpreter running
-`agentic`, not the cases', so a construct only one of the two accepts is read
-wrongly in one direction or the other. And a mutant that compiles and then fails at import, a misspelt
+beside the limit that no file but a `.py` file is compiled. The compile
+uses the grammar of the interpreter running `agentic`, not the cases', so a
+construct only one of the two accepts is read wrongly in one direction or
+the other. And a mutant that compiles and then fails at import, a misspelt
 module-level name for one, is not refused: whether its red watches the unit
 is for the reader of the run, and running that one pair alone shows the
 output.
@@ -96,16 +100,6 @@ and a run measured nothing, and 0 where every mutant is red. Put `-x` in `--test
 each mutant's run stops at the first case that notices it; the command does
 not stop the cases itself.
 
-**Why the cache beside the file, and not `tests/__pycache__`.** CPython runs
-a cached `.pyc` instead of the source whenever the size and whole-second
-mtime it recorded still match, and a same-length break written inside one
-second matches. Only the mutated file's cache can be stale. An importer's is
-valid for its unchanged source, so clearing `tests/__pycache__` removes
-caches that are right and misses the one that matters whenever the mutated
-file lives anywhere else. Every tag goes, because the
-interpreter that runs the command and the one that runs the cases can
-differ.
-
 **The cases inherit `PYTHONDONTWRITEBYTECODE=1`.** A case that needs a
 `.pyc` to exist, such as one that plants a cache to show it is removed, has
 to write it itself, with `py_compile` or with `sys.dont_write_bytecode`
@@ -126,5 +120,6 @@ reaches this command rather than the cases, and it ends the group before the
 restore. On Windows only the direct child is ended, and the verdict says that
 anything it started was not.
 
-`-p no:xdist` belongs on a handful of cases: starting the workers takes
-longer than the cases do.
+In a repository whose tests run under pytest with pytest-xdist starting
+workers by default, `-p no:xdist` belongs on a handful of cases: starting
+the workers takes longer than the cases do.

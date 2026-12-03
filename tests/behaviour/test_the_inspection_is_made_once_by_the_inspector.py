@@ -308,11 +308,11 @@ def test_the_measurement_its_cost_and_its_limits_are_told_where_the_row_is_writt
         assert spelling in text, f"the allowed list does not carry: {spelling}"
 
 
-def test_a_failure_that_sends_nothing_back_counts_no_trip():
+def test_a_failure_that_sends_nothing_back_counts_no_return():
     """S12 of #1716. The orchestrator's half of the broad gate gives the
     word for a file one of the two runs at `HEAD` failed its own bullet,
     with the constant the gate prints it from, and *Three returns and stop*
-    names the words that send nothing back beside the one that is a trip.
+    names the words that send nothing back beside the one that is a return.
     What the paragraph says of them is the proofer's to read."""
     text = " ".join(
         read_document(os.path.join("skills", "verify", "orchestration.md")).split()
@@ -324,7 +324,7 @@ def test_a_failure_that_sends_nothing_back_counts_no_trip():
         "(`skills/verify/scripts/gate_compare.py#ONE_OF_TWO`)"
     ) in text
     start = text.index("**Three returns and stop.**")
-    stop = text.index("**Nothing edits between the broad run and the PR.**")
+    stop = text.index("**Nothing outside the work item's records is edited between")
     paragraph = text[start:stop]
     # The words the paragraph counts and does not count, as the gate prints
     # them.
@@ -341,25 +341,25 @@ def test_a_failure_that_sends_nothing_back_counts_no_trip():
     )
 
 
-def test_an_inspectors_withheld_over_a_file_of_one_run_of_two_is_a_trip():
+def test_an_inspectors_withheld_over_a_file_of_one_run_of_two_is_a_return():
     """*Scope* item 6 of #1716. A file a gate run read `failing in one run
     of two`, passing or failing, reaches the inspector, and where the diff
     reaches what the file tests the inspector withholds over it. *Three
-    returns and stop* counts that verdict as a return and a trip, as it
-    counts a `new` file, and names the file the verdict comes from.
+    returns and stop* counts that verdict as a return, as it counts a
+    `new` file, and names the file the verdict comes from.
     Which words it uses to say so are the proofer's to read."""
     text = " ".join(
         read_document(os.path.join("skills", "verify", "orchestration.md")).split()
     )
     start = text.index("**Three returns and stop.**")
-    stop = text.index("**Nothing edits between the broad run and the PR.**")
+    stop = text.index("**Nothing outside the work item's records is edited between")
     paragraph = text[start:stop]
     # The path of the file whose read writes the verdict, and the verdict
     # word the orchestrator reads in its `inspection.md`.
     assert "`skills/verify/one-run-of-two.md`" in paragraph, (
         "*Three returns and stop* does not name the inspector's read, so "
-        "the orchestrator meets no trip for the inspector's verdict over a file "
-        "of one run of two"
+        "the orchestrator meets no return for the inspector's verdict over a "
+        "file of one run of two"
     )
     assert "`withheld`" in paragraph, (
         "*Three returns and stop* does not count the inspector's `withheld` "
@@ -389,7 +389,9 @@ def test_a_failed_runs_files_of_one_run_of_two_are_recorded_and_committed():
         "run records the file in `trail/gate.md`"
     )
     start = text.index("**Three returns and stop.**")
-    paragraph = text[start : text.index("**Nothing edits between", start)]
+    paragraph = text[
+        start : text.index("**Nothing outside the work item's records", start)
+    ]
     # The section that holds the orchestrator's commit of `trail/gate.md`.
     assert (
         "`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the "

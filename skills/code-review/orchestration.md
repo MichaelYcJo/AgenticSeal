@@ -13,11 +13,6 @@ the two stages, the comparison axes, the probe rules, the cross-session
 records and the findings format. The orchestrator reads both. The proofer
 opens that one at its first step and never opens this one.
 
-A session orchestrating a review run holds the core once, from the plugin's
-`SessionStart` hook where its repository holds an `agentory/` root, and opens
-`skills/core/SKILL.md` once where no output opening `IADD core from`
-stands in its context.
-
 Every `##` heading here opens with `Orchestrator:`.
 
 ## Orchestrator: a phase is a fresh crafter, and a fix pass resumes the implementer
@@ -114,10 +109,10 @@ pass to the inspector and no round follows it, the doubt goes into the
 inspector's spawn prompt, since the inspector reads that close at step 4 of
 `agents/inspector.md`. The orchestrator does not rewrite the block.
 
-**Two commits after the build are yours, not the crafter's**: a fix written after
-the last round, and the commit that integrates a sibling's squash. Each one that
-changes what the work item ships brings the work item's `changelog.md` along, the
-way the crafter's fix pass does.
+**Two commits after the build are the orchestrator's, not the crafter's**:
+a fix written after the last round, and the commit that integrates a
+sibling's squash. Each one that changes what the work item ships brings the
+work item's `changelog.md` along, the way the crafter's fix pass does.
 `docs/layout/the-record-layout.md` *A commit after the build brings its changelog
 fragment along* owns that rule. A fix written after the last round makes the
 reading `skills/implement/fix-pass.md` *The narrow set, then the read of the
@@ -157,15 +152,16 @@ it, in one commit for the whole pass, before it reads whether a round
 follows the pass, and changes none of its lines.** That commit holds
 `trail/rounds/round-N.md` alone.
 
-**You type only the half of a spawn prompt that changes between rounds.**
-`skills/agent-contract/SKILL.md` reaches every agent you spawn at startup,
-through the `skills:` list in its definition, and each agent's own half is in
-`agents/<name>.md`. So the prompt holds what is specific to this round and
-nothing else.
+**The orchestrator types only the half of a spawn prompt that changes
+between rounds.** `skills/agent-contract/SKILL.md` reaches every agent
+the orchestrator spawns at startup, through the `skills:` list in its
+definition, and each agent's own half is in `agents/<name>.md`. So the
+prompt holds what is specific to this round and nothing else.
 
-**That contract binds you too**, by the rules step 1 of
+**That contract binds the orchestrator too**, by the rules step 1 of
 `skills/implement/orchestration.md` *Orchestrator: the order inside a
-ticket* names, which is where you open it.
+ticket* names, which is where the orchestrator opens it. The same step
+states how the orchestrator holds the core.
 
 ## Orchestrator: the run ends with a verifying round
 
@@ -174,8 +170,10 @@ round but the last has a reader for those fixes: the round that follows, which
 answers each of its verdicts. The last round's fixes have none unless a round
 is spawned for them, except a fix pass that the row *No fix that no round
 reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party*
-gives to the inspector: no round follows that pass, and the check passes its
-`fixed <commit>` in the last record.
+gives to the inspector: no round follows that pass, and the chain check,
+`skills/code-review/scripts/chain_check.py`, passes its `fixed <commit>` in
+the last record. "The check" below in this file means that script, and
+"the pull request's check" keeps its own name.
 
 So a run ends with a **verifying round**, and three things define it.
 
@@ -214,11 +212,11 @@ output names that record, or each that does holds the words of
 pass, and the orchestrator opens
 `skills/code-review/gate-to-pull-request.md`.
 
-**You end the rounds when they stop paying.** Which rounds count, the
-three finding rounds at which the weighing is owed and which are no cap,
-and where the count starts again are `docs/running/the-run.md` *The run*'s.
-At that point, and at any round where a signal below shows, you weigh what
-the next round can catch against what it costs:
+**The orchestrator ends the rounds when they stop paying.** Which rounds
+count, the three finding rounds at which the weighing is owed and which are
+no cap, and where the count starts again are `docs/running/the-run.md` *The
+run*'s. At that point, and at any round where a signal below shows, the
+orchestrator weighs what the next round can catch against what it costs:
 
 | | What |
 |---|---|
@@ -235,18 +233,19 @@ The verifying round a regression's fix pass is owed whatever the count, and
 the row of `frame/plan.md` *Judgments of the run* that each decision to go
 on or to stop takes, are *The run*'s too. That round is not owed where the
 row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not
-licence to skip a party* gives the pass to the inspector. When you stop, every
-finding still open takes a home: you append its close block, its `verdict:`
-reading `deferred <home>` and its `answer:` saying why the run stopped there,
-and commit the close blocks of that step together.
+licence to skip a party* gives the pass to the inspector. When the
+orchestrator stops, every finding still open takes a home: the orchestrator
+appends its close block, its `verdict:` reading `deferred <home>` and its
+`answer:` saying why the run stopped there, and commits the close blocks of
+that step together.
 
 **A row that judges the run excessive binds every row after it.** Its
 grounds name what the next round could catch and what it would cost. From
 that row on, a `must` gets its fix pass, and its verifying round unless the
 core's row gives that pass to the inspector. Every
 other finding takes a home that costs no round: rung 2, 3 or 4 of the homes
-*The run* gives, where you append its close block reading
-`deferred <home>` and spawn no fix pass for it, or a fix that the row *No
+*The run* gives, where the orchestrator appends its close block reading
+`deferred <home>` and spawns no fix pass for it, or a fix that the row *No
 fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence
 to skip a party* gives to the inspector. Rung 3 is such a home as a new issue,
 and as an `agentory/follow-up.md` row only where a round is still to come after
@@ -259,10 +258,11 @@ of `skills/implement/orchestration.md` *Orchestrator: drain the rows before
 the broad run, and keep the records* and rung 1 of *The run*'s homes are
 among those documents, because the stop row has already weighed that fix
 against the round it costs. A finding with a `regression:` line is no
-exception: from the stop row on, you route a `must` alone by *A regression
-is routed by comparing the fix with the frame* below, and every other
-regression takes a home that costs no round, as every other finding does,
-never a fix pass and never the framer, whose redesign would end the stop.
+exception: from the stop row on, the orchestrator routes a `must` alone by
+*A regression is routed by comparing the fix with the frame* below, and
+every other regression takes a home that costs no round, as every other
+finding does, never a fix pass and never the framer, whose redesign would
+end the stop.
 Only a design change ends the stop, and the count starts again at the
 first finding round that reviews the new design. A repair that the
 inspector's withheld verdict asks for is no finding and takes no row, so the
@@ -299,9 +299,10 @@ coordinate*, whether or not the orchestrator's prompt names it. The
 orchestrator routes nothing on the line, and weighs the unit's return as
 this paragraph weighs a mechanism's edges.
 
-The condition is not *this round found nothing*, which would be unbounded. A
-verifying round that raises a `should` finding the crafter closes `rejected`,
-with its grounds, has opened nothing needing a fix, and it does not count.
+The run does not end on the condition that a round found nothing, since no
+number of rounds is sure to meet it. A verifying round that raises a
+`should` finding the crafter closes `rejected`, with its grounds, has
+opened nothing needing a fix, and it does not count.
 Its record is still not the last one: the check refuses a `rejected`
 finding in the last record, and a `fixed` one that the row *No fix that no
 round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a
@@ -315,60 +316,69 @@ item returns to its framer the run goes on with the redesign. The run ends
 only on a round whose record holds no finding without a close block, no
 `rejected` one, and no `fixed` one the core's row gives to a round, and
 whose `target:` commit is HEAD, or is followed only by commits the core's
-row gives to the inspector (a verifying round, or the round you stopped at,
-whose open findings took their homes), since the check refuses a ready pull
-request whose last record fails either. A fix committed after that round
-that the core's row gives to a round, a leftover whose home is the diff
-among them, is followed by one more verifying round.
+row gives to the inspector (a verifying round, or the round the
+orchestrator stopped at, whose open findings took their homes), since the
+check refuses a ready pull request whose last record fails one of those
+conditions. A fix committed after that round that the core's row gives to
+a round, a leftover whose home is the diff among them, is followed by one
+more verifying round.
 
 ### A regression is routed by comparing the fix with the frame
 
-**The route comes first, because a stop that names no exit is a wall.** A
-finding's `regression:` line routes nothing by itself. Its grounds hold one
-sentence comparing the fix with the frame, as `skills/code-review/SKILL.md`
-*Earlier rounds* states, and you route the round on that sentence
-(`docs/running/the-run.md` *The run*). Once a
-row has judged the run excessive, only a `must` takes a route below, and
-any other regression takes a home by the paragraph opening **A row that
-judges the run excessive binds every row after it**:
+**The orchestrator routes a regression before it obtains a fix pass for
+the round that found it.** A finding's `regression:` line routes nothing
+by itself. Its grounds hold one sentence comparing the fix with the frame,
+as `skills/code-review/SKILL.md` *Earlier rounds* states, and the
+orchestrator routes the round on that sentence (`docs/running/the-run.md`
+*The run*). Once a row has judged the run excessive, only a `must` takes a
+route below, and any other regression takes a home by the paragraph
+opening **A row that judges the run excessive binds every row after it**:
 
 | The sentence says | The route |
 |---|---|
 | the fix built the phase's `plan.md` row and `frame/design.md` as written, and the defect stands anyway | no fix pass; the work item goes back to its framer, by the steps below |
 | the fix did something the frame does not say, or the defect is in how it was written, a review record's paste-ready fix applied as given among them | an ordinary fix pass, with the crafter told what the frame says; where what the fix did is add a unit the frame does not hold, the framer's fold designs the unit before that fix pass, as `skills/implement/fix-pass.md` *A fix that needs a unit the frame does not name waits for the fold* states |
-| the unit already had a regression routed to a fix pass in this run | the signal that the frame is wrong whatever the sentence reads: the framer, by the steps below, unless you can write, as the grounds of a row in `frame/plan.md` *Judgments of the run*, why the frame holds and the fix alone was wrong |
+| the unit already had a regression routed to a fix pass in this run | the signal that the frame is wrong whatever the sentence reads: the framer, by the steps below, unless the orchestrator can write, as the grounds of a row in `frame/plan.md` *Judgments of the run*, why the frame holds and the fix alone was wrong |
 
-Each route is a judgment, and you write it as one row of that table: the
-regression it answers and the route as the judgment, the comparison as its
-grounds, and *The run* as the document.
+Each route is a judgment, and the orchestrator writes it as one row of
+that table: the regression it answers and the route as the judgment, the
+comparison as its grounds, and *The run* as the document.
 
 The framer's route:
 
 | Step | What |
 |---|---|
-| The record | you append a close block to every open finding, its `verdict:` reading `deferred the frame` and its `answer:` naming the regression that sent the work item back, and commit every such block in one commit |
+| The record | the orchestrator appends a close block to every open finding, its `verdict:` reading `deferred the frame` and its `answer:` naming the regression that sent the work item back, and commits every such block in one commit |
 | The framer | spawned again with the run's round records as its input; they are in the tree, so the prompt names them and carries nothing else. It rewrites `plan.md` (new phase rows; a closed phase keeps its commit) and `frame/design.md` where the scope moves, and adds the `Reframed` line under the `Framed` line, spelt as `docs/running/the-run.md` *The run* spells it. Where `routing.md` answers `Automation` with `yes`, the spawn asks nobody |
-| The redesign | you approve it when you spawn `crafter` for it; the spawn is the approval. It is then built and reviewed, and its first finding round starts the count again |
+| The redesign | the orchestrator approves it when it spawns `crafter` for it; the spawn is the approval. It is then built and reviewed, and its first finding round starts the count again |
 
 ## Orchestrator: the pull request opens once the work item is cleared
 
 **The pull request opens ready, once the work item is cleared, and CI runs
-then.** Where `Destination` reads `open the pull request`, push the branch as
-often as you like while the work is built and reviewed: a branch with no
-pull request runs nothing. Under `stop before the pull request` nothing is
-pushed, and the branch is handed back committed and unpushed. The steps
-from the preflight to the open pull request are
+then.** Where `Destination` reads `open the pull request`, the
+orchestrator may push the branch at any point while the work is built and
+reviewed: the `hygiene` workflow the plugin ships starts only on a
+`pull_request` event, so a push before the pull request starts none of
+it, and what else a push starts is the repository's own. Under `stop
+before the pull request`
+nothing is pushed, and the branch is handed back committed and unpushed.
+The steps from the preflight to the open pull request are
 `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
 preflight to the open pull request*'s.
 
 The check refuses at a ready pull request, where its GitHub Actions workflow
 is installed, and in `agentic gate`'s preflight and broad run whatever the pull
-request's state. Before the pull request the gate's run holds the first two
-rows of the table of `skills/core/SKILL.md` *Judgment is not licence to skip a
-party* but the confirmation, and prints it and the last two, which
-`agents/inspector.md` steps 1 and 4 and the orchestrator keeping this section
-hold then. In local mode,
-where the check judges no work item, those two hold all four.
+request's state. The rows below are those of the table of
+`skills/core/SKILL.md` *Judgment is not licence to skip a party*. Before
+the pull request, the gate's run refuses on *No review without a build*
+and on *No fix that no round reads*, apart from a confirmation owed to the
+inspector, which it prints. It prints and does not refuse on *No
+inspection without the broad run* and on *No pull request without a
+cleared inspection*. Until the pull request, what the run only prints is
+held by the inspector, at steps 1 and 4 of `agents/inspector.md` *Order of
+work*, and by the orchestrator following this section. In local mode,
+where the check judges no work item, the inspector and the orchestrator
+hold all four rows.
 
 **A conflict with the base is integrated by merging the base into the
 branch, never by a rebase.** A work item's branch is not rebased for any
@@ -514,18 +524,24 @@ command that reads the records misses then is `templates/setup/config.md`
 
 **Where the work's risk is platform-specific, run the other platforms before
 the broad run.** Line endings, the shell and the Python version are such
-risks. Push the branch once the build's last phase closes and run
-`gh workflow run tests --ref <branch>`, then read that run's result before
-you take the broad run. That run is a `workflow_dispatch` run of `tests`.
-Its cases see what a `pull_request` run's cases see, because
-`tests/conftest.py` removes every `GITHUB_` variable at import. It cannot
-have a pull request's merge commit, or the `hygiene` workflow, which starts
-only on a `pull_request` event. A leg that fails there is a defect like any a round
-finds, and it is repaired before the runs on the real path that
-`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*,
-step 2, places. Under `stop before the
-pull request` push nothing: name the platform risk in the hand-back, for
-whoever opens the pull request.
+risks. The run is a dispatch of the repository's workflow that runs its
+tests on the other platforms. The orchestrator reads in that workflow's
+file whether it declares `workflow_dispatch`, as `skills/verify/SKILL.md`
+*The answerer has to exist* reads a trigger. Under `stop before the pull
+request` the orchestrator pushes nothing, dispatches nothing and names the
+platform risk in the hand-back, for whoever opens the pull request.
+Under `open the pull request`, where that workflow declares
+`workflow_dispatch`, the orchestrator pushes the branch once the build's
+last phase closes, runs `gh workflow run <that workflow> --ref <branch>`,
+and reads that run's result before it takes the broad run. A dispatched
+run cannot have a pull request's merge commit, and it does not start the
+`hygiene` workflow, which starts only on a `pull_request` event. A leg
+that fails there is a defect like any a round finds, and it is repaired
+before the runs on the real path that `skills/implement/orchestration.md`
+*Orchestrator: the order inside a ticket*, step 2, places. Under `open the
+pull request`, where the repository has no such workflow, or that workflow
+declares no `workflow_dispatch`, the orchestrator dispatches nothing and
+names the platform risk in its hand-back.
 
 **The pull request body's first part is the work item's `pr.md`, opened by
 its `pr.<lang>.md` where the two language keys differ, as the paragraph on
@@ -609,17 +625,19 @@ earlier where a hand-back names it or the plugin's `PostToolUse` hook,
 preflight to the open pull request* states for a repair the inspector
 reads.
 
-**A session that has compacted hands the next round to a fresh one, and the
-round record is the handoff.** A compacted context holds a summary of what
-it read, and a round run from a summary either re-reads what the summary
-dropped or trusts it. The record carries the target, the verdicts and the
-probes as the reviewer wrote them, so the fresh session opens the record and
-its coordinates rather than the summary.
+**An orchestrator whose context has compacted works from the round record,
+not from its summary.** A compacted context holds a summary of what it
+read, and an orchestrator that acts on a summary either re-reads what the
+summary dropped or trusts it. The record carries the target, the verdicts
+and the probes as the proofer wrote them, so before the orchestrator
+routes a finding, verifies a report or writes a spawn prompt, it opens the
+record and the coordinates the record names rather than the summary.
 
-## Orchestrator: verify before posting
+## Orchestrator: verify the proofer's report before acting on it
 
-Never post the proofer's output as it stands. Check, by opening the
-coordinates yourself:
+Before the orchestrator routes a finding of the proofer's record to a fix
+pass or a fold, or relays one to a person, it opens these coordinates
+itself:
 
 1. The coordinates behind every highest-severity finding, because those are
    the heaviest to act on and the hardest to retract.
@@ -629,5 +647,6 @@ coordinates yourself:
    while a review runs.
 4. Test-pass claims: run them, and count the skips, which read as passes.
 
-Also check whether HEAD moved during the review; if source changed, those
-verdicts need a re-pass, and the next round's `target:` line names the new HEAD.
+The orchestrator also reads whether HEAD moved during the review. Where
+source changed, it spawns the round again on the new HEAD, whose `target:`
+line names that commit.

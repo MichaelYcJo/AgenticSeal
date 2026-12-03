@@ -1616,15 +1616,15 @@ def records(routing, root, item, rel, base, notices=None, owed=None):
     the rule the row *No fix that no round reads* of `skills/core/SKILL.md`
     cites.
 
-    **A last pass that is small by count is the inspection's** (H8 of
-    #1725's work item). Each other `fixed` finding of the last record, and
-    each commit after its `target:` that touches a path outside the work
-    item's records, is judged by `lib/small_change.py#read` over the
-    commits after that `target:`. Where they are not small by count, each
-    is refused as before in the words of `VERIFYING_ROUND`, with the count
-    and the bound or why there is none. Where they are, no verifying round
-    is owed, and each such finding is owed a `confirms:` line in the newest
-    verdict block of `inspection.md`: until it stands, the finding is named
+    **A last pass that is small by count is the inspection's.** Each other
+    `fixed` finding of the last record, and each commit after its `target:`
+    that touches a path outside the work item's records, is judged by
+    `lib/small_change.py#read` over the commits after that `target:`. Where
+    they are not small by count, each is refused in the words of
+    `VERIFYING_ROUND`, with the count and the bound or why there is none.
+    Where they are, no verifying round is owed, and each such finding is
+    owed a `confirms:` line in the newest verdict block of `inspection.md`:
+    until it stands, the finding is named
     at its line in the words of `CONFIRMATION_OWED`. A `confirms:` line of
     that block that names no finding of the last record reading `fixed
     <commit>` is refused at its line. Those two go to OWED where it is
