@@ -40,13 +40,12 @@ import sibling  # noqa: E402
 # The directory name `lib/optin.py` gives the work items under a root.
 _WORK_ITEMS = sibling.load("lib/optin.py").WORK_ITEMS
 
-# A work item's id is `<unix-epoch-seconds>-<slug>`
-# (`skills/implement/SKILL.md`), so a project's own `src/threads/pool/` is no
-# work item. A directory of the project that is named like an id still is one.
-ITEM_ID = r"[0-9]+-[^/]+"
 # A path of a file inside a work item's directory under a records root of any
-# name; a path with a newline in it is read the same way.
-ITEM_FILE_RE = re.compile(rf"[^/]+/{re.escape(_WORK_ITEMS)}/{ITEM_ID}/.+", re.DOTALL)
+# name, `<id>` being `<unix-epoch-seconds>-<slug>` (`skills/implement/SKILL.md`),
+# so a project's own `src/threads/pool/` is no work item; a directory of the
+# project named like an id still is one. A path with a newline in it is read
+# the same way.
+ITEM_FILE_RE = re.compile(rf"[^/]+/{re.escape(_WORK_ITEMS)}/[0-9]+-[^/]+/.+", re.DOTALL)
 # The trailer keys, and the value that names no work item.
 KEYS = ("IADD-Routing", "Seal-Routing")
 NO_WORK_ITEM = "no work item"
