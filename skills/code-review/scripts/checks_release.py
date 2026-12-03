@@ -47,8 +47,8 @@ request with no work item has no record to follow.
 The one line `AGENTIC_CHECKS=<absolute path>` is appended to the file
 `GITHUB_ENV` names, on exit 0 and on no other exit. Exit 1 is a refusal
 the script judged: a named release that cannot be cloned, whose clone
-holds no `lib/stop_commands.py`, or a destination the file `GITHUB_ENV`
-cannot take. Exit 2 is a run that is no workflow step or no repository:
+holds no `lib/stop_commands.py`, or an `--into` with a line break, which
+the file `GITHUB_ENV` names would read as two lines. Exit 2 is a run that is no workflow step or no repository:
 `GITHUB_ENV` unset or not appendable, or a working directory in no
 repository. A named release is never replaced by the pin, since a check from
 a release the record does not name is the mismatch this script removes.
