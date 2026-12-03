@@ -20,7 +20,7 @@ The tree as read at `f369a4315`.
 
 | Phase | Stands on | Delivers | Verified by | Status |
 |---|---|---|---|---|
-| 1 | nothing | *Scope* items 1 and 2 | `uv run --no-project tests/run_tests.py tests/github/test_publish_release_note.py tests/github/test_release_mark.py -q`; S1, S2 and S3 by their cases, each shown red with the old `--notes` call in place, recorded in the phase record | |
+| 1 | nothing | *Scope* items 1 and 2 | `uv run --no-project tests/run_tests.py tests/github/test_publish_release_note.py tests/github/test_release_mark.py -q`; S1, S2 and S3 by their cases, each shown red with the old `--notes` call in place, recorded in the phase record | 279a5647c |
 
 ## Overlap with the release
 
