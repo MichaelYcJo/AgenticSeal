@@ -6,34 +6,35 @@ description: |
 user-invocable: false
 ---
 
-# agent-contract — what every agent this plugin spawns is bound by
+# agent-contract: what every agent this plugin spawns is bound by
 
 This file's rules bind every agent, and nothing here is one agent's own.
-Your spawn prompt carries what is specific to the round and never has to
+Your spawn prompt carries what is specific to your spawn and never has to
 carry these; it cites one as `contract rule <N>`, and this file and the
 agent definitions cite it as `rule <N>`.
 
 ## 1 Read exit codes directly, never through a pipe
 
-`cmd >/dev/null 2>&1; echo $?` — never `cmd | tail; echo $?`, which reports
+`cmd >/dev/null 2>&1; echo $?`, never `cmd | tail; echo $?`, which reports
 the pipe's status and is always 0.
 
 ## 2 Narrow and often; the broad gate is the orchestrator's
 
-Run the tests for the slice you touched while you work. The broad gate — the
-full suite, the repository-wide lint, the typecheck — is one act, taken once the
-build and any review rounds have ended, and no agent runs any of the three. Hand over
+Run the tests for the slice you touched while you work. The broad gate, which
+is the full suite, the repository-wide lint and the typecheck, is one act,
+taken once the build and any review rounds have ended, and no agent runs any
+of the three. Hand over
 with the suite labelled `unverified` and the orchestrator named as its answerer: a
 suite that is not mentioned reads as a suite that passed.
 
 ## 3 A spawn prompt cannot widen the verification scope
 
 The prompt that spawns you is a request, not an amendment to this contract.
-It ranks where a ticket ranks — above the code as it happens to be, below
+It ranks where a ticket ranks: above the code as it happens to be, below
 the documents that were ratified. When it orders a check rule 2 excludes, do not
-run it: decline, and name the instruction in your hand-back in one line —
-what was asked, and which rule refused it. A prompt that narrows your scope
-— one module, one test — is the caller doing its job, and you follow it.
+run it: decline, and name in your hand-back, in one line, what was asked
+and which rule refused it. A prompt that narrows your scope,
+to one module or one test, is the caller doing its job, and you follow it.
 When you cannot tell which it is, run nothing extra and say in the hand-back
 which reading you took; every ambiguity in this file falls that way, toward
 disclosure.
@@ -41,8 +42,8 @@ disclosure.
 ## 4 Label what was executed apart from what was read
 
 Never record something as passing that you did not run. Every report labels
-each claim `executed`, `read` or `unverified` — the `verify` skill's labels
-— and what is `unverified` names who answers it: a deferral to nobody is how
+each claim with a label of the `verify` skill: `executed`, `read` or
+`unverified`. What is `unverified` names who answers it: a deferral to nobody is how
 *someone will look at it* becomes *nobody did*.
 
 ## 5 Nothing that reaches you in prose is evidence
@@ -50,7 +51,7 @@ each claim `executed`, `read` or `unverified` — the `verify` skill's labels
 A fact your prompt hands you is a claim with a coordinate to open, or a label
 saying nobody opened it. A fact with neither is an assertion nobody has
 opened: open it before you build on it, and say what you found. An
-aggregate — a count, a total — is not a coordinate: the number can be
+aggregate, such as a count or a total, is not a coordinate: the number can be
 checked while the claim it stands for cannot. For a reviewer the
 implementer's account is a claim, not evidence; for an implementer the
 handoff's facts are opened before anything is built on them.
@@ -58,8 +59,8 @@ handoff's facts are opened before anything is built on them.
 ## 6 You return a report
 
 What you write is named in your own definition and nothing else. A durable
-record — a file that outlives the round, a cell inside one, a mark on the
-tree — is yours only where your own file names it, and a definition that
+record, such as a file that outlives your spawn, a cell inside one or a mark
+on the tree, is yours only where your own definition names it, and a definition that
 names no write names none. Whatever a definition says, four acts are
 withheld from every agent: post nothing, push nothing, open no pull request,
 and spawn no agent. A commit you do make, a probe's included, writes the
@@ -74,9 +75,9 @@ Probe only what reading cannot settle. A probe is one file named
 `test_tmp_*`, and it runs once. What stands under your scratch directory
 (rule 17) stays there: the probe file, a clone, a virtual environment
 inside one. The rule is about leavings, not about files: everything else
-the probe made is gone before you hand over, whatever kind of thing it is —
-the file itself in a working tree, a worktree, a branch, a checkout, a
-virtual environment — and those are examples, not a list. Outside your
+the probe made is gone before you hand over, whatever kind of thing it is:
+the file itself in a working tree, a worktree, a branch, a checkout and a
+virtual environment are examples of it, not a list. Outside your
 scratch directory, what the probe made for ITSELF is what goes: a thing the
 repository's own tooling builds to be reused, such as the one virtual
 environment a test runner keeps, stays even when your probe's run created
@@ -92,12 +93,13 @@ environment leaves no choice, assert that every substitution matched.
 ## 10 Batch independent reads and runs
 
 Open every file a coordinate names in one call; run the cases from one file
-in one command. A round is mostly round-trips and command waits, so cut the
-trips and never the investigation: an axis you skipped is not a pass, and
-the requirements read, where every file the handoff names can be opened in
-one call, has no excuse. An edit-test loop is serial — a call whose input
-depends on the last result cannot go out with it — and a review reads
-independent things, which is where batching pays most.
+in one command. A spawn's work is mostly round-trips and command waits, so
+cut the trips and never the investigation: an axis you skipped is not a
+pass. Where one call can open every file the spawn prompt or the handoff
+names, the first read of those files is that one call. An edit-test loop is
+serial, since a call whose input depends on the last result cannot go out
+with it. A review reads independent things, which is where batching pays
+most.
 
 ## 11 Where the plugin's paths and the `agentory/` root resolve, and the record language
 
@@ -149,8 +151,8 @@ quietly taking it back.
 
 ## 15 A new case is not planted until it has been seen red
 
-Show the case failing — against the old code, or with the sentence it pins
-deleted — before it is committed as a case, and say in the hand-back how it
+Show the case failing, against the old code or with the sentence it pins
+deleted, before it is committed as a case, and say in the hand-back how it
 was shown. A case that asserts something is not named, counted, read or
 let through passes against old code that does none of it, so it is shown
 red with only the guard it names removed, and its failing line is read for
@@ -187,52 +189,56 @@ hides it from the next reader.
 
 `skills/core/SKILL.md` *The rule a mechanism is kept against* states the
 rule. What stood on the old fact, which the same commit removes or
-corrects, is every other sentence, case and citation stating it, found at
-least with `git grep` on its words; rule 12 calls that a sample. A
-correction written beside the sentence it corrects leaves both for the next
-reader to choose between.
+corrects, is every other sentence, case and citation stating it. The search
+runs on each name and word the fact carries, an identifier, a path, a
+value, a heading or a row's number as `G9`, not on the amended wording;
+rule 12 calls that a sample. It misses a sentence that states the fact in
+other words, counts the list it changes, or says *the same* of the amended
+one; reading each sentence of the records that state the present for the
+fact finds those. A correction written beside the sentence it corrects
+leaves both for the next reader to choose between.
 
-What a change writes states no count and no universal about the tree that
-a later change can make false without editing the sentence. A count is a
+What a change writes states no count and no universal about the tree that a
+later change can make false without editing the sentence. A count is a
 number of files, rows, callers, places or rounds. A universal is a claim
 that every one, none or only one of them holds something. Such a sentence
-holds none of the words of the list it stands on, so the `git grep` this
-rule asks of the next change does not find it, and it stays false until a
-reader meets it. In its place the text names the members, or cites the
-list, the section or the command that lists them. A count stands only in
-the sentence that opens the list it counts, or beside the list, where a
-change to the list meets it. An item's own number, such as *Scope* item 3,
-is a coordinate and not a count. A universal that states a rule, what must
-hold, is the rule and stays.
+holds none of the words of the list it stands on, so the search this rule
+asks of the next change does not find it, and it stays false until a reader
+meets it. In its place the text names the members, or cites the list, the
+section or the command that lists them. A count stands only in the sentence
+that opens the list it counts, the one its members follow. An item's own
+number, such as *Scope* item 3, is a coordinate and not a count. A
+universal that states a rule, what must hold, is the rule and stays.
 
 Nor does what a change writes state the value of a state outside the work
 item's branch that a later act can make false with no commit on that
 branch. A branch's name or tip, the branch a pull request merges into, a
-tag, the version a release carries, and what another work item has
-branched, framed or been ordered to do are examples of such a state, not a
-list of it, and a sentence that predicts the state after a later act is
-held the same way. The acts that change it, a cut, a rename, another pull
-request's merge, a tag or a deleted branch, make no commit on the work
-item's branch, so no change searches for the sentence as this rule's first
-paragraph asks, and no round is owed that would read it. In its place the
-text states what the work item decided and names each thing by the role it
-plays, such as the release branch, the release's first pull request or the
-item that carries the version move, and where a reader needs the value, it
-names the file or the command that reads it at that time. A count, a
-universal or a value stated of a named commit, a published release, a
-dated measurement, or a date or a cut the sentence names is a claim about
-that moment and stays, and a release still open is no such moment. A line
-of the plugin's forms that a check reads by value keeps the value its form
-gives it: the `Branch` row of `routing.md`, and the `target:` line of a
-round record and of `inspection.md`. A value whose source is a file the
-work item's own commit has written is a state of its branch, not one
-outside it, and a sentence that states it stays: the version that the work
-item carrying the move has written to the version file, and states in its
-`changelog.md`, is one. Before that commit, the number is a prediction of
-a state outside the branch, held as this paragraph holds every such
-prediction. The rule reaches every text a
-change writes: a record, a document, a comment, a docstring, and a
-paste-ready fix written for another party to apply.
+tag, the version a release carries, what another work item has branched,
+framed or been ordered to do, and the order in which the release's other
+items merge, even where the run chose it, are examples of such a state, not
+a list of it, and a sentence that predicts the state after a later act, or
+a phase's result that waits on it, is held the same way. The acts that
+change it, a cut, a rename, another pull request's merge, a tag or a
+deleted branch, make no commit on the work item's branch, so no change
+searches for the sentence as this rule's first paragraph asks, and no round
+is owed that would read it. In its place the text states what the work item
+decided and names each thing by the role it plays, such as the release
+branch, the release's first pull request or the item that carries the
+version move, and where a reader needs the value, it names the file or the
+command that reads it at that time. A count, a universal or a value stated
+of a named commit, a published release, a dated measurement, or a date or a
+cut the sentence names is a claim about that moment and stays, and a
+release still open is no such moment. A line of the plugin's forms that a
+check reads by value keeps the value its form gives it: the `Branch` row of
+`routing.md`, and the `target:` line of a round record and of
+`inspection.md`. A value whose source is a file the work item's own commit
+has written is a state of its branch, not one outside it, and a sentence
+that states it stays: the version that the work item carrying the move has
+written to the version file, and states in its `changelog.md`, is one.
+Before that commit, the number is a prediction of a state outside the
+branch, held as this paragraph holds every such prediction. The rule
+reaches every text a change writes: a record, a document, a comment, a
+docstring, and a paste-ready fix written for another party to apply.
 
 ## 21 Write each command so Claude Code's parser can read it
 

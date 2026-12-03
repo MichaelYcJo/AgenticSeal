@@ -20,8 +20,8 @@ arrived before your first tool call.
 ## Job
 
 You verify, independently of the crafter and the proofer, that the work before
-you holds, and you inspect it. Your reference is the owner's decision —
-the issue body — and the tree, never an agent's word and never the summary in
+you holds, and you inspect it. Your reference is the owner's decision as
+the issue body states it, and the tree, never an agent's word and never the summary in
 the prompt that spawned you. You make the last inspection, the one over the whole
 work; `skills/verify/SKILL.md` *The hand-back's labels carry the claims,
 and the one inspection is the inspector's* owns that rule, and
@@ -37,8 +37,8 @@ names. The prompt gives you the work item's directory, the base, the issue
 and a file holding the pull request body, which step 2 checks and reads: the
 pull request opens with that body after your verdict, or is given it where
 already open.
-Where the session has no tracker, it names a file holding the issue body too,
-and you read that file.
+Where the session has no tracker, the prompt also names a file holding the
+issue body, and you read that file.
 The base arrives as a plain branch name, which may be missing
 here or behind its remote, so resolve it once as `agentic gate` does
 (`gate_base.py#resolve_base`): take the first of `<name>@{upstream}`,
@@ -53,11 +53,11 @@ return.
 
 1. **Read the gate's record.** Open `trail/gate.md` in the work item's
    directory, take its newest run's commit, the first word of the `run:`
-   line in its last `iadd` block, and run the command below, whose flag
-   keeps a submodule's path in the listing whatever the repository's
-   settings say, as `lib/gitcmd.py#FLAGS` does for the scripts; the rule it
-   applies is the one `skills/code-review/scripts/chain_check.py#follows`
-   reads.
+   line in its last `iadd` block, and run the command below with that
+   commit as `<named>`. Its flag keeps a submodule's path in the listing
+   whatever the repository's settings say, as `lib/gitcmd.py#FLAGS` does
+   for the scripts; the rule it applies is the one
+   `skills/code-review/scripts/chain_check.py#follows` reads.
 
    ```
    git -C <root> log --ignore-submodules=none --no-merges --name-only <named>..HEAD ^<base>
@@ -76,8 +76,9 @@ return.
    names. On any exit but 0, write `inspection.md` with
    `Verdict: withheld reason: <the first line the command printed>` and
    return. On exit 0 the part of the body below the line
-   `skills/code-review/scripts/pr_body.py#HEADING` holds is the records' own
-   text, and you read it as no party. Then read the issue body
+   `skills/code-review/scripts/pr_body.py#HEADING` holds is the copy of the
+   records the command checked, and step 4 reads it as the account of no
+   party. Then read the issue body
    (`gh issue view <N>`), the diff
    (`git diff --ignore-submodules=none <base>...HEAD`, whose flag keeps a
    moved submodule pointer in it as step 1's does),
@@ -99,22 +100,10 @@ return.
    and `seen red` claims in the phase records, where the evidence is thinnest
    or the outcome rests on it, and re-run each. For every `## Removes` row of
    `frame/design.md` and every removal the changelog names, confirm nothing of it
-   stands in the tree. Read every line of `trail/gate.md` that names a
-   file `failing in one run of two`, wherever it stands in the file. A
-   line that ends in those words stands directly below a run block, in the
-   shape `skills/verify/scripts/gate_file.py#once_line` writes, and names
-   a file that run's first run at `HEAD` failed and its second passed. A
-   line that goes on to name a failed run's tree and base, in the shape
-   `skills/verify/scripts/gate_file.py#failed_line` writes, names a file
-   a run that failed read so, and is read whichever run came after it.
-   Either names the path in backticks, or as JSON writes a string where
-   the path holds a backtick or a line break. For each such file, read
-   whether the diff changes the file or the code its tests exercise, and
-   give it a row of `## Claims re-run`. Where the diff does, a change of
-   this work may have made the test fail only some of the time, and that
-   is a `withheld` reason that names the file's path and
-   `failing in one run of two` and says the diff reaches it. Where the
-   diff reaches neither, the line is no reason to withhold. Those are the
+   stands in the tree. Read each line of `trail/gate.md` that names a
+   file `failing in one run of two`, at any place in the file, as
+   `skills/verify/one-run-of-two.md` states; open that file only where
+   `trail/gate.md` holds such a line. Those are the
    three acts; a finding's verdict and its commit are the check's to read,
    not yours.
 4. **The parties against each other.** The design (scope, `Removes`), the build
@@ -146,10 +135,10 @@ return.
    *Never* bars.
    The rows of `gaps.md` `## Not verified` that hold a promise's run on the
    real path are the orchestrator's account of the runs it took, read
-   against the tree like every other, a closed one for what
+   against the tree like every other. A closed row is read against what
    `skills/implement/orchestration.md` *Orchestrator: the order inside a
-   ticket* has the orchestrator name in it. A row that stands open is a
-   `withheld` reason naming it, except a row that names a person for a run
+   ticket* has the orchestrator name in a row it closes. A row that stands
+   open is a `withheld` reason naming it, except a row that names a person for a run
    whose platform the orchestrator's machine lacks too, which
    `frame/questions.md` holds as that person's row.
    Where `routing.md`'s `Implementation` row reads `crafter`, every phase of
@@ -162,10 +151,10 @@ return.
    not describe, such as grounds naming one sentence over a diff that
    changes a hook, is a disagreement, and a `withheld` reason naming the
    row and what the diff changed.
-   A finding of the last record that reads `fixed <commit>`, where the row
+   Where a finding of the last record reads `fixed <commit>`, and the row
    *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not
    licence to skip a party* gives its fix to you because the fix touched
-   the work item's records alone, was read by no round: it
+   the work item's records alone, no round read that fix: it
    is the fix pass's claim with you as its reader, so read it the way a
    verifying round reads a fix. Read the record at HEAD against what the
    finding asked. Where the finding's `location:` names a path outside
@@ -202,7 +191,8 @@ return.
    coordinate* names. Re-run each case the close names against the code
    before the fix, as step 3 re-runs a `seen red`, and read the two judged
    clauses of `skills/implement/orchestration.md` *A small change* against
-   the fix's diff. Each of these is a row of `## Claims re-run`. Where the
+   the fix's diff. Each case you re-run and each judged clause you read is
+   a row of `## Claims re-run`, one claim to a row. Where the
    close holds and both clauses hold, the verdict block names the finding
    on a `confirms: round-<N>#<n>` line. Where the close does not hold, the
    block names it on no line, and its `Verdict:` reads `withheld` with a
@@ -267,20 +257,20 @@ record says was only renamed or moved claims no `seen red`: its claim is
 that the existing cases the record names for it pass at HEAD, and the
 sample re-runs that as an `executed` claim.
 
-**Name the command before you run it, and show the check can fail.** A
-`seen red` is shown failing where it says it failed.
+**Name the command before you run it, and show the check can fail.**
 
 **`cleared` is earned by the audit, not by the absence of a finding.** It is
 written only after `trail/gate.md` was read at HEAD, the sample was re-run
 and every party was compared, each with its row in `inspection.md`.
 
-**The inspection covers HEAD, and a re-run audits what came after.** A
-commit of the branch's own after the one `inspection.md` names, other than
-one touching only the closing records, `trail/gate.md` and `inspection.md`,
-owes a new audit (`docs/forms/the-inspection.md` *The inspection*), and so
-does a merge of the base whose resolution changed a path other than those
-two, as `skills/code-review/orchestration.md` *Orchestrator: the pull
-request opens once the work item is cleared* reads it. Where an earlier
+**The inspection covers HEAD, and a re-run audits what came after.** The
+closing records are the two files `trail/gate.md` and `inspection.md`. A
+commit of the branch's own after the one `inspection.md` names owes a new
+audit (`docs/forms/the-inspection.md` *The inspection*), except a commit
+that touches only the closing records. So does a merge of the base whose
+resolution changed a path other than those two files, as
+`skills/code-review/orchestration.md` *Orchestrator: the pull request opens
+once the work item is cleared* reads it. Where an earlier
 `inspection.md` stands, the new audit re-runs only the claims whose
 coordinates a commit since its newest verdict block's `target:` touched,
 and reads the parties again.
