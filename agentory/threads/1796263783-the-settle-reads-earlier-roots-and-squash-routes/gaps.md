@@ -6,7 +6,7 @@
 |---|---|
 | The broad gate (the full suite, the repository-wide lint and the format check) over HEAD of phase 2 | the orchestrator, by `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* |
 | The files of the repository outside the phase runs that read `settle.py`, `skills/settle/SKILL.md` or `skills/settle/local-mode.md`, which the phases' runs did not take | the orchestrator, in the broad gate |
-| The Windows leg of `tests/skills/test_no_item_commits.py::Test_log_of::test_refuses_a_path_that_opens_like_a_commit_header`, which round 1's fix pass made skip where the machine cannot hold the path | the orchestrator, from the next `tests` run |
+| closed The Windows leg of `tests/skills/test_no_item_commits.py::Test_log_of::test_refuses_a_path_that_opens_like_a_commit_header`, which round 1's fix pass made skip where the machine cannot hold the path | the orchestrator, from the next `tests` run; answered by `gh workflow run test.yml --ref fix/1732-the-settle-reads-no-judgment-an-earlier-records-root-held`, run 47024428478 at `dacbfe286`, which holds the skip, attempt 1: each of the four Windows `pytest` jobs passed, and every other job passed except `release-report`, skipped by its `if:`. The log of Windows job 143973737400 (`gh run view --job 143973737400 --log`, read 2026-12-03) shows the case as `SKIPPED` with `[Errno 22] Invalid argument`. The cases `f023bcc71` adds after that run read no path Windows refuses; the pull request's own `tests` run takes them |
 
 ## Not done
 
