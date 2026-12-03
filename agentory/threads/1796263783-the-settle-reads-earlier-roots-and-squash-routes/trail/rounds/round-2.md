@@ -61,6 +61,11 @@ The fix pass also owes the docstring of the `test_settle.py` case, which names `
 
 Each new parameter is shown red against one mutant: `2024` against `[0-9][^/]*`, and `thread-pool` against `[^/]*-[^/]+`. The probe in *Probes* showed this for both readers.
 
+```iadd
+verdict: fixed f023bcc71
+answer: Applied the paste-ready cases as written: the refusals `src/threads/2024/notes.md` and `src/threads/thread-pool/worker.c` in `Test_adds_an_item_file`, and the `name` parameters `pool`, `2024` and `thread-pool` of the `test_settle.py` case, whose docstring now names the three shapes. Each was shown red against its mutant with both regexes changed together (executed: `bin/test tests/skills/test_no_item_commits.py tests/skills/test_settle.py -q`): with `[0-9][^/]*` for `[0-9]+-[^/]+`, 2 failed, 236 passed, the failing lines being the `src/threads/2024/notes.md` refusal and the `[2024]` parameter; with `[^/]*-[^/]+`, 2 failed, 236 passed, the failing lines being the `src/threads/thread-pool/worker.c` refusal and the `[thread-pool]` parameter; at HEAD, 238 passed. Both mutants were put back with `git checkout` of `skills/` before the commit, and `uvx ruff check` and `uvx ruff format --check` over the two test files are clean. No mutation run of `agentic mutate` was made, and no mutant survives that the two hand-made ones above name. Each regex has its one case per half, so the `adding_plans` reader that shares `removed_plan_re` is held by the same `[2024]` and `[thread-pool]` parameters only through `deleted_plans`; no case reads `adding_plans` with those names.
+```
+
 ### 2. The Windows leg the fix pass left `unverified` stands in `## Not done`, so `agentic unverified` counts no open item for it
 
 ```iadd
@@ -83,6 +88,12 @@ Why it matters: `skills/implement/SKILL.md` *4. The closing memo* puts what was 
 ```
 
 The bullet of `## Not done` keeps its account of the fix and drops its last sentence. The orchestrator then closes the row from run 47024428478, which it reads for `gaps.md`.
+
+```iadd
+verdict: fixed f023bcc71
+location: `agentory/threads/1796263783-the-settle-reads-earlier-roots-and-squash-routes/gaps.md`
+answer: The Windows leg is a row of `## Not verified`, open, with the orchestrator as who answers it from the next `tests` run, and the last sentence of the `## Not done` bullet that said so is removed. `bin/agentic unverified` over `gaps.md` now prints 3 open, 0 closed, the new row among them. I read the `## Not done` bullets against HEAD as well: the bullet on the mutants named `[^/]*` for `[^/]+` in `ITEM_FILE_RE`, which at HEAD has two such places, so it now says the first one, the records root's name; the slug's `[^/]+` is no equivalent mutant and is not claimed as one. The account of the closing read is in the hand-back.
+```
 
 ## Confirmations
 
