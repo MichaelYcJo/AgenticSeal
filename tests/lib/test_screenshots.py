@@ -137,6 +137,25 @@ class Test_listed:
             None,
         )
 
+    def test_refuses_an_entry_that_is_no_blob(self, tmp_path):
+        """A submodule's entry, which `ls-tree` lists with a commit's id, is no
+        file of the work item's `screenshots/`."""
+        repo, item = born(tmp_path)
+        shot(repo, "in.png")
+        commit(repo)
+        run(
+            repo,
+            "update-index",
+            "--add",
+            "--cacheinfo",
+            f"160000,{run(repo, 'rev-parse', 'HEAD')},{ITEM}/screenshots/sub",
+        )
+        run(repo, "commit", "-qm", "a gitlink")
+        assert SHOTS.listed(str(item), str(repo)) == (
+            [f"{ITEM}/screenshots/in.png"],
+            None,
+        )
+
     def test_refuses_a_deleted_file(self, tmp_path):
         repo, item = born(tmp_path)
         shot(repo, "gone.png")
@@ -171,6 +190,17 @@ class Test_listed:
         empty = tmp_path / "empty"
         empty.mkdir()
         assert SHOTS.listed(str(empty), "") == ([], None)
+
+    def test_refuses_an_empty_root_though_the_working_directory_holds_the_item(
+        self, tmp_path, monkeypatch
+    ):
+        """No root is no listing: git run for an empty root starts in the
+        working directory, whose repository holds this very file."""
+        repo, item = born(tmp_path)
+        shot(repo, "a.png")
+        commit(repo)
+        monkeypatch.chdir(repo)
+        assert SHOTS.listed(str(item), "") == ([], SHOTS.NOT_LISTED)
 
     def test_refuses_a_repository_with_no_commit_naming_it(self, tmp_path):
         repo = tmp_path / "unborn"
