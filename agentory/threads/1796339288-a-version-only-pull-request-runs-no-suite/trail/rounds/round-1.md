@@ -30,6 +30,11 @@ The fix rewords both rows in place and adds a row for S11, so no row leaves the 
 | The `version-only` job's `permissions: contents: read` and `fetch-depth: 2` on a runner: the cases drive the script over a local repository, and no case runs `actions/checkout` or a runner. | The orchestrator, from the run of *Done when* 1, the one run of the three on which `version-only` runs |
 ```
 
+```iadd
+verdict: fixed 2eed31f65
+answer: Reworded the S11 mention out of the *Done when* 1 row, added the S11 row naming the first run after the merge of a pull request that opened before it, and pointed the `permissions` and `fetch-depth` row at the run of *Done when* 1, as the finding's rows read. `git grep -n -F "and S11" -- agentory/threads/1796339288-a-version-only-pull-request-runs-no-suite/gaps.md` prints none. `frame/design.md` S11 is unchanged. `trail/phases/phase-1.md` says its `gaps.md` rows name each run, and still reads true of what its rows named at the Status commit except that its last paragraph's reference to the rows is general; no sentence of it names the two reworded rows.
+```
+
 ### 2. The new test file holds no class, while the test layout asks one class per public function, each with an accepting and a refusing case
 
 ```iadd
@@ -87,6 +92,11 @@ class Test_changed_paths:
             vo.changed_paths(str(repo), "no-such-ref", "HEAD")
 ```
 
+```iadd
+verdict: fixed 2eed31f65
+answer: Sorted the cases into `Test_is_version_only`, `Test_changed_paths` and `Test_main`, each with `test_accepts_` and `test_refuses_` cases and a docstring naming the input its pair differs by. The finding's skeleton was applied as written for the first two classes, and `Test_main` takes the old `drive(...)` cases. `bin/agentic layout --check` reports no refusal and no `report:` line for the file. `bin/agentic layout --pairs tests/github/test_version_only.py` prints 0 pairs. The module-level `merged` helper was folded into its one case. Mutation after the move, `agentic mutate .github/scripts/version_only.py` with three mutants (`--no-renames` removed, default base `HEAD`, `VERSION_FILE in list(paths)`): 3 red, 0 survived.
+```
+
 ### 3. A merge-ref case covers nothing its group does not, and the file's docstring says it was seen red against a mutant it passes
 
 ```iadd
@@ -116,6 +126,11 @@ the version alone failed; a merge-ref case whose answer is `skip=false`
 cannot fail there, since the diff of `HEAD` to itself is empty.
 ```
 
+```iadd
+verdict: fixed 2eed31f65
+answer: Removed `test_a_merge_ref_whose_branch_holds_more_is_no_skip`, which cannot fail against a wrong default base, and rewrote the file's two sentences: the docstring now names the classes in place of 'each case but the last' and states that a merge-ref case answering `skip=false` cannot fail there. The sentence of `trail/phases/phase-1.md` that says two cases now merge a branch with `--no-ff` stays as it reads, since a phase record states its commit; at HEAD one case does, `Test_main.test_accepts_the_first_parent_of_the_merge_ref_as_the_default_base`.
+```
+
 ### 4. Two statements of the old condition stand after the change: `CONTRIBUTING.md`'s promise for every push, and the `durations` case's name
 
 ```iadd
@@ -143,6 +158,11 @@ macOS and Python 3.14 run on the release pull request into `main`.
 
 ```python
 def test_the_durations_job_needs_pytest_and_runs_where_pytest_ran_unless_cancelled():
+```
+
+```iadd
+verdict: fixed 2eed31f65
+answer: `CONTRIBUTING.md` now says the one pull request into `release/next` that runs no suite is the maintainer's that moves the version alone, and the durations case is named `test_the_durations_job_needs_pytest_and_runs_where_pytest_ran_unless_cancelled`. The two commands of the finding's evidence run again after the fix: `git grep -n "runs_unless_cancelled" -- . ':!agentory/threads'` prints none; `git grep -n -F "Every push to an open pull request into" -- . ':!agentory/threads'` prints `CONTRIBUTING.md:25`, which stands because its next sentences now state the one exception. The searches are a sample.
 ```
 
 ## Confirmations
