@@ -24,6 +24,8 @@ instead takes the refusal with it.
 **The contributor opens the pull request when the work is done, and opens it
 ready.** Every push to an open pull request into `release/next` runs the
 suite on Linux and Windows, and a branch with no pull request runs nothing.
+The one pull request into `release/next` that runs no suite is the
+maintainer's that moves the version alone (*Running the checks*).
 macOS and Python 3.14 run on the release pull request into `main`. So the
 branch is pushed as often as the contributor likes, and the pull request
 opens once nothing is left to push. `skills/code-review/orchestration.md`

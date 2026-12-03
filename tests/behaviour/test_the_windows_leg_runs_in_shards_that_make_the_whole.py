@@ -211,7 +211,7 @@ def union_step(steps):
     return at, dict(zip(names, values, strict=True))
 
 
-def test_the_durations_job_needs_pytest_and_runs_unless_cancelled():
+def test_the_durations_job_needs_pytest_and_runs_where_pytest_ran_unless_cancelled():
     """S2. Without `needs: pytest` the job runs before any part exists; with
     `success()`, the default, one red case anywhere loses the run's reading.
     #1822: a run whose `pytest` job was skipped runs no `durations` job, since
