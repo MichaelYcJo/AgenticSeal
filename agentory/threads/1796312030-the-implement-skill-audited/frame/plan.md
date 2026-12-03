@@ -69,7 +69,7 @@ This work changes text files that the builder, the framer and the orchestrator r
 - **What a crafter, a framer and an orchestrator do under the rewritten text is first seen in the release that ships it.** No agent of this work item's run reads the built texts, and no eval comparison runs, by the owner's choice for #1772.
 - **The contribution guide's list for a change to a gate has nothing to answer.** The diff changes no file under `lib/`, `hooks/` or `.github/workflows/`, changes the scripts G6 names in the text of a citation alone, and adds no mechanism. What leaves each text is `frame/design.md` `## Removes`.
 - **The settle writes one sentence of the policy root for this work.** `frame/design.md` `## Rule changes` holds the operation, on `docs/running/the-agent-set.md` *What a spawn costs*, and until the settle that document's paragraph reads wider than `skills/implement/orchestration.md` does after phase 3.
-- **This work item does not close #1772.** Its pull request carries `Part of #1772`.
+- **This work item does not close `#1772`.** Its pull request carries `Part of #1772`.
 
 ## Judgments of the run
 
