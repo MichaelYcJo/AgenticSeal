@@ -12,7 +12,8 @@ The issue left these judgments open, and the tree answered each for this part. T
 - Whether a bold lead of that file that holds a separating sign is rewritten with the file's other sentences: `frame/plan.md` *Alternatives considered*, A14 and A14a.
 - Whether `skills/writing-style/SKILL.md` stays in Korean: `frame/plan.md` *Alternatives considered*, A3 and A3a.
 - Whether a case holds a rewritten sentence: `frame/plan.md` *Alternatives considered*, A7.
-- Which sentences fail the issue's questions, and the reading each keeps: `frame/design.md` *Scope*, items 2 and 3.
+- Which sentences fail the issue's questions, and the reading each keeps: `frame/design.md` *Scope*, items 2, 3 and 7.
+- Which line this part's pull request carries for the issue, and whether a sentence a party of the run found reading two ways is rewritten in this part or left: `frame/design.md` *Scope*, its first paragraph and item 7, and `frame/plan.md` *Alternatives considered*, A15, A15a and A15b.
 - How this part meets the part that runs beside it: `frame/plan.md` *Overlap with the release*, and *Alternatives considered*, A8.
 - Whether the table of keys and the refused forms stay in `skills/config/SKILL.md`: `frame/plan.md` *Alternatives considered*, A9, A9a and A10.
 - Which text owns the one exception to "a section adds and never replaces", and whether the English rule on hedging states it too: `frame/plan.md` *Alternatives considered*, A13, A13a and A13b.
