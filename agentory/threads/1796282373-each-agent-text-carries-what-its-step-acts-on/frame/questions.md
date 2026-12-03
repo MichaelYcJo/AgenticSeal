@@ -20,6 +20,8 @@ The issue left these judgments open, and the tree answered each. Their grounds s
 - Which sentences fail those questions, and the reading each keeps: `frame/design.md` *Scope*, item 12.
 - Whether a case holds a rewritten sentence: `frame/plan.md` *Alternatives considered*, A28 and A28a.
 - Whether rule 19 of the contract is read for those questions in this work item: `frame/design.md` *Grounding*, G24, and *Scope*, Out.
+- Whether the proofer reaches the rule on an entry the diff adds to the `File length` key's `exceptions`, for which the check prints no line: `frame/design.md` *Grounding*, G29, and `frame/plan.md` *Alternatives considered*, A32, A32a and A32b.
+- Whether step 2 of `agents/framer.md` *Order of work* binds a fold, and whether the step moves: `frame/design.md` *Grounding*, G30, *Scope*, item 12, F36, and `frame/plan.md` *Alternatives considered*, A33 and A33a to A33c.
 - Whether one work item can hold every audited text: `frame/plan.md` *Alternatives considered*, A17 and A17a. Q1 below asks only what the owner meant.
 
 | # | Question | Who can answer | Options & what each implies | Default until answered | Status |
