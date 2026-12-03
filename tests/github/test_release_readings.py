@@ -291,6 +291,15 @@ class Test_as_text:
             f"{MARK}\r> &lt;details>\r> x\r> ```"
         )
 
+    def test_a_line_of_spaces_is_a_quote_line_alone(self):
+        """H3. A line that holds only spaces is blank to GitHub, so it is
+        quoted as `>` and not as `> ` followed by the spaces."""
+        assert readings().as_text(f"{MARK}\n  \nb") == f"{MARK}\n>\n> b"
+
+    def test_accepts_an_empty_body_as_it_is(self):
+        """A body with no line has no mark to leave and no line to quote."""
+        assert readings().as_text("") == ""
+
     def test_accepts_the_mark_alone_as_it_is(self):
         """H3. A reading of the mark alone has no line after it to quote."""
         assert readings().as_text(MARK) == MARK
