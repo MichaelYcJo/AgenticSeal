@@ -91,8 +91,9 @@ LINK = f"[#42](https://github.com/{REPO}/pull/42)"
 RELEASE_BODY = "## What changed\n\n- **A settle closed two work items.** Nothing else."
 FROM_RELEASE_PULL = "the body of the release pull request #500"
 # The note's last block where no pull request of the release carries a reading,
-# as `frame/design.md` H3 of work item 1796274095 spells it, and the line that
-# follows it where the pull requests themselves could not be read.
+# and the line that follows it where the pull requests themselves could not be
+# read. The words are the ones a person reads in the note, so they are spelled
+# here and not read from the script.
 NO_READING = "📏 No pull request of this release carries a reading."
 NO_PULLS = (
     "📏 The pull requests of this release could not be read, so no reading "
@@ -608,7 +609,7 @@ class Test_main:
     ):
         """S13 of #1546. A `gh api` that fails on one pull request leaves the
         release published with exit 0, and a line after the block names the
-        pull request. Seen red with the failure raised."""
+        pull request."""
         mod, tracker = wire(
             monkeypatch, tmp_path, message=title_line(), pulls=[pull(10, OWNER)]
         )
