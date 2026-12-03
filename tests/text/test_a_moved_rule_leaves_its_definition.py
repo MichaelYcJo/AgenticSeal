@@ -754,3 +754,113 @@ def test_the_tracer_opens_the_parity_skill_and_returns_original_not_found():
     order = flat(text[text.index("\n## Order of work\n") : text.index("\n## Never\n")])
     # The path of the skill the tracer opens at step 1.
     assert order.startswith("## Order of work 1. Open `skills/legacy-parity/SKILL.md`")
+
+
+# --- the first part of #1772: text one step acts on stands in the file that
+# step opens -------------------------------------------------------------------
+
+INSPECTOR = os.path.join(ROOT, "agents", "inspector.md")
+ONE_RUN_OF_TWO = os.path.join("skills", "verify", "one-run-of-two.md")
+CODE_REVIEW_ORCHESTRATION = os.path.join("skills", "code-review", "orchestration.md")
+CORE = os.path.join("skills", "core", "SKILL.md")
+# The first words of the sentences of step 3 of `agents/inspector.md` that
+# `skills/verify/one-run-of-two.md` holds.
+RUN_OF_TWO_SENTENCE = (
+    "A line that ends in those words stands directly below a run block"
+)
+
+
+def inspector_step(n):
+    """Step N of `agents/inspector.md` *Order of work*, flattened."""
+    text = read(INSPECTOR)
+    order = text[text.index("\n## Order of work\n") : text.index("\n## Never\n")]
+    steps = re.split(r"\n(?=\d+\. )", order)
+    return flat(next(step for step in steps if step.startswith(f"{n}. ")))
+
+
+def test_the_inspectors_step_3_sends_it_to_the_file_of_one_run_of_two():
+    """Scope items 5 and 10 of #1772. The inspector's read of a file the gate
+    read `failing in one run of two` stands in the file its step 3 opens,
+    and the step names that file's path and the condition that opens it. A
+    step that held the sentences again would be a second statement of them.
+    Whether the file's text is the text the step lost is the round's
+    reading."""
+    step = inspector_step(3)
+    # The path the step opens, which the inspector reads to reach the rule.
+    assert "`skills/verify/one-run-of-two.md`" in step, (
+        "step 3 of `agents/inspector.md` does not name the file that holds the "
+        "read of a file the gate read `failing in one run of two`"
+    )
+    # The condition that opens the file.
+    assert "only where `trail/gate.md` holds such a line" in step, (
+        "step 3 does not say when the inspector opens the file"
+    )
+    assert RUN_OF_TWO_SENTENCE not in step, (
+        "step 3 of `agents/inspector.md` holds the read of a file of one run of "
+        "two again, which `skills/verify/one-run-of-two.md` holds"
+    )
+    moved = flat(read(ONE_RUN_OF_TWO))
+    assert RUN_OF_TWO_SENTENCE in moved, (
+        "the file that step 3 opens does not hold the read of a file of one run of two"
+    )
+    # The file opens by naming the party that opens it and the step.
+    opening = flat(read(ONE_RUN_OF_TWO).split("\n\n", 2)[1])
+    assert (
+        "The inspector opens this file at step 3 of `agents/inspector.md`" in opening
+    ), (
+        "`skills/verify/one-run-of-two.md` does not open by naming its reader and "
+        "the step"
+    )
+
+
+def test_the_core_does_not_state_where_the_check_refuses():
+    """Scope items 6 and 10 of #1772. The paragraph after the core's table of
+    invariants, on where the check refuses and which parties hold the four
+    rows before the pull request, is the orchestrator's, and it stands under
+    the heading its section opens with, where the orchestrator that opens a
+    pull request reads it. The core keeps the table."""
+    opening = "The check refuses at a ready pull request"
+    assert opening not in flat(read(CORE)), (
+        "`skills/core/SKILL.md` states where the check refuses again, which "
+        "every spawn preloads for a paragraph only the orchestrator acts on"
+    )
+    # The heading the paragraph stands under.
+    body = flattened_section(
+        CODE_REVIEW_ORCHESTRATION,
+        "## Orchestrator: the pull request opens once the work item is cleared",
+    )
+    assert opening in body, (
+        "the paragraph on where the check refuses stands under no heading of "
+        "`skills/code-review/orchestration.md` *Orchestrator: the pull request "
+        "opens once the work item is cleared*"
+    )
+    # The table's rows are cited by the core's section, which the moved
+    # paragraph reads them from.
+    assert "`skills/core/SKILL.md` *Judgment is not licence to skip a party*" in body, (
+        "the moved paragraph does not cite the core's table"
+    )
+    # The lead and the table stay in the core, where each row is cited by name.
+    core = flat(read(CORE))
+    assert "**Judgment is not licence to skip a party.**" in core
+    assert "| No pull request without a cleared inspection |" in core
+
+
+def flattened_section(path, heading):
+    return flat(section(read(path), heading))
+
+
+def test_the_core_says_what_a_supporting_file_opens_with():
+    """Scope items 7 and 10 of #1772. The core's sentence on supporting files
+    states what the tree does: a supporting file opens by naming the party
+    that opens it and the step, and the text that party works from names the
+    file. The earlier sentence, that a `SKILL.md` names each supporting
+    file with the step that opens it, was false of the supporting files of
+    `skills/implement/`."""
+    core = flat(read(CORE))
+    assert (
+        "A skill's `SKILL.md` holds what every invocation needs. A supporting "
+        "file opens by naming the party that opens it and the step, and the "
+        "text that party works from at that step, its definition or the file "
+        "that sends it there, names the supporting file."
+    ) in core, "the core's sentence on supporting files is not the one the tree keeps"
+    assert "names each supporting file with the step that opens it" not in core

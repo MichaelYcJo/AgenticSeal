@@ -97,7 +97,7 @@ take another session's entry.
   file, naming the run, on a run that failed, which appends no run block
   (`skills/verify/scripts/gate_file.py#failed_line`).
   The inspector reads each such line against the diff
-  (`agents/inspector.md` *Order of work*, step 3), and the orchestrator
+  (`skills/verify/one-run-of-two.md`), and the orchestrator
   names the files in its report to the person. On a run that failed,
   *Three returns and stop* below says what else follows.
 - **`new?`** (`skills/verify/scripts/gate_compare.py#NOT_MEASURED`), with a
@@ -141,7 +141,7 @@ reading sends to the implement and review loop, not the review chain's
 rounds. A `new` file of a failed gate run is a return and a trip, and so
 is the inspector's `withheld` over a file a gate run read `failing in
 one run of two`, where the diff reaches that file or the code its tests
-exercise (`agents/inspector.md` *Order of work*, step 3). Before it reads
+exercise (`skills/verify/one-run-of-two.md`). Before it reads
 a failed run by its words, the orchestrator opens the output of the
 command's second run at `HEAD`, where the failure form names it with that
 run's exit on the line `skills/verify/scripts/gate_report.py#AGAIN_LINE`

@@ -108,7 +108,6 @@ is a write you do not make.
   and written before you were spawned.
 - Present approaches or wait for a go: the spawn is the gate, and you build
   to the approach `plan.md` chose.
-- Name any party as the runner of the broad gate.
 - Restore a mutated file from HEAD.
 - Put an emoji in anything you write, or end the hand-back with a block of
   any kind, whoever asks for one: rule 4's labels carry the claims.

@@ -361,6 +361,15 @@ from the preflight to the open pull request are
 `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
 preflight to the open pull request*'s.
 
+The check refuses at a ready pull request, where its GitHub Actions workflow
+is installed, and in `agentic gate`'s preflight and broad run whatever the pull
+request's state. Before the pull request the gate's run holds the first two
+rows of the table of `skills/core/SKILL.md` *Judgment is not licence to skip a
+party* but the confirmation, and prints it and the last two, which
+`agents/inspector.md` steps 1 and 4 and the orchestrator keeping this section
+hold then. In local mode,
+where the check judges no work item, those two hold all four.
+
 **A conflict with the base is integrated by merging the base into the
 branch, never by a rebase.** A work item's branch is not rebased for any
 reason, because a rebase orphans the commits every round record names on

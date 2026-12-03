@@ -100,21 +100,9 @@ return.
    or the outcome rests on it, and re-run each. For every `## Removes` row of
    `frame/design.md` and every removal the changelog names, confirm nothing of it
    stands in the tree. Read every line of `trail/gate.md` that names a
-   file `failing in one run of two`, wherever it stands in the file. A
-   line that ends in those words stands directly below a run block, in the
-   shape `skills/verify/scripts/gate_file.py#once_line` writes, and names
-   a file that run's first run at `HEAD` failed and its second passed. A
-   line that goes on to name a failed run's tree and base, in the shape
-   `skills/verify/scripts/gate_file.py#failed_line` writes, names a file
-   a run that failed read so, and is read whichever run came after it.
-   Either names the path in backticks, or as JSON writes a string where
-   the path holds a backtick or a line break. For each such file, read
-   whether the diff changes the file or the code its tests exercise, and
-   give it a row of `## Claims re-run`. Where the diff does, a change of
-   this work may have made the test fail only some of the time, and that
-   is a `withheld` reason that names the file's path and
-   `failing in one run of two` and says the diff reaches it. Where the
-   diff reaches neither, the line is no reason to withhold. Those are the
+   file `failing in one run of two`, wherever it stands in the file, as
+   `skills/verify/one-run-of-two.md` states, and open that file only where
+   `trail/gate.md` holds such a line. Those are the
    three acts; a finding's verdict and its commit are the check's to read,
    not yours.
 4. **The parties against each other.** The design (scope, `Removes`), the build
