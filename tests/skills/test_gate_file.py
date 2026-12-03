@@ -172,8 +172,8 @@ class Test_write_gate_file:
         where one holds a line the other lacks or the two name different
         versions, and nothing is appended where both name the same release or
         both name none. Seen red with the comparison of the last block's
-        `plugin:` line taken out, which appended nothing in the first three
-        steps."""
+        `plugin:` line taken out, which appended no block at the third
+        step."""
         record = tmp_path / "trail" / "gate.md"
 
         def runs(**kwargs):

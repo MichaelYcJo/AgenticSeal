@@ -60,12 +60,12 @@ Where the last run block of `trail/gate.md` names a release in its
 `plugin:` line (`lib/fields.py#PLUGIN`) and the plugin whose manifest this
 command reads names another, the write form prints one line opening
 `agentic pr-body:` on stderr, after the body is written, that names both
-releases (`RELEASE_DIFFERS`). The pull request's check runs from the release the record
-names and composes the body again there, so a body this copy composes can
-differ from what that release composes, and the failure shows as lines that
-differ with nothing pointing at the cause. The line changes neither the body
-nor the exit code, and `--check`, a record with no such line and equal
-releases print none.
+releases (`RELEASE_DIFFERS`). The pull request's check runs from the
+release the record names and composes the body again there, so a body this
+copy composes can differ from what that release composes, and the failure
+shows as lines that differ with nothing pointing at the cause. The line
+changes neither the body nor the exit code, and `--check`, a record with no
+such line and equal releases print none.
 
 The body opens with the orchestrator's part, its files written as their
 bytes stand, and `HEADING` follows it on its own line. The part is

@@ -131,8 +131,9 @@ def write_gate_file(item, tree, base, grew=None, once=(), plugin=None):
     """Append to `<item>/trail/gate.md` one run block, `run: <tree> against
     <base>`, with `grew: <GREW>` after it where GREW, `grew_value`'s, names
     a file, and `plugin: <PLUGIN>` last where PLUGIN, a release's version,
-    `gate_copy.release`'s, is given, below the text already there, a work item's heading opening a
-    file that was not, and return its path. Directly below the block, one
+    `gate_copy.release`'s, is given, below the text already there, a work
+    item's heading opening a file that was not, and return its path.
+    Directly below the block, one
     `once_line` for each path of ONCE, the files the run's first run at
     `HEAD` failed where its second passed; the lines stand outside every
     block, so no reader takes them for a field. Nothing is appended where the

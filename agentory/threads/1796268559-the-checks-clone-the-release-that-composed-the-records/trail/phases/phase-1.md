@@ -16,9 +16,9 @@
 
 **Seen red.**
 
-- `tests/lib/test_fields.py`: the 13 new cases of `plugin:` failed against the tree before the key, `AttributeError` on `fields.PLUGIN`. The shape and the count are then pinned by `agentic mutate` below, which is the red of the guard each names.
+- `tests/lib/test_fields.py`: the new cases of `plugin:` failed against the tree before the key, `AttributeError` on `fields.PLUGIN`. The shape and the count are then pinned by `agentic mutate` below, which is the red of the guard each names.
 - `tests/skills/test_gate_file.py`: the three new cases failed before `write_gate_file` took `plugin` (`TypeError`, an unexpected keyword).
-- `tests/skills/test_gate_copy.py::Test_release`: the four cases failed before `release` existed.
+- `tests/skills/test_gate_copy.py::Test_release`: its cases failed before `release` existed.
 - `tests/skills/test_pr_body.py::Test_main::test_says_a_release_other_than_the_one_the_record_names[another release]` failed against the tree before the print: stderr was empty where the line was owed. The two other parametrizations and `test_says_no_release_under_check` pass against the old code, which prints nothing; their red is the mutation below.
 
 **Mutation, `agentic mutate`, each batch at the commit that held the code, all mutants red after the cases below were added.**
