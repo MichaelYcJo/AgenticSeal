@@ -612,12 +612,14 @@ def mark_release(tag, repo, dry):
         print(marked)
         return
     if not on:
-        gh("release", "edit", tag, "--repo", repo, "--notes", marked)
+        with note.notes_file(marked) as notes:
+            gh("release", "edit", tag, "--repo", repo, "--notes-file", notes)
         print(f"put the mark's results in {tag}'s note, with no image")
         return
     gh("release", "upload", tag, path, "--repo", repo)
     try:
-        gh("release", "edit", tag, "--repo", repo, "--notes", marked)
+        with note.notes_file(marked) as notes:
+            gh("release", "edit", tag, "--repo", repo, "--notes-file", notes)
     except Refused as problem:
         raise Refused(
             f"{problem}; {ASSET} was uploaded and the note does not show it"
