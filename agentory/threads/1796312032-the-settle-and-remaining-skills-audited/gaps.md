@@ -1,0 +1,12 @@
+# Closing memo: 1796312032-the-settle-and-remaining-skills-audited
+
+## Not verified
+
+| Item | Who must answer |
+|---|---|
+| The broad gate (the full suite, the repository-wide lint and the typecheck) at the commit of phase 1, which `agents/crafter.md` and contract rule 2 leave to the orchestrator: `unverified` | the orchestrator, at the broad run, `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* |
+| What a settling session does under the sentences phase 1 rewrote in `skills/settle/SKILL.md`, `skills/settle/rule-changes.md` and `skills/settle/local-mode.md`: no run starts an agent or a settle for this work (`frame/plan.md` *Phases*), `unverified` | the repository owner, who chose for #1772 that no eval comparison runs; the review rounds read each rewritten sentence against its row (S4, S5) |
+
+## Not done
+
+nothing
