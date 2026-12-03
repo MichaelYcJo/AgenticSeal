@@ -707,7 +707,9 @@ def test_a_crafter_takes_its_act_from_the_sentence_that_cites_an_orchestrators_f
     to open. The sentence keeps the bar, names the second orchestrator's
     file beside it, and says once what such a citation is to a crafter."""
     text = read(IMPLEMENT)
-    opening = flat(text[text.index("**If you are orchestrating") : text.index("\n## ")])
+    opening = flat(
+        text[text.index("**The orchestrator reads this file") : text.index("\n## ")]
+    )
     # The two orchestrator's files the crafter does not open.
     assert (
         "the crafter opens neither that file nor `skills/code-review/orchestration.md`"

@@ -20,18 +20,20 @@ before the pass that builds the unit.
 ## Read the round records first
 
 A fix pass starts at `agentory/threads/<work-item-id>/trail/rounds/`,
-**not** at the inline comments: the proofer writes `round-N.md`, and the next
-review round reads it (`docs/forms/the-round-record.md` *The round record*).
+**not** at the review comments on the pull request: the proofer writes
+`round-N.md`, and the next review round reads it
+(`docs/forms/the-round-record.md` *The round record*).
 
 A finding is a claim too, and it arrives from someone who did not write the
 code. The fix pass opens the coordinate and judges it itself: it fixes what
-holds, and where it does not, answers it in `round-N.md` with the grounds —
+holds, and where it does not, answers it in `round-N.md` with the grounds:
 the policy clause, the original's behavior, the constraint that makes the
 state unreachable. What is not allowed is the third path, changing the code
 to quiet a finding the pass does not believe. A review the implementer
 cannot argue with is not a review, it is a handoff of judgment.
-Probes already run by a previous round (listed in `round-N.md`) are not
-rebuilt — only re-checked for whether the finding is now fixed.
+The fix pass writes no probe again for what a round record's `## Probes`
+holds, and runs a recorded probe again only to see whether its fix closed
+the finding.
 
 ## A paste-ready fix is read before it is applied
 
