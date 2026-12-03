@@ -14,7 +14,7 @@
   - `test_release_hygiene.py`: the rules step's three cases replace the wrapper, interpreter and module with this checkout's, and read the output with `stopped`. The wrapper joins the module's stderr to its stdout, so S6's reason for a tree `rules.py` cannot read stands inside the stop, which S10 states.
   - `tests/github/test_release_milestone.py`: S2's assertion that no line opens with `::` left with the sentence it pinned, as the frame's *Removes* names, and its docstring says what *Scope* item 9 says.
 
-**Departures from the plan.** None of the frame's `chosen` rows. Two small ones the frame does not name: the `durations` job's step keeps the `python` interpreter its line already used, the job running on ubuntu, so the step reads `python lib/stop_commands.py python .github/scripts/durations_union.py`; and the temporary probe job `stop-probe` left in the same commit that adds the census, so no commit holds the census with the probe.
+**Departures from the plan.** None of the frame's `chosen` rows. Two small ones the frame does not name: the `durations` job's step keeps the `python` its inner command already used and runs the wrapper as `python3`, as round 1's finding 1 required (`python3 lib/stop_commands.py python .github/scripts/durations_union.py`); and the temporary probe job `stop-probe` left in the same commit that adds the census, so no commit holds the census with the probe.
 
 **How each case was shown red.**
 
