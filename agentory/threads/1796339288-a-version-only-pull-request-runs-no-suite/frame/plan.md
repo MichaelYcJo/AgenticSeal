@@ -53,4 +53,5 @@ No migration, environment variable or dependency. The answers `CONTRIBUTING.md` 
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-04 | What the reading of the frame at the spawn proposed: 0 proposals; 0 agree, 0 agree with a change, 0 reject. | The orchestrator read `frame/design.md` and `frame/plan.md` at `b4047db0c` against the issue's decisions and its *Done when*, and found no departure, no weaker promise, no fact stated twice and no gap to send to the framer. | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
+| 2026-12-04 | Which prefix the pull request's title takes: `perf:`. | A version-only pull request into a release branch ran five `pytest` legs whose tree the release pull request reads again, and the change stops that duplicate run without changing what any check decides on the release. | `skills/commit-pr-convention/SKILL.md` *Commit messages* |
