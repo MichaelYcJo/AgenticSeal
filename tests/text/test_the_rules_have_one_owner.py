@@ -1232,9 +1232,8 @@ def test_a_fold_is_a_fresh_framer_spawn():
     fold and resumes none, and the rule gives its grounds: what a resume
     carries into the fold's calls and writes to the cache again, the frame
     every fold reads whole, and where what a fresh fold gives up stands. It
-    cites #1786 for the readings and copies no token count, since every
-    orchestrator reads the file whole. Whether the sentences state those
-    grounds is the proofer's to read."""
+    copies no token count, since every orchestrator reads the file whole.
+    Whether the sentences state those grounds is the proofer's to read."""
     lead = "A fold is a fresh framer's, whether or not the session that framed still exists."
     rule = [
         flattened(p)
@@ -1261,8 +1260,6 @@ def test_a_fold_is_a_fresh_framer_spawn():
             "`frame/design.md` *Grounding*",
             "`frame/plan.md` *Alternatives considered*",
             "a gap of the frame",
-            # The issue that holds the readings.
-            "#1786",
             # The reading at the spawn is no fold.
             "*The frame is read against the issue at the spawn*",
         )
