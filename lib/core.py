@@ -57,8 +57,12 @@ CAP = 10_000
 # The length of plugin root at which the tree's whole output is held under
 # `CAP`. The default plugin root is the home directory followed by
 # `.claude/plugins/cache/<marketplace>/<plugin>/<version>`, and a longer root
-# than this receives `TOO_LONG` once the output reaches `CAP`.
-ROOT_ROOM = 100
+# than this receives `TOO_LONG` once the output reaches `CAP`. The longest
+# root known is 141 characters, read on 2026-12-04 where Claude Code runs
+# under a profile directory (`<profile>/home/plugins/cache/...`), at which
+# 0.50.0 printed no core (#1813). The length leaves 59 characters above it
+# for a longer user name, profile directory or version.
+ROOT_ROOM = 200
 
 HEADER = "IADD core from {path}, plugin {version}."
 MISSING = "IADD core: {path} is not a file, so no core was printed."
