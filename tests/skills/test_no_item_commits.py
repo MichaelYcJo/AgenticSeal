@@ -81,7 +81,7 @@ class Test_log_of:
             ("adds", ["a.txt", "b/c.txt"]),
         ]
 
-    def test_refuses_a_merge_and_a_path_that_only_changes(self, repo):
+    def test_refuses_a_merge_and_a_path_that_only_changes_or_goes(self, repo):
         commit(repo, "base", {"a.txt": "a"})
         git_out(repo, "checkout", "-q", "-b", "side")
         commit(repo, "side", {"s.txt": "s"})
@@ -89,8 +89,11 @@ class Test_log_of:
         commit(repo, "main", {"m.txt": "m"})
         git_out(repo, "merge", "-q", "--no-ff", "-m", "merge side", "side")
         commit(repo, "edits", {"a.txt": "changed"})
+        git_out(repo, "rm", "-q", "a.txt")
+        commit(repo, "removes")
         listed = no_item.log_of(run_git, repo, "HEAD")
         assert [(h[2].split("\x1f")[2], p) for h, p in listed] == [
+            ("removes", []),
             ("edits", []),
             ("main", ["m.txt"]),
             ("side", ["s.txt"]),
@@ -224,9 +227,10 @@ class Test_listing:
         commit(repo, "before", {"a.txt": "a"})
         first = commit(repo, "item", {f"{ITEM}/routing.md": "r"})
         commit(repo, "after", {"b.txt": "b"})
+        commit(repo, "last", {"c.txt": "c"})
         start, listed = no_item.listing(repo, "HEAD", None, run_git)
         assert start[0] == first
-        assert subjects(listed) == ["after"]
+        assert subjects(listed) == ["last", "after"]
 
     def test_refuses_a_ref_with_no_commit_to_start_from(self, repo):
         """S13: no removing commit and no commit adding an item file."""

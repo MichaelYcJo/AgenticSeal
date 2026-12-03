@@ -2571,6 +2571,27 @@ class Test_report:
         assert code == 0, text
         assert settle.NO_ITEM_HEADING not in text, text
 
+    def test_a_ref_whose_last_commit_adds_its_first_work_item_prints_no_section(
+        self, shared_repo, monkeypatch
+    ):
+        """#1732, design S13 and S16. Where no commit removed a plan and the
+        commit that opens the range is the ref's last, nothing is listed and
+        no section is printed, the line naming the opening commit among it.
+        Seen red with that line written whether or not a commit is listed."""
+        committed(
+            shared_repo,
+            (
+                "the first work item (#2)",
+                {"agentory/threads/1700000001-first/routing.md": "r"},
+                None,
+            ),
+        )
+        standing(shared_repo, "1700000001-first")
+        answered(monkeypatch, shared_repo, real={"no_item_listing"})
+        code, text = at(shared_repo, "main")
+        assert code == 0, text
+        assert settle.NO_ITEM_HEADING not in text, text
+
     def test_the_section_is_not_printed_in_local_mode(self, local_repo, monkeypatch):
         """#1732, design S15. A local root prints no section though its
         history holds a ref with no commit to start from, which would print
