@@ -78,6 +78,13 @@ spells the message's escape inline, for the reason it spells the loop above,
 and `tests/behaviour/test_the_mark_escapes_as_the_console_does.py` holds the
 two spellings equal.
 
+`emit` is the one printer of such a line. Under a wrapped step
+(`lib/stop_commands.py`) the runner reads no command the step prints, so a
+script that prints a line `workflow_command` or `annotate` returned prints it
+through `emit`, which queues it for the wrapper to print after the stop ends.
+`.github/scripts/release_mark.py` spells the queue's append inline, for the
+reason it spells the escape.
+
 `annotate` is the one spelling of a line a check prints about a file: a
 GitHub annotation in CI, a plain line anywhere else. `agentic unverified` and
 `chain-check` print through it, and in CI it forms the line through
@@ -147,6 +154,30 @@ def workflow_command(kind, message, path=None, line=None):
             name = name.replace(old, new)
         where = f" file={name},line={line}"
     return f"::{kind}{where}::{message}"
+
+
+QUEUE = "AGENTIC_WORKFLOW_COMMANDS"
+
+
+def emit(line, out=print):
+    """Print LINE, a line `workflow_command` or `annotate` returned, as
+    `lib/stop_commands.py` asks: appended with a line break to the file
+    `AGENTIC_WORKFLOW_COMMANDS` names, where it is set and non-empty, so the
+    wrapper prints it after the runner's commands resume, and not printed
+    here. Otherwise, or where the line is no workflow command (a plain line
+    opens with no `::`) or holds a line break, or the append raises
+    `OSError`, OUT is called with it, `print` by default, so a caller that
+    prints to another stream or into a list passes that. A script that prints
+    a line `workflow_command` or `annotate` returned prints it through this."""
+    queue = os.environ.get(QUEUE)
+    if queue and line.startswith("::") and "\n" not in line and "\r" not in line:
+        try:
+            with open(queue, "a", encoding="utf-8", newline="") as handle:
+                handle.write(line + "\n")
+            return
+        except OSError:
+            pass
+    out(line)
 
 
 def annotate(kind, path, line, message):

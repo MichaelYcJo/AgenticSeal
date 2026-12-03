@@ -66,7 +66,7 @@ import re
 
 import pytest
 from conftest import ROOT, read
-from workflows import job_scripts, load, pytest_jobs
+from workflows import bare, job_scripts, load, pytest_jobs
 
 # No TARGET: its cases read every workflow under .github/workflows/ and the shipped hygiene template.
 
@@ -344,9 +344,9 @@ def test_every_pytest_leg_names_each_case_it_skipped_and_each_it_failed():
     assert jobs, "no job of test.yml runs pytest"
     for name, job in jobs.items():
         runs = [
-            step["run"]
+            bare(step["run"])
             for step in job["steps"]
-            if step.get("run", "").startswith("pytest ")
+            if bare(step.get("run", "")).startswith("pytest ")
         ]
         assert len(runs) == 1, (name, runs)
         words = runs[0].split()

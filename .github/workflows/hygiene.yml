@@ -64,7 +64,7 @@ jobs:
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
         shell: bash
-        run: python3 .github/scripts/issue_claims_check.py
+        run: python3 lib/stop_commands.py python3 .github/scripts/issue_claims_check.py
 
       # Updates are keyed to the version in plugin.json, not to commits — a
       # change to what ships that leaves the version alone reaches nobody.
@@ -96,8 +96,7 @@ jobs:
           fi
           old=$(git show "$base:.claude-plugin/plugin.json" | python3 -c 'import json,sys; print(json.load(sys.stdin)["version"])')
           new=$(python3 -c 'import json; print(json.load(open(".claude-plugin/plugin.json", encoding="utf-8"))["version"])')
-          echo "version: $old -> $new"
-          echo "$ships"
+          python3 lib/stop_commands.py printf '%s\n' "version: $old -> $new" "$ships"
           if [ "$old" = "$new" ]; then
             # Two readers are indistinguishable to this step: a release that
             # forgot the bump, and a contribution filed against the wrong
@@ -118,7 +117,7 @@ jobs:
       - name: a declared review chain has the round record it claimed
         shell: bash
         run: |
-          python3 skills/code-review/scripts/chain_check.py \
+          python3 lib/stop_commands.py python3 skills/code-review/scripts/chain_check.py \
             --baseline "origin/${{ github.base_ref }}"
 
       # A release takes its number when it is cut, from what merged (#1671).
@@ -160,13 +159,13 @@ jobs:
           if [ "${{ github.base_ref }}" != "main" ]; then
             echo "base is ${{ github.base_ref }} — the number is read when the release reaches main"; exit 0
           fi
-          python3 .github/scripts/release_completeness_check.py
+          python3 lib/stop_commands.py python3 .github/scripts/release_completeness_check.py
 
       # One source: `templates/setup/hygiene.yml`, the workflow the plugin ships.
       - name: the mode the key declares is the mode the folder is in
         shell: bash
         run: |
-          python3 skills/implement/scripts/agentic.py mode --check
+          python3 lib/stop_commands.py python3 skills/implement/scripts/agentic.py mode --check
 
       # A report, not a gate: `agentic rules --check` gates inside
       # `tests/behaviour/test_this_repository_passes_its_own_checks.py`, whose
@@ -178,10 +177,11 @@ jobs:
       - name: the check lines rules.py did not read
         shell: bash
         run: |
-          python3 .github/scripts/rules_notices.py || true
+          python3 lib/stop_commands.py python3 .github/scripts/rules_notices.py || true
 
       # A reminder, not a gate: the language policy keeps the Korean README a
       # human-facing mirror, and mirrors drift one edit at a time.
+      # exempt from stop_commands: it prints only its own literal text, and its counts are captured
       - name: both READMEs move together
         shell: bash
         run: |

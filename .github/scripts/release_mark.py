@@ -419,6 +419,25 @@ def workflow_warning(message):
     return f"::warning::{message}"
 
 
+def emit(line):
+    """Print LINE, a warning `workflow_warning` returned, as
+    `lib/console.py#emit` does: appended with a line break to the file
+    `AGENTIC_WORKFLOW_COMMANDS` names where it is set and non-empty, for
+    `lib/stop_commands.py` to print after the runner's commands resume, and
+    printed where it is unset or the append raises `OSError`. It is spelt
+    here, with the escape above, for the same reason: this script loads the
+    tree's modules only when first asked."""
+    queue = os.environ.get("AGENTIC_WORKFLOW_COMMANDS")
+    if queue:
+        try:
+            with open(queue, "a", encoding="utf-8", newline="") as handle:
+                handle.write(line + "\n")
+            return
+        except OSError:
+            pass
+    print(line)
+
+
 def mark_on(root):
     """`(on, note)`: whether `MARK_KEY` in the `config.json` of the `agentory/`
     root of the tree at ROOT turns the image on, and the sentence naming a
@@ -554,7 +573,7 @@ def mark_release(tag, repo, dry):
     # a refusal of the draw's over an image it does not show.
     on, unread = mark_on(ROOT)
     if unread:
-        print(workflow_warning(IMAGE_WARNING + unread))
+        emit(workflow_warning(IMAGE_WARNING + unread))
     if on:
         # The upload names the asset after the file, so a run that uploads
         # writes `ASSET` in a directory of its own; `MARK_PNG` is a dry run's.
@@ -631,7 +650,7 @@ def main():
             reason = f"{type(problem).__name__}: {problem}"
         reason = " ".join(reason.split())
         print(f"no mark: {reason} -- the note stays as it was published")
-        print(workflow_warning(f"release mark skipped: {reason}"))
+        emit(workflow_warning(f"release mark skipped: {reason}"))
     return 0
 
 

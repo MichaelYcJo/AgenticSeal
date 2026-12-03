@@ -16,7 +16,7 @@ that stands only in a comment is no setting.
 import os
 
 from conftest import census_case
-from workflows import load
+from workflows import bare, load
 
 TARGET = ".github/workflows/publish-release.yml"
 
@@ -157,7 +157,7 @@ def test_the_dist_job_adds_the_release_to_dist_and_goes_red_where_it_cannot():
     # keeps its credentials, because the script pushes `dist` with them. The
     # key `persist-credentials`, written there, would drop them.
     assert "persist-credentials" not in checkout.get("with", {}), checkout
-    assert run.get("run") == "python3 .github/scripts/dist_branch.py", run
+    assert bare(run.get("run")) == "python3 .github/scripts/dist_branch.py", run
     said = run.get("env", {})
     assert said.get("TAG") == "${{ needs.publish.outputs.tag }}", said
     bot = "github-actions[bot]"

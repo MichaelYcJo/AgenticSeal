@@ -188,4 +188,92 @@ class Test_pytest_jobs:
         assert workflows.pytest_jobs(workflows.load(str(path))) == {}
 
 
+# A workflow as the steps of this repository's jobs are written: a `uses:`
+# step, a `run:` step the stop wraps, a step two jobs share through an alias,
+# and a script that holds a comment.
+STEPS = """\
+on: push
+jobs:
+  one:
+    steps: &shared
+      - uses: actions/checkout@v4
+      # a comment between steps
+      - name: wrapped
+        run: python3 lib/stop_commands.py git status
+      - run: |
+          # a comment in a script
+          echo done
+  two:
+    steps: *shared
+"""
+
+
+class Test_run_steps:
+    def test_accepts_each_run_step_at_the_line_that_opens_it_and_reads_a_shared_step_once(
+        self,
+    ):
+        """The census holds each step by the line above the line that opens
+        it with `- `, so the line is where the step stands in the text, a
+        `uses:` step is no `run:` step, and the steps a second job reaches
+        through an alias are the file's one copy."""
+        found = workflows.run_steps(STEPS)
+        assert found == [
+            (7, "python3 lib/stop_commands.py git status"),
+            (9, "# a comment in a script\necho done\n"),
+        ], found
+        lines = STEPS.split("\n")
+        assert [lines[line - 1].lstrip()[:5] for line, _ in found] == [
+            "- nam",
+            "- run",
+        ]
+
+    def test_refuses_a_text_that_holds_no_jobs(self):
+        """A text that is no workflow fails the case that reads it, so the
+        census never passes over a file it read nothing of."""
+        for text in ("on: push\n", "- a\n- b\n", ""):
+            with pytest.raises(ValueError, match="no `jobs:`"):
+                workflows.run_steps(text)
+
+
+class Test_bare:
+    def test_accepts_a_script_and_takes_the_wrapper_off_each_command_of_it(self):
+        """A case that compares the command a step runs reads it without the
+        wrapper, in either interpreter the jobs spell it with, and leaves a
+        line that holds none as it is."""
+        script = (
+            "python3 lib/stop_commands.py pytest -q\n"
+            "python lib/stop_commands.py pip install x\n"
+            "git status"
+        )
+        assert workflows.bare(script) == "pytest -q\npip install x\ngit status"
+
+    def test_refuses_to_take_off_a_command_that_only_ends_like_the_interpreter(self):
+        """The wrapper is run by `python3` or `python` as a word, so a
+        command whose name ends in one of them is left as written."""
+        line = "mypython3 lib/stop_commands.py x"
+        assert workflows.bare(line) == line
+
+
+TOKEN = "0123456789abcdef" * 2
+
+
+class Test_stopped:
+    def test_accepts_what_a_wrapped_command_printed_and_splits_it_at_the_two_lines(
+        self,
+    ):
+        """The text before the stop line, the text between the two lines and
+        the text after the resume line come back apart, the line break the
+        wrapper writes before the resume line being the inside's last."""
+        out = f"x\n::stop-commands::{TOKEN}\nin\n\n::{TOKEN}::\n::notice::n\n"
+        assert workflows.stopped(out) == ("x\n", "in\n", "::notice::n\n")
+
+    def test_refuses_a_text_with_no_stop_line_or_no_resume_line(self):
+        """A run whose wrapper printed neither line, or never resumed, fails
+        the case that reads it rather than reading as an empty inside."""
+        with pytest.raises(AssertionError, match="no stop line"):
+            workflows.stopped("plain\n")
+        with pytest.raises(AssertionError, match="no resume line"):
+            workflows.stopped(f"::stop-commands::{TOKEN}\nin\n")
+
+
 test_census = census_case(TARGET)

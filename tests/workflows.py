@@ -7,7 +7,13 @@ matter reads what `front_matter` returns. Each text is parsed by PyYAML,
 pinned in `tests/requirements.txt`, through `parse`, so no case reads a
 YAML structure by indentation or by a regular expression over lines.
 `pytest_jobs` is the suite's one reading of which jobs of a loaded workflow
-run the suite.
+run the suite. `run_steps` is its one reading of where each `run:` step
+stands in the file's text, which the census of `lib/stop_commands.py`
+(`tests/behaviour/test_every_run_step_runs_through_the_stop.py`) needs for the
+comment above a step; `bare` is what a case that reads the command a step
+runs reads it through, so that the wrapper is that census's and no other
+case's; `stopped` splits what a wrapped step printed at the stop and the
+resume line.
 
 **`yaml.BaseLoader`, not `yaml.safe_load`.** PyYAML reads YAML 1.1, where a
 bare `on` is a boolean, so `safe_load` returns the trigger key of every
@@ -91,3 +97,60 @@ def pytest_jobs(workflow):
             for line in script.splitlines()
         )
     }
+
+
+# The wrapper's prefix on a step's command line, as the steps of this
+# repository's workflows spell it: `python3`, and `python` in the steps of the
+# `pytest` job alone, which also runs on Windows.
+WRAPPER = re.compile(r"\bpython3? lib/stop_commands\.py ")
+
+
+def bare(script):
+    """SCRIPT, a step's `run:` text or one line of it, with the wrapper's
+    prefix taken off each command it holds, so a case that compares the
+    command a step runs reads the command alone."""
+    return WRAPPER.sub("", script)
+
+
+def stopped(out):
+    """`(before, inside, after)` of OUT, what a wrapped command printed on
+    stdout: the text before the stop line, the text between it and the
+    resume line, and the text after the resume line. The stop line is
+    `::stop-commands::` and 32 lowercase hexadecimal characters, and the
+    resume line is `::<token>::` on a line of its own, behind the line break
+    the wrapper always writes. A text with no stop line, or no resume line
+    for its token, fails the case that reads it."""
+    found = re.search(r"^::stop-commands::([0-9a-f]{32})\n", out, re.M)
+    assert found, f"no stop line in {out!r}"
+    token = found.group(1)
+    inside, resume, after = out[found.end() :].partition(f"\n::{token}::\n")
+    assert resume, f"no resume line for {token} in {out!r}"
+    return out[: found.start()], inside, after
+
+
+def run_steps(text):
+    """`[(line, script)]` for each `run:` step of the workflow TEXT, in the
+    file's order: LINE is the 1-based line of the text that opens the step
+    with `- `, and SCRIPT is its `run:` value as written, comments among it.
+    A step two jobs share through a YAML alias is read once, at the line the
+    file holds it. A text with no `jobs:` raises ValueError."""
+    seen, found = set(), []
+
+    def value(mapping, key):
+        for name, node in mapping.value:
+            if name.value == key:
+                return node
+        return None
+
+    root = yaml.compose(text, Loader=yaml.BaseLoader)
+    jobs = value(root, "jobs") if isinstance(root, yaml.MappingNode) else None
+    if jobs is None:
+        raise ValueError("no `jobs:` in the workflow text")
+    for _, job in jobs.value:
+        steps = value(job, "steps")
+        for step in steps.value if steps is not None else []:
+            script = value(step, "run")
+            if script is not None and id(step) not in seen:
+                seen.add(id(step))
+                found.append((step.start_mark.line + 1, script.value))
+    return found

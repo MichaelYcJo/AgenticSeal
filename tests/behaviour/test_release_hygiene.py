@@ -14,7 +14,7 @@ import sys
 
 import pytest
 from conftest import ROOT, build_tracked_tree, git_listing, load_lib_module, on_disk
-from workflows import load
+from workflows import load, stopped
 
 # No TARGET: its cases sweep every file the plugin loads for a version timer, and hold the release rules across the update skill, the workflows, the release documents and the records root.
 
@@ -1255,12 +1255,12 @@ def test_the_pull_request_checks_the_chain_it_was_routed_to():
 
 
 RULES_STEP = "the check lines rules.py did not read"
-RULES_COMMAND = "python3 .github/scripts/rules_notices.py"
+RULES_COMMAND = "python3 lib/stop_commands.py python3 .github/scripts/rules_notices.py"
 
 
 def rules_step_script():
     """The script of the one step called `RULES_STEP`, its command replaced
-    with this checkout's interpreter and module, over `{root}`."""
+    with this checkout's interpreter, wrapper and module, over `{root}`."""
     workflow = load(os.path.join(".github", "workflows", "hygiene.yml"))
     steps = [
         step
@@ -1274,7 +1274,11 @@ def rules_step_script():
     # interpreter and module; one occurrence is what the replacement reaches.
     assert script.count(RULES_COMMAND) == 1, script
     module = os.path.join(ROOT, ".github", "scripts", "rules_notices.py")
-    return script.replace(RULES_COMMAND, f'"{sys.executable}" "{module}" "{{root}}"')
+    wrapper = os.path.join(ROOT, "lib", "stop_commands.py")
+    return script.replace(
+        RULES_COMMAND,
+        f'"{sys.executable}" "{wrapper}" "{sys.executable}" "{module}" "{{root}}"',
+    )
 
 
 def run_rules_step(root):
@@ -1293,7 +1297,9 @@ def test_the_check_lines_rules_did_not_read_reach_the_pull_request(tmp_path):
     line it names as not read reaches the pull request: the step's own shell,
     run over a tree holding one, prints it as a notice annotation at its
     file and line, pinned whole (contract rule 14), and exits 0 whatever the
-    check's exit. Seen red against the workflow with no such step."""
+    check's exit. The notice stands after the resume line, so the runner
+    reads it, and nothing of the step stands before it (#1770). Seen red
+    against the workflow with no such step."""
     (tmp_path / "docs").mkdir()
     (tmp_path / "docs" / "a.md").write_text(
         "# A\n\n## The heading\n\n**A rule.** Its why.\nCheck: tests/gone.py\n"
@@ -1302,7 +1308,8 @@ def test_the_check_lines_rules_did_not_read_reach_the_pull_request(tmp_path):
     )
     done = run_rules_step(tmp_path)
     assert done.returncode == 0, done.stderr
-    assert done.stdout == (
+    _, inside, after = stopped(done.stdout)
+    assert inside == "" and after == (
         "::notice file=docs/a.md,line=6::not read: The heading: `Check: "
         "tests/gone.py` opens like a check line and is not one, so it was not "
         "read: write `check: <targets>`\n"
@@ -1322,7 +1329,8 @@ def test_the_check_lines_step_names_a_path_holding_a_comma_or_a_colon(tmp_path):
         )
     done = run_rules_step(tmp_path)
     assert done.returncode == 0, done.stderr
-    assert [line.split("::", 2)[1] for line in done.stdout.splitlines()] == [
+    _, _, after = stopped(done.stdout)
+    assert [line.split("::", 2)[1] for line in after.splitlines()] == [
         "notice file=docs/a%2Cb.md,line=6",
         "notice file=docs/c%3Ad.md,line=6",
     ], done.stdout
@@ -1331,14 +1339,16 @@ def test_the_check_lines_step_names_a_path_holding_a_comma_or_a_colon(tmp_path):
 @pytest.mark.skipif(os.name == "nt", reason="the step runs under bash on Linux")
 def test_the_check_lines_step_passes_where_the_tree_cannot_be_read(tmp_path):
     """S6 of #1740. A report, not a gate: where `rules.py` cannot read the
-    tree the step prints no notice, its log carries the reason, and it exits
-    0."""
+    tree the step prints no notice, its log carries the reason before the
+    resume line, and it exits 0 (#1770: the wrapper joins the module's stderr
+    to its stdout)."""
     (tmp_path / "docs").mkdir()
     (tmp_path / "docs" / "README.md").write_bytes(b"\xff\xfe\x00")
     done = run_rules_step(tmp_path)
     assert done.returncode == 0, done.stderr
-    assert done.stdout == "", done.stdout
-    assert "could not be read as text" in done.stderr, done.stderr
+    _, inside, after = stopped(done.stdout)
+    assert after == "", done.stdout
+    assert "could not be read as text" in inside, done.stdout
 
 
 def test_the_chain_check_loads_the_one_reader():

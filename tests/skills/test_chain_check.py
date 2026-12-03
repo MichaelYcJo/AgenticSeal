@@ -2073,6 +2073,25 @@ class Test_rule_changes_read:
             unread_heading(root, text, MERGED_ITEM)
         ], out
 
+    def test_queues_the_draft_notice_where_the_wrapper_names_a_queue(
+        self, branch, draft, capsys, monkeypatch, tmp_path_factory
+    ):
+        """S7 of #1770. The notice of the draft case below, in CI with
+        `AGENTIC_WORKFLOW_COMMANDS` naming a file, is appended there and is
+        not on stdout. Seen red with the `finally` loop printing as before."""
+        root, _code = branch
+        text = spec_with(CONTINUED)
+        put_spec(root, text)
+        answered(monkeypatch)
+        monkeypatch.setenv("GITHUB_ACTIONS", "true")
+        queue = tmp_path_factory.mktemp("queue") / "queue"
+        queue.write_text("", encoding="utf-8")
+        monkeypatch.setenv("AGENTIC_WORKFLOW_COMMANDS", str(queue))
+        code, out = check(root, capsys)
+        assert code == 0 and "::notice" not in out, out
+        queued = queue.read_text(encoding="utf-8").splitlines()
+        assert queued and all(x.startswith("::notice") for x in queued), queued
+
     def test_accepts_a_draft_or_an_unseen_pull_request_with_a_notice(
         self, branch, draft, capsys, monkeypatch
     ):
@@ -5656,6 +5675,29 @@ class Test_main:
         assert code == 1, out
         assert REFUSED_LONG in out.splitlines(), out
         assert LISTED not in out and "docs/outside.py" not in out, out
+
+    def test_queues_its_refusals_where_the_wrapper_names_a_queue(
+        self, undeclared, capsys, monkeypatch, tmp_path
+    ):
+        """S7 of #1770, the two refusal loops the draft notice case does not
+        reach: in CI, with `AGENTIC_WORKFLOW_COMMANDS` naming a file, the
+        `File length` refusal and the trailer refusal of a branch nothing
+        declares are appended there and neither is on stdout. Seen red with
+        each loop printing as before."""
+        root = undeclared
+        limited(root)
+        write(root, "a.txt", "a\n")
+        named = commit_saying(root, "feat: a", f"IADD-Routing: {ROUTED}")
+        answered(monkeypatch)
+        monkeypatch.setenv("GITHUB_ACTIONS", "true")
+        queue = tmp_path / "queue"
+        queue.write_text("", encoding="utf-8")
+        monkeypatch.setenv("AGENTIC_WORKFLOW_COMMANDS", str(queue))
+        code, out = check(root, capsys)
+        assert code == 1 and "::error" not in out, out
+        queued = queue.read_text(encoding="utf-8").splitlines()
+        assert any(x.startswith(f"::error file={LONG},") for x in queued), queued
+        assert any(x.startswith("::error") and named[:8] in x for x in queued), queued
 
     def test_refuses_an_unlisted_file_past_the_limit_where_a_work_item_is_declared(
         self, branch, ready, monkeypatch, capsys

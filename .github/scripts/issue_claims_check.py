@@ -263,7 +263,7 @@ def report(claimed, mentioned, warnings, out=print):
     out(f"claimed (closed when the release reaches `main`): {_list(claimed)}")
     out(f"mentioned only (nothing closes these): {_list(mentioned)}")
     for kept, lost, sentence in warnings:
-        out(
+        console.emit(
             console.workflow_command(
                 "warning",
                 f"this sentence claims #{kept} and NOT #{lost}: "
@@ -271,7 +271,8 @@ def report(claimed, mentioned, warnings, out=print):
                 f"that follows it, so #{lost} stays open. Write "
                 f"`closes #{lost}` in front of it, or move it out of the "
                 f"sentence if it was never a claim.",
-            )
+            ),
+            out,
         )
     if not warnings:
         out("no sentence claims one number and names another beside it")

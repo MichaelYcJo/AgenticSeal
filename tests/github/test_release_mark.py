@@ -914,6 +914,29 @@ class Test_main:
             "::warning::release mark skipped: 'v1%250A::x' is not a vX.Y.Z tag"
         ], out
 
+    def test_queues_its_warnings_where_the_wrapper_names_a_queue(
+        self, monkeypatch, tmp_path, capsys
+    ):
+        """S7 of #1770. With `AGENTIC_WORKFLOW_COMMANDS` naming a file, the
+        image warning and the skipped warning are appended there and not
+        printed, and the exit stays 0. Seen red with the warning printed as before."""
+        queue = tmp_path / "queue"
+        queue.write_text("", encoding="utf-8")
+        monkeypatch.setenv("AGENTIC_WORKFLOW_COMMANDS", str(queue))
+        mod, _hub = wired(monkeypatch, tmp_path, body=note(), mark="50%0A::error::x")
+        assert mod.main() == 0
+        out = capsys.readouterr().out
+        assert "::warning::" not in out, out
+        (queued,) = queue.read_text(encoding="utf-8").splitlines()
+        assert queued.startswith("::warning::release mark image: "), queued
+        monkeypatch.setenv("TAG", "v1%0A::x")
+        assert mod.main() == 0
+        assert "::warning::" not in capsys.readouterr().out
+        skipped = queue.read_text(encoding="utf-8").splitlines()[1:]
+        assert skipped == [
+            "::warning::release mark skipped: 'v1%250A::x' is not a vX.Y.Z tag"
+        ], skipped
+
     @pytest.mark.parametrize("mark", ["yes", None], ids=["yes", "absent"])
     def test_a_second_run_finds_no_header_to_replace_and_writes_nothing(
         self, monkeypatch, tmp_path, capsys, mark

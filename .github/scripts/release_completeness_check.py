@@ -326,7 +326,7 @@ def main():
         base_version, version_at(point), subjects
     )
     for line in number_lines:
-        print(line)
+        console.emit(line)
     # Plain lines, and the exit code below rests on none of them.
     for line in release_milestone.report(
         repo, base_version, number_read(base_version, subjects)
@@ -336,7 +336,7 @@ def main():
     carried = set(signal.issues_in(repo, subjects))
     lines, failed = judge(carried, labelled(repo, signal.MERGED_LABEL))
     for line in lines:
-        print(line)
+        console.emit(line)
     return 1 if failed or number_failed else 0
 
 

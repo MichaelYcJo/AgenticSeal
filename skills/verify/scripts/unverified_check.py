@@ -288,7 +288,7 @@ def main(argv=None):
     if bad:
         print("\nthe record could not be read as it stands:")
         for line in bad:
-            print(line)
+            console.emit(line)
         print(
             "\nThis is not a report of zero open items. A section this cannot "
             "read is a section whose count is unknown."

@@ -93,7 +93,7 @@ jobs:
           AFTER: ${{ github.sha }}
           REPO: ${{ github.repository }}
         shell: bash
-        run: python3 .github/scripts/tag_release.py
+        run: python3 lib/stop_commands.py python3 .github/scripts/tag_release.py
 
       - name: publish the GitHub Release for this tag
         id: note
@@ -103,7 +103,7 @@ jobs:
           TAG: ${{ steps.tag.outputs.tag }}
           REPO: ${{ github.repository }}
         shell: bash
-        run: python3 .github/scripts/publish_release_note.py
+        run: python3 lib/stop_commands.py python3 .github/scripts/publish_release_note.py
 
   mark:
     needs: publish
@@ -136,7 +136,7 @@ jobs:
       # them, at the versions every other run of the suite installs.
       - name: install the suite's packages
         continue-on-error: true
-        run: pip install -r tests/requirements.txt
+        run: python3 lib/stop_commands.py pip install -r tests/requirements.txt
       # `test.yml`'s ubuntu leg, with the broad gate's recorder loaded as the
       # gate loads it (`gate_record.recording_env`): its directory on
       # `PYTHONPATH`, `-p` in `PYTEST_ADDOPTS`, the directory it writes in and
@@ -157,7 +157,7 @@ jobs:
           git config --global user.email ci@ci
           git config --global user.name ci
           mkdir -p "$AGENTIC_RECORD_DIR"
-          pytest tests/ -q -n auto
+          python3 lib/stop_commands.py pytest tests/ -q -n auto
       - name: draw the mark and put it in the note
         continue-on-error: true
         env:
@@ -168,7 +168,7 @@ jobs:
           SUITE_KEY: mark-${{ github.run_id }}
           SUITE_OUTCOME: ${{ steps.suite.outcome }}
         shell: bash
-        run: python3 .github/scripts/release_mark.py
+        run: python3 lib/stop_commands.py python3 .github/scripts/release_mark.py
 
   dist:
     needs: publish
@@ -195,4 +195,4 @@ jobs:
           GIT_COMMITTER_NAME: github-actions[bot]
           GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
         shell: bash
-        run: python3 .github/scripts/dist_branch.py
+        run: python3 lib/stop_commands.py python3 .github/scripts/dist_branch.py

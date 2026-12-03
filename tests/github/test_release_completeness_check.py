@@ -450,6 +450,30 @@ class Test_main:
         assert "::error::the head moves plugin.json" in out, out
         assert "::error::L \\ D" in out, out
 
+    def test_queues_its_commands_where_the_wrapper_names_a_queue(
+        self, monkeypatch, capsys, tmp_path
+    ):
+        """S7 of #1770. The same run as the refused read above, with
+        `AGENTIC_WORKFLOW_COMMANDS` naming a file: both `::error::` lines go
+        to it, in the order printed, and none is on stdout. Seen red with the
+        two loops printing as before."""
+        m = gate()
+        tracker = Tracker(
+            label=[88, 77], subjects=[FEAT], refusal="`gh api` failed: 403"
+        )
+        tracker.versions["HEAD"] = PATCH
+        wire(monkeypatch, m, tracker, {10: "Closes #88"})
+        queue = tmp_path / "queue"
+        queue.write_text("", encoding="utf-8")
+        monkeypatch.setenv("AGENTIC_WORKFLOW_COMMANDS", str(queue))
+        assert m.main() == 1
+        out = capsys.readouterr().out
+        assert "::error::" not in out and "number read:" in out, out
+        queued = queue.read_text(encoding="utf-8").splitlines()
+        assert len(queued) == 2, queued
+        assert queued[0].startswith("::error::the head moves plugin.json"), queued
+        assert queued[1].startswith("::error::L \\ D"), queued
+
     @pytest.mark.rule("a-patch-carries-no-feat")
     def test_refuses_a_patch_where_a_feat_reads_a_minor_on_one_read_of_the_subjects(
         self, monkeypatch, capsys
