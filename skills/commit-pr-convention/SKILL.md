@@ -12,9 +12,8 @@ description: |
 # commit-pr-convention, the format of commits, pull requests and branches
 
 This skill is read by whoever writes a commit, a pull request or a branch
-name: the crafter, and the orchestrator, which also writes the code where
-`routing.md` answers `Implementation` with `the session`. Below, that party
-is **the writer**.
+name, the crafter and the orchestrator among them. Below, that party is
+**the writer**.
 
 `writing-style` governs what a pull request body **says** and how it is
 built. This skill governs the **envelope**: the prefix, the title's shape, the
@@ -27,11 +26,12 @@ violate the other.
 gh pr list --state all --limit 10
 ```
 
-**The history is the rule even where no document states it.** Everything below
-was read off a repository's log, and repositories differ. A title that does
-not look like the ones in that list is the one that is wrong. The comparison
-is of a title's shape and language, and its prefix is the one the table in
-*Commit messages* gives the change.
+**The history decides a title's shape and how its prefix is spelt, even
+where no document states it.** A title that does not look like the ones in
+that list is the one that is wrong. The comparison decides nothing else: the
+title's language is the key's, as *The language is the repository's, and it
+says so in a file* states, and the prefix is the one the table in *Commit
+messages* gives the change.
 
 This step is first because the failure happens here: a list on screen is not
 a comparison made. Having run the command is not the same act as comparing
@@ -39,8 +39,8 @@ the title to what it returned, so the writer makes the comparison in one line
 before opening anything.
 
 **An empty list is an answer, not a blocker.** A repository with no pull
-requests yet has no history to outrank anything, so the table in the next
-section is what the writer uses, unchanged, and the first title written
+requests yet has no history to outrank anything, so the table in *Commit
+messages* is what the writer uses, unchanged, and the first title written
 becomes the history the next one is compared against.
 
 ## The language is the repository's, and it says so in a file
@@ -77,21 +77,15 @@ carries on rather than asking.
 
 **Both keys are required all the same, and a commit is never refused for
 them.** The orchestrator asks for the two keys at first setup
-(`skills/implement/bootstrap.md` step 1) and before a work item's first
-edit wherever either is missing (`skills/implement/routing-question.md`
+(`skills/implement/bootstrap.md` *Orchestrator: Bootstrap*, step 1) and
+before a work item's first edit wherever either is missing
+(`skills/implement/routing-question.md`
 *The two language keys join the batch wherever either is missing*).
 The refusal stands at the pull request body because the body's language is
 the one the team reads. Nothing reads the keys at a commit.
 
-**`agentic mode` creates the file**, writing the `Mode` key from where the
-folder is, and the orchestrator adds the two language keys to it; `Mode`
-is edited by hand only to ask for a move: `agentic mode --apply` then moves
-the folder to what the key says. `templates/setup/config.md` documents
-every key and repeats the exclusions below, because the person who writes
-a repository's config reads it and never reads this one.
-
-It governs prose and nothing else, and the exclusions are what make it safe
-to change:
+The `Commit and pull request language` key governs prose and nothing else,
+and the exclusions below are what make that key safe to change:
 
 - **The prefix vocabulary is not translated.** `feat:`, `fix:`, `docs:` stay
   as they are in every repository. They are scanned in a log and parsed by
@@ -109,10 +103,6 @@ to change:
   person it works for is a person's setting and lives in that person's own
   configuration. Two people in one repository can want different answers
   there and the same one here.
-
-A repository whose team writes another language says so in one key; one that
-says nothing gets what *Every way of not naming a language lands on
-English* above cites.
 
 ## Commit messages
 
@@ -176,9 +166,7 @@ writer follows it. Where the log uses a prefix of its own for its workflow,
 one the table lacks, the writer uses that one too. The writer invents none: a
 prefix nobody has used before teaches a reader nothing, and the log is how
 they learn what it means. Which row a change takes is the table's, because a
-log written by default teaches the default. A repository with no history
-uses the table as it stands, because a first commit has nothing to compare
-against.
+log written by default teaches the default.
 
 **One language, in the subject and in the body: the one the key names.**
 Where feature branches squash, the commit body becomes the pull request body,
@@ -218,8 +206,9 @@ bad   fix: improve gate messaging                                    (a category
 ```
 
 **A title states the symptom, not the technique or the category.** Someone
-reading only the list of titles should learn what happened. `writing-style`
-carries this at length; this file carries the prefix in front of it.
+reading only the list of titles should learn what happened.
+`skills/writing-style/SKILL.md` *제목을 증상으로 쓴다* carries this at length;
+this file carries the prefix in front of it.
 
 ## Pull request bodies
 
@@ -280,7 +269,8 @@ mirror is written.
 
 **A translation keeps the terms the repository invented.** It renders the
 prose, not the vocabulary: a coined term stays in its original spelling and
-is unpacked once, at first use. `writing-style` has the reasoning.
+is unpacked once, at first use. `skills/writing-style/SKILL.md` *용어는
+실물을 확인하고 고른다* has the reasoning.
 
 ## Branch names
 
@@ -315,7 +305,9 @@ The writer answers these rather than assuming them.
 3. Was **`config.json` in the root opened**, does it carry both language
    keys, and are the title and the body's lines that quote no record in the
    language its `Commit and pull request language` key names? Where either
-   key is absent, the keys are written before the body is.
+   key is absent, the orchestrator asks for the keys and writes them before
+   the body is written, as the paragraph opening **Both keys are required
+   all the same** states.
 4. Where the two keys name different languages, does the work item hold
    one `pr.<lang>.md`, named for its own language, that `agentic pr-body`
    places above `pr.md`, and no hosted document?
