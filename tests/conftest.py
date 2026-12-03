@@ -339,6 +339,14 @@ os.environ.pop("CLAUDE_CONFIG_DIR", None)
 for _name in [n for n in os.environ if n.startswith("GITHUB_")]:
     del os.environ[_name]
 
+# A step wrapped by `lib/stop_commands.py` sets `AGENTIC_WORKFLOW_COMMANDS` in
+# its command's environment, and a writer of a workflow command appends to the
+# file it names instead of printing (#1770). The `pytest` steps run under the
+# wrapper, so the suite starts with the variable set there; a case that runs a
+# writer and reads what it printed would find the line in the step's queue.
+# Removed at import, for the reason the `GITHUB_` names above are.
+os.environ.pop("AGENTIC_WORKFLOW_COMMANDS", None)
+
 # `chain_check.py` asks `gh pr view --json isDraft` where no event payload
 # exists (#866), except under `--inspecting`, the broad gate's run, which asks
 # no state (#1620). A stub named `gh`, first on PATH from import,

@@ -483,6 +483,23 @@ class Test_main:
         assert "This is not a report of zero open items." in out
         assert "open  how the gate renders in a TUI" not in out, out
 
+    def test_queues_the_annotation_of_a_record_it_cannot_read(
+        self, tmp_path, capsys, monkeypatch
+    ):
+        """S7 of #1770. In CI, with `AGENTIC_WORKFLOW_COMMANDS` naming a
+        file, the `::error` annotation is appended there and stdout holds the
+        report without it. Seen red with the loop printing as before."""
+        memo_at(tmp_path, CANONICAL + "| an item | an answerer | a third cell |\n")
+        queue = tmp_path / "queue"
+        queue.write_text("", encoding="utf-8")
+        monkeypatch.setenv("GITHUB_ACTIONS", "true")
+        monkeypatch.setenv("AGENTIC_WORKFLOW_COMMANDS", str(queue))
+        assert run([str(tmp_path)]) == 1
+        out = capsys.readouterr().out
+        assert "::error" not in out and "could not be read" in out, out
+        (queued,) = queue.read_text(encoding="utf-8").splitlines()
+        assert queued.startswith("::error file="), queued
+
     @pytest.mark.parametrize("state", ["empty", "missing", "and a root"])
     def test_refuses_a_path_that_holds_no_overview(self, tmp_path, capsys, state):
         """Zero files and zero open items are different answers, and a path

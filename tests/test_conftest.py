@@ -80,6 +80,7 @@ print(json.dumps({{
     "given": given,
     "github": sorted(n for n in os.environ if n.startswith("GITHUB_")),
     "claude_config": "CLAUDE_CONFIG_DIR" in os.environ,
+    "workflow_commands": "AGENTIC_WORKFLOW_COMMANDS" in os.environ,
 }}))
 """
 
@@ -468,6 +469,16 @@ class Test_module:
         (held / "CLAUDE.md").write_text("the developer's own\n", "utf-8")
         seen = run_probe({**os.environ, "CLAUDE_CONFIG_DIR": str(held)})
         assert not seen["claude_config"], "CLAUDE_CONFIG_DIR is left set"
+
+    def test_the_conftest_takes_the_workflow_command_queue_away(self, tmp_path):
+        """S8 of #1770. With `AGENTIC_WORKFLOW_COMMANDS` set, as under a
+        wrapped `pytest` step, the conftest's import removes it, so a case
+        that runs a writer reads what the writer printed. Seen red by a run
+        with the conftest's removal taken out."""
+        seen = run_probe(
+            {**os.environ, "AGENTIC_WORKFLOW_COMMANDS": str(tmp_path / "queue")}
+        )
+        assert not seen["workflow_commands"], "AGENTIC_WORKFLOW_COMMANDS is left set"
 
     def test_the_token_gh_would_send_is_not_a_login(self):
         """A6, behavioural. `gh auth token` takes the same path as every API

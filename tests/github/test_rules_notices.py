@@ -87,6 +87,26 @@ class Test_main:
         assert len(lines) == 2, done.stdout
         assert all(line.startswith("::notice file=docs/") for line in lines), lines
 
+    def test_queues_its_notices_where_the_wrapper_names_a_queue(self, tmp_path):
+        """S7 of #1770. With `AGENTIC_WORKFLOW_COMMANDS` naming a file, each
+        notice is appended there and stdout is empty. Seen red with the
+        loop printing as before."""
+        tree(tmp_path, "a.md", "c.md")
+        queue = tmp_path / "queue"
+        queue.write_text("", encoding="utf-8")
+        done = subprocess.run(
+            [sys.executable, SCRIPT, str(tmp_path)],
+            capture_output=True,
+            encoding="utf-8",
+            env={**os.environ, "AGENTIC_WORKFLOW_COMMANDS": str(queue)},
+        )
+        assert done.returncode == 0 and done.stdout == "", done
+        lines = queue.read_text(encoding="utf-8").splitlines()
+        assert [x[:23] for x in lines] == [
+            "::notice file=docs/a.md",
+            "::notice file=docs/c.md",
+        ], lines
+
     def test_refuses_a_tree_rules_cannot_read_with_a_reason_and_no_notice(
         self, tmp_path
     ):

@@ -2073,6 +2073,25 @@ class Test_rule_changes_read:
             unread_heading(root, text, MERGED_ITEM)
         ], out
 
+    def test_queues_the_draft_notice_where_the_wrapper_names_a_queue(
+        self, branch, draft, capsys, monkeypatch, tmp_path_factory
+    ):
+        """S7 of #1770. The notice of the draft case below, in CI with
+        `AGENTIC_WORKFLOW_COMMANDS` naming a file, is appended there and is
+        not on stdout. Seen red with the `finally` loop printing as before."""
+        root, _code = branch
+        text = spec_with(CONTINUED)
+        put_spec(root, text)
+        answered(monkeypatch)
+        monkeypatch.setenv("GITHUB_ACTIONS", "true")
+        queue = tmp_path_factory.mktemp("queue") / "queue"
+        queue.write_text("", encoding="utf-8")
+        monkeypatch.setenv("AGENTIC_WORKFLOW_COMMANDS", str(queue))
+        code, out = check(root, capsys)
+        assert code == 0 and "::notice" not in out, out
+        queued = queue.read_text(encoding="utf-8").splitlines()
+        assert queued and all(x.startswith("::notice") for x in queued), queued
+
     def test_accepts_a_draft_or_an_unseen_pull_request_with_a_notice(
         self, branch, draft, capsys, monkeypatch
     ):

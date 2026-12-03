@@ -33,6 +33,32 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
 
+  # TEMPORARY (#1770): shows on GitHub's runner what the stop leaves unread.
+  # Dispatched once by the orchestrator, read against S14, and removed in the
+  # work item's phase 2 before the census reads the workflows. The values are
+  # formed at run time, so no committed line holds a command's spelling whole.
+  stop-probe:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          export C="$(printf '\072\072')" H="$(printf '\043\043[')"
+          echo "${C}warning::control, first spelling, stdout, outside the stop"
+          echo "middle ${H}warning]control, second spelling, stdout, outside the stop"
+          echo "${C}warning::control, first spelling, stderr, outside the stop" >&2
+          echo "middle ${H}warning]control, second spelling, stderr, outside the stop" >&2
+          python3 lib/stop_commands.py sh -c '
+            echo "${C}warning::INSIDE, first spelling, stdout"
+            echo "middle ${H}warning]INSIDE, second spelling, stdout"
+            echo "${C}warning::INSIDE, first spelling, stderr" >&2
+            echo "middle ${H}warning]INSIDE, second spelling, stderr" >&2
+            python3 -c "import sys; sys.path.insert(0, \"lib\"); import console; console.emit(console.workflow_command(\"notice\", \"queued, 100% shown as a percent sign\"))"
+          '
+
   pytest:
     strategy:
       fail-fast: false

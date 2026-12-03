@@ -328,6 +328,21 @@ class Test_report:
             warning
         )
 
+    def test_queues_its_warning_where_the_wrapper_names_a_queue(
+        self, monkeypatch, tmp_path
+    ):
+        """S7 of #1770. With `AGENTIC_WORKFLOW_COMMANDS` naming a file, the
+        warning is appended there and not handed to `out`, and the two plain
+        lines are. Seen red with the warning passed to `out` as before."""
+        queue = tmp_path / "queue"
+        queue.write_text("", encoding="utf-8")
+        monkeypatch.setenv("AGENTIC_WORKFLOW_COMMANDS", str(queue))
+        lines = []
+        check.report(*check.read("Closes #11 and #22"), out=lines.append)
+        assert len(lines) == 2 and not any(x.startswith("::") for x in lines), lines
+        (queued,) = queue.read_text(encoding="utf-8").splitlines()
+        assert queued.startswith("::warning::this sentence claims #11"), queued
+
     def test_the_two_lists_say_what_closes_and_what_does_not(self):
         """The author acts on these two lines. A rename that leaves `read()` alone
         changes what they are told and no case notices."""
