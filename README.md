@@ -335,7 +335,7 @@ routing answer, its frame, the trail of its phases and rounds, its closing
 memo and its inspection. `docs/layout/the-record-layout.md` *agentory/* and
 *agentory/threads/<work-item-id>/* name every file. How a work item's design
 relates to the policy documents your repository keeps under `docs/` is
-`skills/implement/SKILL.md` *Document layout — two roots, three lifetimes*.
+`skills/implement/SKILL.md` *Document layout*.
 
 A rule a policy document states ends with a `check:` line naming the test
 that holds it, and `agentic rules --check` exits non-zero on a target that does

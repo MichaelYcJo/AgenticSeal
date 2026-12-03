@@ -7,7 +7,7 @@ wrong states the correction in its `## Rule changes`
 (`skills/settle/rule-changes.md` *Rule changes*), unless its work item's
 subject is the policy root itself; which kind of work item edits a document
 directly and which states the correction is in `skills/implement/SKILL.md`
-*Document layout — two roots, three lifetimes*.
+*Document layout*.
 
 ## docs/method/
 

@@ -994,7 +994,7 @@ def test_the_orchestrator_takes_its_runs_on_the_real_path_after_the_rounds_and_b
         # The file and heading of the row that records each run.
         "`gaps.md` `## Not verified`",
         # The section whose form the orchestrator closes the row in.
-        "`skills/implement/SKILL.md` *4. The closing memo — only what the diff "
+        "`skills/implement/SKILL.md` *4. The closing memo holds only what the diff "
         "cannot show*",
         # The file that holds a run no party's machine can take as a
         # person's row.

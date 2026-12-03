@@ -8,7 +8,7 @@ description: |
   layout bootstrapped.
 ---
 
-# implement — spec-driven implementation
+# implement, spec-driven implementation
 
 Methodology for implementing against a written design, leaving a case behind
 each rule, and closing the loop with review. Opened by the `crafter` agent at
@@ -53,7 +53,7 @@ closed row; and all code — identifiers, comments,
 docstrings, file names, test function names. A translated field name is
 not a translation, it is a checker that stops reading.
 
-## Document layout — two roots, three lifetimes
+## Document layout
 
 Every artifact this skill produces goes to one of two roots, and the second is
 laid out by **lifetime**, not by who wrote it:
@@ -157,8 +157,7 @@ it or dropping it.
 - Verify clause numbers a ticket cites. Tickets are written before (or drift
   from) the documents they cite; a missing clause gets a freshly allocated
   number, as an `add` in the design's `## Rule changes`, or written in place
-  where the work item's subject is the policy root (*Document layout — two
-  roots, three lifetimes* above).
+  where the work item's subject is the policy root (*Document layout* above).
 - A spawn prompt's facts arrive under `docs/running/the-run.md`'s
   handoff: coordinates rather than prose, each fact labelled
   executed, read, or unverified. What a fact with neither is, and why an
@@ -282,7 +281,7 @@ saved, so the party that commits runs them. The project's own package
 manager wins; where it names none, Python runs through `uv` and Node.js
 through `pnpm`.
 
-**Commit before you mutate, and restore from `agentic mutate`'s copy.** A
+**Commit before a mutation run, and restore from `agentic mutate`'s copy.** A
 revert through `git checkout -- <file>` restores the committed state and
 takes every uncommitted fix in that file with it; `agentic mutate` holds the
 bytes it read and compares the hash after the restore.
@@ -340,33 +339,31 @@ than the bound is read whole after the pass: by the round that follows it
 follows it (`agents/inspector.md` *Order of work*). A coordinate or a
 statement of the tree in a frame section dated to the commit the framer
 read states that commit, not the present, and a sentence there that says
-what the work does or concludes states the present (*Document layout — two
-roots, three lifetimes* above). The builder fixes in its range every
-statement HEAD contradicts in a file it writes: the code and tests of the
-work, `gaps.md`, `changelog.md`, the phase record and the phase's Status
-cell in `frame/plan.md`. A statement HEAD contradicts in `routing.md`,
-or in a frame line the builder does not write, the crafter names in its
-hand-back with its coordinate and the fact HEAD gives, and the orchestrator
-folds it in a commit of its own, or sends it to the framer where it is a
-handover or a `chosen` row, as `skills/implement/orchestration.md`
-*Orchestrator: the order inside a ticket* states; the orchestrator that
-builds does the same itself. Where the paragraph opening **A name is not
-folded** of `skills/implement/orchestration.md` *Orchestrator: the order
-inside a ticket* gives a contradicted frame statement no fold, the builder
-writes the difference as a departure in `trail/phases/phase-N.md`'s
-`## What this phase found`, or in a fix pass in the `answer:` of the close
-block of the finding whose fix made it, and the crafter's hand-back names
-it as no statement to fold. That set, a phase's or a fix pass's, is
-closed, and reading it
-whole is contract rule 12's second method, so none of it is handed on as a
-sample. The lines the bound kept out of a hunk are not in that set: the
-builder opens the path at HEAD for them only where it cannot tell without
-them what a printed statement says or which unit it belongs to. Then the
-builder finds the other places across the tree that state
-each rule its range reworded or removed, by `git grep` on its words and by
-its `check:` target, and corrects each or says in the account why it
-stands; that list is a sample, and the account calls it one and says where
-the part it did not reach stands. What the builder did not finish goes to
+what the work does or concludes states the present (*Document layout*
+above). The builder fixes in its range every statement HEAD contradicts in a
+file it writes: the code and tests of the work, `gaps.md`, `changelog.md`, the
+phase record and the phase's Status cell in `frame/plan.md`. A statement HEAD
+contradicts in `routing.md`, or in a frame line the builder does not write,
+the crafter names in its hand-back with its coordinate and the fact HEAD
+gives, and the orchestrator folds it in a commit of its own, or sends it to
+the framer where it is a handover or a `chosen` row, as
+`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*
+states; the orchestrator that builds does the same itself. Where the paragraph
+opening **A name is not folded** of `skills/implement/orchestration.md`
+*Orchestrator: the order inside a ticket* gives a contradicted frame statement
+no fold, the builder writes the difference as a departure in
+`trail/phases/phase-N.md`'s `## What this phase found`, or in a fix pass in
+the `answer:` of the close block of the finding whose fix made it, and the
+crafter's hand-back names it as no statement to fold. That set, a phase's or a
+fix pass's, is closed, and reading it whole is contract rule 12's second
+method, so none of it is handed on as a sample. The lines the bound kept out
+of a hunk are not in that set: the builder opens the path at HEAD for them
+only where it cannot tell without them what a printed statement says or which
+unit it belongs to. Then the builder finds the other places across the tree
+that state each rule its range reworded or removed, by `git grep` on its words
+and by its `check:` target, and corrects each or says in the account why it
+stands; that list is a sample, and the account calls it one and says where the
+part it did not reach stands. What the builder did not finish goes to
 `gaps.md` `## Not done` with why. Neither that nor the part a sample did not
 reach is the proofer's share.
 
@@ -467,7 +464,7 @@ build.`, where `<who>` is the `Planning` row's answer in `routing.md`,
 `framer` or `the session`; `chain_check.py` refuses a `Planning | framer`
 work item whose mark names anyone else.
 
-### 4. The closing memo — only what the diff cannot show
+### 4. The closing memo holds only what the diff cannot show
 
 `agentory/threads/<work-item>/gaps.md` is not a summary of the work. `git diff --stat`
 already holds the file list and the diff holds the detail; re-deriving them at
@@ -530,7 +527,7 @@ still the template's placeholder, and `agentic settle` prints it as it stands.
 Leaving the original answerer in place beside the word is how a closing goes
 out unproven, and only a reader catches it.
 
-### 5. Incorporate review — read the round records first
+### 5. Incorporate review: read the round records first
 
 A fix pass, the crafter's or the orchestrator's, opens
 `skills/implement/fix-pass.md` before it judges the first finding, and

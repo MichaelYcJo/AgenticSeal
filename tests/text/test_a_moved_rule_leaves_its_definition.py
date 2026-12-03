@@ -201,7 +201,7 @@ CRAFTERS_RULES = {
 BUILDERS_RULES = {
     # The lead `skills/verify/scripts/mutation_check.py` and step 6 of
     # `agents/crafter.md` cite in italics.
-    "Commit before you mutate, and restore from `agentic mutate`'s copy.": (
+    "Commit before a mutation run, and restore from `agentic mutate`'s copy.": (
         # The command whose revert the rule warns of, and the command whose
         # copy restores the file.
         "`git checkout -- <file>`",

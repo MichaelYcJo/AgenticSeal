@@ -98,7 +98,7 @@ check: tests/text/test_review_axes.py
 
 **What the diff removes from a closing memo is read here and by no
 script.** A row of `## Not verified` is ended by marking it `closed`, not by
-taking it out (`skills/implement/SKILL.md` *4. The closing memo — only what
+taking it out (`skills/implement/SKILL.md` *4. The closing memo holds only what
 the diff cannot show*). So a round reads the diff of each `gaps.md` the
 range changes for a row or a memo that left without the word `closed`, and
 each one is a finding. A row closed or reworded in place shows in a line

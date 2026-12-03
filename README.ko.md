@@ -336,7 +336,7 @@ pull request 에서 끝나고, 머지는 그 뒤에 옵니다. 머지는 사용�
 단계와 회차의 기록, 마무리 메모, 검수입니다. 파일 하나하나는
 `docs/layout/the-record-layout.md` *agentory/* 와 *agentory/threads/<work-item-id>/* 에
 있습니다. 작업 항목의 설계가 저장소의 `docs/` 정책서와 어떤 관계인지는
-`skills/implement/SKILL.md` *Document layout — two roots, three lifetimes* 에
+`skills/implement/SKILL.md` *Document layout* 에
 있습니다.
 
 정책서가 적은 규칙은 그 규칙을 지키는 테스트를 가리키는 `check:` 줄로

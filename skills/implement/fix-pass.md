@@ -4,7 +4,7 @@ A fix pass opens this file before it judges the first finding of a round
 record, and nothing else opens it. A fix pass is the crafter's or the
 orchestrator's. The crafter opens this file at step 9 of
 `agents/crafter.md`. The orchestrator opens it from
-`skills/implement/SKILL.md` *5. Incorporate review — read the round records
+`skills/implement/SKILL.md` *5. Incorporate review: read the round records
 first*, and makes every fix pass where `routing.md` answers
 `Implementation` with `the session`. `skills/code-review/orchestration.md`
 *Orchestrator: a phase is a fresh crafter, and a fix pass resumes the

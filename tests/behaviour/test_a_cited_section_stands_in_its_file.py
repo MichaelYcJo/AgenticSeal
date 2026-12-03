@@ -500,7 +500,7 @@ LEADS = """**First line lead.** It opens the file.
 
 # B
 
-**Commit before you mutate, and restore.** The rest of the rule.
+**Commit before a mutation run, and restore.** The rest of the rule.
 
 A paragraph whose second line
 **Mid paragraph.** is no lead.
@@ -529,7 +529,7 @@ def test_a_bold_rule_lead_resolves_outside_a_fence_and_case_for_case(tmp_path):
     is no lead."""
     cited = [
         "*First line lead*",
-        "*Commit before you mutate*",
+        "*Commit before a mutation run*",
         "*commit before you mutate*",
         "*Mid paragraph*",
         "*Clean up only what you started*",

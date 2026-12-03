@@ -15,8 +15,7 @@ orchestrator reads `skills/implement/bootstrap.md` first.
 both. The crafter opens that one at its first step and never this one,
 because asking a person and writing `routing.md` are acts
 `agents/crafter.md` leaves to the orchestrator. Every `agentory/…` path here
-resolves as `skills/implement/SKILL.md` *Document layout — two roots, three
-lifetimes* states (contract rule 11).
+resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 11).
 
 ## Orchestrator: the order inside a ticket
 
@@ -71,7 +70,7 @@ lifetimes* states (contract rule 11).
    pull request opens once the work item is cleared* owns when). The record
    of each run the orchestrator takes is the promise's row of `gaps.md`
    `## Not verified`, which the builder writes and the orchestrator closes
-   in the form `skills/implement/SKILL.md` *4. The closing memo — only what
+   in the form `skills/implement/SKILL.md` *4. The closing memo holds only what
    the diff cannot show* gives, naming the command it ran and the commit it
    ran at; until the row is closed, a claim of the promise stays
    `unverified`. A run that needs a platform the orchestrator's machine
@@ -187,7 +186,7 @@ that says what the work does or concludes is rewritten with a decision's
 fact, and is otherwise folded as the paragraph opening **The framer writes
 a decision's fold** states; a section that states the tree with no date
 gets the date and keeps its text (`skills/implement/SKILL.md` *Document
-layout — two roots, three lifetimes*). Before the orchestrator commits a
+layout*). Before the orchestrator commits a
 change of its own to a statement the work item's records hold, it searches
 the work item's directory for every other statement of the fact the
 commit changes, by each name and word the fact carries, with
@@ -860,7 +859,7 @@ A row is out when it stands at its destination below:
 |---|---|
 | Doable within this pull request | done now, by the party that builds the work item, and reviewed by a verifying round before the broad run where rounds run, unless the inspector reads its fix, by the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party*. Once a row of `frame/plan.md` *Judgments of the run* judges the run excessive, only a `must`, or an item whose fix the inspector reads by that row of the core, is done now, and every other item takes a home that costs no round, as `skills/code-review/orchestration.md` *Orchestrator: the run ends with a verifying round* states |
 | Waiting on prerequisite work | `agentory/follow-up.md` |
-| Needs a decision | the policy document's open-questions section: written there directly where the work item's subject is the policy root, and otherwise an `add` in `frame/design.md`'s `## Rule changes` (`skills/implement/SKILL.md` *Document layout — two roots, three lifetimes*) |
+| Needs a decision | the policy document's open-questions section: written there directly where the work item's subject is the policy root, and otherwise an `add` in `frame/design.md`'s `## Rule changes` (`skills/implement/SKILL.md` *Document layout*) |
 
 Each finding that moves out reads `deferred <home>` in its round record. The
 records themselves stay through the merge, and leave with their work item's
@@ -877,7 +876,7 @@ repository.
 | What the orchestrator has | Where the orchestrator writes it |
 |---|---|
 | a decision about the work item in progress or a file it changes, with its grounds | the work item's records, as `skills/core/SKILL.md` *A judgment stands on a source document, and is written down with both* states |
-| a lesson about how an act is done | the file the act is read from, through the work item in progress where that work item changes the file: a skill or an agent definition edited in place, or a policy document, edited in place where the work item's subject is the policy root and through its `## Rule changes` otherwise (`skills/implement/SKILL.md` *Document layout — two roots, three lifetimes*) |
+| a lesson about how an act is done | the file the act is read from, through the work item in progress where that work item changes the file: a skill or an agent definition edited in place, or a policy document, edited in place where the work item's subject is the policy root and through its `## Rule changes` otherwise (`skills/implement/SKILL.md` *Document layout*) |
 | a lesson or a decision whose home no work item in progress changes | an issue that names the home, in the tracker of the repository that holds the home. Where the home is a file the plugin ships and the run is in another repository, the orchestrator names the lesson and the file in its report to the person, who can take it to the tracker the plugin's `.claude-plugin/plugin.json` names under `repository`; it edits no installed copy, which stays on one machine and is replaced at the next update |
 | a reading of what a run cost | the place `skills/verify/orchestration.md` *Measure the run, and feed the flow log* names for that reading |
 

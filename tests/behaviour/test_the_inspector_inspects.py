@@ -149,7 +149,7 @@ class TestDefinition:
         # to the framer's commit reads, so a statement the build moved is
         # no disagreement.
         assert (
-            "`skills/implement/SKILL.md` *Document layout — two roots, three lifetimes*"
+            "`skills/implement/SKILL.md` *Document layout*"
         ) in step, step
 
     def test_step_4_gives_no_reason_for_a_name_no_fold_answers(self):

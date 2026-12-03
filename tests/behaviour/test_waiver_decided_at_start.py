@@ -75,9 +75,8 @@ def in_force(rel, section):
     """The policy in force at SECTION of REL, flattened: the section as the
     policy root holds it, with each pending `## Rule changes` item for that
     section applied, a `change` replacing its `from` and an `add` appended
-    (`skills/implement/SKILL.md` *Document layout — two roots, three
-    lifetimes*). #1148 moved the routing rows' grounds from the orchestration
-    skill to the policy root through its rule changes, so these cases read
+    (`skills/implement/SKILL.md` *Document layout*). #1148 moved the routing
+    rows' grounds from the orchestration skill to the policy root through its rule changes, so these cases read
     the grounds where they stand before the settle and after it alike."""
     from conftest import load_lib_module, load_module
 
@@ -830,7 +829,7 @@ def test_the_framer_writes_rule_changes_from_the_index():
     # The citation of the policy-in-force model, which the framer resolves.
     assert (
         "the policy in force as "
-        + ("`skills/implement/SKILL.md` *Document layout — two roots, three lifetimes*")
+        + ("`skills/implement/SKILL.md` *Document layout*")
         in framer
     )
 

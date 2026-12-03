@@ -103,7 +103,7 @@ def test_every_other_carrier_points_to_the_model(parts):
     text = document(*parts)
     # The citation each carrier's reader resolves to reach the model's home.
     assert (
-        "`skills/implement/SKILL.md` *Document layout — two roots, three lifetimes*"
+        "`skills/implement/SKILL.md` *Document layout*"
         in text
     ), "/".join(parts)
 

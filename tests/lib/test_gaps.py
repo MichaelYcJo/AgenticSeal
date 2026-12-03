@@ -350,7 +350,7 @@ class Test_check_file:
         )
 
     def test_the_skill_shows_the_word(self, tmp_path):
-        """`skills/implement/SKILL.md` *4. The closing memo — only what the diff
+        """`skills/implement/SKILL.md` *4. The closing memo holds only what the diff
         cannot show* is what the memo's writer reads for how a row closes, so its
         example row is one the check accepts as closed."""
         with open(
