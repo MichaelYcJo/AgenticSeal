@@ -8,4 +8,4 @@
 
 ## Not done
 
-nothing
+- The paragraph of `skills/implement/orchestration.md` *Orchestrator: how the work is routed* that this item opens still says "The release branch is the default." and gives no base for a repository that keeps no release branch (round 1, *Not judged*). The sentence stood before this item and lies outside its *Scope*. Who answers: the repository owner, whether it becomes an issue of its own.
