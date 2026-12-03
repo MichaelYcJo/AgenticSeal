@@ -1,0 +1,3 @@
+### Fixed
+
+- **The case holding the core under the `SessionStart` hook's cap now measures at a 200-character plugin root (#1813).** `lib/core.py#ROOT_ROOM` was 100, while Claude Code under a profile directory puts the plugin at a root of 141 characters on the owner's machine. There, 0.50.0's hook printed no core and the suite stayed green. The case now builds the output at 200 characters, 59 above the longest root known, so a change that grows the core past the cap at such a root fails before it ships. The tree's core prints whole at that length with 352 characters to spare, so nothing in it was cut.
