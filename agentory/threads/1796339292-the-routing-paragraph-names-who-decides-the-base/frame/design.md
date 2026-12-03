@@ -30,7 +30,7 @@ Out:
 | Scenario | Given / When / Then | Verifiable how |
 |---|---|---|
 | S1 | Given a session that reads the paragraph's first sentence alone, when it starts a request, then the sentence tells it the orchestrator decides the base and the person is not asked it | the round reads the sentence against G1 and G2 |
-| S2 | Given step 1 of *Orchestrator: the order inside a ticket*, when an orchestrator follows its citation, then the cited opening words are the paragraph's | `git grep -n -F` of the cited words over `skills/implement/orchestration.md` prints both places |
+| S2 | Given step 1 of *Orchestrator: the order inside a ticket*, when an orchestrator follows its citation, then the cited opening words are the paragraph's | `git grep -n -F 'The orchestrator decides'` over `skills/implement/orchestration.md` prints the paragraph's line and the citation's |
 
 ## Data & interfaces
 
