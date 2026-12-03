@@ -22,7 +22,7 @@ import re
 from conftest import load_lib_module, read, section
 from test_the_record_is_written_in_words import PARITY_REVIEW, PARITY_WORDS
 
-# No TARGET: its cases hold what a review round reads across the parity skill, the review skill and its orchestrator's half, the fix pass's file, the round record's form, and the framer's and the proofer's definitions.
+# No TARGET: its cases hold what a review round reads across the parity skill, the review skill and its orchestrator's half, the fix pass's file, the round record's form, a first frame's method, and the framer's and the proofer's definitions.
 
 # The reader of `routing.md`, whose `REVIEW_ANSWERS` a comparison's record is
 # keyed by.

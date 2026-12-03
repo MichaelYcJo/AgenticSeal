@@ -17,7 +17,7 @@ import re
 
 from conftest import flat, read
 
-# No TARGET: its cases hold the handoff before round 1 across docs/running/the-run.md, the implement skill and the crafter's and framer's definitions.
+# No TARGET: its cases hold the handoff before round 1 across docs/running/the-run.md, the implement skill, the crafter's definition and a first frame's method.
 
 # --- the handoff before round 1 ---------------------------------------------
 
