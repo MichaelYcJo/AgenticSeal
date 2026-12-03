@@ -236,9 +236,18 @@ class GitHub:
 
     def __init__(self, mod, body, fails=()):
         self.mod, self.body, self.fails, self.calls = mod, body, set(fails), []
+        # The note of each call that sent one, read from the file its
+        # `--notes-file` names at the call, since the file is gone after it.
+        self.notes = []
 
     def gh(self, *args):
         self.calls.append(args)
+        assert "--notes" not in args, "the note went to gh as an argument"
+        if "--notes-file" in args:
+            with open(
+                args[args.index("--notes-file") + 1], encoding="utf-8", newline=""
+            ) as held:
+                self.notes.append(held.read())
         verb = args[1] if args[0] == "release" else args[0]
         if verb in self.fails:
             raise self.mod.Refused(f"gh {' '.join(args[:2])} failed: HTTP 502")
@@ -790,6 +799,25 @@ class Test_main:
             f"::warning::release mark skipped: {absent} is absent",
         ]
 
+    @pytest.mark.parametrize("mark", ["yes", "no"])
+    def test_a_marked_note_past_the_argument_bound_goes_whole_as_a_file(
+        self, monkeypatch, tmp_path, mark
+    ):
+        """#1804 S2 and S3. Both edits, with the image and without it, send
+        the marked note as the file `--notes-file` names, whole, and no
+        argument of the edit comes near Linux's bound of 131,072 bytes on
+        one argument, for a note past it. Seen red with each edit passing
+        `--notes <marked>`."""
+        tail = "\n\n" + "가" * 50_000
+        published = note(theme="A theme.") + tail
+        mod, hub = wired(monkeypatch, tmp_path, body=published, mark=mark)
+        assert mod.main() == 0
+        (edit,) = hub.writes("edit")
+        assert len(hub.notes[-1].encode("utf-8")) > 131_072
+        assert hub.notes[-1].endswith(tail)
+        assert HEADER not in hub.notes[-1]
+        assert max(len(str(a).encode("utf-8")) for a in edit) < 4_096
+
     def test_accepts_a_published_note_and_replaces_its_header(
         self, monkeypatch, tmp_path
     ):
@@ -816,7 +844,7 @@ class Test_main:
         assert upload[4:] == ("--repo", REPO)
         (edit,) = hub.writes("edit")
         assert edit[:5] == ("release", "edit", TAG, "--repo", REPO)
-        body = edit[edit.index("--notes") + 1]
+        body = hub.notes[-1]
         image = f"https://github.com/{REPO}/releases/download/{TAG}/mark.png"
         cleared = (
             f'<p><img src="{image}" alt="The 1.2.3 release mark" '
@@ -881,8 +909,8 @@ class Test_main:
         mod, hub = wired(monkeypatch, tmp_path, body=published, mark=mark)
         assert mod.main() == 0
         assert hub.writes("upload") == [], hub.calls
-        (edit,) = hub.writes("edit")
-        body = edit[edit.index("--notes") + 1]
+        (_edit,) = hub.writes("edit")
+        body = hub.notes[-1]
         results = f"<p>{BADGE_LINES}</p>"
         assert body == published.replace(HEADER, results), body[:800]
         out = capsys.readouterr().out.splitlines()
@@ -951,8 +979,8 @@ class Test_main:
         under the absent row edited it again."""
         mod, hub = wired(monkeypatch, tmp_path, mark=mark)
         assert mod.main() == 0
-        (edit,) = hub.writes("edit")
-        hub.body = edit[edit.index("--notes") + 1]
+        (_edit,) = hub.writes("edit")
+        hub.body = hub.notes[-1]
         assert HEADER not in hub.body, hub.body[:400]
         hub.calls.clear()
         capsys.readouterr()
@@ -1228,7 +1256,7 @@ class Test_module:
         monkeypatch.setattr(subprocess, "run", run)
         assert mod.gh("release", "view", TAG) == f"{SHA}\n"
         with pytest.raises(mod.Refused, match=r"^gh release edit failed: HTTP 502$"):
-            mod.gh("release", "edit", TAG, "--notes", "x")
+            mod.gh("release", "edit", TAG, "--notes-file", "x")
         assert mod.tagged(TAG) == SHA
         gitcmd = mod.module("lib/gitcmd.py")
         assert seen[-1] == gitcmd.argv(

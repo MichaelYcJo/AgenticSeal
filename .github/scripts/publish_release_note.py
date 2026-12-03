@@ -145,11 +145,13 @@ git or `gh` command the note cannot go without exited non-zero or gave no
 answer, said in `lib/gitcmd.py#Failed`'s one line.
 """
 
+import contextlib
 import html
 import json
 import os
 import re
 import sys
+import tempfile
 import urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -982,19 +984,37 @@ def release_body(theme, rendered, pulls, owner):
     return "\n".join(parts)
 
 
+@contextlib.contextmanager
+def notes_file(body):
+    """The path of a file holding BODY, for `gh release`'s `--notes-file`,
+    removed once the block ends.
+
+    A note goes to `gh` as a file and never as one argument, since Linux
+    refuses a single argument longer than 131,072 bytes. The file stands
+    alone in a temporary directory and is closed before `gh` opens it, which
+    a Windows leg needs, and holds BODY as UTF-8 with its line ends as they
+    are, so the note `gh` reads is BODY on every platform."""
+    with tempfile.TemporaryDirectory() as held:
+        path = os.path.join(held, "notes.md")
+        with open(path, "w", encoding="utf-8", newline="") as out:
+            out.write(body)
+        yield path
+
+
 def create(repo, tag, title, body):
-    gitcmd.gh(
-        "release",
-        "create",
-        tag,
-        "--repo",
-        repo,
-        "--title",
-        title,
-        "--notes",
-        body,
-        check=True,
-    )
+    with notes_file(body) as path:
+        gitcmd.gh(
+            "release",
+            "create",
+            tag,
+            "--repo",
+            repo,
+            "--title",
+            title,
+            "--notes-file",
+            path,
+            check=True,
+        )
 
 
 def main(argv=None):
