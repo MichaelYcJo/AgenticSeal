@@ -1124,7 +1124,6 @@ class Test_write_values:
         moment, _, tail = later.partition("-")
         assert tail == "tree.json" and int(moment) > 10**18, later
 
-
     def test_takes_a_later_moment_for_each_write_where_the_clock_reads_one_value(
         self, tmp_path, monkeypatch
     ):
@@ -1156,7 +1155,9 @@ class Test_write_values:
         directory = tmp_path / "agentic-stamp"
         directory.mkdir()
         (directory / "900-x.json").write_text("{}", encoding="utf-8")
-        written = os.path.basename(stamp.write_values(str(tmp_path), {}, now=5, key="k"))
+        written = os.path.basename(
+            stamp.write_values(str(tmp_path), {}, now=5, key="k")
+        )
         assert written == "5-k.json"
 
 
