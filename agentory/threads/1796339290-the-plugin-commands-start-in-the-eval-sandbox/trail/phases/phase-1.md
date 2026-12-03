@@ -17,7 +17,7 @@
 
 **Real-path runs (executed).** From `git clone --no-local` of the branch at `dc4f90c4`, with `PATH` holding no `claude`:
 
-- `env PATH=<scratch>/home:/usr/bin:/bin /opt/homebrew/bin/python3.12 evals/scripts/noninferiority.py run --agent framer --tree <clone> --out <scratch>/side.json`, where `<scratch>/home/python3` links to the uv-managed interpreter of G4, exited 2 and printed that interpreter with its prefix `/Users/michael/.local/share/uv/python/cpython-3.12.11-macos-aarch64-none` and the home directory; neither `side.json` nor `side.raw/` stood afterwards.
+- `env PATH=<scratch>/home:/usr/bin:/bin /opt/homebrew/bin/python3.12 evals/scripts/noninferiority.py run --agent framer --tree <clone> --out <scratch>/side.json`, where `<scratch>/home/python3` links to the uv-managed interpreter of G4, exited 2 and printed that interpreter with its prefix, the `.local/share/uv/python/cpython-3.12.11-macos-aarch64-none` directory under the home directory, and the home directory; neither `side.json` nor `side.raw/` stood afterwards.
 - The same with `<scratch>/brew/python3` linked to `/opt/homebrew/bin/python3.12` exited 2 and printed `claude is not on PATH`, which is S2.
 
 No `claude` stood on either PATH, so neither run could start a session (G6).
