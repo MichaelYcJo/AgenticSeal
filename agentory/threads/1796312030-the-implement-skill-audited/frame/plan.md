@@ -75,4 +75,5 @@ This work changes text files that the builder, the framer and the orchestrator r
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-04 | What did the reading of the frame against the issue propose? 1 proposal: 1 agree, 0 agree with a change, 0 reject. | The frame at `c857a38f3`; the proposal gave the contradiction the framer's hand-back named in `docs/running/the-agent-set.md` a home, and the fold stands at `2f2f63140`. | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
+| 2026-12-04 | Which model builds each phase? Phase 1 on Sonnet 5.5; phases 2 and 3 on the crafter's own model, Opus 5.5. | Phase 1 renames headings and re-points their citations, which the case of G3 checks whole at the phase's commit. Phases 2 and 3 rewrite rule sentences, where a condition lost in the rewrite is caught by a round and by no case (A4). The framer's hand-back gave the same judgment. | `docs/running/the-agent-set.md` *What a spawn costs* |
