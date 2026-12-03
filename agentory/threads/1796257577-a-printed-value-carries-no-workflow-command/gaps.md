@@ -11,3 +11,5 @@
 ## Not done
 
 Nothing is within reach and left. Phase 1's choices and its one gap of the frame are in `trail/phases/phase-1.md` under `## What this phase found`. *Scope* item 9 and the removal it names wait for phase 2, where the plan puts them.
+
+Fix pass on run 47008335915's Windows failure of `test_accepts_an_inner_wrapper_that_stops_nothing_and_queues_outward`: the case wrote `LIB` through `repr()` into a string literal that a second interpreter parsed, so the backslashes of a Windows path became escapes. The class is every case of `tests/lib/test_stop_commands.py` that writes a path into source or into a string another interpreter parses. Listed by `git diff 7ea0e9a44 HEAD -U0 -- tests | grep -E '\{[A-Za-z_]+!r\}|-c|sys\.path|str\((tmp_path|queue)'`, a sample over the phase's test diff. Two cases write a path into program source: the queued-commands case, whose one parse of `{LIB!r}` is sound, and the inner-wrapper case, now passing `LIB` as an argument. No other case of the phase writes a path into source. Not seen red here: the failure needs Windows, so the orchestrator's next Windows run is the check.

@@ -141,11 +141,16 @@ class Test_main:
         """S5. The inner wrapper prints no stop and no resume line, and the
         command it ran queues into the outer queue, which the outer wrapper
         replays after its own resume line."""
+        # The inner program takes the library's path as an argument, so no
+        # path is written into a string that a second interpreter parses.
+        inner = (
+            "import sys; sys.path.insert(0, sys.argv[1]); import console; "
+            "console.emit('::notice::inner'); print('inner output')"
+        )
         code = (
             "import subprocess, sys\n"
             f"subprocess.run([sys.executable, {SCRIPT!r}, sys.executable, '-c', "
-            f'"import sys; sys.path.insert(0, {LIB!r}); import console; "'
-            "\"console.emit('::notice::inner'); print('inner output')\"])\n"
+            f"{inner!r}, {LIB!r}])\n"
         )
         lines = lines_of(wrap(*py(code)))
         token = STOP.match(lines[0]).group(1)
