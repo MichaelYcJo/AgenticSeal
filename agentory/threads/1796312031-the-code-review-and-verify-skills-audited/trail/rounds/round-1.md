@@ -42,6 +42,11 @@ The reason a push before the pull request starts nothing is stated of the
 repository's own.
 ```
 
+```iadd
+verdict: fixed 9e5313ee2
+answer: The finding holds: F8's definition makes "the check" in `skills/code-review/orchestration.md` the chain check, and the build's two sentences gave the `hygiene` workflow that name. The fix applies the paste-ready text after reading it against F13, F14 and `templates/setup/hygiene.yml:48-49`, whose one trigger is `pull_request`: line 360 now says "the `hygiene` workflow the plugin ships starts only on a `pull_request` event", the dispatch paragraph says "it does not start the `hygiene` workflow, which starts only on a `pull_request` event" with no second name, and `changelog.md:6` states the push sentence of the `hygiene` workflow. Run again after the last fix commit `c9278f500`, `git grep -n -F 'check the plugin ships' HEAD -- .` prints no line outside `agentory/threads/`; it prints `frame/design.md:64`, `:65` and `:69`, the cells of F13, F14 and F18, which carry no definition of "the check" and name the workflow by G12, so the round left them; `trail/phases/phase-1.md:27`, a phase record that stated its commit, where it reads that the build names the workflow "the check the plugin ships", which HEAD replaces with "the `hygiene` workflow"; and the round record's own lines 11, 17, 20 and 178. The search is a sample under contract rules 12 and 19, since a statement in other words escapes it, and the next round reads what it did not reach. `bin/test tests/text tests/behaviour tests/evals/test_noninferiority.py tests/lib/test_core.py tests/skills/test_chain_check.py tests/skills/test_gate_key.py tests/skills/test_mutation_check.py tests/skills/test_pr_merge.py tests/skills/test_session_cost.py tests/skills/test_settle.py -q` exited 0 at `c9278f500` with 2309 passed and 20 skipped (executed); no case holds the sentence's wording (A5 of `frame/plan.md`), and no unit adds behaviour, so no mutation run applies.
+```
+
 ### 2. A repository whose test workflow declares no `workflow_dispatch` gets no act where another of its workflows declares one
 
 ```iadd
@@ -70,6 +75,11 @@ where the repository has no such workflow, or that workflow declares none,
 it names the platform risk in its hand-back and dispatches nothing.
 ```
 
+```iadd
+verdict: fixed c9278f500
+answer: The finding holds: the dispatch was conditioned on "that workflow" and the hand-back line on every workflow of the repository, so S9's Given met neither. The paste-ready text was read against the paragraph whole and against `skills/implement/orchestration.md:506`, where `Destination` takes `open the pull request` or `stop before the pull request` and nothing else, and it left one overlap the finding does not name: under `stop before the pull request` with a workflow that declares the trigger, the paragraph still had the orchestrator both push and dispatch and push nothing. So the fix pass wrote the fix in its own words, over `9e5313ee2`, `8df2669d5` and `c9278f500`: the paragraph at `skills/code-review/orchestration.md:525-544` states the `stop before the pull request` case first (push nothing, dispatch nothing, name the platform risk for whoever opens the pull request), then, under `open the pull request`, the dispatch where that workflow declares `workflow_dispatch`, and, under `open the pull request`, dispatch nothing and name the risk in the hand-back where the repository has no such workflow or that workflow declares no `workflow_dispatch`. The three conditions meet each repository and each `Destination` answer once. `changelog.md:6` follows: the dispatch is stated of an orchestrator whose `Destination` reads `open the pull request`, and the hand-back line of "the repository has no such workflow, or that workflow declares none". `trail/phases/phase-1.md:27` stays as it reads, a phase record of its commit; its claim that the build split off "a repository whose workflow declares no `workflow_dispatch`" was false of that commit, as the finding says, and HEAD now holds that split. F14's last cell in `frame/design.md:65` still reads "Where no workflow declares it", which HEAD no longer states; the crafter's hand-back names it for the orchestrator's fold. `git grep -n -i -E 'other platforms|platform risk|gh workflow run' -- skills docs agents templates`, a sample, printed the paragraph's own lines and `skills/code-review/gate-to-pull-request.md:66-69`, which cites the paragraph and states no condition, so it stands. The same narrow set as finding 1's close exited 0 at `c9278f500` (executed), and `tests/text/test_the_rules_have_one_owner.py#test_the_owner_names_the_dispatch_command` holds the command in the rewrapped text; `tests/behaviour/test_docs_line_wrap.py` failed on the first rewrite at a line past 88 columns before it was rewrapped (executed).
+```
+
 ### 3. The verify skill's orchestrator file still says the inspector opens `skills/verify/SKILL.md`
 
 ```iadd
@@ -92,6 +102,12 @@ gives the broad gate to the orchestrator and contract rule 6 withholds
 posting from every agent.
 ```
 
+```iadd
+verdict: fixed 1fe25c030
+location: `skills/verify/orchestration.md:11-14`, `tests/text/test_a_segment_feeds_the_flow_log.py:56-57`
+answer: The finding holds: no step of `agents/inspector.md` *Order of work* opens `skills/verify/SKILL.md`, and the file's own opening says so since F19. The paste-ready text says "The agents are sent to sections of that one", which the read of `skills/verify/SKILL.md:13-27` found too narrow, since the inspector's definition cites a section and is not sent to it; so the fix pass wrote it in its own words: "An agent is sent to a section of that one, or cites one, as its opening names them, and no agent opens this one", with the two contract rules as the reason. The same commit corrects the comment the round named under its confirmations, `tests/text/test_a_segment_feeds_the_flow_log.py:56-57`, which now calls the file `skills/verify/SKILL.md` in place of "the crafter's and the inspector's `SKILL.md`", a path the finding's `location:` does not name. Run again after `c9278f500`, `git grep -n -i -E "crafter and the inspector|crafter's and the inspector's|inspector opens .*(verify|that one)|before it hands work back" -- . ':!agentory/threads'` prints `skills/verify/SKILL.md:26` alone, which says the crafter and the inspector do not open `skills/verify/orchestration.md`, a fact that holds. The search is a sample under contract rules 12 and 19; the next round reads what it did not reach. The narrow set of finding 1's close exited 0 at `c9278f500` (executed), and `uvx ruff check` and `uvx ruff format --check` on the test file exited 0 (executed).
+```
+
 ### 4. `skills/implement/orchestration.md` still says every commit after the broad run leaves `trail/gate.md` stale
 
 ```iadd
@@ -111,6 +127,11 @@ request, and every commit after the broad run that changes a path outside
 the work item's records leaves `trail/gate.md` stale for the inspector
 (`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
 preflight to the open pull request*).
+```
+
+```iadd
+verdict: fixed 384d75e27
+answer: The finding holds: the core's row *No inspection without the broad run* and `skills/code-review/orchestration.md:505-515` let a commit that changes only the work item's records follow the broad run, and the sentence said every commit leaves `trail/gate.md` stale. The fix pass read the paste-ready text against that row and that paragraph and applied it as written, on this branch, as the orchestrator's prompt gave it under *Scope*, Out, and contract rule 19. `trail/phases/phase-2.md:36` stays as it reads; its claim that the sentence spoke only of the record the inspector reads was false of its own commit, as the finding says, and HEAD now limits the sentence to a commit that changes a path outside the work item's records. Run again after `c9278f500`, `git grep -n -i "after the broad run\|between the broad run\|run is stale\|makes the run stale" -- docs agents skills templates` prints `skills/implement/orchestration.md:849`, the fixed sentence; `skills/verify/SKILL.md:184` and `skills/verify/orchestration.md:171` and `:173`, which state F32's rule as amended. Each stands. The search is a sample under contract rules 12 and 19; the next round reads what it did not reach. The narrow set of finding 1's close exited 0 at `c9278f500` (executed).
 ```
 
 ### 5. H2 and `## Removes` omit the lead and the clause that F21's rewrite took out
@@ -136,6 +157,12 @@ frame/design.md, R1, its first cell, after "the paragraph of F23 but its
 one sentence;":
 
 the lead of F21's paragraph and its clause "neither is an inspection";
+```
+
+```iadd
+verdict: fixed 0872170b4
+location: `agentory/threads/1796312031-the-code-review-and-verify-skills-audited/frame/design.md`, `agentory/threads/1796312031-the-code-review-and-verify-skills-audited/frame/plan.md`
+answer: The orchestrator's fold at `0872170b4` repaired the record: H2 now names the lead of the paragraph F21 names as one that goes while its paragraph stays, R1 names that lead and the clause "neither is an inspection", F21's last cell says the lead goes and the clause goes, G12 holds the search that printed no citation of the lead, and the *Operational impact* bullet and a row of *Judgments of the run* in `frame/plan.md` follow; the fix pass read each hunk of that commit in its range and changed no text for this finding. The account of the read of the range: at HEAD `c9278f500`, `agentic range agentory/threads/1796312031-the-code-review-and-verify-skills-audited --from c112d37de --out /private/tmp/claude-501/s/172839960510/scratchpad/1796312031-the-code-review-and-verify-skills-audited/fix-1/range3.txt --fix-pass` printed `agentic range: c112d37ded3998f20e769d0702b0271aa1084b2c..c9278f500ed4044f3aea42bea095bfba493240cb`, `wrote: …/fix-1/range3.txt, 451 lines`, `bound: 40 lines, printed hunks cut at it: 0` and the four `not printed whole` lines for `routing.md` and the three frame files. The read did not take that file line by line: it read `…/fix-1/range.txt`, written by the same command with `--out …/fix-1/range.txt` at `384d75e27`, from line 1 to its last line, 450, and in place of the lines of `range3.txt` it then read the output of `diff /private/tmp/claude-501/s/172839960510/scratchpad/1796312031-the-code-review-and-verify-skills-audited/fix-1/range.txt /private/tmp/claude-501/s/172839960510/scratchpad/1796312031-the-code-review-and-verify-skills-audited/fix-1/range2.txt` (`range2.txt` written with `--out …/fix-1/range2.txt` at `8df2669d5`) and of `diff /private/tmp/claude-501/s/172839960510/scratchpad/1796312031-the-code-review-and-verify-skills-audited/fix-1/range2.txt /private/tmp/claude-501/s/172839960510/scratchpad/1796312031-the-code-review-and-verify-skills-audited/fix-1/range3.txt` whole, which print the hunks of the corrections `8df2669d5` and `c9278f500` made. The `git grep` lines of the sample are those this record's close blocks of findings 1 to 4 quote, and `git grep -n -i 'workflow_dispatch' -- skills docs agents templates`, which printed the dispatch paragraph's three lines alone. Statements the read leaves standing: `routing.md` has no hunk in the range; the cells F13, F14 and F18 of `frame/design.md` keep "the check the plugin ships", which in the frame carries no definition of "the check" and names the workflow by G12, as finding 1 judged; F14's last cell, "Where no workflow declares it, the paragraph says that the platform risk is named in the hand-back", which HEAD now states as "where the repository has no such workflow, or that workflow declares no `workflow_dispatch`" under `open the pull request`, is a frame line the crafter does not write and its hand-back names it for the orchestrator's fold; `trail/phases/phase-1.md:27` and `trail/phases/phase-2.md:36` stay as the closes of findings 1, 2 and 4 say. A statement of `routing.md` or a frame file farther than the bound from every hunk is read whole by the round that follows. The search across the tree is a sample, and the part it did not reach, statements of the four facts in other words, stands for the next round. `gaps.md` holds no row this pass changes: its open row for the broad gate covers the tree at HEAD.
 ```
 
 ## Confirmations
