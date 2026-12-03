@@ -1,0 +1,25 @@
+# Phase 1: 1796339290-the-plugin-commands-start-in-the-eval-sandbox
+
+## What this phase found
+
+**The frame holds.** Each coordinate this phase opened read as `frame/design.md` states it: `side_path`, `write_git_shim`, `call_eval` and `run_side` in `evals/scripts/noninferiority.py`, the `Exit codes` paragraph, the one paragraph of `evals/README.md` that states what `run` gives a session, and the cases `Test_side_path` and `Test_write_git_shim`. G6 held as read: the real-path run with Homebrew's interpreter printed `claude is not on PATH`. No `chosen` row or handover was kept differently from its statement, and no gap of the frame was filled.
+
+**Choices taken from `left to the build` rows.**
+
+- A10, how the base prefix is asked and where the check stands: `refuse_home_python(path)` runs `python -c "import sys; print(sys.base_prefix)"` through the `python3` that `shutil.which` finds on the side's PATH, and `run_side` calls it with `env["PATH"]` immediately before `call_eval`, after the tree is extracted and the suite is put into it. A refused run has written nothing under `--out`, because the saved directory is made after the eval. The interpreter is started with that PATH too, so a pyenv shim, which is a script that needs its own `PATH`, can answer. Read by: the person who runs `run`, and the proofer.
+- A11, the message's wording: it names the interpreter as found on the PATH and its prefix, then the sandbox's refusal, then what to put first on PATH, and cites `lib/launch.py` for the floor rather than restating the version, so that a move of `FLOOR` leaves the message true. Read by: the person who runs `run`.
+- A12, keeping the module's cases off the host's `python3`: an autouse fixture replaces `NI.refuse_home_python` with a no-op for every case; `REFUSE`, taken at import, is the real unit that `Test_refuse_home_python` calls, and `Test_run_side` puts a refusal of its own where it needs one. The unit's cases fake `shutil.which` and `subprocess.run` and set the home directory through `HOME` and `USERPROFILE`, so they run alike on each platform. Read by: S6, shown by running the module with a home interpreter first on PATH (executed, 179 passed).
+- A13, a place outside the policy root that states what `run` gives a session: `git grep -n -i -e 'eval.s sandbox' -e 'in the sandbox' -e 'write_git_shim' -e 'side_path' -e 'exits 72' -- ':!agentory/threads' ':!tests' ':!evals/scripts'` printed `evals/README.md` lines 12 and 13 only, the paragraph this phase changed. `git grep -n -i -e 'noninferiority.py run' -- docs skills README.md README.ko.md CONTRIBUTING.md` printed nothing. This list is a sample of words, and the files under `evals/behaviour/` were not searched.
+
+**Seen red.** The cases were written first against a stub `refuse_home_python` that returns `None` and a `run_side` that does not call it, which is `run` at `bb45a9ace` in effect. With that stub, `bin/test tests/evals/test_noninferiority.py -q -k "refuse_home or python3"` gave 6 failed, 3 passed. The six that failed are the cases that accept a prefix outside the home directory (the unit never asked), refuse a prefix under it, refuse it through a link, refuse no `python3`, refuse a nonzero exit, and the case of `Test_run_side` that holds the refusal before the eval. The three that stayed green assert that something is not read (Linux, Windows, `--from-raw`), and take their red from the mutation run below, where the platform guard is removed.
+
+**Mutation.** After the first commit, one `agentic mutate evals/scripts/noninferiority.py` call over seven mutants, tests `-k 'refuse_home_python or python3'`: the platform guard removed, red; the no-`python3` branch removed, red; the nonzero-exit branch removed, red; `== home` flipped to `!= home`, red; `os.path.realpath(prefix)` replaced by `prefix`, red; `env=dict(os.environ, PATH=path)` replaced by `env=None`, SURVIVED; the call in `run_side` removed, red. The survivor showed the fake `subprocess.run` read no `env`. The fake now records the PATH it was handed and the accepting case asserts it, and a second `agentic mutate` of that one mutant was red.
+
+**Real-path runs (executed).** From `git clone --no-local` of the branch at `dc4f90c4`, with `PATH` holding no `claude`:
+
+- `env PATH=<scratch>/home:/usr/bin:/bin /opt/homebrew/bin/python3.12 evals/scripts/noninferiority.py run --agent framer --tree <clone> --out <scratch>/side.json`, where `<scratch>/home/python3` links to the uv-managed interpreter of G4, exited 2 and printed that interpreter with its prefix `/Users/michael/.local/share/uv/python/cpython-3.12.11-macos-aarch64-none` and the home directory; neither `side.json` nor `side.raw/` stood afterwards.
+- The same with `<scratch>/brew/python3` linked to `/opt/homebrew/bin/python3.12` exited 2 and printed `claude is not on PATH`, which is S2.
+
+No `claude` stood on either PATH, so neither run could start a session (G6).
+
+**The census.** `tests/evals/test_noninferiority.py::test_census` flagged `subprocess.run(text=)` without an encoding; the call now names `encoding="utf-8"`.
