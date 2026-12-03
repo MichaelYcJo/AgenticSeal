@@ -23,8 +23,9 @@
 # remove` and then `agentic pr-checks install` write it again, once.
 # A repository that sets the `File length` key writes its records with a
 # release that carries the key, and a workflow that follows the record runs
-# that release. A workflow that follows no record moves its pin first: a
-# check from an earlier release reads no limit, and refuses a
+# that release. A workflow that follows no record is written again first,
+# once, with `agentic pr-checks remove` and then `agentic pr-checks install`:
+# a check from an earlier release reads no limit, and refuses a
 # `trail/gate.md` whose run block holds a `grew:` line.
 #
 # Why it refuses in local mode: the checks read committed files
