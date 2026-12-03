@@ -2,7 +2,7 @@
 
 ## Scope confirmation
 
-The behaviour suite of the framer, the proofer, the inspector and the crafter, run with `evals/scripts/noninferiority.py run --rev v0.50.0` and `--rev v0.50.1` on Sonnet 5.5, `--runs 2`, `--max-cost-usd 45`, the suite at this branch, then `compare` per agent; the sides and the records stand under `evals/`, and the reading is posted on #1814. No source changes.
+The behaviour suite of the framer, the proofer, the inspector and the crafter, run with `evals/scripts/noninferiority.py run --rev v0.50.0` and `--rev v0.50.1` on Sonnet 5.5, `--runs 2`, `--max-cost-usd 45`, the suite at this branch, then `compare` per agent; the sides and the records stand under `evals/`, and the reading with the four records is posted on #1814 (https://github.com/MichaelYcJo/AgenticSeal/issues/1814#issuecomment-7384221339). No source changes.
 
 ## The reading
 
