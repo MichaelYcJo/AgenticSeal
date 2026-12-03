@@ -1398,7 +1398,7 @@ PIN = re.compile(r"--branch\s+(\S+)")
 # (`skills/code-review/scripts/checks_release.py`). This plugin's workflow whose
 # text holds the path follows the record; one that does not runs its pin
 # whatever a record names, and the pin's check refuses the `plugin:` line the
-# gate writes. `frame/design.md` H4 of the work item that added the step.
+# gate writes.
 RECORD_STEP = "skills/code-review/scripts/checks_release.py"
 
 # The version placeholder in `templates/setup/hygiene.yml`. A workflow written with
