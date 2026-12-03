@@ -6,8 +6,9 @@
                                 open row, the files named like a record and not
                                 read, the judgments of each run, those of
                                 the plans the two newest removing commits
-                                deleted, the commits since that add no work
-                                item, and what `--apply` removes
+                                deleted, the commits after the newest of them
+                                that add no work item, and what `--apply`
+                                removes
   settle --apply                remove each released work item directory whose
                                 record holds no open row and whose version's
                                 published note, where one is read, carries

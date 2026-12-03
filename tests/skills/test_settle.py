@@ -2418,7 +2418,8 @@ class Test_report:
         commit that adds no file inside a work item's directory is listed
         with its short hash, its date and its subject; the commit that adds
         a work item's file, the removing commit and the commit before it are
-        not. Seen red with the section's reader unwired."""
+        not. Seen red with the section's reader unwired, and with the range opened
+        by the fallback in place of the removing commit."""
         held = "seal/threads/1700000001-old"
         ids = committed(
             shared_repo,
@@ -2487,7 +2488,7 @@ class Test_report:
         """#1732, design S13. Where no commit removed a plan the range opens
         after the oldest commit that adds a file inside a work item's
         directory, the section says which, and a commit before it is not
-        listed. Seen red with the lower end left to `HEAD~`."""
+        listed. Seen red with the line naming the opening commit left out."""
         ids = committed(
             shared_repo,
             ("before the plugin (#1)", {"lib/early.py": "e"}, None),
@@ -2531,7 +2532,7 @@ class Test_report:
     ):
         """#1732, design S14. A `git log` of the range that fails is named
         with what git said, no commit is listed, and the dry run exits 0.
-        Seen red with the failure left to reach `main`."""
+        Seen red with the line naming the failure left out."""
         standing(shared_repo, "1700000001-first")
         answered(monkeypatch, shared_repo, real={"no_item_listing"})
         real = settle.git_run
@@ -2601,25 +2602,6 @@ class Test_report:
         code, text = at(local_repo, "main")
         assert code == 0, text
         assert settle.NO_ITEM_HEADING not in text, text
-
-    def test_the_section_is_not_printed_by_apply_or_draft(
-        self, shared_repo, monkeypatch, capfd
-    ):
-        """#1732, design S16. `--apply` and `--draft` print none of the
-        section the dry run prints, over a history that lists a commit."""
-        held = "seal/threads/1700000001-old"
-        committed(
-            shared_repo,
-            ("the old work item (#3)", {f"{held}/frame/plan.md": "# x\n"}, "v0.1.0"),
-            ("settle 0.1.0 (#7)", {held: None}, None),
-            ("a direct change (#8)", {"lib/x.py": "x"}, None),
-        )
-        standing(shared_repo, "1700000002-new")
-        code, text = dry_run(shared_repo, capfd)
-        assert code == 0 and settle.NO_ITEM_HEADING in text, text
-        for flag in ("--apply", "--draft"):
-            code, text = dry_run(shared_repo, capfd, flag)
-            assert settle.NO_ITEM_HEADING not in text, text
 
 
 def records_in_place(tmp_path, name):

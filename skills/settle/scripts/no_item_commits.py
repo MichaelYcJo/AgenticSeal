@@ -129,8 +129,8 @@ def listing(root, ref, since, git_out):
     oldest commit that adds a file inside a work item's directory.
 
       start   `(hash, short hash)` of that oldest commit where SINCE is
-              None, and None where SINCE is given or no commit adds such
-              a file, so nothing was listed
+              None; None where SINCE is given, and where SINCE is None and
+              no commit adds such a file, in which case none is listed
       listed  `[(short hash, commit date, subject, trailer)]`, newest first,
               for each commit that adds no file inside a work item's
               directory and carries no routing trailer naming a work item;
