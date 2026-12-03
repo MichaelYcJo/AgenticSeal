@@ -191,8 +191,8 @@ Limits, stated here and not guarded:
 
 Exit: 0 written, or under `--check` the part above the heading is the lines
 of the files the keys ask for, in their order, and the part below it what
-the records give; 1 refused and nothing written, each cause on a line that
-opens with `refused:` naming the body file by its name, or a record, the
+the records and git's listing of the screenshots give; 1 refused and nothing
+written, each cause on a line that opens with `refused:` naming the body file by its name, or a record, the
 work item's directory or `config.json` by its path under the `agentory/`
 root, and the line; 2 the
 arguments are unusable,
@@ -1336,7 +1336,7 @@ def _folded(top, sections, opener, parts=(), texts=None, room=0, links=()):
 
 
 def _noted(note, headings, parts=()):
-    """NOTE, `inspection_mark`'s sentence, `FOLD_NOTE` naming HEADINGS where any
+    """NOTE, `_leads`' sentence, `FOLD_NOTE` naming HEADINGS where any
     section was folded, and `UNREAD_QUOTES` naming the lines of `pr.md`
     among PARTS, `first_part`'s files, that `quote_lines` did not read,
     joined by `; `; None where none stands."""
@@ -1506,11 +1506,12 @@ def compared(item, body, root, manifest=None, base=None):
     directory ITEM in the repository at ROOT: the first part `first_part`
     gives from the two language keys, `HEADING`, the inspection mark `inspection_mark`
     gives from MANIFEST or the plugin's own, read against BASE where it is
-    given, and the records' copy, folded as `_folded` folds the body `main`
-    writes, with the mark's room from MANIFEST or the plugin's own. NOTE is
-    `_noted`'s: `inspection_mark`'s sentence, `UNREAD_QUOTES` where a line of
-    `pr.md` was not read as a quote, and `FOLD_NOTE` where a section was
-    folded, joined by `; `, or None where none stands; CAUSES are the `(where,
+    given, the records' copy and the screenshots' links `_leads` gives, folded
+    as `_folded` folds the body `main` writes, with the mark's room from
+    MANIFEST or the plugin's own. NOTE is `_noted`'s: `_leads`' sentence,
+    `inspection_mark`'s and the screenshots' joined, `UNREAD_QUOTES` where a
+    line of `pr.md` was not read as a quote, and `FOLD_NOTE` where a section
+    was folded, joined by `; `, or None where none stands; CAUSES are the `(where,
     line, why)` of `Refused`, a record's, the root's `config.json`'s or the
     body's, empty where BODY is that composition. `main --check` and the
     pull request's check, `chain_check.py#body`, both call this, so the
@@ -1568,7 +1569,7 @@ def main(argv=None):
         action="store_true",
         help="write nothing; exit 1 where the part above the heading is not "
         "the files the language keys ask for or the part below it not the "
-        "records'",
+        "records' and the screenshots' links",
     )
     args = parser.parse_args(argv)
     if not os.path.isdir(args.item):

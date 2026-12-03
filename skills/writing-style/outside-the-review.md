@@ -42,7 +42,7 @@ once the work item is cleared* 가 정한다. 뒷부분은 `agentic pr-body` 가
 고쳐 쓰지 않고, 쉬운 말로 바꾸지 않고, 번역하지 않는다. 번역은
 `pr.<lang>.md` 라는 기록에만 둔다. 앞부분이 `pr.<lang>.md` 와 `pr.md` 를
 이은 글(두 키가 같은 언어면 `pr.md` 하나)과 한 줄이라도 다르거나 뒷부분이
-기록의 줄과 다르면 inspector 의 `agentic pr-body --check` 가 판정을 보류한다. 이
+기록의 줄이나 스크린샷의 링크와 다르면 inspector 의 `agentic pr-body --check` 가 판정을 보류한다. 이
 절의 규칙은 작업 항목이 없는 PR 의 본문에 적용된다.
 
 ### 도메인 용어를 쉬운 말로 바꾼다

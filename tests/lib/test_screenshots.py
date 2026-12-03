@@ -3,7 +3,8 @@
 #1730: the files a work item committed under `screenshots/`, the commit
 that last changed each, and the link line `agentic pr-body` writes for each.
 The units run in the process over a repository each case builds under its own
-directory, so git is the real one and nothing is stood in for it.
+directory, so git is the real one; one case stands in for `newest`, since no
+repository gives a listed file no commit.
 """
 
 import os

@@ -1227,9 +1227,9 @@ class Test_module:
     def test_refuses_to_fold_the_section_where_it_is_the_longest(self):
         """S6. The section is longer than the one other section that is
         long, and the body passes the limit, so the fold takes `## Not
-        verified` and leaves the links whole. Seen red with the section a row
-        of `SECTIONS`, which folded the longer one first and left `## Not
-        verified` whole."""
+        verified` and leaves the links whole. Seen red with the section's
+        length left out of the body's measure, where the body passed the
+        limit."""
         links = links_of(400)
         texts = {**RECORDS, "gaps.md": long_gaps(300)}
         assert sum(units(line) + 1 for _path, line in links) > sum(
