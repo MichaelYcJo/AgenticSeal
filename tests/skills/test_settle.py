@@ -1966,6 +1966,22 @@ class Test_report:
         with pytest.raises(RuntimeError):
             settle.removing_commits(shared_repo, "no-such-ref", set())
 
+    def test_a_projects_own_threads_directory_is_no_removed_work_item(
+        self, shared_repo
+    ):
+        """#1732 round 1, finding 1. A deleted `src/threads/pool/frame/plan.md`
+        is a project's file and no work item's plan: `removing_commits` and
+        `deleted_plans` list none of it, so it opens no range. Seen red with
+        the id shape taken back out of `removed_plan_re`."""
+        plan = judgments_plan([("2026-10-01", "x", "y", "z")])
+        committed(
+            shared_repo,
+            ("add the pool (#1)", {"src/threads/pool/frame/plan.md": plan}, None),
+            ("drop the pool (#2)", {"src/threads/pool": None}, None),
+        )
+        assert settle.removing_commits(shared_repo, "main", set()) == []
+        assert settle.deleted_plans(shared_repo, "main", set()) == []
+
     @pytest.mark.parametrize("added_by", ["an untagged commit", "no commit"])
     def test_names_a_plan_no_tag_holds_and_a_removal_no_number_names(
         self, shared_repo, monkeypatch, added_by

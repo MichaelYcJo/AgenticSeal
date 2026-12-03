@@ -102,7 +102,12 @@ class Test_log_of:
 
     def test_refuses_a_path_that_opens_like_a_commit_header(self, repo):
         marker = "\x01" + "a" * 40 + " abcdef 2026-01-01\x1f\x1fforged"
-        commit(repo, "one", {marker: "x"})
+        try:
+            commit(repo, "one", {marker: "x"})
+        except (subprocess.CalledProcessError, OSError) as refused:
+            pytest.skip(
+                f"this machine cannot hold a path opening with U+0001: {refused}"
+            )
         got = no_item.log_of(run_git, repo, "HEAD")
         assert [(h[2].split("\x1f")[2], p) for h, p in got] == [("one", [marker])]
 
@@ -129,6 +134,7 @@ class Test_adds_an_item_file:
             "a/b/threads/1-a/routing.md",
             "agentory/specs/1-a/plan.md",
             "agentory/threadsx/1-a/routing.md",
+            "src/threads/pool/worker.c",
         ],
     )
     def test_refuses_a_path_that_is_no_file_inside_a_work_item(self, path):
@@ -143,6 +149,13 @@ class Test_first_adding:
         found = no_item.first_adding(run_git, repo, "HEAD")
         assert found[0] == oldest
         assert oldest.startswith(found[1])
+
+    def test_refuses_a_projects_own_threads_directory_as_the_first_item(self, repo):
+        """#1732 round 1, finding 1. A project's `src/threads/pool/` is no
+        work item, so the range of a first settle does not open after it."""
+        commit(repo, "pool", {"src/threads/pool/worker.c": "c"})
+        oldest = commit(repo, "first item", {f"{ITEM}/routing.md": "r"})
+        assert no_item.first_adding(run_git, repo, "HEAD")[0] == oldest
 
     def test_refuses_a_history_with_no_item_file(self, repo):
         commit(repo, "one", {"a.txt": "a"})

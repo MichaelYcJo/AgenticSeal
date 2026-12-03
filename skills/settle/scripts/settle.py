@@ -1257,9 +1257,11 @@ def removed_plan_re():
     """A path the history lists that is a work item's plan under any records
     root, `<name>/<threads>/<id>/frame/plan.md` with `<name>` one directory
     at the repository's top of any name, and nothing else, the id captured.
-    `<threads>` is `WORK_ITEMS`. The names an earlier root took are the
+    `<threads>` is `WORK_ITEMS`, and `<id>` has the shape of a work item's id,
+    `no_item_commits.py#ITEM_ID`. The names an earlier root took are the
     history's, so none is kept here."""
-    return re.compile(rf"[^/]+/{re.escape(WORK_ITEMS)}/([^/]+)/{re.escape(PLAN)}")
+    item_id = sibling.load(NO_ITEM).ITEM_ID
+    return re.compile(rf"[^/]+/{re.escape(WORK_ITEMS)}/({item_id})/{re.escape(PLAN)}")
 
 
 def deleted_plans(root, ref, present):
