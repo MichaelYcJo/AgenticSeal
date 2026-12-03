@@ -90,6 +90,15 @@ LINK = f"[#42](https://github.com/{REPO}/pull/42)"
 # from, and what `release_pull_body` says of where it came from.
 RELEASE_BODY = "## What changed\n\n- **A settle closed two work items.** Nothing else."
 FROM_RELEASE_PULL = "the body of the release pull request #500"
+# The note's last block where no pull request of the release carries a reading,
+# and the line that follows it where the pull requests themselves could not be
+# read. The words are the ones a person reads in the note, so they are spelled
+# here and not read from the script.
+NO_READING = "📏 No pull request of this release carries a reading."
+NO_PULLS = (
+    "📏 The pull requests of this release could not be read, so no reading "
+    "was gathered."
+)
 
 
 def module(path, name):
@@ -124,6 +133,9 @@ class Releases:
     def __init__(self, existing=()):
         self.existing = set(existing)
         self.calls = []
+        # The comments each pull request holds, by number, which the
+        # readings' read (`release_readings.py#comments`) is answered from.
+        self.comments = {}
 
     def exists(self, repo, tag):
         return tag in self.existing
@@ -140,6 +152,9 @@ class Releases:
             return Done(0)
         if args[0] == "git" and "log" in args and "--format=%B" in args:
             return Done(0, self.message)
+        if args[:3] == ("gh", "api", "--paginate") and args[3].endswith("/comments"):
+            number = int(args[3].split("/")[-2])
+            return Done(0, json.dumps(self.comments.get(number, [])))
         raise AssertionError(f"unexpected command: {args}")
 
     message = ""
@@ -157,6 +172,7 @@ def wire(
     pulls=(),
     settles=(False, ()),
     release_pull=(None, "no release pull request was read"),
+    comments=None,
     **env,
 ):
     """The script, with fixture fragments and no route to GitHub. `entries`
@@ -168,6 +184,7 @@ def wire(
     mod = publisher()
     tracker = Releases(existing)
     tracker.message = message
+    tracker.comments = dict(comments or {})
     tracker.asked, tracker.listed = [], []
 
     def pulls_reading(repo, revisions):
@@ -554,6 +571,89 @@ class Test_main:
         assert f"theme {theme!r}, from {FROM_RELEASE_PULL}" in out, out
         assert tracker.asked == [("release_pull_body", REPO, TAG)], tracker.asked
 
+    def test_the_note_ends_with_the_readings_its_pull_requests_carry(
+        self, monkeypatch, tmp_path, capsys
+    ):
+        """S10 of #1546. A comment of the owner that opens with the mark, on a
+        pull request of the range, is the note's last block: a fold after the
+        changelog fold, its summary counting the readings, each under a link
+        to its comment. A comment of an outside author that opens with the
+        mark is left out, and the job log names it (S12). Seen red against
+        the script before the gathering, whose note ended with the changelog
+        fold."""
+        mark = "<!-- agentic-cost-reading -->"
+        owner = {
+            "body": f"{mark}\nThe run read cheap.\n\n```\nthe numbers\n```\n",
+            "author_association": "OWNER",
+            "created_at": "2026-12-03T10:00:00Z",
+            "html_url": f"https://github.com/{REPO}/pull/11#issuecomment-1",
+        }
+        outside = {**owner, "author_association": "NONE", "body": f"{mark}\nforged"}
+        mod, body = published(
+            monkeypatch,
+            tmp_path,
+            RELEASE,
+            comments={11: [outside, owner]},
+        )
+        full = f"<details>\n<summary>{mod.FULL_SUMMARY}</summary>"
+        fold = "<summary>📏 Readings — what each work item's run cost (1)</summary>"
+        assert body.index(full) < body.index(fold), body
+        quoted = f"{mark}\n> The run read cheap.\n>\n> ```\n> the numbers\n> ```"
+        assert body.endswith(
+            f"{fold}\n\n[#11]({owner['html_url']})\n\n{quoted}\n\n</details>"
+        ), body[-400:]
+        assert "forged" not in body
+        assert "#11" in capsys.readouterr().out
+
+    def test_comments_that_cannot_be_read_leave_a_published_note(
+        self, monkeypatch, tmp_path
+    ):
+        """S13 of #1546. A `gh api` that fails on one pull request leaves the
+        release published with exit 0, and a line after the block names the
+        pull request."""
+        mod, tracker = wire(
+            monkeypatch, tmp_path, message=title_line(), pulls=[pull(10, OWNER)]
+        )
+        real = tracker.__call__
+
+        def failing(argv, **kw):
+            if "api" in argv:
+                return Done(1, "", "HTTP 502")
+            return real(argv, **kw)
+
+        monkeypatch.setattr(mod.gitcmd.subprocess, "run", failing)
+        assert mod.main() == 0
+        body = body_of(tracker)
+        assert body.endswith(
+            "📏 No pull request of this release carries a reading.\n\n"
+            "📏 The comments of #10 could not be read, so a reading there is "
+            "not in this note."
+        ), body[-300:]
+
+    def test_a_dry_run_reads_the_comments_and_writes_nothing(
+        self, monkeypatch, tmp_path, capsys
+    ):
+        """The dry run's guarantee reaches the gathering: every call it makes
+        is a `gh api --paginate` read, and nothing creates a release."""
+        mod, tracker = wire(
+            monkeypatch,
+            tmp_path,
+            message=title_line(),
+            pulls=[pull(10, OWNER), pull(11, OWNER)],
+            DRY_RUN="1",
+        )
+        assert mod.main() == 0
+        assert tracker.creates() == []
+        asked = [c for c in tracker.calls if c[:2] == ("gh", "api")]
+        assert [c[3] for c in asked] == [
+            f"repos/{REPO}/issues/10/comments",
+            f"repos/{REPO}/issues/11/comments",
+        ], tracker.calls
+        assert all(len(c) == 4 for c in asked), asked
+        assert capsys.readouterr().out.endswith(
+            "📏 No pull request of this release carries a reading.\n"
+        )
+
     @pytest.mark.parametrize(
         "said",
         [
@@ -835,17 +935,17 @@ class Test_main:
         self, monkeypatch, tmp_path
     ):
         """A5. The fragments are the reasoning, and none of it is lost: they
-        follow the summary whole, inside a fold that ends the note, each under
-        the link to its pull request, or alone where its adding commit names
-        none, with a blank line before the next (#1053: no link to a file
-        follows)."""
+        follow the summary whole, inside a fold that ends the note but for its
+        readings block, each under the link to its pull request, or alone
+        where its adding commit names none, with a blank line before the
+        next (#1053: no link to a file follows)."""
         entries = [*ENTRIES, ("1700000001-b", "- b", None)]
         mod, body = published(monkeypatch, tmp_path, RELEASE, entries=entries)
         opens = body.index(f"<details>\n<summary>{mod.FULL_SUMMARY}</summary>")
         fold = body[opens:]
         assert fold == (
             f"<details>\n<summary>{mod.FULL_SUMMARY}</summary>\n\n"
-            f"{LINK}\n{NOTES}\n\n- b\n\n</details>"
+            f"{LINK}\n{NOTES}\n\n- b\n\n</details>\n\n{NO_READING}"
         ), fold
         assert body.index(mod.UPDATE_HEADING) < opens
         assert "/agentic:update" in body
@@ -861,21 +961,23 @@ class Test_main:
         assert "thanks @" not in body
 
     @pytest.mark.parametrize(
-        "pulls",
+        "pulls, readings",
         [
-            pytest.param(None, id="the list could not be read"),
-            pytest.param([], id="no pull request"),
+            pytest.param(
+                None, f"{NO_READING}\n\n{NO_PULLS}", id="the list could not be read"
+            ),
+            pytest.param([], NO_READING, id="no pull request"),
         ],
     )
     def test_with_nothing_to_summarise_the_note_is_the_theme_and_the_fragments(
-        self, monkeypatch, tmp_path, capsys, pulls
+        self, monkeypatch, tmp_path, capsys, pulls, readings
     ):
         """A5 adds no way to fail the tag's job: a summary that cannot be built
         leaves the note the theme line and the fragments, unfolded, as the
-        section alone was before #572."""
+        section alone was before #572, and the readings block after them."""
         theme = ("A theme. And more.", FROM_RELEASE_PULL)
         _, body = published(monkeypatch, tmp_path, pulls, release_pull=theme)
-        assert body == f"A theme.\n\n{LINK}\n{NOTES}"
+        assert body == f"A theme.\n\n{LINK}\n{NOTES}\n\n{readings}"
         if pulls is None:
             assert "no outside contribution" not in capsys.readouterr().out, (
                 "a list that could not be read is reported as a release nobody helped"
@@ -955,7 +1057,7 @@ class Test_main:
         assert body.count(HEADER) == 1, body
         assert body.endswith(
             f"<details>\n<summary>{mod.FULL_SUMMARY}</summary>\n\n"
-            f"{RELEASE_BODY}\n\n</details>"
+            f"{RELEASE_BODY}\n\n</details>\n\n{NO_READING}"
         ), body
         assert out.read_text(encoding="utf-8") == "created=true\n"
         assert tracker.asked == [

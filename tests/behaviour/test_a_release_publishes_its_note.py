@@ -44,8 +44,8 @@ def test_the_workflow_fires_on_the_tag_and_writes_one_release_one_asset_one_edit
     `github.ref_name` is `main` on the push to `main`. Under
     `contents: write` it writes five things now -- one tag and one release
     (`publish`), one asset on it and one edit of its note (`mark`), one
-    commit on `dist` (`dist`, the next case) -- and still declares no other
-    scope. `publish` has no `needs` and says which
+    commit on `dist` (`dist`, the next case) -- and declares no other
+    write scope, only `pull-requests: read` beside it (#1546). `publish` has no `needs` and says which
     tag it published for and whether it created the release; `mark` needs
     it, runs only on `created == 'true'`, checks out that tag and reads `TAG`
     from it, and every one of its steps is `continue-on-error`, so nothing
@@ -67,9 +67,13 @@ def test_the_workflow_fires_on_the_tag_and_writes_one_release_one_asset_one_edit
     assert not any("github.ref_name" in s for s in strings(workflow)), (
         "a step reads the ref's name, which is `main` on the push to `main`"
     )
-    assert workflow.get("permissions") == {"contents": "write"}, (
+    assert workflow.get("permissions") == {
+        "contents": "write",
+        "pull-requests": "read",
+    }, (
         "the workflow declares a scope other than `contents: write`, which it "
-        f"does not use: {workflow.get('permissions')}"
+        "writes under, and `pull-requests: read`, which the readings' read of "
+        f"each pull request's comments needs: {workflow.get('permissions')}"
     )
     jobs = workflow["jobs"]
     assert not [name for name, job in jobs.items() if "permissions" in job], jobs

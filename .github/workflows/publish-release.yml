@@ -20,7 +20,9 @@ name: publish the release note
 # history at the tag. Where the release carries settles alone, which write no
 # fragment, it is built from the body of the release pull request whose merge
 # commit the tag names (`.github/scripts/publish_release_note.py`'s docstring
-# says how).
+# says how). The note ends with the readings the release's pull requests carry,
+# the comments `agentic cost --post` wrote there, which
+# `.github/scripts/release_readings.py` reads (#1546).
 #
 # Then the mark (#718). A second job, `mark`, runs only when `publish` created
 # the release in this run (`created` is its output; a re-pushed tag or a full
@@ -58,10 +60,12 @@ on:
 # writes five things under it: one tag and one release (`publish`), one asset
 # on that release and one edit of its note (`mark`), and one commit pushed to
 # `dist` (`dist`). `gh pr list` reads the release pull request's body, and
-# `gh pr view` each pull request's labels and head branch, under the same
-# block, and both are reads.
+# `gh pr view` each pull request's labels and head branch, and `gh api` each
+# pull request's comments for the readings, which the second scope allows:
+# all three are reads.
 permissions:
   contents: write
+  pull-requests: read
 
 jobs:
   publish:
