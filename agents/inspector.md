@@ -99,9 +99,9 @@ return.
    and `seen red` claims in the phase records, where the evidence is thinnest
    or the outcome rests on it, and re-run each. For every `## Removes` row of
    `frame/design.md` and every removal the changelog names, confirm nothing of it
-   stands in the tree. Read every line of `trail/gate.md` that names a
-   file `failing in one run of two`, wherever it stands in the file, as
-   `skills/verify/one-run-of-two.md` states, and open that file only where
+   stands in the tree. Read each line of `trail/gate.md` that names a
+   file `failing in one run of two`, at any place in the file, as
+   `skills/verify/one-run-of-two.md` states; open that file only where
    `trail/gate.md` holds such a line. Those are the
    three acts; a finding's verdict and its commit are the check's to read,
    not yours.
