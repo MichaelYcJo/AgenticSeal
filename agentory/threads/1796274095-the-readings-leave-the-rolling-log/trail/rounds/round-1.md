@@ -75,6 +75,11 @@ def as_text(body):
 
 Precondition: none. It reads a string and starts nothing. The import of `lib/closing.py` stays, since `SPAN_OR_LT` is built from `closing.SPAN`.
 
+```iadd
+verdict: fixed 1626a667f
+answer: Fixed. I read the paste-ready `as_text` against `frame/design.md` S15 and H3 and the code and applied its `OPENER`, `closes` and the close of an open fence at the reading's end, but not as pasted: the prose between two fences is escaped as one paragraph and not line by line, since a code span pairs its backtick runs across the lines of one paragraph, and `closing` is no longer imported, since `SPAN_OR_LT` is no longer built from `closing.SPAN`; the docstring bullet and the case at `tests/github/test_release_readings.py` are rewritten to the closed fence. The class, by contract rule 12's second method: I took `as_text` apart into its readings of the renderer's constructs, which are the first line, a fence's opener, a fence's closer, a fence left open, a code span and a `<`, and rendered a probe of each with `cmarkgfm`; `git grep -n -w 'FENCE'` and `git grep -n 'closing.SPAN'` over `.github` and `lib` list `closing.FENCE` and `closing.SPAN` in this module alone, since `publish_release_note.py#SPAN` reads keywords and is no part of this fault. The probe found three more instances in the span part, an escaped backtick, runs of backticks of other lengths, and a pair that spans lines, and `SPAN_OR_LT` now reads a span as the renderer does: a run opens it, the next run of the same length in the paragraph closes it, a backslash escapes outside one. What the replaced lines handled, each kept and held: a fence of three backticks or tildes, `test_refuses_a_tag_outside_a_code_span_and_a_fence`; a closer of the same marker, `test_a_tilde_fence_holds_its_tags_and_a_shorter_closer_does_not_close_it`; a `<` in a code span left as it is, the same case and `test_a_tag_inside_a_span_across_lines_stays_as_it_is`; the first line left as it is, `test_accepts_the_first_line_as_it_is`; CRLF lines, `test_a_crlf_body_closes_its_fence`; dropped: a fence opener indented four spaces or more and one whose info string holds a backtick, which are the defect, and a closer longer than its opener, which the renderer accepts. Red: run against the module at `c56dac6ab`, the cases for an unclosed fence, a four-space opener, an info string with a backtick, a tilde closer, an escaped backtick, runs of other lengths and a pair across lines failed, each on the line that names its construct; the cases added after the mutation run, for the closer's marker and indent, a run's second backtick and the blank lines of a quote and of CRLF, were seen red as mutants of the unit, not against the old module, and the CRLF fence case is held by the mutant that stops removing `\r`. `agentic mutate` over the unit ran 19 mutants, 4 survived the first cases (the closer's marker, the closer's indent, a run read from its second backtick, and the blank line that parts a paragraph, a quote's and a CRLF's), each closed by a case added in `1626a667f` and red after it, 0 survive. Not reached: spans and fences inside a list item or a quote, named in `gaps.md` `## Not done`, and the search is a sample over an open domain of markup.
+```
+
 ### 2. A note sized to GitHub's limit leaves no room for the mark, which rewrites the note's header after publication
 
 ```iadd
@@ -111,6 +116,11 @@ def place(body, found):
 
 In `.github/scripts/release_mark.py:615` and `:620`, the note goes through a file rather than argv, as `skills/verify/scripts/session_cost.py#write_comment` does for a comment: `gh release edit <tag> --repo <repo> --notes-file <path>`, with the file written in UTF-8 and removed after the call. Precondition: `gh` reads the file after the call starts, so the file is written and closed before the call and removed only after it returns.
 
+```iadd
+verdict: fixed d15c54bdc
+answer: Fixed in part. `MARK_ROOM = 4_000` is set from the tree: I measured, from a script under my scratch, the longest `marked_header` less the `header` it replaces, with the image on, a 40-character commit, three branches of up to 65 characters, counts of three thousand and a repository name of 140 characters, at 1,967 characters, and `test_the_room_for_the_mark_is_more_than_its_header_adds` measures it again on the module's own code at 1,916 and asserts it is below the value, seen red with the value at 1,900; the value is about twice that, which leaves room for some thirteen more branches of the same length. `place` reads the room as the paste-ready fix writes it, the module docstring's bullet states the margin, and `test_refuses_the_whole_fold_for_a_note_near_the_limit` reads it, seen red with `place` ignoring `MARK_ROOM`. Not done, and I read the paste-ready `--notes-file` part against the code and left it out: it changes two files and the cases of two more that read `--notes` from argv, `publish_release_note.py` passes the note to `gh release create` in argv too, and with the margin an argument passes Linux's 131,072 bytes only where some 8,000 of its bytes are more than its characters; the row of `gaps.md` `## Not done` holds it for `agentory/follow-up.md`. The searches `git grep -n 'BODY_LIMIT' -- .github tests` and `git grep -n -F '125,000' -- .github tests skills` print the module's constant, its comment, `place`, three cases and the docstring's bullet, each stating the limit or reading the room.
+```
+
 ### 3. `frame/plan.md` *Operational impact* lacks what the contribution guide asks of a pull request that changes a workflow
 
 ```iadd
@@ -131,6 +141,11 @@ What `CONTRIBUTING.md` *What a change to a gate must carry* asks of a change to 
 - **Prompt budget.** None in a run: the change puts no question to a person. The tracker acts of `frame/questions.md` Q1 are asked once, after the release carrying this work publishes its note.
 - **Platforms not tested.** GitHub's runner for the publish workflow, which the build's machine lacks: `frame/questions.md` Q2 holds the first publish run. The Windows legs of the `tests` workflow run only in CI, and the orchestrator dispatches them on the branch.
 - **What it reads.** The gathering reads a comment's first line, trailing whitespace removed, against `<!-- agentic-cost-reading -->` in that one spelling (`frame/design.md` H1), and the comment's `author_association`. A first line in another spelling is not gathered and not named. A comment that carries the mark from an author who is not the owner, a member or a collaborator is named in the job log with its pull request. Whether a comment is a run's reading is the orchestrator's, which posts it with `agentic cost --post`.
+```
+
+```iadd
+verdict: fixed 9fa6caa1c
+answer: Fixed by the orchestrator in `9fa6caa1c`, which appends the block to `frame/plan.md` *Operational impact*; this pass changes nothing for it.
 ```
 
 ### 4. The section's text cases pin the absence of the word "rolling", and another case still sends a cross-version reading to the rolling log
@@ -177,6 +192,11 @@ and in `test_the_section_names_the_durable_logs_label`:
     )
 ```
 
+```iadd
+verdict: fixed d9cde33c0
+answer: Fixed. The pin on the absence of `rolling` and the docstring sentence that named it are removed from `test_the_section_sends_a_runs_reading_to_its_pull_request`, whose three other assertions stay, and the failure message of `test_the_section_names_the_durable_logs_label` is the paste-ready one. It is a deletion and a message, so no case was added and none shown red. `git grep -n -F 'rolling' -- tests/text/test_a_segment_feeds_the_flow_log.py` prints line 17 of the module docstring, which tells #136's history in the past tense and stands.
+```
+
 ### 5. `Test_emit` holds a case of the reading's mark that the cases of `comment_body` and the label path already hold
 
 ```iadd
@@ -192,6 +212,11 @@ Why it matters: `Test_emit.test_a_posted_body_opens_with_the_reading_mark_alone`
 # Delete `Test_emit.test_a_posted_body_opens_with_the_reading_mark_alone`
 # (tests/skills/test_session_cost.py:5154-5163) whole. `posted_body` stays:
 # the cases after it read it.
+```
+
+```iadd
+verdict: fixed 1d8ab58c8
+answer: Fixed. `Test_emit.test_a_posted_body_opens_with_the_reading_mark_alone` is deleted whole and `posted_body` stays, as the paste-ready fix says. I read the two cases the finding names: `test_the_body_opens_with_the_reading_mark_the_note_finds_it_by` pins `comment_body`'s whole output and `test_a_label_posts_to_its_issue_and_opens_with_the_mark` pins the labelled path of `post`. The closing read of the range, from `c56dac6ab` to `8acce4c1f`, as typed: `bin/agentic range agentory/threads/1796274095-the-readings-leave-the-rolling-log --fix-pass --from c56dac6ab --out <scratch>/range.txt` ran at `4d3c42b25` and printed `833 lines`, `bound: 40 lines, printed hunks cut at it: 1`; I read lines 1 to 833 in full, every hunk of `release_readings.py`, of the three test files and of `gaps.md` and `frame/plan.md`, the round record's added file and `changelog.md` whole, long prose lines to their end; the one cut hunk, in `tests/skills/test_session_cost.py`, was read to the bound with its changed lines, and `routing.md`, `frame/design.md` and `frame/questions.md` have no hunk in the range. The read corrected one over-long line of the module docstring and the arithmetic of a `gaps.md` row, in `8acce4c1f`, which I read whole with `git show HEAD`. It left standing the `frame/plan.md` block of `9fa6caa1c`, which the orchestrator wrote and which opens without a blank line after the bullet above it. The sample: `git grep -n -F 'never closes' -- .github tests`, which prints no line of `release_readings.py` and the other modules' own statements, `git grep -n 'BODY_LIMIT' -- .github tests`, `git grep -n -F '125,000' -- .github tests skills` and `git grep -n -F 'rolling' -- tests/text/test_a_segment_feeds_the_flow_log.py`. It did not reach `docs/`, the settle's, and it did not run the broad gate, the orchestrator's.
 ```
 
 ## Confirmations
