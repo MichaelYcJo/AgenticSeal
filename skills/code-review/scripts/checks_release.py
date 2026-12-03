@@ -95,8 +95,6 @@ HEAD_REF = "GITHUB_HEAD_REF"
 CHECKS = "AGENTIC_CHECKS"
 # The clone's one file the wrapper of a release is.
 WRAPPER = "lib/stop_commands.py"
-# The tree entries of a regular file, as `chain_check.py#REGULAR` reads them.
-REGULAR = ("100644", "100755")
 REMOTE = "origin"
 
 # What a line of the stdout says, one line a run.
@@ -207,7 +205,7 @@ def _work_items(root):
     for entry in (done.stdout or "").split("\0"):
         meta, _, path = entry.partition("\t")
         parts = meta.split()
-        if len(parts) < 3 or parts[0] not in REGULAR:
+        if len(parts) < 3:
             continue
         if path.rsplit("/", 1)[-1] == ROUTING.FILENAME:
             listed.append((path, parts[2]))

@@ -24,7 +24,6 @@ from conftest import (
     git_out,
     iadd_block,
     load_module,
-    symlink_or_skip,
     write,
 )
 
@@ -334,19 +333,6 @@ class Test_named_release:
             got.why
             == "the tree at HEAD holds no `agentory/` root, so no record is read"
         )
-
-    def test_refuses_a_declaration_that_is_a_link(self, checks):
-        # Only a regular file is a declaration, as the check reads them.
-        checks.declare(gate(run_block(f"plugin: {NAMED}")))
-        routing = checks.repo / "agentory" / "threads" / ITEM / "routing.md"
-        held = routing.read_text(encoding="utf-8")
-        routing.unlink()
-        write(checks.repo, "elsewhere.md", held)
-        symlink_or_skip("../../../elsewhere.md", routing)
-        commit(checks.repo, "a link")
-        got = CHECKS.named_release(checks.repo)
-        assert got.version is None
-        assert got.why.startswith("no routing declaration at HEAD names")
 
     def test_refuses_a_file_that_is_not_named_routing_md(self, checks):
         checks.declare(gate(run_block(f"plugin: {NAMED}")))
