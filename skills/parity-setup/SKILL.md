@@ -15,8 +15,9 @@ policy is silent, and lets the `tracer` agent fetch what the original does.
 `skills/implement/bootstrap.md` *Orchestrator: Bootstrap*, step 3, asks this
 question once, when the orchestrator first sets a repository up, and a yes
 there runs the procedure below: the orchestrator reads this file and follows
-it, because the frontmatter keeps the skill from being invoked by the model. This command is for an answer given later, a
-layout that predates the question, or an original that changes.
+it, because the frontmatter keeps the skill from being invoked by the model.
+This command is for an answer given later, a layout that predates the
+question, or an original that changes.
 
 ## Procedure
 
