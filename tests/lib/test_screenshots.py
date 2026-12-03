@@ -217,6 +217,19 @@ class Test_listed:
         paths, _why = SHOTS.listed(str(item), str(repo))
         assert paths == [f"{ITEM}/screenshots/a*.png", f"{ITEM}/screenshots/a1.png"]
 
+    def test_refuses_to_read_the_items_directory_as_a_pattern(self, tmp_path):
+        """A work item's directory whose name holds a glob character lists its
+        own files, and no other item's."""
+        repo, _item = born(tmp_path)
+        star = repo / "agentory" / "threads" / "x*"
+        write(star, "screenshots/in.png", "x\n")
+        write(repo, "agentory/threads/xy/screenshots/other.png", "y\n")
+        commit(repo)
+        assert SHOTS.listed(str(star), str(repo)) == (
+            ["agentory/threads/x*/screenshots/in.png"],
+            None,
+        )
+
     def test_accepts_the_checkout_the_item_is_run_from_as_a_subdirectory(
         self, tmp_path
     ):
