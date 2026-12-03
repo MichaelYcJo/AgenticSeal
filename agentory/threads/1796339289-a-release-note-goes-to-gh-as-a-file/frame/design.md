@@ -18,7 +18,7 @@ The tree as read at `f369a4315`.
 
 In:
 
-1. One unit of `publish_release_note.py` writes a note to a file in a temporary directory, as UTF-8 with LF line ends, and yields its path; `create` and both `gh release edit` calls of `release_mark.py` pass `--notes-file <path>` and no `--notes` (S1, S2).
+1. One unit of `publish_release_note.py` writes a note to a file in a temporary directory, as UTF-8 with the note's own line ends and no translation of them, and yields its path; `create` and both `gh release edit` calls of `release_mark.py` pass `--notes-file <path>` and no `--notes` (S1, S2).
 2. The fakes of `tests/github/test_publish_release_note.py` and `tests/github/test_release_mark.py` that read the note from argv read it from the file `gh` was given, at the call, and assert no `--notes` argument stands (S1, S2, S3).
 
 Out:

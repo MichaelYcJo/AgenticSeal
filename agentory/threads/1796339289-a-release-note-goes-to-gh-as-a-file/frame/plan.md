@@ -10,7 +10,7 @@ The tree as read at `f369a4315`.
 
 | Approach | Failure scenario | Verdict |
 |---|---|---|
-| A temporary directory per call holding one file, written as UTF-8 with LF line ends, removed when the call returns | none found: the file is closed before `gh` opens it, and its bytes are the note's on every platform (G5) | chosen |
+| A temporary directory per call holding one file, written as UTF-8 with the note's own line ends and no translation of them, removed when the call returns | none found: the file is closed before `gh` opens it, and its bytes are the note's on every platform (G5) | chosen |
 | `NamedTemporaryFile` left open while `gh` runs | on a Windows leg `gh` cannot open a file another process holds open, so the cases fail there (G5) | rejected |
 | `--notes-file -` with the note on stdin | `lib/gitcmd.py#gh` takes no input today, so the change grows the runner every caller shares, and the issue's *Done when* asks for the file `gh` was given | rejected |
 | The unit copied into each script | two copies of one fact, which `skills/core/SKILL.md` *The rule a mechanism is kept against* forbids, where `release_mark.py` already loads `publish_release_note.py` (G3) | rejected |
