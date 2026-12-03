@@ -51,7 +51,7 @@ reading the document whole with the code it bears on:
   session finds the last settle's pull request from the latest settle's
   commit among those that changed the policy root, since a work item whose
   subject is the policy root changes it too (`skills/implement/SKILL.md`
-  *Document layout — two roots, three lifetimes*). Every other document is
+  *Document layout*). Every other document is
   new, a document no
   commit adds among them.
 

@@ -12,9 +12,22 @@ description: |
 
 Extends `implement` and `code-review` when the work is a migration, the same
 behavior rebuilt on different technology, in a repository that declares
-`agentory/parity.json`. A tracer reads the sections that find and trace the
-original: *The migration config*, *What the original sends* and *The
-original's coordinates*. The sections that judge and record are its caller's.
+`agentory/parity.json`. Each agent below opens this file by its own
+definition:
+
+- the tracer, to find and trace the original, by *The migration config*,
+  *What the original sends* and *The original's coordinates*;
+- the framer, for the list *The original's coordinates* has its
+  `## Grounding` hold;
+- the crafter, before it judges anything;
+- the proofer, to compare the change with the original by *Parity review*
+  and record it as *Recording the comparison* states;
+- the inspector, to do the same under `straight to the PR`.
+
+The session that orchestrates the work has no definition and opens the file
+too: where `skills/implement/orchestration.md` *What the answer writes* sends
+it to *Recording the comparison*, and to ask the user where no original
+resolves (*The migration config*).
 
 ## Premise
 
@@ -53,9 +66,10 @@ second checkouts resolve to one entry.
 
 The original resolves in this order: the recorded path, a sibling directory of
 the current repository, then a check by `git remote -v` against the declared
-original. Where none resolves, the caller asks the user and records the
-answer, and a reader that cannot ask returns `original not found` with what it
-tried. A comparison against a guessed original proves nothing.
+original. Where none resolves, the session that orchestrates the work asks
+the user and records the answer, and a reader that cannot ask, such as an
+agent, returns `original not found` with what it tried. A comparison against
+a guessed original proves nothing.
 check: tests/text/test_review_axes.py
 
 ## Three-way judgment
@@ -66,7 +80,7 @@ Where policy, the original and the new code diverge:
 |---|---|
 | Policy explicitly covers the divergence, and it holds up | **Policy**. Grounds means a quotable sentence with its source; "the document probably said so" is not grounds |
 | Policy silent | **The original**, exactly |
-| Grounds exist but look wrong | Neither silently: record both texts side by side and escalate |
+| Grounds exist but look wrong | Neither silently: the party that meets it records both texts side by side and names the question as one a person answers, the framer as a row of `frame/questions.md` and any other agent in its hand-back |
 
 Inherit before raising a product decision: where policy is silent and the
 original already does the thing, follow it and mark it decided, since only a
@@ -99,7 +113,8 @@ coordinates there. An item the original sends and the list lacks is then met
 by the walk, and it is a finding on the frame, located in `frame/design.md`
 and, where the port lacks it too with no grounds for leaving it out, in the
 port as well (*Parity review*).
-The caller pins what it settles with a test. A suspect coordinate is opened
+The builder pins with a test each behaviour of the original that a
+comparison settled. A suspect coordinate is opened
 at the baseline: `git show <baseline>:<path>`.
 check: tests/text/test_review_axes.py
 

@@ -10,13 +10,12 @@ description: |
   session asks what `agentory/threads/` is still holding, or runs `agentic settle`.
 ---
 
-# settle — write each section's latest decision
+# settle, write each section's latest decision
 
 Where its subject is the code, a work item's design states the rules the
 work changes in its `## Rule changes` section, and the section is reviewed
 with the design. A work item whose subject is the policy root edits the root
-in its own pull request (`skills/implement/SKILL.md` *Document layout — two roots, three
-lifetimes*). The
+in its own pull request (`skills/implement/SKILL.md` *Document layout*). The
 section's grammar, the shape of a rule and the index are
 `skills/settle/rule-changes.md`, which the design's author opens to write
 the section and the settling session opens before step 4 of the procedure.
@@ -119,13 +118,9 @@ and writes nothing:
   any name, so a plan a records root held under an earlier name is read. The
   names are the history's: no list of them is kept. A plan of an older
   layout, `<name>/specs/<id>/plan.md` or `specs/<id>/plan.md`, is neither
-  read nor named, because the section is younger than that layout. One
-  `git log -z --no-renames --full-history --diff-filter=D` over the whole
-  history of the ref lists the deletions.
-  `-z` keeps a path holding a character past ASCII unquoted, and
-  `--no-renames` keeps a deletion a deletion where the same commit adds a
-  similar plan, such as another work item's. Each work item is read once,
-  at the parent of the newest commit that deleted its plan under any name.
+  read nor named, because the section is younger than that layout. Each
+  work item is read once, at the parent of the newest commit that deleted
+  its plan under any name.
   A removing commit is a commit at which a plan is read that way, so a
   commit whose every deleted plan was deleted again later, or belongs to a
   directory that stands, is none, and a commit that only moves a plan from
@@ -133,13 +128,7 @@ and writes nothing:
   section ends with a line counting them, never their rows, and naming
   `agentic settle --all-earlier`, which reads the plans of every removing
   commit and prints no such line.
-  The plans' texts are read in one `git cat-file --batch`, their adding
-  commits, the oldest that adds the work item's plan under any name, in one
-  `git log` of the ref, and the tags that hold those in one
-  list of the tags, one peel of each to the object it names, which follows
-  a tag of a tag to its commit on every git, and one walk of their
-  history, so the git calls do not grow with the plans read, with or
-  without `--all-earlier`. Each plan is read by the reader *The judgments*
+  Each plan is read by the reader *The judgments*
   uses: a near heading and a table not under the exact header are named as
   not read, at the coordinate `<short>^:<path>`, and so is a plan whose
   text git does not hold there, with what git answered, and a plan whose
@@ -147,9 +136,10 @@ and writes nothing:
   names and so is never asked for. The rows are grouped by the `Judged
   against` cell exactly as written, in the order first met, the removing
   commits newest first. Each work item's line gives the lowest `vX.Y.Z`
-  tag that holds the commit adding its plan, or says no tag holds that
-  commit, and the removing commit's short hash with its `(#N)`. A `git`
-  that fails is named with what it said, and the dry run goes on.
+  tag that holds the oldest commit adding its plan under any name, or says
+  no tag holds that commit, and the removing commit's short hash with its
+  `(#N)`. A `git` that fails is named with what it said, and the dry run
+  goes on.
   The section matches no row to another, so a row here sharing a cell with
   a row above is not a recurrence, and two cells spelt apart are not two
   kinds: whether two rows are one kind is the settling session's judgment
@@ -157,7 +147,8 @@ and writes nothing:
   read, or the line counting older removing commits. Two limits no guard
   covers: a shallow clone lists no plan deleted past its boundary, and a
   plan only a merge commit's own resolution deleted is not listed, because
-  the query reads non-merge diffs.
+  a deletion is read from the diff of the commit that made it, and a merge
+  commit shows no diff of its own.
 - **The commits that add no work item**: each commit on `--released-at`
   after the newest removing commit that is no merge, adds no file inside a
   `<name>/threads/<id>/` directory, `<name>` one directory at the
@@ -171,8 +162,7 @@ and writes nothing:
   work item's directory, so a repository's first settle does not list each
   commit made before it adopted the plugin, and the section's first line
   names that commit; a ref with neither says in one line that it found no
-  commit to start from. One `git log` of the range reads each commit's added
-  files, and git's own trailer parser reads its trailers. The section holds
+  commit to start from. The section holds
   commits that are no route, a settle's commit and a commit that moves the
   version among them, and, where the repository merges without squashing,
   each commit of a work item's branch that adds no file under its directory
@@ -213,17 +203,15 @@ does not parse, an unordered pair and an open row are all shown.
 ## The settling session's procedure
 
 1. Put the first question of *Directories a person names* to the person:
-   which directories besides `agentory/` hold decisions to fold. A session that
-   cannot put it takes the answer "none".
+   which directories besides `agentory/` hold decisions to fold.
 2. Run `agentic settle`, the dry run, on the settle's branch, with
    `--from <dir>` for each directory the answer named.
 3. Where the dry run lists a document of a named directory, read each
    document whole with the code it bears on, write its proposal row, and
    put the table to the person as the second question of
    `skills/settle/named-directories.md` *Directories a person names*. The
-   listing is git's facts about each file, and the row
-   is yours to write. Where it lists none, ask nothing more. Both questions
-   come before the first edit, and no step after this one asks anything.
+   listing is git's facts about each file, and the settling session writes
+   the row. Where it lists none, ask nothing more.
 4. Optionally, first run `agentic settle --draft`, after opening
    `skills/settle/draft.md` *What `--draft` writes*,
    and commit what it wrote as one commit before any other edit, so the
@@ -236,8 +224,9 @@ does not parse, an unordered pair and an open row are all shown.
    row the person's answer left marked `promote` joins the group of the
    place it names, as `skills/settle/named-directories.md` *Directories a
    person names* says. Write the section
-   as the latest decision states it, in your own words. Where the code has
-   moved past that decision, write what the code does. An earlier
+   as the latest decision states it, in the settling session's own words.
+   Where the code has moved past that decision, write what the code does.
+   An earlier
    operation the latest one restates is superseded: it is settled with its
    group and not applied, and where the draft wrote it, it is taken out.
    The rest of the document stays as it was, and no marker is written.
@@ -248,21 +237,23 @@ does not parse, an unordered pair and an open row are all shown.
    in this settle, as step 4 writes a group's, so the guidance improves from
    the record (`skills/core/SKILL.md` *A judgment stands on a source
    document, and is written down with both*). Whether an earlier row is one
-   kind with a current row is your judgment, read from what each row says
-   and not from its cell's spelling: the dry run groups by the cell as
-   written and decides no kind. *The judgments earlier settles removed*
-   holds the plans the two newest removing commits deleted. Where a kind
-   you read may have come before them, run `agentic settle --all-earlier` and
+   kind with a current row is the settling session's judgment, read from
+   what each row says and not from its cell's spelling: the dry run groups
+   by the cell as written and decides no kind. *The judgments earlier
+   settles removed* holds the plans the two newest removing commits
+   deleted. Where a kind the settling session reads may have come before
+   them, run `agentic settle --all-earlier` and
    read the older rows its section adds; a kind standing on a section an
    older settle rewrote is such a kind. The released routes are judgments
    too: each released `routing.md` whose *Why this way* says the orchestrator
    chose its rows, and each commit *The commits that add no work item* lists
    that was a route chosen to run `direct`, with the grounds its body gives.
    That section lists a commit whose trailer reads `IADD-Routing: no work
-   item`, or `Seal-Routing: no work item` in a release before the one that
-   carries #1651, and a squash commit that kept no trailer. A settle's commit
-   and a commit that moves the version stand in it and are no route, so read
-   each line before you take it for one.
+   item`, a commit made before the trailer took the name `IADD-Routing`,
+   which carries `Seal-Routing: no work item`, and a squash commit that kept
+   no trailer. A settle's commit and a commit that moves the version stand
+   in it and are no route, so the settling session reads each line before
+   it takes the line for one.
    `git log --grep` on a
    commit's short hash lists the later commits that name it, which is where
    a defect such a route let through shows. Where one kind of route keeps
@@ -304,14 +295,14 @@ does not parse, an unordered pair and an open row are all shown.
    body names each such item with its kind and what closed it, as it does
    a row.
 7. Where the tree does not decide, take a default and write it down for the
-   pull request body. Ask the person nothing: the questions of steps 1 and 3
-   are the only ones a settle puts.
-8. Run each rule's `check:` targets over what you wrote, and change what a
-   failure shows still standing on the old fact. Then run the dry run
-   again: a `to` not found is where you reworded, which the body explains.
-   The step is done when every `check:` target passes. It does not look
-   for the other checks that read what you wrote, such as a line-length
-   check, a pin on a sentence you rewrote, or a check that reads the
+   pull request body.
+8. Run each rule's `check:` targets over what the settling session wrote,
+   and change what a failure shows still standing on the old fact. Then run
+   the dry run again: a `to` not found is where the settling session
+   reworded, which the body explains. The step is done when every `check:`
+   target passes. It does not look for the other checks that read what the
+   settling session wrote, such as a line-length check, a pin on a sentence
+   it rewrote, or a check that reads the
    corpus: a search of the tests' text finds a module only by how it
    spells a path, so no such search lists them all, and step 10 runs every
    one.
@@ -322,7 +313,8 @@ does not parse, an unordered pair and an open row are all shown.
     copy, and name each in the pull request body. Where a check that reads
     the corpus fails, answer it as *Answer every check that reads the
     corpus* says. Run the failing modules until they pass, then run the
-    row again. The step is done when the row passes with no edit after it.
+    `Broad gate` command again. The step is done when the `Broad gate`
+    command passes with no edit after it.
 11. Open the pull request. Its body lists, per group, the decision and its
     grounds (the work item ids in merge order, the superseded operations,
     the code coordinate, and the path of each promoted document), each
@@ -440,8 +432,10 @@ project's own `specs/`, as `templates/setup/config.md` *Reference specs*
 says, is read where the work touches what it describes, and cited in the
 `frame/design.md` whose rule changes it informed or in the section a settle
 writes from it. It reaches a settle only as a directory the person names at
-the first question of *Directories a person names*, and the settle does not
-read the row. `agentic settle` never writes there, and neither does the
+the first question of *Directories a person names*: the settle does not
+read the `Reference specs` key to find such a directory, as
+`templates/setup/config.md` *Reference specs* states. `agentic settle`
+never writes there, and neither does the
 settling session: `--apply` removes only under `agentory/threads/`.
 
 ## A released work item with no `frame/design.md`
@@ -453,15 +447,16 @@ run lists it as stating no rule, and its open rows with every other record's.
 
 ## Answer every check that reads the corpus
 
-**A settle is not finished until every check in your repository that carries
-a population floor over `agentory/threads/` has been answered.** A floor is an
-assertion like `len(records) > 200` over a walk of `agentory/threads/`, and a
-settle shrinks the corpus by design (`docs/layout/one-root-by-lifetime.md` *The
-dependency rule*), and a list of readers written in any document is not the
-whole list.
-The dry run lists every `tests/` file that reads `agentory/threads`, and every path
-outside it that cites into what `--apply` removes. Each check gets one answer,
-written down:
+**A settle is not finished until every check in the repository being settled
+that carries a population floor over `agentory/threads/` has been answered.**
+A floor is an assertion like `len(records) > 200` over a walk of
+`agentory/threads/`. A settle shrinks the corpus by design
+(`docs/layout/one-root-by-lifetime.md` *The dependency rule*), so such a
+check can fail after `--apply`. No list of such checks that a document
+writes down is whole, which is why the dry run lists them: it lists every
+`tests/` file that reads `agentory/threads`, and every path outside
+`agentory/threads/` that cites into what `--apply` removes. Each check gets
+one answer, written down:
 
 | Answer | When it fits |
 |---|---|
@@ -476,10 +471,10 @@ into a comment.
 
 After the removals, `--apply` names each document past the `Document token
 ceiling` key in `agentory/config.json`, as `agentic fold` does, and neither refuses
-it. Such a document is recommended to be split by who opens each section
-and at which step, as `skills/core/SKILL.md` *The first value: efficient
-development through the IADD process* states, in that pull request
-or a later one, and nothing is cut to fit.
+it. The settling session may split such a document by who opens each
+section and at which step, as `skills/core/SKILL.md` *The first value:
+efficient development through the IADD process* states, in the settle's
+pull request or in a later pull request, and it cuts nothing to fit.
 The plugin sets no ceiling; a repository states its own.
 
 ## A settle is not a work item
@@ -496,10 +491,7 @@ history; in local mode no commit holds them, and the dry run names
 opened a work item would leave a directory for the next settle to remove, and
 settling would never end.
 
-So a settle writes no changelog fragment. In the plugin's own repository,
-where a release carries settles alone, its release workflow,
-`.github/scripts/publish_release_note.py`, builds the note from the body of
-the release pull request where any other note carries the fragments.
+So a settle writes no changelog fragment.
 
 ## What this does not do
 

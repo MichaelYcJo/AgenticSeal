@@ -1,15 +1,17 @@
 # verify, the orchestrator's half
 
 This file is the orchestrator's: the session that spawns the crafter, the
-proofer and the inspector and takes the one broad run between the last of them.
+proofer and the inspector, and that takes the one broad run after the last
+review round and before the inspector's spawn.
 It holds the two acts of the verify protocol that no agent takes: the broad
 gate, and the measurement of each run posted on its pull request.
 
 `skills/verify/SKILL.md` is the other half: the four conditions every claim
 meets, the hand-back's labels, the scope rule and the counterfeits. The
-orchestrator reads both. The crafter and the inspector open that one and never
-this one, because contract rule 2 gives the broad gate to the orchestrator and
-contract rule 6 withholds posting from every agent.
+orchestrator reads both. An agent is sent to a section of that one, or
+cites one, as its opening names them, and no agent opens this one, because
+contract rule 2 gives the broad gate to the orchestrator and contract rule
+6 withholds posting from every agent.
 
 ## The broad gate
 
@@ -21,16 +23,16 @@ reason: a run taken before the rounds is spent by the first finding. Findings
 are the expected case rather than the exception: the review chain runs three
 finding rounds by default (`docs/running/the-run.md` *The run*).
 
-**"Once the build and any review rounds have ended" is a row, not a moment,
-and a record gives it:** which record, for a work item with rounds and for one
-with none, is stated by `skills/implement/orchestration.md` *Orchestrator: the
-order inside a ticket*, step 2. The phrase alone names no particular record: a
-work item has build phases with a progression of their own and may have a
-review chain with its own, so a reader who reaches for the moment has to
-guess, and one who reaches for the record does not.
+**A record shows that the build and any review rounds have ended.** Which
+record, for a work item with rounds and for one with none, is stated by
+`skills/implement/orchestration.md` *Orchestrator: the order inside a
+ticket*, step 2. The phrase "once the build and any review rounds have
+ended" names no clock time and no particular record: a work item has build
+phases with a progression of their own and may have a review chain with its
+own, so a reader who reaches for a moment has to guess, and one who reaches
+for the record does not.
 
-**It belongs to the orchestrator, and the four conditions of
-`skills/verify/SKILL.md` are the whole of the run.** No agent runs it:
+**It belongs to the orchestrator.** No agent runs it:
 `agentic gate --base <base> --record <item>` is the command the orchestrator
 types, with nothing else running, and
 `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
@@ -76,12 +78,13 @@ worktree and session of the clone shares the one stash stack, so a pop can
 take another session's entry.
 
 - **`failing on base too`** (`skills/verify/scripts/gate_compare.py#ON_BASE`):
-  not this work's finding. Name it, record it as a follow-up, and it does
-  not block.
+  not this work's finding. The orchestrator names the failure and gives it
+  the home `docs/running/the-run.md` *The run* gives a leftover finding,
+  and the failure does not block.
 - **`new`** (`skills/verify/scripts/gate_compare.py#NEW`): both runs at `HEAD`
   failed it and the base did not, so this work broke it, the failures that
-  show only under the whole run's order or load among them. Back to the
-  implement and review loop.
+  show only under the whole run's order or load among them. The
+  orchestrator returns the work to the implement and review loop.
   `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
   preflight to the open pull request* says what follows the repair's round
   and when the broad gate runs again.
@@ -138,8 +141,8 @@ author cannot act on and is not allowed to fix.
 
 **Three returns and stop.** This counts the returns the broad gate's
 reading sends to the implement and review loop, not the review chain's
-rounds. A `new` file of a failed gate run is a return and a trip, and so
-is the inspector's `withheld` over a file a gate run read `failing in
+rounds. A `new` file of a failed gate run is a return, and so is the
+inspector's `withheld` over a file a gate run read `failing in
 one run of two`, where the diff reaches that file or the code its tests
 exercise (`skills/verify/one-run-of-two.md`). Before it reads
 a failed run by its words, the orchestrator opens the output of the
@@ -148,9 +151,9 @@ run's exit on the line `skills/verify/scripts/gate_report.py#AGAIN_LINE`
 gives. Where that run failed on a part of the command that no file's word
 covers, such as a lint or a type check after the tests, the run is read as
 a failing check that names no file, and a failure the branch brought there
-is a return and a trip. Otherwise, a failed run whose files read only
+is a return. Otherwise, a failed run whose files read only
 `failing in one run of two` or `failing on base too` shows no breakage the
-narrow scope missed, so it sends nothing back and counts no trip: the
+narrow scope missed, so it sends nothing back and is no return: the
 orchestrator commits what the run wrote to `trail/gate.md`, as
 `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
 preflight to the open pull request* states, and runs the gate again with
@@ -159,15 +162,18 @@ fails the same way, the suite does not hold on this machine under the
 repository's own command, which is the person's under rule 1 of
 `templates/setup/config.md` *The criterion for choosing a value*, and the
 orchestrator names the files in its report to the person rather than run
-the gate a third time. A fourth trip is not another bug; it means the
-narrow scope is missing a class of breakage, which is an architecture
-question for the user, the same reading as the three-fix rule of
-`skills/implement/SKILL.md` *2. Implement test-first, and let each rule
-name its test*.
+the gate a third time. A fourth return is not another bug: it means the
+narrow scope misses a class of breakage. The question it raises, whether
+the structure should change, is the architecture question of the three-fix
+rule `skills/implement/SKILL.md` *2. Implement test-first, and let each
+rule name its test* states, and the orchestrator puts it to the person.
 
-**Nothing edits between the broad run and the PR.** The tree that passed is
-the tree that ships. One more small fix after the run means the run is stale,
-and the gate is paid for again.
+**Nothing outside the work item's records is edited between the broad run
+and the pull request.** The tree that passed is the tree that ships. One
+more small fix outside those records after the run makes the run stale, and
+the gate is paid for again. What a commit after the run owes is stated in
+`skills/code-review/orchestration.md` *Orchestrator: the pull request opens
+once the work item is cleared*.
 
 ## Measure the run, and feed the flow log
 
@@ -250,10 +256,9 @@ its code says what the orchestrator does next.**
   where every segment of the work item is already named on the log, where
   the branch holds no pull request, or where `gh` could not run. With
   `--label`, nothing is due either where no issue has ever carried the
-  label, the case most installed repositories meet for the durable log. In
-  each the post is a no-op: nothing is posted, nothing fails, and nothing
-  asks. The read still runs there, because it is where the orchestrator
-  sees a `Contract rule 6` line. Exit 0 needs nothing more.
+  label. In each the post is a no-op: nothing is posted, nothing fails,
+  and nothing asks. The read still runs there, because it is where the
+  orchestrator sees a `Contract rule 6` line. Exit 0 needs nothing more.
 - **Exit 1**: nothing was posted. The comments of the pull request or the
   log could not be read, the comment failed, `--says` gave an empty
   reading, or with `--label` the label has a history and nothing is open or
@@ -297,14 +302,14 @@ commits between them, and no segment's numbers say what the run cost.
 | Findings with a `regression:` line, and with a `recurs:` line | those two lines of each finding block in the round records: one count of the blocks that carry a `regression:` line and one of the blocks that carry a `recurs:` line, a block that carries both being counted in each |
 | Reading at the spawn: proposals, agreed, agreed with a change, rejected | the four numbers of each row of `frame/plan.md` *Judgments of the run* that `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* gives a reading, summed where the plan holds more than one; `no reading: the session framed` where no framer drew the frame, and `no row` where a framer drew it and the plan holds no such row |
 | Departures of the frame from the issue found after the spawn: by a round, by the inspector | the rows of `frame/plan.md` *Judgments of the run* that `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* gives a defect whose cause is a frame that departs from the issue, a fold's row that holds the cause among them: one count of those naming a round's finding, and one of those naming the inspection |
-| Closes the inspection confirmed in place of a verifying round, and reopened | the `confirms:` lines of the verdict blocks of the work item's `inspection.md`: one count of them, and one of the `withheld` verdicts whose reason names a finding of the last round record. The settle weighs the widened row *No fix that no round reads* of `skills/core/SKILL.md` by these two counts |
+| Closes the inspection confirmed in place of a verifying round, and reopened | the `confirms:` lines of the verdict blocks of the work item's `inspection.md`: one count of them, and one of the `withheld` verdicts whose reason names a finding of the last round record. The settle weighs the row *No fix that no round reads* of `skills/core/SKILL.md` by these two counts |
 | Records' share of the diff | `git diff --numstat` against the base, the record paths above counted apart |
 | Model turns, output tokens, cache write and cache read | `session_cost.py`'s token line over the run's main transcript, the `*.jsonl` directly under the project directory and never one under a `<session-id>/subagents/`, given by path |
 | Segments: count, minutes and tokens per kind | the agent completion notices, or the subagent transcripts |
 | Broad gate: whether it has run, how many times, and at what SHA | the work item's `trail/gate.md`, which holds one `iadd` block per full-suite run it recorded, the newest last, each a `run:` line naming the tree and the base it was compared against; the count is the number of blocks, read off the file rather than remembered |
 
 **The tokens are counted, not estimated, and counted the same way every
-time.** `session_cost.py <the run's main transcript>` prints the token line,
+time.** `agentic cost <the run's main transcript>` prints the token line,
 which sums `output_tokens`, `cache_creation_input_tokens` and
 `cache_read_input_tokens` over every `usage` block in that transcript and in
 every file under its `<session-id>/subagents/` directory. The line also says
