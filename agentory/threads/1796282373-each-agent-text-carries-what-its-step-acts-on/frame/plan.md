@@ -108,7 +108,7 @@ This work changes text files that agents and the orchestrator read, and the case
 - **What a framer, a proofer and an inspector do under the moved text is first seen in the release that ships it.** No agent of this work item's run read the built texts, and no eval comparison ran, by the owner's choice for #1772.
 - **A work item that changes only one of the files `frame/design.md` G27 names is asked for no `### Process changes` table until the settle writes the third operation of `frame/design.md` `## Rule changes`** (A31).
 - **The contribution guide's list for a change to a gate has nothing to answer.** The diff changes no file under `lib/`, `hooks/` or `.github/workflows/` and no script, and adds no mechanism. What leaves each text is `frame/design.md` `## Removes`.
-- **This work item does not close #1772.** It is the first part of the issue's audit, and `frame/design.md` *Scope*, Out, names the parts it leaves and the owner's choice of where they are built.
+- **This work item does not close `#1772`.** It is the first part of the issue's audit, and `frame/design.md` *Scope*, Out, names the parts it leaves and the owner's choice of where they are built.
 
 ## Judgments of the run
 
