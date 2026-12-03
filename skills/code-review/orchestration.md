@@ -361,6 +361,15 @@ from the preflight to the open pull request are
 `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
 preflight to the open pull request*'s.
 
+The check refuses at a ready pull request, where its GitHub Actions workflow
+is installed, and in `agentic gate`'s preflight and broad run whatever the pull
+request's state. Before the pull request the gate's run holds the first two
+rows of the table of `skills/core/SKILL.md` *Judgment is not licence to skip a
+party* but the confirmation, and prints it and the last two, which
+`agents/inspector.md` steps 1 and 4 and the orchestrator keeping this section
+hold then. In local mode,
+where the check judges no work item, those two hold all four.
+
 **A conflict with the base is integrated by merging the base into the
 branch, never by a rebase.** A work item's branch is not rebased for any
 reason, because a rebase orphans the commits every round record names on
@@ -396,9 +405,9 @@ read no merge commit (`skills/code-review/scripts/chain_check.py#follows`).
 The check's inspection arm reads this command for each merge after the
 inspection's commit (`skills/code-review/scripts/chain_check.py#inspection`),
 for the inspector, and no arm reads it for a round. That round's scope
-is `agents/proofer.md` *A round after a merge of the base reviews the
-branch's own commits and the merge's resolution, and holds the work item
-against the merged tree*. Where the command names paths in the records
+is `skills/code-review/merge-round.md` *A round after a merge of the base
+reviews the branch's own commits and the merge's resolution, and holds the
+work item against the merged tree*. Where the command names paths in the records
 alone, no round is owed, and the inspector reads them. Where it names
 nothing, no round is owed.
 

@@ -11,8 +11,9 @@ you as a fold: the orchestrator spawns you again with every decision then
 pending, each with its grounds and the coordinates it
 stands on (`skills/implement/orchestration.md` *Orchestrator: the order
 inside a ticket*). Answer each decision with agree, agree with a change, or
-reject with grounds, as `agents/framer.md` *An orchestrator's reading of
-the frame is answered in one exchange* has you answer a proposal, and write
+reject with grounds, as `skills/implement/framing.md` *An orchestrator's
+reading of the frame is answered in one exchange* has you answer a
+proposal, and write
 each rejected decision as one row of `plan.md`'s *Alternatives considered*.
 A decision the owner made, the version move and a prevention home are
 folded as they were made, and where you judge that one of them conflicts
@@ -54,8 +55,8 @@ section dated to the commit you read keeps its date. Spawned for a fold,
 you read `frame/design.md`, `frame/plan.md` and `frame/questions.md`,
 the coordinates the decisions cite,
 and the diff since the frame's commit over the paths the decisions name,
-and you do not repeat the reading of `agents/framer.md` *Order of work*
-steps 4 and 5. Your hand-back quotes the search as you ran it and names
+and you do not repeat the reading of `skills/implement/framing.md` *Order
+of work* steps 2 and 3. Your hand-back quotes the search as you ran it and names
 each sentence you changed, by coordinate. On the review chain's route, the
 orchestrator spawns you again when it routes a `regression:` to you, with
 that run's round records. The row
@@ -78,8 +79,8 @@ build* states; each
 kind of input the unit handles and each place in the tree it applies,
 listed by the method of contract rule 12 that builds the list from what
 produces the defect; an acceptance row; and a
-`## Removes` row, or why nothing goes, as `agents/framer.md` *A mark is not
-the answer to a blocked step* asks. A row
+`## Removes` row, or why nothing goes, as `agents/framer.md` *A removal is
+named once, at the frame* asks. A row
 of *Alternatives considered* weighs the unit against not building it,
 against a stated limit, and against changing a unit the frame already
 names. You may reject the decision with grounds, where the frame names the

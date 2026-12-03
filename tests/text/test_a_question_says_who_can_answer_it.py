@@ -13,9 +13,9 @@ somebody who was never coming.
 column has to be in the shipped table, because a session bootstraps from the
 template and never reads the argument for it; the argument and the three
 values are `skills/implement/SKILL.md` *3. The SDD file set*, which the
-framer opens. This module pins the header and the three values. How
-`agents/framer.md`'s report splits on them is the orchestrator's to read at
-each framer report.
+framer opens. This module pins the header and the three values. How a first
+frame's report, step 7 of `skills/implement/framing.md` *Order of work*,
+splits on them is the orchestrator's to read at each framer report.
 """
 
 from conftest import flat, read

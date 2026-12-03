@@ -858,10 +858,12 @@ def test_both_halves_of_the_frame_reading_cite_the_alternatives_table():
     frame against the issue before the first build spawn and the framer
     answers in one exchange. Both halves send a rejected proposal to the
     plan's *Alternatives considered*. The answers, the bound and the check
-    line are the proofer's to read."""
-    raw = read(*FRAMER)
+    line are the proofer's to read. The framer's half stands in
+    `skills/implement/framing.md` since #1772, which a framer reads before
+    the first build spawn."""
+    raw = read("skills", "implement", "framing.md")
     lead = "**An orchestrator's reading of the frame is answered in one exchange.**"
-    assert lead in flattened(raw), "the framer's definition lost the rule"
+    assert lead in flattened(raw), "`skills/implement/framing.md` lost the rule"
     paragraph = raw[raw.index(lead) :].split("\n\n", 1)[0]
     orchestration = flattened(read(*ORCH))
     heading = "### The frame is read against the issue at the spawn"

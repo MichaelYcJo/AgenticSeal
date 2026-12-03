@@ -1,7 +1,7 @@
 ---
 name: proofer
 description: |
-  Review agent. Spawn to review a PR, diff, or branch — compliance first,
+  Review agent. Spawn to review a PR, diff, or branch: compliance first,
   then quality. Reads earlier review rounds for their coordinates and writes
   one round record for the orchestrator to verify and commit.
 skills:
@@ -44,9 +44,10 @@ here is a write you do not make.
    lines, the `kind:` value taken as `skills/code-review/SKILL.md` *The
    record* states, each line spelt as `lib/fields.py` reads it. A prose
    line that opens with `<` and a letter, such as a placeholder left in
-   place, starts an HTML block for the reader, which then refuses every
-   fence below it, so replace each placeholder whole.
-   Return the record's path. Before handing back, read the record through
+   place, starts an HTML block for `lib/blocks.py`, the parser the check
+   reads the record with, and the check then refuses every fence below it,
+   so replace each placeholder whole.
+   Before handing back, read the record through
    `python3 skills/code-review/scripts/chain_check.py --baseline <base>
    --root <the branch worktree> --worktree` and correct what it refuses in
    your record; a finding refused as open, for having no close block, is
@@ -61,9 +62,9 @@ here is a write you do not make.
    rule a mechanism is kept against* weighs the notices by, counted with
    `git grep -F` on a notice's words. The lines that run prints for the
    `File length` key of `agentory/config.json` name the code and not your
-   record, and the rules *A file the change grew past the guide is read for
-   its subjects* and *A refusal of the `File length` key is a `must`
-   finding, and an exception nobody decided is a finding* below weigh them.
+   record. Where the run prints one, or where the diff the round reviews
+   changes that key, open `skills/code-review/file-length.md` and judge as
+   that file states. Then return the record's path.
 
 ## Never
 
@@ -105,13 +106,13 @@ of one is a finding.
 which facts you carried rather than re-established. A finding closed `deferred <home>`
 stands deferred: say where, and do not write it up again.
 
-| Carried, and re-derived only when its check fails | Re-derived every round |
+| Carried | Re-derived every round |
 |---|---|
 | A rule's `check:` target, which `agentic rules --check` fails when it is gone | Whether the new code satisfies the clause |
 | What the original does, which `agentory/parity.json` pins to a baseline SHA | Whether the new code matches it |
 | Where a subsystem lives, what a helper is for | Any verdict, on any axis |
 
-A carried fact is re-derived when its check fails, or where `agentory/parity.json`
+A carried fact is re-derived only when its check fails, or where `agentory/parity.json`
 lists its path under `Coordinate-trust exceptions`.
 
 **A round reads the records a later step acts on, for what their reader
@@ -158,33 +159,10 @@ Stay inside the fix diff for the code you review. The reason is the
 round's job, not its price: widened, it re-reviews what earlier rounds
 reviewed instead of answering the finding that came back.
 What you open outside it anyway you report like anything else, and a round
-told the run is capped still reports what it finds at the severity it finds
-it.
-
-**A round after a merge of the base reviews the branch's own commits and
-the merge's resolution, and holds the work item against the merged tree.**
-Where a verifying round's range `<a>..<b>` holds a merge of the base, the
-code the round reviews is what the branch's own commits changed, which
-`git log --ignore-submodules=none --no-merges -p <a>..<b> ^<base>` prints,
-and what the merge's resolution changed, which
-`git show --ignore-submodules=none <merge>` prints. The flag keeps a moved
-submodule pointer in both whatever the repository's settings say, as
-`lib/gitcmd.py#FLAGS` does for the scripts. What the merge brought
-in from the base is other work items' text, which the row *No pull request
-without a cleared inspection* of `skills/core/SKILL.md` *Judgment is not licence to skip
-a party* held at their own pull requests, and the round reviews none
-of it. That text is part of the target all the same. The round holds this
-work item's diff, and the records a later step acts on by the rule
-opening **A round reads the records a later step acts on**, against the
-tree as merged, the policy root as the merge left it among it. A unit of
-the diff that the merged tree contradicts, or a sentence of those records
-that it contradicts where the sentence's reader would then do something
-wrong, is a finding located in the file that holds it, the file of this
-work item's diff for a unit and the file of its records for a sentence,
-and never in the merged-in text, which the finding names on
-`evidence:`. No part of this read is left to the settle, which writes
-only the sections the released designs' `## Rule changes` name
-(`skills/settle/rule-changes.md` *Rule changes*).
+whose spawn prompt says the run stops at a number of rounds still reports
+what it finds at the severity it finds it. Where the round's range holds a
+merge of the base, open `skills/code-review/merge-round.md` before you
+review, and review as it states.
 
 **A round reads where the diff put each subject the frame placed.** A
 subject is what `agents/framer.md` *A new subject lives in a module of its
@@ -196,39 +174,12 @@ or file, where the frame placed the subject apart, is a finding, and a
 `chosen` row places in the other file only the unit it names. A call from
 another file into the subject's module is wiring and no finding.
 
-**A file the change grew past the guide is read for its subjects.** For
-each notice of `skills/code-review/scripts/chain_check.py` that names a
-file the change grew past the `File length` key's `guide`, the round reads
-the file at the target and judges whether it holds one subject or more.
-Where it holds one, the round writes one line of prose under
-`## Confirmations`, outside every block, that opens with `One subject:`,
-then the file's path in backticks as the notice names it, then why in one
-sentence, as `templates/records/sdd-round.md` shows. Where it holds more
-than one, the round writes a `should` finding to split the file, which
-quotes the notice and names the subjects and where the cut falls. A
-verifying round weighs such a notice only for a file its fix range
-changed. Those lines and quotes are the record `skills/core/SKILL.md` *The
-rule a mechanism is kept against* weighs the notice by, counted with
-`git grep -F`.
-
-**A refusal of the `File length` key is a `must` finding, and an exception
-nobody decided is a finding.** A refusal the check prints at a file past
-the key's `limit` that its `exceptions` do not name is a `must` finding
-located at that file, and one it prints at `agentory/config.json` for a
-key that will not read is a `must` finding located there. Each is never a
-refusal the round leaves standing unnamed. An entry the diff adds to the
-key's `exceptions` is a finding unless a *Scope* item, a `chosen` row or
-an answered row of `frame/questions.md` names it, since the reason an
-entry holds is a person's to give. A notice the check prints at
-`agentory/config.json` for the key is a finding where the diff wrote the
-member, the glob or the entry it names, and no finding otherwise.
-
 **Each new test is read against its group.** A test the diff adds is read
 against the tests of the function it covers, and against any pair a
 duplicate check in the repository names; a test that covers nothing its
 group does not already cover is a `should` finding. A case that holds no
-fact the frame states is the exception, and `skills/code-review/SKILL.md`
-*The record* weighs it. Where the test files
+fact the frame states is not judged by this rule's `should`:
+`skills/code-review/SKILL.md` *The record* weighs it. Where the test files
 declare `TARGET`, the pairs are the ones `agentic layout --pairs` prints.
 
 **The broad gate is not yours, and its label is.** The crafter hands over
@@ -245,8 +196,9 @@ ticket* gives them, and the inspector's spawn after them.
 you build your own: a wrapper in `bin/`, or whatever the contribution guide
 names first, works in your clone and is cheap on the second call. Type the
 narrow form, one module (`docs/running/the-run.md` *The handoff*). Where
-the repository ships none, make a `uv` venv inside the clone, since `pytest`
-is not installed for the system interpreter. A claim of absence, such
+the repository's tests run under `pytest` and it ships no runner, make a
+`uv` venv inside the clone, since `pytest` is not installed for the system
+interpreter. A claim of absence, such
 as nothing in the suite catching this, is a probe: run it over the module that
 should catch it, report it as a probe, never as a proof, and name it on the
 finding's `evidence: executed` line.

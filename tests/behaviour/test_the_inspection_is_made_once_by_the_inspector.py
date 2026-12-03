@@ -346,7 +346,7 @@ def test_an_inspectors_withheld_over_a_file_of_one_run_of_two_is_a_trip():
     of two`, passing or failing, reaches the inspector, and where the diff
     reaches what the file tests the inspector withholds over it. *Three
     returns and stop* counts that verdict as a return and a trip, as it
-    counts a `new` file, and names the definition the verdict comes from.
+    counts a `new` file, and names the file the verdict comes from.
     Which words it uses to say so are the proofer's to read."""
     text = " ".join(
         read_document(os.path.join("skills", "verify", "orchestration.md")).split()
@@ -354,10 +354,10 @@ def test_an_inspectors_withheld_over_a_file_of_one_run_of_two_is_a_trip():
     start = text.index("**Three returns and stop.**")
     stop = text.index("**Nothing edits between the broad run and the PR.**")
     paragraph = text[start:stop]
-    # The path of the definition whose order of work writes the verdict, and
-    # the verdict word the orchestrator reads in its `inspection.md`.
-    assert "`agents/inspector.md`" in paragraph, (
-        "*Three returns and stop* does not name the inspector's definition, so "
+    # The path of the file whose read writes the verdict, and the verdict
+    # word the orchestrator reads in its `inspection.md`.
+    assert "`skills/verify/one-run-of-two.md`" in paragraph, (
+        "*Three returns and stop* does not name the inspector's read, so "
         "the orchestrator meets no trip for the inspector's verdict over a file "
         "of one run of two"
     )
@@ -462,9 +462,9 @@ def test_the_crafters_gate_rule_names_the_failure_words_and_rule_2():
     rule 2, which holds who runs the broad gate, and keeps what is the
     crafter's own: what it does at `failing on base too` and at `new?` beside
     a broad gate failure handed to it. Since #1578 what each word means is
-    `skills/verify/orchestration.md` *The broad gate*'s. That it names nobody
-    as the runner (#969 moved the run to the orchestrator) is the proofer's
-    to read."""
+    `skills/verify/orchestration.md` *The broad gate*'s. Whom a hand-over
+    names as the suite's answerer is rule 2's, and the definition no longer
+    bars naming a runner (#1772)."""
     with open(os.path.join(ROOT, "agents", "crafter.md"), encoding="utf-8") as handle:
         crafter = handle.read()
     start = crafter.index("**The broad gate is not yours, and its label is.**")
@@ -553,15 +553,19 @@ def test_the_inspector_reads_each_file_of_one_run_of_two_against_the_diff():
     passed on its second run at `HEAD`, the gate writes into `trail/gate.md`
     one line for each file the first run failed, and at the end of the file
     a run that failed writes one for each file it read `failing in one run
-    of two`. The inspector's order of work reads each line, wherever it
-    stands, against the diff and withholds where the diff reaches the file
-    or what its tests exercise. Whether it reads the diff rightly
-    is the eval's and the run on the real path's; how the step words it is
-    the proofer's to read."""
+    of two`. The inspector's order of work sends it to the file that reads
+    each line, wherever it stands, against the diff and withholds where the
+    diff reaches the file or what its tests exercise (#1772 moved the read
+    to `skills/verify/one-run-of-two.md`, which step 3 names). Whether it
+    reads the diff rightly is the eval's and the run on the real path's; how
+    the file words it is the proofer's to read."""
     text = inspector_text()
     start = text.index("## Order of work")
     stop = text.index("## Never")
-    order = " ".join(text[start:stop].split())
+    # Step 3 names the file, and the file holds the read.
+    assert "`skills/verify/one-run-of-two.md`" in " ".join(text[start:stop].split())
+    order = read_document(os.path.join("skills", "verify", "one-run-of-two.md"))
+    order = " ".join(order.split())
     # The word the gate writes on each line, which the inspector looks for.
     assert "`failing in one run of two`" in order, (
         "the inspector's order of work does not read the files the gate read "
