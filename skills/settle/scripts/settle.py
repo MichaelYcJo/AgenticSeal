@@ -66,9 +66,9 @@ After them come the rows of the `frame/plan.md` files commits on
 `--released-at` deleted from work items with no directory in the tree,
 under a records root of any name (`<name>/threads/<id>/frame/plan.md`,
 `<name>` one directory at the repository's top, read from the history),
-the plans earlier settles removed: each read at its removing commit's parent by
-the same reader, grouped the same way, with the release whose tag holds the
-commit that added it and the removing commit's `(#N)`. The plans of the two
+the plans earlier settles removed: each read at its removing commit's parent
+by the same reader, grouped the same way, with the release whose tag holds
+the commit that added it and the removing commit's `(#N)`. The plans of the two
 newest removing commits are read (`EARLIER_WINDOW`), and a last line counts
 the older removing commits left out; `--all-earlier` reads them all and
 prints no such line. The texts and the adding commits are each read in one

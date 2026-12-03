@@ -129,9 +129,10 @@ and writes nothing:
   A removing commit is a commit at which a plan is read that way, so a
   commit whose every deleted plan was deleted again later, or belongs to a
   directory that stands, is none, and a commit that only moves a plan from
-  one root name to another is none. Where older removing commits stand, the section ends with a line
-  counting them, never their rows, and naming `agentic settle --all-earlier`,
-  which reads the plans of every removing commit and prints no such line.
+  one root name to another is none. Where older removing commits stand, the
+  section ends with a line counting them, never their rows, and naming
+  `agentic settle --all-earlier`, which reads the plans of every removing
+  commit and prints no such line.
   The plans' texts are read in one `git cat-file --batch`, their adding
   commits, the oldest that adds the work item's plan under any name, in one
   `git log` of the ref, and the tags that hold those in one
