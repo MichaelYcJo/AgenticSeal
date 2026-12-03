@@ -50,8 +50,9 @@ the script judged: a named release that cannot be cloned, whose clone
 holds no `lib/stop_commands.py`, or an `--into` with a line break, which
 the file `GITHUB_ENV` names would read as two lines. Exit 2 is a run that
 is no workflow step or no repository: `GITHUB_ENV` unset or not
-appendable, or a working directory in no repository. A named release is never replaced by the pin, since a check from
-a release the record does not name is the mismatch this script removes.
+appendable, or a working directory in no repository. A named release is
+never replaced by the pin, since a check from a release the record does not
+name is the mismatch this script removes.
 
 It writes only under `--into` and to the file `GITHUB_ENV` names, and
 reads no draft state, so a draft, a rerun and two runs at once share
