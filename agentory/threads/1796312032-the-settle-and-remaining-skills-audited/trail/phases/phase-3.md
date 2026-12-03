@@ -43,7 +43,9 @@
 
 **The repository-wide lint was run once by mistake.** Before the commit, the build ran `uvx ruff check .` at the working tree, which exited 0. That command is part of the broad gate, which contract rule 2 gives the orchestrator. The phase changed no Python file, and the run stands for no broad gate.
 
-**The runs (executed at `720a73441`).**
+**The closing read found one line the phase lengthened past the wrap.** In `skills/parity-setup/SKILL.md`, the paragraph F26 rewrote under the title held one line of 121 columns, which `tests/behaviour/test_docs_line_wrap.py` does not cover, so no run named it. `d1c5cc35f` rewraps it and changes no word.
+
+**The runs (executed at `720a73441`, and the same runs at `d1c5cc35f` gave the same counts).**
 
 - `bin/test tests/text tests/behaviour -q`: 1081 passed, 19 skipped. The cases of S1 and of S8, `tests/behaviour/test_both_editions_carry_the_same_folds.py`, are among them, and so is `tests/behaviour/test_docs_line_wrap.py` over the files of this phase its `COVERED` lists: `skills/legacy-parity/SKILL.md`, `skills/commit-pr-convention/SKILL.md` and both editions.
 - `bin/test <files> -q` over the 20 files `git grep -l -e 'commit-pr-convention' -e 'legacy-parity' -e 'parity-setup' -e '"config"' -e '"update"' -- tests ':!tests/text' ':!tests/behaviour'` lists: 2486 passed. `tests/conftest.py` is among the 20, and pytest loads it as a conftest and collects no case from it.
