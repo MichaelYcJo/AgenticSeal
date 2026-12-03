@@ -317,6 +317,7 @@ def answered(monkeypatch, repo, real=(), unreleased=(), merged=()):
       merge_order        the merge commits in the order handed, on one line
                          of history
       earlier_judgments  no plan removed
+      no_item_listing    no commit listed
       git_fields         every file on disk: what git lists where it all
                          is committed. `documents`, its other caller, reads
                          git under REAL
@@ -352,6 +353,7 @@ def answered(monkeypatch, repo, real=(), unreleased=(), merged=()):
         (rule_changes, "merge_order"): merge_order,
         (rule_changes, "_ancestor"): lambda root, a, b: placed[a] < placed[b],
         (settle, "earlier_judgments"): lambda *_args: ([], [], 0),
+        (settle, "no_item_listing"): lambda *_args: ("", []),
         (settle, "git_fields"): lambda root, *args: drawn_files(root),
         (settle, "notes"): lambda root, ref, ids, specs: {
             i: (False, settle.NO_FRAGMENT.format(ref=ref)) for i in ids
@@ -663,6 +665,18 @@ def earlier_block(text):
     return text.split(f"\n{settle.EARLIER_HEADING}\n")[1].split(
         f"\n\n{settle.REMOVES_HEADING}"
     )[0]
+
+
+def no_item_block(text):
+    """The dry run's section of the commits that add no work item, without
+    its heading, up to the next section or the closing line."""
+    block = text.split(f"\n{settle.NO_ITEM_HEADING}\n")[1]
+    return block.split(f"\n\n{settle.REMOVES_HEADING}")[0].split("\n\nNothing was")[0]
+
+
+def dated(repo, commit):
+    """COMMIT's commit date as the dry run prints it."""
+    return git_out(repo, "log", "-1", "--format=%cs", commit)
 
 
 def not_read(name, rel, place):
@@ -2396,6 +2410,195 @@ class Test_report:
         assert code == 0, text
         said = settle.UNORDERED_LOCAL.format(a="1700000001-a", b="1700000002-b")
         assert f"    {said}" in group_text(text), text
+
+    def test_a_commit_that_adds_no_work_item_is_listed_after_the_newest_removing_commit(
+        self, shared_repo, monkeypatch
+    ):
+        """#1732, design S8, S9 and S12. After the newest removing commit a
+        commit that adds no file inside a work item's directory is listed
+        with its short hash, its date and its subject; the commit that adds
+        a work item's file, the removing commit and the commit before it are
+        not. Seen red with the section's reader unwired."""
+        held = "seal/threads/1700000001-old"
+        ids = committed(
+            shared_repo,
+            ("before the settle (#2)", {"lib/early.py": "e"}, None),
+            (
+                "the old work item (#3)",
+                {
+                    f"{held}/frame/plan.md": judgments_plan(
+                        [("2026-10-01", "x", "y", "z")]
+                    )
+                },
+                "v0.1.0",
+            ),
+            ("settle 0.1.0 (#7)", {held: None}, None),
+            ("a direct change (#8)", {"lib/x.py": "x"}, None),
+            (
+                "a work item (#9)",
+                {"agentory/threads/1700000002-new/routing.md": "r"},
+                None,
+            ),
+        )
+        standing(shared_repo, "1700000002-new")
+        answered(
+            monkeypatch, shared_repo, real={"earlier_judgments", "no_item_listing"}
+        )
+        short = ids["a direct change (#8)"][1]
+        for extra in ((), ("--all-earlier",)):
+            code, text = at(shared_repo, "main", *extra)
+            assert code == 0, text
+            assert no_item_block(text) == (
+                f"    {short}  {dated(shared_repo, short)}  a direct change (#8)"
+            ), text
+
+    def test_a_commit_whose_trailer_reads_no_work_item_is_listed_with_it(
+        self, shared_repo, monkeypatch
+    ):
+        """#1732, design S10 and S11. A listed commit carrying `IADD-Routing:
+        no work item`, or `Seal-Routing: no work item` as an older build
+        wrote it, says so on its line; a commit whose trailer names a work
+        item is not listed. Seen red with the trailer's line not printed."""
+        held = "seal/threads/1700000001-old"
+        trailer = "\n\nIADD-Routing: no work item"
+        ids = committed(
+            shared_repo,
+            ("the old work item (#3)", {f"{held}/frame/plan.md": "# x\n"}, "v0.1.0"),
+            ("settle 0.1.0 (#7)", {held: None}, None),
+            ("no route" + trailer, {"a.txt": "a"}, None),
+            ("older build\n\nSeal-Routing: no work item", {"b.txt": "b"}, None),
+            ("named\n\nIADD-Routing: 1700000002-new", {"c.txt": "c"}, None),
+        )
+        standing(shared_repo, "1700000002-new")
+        answered(monkeypatch, shared_repo, real={"no_item_listing"})
+        code, text = at(shared_repo, "main")
+        assert code == 0, text
+        newer, older = ids["older build"][1], ids["no route"][1]
+        assert no_item_block(text) == (
+            f"    {newer}  {dated(shared_repo, newer)}  older build"
+            f"{settle.NO_ITEM_TRAILER.format(trailer='Seal-Routing: no work item')}\n"
+            f"    {older}  {dated(shared_repo, older)}  no route"
+            f"{settle.NO_ITEM_TRAILER.format(trailer='IADD-Routing: no work item')}"
+        ), text
+
+    def test_a_ref_with_no_removing_commit_opens_the_range_after_its_first_work_item(
+        self, shared_repo, monkeypatch
+    ):
+        """#1732, design S13. Where no commit removed a plan the range opens
+        after the oldest commit that adds a file inside a work item's
+        directory, the section says which, and a commit before it is not
+        listed. Seen red with the lower end left to `HEAD~`."""
+        ids = committed(
+            shared_repo,
+            ("before the plugin (#1)", {"lib/early.py": "e"}, None),
+            (
+                "the first work item (#2)",
+                {"agentory/threads/1700000001-first/routing.md": "r"},
+                None,
+            ),
+            ("a direct change (#3)", {"lib/x.py": "x"}, None),
+        )
+        standing(shared_repo, "1700000001-first")
+        answered(monkeypatch, shared_repo, real={"no_item_listing"})
+        code, text = at(shared_repo, "main")
+        assert code == 0, text
+        opened, direct = (
+            ids["the first work item (#2)"][1],
+            ids["a direct change (#3)"][1],
+        )
+        assert no_item_block(text) == (
+            f"    {settle.NO_ITEM_START.format(ref='main', short=opened)}\n"
+            f"    {direct}  {dated(shared_repo, direct)}  a direct change (#3)"
+        ), text
+
+    def test_a_ref_with_no_commit_to_start_from_says_so_and_lists_none(
+        self, shared_repo, monkeypatch
+    ):
+        """#1732, design S13. A ref on which no commit removed a plan or
+        added a work item's file gets one line saying it found no commit to
+        start from. Seen red with the line left out, where the section would
+        read as no `direct` route."""
+        standing(shared_repo, "1700000001-first")
+        answered(monkeypatch, shared_repo, real={"no_item_listing"})
+        code, text = at(shared_repo, "main")
+        assert code == 0, text
+        assert no_item_block(text) == (
+            f"    {settle.NO_ITEM_NO_START.format(ref='main')}"
+        ), text
+
+    def test_a_git_that_cannot_list_the_commits_is_named_and_refuses_nothing(
+        self, shared_repo, monkeypatch
+    ):
+        """#1732, design S14. A `git log` of the range that fails is named
+        with what git said, no commit is listed, and the dry run exits 0.
+        Seen red with the failure left to reach `main`."""
+        standing(shared_repo, "1700000001-first")
+        answered(monkeypatch, shared_repo, real={"no_item_listing"})
+        real = settle.git_run
+
+        def git_run(root, *args, given=None):
+            if args[0] == "log" and "--no-merges" in args:
+                raise RuntimeError("git said no")
+            return real(root, *args, given=given)
+
+        monkeypatch.setattr(settle, "git_run", git_run)
+        code, text = at(shared_repo, "main")
+        assert code == 0, text
+        assert no_item_block(text) == (
+            f"    {settle.NO_ITEM_UNLISTED.format(why='git said no')}"
+        ), text
+
+    def test_the_section_is_not_printed_where_nothing_is_listed(
+        self, shared_repo, monkeypatch
+    ):
+        """#1732, design S16. A range in which each commit adds a work item's
+        file, or is the removing commit, prints no section. Seen red with the
+        heading written whatever the listing holds."""
+        held = "seal/threads/1700000001-old"
+        committed(
+            shared_repo,
+            ("the old work item (#3)", {f"{held}/frame/plan.md": "# x\n"}, "v0.1.0"),
+            ("settle 0.1.0 (#7)", {held: None}, None),
+            (
+                "a work item (#9)",
+                {"agentory/threads/1700000002-new/routing.md": "r"},
+                None,
+            ),
+        )
+        standing(shared_repo, "1700000002-new")
+        answered(monkeypatch, shared_repo, real={"no_item_listing"})
+        code, text = at(shared_repo, "main")
+        assert code == 0, text
+        assert settle.NO_ITEM_HEADING not in text, text
+
+    def test_the_section_is_not_printed_in_local_mode(self, local_repo, monkeypatch):
+        """#1732, design S15. A local root prints no section though its
+        history holds a ref with no commit to start from, which would print
+        one line. Seen red with the local-mode guard removed."""
+        local_item(local_repo, "1700000001-a", "feat/1-a")
+        answered(monkeypatch, local_repo, real={"no_item_listing"})
+        code, text = at(local_repo, "main")
+        assert code == 0, text
+        assert settle.NO_ITEM_HEADING not in text, text
+
+    def test_the_section_is_not_printed_by_apply_or_draft(
+        self, shared_repo, monkeypatch, capfd
+    ):
+        """#1732, design S16. `--apply` and `--draft` print none of the
+        section the dry run prints, over a history that lists a commit."""
+        held = "seal/threads/1700000001-old"
+        committed(
+            shared_repo,
+            ("the old work item (#3)", {f"{held}/frame/plan.md": "# x\n"}, "v0.1.0"),
+            ("settle 0.1.0 (#7)", {held: None}, None),
+            ("a direct change (#8)", {"lib/x.py": "x"}, None),
+        )
+        standing(shared_repo, "1700000002-new")
+        code, text = dry_run(shared_repo, capfd)
+        assert code == 0 and settle.NO_ITEM_HEADING in text, text
+        for flag in ("--apply", "--draft"):
+            code, text = dry_run(shared_repo, capfd, flag)
+            assert settle.NO_ITEM_HEADING not in text, text
 
 
 def records_in_place(tmp_path, name):

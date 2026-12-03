@@ -6,7 +6,8 @@
                                 open row, the files named like a record and not
                                 read, the judgments of each run, those of
                                 the plans the two newest removing commits
-                                deleted, and what `--apply` removes
+                                deleted, the commits since that add no work
+                                item, and what `--apply` removes
   settle --apply                remove each released work item directory whose
                                 record holds no open row and whose version's
                                 published note, where one is read, carries
@@ -78,6 +79,20 @@ batch would read as two names, is named as not read and never asked for.
 A `git` that fails there is named, and no row is matched to another:
 whether two rows are one kind is the settling session's to judge. Nothing
 is refused or held in the dry run.
+
+After them come the commits that add no work item
+(`no_item_commits.py#listing`, `no_item_listing`): each non-merge commit
+on `--released-at` after the newest removing commit that adds no file inside
+a `<name>/threads/<id>/` directory and carries no `IADD-Routing` or
+`Seal-Routing` trailer naming a work item, which is where a `direct` change a
+squash merge took stands, since the merge keeps its diff and drops its
+trailer. Where no commit removed a plan the range opens after the oldest
+commit adding a file inside a work item's directory, and the section's first
+line names it. It is printed where it lists a commit or says why it lists
+none, with `--all-earlier` as without it, and not in local mode, where no ref
+holds the root, or under `--apply` or `--draft`. The script decides none of
+the listed commits to be a route: a settle's commit and a commit that moves
+the version stand there too.
 
 **`--from` reads a directory a person names, and writes nothing there.**
 Each `--from DIR` is read from the directory this runs in, and names a
@@ -207,6 +222,7 @@ OPTIN = "lib/optin.py"
 ROUTING = "lib/routing.py"
 RULES = "skills/settle/scripts/rule_changes.py"
 FOLD_CHECK = "skills/settle/scripts/fold_check.py"
+NO_ITEM = "skills/settle/scripts/no_item_commits.py"
 TABLES = "lib/tables.py"
 GITCMD = "lib/gitcmd.py"
 
@@ -930,6 +946,36 @@ EARLIER_OLDER = (
     "{commits} removed plans this section did not read; "
     "`agentic settle --all-earlier` reads them"
 )
+# The section after it, the commits no work item holds: where a squash merge
+# kept no trailer, a commit that adds no file inside a work item's directory
+# is the one fact that stays. The heading says who judges which of them is a
+# route.
+NO_ITEM_HEADING = (
+    "the commits that add no work item: each commit on `--released-at` after "
+    "the newest commit that\nremoved a plan, or after the oldest commit that "
+    "adds a file inside a work item's directory\nwhere none did, that is no "
+    "merge, adds no file inside a `<name>/threads/<id>/` directory and\n"
+    "carries no `IADD-Routing` or `Seal-Routing` trailer naming a work item, "
+    "newest first. A\nsquash merge drops the trailer a branch commit carried "
+    "and keeps its diff, so a `direct`\nroute stands here. A settle's commit "
+    "and a commit that moves the version stand here and\nare no route; the "
+    "settling session reads each line (`skills/settle/SKILL.md`):"
+)
+# A listed commit's line ends with this where it carries a trailer that reads
+# `no work item`.
+NO_ITEM_TRAILER = "  (carries `{trailer}`)"
+# The range opened after the oldest commit adding a work item's file, because
+# no commit of the ref removed a plan.
+NO_ITEM_START = (
+    "no commit on {ref} removed a plan, so the range opens after {short}, the "
+    "oldest commit that adds a file inside a work item's directory"
+)
+# No commit to open the range after: the ref holds none of either kind.
+NO_ITEM_NO_START = (
+    "no commit on {ref} removed a plan or adds a file inside a work item's "
+    "directory, so no commit was listed"
+)
+NO_ITEM_UNLISTED = "not listed: {why}"
 NO_RELEASE_TAG = "no `vX.Y.Z` tag holds {commit}, the commit that added its plan"
 NO_ADDING_COMMIT = "no commit on {ref} adds its plan"
 # A removed plan whose `<short>^:<path>` git holds no file's text for.
@@ -1399,6 +1445,33 @@ def earlier_judgments(root, ref, present, every=False):
     )
 
 
+def no_item_listing(root, ref, present):
+    """`(note, listed)` for the commits of REF that add no work item: the
+    reading `no_item_commits.py#listing` makes of the range that opens after
+    the newest removing commit (`removing_commits`), or, where none removed a
+    plan, after the oldest commit adding a file inside a work item's
+    directory. `listed` is its `[(short hash, date, subject, trailer)]`.
+    `note` is the one sentence the section opens with, and is "" where the
+    section needs none: `NO_ITEM_START` where the range opened after a work
+    item's first commit and commits are listed, `NO_ITEM_NO_START` where the
+    ref holds no commit to open it after, and `NO_ITEM_UNLISTED` with what git
+    said where a `git` fails, in which case none is listed. This script
+    matches no commit to a route: whether a listed commit is one is the
+    settling session's to judge."""
+    try:
+        removing = removing_commits(root, ref, present)
+        start, listed = sibling.load(NO_ITEM).listing(
+            root, ref, removing[0] if removing else None, git_out
+        )
+    except RuntimeError as failed:
+        return NO_ITEM_UNLISTED.format(why=failed), []
+    if removing:
+        return "", listed
+    if start is None:
+        return NO_ITEM_NO_START.format(ref=ref), []
+    return (NO_ITEM_START.format(ref=ref, short=start[1]) if listed else ""), listed
+
+
 def facts(root, op, rules):
     """`[(field, found)]` for one operation, read from the working tree:
     whether its `from` and its `to` are in the lines its place spans. Where
@@ -1571,6 +1644,7 @@ def survey(root, ref, home=None, every=False):
         "misplaced": [(i, held) for i in ids if (held := misplaced(records, i, specs))],
         "judgments": judgments(records, ids, specs),
         "earlier": earlier_judgments(root, ref, present, every),
+        "no_item": ("", []) if local else no_item_listing(root, ref, present),
         "nothing": sibling.load(ITEMS).NOTHING,
     }
     found["citations"], found["readers"] = citations(root, ids, specs)
@@ -1776,7 +1850,7 @@ def citations(root, work_item_ids, specs):
 def report(found, ref, out):
     """The dry run: the groups, the designs to read whole, the open rows, the
     files named like a record and not read, the judgments, the judgments
-    earlier settles removed, the documents of
+    earlier settles removed, the commits that add no work item, the documents of
     the named directories where `main` put them in FOUND, and what `--apply`
     removes. It refuses nothing, so it exits 0. In local mode
     it names the root first, lists each released work item with the pull
@@ -1885,6 +1959,14 @@ def report(found, ref, out):
         if older:
             commits = console.plural(older, "older commit")
             write(f"\n{EARLIER_OLDER.format(commits=commits)}\n")
+    note, listed = found["no_item"]
+    if note or listed:
+        write(f"\n{NO_ITEM_HEADING}\n")
+        if note:
+            write(f"    {note}\n")
+        for short, date, subject, trailer in listed:
+            said = NO_ITEM_TRAILER.format(trailer=trailer) if trailer else ""
+            write(f"    {short}  {date}  {subject}{said}\n")
     if "documents" in found:
         write("\n")
         write_documents(found["documents"], out)

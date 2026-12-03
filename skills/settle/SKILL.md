@@ -158,6 +158,30 @@ and writes nothing:
   covers: a shallow clone lists no plan deleted past its boundary, and a
   plan only a merge commit's own resolution deleted is not listed, because
   the query reads non-merge diffs.
+- **The commits that add no work item**: each commit on `--released-at`
+  after the newest removing commit that is no merge, adds no file inside a
+  `<name>/threads/<id>/` directory, `<name>` one directory at the
+  repository's top of any name, and carries no `IADD-Routing` or
+  `Seal-Routing` trailer that names a work item, newest first, each with its
+  short hash, its commit date and its subject, and with the trailer where it
+  reads `no work item`. A squash merge writes its own message and drops the
+  trailer of the branch commit, but its diff stays, so a `direct` change
+  stands here whether or not a trailer was kept. Where no commit removed a
+  plan, the range opens after the oldest commit that adds a file inside a
+  work item's directory, so a repository's first settle does not list each
+  commit made before it adopted the plugin, and the section's first line
+  names that commit; a ref with neither says in one line that it found no
+  commit to start from. One `git log` of the range reads each commit's added
+  files, and git's own trailer parser reads its trailers. The section holds
+  commits that are no route, a settle's commit and a commit that moves the
+  version among them, and, where the repository merges without squashing,
+  each commit of a work item's branch that adds no file under its directory
+  and carries no trailer. The script decides none of them: the settling
+  session reads each line (step 5). A `git` that fails is named with what it
+  said, and none is listed. The section is printed where it lists a commit
+  or says one of those lines, with `--all-earlier` as without it, and not in
+  local mode or under `--apply` or `--draft`. A merge commit shows no diff
+  of its own, so a file only a merge's own resolution added is not read.
 - **The named directories**, printed only with `--from`: each directory
   named, with its count of documents, and under it one line per document.
   A document is every file
@@ -232,14 +256,13 @@ does not parse, an unordered pair and an open row are all shown.
    read the older rows its section adds; a kind standing on a section an
    older settle rewrote is such a kind. The released routes are judgments
    too: each released `routing.md` whose *Why this way* says the orchestrator
-   chose its rows, and each released commit whose trailer reads
-   `IADD-Routing: no work item`, which `git log --grep` lists, with the
-   grounds its body gives. A commit of a release before the one that
-   carries #1651 holds the trailer as `Seal-Routing: no work
-   item`, and `git log --grep` on that spelling lists those. A settle's
-   commit carries `IADD-Routing: no work item`, or `Seal-Routing: no work
-   item` in a release before that one, with no route chosen, and is not
-   one.
+   chose its rows, and each commit *The commits that add no work item* lists
+   that was a route chosen to run `direct`, with the grounds its body gives.
+   That section lists a commit whose trailer reads `IADD-Routing: no work
+   item`, or `Seal-Routing: no work item` in a release before the one that
+   carries #1651, and a squash commit that kept no trailer. A settle's commit
+   and a commit that moves the version stand in it and are no route, so read
+   each line before you take it for one.
    `git log --grep` on a
    commit's short hash lists the later commits that name it, which is where
    a defect such a route let through shows. Where one kind of route keeps

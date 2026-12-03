@@ -169,3 +169,26 @@ def test_the_local_mode_section_names_what_a_local_settle_reads():
         "`agentic export`",
     ):
         assert fact in section, fact
+
+
+def test_step_5_sends_the_session_to_the_section_for_the_released_routes():
+    """S17 of #1732. Step 5 of the settling session's procedure names the dry
+    run's section *The commits that add no work item* as where the released
+    routes no work item holds are read, says that a settle's commit and a
+    commit that moves the version stand in it and are no route, and no longer
+    has the session compose `git log --grep` on the trailer, which finds no
+    `direct` route a squash merge took. Seen red against step 5 before #1732,
+    which asked for the grep."""
+    procedure = flat(skill()).split("## The settling session's procedure")[1]
+    step = procedure.split(" 5. ")[1].split(" 6. ")[0]
+    # The section's name, which the dry run prints and the bullet of *What the
+    # dry run shows* describes.
+    assert "*The commits that add no work item*" in step, step
+    # The sentence that keeps a settle's commit from being read as a route.
+    assert (
+        "A settle's commit and a commit that moves the version stand in it "
+        "and are no route"
+    ) in step, step
+    # The instruction `## Removes` of #1732's design takes out.
+    assert "which `git log --grep` lists" not in step, step
+    assert "`Seal-Routing: no work item`, and `git log --grep`" not in step, step
