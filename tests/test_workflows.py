@@ -247,10 +247,10 @@ class Test_bare:
         )
         assert workflows.bare(script) == "pytest -q\npip install x\ngit status"
 
-    def test_refuses_to_take_off_a_path_that_only_ends_like_the_wrapper(self):
-        """The wrapper is named by its path, so `lib/stop_commands.py` inside
-        another path is left as written."""
-        line = "python3 other/lib/stop_commands.py x"
+    def test_refuses_to_take_off_a_command_that_only_ends_like_the_interpreter(self):
+        """The wrapper is run by `python3` or `python` as a word, so a
+        command whose name ends in one of them is left as written."""
+        line = "mypython3 lib/stop_commands.py x"
         assert workflows.bare(line) == line
 
 
