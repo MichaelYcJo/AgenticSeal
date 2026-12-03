@@ -13,11 +13,13 @@ description: |
 The crafter opens parts of this file at steps 5 and 7 of `agents/crafter.md`
 *Order of work*: the table under *The narrow command still has to be able to
 fail*, and the *Phase boundary* row of *Scope: cheap and often, broad and
-once*. The framer is sent to *An absence claim is only as good as the search
-behind it* for a keep file, and to *Scope: cheap and often, broad and once*
-for a phase's suites. The proofer is sent from `skills/code-review/SKILL.md`
-to *2. Able to fail* and to *The narrow command still has to be able to
-fail*. `agents/inspector.md` cites *The hand-back's labels carry the claims,
+once*. `agents/crafter.md` *Job* also sends the crafter to *An absence claim
+is only as good as the search behind it* for the lines of a keep file a phase
+adds, changes or removes. The framer is sent to the same section for a keep
+file, and to *Scope: cheap and often, broad and once* for a phase's suites.
+The proofer is sent from `skills/code-review/SKILL.md` to *2. Able to fail*
+and to *The narrow command still has to be able to fail*.
+`agents/inspector.md` cites *The hand-back's labels carry the claims,
 and the one inspection is the inspector's* for the rule that section states.
 The orchestrator reads this file with `skills/verify/orchestration.md`, which
 holds the orchestrator's own two acts, the broad gate and the measurement of
