@@ -73,7 +73,7 @@ def test_the_small_change_key_has_one_home_and_every_string_rule_names_it():
         "decides nothing",
         # A key that will not read gives no count.
         "will not read",
-        # The workflow's version line, and the earlier release's refusal.
+        # The workflow that follows no record, and the earlier release's refusal.
         "`.github/workflows/hygiene.yml`",
         "`confirms:`",
     ):

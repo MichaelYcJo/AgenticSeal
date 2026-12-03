@@ -102,10 +102,15 @@ The second alone reports that you are at the latest version, against
 whatever that copy last knew. A release reaches you only when the version in
 `plugin.json` changes.
 
-The pull-request checks `agentic pr-checks install` wrote clone the release
-they were written against, and an update leaves that pin where it is. Run
-`agentic pr-checks remove` and then `agentic pr-checks install` to pin them to the
-release you run.
+The pull-request checks `agentic pr-checks install` wrote run from the release
+the gate record of the pull request's work item names, so an update moves
+nothing you maintain. The release the file was written against, its pin,
+decides only where no record names one, such as a pull request with no work
+item. A workflow written by a release from before this one has no such step: it
+runs its pin whatever a record names, and its check refuses the `plugin:` line
+the gate now writes. Run `agentic pr-checks remove` and then
+`agentic pr-checks install`, and commit the file, once; `agentic pr-checks` says
+which of the two your file is.
 
 ## Your first work item
 
@@ -433,7 +438,7 @@ it, or, in the last row, in your CI on a pull request.
 | `chain_check.py` run without `--inspecting`, as the orchestrator's and the proofer's `--worktree` reads run it ([`skills/code-review/scripts/chain_check.py`](skills/code-review/scripts/chain_check.py)) | your repository's pull request, through your `gh` login | `gh pr view --json isDraft`, to learn whether the branch's pull request is a draft. `agentic gate` runs the check with `--inspecting`, which reads no pull request's state and asks `gh` nothing | each such run outside GitHub Actions, where `gh` is on the PATH |
 | `agentic settle` ([`skills/settle/SKILL.md`](skills/settle/SKILL.md)) | your repository's releases and pull requests, through your `gh` login | `gh api --paginate` of the repository's releases. In local mode, also `gh pr list --head <branch> --state merged`, once per branch | the releases, when a released work item's directory holds a changelog and is about to be removed, to find its release note. The pull requests in local mode, to learn which branches merged |
 | the IADD process's own steps ([`skills/code-review/orchestration.md`](skills/code-review/orchestration.md), [`skills/code-review/gate-to-pull-request.md`](skills/code-review/gate-to-pull-request.md)) | your repository, through your `git` and your `gh` login | reads the issue with its comments, and the latest release note. Pushes the work item's branch, opens the pull request with `gh pr create`, rewrites its body, reads its state and checks, and may start a GitHub Actions workflow run. Where you delegated the merge into a release branch, `agentic pr-merge` reads the repository's default branch and GitHub's compare of the base with the head, and squash-merges the pull request into that branch with `gh pr merge`. Lists recent pull requests before a commit, and beside the two language questions. At a settle, may open an issue for a measurement | the issue is read in every run. The push and the pull request happen only where the routing answers that a pull request opens, and the merge only where the work item's `routing.md` reads `Merge` `the orchestrator` |
-| the pull-request checks `agentic pr-checks install` writes (`.github/workflows/hygiene.yml`) | GitHub, from your CI runner | `git clone --depth 1` of this plugin's repository, at the release the file was written against | on each pull request, in a repository that installed the checks |
+| the pull-request checks `agentic pr-checks install` writes (`.github/workflows/hygiene.yml`) | GitHub, from your CI runner | `git clone --depth 1` of this plugin's repository, at the release the file was written against, and a second one at the release the work item's gate record names where it names another | on each pull request, in a repository that installed the checks |
 
 The plugin's hooks are the only things on your machine that run without you or
 the session starting them. Each row above that goes through your own `gh`
