@@ -2950,9 +2950,9 @@ def post(reading, says, label, found=None):
     check going quiet. Most installed repositories never create the durable
     log's label, so a post by label there ends at `NO_HISTORY` — the skill
     calls that the expected case rather than a missed one — and a machine with
-    no `gh` on it is the same shape. A command that went red there would be red for following the
-    document beside it, which is the one thing that makes people stop running
-    a check.
+    no `gh` on it is the same shape. A command that went red there would be
+    red for following the document beside it, which is the one thing that
+    makes people stop running a check.
     """
     state, payload = found or open_log(label)
     if state == UNREADABLE:
@@ -3689,7 +3689,7 @@ def main():
     if args.post and args.json:
         parser.error(
             "--post and --json ask for different things: one posts a reading "
-            "to the log, the other prints it for a program to read. Run them "
+            "to its destination, the other prints it for a program to read. Run them "
             "separately"
         )
     if args.post and not (args.work_item or args.label):
