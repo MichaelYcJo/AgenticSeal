@@ -8,9 +8,12 @@ file read `failing in one run of two`.
 On success it appends one `iadd` block holding `run: <tree> against <base
 commit>`, and after it, where the run read a file grown past the guide,
 `grew: past <guide>: ` with each such file's path and count (`grew_value`),
-below the blocks of earlier runs, assembled and read by
-`lib/fields.py`, and appends nothing where the last block names the
-same commit against the same base (`write_gate_file`). Where the run passed
+and last `plugin: <version>`, the release whose gate took the run, where the
+copy that ran is not the gated tree's own and its manifest names one
+(`lib/fields.py#PLUGIN`, `gate_copy.release`), below the blocks of earlier
+runs, assembled and read by `lib/fields.py`, and appends nothing where the
+last block names the same commit against the same base and the same release,
+or none, as the block would (`write_gate_file`). Where the run passed
 on the command's second run at `HEAD`, one line follows the block for each
 file the first run failed, its path in backticks and the word `failing in
 one run of two` (`once_line`), outside every block, so no script reads it as
@@ -124,16 +127,21 @@ def write_failed_lines(item, tree, base, files):
     return path
 
 
-def write_gate_file(item, tree, base, grew=None, once=()):
+def write_gate_file(item, tree, base, grew=None, once=(), plugin=None):
     """Append to `<item>/trail/gate.md` one run block, `run: <tree> against
     <base>`, with `grew: <GREW>` after it where GREW, `grew_value`'s, names
-    a file, below the text already there, a work item's heading opening a
-    file that was not, and return its path. Directly below the block, one
+    a file, and `plugin: <PLUGIN>` last where PLUGIN, a release's version,
+    `gate_copy.release`'s, is given, below the text already there, a work
+    item's heading opening a file that was not, and return its path.
+    Directly below the block, one
     `once_line` for each path of ONCE, the files the run's first run at
     `HEAD` failed where its second passed; the lines stand outside every
     block, so no reader takes them for a field. Nothing is appended where the
-    last block the file holds names the same run, so one run holds one
-    `grew:` line. Raises `Refused`, and
+    last block the file holds names the same run and the same release, or
+    none where PLUGIN is None, so one run holds one `grew:` line; where the
+    two blocks differ in their `plugin:` line the block is appended below,
+    since a plugin updated between two runs at one commit leaves the record
+    naming a release that no longer composes. Raises `Refused`, and
     writes nothing, where the file cannot be read or written, the run is not
     one the reader reads, or the file as it will stand, the held file where
     nothing is appended, is one the reader refuses at a line or reads with
@@ -141,7 +149,9 @@ def write_gate_file(item, tree, base, grew=None, once=()):
     path, held = _held_record(item)
     fields = sibling.load(FIELDS_READER)
     value = f"{tree} against {base}"
-    pairs = [(fields.RUN, value)] + ([(fields.GREW, grew)] if grew else [])
+    pairs = [(fields.RUN, value)]
+    pairs += [(fields.GREW, grew)] if grew else []
+    pairs += [(fields.PLUGIN, plugin)] if plugin else []
     try:
         block = fields.assemble(pairs, fields.GATE)
     except ValueError as exc:
@@ -149,7 +159,12 @@ def write_gate_file(item, tree, base, grew=None, once=()):
             f"agentic gate: {path} was not written: {exc}"
         ) from exc
     runs = fields.read(held, fields.GATE).blocks
-    same = bool(runs) and runs[-1].fields[fields.RUN].value == value
+    named = runs[-1].fields.get(fields.PLUGIN) if runs else None
+    same = (
+        bool(runs)
+        and runs[-1].fields[fields.RUN].value == value
+        and (named.value if named else None) == (plugin or None)
+    )
     lines = "".join(once_line(path) + "\n" for path in once)
     text = held if same else held.rstrip("\n") + "\n\n" + block + lines
     # The file as it will stand is read back, the held file itself where its

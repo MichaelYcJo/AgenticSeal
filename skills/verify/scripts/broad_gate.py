@@ -62,7 +62,11 @@ or a drawing.
 
 `--record <item>` writes `<item>/trail/gate.md` after a run
 (`gate_file.py`), and each file the change grew past the `File length`
-key's guide is one line of every form (`gate_report.py`).
+key's guide is one line of every form (`gate_report.py`). Where the copy
+that ran is not the gated tree's own and its manifest names a release, the
+run block ends with that release as its `plugin:` line (`gate_copy.release`),
+which the pull request's workflow reads to run its checks from the release
+that composed the record.
 
 **`--preflight` runs arms 2 and 3 alone, and writes nothing.** It is the
 orchestrator's step before it spawns the inspector: the same base resolved the
@@ -498,7 +502,12 @@ def gate(args, ascii_marks=False):
     written = None
     if item is not None:
         written = gate_file.write_gate_file(
-            item, tree, base.commit, gate_file.grew_value(reading), once=once
+            item,
+            tree,
+            base.commit,
+            gate_file.grew_value(reading),
+            once=once,
+            plugin=gate_copy.release(root),
         )
     # The suite's counts are the run that passed: the second, where the
     # first failed.

@@ -91,9 +91,15 @@ BODY_EVENT = "edited"
 CANCEL_ON_PULL_REQUEST = "${{ github.event_name == 'pull_request' }}"
 
 # The workflow the plugin ships, by its repository path, and the prefix its
-# steps put before a script of the plugin's clone.
+# checks put before a script of the plugin's clone: the root the step that
+# settles the release appended to the file `GITHUB_ENV` names. PIN is the
+# prefix of the clone the workflow pins, which the step that settles the
+# release runs its script from.
 TEMPLATE = "templates/setup/hygiene.yml"
-CLONE = '"$RUNNER_TEMP/agentic/'
+CLONE = '"$AGENTIC_CHECKS/'
+PIN = '"$RUNNER_TEMP/agentic/'
+RELEASE_STEP = "the release the checks run from"
+RELEASE_SCRIPT = "skills/code-review/scripts/checks_release.py"
 
 
 def loaded():
@@ -472,7 +478,7 @@ def command(run):
 def test_the_steps_the_template_shares_have_one_source():
     """#1055 S9 and S10. Each step the template names stands in this
     repository's `hygiene.yml` under the same name and runs the same command,
-    once the template's prefix for the plugin's clone is off: the repository
+    once the template's prefix for the root the checks run from is off: the repository
     runs the checker from its own tree, so a change to it is checked by
     itself. The repository's copy carries the one-line pointer and no other
     comment, and the template's comment on the chain step names the review
@@ -493,3 +499,36 @@ def test_the_steps_the_template_shares_have_one_source():
         assert len(above) == 1 and f"`{TEMPLATE}`" in above[0], (name, above)
     comment = " ".join(comment_above(TEMPLATE, CHAIN_STEP))
     assert REFUSALS in comment, comment
+
+
+def command_of(run):
+    """A `run:` script as one command: continuations joined and each
+    whitespace run one space, the clone's prefix left on."""
+    text = " ".join(line.strip().rstrip("\\") for line in run.splitlines())
+    return " ".join(text.split())
+
+
+def test_the_checks_run_from_the_root_the_release_step_names():
+    """#1584 S16 and S17. The step that settles the release runs
+    `checks_release.py` from the pinned clone, through the wrapper, after
+    the clone and before every step that reads `$AGENTIC_CHECKS`; and no
+    step but that one names a script of the pinned clone, so the two
+    check steps run from the root the release step appended, and a workflow
+    cannot run a check from the pin by leaving the variable out."""
+    steps = named_steps(TEMPLATE)
+    order = list(steps)
+    assert RELEASE_STEP in steps, order
+    assert command_of(steps[RELEASE_STEP]["run"]) == (
+        f'python3 {PIN}lib/stop_commands.py" python3 {PIN}{RELEASE_SCRIPT}" '
+        '--into "$RUNNER_TEMP/agentic-composed"'
+    ), steps[RELEASE_STEP]["run"]
+    clone = [n for n, s in steps.items() if "git clone" in s.get("run", "")]
+    assert len(clone) == 1, clone
+    readers = [n for n, s in steps.items() if CLONE in s.get("run", "")]
+    assert readers, order
+    assert order.index(clone[0]) < order.index(RELEASE_STEP), order
+    assert all(order.index(RELEASE_STEP) < order.index(n) for n in readers), order
+    others = [
+        n for n, s in steps.items() if PIN in s.get("run", "") and n != RELEASE_STEP
+    ]
+    assert not others, f"steps that run from the pin and not from the release: {others}"

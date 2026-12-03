@@ -135,8 +135,8 @@ pins. No key records that; the file is the record.
 - **`Small change`** is only a key too, and its value is a JSON object
   rather than a string. Edit or add it in place, and point at
   `$CLAUDE_PLUGIN_ROOT/templates/setup/config.md` *Small change* for what
-  each member accepts, what a member left out reads as, and the version
-  line of `.github/workflows/hygiene.yml` a repository moves first, rather
+  each member accepts, what a member left out reads as, and the act of a
+  repository whose `.github/workflows/hygiene.yml` follows no record, rather
   than restating it. A key that will not read gives no count, and the
   pull request's check then reads no last pass as small by count and says
   why at the refusal it gives such a pass, so read the value back against

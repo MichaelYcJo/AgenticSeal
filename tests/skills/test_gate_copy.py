@@ -63,6 +63,60 @@ class Test_copy_origin:
         assert gate.copy_origin(None, plugin, running).startswith("plugin ")
 
 
+class Test_release:
+    def test_accepts_the_version_of_a_copy_outside_the_gated_tree(self, tmp_path):
+        """#1584, S1: a copy that stands outside the gated root names the
+        release its manifest holds, as the run block's `plugin:` line."""
+        plugin = a_plugin(tmp_path / "plugin", "1.2.3")
+        running = str(tmp_path / "plugin" / "broad_gate.py")
+        assert gate.release(str(tmp_path / "repo"), plugin, running) == "1.2.3"
+
+    def test_refuses_to_name_the_release_of_the_trees_own_copy(self, tmp_path):
+        """#1584, S2: a copy under the gated root is the tree's, whose
+        manifest names the last release until the release's own pull request
+        moves it, so it names none. Seen red with the test of the copy's
+        place taken out, which named the manifest's version."""
+        plugin = a_plugin(tmp_path / "plugin", "1.2.3")
+        running = str(tmp_path / "repo" / "broad_gate.py")
+        assert gate.release(str(tmp_path / "repo"), plugin, running) is None
+
+    @pytest.mark.parametrize(
+        "manifest",
+        [
+            None,
+            "[1, 2]",
+            "{}",
+            '{"version": 3}',
+            '{"version": "1.2"}',
+            '{"version": "v1.2.3"}',
+        ],
+        ids=[
+            "no manifest",
+            "a manifest that is no object",
+            "no version",
+            "a version that is no string",
+            "a version of two numbers",
+            "a version with a v",
+        ],
+    )
+    def test_refuses_a_manifest_that_names_no_release(self, tmp_path, manifest):
+        """#1584, S3: a manifest that cannot be read, holds no version, or
+        holds one that is not three whole numbers names no release, and the
+        run does not stop for it."""
+        if manifest is not None:
+            write(tmp_path, "plugin/.claude-plugin/plugin.json", manifest)
+        running = str(tmp_path / "plugin" / "broad_gate.py")
+        plugin = str(tmp_path / "plugin")
+        assert gate.release(str(tmp_path / "repo"), plugin, running) is None
+
+    def test_accepts_a_release_where_the_gate_has_no_root(self, tmp_path):
+        """No root, as `copy_origin` reads it, is no gated tree the copy lies
+        under, so the copy stands outside it and names its release."""
+        plugin = a_plugin(tmp_path / "plugin", "1.2.3")
+        running = str(tmp_path / "plugin" / "broad_gate.py")
+        assert gate.release(None, plugin, running) == "1.2.3"
+
+
 class Test_gate_copy:
     def test_accepts_a_tree_copy_whose_bytes_differ_from_the_invoked(self, tmp_path):
         plugin = a_plugin(tmp_path / "plugin", "1.2.3")

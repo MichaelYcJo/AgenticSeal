@@ -1169,6 +1169,35 @@ class Test_compose:
         )
 
 
+class Test_release_note:
+    def test_accepts_the_sentence_where_the_last_block_names_another_release(
+        self, tmp_path
+    ):
+        """S6 of #1584: the block's `plugin:` line and the manifest's version
+        differ, so the sentence names both, and it names the release the
+        block holds last where an earlier block names a third."""
+        manifest = manifest_of(tmp_path, {**MANIFEST, "version": "1.2.4"})
+        block = "```iadd\nrun: 3333333 against 4444444\nplugin: {}\n```\n"
+        text = block.format("1.0.0") + block.format("1.2.3")
+        said = PR.release_note({"trail/gate.md": text}, manifest)
+        assert said == PR.RELEASE_DIFFERS.format(named="1.2.3", own="1.2.4")
+
+    def test_refuses_to_say_a_release_where_no_record_names_one(self, tmp_path):
+        """S6 of #1584: no sentence where the work item holds no gate record,
+        where the reader refuses a line of it, where it holds no run block,
+        or where the manifest names no version. Each is the section's own
+        refusal or nothing to compare, and the line adds none. Seen red with
+        the absent record's guard, and with the refusal's guard, taken out."""
+        manifest = manifest_of(tmp_path, {**MANIFEST, "version": "1.2.4"})
+        named = "```iadd\nrun: 3333333 against 4444444\nplugin: 1.2.3\n```\n"
+        assert PR.release_note({}, manifest) is None
+        assert PR.release_note({"trail/gate.md": "# a heading\n"}, manifest) is None
+        refused = named + "```iadd\nrun: 4444444 against 4444444\nplugin: v1\n```\n"
+        assert PR.release_note({"trail/gate.md": refused}, manifest) is None
+        bare = manifest_of(tmp_path, {"repository": "x"})
+        assert PR.release_note({"trail/gate.md": named}, bare) is None
+
+
 class Test_split:
     def test_accepts_a_body_at_its_first_heading_line(self):
         """S7. Everything before the first line equal to `HEADING`, the
@@ -1705,6 +1734,63 @@ class Test_main:
             f"matches: {body} is `pr.md` above `{PR.HEADING}` and the records' "
             "text below it\n"
         )
+
+    @pytest.mark.parametrize(
+        "named, own, says",
+        [
+            ("plugin: 1.2.3\n", "1.2.4", True),
+            ("plugin: 1.2.4\n", "1.2.4", False),
+            ("", "1.2.4", False),
+        ],
+        ids=["another release", "the same release", "no plugin line"],
+    )
+    def test_says_a_release_other_than_the_one_the_record_names(
+        self, tmp_path, monkeypatch, capsys, named, own, says
+    ):
+        """S6 of #1584, contract rule 14: the last run block names a release
+        and this copy's manifest names another, so the command prints one
+        line on stderr naming both and what makes the record name this copy's
+        release, the body holds the block whole, and the exit code is the
+        one it has without the line. The same release and a block with no
+        `plugin:` line print nothing. Seen red with the line's print taken
+        out of `main`."""
+        newest = "run: 3333333 against 4444444\n"
+        text = GATE.replace(newest, newest + named)
+        item = item_of(tmp_path, {**RECORDS, "trail/gate.md": text})
+        monkeypatch.setattr(
+            PR, "MANIFEST", manifest_of(tmp_path, {**MANIFEST, "version": own})
+        )
+        body = tmp_path / "pr-body.md"
+        assert PR.main([str(item), "--body", str(body)]) == 0
+        written = body.read_text(encoding="utf-8")
+        assert f"```iadd\n{newest}{named}```\n" in written, written
+        said = capsys.readouterr().err
+        if says:
+            assert said == (
+                "agentic pr-body: `trail/gate.md` names the plugin release "
+                "1.2.3 in its last run block and this copy of the plugin is "
+                "1.2.4, so the body is composed by a release other than the "
+                "one that wrote the record; run `agentic gate --record` again "
+                "from this copy and the record names 1.2.4\n"
+            )
+        else:
+            assert said == ""
+
+    def test_says_no_release_under_check(self, tmp_path, monkeypatch, capsys):
+        """S6 of #1584: `--check` composes the body again and compares it,
+        and prints no line about the release, whatever the record names.
+        Seen red with the print moved above the check's branch."""
+        newest = "run: 3333333 against 4444444\n"
+        text = GATE.replace(newest, newest + "plugin: 1.2.3\n")
+        item = item_of(tmp_path, {**RECORDS, "trail/gate.md": text})
+        monkeypatch.setattr(
+            PR, "MANIFEST", manifest_of(tmp_path, {**MANIFEST, "version": "1.2.4"})
+        )
+        body = tmp_path / "pr-body.md"
+        assert PR.main([str(item), "--body", str(body)]) == 0
+        capsys.readouterr()
+        assert PR.main([str(item), "--body", str(body), "--check"]) == 0
+        assert capsys.readouterr().err == ""
 
     def test_accepts_the_written_body_under_check_and_writes_nothing(
         self, tmp_path, capsys

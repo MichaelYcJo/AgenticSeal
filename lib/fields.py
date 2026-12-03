@@ -43,9 +43,9 @@ this module does not read.
 `assemble` is the one way a command writes a block: it builds the block from
 `(key, value)` pairs and refuses pairs this reader would refuse.
 
-Standard library only; it imports `blocks` beside it. `chain_check.py`
-and `gate_file.py` load it through `lib/sibling.py`; `lib/gaps.py`
-imports it beside it; `stamp.py`, which
+Standard library only; it imports `blocks` beside it. `chain_check.py`,
+`gate_file.py`, `gate_copy.py` and `checks_release.py` load it through
+`lib/sibling.py`; `lib/gaps.py` imports it beside it; `stamp.py`, which
 `agentic stamp` runs, and `pr_body.py` reach it through `chain_check.FIELDS`.
 """
 
@@ -90,6 +90,7 @@ CONFIRMS = "confirms:"
 INSPECTOR_VERDICT = "Verdict:"
 RUN = "run:"
 GREW = "grew:"
+PLUGIN = "plugin:"
 
 # The inspector's three verdict words.
 CLEARED = "cleared"
@@ -263,6 +264,17 @@ VERDICT_BLOCK = Kind(
 # `run:` commit read, and no script decides on it: `agentic gate --record`
 # writes it and `agentic pr-body` copies the block whole. A path holds no
 # backtick, so each entry ends at its closing backtick.
+#
+# A run block's `plugin:` line names the release of the plugin whose gate took
+# the run: three whole numbers joined by `.`, each `0` or a run of digits that
+# does not open with `0`, the tag `v<version>`'s name without its `v`. It is
+# written where the copy that ran is not the gated tree's own and its manifest
+# names such a release, and `agentic gate --record` writes it last. The
+# pull request's workflow reads it, in the one spelling here, to run its
+# checks from that release (`skills/code-review/scripts/checks_release.py`), so
+# a later release keeps the spelling.
+RELEASE_NUMBER = r"(?:0|[1-9][0-9]*)"
+RELEASE = rf"{RELEASE_NUMBER}\.{RELEASE_NUMBER}\.{RELEASE_NUMBER}"
 GREW_ENTRY = r"`[^`\r\n]+` [1-9][0-9]*"
 RUN_BLOCK = Kind(
     "run",
@@ -278,6 +290,13 @@ RUN_BLOCK = Kind(
             "it is `past <guide>: ` then one or more entries joined by `, `, "
             "each a path in backticks, a space and its line count, the guide "
             "and each count a whole number in digits",
+        ),
+        PLUGIN: Spec(
+            rf"(?P<version>{RELEASE})",
+            AT_MOST_ONE,
+            "it is a release's version, three whole numbers in digits joined "
+            "by `.`, each `0` or a run of digits that does not open with `0`, "
+            "such as `1.2.3`: no `v`, no suffix",
         ),
     },
 )

@@ -1394,6 +1394,13 @@ PLUGIN_CLONE = "https://github.com/MichaelYcJo/AgenticSeal.git"
 # The release a workflow's clone line pins, which `agentic pr-checks` reports.
 PIN = re.compile(r"--branch\s+(\S+)")
 
+# The script a workflow runs to follow the record of the branch's work item
+# (`skills/code-review/scripts/checks_release.py`). This plugin's workflow whose
+# text holds the path follows the record; one that does not runs its pin
+# whatever a record names, and the pin's check refuses the `plugin:` line the
+# gate writes.
+RECORD_STEP = "skills/code-review/scripts/checks_release.py"
+
 # The version placeholder in `templates/setup/hygiene.yml`. A workflow written with
 # it still in place fails CI's `git clone --branch` on the first pull
 # request, so a version that cannot be read writes no file at all.
@@ -1707,6 +1714,19 @@ def pinned(text):
     return found.group(1) if found else ""
 
 
+def follows_no_record(text):
+    """The sentence for a workflow of this plugin's whose text, TEXT, holds no
+    step that runs RECORD_STEP, and "" for one that holds it."""
+    if RECORD_STEP in text:
+        return ""
+    return (
+        "Its checks run from the pin whatever a record names, and the pin's "
+        "check refuses the `plugin:` line of a record this release writes: "
+        "`agentic pr-checks remove` and then `agentic pr-checks install` write "
+        "the workflow again."
+    )
+
+
 def left_workflow_line(text):
     """What `agentic mode local` says of this plugin's workflow, `text`, which
     the switch leaves in the tree.
@@ -1767,10 +1787,11 @@ def install_workflow(repo):
         )
     kind, found = workflow_at(repo)
     if kind == "plugin":
+        sentence = follows_no_record(found)
         return "installed", (
             f"{WORKFLOW} is already this plugin's, pinned to "
             f"{pinned(found) or 'no release its clone line names'}, so nothing "
-            "was written"
+            "was written" + (". " + sentence if sentence else "")
         )
     if kind != "absent":
         return "kept", (
@@ -2012,10 +2033,12 @@ def pr_checks(args, cwd):
         return 0 if kind in ("removed", "absent") else 1
     kind, found = workflow_at(repo)
     if kind == "plugin":
+        sentence = follows_no_record(found)
         print(
             f"installed: {WORKFLOW} is this plugin's pull-request checks, "
             f"pinned to {pinned(found) or 'no release its clone line names'}. "
             "`agentic pr-checks remove` takes them out."
+            + (" " + sentence if sentence else "")
         )
     elif kind == "absent":
         print(

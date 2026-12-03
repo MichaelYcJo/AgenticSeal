@@ -355,6 +355,60 @@ class Test_read:
         found = fields.read(text, fields.GATE)
         assert (found.blocks, found.refusals) == ([], [(line_of(text, line), said)])
 
+    @pytest.mark.parametrize("value", ["0.0.0", "1.2.3", "0.49.0", "10.20.30"], ids=str)
+    def test_accepts_a_plugin_line_naming_a_release(self, value):
+        """#1584, H1: a run block holds one `plugin: <version>` line, the
+        version three whole numbers joined by `.`, and the reader refuses
+        nothing for it and hands back the version at its line, after `run:`
+        and after `grew:` alike. Seen red against the reader before #1584,
+        which refused the line as no field of a run block."""
+        line = f"plugin: {value}"
+        for lines in (
+            [f"run: {SHA} against {BASE}", line],
+            [f"run: {SHA} against {BASE}", "grew: past 3: `a.py` 4", line],
+        ):
+            text = block(*lines)
+            found = fields.read(text, fields.GATE)
+            assert (found.refusals, found.notices) == ([], []), text
+            (read,) = found.blocks
+            said = read.fields[fields.PLUGIN]
+            assert (said.value, said.line) == (value, line_of(text, line))
+
+    @pytest.mark.parametrize(
+        "value",
+        ["v1.2.3", "1.2", "1.2.3-rc1", "01.2.3", "1.2.3.4", "1.2.3 ", "", "latest"],
+        ids=[
+            "a leading v",
+            "two numbers",
+            "a pre-release suffix",
+            "a leading zero",
+            "four numbers",
+            "a trailing space",
+            "no value",
+            "a word",
+        ],
+    )
+    def test_refuses_a_plugin_value_outside_its_shape_with_the_shape(self, value):
+        """#1584, H1: a `plugin:` value that does not read whole as three
+        whole numbers is refused at its line with the shape, and the block is
+        not read. Seen red with the key's shape turned to any text."""
+        line = f"plugin: {value}"
+        text = block(f"run: {SHA} against {BASE}", line)
+        says = fields.RUN_BLOCK.keys[fields.PLUGIN].says
+        said = fields.SHAPE.format(line=line, key=fields.PLUGIN, says=says)
+        found = fields.read(text, fields.GATE)
+        assert (found.blocks, found.refusals) == ([], [(line_of(text, line), said)])
+
+    def test_refuses_a_second_plugin_line_at_its_line(self):
+        """#1584, S5: a run block holds one `plugin:` line at most, so a
+        second is refused at its line. Seen red with the key's count turned
+        to any number."""
+        first, second = "plugin: 1.2.3", "plugin: 1.2.4"
+        text = block(f"run: {SHA} against {BASE}", first, second)
+        found = fields.read(text, fields.GATE)
+        said = fields.TWICE.format(key=fields.PLUGIN, kind="run")
+        assert (found.blocks, found.refusals) == ([], [(line_of(text, second), said)])
+
     def test_refuses_a_second_grew_line_at_its_line(self):
         """#1727, H4: a run block holds one `grew:` line at most, so a
         second is refused at its line. Seen red with the reader's refusal of

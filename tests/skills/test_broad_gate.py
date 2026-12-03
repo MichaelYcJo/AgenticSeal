@@ -362,7 +362,12 @@ class Test_gate:
         # The gate draws nothing and queues no stamp (#975).
         assert not (repo / ".git" / "agentic-stamp").exists()
         record = (repo / ITEM / "trail" / "gate.md").read_text(encoding="utf-8")
-        assert f"```iadd\nrun: {tree} against {base}\n```\n" in record
+        # S1 of #1584: the copy that ran stands outside the gated checkout,
+        # so the block ends with the release its manifest names.
+        release = gate.gate_copy.plugin_version(gate.gate_pieces.PLUGIN)
+        assert f"```iadd\nrun: {tree} against {base}\nplugin: {release}\n```\n" in (
+            record
+        )
         assert f"agentic gate: `{ROW}` says: {SUITE_ROW}" in out.stderr
 
     def test_refuses_a_failing_test_the_base_lacks_as_new(
@@ -406,8 +411,9 @@ class Test_gate:
         assert not (keep / "suite-at-base.txt").exists()
         tree, base = short(repo, "HEAD"), short(repo, "base")
         record = (repo / ITEM / "trail" / "gate.md").read_text(encoding="utf-8")
+        release = gate.gate_copy.plugin_version(gate.gate_pieces.PLUGIN)
         assert record.endswith(
-            f"```iadd\nrun: {tree} against {base}\n```\n"
+            f"```iadd\nrun: {tree} against {base}\nplugin: {release}\n```\n"
             "`tests/test_once.py` failing in one run of two\n"
         ), record
         found = chain.FIELDS.read(record, chain.FIELDS.GATE)
@@ -459,10 +465,11 @@ class Test_gate:
         capsys.readouterr()
         tree, base = short(repo, "HEAD"), short(repo, "base")
         text = (repo / ITEM / "trail" / "gate.md").read_text(encoding="utf-8")
+        release = gate.gate_copy.plugin_version(gate.gate_pieces.PLUGIN)
         assert text.endswith(
             f"`tests/test_g.py` failing in one run of two, in a failed run at "
             f"{tree} against {base}\n\n"
-            f"```iadd\nrun: {tree} against {base}\n```\n"
+            f"```iadd\nrun: {tree} against {base}\nplugin: {release}\n```\n"
         ), text
         found = chain.FIELDS.read(text, chain.FIELDS.GATE)
         assert (found.refusals, found.notices) == ([], [])
@@ -475,6 +482,26 @@ class Test_gate:
         git(repo, "-c", "user.name=e", "-c", "user.email=e@e", "commit", "-qm", "r")
         problems = chain.broad_gate(str(repo), ITEM, git_out(repo, "rev-parse", "base"))
         assert problems == [], problems
+
+    def test_refuses_to_name_a_release_for_the_trees_own_copy(
+        self, repo, tmp_path, monkeypatch, capsys
+    ):
+        """S2 of #1584, through the gate: where the copy that runs lies under
+        the gated checkout, as in a repository that ships its own gate, the
+        run block holds no `plugin:` line, since the tree's manifest names
+        the last release and not the release its code will be. Seen red with
+        the test of the copy's place taken out of `gate_copy.release`."""
+        suite_alone(monkeypatch)
+        monkeypatch.setattr(
+            gate.gate_copy, "RUNNING", str(repo / gate.gate_copy.GATE_REL)
+        )
+        assert (
+            gate.gate(namespace(repo, tmp_path / "out", record=str(repo / ITEM))) == 0
+        )
+        capsys.readouterr()
+        tree, base = short(repo, "HEAD"), short(repo, "base")
+        record = (repo / ITEM / "trail" / "gate.md").read_text(encoding="utf-8")
+        assert record.endswith(f"```iadd\nrun: {tree} against {base}\n```\n"), record
 
     def test_refuses_a_file_both_runs_fail_beside_one_that_fails_once(
         self, repo, tmp_path, monkeypatch, capsys

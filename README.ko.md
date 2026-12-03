@@ -106,10 +106,16 @@ claude plugin update agentic@agenticseal
 최신이라고 답합니다. 릴리스는 `plugin.json` 의 버전이 바뀔 때만 사용자에게
 닿습니다.
 
-`agentic pr-checks install` 이 쓴 pull request 검사는 그 파일을 쓸 때의 릴리스를
-받아 돌고, 업데이트해도 그 고정은 그대로입니다. 지금 쓰는 릴리스로 고정을
-옮기려면 `agentic pr-checks remove` 를 실행한 뒤 `agentic pr-checks install` 을
-실행합니다.
+`agentic pr-checks install` 이 쓴 pull request 검사는 그 pull request 의 작업
+항목의 gate 기록이 이름 붙인 릴리스에서 돕니다. 검사보다 먼저 도는 workflow 의
+한 단계가 그 기록을 읽고, 기록이 이름 붙인 릴리스를 받습니다. 그래서
+업데이트해도 사람이 옮길 줄이 없습니다. 파일을 쓸 때의 릴리스, 곧 고정은
+기록이 릴리스를 이름 붙이지 않은 경우, 이를테면 작업 항목이 없는 pull request
+에서만 정합니다. 그 단계를 더한 릴리스보다 먼저 쓴 workflow 에는 그 단계가
+없어서, 기록이 무엇을 이름 붙이든 고정된 릴리스로 돌고, 그 검사는 gate 가 쓰는
+`plugin:` 줄을 거부합니다. `agentic pr-checks remove` 를 실행한 뒤
+`agentic pr-checks install` 을 실행하고 그 파일을 커밋하는 일을 한 번 합니다.
+내 파일에 그 단계가 있는지는 `agentic pr-checks` 가 알려 줍니다.
 
 ## 첫 작업 항목
 
@@ -430,7 +436,7 @@ fix pass 마다 디렉터리를 하나씩 따로 씁니다. 에이전트는 자�
 | `--inspecting` 없이 돌리는 `chain_check.py`, 곧 orchestrator 와 proofer 가 `--worktree` 로 읽는 실행 ([`skills/code-review/scripts/chain_check.py`](skills/code-review/scripts/chain_check.py)) | 사용자 저장소의 pull request. 사용자의 `gh` 로그인으로 닿는다 | `gh pr view --json isDraft` 로 브랜치의 pull request 가 draft 인지 묻는다. `agentic gate` 는 이 검사를 `--inspecting` 을 붙여 돌리므로, pull request 의 상태를 읽지 않고 `gh` 에 아무것도 묻지 않는다 | 그런 실행이 GitHub Actions 밖에서 돌 때마다. `gh` 가 PATH 에 없으면 묻지 않는다 |
 | `agentic settle` ([`skills/settle/SKILL.md`](skills/settle/SKILL.md)) | 사용자 저장소의 릴리스와 pull request. 사용자의 `gh` 로그인으로 닿는다 | 저장소의 릴리스를 `gh api --paginate` 로 읽는다. local 모드에서는 브랜치마다 한 번씩 `gh pr list --head <branch> --state merged` 도 보낸다 | 릴리스는, 릴리스된 작업 항목의 디렉터리에 changelog 가 있고 그 디렉터리를 지우려 할 때 릴리스 노트를 찾으려고 읽는다. pull request 는 local 모드에서 어느 브랜치가 머지되었는지 알려고 읽는다 |
 | IADD 프로세스 자체의 단계 ([`skills/code-review/orchestration.md`](skills/code-review/orchestration.md), [`skills/code-review/gate-to-pull-request.md`](skills/code-review/gate-to-pull-request.md)) | 사용자 저장소. 사용자의 `git` 과 `gh` 로그인으로 닿는다 | 이슈와 그 댓글, 최신 릴리스 노트를 읽는다. 작업 항목의 브랜치를 push 하고, `gh pr create` 로 pull request 를 열고, 그 본문을 고쳐 쓰고, 상태와 검사 결과를 읽고, GitHub Actions 워크플로 실행을 시작하기도 한다. 사용자가 릴리스 브랜치로의 머지를 맡겼다면 `agentic pr-merge` 가 저장소의 기본 브랜치와, GitHub 가 base 와 head 를 비교한 결과를 읽고, `gh pr merge` 로 pull request 를 그 브랜치에 squash 머지한다. 커밋하기 전에, 그리고 언어를 묻는 두 질문 옆에 보여 주려고 최근 pull request 목록을 본다. 릴리스 뒤에 작업 항목을 정리(settle)할 때 측정이 필요한 것이 있으면 이슈를 열기도 한다 | 이슈는 실행마다 읽는다. push 와 pull request 는 라우팅이 pull request 를 연다고 답한 곳에서만 일어나고, 머지는 작업 항목의 `routing.md` 가 `Merge` `the orchestrator` 로 읽히는 곳에서만 일어난다 |
-| `agentic pr-checks install` 이 쓰는 pull request 검사 (`.github/workflows/hygiene.yml`) | GitHub. 사용자의 CI 러너에서 닿는다 | 이 플러그인의 저장소를, 그 파일을 쓴 릴리스에서 `git clone --depth 1` 로 받는다 | 검사를 설치한 저장소에서 pull request 마다 |
+| `agentic pr-checks install` 이 쓰는 pull request 검사 (`.github/workflows/hygiene.yml`) | GitHub. 사용자의 CI 러너에서 닿는다 | 이 플러그인의 저장소를, 그 파일을 쓴 릴리스에서 `git clone --depth 1` 로 받고, 작업 항목의 gate 기록이 다른 릴리스를 이름 붙였으면 그 릴리스를 한 번 더 받는다 | 검사를 설치한 저장소에서 pull request 마다 |
 
 사용자 컴퓨터에서 사용자나 세션이 시작하지 않아도 도는 것은 플러그인의 훅뿐입니다. 위
 표에서 사용자 자신의 `gh` 로그인으로 닿는 행은 모두 사용자가 일하는 저장소에만
