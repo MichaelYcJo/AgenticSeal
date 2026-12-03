@@ -60,4 +60,5 @@ migration, environment variable, dependency or version move.
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-04 | What the reading of the frame at the spawn proposed: 0 proposals; 0 agree, 0 agree with a change, 0 reject. | The orchestrator read `frame/design.md` and `frame/plan.md` at `82f845a51` against the issue's decisions and its *Done when*, and found no departure, no weaker promise, no fact stated twice and no gap to send to the framer. | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
+| 2026-12-04 | Which prefix the pull request's title takes: `fix:`. | A side whose `python3` the eval's sandbox cannot load made every plugin command of a behaviour case exit 134, so a grader measured the sandbox and not the agent, a defect the issue reports; the change refuses that side before it spends anything. | `skills/commit-pr-convention/SKILL.md` *Commit messages* |
