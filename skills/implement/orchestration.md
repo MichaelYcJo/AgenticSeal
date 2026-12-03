@@ -846,9 +846,10 @@ orchestrator runs `agentic gate --preflight`**, whichever party
 `routing.md`'s `Implementation` row names: a row whose destination
 stands inside the work item's directory, and a row that makes no commit,
 such as an issue or a comment on one. The orchestrator opens the pull
-request, and every commit after the broad run leaves `trail/gate.md` stale
-for the inspector (`skills/code-review/gate-to-pull-request.md`
-*Orchestrator: from the preflight to the open pull request*).
+request, and every commit after the broad run that changes a path outside
+the work item's records leaves `trail/gate.md` stale for the inspector
+(`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
+preflight to the open pull request*).
 
 **A row that first arises once no round is to follow is weighed.** Its
 commit outside the work item's directory costs the verifying round

@@ -405,7 +405,9 @@ class TestDefinition:
             .split()
         )
         start = text.index("**Whether a round follows a fix pass is read off")
-        paragraph = text[start : text.index("**You end the rounds", start)]
+        paragraph = text[
+            start : text.index("**The orchestrator ends the rounds", start)
+        ]
         # The command the orchestrator runs, as the proofer runs it at its
         # hand-back.
         assert (
@@ -484,7 +486,9 @@ class TestDefinition:
             .split()
         )
         start = text.index("**Whether a round follows a fix pass is read off")
-        paragraph = text[start : text.index("**You end the rounds", start)]
+        paragraph = text[
+            start : text.index("**The orchestrator ends the rounds", start)
+        ]
         for fact in (
             f'"{chain.CONFIRMATION_OWED}"',
             "`skills/code-review/scripts/chain_check.py#CONFIRMATION_OWED`",
