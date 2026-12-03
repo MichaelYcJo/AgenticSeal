@@ -1966,18 +1966,21 @@ class Test_report:
         with pytest.raises(RuntimeError):
             settle.removing_commits(shared_repo, "no-such-ref", set())
 
+    @pytest.mark.parametrize("name", ["pool", "2024", "thread-pool"])
     def test_a_projects_own_threads_directory_is_no_removed_work_item(
-        self, shared_repo
+        self, shared_repo, name
     ):
-        """#1732 round 1, finding 1. A deleted `src/threads/pool/frame/plan.md`
-        is a project's file and no work item's plan: `removing_commits` and
+        """#1732 round 1, finding 1, and round 2, finding 1. A deleted
+        `src/threads/<name>/frame/plan.md` whose NAME has no digits and no
+        dash, digits and no dash, or a dash and no leading digits, is a
+        project's file and no work item's plan: `removing_commits` and
         `deleted_plans` list none of it, so it opens no range. Seen red with
-        the id shape taken back out of `removed_plan_re`."""
+        each half of the id shape taken out of `removed_plan_re`."""
         plan = judgments_plan([("2026-10-01", "x", "y", "z")])
         committed(
             shared_repo,
-            ("add the pool (#1)", {"src/threads/pool/frame/plan.md": plan}, None),
-            ("drop the pool (#2)", {"src/threads/pool": None}, None),
+            ("add the dir (#1)", {f"src/threads/{name}/frame/plan.md": plan}, None),
+            ("drop the dir (#2)", {f"src/threads/{name}": None}, None),
         )
         assert settle.removing_commits(shared_repo, "main", set()) == []
         assert settle.deleted_plans(shared_repo, "main", set()) == []

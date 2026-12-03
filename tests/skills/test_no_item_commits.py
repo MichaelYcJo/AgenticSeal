@@ -135,6 +135,8 @@ class Test_adds_an_item_file:
             "agentory/specs/1-a/plan.md",
             "agentory/threadsx/1-a/routing.md",
             "src/threads/pool/worker.c",
+            "src/threads/2024/notes.md",
+            "src/threads/thread-pool/worker.c",
         ],
     )
     def test_refuses_a_path_that_is_no_file_inside_a_work_item(self, path):
