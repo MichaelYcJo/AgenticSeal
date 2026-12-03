@@ -16,7 +16,7 @@ tree's `bin/` first. The sandbox also refuses to load an interpreter's
 library from under the home directory, which stops a pyenv or uv `python3`
 at its first plugin command. On macOS `run` therefore asks the `python3` its
 side's `PATH` names for its `sys.base_prefix`, and exits 2 before the first
-session where there is none, where it cannot start or answer, or where the prefix lies
+session where there is none, where it cannot start, or answer with an absolute path, or where the prefix lies
 under the home directory. Put a `python3` at or above the floor of
 `lib/launch.py`, installed outside the home directory, first on `PATH`.
 

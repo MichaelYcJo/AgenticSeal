@@ -649,6 +649,18 @@ class Test_refuse_home_python:
         err = self.refused(capsys)
         assert f"{python} exited 134" in err
 
+    @pytest.mark.parametrize("printed", ["", "relative/prefix"])
+    def test_refuses_an_interpreter_whose_answer_is_no_absolute_path(
+        self, monkeypatch, tmp_path, capsys, printed
+    ):
+        """An empty answer resolves to the working directory, which lies
+        outside the home directory wherever `run` is started from there."""
+        python, _ = self.interpreter(monkeypatch, tmp_path, printed)
+        monkeypatch.chdir(tmp_path)
+        err = self.refused(capsys)
+        assert f"{python} printed {printed!r} " in err
+        assert "refuses to load an interpreter's library from under the home" in err
+
     @pytest.mark.parametrize("platform", ["linux", "win32"])
     def test_refuses_nothing_on_another_platform_and_reads_no_python3(
         self, monkeypatch, tmp_path, platform

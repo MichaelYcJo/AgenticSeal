@@ -44,7 +44,7 @@ Exit codes: 0 written, the record's verdict holds, or a model was decided ·
 nothing ran (arguments, a missing tool, an unreadable input), or `model`
 was handed a record that disagrees with its numbers or ran two suites.
 On macOS, `run` also writes 2 where the `python3` its PATH names is none, cannot
-start, cannot print its base prefix or has that prefix under the home directory, which the
+start, prints no absolute path for its base prefix or has that prefix under the home directory, which the
 eval's sandbox cannot load (`refuse_home_python`).
 """
 
@@ -214,7 +214,7 @@ def refuse_home_python(path):
     or uv install. The sandbox lets the interpreter start and refuses the
     library it loads from there, so each plugin command a session ran exited
     134 (#1816). No `python3` on PATH, one the operating system cannot start,
-    or one that cannot print its prefix, stops the run too.
+    or one that prints no absolute path for its prefix, stops the run too.
 
     Another platform reads nothing."""
     if sys.platform != "darwin":
@@ -247,6 +247,12 @@ def refuse_home_python(path):
         )
         raise SystemExit(2)
     prefix = asked.stdout.strip()
+    if not os.path.isabs(prefix):
+        print(
+            f"{python} printed {prefix!r} when asked for its base prefix; {advice}",
+            file=sys.stderr,
+        )
+        raise SystemExit(2)
     home = os.path.realpath(os.path.expanduser("~"))
     if os.path.commonpath([os.path.realpath(prefix), home]) == home:
         print(
