@@ -44,11 +44,19 @@ class Test_choose:
         [
             ([(1803, "MERGED")], (1803, "MERGED")),
             ([(1674, "MERGED"), (1684, "MERGED")], (1684, "MERGED")),
+            ([(1684, "MERGED"), (1674, "MERGED")], (1684, "MERGED")),
             ([(983, "CLOSED"), (987, "MERGED")], (987, "MERGED")),
             ([(5, "CLOSED"), (9, "CLOSED")], (9, "CLOSED")),
             ([(5, "OPEN"), (9, "OPEN")], (9, "OPEN")),
         ],
-        ids=["one merged", "two merged", "merged and closed", "closed", "open"],
+        ids=[
+            "one merged",
+            "two merged",
+            "two merged, newest first",
+            "merged and closed",
+            "closed",
+            "open",
+        ],
     )
     def test_accepts_the_newest_of_the_preferred_state(self, pulls, expected):
         """S4, with the shapes G5 listed for this repository's branches."""
