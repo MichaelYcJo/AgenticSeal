@@ -37,6 +37,11 @@ into the release branch is not a release: its entry accumulates
 unreleased. Whether it moves the version is the
 ```
 
+```iadd
+verdict: fixed 5bb7cd91c
+answer: The session, which drew this frame, folded *Scope* item 1 of `frame/design.md` in f846866cb, and 5bb7cd91c applies the snippet to `skills/implement/orchestration.md:592-597`, keeping the issue's words, and adds the same case to `changelog.md:3`. `git grep -n -F 'keeps no release branch'` outside the round records and `inspection.md`, run at 5bb7cd91c, prints the sentence, *Scope* item 1 and the two `frame/plan.md` rows of finding 2, each now naming the cases that take `main` or quoting the fold, and no other place.
+```
+
 The snippet replaces lines 592 to 596. Line 597, "repository's convention. Where the repository names the version when it", follows it unchanged. Each line of the snippet is 72 columns or fewer.
 
 ### 2. The `chosen` row still says the opening sentence states nothing the paragraph states again, and the new judgment row says the fold answers round-1#1's ground
@@ -60,6 +65,11 @@ Both rows are the session's to fold, since the session framed. The issue's *Done
 
 ```markdown
 | 2026-12-04 | Whether the frame reached the build departing from the issue: yes, named by the inspection at `7c174b137`. | `frame/design.md` *Scope* item 1, as folded in `95a535ee0` for round-1#1, dropped the source of the base that the issue's *Done when* asks the first sentence to name, "from the release branch the work item stands in"; the fold now names it and adds the default branch for a repository that keeps no release branch, which answers round-1#1's first ground, and restates the default, which the `chosen` row now takes as the issue's ask. | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
+```
+
+```iadd
+verdict: fixed f846866cb
+answer: f846866cb replaces `frame/plan.md:13` and `:38` with the record's two rows as given. Closing read of this pass and of the repair before round 3, which wrote none: `bin/agentic range --from dd1931a9c --fix-pass --out <scratchpad>/1796339292-the-routing-paragraph-names-who-decides-the-base/fix-3.txt agentory/threads/1796339292-the-routing-paragraph-names-who-decides-the-base` wrote 196 lines, the hunks of the frame files, `changelog.md`, `trail/rounds/round-3.md` and `skills/implement/orchestration.md`, then `gaps.md` and `changelog.md` whole; read whole, HEAD contradicts none of them. The repair at dd1931a9c was read the same way before its commit by the session that made it, which recorded no account; its range is inside this one. Narrow set at 5bb7cd91c: `uv run --no-project tests/run_tests.py tests/text tests/behaviour -q` 1081 passed, 19 skipped.
 ```
 
 ## Confirmations
