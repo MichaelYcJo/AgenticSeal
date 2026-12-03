@@ -14,6 +14,12 @@ The issue left these judgments open, and the tree answered each. Their grounds s
 - Which part waits for #1718: `frame/plan.md` *Overlap with the release*, and *Alternatives considered*, A22.
 - Whether this work's cuts are to bring the core under the hook's cap at a long plugin root: `frame/design.md` *Grounding*, G17, and `frame/plan.md` *Alternatives considered*, A25 and A25a.
 - Whether a `docs/` rule changes: `frame/design.md` `## Rule changes`.
+- Who reads the seven texts for questions 4 and 5 of the issue, and which phase rewrites what the read found: `frame/design.md` *Grounding*, G20, and `frame/plan.md` *Alternatives considered*, A26 and A26a to A26c.
+- Which sentences fail those questions, and the reading each keeps: `frame/design.md` *Scope*, item 12.
+- Whether a case holds a rewritten sentence: `frame/plan.md` *Alternatives considered*, A28 and A28a.
+- Whether rule 19 of the contract is read for those questions in this work item: `frame/design.md` *Grounding*, G24, and *Scope*, Out.
+- Whether one work item can hold every audited text: `frame/plan.md` *Alternatives considered*, A17 and A17a. Q1 below asks only what the owner meant.
 
 | # | Question | Who can answer | Options & what each implies | Default until answered | Status |
 |---|---|---|---|---|---|
+| Q1 | Does the owner's "전체적인 리펙토링" of 2026-12-03 take the parts of the audit that `frame/design.md` *Scope* Out names into this work item, or into the release this work item ships in? Neither the tree nor a probe answers it, because it asks what the owner's words meant. Raised under `Automation` `yes`, so the run proceeds on the default | a person, the repository owner | One work item for every audited text: one diff no round reads against a stated decision, the failure scenario of `frame/plan.md` A17a, and a fold of this frame that names the findings of each other part. Each part its own work item under #1772, run after this one in the same release: the release waits for them, and this work item is built as framed. Each part in a later release: this release ships this part alone, and this work item is built as framed | Each part is its own work item under #1772, in the order `frame/design.md` *Scope*, Out, gives, held to the five questions of the issue's *Asked* and run after this one; whether a part ships in this release is the owner's to overturn in this work item's `pr.md` | open |
