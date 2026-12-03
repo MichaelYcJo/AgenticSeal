@@ -101,32 +101,38 @@ def render(markdown):
 
 class Test_is_reading:
     @pytest.mark.parametrize(
-        "body, expected",
+        "body",
         [
-            pytest.param(READING, True, id="a posted reading"),
-            pytest.param(f"{MARK}  \nthe rest", True, id="trailing spaces"),
-            pytest.param(f"{MARK}\r\nthe rest", True, id="a web editor's CRLF"),
-            pytest.param(MARK, True, id="the mark alone"),
-            pytest.param(f"a line\n{MARK}\nthe rest", False, id="the mark second"),
-            pytest.param(f" {MARK}\nthe rest", False, id="the mark indented"),
-            pytest.param(f"{MARK} and more\nthe rest", False, id="more on its line"),
-            pytest.param(
-                "<!-- agentic-cost-reading-->\nx", False, id="another spelling"
-            ),
-            pytest.param("", False, id="an empty body"),
-            pytest.param(None, False, id="a body that is no text"),
+            pytest.param(READING, id="a posted reading"),
+            pytest.param(f"{MARK}  \nthe rest", id="trailing spaces"),
+            pytest.param(f"{MARK}\r\nthe rest", id="a web editor's CRLF"),
+            pytest.param(MARK, id="the mark alone"),
         ],
     )
-    def test_a_comment_is_a_reading_by_its_first_line_alone(self, body, expected):
-        """H1. The first line, trailing whitespace removed, is the mark, and
-        no other comment is a reading. Seen red with the comparison made
-        against any line of the body, and against the whole first line left
-        unstripped."""
-        assert readings().is_reading({"body": body}) is expected
+    def test_accepts_a_comment_whose_first_line_is_the_mark(self, body):
+        """H1. The first line, trailing whitespace removed, is the mark. Seen
+        red with the whole first line left unstripped."""
+        assert readings().is_reading({"body": body}) is True
+
+    @pytest.mark.parametrize(
+        "body",
+        [
+            pytest.param(f"a line\n{MARK}\nthe rest", id="the mark second"),
+            pytest.param(f" {MARK}\nthe rest", id="the mark indented"),
+            pytest.param(f"{MARK} and more\nthe rest", id="more on its line"),
+            pytest.param("<!-- agentic-cost-reading-->\nx", id="another spelling"),
+            pytest.param("", id="an empty body"),
+            pytest.param(None, id="a body that is no text"),
+        ],
+    )
+    def test_refuses_a_comment_whose_first_line_is_anything_else(self, body):
+        """H1. No other comment is a reading. Seen red with the comparison
+        made against any line of the body."""
+        assert readings().is_reading({"body": body}) is False
 
 
 class Test_comments:
-    def test_every_page_is_read_though_gh_writes_them_one_after_another(
+    def test_accepts_every_page_though_gh_writes_them_one_after_another(
         self, monkeypatch
     ):
         """`gh api --paginate` writes each page's array after the last, not
@@ -151,7 +157,9 @@ class Test_comments:
             pytest.param(Done(0, '{"a": 1}'), "not a list", id="not a list"),
         ],
     )
-    def test_comments_that_cannot_be_read_say_why(self, monkeypatch, answer, said):
+    def test_refuses_comments_that_cannot_be_read_and_says_why(
+        self, monkeypatch, answer, said
+    ):
         mod, _ = wire(monkeypatch, {5: answer})
         found, why = mod.comments(REPO, 5)
         assert found is None
@@ -169,7 +177,7 @@ class Test_comments:
 
 
 class Test_gather:
-    def test_a_trusted_authors_reading_is_gathered_by_number_then_time(
+    def test_accepts_a_trusted_authors_reading_by_number_then_time(
         self, monkeypatch, capsys
     ):
         """S10. The owner, a member and a collaborator are gathered; the
@@ -202,7 +210,7 @@ class Test_gather:
         assert capsys.readouterr().out == ""
 
     @pytest.mark.parametrize("who", ["CONTRIBUTOR", "NONE", "FIRST_TIMER", None])
-    def test_a_mark_from_another_author_is_left_out_and_named(
+    def test_refuses_a_mark_from_another_author_and_names_it(
         self, monkeypatch, capsys, who
     ):
         """S12. Anyone can comment on a public pull request, so the mark from
@@ -247,7 +255,7 @@ class Test_gather:
 
 
 class Test_as_text:
-    def test_a_tag_outside_a_code_span_and_a_fence_is_text(self):
+    def test_refuses_a_tag_outside_a_code_span_and_a_fence(self):
         """S15. `<details>` and `</details>` in prose become `&lt;...`, so
         they open and close no fold; the same tags inside a code span and
         inside a fenced block stay as they are, since a renderer draws them as
@@ -268,7 +276,7 @@ class Test_as_text:
         text = readings().as_text(f"{MARK}\nprose <!-- never closed\nmore\n")
         assert "&lt;!-- never closed" in text
 
-    def test_the_first_line_is_left_as_it_is(self):
+    def test_accepts_the_first_line_as_it_is(self):
         assert readings().as_text(f"{MARK}\r\nbody\r\n").startswith(f"{MARK}\r\n")
 
     def test_a_fence_that_never_closes_is_escaped_whole(self):
@@ -298,7 +306,7 @@ class Test_block:
             "📏 No pull request of this release carries a reading."
         )
 
-    def test_readings_stand_as_a_fold_counted_in_its_summary(self):
+    def test_accepts_readings_as_a_fold_counted_in_its_summary(self):
         """H3. The fold's summary names the count, and each reading is a link
         to its comment followed by its body. Seen red with the count not
         computed."""
@@ -359,7 +367,7 @@ class Test_block:
             "reading was gathered."
         )
 
-    def test_a_block_past_the_room_is_each_reading_as_its_link_alone(self):
+    def test_refuses_the_whole_fold_where_the_room_is_short(self):
         """S14. Where the whole fold is longer than the room the note has
         left, each reading is its link alone, in the same fold with the same
         count; one that fits is whole. Seen red with the room not read."""
@@ -378,12 +386,12 @@ class Test_block:
 
 
 class Test_place:
-    def test_the_block_is_the_notes_last(self):
+    def test_accepts_the_block_as_the_notes_last(self):
         mod = readings()
         found = mod.Gathered([], [], False)
         assert mod.place("the note", found) == f"the note\n\n{mod.NO_READING}"
 
-    def test_a_note_the_readings_would_carry_past_the_limit_gets_links_alone(self):
+    def test_refuses_the_whole_fold_for_a_note_near_the_limit(self):
         """S14 through `place`: the room is the limit less the note and the
         blank line before the block. A note that leaves room for the whole
         fold gets it; one a character shorter of room gets the links."""
