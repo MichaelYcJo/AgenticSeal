@@ -342,6 +342,13 @@ class Test_named_release:
         got = CHECKS.named_release(checks.repo)
         assert got.why.startswith("no routing declaration at HEAD names")
 
+    def test_refuses_a_repository_whose_tree_git_cannot_read(self, tmp_path):
+        # A repository with no commit has no tree at HEAD.
+        bare = init(str(tmp_path / "unborn"))
+        got = CHECKS.named_release(bare)
+        assert got.version is None
+        assert got.why.startswith("git did not read the tree at HEAD (")
+
     def test_refuses_a_work_item_with_no_gate_record(self, checks):
         # Row S9 (d).
         checks.declare(None)
@@ -464,9 +471,18 @@ class Test_main:
         with open(os.path.join(checks.into, ".claude-plugin", "plugin.json")) as h:
             assert json.load(h)["version"] == NAMED
 
-    def test_accepts_the_pin_for_each_state_where_no_record_names_a_release(
-        self, checks
-    ):
+    def test_accepts_a_relative_destination_as_an_absolute_path(self, checks):
+        checks.declare(gate(run_block(f"plugin: {NAMED}")))
+        done = checks.run(into="composed")
+        assert done.returncode == 0, done.stderr
+        held = checks.appended()
+        assert held.startswith("AGENTIC_CHECKS=")
+        path = held[len("AGENTIC_CHECKS=") :].rstrip("\n")
+        assert os.path.isabs(path)
+        assert path.endswith(os.sep + "composed")
+        assert os.path.isdir(os.path.join(path, "lib"))
+
+    def test_accepts_the_pin_where_the_record_holds_no_plugin_line(self, checks):
         # Row S9 (f): the one state of the lettered ones a run of the
         # script reaches through a record; the others are the cases of
         # `Test_named_release` and `Test__plugin_line`.
