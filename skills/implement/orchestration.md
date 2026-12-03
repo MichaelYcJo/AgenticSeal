@@ -49,8 +49,8 @@ lifetimes* states (contract rule 11).
    last phase has closed where `routing.md` answers `Review` with
    `straight to the PR` and no round runs, the orchestrator takes its runs
    on the real path: each run a phase's *Verified by* cell gives it, as
-   `agents/framer.md` *A phase is verified by its suites, and each promise
-   by a run on the real path* states, and each run a phase or a fix pass
+   `skills/implement/framing.md` *A phase is verified by its suites, and
+   each promise by a run on the real path* states, and each run a phase or a fix pass
    handed back `unverified`. A fix that a failing run causes is read by a
    round like any other fix, and the run is taken again once that round
    leaves no finding open. Where no round
@@ -325,9 +325,9 @@ code to the build* defines it, and for a gap of the frame, as
 `skills/implement/SKILL.md` *The frame is judged before it is built to*
 defines one, such as a later phase whose `Stands on` cell is empty, or
 reads `nothing` where the phase builds on what an earlier phase leaves.
-It also looks for a fact of `agents/framer.md` *Each fact of the checklist
-is stated, or left to the build in so many words* that the work meets and
-the frame neither states nor leaves, and for a `left to the build` row
+It also looks for a fact of `skills/implement/framing.md` *Each fact of the
+checklist is stated, or left to the build in so many words* that the work
+meets and the frame neither states nor leaves, and for a `left to the build` row
 whose reader is another program or a person outside the run, which that
 rule does not allow.
 Each reading goes to the framer in one message, as a proposal with its
@@ -447,10 +447,11 @@ Two things sharpen the list:
   `direct`, the answer goes in the body of the commit that carries the
   change. What survives that is the batch.
 - **A question whose answers would not change what gets built is not a
-  question for the batch.** It is the build's, as `agents/framer.md`
-  *Order of work* step 7 states, and the batch neither asks it nor writes
-  it into `questions.md`. Only where different answers change what gets
-  built does the work actually have to wait.
+  question for the batch.** It is the build's, as
+  `skills/implement/framing.md` *Order of work* step 5 states, and the
+  batch neither asks it nor writes it into `questions.md`. Only where
+  different answers change what gets built does the work actually have to
+  wait.
 
 Something a session cannot do for itself belongs on the same list — widening
 its own permissions, for one, which the harness blocks by design. Better

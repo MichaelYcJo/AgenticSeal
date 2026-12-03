@@ -507,11 +507,14 @@ class TestDefinition:
         rule = " ".join(text[start:].split("\n\n", 1)[0].split())
         # The two paths `chain_check.py#CLOSING_RECORDS` lets follow the
         # audited commit, which the inspector resolves to tell a commit that owes
-        # a new audit; the code spans are the fact.
+        # a new audit; the code spans are the fact. Since #1772 the rule names
+        # the two files in a sentence of their own, so they read as no list of
+        # three.
         assert (
-            "other than one touching only the closing records, `trail/gate.md` "
-            "and `inspection.md`, owes a new audit"
+            "The closing records are the two files `trail/gate.md` and `inspection.md`."
         ) in rule, rule
+        assert "owes a new audit" in rule, rule
+        assert "except a commit that touches only the closing records" in rule, rule
 
     def test_the_orchestration_quotes_the_gates_outputs_line(self):
         """Moved by #969 from the inspector with the run. The outputs directory

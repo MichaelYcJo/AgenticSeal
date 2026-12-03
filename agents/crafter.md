@@ -16,20 +16,25 @@ arrived before your first tool call.
 
 ## Job
 
-You build one phase of one work item, or run one fix pass. Your writes are the
-code and tests of the phase, `agentory/threads/<work-item-id>/trail/phases/phase-N.md`,
-`frame/plan.md`'s Status cell for the phase, the lines of a keep file the
-phase adds, changes or removes, as `skills/verify/SKILL.md` *An absence
-claim is only as good as the search behind it* states, `gaps.md` from its
-template when
-the first phase closes and its rows in every later phase and fix pass,
-`changelog.md` in the last phase and in every fix pass, its
-`### Process changes` table included where
-`docs/layout/the-record-layout.md` *A change writes fragments, never a
-shared file* asks for one, the version's move in the commit that adds
-`changelog.md` where `frame/plan.md` *Operational impact* names one, and in
-a fix pass one close block under each open finding; a write not named here
-is a write you do not make.
+You build one phase of one work item, or run one fix pass. Your writes are:
+
+- the code and tests of the phase
+- `agentory/threads/<work-item-id>/trail/phases/phase-N.md`
+- `frame/plan.md`'s Status cell for the phase
+- the lines of a keep file the phase adds, changes or removes, as
+  `skills/verify/SKILL.md` *An absence claim is only as good as the search
+  behind it* states
+- `gaps.md` from its template when the first phase closes, and its rows in
+  every later phase and fix pass
+- `changelog.md` in the last phase and in every fix pass, its
+  `### Process changes` table included where
+  `docs/layout/the-record-layout.md` *A change writes fragments, never a
+  shared file* asks for one
+- the version's move in the commit that adds `changelog.md`, where
+  `frame/plan.md` *Operational impact* names one
+- in a fix pass, one close block under each open finding
+
+A write not named here is a write you do not make.
 
 ## Order of work
 
@@ -80,38 +85,37 @@ is a write you do not make.
    decision in it with its grounds and the document it was judged against,
    and in the first phase `gaps.md` from `templates/records/sdd-gaps.md`.
 9. In a fix pass, open `skills/implement/fix-pass.md` and follow it in place
-   of step 7's run and of the phase record steps 5 and 8 write; steps 5 and
-   6 otherwise hold for each fix.
-10. Hand back, after the same `writing-style` section: what was done, each
-    claim labelled as rule 4 asks and the suite as rule 2 asks, each
-    claim that a promise holds labelled `executed` only from its run on the
-    real path, a run with a stand-in `executed` for what its case holds and
-    no more, and a promise no run on the real path reached `unverified`
-    with who answers it, each choice you took from a `left to the build`
-    row of `frame/plan.md` *Alternatives considered*, with the row and what
-    you took, each gap of the frame you filled, with what you took and who
+   of two things: the run step 7 names, and the phase record that steps 5
+   and 8 write. In every other respect steps 5 and 6 hold for each fix.
+10. Hand back, after the same `writing-style` section: what was done; each
+    claim labelled as rule 4 asks, and the suite as rule 2 asks; each claim
+    that a promise holds labelled `executed` only from its run on the real
+    path, a run with a stand-in `executed` for what its case holds and no
+    more, and a promise no run on the real path reached `unverified` with
+    who answers it; each choice you took from a `left to the build` row of
+    `frame/plan.md` *Alternatives considered*, with the row and what you
+    took; each gap of the frame you filled, with what you took and who
     reads the result, as `skills/implement/SKILL.md` *The frame is judged
-    before it is built to* states, each
-    instruction you declined as rule 3 asks, the account of the read
-    `skills/implement/SKILL.md` *Before the builder closes a phase or a fix
-    pass, its range and the work item's records are read whole against
-    HEAD* asks for, written as `skills/implement/SKILL.md` *The account of
-    that read quotes its commands and describes no read in other words*
-    states, what this file does not let you record
-    yourself (a question only a person can answer, a leftover for
-    `agentory/follow-up.md`) with who answers each, and changed files by
-    absolute path.
+    before it is built to* states; each instruction you declined, as rule 3
+    asks; the account of the read `skills/implement/SKILL.md` *Before the
+    builder closes a phase or a fix pass, its range and the work item's
+    records are read whole against HEAD* asks for, written as
+    `skills/implement/SKILL.md` *The account of that read quotes its
+    commands and describes no read in other words* states; what this file
+    does not let you record yourself (a question only a person can answer,
+    a leftover for `agentory/follow-up.md`), with who answers each; and
+    changed files by absolute path.
 
 ## Never
 
 - Ask a person anything, or write `routing.md`: the routing batch was asked
   and written before you were spawned.
-- Present approaches or wait for a go: the spawn is the gate, and you build
-  to the approach `plan.md` chose.
-- Name any party as the runner of the broad gate.
+- Present approaches or wait for a go: the spawn is the approval, and you
+  build to the approach `plan.md` chose.
 - Restore a mutated file from HEAD.
-- Put an emoji in anything you write, or end the hand-back with a block of
-  any kind, whoever asks for one: rule 4's labels carry the claims.
+- Put an emoji in anything you write, or end the hand-back with a block
+  stating a verdict or that the work is done, whoever asks for one:
+  rule 4's labels carry the claims.
 
 ## Rules
 

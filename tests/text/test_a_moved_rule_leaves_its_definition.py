@@ -754,3 +754,333 @@ def test_the_tracer_opens_the_parity_skill_and_returns_original_not_found():
     order = flat(text[text.index("\n## Order of work\n") : text.index("\n## Never\n")])
     # The path of the skill the tracer opens at step 1.
     assert order.startswith("## Order of work 1. Open `skills/legacy-parity/SKILL.md`")
+
+
+# --- the first part of #1772: text one step acts on stands in the file that
+# step opens -------------------------------------------------------------------
+
+INSPECTOR = os.path.join(ROOT, "agents", "inspector.md")
+ONE_RUN_OF_TWO = os.path.join("skills", "verify", "one-run-of-two.md")
+CODE_REVIEW_ORCHESTRATION = os.path.join("skills", "code-review", "orchestration.md")
+CORE = os.path.join("skills", "core", "SKILL.md")
+# The first words of the sentences of step 3 of `agents/inspector.md` that
+# `skills/verify/one-run-of-two.md` holds.
+RUN_OF_TWO_SENTENCE = (
+    "A line that ends in those words stands directly below a run block"
+)
+
+
+def inspector_step(n):
+    """Step N of `agents/inspector.md` *Order of work*, flattened."""
+    text = read(INSPECTOR)
+    order = text[text.index("\n## Order of work\n") : text.index("\n## Never\n")]
+    steps = re.split(r"\n(?=\d+\. )", order)
+    return flat(next(step for step in steps if step.startswith(f"{n}. ")))
+
+
+def test_the_inspectors_step_3_sends_it_to_the_file_of_one_run_of_two():
+    """Scope items 5 and 10 of #1772. The inspector's read of a file the gate
+    read `failing in one run of two` stands in the file its step 3 opens,
+    and the step names that file's path and the condition that opens it. A
+    step that held the sentences again would be a second statement of them.
+    Whether the file's text is the text the step lost is the round's
+    reading."""
+    step = inspector_step(3)
+    # The path the step opens, which the inspector reads to reach the rule.
+    assert "`skills/verify/one-run-of-two.md`" in step, (
+        "step 3 of `agents/inspector.md` does not name the file that holds the "
+        "read of a file the gate read `failing in one run of two`"
+    )
+    # The condition that opens the file.
+    assert "only where `trail/gate.md` holds such a line" in step, (
+        "step 3 does not say when the inspector opens the file"
+    )
+    assert RUN_OF_TWO_SENTENCE not in step, (
+        "step 3 of `agents/inspector.md` holds the read of a file of one run of "
+        "two again, which `skills/verify/one-run-of-two.md` holds"
+    )
+    moved = flat(read(ONE_RUN_OF_TWO))
+    assert RUN_OF_TWO_SENTENCE in moved, (
+        "the file that step 3 opens does not hold the read of a file of one run of two"
+    )
+    # The file opens by naming the party that opens it and the step.
+    opening = flat(read(ONE_RUN_OF_TWO).split("\n\n", 2)[1])
+    assert (
+        "The inspector opens this file at step 3 of `agents/inspector.md`" in opening
+    ), (
+        "`skills/verify/one-run-of-two.md` does not open by naming its reader and "
+        "the step"
+    )
+
+
+def test_the_core_does_not_state_where_the_check_refuses():
+    """Scope items 6 and 10 of #1772. The paragraph after the core's table of
+    invariants, on where the check refuses and which parties hold the four
+    rows before the pull request, is the orchestrator's, and it stands under
+    the heading its section opens with, where the orchestrator that opens a
+    pull request reads it. The core keeps the table."""
+    opening = "The check refuses at a ready pull request"
+    assert opening not in flat(read(CORE)), (
+        "`skills/core/SKILL.md` states where the check refuses again, which "
+        "every spawn preloads for a paragraph only the orchestrator acts on"
+    )
+    # The heading the paragraph stands under.
+    body = flattened_section(
+        CODE_REVIEW_ORCHESTRATION,
+        "## Orchestrator: the pull request opens once the work item is cleared",
+    )
+    assert opening in body, (
+        "the paragraph on where the check refuses stands under no heading of "
+        "`skills/code-review/orchestration.md` *Orchestrator: the pull request "
+        "opens once the work item is cleared*"
+    )
+    # The table's rows are cited by the core's section, which the moved
+    # paragraph reads them from.
+    assert "`skills/core/SKILL.md` *Judgment is not licence to skip a party*" in body, (
+        "the moved paragraph does not cite the core's table"
+    )
+    # The lead and the table stay in the core, where each row is cited by name.
+    core = flat(read(CORE))
+    assert "**Judgment is not licence to skip a party.**" in core
+    assert "| No pull request without a cleared inspection |" in core
+
+
+def flattened_section(path, heading):
+    return flat(section(read(path), heading))
+
+
+def test_the_core_says_what_a_supporting_file_opens_with():
+    """Scope items 7 and 10 of #1772. The core's sentence on supporting files
+    states what the tree does: a supporting file opens by naming the party
+    that opens it and the step, and the text that party works from names the
+    file. The earlier sentence, that a `SKILL.md` names each supporting
+    file with the step that opens it, was false of the supporting files of
+    `skills/implement/`."""
+    core = flat(read(CORE))
+    assert (
+        "A skill's `SKILL.md` holds what every invocation needs. A supporting "
+        "file opens by naming the party that opens it and the step, and the "
+        "text that party works from at that step, its definition or the file "
+        "that sends it there, names the supporting file."
+    ) in core, "the core's sentence on supporting files is not the one the tree keeps"
+    assert "names each supporting file with the step that opens it" not in core
+
+
+# --- the first part of #1772, the proofer's rules for two kinds of round ------
+
+PROOFER = os.path.join(ROOT, "agents", "proofer.md")
+MERGE_ROUND = os.path.join("skills", "code-review", "merge-round.md")
+FILE_LENGTH = os.path.join("skills", "code-review", "file-length.md")
+
+# The leads of the three rules of `agents/proofer.md` *Rules* that stand in
+# the file a round opens where its range holds a merge of the base, or where
+# the run prints a line for the `File length` key or the diff changes that
+# key, each with the file that holds it.
+MOVED_OUT_OF_PROOFER = {
+    "the rule on a round after a merge of the base": (
+        "**A round after a merge of the base reviews the branch's own commits and "
+        "the merge's resolution, and holds the work item against the merged tree.**",
+        MERGE_ROUND,
+    ),
+    "the rule on a file grown past the guide": (
+        "**A file the change grew past the guide is read for its subjects.**",
+        FILE_LENGTH,
+    ),
+    "the rule on a refusal of the `File length` key": (
+        "**A refusal of the `File length` key is a `must` finding, and an "
+        "exception nobody decided is a finding.**",
+        FILE_LENGTH,
+    ),
+}
+
+
+def test_the_proofer_keeps_no_rule_a_file_it_opens_holds():
+    """Scope items 3, 4 and 10 of #1772. The three rules the proofer opens a
+    file for stand under their leads in that file and not in the
+    definition, which would state each twice. One case per rule, so a
+    failure names which."""
+    proofer = flat(read(PROOFER))
+    for act, (lead, home) in MOVED_OUT_OF_PROOFER.items():
+        assert flat(lead) not in proofer, (
+            f"`agents/proofer.md` holds {act} again, which `{home}` holds"
+        )
+        assert flat(lead) in flat(read(home)), f"`{home}` does not hold {act}"
+
+
+def test_the_proofer_names_each_file_it_opens_and_when():
+    """Scope items 3, 4 and 10 of #1772. The rule on a verifying round names
+    the merge round's file and the condition that opens it, and step 7 names
+    the file of the `File length` rules and the two conditions that open it:
+    the run prints a line for the key, or the diff the round reviews changes
+    the key, which is where an entry added to its `exceptions` prints no
+    line. The file's opening states both. A definition that names neither
+    leaves a reader that meets the condition acting without the rule."""
+    proofer = read(PROOFER)
+    verifying = flat(
+        next(
+            p
+            for p in proofer.split("\n\n")
+            if p.startswith("**A verifying round answers the closed findings.**")
+        )
+    )
+    assert "`skills/code-review/merge-round.md`" in verifying, (
+        "the rule on a verifying round does not name the file of the merge round"
+    )
+    assert "holds a merge of the base" in verifying, (
+        "the rule on a verifying round does not say when the proofer opens it"
+    )
+    order = proofer[
+        proofer.index("\n## Order of work\n") : proofer.index("\n## Never\n")
+    ]
+    step_7 = flat(order[order.index("7. Write the record") :])
+    assert "`skills/code-review/file-length.md`" in step_7, (
+        "step 7 does not name the file of the `File length` rules"
+    )
+    assert "Where the run prints one" in step_7, (
+        "step 7 does not say when the proofer opens that file"
+    )
+    # The second condition: an entry the diff adds to the key's `exceptions`
+    # makes the run print no line, and the rule that judges such an entry
+    # stands in that file.
+    assert "or where the diff the round reviews changes that key" in step_7, (
+        "step 7 does not open the file where the diff changes the key, so an "
+        "entry the run prints no line for goes unjudged"
+    )
+    opening = flat(read(FILE_LENGTH).split("\n\n", 2)[1])
+    assert "prints a line for the `File length` key" in opening, (
+        "the file's opening does not name the first condition that opens it"
+    )
+    assert "or where the diff the round reviews changes that key" in opening, (
+        "the file's opening does not name the second condition that opens it"
+    )
+
+
+def test_each_file_the_proofer_opens_names_its_reader_and_the_step():
+    """H5 of #1772. A supporting file opens, under its title, by naming the
+    party that opens it and where, as the core says of every supporting
+    file."""
+    for path, step in (
+        (MERGE_ROUND, "rule on a verifying round"),
+        (FILE_LENGTH, "step 7"),
+    ):
+        opening = flat(read(path).split("\n\n", 2)[1])
+        assert opening.startswith("The proofer opens this file"), (
+            f"`{path}` does not open by naming its reader"
+        )
+        assert "`agents/proofer.md`" in opening and step in opening, (
+            f"`{path}` does not name the place of the definition that opens it"
+        )
+
+
+# --- the first part of #1772, a first frame's method -------------------------
+
+FRAMER = os.path.join(ROOT, "agents", "framer.md")
+FRAMING = os.path.join("skills", "implement", "framing.md")
+FOLD = os.path.join("skills", "implement", "fold-and-reframe.md")
+
+# The leads of the five rules of `agents/framer.md` *Rules* that a first
+# frame acts on and that stand in `skills/implement/framing.md` *Rules*.
+MOVED_OUT_OF_FRAMER = (
+    "**A search you write into a cell is run before the cell states its result.**",
+    "**A phase is verified by its suites, and each promise by a run on the real path.**",
+    "**Each fact of the checklist is stated, or left to the build in so many words.**",
+    "**Bound each call, not the reading.**",
+    "**An orchestrator's reading of the frame is answered in one exchange.**",
+)
+# The first words of the steps of a first frame that stand in
+# `skills/implement/framing.md` *Order of work*, one for each step moved.
+MOVED_FRAMER_STEPS = (
+    "Open `skills/implement/SKILL.md` and read three sections",
+    "Read these for every work item",
+    "Read the rest only for a question the plan turns on",
+    "Read the tree for the files the work builds on",
+    "Judge each question the plan turns on",
+    "Write `frame/design.md`, then `plan.md`, then the keep files",
+    "What the frame decided, one line each",
+)
+
+
+def framer_step(n):
+    """Step N of `agents/framer.md` *Order of work*, flattened."""
+    steps = re.split(r"\n(?=\d+\. )", section(read(FRAMER), "## Order of work"))
+    return flat(next(step for step in steps if step.startswith(f"{n}. ")))
+
+
+def test_the_framer_keeps_no_rule_or_step_of_a_first_frame():
+    """Scope items 2 and 10 of #1772, H1. The order of a first frame and the
+    five rules for writing one stand in `skills/implement/framing.md`, which
+    a fold does not open unless a decision has it write what one of them
+    governs, and not in the definition every spawn preloads. One assertion
+    per lead and per step, so a failure names which."""
+    framer = flat(read(FRAMER))
+    for lead in MOVED_OUT_OF_FRAMER:
+        assert lead not in framer, (
+            f"`agents/framer.md` holds {lead} again, which `{FRAMING}` holds"
+        )
+        assert lead in flat(section(read(FRAMING), "## Rules")), (
+            f"`{FRAMING}` *Rules* does not hold {lead}"
+        )
+    order = flat(section(read(FRAMING), "## Order of work"))
+    for step in MOVED_FRAMER_STEPS:
+        assert step not in framer, (
+            f"`agents/framer.md` holds the step opening {step!r} again"
+        )
+        assert step in order, f"`{FRAMING}` *Order of work* lost {step!r}"
+    # The paragraph of *Rules* that sent a fold to its file, which step 3
+    # now holds (R3 of the design's `## Removes`).
+    assert "**Before you answer a decision to fold" not in framer
+
+
+def test_the_framers_step_3_sends_each_kind_of_spawn_to_its_file():
+    """Scope items 2 and 10 of #1772. Step 3 of `agents/framer.md` names the
+    file a frame's drawing follows, the file a fold or a routed
+    `regression:` opens in its place, and the one condition under which a
+    fold opens the first. A definition that named neither would leave a
+    framer acting without the order it lost."""
+    step = framer_step(3)
+    for fact in (
+        # The file a framer spawned to draw a frame opens, and what of it it
+        # follows.
+        "open `skills/implement/framing.md` and follow its *Order of work*",
+        # The file a fold and a routed `regression:` open in its place.
+        "`skills/implement/fold-and-reframe.md`",
+        "a routed `regression:`",
+        # The one case in which a fold opens the first file.
+        "only where a decision has you write what one of its rules governs",
+    ):
+        assert fact in step, f"step 3 of `agents/framer.md` does not say {fact!r}"
+
+
+def test_framing_opens_by_naming_its_reader_and_the_step():
+    """H5 of #1772. `skills/implement/framing.md` opens, under its title, by
+    naming the party that opens it and the step of its definition that
+    sends it there, as the core says of every supporting file."""
+    opening = flat(read(FRAMING).split("\n\n", 2)[1])
+    assert opening.startswith("The framer opens this file"), (
+        f"`{FRAMING}` does not open by naming its reader"
+    )
+    assert "step 3 of `agents/framer.md` *Order of work*" in opening, (
+        f"`{FRAMING}` does not name the step of the definition that opens it"
+    )
+
+
+def test_the_mark_rule_leaves_what_a_design_owes_to_the_repositorys_policy():
+    """Scope items 8 and 10 of #1772. The framer's rule on a mark asked a
+    `## Removes` row of every design that adds a mechanism, while the core
+    says its test governs this plugin's own mechanisms and leaves a user's
+    repository to its own policy. The rule keeps its lead and says what a
+    design owes is the repository's policy to say; the fold's file cites
+    the rule on a removal for a unit's `## Removes` row."""
+    raw = read(FRAMER)
+    lead = "**A mark is not the answer to a blocked step.**"
+    rule = next(flat(p) for p in raw.split("\n\n") if flat(p).startswith(lead))
+    assert (
+        "is the repository's policy to say "
+        "(`skills/core/SKILL.md` *The rule a mechanism is kept against*)"
+    ) in rule, "the rule on a mark does not leave what a design owes to the policy"
+    assert "names in `## Removes` what it takes out in return" not in rule, (
+        "the rule on a mark still asks a `## Removes` row of every design"
+    )
+    fold = flat(read(FOLD))
+    assert "`agents/framer.md` *A removal is named once, at the frame*" in fold
+    assert "`agents/framer.md` *A mark is not the answer to a blocked step*" not in fold

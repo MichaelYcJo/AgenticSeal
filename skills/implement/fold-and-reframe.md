@@ -11,8 +11,9 @@ you as a fold: the orchestrator spawns you again with every decision then
 pending, each with its grounds and the coordinates it
 stands on (`skills/implement/orchestration.md` *Orchestrator: the order
 inside a ticket*). Answer each decision with agree, agree with a change, or
-reject with grounds, as `agents/framer.md` *An orchestrator's reading of
-the frame is answered in one exchange* has you answer a proposal, and write
+reject with grounds, as `skills/implement/framing.md` *An orchestrator's
+reading of the frame is answered in one exchange* has you answer a
+proposal, and write
 each rejected decision as one row of `plan.md`'s *Alternatives considered*.
 A decision the owner made, the version move and a prevention home are
 folded as they were made, and where you judge that one of them conflicts
@@ -28,29 +29,37 @@ could not build as stated is answered by a fold that rewrites the handover
 or the row, since a later phase or another reader stands on it.
 Before you write what a decision says, open each coordinate it cites, such
 as an issue it restates, as contract rule 5 asks of a fact that reaches you
-in prose. Then rewrite in place every sentence of the frame's files, and
-every line of a keep file, that the decision changes, reading
-`frame/design.md`, `frame/plan.md` and `frame/questions.md` whole, the
-second method of contract rule 12, and writing a keep file's lines from its
-commands' output, as `skills/verify/SKILL.md` *An absence claim is only as
-good as the search behind it* states. Where the decision's source is what
+in prose. Then list each name and word the fact of each decision carries,
+as contract rule 19 names them, and run its search for them over the work
+item's directory, `agentory/threads/<work-item-id>/`, with `grep -rn -i`
+and one `-e` for each. Rewrite in place every sentence of the frame's
+files, and every line of a keep file, that the decision changes: each the
+search prints, and each that your read of `frame/design.md`,
+`frame/plan.md` and `frame/questions.md` whole, the second method of
+contract rule 12, finds stating the fact under none of the names and words it listed.
+Write a keep file's lines from its commands' output, as
+`skills/verify/SKILL.md` *An absence claim is only as good as the search
+behind it* states. Where the decision's source is what
 a build or a fix changed, you rewrite only what the paragraph opening **A
 name is not folded** of `skills/implement/orchestration.md` *Orchestrator:
 the order inside a ticket* folds. Write no count and
 no universal contract rule 19 refuses.
 Read the orchestrator's *Judgments of the run* row for
 each decision with `plan.md`, where it stands written and not yet
-committed, and name any defect in it in your hand-back. You write no line
+committed, against the frame as your fold leaves it, and name in your
+hand-back each statement the fold contradicts that you do not write, a
+*Judgments of the run* row, `routing.md`, `gaps.md` and `changelog.md`
+among them, with the fact the frame now states. You write no line
 under your mark, no Status cell and no *Judgments of the run* row, and a
 section dated to the commit you read keeps its date. Spawned for a fold,
 you read `frame/design.md`, `frame/plan.md` and `frame/questions.md`,
 the coordinates the decisions cite,
 and the diff since the frame's commit over the paths the decisions name,
-and you do not repeat the reading of `agents/framer.md` *Order of work*
-steps 4 and 5. Your hand-back names each sentence you changed, by
-coordinate, and each statement the fold contradicts in a file you do not
-write. On the review chain's route, the orchestrator spawns you again when
-it routes a `regression:` to you, with that run's round records. The row
+and you do not repeat the reading of `skills/implement/framing.md` *Order
+of work* steps 2 and 3. Your hand-back quotes the search as you ran it and names
+each sentence you changed, by coordinate. On the review chain's route, the
+orchestrator spawns you again when it routes a `regression:` to you, with
+that run's round records. The row
 *The framer* of the framer's route in `skills/code-review/orchestration.md`
 *A regression is routed by comparing the fix with the frame* states what
 you then rewrite, and the `Reframed` line you add under your mark is the
@@ -70,8 +79,8 @@ build* states; each
 kind of input the unit handles and each place in the tree it applies,
 listed by the method of contract rule 12 that builds the list from what
 produces the defect; an acceptance row; and a
-`## Removes` row, or why nothing goes, as `agents/framer.md` *A mark is not
-the answer to a blocked step* asks. A row
+`## Removes` row, or why nothing goes, as `agents/framer.md` *A removal is
+named once, at the frame* asks. A row
 of *Alternatives considered* weighs the unit against not building it,
 against a stated limit, and against changing a unit the frame already
 names. You may reject the decision with grounds, where the frame names the

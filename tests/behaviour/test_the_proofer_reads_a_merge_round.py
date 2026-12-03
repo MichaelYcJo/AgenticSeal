@@ -1,4 +1,4 @@
-"""The commands `agents/proofer.md` has a verifying round type to read the
+"""The commands `skills/code-review/merge-round.md` has a verifying round type to read the
 code of a range that holds a merge of the base.
 
 Those reads are typed by hand, so `lib/gitcmd.py#argv` does not add
@@ -13,11 +13,11 @@ import pathlib
 
 import conftest
 
-# No TARGET: its case reads agents/proofer.md, a definition no script imports.
+# No TARGET: its case reads skills/code-review/merge-round.md, a text no script imports.
 
 
 ROOT = pathlib.Path(conftest.ROOT)
-PROOFER = ROOT / "agents" / "proofer.md"
+MERGE_ROUND = ROOT / "skills" / "code-review" / "merge-round.md"
 
 
 def test_a_merge_round_reads_the_branch_and_the_resolution_with_submodules_shown():
@@ -26,7 +26,7 @@ def test_a_merge_round_reads_the_branch_and_the_resolution_with_submodules_shown
 
     Protects: a verifying round that reads a merge's range and never sees that
     the branch, or the merge's resolution, moves a submodule's pointer."""
-    text = " ".join(PROOFER.read_text(encoding="utf-8").split())
+    text = " ".join(MERGE_ROUND.read_text(encoding="utf-8").split())
     head = text.index("**A round after a merge of the base reviews")
     paragraph = text[head : text.index("That text is part of the target", head)]
     # The branch's own commits, as the round types the read.

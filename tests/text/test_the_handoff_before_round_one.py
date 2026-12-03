@@ -17,7 +17,7 @@ import re
 
 from conftest import flat, read
 
-# No TARGET: its cases hold the handoff before round 1 across docs/running/the-run.md, the implement skill and the crafter's and framer's definitions.
+# No TARGET: its cases hold the handoff before round 1 across docs/running/the-run.md, the implement skill, the crafter's definition and a first frame's method.
 
 # --- the handoff before round 1 ---------------------------------------------
 
@@ -73,14 +73,15 @@ def test_the_protocol_names_the_meter():
 
 
 def framer_rule(text, lead):
-    """The `agents/framer.md` rule paragraph opening with `**<lead>**`, to the
-    end of its paragraph. Scoped so a phrase elsewhere in the definition cannot
-    hold one of the claims below up after the rule itself lost it."""
+    """The rule paragraph of a first frame's method, `skills/implement/framing.md`,
+    opening with `**<lead>**`, to the end of its paragraph. Scoped so a phrase
+    elsewhere in the file cannot hold one of the claims below up after the
+    rule itself lost it."""
     match = re.search(rf"^\*\*{re.escape(lead)}\*\*(.*?)(?:\n\n|\Z)", text, re.M | re.S)
     assert match, (
-        f"`agents/framer.md` has no rule opening `**{lead}**`. The opening was "
-        "typed into spawn prompts from 0.12.3 and lived in no file (#640); a "
-        "rename has to bring this case with it"
+        f"`skills/implement/framing.md` has no rule opening `**{lead}**`. The "
+        "opening was typed into spawn prompts from 0.12.3 and lived in no file "
+        "(#640); a rename has to bring this case with it"
     )
     return " ".join(match.group(1).split())
 
@@ -90,10 +91,12 @@ def test_the_framers_definition_carries_its_opening():
     prompt goes missing without a trace (#107), and the framer's opening was
     exactly that: found by the 2026-09-28 sweep in no file at all.
 
-    The bound is a rule of `agents/framer.md`, located by its lead. What it
-    cites and the command it gives for a large file are held by their
-    spelling; the bound's own wording is the proofer's to read."""
-    text = read("agents", "framer.md")
+    The bound is a rule of a first frame's method, located by its lead in
+    `skills/implement/framing.md`, which #1772 moved it to from
+    `agents/framer.md`. What it cites and the command it gives for a large
+    file are held by their spelling; the bound's own wording is the
+    proofer's to read."""
+    text = read("skills", "implement", "framing.md")
     rule = framer_rule(text, "Bound each call, not the reading.")
     # The contract rule number the framer resolves for the rule the bound
     # applies.
