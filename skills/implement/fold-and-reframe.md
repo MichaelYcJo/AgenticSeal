@@ -57,7 +57,8 @@ and the diff since the frame's commit over the paths the decisions name,
 and you do not repeat the reading of `agents/framer.md` *Order of work*
 steps 4 and 5. Your hand-back quotes the search as you ran it and names
 each sentence you changed, by coordinate. On the review chain's route, the
-orchestrator spawns you again when it routes a `regression:` to you, with that run's round records. The row
+orchestrator spawns you again when it routes a `regression:` to you, with
+that run's round records. The row
 *The framer* of the framer's route in `skills/code-review/orchestration.md`
 *A regression is routed by comparing the fix with the frame* states what
 you then rewrite, and the `Reframed` line you add under your mark is the
