@@ -9,6 +9,7 @@ The issue left these judgments open, and the tree answered each for this part. T
 - Which meter reads the size the issue's *Done when* names, and whether this part changes a preload: `frame/design.md` *Grounding*, G9, and S7.
 - Whether rules of the contract move, and whether the framer's rule on a mark conflicts with the core: neither is a text of this part, and `agentory/threads/1796282373-each-agent-text-carries-what-its-step-acts-on/frame/questions.md` names where the first part answered each.
 - Whether the file that states the rule on separators is held to it, and which spellings its headings take: `frame/design.md` H1, and `frame/plan.md` *Alternatives considered*, A2 and A2a.
+- Whether a bold lead of that file that holds a separating sign is rewritten with the file's other sentences: `frame/plan.md` *Alternatives considered*, A14 and A14a.
 - Whether `skills/writing-style/SKILL.md` stays in Korean: `frame/plan.md` *Alternatives considered*, A3 and A3a.
 - Whether a case holds a rewritten sentence: `frame/plan.md` *Alternatives considered*, A7.
 - Which sentences fail the issue's questions, and the reading each keeps: `frame/design.md` *Scope*, items 2 and 3.
