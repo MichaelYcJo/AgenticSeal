@@ -33,6 +33,11 @@ puts no question about it to the person.** A pull request into the release
 branch is not a release: its
 ```
 
+```iadd
+verdict: fixed 9c0cb1e72
+answer: The session, which drew this frame, folded *Scope* item 1 of `frame/design.md` by the same cut in 95a535ee0, and 9c0cb1e72 applies the snippet to `skills/implement/orchestration.md` and drops the phrase from `changelog.md:3`. `git grep -n -F 'release branch the repository keeps'`, run again at 9c0cb1e72 outside `trail/rounds/`, prints nothing; inside, it prints this record's own finding alone. `git grep -n -F 'The orchestrator decides' skills/implement/orchestration.md` prints line 23, the citation, and line 592, the paragraph, so S2 holds. The round's *Not judged* row on a repository that keeps no release branch stands outside this item's *Scope* and stood before the diff; it goes to `gaps.md` `## Not done` with its answerer. Closing read: `bin/agentic range --from 4d7fd4a1e --fix-pass --out <scratchpad>/1796339292-the-routing-paragraph-names-who-decides-the-base/fix-1.txt agentory/threads/1796339292-the-routing-paragraph-names-who-decides-the-base` wrote 145 lines, the hunks of `changelog.md`, `frame/design.md`, `trail/rounds/round-1.md` and `skills/implement/orchestration.md`, then `gaps.md` and `changelog.md` whole; read whole, HEAD contradicts none of them. Narrow set at 9c0cb1e72: `uv run --no-project tests/run_tests.py tests/text -q` 391 passed.
+```
+
 ## Confirmations
 
 What matched: *Scope* item 2 and S2. `git grep -n -F 'The orchestrator decides' skills/implement/orchestration.md`, run at `4d7fd4a1e`, printed line 23, the citation in step 1, and line 592, the paragraph's opening. The citation's words "**The orchestrator decides which branch the pull request lands on**" are the paragraph's opening words. The phase record's claim that the citation's verb moved ("which it decides as the paragraph … states") holds at `skills/implement/orchestration.md:22-26`: step 1's subject is the orchestrator, so "it" names the party the paragraph names. Executed.
