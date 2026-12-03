@@ -65,6 +65,7 @@ The release's other work items are #1778, #1770, #1732 and #1584, as the spawn n
 - **`agentic cost --post` posts on pull requests in every repository that installs the plugin.** A run's reading, which went nowhere in a repository with no labelled log, now stands on the work item's pull request (H2, S9). `--label` loses its default, so a command typed as `agentic cost <transcript> --post --says <file>` with neither `--work-item` nor `--label` is refused with exit 2.
 - **`publish-release.yml` gains the `pull-requests: read` scope.** No secret and no dependency is added.
 - The tracker acts of Q1 follow the publish of the release carrying this work.
+
 What `CONTRIBUTING.md` *What a change to a gate must carry* asks of a change to a workflow:
 
 - **Failure direction.** The release allows more. The roll failed the job that closes a release's issues where zero or two `flow-measurement` logs stood open, and it leaves with its step. The publish job blocks no more: a pull request whose comments cannot be read is named in a line of the note, and the job's exit is what it would be without the readings (`frame/design.md` S13). A missing reading costs one edit of a published note, and a failed job at the tag is a release that stops after `main` moved.
