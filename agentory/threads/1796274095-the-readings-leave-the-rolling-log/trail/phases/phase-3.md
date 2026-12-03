@@ -1,0 +1,26 @@
+# Phase 3: 1796274095-the-readings-leave-the-rolling-log
+
+## What this phase found
+
+**Judged against `frame/design.md` *Scope* items 5 and 6, `## Removes` rows 1 to 5, G8, G9, G17 and G18, and `frame/plan.md` *Phases* row 3.** The frame held: each path and unit its rows name stood as stated, and the search of the *Phases* table printed nothing.
+
+**What the build did beyond the rows, and why.**
+
+- `tests/behaviour/test_a_declared_label_reaches_the_tracker.py` kept one case, A12, after A14 went. Its `WORKFLOW` constant, its `os`, `pytest` and `load` imports and `ROOT` were read only by A14, so they left with it; the module docstring and the `# No TARGET` comment say the case reads the document alone. The docstring's sentence on where A14 was shown red went with A14.
+- `tests/skills/test_session_cost.py#_cost`'s docstring states its own reason for importing the script, as *Scope* item 5 says.
+- A case of `Test_post` in `tests/skills/test_session_cost.py` (`test_the_durable_log_is_reachable_under_its_own_label`) had a docstring that said `skills/verify/SKILL.md` names two logs and schedules the rolling one for deletion. That file says neither at HEAD. The docstring now cites `skills/verify/orchestration.md`, which sends a reading that spans versions to `--label flow-baseline`. This is a statement phase 1's work made false, found by the read of the tree for the words "two logs"; the case's body is unchanged.
+- `tests/behaviour/test_release_hygiene.py`: the refusal message of `what_to_write_instead`, the assertion that pins it, the comment above `ILLUSTRATIVE_VERSION` and the failure message of the case that guards the illustrative version name `docs/releasing/release-checklist.md` *What a release pull request is held to* (G9). That section names the exemption at HEAD and says it is "argued where the rule is"; operation 13 of `## Rule changes` writes the argument there at the settle, so the message points at a section that stands today and holds the argument after the settle. The message no longer calls the old paragraph "the model to follow", and says the section "names the exemption and says why it holds", which holds before and after operation 13.
+
+**Seen red.** The assertion of `test_the_message_has_a_route_for_every_token_the_check_refuses` was changed to the new section first and run against the message as it stood: it failed on that assertion (`'`docs/releasing/release-checklist.md` *What a release pull request is held to*' in <the old message>`), and passed after the message changed. No other case is new: the three files and A14 are removals, and `skills/verify/SKILL.md` *The narrow command still has to be able to fail* asks no case new for them. Their proof is the census below.
+
+**Census of what the removal leaves.**
+
+- The search of *Phases* row 3, as typed there, printed nothing: `git grep --no-color --no-line-number -P 'roll_flow_measurement|ROLLING_LABEL|roll the flow-measurement issue|_roller' -- . ':!agentory/threads/1796274095-the-readings-leave-the-rolling-log' | LC_ALL=C sort | diff - agentory/threads/1796274095-the-readings-leave-the-rolling-log/frame/keep-3.txt` exited 0.
+- `bin/agentic rules --check` exited 0 and printed `agentic rules: 2 excused in 194 check lines of 69 rule files, and every other line holds.`, with the two `check:` lines of G8, `tests/github/test_roll_flow_measurement_issue.py` and `tests/behaviour/test_a_release_rolls_the_flow_measurement_issue.py`, printed as excused by this work item's removal of the section at the settle. That is the real path the cell names, with no stand-in (G18 held on the build's tree).
+- `bin/test tests/text tests/behaviour tests/github tests/skills/test_session_cost.py -q` passed: 1889 passed, 19 skipped, which holds the six files of the phase's *Verified by* cell, the census of `tests/behaviour/test_every_run_step_runs_through_the_stop.py` over a workflow with one step fewer, and `tests/behaviour/test_every_tracked_file_meets_every_census.py`. `uvx ruff check` and `uvx ruff format --check` over the three test files passed, and `agentic layout --check tests` refused none.
+
+**Mutation.** None owed: the phase adds no behaviour. The one changed assertion was shown red above.
+
+**Other places that stated what the change removed**, from `git grep -n -i "flow-measurement\|flow measurement\|rolls the\|rolling log\|rolling one" -- . ':!docs' ':!agentory/threads'`. These stand: the fixtures `"flow-measurement"` in `tests/skills/test_session_cost.py`, which is a label any `--label` may name and which the posting path reads as a string; the sentence `titled `chore: flow measurement — after {ILLUSTRATIVE_VERSION}`` in `tests/behaviour/test_release_hygiene.py`, the text of a fixture that the version check reads and that names no mechanism; and the module docstring of `tests/text/test_a_segment_feeds_the_flow_log.py`, which tells the history of the rolling log in the past tense. The list is a sample, and the part it did not reach is `docs/`, the settle's, and the tracker (`frame/questions.md` Q1).
+
+**Where the policy still states what the removal made false.** `docs/releasing/issues-and-milestones.md` and `docs/running/measuring-a-run.md` state the roll and the rolling log until the settle writes operations 4 to 11 of `## Rule changes`. No file under `docs/` was edited.
