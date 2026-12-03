@@ -365,7 +365,9 @@ class Test_named_release:
 
 class Test_own_version:
     def test_accepts_the_version_the_manifest_names(self):
-        with open(os.path.join(ROOT, ".claude-plugin", "plugin.json")) as handle:
+        with open(
+            os.path.join(ROOT, ".claude-plugin", "plugin.json"), encoding="utf-8"
+        ) as handle:
             assert CHECKS.own_version() == json.load(handle)["version"]
 
     def test_refuses_a_manifest_that_names_no_version(self, monkeypatch, tmp_path):
@@ -468,7 +470,9 @@ class Test_main:
         )
         assert checks.appended() == f"AGENTIC_CHECKS={checks.into}\n"
         assert git_out(checks.into, "describe", "--tags") == f"v{NAMED}"
-        with open(os.path.join(checks.into, ".claude-plugin", "plugin.json")) as h:
+        with open(
+            os.path.join(checks.into, ".claude-plugin", "plugin.json"), encoding="utf-8"
+        ) as h:
             assert json.load(h)["version"] == NAMED
 
     def test_accepts_a_relative_destination_as_an_absolute_path(self, checks):
