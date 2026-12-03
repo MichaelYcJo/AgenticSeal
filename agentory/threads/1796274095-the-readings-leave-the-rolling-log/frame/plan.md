@@ -65,6 +65,13 @@ The release's other work items are #1778, #1770, #1732 and #1584, as the spawn n
 - **`agentic cost --post` posts on pull requests in every repository that installs the plugin.** A run's reading, which went nowhere in a repository with no labelled log, now stands on the work item's pull request (H2, S9). `--label` loses its default, so a command typed as `agentic cost <transcript> --post --says <file>` with neither `--work-item` nor `--label` is refused with exit 2.
 - **`publish-release.yml` gains the `pull-requests: read` scope.** No secret and no dependency is added.
 - The tracker acts of Q1 follow the publish of the release carrying this work.
+What `CONTRIBUTING.md` *What a change to a gate must carry* asks of a change to a workflow:
+
+- **Failure direction.** The release allows more. The roll failed the job that closes a release's issues where zero or two `flow-measurement` logs stood open, and it leaves with its step. The publish job blocks no more: a pull request whose comments cannot be read is named in a line of the note, and the job's exit is what it would be without the readings (`frame/design.md` S13). A missing reading costs one edit of a published note, and a failed job at the tag is a release that stops after `main` moved.
+- **Prompt budget.** None in a run: the change puts no question to a person. The tracker acts of `frame/questions.md` Q1 are asked once, after the release carrying this work publishes its note.
+- **Platforms not tested.** GitHub's runner for the publish workflow, which the build's machine lacks: `frame/questions.md` Q2 holds the first publish run. The Windows legs of the `tests` workflow run only in CI, and the orchestrator dispatches them on the branch.
+- **What it reads.** The gathering reads a comment's first line, trailing whitespace removed, against `<!-- agentic-cost-reading -->` in that one spelling (`frame/design.md` H1), and the comment's `author_association`. A first line in another spelling is not gathered and not named. A comment that carries the mark from an author who is not the owner, a member or a collaborator is named in the job log with its pull request. Whether a comment is a run's reading is the orchestrator's, which posts it with `agentic cost --post`.
+
 - This pull request carries no version move: the release's version moves in a pull request of its own (`routing.md` *Why this way*).
 
 ## Judgments of the run
