@@ -35,8 +35,9 @@ pull requests its range merged and `place` for the block the note ends with:
   - **A note past GitHub's limit on a release body carries each reading as
     its link alone.** The limit is 125,000 characters, and the readings stop
     `MARK_ROOM` short of it, because the mark job replaces the note's header
-    with a longer one after publication. The links stay in the fold, so a reader opens the comment, and no reading is cut short or
-    dropped without a word. Where the links alone would still pass the
+    with a longer one after publication. The links stay in the fold, so a
+    reader opens the comment, and no reading is cut short or dropped without
+    a word. Where the links alone would still pass the
     limit, the release's create call fails with GitHub's own answer: a
     release of that many pull requests is not one this module holds.
 
