@@ -9,4 +9,4 @@
 
 ## Not done
 
-The broad gate was not run, as contract rule 2 gives it to the orchestrator. `docs/` was not edited: its operations are the settle's (`frame/design.md` `## Rule changes`). `skills/verify/orchestration.md` carries no sentence on the `gh pr list` limit of 200, which the phase record names.
+The broad gate was not run, as contract rule 2 gives it to the orchestrator. `docs/` was not edited: its operations are the settle's (`frame/design.md` `## Rule changes`).
