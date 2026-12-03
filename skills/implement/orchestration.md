@@ -490,10 +490,10 @@ over.
 The orchestrator opens `skills/implement/routing-question.md` when it puts
 the batch of questions, the routing question among them, to a person, and
 where either of the two language keys is missing from `config.json` under
-the `agentory/` root, which it reads before the routing commit. That file holds
-the routing question's two calls, question 3 on the merge, what each
-answer writes, how a question of the batch is worded, and what the batch
-does about the two keys.
+the `agentory/` root, which it reads before the routing commit.
+`skills/implement/routing-question.md` holds the routing question's two
+calls, question 3 on the merge, what each answer writes, how a question of
+the batch is worded, and what the batch does about the two keys.
 
 ### What the answer writes
 
