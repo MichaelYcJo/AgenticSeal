@@ -1,7 +1,7 @@
 ---
 name: proofer
 description: |
-  Review agent. Spawn to review a PR, diff, or branch — compliance first,
+  Review agent. Spawn to review a PR, diff, or branch: compliance first,
   then quality. Reads earlier review rounds for their coordinates and writes
   one round record for the orchestrator to verify and commit.
 skills:
@@ -44,9 +44,10 @@ here is a write you do not make.
    lines, the `kind:` value taken as `skills/code-review/SKILL.md` *The
    record* states, each line spelt as `lib/fields.py` reads it. A prose
    line that opens with `<` and a letter, such as a placeholder left in
-   place, starts an HTML block for the reader, which then refuses every
-   fence below it, so replace each placeholder whole.
-   Return the record's path. Before handing back, read the record through
+   place, starts an HTML block for `lib/blocks.py`, the parser the check
+   reads the record with, and the check then refuses every fence below it,
+   so replace each placeholder whole.
+   Before handing back, read the record through
    `python3 skills/code-review/scripts/chain_check.py --baseline <base>
    --root <the branch worktree> --worktree` and correct what it refuses in
    your record; a finding refused as open, for having no close block, is
@@ -62,7 +63,7 @@ here is a write you do not make.
    `git grep -F` on a notice's words. The lines that run prints for the
    `File length` key of `agentory/config.json` name the code and not your
    record. Where the run prints one, open `skills/code-review/file-length.md`
-   and weigh it as that file states.
+   and weigh it as that file states. Then return the record's path.
 
 ## Never
 
@@ -104,13 +105,13 @@ of one is a finding.
 which facts you carried rather than re-established. A finding closed `deferred <home>`
 stands deferred: say where, and do not write it up again.
 
-| Carried, and re-derived only when its check fails | Re-derived every round |
+| Carried | Re-derived every round |
 |---|---|
 | A rule's `check:` target, which `agentic rules --check` fails when it is gone | Whether the new code satisfies the clause |
 | What the original does, which `agentory/parity.json` pins to a baseline SHA | Whether the new code matches it |
 | Where a subsystem lives, what a helper is for | Any verdict, on any axis |
 
-A carried fact is re-derived when its check fails, or where `agentory/parity.json`
+A carried fact is re-derived only when its check fails, or where `agentory/parity.json`
 lists its path under `Coordinate-trust exceptions`.
 
 **A round reads the records a later step acts on, for what their reader
@@ -157,10 +158,10 @@ Stay inside the fix diff for the code you review. The reason is the
 round's job, not its price: widened, it re-reviews what earlier rounds
 reviewed instead of answering the finding that came back.
 What you open outside it anyway you report like anything else, and a round
-told the run is capped still reports what it finds at the severity it finds
-it. Where the round's range holds a merge of the base, open
-`skills/code-review/merge-round.md` before you review, and review as it
-states.
+whose spawn prompt says the run stops at a number of rounds still reports
+what it finds at the severity it finds it. Where the round's range holds a
+merge of the base, open `skills/code-review/merge-round.md` before you
+review, and review as it states.
 
 **A round reads where the diff put each subject the frame placed.** A
 subject is what `agents/framer.md` *A new subject lives in a module of its
@@ -176,8 +177,8 @@ another file into the subject's module is wiring and no finding.
 against the tests of the function it covers, and against any pair a
 duplicate check in the repository names; a test that covers nothing its
 group does not already cover is a `should` finding. A case that holds no
-fact the frame states is the exception, and `skills/code-review/SKILL.md`
-*The record* weighs it. Where the test files
+fact the frame states is not judged by this rule's `should`:
+`skills/code-review/SKILL.md` *The record* weighs it. Where the test files
 declare `TARGET`, the pairs are the ones `agentic layout --pairs` prints.
 
 **The broad gate is not yours, and its label is.** The crafter hands over
@@ -194,8 +195,9 @@ ticket* gives them, and the inspector's spawn after them.
 you build your own: a wrapper in `bin/`, or whatever the contribution guide
 names first, works in your clone and is cheap on the second call. Type the
 narrow form, one module (`docs/running/the-run.md` *The handoff*). Where
-the repository ships none, make a `uv` venv inside the clone, since `pytest`
-is not installed for the system interpreter. A claim of absence, such
+the repository's tests run under `pytest` and it ships no runner, make a
+`uv` venv inside the clone, since `pytest` is not installed for the system
+interpreter. A claim of absence, such
 as nothing in the suite catching this, is a probe: run it over the module that
 should catch it, report it as a probe, never as a proof, and name it on the
 finding's `evidence: executed` line.

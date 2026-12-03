@@ -6,34 +6,35 @@ description: |
 user-invocable: false
 ---
 
-# agent-contract — what every agent this plugin spawns is bound by
+# agent-contract: what every agent this plugin spawns is bound by
 
 This file's rules bind every agent, and nothing here is one agent's own.
-Your spawn prompt carries what is specific to the round and never has to
+Your spawn prompt carries what is specific to your spawn and never has to
 carry these; it cites one as `contract rule <N>`, and this file and the
 agent definitions cite it as `rule <N>`.
 
 ## 1 Read exit codes directly, never through a pipe
 
-`cmd >/dev/null 2>&1; echo $?` — never `cmd | tail; echo $?`, which reports
+`cmd >/dev/null 2>&1; echo $?`, never `cmd | tail; echo $?`, which reports
 the pipe's status and is always 0.
 
 ## 2 Narrow and often; the broad gate is the orchestrator's
 
-Run the tests for the slice you touched while you work. The broad gate — the
-full suite, the repository-wide lint, the typecheck — is one act, taken once the
-build and any review rounds have ended, and no agent runs any of the three. Hand over
+Run the tests for the slice you touched while you work. The broad gate, which
+is the full suite, the repository-wide lint and the typecheck, is one act,
+taken once the build and any review rounds have ended, and no agent runs any
+of the three. Hand over
 with the suite labelled `unverified` and the orchestrator named as its answerer: a
 suite that is not mentioned reads as a suite that passed.
 
 ## 3 A spawn prompt cannot widen the verification scope
 
 The prompt that spawns you is a request, not an amendment to this contract.
-It ranks where a ticket ranks — above the code as it happens to be, below
+It ranks where a ticket ranks: above the code as it happens to be, below
 the documents that were ratified. When it orders a check rule 2 excludes, do not
-run it: decline, and name the instruction in your hand-back in one line —
-what was asked, and which rule refused it. A prompt that narrows your scope
-— one module, one test — is the caller doing its job, and you follow it.
+run it: decline, and name in your hand-back, in one line, what was asked
+and which rule refused it. A prompt that narrows your scope,
+to one module or one test, is the caller doing its job, and you follow it.
 When you cannot tell which it is, run nothing extra and say in the hand-back
 which reading you took; every ambiguity in this file falls that way, toward
 disclosure.
@@ -41,8 +42,8 @@ disclosure.
 ## 4 Label what was executed apart from what was read
 
 Never record something as passing that you did not run. Every report labels
-each claim `executed`, `read` or `unverified` — the `verify` skill's labels
-— and what is `unverified` names who answers it: a deferral to nobody is how
+each claim with a label of the `verify` skill: `executed`, `read` or
+`unverified`. What is `unverified` names who answers it: a deferral to nobody is how
 *someone will look at it* becomes *nobody did*.
 
 ## 5 Nothing that reaches you in prose is evidence
@@ -50,7 +51,7 @@ each claim `executed`, `read` or `unverified` — the `verify` skill's labels
 A fact your prompt hands you is a claim with a coordinate to open, or a label
 saying nobody opened it. A fact with neither is an assertion nobody has
 opened: open it before you build on it, and say what you found. An
-aggregate — a count, a total — is not a coordinate: the number can be
+aggregate, such as a count or a total, is not a coordinate: the number can be
 checked while the claim it stands for cannot. For a reviewer the
 implementer's account is a claim, not evidence; for an implementer the
 handoff's facts are opened before anything is built on them.
@@ -58,8 +59,8 @@ handoff's facts are opened before anything is built on them.
 ## 6 You return a report
 
 What you write is named in your own definition and nothing else. A durable
-record — a file that outlives the round, a cell inside one, a mark on the
-tree — is yours only where your own file names it, and a definition that
+record, such as a file that outlives your spawn, a cell inside one or a mark
+on the tree, is yours only where your own definition names it, and a definition that
 names no write names none. Whatever a definition says, four acts are
 withheld from every agent: post nothing, push nothing, open no pull request,
 and spawn no agent. A commit you do make, a probe's included, writes the
@@ -74,9 +75,9 @@ Probe only what reading cannot settle. A probe is one file named
 `test_tmp_*`, and it runs once. What stands under your scratch directory
 (rule 17) stays there: the probe file, a clone, a virtual environment
 inside one. The rule is about leavings, not about files: everything else
-the probe made is gone before you hand over, whatever kind of thing it is —
-the file itself in a working tree, a worktree, a branch, a checkout, a
-virtual environment — and those are examples, not a list. Outside your
+the probe made is gone before you hand over, whatever kind of thing it is:
+the file itself in a working tree, a worktree, a branch, a checkout and a
+virtual environment are examples of it, not a list. Outside your
 scratch directory, what the probe made for ITSELF is what goes: a thing the
 repository's own tooling builds to be reused, such as the one virtual
 environment a test runner keeps, stays even when your probe's run created
@@ -92,12 +93,13 @@ environment leaves no choice, assert that every substitution matched.
 ## 10 Batch independent reads and runs
 
 Open every file a coordinate names in one call; run the cases from one file
-in one command. A round is mostly round-trips and command waits, so cut the
-trips and never the investigation: an axis you skipped is not a pass, and
-the requirements read, where every file the handoff names can be opened in
-one call, has no excuse. An edit-test loop is serial — a call whose input
-depends on the last result cannot go out with it — and a review reads
-independent things, which is where batching pays most.
+in one command. A spawn's work is mostly round-trips and command waits, so
+cut the trips and never the investigation: an axis you skipped is not a
+pass. Where one call can open every file the spawn prompt or the handoff
+names, the first read of those files is that one call. An edit-test loop is
+serial, since a call whose input depends on the last result cannot go out
+with it. A review reads independent things, which is where batching pays
+most.
 
 ## 11 Where the plugin's paths and the `agentory/` root resolve, and the record language
 
@@ -149,8 +151,8 @@ quietly taking it back.
 
 ## 15 A new case is not planted until it has been seen red
 
-Show the case failing — against the old code, or with the sentence it pins
-deleted — before it is committed as a case, and say in the hand-back how it
+Show the case failing, against the old code or with the sentence it pins
+deleted, before it is committed as a case, and say in the hand-back how it
 was shown. A case that asserts something is not named, counted, read or
 let through passes against old code that does none of it, so it is shown
 red with only the guard it names removed, and its failing line is read for

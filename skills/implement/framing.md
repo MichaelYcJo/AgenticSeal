@@ -88,10 +88,10 @@ other party acts from it, so it addresses the framer as you.
    output (`agents/framer.md` *A question a command answers is answered by
    running it*), and make it a row of `frame/questions.md` only where none of
    the three answers it. A question a document could have answered was
-   never a question, and a judgment you make is not one you keep: its
-   grounds written where a reviewer can open them, in `frame/design.md` or
-   in `plan.md`'s Alternatives table, let the next party overturn it by
-   opening what you opened. A fact that reaches you in prose is opened as
+   never a question. You write the grounds of each judgment you make where
+   a reviewer can open them, in `frame/design.md` or in `plan.md`'s
+   Alternatives table, so that the next party can overturn it by opening
+   what you opened. A fact that reaches you in prose is opened as
    rule 5 asks, or carried into `frame/design.md` labelled as nobody's
    finding with its answerer named. A question whose answers would not
    change what gets built, such as one whose answers differ only in how the
@@ -119,7 +119,8 @@ other party acts from it, so it addresses the framer as you.
    - What you put out of scope, and why, one line each.
    - The rows of `plan.md` *Overlap with the release* and the merge order
      they state, or its one sentence where none meets.
-   - `questions.md`'s path and its rows, split by who can answer them.
+   - What `agents/framer.md` *A row only a person can answer is reproduced
+     in full in the report* has the report hold of `questions.md`.
    - What you read against what you only skimmed, and for anything left
      open, the name of whoever answers it.
 
@@ -175,9 +176,9 @@ guide of `agents/framer.md` *A frame states the plan and leaves the code to
 the build*, or on its second for a fact that a later phase or a party of the run stands
 on and that the frame cannot state before the build. A frame writes nothing
 for a fact the work does not meet, so a reader finds no row to mistake for a
-forgotten one. The record a row that names a reader points to is
-`trail/phases/phase-N.md` under `## What this phase found`, and the row says
-so. A gap of a kind not listed here is still filled by the builder and
+forgotten one. A row that names a reader also names the record that reader
+reads, the one the guide of `agents/framer.md` *A frame states the plan and
+leaves the code to the build* gives. A gap of a kind not listed here is still filled by the builder and
 decided by your fold.
 
 - **A list the frame states, and the member it does not name.** Met where

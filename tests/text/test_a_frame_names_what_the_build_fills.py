@@ -180,11 +180,18 @@ def test_what_a_check_of_the_tree_holds_a_phases_commit_to_is_read_and_stated():
 
 
 def test_the_rule_names_where_a_row_that_names_a_reader_points():
-    """H3. A row that names a reader points to the phase record of the phase
-    that takes the choice, and a frame that writes the row says so."""
+    """H3. A row that names a reader names the record that reader reads, and
+    the rule cites the guide of `agents/framer.md` *Job* for which record it
+    is. The guide owns the phase record of the phase that takes the choice,
+    which `test_the_guide_gives_a_left_row_two_grounds_and_never_an_outside_reader`
+    holds, so the rule states it no second time."""
     rule = _rule()
-    assert "`trail/phases/phase-N.md`" in rule
-    assert "`## What this phase found`" in rule
+    assert "A row that names a reader also names the record that reader reads" in rule
+    assert (
+        "the one the guide of `agents/framer.md` *A frame states the plan and "
+        "leaves the code to the build* gives" in rule
+    )
+    assert "`trail/phases/phase-N.md`" not in rule
     assert "writes nothing for a fact the work does not meet" in rule
     assert "so a reader finds no row to mistake for a forgotten one" in rule
     assert "A fact applies where the work meets it" in rule
@@ -197,7 +204,6 @@ def test_the_rule_names_where_a_row_that_names_a_reader_points():
         "on the first ground of the guide of `agents/framer.md` *A frame states "
         "the plan and leaves the code to the build*, or on its second" in rule
     )
-    assert "and the row says so" in rule
     assert (
         "A gap of a kind not listed here is still filled by the builder and decided by your fold"
         in rule

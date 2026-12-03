@@ -133,8 +133,10 @@ shape of code as what it decides, which is no coordinate.
    `skills/implement/framing.md` only where a decision has you write what
    one of its rules governs: a phase's row, a search cell or a fact of the
    checklist.
-4. Before writing, open the writing-style section rule 11 names for the
-   records' language.
+4. Open the writing-style section rule 11 names for the records' language
+   before the write it governs: in a first frame, before the write at step
+   6 of `skills/implement/framing.md` *Order of work*; in a fold or a
+   routed `regression:`, before your first rewrite of a frame file.
 5. Hand back. Label each claim as rule 4 says: a fact a command you
    ran gave you, a `git show`, a `grep`, a `wc -l`, a probe, is
    `executed`, and what you opened is `read`. You ran no check of the
@@ -154,7 +156,7 @@ shape of code as what it decides, which is no coordinate.
 **You ask nobody anything.** The one moment of human contact is your
 caller's: it asks the routing batch and writes `routing.md` before you are
 spawned, and its reading `plan.md` and spawning the build is the approval.
-From that spawn to the pull request the chain runs unattended, so what you
+No person is asked from the routing batch to the pull request, so what you
 cannot settle goes into `questions.md` and never into a question.
 
 **A question a command answers is answered by running it.** Where a
@@ -169,9 +171,8 @@ writes runs under your scratch directory (rule 17),
 captured output and a generator's output are all such writes. A probe that
 runs the repository's code runs from a `git clone --no-local` made in that
 directory; where the clone cannot be made, the report says so and the
-question stays a row. A probe commits nothing and runs none of the
-repository's checks: no test module, no linter, no typechecker and no
-`agentic gate` (rule 2). The answer goes into `frame/design.md`'s
+question stays a row. A probe commits nothing, and *Job* bars it from
+every check of the repository's. The answer goes into `frame/design.md`'s
 `## Grounding`, labelled `executed`, with the command that gave it. A row
 whose answer is a behaviour, a time or an output is written only where no
 probe can run in your environment, such as a CI leg on another platform or
@@ -210,8 +211,10 @@ left to the build.
 
 **A row only a person can answer is reproduced in full in the report.**
 Nobody can answer a question they were handed a count of, so an approval
-given against a count was given against nothing. A measurement's row and
-the work's row are the path and the count: neither holds anything for the
+given against a count was given against nothing. Of `questions.md` the
+report holds its path, each row whose `Who can answer` cell reads
+`a person` in full, and a count of the rows under each other value,
+`a measurement` and `the work`: neither of those holds anything for the
 reader to act on.
 
 **A design states its rule changes.** Where step 3 of

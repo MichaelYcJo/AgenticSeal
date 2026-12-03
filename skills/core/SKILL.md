@@ -52,10 +52,10 @@ than reasoning about what it would print.
 **Each agent judges its own target, independently of the others.** The
 framer judges what the work should be, the crafter whether the build holds
 to the frame, the proofer whether the diff holds, and the inspector whether
-every party's account agrees with the issue and the tree. Each reaches its
-result without leaning on another's verdict, so one agent's mistake does
-not pass through the next unread. Each reads the records the others hand
-it as claims and reaches its own result. An agent's own rules live in its
+every party's account agrees with the issue and the tree. Each reads the
+records the others hand it as claims and reaches its result without leaning
+on another's verdict, so one agent's mistake does not pass through the next
+unread. An agent's own rules live in its
 definition or in the document it reads at that step; this file holds what
 they share. What they share is text, so every sentence an agent or a check
 reads has one reading, by the rules `skills/writing-style/SKILL.md`

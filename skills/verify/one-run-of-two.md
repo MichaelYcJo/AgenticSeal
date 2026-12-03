@@ -14,8 +14,9 @@ directly below a run block, in the shape
 `skills/verify/scripts/gate_file.py#once_line` writes, and names a file that
 run's first run at `HEAD` failed and its second passed. A line that goes on
 to name a failed run's tree and base, in the shape
-`skills/verify/scripts/gate_file.py#failed_line` writes, names a file a run
-that failed read so, and is read whichever run came after it. Either names
+`skills/verify/scripts/gate_file.py#failed_line` writes, names a file that
+a failed run read as `failing in one run of two`, and is read whichever run
+came after it. Either names
 the path in backticks, or as JSON writes a string where the path holds a
 backtick or a line break. For each such file, read whether the diff changes
 the file or the code its tests exercise, and give it a row of `## Claims
