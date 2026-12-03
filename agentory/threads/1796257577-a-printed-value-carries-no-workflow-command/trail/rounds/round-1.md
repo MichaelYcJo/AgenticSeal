@@ -27,6 +27,11 @@ The search printed this line and the phase 2 record's sentence. The record is an
       - run: python3 lib/stop_commands.py python .github/scripts/durations_union.py --parts parts --count 4 --out .test_durations
 ```
 
+```iadd
+verdict: fixed 0fc12e4b8
+answer: The step now runs `python3 lib/stop_commands.py python .github/scripts/durations_union.py ...`, and the comment on `WRAPPER` in `tests/workflows.py` says `python3`, and `python` in the steps of the `pytest` job alone. The class is every step running the wrapper by an interpreter word other than H1's, listed by `git grep -n "python lib/stop_commands.py" -- .github templates` after the fix: it prints the two `pytest`-job steps (`pip install`, `pytest`) alone, which H1 names, and nothing else. The census holds the wrapper's presence and not its interpreter word, which the frame leaves to H1 and the reader, so no case is added: the `bare` helper strips either word by design. I also corrected the phase 2 record's sentence that stated the old spelling.
+```
+
 ### 2. Two of the chain check's refusal loops print through `emit`, and no case fails where either prints as before
 
 ```iadd
@@ -67,6 +72,11 @@ The probe below is the case that should exist. It went red against the two-site 
         queued = queue.read_text(encoding="utf-8").splitlines()
         assert any(x.startswith(f"::error file={LONG},") for x in queued), queued
         assert any(x.startswith("::error") and named[:8] in x for x in queued), queued
+```
+
+```iadd
+verdict: fixed 0fc12e4b8
+answer: The proofer's case is added as written, in `Test_main` beside the undeclared-branch case; it passes at HEAD. Shown red with `agentic mutate` over `chain_check.py`, one `--replace` for each of the three loops that print a refusal (the `File length` loop, the undeclared-branch trailer loop and the declared-branch loop), each put back to `print`: 3 mutants, 3 red, 0 survived. The class is every call of `emit` outside `lib/console.py`, listed by `git grep -n -E "emit\(" -- '*.py' ':!tests' ':!lib/console.py'` (a method of rule 12, since the unit has one name): `issue_claims_check.py:266`, `release_completeness_check.py:329` and `:339`, `rules_notices.py:58`, `unverified_check.py:291`, `release_mark.py:422` (the inline copy) with its two calls at `:576` and `:653`, and `chain_check.py:2500`, `:2517`, `:2617` and `:2634`; `durations_union.py` and `session_cost.py` define an `emit` of their own that prints no workflow command. Each site was mutated back to `print` and its module's cases run: `issue_claims_check`, `release_completeness_check` (both loops), `rules_notices`, `unverified_check`, `release_mark` (both calls) and `chain_check`'s notice loop were each red, so no other site is unheld; this commit already covers the class whole. The phase 1 record's sentence on which sites the S7 case reaches is corrected in `trail/phases/phase-1.md`. The account of the pass's closing read, from the builder's hand-back: it ran at `54bd2017d`, after the last fix and correction commit. The command, as typed: `python3 skills/implement/scripts/agentic.py range agentory/threads/1796257577-a-printed-value-carries-no-workflow-command --from a33857d7c --out <scratch>/crafter-2/fix-range.txt --fix-pass`, where `<scratch>` is the work item's scratch directory; it printed `range: a33857d7c...54bd2017d`, `402 lines`, `bytes: 43020 in the file, 35217 in its hunks, 7593 in its records` and `bound: 40 lines, printed hunks cut at it: 2`, and named `routing.md` and the three frame files as read by their hunks. The read stopped short of the file: it read `cut -c1-260 <range> | grep -v "^ " | head -150`, which printed every hunk header, every added and removed line and the round record's text, and not the context lines or the tail of the hunk of `tests/skills/test_chain_check.py`; in their place the builder read the new case in the file before committing it, and ran `bin/test tests/skills/test_chain_check.py tests/test_workflows.py tests/text tests/behaviour tests/e2e/teammate -q` (1414 passed, 16 skipped). The read found one statement HEAD contradicted, the phase 2 record's spelling of the `durations` step's wrapper, which `a9b09db72` corrects. The sample was `git grep -n "python lib/stop_commands.py" -- .github templates` and `git grep -n -E "emit\(" -- '*.py' ':!tests' ':!lib/console.py'`; prose that restates the interpreter rule in other words is the part it did not reach. It leaves standing the changelog's sentence that the wrapper runs as `python` in the steps of the `pytest` job, which holds at HEAD.
 ```
 
 ## Confirmations
