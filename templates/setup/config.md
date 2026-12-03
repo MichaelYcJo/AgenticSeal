@@ -752,12 +752,14 @@ its chain arm.
 their own words. No command writes one, and `/agentic:config` is the door to
 the key.
 
-**A repository that sets the key moves the version line of its
-`.github/workflows/hygiene.yml` first**, to a release that carries this key.
-The workflow is written only where none stands, so its check is the one of
-the release its version line names: a check from an earlier release reads
-no limit, and refuses a `trail/gate.md` whose run block holds a `grew:`
-line.
+**A repository whose `.github/workflows/hygiene.yml` follows the record sets
+the key with nothing else to move.** Its checks run from the release the gate
+record of the pull request's work item names, the release that wrote the
+key's lines. A workflow written before the release that carries that step
+runs its pin whatever a record names, and a check from an earlier release
+reads no limit and refuses a `trail/gate.md` whose run block holds a `grew:`
+line, so such a repository runs `agentic pr-checks remove` and then
+`agentic pr-checks install` and commits the file first, once.
 
 ## Small change
 
@@ -813,12 +815,13 @@ pass to a verifying round and says why, since a written bound read as the
 default would leave to the inspector a pass the repository wrote to send
 to a round.
 
-**A repository whose `.github/workflows/hygiene.yml` names a release from
-before this key moves that line** to a release that carries it, with
+**A repository whose `.github/workflows/hygiene.yml` follows no record and
+names a release from before this key writes the workflow again**, with
 `agentic pr-checks remove` and then `agentic pr-checks install`, whether
-or not it writes the key. The workflow is written only where none stands,
-so its check is the one of the release its version line names: a check
-from an earlier release reads no count, refuses the last round record of a
-small pass the inspector read, and refuses a verdict block that holds a
-`confirms:` line, so a ready pull request of such a work item fails until
-a person moves the line.
+or not it writes the key. A workflow that follows the record runs the
+release that wrote the record, so it needs no such act. One that follows
+none runs its pin, and a check from an earlier release reads no count,
+refuses the last round record of a small pass the inspector read, and
+refuses a verdict block that holds a `confirms:` line, so a ready pull
+request of such a work item fails until a person writes the workflow
+again.

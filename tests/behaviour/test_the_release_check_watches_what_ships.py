@@ -26,12 +26,15 @@ suite runs on windows-latest too, and the pattern uses only anchors,
 alternation and one escaped dot, which POSIX ERE and `re` read alike.
 """
 
+import json
 import os
 import re
 import subprocess
+import sys
 
+import pytest
 from conftest import ROOT, archived, code_lines
-from workflows import load
+from workflows import load, stopped
 
 # No TARGET: its cases classify every top-level entry the archive holds and git lists, and hold the release check of .github/workflows/hygiene.yml to them.
 
@@ -183,7 +186,13 @@ def test_the_refusal_holds_no_value_the_step_reads():
     text = refusal()
     assert "$" not in text and "`" not in text, text
     step = release_step()
-    assert 'echo "version: $old -> $new"' in step, step
+    # The two lines that print values, through the wrapper in one run, so the
+    # runner reads neither as a command (#1770); the line still opens with
+    # `version: `, which the refusal names.
+    assert (
+        "python3 lib/stop_commands.py printf '%s\\n' "
+        '"version: $old -> $new" "$ships"' in step
+    ), step
 
 
 def test_the_refusal_names_the_branch_a_contribution_goes_to():
@@ -282,3 +291,85 @@ def test_the_refusal_still_fails_the_run():
     assert re.search(r"::error::.*\n\s*exit 1\n", step), (
         f"the ::error:: line is no longer followed by `exit 1`:\n{step}"
     )
+
+
+def git(where, *args):
+    subprocess.run(
+        ["git", "-C", str(where), *args],
+        check=True,
+        capture_output=True,
+        encoding="utf-8",
+    )
+
+
+def run_the_step(tmp_path, base_version, head_version):
+    """The step's script run under `bash -eo pipefail` in a clone whose
+    `origin/main` holds `plugin.json` at BASE_VERSION and whose head adds
+    `skills/##[warning]forged.md` and holds it at HEAD_VERSION, with the
+    base's name read as `main` and the wrapper this checkout's."""
+    origin, clone = tmp_path / "origin", tmp_path / "clone"
+    (origin / ".claude-plugin").mkdir(parents=True)
+    (origin / ".claude-plugin" / "plugin.json").write_text(
+        json.dumps({"version": base_version}), encoding="utf-8"
+    )
+    git(origin, "init", "-q", "-b", "main")
+    git(origin, "config", "user.email", "t@t")
+    git(origin, "config", "user.name", "t")
+    git(origin, "add", "-A")
+    git(origin, "commit", "-qm", "base")
+    subprocess.run(
+        ["git", "clone", "-q", "--no-local", str(origin), str(clone)], check=True
+    )
+    git(clone, "config", "user.email", "t@t")
+    git(clone, "config", "user.name", "t")
+    (clone / "skills").mkdir()
+    (clone / "skills" / "##[warning]forged.md").write_text("x", encoding="utf-8")
+    (clone / ".claude-plugin" / "plugin.json").write_text(
+        json.dumps({"version": head_version}), encoding="utf-8"
+    )
+    git(clone, "add", "-A")
+    git(clone, "commit", "-qm", "head")
+    wrapper = os.path.join(ROOT, "lib", "stop_commands.py")
+    (raw,) = [
+        step["run"]
+        for job in load(WORKFLOW)["jobs"].values()
+        for step in job["steps"]
+        if step.get("name") == STEP
+    ]
+    script = raw.replace("${{ github.base_ref }}", "main").replace(
+        "python3 lib/stop_commands.py", f'"{sys.executable}" "{wrapper}"'
+    )
+    return subprocess.run(
+        ["bash", "-eo", "pipefail", "-c", script],
+        cwd=clone,
+        capture_output=True,
+        encoding="utf-8",
+    )
+
+
+@pytest.mark.skipif(os.name == "nt", reason="the step runs under bash on Linux")
+def test_the_version_and_the_paths_print_inside_the_stop(tmp_path):
+    """S11. A base version holding a line break and `::error::`, and a path
+    holding `##[warning]`, are printed between the stop line and the resume
+    line, where the runner reads neither, and nothing follows the resume
+    line. Seen red against the step that printed both with `echo`: the
+    stop line is absent."""
+    done = run_the_step(tmp_path, "0.1.0\n::error::forged", "0.2.0")
+    assert done.returncode == 0, done
+    before, inside, after = stopped(done.stdout)
+    assert before == "" and after == "", done.stdout
+    assert inside == (
+        "version: 0.1.0\n::error::forged -> 0.2.0\n.claude-plugin/plugin.json\n"
+        "skills/##[warning]forged.md\n"
+    ), inside
+
+
+@pytest.mark.skipif(os.name == "nt", reason="the step runs under bash on Linux")
+def test_the_refusal_follows_the_resume_line_and_fails_the_step(tmp_path):
+    """S11. Where the version did not move, the `::error::` refusal stands
+    after the resume line, so the runner reads it, and the step exits 1."""
+    done = run_the_step(tmp_path, "0.1.0", "0.1.0")
+    assert done.returncode == 1, done
+    _, inside, after = stopped(done.stdout)
+    assert inside.startswith("version: 0.1.0 -> 0.1.0\n"), inside
+    assert after.startswith("::error::this PR changes what ships"), after

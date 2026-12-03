@@ -37,18 +37,4 @@ jobs:
           AFTER: ${{ github.event.after }}
           REPO: ${{ github.repository }}
         shell: bash
-        run: python3 .github/scripts/close_issues_on_release.py
-
-      # The roll reads the checked-out tree and the tracker, and needs no step
-      # after checkout to have succeeded, so an earlier step failing may not
-      # skip it: #515's over-long label description failed the step before
-      # the roll and cost a release its roll. A step with no `if:` runs only
-      # when every step before it succeeded. The job still goes red on the
-      # failure; `!cancelled()` only stops it deciding whether the roll runs.
-      - name: roll the flow-measurement issue to the next version
-        if: ${{ !cancelled() }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-        shell: bash
-        run: python3 .github/scripts/roll_flow_measurement_issue.py
+        run: python3 lib/stop_commands.py python3 .github/scripts/close_issues_on_release.py

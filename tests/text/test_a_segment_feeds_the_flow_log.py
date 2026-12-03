@@ -148,10 +148,29 @@ def test_the_section_names_the_durable_logs_label():
     # The label the command resolves to the durable log.
     assert "flow-baseline" in body, (
         "the section never names `flow-baseline`, so a reading that only "
-        "means something across versions has nowhere to go but the rolling "
-        "log — which is deleted when the version ships. That happened on "
-        "2026-09-04 and is what #136 opened for"
+        "means something across versions goes on one work item's pull "
+        "request, where no later version's reading meets it. #136 opened "
+        "for such a reading, lost on 2026-09-04 with the log of one version"
     )
+
+
+def test_the_section_sends_a_runs_reading_to_its_pull_request():
+    """#1546, *Scope* item 2. One destination for a run's reading, the work
+    item's pull request in the order the command picks one, and the durable
+    log by `--label` for a reading across versions. The section names the
+    mark every body opens with, which the release note finds a reading by,
+    and the refusal of `--post` with nowhere to go."""
+    body = flattened(section(read(SKILL), SECTION_HEADING))
+    for fact in (
+        # The pull request a reading goes on, and the order it is picked in.
+        "the newest open one of the branch its `routing.md` names, else the "
+        "newest merged one, else the newest closed one",
+        # The line H1 gives every posted body.
+        "`<!-- agentic-cost-reading -->`",
+        # The refusal of a post with no destination, exit 2.
+        "`--post` with neither `--work-item` nor `--label`",
+    ):
+        assert fact in body, f"the section no longer says: {fact}"
 
 
 def test_every_row_of_the_run_level_table_names_its_source():

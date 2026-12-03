@@ -2497,7 +2497,7 @@ def _checked(args):
     # runner reads a workflow command on either stream.
     length_problems, length_notices = file_lengths(root, fork)
     for rel, line, message in length_problems:
-        print(CONSOLE.annotate(kind, rel, line, message))
+        CONSOLE.emit(CONSOLE.annotate(kind, rel, line, message))
     code = 2
     deferred = list(carried)
     try:
@@ -2514,7 +2514,7 @@ def _checked(args):
             deferred.append(("", 0, why))
             deferred.extend(notices)
             for rel, line, message in problems:
-                print(CONSOLE.annotate(kind, rel, line, message))
+                CONSOLE.emit(CONSOLE.annotate(kind, rel, line, message))
             code = 1 if (problems or length_problems) and strict else 0
             return code
 
@@ -2614,7 +2614,7 @@ def _checked(args):
 
         deferred.extend(notices)
         for rel, line, message in problems:
-            print(CONSOLE.annotate(kind, rel, line, message))
+            CONSOLE.emit(CONSOLE.annotate(kind, rel, line, message))
         code = 1 if (problems or length_problems) and strict else 0
         return code
     except GITCMD.Failed as unanswered:
@@ -2631,7 +2631,10 @@ def _checked(args):
     finally:
         stream = sys.stderr if code == 2 else sys.stdout
         for rel, line, message in deferred + length_notices:
-            print(CONSOLE.annotate("notice", rel, line, message), file=stream)
+            CONSOLE.emit(
+                CONSOLE.annotate("notice", rel, line, message),
+                lambda text: print(text, file=stream),
+            )
 
 
 if __name__ == "__main__":

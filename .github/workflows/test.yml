@@ -29,9 +29,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install ruff
-      - run: ruff check .
-      - run: ruff format --check .
+      - run: python3 lib/stop_commands.py pip install ruff
+      - run: python3 lib/stop_commands.py ruff check .
+      - run: python3 lib/stop_commands.py ruff format --check .
 
   pytest:
     strategy:
@@ -134,7 +134,8 @@ jobs:
       # writes is what the division is computed from. It is CI's alone, so
       # the file does not list it and this line is its one home: `bin/test`
       # never stores durations or divides the suite.
-      - run: pip install -r tests/requirements.txt pytest-split==0.11.0
+      - run: python lib/stop_commands.py pip install -r tests/requirements.txt pytest-split==0.11.0
+      # exempt from stop_commands: it prints nothing
       - run: |
           git config --global user.email ci@ci
           git config --global user.name ci
@@ -163,7 +164,7 @@ jobs:
       # `split` is empty on ubuntu, so each ubuntu leg runs the whole suite
       # as one job. `store` is empty everywhere but Windows, and it follows the
       # split because it is about the session the split leaves.
-      - run: pytest tests/ -q -n auto --durations=50 -rfEs --no-fold-skipped ${{ matrix.split }} ${{ matrix.store }}
+      - run: python lib/stop_commands.py pytest tests/ -q -n auto --durations=50 -rfEs --no-fold-skipped ${{ matrix.split }} ${{ matrix.store }}
       # A shard's part, uploaded whether its cases passed or failed: a red
       # case still has a price. Only where `store` is set, because anywhere
       # else `.test_durations` is the union the shard restored, and a part
@@ -231,7 +232,7 @@ jobs:
         with:
           pattern: test-durations-*
           path: parts
-      - run: python .github/scripts/durations_union.py --parts parts --count 4 --out .test_durations
+      - run: python3 lib/stop_commands.py python .github/scripts/durations_union.py --parts parts --count 4 --out .test_durations
       - if: ${{ !cancelled() && hashFiles('.test_durations') != '' }}
         uses: actions/upload-artifact@v4
         with:
@@ -293,7 +294,7 @@ jobs:
         shell: bash
         run: |
           tag=$(git describe --tags --abbrev=0 origin/main)
-          git worktree add --detach "$RUNNER_TEMP/at" "$tag"
+          python3 lib/stop_commands.py git worktree add --detach "$RUNNER_TEMP/at" "$tag"
           # The older tag stands `back` places after the last one among the
           # `v` tags `origin/main` holds, in descending version order, so
           # the fifth column spans the release being prepared and `back`
@@ -304,7 +305,7 @@ jobs:
             | awk -v tag="$tag" -v back="$back" '$0 == tag { at = NR } at && NR == at + back')
           since=()
           if [ -n "$older" ]; then
-            git worktree add --detach "$RUNNER_TEMP/older" "$older"
+            python3 lib/stop_commands.py git worktree add --detach "$RUNNER_TEMP/older" "$older"
             since=(--older "$older" --older-at "$RUNNER_TEMP/older")
           fi
           gh api "repos/$REPO/actions/runs/${{ github.run_id }}/jobs" \

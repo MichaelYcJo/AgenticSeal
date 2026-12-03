@@ -156,6 +156,63 @@ class Test_write_output:
         )
 
 
+class Test_emit:
+    """`emit` came here with the wrapper `lib/stop_commands.py` (#1770): the
+    one printer of a line `workflow_command` or `annotate` returned."""
+
+    COMMAND = "::warning::a%0Ab"
+
+    def test_accepts_a_command_appended_to_the_queue_and_prints_nothing(
+        self, monkeypatch, tmp_path
+    ):
+        """S2 of #1770. Seen red with the queue branch removed, which handed
+        the line to `out`."""
+        queue = tmp_path / "queue"
+        queue.write_text("::notice::first\n", encoding="utf-8")
+        monkeypatch.setenv("AGENTIC_WORKFLOW_COMMANDS", str(queue))
+        printed = []
+        console.emit(self.COMMAND, printed.append)
+        assert printed == []
+        assert queue.read_text(encoding="utf-8") == f"::notice::first\n{self.COMMAND}\n"
+
+    @pytest.mark.parametrize("queue", [None, ""], ids=["unset", "empty"])
+    def test_refuses_to_queue_where_no_queue_is_named(self, monkeypatch, queue):
+        if queue is None:
+            monkeypatch.delenv("AGENTIC_WORKFLOW_COMMANDS", raising=False)
+        else:
+            monkeypatch.setenv("AGENTIC_WORKFLOW_COMMANDS", queue)
+        printed = []
+        console.emit(self.COMMAND, printed.append)
+        assert printed == [self.COMMAND]
+
+    def test_refuses_to_queue_a_plain_line_or_one_holding_a_line_break(
+        self, monkeypatch, tmp_path
+    ):
+        """A plain line of `annotate` opens with no `::`, and a queue holds
+        one line per command. Both print, inside the stop, where the runner
+        reads no command."""
+        queue = tmp_path / "queue"
+        queue.write_text("", encoding="utf-8")
+        monkeypatch.setenv("AGENTIC_WORKFLOW_COMMANDS", str(queue))
+        printed = []
+        for line in ("a.md:3  a plain line", "::warning::a\nb", "::warning::a\rb"):
+            console.emit(line, printed.append)
+        assert len(printed) == 3 and queue.read_text(encoding="utf-8") == ""
+
+    def test_refuses_to_raise_on_a_queue_it_cannot_append_to(
+        self, monkeypatch, tmp_path
+    ):
+        monkeypatch.setenv("AGENTIC_WORKFLOW_COMMANDS", str(tmp_path))
+        printed = []
+        console.emit(self.COMMAND, printed.append)
+        assert printed == [self.COMMAND]
+
+    def test_prints_to_stdout_by_default(self, monkeypatch, capsys):
+        monkeypatch.delenv("AGENTIC_WORKFLOW_COMMANDS", raising=False)
+        console.emit(self.COMMAND)
+        assert capsys.readouterr().out == self.COMMAND + "\n"
+
+
 class Test_plural:
     """`plural` came here from five scripts (#1575), each of which printed
     `1 <word>` or `<count> <word>s`, and one of which also needed

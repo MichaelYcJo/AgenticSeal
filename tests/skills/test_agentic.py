@@ -3256,6 +3256,52 @@ class Test_pr_checks:
         assert code == 0, out
         assert "there is no .github/workflows/hygiene.yml" in out
 
+    def test_names_a_workflow_that_follows_no_record_and_how_to_write_it_again(
+        self, take, at_top, capsys
+    ):
+        """S18: this plugin's workflow with no step that runs
+        `checks_release.py` runs the pin whatever a record names, and the
+        pin's check refuses the `plugin:` line. The report and the line
+        `install` prints for the file already there say so, with the two
+        commands that write it again; the exit codes are the ones they had."""
+        repo = at_top(take("shared"))
+        older = (
+            f"git clone --branch v0.49.0 {AGENTIC.PLUGIN_CLONE} "
+            '"$RUNNER_TEMP/agentic"\n'
+        )
+        workflow_in(repo, older)
+        sentence = (
+            "Its checks run from the pin whatever a record names, and the "
+            "pin's check refuses the `plugin:` line of a record this release "
+            "writes: `agentic pr-checks remove` and then `agentic pr-checks "
+            "install` write the workflow again."
+        )
+        assert said(capsys, repo, "pr-checks") == (
+            0,
+            "installed: .github/workflows/hygiene.yml is this plugin's "
+            "pull-request checks, pinned to v0.49.0. "
+            f"`agentic pr-checks remove` takes them out. {sentence}\n",
+        )
+        assert said(capsys, repo, "pr-checks", "install") == (
+            0,
+            ".github/workflows/hygiene.yml is already this plugin's, pinned "
+            f"to v0.49.0, so nothing was written. {sentence}\n",
+        )
+
+    def test_says_nothing_more_of_a_workflow_that_follows_the_record(
+        self, take, at_top, capsys
+    ):
+        """S18, the other state: the workflow `install` just wrote holds the
+        step, and the line is the one printed before the work."""
+        repo = at_top(take("shared"))
+        code, out = said(capsys, repo, "pr-checks", "install")
+        assert code == 0, out
+        commit_as_e(repo, "the checks")
+        code, out = said(capsys, repo, "pr-checks")
+        assert code == 0 and "write the workflow again" not in out, out
+        code, out = said(capsys, repo, "pr-checks", "install")
+        assert code == 0 and "write the workflow again" not in out, out
+
     def test_accepts_remove_straight_after_install_before_a_commit(
         self, take, at_top, capsys
     ):

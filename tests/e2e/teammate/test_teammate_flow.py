@@ -9,8 +9,10 @@ template under `bash`, its text unchanged apart from GitHub's expression for
 the base branch. A second case runs the same steps on the pull request that
 moves the root to local mode with the checks kept. The plugin's clone is the
 one step not run: the tree under test stands where the clone puts it,
-`$RUNNER_TEMP/agentic`. The oracle is each step's exit code, never what a
-step printed.
+`$RUNNER_TEMP/agentic`. Each step is given the variables the steps before it
+appended to the file `GITHUB_ENV` names, as the runner gives them, so the
+checks run from the root the step that settles the release named (#1584). The
+oracle is each step's exit code, never what a step printed.
 """
 
 import json
@@ -45,6 +47,7 @@ AGENTIC = os.path.join(ROOT, "skills", "implement", "scripts", "agentic.py")
 # puts in its place for a pull request into BASE.
 BASE_REF = "${{ github.base_ref }}"
 CLONE = "git clone"
+RELEASE_STEP = "the release the checks run from"
 
 WORK = "1790000000-work"
 CONFIG = config_json(("Mode", "shared"))
@@ -193,6 +196,7 @@ def runner_env(tmp_path, branch=BRANCH):
     env.update(
         RUNNER_TEMP=str(runner),
         GITHUB_ACTIONS="true",
+        GITHUB_ENV=str(tmp_path / "github-env"),
         GITHUB_BASE_REF=BASE,
         GITHUB_HEAD_REF=branch,
         GITHUB_EVENT_NAME="pull_request",
@@ -223,12 +227,13 @@ def steps_to_run(workflow):
     return [(name, script) for name, script in blocks if CLONE not in script]
 
 
-def failed_steps(repo, env):
-    """Every step of the template that exited non-zero in REPO under ENV,
-    with what it printed."""
-    steps = steps_to_run(template())
+def failed_steps(repo, env, workflow=None):
+    """Every step of WORKFLOW, the template unless given, that exited
+    non-zero in REPO under ENV, with what it printed."""
+    steps = steps_to_run(workflow or template())
     assert steps, "the template has no step to run"
     failed = []
+    env = dict(env)
     for name, script in steps:
         ran = subprocess.run(
             [BASH, "-e", "-c", script.replace(BASE_REF, BASE)],
@@ -241,7 +246,20 @@ def failed_steps(repo, env):
         )
         if ran.returncode != 0:
             failed.append(f"{name}: exit {ran.returncode}\n{ran.stdout}{ran.stderr}")
+        env.update(appended(env["GITHUB_ENV"]))
     return failed
+
+
+def appended(path):
+    """`{name: value}` for each `NAME=value` line the steps so far appended
+    to the file at PATH, a later line replacing an earlier one of its name.
+    The runner reads the file after each step and gives the next step what
+    it holds; a file no step wrote to holds nothing."""
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as handle:
+        pairs = (line.rstrip("\n").partition("=") for line in handle)
+        return {name: value for name, _, value in pairs if name}
 
 
 class Test_a_pull_request_that_declares_nothing_owes_nothing:
@@ -264,6 +282,21 @@ class Test_a_pull_request_that_declares_nothing_owes_nothing:
         assert not (repo / "agentory").exists()
         failed = failed_steps(repo, runner_env(tmp_path, SWITCH))
         assert not failed, "\n\n".join(failed)
+
+    def test_refuses_a_template_whose_checks_name_a_root_no_step_wrote(self, tmp_path):
+        """S16. The two check steps read `$AGENTIC_CHECKS`, which only the
+        step that settles the release appends to the file `GITHUB_ENV` names,
+        so a template without that step fails them and the handover between
+        steps is no decoration of the case."""
+        repo = teammate_repository(tmp_path, BASES["no root"])
+        env = runner_env(tmp_path)
+        without = template()
+        (job,) = without["jobs"].values()
+        kept = [s for s in job["steps"] if s.get("name") != RELEASE_STEP]
+        assert len(kept) < len(job["steps"]), "the template has no such step"
+        job["steps"] = kept
+        failed = failed_steps(repo, env, without)
+        assert len(failed) == 2, failed
 
     def test_refuses_a_template_whose_second_step_needs_the_network(self):
         """A step holding `git clone` beside the plugin's own is refused by

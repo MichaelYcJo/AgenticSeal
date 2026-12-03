@@ -12,6 +12,7 @@ The cases of `.github/scripts/release_mark.py`'s functions stand in
 import os
 
 from conftest import code_lines, flat
+from workflows import bare
 from workflows import load as load_workflow
 
 # No TARGET: its cases hold the release mark across .github/workflows/publish-release.yml, tests/requirements.txt and docs/releasing/release-checklist.md.
@@ -29,7 +30,7 @@ def test_the_publishing_workflow_installs_the_requirements_file():
         line.split()
         for job in workflow["jobs"].values()
         for step in job["steps"]
-        for line in code_lines(step.get("run", ""))
+        for line in code_lines(bare(step.get("run", "")))
         if line.split()[:2] == ["pip", "install"]
     ]
     assert installs == [["pip", "install", "-r", "tests/requirements.txt"]], installs

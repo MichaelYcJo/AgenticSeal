@@ -201,11 +201,15 @@ check reads as *unknown*, not as ready, and passes every other call to the
 a draft or a ready pull request says so with `gh_answers`.
 
 Two steps of the hygiene workflow ship to user repositories as well, as
-`templates/setup/hygiene.yml`: the chain check and the mode check, run from a
-clone of this repository at the release the user installed. `agentic pr-checks
-install` writes it, at first setup or later, so a change to either of them
-here reaches a user at their next install, and the template has to keep
-telling the same story as the workflow. Every step
+`templates/setup/hygiene.yml`: the chain check and the mode check. The
+template runs them from a clone of this repository at the release the gate
+record of the pull request's work item names, which a step of the template
+alone, `skills/code-review/scripts/checks_release.py`, reads and clones; where
+no record names one, they run from the release the user installed when
+`agentic pr-checks install` wrote the file. So a change to either of them
+here reaches a user's pull requests once their session gates its work with
+a release that carries it, and the template has to keep telling the same
+story as the workflow. Every step
 passes a pull request that declares nothing, and
 `tests/e2e/teammate/test_teammate_flow.py` runs each one to hold that.
 

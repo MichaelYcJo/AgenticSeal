@@ -113,21 +113,29 @@ and writes nothing:
   that is a link, or a directory the dry run cannot list, is named in place
   of a count.
 - **The judgments earlier settles removed**: every row of the
-  `agentory/threads/<id>/frame/plan.md` files that the two newest removing
+  `<name>/threads/<id>/frame/plan.md` files that the two newest removing
   commits on `--released-at` deleted, where no directory `<id>` stands in
-  the working tree. One `git log -z --no-renames --full-history
-  --diff-filter=D` of the ref over `agentory/threads` lists the deletions.
+  the working tree, `<name>` being one directory at the repository's top of
+  any name, so a plan a records root held under an earlier name is read. The
+  names are the history's: no list of them is kept. A plan of an older
+  layout, `<name>/specs/<id>/plan.md` or `specs/<id>/plan.md`, is neither
+  read nor named, because the section is younger than that layout. One
+  `git log -z --no-renames --full-history --diff-filter=D` over the whole
+  history of the ref lists the deletions.
   `-z` keeps a path holding a character past ASCII unquoted, and
   `--no-renames` keeps a deletion a deletion where the same commit adds a
-  similar plan, such as another work item's. Each plan is read once, at
-  the parent of the newest commit that deleted it. A removing commit is a
-  commit at which a plan is read that way, so a commit whose every deleted
-  plan was deleted again later, or belongs to a directory that stands, is
-  none. Where older removing commits stand, the section ends with a line
-  counting them, never their rows, and naming `agentic settle --all-earlier`,
-  which reads the plans of every removing commit and prints no such line.
+  similar plan, such as another work item's. Each work item is read once,
+  at the parent of the newest commit that deleted its plan under any name.
+  A removing commit is a commit at which a plan is read that way, so a
+  commit whose every deleted plan was deleted again later, or belongs to a
+  directory that stands, is none, and a commit that only moves a plan from
+  one root name to another is none. Where older removing commits stand, the
+  section ends with a line counting them, never their rows, and naming
+  `agentic settle --all-earlier`, which reads the plans of every removing
+  commit and prints no such line.
   The plans' texts are read in one `git cat-file --batch`, their adding
-  commits in one `git log` of the ref, and the tags that hold those in one
+  commits, the oldest that adds the work item's plan under any name, in one
+  `git log` of the ref, and the tags that hold those in one
   list of the tags, one peel of each to the object it names, which follows
   a tag of a tag to its commit on every git, and one walk of their
   history, so the git calls do not grow with the plans read, with or
@@ -150,6 +158,30 @@ and writes nothing:
   covers: a shallow clone lists no plan deleted past its boundary, and a
   plan only a merge commit's own resolution deleted is not listed, because
   the query reads non-merge diffs.
+- **The commits that add no work item**: each commit on `--released-at`
+  after the newest removing commit that is no merge, adds no file inside a
+  `<name>/threads/<id>/` directory, `<name>` one directory at the
+  repository's top of any name, and carries no `IADD-Routing` or
+  `Seal-Routing` trailer that names a work item, newest first, each with its
+  short hash, its commit date and its subject, and with the trailer where it
+  reads `no work item`. A squash merge writes its own message and drops the
+  trailer of the branch commit, but its diff stays, so a `direct` change
+  stands here whether or not a trailer was kept. Where no commit removed a
+  plan, the range opens after the oldest commit that adds a file inside a
+  work item's directory, so a repository's first settle does not list each
+  commit made before it adopted the plugin, and the section's first line
+  names that commit; a ref with neither says in one line that it found no
+  commit to start from. One `git log` of the range reads each commit's added
+  files, and git's own trailer parser reads its trailers. The section holds
+  commits that are no route, a settle's commit and a commit that moves the
+  version among them, and, where the repository merges without squashing,
+  each commit of a work item's branch that adds no file under its directory
+  and carries no trailer. The script decides none of them: the settling
+  session reads each line (step 5). A `git` that fails is named with what it
+  said, and none is listed. The section is printed where it lists a commit
+  or says one of those lines, with `--all-earlier` as without it, and not in
+  local mode or under `--apply` or `--draft`. A merge commit shows no diff
+  of its own, so a file only a merge's own resolution added is not read.
 - **The named directories**, printed only with `--from`: each directory
   named, with its count of documents, and under it one line per document.
   A document is every file
@@ -224,14 +256,13 @@ does not parse, an unordered pair and an open row are all shown.
    read the older rows its section adds; a kind standing on a section an
    older settle rewrote is such a kind. The released routes are judgments
    too: each released `routing.md` whose *Why this way* says the orchestrator
-   chose its rows, and each released commit whose trailer reads
-   `IADD-Routing: no work item`, which `git log --grep` lists, with the
-   grounds its body gives. A commit of a release before the one that
-   carries #1651 holds the trailer as `Seal-Routing: no work
-   item`, and `git log --grep` on that spelling lists those. A settle's
-   commit carries `IADD-Routing: no work item`, or `Seal-Routing: no work
-   item` in a release before that one, with no route chosen, and is not
-   one.
+   chose its rows, and each commit *The commits that add no work item* lists
+   that was a route chosen to run `direct`, with the grounds its body gives.
+   That section lists a commit whose trailer reads `IADD-Routing: no work
+   item`, or `Seal-Routing: no work item` in a release before the one that
+   carries #1651, and a squash commit that kept no trailer. A settle's commit
+   and a commit that moves the version stand in it and are no route, so read
+   each line before you take it for one.
    `git log --grep` on a
    commit's short hash lists the later commits that name it, which is where
    a defect such a route let through shows. Where one kind of route keeps

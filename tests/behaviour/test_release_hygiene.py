@@ -14,7 +14,7 @@ import sys
 
 import pytest
 from conftest import ROOT, build_tracked_tree, git_listing, load_lib_module, on_disk
-from workflows import load
+from workflows import load, stopped
 
 # No TARGET: its cases sweep every file the plugin loads for a version timer, and hold the release rules across the update skill, the workflows, the release documents and the records root.
 
@@ -97,10 +97,10 @@ LOADED = (
 VERSION_TOKEN = re.compile(r"(?<![\w.])[vV]?(\d+\.\d+\.\d+)(?!\.\d)")
 
 # The value the repository already tells an author to write where a real
-# version would be wrong. The paragraph of `docs/releasing/issues-and-milestones.md` that
-# opens **A rolling log is titled after the version it rolled from** is where
-# that decision was made and where the reason for it sits; the check's own
-# message points a reader there rather than restating it.
+# version would be wrong. `docs/releasing/release-checklist.md` *What a
+# release pull request is held to* is where that decision was made and where
+# the reason for it sits; the check's own message points a reader there rather
+# than restating it.
 #
 # It is exempt in EVERY loaded file rather than at one coordinate, because the
 # whole point of an illustrative value is that the next author may write it
@@ -295,10 +295,10 @@ def what_to_write_instead():
     """
     return (
         f"Write the illustrative {ILLUSTRATIVE_VERSION} instead, and say "
-        "beside it why the number is not real — the paragraph at "
-        "`docs/releasing/issues-and-milestones.md` that opens **A rolling log is titled "
-        "after the version it rolled from** already does exactly that, and is the model "
-        "to follow. If the number belongs to another product, declare it in "
+        "beside it why the number is not real — "
+        "`docs/releasing/release-checklist.md` *What a release pull request is held to* "
+        "names the exemption and says why it holds. If the number belongs to "
+        "another product, declare it in "
         "`VERSIONS_OF_ANOTHER_PRODUCT` with the product it names. If the "
         "file's whole job is to name a moment, it belongs in "
         "`RECORDS_OF_A_MOMENT` with the argument `CONTRIBUTING.md` *What a "
@@ -374,8 +374,7 @@ def test_the_message_has_a_route_for_every_token_the_check_refuses():
     # Contract rule 14: the two places the routes send a reader, by the
     # heading or the paragraph's bold lead a reader finds them under.
     assert (
-        "the paragraph at `docs/releasing/issues-and-milestones.md` that opens **A "
-        "rolling log is titled after the version it rolled from**"
+        "`docs/releasing/release-checklist.md` *What a release pull request is held to*"
     ) in routes, routes
     assert "`CONTRIBUTING.md` *What a change to a gate must carry*" in routes, routes
     assert "BELOW" in routes, "the message does not say history is already allowed"
@@ -536,8 +535,8 @@ def test_the_illustrative_version_is_not_one_this_repository_could_ship():
         f"the illustrative version {ILLUSTRATIVE_VERSION} is now the running "
         "version, so the exemption in `timers_in` hides the defect it was "
         "written beside. Choose a value this repository will not reach and "
-        "rewrite the paragraph at `docs/releasing/issues-and-milestones.md` that opens "
-        "**A rolling log is titled after the version it rolled from** with it"
+        "rewrite the sentence of `docs/releasing/release-checklist.md` *What a "
+        "release pull request is held to* that names it with it"
     )
     shipped = shipped_tags()
     assert shipped, "no `v*` tag is readable from this checkout — this case is blind"
@@ -1255,12 +1254,12 @@ def test_the_pull_request_checks_the_chain_it_was_routed_to():
 
 
 RULES_STEP = "the check lines rules.py did not read"
-RULES_COMMAND = "python3 .github/scripts/rules_notices.py"
+RULES_COMMAND = "python3 lib/stop_commands.py python3 .github/scripts/rules_notices.py"
 
 
 def rules_step_script():
     """The script of the one step called `RULES_STEP`, its command replaced
-    with this checkout's interpreter and module, over `{root}`."""
+    with this checkout's interpreter, wrapper and module, over `{root}`."""
     workflow = load(os.path.join(".github", "workflows", "hygiene.yml"))
     steps = [
         step
@@ -1274,7 +1273,11 @@ def rules_step_script():
     # interpreter and module; one occurrence is what the replacement reaches.
     assert script.count(RULES_COMMAND) == 1, script
     module = os.path.join(ROOT, ".github", "scripts", "rules_notices.py")
-    return script.replace(RULES_COMMAND, f'"{sys.executable}" "{module}" "{{root}}"')
+    wrapper = os.path.join(ROOT, "lib", "stop_commands.py")
+    return script.replace(
+        RULES_COMMAND,
+        f'"{sys.executable}" "{wrapper}" "{sys.executable}" "{module}" "{{root}}"',
+    )
 
 
 def run_rules_step(root):
@@ -1293,7 +1296,9 @@ def test_the_check_lines_rules_did_not_read_reach_the_pull_request(tmp_path):
     line it names as not read reaches the pull request: the step's own shell,
     run over a tree holding one, prints it as a notice annotation at its
     file and line, pinned whole (contract rule 14), and exits 0 whatever the
-    check's exit. Seen red against the workflow with no such step."""
+    check's exit. The notice stands after the resume line, so the runner
+    reads it, and nothing of the step stands before it (#1770). Seen red
+    against the workflow with no such step."""
     (tmp_path / "docs").mkdir()
     (tmp_path / "docs" / "a.md").write_text(
         "# A\n\n## The heading\n\n**A rule.** Its why.\nCheck: tests/gone.py\n"
@@ -1302,7 +1307,8 @@ def test_the_check_lines_rules_did_not_read_reach_the_pull_request(tmp_path):
     )
     done = run_rules_step(tmp_path)
     assert done.returncode == 0, done.stderr
-    assert done.stdout == (
+    _, inside, after = stopped(done.stdout)
+    assert inside == "" and after == (
         "::notice file=docs/a.md,line=6::not read: The heading: `Check: "
         "tests/gone.py` opens like a check line and is not one, so it was not "
         "read: write `check: <targets>`\n"
@@ -1322,7 +1328,8 @@ def test_the_check_lines_step_names_a_path_holding_a_comma_or_a_colon(tmp_path):
         )
     done = run_rules_step(tmp_path)
     assert done.returncode == 0, done.stderr
-    assert [line.split("::", 2)[1] for line in done.stdout.splitlines()] == [
+    _, _, after = stopped(done.stdout)
+    assert [line.split("::", 2)[1] for line in after.splitlines()] == [
         "notice file=docs/a%2Cb.md,line=6",
         "notice file=docs/c%3Ad.md,line=6",
     ], done.stdout
@@ -1331,14 +1338,16 @@ def test_the_check_lines_step_names_a_path_holding_a_comma_or_a_colon(tmp_path):
 @pytest.mark.skipif(os.name == "nt", reason="the step runs under bash on Linux")
 def test_the_check_lines_step_passes_where_the_tree_cannot_be_read(tmp_path):
     """S6 of #1740. A report, not a gate: where `rules.py` cannot read the
-    tree the step prints no notice, its log carries the reason, and it exits
-    0."""
+    tree the step prints no notice, its log carries the reason before the
+    resume line, and it exits 0 (#1770: the wrapper joins the module's stderr
+    to its stdout)."""
     (tmp_path / "docs").mkdir()
     (tmp_path / "docs" / "README.md").write_bytes(b"\xff\xfe\x00")
     done = run_rules_step(tmp_path)
     assert done.returncode == 0, done.stderr
-    assert done.stdout == "", done.stdout
-    assert "could not be read as text" in done.stderr, done.stderr
+    _, inside, after = stopped(done.stdout)
+    assert after == "", done.stdout
+    assert "could not be read as text" in inside, done.stdout
 
 
 def test_the_chain_check_loads_the_one_reader():

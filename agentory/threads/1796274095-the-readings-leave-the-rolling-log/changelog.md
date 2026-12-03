@@ -1,0 +1,11 @@
+### Changed
+
+- **feat: a run's reading stands on the work item's pull request, and the release note gathers the readings its pull requests carry (#1546).** `agentic cost --work-item <dir> --post --says <file>` posts on the pull request of the branch `routing.md` names, in every repository that installs the plugin, where it posted nothing without a labelled issue. Each body it posts opens with the line `<!-- agentic-cost-reading -->`. A branch with several pull requests posts on the newest open one, else the newest merged one, else the newest closed one, and a branch with none posts nothing, says so on one line and exits 0. `--label` has no default now: `--label flow-baseline` posts on the durable ledger, and `--post` with neither `--work-item` nor `--label` exits 2 before any lookup, so a command typed as `agentic cost <transcript> --post --says <file>` has to name one. This repository's release note ends with one fold holding each such comment that the repository's owner, a member or a collaborator wrote, under a link to the comment, or one line saying that no pull request of the release carries one. `publish-release.yml` gains the `pull-requests: read` scope for it.
+- **The rolling log is gone.** The release no longer rolls the `flow-measurement` issue to the next version: the roll script, its tests and its step in `close-issues-on-release.yml` are removed, so closing a log by hand no longer fails the next release.
+- **What waits for the person.** Once the release carrying this work has published its note, the person does the tracker acts of `frame/questions.md` Q1: closing the open rolling log, moving the durable ledger #1464 out of the `log: measurement` milestone, and closing that milestone. No plugin document orders them of a run.
+
+### Process changes
+
+| Date | Change | Why | Source |
+|---|---|---|---|
+| 2026-12-03 | The orchestrator posts a run's reading with `agentic cost --work-item <dir> --post --says <file>` on the work item's pull request, and a reading that spans versions goes to the durable ledger by `--label flow-baseline` | The rolling log held every reading in an issue that had to be rolled, closed and kept open by design, and its container caught only its own failures while the readings' catches moved with their content | https://github.com/MichaelYcJo/AgenticSeal/issues/1546 |

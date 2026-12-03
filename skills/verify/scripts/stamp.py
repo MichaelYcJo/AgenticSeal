@@ -845,18 +845,34 @@ def drawn_path(path):
     return stem + DRAWN
 
 
+# The decimal moment a values file's name leads with (`write_values`).
+LEADING_MOMENT = re.compile(r"(\d+)-")
+
+
 def write_values(common, values, now=None, key=None):
     """Write one stamp's `values` under `common`; returns the file's path.
 
     Written to a hidden temporary name and renamed into place, so a drawer
-    listing the directory never reads half a file. The name leads with the
-    time in nanoseconds, so a name sort is oldest first, and ends with `key`
-    — `<id>-<target sha>` for an inspection's stamp (`queue_for_written_inspection`) —
-    or the tree's name where no key is given. Raises `OSError` where the
-    directory cannot be made or the file cannot be written."""
+    listing the directory never reads half a file. The name leads with a
+    moment in nanoseconds and ends with `key` — `<id>-<target sha>` for an
+    inspection's stamp (`queue_for_written_inspection`) — or the tree's name
+    where no key is given. A moment read from the clock is the clock's or one
+    more than the latest moment of any values file standing in the directory,
+    pending or drawn, whichever is greater, so the name sort is the order of
+    writing even where the clock reads one value twice or steps back; a
+    moment `now` passes is written as given. Raises `OSError` where the
+    directory cannot be made or listed or the file cannot be written."""
     directory = values_dir(common)
     os.makedirs(directory, exist_ok=True)
-    moment = time.time_ns() if now is None else now
+    if now is None:
+        standing = [
+            int(match.group(1))
+            for name in os.listdir(directory)
+            if name.endswith(PENDING) and (match := LEADING_MOMENT.match(name))
+        ]
+        moment = max([time.time_ns(), *(latest + 1 for latest in standing)])
+    else:
+        moment = now
     tail = key or os.path.basename(str(values.get("tree") or "tree"))
     name = f"{moment}-{tail}"
     path = os.path.join(directory, name + PENDING)
