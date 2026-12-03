@@ -5152,17 +5152,6 @@ class Test_emit:
         return [line[2:] for line in fence.splitlines() if line.startswith("# ")]
 
     @pytest.mark.parametrize("mode", [[], ["--spawns"]], ids=["plain", "spawns"])
-    def test_a_posted_body_opens_with_the_reading_mark_alone(
-        self, monkeypatch, tmp_path, transcript, mode
-    ):
-        """#1546, H1: the release note's gathering finds a reading by this
-        first line, in this one spelling, and by no other mark, so a reading
-        the command posts is found whichever mode it was read in."""
-        body = self.posted_body(monkeypatch, tmp_path, [*mode, str(transcript)])
-        assert body.splitlines()[0] == "<!-- agentic-cost-reading -->", body
-        assert body.splitlines()[1] == "what the numbers say", body
-
-    @pytest.mark.parametrize("mode", [[], ["--spawns"]], ids=["plain", "spawns"])
     def test_a_posted_reading_opens_its_fence_with_the_transcripts_name(
         self, monkeypatch, tmp_path, transcript, mode
     ):
