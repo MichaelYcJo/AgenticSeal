@@ -712,8 +712,8 @@ def test_a_crafter_takes_its_act_from_the_sentence_that_cites_an_orchestrators_f
     )
     # The two orchestrator's files the crafter does not open.
     assert (
-        "the crafter opens neither that file nor `skills/code-review/orchestration.md`"
-        in opening
+        "the crafter opens neither `skills/implement/orchestration.md` nor "
+        "`skills/code-review/orchestration.md`" in opening
     ), "the sentence under the title no longer bars both orchestrator's files"
     # The texts whose citations the reading covers.
     for path in ("`skills/implement/fix-pass.md`", "`agents/crafter.md`"):

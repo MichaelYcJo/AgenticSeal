@@ -161,7 +161,7 @@ carries the `Broad gate` question and the two language questions.
    `config.json` holding `Mode` and nothing else, and the root's
    `README.md` already names `templates/setup/config.md` as the
    documentation of every key. So the orchestrator adds the two keys to
-   that file's object, each as `"<key>": "<answer>"`, with nothing beside
+   the object of `config.json`, each as `"<key>": "<answer>"`, with nothing beside
    them.
 
    **Then the `Broad gate` key, where a command was chosen.** The file
@@ -171,8 +171,8 @@ carries the `Broad gate` question and the two language questions.
    two lists and the criterion are read in
    `$CLAUDE_PLUGIN_ROOT/templates/setup/config.md` *Broad gate* and never
    copied into the config, where a frozen copy would say something false
-   at the plugin's next release. The orchestrator edits the file itself
-   because no command writes the key: `skills/implement/scripts/agentic.py`'s
+   at the plugin's next release. The orchestrator edits `config.json`
+   itself because no command writes the key: `skills/implement/scripts/agentic.py`'s
    writer is the `Mode` key's, and `skills/config/SKILL.md` *What this does
    not do* refuses a generic setter for a file people edit by hand.
 

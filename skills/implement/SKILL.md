@@ -17,8 +17,8 @@ framer reads the sections that step 1 of `skills/implement/framing.md`
 *Order of work* names.
 
 **The orchestrator reads this file and `skills/implement/orchestration.md`
-before the first edit of a work item**; the crafter
-opens neither that file nor `skills/code-review/orchestration.md`, and
+before the first edit of a work item**; the crafter opens neither
+`skills/implement/orchestration.md` nor `skills/code-review/orchestration.md`, and
 everything below is the crafter's and the orchestrator's alike. Where a
 sentence of this file, of `skills/implement/fix-pass.md` or of
 `agents/crafter.md` cites a section of either of those two files, the
@@ -167,7 +167,7 @@ orchestrator writes it as a row of `frame/questions.md`.
   that reads it, as `skills/implement/orchestration.md` *Orchestrator: drain
   the rows before the broad run, and keep the records* states of a row
   whose destination stands outside the work item's directory. The rows left
-  in that file are the remaining scope.
+  in `agentory/follow-up.md` are the remaining scope.
 - Verify clause numbers a ticket cites. Tickets are written before (or drift
   from) the documents they cite; a missing clause gets a freshly allocated
   number, as an `add` in the design's `## Rule changes`, or written in place
@@ -342,7 +342,7 @@ the work item's directory, `--from` names the commit the range starts
 after, HEAD as the phase began or the commit
 `skills/implement/fix-pass.md` *The narrow set, then the read of the range*
 names for a pass, and `<file>` stands under the builder's scratch directory
-(contract rule 17). The builder reads that file to its last line. It holds
+(contract rule 17). The builder reads `<file>` to its last line. It holds
 every hunk of the range with the paragraph and the unit around it, up to
 the bound the file's second line names: a line of the paragraph or unit,
 a case's name, docstring or comment among them, prints only where it
