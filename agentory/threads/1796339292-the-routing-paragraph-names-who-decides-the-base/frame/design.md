@@ -17,7 +17,7 @@ The tree as read at `8531f383c`.
 
 In:
 
-1. The paragraph's opening sentence names the orchestrator as the party that decides the base, from the release branch the work item stands in, as the issue's *Done when* asks, or from the default branch where the repository keeps no release branch, and says the base is not put to the person (S1).
+1. The paragraph's opening sentence names the orchestrator as the party that decides the base, from the release branch the work item stands in, as the issue's *Done when* asks, or from the default branch where the repository keeps no release branch or a case the paragraph states takes `main`, and says the base is not put to the person (S1).
 2. Step 1 of *Orchestrator: the order inside a ticket* cites the paragraph by its new opening words (S2).
 
 Out:
