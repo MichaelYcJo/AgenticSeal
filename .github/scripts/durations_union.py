@@ -16,7 +16,7 @@ The report goes to `$GITHUB_STEP_SUMMARY` when that is set and to stdout
 otherwise. The job uploads the union as the `test-durations` artifact and,
 on a run that is no pull request's, saves it to the cache every split shard
 restores before it divides. No file's age is read: the union is
-measured on every run, and pytest-split prices only the cases it collects.
+measured on every run that runs the Windows leg, and pytest-split prices only the cases it collects.
 
 **The union is the whole suite or nothing.** A part missing, an id in two
 parts, a part that does not parse as a durations map, an empty part, or a

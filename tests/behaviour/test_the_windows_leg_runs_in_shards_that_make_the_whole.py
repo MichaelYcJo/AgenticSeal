@@ -21,7 +21,7 @@ of that system's count `K` in `SHARDED`, its groups are exactly 1 to `K`
 once each, every other entry carries no split, and the pytest line hands
 the split to pytest.
 
-Every run measures the file as well (#931). Each Windows entry carries
+Every run that runs the Windows leg measures the file as well (#931). Each Windows entry carries
 `store`, the pytest line hands it to pytest after the split, and pytest-split
 then writes that shard's own session to `.test_durations`; a step uploads it
 as the shard's part, and the `durations` job unions the four parts through
@@ -59,6 +59,11 @@ SUITE = os.path.join(ROOT, "tests")
 # else would mix two systems' prices in one file.
 STORE = "--store-durations --clean-durations"
 STORING = "windows-latest"
+
+# The union runs where the `pytest` job ran, which holds the Windows shards
+# the parts come from: the script refuses a union with no part (#1822), so a
+# run whose `pytest` job `version-only` skipped runs no `durations` job.
+DURATIONS_IF = "${{ !cancelled() && needs.pytest.result != 'skipped' }}"
 
 SPLIT = re.compile(r"--splits (\d+) --group (\d+)")
 
@@ -207,7 +212,8 @@ def union_step(steps):
 
 
 def test_the_durations_job_needs_pytest_and_runs_unless_cancelled():
-    """S2. Without `needs: pytest` the job runs before any part exists; with
+    """S2. #1822: unless the `pytest` job was skipped too, since no part
+    exists to union and the script refuses none. Without `needs: pytest` the job runs before any part exists; with
     `success()`, the default, one red case anywhere loses the run's reading.
     It downloads what the shards uploaded, unions as many parts as entries
     store, and uploads the union as `test-durations`, which the release
@@ -215,7 +221,7 @@ def test_the_durations_job_needs_pytest_and_runs_unless_cancelled():
     count and the output, and nothing reads a file's age."""
     durations = job("durations")
     assert durations.get("needs") == "pytest", durations
-    assert durations.get("if") == "${{ !cancelled() }}", durations
+    assert durations.get("if") == DURATIONS_IF, durations
     assert durations.get("runs-on") == "ubuntu-latest", durations
     steps = durations["steps"]
     (download,) = [
