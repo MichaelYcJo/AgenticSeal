@@ -40,6 +40,10 @@ BEHAVIOUR = load_module(
     "behaviour_for_noninferiority",
 )
 
+# The real refusal, kept before the fixture below replaces it, so that the
+# cases of the module do not read the host's own `python3`.
+REFUSE = NI.refuse_home_python
+
 SUITE = {"rev": "1" * 40, "tree": "2" * 40}
 TRUTH = r"^location: .*(?:src\/a\.py:(?:10|11|12)(?!\d))"
 CASE = "evals/behaviour/proofer/c1"
@@ -71,6 +75,14 @@ RESULT = {
     },
 }
 EVERY_MODEL = 4 + 27598 + 15057 + 28 + 445032 + 43597
+
+
+@pytest.fixture(autouse=True)
+def no_host_python(monkeypatch):
+    """The module's cases hold on a Mac whose first `python3` lies under the
+    home directory, so `run` reads none: `Test_refuse_home_python` calls
+    REFUSE, and `Test_run_side` puts a refusal of its own in its place."""
+    monkeypatch.setattr(NI, "refuse_home_python", lambda path: None)
 
 
 # --- numbers, sides and records --------------------------------------------
@@ -535,6 +547,88 @@ class Test_write_git_shim:
         assert not (tmp_path / ".shims").exists()
 
 
+class Test_refuse_home_python:
+    def interpreter(self, monkeypatch, tmp_path, prefix=None, code=0):
+        """A `python3` that answers PREFIX, or exits CODE, or (no PREFIX
+        and CODE 0) is not on the PATH; (its path, what was asked)."""
+        home = tmp_path / "home"
+        home.mkdir(exist_ok=True)
+        monkeypatch.setenv("HOME", str(home))
+        monkeypatch.setenv("USERPROFILE", str(home))
+        python = str(tmp_path / "bin" / "python3")
+        asked = []
+
+        def which(name, path=None):
+            asked.append(("which", name, path))
+            return python if prefix is not None or code else None
+
+        def run(command, **kwargs):
+            asked.append(("run", command[0]))
+            return types.SimpleNamespace(returncode=code, stdout=f"{prefix}\n")
+
+        monkeypatch.setattr(NI.shutil, "which", which)
+        monkeypatch.setattr(NI.subprocess, "run", run)
+        monkeypatch.setattr(NI.sys, "platform", "darwin")
+        return python, asked
+
+    def refused(self, capsys):
+        with pytest.raises(SystemExit) as stopped:
+            REFUSE("/the/side/path")
+        assert stopped.value.code == 2
+        return capsys.readouterr().err
+
+    def test_accepts_an_interpreter_whose_prefix_lies_outside_the_home_directory(
+        self, monkeypatch, tmp_path
+    ):
+        python, asked = self.interpreter(monkeypatch, tmp_path, str(tmp_path / "out"))
+        REFUSE("/the/side/path")
+        assert asked == [("which", "python3", "/the/side/path"), ("run", python)]
+
+    def test_refuses_an_interpreter_whose_prefix_lies_under_the_home_directory(
+        self, monkeypatch, tmp_path, capsys
+    ):
+        prefix = tmp_path / "home" / ".pyenv" / "versions" / "3.12.11"
+        prefix.mkdir(parents=True)
+        python, _ = self.interpreter(monkeypatch, tmp_path, str(prefix))
+        err = self.refused(capsys)
+        assert python in err and str(prefix) in err
+        assert "refuses to load an interpreter's library from under the home" in err
+
+    def test_refuses_a_prefix_that_reaches_the_home_directory_through_a_link(
+        self, monkeypatch, tmp_path, capsys
+    ):
+        (tmp_path / "home" / ".pyenv").mkdir(parents=True)
+        link = tmp_path / "link"
+        try:
+            link.symlink_to(tmp_path / "home" / ".pyenv", target_is_directory=True)
+        except OSError:
+            pytest.skip("this machine makes no symlink")
+        self.interpreter(monkeypatch, tmp_path, str(link))
+        assert str(link) in self.refused(capsys)
+
+    def test_refuses_a_path_that_names_no_python3(self, monkeypatch, tmp_path, capsys):
+        self.interpreter(monkeypatch, tmp_path)
+        assert "no python3 on the side's PATH" in self.refused(capsys)
+
+    def test_refuses_an_interpreter_that_cannot_answer_its_prefix(
+        self, monkeypatch, tmp_path, capsys
+    ):
+        python, _ = self.interpreter(monkeypatch, tmp_path, code=134)
+        err = self.refused(capsys)
+        assert f"{python} exited 134" in err
+
+    @pytest.mark.parametrize("platform", ["linux", "win32"])
+    def test_refuses_nothing_on_another_platform_and_reads_no_python3(
+        self, monkeypatch, tmp_path, platform
+    ):
+        prefix = tmp_path / "home" / "py"
+        prefix.mkdir(parents=True)
+        _, asked = self.interpreter(monkeypatch, tmp_path, str(prefix))
+        monkeypatch.setattr(NI.sys, "platform", platform)
+        REFUSE("/the/side/path")
+        assert asked == []
+
+
 class Test_run_cost:
     def test_accepts_the_sessions_last_result_event(self, tmp_path):
         first = dict(RESULT, total_cost_usd=1.0)
@@ -922,6 +1016,42 @@ class Test_run_side:
             NI.main([*argv, "--out", str(tmp_path / "side.json")])
         at = [i for i, part in enumerate(sent[0]) if part == "--model"]
         assert [sent[0][j] for i in at for j in (i, i + 1)] == want
+
+    def test_refuses_a_side_whose_python3_the_sandbox_cannot_load_before_the_eval(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """The side's PATH is what the check reads, and a refusal leaves the
+        eval uncalled and writes neither `--out` nor its saved directory."""
+        plugin = plugin_tree(tmp_path / "plugin")
+        paths = []
+
+        def refuse(path):
+            paths.append(path)
+            raise SystemExit(2)
+
+        def no_eval(command, env):
+            raise AssertionError("the eval ran after the refusal")
+
+        monkeypatch.setattr(NI, "refuse_home_python", refuse)
+        monkeypatch.setattr(NI, "call_eval", no_eval)
+        out = tmp_path / "side.json"
+        argv = ["run", "--agent", "proofer", "--tree", str(plugin), "--out", str(out)]
+        with pytest.raises(SystemExit) as stopped:
+            NI.main(argv)
+        assert stopped.value.code == 2
+        assert len(paths) == 1 and paths[0].split(os.pathsep)[0].endswith("bin")
+        assert not out.exists() and not (tmp_path / "side.raw").exists()
+
+    def test_accepts_a_saved_side_with_no_read_of_python3(self, tmp_path, monkeypatch):
+        saved = tmp_path / "side.raw"
+        run_one_side(tmp_path, monkeypatch, [{"type": "system"}, RESULT])
+
+        def refuse(path):
+            raise AssertionError("--from-raw read python3")
+
+        monkeypatch.setattr(NI, "refuse_home_python", refuse)
+        out = tmp_path / "again.json"
+        assert NI.main(["run", "--from-raw", str(saved), "--out", str(out)]) == 0
 
     def test_refuses_a_run_with_no_agent_or_an_eval_that_wrote_nothing(
         self, tmp_path, monkeypatch
