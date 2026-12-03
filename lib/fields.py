@@ -43,9 +43,9 @@ this module does not read.
 `assemble` is the one way a command writes a block: it builds the block from
 `(key, value)` pairs and refuses pairs this reader would refuse.
 
-Standard library only; it imports `blocks` beside it. `chain_check.py`
-and `gate_file.py` load it through `lib/sibling.py`; `lib/gaps.py`
-imports it beside it; `stamp.py`, which
+Standard library only; it imports `blocks` beside it. `chain_check.py`,
+`gate_file.py`, `gate_copy.py` and `checks_release.py` load it through
+`lib/sibling.py`; `lib/gaps.py` imports it beside it; `stamp.py`, which
 `agentic stamp` runs, and `pr_body.py` reach it through `chain_check.FIELDS`.
 """
 
