@@ -3,7 +3,7 @@
 This file is the orchestrator's: the session that spawns the crafter, the
 proofer and the inspector and takes the one broad run between the last of them.
 It holds the two acts of the verify protocol that no agent takes: the broad
-gate, and the measurement of each run posted to the flow log.
+gate, and the measurement of each run posted on its pull request.
 
 `skills/verify/SKILL.md` is the other half: the four conditions every claim
 meets, the hand-back's labels, the scope rule and the counterfeits. The
@@ -173,25 +173,24 @@ and the gate is paid for again.
 
 When a work item's run ends, the orchestrator measures it once with
 `skills/verify/scripts/session_cost.py`, typed as `agentic cost`, and posts the
-numbers, and what they say, as one comment on one of this repository's two
-measurement logs. Which of the two is not a filing detail: one of them is
-deleted at every release, so a reading put in the wrong one is a reading
-thrown away, and the paragraph below is what decides it.
+numbers, and what they say, as one comment, and the paragraph below says
+where. Which place is not a filing detail: a reading put on the wrong one is
+a reading nobody finds.
 
-**There are two logs, and the difference is kind rather than scope.** A
-reading of what one run of this version cost (its segments' spans, calls and
-tokens, and what those say) belongs to the rolling `flow-measurement` log,
-which opens at a release, accumulates until the next version ships, and is
-discarded by the release that ships it. Readings that span versions (a rate
-held against an earlier version's baseline, or an observation that a later
-measurement answers) belong to the durable `flow-baseline` log, which is
-maintained rather than accumulated. Posting one of those to the rolling log
-schedules it for deletion at the next release. A repository declares each
-log with a label on an issue, and each keeps the same invariant: exactly one
-open. Neither is named by number, because a number goes stale the moment
-its issue closes. Where no issue has ever carried `flow-baseline`, the
-repository has no durable log, and a cross-version reading stays in the
-record that would have cited it.
+**There are two places, and the difference is kind rather than scope.** A
+reading of what one run cost (its segments' spans, calls and tokens, and
+what those say) goes on the work item's own pull request, the newest open
+one of the branch its `routing.md` names, else the newest merged one, else
+the newest closed one, and the release's note gathers it from there. A
+branch with no pull request, as a run that hands the branch back leaves it,
+gets no comment. Readings that span versions (a rate held against an earlier
+version's baseline, or an observation that a later measurement answers)
+belong to the durable `flow-baseline` log, which is maintained rather than
+accumulated. A repository declares it with a label on an issue, and it keeps
+one invariant: exactly one open. It is not named by number, because a number
+goes stale the moment its issue closes. Where no issue has ever carried
+`flow-baseline`, the repository has no durable log, and a cross-version
+reading stays in the record that would have cited it.
 
 **The run ends when the work item's last segment has handed back**, the
 inspector's where one runs. The orchestrator first reads the run, and the read
@@ -202,7 +201,8 @@ agentic cost --work-item <the work item's directory>
 ```
 
 It prints the rows the post will carry, any `Contract rule 6` line below
-them, and the log's state. The orchestrator writes the `--says` file from
+them, and on a line of its own the pull request it would post on, or why
+it would post on none. The orchestrator writes the `--says` file from
 that reading, then posts it with the same command:
 
 ```
@@ -221,11 +221,14 @@ work item, as a framer's
 prompt names the release's other items (`skills/implement/merge-order.md`),
 is counted for each, and the reading names it with those items. Which run
 it belongs to is the orchestrator's judgment, written in the `--says`
-sentence. The command posts one row per segment that no comment on the open
-log names, each segment's file named on a `# <file name>` line inside its
+sentence. The command posts one row per segment that no comment on the
+destination names, each segment's file named on a `# <file name>` line inside its
 fence, and where no segment transcript on the machine names the work item,
 the comment says so. A reading that spans versions takes
-`--label flow-baseline` on both the read and the post.
+`--label flow-baseline` on both the read and the post, and goes on that
+issue in place of a pull request. Every comment the command posts opens with
+the line `<!-- agentic-cost-reading -->`, which the release note's gathering
+reads, and `--post` with neither `--work-item` nor `--label` is refused.
 
 The release runs the posting command for each work item it ships
 (`docs/releasing/release-checklist.md` *The release pull request*), and for
@@ -245,14 +248,16 @@ its code says what the orchestrator does next.**
 
 - **Exit 0**: one comment was posted, or nothing was due. Nothing is due
   where every segment of the work item is already named on the log, where
-  no issue has ever carried the label, or where `gh` could not run. No issue
-  ever carrying the label is the case most installed repositories meet, and
-  there the post is a no-op: nothing is posted, nothing fails, and nothing
+  the branch holds no pull request, or where `gh` could not run. With
+  `--label`, nothing is due either where no issue has ever carried the
+  label, the case most installed repositories meet for the durable log. In
+  each the post is a no-op: nothing is posted, nothing fails, and nothing
   asks. The read still runs there, because it is where the orchestrator
   sees a `Contract rule 6` line. Exit 0 needs nothing more.
-- **Exit 1**: nothing was posted. The label has a history and nothing is
-  open, more than one log is open, the log's comments could not be read,
-  the comment failed, or `--says` gave an empty reading. An empty reading is
+- **Exit 1**: nothing was posted. The comments of the pull request or the
+  log could not be read, the comment failed, `--says` gave an empty
+  reading, or with `--label` the label has a history and nothing is open or
+  more than one issue is open. An empty reading is
   the orchestrator's to write and run again. Every other exit 1 is named in
   the run's hand-over with the line the command printed. The orchestrator
   opens no log, because opening one is not a session's act, and
@@ -260,7 +265,8 @@ its code says what the orchestrator does next.**
   reasoning. Where more than one log is open, it names them rather than
   guessing which one is current.
 - **Exit 2**: the command line was refused before any lookup, such as
-  `--post` without `--says`, or `--work-item` beside another reading. The
+  `--post` without `--says`, `--post` with neither `--work-item` nor
+  `--label`, or `--work-item` beside another reading. The
   orchestrator corrects the line and runs it again.
 
 **A `Contract rule 6` line in the reading means an agent spawned another

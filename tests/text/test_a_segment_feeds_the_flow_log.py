@@ -154,6 +154,29 @@ def test_the_section_names_the_durable_logs_label():
     )
 
 
+def test_the_section_sends_a_runs_reading_to_its_pull_request():
+    """#1546, *Scope* item 2. One destination for a run's reading, the work
+    item's pull request in the order the command picks one, and the durable
+    log by `--label` for a reading across versions. The section names the
+    mark every body opens with, which the release note finds a reading by,
+    and the refusal of `--post` with nowhere to go. It names no rolling log,
+    which no release rolls any more."""
+    body = flattened(section(read(SKILL), SECTION_HEADING))
+    for fact in (
+        # The pull request a reading goes on, and the order it is picked in.
+        "the newest open one of the branch its `routing.md` names, else the "
+        "newest merged one, else the newest closed one",
+        # The line H1 gives every posted body.
+        "`<!-- agentic-cost-reading -->`",
+        # The refusal of a post with no destination, exit 2.
+        "`--post` with neither `--work-item` nor `--label`",
+    ):
+        assert fact in body, f"the section no longer says: {fact}"
+    assert "rolling" not in body, (
+        "the section names a rolling log, which no release rolls any more"
+    )
+
+
 def test_every_row_of_the_run_level_table_names_its_source():
     """Structural rather than textual. A row with no source is a number the
     next run produces by feel, which is exactly what one stated shape is for."""

@@ -153,7 +153,7 @@ recovery title).
 
 Every `gh` call starts through `lib/gitcmd.py#gh`, loaded at import through
 `lib/sibling.py` as the scripts beside this one load `lib/`. The label is
-`skills/verify/scripts/session_cost.py#ROLLING_LABEL`, loaded the same way.
+the rolling log's label, which `agentic cost --post` no longer defaults to.
 """
 
 import json
@@ -169,9 +169,8 @@ import sibling  # noqa: E402
 
 gitcmd = sibling.load("lib/gitcmd.py")
 console = sibling.load("lib/console.py")
-# The rolling log's label, `agentic cost --post`'s default: one label for the
-# script that posts a reading and the one that rolls the log it goes to.
-LABEL = sibling.load("skills/verify/scripts/session_cost.py").ROLLING_LABEL
+# The rolling log's label. `agentic cost --post` has no default label since #1546.
+LABEL = "flow-measurement"
 BASELINE_LABEL = "flow-baseline"
 INDEX_LABEL = "measurement"
 INDEX_MILESTONE = "log: measurement"

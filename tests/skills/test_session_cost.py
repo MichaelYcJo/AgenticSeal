@@ -840,6 +840,9 @@ def _gh(monkeypatch, module, listing=None, list_code=0, comment_code=0, stderr="
     return seen
 
 
+# The label of the durable log, the one `--post` takes beside a transcript.
+DURABLE = "flow-baseline"
+
 # The line `run_gh` hands over as stderr for a `gh` that gave no answer.
 GAVE_NO_ANSWER = "`gh api` did not finish within 60 seconds"
 
@@ -850,7 +853,8 @@ def _opened(seen):
 
 
 def _posted(seen):
-    return [a for a in seen if a[:2] == ["issue", "comment"]]
+    """Every comment written, on an issue or on a pull request."""
+    return [a for a in seen if a[:2] in (["issue", "comment"], ["pr", "comment"])]
 
 
 # --- through `main`, which is where `emit` lives ------------------------------
@@ -4814,6 +4818,33 @@ class Test_main:
         assert "stdin" in said and "invented" in said
         assert seen == [], "nothing may be looked up before the refusal"
 
+    @pytest.mark.parametrize(
+        "mode", [[], ["--segments"], ["--spawns"]], ids=["plain", "segments", "spawns"]
+    )
+    def test_post_with_neither_a_work_item_nor_a_label_is_refused_before_any_lookup(
+        self, monkeypatch, capsys, tmp_path, mode
+    ):
+        """#1546, S8 and H2. The rolling log was this flag's default
+        destination, and with no work item there is no branch to find a pull
+        request by, so a reading with nowhere to go is a command line the
+        parser refuses, exit 2, and nothing reaches `gh`."""
+        module = _cost()
+        says = tmp_path / "says.md"
+        says.write_text("a sentence\n", encoding="utf-8")
+        seen = _gh(monkeypatch, module, listing=_listing((42, "OPEN")))
+        monkeypatch.setattr(
+            module.sys,
+            "argv",
+            ["session_cost.py", "x.jsonl", *mode, "--post", "--says", str(says)],
+        )
+        with pytest.raises(SystemExit) as exit_info:
+            module.main()
+        assert exit_info.value.code == 2
+        said = " ".join(capsys.readouterr().err.split())
+        assert "--post needs a destination" in said, said
+        assert "--work-item" in said and "--label" in said, said
+        assert seen == [], "nothing may be looked up before the refusal"
+
     def test_refuses_post_with_json(self, monkeypatch, capsys):
         """The two ask for different things — one posts, one prints for a program
         — and silently preferring either is a reading somebody does not get."""
@@ -4897,7 +4928,15 @@ class Test_emit:
         monkeypatch.setattr(
             module.sys,
             "argv",
-            ["session_cost.py", str(transcript), "--post", "--says", str(says)],
+            [
+                "session_cost.py",
+                str(transcript),
+                "--label",
+                DURABLE,
+                "--post",
+                "--says",
+                str(says),
+            ],
         )
         assert module.main() == 0
         assert _posted(seen)[0][2] == "42"
@@ -4944,6 +4983,8 @@ class Test_emit:
                 "session_cost.py",
                 str(transcript),
                 "--segments",
+                "--label",
+                DURABLE,
                 "--post",
                 "--says",
                 str(says),
@@ -5012,7 +5053,16 @@ class Test_emit:
         monkeypatch.setattr(
             module.sys,
             "argv",
-            ["session_cost.py", str(own), "--segments", "--post", "--says", str(says)],
+            [
+                "session_cost.py",
+                str(own),
+                "--segments",
+                "--label",
+                DURABLE,
+                "--post",
+                "--says",
+                str(says),
+            ],
         )
         assert module.main() == 0
         # The own-file page, not the empty branch that carried the path before.
@@ -5051,6 +5101,8 @@ class Test_emit:
                 "session_cost.py",
                 str(transcript),
                 "--spawns",
+                "--label",
+                DURABLE,
                 "--post",
                 "--says",
                 str(says),
@@ -5082,7 +5134,15 @@ class Test_emit:
         monkeypatch.setattr(
             module.sys,
             "argv",
-            ["session_cost.py", *argv, "--post", "--says", str(says)],
+            [
+                "session_cost.py",
+                *argv,
+                "--label",
+                DURABLE,
+                "--post",
+                "--says",
+                str(says),
+            ],
         )
         assert module.main() == 0
         return bodies["text"]
@@ -5092,6 +5152,17 @@ class Test_emit:
         """The `# <file name>` lines inside the body's fence, in order."""
         fence = body.split("```\n", 1)[1].rsplit("```", 1)[0]
         return [line[2:] for line in fence.splitlines() if line.startswith("# ")]
+
+    @pytest.mark.parametrize("mode", [[], ["--spawns"]], ids=["plain", "spawns"])
+    def test_a_posted_body_opens_with_the_reading_mark_alone(
+        self, monkeypatch, tmp_path, transcript, mode
+    ):
+        """#1546, H1: the release note's gathering finds a reading by this
+        first line, in this one spelling, and by no other mark, so a reading
+        the command posts is found whichever mode it was read in."""
+        body = self.posted_body(monkeypatch, tmp_path, [*mode, str(transcript)])
+        assert body.splitlines()[0] == "<!-- agentic-cost-reading -->", body
+        assert body.splitlines()[1] == "what the numbers say", body
 
     @pytest.mark.parametrize("mode", [[], ["--spawns"]], ids=["plain", "spawns"])
     def test_a_posted_reading_opens_its_fence_with_the_transcripts_name(
@@ -5190,7 +5261,15 @@ class Test_emit:
         monkeypatch.setattr(
             module.sys,
             "argv",
-            ["session_cost.py", str(transcript), "--post", "--says", str(says)],
+            [
+                "session_cost.py",
+                str(transcript),
+                "--label",
+                DURABLE,
+                "--post",
+                "--says",
+                str(says),
+            ],
         )
         assert module.main() == 1
         assert _posted(seen) == [] and _opened(seen) == []
@@ -5209,7 +5288,15 @@ class Test_emit:
         monkeypatch.setattr(
             module.sys,
             "argv",
-            ["session_cost.py", str(transcript), "--post", "--says", str(says)],
+            [
+                "session_cost.py",
+                str(transcript),
+                "--label",
+                DURABLE,
+                "--post",
+                "--says",
+                str(says),
+            ],
         )
         assert module.main() == 1
         assert seen == [], seen
@@ -5243,9 +5330,7 @@ class Test_emit:
             return 0
 
         monkeypatch.setattr(module, "post", post)
-        args = module.argparse.Namespace(
-            post=True, says=str(says), label=module.ROLLING_LABEL
-        )
+        args = module.argparse.Namespace(post=True, says=str(says), label=DURABLE)
 
         def render():
             print(f"# {os.path.abspath(given)}")
@@ -5355,8 +5440,9 @@ class Test_post:
 
     def test_a_closed_log_is_named_and_nothing_is_opened(self, monkeypatch, capsys):
         """A7. Opening one is not a session's act: two sessions posting at
-        once both read zero and both create, and the next release fails on two
-        or more."""
+        once both read zero and both create, and the label then names two
+        issues. No release rolls the log any more (#1546), so the message
+        names no release's failure."""
         module = _cost()
         seen = _gh(
             monkeypatch, module, listing=_listing((41, "CLOSED"), (40, "CLOSED"))
@@ -5370,6 +5456,8 @@ class Test_post:
         # the run posts once, when it ends (#1479).
         assert "not a session's act" in said
         assert "two sessions posting at once would both read zero" in said, said
+        assert "and both create, and the label then names two issues" in said, said
+        assert "release" not in said, said
         assert said.endswith("Name this in the run's hand-over"), said
         assert _opened(seen) == [], "a closed log must never be reopened"
         assert _posted(seen) == []
@@ -5425,6 +5513,8 @@ class Test_post:
         # reader of the flow log reads.
         assert "the rounds ran long" in bodies["text"]
         assert "span 19m, 99 calls" in bodies["text"]
+        # S7: the durable log's reading opens with the same line as every other.
+        assert bodies["text"].splitlines()[0] == "<!-- agentic-cost-reading -->"
 
     def test_the_body_file_is_removed_after_the_post(self, monkeypatch):
         """A temp file per post, left behind, is the leaving contract rule 7
@@ -5582,31 +5672,52 @@ class Test_work_item:
         return path
 
     @staticmethod
-    def gh(monkeypatch, module, listing, pages=("[]",), list_code=0, api_code=0):
-        """Replace `run_gh`; return the argvs it saw and the bodies it posted."""
+    def gh(
+        monkeypatch,
+        module,
+        listing,
+        pages=("[]",),
+        list_code=0,
+        api_code=0,
+        comment_code=0,
+        issues=None,
+    ):
+        """Replace `run_gh`; return the argvs it saw and the bodies it posted.
+
+        LISTING answers `gh pr list`, the lookup a work item makes by its
+        branch. ISSUES answers `gh issue list` for a case that names a label,
+        and a case that names none and meets that call fails (#1546, S9)."""
         seen, bodies = [], []
 
         def fake(args):
             seen.append(list(args))
-            if args[:2] == ["issue", "list"]:
-                return list_code, listing, "" if list_code == 0 else "HTTP 401"
+            if args[:2] == ["pr", "list"]:
+                said = {0: "", None: GAVE_NO_ANSWER}.get(list_code, "HTTP 401")
+                return list_code, listing, said
+            if args[:2] == ["issue", "list"] and issues is not None:
+                said = {0: "", None: GAVE_NO_ANSWER}.get(list_code, "HTTP 401")
+                return list_code, issues, said
             if args[:1] == ["api"]:
                 said = {0: "", None: GAVE_NO_ANSWER}.get(api_code, "HTTP 502")
                 return api_code, "\n".join(pages), said
-            if args[:2] == ["issue", "comment"]:
+            if args[:2] in (["pr", "comment"], ["issue", "comment"]):
                 with open(
                     args[args.index("--body-file") + 1], encoding="utf-8"
                 ) as handle:
                     bodies.append(handle.read())
-                return 0, "", ""
+                said = {0: "", None: GAVE_NO_ANSWER}.get(comment_code, "HTTP 403")
+                return comment_code, "", said
             raise AssertionError(f"no case expects `gh {' '.join(args)}`")
 
         monkeypatch.setattr(module, "run_gh", fake)
         return seen, bodies
 
-    def main(self, monkeypatch, tmp_path, module, item, post=False):
-        """`main` over `--work-item ITEM`, posting where POST asks."""
+    def main(self, monkeypatch, tmp_path, module, item, post=False, label=None):
+        """`main` over `--work-item ITEM`, posting where POST asks and naming
+        LABEL as the destination where it is given."""
         argv = ["session_cost.py", "--work-item", str(item)]
+        if label:
+            argv += ["--label", label]
         if post:
             says = tmp_path / "says.md"
             says.write_text(self.SAYS + "\n", encoding="utf-8")
@@ -5620,6 +5731,11 @@ class Test_work_item:
         body = "a sentence\n\n```\n" + "\n".join(lines) + "\n```\n"
         return {"body": body}
 
+    def opens_with_says(self, body):
+        """Whether BODY opens with the reading mark alone on its first line
+        and then the session's sentence (#1546, H1)."""
+        return body.startswith(f"<!-- agentic-cost-reading -->\n{self.SAYS}")
+
     def by_dir_and_by_branch(self, tmp_path):
         """Two agents: one prompt names the directory, one names the branch."""
         self.agent(tmp_path, "agent-a", f"Records: agentory/threads/{self.NAME}/\n")
@@ -5631,7 +5747,10 @@ class Test_work_item:
         """Nothing was posted for the work item. A prompt naming the
         directory and one naming the branch are both its segments, so both
         rows print. With `--post` one comment holds both `# <file name>`
-        lines, under the session's sentence, and no path."""
+        lines, under the session's sentence, and no path. The comment goes on
+        the pull request of the branch `routing.md` names (#1546, S1): one
+        `gh pr list --head <branch>`, one `gh pr comment`, and no issue
+        looked up (S9)."""
         self.by_dir_and_by_branch(tmp_path)
         module = _cost()
         self.gh(monkeypatch, module, _listing((42, "OPEN")))
@@ -5645,12 +5764,16 @@ class Test_work_item:
         seen, bodies = self.gh(monkeypatch, module, _listing((42, "OPEN")))
         assert self.main(monkeypatch, tmp_path, module, item, post=True) == 0
         assert len(bodies) == 1, bodies
-        assert bodies[0].startswith(self.SAYS), bodies[0]
+        assert self.opens_with_says(bodies[0]), bodies[0]
         assert Test_emit.named_in_fence(bodies[0]) == ["agent-a.jsonl", "agent-b.jsonl"]
         assert str(tmp_path) not in bodies[0], bodies[0]
-        assert _posted(seen)[0][2] == "42"
-        # One lookup: the answer that found the log is the one the post uses.
-        assert len([a for a in seen if a[:2] == ["issue", "list"]]) == 1, seen
+        assert _posted(seen)[0][:3] == ["pr", "comment", "42"], seen
+        # One lookup: the answer that found the pull request is the one the
+        # post uses, and it names the branch.
+        lookups = [a for a in seen if a[:2] == ["pr", "list"]]
+        assert len(lookups) == 1, seen
+        assert lookups[0][lookups[0].index("--head") + 1] == self.BRANCH, lookups
+        assert not [a for a in seen if a[0] == "issue"], seen
 
     def test_a_segment_that_spawned_prints_the_contract_rule_6_line(
         self, monkeypatch, capsys, tmp_path, item
@@ -5803,7 +5926,7 @@ class Test_work_item:
         _seen, bodies = self.gh(monkeypatch, module, _listing((42, "OPEN")))
         assert self.main(monkeypatch, tmp_path, module, item, post=True) == 0
         assert len(bodies) == 1, bodies
-        assert bodies[0].startswith(self.SAYS), bodies[0]
+        assert self.opens_with_says(bodies[0]), bodies[0]
         said = " ".join(bodies[0].split())
         assert (
             f"no segment transcript on this machine names {self.NAME} or "
@@ -6055,15 +6178,149 @@ class Test_work_item:
     def test_the_logs_states_end_as_post_ends_them(
         self, monkeypatch, capsys, tmp_path, item, listing, list_code, code, said
     ):
-        """The log's states are answered as `post` answers them: two post
-        nothing and exit 0, and two are named and exit 1. None of them posts
-        or opens an issue."""
+        """With `--label`, the log's states are answered as `post` answers
+        them: two post nothing and exit 0, and two are named and exit 1. None
+        of them posts or opens an issue, and none looks up a pull request
+        (S7, H2)."""
+        self.by_dir_and_by_branch(tmp_path)
+        module = _cost()
+        seen, bodies = self.gh(
+            monkeypatch, module, "[]", list_code=list_code, issues=listing
+        )
+        label = "flow-baseline"
+        assert (
+            self.main(monkeypatch, tmp_path, module, item, post=True, label=label)
+            == code
+        )
+        assert said in capsys.readouterr().out
+        assert bodies == [] and _posted(seen) == [] and _opened(seen) == [], seen
+        assert not [a for a in seen if a[:2] == ["pr", "list"]], seen
+
+    def test_a_label_posts_to_its_issue_and_opens_with_the_mark(
+        self, monkeypatch, capsys, tmp_path, item
+    ):
+        """S7: the durable log is still reached by `--label`, with
+        `--work-item` beside it. The comment goes on the one open issue that
+        carries the label, with `gh issue comment`, and opens with the
+        reading's mark as every body does. No pull request is looked up."""
+        self.by_dir_and_by_branch(tmp_path)
+        module = _cost()
+        seen, bodies = self.gh(
+            monkeypatch, module, "[]", issues=_listing((7, "OPEN"), (6, "CLOSED"))
+        )
+        code = self.main(
+            monkeypatch, tmp_path, module, item, post=True, label="flow-baseline"
+        )
+        assert code == 0
+        assert _posted(seen)[0][:3] == ["issue", "comment", "7"], seen
+        assert self.opens_with_says(bodies[0]), bodies[0]
+        assert not [a for a in seen if a[:2] == ["pr", "list"]], seen
+        assert "posted the run's reading to #7" in capsys.readouterr().out
+
+    @pytest.mark.parametrize(
+        "listing, list_code, said",
+        [
+            ("[]", 0, "has no pull request"),
+            ("", 1, "could not run"),
+            ("", None, "could not run"),
+        ],
+        ids=["none", "refused", "no answer"],
+    )
+    def test_a_branch_with_no_pull_request_or_no_gh_posts_nothing_and_exits_0(
+        self, monkeypatch, capsys, tmp_path, item, listing, list_code, said
+    ):
+        """S3 and S5: a branch that holds no pull request, as a run that
+        hands the branch back leaves it, and a `gh` that cannot run or fails
+        the listing, each post nothing, say which happened in one line, and
+        fail nothing. No comment is written and no issue is looked up."""
         self.by_dir_and_by_branch(tmp_path)
         module = _cost()
         seen, bodies = self.gh(monkeypatch, module, listing, list_code=list_code)
-        assert self.main(monkeypatch, tmp_path, module, item, post=True) == code
-        assert said in capsys.readouterr().out
-        assert bodies == [] and _posted(seen) == [] and _opened(seen) == [], seen
+        assert self.main(monkeypatch, tmp_path, module, item, post=True) == 0
+        out = " ".join(capsys.readouterr().out.split())
+        assert said in out, out
+        assert self.BRANCH in out, out
+        assert bodies == [] and _posted(seen) == [], seen
+        assert [a[:2] for a in seen] == [["pr", "list"]], seen
+
+    def test_a_read_of_a_branch_with_no_pull_request_says_so_on_a_line_of_its_own(
+        self, monkeypatch, capsys, tmp_path, item
+    ):
+        """H2: the read names the state the post would meet, so the
+        orchestrator sees before it posts that this run hands the branch back."""
+        self.by_dir_and_by_branch(tmp_path)
+        module = _cost()
+        self.gh(monkeypatch, module, "[]")
+        assert self.main(monkeypatch, tmp_path, module, item) == 0
+        out = capsys.readouterr().out
+        assert out.startswith(f"{self.BRANCH} has no pull request, so nothing "), out
+        assert "agent-a.jsonl" in out and "agent-b.jsonl" in out, out
+
+    def test_a_comment_that_fails_is_named_and_exits_1(
+        self, monkeypatch, capsys, tmp_path, item
+    ):
+        """S6: the pull request was found and the write did not land. The
+        reading is gone and the pull request looks fed, so the exit says it."""
+        self.by_dir_and_by_branch(tmp_path)
+        module = _cost()
+        self.gh(monkeypatch, module, _listing((42, "OPEN")), comment_code=1)
+        assert self.main(monkeypatch, tmp_path, module, item, post=True) == 1
+        out = capsys.readouterr().out
+        assert "the comment on #42 was not posted (exit 1): HTTP 403" in out, out
+
+    def test_the_newest_open_pull_request_takes_the_comment(
+        self, monkeypatch, tmp_path, item
+    ):
+        """S4 through the command: a merged pull request numbered higher than
+        an open one does not take it, and a closed one numbered higher than
+        both does not either."""
+        self.by_dir_and_by_branch(tmp_path)
+        module = _cost()
+        listing = _listing((50, "CLOSED"), (30, "MERGED"), (12, "OPEN"), (9, "OPEN"))
+        seen, _bodies = self.gh(monkeypatch, module, listing)
+        assert self.main(monkeypatch, tmp_path, module, item, post=True) == 0
+        assert _posted(seen)[0][:3] == ["pr", "comment", "12"], seen
+        api = [a for a in seen if a[:1] == ["api"]]
+        assert api[0][-1].endswith("/issues/12/comments"), api
+
+    def test_a_read_names_the_pull_request_it_would_post_on(
+        self, monkeypatch, capsys, tmp_path, item
+    ):
+        """H2: without `--post`, `--work-item` prints the selection's state
+        on a line of its own, and posts nothing."""
+        self.by_dir_and_by_branch(tmp_path)
+        module = _cost()
+        seen, bodies = self.gh(
+            monkeypatch, module, _listing((30, "MERGED"), (12, "CLOSED"))
+        )
+        assert self.main(monkeypatch, tmp_path, module, item) == 0
+        out = capsys.readouterr().out
+        line = f"would post on pull request #30 (merged) of {self.BRANCH}\n"
+        assert out.startswith(line), out
+        assert bodies == [] and _posted(seen) == [], seen
+
+        # The line is for the person at the terminal: the posted comment, which
+        # holds the counts, does not carry it.
+        _seen, bodies = self.gh(monkeypatch, module, _listing((30, "MERGED")))
+        assert self.main(monkeypatch, tmp_path, module, item, post=True) == 0
+        assert "would post" not in bodies[0], bodies[0]
+
+    def test_a_pull_request_in_any_state_takes_a_reading(
+        self, monkeypatch, tmp_path, item
+    ):
+        """G4: the reading is posted after the pull request merged, so a
+        merged one takes the comment; a closed one takes it where nothing
+        else stands."""
+        self.by_dir_and_by_branch(tmp_path)
+        module = _cost()
+        for listing, number in (
+            (_listing((30, "MERGED")), "30"),
+            (_listing((12, "CLOSED")), "12"),
+        ):
+            seen, bodies = self.gh(monkeypatch, module, listing)
+            assert self.main(monkeypatch, tmp_path, module, item, post=True) == 0
+            assert _posted(seen)[0][:3] == ["pr", "comment", number], seen
+            assert len(bodies) == 1, bodies
 
     def test_without_post_an_unreadable_log_leaves_nothing_out_and_says_so(
         self, monkeypatch, capsys, tmp_path, item
@@ -7223,10 +7480,6 @@ class Test_module:
         assert argv[argv.index("--state") + 1] == "all"
         assert int(argv[argv.index("--limit") + 1]) > 30
 
-    def test_the_default_label_is_the_rolling_log(self):
-        module = _cost()
-        assert module.ROLLING_LABEL == "flow-measurement"
-
     def test_the_body_carries_the_judgment_before_the_numbers(self):
         """What a reader of the log came for is what the numbers say. The reading
         is fenced below it so the report's columns survive markdown."""
@@ -7234,8 +7487,19 @@ class Test_module:
         body = module.comment_body(
             "agent   span   calls\ncrafter   19m    99", "it ran long"
         )
-        assert body.index("it ran long") < body.index("agent")
+        assert body.index("it ran long") < body.index("agent   span")
         assert "```" in body
+
+    def test_the_body_opens_with_the_reading_mark_the_note_finds_it_by(self):
+        """#1546, H1: the mark alone on the first line, then the sentence, a
+        blank line and the fenced reading as the body was written before it."""
+        module = _cost()
+        body = module.comment_body("agent   span\ncrafter   19m", "it ran long\n")
+        assert body == (
+            "<!-- agentic-cost-reading -->\n"
+            "it ran long\n\n"
+            "```\nagent   span\ncrafter   19m\n```\n"
+        )
 
     @pytest.mark.parametrize(
         "listing, expected",
