@@ -1,9 +1,7 @@
 """#450: a label this repository's documents specify stops existing on the
-issue it was spent on; the cases here read the workflow and the document.
+issue it was spent on; the case here reads the document.
 
   A12  the document names the workflow that removes a spent label
-  A14  the roll runs whether or not a step before it failed, because it needs
-       no step after checkout to have succeeded (#515)
 
 The cases of the scripts' functions stand in their files:
 `close_issues_on_release.py`'s in `tests/github/test_close_issues_on_release.py`,
@@ -14,43 +12,14 @@ document that specifies the label.
 **Shown red before it was committed (contract rule 15).** A12 was run
 against the document with the one sentence it pins removed, in phase 4 of
 work item `1790076050-the-release-tail-is-three-acts-no-document-names`,
-which #514's fold retired. A14 was added by work item
-`1790134781-a-label-description-past-100-characters-fails-every-release`,
-and its red run is recorded in that work item's ledger row C2.
+which #514's fold retired.
 """
 
-import os
+from conftest import flat
 
-import pytest
-from conftest import ROOT, flat
-from workflows import load
+# No TARGET: its case holds the label rule in docs/releasing/issues-and-milestones.md.
 
-# No TARGET: its cases hold the label rule across .github/workflows/close-issues-on-release.yml and docs/releasing/issues-and-milestones.md.
-
-WORKFLOW = os.path.join(ROOT, ".github", "workflows", "close-issues-on-release.yml")
 OWNER = "docs/releasing/issues-and-milestones.md"
-
-
-@pytest.mark.parametrize(
-    "step",
-    ["roll the flow-measurement issue to the next version"],
-)
-def test_a_failed_step_cannot_skip_the_independent_steps_after_it(step):
-    """A14, #515's second cost. The step before the roll failed and the roll
-    behind it was skipped, because a step with no `if:` runs only when every
-    step before it succeeded. The roll needs no step after checkout to have
-    succeeded, so a failure before it must not decide whether it runs."""
-    found = [
-        named
-        for job in load(WORKFLOW)["jobs"].values()
-        for named in job["steps"]
-        if named.get("name") == step
-    ]
-    assert len(found) == 1, f"the workflow has {len(found)} steps named {step!r}"
-    assert found[0].get("if") == "${{ !cancelled() }}", (
-        f"{step!r} runs only when every step before it succeeded, so a failed "
-        "earlier step skips it again"
-    )
 
 
 def test_the_document_names_what_spends_the_label():

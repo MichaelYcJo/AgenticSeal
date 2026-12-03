@@ -808,10 +808,8 @@ HINT = (
 def _cost():
     """The script, imported so `run_gh` can be replaced.
 
-    Imported rather than shelled out for the reason
-    `tests/github/test_roll_flow_measurement_issue.py#_roller` records for its own
-    neighbour: the seam is a module attribute, and a subprocess would
-    have to be handed a stub on PATH to reach it.
+    Imported rather than shelled out because the seam is a module attribute,
+    and a subprocess would have to be handed a stub on PATH to reach it.
     """
     spec = importlib.util.spec_from_file_location("session_cost_for_post", SCRIPT)
     module = importlib.util.module_from_spec(spec)
@@ -5572,8 +5570,8 @@ class Test_post:
     def test_the_durable_log_is_reachable_under_its_own_label(
         self, monkeypatch, capsys
     ):
-        """`skills/verify/SKILL.md` names two logs and says a cross-version
-        reading posted to the rolling one is scheduled for deletion. One flag is
+        """`skills/verify/orchestration.md` sends a reading that spans
+        versions to the durable log by `--label flow-baseline`. One flag is
         what keeps the durable one reachable with the same code."""
         module = _cost()
         seen = _gh(monkeypatch, module, listing=_listing((7, "OPEN")))
