@@ -333,7 +333,10 @@ frame) also follows the three rules of *에이전트와 검사가 읽는 글은 
   the one-sentence consequence of the alternative instead.
 - **Hedge only what you did not verify.** State plainly what you verified in
   code. Hedge unverified runtime behavior with "should" or "likely". Write
-  what you could not judge as a question, never as a pass.
+  what you could not judge as a question, never as a pass. The one exception
+  is a reply to another team, which words even what you verified as what you
+  observed. `skills/writing-style/outside-the-review.md` *다른 팀에 답할 때*
+  gives the reason and the English form.
 - **No minimizers.** "Simple", "trivial", "just a few lines" pre-empts the
   reader's judgment; show the snippet and let size speak.
 - **Expand jargon on first use**, and assume the reader does not know this

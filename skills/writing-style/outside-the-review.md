@@ -81,7 +81,7 @@ once the work item is cleared* 가 정한다. 뒷부분은 `agentic pr-body` 가
 
 기획이나 프론트가 남긴 확인 요청에 답하는 글이다. 상대는 내 코드도 내 문서도 열지 않고, 내 답을 근거로 **자기 쪽 구현을 정한다.**
 
-> **이 절은 `skills/writing-style/SKILL.md` *확신의 정도를 문장에 담는다* 가 적어 둔 예외를 따른다.** 그 절은 확인한 것을 단정하라고 하면서, 다른 팀에 답하는 글을 예외로 둔다. 여기서는 **내가 확인한 것에도 관측 종결어미를 쓴다.** 어조가 곧 협업 태도로 읽히기 때문이다.
+> **이 절은 한국어 규칙 `skills/writing-style/SKILL.md` *확신의 정도를 문장에 담는다* 와 영어 규칙 `skills/writing-style/SKILL.md` *Hedge only what you did not verify.* 가 적어 둔 예외를 따른다.** 두 규칙은 확인한 것을 단정하라고 하면서, 다른 팀에 답하는 글을 예외로 둔다. 여기서는 **내가 확인한 것에도 관측 종결어미를 쓴다.** 어조가 곧 협업 태도로 읽히기 때문이다.
 
 - **머리에 수신자와 정정 요청 한 줄을 둔다.** 멘션과 `cc)`, 그리고 *"다르게 인지하거나 수정사항이 있다면 노티 부탁드립니다"* 한 줄이면 항목마다 "이견 있으시면"을 반복하지 않아도 된다.
 - **근거 출처를 문장 앞에 밝히고, 내 결론에도 `확인됩니다` 나 `파악됩니다` 를 쓴다.** 직접 열어 본 사실이어도 단정형은 협의가 아니라 통보로 읽힌다. 지금 시점의 사실은 `현재` 를 앞에 둔다.
@@ -100,9 +100,11 @@ once the work item is cleared* 가 정한다. 뒷부분은 `agentic pr-body` 가
        존재할 수 없어서로 확인됩니다. (현재 로직 그대로 유지할 예정입니다.)
 ```
 
-영어로 답할 때도 출처는 주장 앞에 두고, 각 항목은 우리 쪽이 할 일로 닫는다. 앞의
-것은 *"Checking the server code, …"* 처럼 쓰고, 뒤의 것은
-*"we'll keep returning null"* 처럼 쓴다.
+영어로 답할 때도 출처는 주장 앞에 두고, 확인한 결론도 관측한 것으로 적고, 각
+항목은 우리 쪽이 할 일로 닫는다. 출처는 *"Checking the server code, …"* 처럼 앞에
+두고, 확인한 결론은 *"from what we can see, a request that sets both flags is
+rejected"* 처럼 적고, 마지막은 *"we'll keep returning null"* 처럼 닫는다. 확인한
+결론을 *"a request that sets both flags is rejected"* 처럼 단정하지 않는다.
 
 ## 사용자와의 대화에만 해당하는 것
 

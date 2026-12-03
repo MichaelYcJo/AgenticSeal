@@ -12,7 +12,8 @@ description: |
 
 Extends `implement` and `code-review` when the work is a migration, the same
 behavior rebuilt on different technology, in a repository that declares
-`agentory/parity.json`. Each party opens this file by its own definition:
+`agentory/parity.json`. Each agent below opens this file by its own
+definition:
 
 - the tracer, to find and trace the original, by *The migration config*,
   *What the original sends* and *The original's coordinates*;
@@ -22,6 +23,11 @@ behavior rebuilt on different technology, in a repository that declares
 - the proofer, to compare the change with the original by *Parity review*
   and record it as *Recording the comparison* states;
 - the inspector, to do the same under `straight to the PR`.
+
+The session that orchestrates the work has no definition and opens the file
+too: where `skills/implement/orchestration.md` *What the answer writes* sends
+it to *Recording the comparison*, and to ask the user where no original
+resolves (*The migration config*).
 
 ## Premise
 
