@@ -13,8 +13,8 @@ What it separates, because each has a different fix:
                  out. Fix: fewer calls, by batching independent reads and runs.
   repeats        the same command, or the same command with a different pipe.
                  A second run to see the output differently returns nothing.
-  tokens         what the run spent (output, cache write, cache read), summed
-                 over this transcript AND every segment under its
+  tokens         what the run spent in output, cache write and cache read,
+                 summed over this transcript AND every segment under its
                  `<session-id>/subagents/`. The row of a run's comparison
                  table nobody can produce by hand.
 
