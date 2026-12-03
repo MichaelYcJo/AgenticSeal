@@ -42,6 +42,11 @@ The case needs an origin that does not answer, not a deleted directory. Pointing
         assert checks.appended() == ""
 ```
 
+```iadd
+verdict: fixed e364f5acc
+answer: The case repoints the pin's `origin` at `checks.tmp / "gone"`, which holds no repository, with `git remote set-url`, and deletes nothing; the expected address in the refusal is that path. The class is every case of the range that removes a git repository or a part of one, listed by `git diff 4325dafae..HEAD -- tests` filtered on `rmtree`, `unlink`, `rmdir`, `os.remove` and `onerror`: it printed `shutil.rmtree(checks.origin)` and `os.remove(stop)`, the second of which removes a file that is no part of a repository, so the one site is this case. Shown red on macOS with only the `set-url` line deleted: the clone then succeeds and the case fails at `assert done.returncode == 1` with 0. The Windows leg is not run on this machine, so the pass added a row to `gaps.md` `## Not verified` that the orchestrator answers from the next dispatched `tests` run. No mutation run: the change is a test body and adds no behaviour.
+```
+
 ### 2. The README paragraph on updating names "such step" without saying which step, and dates the older workflows by "this one", which the next release makes false
 
 ```iadd
@@ -83,6 +88,11 @@ remove` and then `agentic pr-checks install`, and commit the file, once;
 
 The fix pass also owes any case that pins either paragraph's wording, and the step of `hygiene.yml` that holds the two READMEs to each other, where it reads these lines.
 
+```iadd
+verdict: fixed e8e009893
+answer: Both paragraphs are the proofer's text, read against the step the template adds and against `templates/setup/hygiene.yml` and `templates/setup/config.md` *File length*, which word the same fact by role; the Korean one keeps the English one's order. The command of the evidence line, run again after the fix, prints three lines, `skills/commit-pr-convention/SKILL.md:146`, `skills/implement/scripts/agentic.py:1760` and `skills/verify/scripts/pytest_record/agentic_pytest_record.py:74`, none of which states this fact: the first and the third are prose about a paragraph and an exit status, and the second is the runtime message of `agentic pr-checks`, which says a release before the running one fails a repository with no records root and is read at the release that prints it. The two READMEs hold no case on their wording; `bin/test tests/text tests/behaviour -q` and the files that read the READMEs passed, so the step of `hygiene.yml` that holds the READMEs to each other was not hit.
+```
+
 ### 3. `CONTRIBUTING.md` still says the shipped checks run from the release the user installed
 
 ```iadd
@@ -109,6 +119,11 @@ passes a pull request that declares nothing, and
 `tests/e2e/teammate/test_teammate_flow.py` runs each one to hold that.
 ```
 
+```iadd
+verdict: fixed 84f48e42f
+answer: The paragraph is the proofer's text, read against `templates/setup/hygiene.yml` and `skills/code-review/scripts/checks_release.py`. The command of the evidence line, run again after the fix, prints `CONTRIBUTING.md:208`, which is the sentence's own fallback clause (the release the user installed decides where no record names one), and this record's own quotations of the finding.
+```
+
 ### 4. The template's header gives a workflow that follows no record a different act from the one `config.md` *File length* gives it
 
 ```iadd
@@ -129,6 +144,11 @@ Why it matters: *Scope* item 6 promises that the header's sentence on the `File 
 # `trail/gate.md` whose run block holds a `grew:` line.
 ```
 
+```iadd
+verdict: fixed b53b0156e
+answer: The header sentence is the proofer's text: a workflow that follows no record is written again with `agentic pr-checks remove` and then `agentic pr-checks install`, as `templates/setup/config.md` *File length* says. `git grep -n -i "move its pin\|moves its pin"` over the tree outside `agentory/` prints nothing after the fix, so no other text tells that act. The evidence line names reads only and no listing command.
+```
+
 ### 5. The docstring of `lib/fields.py` lists its loaders and omits the two this change adds
 
 ```iadd
@@ -147,6 +167,11 @@ Standard library only; it imports `blocks` beside it. `chain_check.py`,
 `agentic stamp` runs, and `pr_body.py` reach it through `chain_check.FIELDS`.
 ```
 
+```iadd
+verdict: fixed 72a00a3bc
+answer: The loader list is the proofer's text. The command of the evidence line, run again after the fix, prints four lines: `chain_check.py:214` and `gate_file.py:45` through `FIELDS_READER`, `checks_release.py:88` and `gate_copy.py:117` through `sibling.load`, and the docstring now names all four scripts, `lib/gaps.py` by its import, and `stamp.py` and `pr_body.py` through `chain_check.FIELDS`.
+```
+
 ### 6. *Operational impact* says the change allows more in no place, while a line of a committed record now chooses which release's checks run
 
 ```iadd
@@ -160,6 +185,11 @@ Why it matters: `agentic pr-body` copies *Operational impact* into the pull requ
 
 ```markdown
 - **Failure direction.** The change makes the workflow block more in three places and allow more in one. A named release that cannot be cloned, or that holds no wrapper, fails the job (`frame/design.md` rows S12 and S13). That is the cheaper mistake: the other direction runs a check from a release that did not compose the body, and its refusal then reads as a defect of the pull request. The third place is the compatibility break above, which fires on every ready pull request of a gated work item in a repository with an older workflow, until the workflow is written again. It allows more in one place: the release the checks run from is now named by the `plugin:` line of a committed record, which the pull request's own commits can write, so a pull request can name an older release that holds the wrapper and be checked by it. Under the `pull_request` trigger such a pull request could already edit the workflow file, and a repository that guards `.github/` with review rules does not guard `trail/gate.md`.
+```
+
+```iadd
+verdict: fixed 4baba6d52
+answer: The orchestrator folded the round's replacement text into `frame/plan.md` *Operational impact* in commit `4baba6d52`; this pass changed nothing for the finding, and the range read below shows that hunk at `frame/plan.md:95`. The account of the closing read, with `agentic range agentory/threads/1796268559-the-checks-clone-the-release-that-composed-the-records --from c2ec0787f --out <file> --fix-pass` run at `72a00a3bc`, which printed 517 lines and one hunk cut at the bound, the first hunk of `tests/skills/test_checks_release.py`, whose lines around the one changed case were read in full from the file: every hunk of the six changed files, the test file's hunk, `gaps.md` and `changelog.md` were read to their last line. `changelog.md` needs no change: its *Changed* bullet names the READMEs and the header comment of `hygiene.yml` by what they say, which stays true, and no fix of this pass changes what the work item ships.
 ```
 
 ## Confirmations
