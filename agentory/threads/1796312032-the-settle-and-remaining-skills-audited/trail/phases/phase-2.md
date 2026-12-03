@@ -2,14 +2,14 @@
 
 ## What this phase found
 
-**The frame held for this phase, except for one gap between *Scope* item 2 and H2.** Each sentence F13 to F21 quotes stood at `192711651` as quoted. The lines G6 lists stood as G6 says, and the case of S6 read the first paragraphs as G7 says (read). Judged against `skills/implement/SKILL.md` *The frame is judged before it is built to*.
+**The frame held for this phase.** Each sentence F13 to F21 quotes stood at `192711651` as quoted. The lines G6 lists stood as G6 says, and the case of S6 read the first paragraphs as G7 says (read). Judged against `skills/implement/SKILL.md` *The frame is judged before it is built to*.
 
-**Gap: two bold leads carry a sign in the file's own voice, and the build kept them as H2 holds them.** *Scope* item 2 rewrites each sign that separates in the file's own voice. H2 holds each bold lead as spelt, and its exceptions name neither of these leads:
+**The two bold leads *Scope* item 2 names were rewritten without their signs** (A14 of `frame/plan.md` *Alternatives considered*, and the paragraph under its *Phases* that has phase 2 rebuild the choice; the words are the build's, L1):
 
-- `skills/writing-style/SKILL.md` *완전한 문장으로 쓴다*, the lead **압축체·명사 나열·전보문을 쓰지 않는다.**
-- `skills/writing-style/SKILL.md` *은어와 압축 한자어를 풀어쓴다*, the lead **새는 것은 낱말이 아니라 한 부류다 — 추상 한자어 명사화.**
+- `skills/writing-style/SKILL.md` *완전한 문장으로 쓴다*: the lead now reads **압축체, 명사 나열, 전보문을 쓰지 않는다.** Commas take the middle dots' place, as for every other list of items in the file.
+- `skills/writing-style/SKILL.md` *은어와 압축 한자어를 풀어쓴다*: the lead now reads **새는 것은 낱말이 아니라 추상 한자어 명사화라는 한 부류다.** The dash introduced the name of the class, so the name now stands inside the sentence as what the class is.
 
-The spawn bound the build to H2 and to every lead it names, so both leads stand as spelt, and only the words after each lead were rewritten. `git grep -n -e '압축체·명사' -e '새는 것은 낱말이' -- . ':!agentory/threads'` printed only the two leads, so no file cites either (executed). The reader is the framer, through the orchestrator, who decides whether H2 names these leads among its exceptions.
+Each lead keeps its opening words. `git grep -n -e '압축체' -e '새는 것은 낱말이' -- . ':!agentory/threads'` printed only the two leads where they stand, so no file cites either (executed at `cd935d4d5`, the rebuild's commit).
 
 **Lines G6 lists that match no kind *Scope* item 2 names were left as they stand (L3).** `frame/plan.md` *Alternatives considered*, L3, leaves the build to find these lines. *Scope* item 2 has each one named here and left as it stands:
 
@@ -25,7 +25,7 @@ The spawn bound the build to H2 and to every lead it names, so both leads stand 
 - Where a dash followed a bold lead that opens a list item, as in *용어는 실물을 확인하고 고른다* and *스스로 점검하는 법*, the bold text stands as spelt. A colon or a comma now stands after it.
 - The kept lines are fenced blocks (`skills/writing-style/SKILL.md` lines 69, 91 to 93, 149 and 150, 172 to 175, and 206 to 210, the circled numbers among them), and the signs inside code spans at lines 83 and 146. Each is a kept kind of *Scope* item 2.
 
-After the build, `git grep -n -e '—' -e '→' -e '·' -e '↔' -e '「' -e '」' -- 'skills/writing-style/*.md'` printed exactly the lines named in the three lists above (executed at `ec69b308d`).
+After the build, `git grep -n -e '—' -e '→' -e '·' -e '↔' -e '「' -e '」' -- 'skills/writing-style/*.md'` printed exactly the lines named in the two lists above (executed at `cd935d4d5`).
 
 **F13: the case of G3 reads each citation the phase wrote.** A probe, `test_tmp_citations.py` in the builder's scratch directory, ran `tests/behaviour/test_a_cited_section_stands_in_its_file.py#cited_in` and `#resolves` over the two files at the working tree that `54fada9d5` committed. It listed 18 citations, and each one resolved (executed). 15 of them are this phase's, the citations F13, F14, F15 and F17 wrote. The other three cite `skills/implement/SKILL.md`, `skills/core/SKILL.md` and `skills/code-review/orchestration.md` and stood before the phase. At `192711651` none of those citations stood in a spelling the case reads, since a corner bracket is no italic. The citation *먼저 무엇을 쓰는 글인지 정한다* would dangle against the old heading. The case's fixture `test_a_renamed_heading_leaves_its_citation_dangling` is what shows the case can fail (read). The opening of `skills/writing-style/outside-the-review.md` names five sections of the other file, so it now holds them as a list, each item the path and the heading, because the case reads only an italic that follows its path.
 
@@ -45,7 +45,7 @@ After the build, `git grep -n -e '—' -e '→' -e '·' -e '↔' -e '「' -e '�
 
 **No keep file line was added, changed or removed.** The phase has no keep file, and `frame/keep-1.txt` reads no file of `skills/writing-style/`.
 
-**The runs (executed at `ec69b308d`; the same runs at `54fada9d5` gave the same counts).**
+**The runs (executed at `ec69b308d`; the same runs at `54fada9d5` and at `cd935d4d5`, the rebuild's commit, gave the same counts).**
 
 - `bin/test tests/text tests/behaviour -q`: 1081 passed, 19 skipped. The case of S6, `tests/text/test_a_language_section_of_writing_style_opens_alone.py`, and the case of S1 are among them.
 - `bin/test <files> -q` over the files `git grep -l -e 'writing-style' -- tests ':!tests/text' ':!tests/behaviour'` lists, `tests/censuses.py` and `tests/skills/test_payload_meter.py`: `tests/censuses.py` is a module that collects no case (`bin/test tests/censuses.py --co -q` printed "no tests collected"). It was run through `tests/test_censuses.py`, which imports it, together with the meter's 46 cases: 271 passed.
