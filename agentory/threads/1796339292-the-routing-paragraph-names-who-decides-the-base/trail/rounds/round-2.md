@@ -33,6 +33,11 @@ branch is not a release: its
 entry accumulates unreleased. Whether it moves the version is the
 ```
 
+```iadd
+verdict: fixed acdccc3c9
+answer: acdccc3c9 puts back the line break after "lands on, and" … "into the release", as the round's snippet gives it, so `skills/implement/orchestration.md:593` is 74 columns and the next line opens "branch is not a release: its". `uv run --no-project tests/run_tests.py tests/text tests/behaviour -q` at acdccc3c9 passed 1081, skipped 19, which runs `tests/behaviour/test_docs_line_wrap.py`, the case that failed; the pass ran the behaviour suite the round named because `frame/plan.md` *Phases* gave only `tests/text`. The fix changed no word, so the search of round 1's finding and S2's `git grep -n -F 'The orchestrator decides'` print as round 2 read them.
+```
+
 The snippet restores round 1's line breaks and leaves the lines after it as they stand. A fix pass that reflows the rest of the paragraph instead keeps every line at 88 columns or fewer.
 
 ## Confirmations
