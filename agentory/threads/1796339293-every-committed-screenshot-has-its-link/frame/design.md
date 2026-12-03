@@ -85,12 +85,17 @@ Out of scope:
   file: docs/forms/the-inspection.md
   section: The inspection
   from: **The pull request body opens with the orchestrator's part, the work item's `pr.md`, and the records' copy follows it: the changelog fragment first, then the frame's `## Removes` and *Operational impact* sections, and the rest in one fold; the inspector reads only the orchestrator's part.**
-  to: **The pull request body opens with the orchestrator's part, the work item's `pr.md`, and the records' copy follows it: the changelog fragment first, then the frame's `## Removes` and *Operational impact* sections, then the links of the screenshots the work item committed, and the rest in one fold; the inspector reads only the orchestrator's part.**
+  to: **The pull request body opens with the orchestrator's part, the work item's `pr.md`, and the records' copy follows it: the changelog fragment first, then the frame's `## Removes` and *Operational impact* sections, then the links of the screenshots the work item committed, which git's listing gives and no record holds, and the rest in one fold; the inspector reads only the orchestrator's part.**
 - change
   file: docs/forms/the-inspection.md
   section: The inspection
   from: so that whoever decides the merge meets what the work removes and what a deployer must not miss before the fold, and then the rest inside one `<details>` block
   to: so that whoever decides the merge meets what the work removes and what a deployer must not miss before the fold, then, where the work item committed screenshots, a section that shows each as an image, outside the fold, and then the rest inside one `<details>` block
+- change
+  file: docs/forms/the-inspection.md
+  section: The inspection
+  from: or the part below it is not what the records give.
+  to: or the part below it is not what the records and git's listing of the work item's `screenshots/` at HEAD give.
 - add
   file: docs/forms/the-inspection.md
   section: The inspection
@@ -111,6 +116,11 @@ Out of scope:
   section: What the check reads at the pull request
   from: its `pr.md`, the heading, the inspection mark where the `Pull request inspection mark` key reads `yes` and the work item is cleared at HEAD, and the records' copy.**
   to: its `pr.md`, the heading, the inspection mark where the `Pull request inspection mark` key reads `yes` and the work item is cleared at HEAD, the records' copy, and a link to each file git carries under the work item's `screenshots/` at HEAD.** A body that lacks a screenshot's link, or links it at another commit, differs on that line, and the refusal names the file.
+- change
+  file: docs/checks/the-pull-request-check.md
+  section: What the check reads at the pull request
+  from: the refusal names the body's line and the record's line or the fixed line the composition gives there;
+  to: the refusal names the body's line and the record's line, the fixed line or the screenshot's link the composition gives there;
 - change
   file: docs/running/what-a-script-gates.md
   section: The checks
