@@ -589,9 +589,8 @@ work item writes no declaration, and where the root is shared each of its
 commits' trailers reads `no work item`
 (`skills/commit-pr-convention/SKILL.md`).
 
-**The orchestrator decides which branch the pull request lands on, from
-the release branch the repository keeps, and puts no question about it to
-the person.** A pull request into the release branch is not a release: its
+**The orchestrator decides which branch the pull request lands on, and
+puts no question about it to the person.** A pull request into the release branch is not a release: its
 entry accumulates unreleased. Whether it moves the version is the
 repository's convention. Where the repository names the version when it
 cuts the release branch, as a branch named `release/vX.Y.Z` does, the
