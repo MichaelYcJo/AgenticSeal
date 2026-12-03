@@ -86,4 +86,4 @@ This work changes text files that agents and the orchestrator read, and the case
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-03 | What did the orchestrator's reading of the frame against the issue propose? 4 proposals; the framer answered 2 with agree, 2 with agree with a change, and 0 with reject. | The reading read the frame at `51ae0aa89`; the framer's answer is `eadeb936b`. | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
