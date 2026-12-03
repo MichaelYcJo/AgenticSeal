@@ -8,12 +8,25 @@
 # .github/workflows/hygiene.yml, at first setup under the answer "shared,
 # with pull-request checks" or at any time later, and only when nothing is
 # there yet; an existing file is never overwritten. It pins `v<version>`
-# below to the plugin version installed at that moment, so the checks come
-# from the release that wrote the file. The line moves when a person edits
-# it, or runs `agentic pr-checks remove` and then `agentic pr-checks install`.
-# A repository that sets the `File length` key moves it first, to a release
-# that carries the key: a check from an earlier release reads no limit, and
-# refuses a `trail/gate.md` whose run block holds a `grew:` line.
+# below to the plugin version installed at that moment.
+#
+# What the pin decides: the checks run from the release the gate record of
+# the pull request's work item names, so the release that composed the
+# records and the pull request's body is the one that checks them. The pin
+# is the release the step after the clone runs `checks_release.py` from, and the
+# release the checks run from where no record names one: a pull request
+# with no work item, a record written before the gate named its release,
+# and a record the plugin's own repository writes from its tree. So nobody
+# moves the line at a release. A workflow written before the release that
+# added that step has none, runs its pin on every pull request, and
+# there refuses the `plugin:` line a newer gate writes; `agentic pr-checks
+# remove` and then `agentic pr-checks install` write it again, once.
+# A repository that sets the `File length` key writes its records with a
+# release that carries the key, and a workflow that follows the record runs
+# that release. A workflow that follows no record is written again first,
+# once, with `agentic pr-checks remove` and then `agentic pr-checks install`:
+# a check from an earlier release reads no limit, and refuses a
+# `trail/gate.md` whose run block holds a `grew:` line.
 #
 # Why it refuses in local mode: the checks read committed files
 # (`chain_check.py` lists `agentory/threads/` with `git ls-tree HEAD`), and local
@@ -67,17 +80,36 @@ jobs:
         with:
           fetch-depth: 0 # the chain check diffs against the base branch
 
-      # The checks ship with the plugin and load `lib/routing.py` and
+      # The pin: the checks ship with the plugin and load `lib/routing.py` and
       # `lib/optin.py` from beside themselves, so the plugin is cloned whole
       # rather than copied file by file, and outside the tree, so it is never
       # a commit candidate here either. `actions/checkout` refuses a path
       # outside the workspace, which is why this is a clone and not a step of
       # that action.
+      # exempt from stop_commands: the wrapper is not on the machine until this step ends, and `git clone --quiet` prints only its own error over the URL and the tag the file holds
       - name: the plugin, at the release this file was written against
         shell: bash
         run: |
           git clone --quiet --depth 1 --branch v<version> \
             https://github.com/MichaelYcJo/AgenticSeal.git "$RUNNER_TEMP/agentic"
+
+      # Which release the checks run from. `checks_release.py` reads the
+      # `plugin:` line of the last run block of the `trail/gate.md` of the
+      # work item whose `routing.md` names this branch, and clones the tag it
+      # names beside the pin, under `$RUNNER_TEMP`, so the checks below read
+      # a body with the release that composed it. It appends the root they
+      # run from to the file `GITHUB_ENV` names, as `AGENTIC_CHECKS`: the
+      # pin's own root where no record names a release. A named release that
+      # cannot be cloned, or that holds no `lib/stop_commands.py`, fails this
+      # step, and the pin does not stand in for it. What it reads and refuses
+      # is the plugin's `docs/checks/the-pull-request-check.md` *What the
+      # check reads at the pull request*.
+      - name: the release the checks run from
+        shell: bash
+        run: |
+          python3 "$RUNNER_TEMP/agentic/lib/stop_commands.py" \
+            python3 "$RUNNER_TEMP/agentic/skills/code-review/scripts/checks_release.py" \
+            --into "$RUNNER_TEMP/agentic-composed"
 
       # A work item routed "through the review chain" has to carry the round
       # record it claimed, and a commit with no `IADD-Routing` trailer, a
@@ -91,7 +123,8 @@ jobs:
       - name: a declared review chain has the round record it claimed
         shell: bash
         run: |
-          python3 "$RUNNER_TEMP/agentic/skills/code-review/scripts/chain_check.py" \
+          python3 "$AGENTIC_CHECKS/lib/stop_commands.py" \
+            python3 "$AGENTIC_CHECKS/skills/code-review/scripts/chain_check.py" \
             --baseline "origin/${{ github.base_ref }}"
 
       # `agentory/config.json`'s `Mode` key is what this repository says its mode
@@ -103,5 +136,6 @@ jobs:
       - name: the mode the key declares is the mode the folder is in
         shell: bash
         run: |
-          python3 "$RUNNER_TEMP/agentic/skills/implement/scripts/agentic.py" \
+          python3 "$AGENTIC_CHECKS/lib/stop_commands.py" \
+            python3 "$AGENTIC_CHECKS/skills/implement/scripts/agentic.py" \
             mode --check

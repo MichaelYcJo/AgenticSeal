@@ -26,21 +26,27 @@ Usage:
                                          or per stretch of work in a resumed
                                          agent's own transcript
   session_cost.py --json <transcript>    the same numbers, machine-readable
-  session_cost.py --segments <t> --post --says <path|->
+  session_cost.py --segments <t> --post --says <path|-> --label <label>
                                          post that reading, and what it says,
-                                         to the repository's measurement log
-  session_cost.py --work-item <dir> [--post --says <path|->]
+                                         to the one open issue the label
+                                         declares
+  session_cost.py --work-item <dir> [--post --says <path|-> [--label <label>]]
                                          one row per segment of that work item
-                                         no comment on the open log names, and
-                                         each segment whose spawn prompt also
-                                         names another work item
+                                         no comment on its destination names,
+                                         and each segment whose spawn prompt
+                                         also names another work item. The
+                                         destination is a pull request of the
+                                         branch the work item's `routing.md`
+                                         names, or with `--label` the issue
+                                         that label declares
 
 **Why `--post` exists, in one sentence.** A posting procedure written out in
-prose — which label, how to tell a repository that never made the log from
-one whose log somebody closed, which of the two logs a reading belongs to —
-is one nobody types, so this mode types it. It refuses without `--says`,
-because the numbers are this script's and what they say is not, and it never
-opens an issue.
+prose — which pull request of the branch, how to tell a branch that has none
+from a `gh` that could not run, how to find the one open issue a label
+declares — is one nobody types, so this mode types it. It refuses without
+`--says`, because the numbers are this script's and what they say is not, and
+it never opens an issue. `--post` with neither `--work-item` nor `--label`
+has nowhere to go and is refused: exit 2.
 
 Transcripts live under
 ${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/<path-with-slashes-as-dashes>/,
@@ -2793,22 +2799,28 @@ def newest(directory):
     return max(found, key=os.path.getmtime) if found else None
 
 
-# --- posting the reading to the flow log --------------------------------------
+# --- posting the reading ------------------------------------------------------
 #
-# The posting procedure as a command: which label to look up, how to tell a
-# repository that never created the log from one whose log somebody closed,
-# and which of the two logs a reading belongs to. Written out in prose, it is
-# a procedure nobody types.
+# The posting procedure as a command: which pull request of a branch a
+# reading goes on (`reading_pull.py`), which label to look up for the durable
+# log, and how to tell a repository that never created that log from one
+# whose log somebody closed. Written out in prose, it is a procedure nobody
+# types.
 #
 # **It never opens an issue.** The skill says opening one is not a session's
 # act: two sessions posting at the same moment both read zero and both
-# create, and the next release then fails on two or more. A command that
-# opened one would break the same invariant from the other side.
+# create, and the label then names two issues. A command that opened one
+# would break the same invariant from the other side.
 #
 # **The numbers are this script's and what they say is not.** `--post` refuses
 # without `--says`, because a command that invented the sentence would be
 # posting a judgment nobody made.
-ROLLING_LABEL = "flow-measurement"
+
+# The first line of every body this command posts, alone on its line, in this
+# one spelling. The release note's gathering finds a reading among a pull
+# request's comments by it, so a reading is a comment whose first line, with
+# trailing whitespace removed, is exactly this and in no other case.
+READING_MARK = "<!-- agentic-cost-reading -->"
 
 # The four states a label's log can be in, plus the one about the machine
 # rather than the tracker.
@@ -2820,8 +2832,8 @@ NO_HISTORY, LOG_CLOSED, ONE_OPEN, MANY_OPEN, UNREADABLE = (
     "unreadable",
 )
 
-# `gh issue list` defaults to 30. A rolling log's open issue is the newest and
-# would survive that, but the `--state all` reading below counts history, and a
+# `gh issue list` defaults to 30. A log's open issue is the newest and would
+# survive that, but the `--state all` reading below counts history, and a
 # label with more than thirty closed logs would read as one that never existed.
 LOOKUP_LIMIT = 200
 
@@ -2900,12 +2912,14 @@ def open_log(label):
 
 
 def comment_body(reading, says):
-    """The comment: what the numbers say, then the numbers.
+    """The comment: the mark, what the numbers say, then the numbers.
 
-    The judgment first, because it is what a reader of the log came for, and
-    the reading fenced below it so the report's columns survive markdown.
+    `READING_MARK` alone on the first line, so a reader of the destination
+    finds a reading by it. The judgment next, because it is what a reader
+    came for, and the reading fenced below it so the report's columns survive
+    markdown.
     """
-    return f"{says.strip()}\n\n```\n{reading.strip()}\n```\n"
+    return f"{READING_MARK}\n{says.strip()}\n\n```\n{reading.strip()}\n```\n"
 
 
 def read_says(source):
@@ -2919,6 +2933,9 @@ def read_says(source):
 def post(reading, says, label, found=None):
     """Post `reading` and `says` to the one open issue carrying `label`.
 
+    This is the labelled path, which `--label` takes and the durable log is
+    reached by. A work item's reading goes on a pull request (`post_pull`).
+
     `found` is `open_log(label)`'s answer where the caller has already asked
     it, as `--work-item` has to before it reads the log's comments, so the
     log is looked up once.
@@ -2930,12 +2947,12 @@ def post(reading, says, label, found=None):
     deleting a comment.
 
     **Two of the five states exit 0 with nothing posted**, and that is not a
-    check going quiet. Most installed repositories never create the label, so
-    most runs end at `NO_HISTORY` — the skill calls that the expected case
-    rather than a missed one — and a machine with no `gh` on it is the same
-    shape. A command that went red there would be red for following the
-    document beside it, which is the one thing that makes people stop running
-    a check.
+    check going quiet. Most installed repositories never create the durable
+    log's label, so a post by label there ends at `NO_HISTORY` — the skill
+    calls that the expected case rather than a missed one — and a machine with
+    no `gh` on it is the same shape. A command that went red there would be
+    red for following the document beside it, which is the one thing that
+    makes people stop running a check.
     """
     state, payload = found or open_log(label)
     if state == UNREADABLE:
@@ -2957,7 +2974,7 @@ def post(reading, says, label, found=None):
             f"`{label}` has a history and nothing is open: the log stopped "
             f"and nobody reopened it. Opening one is not a session's act — "
             f"two sessions posting at once would both read zero "
-            f"and both create, and the next release fails on two or more. "
+            f"and both create, and the label then names two issues. "
             f"Name this in the run's hand-over"
         )
         return 1
@@ -2970,6 +2987,13 @@ def post(reading, says, label, found=None):
         )
         return 1
 
+    return write_comment(["issue", "comment"], payload, comment_body(reading, says))
+
+
+def write_comment(command, number, body):
+    """Write BODY with `gh COMMAND NUMBER --body-file`, `issue comment` for an
+    issue and `pr comment` for a pull request, and return the exit code: 0
+    for a comment posted, 1 for one that was not, with the line saying so."""
     # `--body-file` rather than `--body`, because the body carries a fenced
     # report and an argv has a length a comment does not. `delete=False` and
     # an explicit unlink, because `gh` is a separate process and has to be
@@ -2977,25 +3001,63 @@ def post(reading, says, label, found=None):
     with tempfile.NamedTemporaryFile(
         "w", suffix=".md", delete=False, encoding="utf-8"
     ) as handle:
-        handle.write(comment_body(reading, says))
+        handle.write(body)
         body_file = handle.name
     try:
-        code, out, err = run_gh(
-            ["issue", "comment", str(payload), "--body-file", body_file]
-        )
+        code, out, err = run_gh([*command, str(number), "--body-file", body_file])
     finally:
         os.unlink(body_file)
     if code is None:
-        print(f"the comment on #{payload} was not posted: {err}")
+        print(f"the comment on #{number} was not posted: {err}")
         return 1
     if code != 0:
         print(
-            f"the comment on #{payload} was not posted (exit {code}): "
+            f"the comment on #{number} was not posted (exit {code}): "
             f"{(err or out).strip()}"
         )
         return 1
-    print(f"posted the run's reading to #{payload}")
+    print(f"posted the run's reading to #{number}")
     return 0
+
+
+def reading_pull():
+    """`reading_pull.py`, loaded on first use, so a reading that posts on no
+    pull request loads none of it."""
+    return sibling.load("skills/verify/scripts/reading_pull.py")
+
+
+def post_pull(reading, says, found, branch):
+    """Post `reading` and `says` on the pull request `found` names, for
+    BRANCH.
+
+    `found` is `reading_pull.select(branch, run_gh)`'s answer, which the caller
+    has already asked because `--work-item` reads the pull request's comments
+    first. Exit 0 where nothing was posted for a reason that is no failure: the
+    branch holds no pull request, which is what a run that hands the branch
+    back leaves, or a `gh` that could not run or failed the listing, which
+    reads as a machine without `gh`. The second is said apart, because the
+    first is a fact about the repository and the second about the machine.
+    Exit 1 where the pull request was found and the comment did not land.
+    Every refusal goes the same direction as `post`'s: a wrong refusal costs
+    one reading a person posts by hand."""
+    pulls = reading_pull()
+    state, payload = found
+    if state == pulls.UNREADABLE:
+        print(
+            f"the pull request lookup for {branch} could not run ({payload}), "
+            f"so nothing was posted. Nothing failed either: this reads as a "
+            f"machine without `gh`, not as a pull request that went missing"
+        )
+        return 0
+    if state == pulls.NONE:
+        print(
+            f"{branch} has no pull request, so nothing was posted. A run that "
+            f"hands the branch back opens none. Nothing failed and nothing "
+            f"was opened"
+        )
+        return 0
+    number, _state = payload
+    return write_comment(["pr", "comment"], number, comment_body(reading, says))
 
 
 def said(args):
@@ -3023,9 +3085,13 @@ def emit(args, render, path=None, read_from=()):
     the transcript given and `read_from` the others a row was measured from,
     each `--segments` row's file among them. A file is named once however
     many rows it gave, and by its name alone. Those lines are what tells a
-    reader of the open log which transcripts a comment already holds, so the
-    line is written in this one spelling. The printed report carries no such
-    line.
+    reader of the destination which transcripts a comment already holds, so
+    the line is written in this one spelling. The printed report carries no
+    such line.
+
+    **A reading of one transcript posts only by `--label`**: `main` refuses
+    `--post` with neither `--label` nor `--work-item`, so `args.label` is the
+    durable log's label whenever this posts.
 
     **What is printed locally and what is posted are not the same text, and
     the transcript's path is the difference.** A transcript lives at
@@ -3094,10 +3160,12 @@ def emit(args, render, path=None, read_from=()):
 # A run's reading is posted by the session that ran it, when it ends, and a
 # session forgets. The transcript stays on the machine that ran the segment,
 # so the release can post what no session posted: it finds the work item's
-# segments by their spawn prompts, leaves out each one a comment on the open
-# log already names on a `# <file name>` line, and posts the rest as one
-# comment. Where no transcript on the machine names the work item, the
-# comment says so, so the log does not close empty because a session forgot.
+# segments by their spawn prompts, leaves out each one a comment on the
+# destination already names on a `# <file name>` line, and posts the rest as
+# one comment. The destination is the work item's pull request, or with
+# `--label` the issue that label declares. Where no transcript on the machine
+# names the work item, the comment says so, so a work item's pull request
+# does not go without a reading because a session forgot.
 # A segment whose prompt names several work items, as a framer's prompt names
 # the release's other items, is counted for each, and the reading names it
 # beside the other items it names (`other_work_items`).
@@ -3305,8 +3373,9 @@ def names_key(text, key):
 
 
 def log_comments(number):
-    """`(bodies, None)` for every comment on issue NUMBER, every page, or
-    `(None, why)` where they could not be read.
+    """`(bodies, None)` for every comment on issue or pull request NUMBER, every
+    page, or `(None, why)` where they could not be read. The issues endpoint
+    answers for a pull request's conversation too.
 
     `gh api --paginate` writes each page's JSON array after the last one
     rather than one merged array, so the arrays are decoded one after
@@ -3417,41 +3486,83 @@ def report_work_item(reading):
     report_breaches({"rows": reading["rows"], "unnamed": 0, "own_file": True})
 
 
+def destination(args, branch):
+    """`(found, number, where)` for the destination a work item's reading
+    goes to: the issue `--label` declares, where it is given, and otherwise a
+    pull request of BRANCH.
+
+    FOUND is the lookup's own answer, which `post` or `post_pull` answers
+    again where nothing was found. NUMBER is the issue or pull request whose
+    comments are read and written, or None where the lookup found none.
+    WHERE is the line the read prints, which says where the reading would go
+    or why it would go nowhere."""
+    if args.label:
+        found = open_log(args.label)
+        state, payload = found
+        if state == ONE_OPEN:
+            return found, payload, f"would post on #{payload}, the `{args.label}` log"
+        return (
+            found,
+            None,
+            f"no open `{args.label}` log was read ({state}), so nothing was left out",
+        )
+    pulls = reading_pull()
+    found = pulls.select(branch, run_gh)
+    state, payload = found
+    if state == pulls.FOUND:
+        number, pull_state = payload
+        return (
+            found,
+            number,
+            f"would post on pull request #{number} ({pull_state.lower()}) of {branch}",
+        )
+    if state == pulls.NONE:
+        return (
+            found,
+            None,
+            f"{branch} has no pull request, so nothing would be posted and "
+            f"nothing was left out",
+        )
+    return (
+        found,
+        None,
+        f"the pull request lookup for {branch} could not run ({payload}), so "
+        f"nothing would be posted and nothing was left out",
+    )
+
+
 def work_item(args):
     """`--work-item <dir>`: print, or post, the readings of the work item's
-    segments that no comment on the open log names, and name each counted
-    segment whose spawn prompt also names another work item. Returns the exit
-    code, which is `post`'s, and 0 where nothing is due."""
+    segments that no comment on its destination names, and name each counted
+    segment whose spawn prompt also names another work item. The destination
+    is a pull request of the branch the work item's `routing.md` names, or
+    with `--label` the issue that label declares (`destination`). Returns the
+    exit code, which is `post`'s or `post_pull`'s, and 0 where nothing is
+    due."""
     name, branch = work_item_keys(args.work_item)
     says = None
     if args.post:
         says = said(args)
         if says is None:
             return 1
-    found = open_log(args.label)
-    state, payload = found
+    found, number, where = destination(args, branch)
     in_log, log_note = set(), None
-    if state == ONE_OPEN:
-        bodies, why = log_comments(payload)
+    if number is not None:
+        bodies, why = log_comments(number)
         if bodies is None:
             if args.post:
                 print(
-                    f"the comments on #{payload} could not be read ({why}), so "
+                    f"the comments on #{number} could not be read ({why}), so "
                     f"nothing was posted: every segment would read as unposted, "
                     f"and a reading posted twice is a comment a person deletes"
                 )
                 return 1
             log_note = (
-                f"the comments on #{payload} could not be read ({why}), so "
+                f"the comments on #{number} could not be read ({why}), so "
                 f"nothing was left out"
             )
         else:
             in_log = posted_names(bodies)
-    else:
-        # With `--post`, `post` answers this state below and posts nothing.
-        log_note = (
-            f"no open `{args.label}` log was read ({state}), so nothing was left out"
-        )
     walked = segment_transcripts()
     prompts = {t: spawn_prompt(t) for t in walked}
     named = [
@@ -3463,7 +3574,7 @@ def work_item(args):
     if args.post and named and not left:
         print(
             f"every one of the {plural(len(named), 'segment transcript')} naming "
-            f"{name} or {branch} is already named on #{payload}, so nothing was "
+            f"{name} or {branch} is already named on #{number}, so nothing was "
             f"posted"
         )
         return 0
@@ -3503,12 +3614,15 @@ def work_item(args):
         "others_read": len(others),
     }
     if not args.post:
+        print(where)
         report_work_item(reading)
         return 0
     buffer = io.StringIO()
     with contextlib.redirect_stdout(buffer):
         report_work_item(reading)
-    return post(buffer.getvalue(), says, args.label, found)
+    if args.label:
+        return post(buffer.getvalue(), says, args.label, found)
+    return post_pull(buffer.getvalue(), says, found, branch)
 
 
 def main():
@@ -3521,8 +3635,10 @@ def main():
     parser.add_argument(
         "--post",
         action="store_true",
-        help="post this reading to the repository's measurement log instead "
-        "of printing it",
+        help="post this reading instead of printing it: for a work item on a "
+        "pull request of its branch, and with --label on the issue that "
+        "label declares. A reading with neither --work-item nor --label has "
+        "nowhere to go",
     )
     parser.add_argument(
         "--says",
@@ -3532,17 +3648,16 @@ def main():
     )
     parser.add_argument(
         "--label",
-        default=ROLLING_LABEL,
-        help=f"the label the log declares itself with (default: "
-        f"{ROLLING_LABEL}). The durable cross-version log is reachable the "
-        f"same way, under its own label",
+        help="post on the one open issue that carries this label, the way the "
+        "durable cross-version log is reached, in place of a pull request. "
+        "There is no default label",
     )
     parser.add_argument(
         "--work-item",
         metavar="DIR",
         help="the readings of the segments whose spawn prompt names this work "
         "item directory or its routing.md's branch, leaving out each one a "
-        "comment on the open log already names, and naming each one whose "
+        "comment on the destination already names, and naming each one whose "
         "spawn prompt also names another work item",
     )
     args = parser.parse_args()
@@ -3574,8 +3689,16 @@ def main():
     if args.post and args.json:
         parser.error(
             "--post and --json ask for different things: one posts a reading "
-            "to the log, the other prints it for a program to read. Run them "
+            "to its destination, the other prints it for a program to read. Run them "
             "separately"
+        )
+    if args.post and not (args.work_item or args.label):
+        parser.error(
+            "--post needs a destination. A work item's reading goes on a pull "
+            "request of its branch, so name it with --work-item <dir>; a "
+            "reading that spans versions goes on the issue a label declares, "
+            "so name it with --label <label>. With neither there is no branch "
+            "to find a pull request by, and no log to guess at"
         )
     if args.work_item:
         return work_item(args)
