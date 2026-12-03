@@ -71,11 +71,11 @@ read, and never written by anything this skill produces.
 Inside the policy root, documents are grouped by who opens them and at which
 step, and any party may open any group.
 
-Where the records root is looked for, and that `agentory/` names it in the
-plugin's texts, is the opening paragraph of `skills/core/SKILL.md`. The
-root's presence at one of those places, with a `README.md` that opens with
-the marker `lib/optin.py#MARKER` holds, is what tells the gates this
-repository runs the workflow. The place in the tree is shared mode:
+The places where the records root is looked for, and that `agentory/` names
+the root in the plugin's texts, are stated in the opening paragraph of
+`skills/core/SKILL.md`. The root's presence at one of those places, with a
+`README.md` that opens with the marker `lib/optin.py#MARKER` holds, is what
+tells the gates this repository runs the workflow. The place in the tree is shared mode:
 committed, because gitignored files do not follow worktrees or other
 machines. The place under the common git directory is local mode: every
 linked worktree of the clone shares it, and it is never a commit candidate.
@@ -93,8 +93,8 @@ routing declaration and the rest of the SDD set
 A work item's directory exists from its first commit, because routing is
 written into it before the first edit.
 
-**A record that says what the tree held names the commit it read, so no
-file has to follow the tree to keep that record true.** A round record
+**A record that says what the tree held names the commit that held it, so
+no file has to follow the tree to keep that record true.** A round record
 carries the SHA it reviewed, so it never asserts a present state and can live
 beside the contract. `plan.md`'s Status column does the same: a closed
 phase's cell carries the commit that closed it. The frame's account of the
