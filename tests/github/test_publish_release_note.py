@@ -1681,7 +1681,7 @@ ARG_BOUND = 131_072
 
 
 class Test_notes_file:
-    def test_a_note_past_the_argument_bound_goes_whole_as_a_file(
+    def test_accepts_a_note_past_the_argument_bound_whole_as_a_file(
         self, monkeypatch, tmp_path
     ):
         """#1804 S1 and S3. `gh release create` gets `--notes-file` naming a
@@ -1696,9 +1696,19 @@ class Test_notes_file:
         assert tracker.notes == [body]
         assert max(len(a.encode("utf-8")) for a in args) < 4_096, args[:6]
 
-    def test_the_file_is_gone_once_the_block_ends(self):
-        """#1804. The note's file stands only while `gh` runs."""
+    def test_refuses_a_note_utf8_cannot_hold_and_leaves_no_file(
+        self, tmp_path, monkeypatch
+    ):
+        """#1804. A note UTF-8 cannot encode, a lone surrogate, is refused
+        while its file is written, before `gh` is called, and the directory
+        that would hold the file is gone once the block ends, as it is after
+        a note `gh` was given. Seen red with the file written under
+        `errors="surrogatepass"`, which wrote it."""
         mod = publisher()
+        monkeypatch.setattr(mod.tempfile, "tempdir", str(tmp_path))
+        with pytest.raises(UnicodeEncodeError), mod.notes_file("a note \ud800"):
+            raise AssertionError("the block ran with a note UTF-8 cannot hold")
+        assert list(tmp_path.iterdir()) == []
         with mod.notes_file("a note") as path:
             assert os.path.isfile(path)
         assert not os.path.exists(path)
