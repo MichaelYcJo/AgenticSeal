@@ -10,4 +10,4 @@
 
 ## Not done
 
-Nothing within reach was left. The rows of *Scope* item 0 whose right cell names no item, #1671 r1 f1 and the tree sentence of #1712 r1 f2, were left as the frame has them (`frame/plan.md` A11 and A13). The hook `hooks/edit-leaves-copies.py` is unchanged, as `frame/plan.md` A3 and A4 weigh.
+Nothing within reach was left. The row of *Scope* item 0 whose right cell names no item, #1671 r1 f1, and the tree sentence of #1712 r1 f2 were left as the frame has them (`frame/plan.md` A11 and A13). The hook `hooks/edit-leaves-copies.py` is unchanged, as `frame/plan.md` A3 and A4 weigh.
