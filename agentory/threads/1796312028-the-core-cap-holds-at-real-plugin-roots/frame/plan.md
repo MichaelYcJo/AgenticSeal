@@ -21,7 +21,7 @@ No choice is left to the build.
 
 | Phase | Stands on | Delivers | Verified by | Status |
 |---|---|---|---|---|
-| 1 | nothing | *Scope* items 1 and 2 | `uv run --no-project tests/run_tests.py tests/lib/test_core.py -q`; S2 by the case shown red with a grown core || ee466fdac |
+| 1 | nothing | *Scope* items 1 and 2 | `uv run --no-project tests/run_tests.py tests/lib/test_core.py -q`; S2 by the case shown red with a grown core | ee466fdac |
 
 ## Overlap with the release
 
