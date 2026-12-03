@@ -113,21 +113,28 @@ and writes nothing:
   that is a link, or a directory the dry run cannot list, is named in place
   of a count.
 - **The judgments earlier settles removed**: every row of the
-  `agentory/threads/<id>/frame/plan.md` files that the two newest removing
+  `<name>/threads/<id>/frame/plan.md` files that the two newest removing
   commits on `--released-at` deleted, where no directory `<id>` stands in
-  the working tree. One `git log -z --no-renames --full-history
-  --diff-filter=D` of the ref over `agentory/threads` lists the deletions.
+  the working tree, `<name>` being one directory at the repository's top of
+  any name, so a plan a records root held under an earlier name is read. The
+  names are the history's: no list of them is kept. A plan of an older
+  layout, `<name>/specs/<id>/plan.md` or `specs/<id>/plan.md`, is neither
+  read nor named, because the section is younger than that layout. One
+  `git log -z --no-renames --full-history --diff-filter=D` over the whole
+  history of the ref lists the deletions.
   `-z` keeps a path holding a character past ASCII unquoted, and
   `--no-renames` keeps a deletion a deletion where the same commit adds a
-  similar plan, such as another work item's. Each plan is read once, at
-  the parent of the newest commit that deleted it. A removing commit is a
-  commit at which a plan is read that way, so a commit whose every deleted
-  plan was deleted again later, or belongs to a directory that stands, is
-  none. Where older removing commits stand, the section ends with a line
+  similar plan, such as another work item's. Each work item is read once,
+  at the parent of the newest commit that deleted its plan under any name.
+  A removing commit is a commit at which a plan is read that way, so a
+  commit whose every deleted plan was deleted again later, or belongs to a
+  directory that stands, is none, and a commit that only moves a plan from
+  one root name to another is none. Where older removing commits stand, the section ends with a line
   counting them, never their rows, and naming `agentic settle --all-earlier`,
   which reads the plans of every removing commit and prints no such line.
   The plans' texts are read in one `git cat-file --batch`, their adding
-  commits in one `git log` of the ref, and the tags that hold those in one
+  commits, the oldest that adds the work item's plan under any name, in one
+  `git log` of the ref, and the tags that hold those in one
   list of the tags, one peel of each to the object it names, which follows
   a tag of a tag to its commit on every git, and one walk of their
   history, so the git calls do not grow with the plans read, with or
