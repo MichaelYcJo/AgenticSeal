@@ -12,6 +12,7 @@ The issue left these judgments open, and the tree answered each. Their grounds s
 - Whether a mechanism, and not a sentence, should load a step's text: `frame/plan.md` *Alternatives considered*, A2 to A5.
 - Whether the audit is one work item or several: `frame/design.md` *Scope*, and `frame/plan.md` *Alternatives considered*, A17, A17a and A17b.
 - Which part waits for #1718: `frame/plan.md` *Overlap with the release*, and *Alternatives considered*, A22.
+- Whether this work's cuts are to bring the core under the hook's cap at a long plugin root: `frame/design.md` *Grounding*, G17, and `frame/plan.md` *Alternatives considered*, A25 and A25a.
 - Whether a `docs/` rule changes: `frame/design.md` `## Rule changes`.
 
 | # | Question | Who can answer | Options & what each implies | Default until answered | Status |
