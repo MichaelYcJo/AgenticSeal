@@ -73,6 +73,7 @@ settle in local mode, and the exit-2 sentence says so. A branch name that a
 later work item reuses, after an earlier pull request from it merged, reads
 that later work item as released. So does a merged pull request from a fork
 whose branch has the same name, since `gh pr list --head` matches a branch's
-name and not its owner. The one-issue flow names each branch after its
-issue, which makes either match unlikely; it does not rule out the second,
-because the flow does not name a fork's branches.
+name and not its owner. A branch cut from an issue carries the issue's
+number, as `skills/commit-pr-convention/SKILL.md` *Branch names* states,
+which makes either match unlikely; it does not rule out the second, because
+that rule does not name a fork's branches.
