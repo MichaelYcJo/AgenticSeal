@@ -20,4 +20,4 @@ The repository owner answered question 1 with `agentic` and question 3 with `mer
 - **Implementation, crafter.** The build follows the frame; the orchestrator does not hold it while it runs the request.
 - **Review, through the review chain.** The change rewrites text every framer, crafter and agent reads, so it is not small by `skills/implement/orchestration.md` *A small change*.
 - **Destination, open the pull request**, and the merge into the release branch is the orchestrator's by the owner's answer to question 3.
-- **Order.** This item merges before #1772, whose audit reads the three files this item rewrites; #1772's frame waits for this merge in its last phase. The version moves at the end of the release in a pull request of its own, so this item carries no move.
+- **Order.** This item merges before #1772, whose audit reads the three files this item rewrites; the run decided that order. The version moves at the end of the release in a pull request of its own, so this item carries no move.
