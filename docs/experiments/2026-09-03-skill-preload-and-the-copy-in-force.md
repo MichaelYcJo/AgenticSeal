@@ -68,3 +68,14 @@ is the one that decided.
 Whether the user's `/` menu actually omits the flagged skill. That is the
 documented behaviour and it is not load-bearing: if the menu showed it, the
 cost is an entry nobody should run, not a contract that failed to arrive.
+
+Nor whether `/reload-plugins` re-reads an agent definition, or moves a
+running session onto a newly installed version. Every sentinel sat in a
+skill body, and run 6's sat in the version the session was already running.
+`skills/update/SKILL.md` *Procedure*, step 4, names both as not measured. A
+run that would settle them plants a sentinel in an `agents/*.md` of the
+newly installed version, whose directory is
+`${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/cache/<marketplace>/<plugin>/<version>/`.
+It then types `/reload-plugins` without restarting and spawns the agent.
+That is run 6's method, with the sentinel in an agent definition in place of
+a skill body.

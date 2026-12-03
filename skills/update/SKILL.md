@@ -153,15 +153,10 @@ value of the row: a user told the reload is insufficient stops using it, and
 a user told it covers everything gets a half-loaded plugin with no way to
 tell.
 
-What would settle the middle row, for whoever wants it settled: plant a
-sentinel in an `agents/*.md` of the newly installed version, whose directory
-is
-`${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/cache/<marketplace>/<plugin>/<version>/`.
-Then type `/reload-plugins` without restarting and spawn the agent. That is
-run 6's own method, one artifact over. The plugin's hooks run from
-`${CLAUDE_PLUGIN_ROOT}`, the copy the session loaded, so a session keeps the
-old copy's hooks until a move loads the new one. Whether `/reload-plugins`
-re-reads `hooks/hooks.json` is not measured either; a restart loads it.
+The plugin's hooks run from `${CLAUDE_PLUGIN_ROOT}`, the copy the session
+loaded, so a session keeps the old copy's hooks until a move loads the new
+one. Whether `/reload-plugins` re-reads `hooks/hooks.json` is not measured
+either; a restart loads it.
 
 ## What this does not do
 

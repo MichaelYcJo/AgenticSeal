@@ -12,10 +12,10 @@ behavior from another codebase. That turns on the three-way judgment between
 policy, the original and the new code, with the original preserved where the
 policy is silent, and lets the `tracer` agent fetch what the original does.
 
-The `implement` skill's bootstrap asks this question once, when it first sets
-a repository up, and a yes there runs the procedure below: the orchestrator
-reads this file and follows it, because the frontmatter keeps the skill from
-being invoked by the model. This command is for an answer given later, a
+`skills/implement/bootstrap.md` *Orchestrator: Bootstrap*, step 3, asks this
+question once, when the orchestrator first sets a repository up, and a yes
+there runs the procedure below: the orchestrator reads this file and follows
+it, because the frontmatter keeps the skill from being invoked by the model. This command is for an answer given later, a
 layout that predates the question, or an original that changes.
 
 ## Procedure
@@ -81,4 +81,4 @@ layout that predates the question, or an original that changes.
 ## What this does not decide
 
 Whether the port is a good idea, what to port, or in what order. It records
-where the truth lives so that later disagreements have somewhere to appeal.
+which original, and which baseline commit of it, a later comparison reads.
