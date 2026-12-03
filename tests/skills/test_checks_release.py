@@ -545,14 +545,17 @@ class Test_main:
         assert checks.appended() == ""
 
     def test_refuses_an_origin_that_does_not_answer(self, checks):
-        # Row S12.
+        # Row S12. The pin's `origin` names a path that holds no repository.
+        # Deleting the origin itself would meet git's read-only object
+        # files, which Windows does not unlink.
         checks.declare(gate(run_block(f"plugin: {NAMED}")))
-        shutil.rmtree(checks.origin)
+        gone = str(checks.tmp / "gone")
+        git_out(checks.pin, "remote", "set-url", "origin", gone)
         done = checks.run()
         assert done.returncode == 1
         assert done.stderr.startswith(
             f"checks-release: `{RECORD}` names release {NAMED}; cloning `v{NAMED}` "
-            f"from {checks.origin} into {checks.into} failed ("
+            f"from {gone} into {checks.into} failed ("
         )
         assert checks.appended() == ""
 
