@@ -64,7 +64,11 @@ the person.
 
 **The stated limit: a defect that only one platform shows, in work nobody
 expected to be platform-specific, is found when the pull request opens,
-after the inspector.** Its fix is a commit outside the work item's records, so
+after the inspector.** It is the limit of the run on the other platforms
+before the broad run, which `skills/code-review/orchestration.md`
+*Orchestrator: the pull request opens once the work item is cleared* has
+the orchestrator take only where the work's risk is platform-specific. Its
+fix is a commit outside the work item's records, so
 it takes the repair path below: a verifying round on its diff where the
 row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is
 not licence to skip a party* gives it to a round, the runs on the real
@@ -88,20 +92,23 @@ the `Pull request inspection mark` key asks for.
 **A repository that still opens a draft is not refused.** On a draft
 `chain_check` prints what it would refuse and exits 0, and `hygiene`'s
 `ready_for_review` event re-runs it when the draft is marked ready, so the
-record is still owed then. Nothing that can reach `main` is exempt.
+record is still owed then. No pull request marked ready is exempt,
+whatever its base.
 
 **`trail/gate.md` and `inspection.md` are read at the pull request**, so four
 more steps come before it opens: the preflight, the broad run, the pull
-request body, and then the inspector's spawn. You take them once the runs
-on the real path that `skills/implement/orchestration.md` *Orchestrator:
-the order inside a ticket* places before the preflight are taken, the work
+request body, and then the inspector's spawn. The orchestrator takes them
+once the runs on the real path that `skills/implement/orchestration.md`
+*Orchestrator: the order inside a ticket* places before the preflight are
+taken, the work
 item's `changelog.md` states what the work item ships, and every row
 `skills/implement/orchestration.md` *Orchestrator: drain the rows before
 the broad run, and keep the records* names has reached its destination.
-The party that builds the work item writes that fragment: the crafter, or you
-where `routing.md` answers `Implementation` with `the session`
-(`docs/layout/the-record-layout.md` *A change writes fragments, never a shared
-file*). The preflight and the broad run are yours, and no agent takes either.
+The party that builds the work item writes that fragment: the crafter, or
+the orchestrator where `routing.md` answers `Implementation` with `the
+session` (`docs/layout/the-record-layout.md` *A change writes fragments,
+never a shared file*). The preflight and the broad run are the
+orchestrator's, and no agent takes either.
 **Run `agentic gate --preflight --base <base>`; on its exit 0, with nothing else
 running, run `agentic gate --base <base> --record <item>`**, which takes the
 one broad pass now that the build and any review rounds have ended and, on a green run,
@@ -118,8 +125,9 @@ and writes `inspection.md` (`docs/forms/the-inspection.md` *The inspection*); it
 runs nothing broad, and a missing or stale record comes back
 `Verdict: withheld reason: no broad run at HEAD`.
 
-**You write the pull request body after `trail/gate.md` is committed,
-because the body's copy of the records includes that record.** Run
+**The orchestrator writes the pull request body after `trail/gate.md` is
+committed, because the body's copy of the records includes that record.**
+Run
 `agentic pr-body <item> --body <scratchpad>/<work-item-id>/pr-body.md --base <base>`,
 where `<item>` is the work item's directory and `<base>` the ref the
 `base` row of `agentic gate`'s report names, such as `origin/<branch>`. A
@@ -150,9 +158,10 @@ language each part is in.
 with the line `skills/verify/scripts/broad_gate.py#LINES_UNCOMMITTED`
 gives, the run wrote a line into `trail/gate.md` for each file it read
 `failing in one run of two` and appended no run block: commit that file
-alone, in a records commit of its own, before you spawn anything or run
-the gate again, so that no later party's commit carries it. What the word
-beside each failing file tells you, and what you do at each word, are
+alone, in a records commit of its own, before the orchestrator spawns
+anything or runs the gate again, so that no later party's commit carries
+it. What the word beside each failing file tells the orchestrator, and
+what it does at each word, are
 `skills/verify/orchestration.md` *The broad gate*'s. A failing suite that
 names no file and counts sessions that stopped part-way, at exit 0 too, had
 a pytest session at `HEAD` stop before its end: `records/` in the kept
@@ -169,8 +178,9 @@ broad run's exit 2 nothing ran; a refusal about the key goes to a person, as
 
 **Pass the base as a plain branch name, and quote the lines only the gate can
 tell.** The gate resolves the base to the ref CI reads, in the order
-`docs/running/the-broad-gate.md` *What the gate runs* gives. Quote, as printed,
-in your report to the person and not in the pull request body, where
+`docs/running/the-broad-gate.md` *What the gate runs* gives. The
+orchestrator quotes, as printed, in its report to the person and not in
+the pull request body, where
 resolving the base moved it, where the run handed itself to the tree's copy
 of the gate, and its `outputs kept under agentic-gate-<random>/` line. Each is
 a fact a reader learns from nowhere else, and the gate prints it after
@@ -196,7 +206,7 @@ the runs on the real path that `skills/implement/orchestration.md`
 *Orchestrator: the order inside a ticket* places before the preflight, since
 the pass that made the fix can hand one back `unverified`, then run the broad
 gate again, commit its record, run `agentic pr-body` on the body file again,
-and spawn the inspector. Your broad run
+and spawn the inspector. The orchestrator's broad run
 asks the records arm after its suite, and that arm refuses a commit outside
 the work item after the last round's `target:` commit, so a run taken
 straight after the fix returns the same refusal. `undecided` is a question
@@ -215,7 +225,7 @@ inspector's `agentic stamp --inspection` recorded the refusal, so the new audit,
 whose block stands below the refused verdict's block, draws the work item's
 stamp (`docs/checks/the-stamp.md` *The stamp*).
 
-**The preflight is yours, and it is not the broad gate.** It runs every
+**The preflight is the orchestrator's, and it is not the broad gate.** It runs every
 arm of the gate except the `Broad gate` command, in the gate's order and over
 the same resolved base, once every refusal of the key has been applied; the
 key is read and its command is not run. It takes seconds where the broad
@@ -248,29 +258,31 @@ backticks and `iadd` alone, commit, and run the preflight again.
 An orchestrator that skips the preflight loses only time: the broad run asks
 the same arms, and refuses the same way after its suite.
 
-**The stamp is drawn for you at the end of the turn in which the inspector's
-report arrives, and you never draw one.** The broad run
+**The stamp is drawn at the end of the turn in which the inspector's
+report arrives, and the orchestrator never draws one.** The broad run
 draws nothing: its stdout opens `BROAD GATE PASSED` or `BROAD GATE FAILED`,
 which say whether the broad command passed and judge nothing. The stamp is
 drawn once per work item from the inspector's verdict
 (`docs/checks/the-stamp.md` *The stamp*): where the newest verdict block of
 `inspection.md` reads `Verdict: cleared` and the block reader refuses none of
 its lines, the inspector's `agentic stamp --inspection` queues the stamp's values,
-under either root, and the plugin's `Stop` hook draws them after your text.
-The line naming them arrives in the inspector's hand-back.
-So put the result text first in that turn:
-what was cleared, the lines worth quoting, and what happens next. Then end
-the turn, and the drawing lands last with nothing after it. Draw none
-yourself, neither with `agentic stamp` nor by relaying a log: a relayed log
-shows the person the stamp twice, the copy without its colour and cut. The
-`BROAD GATE PASSED` line names the branch and the tree the run measured and
-the ref and the commit it was compared against, the panel's rows follow it
-as text, and the report's last line says `trail/gate.md` is written and not
-committed: CI reads HEAD, so commit it before you push, or the one
-broad run is recorded nowhere CI looks. On a red run relay the `BROAD GATE
-FAILED` lines. Wherever a line you read names `agentic stamp --from`, quote
-it as it stands: that command is the person's to type, and never yours. The
-inspector's hand-back carries that line; quote it in the turn's text. The line
+under either root, and the plugin's `Stop` hook draws them after the
+orchestrator's text. The line naming them arrives in the inspector's
+hand-back. So the orchestrator puts the result text first in that turn:
+what was cleared, the lines worth quoting, and what happens next. Then it
+ends the turn, and the drawing lands last with nothing after it. The
+orchestrator draws none itself, neither with `agentic stamp` nor by
+relaying a log: a relayed log shows the person the stamp twice, the copy
+without its colour and cut. The `BROAD GATE PASSED` line names the branch
+and the tree the run measured and the ref and the commit it was compared
+against, the panel's rows follow it as text, and the report's last line
+says `trail/gate.md` is written and not committed: CI reads HEAD, so the
+orchestrator commits it before it pushes, or the one broad run is recorded
+nowhere CI looks. On a red run the orchestrator relays the `BROAD GATE
+FAILED` lines. Wherever a line the orchestrator reads names `agentic stamp
+--from`, it quotes the line as it stands: that command is the person's to
+type, and never the orchestrator's. The inspector's hand-back carries that
+line, and the orchestrator quotes it in the turn's text. The line
 names the command because the plugin's `Stop` hook draws nothing where it
 cannot: a `python3` that cannot load `stamp.py`, or a working
 directory outside the clone. Where the hand-back carries no line that names
@@ -279,16 +291,18 @@ the pull request's check is what says the work item was cleared. A line that
 says the work item's stamp is drawn already, and at which head, goes into the
 turn's text as it stands, since it is why the stamp the person saw names an
 earlier commit than the one the pull request opens on. Where that line names a
-note and `agentic stamp --from`, the `Stop` hook draws the note after your
-text, with no disc, and the command is the person's to type, as the stamp's is.
+note and `agentic stamp --from`, the `Stop` hook draws the note after the
+orchestrator's text, with no disc, and the command is the person's to
+type, as the stamp's is.
 
 **A refusal about the `Broad gate` key goes to a person, and the run stops
-until they answer.** Your broad run comes back exit 2 two ways that are
-about the key rather than about the work: the repository declares no key, or
-its key holds a command the gate would not run as the command it reads as.
-Neither is yours to settle, and no agent's: the key is the one value in this
-flow only a person may write, because there is no default and the broad run
-covers exactly what a person wrote. Put the gate's own sentence in front of
-whoever owns the repository, name `/agentic:config` as where they answer it, and
-open no pull request until they have. A key filled in to get past the
+until they answer.** The orchestrator's broad run comes back exit 2 two
+ways that are about the key rather than about the work: the repository
+declares no key, or its key holds a command the gate would not run as the
+command it reads as. Neither is the orchestrator's to settle, and no
+agent's: the key is the one value in this flow only a person may write,
+because there is no default and the broad run covers exactly what a person
+wrote. The orchestrator puts the gate's own sentence in front of whoever
+owns the repository, names `/agentic:config` as where they answer it, and
+opens no pull request until they have. A key filled in to get past the
 refusal makes the broad run cover a command the person never saw.

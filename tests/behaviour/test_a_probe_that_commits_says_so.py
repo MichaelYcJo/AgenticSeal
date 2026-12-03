@@ -49,14 +49,17 @@ def test_the_procedure_a_reviewer_follows_cites_contract_rule_7():
     The skill is the closer document to the act, and rule 7's own story is a
     reviewer who followed the file half to the letter, deleted its probe files,
     said so in its report, and left a git worktree behind. The document that
-    reviewer follows is this one, and its Probes row is the proofer's to read;
-    what is pinned is the rule its qualifier cites."""
+    reviewer follows is this one, and what the Probe row says beside its
+    citation is the proofer's to read; what is pinned is the citation, since
+    contract rule 7 states what a probe leaves and where, and the proofer
+    preloads the contract."""
     skill = " ".join(read("skills", "code-review", "SKILL.md").split())
-    # The citation `Contract rule 7`, which the proofer resolves for what a
-    # probe's leavings cover.
-    assert "Contract rule 7 is about leavings, not files" in skill, (
-        "the row's qualifier has no rule behind it, so a reviewer who reads "
-        "`everything else it made` has nothing saying what that covers"
+    # The citation `contract rule 7` in the Probe row, which the proofer
+    # resolves for where a probe is deleted and what a probe's leavings
+    # cover.
+    assert "contract rule 7 says where it is deleted and where it stays" in skill, (
+        "the Probe row cites no rule, so a reviewer who deletes its probe "
+        "file has nothing saying what else the probe left"
     )
 
 
