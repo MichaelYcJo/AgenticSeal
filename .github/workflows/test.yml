@@ -232,7 +232,7 @@ jobs:
         with:
           pattern: test-durations-*
           path: parts
-      - run: python lib/stop_commands.py python .github/scripts/durations_union.py --parts parts --count 4 --out .test_durations
+      - run: python3 lib/stop_commands.py python .github/scripts/durations_union.py --parts parts --count 4 --out .test_durations
       - if: ${{ !cancelled() && hashFiles('.test_durations') != '' }}
         uses: actions/upload-artifact@v4
         with:

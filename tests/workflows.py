@@ -100,8 +100,8 @@ def pytest_jobs(workflow):
 
 
 # The wrapper's prefix on a step's command line, as the steps of this
-# repository's workflows spell it, with `python3` or with `python`, which the
-# steps of the `pytest` job use because that job also runs on Windows.
+# repository's workflows spell it: `python3`, and `python` in the steps of the
+# `pytest` job alone, which also runs on Windows.
 WRAPPER = re.compile(r"\bpython3? lib/stop_commands\.py ")
 
 
