@@ -22,8 +22,9 @@ themselves: the changelog fragment, the section `REMOVES` of
 `## Phases` section and the phase records' paths, each round record's `iadd`
 blocks and its findings' headings, the broad run's `iadd` blocks,
 `gaps.md`'s `## Not verified` and `## Not done` sections, and every line of
-`frame/questions.md` but its title, each heading among them one level down. It copies lines and composes
-none: no count, no summary, no rewording. Each section opens with a line of
+`frame/questions.md` but its title, each heading among them one level down. It
+copies lines and composes none but fixed ones and the screenshots' links: no
+count, no summary, no rewording. Each section opens with a line of
 `FIXED` naming its source, and a record that is not there is named by its
 own line of `FIXED`. So is a table of `frame/questions.md` that holds no
 row, in the table's place, and a `frame/questions.md` that holds no table
@@ -40,6 +41,20 @@ and a file that is not there, or that holds no such heading, is named by a
 line of `FIXED` in the section's place. A heading spelt another way is
 such a file: nothing is decided on it. The command reads no routing row
 and judges of no work item whether it changes a gate.
+
+The screenshots' links are the one section no record holds. Where git
+carries files under the work item's `screenshots/` at HEAD, a section
+`SHOTS_HEADING` opens, after the frame sections and before the fold, with
+one line for each file, written by `lib/screenshots.py#links` from git's
+listing and history in the work item's own checkout, as that module states.
+It is outside the fold and never folded, so every image shows and every
+link stands in the body. A work item with no such file has no section.
+Where a `screenshots/` stands in the work item's directory on disk and git
+cannot list HEAD there, the sentence `lib/screenshots.py#NOT_LISTED` joins
+the inspection mark's on the line opening `agentic pr-body:`, and no exit
+code changes. `--check` composes the section as the write form does, and a
+body line of it that differs is refused naming the file by its path from
+the repository's top.
 
 One fixed line depends on a record's verdict: the inspection mark, `MARK`,
 the plugin's icon at the default branch of the plugin's repository, stands
@@ -99,8 +114,8 @@ one space, does not hold the quote read the same way. A line that holds
 
 Below the line `HEADING` holds, the changelog fragment stands
 first, whole and outside any fold, so the pull request's reader meets it
-before the fold, the two frame sections follow it outside the fold, and the
-rest of the copy stands in one `<details>` fold,
+before the fold, the two frame sections and the screenshots' section follow
+it outside the fold, and the rest of the copy stands in one `<details>` fold,
 whose `<summary>` names the copy and is followed by a blank line so the
 Markdown inside renders, and nothing inside it is folded again. The squash
 commit keeps the fold's tags as text. A copied line equal to `HEADING` is
@@ -125,13 +140,14 @@ sections after the changelog's fold one at a time, the longest first,
 until the body fits, the two frame sections among them. A folded section
 keeps its heading, and a line of `FIXED`, `FOLDED`, stands in place of its
 text for each record `SECTIONS` names for it, a directory named once. The
-changelog's section never folds.
+changelog's section and the screenshots' never fold.
 The body is measured with room for the inspection mark's line whether or not the
 mark is written, so the run after the inspection folds what the inspector's check
 folded. Both forms name the folded sections on one line opening
 `agentic pr-body:`, and both refuse on the work item's directory where the
 body passes `LIMIT` with every section folded that a fold shortens,
-naming the length of the first part's files and of the changelog. Every
+naming the length of the first part's files, of the changelog and of the
+screenshots' section. Every
 copied line is refused or passed before any fold, so a line's refusal
 does not hang on the length of the other records.
 
@@ -269,9 +285,9 @@ HEADING = "## From the records"
 # fits under either count. Raising it does not make a longer body reach a
 # pull request; it moves the refusal back to `gh pr create`, after the inspection.
 LIMIT = 65536
-# The fold the generated part's sections after the changelog's and the two
-# frame sections' stand in, opened under the last of those and ended on the
-# part's last line.
+# The fold the generated part's sections after the changelog's, the two
+# frame sections' and the screenshots' stand in, opened under the last of
+# those and ended on the part's last line.
 FOLD = "<details>"
 FOLD_END = "</details>"
 # A `details` tag on a copied line, as GitHub reads one: `<details`

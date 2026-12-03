@@ -104,10 +104,13 @@ judged (`carried_by`). The arms:
                 `pr.<lang>.md` and `pr.md` the two language keys ask for,
                 the heading, the inspection mark where the `Pull request inspection mark`
                 key and the inspection, read against `--baseline` as the
-                inspection arm reads it, give one, and the records' copy,
-                compared through `pr_body.py#compared`, the function `agentic
+                inspection arm reads it, give one, the records' copy, and a
+                link to each file git carries under the work item's
+                `screenshots/` at HEAD, compared through
+                `pr_body.py#compared`, the function `agentic
                 pr-body --check` calls; each differing line is refused on
-                the work item's directory naming the body's line, and a
+                the work item's directory naming the body's line, and for a
+                screenshot's link the file by its path, and a
                 record that function refuses at its line, the root's
                 `config.json` lacking a language key among them; a payload with no
                 body, `--worktree`, and a pull request carrying more than
@@ -2061,7 +2064,8 @@ def body(root, items, text, why, base=None):
     refused on the work item's directory, naming the body's line; a record
     `compared` refuses is refused at its line, by its path from the work
     item's directory, which names the root's `config.json` for a language
-    key; `compared`'s note, `inspection_mark`'s sentence, the sentence naming the
+    key; `compared`'s note, `inspection_mark`'s sentence, the sentence naming
+    a `screenshots/` git cannot list, the sentence naming the
     lines of `pr.md` not read as a quote and the sentence naming the
     sections `agentic pr-body` folded, is a notice. Unreadable where
     `pr_body.py` will not load."""
