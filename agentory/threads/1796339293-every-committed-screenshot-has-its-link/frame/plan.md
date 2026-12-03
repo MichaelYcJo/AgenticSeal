@@ -69,4 +69,5 @@ Read on 2026-12-04, from the spawn prompt and each issue; no other item of the r
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-04 | What the reading of the frame at the spawn proposed: 0 proposals; 0 agree, 0 agree with a change, 0 reject. | The orchestrator read `frame/design.md` and `frame/plan.md` at `a2ae43bbd` against the issue's *Done when*: a body that links no committed file under `screenshots/` is refused by the body arm, which names each file, through `agentic pr-body` composing the links, one of the two routes the issue names; it found no departure, no weaker promise and no gap to send to the framer. | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
+| 2026-12-04 | Which prefix the pull request's title takes: `fix:`. | A pull request could open with no link to the screenshots its work item committed, and no script counted them, a defect the issue reports; the change has `agentic pr-body` write each link, so the body arm refuses a body without one. | `skills/commit-pr-convention/SKILL.md` *Commit messages* |
