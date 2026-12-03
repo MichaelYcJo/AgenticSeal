@@ -45,8 +45,8 @@ prose, naming which pull request of the branch, how to tell a branch that
 has none from a `gh` that could not run, and how to find the one open issue
 a label declares, is one nobody types, so this mode types it. It refuses
 without `--says`, because the numbers are this script's and what they say is
-not, and it never opens an issue. `--post` with neither `--work-item` nor `--label`
-has nowhere to go and is refused: exit 2.
+not, and it never opens an issue. `--post` with neither `--work-item` nor
+`--label` has nowhere to go and is refused: exit 2.
 
 Transcripts live under
 ${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/<path-with-slashes-as-dashes>/,
