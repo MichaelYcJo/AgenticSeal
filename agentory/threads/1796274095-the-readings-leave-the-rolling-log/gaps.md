@@ -5,6 +5,9 @@
 | Item | Who must answer |
 |---|---|
 | The `tests` workflow's Windows legs over phase 1's commits: the cases of `tests/skills/test_session_cost.py` and `tests/skills/test_reading_pull.py` ran on macOS only | the orchestrator, by dispatching the `tests` workflow on the branch (`frame/plan.md` *Phases*, phase 1 *Verified by*) |
+| The `tests` workflow's Windows legs over phase 2's commits: the cases of `tests/github/test_release_readings.py` and `tests/github/test_publish_release_note.py` ran on macOS only | the orchestrator, by dispatching the `tests` workflow on the branch (`frame/plan.md` *Phases*, phase 2 *Verified by*) |
+| The real path phase 2's cell names, `DRY_RUN=1 TAG=v0.49.0 REPO=MichaelYcJo/AgenticSeal python3 .github/scripts/publish_release_note.py`, as typed: it ran and exited 0 but printed only that a release already stands at `v0.49.0`, so it never reached the readings block. The same script ran over the same tag with `release_exists` replaced by False from a driver, every read real and `DRY_RUN=1` held, and printed a note ending with H3's line for no reading. That run is a stand-in for one function, so the readings block of a note the workflow writes is not seen on the real path | the person of `frame/questions.md` Q2, at the publish run of the release carrying this work |
+| GitHub's limit on a release body, 125,000 characters, which `release_readings.py#BODY_LIMIT` holds: no run created a release near it | the person of `frame/questions.md` Q2, who reads the first note that carries readings; a release past the limit fails at `gh release create` with GitHub's own answer |
 | The run's reading posted as a comment on #1803 and on this work item's own pull request: the real path was run read-only, since contract rule 6 withholds a post from the crafter | the orchestrator, who posts at the run's end (`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*) |
 
 ## Not done
