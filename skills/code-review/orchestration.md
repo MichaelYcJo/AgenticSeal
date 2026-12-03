@@ -361,8 +361,7 @@ reviewed: the check the plugin ships runs on a pull request alone, so a
 push before the pull request starts none of it, and what else a push
 starts is the repository's own. Under `stop before the pull request`
 nothing is pushed, and the branch is handed back committed and unpushed.
-The steps
-from the preflight to the open pull request are
+The steps from the preflight to the open pull request are
 `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
 preflight to the open pull request*'s.
 

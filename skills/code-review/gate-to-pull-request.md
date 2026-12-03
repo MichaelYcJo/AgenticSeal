@@ -100,8 +100,8 @@ more steps come before it opens: the preflight, the broad run, the pull
 request body, and then the inspector's spawn. The orchestrator takes them
 once the runs on the real path that `skills/implement/orchestration.md`
 *Orchestrator: the order inside a ticket* places before the preflight are
-taken, the work
-item's `changelog.md` states what the work item ships, and every row
+taken, the work item's `changelog.md` states what the work item ships, and
+every row
 `skills/implement/orchestration.md` *Orchestrator: drain the rows before
 the broad run, and keep the records* names has reached its destination.
 The party that builds the work item writes that fragment: the crafter, or
@@ -126,8 +126,7 @@ runs nothing broad, and a missing or stale record comes back
 `Verdict: withheld reason: no broad run at HEAD`.
 
 **The orchestrator writes the pull request body after `trail/gate.md` is
-committed, because the body's copy of the records includes that record.**
-Run
+committed, because the body's copy of the records includes that record.** Run
 `agentic pr-body <item> --body <scratchpad>/<work-item-id>/pr-body.md --base <base>`,
 where `<item>` is the work item's directory and `<base>` the ref the
 `base` row of `agentic gate`'s report names, such as `origin/<branch>`. A
