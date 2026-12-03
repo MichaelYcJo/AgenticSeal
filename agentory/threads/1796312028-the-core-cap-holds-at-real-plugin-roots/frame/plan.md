@@ -21,7 +21,7 @@ No choice is left to the build.
 
 | Phase | Stands on | Delivers | Verified by | Status |
 |---|---|---|---|---|
-| 1 | nothing | *Scope* items 1 and 2 | `uv run --no-project tests/run_tests.py tests/lib/test_core.py -q`; S2 by the case shown red with a grown core | |
+| 1 | nothing | *Scope* items 1 and 2 | `uv run --no-project tests/run_tests.py tests/lib/test_core.py -q`; S2 by the case shown red with a grown core || ee466fdac |
 
 ## Overlap with the release
 
@@ -39,3 +39,4 @@ None. No version moves here: this repository moves `plugin.json` in a release ch
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-12-04 | Which prefix the pull request's title takes: `fix:`. | The case let a core through that printed nothing at a plugin root real installs reach, which is a defect in a check the issue reports, and the change corrects what the case refuses. | `skills/commit-pr-convention/SKILL.md` *Commit messages* |
