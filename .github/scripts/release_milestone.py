@@ -14,10 +14,8 @@ no exit code rests on it
 (`skills/core/SKILL.md` *The rule a mechanism is kept against*). It reads
 the open milestones and writes nothing to the tracker.
 
-Each line it returns opens with one of four openings. They are plain lines:
-a title holding `::` or `##[` is read by GitHub's runner as a command where
-the step prints it outside `lib/stop_commands.py`'s stop, so the release
-check prints them through it (#1770):
+Each line it returns opens with one of four openings, and none opens with
+`::`, so none is a workflow command:
 
     milestone agrees:      a release title names the number read
     milestone mismatch:    release titles are open and none names it

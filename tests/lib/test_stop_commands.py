@@ -27,6 +27,7 @@ def wrap(*command, env=None, **kwargs):
     return subprocess.run(
         [sys.executable, SCRIPT, *command],
         capture_output=True,
+        encoding="utf-8",
         env=base if env is None else env,
         **kwargs,
     )
@@ -37,7 +38,7 @@ def py(code):
 
 
 def lines_of(done):
-    return done.stdout.decode("utf-8").split("\n")
+    return done.stdout.split("\n")
 
 
 class Test_main:
@@ -53,7 +54,7 @@ class Test_main:
         nothing of the command's. Seen red with the stop and resume lines
         removed from `main`."""
         done = wrap(*py(self.FORGED))
-        assert done.returncode == 0 and done.stderr == b"", done
+        assert done.returncode == 0 and done.stderr == "", done
         lines = lines_of(done)
         token = STOP.match(lines[0]).group(1)
         assert lines[1:-3] == [
@@ -188,7 +189,7 @@ class Test_main:
 
     def test_refuses_a_call_with_no_command(self):
         done = wrap()
-        assert done.returncode == 2 and done.stdout == b"", done
+        assert done.returncode == 2 and done.stdout == "", done
 
 
 test_census = census_case(TARGET)
