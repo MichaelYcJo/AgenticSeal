@@ -279,12 +279,82 @@ class Test_as_text:
     def test_accepts_the_first_line_as_it_is(self):
         assert readings().as_text(f"{MARK}\r\nbody\r\n").startswith(f"{MARK}\r\n")
 
-    def test_a_fence_that_never_closes_is_escaped_whole(self):
-        """No fenced block ends, so none is kept; a `<` below it is escaped,
-        which shows `&lt;` inside what a renderer draws as code and opens
-        nothing."""
-        text = readings().as_text(f"{MARK}\n```\n<details>\n")
+    def test_a_fence_that_never_closes_is_closed_at_the_readings_end(self):
+        """GitHub runs an open fence to the end of the note, so the later
+        readings, the fold's close and the line for the unread pull requests
+        would all draw as code. The reading closes it, and what it holds
+        stays as code, as GitHub draws it."""
+        mod = readings()
+        text = mod.as_text(f"{MARK}\n```\n<details>\n")
+        assert text.endswith("```\n<details>\n\n```"), text
+        found = mod.Gathered(
+            [
+                mod.Reading(
+                    3, "https://x/3", "2026-12-03T10:03:00Z", f"{MARK}\n```\n<details>"
+                ),
+                mod.Reading(4, "https://x/4", "2026-12-03T10:04:00Z", READING),
+            ],
+            [5],
+            False,
+        )
+        html = render(mod.block(found))
+        assert html.count("<details>") == 1 and html.count("</details>") == 1, html
+        assert "<p>" + mod.UNREAD.format(named="#5") in html, html[-300:]
+
+    @pytest.mark.parametrize(
+        "opener",
+        [
+            pytest.param("    ```", id="indented four spaces"),
+            pytest.param("```a`b", id="a backtick in the info string"),
+        ],
+    )
+    def test_a_line_the_renderer_does_not_read_as_an_opener_opens_no_fence(
+        self, opener
+    ):
+        """GitHub draws the first as an indented code line and the second as
+        a paragraph, so a `<details>` below either is raw HTML unless it is
+        escaped."""
+        mod = readings()
+        text = mod.as_text(f"{MARK}\n{opener}\n<details>\n```\n")
         assert "&lt;details>" in text
+        html = render(mod.block(found_of(mod, 3)).replace(READING, text))
+        assert html.count("<details>") == 1, html
+
+    def test_a_tilde_fence_holds_its_tags_and_a_shorter_closer_does_not_close_it(
+        self,
+    ):
+        """A closer is the same character, at least as long, followed by
+        spaces alone."""
+        mod = readings()
+        body = f"{MARK}\n~~~~\n<details>\n~~~\n</details>\n~~~~  \nout <b>\n"
+        text = mod.as_text(body)
+        assert "~~~~\n<details>\n~~~\n</details>\n~~~~  \n" in text
+        assert text.endswith("out &lt;b>\n")
+
+    def test_a_crlf_body_closes_its_fence(self):
+        text = readings().as_text(f"{MARK}\r\n```\r\n<a>\r\n```\r\nout <b>\r\n")
+        assert "<a>" in text and "out &lt;b>" in text
+
+    @pytest.mark.parametrize(
+        "prose",
+        [
+            pytest.param("an escaped \\`<details>\\` tick", id="escaped backticks"),
+            pytest.param("`` a ` <details> ``` b", id="runs of other lengths"),
+            pytest.param("`a\nb` <details> `c`", id="a pair that spans lines"),
+        ],
+    )
+    def test_a_backtick_the_renderer_reads_as_no_span_hides_no_tag(self, prose):
+        """A span opens at a run of backticks and ends at the next run of the
+        same length in the paragraph; a backslash escapes a backtick outside
+        a span. A `<details>` that GitHub does not read as inside one is
+        escaped."""
+        mod = readings()
+        text = mod.as_text(f"{MARK}\n{prose}")
+        assert render(text).count("<details>") == 0, text
+
+    def test_a_tag_inside_a_span_across_lines_stays_as_it_is(self):
+        text = readings().as_text(f"{MARK}\n`a\n<details>\nb`")
+        assert "\n<details>\n" in text
 
 
 def found_of(mod, *numbers, unread=(), no_pulls=False):
@@ -392,18 +462,64 @@ class Test_place:
         assert mod.place("the note", found) == f"the note\n\n{mod.NO_READING}"
 
     def test_refuses_the_whole_fold_for_a_note_near_the_limit(self):
-        """S14 through `place`: the room is the limit less the note and the
-        blank line before the block. A note that leaves room for the whole
-        fold gets it; one a character shorter of room gets the links."""
+        """S14 through `place`: the room is the limit less the room the mark
+        job's edit needs, the note and the blank line before the block. A
+        note that leaves room for the whole fold gets it; one a character
+        shorter of room gets the links."""
         mod = readings()
         found = found_of(mod, 3, 4)
         whole = mod.block(found)
-        short = "x" * (mod.BODY_LIMIT - len(whole) - 2)
+        short = "x" * (mod.BODY_LIMIT - mod.MARK_ROOM - len(whole) - 2)
         assert mod.place(short, found).endswith(whole)
-        assert len(mod.place(short, found)) == mod.BODY_LIMIT
+        assert len(mod.place(short, found)) == mod.BODY_LIMIT - mod.MARK_ROOM
         longer = short + "x"
         placed = mod.place(longer, found)
         assert SENTENCE not in placed and "- [#3](https://x/3)" in placed, placed[-300:]
+
+    def test_the_room_for_the_mark_is_more_than_its_header_adds(self):
+        """The mark job replaces the header with `marked_header`, which holds
+        a badge per result row and the mark's image. `MARK_ROOM` is above
+        what it adds at its longest, measured on the module's own code: a
+        near-edge note stays under the limit after the edit."""
+        mod = readings()
+        note = load(
+            os.path.join(ROOT, ".github", "scripts", "publish_release_note.py"),
+            "agentic_publish_release_note_for_mark_room",
+        )
+        said = [
+            [("CLEARED", "v100.100.100")],
+            [
+                ("commit", "a" * 40),
+                ("on", "release/" + "b" * 52),
+                ("on", "feat/" + "c" * 60),
+            ],
+        ]
+        lines = [
+            [("suite", "99999 passed"), ("skipped", "9999")],
+            [("review", "9999"), ("work items", "9999")],
+            [("capped", "9999"), ("deferred", "9999")],
+        ]
+        work = closed = people = list(range(3000))
+        image = (
+            "https://github.com/"
+            + "o" * 39
+            + "/"
+            + "r" * 100
+            + "/releases/download/v100.100.100/mark.png"
+        )
+        added = len(
+            note.marked_header(
+                image,
+                "The v100.100.100 release mark",
+                999,
+                said,
+                lines,
+                work,
+                closed,
+                people,
+            )
+        ) - len(note.header(work, closed, people))
+        assert 0 < added < mod.MARK_ROOM, added
 
     def test_the_limit_is_githubs(self):
         assert readings().BODY_LIMIT == 125_000
