@@ -2,7 +2,8 @@
 """Which copy of `agentic gate` runs, and what the report says of it: the tree
 the gate judges can ship its own gate, `shipped_gate` finds it, and
 `copy_origin`, `gate_copy`, `running_line` and `redirect_line` say which copy
-ran and which one the caller invoked.
+ran and which one the caller invoked, and `release` says which release a
+record names for the run, where the copy that ran is no tree's own.
 """
 
 import os
@@ -93,6 +94,31 @@ def copy_origin(root, plugin=gate_pieces.PLUGIN, running=None):
     )
     origin = "tree" if tree else "plugin"
     return gate_pieces.stamp_module().fit(f"{origin} {plugin_version(plugin)}")
+
+
+def release(root, plugin=gate_pieces.PLUGIN, running=None):
+    """The release the run block's `plugin:` line names for a run of the
+    copy RUNNING (the running copy unless a case names another) over the
+    tree at ROOT, the version of PLUGIN's manifest, or None.
+
+    None where the running copy lies under ROOT, because the tree's manifest
+    names the last release until the release's own pull request moves it, so
+    its version names a tag whose code is other code. None too where the
+    manifest cannot be read, names no version, or names one that is not
+    `lib/fields.py#PLUGIN`'s shape: the run does not stop for it, and its
+    record names no release. A version is read here and judged by that shape
+    alone, the one the reader of the record holds the line to."""
+    running = RUNNING if running is None else running
+    if root is not None and gate_pieces.gitcmd_module().inside(
+        os.path.realpath(running), os.path.realpath(root)
+    ):
+        return None
+    version = sibling.load(CORE).manifest(plugin).get("version")
+    fields = sibling.load("lib/fields.py")
+    shape = fields.RUN_BLOCK.keys[fields.PLUGIN].shape
+    if isinstance(version, str) and shape.fullmatch(version):
+        return version
+    return None
 
 
 def gate_files(script):

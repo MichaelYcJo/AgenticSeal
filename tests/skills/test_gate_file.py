@@ -142,6 +142,59 @@ class Test_write_gate_file:
         text = pathlib.Path(path).read_text(encoding="utf-8")
         assert text.count("grew: ") == 1, text
 
+    def test_accepts_a_plugin_line_last_in_the_block(self, tmp_path):
+        """S1 of #1584, H1: a run given the release whose gate took it writes
+        `plugin: <version>` as the block's last line, after `grew:` where that
+        line stands, and the reader reads it back. Seen red against
+        `write_gate_file` before #1584, which took no such argument."""
+        grew = "past 3: `src/a.py` 4"
+        path = gate.write_gate_file(
+            str(tmp_path), "aaa1111", "bbb2222", grew, plugin="1.2.3"
+        )
+        text = pathlib.Path(path).read_text(encoding="utf-8")
+        assert text.endswith(
+            "```iadd\nrun: aaa1111 against bbb2222\ngrew: " + grew + "\n"
+            "plugin: 1.2.3\n```\n"
+        ), text
+        (found,) = chain.FIELDS.read(text, chain.FIELDS.GATE).blocks
+        assert found.fields[chain.FIELDS.PLUGIN].value == "1.2.3"
+
+    def test_refuses_a_plugin_line_the_reader_would_refuse(self, tmp_path):
+        """H1: a version that is not three whole numbers is refused here, as a
+        `run:` value the reader refuses is, and nothing is written."""
+        with pytest.raises(gate.gate_pieces.Refused, match="was not written"):
+            gate.write_gate_file(str(tmp_path), "aaa1111", "bbb2222", plugin="v1.2.3")
+        assert not (tmp_path / "trail" / "gate.md").exists()
+
+    def test_appends_one_run_once_per_release_it_names(self, tmp_path):
+        """S4 of #1584: the last block is appended below where the run is
+        the same and the two blocks differ in the `plugin:` line, that is
+        where one holds a line the other lacks or the two name different
+        versions, and nothing is appended where both name the same release or
+        both name none. Seen red with the comparison of the last block's
+        `plugin:` line taken out, which appended nothing in the first three
+        steps."""
+        record = tmp_path / "trail" / "gate.md"
+
+        def runs(**kwargs):
+            gate.write_gate_file(str(tmp_path), "aaa1111", "bbb2222", **kwargs)
+            text = record.read_text(encoding="utf-8")
+            found = chain.FIELDS.read(text, chain.FIELDS.GATE)
+            return [
+                b.fields[chain.FIELDS.PLUGIN].value
+                if chain.FIELDS.PLUGIN in b.fields
+                else None
+                for b in found.blocks
+            ]
+
+        assert runs() == [None]
+        assert runs() == [None]
+        assert runs(plugin="1.2.3") == [None, "1.2.3"]
+        assert runs(plugin="1.2.3") == [None, "1.2.3"]
+        assert runs(plugin="1.2.4") == [None, "1.2.3", "1.2.4"]
+        assert runs() == [None, "1.2.3", "1.2.4", None]
+        assert runs() == [None, "1.2.3", "1.2.4", None]
+
     def test_accepts_a_line_per_file_of_one_run_of_two_below_the_run_block(
         self, tmp_path
     ):

@@ -56,6 +56,17 @@ A value other than `yes`, an inspection that checkout cannot read, and
 a manifest the address cannot be built from are named on one line opening
 `agentic pr-body:` and change no exit code.
 
+Where the last run block of `trail/gate.md` names a release in its
+`plugin:` line (`lib/fields.py#PLUGIN`) and the plugin whose manifest this
+command reads names another, the write form prints one line opening
+`agentic pr-body:` on stderr, after the body is written, that names both
+releases (`RELEASE_DIFFERS`). The pull request's check runs from the release the record
+names and composes the body again there, so a body this copy composes can
+differ from what that release composes, and the failure shows as lines that
+differ with nothing pointing at the cause. The line changes neither the body
+nor the exit code, and `--check`, a record with no such line and equal
+releases print none.
+
 The body opens with the orchestrator's part, its files written as their
 bytes stand, and `HEADING` follows it on its own line. The part is
 composed from `agentory/config.json`'s `Commit and pull request language` and
@@ -398,6 +409,16 @@ TOO_LONG = (
     "is written, would be {length:,} characters with every section after "
     f"`{CHANGED}` folded that a fold shortens, past GitHub's {LIMIT:,}; "
     "{files}, so {which} is shortened before `agentic pr-body` runs again"
+)
+
+# What `agentic pr-body` says on stderr where the last run block of
+# `trail/gate.md` names a plugin release other than the one whose manifest
+# this command reads (`release_note`).
+RELEASE_DIFFERS = (
+    f"`{GATE}` names the plugin release {{named}} in its last run block and "
+    "this copy of the plugin is {own}, so the body is composed by a release "
+    "other than the one that wrote the record; run `agentic gate --record` "
+    "again from this copy and the record names {own}"
 )
 
 # The inspection mark, one fixed line between `HEADING`'s blank line and
@@ -764,6 +785,29 @@ def _mark_line(manifest):
     return MARK.format(
         src=html.escape(src), alt=html.escape(MARK_ALT), width=MARK_WIDTH
     ), None
+
+
+def release_note(texts, manifest=None):
+    """The sentence `RELEASE_DIFFERS` says where the last run block of the
+    gate record in TEXTS, `read_item`'s, names a release in its `plugin:`
+    line and the manifest at MANIFEST or the plugin's own names another
+    version; None where the record is absent or refused (the section's own
+    refusal says that), its last block holds no such line, the manifest
+    cannot be read or names no version, or the two are equal."""
+    if GATE not in texts:
+        return None
+    found = CHAIN.FIELDS.read(texts[GATE], CHAIN.FIELDS.GATE)
+    if found.refusals or not found.blocks:
+        return None
+    named = found.blocks[-1].fields.get(CHAIN.FIELDS.PLUGIN)
+    try:
+        with open(manifest or MANIFEST, encoding="utf-8") as handle:
+            own = json.load(handle).get("version")
+    except (OSError, ValueError, AttributeError):
+        return None
+    if named is None or not isinstance(own, str) or own == named.value:
+        return None
+    return RELEASE_DIFFERS.format(named=named.value, own=own)
 
 
 def inspection_mark(item, root, manifest=None, base=None):
@@ -1514,6 +1558,9 @@ def main(argv=None):
     note = _noted(note, headings, parts)
     said = f"agentic pr-body: {note}\n" if note else ""
     print(f"{said}wrote: {args.body} from {args.item}'s {_names(parts)} and records")
+    differs = release_note(texts)
+    if differs:
+        print(f"agentic pr-body: {differs}", file=sys.stderr)
     return 0
 
 
