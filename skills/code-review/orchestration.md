@@ -539,10 +539,9 @@ run cannot have a pull request's merge commit, and it does not start the
 that fails there is a defect like any a round finds, and it is repaired
 before the runs on the real path that `skills/implement/orchestration.md`
 *Orchestrator: the order inside a ticket*, step 2, places. Under `open the
-pull request`,
-where the repository has no such workflow, or that workflow declares no
-`workflow_dispatch`, the orchestrator dispatches nothing and names the
-platform risk in its hand-back.
+pull request`, where the repository has no such workflow, or that workflow
+declares no `workflow_dispatch`, the orchestrator dispatches nothing and
+names the platform risk in its hand-back.
 
 **The pull request body's first part is the work item's `pr.md`, opened by
 its `pr.<lang>.md` where the two language keys differ, as the paragraph on
