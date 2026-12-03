@@ -107,14 +107,15 @@ claude plugin update agentic@agenticseal
 닿습니다.
 
 `agentic pr-checks install` 이 쓴 pull request 검사는 그 pull request 의 작업
-항목의 gate 기록이 이름 붙인 릴리스에서 돕니다. 그래서 업데이트해도 사람이
-옮길 줄이 없습니다. 파일을 쓸 때의 릴리스, 곧 고정은 기록이 릴리스를 이름
-붙이지 않은 경우, 이를테면 작업 항목이 없는 pull request 에서만 정합니다. 이
-릴리스 이전 릴리스가 쓴 workflow 에는 그 단계가 없어서, 기록이 무엇을 이름
-붙이든 고정된 릴리스로 돌고, 그 검사는 gate 가 이제 쓰는 `plugin:` 줄을
-거부합니다. `agentic pr-checks remove` 를 실행한 뒤 `agentic pr-checks install`
-을 실행하고 그 파일을 커밋하는 일을 한 번 합니다. 내 파일이 둘 중 어느 쪽인지는
-`agentic pr-checks` 가 알려 줍니다.
+항목의 gate 기록이 이름 붙인 릴리스에서 돕니다. 검사보다 먼저 도는 workflow 의
+한 단계가 그 기록을 읽고, 기록이 이름 붙인 릴리스를 받습니다. 그래서
+업데이트해도 사람이 옮길 줄이 없습니다. 파일을 쓸 때의 릴리스, 곧 고정은
+기록이 릴리스를 이름 붙이지 않은 경우, 이를테면 작업 항목이 없는 pull request
+에서만 정합니다. 그 단계를 더한 릴리스보다 먼저 쓴 workflow 에는 그 단계가
+없어서, 기록이 무엇을 이름 붙이든 고정된 릴리스로 돌고, 그 검사는 gate 가 쓰는
+`plugin:` 줄을 거부합니다. `agentic pr-checks remove` 를 실행한 뒤
+`agentic pr-checks install` 을 실행하고 그 파일을 커밋하는 일을 한 번 합니다.
+내 파일에 그 단계가 있는지는 `agentic pr-checks` 가 알려 줍니다.
 
 ## 첫 작업 항목
 

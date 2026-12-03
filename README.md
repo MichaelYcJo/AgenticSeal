@@ -104,13 +104,14 @@ whatever that copy last knew. A release reaches you only when the version in
 
 The pull-request checks `agentic pr-checks install` wrote run from the release
 the gate record of the pull request's work item names, so an update moves
-nothing you maintain. The release the file was written against, its pin,
-decides only where no record names one, such as a pull request with no work
-item. A workflow written by a release from before this one has no such step: it
-runs its pin whatever a record names, and its check refuses the `plugin:` line
-the gate now writes. Run `agentic pr-checks remove` and then
-`agentic pr-checks install`, and commit the file, once; `agentic pr-checks` says
-which of the two your file is.
+nothing you maintain. A step of the workflow, run before the checks, reads
+that record and clones the release it names. The release the file was
+written against, its pin, decides only where no record names one, such as a
+pull request with no work item. A workflow written before the release that
+added that step has none: it runs its pin whatever a record names, and its
+check refuses the `plugin:` line the gate writes. Run `agentic pr-checks
+remove` and then `agentic pr-checks install`, and commit the file, once;
+`agentic pr-checks` says whether your file holds the step.
 
 ## Your first work item
 
