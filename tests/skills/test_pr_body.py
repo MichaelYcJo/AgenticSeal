@@ -1170,6 +1170,18 @@ class Test_compose:
 
 
 class Test_release_note:
+    def test_accepts_the_sentence_where_the_last_block_names_another_release(
+        self, tmp_path
+    ):
+        """S6 of #1584: the block's `plugin:` line and the manifest's version
+        differ, so the sentence names both, and it names the release the
+        block holds last where an earlier block names a third."""
+        manifest = manifest_of(tmp_path, {**MANIFEST, "version": "1.2.4"})
+        block = "```iadd\nrun: 3333333 against 4444444\nplugin: {}\n```\n"
+        text = block.format("1.0.0") + block.format("1.2.3")
+        said = PR.release_note({"trail/gate.md": text}, manifest)
+        assert said == PR.RELEASE_DIFFERS.format(named="1.2.3", own="1.2.4")
+
     def test_refuses_to_say_a_release_where_no_record_names_one(self, tmp_path):
         """S6 of #1584: no sentence where the work item holds no gate record,
         where the reader refuses a line of it, where it holds no run block,
@@ -1182,7 +1194,6 @@ class Test_release_note:
         assert PR.release_note({"trail/gate.md": "# a heading\n"}, manifest) is None
         refused = named + "```iadd\nrun: 4444444 against 4444444\nplugin: v1\n```\n"
         assert PR.release_note({"trail/gate.md": refused}, manifest) is None
-        assert PR.release_note({"trail/gate.md": named}, manifest) is not None
         bare = manifest_of(tmp_path, {"repository": "x"})
         assert PR.release_note({"trail/gate.md": named}, bare) is None
 
