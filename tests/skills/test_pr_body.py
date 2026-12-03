@@ -1169,6 +1169,24 @@ class Test_compose:
         )
 
 
+class Test_release_note:
+    def test_refuses_to_say_a_release_where_no_record_names_one(self, tmp_path):
+        """S6 of #1584: no sentence where the work item holds no gate record,
+        where the reader refuses a line of it, where it holds no run block,
+        or where the manifest names no version. Each is the section's own
+        refusal or nothing to compare, and the line adds none. Seen red with
+        the absent record's guard, and with the refusal's guard, taken out."""
+        manifest = manifest_of(tmp_path, {**MANIFEST, "version": "1.2.4"})
+        named = "```iadd\nrun: 3333333 against 4444444\nplugin: 1.2.3\n```\n"
+        assert PR.release_note({}, manifest) is None
+        assert PR.release_note({"trail/gate.md": "# a heading\n"}, manifest) is None
+        refused = named + "```iadd\nrun: 4444444 against 4444444\nplugin: v1\n```\n"
+        assert PR.release_note({"trail/gate.md": refused}, manifest) is None
+        assert PR.release_note({"trail/gate.md": named}, manifest) is not None
+        bare = manifest_of(tmp_path, {"repository": "x"})
+        assert PR.release_note({"trail/gate.md": named}, bare) is None
+
+
 class Test_split:
     def test_accepts_a_body_at_its_first_heading_line(self):
         """S7. Everything before the first line equal to `HEADING`, the
