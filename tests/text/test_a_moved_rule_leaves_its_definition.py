@@ -874,8 +874,8 @@ FILE_LENGTH = os.path.join("skills", "code-review", "file-length.md")
 
 # The leads of the three rules of `agents/proofer.md` *Rules* that stand in
 # the file a round opens where its range holds a merge of the base, or where
-# the run prints a line for the `File length` key, each with the file that
-# holds it.
+# the run prints a line for the `File length` key or the diff changes that
+# key, each with the file that holds it.
 MOVED_OUT_OF_PROOFER = {
     "the rule on a round after a merge of the base": (
         "**A round after a merge of the base reviews the branch's own commits and "
@@ -910,9 +910,11 @@ def test_the_proofer_keeps_no_rule_a_file_it_opens_holds():
 def test_the_proofer_names_each_file_it_opens_and_when():
     """Scope items 3, 4 and 10 of #1772. The rule on a verifying round names
     the merge round's file and the condition that opens it, and step 7 names
-    the file of the `File length` rules and the condition that opens it. A
-    definition that names neither leaves a reader that meets the condition
-    acting without the rule."""
+    the file of the `File length` rules and the two conditions that open it:
+    the run prints a line for the key, or the diff the round reviews changes
+    the key, which is where an entry added to its `exceptions` prints no
+    line. The file's opening states both. A definition that names neither
+    leaves a reader that meets the condition acting without the rule."""
     proofer = read(PROOFER)
     verifying = flat(
         next(
@@ -936,6 +938,20 @@ def test_the_proofer_names_each_file_it_opens_and_when():
     )
     assert "Where the run prints one" in step_7, (
         "step 7 does not say when the proofer opens that file"
+    )
+    # The second condition: an entry the diff adds to the key's `exceptions`
+    # makes the run print no line, and the rule that judges such an entry
+    # stands in that file.
+    assert "or where the diff the round reviews changes that key" in step_7, (
+        "step 7 does not open the file where the diff changes the key, so an "
+        "entry the run prints no line for goes unjudged"
+    )
+    opening = flat(read(FILE_LENGTH).split("\n\n", 2)[1])
+    assert "prints a line for the `File length` key" in opening, (
+        "the file's opening does not name the first condition that opens it"
+    )
+    assert "or where the diff the round reviews changes that key" in opening, (
+        "the file's opening does not name the second condition that opens it"
     )
 
 

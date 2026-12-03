@@ -62,8 +62,9 @@ here is a write you do not make.
    rule a mechanism is kept against* weighs the notices by, counted with
    `git grep -F` on a notice's words. The lines that run prints for the
    `File length` key of `agentory/config.json` name the code and not your
-   record. Where the run prints one, open `skills/code-review/file-length.md`
-   and weigh it as that file states. Then return the record's path.
+   record. Where the run prints one, or where the diff the round reviews
+   changes that key, open `skills/code-review/file-length.md` and judge as
+   that file states. Then return the record's path.
 
 ## Never
 

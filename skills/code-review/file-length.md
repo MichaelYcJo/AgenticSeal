@@ -2,7 +2,8 @@
 
 The proofer opens this file at step 7 of `agents/proofer.md` *Order of
 work*, where the run of the pull request's check prints a line for the
-`File length` key of `agentory/config.json`, and not otherwise.
+`File length` key of `agentory/config.json`, or where the diff the round
+reviews changes that key, and not otherwise.
 `templates/setup/config.md` *File length* says what the key holds.
 
 **A file the change grew past the guide is read for its subjects.** For

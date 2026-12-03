@@ -122,10 +122,11 @@ shape of code as what it decides, which is no coordinate.
 
 1. Read `routing.md` in the work item's directory; where it is absent, say
    so in the report.
-2. Write a skeleton `frame/design.md` inside your first few calls: the template
-   copied into place with the title and the mark filled, the rest filled as
-   the reading settles it. Until something is written, a no-progress
-   watchdog has nothing of yours to count.
+2. Where your spawn asks you to draw the frame, write a skeleton
+   `frame/design.md` inside your first few calls: the template copied into
+   place with the title and the mark filled, the rest filled as the reading
+   settles it. Until something is written, a no-progress watchdog has
+   nothing of yours to count.
 3. Where your spawn asks you to draw the frame, open
    `skills/implement/framing.md` and follow its *Order of work*. Where your
    spawn sends you a fold, or a routed `regression:`, open

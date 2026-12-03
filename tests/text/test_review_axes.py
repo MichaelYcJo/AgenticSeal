@@ -205,7 +205,8 @@ def test_the_resolution_order_ends_with_the_caller_asking():
 REVIEW = "skills/code-review/SKILL.md"
 PROOFER = "agents/proofer.md"
 # The file the proofer opens at step 7 where the run prints a line for the
-# `File length` key, which holds the two rules on those lines.
+# `File length` key or the diff changes that key, which holds the two rules
+# on the key.
 FILE_LENGTH = "skills/code-review/file-length.md"
 # The lead of the proofer's rule on the records a round reads, which the
 # review skill, the orchestrator's halves and the inspector cite.
@@ -679,12 +680,15 @@ def test_step_seven_sends_each_line_on_the_key_to_the_rules_that_weigh_it():
     length` key are not lines of the record. The step sends the proofer to
     the file that holds the rules that weigh them, where the run prints one,
     and names the one refusal of the record it leaves standing, so a refusal
-    of the key is not read as a second such refusal. Seen red against the
-    step before the path was written, and by `agentic mutate` with each fact
-    below broken in turn."""
+    of the key is not read as a second such refusal. The step's second
+    condition, a diff that changes the key, is held by
+    `tests/text/test_a_moved_rule_leaves_its_definition.py`. Seen red against
+    the step before the path was written, and by `agentic mutate` with each
+    fact below broken in turn."""
     said = step(PROOFER, 7)
     for fact in (
-        # The file that holds the two rules, and when the step opens it.
+        # The file that holds the two rules, and the first condition on
+        # which the step opens it.
         f"`{FILE_LENGTH}`",
         "Where the run prints one",
         # The one refusal of the record the round leaves standing.
