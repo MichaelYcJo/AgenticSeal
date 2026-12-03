@@ -10,13 +10,19 @@ description: |
 
 # The Inspection Test
 
-This file is the crafter's and the inspector's: the crafter opens it before it hands
-work back, and the inspector opens it for the conditions, the labels and the
-verdicts it audits against. The orchestrator reads it too. The orchestrator's
-own two acts, the broad gate and the measurement of each run, are
-`skills/verify/orchestration.md`, which the crafter and the inspector do not open.
-Each instruction below binds the party making a claim, whichever of the three
-it is.
+The crafter opens parts of this file at steps 5 and 7 of `agents/crafter.md`
+*Order of work*: the table under *The narrow command still has to be able to
+fail*, and the *Phase boundary* row of *Scope: cheap and often, broad and
+once*. The framer is sent to *An absence claim is only as good as the search
+behind it* for a keep file, and to *Scope: cheap and often, broad and once*
+for a phase's suites. The proofer is sent from `skills/code-review/SKILL.md`
+to *2. Able to fail* and to *The narrow command still has to be able to
+fail*. `agents/inspector.md` cites *The hand-back's labels carry the claims,
+and the one inspection is the inspector's* for the rule that section states.
+The orchestrator reads this file with `skills/verify/orchestration.md`, which
+holds the orchestrator's own two acts, the broad gate and the measurement of
+each run, and which the crafter and the inspector do not open. Each
+instruction below that names no actor binds the party making the claim.
 
 A completion claim is a mark, and a mark must be *earned*: **a check that
 cannot fail proves nothing, and evidence that outlives its tree state proves
@@ -122,10 +128,11 @@ removed in a keep file, with its kind, and the round reads each against
 the reasons `frame/design.md` gives. The builder's range file prints the
 lines a range changes in a keep file, and no more.
 
-An absence that cannot be demonstrated that way is `unverified` and reads "not
-found", which is a different sentence from "not there". Never promote one to
-a document: a policy or a rule built on a search nobody could repeat is the
-same defect as a `read` reported as passing, with a longer fuse.
+An absence that no search shown to find a known case has demonstrated is
+`unverified` and reads "not found", which is a different sentence from "not
+there". Never promote one to a document: a policy or a rule built on a
+search nobody could repeat is the same defect as a `read` reported as
+passing, and the defect shows later, when a reader acts on the document.
 
 #### A unit: `agentic mutate`
 
@@ -162,35 +169,30 @@ Reporting a `read` as passing is the lie this whole skill exists to prevent.
 
 ## The hand-back's labels carry the claims, and the one inspection is the inspector's
 
-**The hand-back's labels carry the claims, and the one inspection over the
-whole project is the inspector's `inspection.md`.** An agent hands its claims back under
-condition 4's three labels, and a proofer's report says what its review looked
-at; neither is an inspection and neither ends in a block.
+An agent hands its claims back under condition 4's three labels, and a
+proofer's report says what its review looked at. Neither holds a verdict
+block: the inspector's `inspection.md` is the one record that holds one.
 
 Two properties tell the inspector's inspection apart from every other account of a
 run.
 
 - **Scope.** An agent's hand-back covers what that agent touched. The
-  inspector's inspection covers a tree nobody is still editing, which is why the rule
-  that nothing edits between the broad run and the pull request
+  inspector's inspection covers a tree that nobody edits outside the work
+  item's records, which is why the rule that nothing outside those records
+  is edited between the broad run and the pull request
   (`skills/verify/orchestration.md` *The broad gate*) is one that inspection
   rests on.
 - **Form.** The inspector's inspection is the only one drawn, and only over a verdict
   that earned it: the stamp is drawn from the inspector's `inspection.md` reading
   `cleared`, once per work item, at the end of the turn in which that file is
-  written. The inspector's `agentic stamp --inspection` writes the values it is
-  drawn from, under either root, and the plugin's `Stop` hook draws them in
-  the orchestrator's session
-  (`docs/checks/the-stamp.md` *The stamp*). The broad gate draws nothing:
-  its line reads `BROAD GATE PASSED` or `BROAD GATE FAILED` and judges
-  nothing. So seeing the drawing means the last inspection cleared the work.
+  written, as `docs/checks/the-stamp.md` *The stamp* states. The broad gate
+  draws nothing: its line reads `BROAD GATE PASSED` or `BROAD GATE FAILED`
+  and judges nothing. So seeing the drawing means the last inspection
+  cleared the work.
 
-**A bare "the inspection" is ambiguous the moment more than one exists, so every
-reference to an INSTANCE names whose**: the inspector's inspection, the proofer's
-round record. The concept and its formats stay bare: the Inspection Test, a
-counterfeit mark, IADD itself. The shape to watch for is a sentence that
-names one party and leaves the inspection anonymous: *the proofer's audit of
-the inspection* names an auditor and not what is audited.
+A text that names an instance of an inspection says whose it is, as "the
+inspector's inspection" does, by the rule `skills/writing-style/SKILL.md`
+*여럿이 가질 수 있는 것은 누구 것인지 밝힌다* states.
 
 ## Scope: cheap and often, broad and once
 
@@ -298,11 +300,11 @@ three outcomes that a reader otherwise collapses into one:
 
 The command exits 0 on whatever it read. A match is a reading of words, and
 a kind with no matching line is not a finding that nothing runs it, so open
-the CI files and read what they run, as for the trigger. A file it names
-does not yet make the row true either. The tool reads no trigger, so open
-each CI file it names and read the trigger there: a workflow that runs on
-push to the default branch alone, or on a schedule, runs after the change
-merges and answers no deferral made before that.
+the CI files and read what they run. A file it names does not yet make the
+row true either. The tool reads no trigger, so open each CI file it names
+and read the trigger there: a workflow that runs on push to the default
+branch alone, or on a schedule, runs after the change merges and answers no
+deferral made before that.
 
 It reads command text rather than a YAML graph, so a runner reached through a
 composite action, a reusable workflow, or a script it cannot see reads as
@@ -334,15 +336,13 @@ Scope decides how often the expensive command fires. It does nothing about
 what the command costs, and the narrow run is the one that multiplies: every
 slice, every round.
 
-Measure before accepting it. The suspect is usually wrong, and the fast path
-is often already in the project: a parallel runner installed and unused, its
-recipe written in a comment. A recipe in a comment is not a recipe. Nobody
-runs it, and an agent least of all.
-
-So before paying a check's cost repeatedly, spend a minute on where the time
-goes, and look for the fast path the project already has: a runner in the
-lockfile, a target in the Makefile that is not the default, a line in a README
-or a comment. Repairing one is cheaper than paying its absence once per round.
+So before paying a check's cost at every slice and round, measure where the
+time goes, since the part that looks slow is often not the part that is, and
+look for a faster path the project already has: a parallel runner in the
+lockfile, installed and unused, a target in the Makefile that is not the
+default, or a recipe in a README line or a comment. A recipe in a comment is
+not a recipe: nobody runs it, and an agent least of all. Repairing one is
+cheaper than paying its absence once per round.
 
 **Capture once, filter locally.** A command re-run to see its output a
 different way returns nothing the first run did not already have. Redirect to a file
@@ -354,10 +354,11 @@ uv run pytest <scope> > "$out" 2>&1; tail -8 "$out"
 grep '^FAILED' "$out"                # same run, second question
 ```
 
-The tell is a second invocation whose only difference is after the pipe.
-The file is under the scratchpad and carries the work item id, never a name
-every session on the machine would also pick: agents of one session share
-one scratchpad, so a generic name is overwritten by a sibling work item's run.
+The sign of a repeat is a second call that differs from the first only
+after the pipe. The file is under the scratchpad and carries the work item
+id, never a name every session on the machine would also pick: agents of
+one session share one scratchpad, so a generic name is overwritten by a
+sibling work item's run.
 
 `agentic cost` reads a finished transcript and reports the split: command
 time, model time between calls, the repeats, and how many tools went out per

@@ -19,7 +19,7 @@ import sys
 
 from conftest import ROOT, flat, flattened, load_module, read, section
 
-# No TARGET: its cases hold the stamp across docs/checks/the-stamp.md, two skills, agents/inspector.md and both READMEs, and hold stamp.py's and broad_gate.py's --help to one fact.
+# No TARGET: its cases hold the stamp across docs/checks/the-stamp.md, skills/code-review/gate-to-pull-request.md, agents/inspector.md and both READMEs, and hold stamp.py's and broad_gate.py's --help to one fact.
 
 
 STAMP = os.path.join(ROOT, "skills", "verify", "scripts", "stamp.py")
@@ -76,23 +76,6 @@ def test_the_orchestrator_is_given_the_stamps_commands_and_the_runs_lines():
         "`agentic stamp --from`",
     ):
         assert fact in section, fact
-
-
-def test_the_verify_skill_names_what_queues_the_stamp_and_what_draws_it():
-    """S16, `verify`'s half, and #975 S13. The stamp is the inspector's, drawn
-    once per work item from its `cleared` inspection, and the gate draws
-    nothing. #1376: queued by the inspector's `agentic stamp --inspection` under
-    either root; #1430: drawn by the plugin's `Stop` hook. The skill names
-    the command and the hook; its sentences are the proofer's to read."""
-    text = flat("skills", "verify", "SKILL.md")
-    for fact in (
-        # The command the inspector queues the stamp's values with.
-        "`agentic stamp --inspection`",
-        # The harness event whose hook draws the stamp, which a reader
-        # resolves in `hooks/hooks.json`.
-        "`Stop`",
-    ):
-        assert fact in text, fact
 
 
 def test_the_policy_names_the_command_the_marker_and_the_command_to_draw():

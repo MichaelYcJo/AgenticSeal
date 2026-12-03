@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""session_cost — where a session's minutes actually went.
+"""session_cost: where a session's minutes actually went.
 
 Nobody can produce two numbers from inside a session: how long the checks
 took, and how much of the wall clock was spent waiting on the model between
@@ -7,13 +7,13 @@ them. The transcript already holds both. This reads it.
 
 What it separates, because each has a different fix:
 
-  command time   the tool actually running. Fix: make the command cheaper —
-                 a parallel runner, a narrower scope.
+  command time   the tool actually running. Fix: make the command cheaper,
+                 with a parallel runner or a narrower scope.
   model time     the gap between one result arriving and the next call going
-                 out. Fix: fewer calls — batch independent reads and runs.
+                 out. Fix: fewer calls, by batching independent reads and runs.
   repeats        the same command, or the same command with a different pipe.
                  A second run to see the output differently returns nothing.
-  tokens         what the run spent — output, cache write, cache read — summed
+  tokens         what the run spent (output, cache write, cache read), summed
                  over this transcript AND every segment under its
                  `<session-id>/subagents/`. The row of a run's comparison
                  table nobody can produce by hand.
@@ -41,11 +41,11 @@ Usage:
                                          that label declares
 
 **Why `--post` exists, in one sentence.** A posting procedure written out in
-prose — which pull request of the branch, how to tell a branch that has none
-from a `gh` that could not run, how to find the one open issue a label
-declares — is one nobody types, so this mode types it. It refuses without
-`--says`, because the numbers are this script's and what they say is not, and
-it never opens an issue. `--post` with neither `--work-item` nor `--label`
+prose, naming which pull request of the branch, how to tell a branch that
+has none from a `gh` that could not run, and how to find the one open issue
+a label declares, is one nobody types, so this mode types it. It refuses
+without `--says`, because the numbers are this script's and what they say is
+not, and it never opens an issue. `--post` with neither `--work-item` nor `--label`
 has nowhere to go and is refused: exit 2.
 
 Transcripts live under
@@ -69,7 +69,7 @@ opens it.
 between the two modes. `--spawns` slices THIS transcript into bands over the
 orchestrator's own minutes; `--segments` opens the OTHER transcripts, one row
 per agent this run spawned, and given a resumed agent's own transcript it
-reads that one file, one row per stretch of work — each row one
+reads that one file, one row per stretch of work, so each row is one
 agent's own stretch either way. This docstring owns that distinction.
 
 **A `command` share above 100 per cent is not a broken number**: command
