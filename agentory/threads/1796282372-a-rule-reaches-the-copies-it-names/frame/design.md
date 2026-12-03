@@ -71,7 +71,7 @@ In:
 Out:
 
 - **`agents/framer.md`, for the row of #1671 r1 f1.** Its rule opening **A design states its rule changes** already states what the framer missed, and #1772 audits and moves that file's text in the same release (G10).
-- **The other places that state the search's form** (G7). Each names the fact's words, which item 1 keeps, so none contradicts the rewrite. The paragraph of `skills/implement/orchestration.md` that holds the orchestrator's `grep -rn -i` keeps its scope and its account (`frame/plan.md` A17).
+- **The other places that state the search's form** (G7). Each names the fact's words, which item 1 keeps, so none contradicts the rewrite. The paragraph of `skills/implement/orchestration.md` that holds the orchestrator's `grep -rn -i` keeps its scope and its account (`frame/plan.md` A15).
 - **`agents/inspector.md` step 3**, which re-runs a sample of a phase record's claims. Item 5 changes no reading of it, and #1772 changes that file (G10).
 - **`hooks/edit-leaves-copies.py`.** Weighed and left (`frame/plan.md` A3, A4); its own weighing is the repository owner's row of `agentory/follow-up.md` (G6).
 - **The issue's second *Done when* item.** The next settle's count reads it, by the step the policy clause above names; this work builds nothing for it (`frame/questions.md` Q1).
