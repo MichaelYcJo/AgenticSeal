@@ -179,8 +179,9 @@ measures it: each Windows shard runs with `--store-durations
 unions the parts, writes each shard's measured seconds and their spread to
 its summary, and uploads the union as the `test-durations` artifact. On a
 run that is no pull request's, a push to `main` among them, the job also
-saves the union to the cache under a key starting `test-durations-`, and each Windows shard restores the newest
-such key before it divides. `.gitignore` names `.test_durations`, so
+saves the union to the cache under a key starting `test-durations-`, and
+each Windows shard restores the newest such key before it divides.
+`.gitignore` names `.test_durations`, so
 a restored or downloaded copy is never committed. Where no cache matches,
 or the cache was evicted, every shard splits by count: the shards come out
 unbalanced, no case is dropped, and a shard past its leg's `timeout` fails. The
