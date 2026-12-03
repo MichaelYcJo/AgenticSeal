@@ -39,6 +39,11 @@ and `evals/README.md:19` stop promising exit 2 for an interpreter that
 cannot answer.
 ```
 
+```iadd
+verdict: fixed bfc375175
+answer: Built A14 as folded. `refuse_home_python` wraps the `subprocess.run` in `try`, and an `OSError` prints `<python> cannot start: <error>; <advice>` and exits 2, with no traceback. The new case `test_refuses_an_interpreter_the_operating_system_cannot_start` made the fake `subprocess.run` raise `OSError(8, "Exec format error")`, and it was red against the code at d4ebe9c3d (the error passed out of the unit, 1 failed, 8 passed) and green after. A second `agentic mutate` mutant, `except OSError` replaced by `except ZeroDivisionError`, was red. On the real path, a `python3` file of text with no `#!` line first on a PATH with no `claude` made `noninferiority.py run` exit 2 with the interpreter and `[Errno 8] Exec format error` in its message, from a clone at bfc37517. The module docstring, the function's docstring, `evals/README.md` and `changelog.md` now say the interpreter may fail to start; the paths other than the code are named here because the finding's `location:` names only the code. The evidence command `git grep -n -F -e 'cannot answer' -e 'cannot print' -e 'exits nonzero when asked'` over the paths it names still prints H1 and S3 of `frame/design.md` and the case names of `tests/evals/test_noninferiority.py`; the folded H1 and S3 say it, and the case names hold the nonzero-exit case, which stands. I read the range with `agentic range agentory/threads/1796339290-the-plugin-commands-start-in-the-eval-sandbox --from d4ebe9c3d --out <scratchpad>/1796339290-the-plugin-commands-start-in-the-eval-sandbox/fix-1/range.txt --fix-pass` at HEAD bfc375175; the command printed `range: d4ebe9c3d…..bfc375175…`, `bound: 40 lines`, and the file has 433 lines. I read every printed hunk except lines 330 to 411, the hunks of the new cases of the test file, which I wrote and ran, and read `gaps.md` and `changelog.md` whole. Where a sentence of the phase record, which states the phase at its own commit, now differs: `trail/phases/phase-1.md` *Mutation* lists seven mutants and A10's account says the interpreter is started under the side's PATH, and HEAD has a ninth and tenth case and a `try` around that start; those sentences state the commit that closed the phase. The phase record's claim that the three cases left green by the stub take their red from the platform guard's removal is wrong for `test_accepts_a_saved_side_with_no_read_of_python3`, as the round's confirmations say; that case's red is a `run_side` that calls the unit before its `--from-raw` branch, and the phase record stays as it reads. Narrow set: `bin/test tests/evals/test_noninferiority.py -q` gave 181 passed and `bin/test tests/text tests/behaviour -q` gave 1081 passed, 19 skipped. The real-path runs gave exit 2 for the uv interpreter, `claude is not on PATH` for Homebrew's, and exit 2 for the file with no `#!` line. The broad gate stays the orchestrator's.
+```
+
 ### 2. No case holds that the home directory is compared with its links resolved
 
 ```iadd
@@ -74,6 +79,11 @@ The case below was added in the round's clone. It failed against the patched `:2
 
 It goes after `test_refuses_a_prefix_that_reaches_the_home_directory_through_a_link` in `Test_refuse_home_python`. Its one OS boundary is the symlink, and a machine that makes none skips the case, as it skips the case beside it.
 
+```iadd
+verdict: fixed bfc375175
+answer: Added `test_refuses_a_prefix_under_a_home_directory_reached_through_a_link` after the case beside it, as the record gives it. It is red against the mutant the record names: `agentic mutate` of `home = os.path.expanduser("~")` in place of the `os.path.realpath` form ran `-k Test_refuse_home_python` and the mutant was red, none survived. It was green against the code, as the record says, so its red is the mutant's.
+```
+
 ### 3. *Operational impact* states no prompt budget, and no reason why blocking more is the cheaper mistake
 
 ```iadd
@@ -102,6 +112,11 @@ migration, environment variable, dependency or version move.
   refused until another is installed.
 - Prompt budget: the change puts no question in front of a person. The
   refusal is one message and exit 2.
+```
+
+```iadd
+verdict: fixed 3a59966fc
+answer: Closed by the framer's fold at 3a59966fc, which adds to `frame/plan.md` *Operational impact* the failure direction (the refusal blocks more, with why a wrong refusal is the cheaper mistake against a wrong pass that spends paid sessions) and the prompt budget (no question put to a person), and rewrites A1's verdict to point there. This pass changed nothing for it. The platforms not tested are answered in `gaps.md` `## Not verified`, as the finding says.
 ```
 
 ## Confirmations
