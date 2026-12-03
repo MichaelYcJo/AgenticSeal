@@ -281,7 +281,19 @@ class Test_as_text:
 
     def test_a_blank_line_of_a_crlf_body_is_a_quote_line_alone(self):
         text = readings().as_text(f"{MARK}\r\na\r\n\r\nb")
-        assert text.split("\n")[1:] == ["> a\r", ">", "> b"], text
+        assert text.split("\n")[1:] == ["> a\r", ">\r", "> b"], text
+
+    def test_a_lone_cr_ends_a_line_and_the_line_after_it_is_quoted(self):
+        """H3. GitHub ends a line at a lone `\\r`, so the line after one is
+        quoted and its `<` escaped, after the mark's line as after any
+        other."""
+        assert readings().as_text(f"{MARK}\r<details>\rx\r```") == (
+            f"{MARK}\r> &lt;details>\r> x\r> ```"
+        )
+
+    def test_accepts_the_mark_alone_as_it_is(self):
+        """H3. A reading of the mark alone has no line after it to quote."""
+        assert readings().as_text(MARK) == MARK
 
     @pytest.mark.parametrize(
         "prose",
@@ -315,6 +327,7 @@ class Test_as_text:
             pytest.param(
                 "1. ```\n   <details>\n<details>", id="an ordered item's fence"
             ),
+            pytest.param("x\r```\ny", id="a fence after a lone CR"),
         ],
     )
     def test_nothing_a_reading_holds_reaches_past_it(self, prose):

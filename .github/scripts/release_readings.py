@@ -24,11 +24,12 @@ pull requests its range merged and `place` for the block the note ends with:
     publish job's exit is what it would be without the readings: a note
     that is published and misses a block is fixable in one edit, and a failed
     job at the tag is a release that stops after `main` moved.
-  - **A reading is written as text, inside a quote.** Each `<` that no
-    backslash escapes becomes `&lt;`, inside code as well, so a tag a
-    reading quotes opens or closes no fold of the note, and each line after
-    the first is quoted, so GitHub closes a fence the reading leaves open
-    where the quote ends. Nothing reads the reading's Markdown. The first
+  - **A reading is written as text, inside a quote.** Each line after the
+    first, a line as GitHub ends one at `\\n`, `\\r\\n` or a lone `\\r`, is
+    quoted, so GitHub closes a fence the reading leaves open where the
+    quote ends, and each `<` in it that no backslash escapes becomes
+    `&lt;`, inside code as well, so a tag a reading quotes opens or closes
+    no fold of the note. Nothing reads the reading's Markdown. The first
     line, the mark, is an HTML comment that draws nothing, and stays as it
     is.
   - **A note past GitHub's limit on a release body carries each reading as
@@ -200,24 +201,28 @@ def gather(repo, pulls):
 
 
 def as_text(body):
-    """BODY written as text: each `<` that no backslash escapes is `&lt;`,
-    and each line after the first is quoted; the first line, the mark, is
-    left as it is.
+    """BODY written as text: each line after the first is quoted, and each
+    `<` in it that no backslash escapes is `&lt;`; the first line, the mark,
+    is left as it is, and a body of the mark alone is the mark.
 
-    Nothing here reads a fence or a code span, since a reading of Markdown
-    that differs from GitHub's lets a tag through or a fence run on. A `<`
-    written `&lt;` opens no tag anywhere, and shows as `&lt;` inside code.
-    The quote is a container: GitHub closes a fence or any other block the
-    reading leaves open where the quote ends, at the blank line `fold`
-    writes after the reading, so nothing the reading holds runs over the
-    fold's close or the readings after it."""
-    first, newline, rest = body.partition("\n")
-    text = LT.sub(lambda m: "&lt;" if m[0] == "<" else m[0], rest)
-    return (
-        first
-        + newline
-        + "\n".join("> " + line if line.strip() else ">" for line in text.split("\n"))
-    )
+    A line is one as GitHub reads it, ended by `\\n`, `\\r\\n` or a lone `\\r`
+    (`gfm_lines`), and keeps its own ending. Nothing here reads a fence or a
+    code span, since a reading of Markdown that differs from GitHub's lets a
+    tag through or a fence run on. A `<` written `&lt;` opens no tag
+    anywhere, and shows as `&lt;` inside code. The quote is a container:
+    GitHub closes a fence or any other block the reading leaves open where
+    the quote ends, at the blank line `fold` writes after the reading, so
+    nothing the reading holds runs over the fold's close or the readings
+    after it."""
+    lines = gfm_lines(body, keepends=True)
+    if not lines:
+        return body
+    quoted = []
+    for line in lines[1:]:
+        bare = line.rstrip("\r\n")
+        text = LT.sub(lambda m: "&lt;" if m[0] == "<" else m[0], bare)
+        quoted.append(("> " + text if text.strip() else ">") + line[len(bare) :])
+    return lines[0] + "".join(quoted)
 
 
 def link(reading):
