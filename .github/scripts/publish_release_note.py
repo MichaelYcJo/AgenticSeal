@@ -108,6 +108,18 @@ a range of settles alone the release pull request's body, and says so in
 the job log -- a plain note is fixable in one edit, and a failed job at the
 tag is not.
 
+**The note ends with the readings its pull requests carry.** A run's
+reading is a comment on the work item's pull request that opens with
+`agentic cost --post`'s mark, and `.github/scripts/release_readings.py`
+gathers the ones the owner, a member or a collaborator wrote on the pull
+requests of the range and puts them in the note's last block, after the
+fragments' fold, as a fold of their own; where none stands the block is one
+line saying so (#1546). A pull request whose comments cannot be read is named
+in a line after the block, and the job's exit is what it would be without the
+readings, for the reason the summary gives. A run that stopped after the note
+was created and before the readings could be read leaves the note as it is,
+since this never republishes, and a person adds the readings by one edit.
+
 **It says whether it created the release.** `created=true` or
 `created=false` goes to `$GITHUB_OUTPUT` where the workflow sets it, and the
 `mark` job in the same workflow runs only on `true`: the mark edits the note,
@@ -153,6 +165,7 @@ gfm_lines = sibling.load("lib/blocks.py").gfm_lines
 closing = sibling.load("lib/closing.py")
 SPAN, keywords_in = closing.SPAN, closing.keywords_in
 heading_level = sibling.load("lib/lines.py").heading_level
+release_readings = sibling.load(".github/scripts/release_readings.py")
 
 # `agentic settle`, for `adding_commit`: the one reader of the commit that adds
 # a fragment and the pull request it names, kept in the settle so that the
@@ -1059,6 +1072,7 @@ def main(argv=None):
         print(f"no theme line: {said}")
     pulls = merged_pulls(repo, revisions)
     body = release_body(theme, rendered, pulls, repo.split("/")[0])
+    body = release_readings.place(body, release_readings.gather(repo, pulls))
     if pulls is not None and not thanks_section(pulls, repo.split("/")[0]):
         print("no outside contribution in this release, so no Thanks to section")
     if dry:
