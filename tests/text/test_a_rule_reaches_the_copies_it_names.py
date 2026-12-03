@@ -52,19 +52,19 @@ def _close_blocks():
     return flattened(section(read(FIX_PASS), "## The close blocks, last"))
 
 
-def test_the_search_runs_on_each_name_the_fact_carries():
-    """S1. The first paragraph has the search run on the names of the fact,
-    a row's number among them, and not on the amended sentence's words."""
+def test_the_search_runs_on_each_name_and_word_the_fact_carries():
+    """S1. The first paragraph has the search run on each name and word of
+    the fact, a row's number among them, and not on the amended wording."""
     first = _rule_19()[0]
     assert (
-        "The search runs on each name the fact carries, an identifier, a path, "
-        "a value, a heading or a row's number as `G9`, not on the amended "
-        "sentence's words" in first
+        "The search runs on each name and word the fact carries, an "
+        "identifier, a path, a value, a heading or a row's number as `G9`, "
+        "not on the amended wording" in first
     )
     assert "found at least with `git grep` on its words" not in first
 
 
-def test_the_whole_read_finds_what_no_name_finds():
+def test_the_whole_read_finds_what_no_name_or_word_finds():
     """S2. The first paragraph names the three kinds of sentence a search
     misses, and sends them to the read of the records that state the
     present."""
@@ -101,11 +101,12 @@ def test_the_merge_order_and_a_result_that_waits_on_it_are_states_outside_the_br
     assert "what another work item has branched, framed or been ordered to do" in third
 
 
-def test_a_fold_searches_the_names_before_it_reads_the_frame_whole():
-    """S5. The fold's first rule has the framer list the fact's names, run
-    rule 19's search over the work item's directory with `grep -rn -i` and
-    one `-e` each, rewrite what the search prints and what its read finds
-    under none of the names, and quote the search in its hand-back."""
+def test_a_fold_searches_the_names_and_words_before_it_reads_the_frame_whole():
+    """S5. The fold's first rule has the framer list the fact's names and
+    words, run rule 19's search over the work item's directory with
+    `grep -rn -i` and one `-e` each, rewrite what the search prints and what
+    its read finds under none of the names and words it listed, and quote
+    the search in its hand-back."""
     rule = _fold_rule()
     assert (
         "list each name and word the fact of each decision carries, as "
@@ -116,7 +117,8 @@ def test_a_fold_searches_the_names_before_it_reads_the_frame_whole():
     assert (
         "each the search prints, and each that your read of `frame/design.md`, "
         "`frame/plan.md` and `frame/questions.md` whole, the second method of "
-        "contract rule 12, finds stating the fact under none of those names" in rule
+        "contract rule 12, finds stating the fact under none of the names and "
+        "words it listed" in rule
     )
     assert "Your hand-back quotes the search as you ran it" in rule
 

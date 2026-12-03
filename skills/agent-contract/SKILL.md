@@ -188,8 +188,8 @@ hides it from the next reader.
 `skills/core/SKILL.md` *The rule a mechanism is kept against* states the
 rule. What stood on the old fact, which the same commit removes or
 corrects, is every other sentence, case and citation stating it. The search
-runs on each name the fact carries, an identifier, a path, a value, a
-heading or a row's number as `G9`, not on the amended sentence's words;
+runs on each name and word the fact carries, an identifier, a path, a
+value, a heading or a row's number as `G9`, not on the amended wording;
 rule 12 calls that a sample. It misses a sentence that states the fact in
 other words, counts the list it changes, or says *the same* of the amended
 one; reading each sentence of the records that state the present for the

@@ -35,7 +35,7 @@ and one `-e` for each. Rewrite in place every sentence of the frame's
 files, and every line of a keep file, that the decision changes: each the
 search prints, and each that your read of `frame/design.md`,
 `frame/plan.md` and `frame/questions.md` whole, the second method of
-contract rule 12, finds stating the fact under none of those names.
+contract rule 12, finds stating the fact under none of the names and words it listed.
 Write a keep file's lines from its commands' output, as
 `skills/verify/SKILL.md` *An absence claim is only as good as the search
 behind it* states. Where the decision's source is what
