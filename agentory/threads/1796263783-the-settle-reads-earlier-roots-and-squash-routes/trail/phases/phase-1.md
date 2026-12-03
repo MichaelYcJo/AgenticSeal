@@ -22,7 +22,7 @@
 **Runs on the real path.**
 
 - `bin/agentic settle --all-earlier --released-at HEAD` at this repository's top, at `8f8371339`: exit 0, 555 lines that hold `^:seal/threads/`, none that hold `^:iadd/threads/`. The first of them is `235d41ff2^:seal/threads/1794383424-the-gate-ships-a-copy-of-one-workflow/frame/plan.md:54`.
-- In a `git clone --no-local` of `/Users/michael/Documents/GitHub/owlery` made in the builder's scratch directory and checked out detached at `33f57033`, from the clone's top: `/Users/michael/Documents/GitHub/AgenticSeal/bin/agentic settle --all-earlier --released-at HEAD`: exit 0, 252 lines that hold `^:seal/threads/`, the first row `02d1bb73^:seal/threads/1795797447-322-workflows-compose-around-iadd/frame/plan.md:78`. The clone's working tree stayed clean (`git status --short` printed nothing), and the source repository was not touched.
+- In a `git clone --no-local` of the machine's local clone of Owlery made in the builder's scratch directory and checked out detached at `33f57033`, from the clone's top: `<this repository>/bin/agentic settle --all-earlier --released-at HEAD`: exit 0, 252 lines that hold `^:seal/threads/`, the first row `02d1bb73^:seal/threads/1795797447-322-workflows-compose-around-iadd/frame/plan.md:78`. The clone's working tree stayed clean (`git status --short` printed nothing), and the source repository was not touched.
 
 **What the run showed beyond the case.** Both runs name many removed plans as `not read`, for a table whose cells hold a `|` in prose. That is the reader's rule for a plan under the standing name too, and not a result of this phase.
 

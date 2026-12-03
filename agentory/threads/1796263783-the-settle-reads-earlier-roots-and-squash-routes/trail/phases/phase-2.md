@@ -27,7 +27,7 @@
 **Runs on the real path.**
 
 - `bin/agentic settle --released-at HEAD` at this repository's top, at `b4296c46d`: exit 0, and the section prints nine lines, each a commit that moves the version, `0a3c5fa2b` the first of them, and one of them, `d7b7d9c98`, with ``(carries `IADD-Routing: no work item`)`` after its subject.
-- In a `git clone --no-local` of `/Users/michael/Documents/GitHub/owlery` in the builder's scratch directory, checked out detached at `33f57033`, from the clone's top: `/Users/michael/Documents/GitHub/AgenticSeal/bin/agentic settle --released-at HEAD` exits 0 and the section prints four lines, `0c559d50`, `d475473f`, `84985880` and `18282b4f`, and no other. With `--all-earlier` it exits 0 and prints the same four. The clone's `git status --short` printed nothing after the runs, and the source repository's printed nothing.
+- In a `git clone --no-local` of the machine's local clone of Owlery in the builder's scratch directory, checked out detached at `33f57033`, from the clone's top: `<this repository>/bin/agentic settle --released-at HEAD` exits 0 and the section prints four lines, `0c559d50`, `d475473f`, `84985880` and `18282b4f`, and no other. With `--all-earlier` it exits 0 and prints the same four. The clone's `git status --short` printed nothing after the runs, and the source repository's printed nothing.
 
 **What the run showed beyond the case.** Each of the nine lines in this repository is a commit `chore: release/next carries ... plugin.json moves to ... (#N)`, as step 5 now says: a commit that moves the version is no route. The script lists it, by the design, and the settling session reads it as one.
 
