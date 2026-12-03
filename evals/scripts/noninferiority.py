@@ -44,7 +44,7 @@ Exit codes: 0 written, the record's verdict holds, or a model was decided ·
 nothing ran (arguments, a missing tool, an unreadable input), or `model`
 was handed a record that disagrees with its numbers or ran two suites.
 On macOS, `run` also writes 2 where the `python3` its PATH names is none, cannot
-print its base prefix or has that prefix under the home directory, which the
+start, cannot print its base prefix or has that prefix under the home directory, which the
 eval's sandbox cannot load (`refuse_home_python`).
 """
 
@@ -213,8 +213,8 @@ def refuse_home_python(path):
     resolved, lies under the home directory, links resolved, such as a pyenv
     or uv install. The sandbox lets the interpreter start and refuses the
     library it loads from there, so each plugin command a session ran exited
-    134 (#1816). No `python3` on PATH, or one that cannot print its prefix,
-    stops the run too.
+    134 (#1816). No `python3` on PATH, one the operating system cannot start,
+    or one that cannot print its prefix, stops the run too.
 
     Another platform reads nothing."""
     if sys.platform != "darwin":
@@ -228,13 +228,17 @@ def refuse_home_python(path):
     if not python:
         print(f"no python3 on the side's PATH; {advice}", file=sys.stderr)
         raise SystemExit(2)
-    asked = subprocess.run(
-        [python, "-c", "import sys; print(sys.base_prefix)"],
-        env=dict(os.environ, PATH=path),
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-    )
+    try:
+        asked = subprocess.run(
+            [python, "-c", "import sys; print(sys.base_prefix)"],
+            env=dict(os.environ, PATH=path),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+    except OSError as error:
+        print(f"{python} cannot start: {error}; {advice}", file=sys.stderr)
+        raise SystemExit(2) from error
     if asked.returncode:
         print(
             f"{python} exited {asked.returncode} when asked for its base prefix; "

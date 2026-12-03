@@ -609,6 +609,35 @@ class Test_refuse_home_python:
         self.interpreter(monkeypatch, tmp_path, str(link))
         assert str(link) in self.refused(capsys)
 
+    def test_refuses_a_prefix_under_a_home_directory_reached_through_a_link(
+        self, monkeypatch, tmp_path, capsys
+    ):
+        real = tmp_path / "real-home"
+        prefix = real / ".pyenv" / "versions" / "3.12.11"
+        prefix.mkdir(parents=True)
+        self.interpreter(monkeypatch, tmp_path, str(prefix))
+        home = tmp_path / "linked-home"
+        try:
+            home.symlink_to(real, target_is_directory=True)
+        except OSError:
+            pytest.skip("this machine makes no symlink")
+        monkeypatch.setenv("HOME", str(home))
+        monkeypatch.setenv("USERPROFILE", str(home))
+        assert str(prefix) in self.refused(capsys)
+
+    def test_refuses_an_interpreter_the_operating_system_cannot_start(
+        self, monkeypatch, tmp_path, capsys
+    ):
+        python, _ = self.interpreter(monkeypatch, tmp_path, str(tmp_path / "out"))
+
+        def cannot_start(command, **kwargs):
+            raise OSError(8, "Exec format error")
+
+        monkeypatch.setattr(NI.subprocess, "run", cannot_start)
+        err = self.refused(capsys)
+        assert python in err and "Exec format error" in err
+        assert "refuses to load an interpreter's library from under the home" in err
+
     def test_refuses_a_path_that_names_no_python3(self, monkeypatch, tmp_path, capsys):
         self.interpreter(monkeypatch, tmp_path)
         assert "no python3 on the side's PATH" in self.refused(capsys)
