@@ -60,10 +60,10 @@ In:
    | #1702 r1 f8 | The framer's fold, reading the orchestrator's row for its decision (`skills/implement/fold-and-reframe.md`) | "Name any defect in it" sent the framer to the row's own grounds. A row restating a scope fact the fold changed stands in `frame/plan.md`, which the framer writes, so "a file you do not write" did not reach it | Item 4 |
    | #1702 r2 f6 | The third fold, which narrowed G9 (`skills/implement/fold-and-reframe.md`) | The row named the fact by `G9`, a name no search ran on, and the whole read looked for the decision's words | Items 1 and 4 |
 
-1. **Rule 19's first paragraph: the search runs on the fact's names, and a whole read finds what no name does.** The paragraph keeps that what stood on the old fact is every other sentence, case and citation stating it, and that a search is a sample. It says the search runs on each name and word the fact carries, such as an identifier, a path, a value, a heading and the number of the row or clause that states it, such as `G9`, and not on the wording of the one sentence the change amends. It names the sentences such a search does not print: one that states the fact in other words, such as a conclusion; a count of the list the fact changes; and one that points at the amended sentence, such as one that says *the same*. It says that a reader finds these in the whole read its procedure asks of the records that state the present, by reading each sentence there for the fact.
+1. **Rule 19's first paragraph: the search runs on the fact's names and words, and a whole read finds what none of them does.** The paragraph keeps that what stood on the old fact is every other sentence, case and citation stating it, and that a search is a sample. It says the search runs on each name and word the fact carries, such as an identifier, a path, a value, a heading and the number of the row or clause that states it, such as `G9`, and not on the wording of the one sentence the change amends. It names the sentences such a search does not print: one that states the fact in other words, such as a conclusion; a count of the list the fact changes; and one that points at the amended sentence, such as one that says *the same*. It says that a reader finds these in the whole read its procedure asks of the records that state the present, by reading each sentence there for the fact.
 2. **Rule 19's second paragraph: a count stands only in the sentence that opens its list.** The clause "or beside the list, where a change to the list meets it" goes, and the sentence says a count stands only in the sentence that opens the list it counts, the one its members follow. The rest of the paragraph stands.
 3. **Rule 19's third paragraph names two more states outside the branch, in its list of examples.** The order in which the release's other work items merge, which the run decides and a later decision changes with no commit on this branch, even where this run decided it; and a phase's result that waits on such a state, such as a check a phase runs against the base after a merge. The order this work item states between itself and another, as `frame/plan.md` *Overlap with the release* states it, stays the work item's decision. The paragraph's remedy stands: name each thing by its role, and name the file or the command that reads the value, or the `gaps.md` row whose answerer takes the run when the state holds.
-4. **The fold searches the fact's names before its whole read, and reads the orchestrator's row against the frame it leaves.** The rule is the one of `skills/implement/fold-and-reframe.md` opening **You have two routes back**. (a) Before the fold rewrites, it lists each name and word the fact of each decision carries, as item 1 names them, and runs rule 19's search for them over the work item's directory, `agentory/threads/<work-item-id>/`, with `grep -rn -i` and one `-e` for each. It rewrites in place each sentence of the frame's files, and each line of a keep file, that the decision changes: each the search prints, and each its whole read of `frame/design.md`, `frame/plan.md` and `frame/questions.md` finds that states the fact under none of those names. Its hand-back quotes the search as it ran it. (b) The sentence that has the framer read the orchestrator's *Judgments of the run* row and "name any defect in it", and the sentence that has it name "each statement the fold contradicts in a file you do not write", become one: the framer reads each such row against the frame as its fold leaves it, and its hand-back names each statement the fold contradicts that the framer does not write, a *Judgments of the run* row, `routing.md`, `gaps.md` and `changelog.md` among them, with the fact the frame now states. The citations H1 names stand as they read.
+4. **The fold searches the fact's names and words before its whole read, and reads the orchestrator's row against the frame it leaves.** The rule is the one of `skills/implement/fold-and-reframe.md` opening **You have two routes back**. (a) Before the fold rewrites, it lists each name and word the fact of each decision carries, as item 1 names them, and runs rule 19's search for them over the work item's directory, `agentory/threads/<work-item-id>/`, with `grep -rn -i` and one `-e` for each. It rewrites in place each sentence of the frame's files, and each line of a keep file, that the decision changes: each the search prints, and each its whole read of `frame/design.md`, `frame/plan.md` and `frame/questions.md` finds that states the fact under none of the names and words it listed. Its hand-back quotes the search as it ran it. (b) The sentence that has the framer read the orchestrator's *Judgments of the run* row and "name any defect in it", and the sentence that has it name "each statement the fold contradicts in a file you do not write", become one: the framer reads each such row against the frame as its fold leaves it, and its hand-back names each statement the fold contradicts that the framer does not write, a *Judgments of the run* row, `routing.md`, `gaps.md` and `changelog.md` among them, with the fact the frame now states. The citations H1 names stand as they read.
 5. **`skills/implement/fix-pass.md` *The close blocks, last*: a phase record states its commit.** The sentence "The build's phases keep their records." becomes what it means: a phase record states what its phase found at the commit its `frame/plan.md` Status cell names, so a sentence of it that a fix makes false of HEAD stays as it reads, and the `answer:` of the close block of the finding whose fix made it false names that sentence and what HEAD holds. A sentence of a phase record that was false of its own commit is no such sentence, and a repair may correct it, as `skills/implement/orchestration.md`, the paragraph opening **One fold reaches every statement of the fact it changes**, has the orchestrator's repair do.
 6. **Each rewritten sentence is held by a case that reads the tree's file.** For items 1 to 5, a case holds the new sentence's words in its file, and for items 2, 4(b) and 5, that the replaced words are gone from it. Each new case is shown red before it is committed (contract rule 15).
 7. **`changelog.md`**, the fragment of this work item.
@@ -81,11 +81,11 @@ Out:
 
 | Scenario | Given / When / Then | Verifiable how |
 |---|---|---|
-| S1 A search by the fact's names | Given a change to a fact that a record names by an identifier or a row's number, when its writer reads rule 19, then the rule asks the search on each name and word the fact carries, not on the amended sentence's wording | A case reading `skills/agent-contract/SKILL.md` in the tree |
+| S1 A search by the fact's names and words | Given a change to a fact that a record names by an identifier or a row's number, when its writer reads rule 19, then the rule asks the search on each name and word the fact carries, not on the amended sentence's wording | A case reading `skills/agent-contract/SKILL.md` in the tree |
 | S2 A sentence no search prints | Given a sentence that states the fact in other words, counts its list, or says *the same* of the amended one, when the writer reads rule 19, then the rule names it as what the whole read of the records finds | The same case |
 | S3 A count beside its list | Given a count written in a paragraph beside the list it counts, when its writer reads rule 19, then the rule lets it stand only in the sentence that opens the list | A case that holds the new sentence and that "or beside the list" is gone |
 | S4 An order the run chose for other items | Given a record that states which of the release's other items merges first, or what a phase will confirm once the base has moved, when its writer reads rule 19, then the rule names it a state outside the branch, and the item's own order against another stays its decision | A case reading rule 19's third paragraph |
-| S5 A fold searches before it reads | Given a fold, when the framer opens `skills/implement/fold-and-reframe.md`, then the file has it run rule 19's search over the work item's directory for the fact's names before its whole read, and quote the search in its hand-back | A case reading `skills/implement/fold-and-reframe.md` in the tree |
+| S5 A fold searches before it reads | Given a fold, when the framer opens `skills/implement/fold-and-reframe.md`, then the file has it run rule 19's search over the work item's directory for the fact's names and words before its whole read, and quote the search in its hand-back | A case reading `skills/implement/fold-and-reframe.md` in the tree |
 | S6 A fold reads the orchestrator's row | Given an orchestrator's *Judgments of the run* row that restates a fact the fold changes, when the framer folds, then its hand-back names the row's statement with the fact the frame now states | A case that holds the merged sentence and that "any defect in it" is gone |
 | S7 A fix that a phase record no longer matches | Given a fix that makes a sentence of a phase record false of HEAD, when the fix pass closes the finding, then it leaves the sentence and its `answer:` names it and what HEAD holds | A case reading `skills/implement/fix-pass.md` *The close blocks, last* |
 | S8 Each row of the issue | Given the issue's table, when the inspector reads it against this design and the diff, then each row names its party, its step and the sentence that catches it: *Scope* item 0 for a sentence the tree held, and `trail/phases/phase-1.md` for one an item rewrote (`frame/plan.md` *Phases*) | The inspector's read of *Scope* item 0 and of the phase record against the tree; the cases of S1 to S7 |
@@ -104,20 +104,20 @@ Out:
   file: docs/running/the-agent-set.md
   section: One contract every agent receives, and one definition each
   to: **Contract rule 19 has the search for what stood on an old fact run
-    on each name the fact carries, and leaves to a whole read what no name
-    finds.** The settle of the work items released after 0.40.1 found 11
-    stale copies among the 22 records-alone findings of the four items
-    with the most, and each rule those copies broke stood when they were
-    made (#1718). A fold and a fix searched the words of the sentence a
-    finding named, or read the frame for those words, so a copy that
-    named the fact by an identifier, a value or a row's number such as
-    `G9` stood, and so did a sentence that stated it under none of its
-    names. The search now runs on the fact's names, and the whole read
-    reads each sentence for the fact: a conclusion in other words, a count
-    of the list and a sentence that points at the amended one are found
-    there. The same rule lets a count stand only in the sentence that
-    opens its list, and names as states outside the branch the order in
-    which the release's other items merge, even where the run chose it,
+    on each name and word the fact carries, and leaves to a whole read
+    what none of them finds.** The settle of the work items released
+    after 0.40.1 found 11 stale copies among the 22 records-alone findings
+    of the four items with the most, and each rule those copies broke
+    stood when they were made (#1718). A fold and a fix searched the words
+    of the sentence a finding named, or read the frame for those words, so
+    a copy that named the fact by an identifier, a value or a row's number
+    such as `G9` stood, and so did a sentence that stated it in none of
+    its names or words. The search now runs on the fact's names and words,
+    and the whole read reads each sentence for the fact: a conclusion in
+    other words, a count of the list and a sentence that points at the
+    amended one are found there. The same rule lets a count stand only in
+    the sentence that opens its list, and names as states outside the
+    branch the merge order of the release's other items, whoever chose it,
     and a phase's result that waits on such a state. Whether a sentence
     states the fact is the reader's judgment, so no script reads for one.
 - add
@@ -129,9 +129,10 @@ Out:
     HEAD leaves the sentence, and the close block's `answer:` names it and
     what HEAD holds, so no record of a moment is half rewritten to the
     present. A framer's fold searches the work item's records for each
-    name of the fact it changes before it reads the frame whole, and its
-    hand-back names each statement the fold contradicts that the framer
-    does not write, a *Judgments of the run* row among them (#1718).
+    name and word of the fact it changes before it reads the frame whole,
+    and its hand-back names each statement the fold contradicts that the
+    framer does not write, a *Judgments of the run* row among them
+    (#1718).
 
 ## Removes
 
