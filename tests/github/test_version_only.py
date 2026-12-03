@@ -15,7 +15,7 @@ request's merge ref and passes its answer to the jobs after it:
   S10 a rename to or from the version file lists both paths: `skip=false`;
       the version file's deletion alone: `skip=true`
 
-Each case drives `main` over a real `git` repository in `tmp_path`, a base
+Each case but the last drives `main` over a real `git` repository in `tmp_path`, a base
 commit and a head commit, and reads what the script wrote to the file
 `$GITHUB_OUTPUT` names.
 

@@ -21,8 +21,8 @@ of that system's count `K` in `SHARDED`, its groups are exactly 1 to `K`
 once each, every other entry carries no split, and the pytest line hands
 the split to pytest.
 
-Every run that runs the Windows leg measures the file as well (#931). Each Windows entry carries
-`store`, the pytest line hands it to pytest after the split, and pytest-split
+Every run that runs the Windows leg measures the file as well (#931). Each
+Windows entry carries `store`, the pytest line hands it to pytest after the split, and pytest-split
 then writes that shard's own session to `.test_durations`; a step uploads it
 as the shard's part, and the `durations` job unions the four parts through
 `.github/scripts/durations_union.py` into the `test-durations` artifact. A
@@ -212,9 +212,10 @@ def union_step(steps):
 
 
 def test_the_durations_job_needs_pytest_and_runs_unless_cancelled():
-    """S2. #1822: unless the `pytest` job was skipped too, since no part
-    exists to union and the script refuses none. Without `needs: pytest` the job runs before any part exists; with
+    """S2. Without `needs: pytest` the job runs before any part exists; with
     `success()`, the default, one red case anywhere loses the run's reading.
+    #1822: a run whose `pytest` job was skipped runs no `durations` job, since
+    no part exists to union and the script refuses none.
     It downloads what the shards uploaded, unions as many parts as entries
     store, and uploads the union as `test-durations`, which the release
     table downloads. S3 of #1486: the union step's command is the parts, the
