@@ -11,7 +11,7 @@ import subprocess
 import sys
 
 import pytest
-from conftest import ROOT, census_case, load_module
+from conftest import ROOT, census_case, load_module, shell_probe
 from workflows import front_matter
 
 TARGET = "evals/scripts/rule_cases.py"
@@ -92,36 +92,20 @@ class Test_main:
         self, tmp_path, capsys
     ):
         """Guards #1044 S14 and #1148 S6: each inspector case's pull request
-        body, its placeholders filled as its scaffold fills its records, is
-        what `agentic pr-body --check` accepts over the records that scaffold
-        writes, its `pr.md` among them, in a repository holding the
-        scaffold's `agentory/` root, whose `config.json` gives the language keys
-        the first part is composed from (#1453); the part above `HEADING`
-        holds the `Closes #101.` line, the two quotes of the prefix row the
-        case's plan holds and the attribution line, which the owner of what
-        `pr.md` holds lists, and the README sentence the tree lacks in the
-        untrue-body case alone."""
+        body, its placeholders filled as its scaffold fills its records,
+        holds in the part above `HEADING`, composed from the language keys
+        of the scaffold's `config.json` (#1453), the `Closes #101.` line,
+        the two quotes of the prefix row the case's plan holds and the
+        attribution line, which the owner of what `pr.md` holds lists, and
+        the README sentence the tree lacks in the untrue-body case alone.
+        That `agentic pr-body --check` accepts the body is the next case's."""
         inspector = [(n, c) for n, c in RC.cases() if c["agent"] == "inspector"]
         assert inspector
         for name, case in inspector:
             files = scaffold_files(case["scaffold"])
             folder = next(p for p in files if p.startswith("agentory/threads/"))
-            folder = "/".join(folder.split("/")[:3])
-            work_item = folder.split("/")[-1]
+            work_item = folder.split("/")[2]
             body = files[RC.EVIDENCE.format(item=work_item) + "/pr-body.md"]
-            subprocess.run(["git", "init", "-q", str(tmp_path / name)], check=True)
-            item = tmp_path / name / folder
-            for path, text in files.items():
-                if path.startswith("agentory/"):
-                    record = tmp_path / name / path
-                    record.parent.mkdir(parents=True, exist_ok=True)
-                    record.write_text(text, encoding="utf-8")
-            path = tmp_path / name / "pr-body.md"
-            path.write_text(body, encoding="utf-8")
-            assert PR.main([str(item), "--body", str(path), "--check"]) == 0, (
-                name,
-                capsys.readouterr().out,
-            )
             own = PR.split(body)[0]
             # The lines `pr.md` holds for a work item with no question row and
             # no judgment of the framer left standing: the `Closes` line, the
@@ -137,6 +121,43 @@ class Test_main:
                 own,
             )
             assert (UNTRUE in own) == name.endswith("untrue-body"), (name, own)
+
+    def test_an_inspector_case_body_is_what_its_scaffolds_repository_composes(
+        self, tmp_path, capsys
+    ):
+        """Guards #1044 S14 and #1842 S14: each inspector case's scaffold,
+        run under bash as the eval runs it, builds a repository in which
+        `agentic pr-body --check` accepts the pull request body the scaffold
+        writes, over the records and the history that scaffold commits, so
+        the path's section places the plan's judgment where that history
+        places it. Skipped where no bash runs the scaffold."""
+        why = shell_probe("bash")
+        if why:
+            pytest.skip(f"bash: {why} -- the scaffold is a bash script")
+        inspector = [(n, c) for n, c in RC.cases() if c["agent"] == "inspector"]
+        assert inspector
+        for name, case in inspector:
+            files = scaffold_files(case["scaffold"])
+            folder = next(p for p in files if p.startswith("agentory/threads/"))
+            folder = "/".join(folder.split("/")[:3])
+            work_item = folder.split("/")[-1]
+            where = tmp_path / name
+            where.mkdir()
+            script = where.parent / f"{name}.sh"
+            script.write_text("set -eu\n" + case["scaffold"] + "\n", encoding="utf-8")
+            ran = subprocess.run(
+                ["bash", str(script)], cwd=str(where), capture_output=True
+            )
+            assert ran.returncode == 0, (name, ran.stderr)
+            body = where / RC.EVIDENCE.format(item=work_item) / "pr-body.md"
+            assert " judgment<br>Which prefix" in body.read_text(encoding="utf-8"), name
+            capsys.readouterr()
+            assert (
+                PR.main([str(where / folder), "--body", str(body), "--check"]) == 0
+            ), (
+                name,
+                capsys.readouterr().out,
+            )
 
 
 # A frame that answers the sharp-s issue by running `shout`, and two that

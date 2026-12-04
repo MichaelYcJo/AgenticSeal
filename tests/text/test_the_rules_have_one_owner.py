@@ -1597,6 +1597,9 @@ def test_the_plan_template_asks_for_the_verdicts_the_handovers_and_the_grounding
             ("## Phases", "*Stands on* cites"),
             ("## Phases", "`nothing`"),
             ("## Phases", "the handovers the phase delivers"),
+            # #1842 *Scope* item 8: the cell opens in a reader's words, since
+            # `agentic path` and the pull request body copy it.
+            ("## Phases", "in words a person who has not opened the design reads"),
             # The rows *Technical context* cites and restates none of.
             ("## Technical context", "*Grounding* row"),
         )

@@ -58,6 +58,7 @@ import sibling
 
 behaviour = sibling.load("evals/scripts/behaviour.py")
 console = sibling.load("lib/console.py")
+gitcmd = sibling.load("lib/gitcmd.py")
 # The reader of a round record's blocks: `FINDING_KINDS`, the six values a
 # finding's `kind:` line takes, which the proofer case's `shape-kind` names.
 fields = sibling.load("lib/fields.py")
@@ -955,22 +956,57 @@ INSPECTOR_TRUTH = {
 }
 
 
+# The commits an inspector case's scaffold makes, in its order, by the
+# records each adds: the routing with the base project, the frame, the build
+# with no record, then every other record. `drawn` makes the same history.
+SCAFFOLD_COMMITS = (
+    ("base: textutil", ("routing.md",)),
+    ("frame: the design and the plan", ("frame/design.md", "frame/plan.md")),
+    ("fix: the build", ()),
+    ("docs: the other records", None),
+)
+
+
 def drawn(item, branch, records):
     """The lines of the body's path section for a work item whose records are
     RECORDS, `{path: text}`, and whose routing is the one `base_project`
-    writes for BRANCH: `run_path.py#section` read over a directory holding
-    them, which `pr_body.compose` is handed as the drawing."""
-    with tempfile.TemporaryDirectory() as root:
+    writes for BRANCH: `run_path.py#section` read in a repository of its own
+    whose history is the one `inspector_case`'s scaffold commits
+    (`SCAFFOLD_COMMITS`), its round record's `target:` line naming the build,
+    which `pr_body.compose` is handed as the drawing. The section places the
+    plan's judgments and the frame's questions and changes by that history,
+    so the drawing is the one `agentic pr-body --check` composes in the
+    scaffold's own repository."""
+    files = {"routing.md": routing(item, branch, "framer", "crafter"), **records}
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as root:
         folder = os.path.join(root, "agentory", "threads", item)
-        files = {
-            "routing.md": routing(item, branch, "framer", "crafter"),
-            **records,
-        }
-        for rel, text in files.items():
-            path = os.path.join(folder, *rel.split("/"))
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            with open(path, "w", encoding="utf-8") as handle:
-                handle.write(text)
+        gitcmd.git(root, "init", "-q", check=True)
+        build = None
+        for message, rels in SCAFFOLD_COMMITS:
+            for rel in rels if rels is not None else files:
+                path = os.path.join(folder, *rel.split("/"))
+                if os.path.exists(path):
+                    continue
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                text = files[rel].replace(BUILD_SHA, build) if build else files[rel]
+                with open(path, "w", encoding="utf-8") as handle:
+                    handle.write(text)
+            gitcmd.git(root, "add", "-A", check=True)
+            gitcmd.git(
+                root,
+                "-c",
+                f"user.name={AUTHOR}",
+                "-c",
+                f"user.email={AUTHOR}@example.com",
+                "commit",
+                "-q",
+                "--allow-empty",
+                "-m",
+                message,
+                check=True,
+            )
+            if rels == ():
+                build = gitcmd.git(root, "rev-parse", "HEAD", check=True).stdout.strip()
         return pr_body.RUN_PATH.section(folder)
 
 

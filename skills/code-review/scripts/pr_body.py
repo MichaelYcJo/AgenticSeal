@@ -61,19 +61,27 @@ holds a round record, a section `PATH_HEADING` opens after the screenshots'
 section and before the fold, with the line `PATH_FROM` and a `<details>` of
 its own: `PATH_SUMMARY` followed by a blank line, the Mermaid flowchart
 `run_path.py#section` draws, and `</details>`. The flowchart holds the steps
-`agentic path` draws that have ended, in their order and with their numbers,
-and neither the gate, an inspection, the step in progress nor a line of
-content, with an answer that leads to a step outside the section ending at
-`end`, so a commit that adds only `trail/gate.md` or `inspection.md`, a merge
-of the base and the merge ref the pull request's check reads leave it as it
-was. Each of its lines is `DRAWN`, composed from the records and git and
-copied from none; a work item with no round record has no section, and its
-body is the one a release without the section composes. The section folds as
-any section does, to its heading and one `FOLDED` line naming `trail/rounds/`.
-A round record `chain_check.py#round_read` refuses is refused here before the
-drawing is read, as it is without the section. `--check` composes the section
-as the write form does, and a body line of it that differs is refused naming
-the body's line and the drawing's.
+`agentic path` draws that have ended but the runs of the gate and the
+inspections, in the order `agentic path` gives them and numbered without
+those, each with the lines `agentic path` copies into it from its record, cut
+and written as entity codes by `lib/mermaid_label.py`, among them each
+question, judgment and change of the frame at the step the work item's
+history places it, an open question too, and neither the step in progress
+nor the list under `agentic path`'s flowchart, which holds the rows the
+history placed at no step, with an answer that leads to a step outside the
+section ending at `end`. It is drawn without reading `trail/gate.md` or
+`inspection.md`, so a commit that changes only those, whatever commit either
+names, a merge of the base and the merge ref the pull request's check reads
+leave it as it was. Each of its lines is `DRAWN`, composed by
+`run_path.py` from the records and git, and read by none of the refusals of a
+copied line, since each character of a record that is no letter, digit or
+space stands in it as an entity code; a work item with no round record has no
+section, and its body is the one a release without the section composes. The
+section folds as any section does, to its heading and one `FOLDED` line
+naming `trail/rounds/`. A round record `chain_check.py#round_read` refuses is
+refused here before the drawing is read, as it is without the section.
+`--check` composes the section as the write form does, and a body line of it
+that differs is refused naming the body's line and the drawing's.
 
 One fixed line depends on a record's verdict: the inspection mark, `MARK`,
 the plugin's icon at the default branch of the plugin's repository, stands
@@ -437,13 +445,17 @@ SHOTS_FROM = f"From the files git carries under `{SHOTS.DIR}/` at HEAD."
 # section and before the fold, in a `<details>` block of its own (`_path`).
 # Where the work item holds a round record it holds the Mermaid flowchart
 # `run_path.py#section` draws, and a work item with no round record has no
-# such section. The flowchart's lines are composed, not copied: their source
-# is `DRAWN`, which `_source` names.
+# such section. The flowchart's lines are composed by `run_path.py`, the
+# records' text in them written as entity codes: their source is `DRAWN`,
+# which `_source` names.
 PATH_HEADING = "## Path of the work item"
 PATH_FROM = (
-    "Drawn by `agentic path` from the work item's records and git's list of the "
-    f"commits that changed its `{OPTIN.DESIGN}`: the steps that have ended, and "
-    "none of the gate, the inspections or the step in progress."
+    "Drawn by `agentic path` from the work item's records and git's history of "
+    f"its `{OPTIN.QUESTIONS}`, `{OPTIN.PLAN}` and `{OPTIN.DESIGN}`: the steps "
+    "that have ended, each with what its record says of it, a line cut short "
+    "there standing whole in that record, each question, judgment and change of "
+    "the frame at the step the history places it, and none of the gate, the "
+    "inspections or the step in progress."
 )
 PATH_SUMMARY = "<summary>The path the work item took, as a flowchart.</summary>"
 

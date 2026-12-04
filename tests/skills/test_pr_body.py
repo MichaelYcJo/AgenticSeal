@@ -206,19 +206,19 @@ None.
 
 ## Path of the work item
 
-Drawn by `agentic path` from the work item's records and git's list of the commits that changed its `frame/design.md`: the steps that have ended, and none of the gate, the inspections or the step in progress.
+Drawn by `agentic path` from the work item's records and git's history of its `frame/questions.md`, `frame/plan.md` and `frame/design.md`: the steps that have ended, each with what its record says of it, a line cut short there standing whole in that record, each question, judgment and change of the frame at the step the history places it, and none of the gate, the inspections or the step in progress.
 
 <details>
 <summary>The path the work item took, as a flowchart.</summary>
 
 ```mermaid
 flowchart TD
-    n1["1 frame"]
-    n2["2 phase 1"]
-    n3["3 phase 2"]
-    n4["4 round 1"]
+    n1["1 frame<br>1799000000#45;a#45;body"]
+    n2["2 phase 1<br>the reader"]
+    n3["3 phase 2<br>the writer"]
+    n4["4 round 1<br>1#46; must#58; The writer drops the last line"]
     d4{"findings?"}
-    n5["5 fix 1"]
+    n5["5 fix 1<br>1#46; fixed"]
     n6["6 round 2"]
     d6{"findings?"}
     e6(["end"])
@@ -226,7 +226,7 @@ flowchart TD
     n2 --> n3
     n3 --> n4
     n4 --> d4
-    d4 -->|"yes: 1 must"| n5
+    d4 -->|"yes"| n5
     n5 --> n6
     n6 --> d6
     d6 -->|"no"| e6
@@ -504,6 +504,50 @@ def git_in(repo, *args):
         capture_output=True,
         encoding="utf-8",
     ).stdout.strip()
+
+
+def history_item(tmp_path, records=RECORDS):
+    """The work item NAME of `item_of`, holding RECORDS, in a history that
+    is its own (#1842, H5): every record but the round records committed
+    with the plan's `Status` cells empty, then a commit of the fix, then
+    round 1 whose `target:` line names the first commit and whose close
+    names the fix's, then round 2 whose `target:` line names round 1's
+    commit, so HEAD's history holds each commit a step names."""
+    built = {k: v for k, v in records.items() if "rounds" not in k}
+    built["frame/plan.md"] = (
+        records["frame/plan.md"]
+        .replace("| 1111111 |", "| |")
+        .replace("| 2222222 |", "| |")
+    )
+    item = item_of(tmp_path, built)
+    git_in(tmp_path, "add", "-A")
+    git_in(tmp_path, "commit", "-qm", "the records")
+    first = git_in(tmp_path, "rev-parse", "HEAD")
+    write(tmp_path, "fix.txt", "the fix\n")
+    git_in(tmp_path, "add", "-A")
+    git_in(tmp_path, "commit", "-qm", "the fix")
+    fixed = git_in(tmp_path, "rev-parse", "HEAD")
+    write(
+        item,
+        "trail/rounds/round-1.md",
+        records["trail/rounds/round-1.md"]
+        .replace("target: 1111111", f"target: {first[:9]}")
+        .replace("verdict: fixed 2222222", f"verdict: fixed {fixed[:9]}"),
+    )
+    git_in(tmp_path, "add", "-A")
+    git_in(tmp_path, "commit", "-qm", "round 1")
+    second = git_in(tmp_path, "rev-parse", "HEAD")
+    write(
+        item,
+        "trail/rounds/round-2.md",
+        records["trail/rounds/round-2.md"].replace(
+            "target: 3333333, fixes 1111111..3333333",
+            f"target: {second[:9]}, fixes {first[:9]}..{second[:9]}",
+        ),
+    )
+    git_in(tmp_path, "add", "-A")
+    git_in(tmp_path, "commit", "-qm", "round 2")
+    return item
 
 
 def cleared_item(repo, row=ROW, verdict=CLEARED, base="feature/x"):
@@ -2812,6 +2856,96 @@ class Test_main:
         capsys.readouterr()
         assert PR.main([str(item), "--body", str(body), "--check"]) == 0
 
+    def test_accepts_a_body_whose_records_hold_characters_that_break_a_block(
+        self, tmp_path, capsys
+    ):
+        """S2 of #1842: a finding's heading that holds a quote, a bracket, a
+        brace, a pipe and backticks, and a change of the frame whose commit
+        subject holds three backticks, a `details` tag and a closing keyword,
+        reach the section's flowchart as entity codes: the body `agentic
+        pr-body` writes keeps one fenced block in the section and none of
+        those characters inside it, and `--check` of it exits 0."""
+        heading = 'The "q" [b] {c} d|e `f` breaks'
+        subject = "docs: fold ``` <details> Closes #12"
+        records = {
+            **RECORDS,
+            "trail/rounds/round-1.md": ROUND_1.replace(
+                "The writer drops the last line", heading
+            ),
+        }
+        item = history_item(tmp_path, records)
+        write(item, "frame/design.md", DESIGN + "\nfolded\n")
+        git_in(tmp_path, "commit", "-qam", subject)
+        body = tmp_path / "pr-body.md"
+        assert PR.main([str(item), "--body", str(body)]) == 0
+        text = body.read_text(encoding="utf-8")
+        lines = text[text.index("```mermaid") :].split("\n")
+        block = lines[1 : lines.index("```")]
+        nodes = [line for line in block if re.match(r'\s+n\d+\["', line)]
+        assert any("frame changed" in line for line in nodes), nodes
+        for line in nodes:
+            inside = line[line.index('["') + 2 : line.rindex('"]')]
+            inside = inside.replace("<br>", "")
+            for char in '"[]{}|`<>':
+                assert char not in inside, (char, line)
+        assert "Closes #12" not in "\n".join(block)
+        assert "<details>" not in "\n".join(block)
+        capsys.readouterr()
+        assert PR.main([str(item), "--body", str(body), "--check"]) == 0, (
+            capsys.readouterr().out
+        )
+
+    def test_accepts_the_questions_the_history_places_in_the_section(
+        self, tmp_path, capsys
+    ):
+        """S14 of #1842, H4: for a work item whose history is its own, the
+        body `agentic pr-body` writes holds each question at the step the
+        history places it, the open one with `open` on the edge that leaves
+        it, and none of the lines that stand after `agentic path`'s list;
+        `--check` of it exits 0."""
+        item = history_item(tmp_path)
+        body = tmp_path / "pr-body.md"
+        assert PR.main([str(item), "--body", str(body)]) == 0
+        text = body.read_text(encoding="utf-8")
+        block = text[text.index("```mermaid") : text.index("</details>")]
+        assert '    n2["2 question Q1<br>Which part first#63;"]' in block, block
+        assert '    n2 -->|"open"| n3' in block, block
+        assert '    n3["3 question Q2<br>Which heading#63;"]' in block, block
+        assert "answered 2026#45;10#45;28 by the owner" in block, block
+        assert block.index("question Q2") < block.index("phase 1"), block
+        assert PR.RUN_PATH.QUESTIONS_LINE not in text
+        capsys.readouterr()
+        assert PR.main([str(item), "--body", str(body), "--check"]) == 0, (
+            capsys.readouterr().out
+        )
+
+    def test_refuses_a_body_written_before_a_question_was_answered(
+        self, tmp_path, capsys
+    ):
+        """S15 of #1842: a body written while Q1 was open is refused once a
+        commit answers it, naming the body's line and the line the records
+        and the history now give, in the section, before the copied row of
+        `frame/questions.md` it also names. Seen red against `run_path.py`
+        as phase 1 of #1842 left it, which drew no question in the section:
+        `--check` exited 1 naming only the copied row, and no line
+        `agentic path` draws."""
+        item = history_item(tmp_path)
+        body = tmp_path / "pr-body.md"
+        assert PR.main([str(item), "--body", str(body)]) == 0
+        write(
+            item,
+            "frame/questions.md",
+            QUESTIONS.replace(
+                "| (a) | open |", "| (a) | answered 2026-12-04 by the owner |"
+            ),
+        )
+        git_in(tmp_path, "commit", "-qam", "docs: answer Q1")
+        capsys.readouterr()
+        assert PR.main([str(item), "--body", str(body), "--check"]) == 1
+        out = capsys.readouterr().out
+        assert out.startswith("refused: pr-body.md:"), out
+        assert "a line `agentic path` draws from the records" in out, out
+
     @pytest.mark.parametrize("how", ["edited", "missing", "stale"])
     def test_refuses_a_body_whose_drawing_differs_from_the_records(
         self, tmp_path, capsys, how
@@ -2872,9 +3006,12 @@ class Test_main:
     def test_accepts_the_same_drawing_after_the_gate_the_inspection_and_a_merge(
         self, repo
     ):
-        """S16: commits that touch only `trail/gate.md` or `inspection.md`,
-        and a merge of the base into the branch, leave the section as it was
-        line for line."""
+        """S16 in S7's form: commits that touch only `trail/gate.md` or
+        `inspection.md`, and a merge of the base into the branch, leave the
+        section as it was line for line. The records name commits their
+        history does not hold, so the section places no question, judgment
+        or change of the frame; `tests/skills/test_run_path.py` *Test_section*
+        holds S16 for a section whose rows the history places."""
         item = cleared_item(repo, verdict=None)
         before = PR.RUN_PATH.section(str(item))
         assert before
