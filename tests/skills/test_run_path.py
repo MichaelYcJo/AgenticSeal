@@ -860,6 +860,14 @@ class Test_draw:
         text, fancy = drawn(item), drawn(item, True)
         assert read_flow(text, False) == read_flow(fancy, True)
         assert content(text) == content(fancy)
+        # H3: an edge's label is copied from its line, so its `#` and colon
+        # stand as entity codes in the Mermaid form.
+        edges = [line for line in fancy if "-.->" in line]
+        assert edges and all(
+            '|"regression#58; round#45;1#35;1"|' in line
+            or '|"recurs#58; round#45;1#35;1"|' in line
+            for line in edges
+        ), edges
         assert fancy[0] == "```mermaid"
         assert fancy[fancy.index("") - 1] == "```"
         assert any(n.endswith("now") for _i, n in shape(text, False)[0])
