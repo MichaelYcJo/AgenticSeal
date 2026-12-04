@@ -74,13 +74,17 @@ changed` step the commit's subject as git gives it; a phase its row's
 `Delivers` cell, and `NO_PHASE_RECORD` where no
 phase record stands; a round a line for each finding, its number, its
 `severity:` value and the text of its heading; a fix a line for each finding
-of its round, its number, the word of its `verdict:` line, the home of a
-`deferred` and its `answer:` value where the close holds one, or `open`
-where no close block stands; the gate nothing; an inspection the text after
-`reason:` of a `withheld` verdict, or after `question:` of an `undecided`
-one, and nothing for `cleared`. **The command composes no commit's id**: no
-keyword, no edge's label and no line is a commit the command put there, and
-a commit inside copied text is copied with it.
+of its round, its number, the word of its `verdict:` line and the home of
+a `deferred`, or `open` where no close block stands; the gate nothing; an
+inspection the text after `reason:` of a `withheld` verdict, or after
+`question:` of an `undecided` one, and nothing for `cleared`. **The command
+composes no commit's id, and copies no line in which a record names a
+step's commits**: no keyword, no edge's label and no line is a commit the
+command put there, and no step copies a phase's `Status` cell, a round's
+`target:` line, the commit of a `fixed` verdict or a close's `answer:`
+line, where a fix pass names the commits of its fix. Each line it copies is
+prose whose form asks for no commit, and a commit its writer put into such
+a line is copied with the line, since no copied line is reworded.
 
 The default form is text, each step on a line of its own with its lines
 under it, then its decision, a question's answer after `ANSWER_LINE`, and
@@ -522,8 +526,7 @@ def _round(path, notes):
             said = block.fields.get(key)
             if said is not None:
                 backs.append((f"{key} {said.value}", CHAIN.reference(said.match)[0]))
-        close = next((b for b in blocks if b.kind is FIELDS.CLOSE_BLOCK), None)
-        closes.append(_close(finding, close))
+        closes.append(_close(finding))
     decision = ("findings?", "yes" if parsed.findings else "no")
     step = _step(
         f"round {number}",
@@ -542,18 +545,15 @@ def _round(path, notes):
     return step, _step(f"fix {number}", ended, content=closes, owed=owed)
 
 
-def _close(finding, block):
-    """The fix's line for FINDING, whose close block is BLOCK or None: its
-    number, the word of its `verdict:` line, the home of a `deferred`, and
-    its `answer:` value where the close holds one; `open` where it has no
-    close. A `fixed` close's commit is left out."""
+def _close(finding):
+    """The fix's line for FINDING: its number, the word of its `verdict:`
+    line and the home of a `deferred`; `open` where it has no close. A
+    `fixed` close's commit and its `answer:` line, where a fix pass names
+    the commits of its fix, are left out."""
     word, held = finding.verdict
     said = f"{finding.number}. {word}"
     if word == CHAIN.DEFERRED and held:
         said += f" {held}"
-    answer = block.fields.get(FIELDS.ANSWER) if block is not None else None
-    if answer is not None and answer.value.strip():
-        said += f": {answer.value.strip()}"
     return said
 
 

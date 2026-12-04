@@ -218,7 +218,7 @@ flowchart TD
     n3["3 phase 2<br>the writer"]
     n4["4 round 1<br>1#46; must#58; The writer drops the last line"]
     d4{"findings?"}
-    n5["5 fix 1<br>1#46; fixed#58; fixed in 2222222#58; the writer keeps the last line now#46;"]
+    n5["5 fix 1<br>1#46; fixed"]
     n6["6 round 2"]
     d6{"findings?"}
     e6(["end"])

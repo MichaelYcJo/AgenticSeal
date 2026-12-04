@@ -679,9 +679,9 @@ class Test_flow:
         """H1, S5, S9, S10: each step holds the lines its record's forms
         give, in the flow of either form and in the list: the routing rows
         but `Branch`, the design's title, a phase's `Delivers` cell, a
-        finding's number, severity and heading, a close's word, a deferral's
-        home and its `answer:`, a withheld inspection's reason; the gate
-        holds none."""
+        finding's number, severity and heading, a close's word and a
+        deferral's home, a withheld inspection's reason; the gate holds none.
+        A fix holds no word of a close's `answer:` line."""
         record = round_record(
             findings=[
                 {
@@ -718,7 +718,7 @@ class Test_flow:
                 "4. must: The fourth thing",
             ],
             5: [
-                "1. fixed: the writer keeps it now",
+                "1. fixed",
                 "2. deferred #1807",
                 "3. rejected",
                 "4. open",
@@ -734,14 +734,23 @@ class Test_flow:
             assert "\n".join([f"  - {line}" for line in lines]) in text, number
         assert BRANCH not in text
         assert "Axis" not in text
+        for form in (False, True):
+            assert "writer keeps" not in "\n".join(drawn(item, form)), form
 
     def test_refuses_to_compose_a_commits_id_in_any_line_or_label(self, repo):
         """H1: a phase's `Status` commit, a round's `target:` commit, a
-        `fixed` close's commit and a gate's `run:` commits stand in no
-        keyword, edge or line of either form."""
+        `fixed` close's commit, the commits a close's `answer:` line names
+        and a gate's `run:` commits stand in no keyword, edge or line of
+        either form."""
         record = round_record(
             target="abcdef1",
-            findings=[{"verdict": "fixed abcdef2", "regression": "round-1#1"}],
+            findings=[
+                {
+                    "verdict": "fixed abcdef2",
+                    "answer": "abcdef5 holds the fix",
+                    "regression": "round-1#1",
+                }
+            ],
         )
         item = build(
             repo,
@@ -753,7 +762,14 @@ class Test_flow:
         )
         for form in (False, True):
             said = "\n".join(drawn(item, form))
-            for commit in ("fedcba9", "abcdef1", "abcdef2", "abcdef3", "abcdef4"):
+            for commit in (
+                "fedcba9",
+                "abcdef1",
+                "abcdef2",
+                "abcdef3",
+                "abcdef4",
+                "abcdef5",
+            ):
                 assert commit not in said, (form, commit)
             assert "1234567" not in said
 
@@ -1244,24 +1260,20 @@ class Test_draw:
         assert (5, "fix 1") in shape(after, False)[0]
 
     def test_refuses_an_earlier_drawing_once_a_close_says_what_it_did(self, repo):
-        """S4: an `answer:` line written into a close that already stood
-        changes the fix's step in the flow of either form, where the step's
-        keyword and the marked step stay as they were, so a drawing held
-        from before the answer differs from the one the records now give."""
-        closed = {"verdict": "fixed abcdef2"}
-        item = build(repo, phases=[1], rounds={1: round_record(findings=[closed])})
+        """S4, S9: a close block appended to an open finding changes the
+        fix's line in the flow of either form from `open` to the close's
+        word, and no word of its `answer:` line, so a drawing held from
+        before the close differs from the one the records now give."""
+        item = build(repo, phases=[1], rounds={1: round_record(findings=[{}])})
+        closed = {"verdict": "fixed abcdef2", "answer": "kept the last line"}
         for form in (False, True):
             before = drawn(item, form)
-            write(
-                item,
-                "trail/rounds/round-1.md",
-                round_record(findings=[{**closed, "answer": "kept the last line"}]),
-            )
-            after = drawn(item, form)
             write(item, "trail/rounds/round-1.md", round_record(findings=[closed]))
-            assert shape(before, form) == shape(after, form)
+            after = drawn(item, form)
+            write(item, "trail/rounds/round-1.md", round_record(findings=[{}]))
             assert after[: after.index("")] != before[: before.index("")]
-            assert held_in_flow(after, form)[5] == ["1. fixed: kept the last line"]
+            assert held_in_flow(before, form)[5] == ["1. open"]
+            assert held_in_flow(after, form)[5] == ["1. fixed"]
 
     def test_accepts_only_ascii_in_the_fixed_text_of_either_form(self, repo):
         """H1: every fixed character is ASCII; a record's text is copied as
