@@ -83,7 +83,8 @@ A write not named here is a write you do not make.
    section of the orchestrator's. Otherwise the cell names the
    orchestrator and cites `skills/implement/orchestration.md`
    *Orchestrator: the order inside a ticket*, the section where the
-   orchestrator takes the run and closes the row, for the orchestrator and for the inspector that reads the row.
+   orchestrator takes the run and closes the row, for the orchestrator
+   and for the inspector that reads the row.
 8. Close the phase: before writing the record, open the writing-style
    section rule 11 names for the records' language; then write
    `trail/phases/phase-N.md` from `templates/records/sdd-phase.md`, each
