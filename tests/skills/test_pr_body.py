@@ -206,19 +206,19 @@ None.
 
 ## Path of the work item
 
-Drawn by `agentic path` from the work item's records and git's list of the commits that changed its `frame/design.md`: the steps that have ended, and none of the gate, the inspections or the step in progress.
+Drawn by `agentic path` from the work item's records and git's list of the commits that changed its `frame/design.md`: the steps that have ended, each with what its record says of it, a line cut short there standing whole in that record, and none of the gate, the inspections or the step in progress.
 
 <details>
 <summary>The path the work item took, as a flowchart.</summary>
 
 ```mermaid
 flowchart TD
-    n1["1 frame"]
-    n2["2 phase 1"]
-    n3["3 phase 2"]
-    n4["4 round 1"]
+    n1["1 frame<br>1799000000#45;a#45;body"]
+    n2["2 phase 1<br>the reader"]
+    n3["3 phase 2<br>the writer"]
+    n4["4 round 1<br>1#46; must#58; The writer drops the last line"]
     d4{"findings?"}
-    n5["5 fix 1"]
+    n5["5 fix 1<br>1#46; fixed#58; fixed in 2222222#58; the writer keeps the last line now#46;"]
     n6["6 round 2"]
     d6{"findings?"}
     e6(["end"])
@@ -226,7 +226,7 @@ flowchart TD
     n2 --> n3
     n3 --> n4
     n4 --> d4
-    d4 -->|"yes: 1 must"| n5
+    d4 -->|"yes"| n5
     n5 --> n6
     n6 --> d6
     d6 -->|"no"| e6
@@ -2811,6 +2811,47 @@ class Test_main:
         assert EXPECTED[PATH_AT:FOLD_AT] in body.read_text(encoding="utf-8")
         capsys.readouterr()
         assert PR.main([str(item), "--body", str(body), "--check"]) == 0
+
+    def test_accepts_a_body_whose_records_hold_characters_that_break_a_block(
+        self, tmp_path, capsys
+    ):
+        """S2 of #1842: a finding's heading that holds a quote, a bracket, a
+        brace, a pipe and backticks, and a change of the frame whose commit
+        subject holds three backticks, a `details` tag and a closing keyword,
+        reach the section's flowchart as entity codes: the body `agentic
+        pr-body` writes keeps one fenced block in the section and none of
+        those characters inside it, and `--check` of it exits 0."""
+        heading = 'The "q" [b] {c} d|e `f` breaks'
+        subject = "docs: fold ``` <details> Closes #12"
+        records = {
+            **RECORDS,
+            "trail/rounds/round-1.md": ROUND_1.replace(
+                "The writer drops the last line", heading
+            ),
+        }
+        item = item_of(tmp_path, records)
+        git_in(tmp_path, "add", "-A")
+        git_in(tmp_path, "commit", "-qm", "the records")
+        write(item, "frame/design.md", DESIGN + "\nfolded\n")
+        git_in(tmp_path, "commit", "-qam", subject)
+        body = tmp_path / "pr-body.md"
+        assert PR.main([str(item), "--body", str(body)]) == 0
+        text = body.read_text(encoding="utf-8")
+        lines = text[text.index("```mermaid") :].split("\n")
+        block = lines[1 : lines.index("```")]
+        nodes = [line for line in block if re.match(r'\s+n\d+\["', line)]
+        assert any("frame changed" in line for line in nodes), nodes
+        for line in nodes:
+            inside = line[line.index('["') + 2 : line.rindex('"]')]
+            inside = inside.replace("<br>", "")
+            for char in '"[]{}|`<>':
+                assert char not in inside, (char, line)
+        assert "Closes #12" not in "\n".join(block)
+        assert "<details>" not in "\n".join(block)
+        capsys.readouterr()
+        assert PR.main([str(item), "--body", str(body), "--check"]) == 0, (
+            capsys.readouterr().out
+        )
 
     @pytest.mark.parametrize("how", ["edited", "missing", "stale"])
     def test_refuses_a_body_whose_drawing_differs_from_the_records(

@@ -7,21 +7,23 @@
 work item whose `routing.md` names the branch checked out where it runs. It
 writes nothing: no record, no file of the work item and no state of git. A
 person who follows a run types it again for a fresh drawing, in place of
-asking the session how far the run has got and which step is in progress.
+asking the session how far the run has got, which questions came up, what
+was chosen and what each step did.
 
 **The flowchart.** One node for each step the records name, in this order:
 `routing`, `frame`, `phase <N>` for each number the plan's `## Phases` table
 or a file `trail/phases/phase-<N>.md` gives, `round <N>` for each round
 record, `fix <N>` for a round that holds a finding, `gate` and `inspection`,
 one for each verdict block of `inspection.md`. A decision is a node of its
-own: `findings?` after each round that was read, `cleared?` after each
-inspection, with the answer the records give on the edge it leaves, and only
-that edge is drawn. A `regression:`, `reopens:` or `recurs:` line is one edge
-back from its round to the round it names. A commit after the first that
-changed the work item's `frame/design.md` is a step `frame changed <commit>`,
-placed after the latest phase whose `Status` cell is a commit, or the unit of
-the latest round whose `target:` commit, that commit's history holds, and
-after `frame` where none does, with an edge back to `frame`. A step whose record its reader refuses is drawn with the
+own: `findings?` after each round that was read, answered `yes` or `no`, and
+`cleared?` after each inspection, with the answer the records give on the
+edge it leaves, and only that edge is drawn. A `regression:`, `reopens:` or
+`recurs:` line is one edge back from its round to the round it names,
+labelled as the line spells it. A commit after the first that changed the
+work item's `frame/design.md` is a step `frame changed`, placed after the
+latest phase whose `Status` cell is a commit, or the unit of the latest
+round whose `target:` commit, that commit's history holds, and after `frame`
+where none does. A step whose record its reader refuses is drawn with the
 keyword `not read`, and one line on stderr opening `agentic path:` names the
 record and the reader's sentence. **The marked step**, whose label ends with
 the keyword `now`, is the first step of that order with no record read: the
@@ -32,37 +34,53 @@ inspection after a `withheld`. Whether one is owed is the answer of
 closed and `inspection.md` holds no verdict block, with the base the newest
 round record's `target:` line naming one gives; where it cannot be asked, a
 close that reads `fixed` or `rejected` draws the round and a line on stderr
-says so. The `findings?` answer counts `must` findings, then `should`
-findings, and a finding whose `severity:` opens with neither word is named on
-stderr and counted in neither, so no word of a record reaches a label. The
-plan's `## Phases` table is read where the first cell of its header is
-`Phase`, with or without the `Stands on` column.
+says so. The plan's `## Phases` table is read where the first cell of its
+header is `Phase`, with or without the `Stands on` column.
 
-Every label holds only keywords, digits, hexadecimal commits and references,
-so no prose of a record reaches it. The default form is text, each step on a
-line of its own with the decision under it, because a terminal shows Mermaid
-as source. `--mermaid` prints the same steps, answers, back edges and marked
-step as one fenced `mermaid` block, for whatever renders Markdown. Every
-fixed character of either form is ASCII.
+**What each step holds.** Under its keyword, each step holds lines copied
+from the forms of its record as the record spells them, and reworded
+nowhere: the `routing` step a line for each row of `routing.md` but
+`Branch`, its axis, a colon and its answer; the `frame` step the text of
+`frame/design.md`'s first line after `DESIGN_TITLE`, and nothing where that
+line has another shape; a `frame changed` step the commit's subject as git
+gives it; a phase its row's `Delivers` cell, and `NO_PHASE_RECORD` where no
+phase record stands; a round a line for each finding, its number, its
+`severity:` value and the text of its heading; a fix a line for each finding
+of its round, its number, the word of its `verdict:` line, the home of a
+`deferred` and its `answer:` value where the close holds one, or `open`
+where no close block stands; the gate nothing; an inspection the text after
+`reason:` of a `withheld` verdict, or after `question:` of an `undecided`
+one, and nothing for `cleared`. **The command composes no commit's id**: no
+keyword, no edge's label and no line is a commit the command put there, and
+a commit inside copied text is copied with it.
 
-**The content under the flowchart.** In either form, one list item for each
-numbered step with what its record's forms hold, copied as the record spells
-it: the rows of `routing.md`, a phase's `Status` cell, a round's `target:`
-line and each finding's heading, `severity:` value and reference lines, each
-finding's `verdict:` value under its fix, each `run:` line of the gate, the
-verdict of an inspection, and the subject of a change of the frame. Then,
-under a fixed line, the date and `Judgment` cell of each row of
-`frame/plan.md` *Judgments of the run*, in the plan's order and tied to no
-step.
+The default form is text, each step on a line of its own with its lines
+under it, then its decision and its edges back, because a terminal shows
+Mermaid as source. `--mermaid` prints the same steps, lines, answers, back
+edges and marked step as one fenced `mermaid` block, for whatever renders
+Markdown: a step's lines stand in its node, each after a `<br>`, and each
+copied line and each edge's label is written through
+`lib/mermaid_label.py`, so a quote, a bracket, a pipe, a backtick, a tag or
+a closing keyword in a record ends no label, no fence and no block. In
+either form a line in the flow is cut to `lib/mermaid_label.py#WIDTH`
+characters. Every fixed character of either form is ASCII.
+
+**The list under the flowchart.** In either form, one list item for each
+numbered step with its lines whole. Then the rows of `frame/questions.md`,
+under `QUESTIONS_LINE`, each as its `#` and `Question` cells and its
+`Status` cell under them, and the rows of `frame/plan.md` *Judgments of the
+run*, under `JUDGMENTS_LINE`, each as its `Judgment` cell, each kind in its
+table's order and tied to no step. A file or a section that is not there,
+and a table that holds no row, adds no line; a table its reader refuses adds
+none either, and one line on stderr names the file and the reader's
+sentence.
 
 **What it does not draw.** A decision that stands only in prose: which party
 a `regression:` was routed to, whether the orchestrator ended the rounds or
 went on, a stop at a finding chain's third finding, a fold that changes no
-line of `frame/design.md`, and every other row of *Judgments of the run*
-(`docs/running/the-run.md` *The run* records why no script reads those rows).
-A fold that changes `frame/plan.md` or `frame/questions.md` alone is no
-`frame changed` step either. A person reads those in the copy under the
-flowchart.
+line of `frame/design.md`, and the grounds of a judgment, which stand in its
+row's `Grounds` cell. A fold that changes `frame/plan.md` or
+`frame/questions.md` alone is no `frame changed` step either.
 
 Exit codes: 0 the drawing is on stdout, whatever it could not read; 2 the
 arguments are unusable, `<item>` is no directory, or no work item or more
@@ -114,6 +132,7 @@ try:
     ROUTING = sibling.load("lib/routing.py")
     TABLES = sibling.load("lib/tables.py")
     GITCMD = sibling.load("lib/gitcmd.py")
+    LABEL = sibling.load("lib/mermaid_label.py")
 except (OSError, SyntaxError, ImportError, ValueError) as _exc:
     if __name__ != "__main__":
         raise
@@ -131,22 +150,40 @@ PLAN_PHASES = "## Phases"
 PLAN_PHASES_HEADER = ("Phase", "Stands on", "Delivers", "Verified by", "Status")
 PHASE_CELL = "Phase"
 STATUS_CELL = "Status"
+DELIVERS_CELL = "Delivers"
 COMMIT_CELL = re.compile(r"[0-9a-f]{7,40}")
 BASE_OF = re.compile(r" against (\S+)$")
-SEVERITIES = ("must", "should")
+DESIGN_TITLE = "# Design: "
+BRANCH_ROW = "Branch"
 PLAN_JUDGMENTS = "## Judgments of the run"
 PLAN_JUDGMENTS_HEADER = ("Date", "Judgment", "Grounds", "Judged against")
-JUDGMENTS_LINE = (
-    "Judgments of the run, in the plan's order; no record ties one to a step:"
+# The questions' table: its header as `templates/records/sdd-questions.md`
+# gives it, and the cells a header of another release is read by where its
+# other cells are spelt otherwise.
+QUESTIONS_HEADER = (
+    "#",
+    "Question",
+    "Who can answer",
+    "Options & what each implies",
+    "Default until answered",
+    "Status",
 )
-NO_JUDGMENTS = "No row of the plan's judgments of the run was read."
+NUMBER_CELL = "#"
+QUESTION_CELL = "Question"
+# The fixed lines above the questions and the judgments the list closes
+# with, which no step of the path holds.
+QUESTIONS_LINE = (
+    f"The questions of `{OPTIN.QUESTIONS}`, in its order, at no step of the path:"
+)
+JUDGMENTS_LINE = (
+    f"The judgments of the run of `{OPTIN.PLAN}`, in its order, at no step of the path:"
+)
 NO_PHASE_RECORD = "no phase record stands"
 GATE = "gate"
 INSPECTION = "inspection"
 NOT_READ = "not read"
 NOW = "now"
 END = "end"
-SHORT = 9
 NUMBER = re.compile(r"[1-9][0-9]*")
 NO_BRANCH_ITEM = (
     "{count} work items name the branch checked out here, and the command "
@@ -160,10 +197,6 @@ NOT_A_DIRECTORY = "`{item}` is no directory"
 CHAIN_NOT_ASKED = (
     "the chain check was not asked whether a verifying round is owed ({why}), "
     "so a close that reads `fixed` or `rejected` draws the next round"
-)
-SEVERITY_NOT_COUNTED = (
-    "{rel}: {heading}: its severity `{severity}` opens with neither `must` nor "
-    "`should`, and the count on `findings?` leaves it out"
 )
 GIT_NOT_READ = (
     "git was not read for the work item's `frame/design.md` ({why}), so no "
@@ -182,6 +215,10 @@ Step = collections.namedtuple(
     "Step",
     "label ended read content decision backs round_number target base owed",
 )
+# What `flow` reads of a work item: its numbered steps, the rows of its
+# questions and the judgments of its run, which no step holds, and the notes
+# for stderr.
+Flow = collections.namedtuple("Flow", "steps questions judgments notes")
 
 
 def _step(
@@ -227,13 +264,16 @@ def _said(why):
     return " ".join(str(why).split())
 
 
-def _section_table(text, heading, header):
+def _section_table(text, heading, header, absent=False):
     """`(rows, why)` for the table with HEADER under the one HEADING section
     of TEXT: `lib/tables.py#gfm_table`'s rows, and WHY the sentence naming
-    what stopped the read, or None. A text with no such section, or with two,
-    is read as holding no table."""
+    what stopped the read, or None. A text with two such sections is read as
+    holding no table, and so is one with none, which WHY names unless ABSENT
+    is true."""
     lines = READER.readable(text)
     starts = READER.sections(lines, heading)
+    if not starts and absent:
+        return [], None
     if len(starts) != 1:
         return [], f"holds {'no' if not starts else 'two'} `{heading}` section"
     end = CHAIN.section_end(lines, starts[0])
@@ -270,21 +310,36 @@ def _routing(item, notes):
         notes.append(f"{rel}: {why or 'is no declaration its reader reads'}")
         return _step("routing", True, read=False), None
     rows = ROUTING.table_rows(text)[1:]
-    content = [f"{label}: {value}" for label, value in rows]
+    content = [f"{label}: {value}" for label, value in rows if label != BRANCH_ROW]
     return _step("routing", True, content=content), ROUTING.parse(text)["review"]
+
+
+def _frame(item, notes):
+    """The `frame` step, holding the text of `frame/design.md`'s first line
+    after `DESIGN_TITLE`, or None where the work item holds no design."""
+    text, why = _text_of(os.path.join(item, OPTIN.DESIGN))
+    if text is None and why is None:
+        return None
+    if text is None:
+        notes.append(f"{OPTIN.DESIGN}: {why}")
+        return _step("frame", True, read=False)
+    first = text.split("\n", 1)[0].rstrip("\r")
+    title = first[len(DESIGN_TITLE) :].strip() if first.startswith(DESIGN_TITLE) else ""
+    return _step("frame", True, content=[title] if title else [])
 
 
 def _plan(item, notes):
     """`(phases, judgments)` from `frame/plan.md`: phases as `{number:
-    status}` or None where the table was not read, and judgments as
-    `[(date, judgment)]` or None where the table was not read."""
-    rel = f"{OPTIN.FRAME}/plan.md"
+    (status, delivers)}` or None where the table was not read, and judgments
+    as `[judgment]`, empty where the plan holds no such section or the table
+    was not read."""
+    rel = OPTIN.PLAN
     text, why = _text_of(os.path.join(item, rel))
     if text is None:
         if why:
             notes.append(f"{rel}: {why}")
-        return ({}, None) if why is None else (None, None)
-    phases, judgments = {}, None
+        return ({}, []) if why is None else (None, [])
+    phases, judgments = {}, []
     header = _phase_header(text)
     rows, why = _section_table(text, PLAN_PHASES, header)
     if why:
@@ -292,15 +347,53 @@ def _plan(item, notes):
         phases = None
     else:
         at = header.index(STATUS_CELL)
+        delivers = header.index(DELIVERS_CELL) if DELIVERS_CELL in header else None
         for _line, cells in rows:
             if NUMBER.fullmatch(cells[0]):
-                phases[int(cells[0])] = cells[at]
-    rows, why = _section_table(text, PLAN_JUDGMENTS, PLAN_JUDGMENTS_HEADER)
+                said = cells[delivers] if delivers is not None else ""
+                phases[int(cells[0])] = (cells[at], said)
+    rows, why = _section_table(text, PLAN_JUDGMENTS, PLAN_JUDGMENTS_HEADER, absent=True)
     if why:
         notes.append(f"{rel}: {why}")
     else:
-        judgments = [(cells[0], cells[1]) for _line, cells in rows]
+        judgments = [cells[1] for _line, cells in rows]
     return phases, judgments
+
+
+def _questions_header(text):
+    """The header row of the questions' table: the first table line of TEXT
+    whose first cell is `#` and that holds a `Question` and a `Status` cell,
+    as its cells; `QUESTIONS_HEADER` where none does, so the table is
+    refused in that header's name."""
+    for line in CHAIN.BLOCKS.gfm_lines(text):
+        cells = TABLES.table_cells(line)
+        if (
+            cells
+            and cells[0] == NUMBER_CELL
+            and QUESTION_CELL in cells
+            and STATUS_CELL in cells
+        ):
+            return cells
+    return QUESTIONS_HEADER
+
+
+def _questions(item, notes):
+    """`[(number, question, status)]` for each row of `frame/questions.md`,
+    in its order: empty where the file is not there or its table holds no
+    row, and where its reader refuses the table, which NOTES then names."""
+    rel = OPTIN.QUESTIONS
+    text, why = _text_of(os.path.join(item, rel))
+    if text is None:
+        if why:
+            notes.append(f"{rel}: {why}")
+        return []
+    header = _questions_header(text)
+    rows, refusals = TABLES.gfm_table(text, header)
+    if refusals:
+        notes.append(f"{rel}: {_said(refusals[0])}")
+        return []
+    question, status = header.index(QUESTION_CELL), header.index(STATUS_CELL)
+    return [(cells[0], cells[question], cells[status]) for _line, cells in rows]
 
 
 def _phases(item, phases, notes):
@@ -320,10 +413,8 @@ def _phases(item, phases, notes):
     steps = []
     for number in sorted(found):
         stands = os.path.isfile(os.path.join(directory, f"phase-{number}.md"))
-        status = (phases or {}).get(number)
-        content = []
-        if status:
-            content.append(f"Status: {status}")
+        status, delivers = (phases or {}).get(number, (None, ""))
+        content = [delivers] if delivers else []
         if not stands:
             content.append(NO_PHASE_RECORD)
         commit = status if status and COMMIT_CELL.fullmatch(status) else None
@@ -346,35 +437,20 @@ def _round(path, notes):
         notes.append(f"{rel}: {said}")
         return _step(f"round {number}", False, read=False, round_number=number), None
     target = parsed.round.fields[FIELDS.TARGET]
-    content = [f"target: {target.value}"]
-    backs, severities = [], collections.Counter()
+    content, backs, closes = [], [], []
     for k, finding in enumerate(parsed.findings):
-        block = next(b for b in parsed.inside[k] if b.kind is FIELDS.FINDING_BLOCK)
+        blocks = parsed.inside[k]
+        block = next(b for b in blocks if b.kind is FIELDS.FINDING_BLOCK)
         severity = block.fields[FIELDS.SEVERITY].value
-        parts = [finding.heading, f"severity: {severity}"]
-        word = severity.split(" ", 1)[0]
-        if word in SEVERITIES:
-            severities[word] += 1
-        else:
-            notes.append(
-                SEVERITY_NOT_COUNTED.format(
-                    rel=rel, heading=finding.heading, severity=severity
-                )
-            )
+        heading = finding.heading[len(f"### {finding.number}. ") :]
+        content.append(f"{finding.number}. {severity}: {heading}")
         for key in (FIELDS.REGRESSION, FIELDS.REOPENS, FIELDS.RECURS):
             said = block.fields.get(key)
-            if said is None:
-                continue
-            parts.append(f"{key} {said.value}")
-            backs.append((f"{key} {said.value}", CHAIN.reference(said.match)[0]))
-        content.append("; ".join(parts))
-    if parsed.findings:
-        counts = " ".join(
-            f"{severities[word]} {word}" for word in SEVERITIES if severities[word]
-        )
-        decision = ("findings?", f"yes: {counts}" if counts else "yes")
-    else:
-        decision = ("findings?", "no")
+            if said is not None:
+                backs.append((f"{key} {said.value}", CHAIN.reference(said.match)[0]))
+        close = next((b for b in blocks if b.kind is FIELDS.CLOSE_BLOCK), None)
+        closes.append(_close(finding, close))
+    decision = ("findings?", "yes" if parsed.findings else "no")
     step = _step(
         f"round {number}",
         True,
@@ -387,16 +463,24 @@ def _round(path, notes):
     )
     if not parsed.findings:
         return step, None
-    held = [f"{f.number} {_verdict(f)}" for f in parsed.findings]
     ended = all(f.verdict[0] != CHAIN.OPEN for f in parsed.findings)
     owed = any(f.verdict[0] in (CHAIN.FIXED, CHAIN.REJECTED) for f in parsed.findings)
-    return step, _step(f"fix {number}", ended, content=held, owed=owed)
+    return step, _step(f"fix {number}", ended, content=closes, owed=owed)
 
 
-def _verdict(finding):
-    """The `verdict:` value of FINDING as its close block spells it, or `open`."""
+def _close(finding, block):
+    """The fix's line for FINDING, whose close block is BLOCK or None: its
+    number, the word of its `verdict:` line, the home of a `deferred`, and
+    its `answer:` value where the close holds one; `open` where it has no
+    close. A `fixed` close's commit is left out."""
     word, held = finding.verdict
-    return f"{word} {held}" if held else word
+    said = f"{finding.number}. {word}"
+    if word == CHAIN.DEFERRED and held:
+        said += f" {held}"
+    answer = block.fields.get(FIELDS.ANSWER) if block is not None else None
+    if answer is not None and answer.value.strip():
+        said += f": {answer.value.strip()}"
+    return said
 
 
 def _rounds(item, notes):
@@ -419,8 +503,7 @@ def _gate(item, notes):
         line, sentence = found.refusals[0]
         notes.append(f"{rel}, line {line}: {_said(sentence)}")
         return _step(GATE, False, read=False)
-    content = [f"{FIELDS.RUN} {b.fields[FIELDS.RUN].value}" for b in found.blocks]
-    return _step(GATE, bool(found.blocks), content=content)
+    return _step(GATE, bool(found.blocks))
 
 
 def _inspections(item, notes):
@@ -441,11 +524,14 @@ def _inspections(item, notes):
     for block in found.blocks:
         word = FIELDS.verdict_word(block)
         answer = {FIELDS.CLEARED: "yes", FIELDS.WITHHELD: "no"}.get(word, word)
+        # What follows `reason:` or `question:`, the one word and the key
+        # `lib/fields.py`'s verdict shape puts before it.
+        why = block.fields[FIELDS.INSPECTOR_VERDICT].value.split(": ", 1)[1:]
         steps.append(
             _step(
                 INSPECTION,
                 True,
-                content=[f"{FIELDS.INSPECTOR_VERDICT} {word}"],
+                content=why,
                 decision=("cleared?", answer),
             )
         )
@@ -521,12 +607,7 @@ def _frame_steps(item, design, anchors, notes):
         for index, anchor in enumerate(anchors):
             if anchor.target and _held(top, anchor.target, commit):
                 follows = index
-        step = _step(
-            f"frame changed {commit[:SHORT]}",
-            True,
-            content=[f"{commit[:SHORT]} {subject}"],
-        )
-        placed.append((follows, step))
+        placed.append((follows, _step("frame changed", True, content=[subject])))
     return placed
 
 
@@ -580,20 +661,22 @@ def _held(top, target, commit):
 
 
 def flow(item):
-    """`(steps, judgments, notes)` for the work item at ITEM: the steps of its
-    path in order, numbered from 1 and the first with no record read marked,
-    each as `numbered`'s `(number, step, now)`; the rows of the plan's
-    judgments as `[(date, judgment)]` or None where none were read; and the
-    sentences on what could not be read, each for a line on stderr."""
+    """`Flow` for the work item at ITEM: the steps of its path in order,
+    numbered from 1 and the first with no record read marked, each as
+    `(number, step, now)`; the rows of `frame/questions.md` as `[(number,
+    question, status)]`; the `Judgment` cells of the plan's judgments of the
+    run; and the sentences on what could not be read, each for a line on
+    stderr."""
     notes = []
     routing, review = _routing(item, notes)
-    design = os.path.isfile(os.path.join(item, OPTIN.DESIGN))
+    frame = _frame(item, notes)
     phases, judgments = _plan(item, notes)
+    questions = _questions(item, notes)
     built = _phases(item, phases, notes)
     rounds = _rounds(item, notes)
     anchors = [*built, *(round_step for round_step, _fix in rounds)]
-    changes = _frame_steps(item, design, anchors, notes)
-    order = [s for s in (routing, _step("frame", True) if design else None) if s]
+    changes = _frame_steps(item, frame is not None, anchors, notes)
+    order = [s for s in (routing, frame) if s]
     order += [step for follows, step in changes if follows is None]
     for index, phase in enumerate(built):
         order.append(phase)
@@ -622,7 +705,7 @@ def flow(item):
     order += inspections
     marked = next((i for i, s in enumerate(order) if not s.ended), None)
     numbered = [(i + 1, step, i == marked) for i, step in enumerate(order)]
-    return numbered, judgments, notes
+    return Flow(numbered, questions, judgments, notes)
 
 
 def _name(step, now):
@@ -642,33 +725,30 @@ def _label(number, step, now):
 
 
 def _edges_back(numbered):
-    """`[(from number, to number, label)]`: each edge back a step holds and
-    each `frame changed` step's edge to `frame`, with the numbers the steps
-    were given. A reference to a round the drawing holds no step for is
-    left out."""
+    """`[(from number, to number, label)]`: each edge back a step holds, with
+    the numbers the steps were given. A reference to a round the drawing
+    holds no step for is left out."""
     by_round = {}
     for number, step, _now in numbered:
         if step.label.startswith("round ") and step.round_number is not None:
             by_round[step.round_number] = number
-    frame = next((n for n, s, _ in numbered if s.label == "frame"), None)
     edges = []
     for number, step, _now in numbered:
         for label, to in step.backs:
             if to in by_round:
                 edges.append((number, by_round[to], label))
-        if step.label.startswith("frame changed") and frame:
-            edges.append((number, frame, "frame"))
     return edges
 
 
 def _text_form(numbered):
-    """The lines of the text form: each step on a line of its own, its
-    decision and answer and each edge back under it, an arrow of ASCII
-    characters between one step and the next."""
+    """The lines of the text form: each step on a line of its own, each of
+    its lines cut under it, then its decision and answer and each edge back,
+    an arrow of ASCII characters between one step and the next."""
     edges = _edges_back(numbered)
     out = []
     for position, (number, step, now) in enumerate(numbered):
         out.append(f"{number:>3} {_name(step, now)}")
+        out += [f"        {LABEL.cut(line)}" for line in step.content]
         if step.decision:
             out.append(f"      {step.decision[0]} {step.decision[1]}")
         for source, to, label in edges:
@@ -681,12 +761,19 @@ def _text_form(numbered):
     return out
 
 
+def _node(number, step, now):
+    """The text inside a step's node: its number and keywords, then each of
+    its lines after a `<br>`, cut and escaped by `lib/mermaid_label.py`."""
+    lines = [LABEL.label(line) for line in step.content]
+    return "<br>".join([_label(number, step, now), *lines])
+
+
 def _mermaid_form(numbered):
     """The lines of the Mermaid form: one fenced `flowchart` block."""
     nodes, edges = [], []
     marked = None
     for position, (number, step, now) in enumerate(numbered):
-        nodes.append(f'    n{number}["{_label(number, step, now)}"]')
+        nodes.append(f'    n{number}["{_node(number, step, now)}"]')
         if now:
             marked = number
         after = numbered[position + 1][0] if position + 1 < len(numbered) else None
@@ -701,7 +788,7 @@ def _mermaid_form(numbered):
         elif after:
             edges.append(f"    n{number} --> n{after}")
     for source, to, label in _edges_back(numbered):
-        edges.append(f'    n{source} -.->|"{label}"| n{to}')
+        edges.append(f'    n{source} -.->|"{LABEL.escaped(label)}"| n{to}')
     lines = ["```mermaid", "flowchart TD", *nodes, *edges]
     if marked:
         lines += ["    classDef now fill:#ffd,stroke:#333", f"    class n{marked} now"]
@@ -710,45 +797,51 @@ def _mermaid_form(numbered):
 
 def section(item):
     """`[line]` for the pull request body's section of the work item at ITEM:
-    the Mermaid form of the steps `flow` gives that have ended, in their order
-    and with their numbers, but `gate` and each `inspection`, with no step
-    marked. A decision whose answer leads to a step the section does not hold
-    ends in `end`. The lines are empty where the work item holds no round
-    record. `agentic pr-body` composes them
-    (`skills/code-review/scripts/pr_body.py`), so the body holds a drawing
-    that a later record of the closing steps leaves as it was."""
+    the Mermaid form of the steps `flow` gives that have ended, with their
+    lines, in their order and with their numbers, but `gate` and each
+    `inspection`, with no step marked and no question or judgment. A
+    decision whose answer leads to a step the section does not hold ends in
+    `end`. The lines are empty where the work item holds no round record.
+    `agentic pr-body` composes them (`skills/code-review/scripts/pr_body.py`),
+    so the body holds a drawing that a later record of the closing steps
+    leaves as it was."""
     if not ROUTING.rounds(item):
         return []
-    numbered, _judgments, _notes = flow(item)
     kept = [
         (number, step, False)
-        for number, step, _now in numbered
+        for number, step, _now in flow(item).steps
         if step.ended and step.label not in (GATE, INSPECTION)
     ]
     return _mermaid_form(kept)
 
 
-def _content_form(numbered, judgments):
-    """The list under the flowchart: each numbered step with what its record
-    holds, then the plan's judgments under one fixed line."""
+def _content_form(found):
+    """The list under the flowchart, from FOUND, a `Flow`: each numbered
+    step with its lines whole, then the questions and then the judgments,
+    each kind under its fixed line where it holds a row."""
     out = []
-    for number, step, now in numbered:
+    for number, step, now in found.steps:
         out.append(f"- {_label(number, step, now)}")
         for line in [NOT_READ] if not step.read else step.content:
             out.append(f"  - {line}")
-    out += ["", JUDGMENTS_LINE if judgments else NO_JUDGMENTS]
-    out += [f"- {date}: {judgment}" for date, judgment in judgments or []]
+    if found.questions:
+        out += ["", QUESTIONS_LINE]
+        for number, question, status in found.questions:
+            out += [f"- {number} {question}", f"  - {status}"]
+    if found.judgments:
+        out += ["", JUDGMENTS_LINE]
+        out += [f"- {judgment}" for judgment in found.judgments]
     return out
 
 
 def draw(item, mermaid=False):
     """`(lines, notes)` for the work item at ITEM: the lines of the drawing in
     the text form, or in the Mermaid form where MERMAID is true, then a blank
-    line and the content of its steps; NOTES are the sentences `flow` gives
-    on what was not read."""
-    numbered, judgments, notes = flow(item)
-    form = _mermaid_form(numbered) if mermaid else _text_form(numbered)
-    return [*form, "", *_content_form(numbered, judgments)], notes
+    line and the list under it; NOTES are the sentences `flow` gives on what
+    was not read."""
+    found = flow(item)
+    form = _mermaid_form(found.steps) if mermaid else _text_form(found.steps)
+    return [*form, "", *_content_form(found)], found.notes
 
 
 def item_of(cwd, argument=None):

@@ -248,16 +248,16 @@ No migration, no environment variable and no dependency.
 
 ## Path of the work item
 
-Drawn by `agentic path` from the work item's records and git's list of the commits that changed its `frame/design.md`: the steps that have ended, and none of the gate, the inspections or the step in progress.
+Drawn by `agentic path` from the work item's records and git's list of the commits that changed its `frame/design.md`: the steps that have ended, each with what its record says of it, a line cut short there standing whole in that record, and none of the gate, the inspections or the step in progress.
 
 <details>
 <summary>The path the work item took, as a flowchart.</summary>
 
 ```mermaid
 flowchart TD
-    n1["1 routing"]
-    n2["2 frame"]
-    n3["3 phase 1"]
+    n1["1 routing<br>Review#58; through the review chain<br>Destination#58; stop before the pull request<br>Planning#58; framer<br>Implementation#58; crafter<br>Automation#58; yes"]
+    n2["2 frame<br>shout keeps empty text empty"]
+    n3["3 phase 1<br>#96;shout#40;#34;#34;#41;#96; and its case"]
     n4["4 round 1"]
     d4{"findings?"}
     e4(["end"])

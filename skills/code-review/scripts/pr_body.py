@@ -62,12 +62,16 @@ section and before the fold, with the line `PATH_FROM` and a `<details>` of
 its own: `PATH_SUMMARY` followed by a blank line, the Mermaid flowchart
 `run_path.py#section` draws, and `</details>`. The flowchart holds the steps
 `agentic path` draws that have ended, in their order and with their numbers,
-and neither the gate, an inspection, the step in progress nor a line of
-content, with an answer that leads to a step outside the section ending at
+each with the lines `agentic path` copies into it from its record, cut and
+written as entity codes by `lib/mermaid_label.py`, and neither the gate, an
+inspection, the step in progress nor the list under `agentic path`'s
+flowchart, with an answer that leads to a step outside the section ending at
 `end`, so a commit that adds only `trail/gate.md` or `inspection.md`, a merge
 of the base and the merge ref the pull request's check reads leave it as it
-was. Each of its lines is `DRAWN`, composed from the records and git and
-copied from none; a work item with no round record has no section, and its
+was. Each of its lines is `DRAWN`, composed by `run_path.py` from the records
+and git, and read by none of the refusals of a copied line, since each
+character of a record that is no letter, digit or space stands in it as an
+entity code; a work item with no round record has no section, and its
 body is the one a release without the section composes. The section folds as
 any section does, to its heading and one `FOLDED` line naming `trail/rounds/`.
 A round record `chain_check.py#round_read` refuses is refused here before the
@@ -437,13 +441,15 @@ SHOTS_FROM = f"From the files git carries under `{SHOTS.DIR}/` at HEAD."
 # section and before the fold, in a `<details>` block of its own (`_path`).
 # Where the work item holds a round record it holds the Mermaid flowchart
 # `run_path.py#section` draws, and a work item with no round record has no
-# such section. The flowchart's lines are composed, not copied: their source
-# is `DRAWN`, which `_source` names.
+# such section. The flowchart's lines are composed by `run_path.py`, the
+# records' text in them written as entity codes: their source is `DRAWN`,
+# which `_source` names.
 PATH_HEADING = "## Path of the work item"
 PATH_FROM = (
     "Drawn by `agentic path` from the work item's records and git's list of the "
-    f"commits that changed its `{OPTIN.DESIGN}`: the steps that have ended, and "
-    "none of the gate, the inspections or the step in progress."
+    f"commits that changed its `{OPTIN.DESIGN}`: the steps that have ended, each "
+    "with what its record says of it, a line cut short there standing whole in "
+    "that record, and none of the gate, the inspections or the step in progress."
 )
 PATH_SUMMARY = "<summary>The path the work item took, as a flowchart.</summary>"
 
