@@ -63,6 +63,11 @@ Step = collections.namedtuple(
     order += inspections
 ```
 
+```iadd
+verdict: fixed b5ad381cb
+answer: `run_path.py#flow` now asks `chain_check.py#records` for the marked round, as H1 and S3 state after the fold, and not the close's word as the round's paste-ready fix had it (the plan's row says why). Where the last fix has each finding closed with a `fixed` or a `rejected` among them and `inspection.md` holds no verdict block, `_round_owed` calls the arm over the work item with the base of the newest round record's `target:` line naming one, the working tree read as the proofer's record stands, and draws and marks the next round only where the arm names the last record in the words of `VERIFYING_ROUND`. A last pass small by count (`CONFIRMATION_OWED`) draws none and the gate is marked, and a verdict block ends the rounds. Where no base is named, git is not read or the base does not resolve, a close reading `fixed` or `rejected` draws the round and a stderr line says the chain check was not asked; the arm could be called from `run_path.py`, so no gap is handed back. The class is every way the marked step is drawn after the last round: the work item's last record `fixed`, `rejected`, `deferred` or open; small and not small by count; with and without a base; with and without a verdict block; a record on disk and not committed. `Test_flow` holds a case for each (the `chained` cases, the `rejected` and `fixed` parametrisation, the unresolved base, the newest base, the uncommitted record, the cleared inspection). Mutants of `agentic mutate` over `run_path.py` and `bin/test tests/skills/test_run_path.py -q -x`, each red: `VERIFYING_ROUND` read as `CONFIRMATION_OWED`; the fallback answering false; the verdict block not consulted; `rejected` left out of `owed`; the oldest base taken in place of the newest; the working tree not read (`WORKTREE` left as it stood, which survived the first run and was closed by the uncommitted-record case, seen red after it). Real path: `python3 skills/code-review/scripts/run_path.py agentory/threads/1796021870-a-frame-states-the-plan` at HEAD draws `22 gate` and `23 inspection` with no `round 7`, and its `agentic pr-body` writes and checks. Sentences of the phase records that HEAD makes false: `trail/phases/phase-1.md` names `fixed` as a field of `Step` (*What phase 2 takes from this phase*), which is now `base` and `owed`, and the marked-step sentence of its *What this phase found* that follows the closes' word as H1 stood before the fold.
+```
+
 ### 2. A change of the frame made after a phase and before any round is drawn ahead of that phase
 
 ```iadd
@@ -113,6 +118,11 @@ COMMIT_CELL = re.compile(r"[0-9a-f]{7,40}")
         order += [step for follows, step in changes if follows == index]
 ```
 
+```iadd
+verdict: fixed b5ad381cb
+answer: A change of the frame is placed after the latest step of the order whose commit its history holds, as S7 states after the fold: a phase by a `Status` cell that is a commit alone, a round by its `target:`, with that round's decision and fix before the change, else directly after `frame`. `_phases` gives a phase its `target` from the cell, `flow` passes the phases and then the rounds to `_frame_steps` as one list of anchors and places each change after its anchor. The class is each place a change can stand: after `frame`, after a phase, after a round's unit, a later anchor its history does not hold passed over, a `Status` cell of other words, and a phase anchor after a round's. `Test_flow` holds the phase case (the change before phase 2 and after phase 1, and after `frame` once the cell reads `x`) beside the round case phase 1 wrote, and `frame changed` after `frame` where no anchor holds. Mutants, red: a phase given no `target`; the anchor index offset not applied to the phases. Sentence of a phase record that HEAD makes false: `trail/phases/phase-1.md`, the first bullet of *What this phase found*, which places the step after the unit of the latest round only.
+```
+
 ### 3. A finding's severity word reaches the drawing's label, and a quote in it breaks the Mermaid block
 
 ```iadd
@@ -150,6 +160,11 @@ SEVERITIES = ("must", "should")
         decision = ("findings?", f"yes: {counts}" if counts else "yes")
 ```
 
+```iadd
+verdict: fixed b5ad381cb
+answer: The `findings?` answer counts `must`, then `should`, each left out where it is zero, and a `severity:` value opening with neither word is counted in neither and named on a stderr line (`SEVERITIES`, `SEVERITY_NOT_COUNTED`), so no word of a record reaches a label of either form and the Mermaid block stays one a renderer reads. The class is each label word that comes from a record: the severity word was the only one, and the others are the numbers, the commit and the references, which the record's readers give in their own shapes (S10's case over a heading holds). `Test_draw` holds the order case (a `should` written before a `must`, and a `should` alone), and the quote and the non-ASCII severity, each shown absent from both forms with the count and the two stderr lines. Mutants, red: the check on the word replaced by true; the counts taken in first-seen order; the zero counts kept. Sentence of a phase record that HEAD makes false: `trail/phases/phase-1.md`, the bullet of *What this phase found* that says a severity that is not `must` or `should` still counts under its own first word.
+```
+
 ### 4. No case holds the frame's changes and their edge back in the body's section
 
 ```iadd
@@ -175,6 +190,11 @@ Why it matters: H4 has the section hold "`routing`, `frame`, the `frame changed`
         steps, _decisions, backs = shape([*PATH.section(item), ""], True)
         assert (3, f"frame changed {folded[:9]}") in steps
         assert backs == [(3, 2, "frame")]
+```
+
+```iadd
+verdict: fixed b5ad381cb
+answer: `Test_section` holds `test_accepts_a_change_of_the_frame_with_its_edge_back`: a work item with a change of `frame/design.md` and a round record draws, through `section`, the step `frame changed` at its number and its edge back to `frame`, which `shape` reads from the section's block. The class is each kind of step the section keeps: the case holds the changes beside the phase and round cases that stood, and the gate and inspections it leaves out. Mutant, red: `section` made to drop each `frame changed` step. The case was written first and passes against the code at the round's target, as the finding says the code is right; the mutant is what shows it holds the step.
 ```
 
 ### 5. The five regenerated inspector scaffolds hand the inspector a body whose drawing says the plan's phases were not read
@@ -216,6 +236,11 @@ def one_phase_plan(name, delivers, stands_on=None):
             stands_on="nothing",
         )
         + INSPECTOR_PLAN_TAIL,
+```
+
+```iadd
+verdict: fixed b5ad381cb
+answer: `_phase_header` reads the `## Phases` table by its header's first cell `Phase` with a `Status` cell, numbers a row by its first cell and takes its `Status` from the cell under that header, with or without the `Stands on` column; a section with no such header is refused in `PLAN_PHASES_HEADER`'s name as before. The fixture `one_phase_plan` is left as the round's frame has it, and the five scaffolds under `evals/behaviour/inspector/` are regenerated with `python3 evals/scripts/rule_cases.py --out evals/behaviour`, so their drawings read `4 round 1` and no `phases not read`; `EXPECTED` and `DRAWING` of `tests/skills/test_pr_body.py` change the same way. The class is each header shape the tree holds: `grep -h '^| Phase ' agentory/threads/*/frame/plan.md | sort | uniq -c` printed 42 rows with `Stands on` and 6 without, and the other three matches are rows of a table and no header. `Test_flow` holds the plan without `Stands on` (read, `phase 2 now`, `Status: abc1234` copied) and a header with no `Status` (refused as `phases not read`). Mutants, red: the header search disabled; the `Status` column fixed at the fifth cell. How the inspector weighs a body whose drawing holds `phases not read` in the real eval harness stays the orchestrator's, as the round's row says; with the scaffolds regenerated the body no longer holds it.
 ```
 
 ## Confirmations
