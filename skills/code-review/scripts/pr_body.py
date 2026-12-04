@@ -63,9 +63,12 @@ its own: `PATH_SUMMARY` followed by a blank line, the Mermaid flowchart
 `run_path.py#section` draws, and `</details>`. The flowchart holds the steps
 `agentic path` draws that have ended, in their order and with their numbers,
 each with the lines `agentic path` copies into it from its record, cut and
-written as entity codes by `lib/mermaid_label.py`, and neither the gate, an
-inspection, the step in progress nor the list under `agentic path`'s
-flowchart, with an answer that leads to a step outside the section ending at
+written as entity codes by `lib/mermaid_label.py`, among them each question,
+judgment and change of the frame at the step the work item's history places
+it, an open question too, and neither the gate, an inspection, the step in
+progress nor the list under `agentic path`'s flowchart, which holds the rows
+the history placed at no step, with an answer that leads to a step outside
+the section ending at
 `end`, so a commit that adds only `trail/gate.md` or `inspection.md`, a merge
 of the base and the merge ref the pull request's check reads leave it as it
 was. Each of its lines is `DRAWN`, composed by `run_path.py` from the records
@@ -446,10 +449,12 @@ SHOTS_FROM = f"From the files git carries under `{SHOTS.DIR}/` at HEAD."
 # which `_source` names.
 PATH_HEADING = "## Path of the work item"
 PATH_FROM = (
-    "Drawn by `agentic path` from the work item's records and git's list of the "
-    f"commits that changed its `{OPTIN.DESIGN}`: the steps that have ended, each "
-    "with what its record says of it, a line cut short there standing whole in "
-    "that record, and none of the gate, the inspections or the step in progress."
+    "Drawn by `agentic path` from the work item's records and git's history of "
+    f"its `{OPTIN.QUESTIONS}`, `{OPTIN.PLAN}` and `{OPTIN.DESIGN}`: the steps "
+    "that have ended, each with what its record says of it, a line cut short "
+    "there standing whole in that record, each question, judgment and change of "
+    "the frame at the step the history places it, and none of the gate, the "
+    "inspections or the step in progress."
 )
 PATH_SUMMARY = "<summary>The path the work item took, as a flowchart.</summary>"
 

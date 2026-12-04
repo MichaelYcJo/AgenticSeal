@@ -206,7 +206,7 @@ None.
 
 ## Path of the work item
 
-Drawn by `agentic path` from the work item's records and git's list of the commits that changed its `frame/design.md`: the steps that have ended, each with what its record says of it, a line cut short there standing whole in that record, and none of the gate, the inspections or the step in progress.
+Drawn by `agentic path` from the work item's records and git's history of its `frame/questions.md`, `frame/plan.md` and `frame/design.md`: the steps that have ended, each with what its record says of it, a line cut short there standing whole in that record, each question, judgment and change of the frame at the step the history places it, and none of the gate, the inspections or the step in progress.
 
 <details>
 <summary>The path the work item took, as a flowchart.</summary>
@@ -504,6 +504,45 @@ def git_in(repo, *args):
         capture_output=True,
         encoding="utf-8",
     ).stdout.strip()
+
+
+def history_item(tmp_path, records=RECORDS):
+    """The work item NAME of `item_of`, holding RECORDS, in a history that
+    is its own (#1842, H5): every record but the round records committed
+    with the plan's `Status` cells empty, then round 1 whose `target:` line
+    names that commit, then round 2 whose `target:` line names round 1's
+    commit, so HEAD's history holds each commit a step names."""
+    built = {k: v for k, v in records.items() if "rounds" not in k}
+    built["frame/plan.md"] = (
+        records["frame/plan.md"]
+        .replace("| 1111111 |", "| |")
+        .replace("| 2222222 |", "| |")
+    )
+    item = item_of(tmp_path, built)
+    git_in(tmp_path, "add", "-A")
+    git_in(tmp_path, "commit", "-qm", "the records")
+    first = git_in(tmp_path, "rev-parse", "HEAD")
+    write(
+        item,
+        "trail/rounds/round-1.md",
+        records["trail/rounds/round-1.md"].replace(
+            "target: 1111111", f"target: {first[:9]}"
+        ),
+    )
+    git_in(tmp_path, "add", "-A")
+    git_in(tmp_path, "commit", "-qm", "round 1")
+    second = git_in(tmp_path, "rev-parse", "HEAD")
+    write(
+        item,
+        "trail/rounds/round-2.md",
+        records["trail/rounds/round-2.md"].replace(
+            "target: 3333333, fixes 1111111..3333333",
+            f"target: {second[:9]}, fixes {first[:9]}..{second[:9]}",
+        ),
+    )
+    git_in(tmp_path, "add", "-A")
+    git_in(tmp_path, "commit", "-qm", "round 2")
+    return item
 
 
 def cleared_item(repo, row=ROW, verdict=CLEARED, base="feature/x"):
@@ -2829,9 +2868,7 @@ class Test_main:
                 "The writer drops the last line", heading
             ),
         }
-        item = item_of(tmp_path, records)
-        git_in(tmp_path, "add", "-A")
-        git_in(tmp_path, "commit", "-qm", "the records")
+        item = history_item(tmp_path, records)
         write(item, "frame/design.md", DESIGN + "\nfolded\n")
         git_in(tmp_path, "commit", "-qam", subject)
         body = tmp_path / "pr-body.md"
@@ -2852,6 +2889,55 @@ class Test_main:
         assert PR.main([str(item), "--body", str(body), "--check"]) == 0, (
             capsys.readouterr().out
         )
+
+    def test_accepts_the_questions_the_history_places_in_the_section(
+        self, tmp_path, capsys
+    ):
+        """S14 of #1842, H4: for a work item whose history is its own, the
+        body `agentic pr-body` writes holds each question at the step the
+        history places it, the open one with `open` on the edge that leaves
+        it, and none of the lines that stand after `agentic path`'s list;
+        `--check` of it exits 0."""
+        item = history_item(tmp_path)
+        body = tmp_path / "pr-body.md"
+        assert PR.main([str(item), "--body", str(body)]) == 0
+        text = body.read_text(encoding="utf-8")
+        block = text[text.index("```mermaid") : text.index("</details>")]
+        assert '    n2["2 question Q1<br>Which part first#63;"]' in block, block
+        assert '    n2 -->|"open"| n3' in block, block
+        assert '    n3["3 question Q2<br>Which heading#63;"]' in block, block
+        assert "answered 2026#45;10#45;28 by the owner" in block, block
+        assert block.index("question Q2") < block.index("phase 1"), block
+        assert PR.RUN_PATH.QUESTIONS_LINE not in text
+        capsys.readouterr()
+        assert PR.main([str(item), "--body", str(body), "--check"]) == 0, (
+            capsys.readouterr().out
+        )
+
+    def test_refuses_a_body_written_before_a_question_was_answered(
+        self, tmp_path, capsys
+    ):
+        """S15 of #1842: a body written while Q1 was open is refused once a
+        commit answers it, naming the body's line and the line the records
+        and the history now give. Seen red against `run_path.py` as phase 1
+        of #1842 left it, which drew no question in the section, so the
+        answer changed no line of the body and `--check` exited 0."""
+        item = history_item(tmp_path)
+        body = tmp_path / "pr-body.md"
+        assert PR.main([str(item), "--body", str(body)]) == 0
+        write(
+            item,
+            "frame/questions.md",
+            QUESTIONS.replace(
+                "| (a) | open |", "| (a) | answered 2026-12-04 by the owner |"
+            ),
+        )
+        git_in(tmp_path, "commit", "-qam", "docs: answer Q1")
+        capsys.readouterr()
+        assert PR.main([str(item), "--body", str(body), "--check"]) == 1
+        out = capsys.readouterr().out
+        assert out.startswith("refused: pr-body.md:"), out
+        assert "a line `agentic path` draws from the records" in out, out
 
     @pytest.mark.parametrize("how", ["edited", "missing", "stale"])
     def test_refuses_a_body_whose_drawing_differs_from_the_records(

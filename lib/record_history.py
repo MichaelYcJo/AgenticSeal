@@ -1,0 +1,144 @@
+"""The commit of a work item's history that first holds a row of its frame.
+
+`agentic path` places each question of `frame/questions.md`, each judgment of
+`frame/plan.md` *Judgments of the run* and each change of `frame/design.md`
+in its flowchart at the step the work item's history places it
+(`skills/code-review/scripts/run_path.py`). Nothing in a record says where a
+row stands, and nothing is kept beside the tree to say it: git is asked on
+each run, in the checkout that holds the work item.
+
+`versions` lists the commits of HEAD's history that changed one of the
+frame's files, oldest first, each with the files as that commit holds them,
+read in one `git cat-file --batch`. `earliest` gives the first of them whose
+text the caller's reader says holds a row, so a row rewritten in place is
+dated by the commit that wrote it as it reads, and a question by the commit
+that answered it. `changes` lists the commits that changed one file.
+`follows` gives the last step, of those that name a commit, whose commit a
+commit's history holds, and `unheld` the first step whose commit HEAD's
+history does not hold, which is how a tree that holds a squash of the work
+item, and not its branch, is told apart. This module reads no record's
+form: the caller hands `earliest` its reader of the rows.
+
+Every git command starts through `lib/gitcmd.py#git`, and none is one a git
+older than `lib/gitcmd.py#OLDEST` refuses.
+
+Standard library only, and Python 3.9 syntax: `pr_body.py` reaches it on
+whatever `python3` starts it.
+"""
+
+import collections
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gitcmd
+
+# One commit that changed a frame file: its full id, its subject as git
+# gives it, and `{path: text}` for each path asked, None where the commit
+# holds no file there.
+Version = collections.namedtuple("Version", "commit subject texts")
+
+NOT_LISTED = "git did not list the history"
+
+
+def _log(top, paths):
+    """`([(commit, subject)], why)` for each commit of HEAD's history in TOP
+    that changed one of PATHS, oldest first."""
+    done = gitcmd.git(
+        top,
+        "--literal-pathspecs",
+        "log",
+        "--reverse",
+        "--format=%H %s",
+        "HEAD",
+        "--",
+        *paths,
+    )
+    if done.returncode:
+        return [], NOT_LISTED
+    listed = []
+    for line in done.stdout.split("\n"):
+        commit, _space, subject = line.partition(" ")
+        if commit:
+            listed.append((commit, subject))
+    return listed, None
+
+
+def versions(top, paths):
+    """`(found, why)`: a `Version` for each commit of HEAD's history in TOP
+    that changed one of PATHS, git's paths from TOP, oldest first, holding
+    the text of each of PATHS at that commit; WHY is the sentence for a
+    history git did not list, or None."""
+    listed, why = _log(top, paths)
+    if why or not listed:
+        return [], why
+    names = [f"{commit}:{path}" for commit, _subject in listed for path in paths]
+    if any("\n" in name for name in names):
+        return [], "a path of the work item holds a line break"
+    done = gitcmd.git(
+        top,
+        "cat-file",
+        "--batch",
+        given="".join(f"{name}\n" for name in names).encode("utf-8"),
+        binary=True,
+    )
+    if done.returncode:
+        return [], "git did not read the frame's files at their commits"
+    read = iter(gitcmd.batch_texts(done.stdout, names))
+    found = []
+    for commit, subject in listed:
+        texts = {path: next(read)[0] for path in paths}
+        found.append(Version(commit, subject, texts))
+    return found, None
+
+
+def changes(top, path):
+    """`(changes, why)`: `(commit, subject)` for each commit of HEAD's
+    history in TOP that changed PATH, oldest first; WHY as `versions`
+    gives it."""
+    return _log(top, [path])
+
+
+def earliest(found, path, holds):
+    """The commit of the first of FOUND, a list `versions` gave, whose text
+    of PATH HOLDS answers true of, or None where none does."""
+    for version in found:
+        text = version.texts.get(path)
+        if text is not None and holds(text):
+            return version.commit
+    return None
+
+
+def _holds(top, commit, ref):
+    """Whether REF's history holds COMMIT, asked of git in TOP; false where
+    git gave no answer."""
+    try:
+        return gitcmd.is_ancestor(top, commit, ref)
+    except gitcmd.Failed:
+        return False
+
+
+def follows(top, commit, targets, read=()):
+    """The index in TARGETS, the commits the steps name in drawing order,
+    each a commit or None, of the last whose commit COMMIT's history holds,
+    or None where it holds none. A step whose index READ holds read its
+    commit, as a round reads the commit its `target:` line names, so what
+    that commit holds stood before the step: COMMIT follows it only where
+    COMMIT is a later commit than its own."""
+    last = None
+    for index, target in enumerate(targets):
+        if not target or (index in read and commit.startswith(target)):
+            continue
+        if _holds(top, target, commit):
+            last = index
+    return last
+
+
+def unheld(top, targets):
+    """The index in TARGETS of the first commit HEAD's history in TOP does
+    not hold, or None where it holds each; a None of TARGETS asks
+    nothing."""
+    for index, target in enumerate(targets):
+        if target and not _holds(top, target, "HEAD"):
+            return index
+    return None

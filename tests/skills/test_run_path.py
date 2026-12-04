@@ -49,6 +49,26 @@ def plan(phases=(), judgments=()):
     return "\n".join(out) + "\n"
 
 
+def questions_of(*rows):
+    """A `frame/questions.md` in the template's shape with one row for each
+    of ROWS, `(number, question, status)`."""
+    out = ["# Questions", ""]
+    out += [
+        "| # | Question | Who can answer | Options & what each implies | "
+        "Default until answered | Status |",
+        "|---|---|---|---|---|---|",
+    ]
+    out += [f"| {n} | {q} | a person | a or b | a | {s} |" for n, q, s in rows]
+    return "\n".join(out) + "\n"
+
+
+def commit(repo, message):
+    """Every change in REPO committed as MESSAGE; the commit's full id."""
+    git(repo, "add", "-A")
+    git(repo, "commit", "-qm", message)
+    return git(repo, "rev-parse", "HEAD").stdout.strip()
+
+
 def round_record(target="abcdef1", findings=(), base="main"):
     """A round record reviewing TARGET against BASE: FINDINGS are dicts of
     `heading`, `severity`, the reference keys and `verdict`."""
@@ -150,7 +170,7 @@ def read_flow(lines, mermaid):
         for line in flow_lines:
             if found := re.fullmatch(r'\s+n(\d+)\["(.*)"\]', line):
                 head, *rest = found[2].split("<br>")
-                steps.append((int(found[1]), head.split(" ", 1)[1]))
+                steps.append((int(found[1]), unescaped(head.split(" ", 1)[1])))
                 held[int(found[1])] = [unescaped(part) for part in rest]
             elif found := re.fullmatch(r'\s+d(\d+)\{"(.*)"\}', line):
                 decisions.append([int(found[1]), found[2], None])
@@ -158,6 +178,9 @@ def read_flow(lines, mermaid):
                 for each in decisions:
                     if each[0] == int(found[1]):
                         each[2] = found[2]
+            elif found := re.fullmatch(r'\s+n(\d+) -->\|"(.*)"\| \S+', line):
+                # A question's answer, on the edge that leaves its node.
+                decisions.append([int(found[1]), None, unescaped(found[2])])
             elif found := re.fullmatch(r'\s+n(\d+) -\.->\|"(.*)"\| n(\d+)', line):
                 backs.append((int(found[1]), int(found[3]), unescaped(found[2])))
     else:
@@ -171,8 +194,11 @@ def read_flow(lines, mermaid):
                 held[at].append(found[1])
             elif found := re.fullmatch(r" {6}back to (\d+): (.+)", line):
                 backs.append((at, int(found[1]), found[2]))
+            elif found := re.fullmatch(r" {6}status: (.+)", line):
+                decisions.append([at, None, found[1]])
             elif found := re.fullmatch(r" {6}(\S+\?) (.+)", line):
                 decisions.append([at, found[1], found[2]])
+    decisions.sort(key=lambda each: each[0])
     return steps, [tuple(d) for d in decisions], backs, held
 
 
@@ -615,13 +641,12 @@ class Test_flow:
 
     def test_refuses_to_draw_a_change_where_git_cannot_read_the_history(self, tmp_path):
         """S7: a work item outside a checkout draws no `frame changed` step
-        and one line says git was not read."""
+        and one line says the history was not read, and why."""
         item = tmp_path / "item"
         write(item, "routing.md", routing())
         write(item, "frame/design.md", "# Design\n")
         notes = notes_of(str(item))
-        assert len(notes) == 1
-        assert notes[0].startswith("git was not read")
+        assert notes == [PATH.HISTORY_NOT_READ.format(why=PATH.OUTSIDE)]
         assert "frame changed" not in "\n".join(PATH.draw(str(item))[0])
 
     def test_refuses_to_draw_a_change_of_records_kept_under_the_git_directory(
@@ -634,7 +659,7 @@ class Test_flow:
         write(item, "frame/design.md", "# Design\n")
         notes = notes_of(str(item))
         assert [n.split(" (")[0] for n in notes] == [
-            "git was not read for the work item's `frame/design.md`"
+            PATH.HISTORY_NOT_READ.split(" (")[0]
         ]
 
     def test_accepts_what_each_step_holds_as_the_records_spell_it(self, repo):
@@ -751,24 +776,36 @@ class Test_flow:
         assert f"  - {line}" in content(drawn(item))
 
     def test_accepts_the_questions_then_the_judgments_after_the_list(self, repo):
-        """H2, H6: the rows of `frame/questions.md`, each as its `#` and
+        """S7, H2, H6: where HEAD's history does not hold the commit a
+        round's `target:` line names, as in a tree that holds the work
+        item's squash, the rows of `frame/questions.md`, each as its `#` and
         `Question` cells with its `Status` cell under them, and then the
         `Judgment` cell of each row of the plan's judgments of the run, each
-        kind under its fixed line, in its table's order, after the steps,
-        and none in the flow."""
-        questions = (
-            "# Questions\n\n"
-            "| # | Question | Who can answer | Options & what each implies | "
-            "Default until answered | Status |\n|---|---|---|---|---|---|\n"
-            "| Q1 | Which reader? | a person | a or b | a | answered today by me |\n"
-            "| Q2 | Which length? | a person | a or b | a | open |\n"
+        kind under its fixed line, in its table's order, stand after the
+        steps, none in the flow and no `frame changed` step there, one line
+        on stderr says the history was not read for their places, and the
+        exit code is 0."""
+        questions = questions_of(
+            ("Q1", "Which reader?", "answered today by me"),
+            ("Q2", "Which length?", "open"),
         )
         item = build(
             repo,
+            phases=[1],
             plan_text=plan(judgments=[("2026-12-04", "First?"), ("2026-12-05", "B")]),
             questions=questions,
+            rounds={1: round_record(target="abcdef1")},
         )
+        write(item, "frame/design.md", "# Design\n\nfolded\n")
+        commit(repo, "docs: fold it")
         lines = drawn(item)
+        assert "frame changed" not in "\n".join(lines)
+        said = notes_of(item)
+        assert [n.split(" (")[0] for n in said] == [
+            PATH.HISTORY_NOT_READ.split(" (")[0]
+        ]
+        assert "round 1" in said[0]
+        assert PATH.main([item]) == 0
         assert content(lines)[-10:] == [
             "",
             PATH.QUESTIONS_LINE,
@@ -789,15 +826,16 @@ class Test_flow:
     def test_accepts_a_questions_header_of_another_release_by_its_three_cells(
         self, repo
     ):
-        """S6: a table whose header opens with `#` and holds `Question` and
-        `Status` among other cells is read by those three."""
+        """S6, H7: a table whose header opens with `#` and holds `Question`
+        and `Status` among other cells is read by those three, and its row
+        is drawn at the step the history places it."""
         questions = (
             "# Questions\n\n## Rows\n\n"
             "| # | Question | Who can answer | Options | Default | Status |\n"
             "|---|---|---|---|---|---|\n| Q1 | Which? | a person | a | a | open |\n"
         )
         item = build(repo, questions=questions)
-        assert content(drawn(item))[-2:] == ["- Q1 Which?", "  - open"]
+        assert "- 3 question Q1\n  - Which?\n  - open\n" in "\n".join(drawn(item))
         assert notes_of(item) == []
 
     @pytest.mark.parametrize(
@@ -844,6 +882,205 @@ class Test_flow:
         assert notes_of(item) == []
         assert held_in_flow(drawn(item))[3] == []
 
+    def placed(self, repo):
+        """A work item whose history places each kind of row: Q1 asked with
+        the records, then answered in one commit that adds a judgment and
+        folds the design; phase 1 built and closed with a second judgment;
+        round 1 reviewing a later commit; then Q2 and a third judgment in
+        one commit after it. `(item, commits)`, the commits by name."""
+        item = build(
+            repo,
+            design="# Design: the work\n",
+            plan_text=plan([(1, "")]),
+            questions=questions_of(("Q1", "Which reader?", "open")),
+        )
+        commits = {"asked": git(repo, "rev-parse", "HEAD").stdout.strip()}
+        write(item, "frame/questions.md", questions_of(("Q1", "Which reader?", "me")))
+        write(item, "frame/plan.md", plan([(1, "")], [("d", "J0 at the answer")]))
+        write(item, "frame/design.md", "# Design: the work\n\nfolded\n")
+        commits["answered"] = commit(repo, "docs: fold Q1's answer")
+        write(repo, "built.py", "x = 1\n")
+        commits["built"] = commit(repo, "fix: the build")
+        write(item, "trail/phases/phase-1.md", "# Phase\n")
+        write(
+            item,
+            "frame/plan.md",
+            plan([(1, commits["built"][:9])], [("d", "J0 at the answer"), ("d", "J1")]),
+        )
+        commit(repo, "docs: phase 1")
+        write(repo, "built.py", "x = 2\n")
+        commits["reviewed"] = commit(repo, "fix: more")
+        write(
+            item,
+            "trail/rounds/round-1.md",
+            round_record(target=commits["reviewed"][:9], base="nowhere"),
+        )
+        commit(repo, "docs: round 1")
+        write(
+            item,
+            "frame/questions.md",
+            questions_of(("Q1", "Which reader?", "me"), ("Q2", "Which cut?", "open")),
+        )
+        write(
+            item,
+            "frame/plan.md",
+            plan(
+                [(1, commits["built"][:9])],
+                [("d", "J0 at the answer"), ("d", "J1"), ("d", "J2")],
+            ),
+        )
+        commit(repo, "docs: ask Q2")
+        return item, commits
+
+    def test_accepts_each_question_judgment_and_change_where_the_history_places_it(
+        self, repo
+    ):
+        """S1, S11, S12, H5: a question stands at the commit that answered
+        it and not where its row was added, with its `Status` cell as its
+        answer; within that commit the question stands first, the judgment
+        it added next and the change of the frame last; a judgment stands
+        after the phase whose `Status` commit its commit's history holds; a
+        question and a judgment added after round 1 stand after it; no row
+        stands after the list and nothing is said on stderr. Both forms hold
+        the one flow."""
+        item, _commits = self.placed(repo)
+        assert labels(item) == [
+            (1, "routing"),
+            (2, "frame"),
+            (3, "question Q1"),
+            (4, "judgment"),
+            (5, "frame changed"),
+            (6, "phase 1"),
+            (7, "judgment"),
+            (8, "round 1"),
+            (9, "question Q2"),
+            (10, "judgment"),
+            (11, "gate now"),
+            (12, "inspection"),
+        ]
+        for form in (False, True):
+            lines = drawn(item, form)
+            held = held_in_flow(lines, form)
+            assert held[3] == ["Which reader?"]
+            assert held[4] == ["J0 at the answer"]
+            assert held[5] == ["docs: fold Q1's answer"]
+            assert held[7] == ["J1"]
+            assert held[9] == ["Which cut?"]
+            assert held[10] == ["J2"]
+            decisions = shape(lines, form)[1]
+            assert (3, None, "me") in decisions
+            assert (9, None, "open") in decisions
+            assert PATH.QUESTIONS_LINE not in lines
+            assert PATH.JUDGMENTS_LINE not in lines
+        assert read_flow(drawn(item), False) == read_flow(drawn(item, True), True)
+        assert "- 3 question Q1\n  - Which reader?\n  - me" in "\n".join(drawn(item))
+        assert notes_of(item) == []
+
+    def test_accepts_a_judgment_where_the_commit_that_reworded_it_places_it(self, repo):
+        """S11: a judgment whose `Judgment` cell a later commit rewrote stands
+        where the rewriting commit places it, and not where its row was
+        first added."""
+        item, _commits = self.placed(repo)
+        write(
+            item,
+            "frame/plan.md",
+            plan(
+                [(1, _commits["built"][:9])],
+                [("d", "J0 reworded"), ("d", "J1"), ("d", "J2")],
+            ),
+        )
+        commit(repo, "docs: reword J0")
+        names = [name for _n, name in labels(item)]
+        assert names[2:5] == ["question Q1", "frame changed", "phase 1"]
+        held = held_in_flow(drawn(item))
+        assert held[9] == ["J2"]
+        assert held[10] == ["J0 reworded"]
+
+    def test_accepts_a_row_no_commit_holds_after_the_rows_a_commit_dates(self, repo):
+        """S8: a question and a judgment that stand on disk as no commit
+        holds them stand after the last step that has a commit, after each
+        row a commit dates there: as a commit made now would stand."""
+        item, commits = self.placed(repo)
+        write(
+            item,
+            "frame/questions.md",
+            questions_of(
+                ("Q1", "Which reader?", "me"),
+                ("Q2", "Which cut?", "open"),
+                ("Q3", "Not yet committed?", "open"),
+            ),
+        )
+        write(
+            item,
+            "frame/plan.md",
+            plan(
+                [(1, commits["built"][:9])],
+                [("d", "J0 at the answer"), ("d", "J1"), ("d", "J2"), ("d", "J3")],
+            ),
+        )
+        names = [name for _n, name in labels(item)]
+        assert names[7:13] == [
+            "round 1",
+            "question Q2",
+            "judgment",
+            "question Q3",
+            "judgment",
+            "gate now",
+        ]
+        held = held_in_flow(drawn(item))
+        assert held[11] == ["Not yet committed?"]
+        assert held[12] == ["J3"]
+
+    def test_accepts_an_answer_written_on_disk_where_no_commit_answers_it(self, repo):
+        """S8, H5: a question answered on disk and not yet committed has no
+        commit that holds its answer, so it stands where a commit made now
+        would, after round 1, with the answer the disk holds."""
+        item, _commits = self.placed(repo)
+        write(
+            item,
+            "frame/questions.md",
+            questions_of(("Q1", "Which reader?", "me"), ("Q2", "Which cut?", "80")),
+        )
+        assert labels(item)[8:10] == [(9, "judgment"), (10, "question Q2")]
+        assert (10, None, "80") in shape(drawn(item), False)[1]
+
+    def test_refuses_to_place_a_row_where_git_does_not_read_the_records(self, tmp_path):
+        """S7: outside a checkout the questions and the judgments stand after
+        the list, the flow holds none, and one line says the history was not
+        read for their places."""
+        item = tmp_path / "item"
+        write(item, "routing.md", routing())
+        write(item, "frame/questions.md", questions_of(("Q1", "Which?", "open")))
+        write(item, "frame/plan.md", plan(judgments=[("d", "J")]))
+        lines = drawn(str(item))
+        assert content(lines)[-6:] == [
+            PATH.QUESTIONS_LINE,
+            "- Q1 Which?",
+            "  - open",
+            "",
+            PATH.JUDGMENTS_LINE,
+            "- J",
+        ]
+        notes = notes_of(str(item))
+        assert len(notes) == 1
+        assert notes[0].startswith(PATH.HISTORY_NOT_READ.split(" (")[0])
+        assert "question" not in "\n".join(lines[: lines.index("")])
+
+    def test_refuses_a_design_that_cannot_be_read_as_utf_8_as_not_read(self, repo):
+        """S6: a `frame/design.md` that is no UTF-8 text draws the `frame`
+        step with the keyword `not read` and no line of content, in the flow
+        and in the list, one line on stderr names the file, and the exit
+        code is 0."""
+        item = build(repo, phases=[1])
+        (repo / ITEM / "frame" / "design.md").write_bytes(b"# Design: \xff\xfe\n")
+        assert labels(item)[1] == (2, "frame not read")
+        for form in (False, True):
+            assert held_in_flow(drawn(item, form), form)[2] == []
+        assert "- 2 frame not read\n  - not read\n- 3" in "\n".join(drawn(item))
+        said = [n for n in notes_of(item) if n.startswith("frame/design.md: ")]
+        assert len(said) == 1 and "UTF-8" in said[0]
+        assert PATH.main([item]) == 0
+
 
 class Test_draw:
     def test_accepts_both_forms_as_one_flow_with_one_content(self, repo):
@@ -880,41 +1117,78 @@ class Test_draw:
         assert (4, "findings?", "yes") in shape(drawn(item), False)[1]
 
     def test_refuses_a_copied_character_that_would_break_the_block(self, repo):
-        """S2, H3: a heading, a `Delivers` cell and a commit's subject that
-        hold a double quote, a bracket, a brace, a pipe, a backtick, three
-        backticks, a `details` tag, a `#` and a closing keyword stand in the
-        Mermaid block with no such character as itself, each written as an
-        entity code, and the list holds them as the records spell them. A
-        severity of another word or script is copied, and no line on stderr
-        names it."""
+        """S2, H3: a heading, a `Delivers` cell, a question's cells and a
+        commit's subject that hold a double quote, a bracket, a brace, a
+        pipe, a backtick, three backticks, a `details` tag, a `#` and a
+        closing keyword stand in the Mermaid block with no such character as
+        itself, in a node or on the edge that leaves a question, each
+        written as an entity code, and the list holds them as the records
+        spell them. A severity of another word or script is copied, and no
+        line on stderr names it."""
         trouble = 'a "q" [b] {c} d|e `f` ``` <details> #3 Closes #12'
-        record = round_record(findings=[{"heading": trouble}, {"severity": '높음"x'}])
+        cell = trouble.replace("|", "\\|")
         item = build(
             repo,
             phases=[1],
-            plan_text=plan([(1, "", trouble.replace("|", "\\|"))]),
-            rounds={1: record},
+            plan_text=plan([(1, "", cell)]),
+            questions=questions_of(("Q1", cell, cell)),
         )
         write(item, "frame/design.md", "# Design\n\nfolded\n")
         git(repo, "commit", "-qam", trouble)
+        write(repo, "built.py", "x = 1\n")
+        target = commit(repo, "fix: the build")
+        record = round_record(
+            target=target, findings=[{"heading": trouble}, {"severity": '높음"x'}]
+        )
+        write(item, "trail/rounds/round-1.md", record)
+        commit(repo, "docs: round 1")
         lines = drawn(item, True)
         block = lines[1 : lines.index("") - 1]
         for line in block:
-            found = re.fullmatch(r'\s+n\d+\["(.*)"\]', line)
+            found = re.fullmatch(r'\s+n\d+(?:\["(.*)"\]| -->\|"(.*)"\| \S+)', line)
             if not found:
                 continue
-            inside = found[1].replace("<br>", "")
+            inside = (found[1] or found[2]).replace("<br>", "")
             for char in '"[]{}|`<>':
                 assert char not in inside, (char, line)
             assert "#" not in re.sub(r"#[0-9]+;", "", inside), line
         assert "```" not in "\n".join(block)
         assert "Closes #12" not in "\n".join(block)
         held = held_in_flow(lines, True)
+        assert [name for _n, name in shape(lines, True)[0][2:6]] == [
+            "question Q1",
+            "frame changed",
+            "phase 1",
+            "round 1",
+        ]
         assert held[3] == [trouble]
+        assert (3, None, trouble) in shape(lines, True)[1]
         assert held[4] == [trouble]
-        assert held[5] == [f"1. must: {trouble}", '2. 높음"x: a symptom']
+        assert held[5] == [trouble]
+        assert held[6] == [f"1. must: {trouble}", '2. 높음"x: a symptom']
         assert f"  - 1. must: {trouble}" in content(lines)
         assert not [n for n in notes_of(item) if "severity" in n]
+
+    def test_refuses_a_questions_number_and_answer_as_themselves_in_the_block(
+        self, repo
+    ):
+        """H3, H2: in the Mermaid form a question's `#` cell in its keyword
+        and its `Status` cell on the edge that leaves it are written as
+        entity codes, the `Status` cell cut as a line of content is; the
+        text form holds the answer cut under the step, and the list holds it
+        whole."""
+        status = 'answered "yes" [by] `me`' + ", and on" * 12
+        item = build(repo, questions=questions_of(("Q-1", "Which?", status)))
+        fancy = drawn(item, True)
+        node = next(line for line in fancy if "question" in line)
+        assert node == '    n3["3 question Q#45;1<br>Which#63;"]', node
+        edge = next(line for line in fancy if line.startswith("    n3 -->|"))
+        said = re.fullmatch(r'    n3 -->\|"(.*)"\| n4', edge)[1]
+        for char in '"[]`,':
+            assert char not in said, (char, edge)
+        assert unescaped(said) == status[:77] + "..."
+        assert (3, None, status[:77] + "...") in shape(drawn(item), False)[1]
+        assert f"  - {status}" in content(drawn(item))
 
     def test_accepts_a_drawing_that_follows_the_records_it_is_read_from(self, repo):
         """S10: a close block appended to a finding changes the step the
@@ -1012,6 +1286,47 @@ class Test_section:
         """S17: no round record, no line."""
         assert PATH.section(build(repo, phases=[1])) == []
 
+    def test_accepts_each_question_and_judgment_the_history_places(self, repo):
+        """H4, S14: the section holds each question, an open one among them,
+        each judgment and each change of the frame at the step the history
+        places it, numbered as `agentic path` numbers it, with a question's
+        answer on the edge that leaves it, and no list."""
+        item, _commits = Test_flow().placed(repo)
+        lines = PATH.section(item)
+        steps, decisions, _backs = shape([*lines, ""], True)
+        assert steps == [
+            (1, "routing"),
+            (2, "frame"),
+            (3, "question Q1"),
+            (4, "judgment"),
+            (5, "frame changed"),
+            (6, "phase 1"),
+            (7, "judgment"),
+            (8, "round 1"),
+            (9, "question Q2"),
+            (10, "judgment"),
+        ]
+        assert (3, None, "me") in decisions
+        assert (9, None, "open") in decisions
+        assert PATH.QUESTIONS_LINE not in lines
+        assert PATH.JUDGMENTS_LINE not in lines
+
+    def test_refuses_a_row_the_history_does_not_place(self, repo):
+        """H4, S7: where HEAD's history does not hold a round's `target:`
+        commit, the section holds no question, no judgment and no change of
+        the frame, and none of the lines that stand after the command's
+        list."""
+        item = build(
+            repo,
+            phases=[1],
+            plan_text=plan([(1, "")], [("d", "J")]),
+            questions=questions_of(("Q1", "Which?", "open")),
+            rounds={1: round_record(target="abcdef1")},
+        )
+        text = "\n".join(PATH.section(item))
+        for word in ("question", "judgment", "Which", PATH.QUESTIONS_LINE):
+            assert word not in text
+
     def test_accepts_a_change_of_the_frame_with_its_subject_and_no_edge_back(
         self, repo
     ):
@@ -1022,9 +1337,10 @@ class Test_section:
         write(item, "frame/design.md", "# Design\n\nfolded\n")
         git(repo, "commit", "-qam", "docs: fold it")
         folded = git(repo, "rev-parse", "HEAD").stdout.strip()
-        write(item, "trail/rounds/round-1.md", round_record())
-        git(repo, "add", "-A")
-        git(repo, "commit", "-qm", "round 1")
+        write(repo, "built.py", "x = 1\n")
+        target = commit(repo, "fix: the build")
+        write(item, "trail/rounds/round-1.md", round_record(target=target))
+        commit(repo, "round 1")
         steps, _decisions, backs = shape([*PATH.section(item), ""], True)
         assert (3, "frame changed") in steps
         assert held_in_flow([*PATH.section(item), ""], True)[3] == ["docs: fold it"]
