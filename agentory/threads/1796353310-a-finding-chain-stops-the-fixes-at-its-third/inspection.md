@@ -53,3 +53,37 @@ The routing answer is `agentic`, and the orchestrator chose the rows (`routing.m
 target: e9b248e71 against 889cc22bd
 Verdict: withheld reason: `gaps.md:8` (`## Not verified`, S7 on the real path) stands open, naming the orchestrator "at the next run that meets a chain" for a promise's run that `frame/plan.md:44`'s *Verified by* cell gives the orchestrator; `agents/inspector.md` step 4 withholds on an open row of a promise's run except a person's row for a platform the orchestrator's machine lacks too, which this is not, and the tree's step 4 at HEAD would withhold too, since the cell gives the run to the orchestrator and the act can be taken before the pull request
 ```
+
+## Re-inspection at `61f1c57c7`
+
+The inspector audited `61f1c57c7` against `889cc22bd`, which `release/next@{upstream}` still resolves to (executed). Since the block above's target `e9b248e71`, two commits stand: `564e62b6f`, which commits `inspection.md` alone, and `61f1c57c7`, which touches `gaps.md` alone (executed: `git log --no-merges --name-only`). So this audit re-runs the claims whose coordinates `gaps.md` holds and reads the parties again. No other coordinate moved, and the claims table above stands for them.
+
+**The gate's record.** `trail/gate.md` still names `c6172cedd against 889cc22bd`. `git log --ignore-submodules=none --no-merges --name-only c6172cedd..HEAD ^889cc22bd` printed `e9b248e71`, `564e62b6f` and `61f1c57c7`, which touch `trail/gate.md`, `inspection.md` and `gaps.md`, each under the work item's directory (executed). The orchestrator's log of that run, `1829-gate.out` in the session's scratchpad, prints `BROAD GATE PASSED` at `c6172cedd` against `origin/release/next @ 889cc22bd`, with `suite ✓ 6795 passed · 19 skipped` and `chain ✓ exit 0` (read). I ran no broad check, under rule 2.
+
+**The body.** `agentic pr-body agentory/threads/1796353310-a-finding-chain-stops-the-fixes-at-its-third --body <the prompt's body file> --base 889cc22bd52e5a4704bd6a78a25bcec9ca7b018f --check` exited 0 and printed `matches`, through the installed `agentic` and through the tree's `sh bin/agentic` (executed). Its *Not verified* section carries both rows closed (read). `python3 skills/code-review/scripts/chain_check.py --baseline 889cc22bd52e5a4704bd6a78a25bcec9ca7b018f --root <the worktree> --inspecting` exited 0. It named the inspection as behind HEAD at `61f1c57c7` and the block above as withheld, and named no confirmation owed (executed).
+
+## Claims re-run
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| The broad gate passed at `c6172cedd` (6795 passed, 19 skipped, chain exit 0), recorded in `trail/gate.md` at `e9b248e71` | `gaps.md:7`, closed by `61f1c57c7` | Read `trail/gate.md` at HEAD and the gate log `1829-gate.out`; `git show --stat e9b248e71` | Holds. The record's `run:` line names `c6172cedd against 889cc22bd`. The log prints the pass and the figures the row gives, and `e9b248e71` commits `trail/gate.md` alone (read and executed) |
+| At the scratch work item's round 3 record `d43dc979e`, the `--worktree` read printed the chain's notice at `round-3.md:9` naming `round-1#1`, `round-2#1`, `round-3#1` | `gaps.md:8`, closed by `61f1c57c7` | In my own `git clone --no-local` of the orchestrator's clone (`1829-s7`, branch `s7-probe`), checked out at `d43dc979`, `python3 skills/code-review/scripts/chain_check.py --baseline release/next --root <my clone> --worktree` (`release/next` there is `f05a03845`, as in the orchestrator's clone) | Holds. Exit 0. It printed ``agentory/threads/1796400000-a-chain-probe/trail/rounds/round-3.md:9  `round-3#1` a chain of findings joined by reopens: or recurs: lines has reached its third finding: `round-1#1`, `round-2#1`, `round-3#1` ``, and refused both round 3 findings as open, with no close block (executed) |
+| The orchestrator then wrote the stop row naming the chain (`9b799286`), gave the open `must` its fix pass (`42e70fdf`), and closed it `fixed 42e70fdf` and the `should` `deferred #1829`, never a fix (`7b018563`) | `gaps.md:8` | `git log --stat` over the four commits in my clone; read the probe's `frame/plan.md` and `trail/rounds/round-1.md` to `round-3.md` at `7b018563` | Holds. `9b799286` adds one *Judgments of the run* row: the fixes stop at round 3, its grounds naming `round-1#1`, `round-2#1`, `round-3#1` as rounds after the frame with no design change following, citing the paragraph. `42e70fdf` changes `probe.txt` alone. `7b018563` adds two close blocks to `round-3.md` alone: `verdict: fixed 42e70fdfa` on the `must`, and `verdict: deferred #1829` on the `should`, which no commit fixed (read and executed) |
+| After the closes, the same read refused neither close, printed the notice again at `round-3.md:9`, and named no verifying round owed, the fix pass being small by count | `gaps.md:8` | The same command at `7b018563` | Holds. Exit 0. No refusal at a line of `round-3.md` beyond the notice. Finding 1 is named with "the commits after it are small by count, so no verifying round is owed: the inspector's confirmation is owed", and the notice prints again at `round-3.md:9` (executed). The other lines it printed belong to the work item this branch carries and to #1830's directory, read in the clone's branch against the older `release/next`, and none is about the probe |
+
+## The parties
+
+The design, the build, the last round, the changelog and `pr.md` are as the table above reads them: `61f1c57c7` touches none of them, and `pr.md` quotes nothing of `gaps.md` (read).
+
+| Party | Says | Agrees with | Disagrees with |
+|---|---|---|---|
+| the orchestrator's account of the runs on the real path (`gaps.md` `## Not verified`) | Row 1 is closed with the broad run at `c6172cedd`. Row 2 is closed with the orchestrator's run of the paragraph over a scratch work item, naming the command, the commits and what the read printed before and after. `agentic unverified` prints `0 open · 2 closed` for this work item | The tree's `bin/agentic unverified` printed `0 open · 2 closed` for this memo (executed). Each closed row names the command it ran and the commit it ran at, as *Orchestrator: the order inside a ticket* step 2 asks of a closed row. Row 2's run is S7's Given/When/Then (`frame/design.md:61`): the notice named a chain whose findings stand in rounds after the frame, and the orchestrator wrote the stop row naming the chain, obtained a fix pass for the open `must` alone and closed the other open finding `deferred` to an issue. The claims table re-ran each step | none. The `should` is closed `deferred #1829`. Whether that issue owns the ground of a scratch finding is no part of the promise, which is that the orchestrator closes such a finding to an issue and never with a fix; the close's `answer:` says why the probe names that issue (read) |
+
+The open-row reason of the block above is answered: row 2 is closed by the run its *Verified by* cell gave the orchestrator, taken before the pull request.
+
+**Not verified here.** The full suite, the repository-wide lint and the format check are the orchestrator's, read from its log above and not run by me, under rule 2. The phase record's 7 `agentic mutate` mutants of the text case stay `unverified` by me, as the block above says, and the crafter answers for them. Neither is a claim a verdict here rests on: the cases those mutants hold were re-run red by other means above.
+
+```iadd
+target: 61f1c57c7 against 889cc22bd
+Verdict: cleared
+```
