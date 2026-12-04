@@ -2839,9 +2839,12 @@ class Test_main:
         assert PR.main([str(item), "--body", str(body), "--check"]) == 1
         out = capsys.readouterr().out
         assert out.startswith("refused: pr-body.md:"), out
-        assert "`agentic path` draws from the records" in out or (
-            "`## Path of the work item`" in out
-        ), out
+        if how == "missing":
+            assert "lacks ``, a fixed line, then `## Path of the work item`" in out
+        else:
+            assert "a line `agentic path` draws from the records" in out, out
+        if how == "edited":
+            assert 'the records give `    d7 -->|"no"| e7`, a line' in out, out
 
     def test_accepts_the_same_drawing_after_the_gate_the_inspection_and_a_merge(
         self, repo
