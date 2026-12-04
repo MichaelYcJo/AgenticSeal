@@ -176,13 +176,17 @@ def test_a_bodys_path_section_not_whole_exempts_nothing(tmp_path, form):
     a section whose own block no `</details>` closes is no whole form, so
     each refused word inside it is named. Seen red against the test file as
     `aa65d7e00` holds it, whose exemption ran from the heading to the next
-    `</details>`, or to the file's end."""
+    `</details>`, or to the file's end; the folded case is red too where the
+    heading alone opens the exemption."""
     if form == "folded":
         section = [
             PR.PATH_HEADING,
             "",
             PR.FOLDED.format(path=PR.ROUND_DIR + "/"),
             "",
+            # The body's fold copies the records after the section, so its
+            # `</details>` stands many lines below the section's heading.
+            *(f"A line {n} the copied records hold." for n in range(len(OPENING))),
             "A judgment the copied records hold.",
             PR.FOLD_END,
         ]
