@@ -23,8 +23,8 @@ themselves: the changelog fragment, the section `REMOVES` of
 blocks and its findings' headings, the broad run's `iadd` blocks,
 `gaps.md`'s `## Not verified` and `## Not done` sections, and every line of
 `frame/questions.md` but its title, each heading among them one level down. It
-copies lines and composes none but fixed ones and the screenshots' links: no
-count, no summary, no rewording. Each section opens with a line of
+copies lines and composes none but fixed ones, the screenshots' links and the
+path's drawing: no count, no summary, no rewording. Each section opens with a line of
 `FIXED` naming its source, and a record that is not there is named by its
 own line of `FIXED`. So is a table of `frame/questions.md` that holds no
 row, in the table's place, and a `frame/questions.md` that holds no table
@@ -55,6 +55,25 @@ the inspection mark's on the line opening `agentic pr-body:`, and no exit
 code changes. `--check` composes the section as the write form does, and a
 body line of it that differs is refused naming the file by its path from
 the repository's top.
+
+The path's drawing is the other section no record holds. Where the work item
+holds a round record, a section `PATH_HEADING` opens after the screenshots'
+section and before the fold, with the line `PATH_FROM` and a `<details>` of
+its own: `PATH_SUMMARY` followed by a blank line, the Mermaid flowchart
+`run_path.py#section` draws, and `</details>`. The flowchart holds the steps
+`agentic path` draws that have ended, in their order and with their numbers,
+and neither the gate, an inspection, the step in progress nor a line of
+content, with an answer that leads to a step outside the section ending at
+`end`, so a commit that adds only `trail/gate.md` or `inspection.md`, a merge
+of the base and the merge ref the pull request's check reads leave it as it
+was. Each of its lines is `DRAWN`, composed from the records and git and
+copied from none; a work item with no round record has no section, and its
+body is the one a release without the section composes. The section folds as
+any section does, to its heading and one `FOLDED` line naming `trail/rounds/`.
+A round record `chain_check.py#round_read` refuses is refused here before the
+drawing is read, as it is without the section. `--check` composes the section
+as the write form does, and a body line of it that differs is refused naming
+the body's line and the drawing's.
 
 One fixed line depends on a record's verdict: the inspection mark, `MARK`,
 the plugin's icon at the default branch of the plugin's repository, stands
@@ -115,9 +134,11 @@ one space, does not hold the quote read the same way. A line that holds
 Below the line `HEADING` holds, the changelog fragment stands
 first, whole and outside any fold, so the pull request's reader meets it
 before the fold, the two frame sections and the screenshots' section follow
-it outside the fold, and the rest of the copy stands in one `<details>` fold,
+it outside the fold, the path's section after them, and the rest of the copy
+stands in one `<details>` fold,
 whose `<summary>` names the copy and is followed by a blank line so the
-Markdown inside renders, and nothing inside it is folded again. The squash
+Markdown inside renders, and nothing inside it is folded again; the path's
+section holds a `<details>` of its own, outside that fold. The squash
 commit keeps the fold's tags as text. A copied line equal to `HEADING` is
 refused at the record's line, and so is a copied line holding a `details`
 tag, `<details` or `</details` in any case followed by whitespace, `/`, `>`
@@ -261,6 +282,7 @@ try:
     CLOSER = sibling.load("lib/closing.py")
     TABLES = sibling.load("lib/tables.py")
     SHOTS = sibling.load("lib/screenshots.py")
+    RUN_PATH = sibling.load("skills/code-review/scripts/run_path.py")
 except (OSError, SyntaxError, ImportError, ValueError) as _exc:
     if __name__ != "__main__":
         raise
@@ -411,6 +433,30 @@ NO_QUESTION_ROW = f"`{QUESTIONS}` holds a table with no row under its header."
 # `lib/screenshots.py#links`'.
 SHOTS_HEADING = "## Screenshots"
 SHOTS_FROM = f"From the files git carries under `{SHOTS.DIR}/` at HEAD."
+# The section of the work item's path, which stands after the screenshots'
+# section and before the fold, in a `<details>` block of its own (`_path`).
+# Where the work item holds a round record it holds the Mermaid flowchart
+# `run_path.py#section` draws, and a work item with no round record has no
+# such section. The flowchart's lines are composed, not copied: their source
+# is `DRAWN`, which `_source` names.
+PATH_HEADING = "## Path of the work item"
+PATH_FROM = (
+    "Drawn by `agentic path` from the work item's records and git's list of the "
+    f"commits that changed its `{OPTIN.DESIGN}`: the steps that have ended, and "
+    "none of the gate, the inspections or the step in progress."
+)
+PATH_SUMMARY = "<summary>The path the work item took, as a flowchart.</summary>"
+
+
+class _Drawn:
+    """The source of a line of the flowchart: no record holds it, and
+    `run_path.py` composes it from the records and git."""
+
+
+DRAWN = _Drawn()
+# Where the path's section stands among `_folded`'s sections: after the
+# screenshots' links, which no section is folded into, and before the fold.
+AFTER_SHOTS = "after the screenshots"
 # The line a folded section holds under its heading for each record
 # `SECTIONS` names for it, in place of what it copies.
 FOLDED = (
@@ -485,6 +531,9 @@ NO_FIELD = (
 )
 
 FIXED = (
+    PATH_HEADING,
+    PATH_FROM,
+    PATH_SUMMARY,
     HEADING,
     FOLD,
     SUMMARY,
@@ -1137,6 +1186,27 @@ def _shots(links):
     )
 
 
+def _path(drawing):
+    """The blocks of the path's section for DRAWING, `run_path.py#section`'s
+    lines: `PATH_HEADING`, `PATH_FROM`, and a `<details>` block of its own
+    holding the flowchart, its `<summary>` followed by a blank line so the
+    Markdown inside renders. Empty where DRAWING is."""
+    if not drawing:
+        return []
+    return [
+        _fixed(PATH_HEADING),
+        _fixed(PATH_FROM),
+        [
+            (FOLD, None),
+            (PATH_SUMMARY, None),
+            ("", None),
+            *((line, DRAWN) for line in drawing),
+            ("", None),
+            (FOLD_END, None),
+        ],
+    ]
+
+
 def _units(text):
     """TEXT's length as `LIMIT` is held to it: its UTF-16 code units, two
     for a character outside the Basic Multilingual Plane and one for every
@@ -1158,7 +1228,7 @@ def _listed(phrases):
     return ", ".join(phrases[:-1]) + " and " + phrases[-1]
 
 
-def _unfolded(name, texts, mark=None, home=OPTIN.HOME):
+def _unfolded(name, texts, mark=None, home=OPTIN.HOME, drawing=()):
     """`(top, sections, opener)` for the generated part below `HEADING`, that
     line left out, before any section is folded. TOP is `[(line, source)]`: a
     blank line, the line MARK and a blank line where it is given, and the
@@ -1166,11 +1236,13 @@ def _unfolded(name, texts, mark=None, home=OPTIN.HOME):
     reader meets it before the fold. OPENER is `FOLD`, the summary naming the
     copy under HOME, the root's name, `lib/optin.py#HOME`, and a blank line.
     SECTIONS holds one `(heading, whole, folded, outside)` per row of
-    `SECTIONS`, in body order: WHOLE its lines each block followed by a blank
-    line, FOLDED its heading and one `FOLDED` line per record its row names,
-    laid out the same way, and OUTSIDE whether it stands between TOP and
-    OPENER, above the fold. `source` is `(path, line)` for a copied line and
-    None for a fixed one.
+    `SECTIONS`, in body order, and a last one for the path's section where
+    DRAWING, `run_path.py#section`'s lines, is given: WHOLE its lines each
+    block followed by a blank line, FOLDED its heading and one `FOLDED` line
+    per record its row names, laid out the same way, and OUTSIDE whether it
+    stands between TOP and OPENER, above the fold, or `AFTER_SHOTS`, which
+    the path's does. `source` is `(path, line)` for a copied line, `DRAWN`
+    for a line of the drawing and None for a fixed one.
 
     Refused at the record's line, over every section whether or not a fold
     later removes it, so a line passes or not whatever the other records'
@@ -1192,6 +1264,10 @@ def _unfolded(name, texts, mark=None, home=OPTIN.HOME):
         blocks = build(texts)
         folded = [blocks[0], *(_fixed(FOLDED.format(path=path)) for path in paths)]
         sections.append((blocks[0][0][0], _laid(blocks), _laid(folded), outside))
+    if drawing:
+        blocks = _path(drawing)
+        folded = [blocks[0], _fixed(FOLDED.format(path=ROUND_DIR + "/"))]
+        sections.append((PATH_HEADING, _laid(blocks), _laid(folded), AFTER_SHOTS))
     top = [("", None)]
     if mark:
         top += [(mark, None), ("", None)]
@@ -1214,7 +1290,7 @@ def _unfolded(name, texts, mark=None, home=OPTIN.HOME):
         for rel, text in texts.items()
     }
     causes = []
-    for said, (rel, line) in (pair for pair in copied if pair[1]):
+    for said, (rel, line) in (p for p in copied if isinstance(p[1], tuple)):
         if said == HEADING:
             causes.append(
                 (
@@ -1279,7 +1355,8 @@ def _folded(top, sections, opener, parts=(), texts=None, room=0, links=()):
     """`(below, headings)`: `_unfolded`'s TOP, SECTIONS and OPENER laid out
     as the part below `HEADING`, each section whole or folded, the sections
     above the fold between TOP and OPENER, the screenshots' section of LINKS
-    (`_shots`) after them and before OPENER, and `FOLD_END`; and the
+    (`_shots`) after them, the path's section where SECTIONS holds one after
+    that and before OPENER, and `FOLD_END`; and the
     headings of the folded sections, in body order.
 
     The body is measured as `main` writes it, PARTS, `first_part`'s files,
@@ -1327,10 +1404,14 @@ def _folded(top, sections, opener, parts=(), texts=None, room=0, links=()):
     below = list(top)
     for outside in (True, False):
         for i, (_heading, lines, folded, above) in enumerate(sections):
-            if above == outside:
+            if above is outside:
                 below += folded if i in chosen else lines
         if outside:
-            below += shots + opener
+            below += shots
+            for i, (_heading, lines, folded, above) in enumerate(sections):
+                if above == AFTER_SHOTS:
+                    below += folded if i in chosen else lines
+            below += opener
     below.append((FOLD_END, None))
     return below, [sections[i][0] for i in sorted(chosen)]
 
@@ -1357,18 +1438,19 @@ def _joined(below):
     return "\n".join(line for line, _source in below) + "\n"
 
 
-def compose(name, texts, mark=None, home=OPTIN.HOME, parts=(), links=()):
+def compose(name, texts, mark=None, home=OPTIN.HOME, parts=(), links=(), drawing=()):
     """The generated part of the body for the work item called NAME, from
     `read_item`'s mapping TEXTS: `HEADING`, then the part `_folded` lays
     out, the inspection mark MARK first where `inspection_mark` gave one, the
     screenshots' section of LINKS, `lib/screenshots.py#links`'s `[(path,
-    line)]`, after the sections above the fold, the summary naming the copy
-    under HOME, the fold's end the last. PARTS are the
+    line)]`, after the sections above the fold, the path's section of
+    DRAWING, `run_path.py#section`'s lines, after them, the summary naming
+    the copy under HOME, the fold's end the last. PARTS are the
     files of the body's first part, as `first_part` gives them, which the
     caller writes in front of the text: the fold measures the body they
     and the text make, and the plugin's own `MANIFEST` gives the mark's
     room."""
-    top, sections, opener = _unfolded(name, texts, mark, home)
+    top, sections, opener = _unfolded(name, texts, mark, home, drawing)
     below, _headings = _folded(top, sections, opener, parts, texts, _room(mark), links)
     return HEADING + "\n" + _joined(below)
 
@@ -1413,6 +1495,8 @@ def _source(pair):
     line, source = pair
     if source is None:
         return f"`{line}`, a fixed line"
+    if source is DRAWN:
+        return f"`{line}`, a line `agentic path` draws from the records"
     if isinstance(source, str):
         return f"`{line}`, the link of `{source}`"
     return f"`{line}` at `{source[0]}:{source[1]}`"
@@ -1507,7 +1591,8 @@ def compared(item, body, root, manifest=None, base=None):
     directory ITEM in the repository at ROOT: the first part `first_part`
     gives from the two language keys, `HEADING`, the inspection mark `inspection_mark`
     gives from MANIFEST or the plugin's own, read against BASE where it is
-    given, the records' copy and the screenshots' links `_leads` gives, folded
+    given, the records' copy, the screenshots' links `_leads` gives and the
+    path's drawing `run_path.py#section` gives, folded
     as `_folded` folds the body `main` writes, with the mark's room from
     MANIFEST or the plugin's own. NOTE is `_noted`'s: `_leads`' sentence,
     `inspection_mark`'s and the screenshots' joined, `UNREAD_QUOTES` where a
@@ -1522,7 +1607,9 @@ def compared(item, body, root, manifest=None, base=None):
     headings, parts = [], []
     try:
         texts = read_item(item)
-        top, sections, opener = _unfolded(name, texts, mark, OPTIN.HOME)
+        top, sections, opener = _unfolded(
+            name, texts, mark, OPTIN.HOME, RUN_PATH.section(item)
+        )
         parts = first_part(item, root)
         below, headings = _folded(
             top, sections, opener, parts, texts, _room(mark, manifest), links
@@ -1607,7 +1694,9 @@ def main(argv=None):
     mark, links, note = _leads(args.item, root, base=base)
     try:
         texts = read_item(args.item)
-        top, sections, opener = _unfolded(name, texts, mark, home)
+        top, sections, opener = _unfolded(
+            name, texts, mark, home, RUN_PATH.section(args.item)
+        )
         parts = first_part(args.item, root)
         below, headings = _folded(
             top, sections, opener, parts, texts, _room(mark), links

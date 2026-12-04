@@ -111,13 +111,15 @@ judged (`carried_by`). The arms:
                 `pr.<lang>.md` and `pr.md` the two language keys ask for,
                 the heading, the inspection mark where the `Pull request inspection mark`
                 key and the inspection, read against `--baseline` as the
-                inspection arm reads it, give one, the records' copy, and a
+                inspection arm reads it, give one, the records' copy, a
                 link to each file git carries under the work item's
-                `screenshots/` at HEAD, compared through
+                `screenshots/` at HEAD, and, where the work item holds a
+                round record, the drawing of its ended steps, compared through
                 `pr_body.py#compared`, the function `agentic
                 pr-body --check` calls; each differing line is refused on
                 the work item's directory naming the body's line, and for a
-                screenshot's link the file by its path, and a
+                screenshot's link the file by its path, and for a line of
+                the drawing that it is a line `agentic path` draws, and a
                 record that function refuses at its line, the root's
                 `config.json` lacking a language key among them; a payload with no
                 body, `--worktree`, and a pull request carrying more than

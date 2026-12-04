@@ -226,7 +226,8 @@ commits `pr.md` at the moment `skills/implement/orchestration.md`
 under that line from the work item's other records: the changelog fragment
 first, then `## Removes` of `frame/design.md` and *Operational impact* of
 `frame/plan.md`, then the screenshots' links where the work item has
-committed any, and the rest inside one `<details>` fold. What `pr.md` and
+committed any, then the drawing of its ended steps where it holds a round
+record, and the rest inside one `<details>` fold. What `pr.md` and
 `pr.<lang>.md` hold is stated in `skills/code-review/orchestration.md`
 *Orchestrator: the pull request opens once the work item is cleared*. The
 `Closes`, `Part of` and attribution lines of `pr.md` are in the language
