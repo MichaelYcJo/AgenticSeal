@@ -80,4 +80,4 @@ The spawn names one other open work item of the release, #1841's.
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-04 | What the reading of the frame at the spawn proposed: 2 proposals; 1 agree, 1 agree with a change, 0 reject. | The orchestrator read `frame/design.md` and `frame/plan.md` at `1c9a4e1c7` against the issue's proposal and its *Done when*. It proposed grounding G1 on the issue body's own sentences, and having S1 and phase 2's *Verified by* say that #1805's phases show their `Delivers` cells' numbers, with this work item's own plan as the run that shows a phase's content; the framer folded both at `09f9d029b`. | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
