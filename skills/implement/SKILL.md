@@ -111,18 +111,21 @@ against HEAD.
 
 **A record names a commit, a pull request or a workflow's run only after a
 command read it.** The command runs in the session that writes the record: a
-commit through `git show` or `git log`, which also shows whether the work
-item's branch holds it, a pull request through `gh pr view <N>`, and a
-workflow's run, such as the one a merge's row names as standing in for the
-broad run, through `gh run view`. A fact the record states of the commit,
-the pull request or the run, such as that it exists, that the branch holds
-it, what it changed, the pull request's state or the run's result, is one
-that output printed. A commit, a pull request or a run taken from memory,
-from a summary or from another record is read by command again before it is
-named, since a mention in a file is no reading of it. Where no command can
-read it, the record does not name it as read: it labels the claim
-`unverified` and names who answers it. The rows of *Judgments of the run*,
-of `gaps.md` and of `frame/questions.md` are such records, and so are a
+commit through `git show` or `git log`, and that the work item's branch holds
+it through `git merge-base --is-ancestor <commit> HEAD`, run in a checkout of
+that branch, whose exit 0 says the branch holds it, since `git show` and
+`git log <commit>` still print a commit a rewrite took out of the branch; a
+pull request through `gh pr view <N>`; and a workflow's run, such as the one
+a merge's row names as standing in for the broad run, through `gh run view`.
+A fact the record states of the commit, the pull request or the run, such as
+that it exists, that the branch holds it, what it changed, the pull
+request's state or the run's result, is one that output printed. A commit, a pull request or a run taken from memory,
+from a summary such as a spawn prompt, or from another record is read by
+command again before it is named, since a mention in a file is no reading of
+it. Where no command can read it, the record does not name it as read: it
+labels the claim `unverified` and names who answers it. The rows of
+*Judgments of the run*, of `gaps.md` and of `frame/questions.md`, and
+`frame/plan.md` *Overlap with the release*, are such records, and so are a
 phase record and a close block's `answer:`.
 check: tests/behaviour/test_a_work_items_branch_is_never_rewritten.py
 

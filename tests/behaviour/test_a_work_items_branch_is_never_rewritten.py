@@ -26,6 +26,7 @@ FIX_PASS = ("skills", "implement", "fix-pass.md")
 CONTRACT = ("skills", "agent-contract", "SKILL.md")
 REVIEW = ("skills", "code-review", "orchestration.md")
 VERIFY = ("skills", "verify", "SKILL.md")
+FRAMER = ("agents", "framer.md")
 
 FIRST = "**A work item's branch is never rewritten, and a correction is a new commit.**"
 SECOND = (
@@ -85,8 +86,16 @@ def test_the_second_rules_first_home_has_a_command_read_each_kind_of_name():
     body = home(SECOND)
     assert body, f"`skills/implement/SKILL.md` has no paragraph led by {SECOND}"
     # The command that reads each kind of name.
-    for command in ("`git show`", "`gh pr view", "`gh run view`"):
+    for command in (
+        "`git show`",
+        "`git merge-base --is-ancestor <commit> HEAD`",
+        "`gh pr view",
+        "`gh run view`",
+    ):
         assert command in body, f"the second home no longer names {command}"
+    # `git show` prints a commit a rewrite took out of the branch, so the
+    # sentence says why it does not show that the branch holds one.
+    assert "still print a commit a rewrite took out of the branch" in body
     # A name no command can read is a claim, labelled and answered.
     assert "`unverified`" in body
     assert "names who answers it" in body
@@ -144,3 +153,21 @@ def test_the_rebase_keeps_one_statement_of_its_reason():
     # The paragraph on a conflict keeps its merge and cites the home for the
     # rule and its reason, so its own sentence on the reason is gone.
     assert "because a rebase orphans" not in text
+
+
+def test_contract_rule_6_binds_a_commit_on_the_work_items_branch_alone():
+    text = folded(*CONTRACT)
+    # The clause names the branch, so a probe's commit in its own clone is
+    # outside it.
+    assert "A commit you make on the work item's branch is a new commit" in text
+    # And it does not hang on the sentence whose subject is every commit,
+    # a probe's included.
+    assert "It is a new commit and rewrites none" not in text
+
+
+def test_the_framer_reads_a_name_by_command_before_its_frame_names_it():
+    # The framer writes *Overlap with the release* and rows of
+    # `frame/questions.md` that name commits and pull requests of other
+    # branches, and opens no section of the implement skill that states the
+    # rule, so its own rules cite the paragraph.
+    assert cite(SECOND) in folded(*FRAMER)
