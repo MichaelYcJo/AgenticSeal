@@ -570,6 +570,9 @@ lines and no other quote:
 What the work removes and what a deployer must not miss are no quote of
 `pr.md`: `agentic pr-body` copies `## Removes` of `frame/design.md` and
 *Operational impact* of `frame/plan.md`, each whole, above the fold. `pr.md`
+writes no link to a screenshot the work item committed under `screenshots/`,
+because `agentic pr-body` writes one for each file git carries there at HEAD,
+after those two sections and above the fold. `pr.md`
 quotes no sentence of `changelog.md`, because `agentic pr-body` writes the
 fragment whole under the line `skills/code-review/scripts/pr_body.py#HEADING`
 holds, above the fold, so the reader meets it there and a fix to a changelog

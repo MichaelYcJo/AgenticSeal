@@ -136,8 +136,9 @@ behind it. It writes `pr.<lang>.md` where the
 two language keys differ, then `pr.md`, then the line
 `skills/code-review/scripts/pr_body.py#HEADING` holds, then the changelog
 fragment, then `## Removes` of `frame/design.md` and *Operational impact*
-of `frame/plan.md`, then the rest of the records' copy in one fold, as
-`docs/forms/the-inspection.md` *The inspection* states, and replaces
+of `frame/plan.md`, then, where git carries files under the work item's
+`screenshots/` at HEAD, a link to each, then the rest of the records' copy in
+one fold, as `docs/forms/the-inspection.md` *The inspection* states, and replaces
 whatever the file held. On exit 1 its `refused:` lines name a record's file
 and line, `pr.md` and `pr.<lang>.md` among the records, a language key
 `config.json` lacks, or the work item's directory with the files to repair
@@ -145,8 +146,10 @@ named in the line: repair that record or file or write that key, commit it,
 and run the command again. Edit nothing in the file; the inspector's
 `agentic pr-body --check` withholds on a part above the line that is not
 `pr.<lang>.md` and `pr.md` as the keys ask for them, and on a part below it
-that is not the records' text at HEAD, and the pull request's check refuses
-the body sent from it on the same lines.
+that is not the records' text and the screenshots' links at HEAD, and the
+pull request's check refuses the body sent from it on the same lines. A
+refusal over a screenshot's link names the file, and the repair is this
+command run again once the screenshot is committed.
 **Run the command again before every later spawn of the inspector and before
 every `gh api -X PATCH` of the body**, so the body holds `pr.md`, its
 `pr.<lang>.md` where one stands, and the records as the repair left them.
