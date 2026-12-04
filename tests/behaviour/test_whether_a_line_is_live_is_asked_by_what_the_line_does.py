@@ -21,7 +21,7 @@ import re
 import sys
 
 import pytest
-from conftest import ROOT, load_lib_module
+from conftest import ROOT, load_lib_module, section
 
 # No TARGET: its cases hold whether a line is live across the four readers of a record line and docs/checks/the-fold.md.
 
@@ -244,14 +244,16 @@ def test_every_row_answers_every_shape_and_names_a_stated_cell():
 
 
 def statement():
-    """The statement from its bold opening to the next statement's or the
-    next heading."""
+    """The statement from its bold opening, within *The fold, and what tells it
+    from a deletion*, to the next statement's or the end of the section."""
     with open(STATEMENT_DOC, encoding="utf-8") as handle:
-        lines = handle.read().split("\n")
+        lines = section(
+            handle.read(), "## The fold, and what tells it from a deletion"
+        ).split("\n")
     start = next(i for i, line in enumerate(lines) if line.startswith(OPENING))
     body = [lines[start]]
     for line in lines[start + 1 :]:
-        if line.startswith("**") or re.match(r"#{1,6} ", line):
+        if line.startswith("**"):
             break
         body.append(line)
     return "\n".join(body)

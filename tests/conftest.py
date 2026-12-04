@@ -881,6 +881,15 @@ def flattened(text):
 _LINES = load_lib_module("lines.py", "agentic_lines_for_section")
 
 
+def _place(text, heading):
+    """The readable lines of TEXT and the index of the one line that is the
+    heading HEADING, which both `section` and `opening` start from."""
+    shown = _LINES.readable(text)
+    found = _LINES.sections(shown, heading.strip())
+    assert len(found) == 1, f"the text holds {len(found)} headings {heading!r}"
+    return shown, found[0]
+
+
 def section(text, heading):
     """The body of the one section of the markdown TEXT whose heading line is
     HEADING, written whole as the file spells it, such as `## Running the
@@ -894,10 +903,8 @@ def section(text, heading):
     text's, a fence among them as written. The heading line is left out, so
     a phrase pinned in the body is never found in the heading. A text that
     holds HEADING nowhere, or more than once, fails the case naming it."""
-    shown = _LINES.readable(text)
-    found = _LINES.sections(shown, heading.strip())
-    assert len(found) == 1, f"the text holds {len(found)} headings {heading!r}"
-    start, level = found[0], _LINES.heading_level(heading)
+    shown, start = _place(text, heading)
+    level = _LINES.heading_level(heading)
     end = next(
         (
             i
@@ -906,6 +913,21 @@ def section(text, heading):
         ),
         len(shown),
     )
+    return "\n".join(_LINES.gfm_lines(text)[start + 1 : end])
+
+
+def opening(text, heading):
+    """The lines of the markdown TEXT after the one heading line HEADING,
+    written whole as the file spells it, at any level, up to the next heading
+    of any level or to the end, joined with a newline: what a section holds
+    above its first subheading, or what a document holds under its title.
+
+    It places headings as `section` does, so a heading line inside a fenced
+    block neither opens nor ends it, and a longer heading that begins with
+    the same words is another heading. The heading line is left out. A text
+    that holds HEADING nowhere, or more than once, fails the case naming it."""
+    shown, start = _place(text, heading)
+    end = next((i for i, _ in _LINES.headings(shown) if i > start), len(shown))
     return "\n".join(_LINES.gfm_lines(text)[start + 1 : end])
 
 

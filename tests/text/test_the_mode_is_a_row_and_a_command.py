@@ -6,7 +6,7 @@ workflows that name the command.
 """
 
 import pytest
-from conftest import read
+from conftest import read, section
 
 # No TARGET: its cases hold agentic mode across the READMEs, the config template and the two hygiene workflows.
 
@@ -27,7 +27,7 @@ def test_both_readmes_name_the_command_before_the_by_hand_lines(readme):
     heading = (
         "### Shared or local" if readme == "README.md" else "### shared 인가 local 인가"
     )
-    body = text.split(heading, 1)[1].split("\n## ", 1)[0]
+    body = section(text, heading)
     blocks = [chunk.split("```", 1)[0] for chunk in body.split("```bash\n")[1:]]
     assert blocks, f"{readme}: the section runs nothing at all"
     # The two commands a reader copies from the section's first block.

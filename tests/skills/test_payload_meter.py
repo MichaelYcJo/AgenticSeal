@@ -32,7 +32,7 @@ import subprocess
 import sys
 
 import pytest
-from conftest import LS, ROOT, census_case, symlink_or_skip
+from conftest import LS, ROOT, census_case, section, symlink_or_skip
 
 TARGET = "skills/verify/scripts/payload_meter.py"
 
@@ -388,7 +388,7 @@ class Test_measure:
         assert hooks[0]["bytes"] > hooks[0]["chars"], "the accent reached no count"
         text = meter.render(data)
         assert text.index(f"`{HOOK_ROW}`") < text.index("## probe"), text
-        session_part = text[: text.index("## probe")]
+        session_part = section(text, "## session")
         by_first = {cells[0]: cells for cells in rows_of(session_part)}
         line = by_first[f"`{HOOK_ROW}`"]
         assert line[1:3] == [f"{raw:,}", f"{chars:,}"], line
@@ -430,7 +430,7 @@ class Test_measure:
             len(printed),
         ), hook
         text = meter.render(data)
-        session_part = text[: text.index("## probe")]
+        session_part = section(text, "## session")
         by_first = {cells[0]: cells for cells in rows_of(session_part)}
         note = by_first[f"`{HOOK_ROW}`"][4]
         assert note.endswith(

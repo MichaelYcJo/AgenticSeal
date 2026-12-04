@@ -20,7 +20,7 @@ import subprocess
 import sys
 
 import pytest
-from conftest import ROOT, git_listing, shell_probe
+from conftest import ROOT, git_listing, opening, section, shell_probe
 
 # No TARGET: its cases hold what the plugin ships across its packaging, both READMEs, the skills and the agent definitions.
 
@@ -203,8 +203,7 @@ def test_the_marketplace_describes_the_plugin_in_the_manifests_words():
     assert len(entries) == 1, entries
     assert entries[0].get("description") == source, "marketplace.json, plugin entry"
     with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as f:
-        lines = f.read().splitlines()
-    under = lines[lines.index("# agentic") + 1 :]
+        under = opening(f.read(), "# agentic").split("\n")
     assert under[:1] == [""], "README.md: a line other than a blank follows the title"
     paragraph = under[1 : under.index("", 1)]
     assert " ".join(paragraph) == source, "README.md, the paragraph under the title"
@@ -268,8 +267,7 @@ def test_parity_declaration_is_bootstrappable_not_hand_written():
         os.path.join(ROOT, "skills", "implement", "bootstrap.md"),
         encoding="utf-8",
     ).read()
-    bootstrap = implement.split("## Orchestrator: Bootstrap", 1)[1]
-    bootstrap = bootstrap.split("\n## ", 1)[0]
+    bootstrap = section(implement, "## Orchestrator: Bootstrap")
     # The procedure's path, which the orchestrator opens on the bootstrap's yes.
     assert "skills/parity-setup/SKILL.md" in bootstrap, (
         "the bootstrap's yes never reaches the parity-setup procedure"
@@ -320,11 +318,16 @@ def test_the_review_skill_opens_the_core_once_where_it_orchestrates():
     half, which the proofer never opens, cites that step for the core in
     the paragraph that cites it for the contract. The case reads that
     paragraph for the citation; its sentences are the proofer's to read."""
-    from conftest import flat
+    from conftest import flattened, read
 
-    text = flat("skills", "code-review", "orchestration.md")
-    start = text.index("**That contract binds the orchestrator too**")
-    paragraph = text[start : text.index("## Orchestrator:", start)]
+    text = flattened(
+        section(
+            read("skills", "code-review", "orchestration.md"),
+            "## Orchestrator: a phase is a fresh crafter, and a fix pass resumes "
+            "the implementer",
+        )
+    )
+    paragraph = text[text.index("**That contract binds the orchestrator too**") :]
     # The step the orchestrator opens for the contract, and the sentence
     # that sends it to the same step for how it holds the core.
     assert (
@@ -341,11 +344,15 @@ def test_the_orchestrator_holds_the_core_once_before_the_first_edit():
     from and the one open that stands in for a hook that printed nothing,
     such as a plugin installed after the session began. Step 1 names the
     hook's output and the file; its sentences are the proofer's to read."""
-    from conftest import flat
+    from conftest import flattened, read
 
-    text = flat("skills", "implement", "orchestration.md")
-    step = text.split("## Orchestrator: the order inside a ticket", 1)[1]
-    step = step.split(" 2. ", 1)[0]
+    text = flattened(
+        opening(
+            read("skills", "implement", "orchestration.md"),
+            "## Orchestrator: the order inside a ticket",
+        )
+    )
+    step = text.split(" 2. ", 1)[0]
     # The opening of the hook's output, which the orchestrator looks for in
     # its context, and the path of the core it opens where none stands.
     assert "`IADD core from`" in step, step
@@ -458,18 +465,17 @@ NETWORK_PLACES = (
 )
 
 
-def network_passage(path, said):
-    """PATH's text from the sentence SAID to the next heading, as one line.
-    The commands table elsewhere in each README names `/agentic:update` and
-    `agentic settle` too, so a search over the whole file would pass with the
-    passage's row gone."""
+def network_passage(path, heading, said):
+    """PATH's section HEADING from the sentence SAID to the section's end, as
+    one line. The commands table elsewhere in each README names
+    `/agentic:update` and `agentic settle` too, so a search over the whole file
+    would pass with the passage's row gone."""
     from conftest import flattened, read
 
-    text = read(path)
+    text = section(read(path), heading)
     at = re.search(r"\s+".join(re.escape(word) for word in said.split()), text)
     assert at, (path, said)
-    end = text.find("\n#", at.start())
-    return flattened(text[at.start() : end if end != -1 else len(text)])
+    return flattened(text[at.start() :])
 
 
 def test_the_places_that_reach_the_network_are_named():
@@ -478,17 +484,21 @@ def test_the_places_that_reach_the_network_are_named():
     #1608 the `PreToolUse` hook that reads the calling worktree's work
     item before a question, and since #1612 the `PostToolUse` hook that reads a work
     item's records after an edit of one, and none reaches a network. Each README edition's passage,
-    from the sentence that says so to the next heading, names every place
+    from the sentence that says so to the end of its section, names every place
     in `NETWORK_PLACES`, and `CONTRIBUTING.md` points at the passage."""
     from conftest import flat
 
-    for path, said in (
+    for path, heading, said in (
         # The sentence each edition's passage opens at, which only locates
-        # the passage the places are read in.
-        ("README.md", "No hook reaches a network."),
-        ("README.ko.md", "훅은 모두 네트워크를 타지 않습니다."),
+        # the passage the places are read in, within the section named.
+        ("README.md", "## What runs on your machine", "No hook reaches a network."),
+        (
+            "README.ko.md",
+            "## 내 컴퓨터에서 도는 것",
+            "훅은 모두 네트워크를 타지 않습니다.",
+        ),
     ):
-        passage = network_passage(path, said)
+        passage = network_passage(path, heading, said)
         for place in NETWORK_PLACES:
             # The command or step a reader of the passage runs or looks for.
             assert place in passage, (path, place)

@@ -27,7 +27,10 @@ documents give a reader. How the skill words the condition and the status
 column is the proofer's to read.
 """
 
-from conftest import read
+from conftest import load_lib_module, read, section
+
+# `lib/lines.py`, whose list of headings tells which heading follows another.
+LINES = load_lib_module("lines.py", "lines_for_the_set_a_work_item_always_has")
 
 # No TARGET: its cases hold the set a work item always has across skills/implement/orchestration.md, skills/implement/SKILL.md and templates/records/sdd-plan.md.
 
@@ -50,9 +53,7 @@ def test_the_plan_template_asks_for_the_files_and_no_line_number():
     files the work builds on, and a line number is found by opening the
     file. What else the placeholder asks is the proofer's to read."""
     tpl = read("templates", "records", "sdd-plan.md")
-    after = tpl.split("\n## Technical context\n")
-    assert len(after) == 2, "the plan template has no `## Technical context`"
-    technical = after[1].split("\n## ")[0]
+    technical = section(tpl, "## Technical context")
     # The coordinate form the placeholder asked for, a file and a line.
     assert "file:line" not in technical, technical
 
@@ -64,14 +65,13 @@ def test_the_plan_template_carries_the_judgments_table():
     shipped template carries both, with an empty row the settle reads as no
     judgment."""
     tpl = read("templates", "records", "sdd-plan.md")
-    after = tpl.split("\n## Judgments of the run\n")
-    assert len(after) == 2, "the plan template has no `## Judgments of the run`"
+    judgments = section(tpl, "## Judgments of the run")
     # The header row `settle.py#JUDGMENTS_HEADER` matches, with the delimiter
     # row under it, as the orchestrator fills it in.
     assert (
         "\n| Date | Judgment | Grounds | Judged against |\n|---|---|---|---|\n"
-        in (after[1])
-    ), after[1]
+        in judgments
+    ), judgments
 
 
 def test_the_judgments_placeholder_names_the_readings_row_and_the_departures():
@@ -85,7 +85,7 @@ def test_the_judgments_placeholder_names_the_readings_row_and_the_departures():
     placeholder before the change. The rest of the placeholder is the
     proofer's to read."""
     tpl = read("templates", "records", "sdd-plan.md")
-    judgments = " ".join(tpl.split("\n## Judgments of the run\n")[1].split())
+    judgments = " ".join(section(tpl, "## Judgments of the run").split())
     missing = [
         fact
         for fact in (
@@ -111,16 +111,18 @@ def test_the_plan_template_carries_the_overlap_table():
     immediately before `## Operational impact`, where the orchestrator reads
     the version move beside it."""
     tpl = read("templates", "records", "sdd-plan.md")
-    after = tpl.split("\n## Overlap with the release\n")
-    assert len(after) == 2, "the plan template has no `## Overlap with the release`"
-    section = after[1].split("\n## ")[0]
+    overlap = section(tpl, "## Overlap with the release")
     # The table's header row, whose columns the framer fills and the
     # orchestrator reads `Merges first` from to order the merges.
     assert (
         "\n| Work item | Where both change | Merges first | Grounds |\n|---|---|---|---|\n"
-        in section
-    ), section
-    assert after[1].split("\n## ")[1].startswith("Operational impact\n"), after[1]
+        in overlap
+    ), overlap
+    # The heading that follows the overlap table, which the orchestrator reads
+    # the version move under.
+    headings = [line for _, line in LINES.headings(LINES.readable(tpl))]
+    after = headings[headings.index("## Overlap with the release") + 1]
+    assert after == "## Operational impact", headings
 
 
 # --- who writes each member of the set --------------------------------------

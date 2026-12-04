@@ -22,7 +22,7 @@ import subprocess
 import sys
 
 import pytest
-from conftest import ROOT, census_case
+from conftest import ROOT, census_case, section
 
 TARGET = ".github/scripts/release_report.py"
 
@@ -84,10 +84,13 @@ def jobs_file(path, jobs):
 
 def rows_of(out, width=4):
     """`{What: (tag cell, now cell, change cell, …)}` of the printed release
-    table, each row WIDTH cells wide, read up to the test-file table under
-    it: 4 where the script was given no older tree, 5 where it was."""
+    table, each row WIDTH cells wide, read from the section the report's first
+    line heads, which ends before the test-file table under it: 4 where the
+    script was given no older tree, 5 where it was."""
     rows = {}
-    for line in out.partition("### Test files")[0].splitlines():
+    heading = out.splitlines()[0]
+    assert heading.startswith("### Against "), heading
+    for line in section(out, heading).splitlines():
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         if line.startswith("| ") and len(cells) == width and cells[0] != "What":
             rows[cells[0]] = tuple(cells[1:])
@@ -580,8 +583,8 @@ class Test_main:
         at = argv.index("--older")
         del argv[at : at + 4]
         assert report.main(argv) == 0
-        table = capsys.readouterr().out.partition("### Test files")[0]
-        assert "\n\n" + report.HEADER + "\n\n" in table, table
+        table = section(capsys.readouterr().out, "### Against v1.2.3")
+        assert table.startswith("\n" + report.HEADER + "\n\n"), table
         assert "| What | v1.2.3 | Now | Change |\n|---|---|---|---|\n" in table, table
         widths = {
             len(line.strip().strip("|").split("|"))

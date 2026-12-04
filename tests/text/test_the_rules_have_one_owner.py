@@ -26,6 +26,7 @@ from conftest import (
     read,
     section,
 )
+from conftest import opening as opening_of
 
 # No TARGET: its cases hold each review-chain rule's owner across the skills, the definitions and the documents that carry it.
 
@@ -40,6 +41,7 @@ def script(*parts):
 # beside a failing file, and the wait's exit codes and states.
 chain = script("skills", "code-review", "scripts", "chain_check.py")
 fields = load_lib_module("fields.py", "agentic_fields_owner")
+LINES = load_lib_module("lines.py", "agentic_lines_owner")
 gate = script("skills", "verify", "scripts", "broad_gate.py")
 wait = script("skills", "code-review", "scripts", "pr_wait.py")
 # The reading of a merge's resolution, whose command the owner section gives
@@ -673,8 +675,7 @@ def test_the_fix_pass_reads_the_implementers_context_before_it_resumes():
     orchestrator act on the section: the command that reads the
     implementer's context and the column it reads, the section a fold of the
     records follows, and the record the commit of the closes holds."""
-    text = flat(*ORCH)
-    section = text[text.index(FIX_PASS) : text.index("## Orchestrator: the run ends")]
+    fix_pass = flattened(section(read(*ORCH), FIX_PASS))
     for fact in (
         # The command the orchestrator runs over the implementer's transcript.
         "`agentic cost --segments <the implementer's agent-*.jsonl>`",
@@ -695,7 +696,7 @@ def test_the_fix_pass_reads_the_implementers_context_before_it_resumes():
         # each fix pass itself under that answer (round 2 of #1623).
         "`skills/implement/fix-pass.md` *The close blocks, last*",
     ):
-        assert fact in section, f"the fix-pass section no longer says {fact!r}"
+        assert fact in fix_pass, f"the fix-pass section no longer says {fact!r}"
 
 
 def test_the_orchestrator_builds_each_phase_where_the_session_builds():
@@ -705,11 +706,10 @@ def test_the_orchestrator_builds_each_phase_where_the_session_builds():
     the crafter's. One sentence names the routing row, its answer and the
     builder's procedure the orchestrator then builds by; which acts that
     procedure asks is the proofer's to read."""
-    text = flat(*ORCH)
-    section = text[text.index(FIX_PASS) : text.index("## Orchestrator: the run ends")]
+    fix_pass = flattened(section(read(*ORCH), FIX_PASS))
     named = [
         s
-        for s in sentences(section)
+        for s in sentences(fix_pass)
         # The routing row and its answer, and the section the orchestrator
         # builds a phase by, which its reader opens.
         if "`Implementation`" in s
@@ -750,11 +750,10 @@ def test_the_framers_route_closes_each_finding_with_a_close_block_in_one_commit(
     the orchestrator closes every open finding itself; row *The record*
     names the close block's `answer:` beside `deferred the frame`. That one
     commit holds every block is the proofer's to read."""
-    text = flat(*ORCH)
-    section = text[
-        text.index(REGRESSION) : text.index("## Orchestrator: the pull request opens")
+    regression = flattened(section(read(*ORCH), REGRESSION))
+    row = regression[
+        regression.index("| The record |") : regression.index("| The framer |")
     ]
-    row = section[section.index("| The record |") : section.index("| The framer |")]
     for said in (
         # The close verdict the orchestrator writes, which the chain check
         # reads as a close.
@@ -840,20 +839,19 @@ def test_the_orchestrator_reads_mergeable_and_integrates_a_conflict_by_a_merge()
     merge after the inspection's commit, through `lib/merge_resolution.py`,
     so the case reads the command from that module and holds the arm's
     citation in the section."""
-    text = flat(*ORCH)
-    owner = text[
-        text.index(
-            "## Orchestrator: the pull request opens once the work item is cleared"
-        ) : (
-            text.index(
-                "## Orchestrator: verify the proofer's report before acting on it"
-            )
+    owner = flattened(
+        section(
+            read(*ORCH),
+            "## Orchestrator: the pull request opens once the work item is cleared",
         )
-    ]
-    steps = flat(*GATE_TO_PR).split(
-        "## Orchestrator: from the preflight to the open pull request", 1
-    )[1]
-    section = owner + steps
+    )
+    steps = flattened(
+        section(
+            read(*GATE_TO_PR),
+            "## Orchestrator: from the preflight to the open pull request",
+        )
+    )
+    both = owner + steps
     # The `state` each of `pr_wait.py#STATES` names, by the exit code it
     # stops on, and the one that stops on none, which the conflict code
     # pairs with `mergeable`.
@@ -895,7 +893,7 @@ def test_the_orchestrator_reads_mergeable_and_integrates_a_conflict_by_a_merge()
         # and was not skipped, since the wait's exit 0 counts a skipped check.
         "`gh pr checks <N>`",
     ):
-        assert said in section, f"the owner section no longer says {said!r}"
+        assert said in both, f"the owner section no longer says {said!r}"
     # The exit 0 row's act after a merge whose broad run the pull request's
     # checks stood in for sends the orchestrator to the owner section, where
     # the stand-in's conditions stand. The case holds that citation in the
@@ -911,13 +909,17 @@ def test_the_orchestrator_reads_mergeable_and_integrates_a_conflict_by_a_merge()
 
 def the_order():
     """`skills/implement/orchestration.md` *Orchestrator: the order inside a
-    ticket*, flattened, up to the subsection under it."""
-    text = flat(*ORCH_IMPL)
-    return text[
-        text.index("## Orchestrator: the order inside a ticket") : text.index(
-            "### The frame is read against the issue at the spawn"
-        )
-    ]
+    ticket*, flattened, up to the subsection under it, which is asserted to be
+    *The frame is read against the issue at the spawn*: the cases assert
+    phrases absent from the order, so a heading inserted above that
+    subsection would narrow the text with each of them still green."""
+    text = read(*ORCH_IMPL)
+    order = "## Orchestrator: the order inside a ticket"
+    heads = [line for _, line in LINES.headings(LINES.readable(text))]
+    assert heads[heads.index(order) + 1] == (
+        "### The frame is read against the issue at the spawn"
+    ), heads
+    return flattened(opening_of(text, order))
 
 
 def test_a_decision_after_the_frame_is_folded_into_it():
@@ -1653,10 +1655,13 @@ def builders_reading():
     """`skills/implement/SKILL.md` from the bold lead of the builder's
     reading of the frame to the next bold lead, flattened: the lead's
     paragraph and the one that goes on under it."""
-    text = flat(*IMPLEMENT)
-    lead = "**The frame is judged before it is built to.**"
-    start = text.index(lead)
-    return text[start : text.index("### 2. Implement test-first", start)]
+    reading = flattened(
+        section(
+            read(*IMPLEMENT),
+            "### 1. Read the documents that outrank the code first",
+        )
+    )
+    return reading[reading.index("**The frame is judged before it is built to.**") :]
 
 
 def test_the_builder_reads_the_frames_silence_by_one_rule():
@@ -1721,16 +1726,21 @@ def test_the_closing_memo_holds_what_a_fix_pass_with_no_close_block_writes():
     was deliberately not taken, so a filled gap read as work not done. The
     definition, its row in the file set and the template's placeholder each
     hold both. Whether the sentences agree is the proofer's to read."""
-    text = flat(*IMPLEMENT)
-    memo = text[text.index("### 4. The closing memo") :]
+    memo = flattened(
+        section(
+            read(*IMPLEMENT),
+            "### 4. The closing memo holds only what the diff cannot show",
+        )
+    )
     memo = memo[: memo.index("**`## Not verified` is read by a machine")]
     row = next(
         line
         for line in read(*IMPLEMENT).splitlines()
         if line.startswith("| `gaps.md` | `templates/records/sdd-gaps.md` |")
     )
-    template = flat("templates", "records", "sdd-gaps.md")
-    placeholder = template[template.index("## Not done") :]
+    placeholder = flattened(
+        section(read("templates", "records", "sdd-gaps.md"), "## Not done")
+    )
     missing = [
         f"{where}: {fact!r}"
         for where, part, fact in (
@@ -1999,15 +2009,10 @@ def test_the_orchestrators_run_judgments_are_rows_of_the_plan():
     that table, and the citation is what this reads; the signals the cap
     names are the proofer's to read. This reads the two skill files the
     orchestrator acts from, not `docs/running/the-run.md` *The run*."""
-    text = flat(*ORCH)
-    run = text[
-        text.index("## Orchestrator: the run ends with a verifying round") : (
-            text.index(REGRESSION)
-        )
-    ]
-    regression = text[
-        text.index(REGRESSION) : text.index("## Orchestrator: the pull request opens")
-    ]
+    run = flattened(
+        opening_of(read(*ORCH), "## Orchestrator: the run ends with a verifying round")
+    )
+    regression = flattened(section(read(*ORCH), REGRESSION))
     # The citation the orchestrator resolves to write a judgment at the cap.
     assert JUDGMENTS in run, run
     row = regression[

@@ -561,11 +561,9 @@ def test_the_inspector_reads_each_file_of_one_run_of_two_against_the_diff():
     to `skills/verify/one-run-of-two.md`, which step 3 names). Whether it
     reads the diff rightly is the eval's and the run on the real path's; how
     the file words it is the proofer's to read."""
-    text = inspector_text()
-    start = text.index("## Order of work")
-    stop = text.index("## Never")
+    steps = section(inspector_text(), "## Order of work")
     # Step 3 names the file, and the file holds the read.
-    assert "`skills/verify/one-run-of-two.md`" in " ".join(text[start:stop].split())
+    assert "`skills/verify/one-run-of-two.md`" in " ".join(steps.split())
     order = read_document(os.path.join("skills", "verify", "one-run-of-two.md"))
     order = " ".join(order.split())
     # The word the gate writes on each line, which the inspector looks for.
@@ -620,7 +618,9 @@ def test_the_inspector_carries_the_labels_its_claims_are_written_under():
     )
     contract = os.path.join(ROOT, "skills", "agent-contract", "SKILL.md")
     with open(contract, encoding="utf-8") as handle:
-        rule = handle.read().split("\n## 4 ", 1)[1].split("\n## ", 1)[0]
+        rule = section(
+            handle.read(), "## 4 Label what was executed apart from what was read"
+        )
     rule = " ".join(rule.split())
     for condition in (
         # The two labels a claim of the inspector's hand-back is written under,

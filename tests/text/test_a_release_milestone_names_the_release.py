@@ -15,7 +15,7 @@ import os
 import re
 import subprocess
 
-from conftest import ROOT
+from conftest import ROOT, section
 
 # No TARGET: its cases read three documents of docs/releasing/ and a section of skills/implement/orchestration.md, which no one module of the plugin holds.
 
@@ -39,18 +39,8 @@ def read(path):
         return handle.read()
 
 
-def section(path, heading):
-    """The body of the `## ` section HEADING of PATH, flattened."""
-    text = read(path)
-    match = re.search(
-        r"^## " + re.escape(heading) + r"\n(.*?)(?=^## |\Z)", text, re.S | re.M
-    )
-    assert match, f"{os.path.basename(path)} has no section {heading!r}"
-    return flat(match.group(1))
-
-
 def milestone_section():
-    return section(MILESTONES, SECTION)
+    return flat(section(read(MILESTONES), "## " + SECTION))
 
 
 def test_accepts_a_batch_that_proposes_the_number_with_its_grounds():
@@ -68,7 +58,7 @@ def test_accepts_a_batch_that_proposes_the_number_with_its_grounds():
 def test_refuses_a_batch_paragraph_that_restates_the_rule():
     """The shipped skill's paragraph cites the plugin's own repository's section and
     holds none of the description's parts."""
-    body = section(ORCHESTRATION, BATCH)
+    body = flat(section(read(ORCHESTRATION), "## " + BATCH))
     assert f"`docs/releasing/issues-and-milestones.md` *{SECTION}*" in body, body
     assert "repository whose policy keeps a release milestone" in body, body
     assert "while no release milestone is open" in body, body
@@ -170,7 +160,9 @@ def test_accepts_the_four_shapes_a_milestone_takes():
     and no script reads a goal, a `backlog:` or a `log:` milestone."""
     text = read(MILESTONES)
     assert "## A milestone answers when, and takes four shapes" in text
-    table = section(MILESTONES, "A milestone answers when, and takes four shapes")
+    table = flat(
+        section(read(MILESTONES), "## A milestone answers when, and takes four shapes")
+    )
     for prefix in ("none: the goal", "`release: X.Y.Z`", "`backlog:`", "`log:`"):
         assert prefix in table, prefix
     assert "no script reads a goal, a `backlog:` or a `log:` milestone" in table, table

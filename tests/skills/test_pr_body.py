@@ -20,6 +20,7 @@ from conftest import (
     config_json,
     load_module,
     mark_root,
+    section,
     write,
 )
 
@@ -410,16 +411,15 @@ def long_questions(rows, cell="x" * 90):
 
 
 def section_of(text, heading):
-    """The lines of TEXT from the line HEADING to the next `## ` line, or to
-    the fold's start or end."""
-    lines = text.split("\n")
-    first = lines.index(heading)
+    """The lines of TEXT from the line HEADING to the fold's start or end, or to
+    the section's own end, the next heading of its level or above, that
+    `conftest.section` places."""
+    lines = [heading, *section(text, heading).split("\n")]
     stop = next(
-        i
-        for i in range(first + 1, len(lines))
-        if lines[i].startswith("## ") or lines[i] in (PR.FOLD, "</details>")
+        (i for i, line in enumerate(lines) if i and line in (PR.FOLD, "</details>")),
+        len(lines),
     )
-    return lines[first:stop]
+    return lines[:stop]
 
 
 # #1204: a manifest with the two fields the mark's address is built from and
