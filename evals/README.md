@@ -12,7 +12,13 @@ Run the suite through `noninferiority.py run`, not through
 `claude plugin eval .` directly. Inside the eval's sandbox on macOS the
 system `git` is a stub that exits 72, and the installed plugin's `bin/` is on
 `PATH`. `run` gives each session a `git` that works and puts the measured
-tree's `bin/` first.
+tree's `bin/` first. The sandbox also refuses to load an interpreter's
+library from under the home directory, which stops a pyenv or uv `python3`
+at its first plugin command. On macOS `run` therefore asks the `python3` its
+side's `PATH` names for its `sys.base_prefix`, and exits 2 before the first
+session where there is none, where it cannot start, or answer with an absolute path, or where the prefix lies
+under the home directory. Put a `python3` at or above the floor of
+`lib/launch.py`, installed outside the home directory, first on `PATH`.
 
 ## The behaviour suite — `behaviour/<agent>/`
 
