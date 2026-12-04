@@ -38,7 +38,7 @@ THIRD = "**The second cell of a closed row names exactly what closed the item.**
 def cite(lead):
     """The citation of a home in `skills/implement/SKILL.md`, as a party
     resolves it: the path, then the lead in italics, without its period."""
-    return "`skills/implement/SKILL.md` *" + lead.strip("*").rstrip(".") + "*"
+    return f"`{'/'.join(IMPLEMENT)}` *{lead.strip('*').rstrip('.')}*"
 
 
 def folded(*path):
