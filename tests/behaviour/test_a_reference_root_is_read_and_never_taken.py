@@ -81,6 +81,11 @@ SHIPPED = {
         "reads a pull request through gh, HEAD through git, and the work item "
         "the checked-out branch declares",
     ),
+    "agentic path": (
+        NO_WALK,
+        "reads the one work item it is named or the checked-out branch declares, "
+        "and git's history of its frame",
+    ),
     "agentic range": (
         NO_WALK,
         "reads a range through git and the one work item it is named",

@@ -1,0 +1,608 @@
+"""`skills/code-review/scripts/run_path.py`, one class per function.
+
+The cases build a work item's directory in a repository of their own, with
+the records a run leaves, and read what the command draws from them. Git is
+the real one: a change of the frame is a commit.
+"""
+
+import os
+import re
+import subprocess
+import sys
+
+import pytest
+from conftest import ROOT, census_case, git, git_repo, load_module, write
+
+TARGET = "skills/code-review/scripts/run_path.py"
+
+PATH = load_module(os.path.join(ROOT, *TARGET.split("/")), "run_path_under_test")
+
+CHAIN = "through the review chain"
+DIRECT = "straight to the PR"
+ITEM = "agentory/threads/1796000000-the-work"
+BRANCH = "feat/the-work"
+MARKER = "# What IADD keeps in agentory/\n"
+
+
+def routing(review=CHAIN, branch=BRANCH):
+    return (
+        "# Routing: x\n\n| Axis | Answer |\n|---|---|\n"
+        f"| Review | {review} |\n| Destination | open the pull request |\n"
+        f"| Branch | {branch} |\n\nAnswered today.\n"
+    )
+
+
+def plan(phases=(), judgments=()):
+    """A `frame/plan.md` with one row for each of PHASES, `(number, status)`,
+    and one for each of JUDGMENTS, `(date, judgment)`."""
+    out = ["# Plan", "", "## Phases", ""]
+    out += ["| Phase | Stands on | Delivers | Verified by | Status |"]
+    out += ["|---|---|---|---|---|"]
+    out += [f"| {n} | x | y | z | {status} |" for n, status in phases]
+    out += ["", "## Judgments of the run", ""]
+    out += ["| Date | Judgment | Grounds | Judged against |", "|---|---|---|---|"]
+    out += [f"| {date} | {said} | g | a |" for date, said in judgments]
+    return "\n".join(out) + "\n"
+
+
+def round_record(target="abcdef1", findings=()):
+    """A round record: FINDINGS are dicts of `heading`, `severity`, the
+    reference keys and `verdict`."""
+    out = ["# Review round", "", "```iadd", f"target: {target} against main"]
+    out += ["```", "", "## Findings", ""]
+    for number, found in enumerate(findings, 1):
+        out += [f"### {number}. {found.get('heading', 'a symptom')}", ""]
+        out += ["```iadd", f"severity: {found.get('severity', 'must')}"]
+        out += ["location: `a.py:1`"]
+        out += [
+            f"{k}: {found[k]}"
+            for k in ("regression", "reopens", "recurs")
+            if k in found
+        ]
+        out += ["```", "", "Why it matters: text.", ""]
+        if "verdict" in found:
+            out += ["```iadd", f"verdict: {found['verdict']}", "```", ""]
+    return "\n".join(out) + "\n"
+
+
+def build(
+    repo,
+    review=CHAIN,
+    design=True,
+    plan_text=None,
+    phases=(),
+    rounds=None,
+    gate=None,
+    inspection=None,
+):
+    """The work item's directory in REPO: the records named, committed."""
+    item = repo / ITEM
+    write(item, "routing.md", routing(review))
+    if design:
+        write(item, "frame/design.md", "# Design\n")
+    if plan_text is not None:
+        write(item, "frame/plan.md", plan_text)
+    for number in phases:
+        write(item, f"trail/phases/phase-{number}.md", "# Phase\n")
+    for number, text in (rounds or {}).items():
+        write(item, f"trail/rounds/round-{number}.md", text)
+    if gate is not None:
+        write(item, "trail/gate.md", gate)
+    if inspection is not None:
+        write(item, "inspection.md", inspection)
+    git(repo, "add", "-A")
+    git(repo, "commit", "-qm", "the records")
+    return str(item)
+
+
+def run_block(sha="abcdef1"):
+    return f"```iadd\nrun: {sha} against 1234567\n```\n"
+
+
+def verdict(word="cleared", sha="abcdef1"):
+    said = {"withheld": "withheld reason: why", "undecided": "undecided question: q"}
+    return (
+        f"```iadd\ntarget: {sha} against main\nVerdict: {said.get(word, word)}\n```\n"
+    )
+
+
+@pytest.fixture
+def repo(tmp_path):
+    return git_repo(tmp_path / "repo")
+
+
+def labels(item):
+    """`[(number, label with its keywords)]` of the steps `flow` gives."""
+    numbered, _judgments, _notes = PATH.flow(item)
+    return [(n, PATH._name(step, now)) for n, step, now in numbered]
+
+
+def drawn(item, mermaid=False):
+    lines, _notes = PATH.draw(item, mermaid)
+    return lines
+
+
+def shape(lines, mermaid):
+    """`(steps, decisions, backs)` a drawing's flow holds, whichever form it is
+    in, from its lines up to the first blank one."""
+    steps, decisions, backs = [], [], []
+    held = lines[: lines.index("")]
+    if mermaid:
+        for line in held:
+            if found := re.fullmatch(r'\s+n(\d+)\["(.*)"\]', line):
+                steps.append((int(found[1]), found[2].split(" ", 1)[1]))
+            elif found := re.fullmatch(r'\s+d(\d+)\{"(.*)"\}', line):
+                decisions.append([int(found[1]), found[2], None])
+            elif found := re.fullmatch(r'\s+d(\d+) -->\|"(.*)"\| \S+', line):
+                for each in decisions:
+                    if each[0] == int(found[1]):
+                        each[2] = found[2]
+            elif found := re.fullmatch(r'\s+n(\d+) -\.->\|"(.*)"\| n(\d+)', line):
+                backs.append((int(found[1]), int(found[3]), found[2]))
+    else:
+        at = None
+        for line in held:
+            if found := re.fullmatch(r"\s*(\d+) (.+)", line):
+                at = int(found[1])
+                steps.append((at, found[2]))
+            elif found := re.fullmatch(r"\s+(\S+\?) (.+)", line):
+                decisions.append([at, found[1], found[2]])
+            elif found := re.fullmatch(r"\s+back to (\d+): (.+)", line):
+                backs.append((at, int(found[1]), found[2]))
+    return steps, [tuple(d) for d in decisions], backs
+
+
+def content(lines):
+    return lines[lines.index("") + 1 :]
+
+
+class Test_flow:
+    def test_accepts_a_build_in_progress_and_marks_the_first_step_without_a_record(
+        self, repo
+    ):
+        """S1: three phases, one record, so phase 2 is the step in progress
+        and the gate and the inspection come after it."""
+        item = build(
+            repo,
+            plan_text=plan([(1, "a1"), (2, ""), (3, "")]),
+            phases=[1],
+        )
+        assert labels(item) == [
+            (1, "routing"),
+            (2, "frame"),
+            (3, "phase 1"),
+            (4, "phase 2 now"),
+            (5, "phase 3"),
+            (6, "gate"),
+            (7, "inspection"),
+        ]
+
+    def test_refuses_to_mark_a_step_once_every_step_has_its_record(self, repo):
+        """S1, S6: a gate and a cleared inspection leave no step without a
+        record, so none is marked."""
+        item = build(
+            repo,
+            plan_text=plan([(1, "")]),
+            phases=[1],
+            rounds={1: round_record()},
+            gate=run_block(),
+            inspection=verdict(),
+        )
+        assert not [name for _n, name in labels(item) if name.endswith("now")]
+
+    def test_accepts_a_round_with_an_open_finding_as_yes_and_its_fix_as_now(self, repo):
+        """S2: the decision answers yes with the count of each severity, and
+        the fix of the round is the marked step."""
+        record = round_record(
+            findings=[
+                {"severity": "must"},
+                {"severity": "should"},
+                {"severity": "should", "verdict": "rejected"},
+            ]
+        )
+        item = build(repo, phases=[1], rounds={1: record})
+        steps, decisions, _backs = shape(drawn(item), False)
+        assert (4, "findings?", "yes: 1 must 2 should") in decisions
+        assert (5, "fix 1 now") in steps
+
+    def test_refuses_a_fix_as_the_step_once_each_finding_is_closed(self, repo):
+        """S2, S3: closes that hold a `fixed` owe a next round, and that
+        round is the marked step in place of the fix."""
+        record = round_record(findings=[{"verdict": "fixed abcdef2"}])
+        item = build(repo, phases=[1], rounds={1: record})
+        names = [name for _n, name in labels(item)]
+        assert "fix 1" in names
+        assert "round 2 now" in names
+
+    def test_accepts_a_finding_that_came_back_as_one_edge_back_for_each_line(
+        self, repo
+    ):
+        """S3: a `regression:`, a `reopens:` and a `recurs:` line each draw
+        one edge from their round to the round they name."""
+        first = round_record(findings=[{"verdict": "fixed abcdef2"}])
+        second = round_record(
+            findings=[
+                {
+                    "regression": "round-1#1",
+                    "recurs": "round-1#1",
+                    "verdict": "fixed abcdef3",
+                },
+                {"reopens": "round-1#1", "verdict": "rejected"},
+            ]
+        )
+        item = build(repo, phases=[1], rounds={1: first, 2: second})
+        _steps, _decisions, backs = shape(drawn(item), False)
+        assert backs == [
+            (6, 4, "regression: round-1#1"),
+            (6, 4, "recurs: round-1#1"),
+            (6, 4, "reopens: round-1#1"),
+        ]
+
+    def test_refuses_an_edge_to_a_round_the_drawing_holds_no_step_for(self, repo):
+        """S3: a reference to a round with no record is drawn as no edge."""
+        record = round_record(
+            findings=[{"regression": "round-9#1", "verdict": "rejected"}]
+        )
+        item = build(repo, phases=[1], rounds={1: record})
+        assert shape(drawn(item), False)[2] == []
+
+    def test_accepts_a_chain_with_no_round_and_the_build_ended_as_round_1_now(
+        self, repo
+    ):
+        """S4: the build's phases have ended and the routing answers `through
+        the review chain`, so the first round is the step in progress."""
+        item = build(repo, plan_text=plan([(1, "")]), phases=[1])
+        assert (4, "round 1 now") in shape(drawn(item), False)[0]
+
+    def test_refuses_a_round_for_a_work_item_routed_straight_to_the_pr(self, repo):
+        """S4: `straight to the PR` draws no round, and the build still going
+        keeps the round off the drawing too."""
+        direct = build(repo, review=DIRECT, plan_text=plan([(1, "")]), phases=[1])
+        assert not [n for _i, n in labels(direct) if n.startswith("round")]
+        git(repo, "rm", "-q", "-r", ITEM)
+        git(repo, "commit", "-qm", "again")
+        unfinished = build(repo, plan_text=plan([(1, "")]))
+        assert not [n for _i, n in labels(unfinished) if n.startswith("round")]
+
+    def test_accepts_a_round_with_no_finding_as_no_and_the_gate_next(self, repo):
+        """S4: no finding answers `no` and leads to the next step."""
+        item = build(repo, phases=[1], rounds={1: round_record()})
+        steps, decisions, _backs = shape(drawn(item), False)
+        assert (4, "findings?", "no") in decisions
+        assert steps[4] == (5, "gate now")
+
+    def test_refuses_a_round_record_its_reader_refuses_as_not_read(self, repo):
+        """S5: the step is drawn `not read` with no decision, the note names
+        the file, and the command still exits 0."""
+        item = build(repo, phases=[1], rounds={1: "no block in here\n"})
+        _numbered, _judgments, notes = PATH.flow(item)
+        steps, decisions, _backs = shape(drawn(item), False)
+        assert (4, "round 1 not read now") in steps
+        assert decisions == []
+        assert len(notes) == 1 and notes[0].startswith("trail/rounds/round-1.md")
+        assert PATH.main([item]) == 0
+
+    def test_refuses_a_gate_a_routing_and_an_inspection_their_readers_refuse(
+        self, repo
+    ):
+        """S5: each is drawn `not read` and named in its own note."""
+        item = build(
+            repo,
+            gate="```iadd\nnot a block key\n```\n",
+            inspection="```iadd\nVerdict: cleared\n```\n",
+        )
+        write(item, "routing.md", "nothing a reader reads\n")
+        numbered, _judgments, notes = PATH.flow(item)
+        names = [PATH._name(step, now) for _n, step, now in numbered]
+        assert "routing not read" in names
+        assert "gate not read now" in names
+        assert "inspection not read" in names
+        assert [n.split(":")[0].split(",")[0] for n in notes] == [
+            "routing.md",
+            "trail/gate.md",
+            "inspection.md",
+        ]
+
+    def test_accepts_a_plan_phase_table_its_reader_refuses_as_one_step_not_read(
+        self, repo
+    ):
+        """S5: the plan's table cannot be read, so the files give the phases
+        and one step says the plan's were not read."""
+        item = build(repo, plan_text="# Plan\n\n## Phases\n\nnothing\n", phases=[1])
+        assert (3, "phase 1") in labels(item)
+        assert (4, "phases not read") in labels(item)
+
+    def test_accepts_a_gate_and_inspections_with_each_verdict_answered(self, repo):
+        """S6: `cleared` is yes, `withheld` is no and leads to the next
+        inspection, which is the step in progress."""
+        item = build(
+            repo,
+            phases=[1],
+            rounds={1: round_record()},
+            gate=run_block(),
+            inspection=verdict("withheld") + "\n" + verdict("cleared"),
+        )
+        steps, decisions, _backs = shape(drawn(item), False)
+        inspections = [d for d in decisions if d[1] == "cleared?"]
+        assert [d[2] for d in inspections] == ["no", "yes"]
+        assert not [n for _i, n in steps if n.endswith("now")]
+
+    def test_refuses_to_answer_an_undecided_inspection_yes_or_no(self, repo):
+        """S6: an undecided block is drawn with that word."""
+        item = build(
+            repo,
+            phases=[1],
+            rounds={1: round_record()},
+            gate=run_block(),
+            inspection="```iadd\ntarget: abcdef1 against main\n"
+            "Verdict: undecided question: which one\n```\n",
+        )
+        assert shape(drawn(item), False)[1][-1][2] == "undecided"
+
+    def test_accepts_each_withheld_inspection_without_a_later_block_as_now(self, repo):
+        """S1, S6: after a `withheld`, the inspection to come is marked."""
+        item = build(
+            repo,
+            phases=[1],
+            rounds={1: round_record()},
+            gate=run_block(),
+            inspection=verdict("withheld"),
+        )
+        assert labels(item)[-1][1] == "inspection now"
+
+    def test_accepts_a_change_of_the_frame_as_a_step_joined_to_frame(self, repo):
+        """S7: each commit after the first that changed `frame/design.md` is a
+        step, placed after `frame` where no round precedes it."""
+        item = build(repo, phases=[1])
+        write(item, "frame/design.md", "# Design\n\nfolded\n")
+        git(repo, "commit", "-qam", "docs: fold it")
+        folded = git(repo, "rev-parse", "HEAD").stdout.strip()
+        lines = drawn(item)
+        steps, _decisions, backs = shape(lines, False)
+        assert (3, f"frame changed {folded[:9]}") in steps
+        assert backs == [(3, 2, "frame")]
+        assert f"  - {folded[:9]} docs: fold it" in lines
+
+    def test_accepts_a_change_after_a_round_placed_after_that_rounds_unit(self, repo):
+        """S7: the change follows the latest round whose `target:` commit its
+        history holds, and a later round's target it does not hold is
+        passed over."""
+        item = build(repo, phases=[1])
+        target = git(repo, "rev-parse", "HEAD").stdout.strip()
+        write(item, "frame/design.md", "# Design\n\nfolded\n")
+        git(repo, "commit", "-qam", "docs: fold it")
+        write(item, "trail/rounds/round-1.md", round_record(target=target[:9]))
+        git(repo, "add", "-A")
+        git(repo, "commit", "-qm", "round 1")
+        later = git(repo, "rev-parse", "HEAD").stdout.strip()
+        write(item, "trail/rounds/round-2.md", round_record(target=later[:9]))
+        git(repo, "add", "-A")
+        git(repo, "commit", "-qm", "round 2")
+        names = [name.split(" ")[0:2] for _n, name in labels(item)]
+        assert names.index(["frame", "changed"]) == names.index(["round", "1"]) + 1
+
+    def test_refuses_to_draw_a_change_where_git_cannot_read_the_history(self, tmp_path):
+        """S7: a work item outside a checkout draws no `frame changed` step
+        and one line says git was not read."""
+        item = tmp_path / "item"
+        write(item, "routing.md", routing())
+        write(item, "frame/design.md", "# Design\n")
+        _numbered, _judgments, notes = PATH.flow(str(item))
+        assert len(notes) == 1
+        assert notes[0].startswith("git was not read")
+        assert "frame changed" not in "\n".join(PATH.draw(str(item))[0])
+
+    def test_accepts_what_each_step_held_as_the_records_spell_it(self, repo):
+        """S11: a round's finding heading and references, a fix's verdicts
+        with the commit and the issue, a gate's run line, an inspection's
+        verdict."""
+        record = round_record(
+            findings=[
+                {"heading": "The first thing", "verdict": "fixed abcdef2"},
+                {
+                    "heading": "The second thing",
+                    "severity": "should",
+                    "verdict": "deferred #1807",
+                },
+            ]
+        )
+        item = build(
+            repo,
+            phases=[1],
+            plan_text=plan([(1, "closed at abc")]),
+            rounds={1: record},
+            gate=run_block(),
+            inspection=verdict(),
+        )
+        text = "\n".join(content(drawn(item)))
+        assert "- 3 phase 1\n  - Status: closed at abc" in text
+        assert "  - target: abcdef1 against main" in text
+        assert "  - ### 1. The first thing; severity: must" in text
+        assert "  - ### 2. The second thing; severity: should" in text
+        assert "  - 1 fixed abcdef2\n  - 2 deferred #1807" in text
+        assert "  - run: abcdef1 against 1234567" in text
+        assert "  - Verdict: cleared" in text
+
+    def test_refuses_to_copy_a_record_a_step_was_not_read_from(self, repo):
+        """S5, S11: a step not read holds that and nothing copied."""
+        item = build(repo, phases=[1], rounds={1: "prose only, no block\n"})
+        assert "- 4 round 1 not read now\n  - not read" in "\n".join(
+            content(drawn(item))
+        )
+
+    def test_accepts_the_judgments_of_the_run_in_the_plans_order(self, repo):
+        """S12: the date and the `Judgment` cell of each row, copied and tied
+        to no step, under one fixed line."""
+        item = build(
+            repo,
+            plan_text=plan(judgments=[("2026-12-04", "First?"), ("2026-12-05", "B")]),
+        )
+        tail = content(drawn(item))[-3:]
+        assert tail == [PATH.JUDGMENTS_LINE, "- 2026-12-04: First?", "- 2026-12-05: B"]
+
+    def test_refuses_to_copy_judgments_from_a_plan_with_no_such_table(self, repo):
+        """S12: a plan with no section, and a plan with a table that is not
+        read, each get the one fixed line, and the exit code stays 0."""
+        item = build(repo, plan_text="# Plan\n\n## Judgments of the run\n\nnone\n")
+        assert content(drawn(item))[-1] == PATH.NO_JUDGMENTS
+        assert PATH.main([item]) == 0
+
+
+class Test_draw:
+    def test_accepts_both_forms_as_one_flow_with_one_content(self, repo):
+        """S13: the same numbered steps in the same order, the same decisions
+        with the same answers, the same edges back and the same marked step,
+        and the same lines of content."""
+        first = round_record(findings=[{"verdict": "fixed abcdef2"}])
+        second = round_record(
+            findings=[{"regression": "round-1#1", "recurs": "round-1#1"}]
+        )
+        item = build(repo, phases=[1], rounds={1: first, 2: second})
+        text, fancy = drawn(item), drawn(item, True)
+        assert shape(text, False) == shape(fancy, True)
+        assert content(text) == content(fancy)
+        assert fancy[0] == "```mermaid"
+        assert fancy[fancy.index("") - 1] == "```"
+        assert any(n.endswith("now") for _i, n in shape(text, False)[0])
+
+    def test_refuses_a_label_that_holds_a_word_of_a_records_prose(self, repo):
+        """S10: no finding's heading, answer or commit subject reaches a
+        label of either form."""
+        record = round_record(
+            findings=[{"heading": "Zebrafish stripes", "verdict": "fixed abcdef2"}]
+        )
+        item = build(repo, phases=[1], rounds={1: record})
+        for form in (False, True):
+            lines = drawn(item, form)
+            assert "Zebrafish" not in "\n".join(lines[: lines.index("")])
+            assert "Zebrafish" in "\n".join(content(lines))
+
+    def test_accepts_a_drawing_that_follows_the_records_it_is_read_from(self, repo):
+        """S10: a close block appended to a finding changes the step the
+        drawing marks."""
+        item = build(repo, phases=[1], rounds={1: round_record(findings=[{}])})
+        before = drawn(item)
+        write(
+            item,
+            "trail/rounds/round-1.md",
+            round_record(findings=[{"verdict": "fixed abcdef2"}]),
+        )
+        after = drawn(item)
+        assert before != after
+        assert (5, "fix 1 now") in shape(before, False)[0]
+        assert (5, "fix 1") in shape(after, False)[0]
+
+    def test_accepts_only_ascii_in_the_fixed_text_of_either_form(self, repo):
+        """H1: every fixed character is ASCII; a record's text is copied as
+        it stands, so the case holds none that is not."""
+        item = build(repo, phases=[1], rounds={1: round_record(findings=[{}])})
+        for form in (False, True):
+            assert "\n".join(drawn(item, form)).isascii()
+
+
+class Test_item_of:
+    def test_accepts_the_one_work_item_the_checked_out_branch_names(self, tmp_path):
+        """S8: no argument, and the worktree's branch is the `Branch` row of
+        one work item."""
+        repo = git_repo(tmp_path / "repo")
+        write(repo, "agentory/README.md", MARKER)
+        item = build(repo)
+        git(repo, "switch", "-qc", BRANCH)
+        assert PATH.item_of(str(repo)) == (item, None)
+
+    @pytest.mark.parametrize(
+        "branch, said",
+        [("feat/another", "no work item"), (BRANCH, "2 work items")],
+    )
+    def test_refuses_no_work_item_and_two(self, tmp_path, branch, said):
+        """S8: the branch no work item names, and the one two name, draw
+        nothing and say what was found."""
+        repo = git_repo(tmp_path / "repo")
+        write(repo, "agentory/README.md", MARKER)
+        build(repo)
+        write(repo, "agentory/threads/1796000001-other/routing.md", routing())
+        git(repo, "add", "-A")
+        git(repo, "commit", "-qm", "another")
+        git(repo, "switch", "-qc", branch)
+        found, why = PATH.item_of(str(repo))
+        assert found is None
+        assert why.startswith(said)
+
+    def test_accepts_a_directory_as_the_argument(self, tmp_path):
+        assert PATH.item_of(str(tmp_path), str(tmp_path)) == (str(tmp_path), None)
+
+    def test_refuses_an_argument_that_is_no_directory(self, tmp_path):
+        found, why = PATH.item_of(str(tmp_path), str(tmp_path / "none"))
+        assert found is None and "is no directory" in why
+
+
+class Test_main:
+    def test_accepts_a_work_item_and_prints_the_drawing_with_exit_0(self, repo, capsys):
+        item = build(repo, phases=[1])
+        assert PATH.main([item]) == 0
+        out = capsys.readouterr().out
+        assert out.splitlines()[0].strip() == "1 routing"
+
+    def test_accepts_the_mermaid_flag_before_or_after_the_item(self, repo, capsys):
+        item = build(repo)
+        assert PATH.main(["--mermaid", item]) == 0
+        first = capsys.readouterr().out
+        assert PATH.main([item, "--mermaid"]) == 0
+        assert capsys.readouterr().out == first
+        assert first.startswith("```mermaid\n")
+
+    def test_refuses_no_directory_and_two_work_items_with_exit_2_and_no_stdout(
+        self, tmp_path, capsys
+    ):
+        """S8: the exit code is 2, stdout holds nothing and stderr opens
+        `agentic path:`."""
+        assert PATH.main([str(tmp_path / "none")], cwd=str(tmp_path)) == 2
+        said = capsys.readouterr()
+        assert said.out == ""
+        assert said.err.startswith("agentic path: ")
+
+    def test_refuses_an_unknown_flag_with_the_parsers_exit_2(self, repo):
+        with pytest.raises(SystemExit) as caught:
+            PATH.main(["--nothing"])
+        assert caught.value.code == 2
+
+
+class Test_module:
+    def test_accepts_a_run_that_writes_nothing(self, repo):
+        """S9: after the command, the work item's directory holds the same
+        files with the same bytes and git's status is unchanged."""
+        item = build(repo, phases=[1], rounds={1: round_record(findings=[{}])})
+
+        def snapshot():
+            held = {}
+            for where, _dirs, names in os.walk(str(repo)):
+                if ".git" in where.split(os.sep):
+                    continue
+                for name in names:
+                    path = os.path.join(where, name)
+                    with open(path, "rb") as handle:
+                        held[path] = handle.read()
+            return held, git(repo, "status", "--porcelain").stdout
+
+        before = snapshot()
+        assert PATH.main([item]) == 0
+        assert PATH.main(["--mermaid", item]) == 0
+        assert snapshot() == before
+
+    def test_accepts_the_command_through_agentic_with_stderr_for_what_it_missed(
+        self, repo
+    ):
+        """H2: `agentic path` runs this script; a record it cannot read is
+        one line on stderr and the exit code stays 0."""
+        item = build(repo, phases=[1], rounds={1: "nothing\n"})
+        done = subprocess.run(
+            [sys.executable, os.path.join(ROOT, *TARGET.split("/")), item],
+            capture_output=True,
+            encoding="utf-8",
+        )
+        assert done.returncode == 0
+        assert done.stderr.startswith("agentic path: trail/rounds/round-1.md")
+        assert "round 1 not read now" in done.stdout
+
+
+test_census = census_case(TARGET)

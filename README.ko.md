@@ -462,6 +462,7 @@ pull request 의 글을 올립니다. 그 일을 하려고 있는 단계입니�
 | `agentic rules <doc>` · `agentic rules --check` | 문서의 절마다 `check:` 줄이 가리키는 테스트를 찍거나, 대상이 사라진 줄을 하나씩 짚고 0 이 아닌 값으로 끝난다 (`skills/settle/rule-changes.md` *A rule has one shape*) |
 | `agentic pact [ROOT]` | pact, 곧 여러 저장소가 함께 지키는 계약을 가진 저장소에서, 그 pact 에 서명한 저장소가 모두 아직 그것과 맞는지 확인한다 (`docs/layout/the-pact.md`) |
 | `agentic payload [--json] [--agent <name>] [--root <dir>]` | 세션과 에이전트마다 시작 컨텍스트가 무엇으로 이루어졌는지를 바이트로 재고, 토큰은 그 바이트에서 추정한다 (`skills/verify/scripts/payload_meter.py`) |
+| `agentic path [--mermaid] [<item>]` | 작업 항목의 실행이 지나온 길을 기록에서 그려, 세션에 묻지 않고도 어디까지 왔고 어느 단계가 진행 중인지 읽게 한다. 라우팅, 프레임, 단계, 라운드, 수정, gate, 검수마다 한 단계를 그리고, 라운드와 검수가 낸 답과 `regression:`, `reopens:`, `recurs:` 줄마다 거슬러 가는 선을 더한 뒤, 그 아래에 각 단계의 기록이 담은 것을 적는다. `--mermaid` 는 글 대신 Mermaid 블록으로 흐름도를 찍는다. 아무것도 쓰지 않고, 무엇을 읽었든 0 으로 끝난다. 글로만 남은 결정은 그리지 않는다. `regression:` 이 어느 쪽에 맡겨졌는지, 라운드가 끝났는지, `frame/design.md` 의 줄을 바꾸지 않는 접기가 그런 것이다 (`skills/code-review/scripts/run_path.py`) |
 | `/agentic:parity-setup` | 이 저장소가 다른 코드베이스를 옮겨 온다고 선언한다 (`skills/parity-setup/SKILL.md`) |
 | `/agentic:config` | 이 저장소가 스스로 정한 것, 이를테면 두 언어, 기록이 사는 자리, broad gate 가 돌릴 명령을 담은 `agentory/config.json` 의 키를 모두 보여 주고, 무엇이든 바꾼다 (`skills/config/SKILL.md`) |
 | `/agentic:update` | 최신 릴리스를 받고 무엇이 들어 있는지 알려 준다 (`skills/update/SKILL.md`) |
