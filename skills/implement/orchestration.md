@@ -269,11 +269,11 @@ and the document it judged against as one row of `frame/plan.md`
 the row when it reads
 `plan.md` whole: the rewritten sentence keeps no reason for itself, and the
 settle reads the row. A row of *Judgments of the run*, this one or any
-other the orchestrator writes, names any commit only as a coordinate, reads
-by command each commit, pull request and workflow's run it names before it
-writes the row, as `skills/implement/SKILL.md` *A record names a commit, a
-pull request or a workflow's run only after a command read it* states, and
-gives no inventory of a change, whether a commit holds the change or the
+other the orchestrator writes, names any commit only as a coordinate, names
+each commit, pull request and workflow's run only after the orchestrator
+read that one by command, as `skills/implement/SKILL.md` *A record names a
+commit, a pull request or a workflow's run only after a command read it*
+states, and gives no inventory of a change, whether a commit holds the change or the
 change is still to come, as a fold's is when its row is written: no number
 of lines, sentences or items, no list of what the change rewrote or will
 rewrite, and no word for the kind of change a fold made or will make.
