@@ -6188,7 +6188,8 @@ def three_rounds(root, code, third):
     """Three round records of the branch's work item, committed with the
     closing records naming HEAD: round 1's finding fixed, round 2's
     reopening it and fixed, and round 3's finding as THIRD says, a
-    `reopens:` line naming round 2's finding, or a confirmation of it."""
+    `reopens:` line naming round 2's finding, that line in a finding the
+    reader refuses for a second finding block, or a confirmation of it."""
     write(
         root,
         f"{ITEM}/trail/rounds/round-1.md",
@@ -6205,6 +6206,14 @@ def three_rounds(root, code, third):
     )
     if third == "reopens":
         body = record(code, [finding(1, "deferred #9", reopens="round-2#1")], n=3)
+    elif third == "refused":
+        reopened = finding(1, "deferred #9", reopens="round-2#1")
+        second = block("severity: must", "location: `f.txt:1`")
+        body = record(
+            code,
+            [reopened.replace("\nWhy it matters.", second + "\nWhy it matters.", 1)],
+            n=3,
+        )
     else:
         body = record(code, confirmations=confirm("round-2#1"), n=3)
     write(root, f"{ITEM}/trail/rounds/round-3.md", body)
@@ -6473,6 +6482,18 @@ class Test_records:
         status, out = check(root, capsys, "--worktree")
         assert "reached its third finding" not in out, out
         assert status == 0, out
+
+    def test_chain_notice_prints_no_notice_for_a_finding_the_reader_refused(
+        self, branch, ready, capsys
+    ):
+        """S6 of #1829: round 3's finding reopens round 2's and holds a
+        second finding block, so the reader refuses it, and the chain it
+        would have ended stops at two findings."""
+        root, code = branch
+        three_rounds(root, code, "refused")
+        status, out = check(root, capsys, "--worktree")
+        assert "reached its third finding" not in out, out
+        assert status == 1, out
 
     def test_chain_notice_prints_none_without_worktree_and_exits_as_it_does_with_it(
         self, branch, ready, capsys
