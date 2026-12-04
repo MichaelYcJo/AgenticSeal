@@ -139,8 +139,9 @@ fragment, then `## Removes` of `frame/design.md` and *Operational impact*
 of `frame/plan.md`, then, where git carries files under the work item's
 `screenshots/` at HEAD, a link to each, then, where the work item holds a
 round record, the drawing of its ended steps in a `<details>` of its own,
-then the rest of the records' copy in one fold, as `docs/forms/the-inspection.md` *The inspection* states, and replaces
-whatever the file held. On exit 1 its `refused:` lines name a record's file
+then the rest of the records' copy in one fold, as
+`docs/forms/the-inspection.md` *The inspection* states, and replaces whatever
+the file held. On exit 1 its `refused:` lines name a record's file
 and line, `pr.md` and `pr.<lang>.md` among the records, a language key
 `config.json` lacks, or the work item's directory with the files to repair
 named in the line: repair that record or file or write that key, commit it,
