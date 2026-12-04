@@ -189,5 +189,18 @@ class Test_unheld:
         assert HISTORY.unheld(str(repo), [phase, side]) == 1
         assert HISTORY.unheld(str(repo), ["abcdef1", side]) == 0
 
+    def test_refuses_a_commit_git_gave_no_answer_about(self, tmp_path, monkeypatch):
+        """S7: where git gives no answer, as a command that did not finish,
+        the history is not taken to hold the commit."""
+        repo = git_repo(tmp_path / "repo")
+        write(repo, "a.txt", "1\n")
+        phase = commit(repo, "phase")
+
+        def unrun(*_args):
+            raise HISTORY.gitcmd.Unrun(["git", "merge-base"], "it did not finish")
+
+        monkeypatch.setattr(HISTORY.gitcmd, "is_ancestor", unrun)
+        assert HISTORY.unheld(str(repo), [phase]) == 0
+
 
 test_census = census_case(TARGET)

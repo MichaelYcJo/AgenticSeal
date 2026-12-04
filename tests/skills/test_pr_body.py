@@ -2919,9 +2919,11 @@ class Test_main:
     ):
         """S15 of #1842: a body written while Q1 was open is refused once a
         commit answers it, naming the body's line and the line the records
-        and the history now give. Seen red against `run_path.py` as phase 1
-        of #1842 left it, which drew no question in the section, so the
-        answer changed no line of the body and `--check` exited 0."""
+        and the history now give, in the section, before the copied row of
+        `frame/questions.md` it also names. Seen red against `run_path.py`
+        as phase 1 of #1842 left it, which drew no question in the section:
+        `--check` exited 1 naming only the copied row, and no line
+        `agentic path` draws."""
         item = history_item(tmp_path)
         body = tmp_path / "pr-body.md"
         assert PR.main([str(item), "--body", str(body)]) == 0

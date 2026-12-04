@@ -627,9 +627,9 @@ def _checkout(item):
 def _history(item, frame, anchors):
     """`(top, paths, versions, changes, why)` from git in the checkout
     holding ITEM: PATHS, git's paths from TOP of the work item's
-    `frame/questions.md`, `frame/plan.md` and `frame/design.md`; the commits of HEAD's history that changed the work item's
-    `frame/questions.md`, `frame/plan.md` or `frame/design.md`, with those
-    files at each (`lib/record_history.py#versions`), and `(commit,
+    `frame/questions.md`, `frame/plan.md` and `frame/design.md`; VERSIONS,
+    the commits of HEAD's history that changed one of them, with the three
+    at each (`lib/record_history.py#versions`); and CHANGES, `(commit,
     subject)` for each commit after the first that changed
     `frame/design.md`, none where FRAME is false. WHY says why the history
     places nothing, or is None: git does not read the records, or HEAD's
