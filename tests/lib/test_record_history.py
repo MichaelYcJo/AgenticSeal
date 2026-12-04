@@ -146,14 +146,20 @@ class Test_ordered:
     def test_accepts_each_index_after_those_its_commit_follows(self, tmp_path):
         """H5: the steps stand in the order of their commits, whatever order
         they are given in; two that name one commit, and a step that names
-        none, keep the given order; AFTER holds an index after another."""
+        none, keep the given order, and two that name one commit stand
+        before a later one given before them; AFTER holds an index after
+        another."""
         repo = git_repo(tmp_path / "repo")
         write(repo, "a.txt", "1\n")
         first = commit(repo, "first")
         write(repo, "a.txt", "2\n")
         second = commit(repo, "second")
+        write(repo, "a.txt", "3\n")
+        third = commit(repo, "third")
         given = [second, None, first, second[:9]]
         assert HISTORY.ordered(str(repo), given) == [1, 2, 0, 3]
+        given = [third, second, second[:9]]
+        assert HISTORY.ordered(str(repo), given) == [1, 2, 0]
         assert HISTORY.ordered(str(repo), [None, first], {0: [1]}) == [1, 0]
 
     def test_refuses_to_move_steps_whose_histories_hold_neither(self, tmp_path):
