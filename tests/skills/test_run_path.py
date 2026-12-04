@@ -458,8 +458,8 @@ class Test_flow:
         assert tail == [PATH.JUDGMENTS_LINE, "- 2026-12-04: First?", "- 2026-12-05: B"]
 
     def test_refuses_to_copy_judgments_from_a_plan_with_no_such_table(self, repo):
-        """S12: a plan with no section, and a plan with a table that is not
-        read, each get the one fixed line, and the exit code stays 0."""
+        """S12: a plan whose section holds no table gets the one fixed line
+        in the judgments' place, and the exit code stays 0."""
         item = build(repo, plan_text="# Plan\n\n## Judgments of the run\n\nnone\n")
         assert content(drawn(item))[-1] == PATH.NO_JUDGMENTS
         assert PATH.main([item]) == 0
@@ -568,12 +568,15 @@ class Test_main:
         assert capsys.readouterr().out == first
         assert first.startswith("```mermaid\n")
 
-    def test_refuses_no_directory_and_two_work_items_with_exit_2_and_no_stdout(
-        self, tmp_path, capsys
+    @pytest.mark.parametrize("argv", [["none"], []], ids=["no directory", "no item"])
+    def test_refuses_what_names_no_work_item_with_exit_2_and_no_stdout(
+        self, tmp_path, capsys, argv
     ):
-        """S8: the exit code is 2, stdout holds nothing and stderr opens
-        `agentic path:`."""
-        assert PATH.main([str(tmp_path / "none")], cwd=str(tmp_path)) == 2
+        """S8: an argument that is no directory, and no argument where the
+        worktree's branch names no work item: the exit code is 2, stdout holds
+        nothing and stderr opens `agentic path:`."""
+        argv = [str(tmp_path / name) for name in argv]
+        assert PATH.main(argv, cwd=str(tmp_path)) == 2
         said = capsys.readouterr()
         assert said.out == ""
         assert said.err.startswith("agentic path: ")
