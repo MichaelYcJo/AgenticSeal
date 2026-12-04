@@ -4018,7 +4018,8 @@ class Test_body:
         naming that the composition gives a line of the drawing there. The
         fixture's broad run and inspection stand in the tree, and the section
         holds neither. Seen red with the section
-        absent from `compared`, where the edited body passed."""
+        absent from `compared`, where the body `agentic pr-body` composed was
+        refused."""
         root, _early, _late = bodied
         audited = git(root, "rev-parse", "HEAD~2")
         write(

@@ -2822,7 +2822,8 @@ class Test_main:
         and a body written before a close block was appended, are each
         exit 1 naming the body's line and a line of the drawing the
         composition gives there. Seen red with the section absent from
-        `compared`, where each of the three exited 0 or named no drawing."""
+        `compared`, where the edited and the missing body no longer named a
+        line of the drawing the composition gives."""
         item = item_of(tmp_path, RECORDS)
         body = tmp_path / "pr-body.md"
         if how == "edited":
