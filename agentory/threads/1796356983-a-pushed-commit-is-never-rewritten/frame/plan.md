@@ -44,7 +44,7 @@ The tree as read at `0ef082eeb`.
 
 | Phase | Stands on | Delivers | Verified by | Status |
 |---|---|---|---|---|
-| 1 | nothing | design *Scope* items 1 to 11; H1 | `bin/test tests/text tests/behaviour -q` (`CONTRIBUTING.md` *What a contribution is asked for*), and `bin/test tests/<file> -q` on each other test module the phase changes; `bin/agentic layout --check` where the phase adds a test file; `uvx ruff check` and `uvx ruff format --check` on each Python file the phase changes. The issue's *Done when*, on the real path: the case of *Scope* item 10, which reads the files in the tree, shown red with H1's paragraph deleted, then with the paragraph of *Scope* item 3 deleted, then with that of *Scope* item 4 deleted. The operation of `## Rule changes` (S9) is no *Done when* item: the round reads it, and the settle applies it after the release | 8273438fd |
+| 1 | nothing | design *Scope* items 1 to 11; H1 | `bin/test tests/text tests/behaviour -q` (`CONTRIBUTING.md` *What a contribution is asked for*), and `bin/test tests/<file> -q` on each other test module the phase changes; `bin/agentic layout --check` where the phase adds a test file; `uvx ruff check` and `uvx ruff format --check` on each Python file the phase changes. The issue's *Done when*, on the real path: the case of *Scope* item 10, which reads the files in the tree, shown red with H1's paragraph deleted, then with the paragraph of *Scope* item 3 deleted, then with that of *Scope* item 4 deleted. The operation of `## Rule changes` (S9) is no *Done when* item: the round reads it, and the settle applies it after the release | cc22f367d |
 
 ## Overlap with the release
 
