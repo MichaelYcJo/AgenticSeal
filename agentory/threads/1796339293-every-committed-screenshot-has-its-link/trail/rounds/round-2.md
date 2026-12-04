@@ -84,6 +84,11 @@ judged for `templates/setup/config.md:94`,
 The snippet replaces `README.ko.md` lines 316 and 317 up to "판정을
 씁니다." and keeps the rest of line 317 as it stands.
 
+```iadd
+verdict: fixed 1f97edf70
+answer: The orchestrator applied the record's snippet to `README.ko.md` as written. `tests/text/test_the_rules_have_one_owner.py#test_the_readmes_do_not_have_the_proofer_read_pr_md` pinned the old Korean words "`pr.md` 와 기록의 원문 그대로인지" and failed on the fix (1 failed, 451 passed over `tests/text`, the wrap case and the two-editions case); its third assertion now reads the new words "본문이 `pr.md`, 기록의 원문, 그리고", and the same run gave 452 passed. The class is the sentence that states what the inspector checks the body against in either README: `README.md:314-316` was fixed in 78de700cd and `README.ko.md:316-318` here; the record's search found no third. `skills/implement/scripts/agentic.py:167` stays, as the round judged.
+```
+
 ## Confirmations
 
 ```iadd
