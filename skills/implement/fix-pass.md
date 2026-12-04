@@ -199,7 +199,10 @@ person a row of `frame/questions.md` names for it, and where no such row
 stands, the orchestrator, followed by the citation of
 `skills/implement/orchestration.md` *Orchestrator: the order inside a
 ticket*, which tells the orchestrator that closes the row and the
-inspector that reads it where the run is taken. The fix pass writes that
+inspector that reads it where the run is taken. A run the cell gives to a
+later act is the orchestrator's no more than the build's, and its row is
+the crafter's step 7 states: the act and its party, not the orchestrator.
+The fix pass writes that
 row where no open row of the promise stands: an open row already stands
 for the run, and a row closed before the fix does not, since it records a
 run over the path as it stood before.

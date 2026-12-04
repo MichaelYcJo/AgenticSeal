@@ -165,6 +165,19 @@ orchestrator takes the run where `skills/implement/orchestration.md`
 platform your own environment lacks too, the frame also holds it as a row
 of `frame/questions.md` that `a person` answers, with that reason, as that
 section states.
+A third kind of promise is one that a later act first applies: an act
+that runs only after the pull request merges, so no party of the run can
+take it before the pull request opens. The settle after the
+release that carries the work is one. For such a promise the cell names
+three things: the reading that holds the rule before the merge, which is a
+case that reads the rule's file in the tree, or, where the rule stands only
+as an operation of the design's `## Rule changes`, the round that reads
+that operation; the later act that first applies the promise; and the
+party that takes that act. The frame holds it as no row of
+`frame/questions.md`, since no person's answer and no measurement closes
+it before the pull request. The builder writes its row from the cell, and
+the inspector clears past that row where the cell and the row name the same
+act and party.
 
 **Each fact of the checklist is stated, or left to the build in so many words.**
 The facts below are the kinds of gap that builders filled most often. A fact
