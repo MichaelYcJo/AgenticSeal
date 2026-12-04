@@ -530,15 +530,16 @@ def _frame_steps(item, design, anchors, notes):
     return placed
 
 
-def _round_owed(item, rounds, notes):
+def _round_owed(item, rounds, last_fix, notes):
     """Whether the next round is drawn after the last of ROUNDS, whose
-    findings are each closed with a `fixed` or a `rejected` among them: the
-    answer of `chain_check.py`'s records arm, asked with the base of the
-    newest round record's `target:` line that names one, true where it names
-    the last record in the words of `VERIFYING_ROUND`. Where the arm cannot be
+    findings are each closed, a round with no finding among them; LAST_FIX is
+    its fix step or None. The answer is that of `chain_check.py`'s records
+    arm, asked with the base of the newest round record's `target:` line that
+    names one: true where it names the last record in the words of
+    `VERIFYING_ROUND`. Where the arm cannot be
     asked, no base is named, git is not read or the base does not resolve,
-    the closes' words answer, true, and NOTES says the chain check was not
-    asked."""
+    the closes' words answer: true where one reads `fixed` or `rejected`, and
+    then NOTES says the chain check was not asked, else false."""
     top, rel, why = _checkout(item)
     base = next((r.base for r, _f in reversed(rounds) if r.base), None)
     if not why and not base:
@@ -564,8 +565,10 @@ def _round_owed(item, rounds, notes):
             CHAIN.WORKTREE = before
         if not why:
             return any(CHAIN.VERIFYING_ROUND in said for _p, _l, said in problems)
-    notes.append(CHAIN_NOT_ASKED.format(why=why))
-    return True
+    fallback = last_fix is not None and last_fix.owed
+    if fallback:
+        notes.append(CHAIN_NOT_ASKED.format(why=why))
+    return fallback
 
 
 def _held(top, target, commit):
@@ -611,10 +614,10 @@ def flow(item):
     inspected = any(step.ended for step in inspections)
     if rounds and not inspected:
         last_round, last_fix = rounds[-1]
-        if last_fix is not None and last_fix.owed and last_fix.ended:
-            if _round_owed(item, rounds, notes):
-                number = last_round.round_number + 1
-                order.append(_step(f"round {number}", False, round_number=number))
+        closed = last_round.ended and (last_fix is None or last_fix.ended)
+        if closed and _round_owed(item, rounds, last_fix, notes):
+            number = last_round.round_number + 1
+            order.append(_step(f"round {number}", False, round_number=number))
     order.append(gate)
     order += inspections
     marked = next((i for i, s in enumerate(order) if not s.ended), None)

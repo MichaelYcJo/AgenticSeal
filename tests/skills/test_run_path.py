@@ -255,6 +255,48 @@ class Test_flow:
         assert "round 2 now" in names
         assert PATH.flow(item)[2] == []
 
+    def after_a_round(self, repo, close, base=None):
+        """The work item with one round record whose findings are none where
+        CLOSE is None, else one closed by CLOSE, and two code files committed
+        after its target; BASE is the base the record names."""
+        head = git(repo, "rev-parse", "HEAD").stdout.strip()
+        write(repo, "built.py", "x = 1\n")
+        git(repo, "add", "-A")
+        git(repo, "commit", "-qm", "the build")
+        target = git(repo, "rev-parse", "HEAD").stdout.strip()
+        findings = [] if close is None else [{"verdict": close}]
+        record = round_record(target=target, base=base or head, findings=findings)
+        item = build(repo, phases=[1], rounds={1: record})
+        for name in ("one.py", "two.py"):
+            write(repo, name, "y = 1\n")
+        git(repo, "add", "-A")
+        git(repo, "commit", "-qm", "code after the last round")
+        return item
+
+    @pytest.mark.parametrize("close", [None, "deferred #99"])
+    def test_accepts_the_next_round_after_a_last_round_with_nothing_to_fix(
+        self, repo, close
+    ):
+        """S3, H1: a last round with no finding, or with each one deferred,
+        and commits after its target that touch code and are not small by
+        count, is owed a verifying round by the chain check, so the next
+        round is the marked step, and the chain check was asked."""
+        item = self.after_a_round(repo, close)
+        assert "round 2 now" in [n for _i, n in labels(item)]
+        assert PATH.flow(item)[2] == []
+
+    @pytest.mark.parametrize("close", [None, "deferred #99"])
+    def test_refuses_the_closes_word_a_round_with_nothing_to_fix_where_unasked(
+        self, repo, close
+    ):
+        """H1: where the chain check cannot be asked, a last round with no
+        finding or with each one deferred draws no next round by a close's
+        word, and no line says the chain check was not asked."""
+        item = self.after_a_round(repo, close, base="nowhere")
+        names = [n for _i, n in labels(item)]
+        assert not [n for n in names if n.startswith("round 2")]
+        assert PATH.flow(item)[2] == []
+
     def test_accepts_a_last_record_the_proofer_has_not_committed_yet(self, repo):
         """H1: the records are read as they stand on disk, so a round record
         rewritten to a `rejected` close and not committed owes the next
