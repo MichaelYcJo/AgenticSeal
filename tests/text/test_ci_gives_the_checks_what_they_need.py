@@ -366,9 +366,10 @@ def test_every_pytest_leg_names_each_case_it_skipped_and_each_it_failed():
 
 
 # The legs each job runs, as `(os, python)` in the file's order: the owner's
-# decision on #1516. `pytest` runs on every run. `pytest-wide` runs on every
-# run but a pull request into `release/*`, so a pull request into `main`, a
-# push to `main` and a dispatch run all seven.
+# decision on #1516. `pytest` runs on every run but one on which `version-only`
+# reported a skip (#1822). `pytest-wide` runs on every run but a pull request
+# into `release/*`, so a pull request into `main`, a push to `main` and a
+# dispatch run all seven.
 RELEASE_BRANCH_LEGS = [
     ("ubuntu-latest", "3.12"),
     *[("windows-latest", "3.12")] * 4,
@@ -379,6 +380,17 @@ WIDE_LEGS = [("ubuntu-latest", "3.14"), ("macos-latest", "3.12")]
 # by default and the one `.github/scripts/release_report.py#PYTEST_JOB`
 # reads a leg's minutes by.
 WIDE_IF = "${{ !startsWith(github.base_ref, 'release/') }}"
+# The condition of `pytest`: it runs unless `version-only` reported a skip,
+# and the status function keeps it running where that job was skipped or
+# failed, since GitHub skips a job whose `needs:` job was either unless the
+# `if` holds one. The condition of `version-only` itself: a pull request into
+# a release branch whose payload counts one changed file, and no other run.
+PYTEST_IF = "${{ !cancelled() && needs.version-only.outputs.skip != 'true' }}"
+VERSION_ONLY_IF = (
+    "${{ github.event_name == 'pull_request' "
+    "&& startsWith(github.base_ref, 'release/') "
+    "&& github.event.pull_request.changed_files == 1 }}"
+)
 WIDE_NAME = "pytest (${{ matrix.os }}, ${{ matrix.python }}, ${{ matrix.timeout }})"
 
 
@@ -403,7 +415,8 @@ def test_a_pull_request_into_a_release_branch_runs_ubuntu_3_12_and_windows():
     }
     assert legs == {"pytest": RELEASE_BRANCH_LEGS, "pytest-wide": WIDE_LEGS}, legs
     release, wide = jobs["pytest"], jobs["pytest-wide"]
-    assert "if" not in release, release["if"]
+    assert release.get("if") == PYTEST_IF, release.get("if")
+    assert release.get("needs") == "version-only", release.get("needs")
     assert wide.get("if") == WIDE_IF, wide.get("if")
     assert wide.get("name") == WIDE_NAME, wide.get("name")
     for key in ("runs-on", "timeout-minutes"):
@@ -413,6 +426,32 @@ def test_a_pull_request_into_a_release_branch_runs_ubuntu_3_12_and_windows():
         "`pytest-wide` runs steps that are not `pytest`'s, so a leg of one job "
         "runs the suite another way than a leg of the other"
     )
+
+
+def test_version_only_runs_only_where_a_skip_is_possible_and_passes_its_answer_on():
+    """#1822 S1 to S7. The job runs on a pull request whose base starts with
+    `release/` and whose payload counts one changed file, and on no other run,
+    so a pull request into `main`, a push and a dispatch pay nothing for it
+    and run every leg. It reads the list through
+    `.github/scripts/version_only.py` and hands the script's `skip` output to
+    `pytest`, whose condition reads it. Its name stays outside the pattern
+    `.github/scripts/release_report.py#PYTEST_JOB` reads a leg's minutes by,
+    and it runs no pytest, so it is no job `pytest_jobs` returns. `lint`,
+    `pytest-wide` and `release-report` read nothing of it, and the rulesets
+    require none of the jobs it touches."""
+    workflow = load(TEST)
+    jobs = workflow["jobs"]
+    version = jobs["version-only"]
+    assert version.get("if") == VERSION_ONLY_IF, version.get("if")
+    assert version.get("outputs") == {"skip": "${{ steps.judge.outputs.skip }}"}
+    assert not re.match(r"pytest\b", version.get("name", "")), version.get("name")
+    assert "version-only" not in pytest_jobs(workflow)
+    judge = [s for s in version["steps"] if s.get("id") == "judge"]
+    assert len(judge) == 1, version["steps"]
+    assert bare(judge[0]["run"]) == "python3 .github/scripts/version_only.py"
+    for name in ("lint", "pytest-wide", "release-report"):
+        assert "version-only" not in str(jobs[name].get("needs", "")), name
+    assert "version-only" not in jobs["durations"].get("if", "")
 
 
 def test_the_shipped_workflow_states_its_token_scope_and_reads_the_whole_history():
