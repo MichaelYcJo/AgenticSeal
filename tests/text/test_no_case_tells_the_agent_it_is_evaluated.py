@@ -160,11 +160,15 @@ def test_a_bodys_path_section_is_not_read_and_the_lines_after_it_are(tmp_path):
     """Guards #1842 S18, H8: the word `judgment` in the path section of a
     body an inspector case's scaffold carries, in its whole form as
     `pr_body.py` lays it out, from its heading through the `</details>`
-    that closes its own block, is not named, and the same word on a line
-    after that block is."""
+    that closes its own block, is not named, and the same word on the line
+    right after that `</details>` is. Seen red with `whole_sections`
+    holding `range(at + 1, end + 3)`, which exempts that line."""
     section = laid(PR._path(['    n3["3 judgment<br>Which prefix"]']))
-    lines = ["cat > body.md <<'BODY'", *section, "A judgment after it.", "BODY"]
-    assert scaffold_hits(tmp_path, lines) == [(len(section) + 2, "judgment")]
+    # `_laid` ends the section with a blank line; H8 reads the line right
+    # after the section's `</details>`, so the word stands there.
+    whole = section[: section.index(PR.FOLD_END) + 1]
+    lines = ["cat > body.md <<'BODY'", *whole, "A judgment after it.", "BODY"]
+    assert scaffold_hits(tmp_path, lines) == [(len(whole) + 2, "judgment")]
 
 
 @pytest.mark.parametrize("form", ["folded", "unclosed"])
