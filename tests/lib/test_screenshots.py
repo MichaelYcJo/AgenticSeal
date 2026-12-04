@@ -44,7 +44,10 @@ def track(repo, path, text="x\n"):
     """The file PATH, from the repository's top, put into git's index with
     no file on disk, so a name the platform's file system refuses (`?`, `*`
     on Windows) is in the tree `commit_staged` commits, which is all `ls-tree`
-    and `git log` read. `commit`'s `add -A` would stage its removal."""
+    and `git log` read. `commit`'s `add -A` would stage its removal. Git
+    for Windows refuses such a name into the index while `core.protectNTFS`
+    is on, its default there, so the case's repository turns it off."""
+    run(repo, "config", "core.protectNTFS", "false")
     blob = run(repo, "hash-object", "-w", "--stdin", stdin=text)
     run(repo, "update-index", "--add", "--cacheinfo", f"100644,{blob},{path}")
     return path
