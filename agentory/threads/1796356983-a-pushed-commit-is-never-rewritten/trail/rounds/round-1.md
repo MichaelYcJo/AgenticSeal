@@ -39,6 +39,11 @@ that output printed.
 
 The precondition at the OS boundary: `git merge-base --is-ancestor` runs in a checkout of the work item's branch, where `HEAD` is that branch's tip. Where it runs elsewhere, the branch's name replaces `HEAD`.
 
+```iadd
+verdict: fixed 26d931577
+answer: Applied the paste-ready paragraph in `skills/implement/SKILL.md` as *Scope* item 3 now words it: `git show` and `git log` read that a commit exists, and `git merge-base --is-ancestor <commit> HEAD`, run in a checkout of the branch, reads that the branch holds it, with the sentence that the first two still print a commit a rewrite took out. The case now pins `git merge-base --is-ancestor <commit> HEAD` and the clause `still print a commit a rewrite took out of the branch`. `git grep -n -F 'which also shows whether' -- .` at `2cd2e64c6` prints nothing outside the round record. The two other places the finding names, S6 and `changelog.md`, name the commands and claim nothing of the branch, as the finding says; S6 now names the merge-base command in the fold, and the changelog carries the sentence. The search runs on those words, so a sentence claiming the same in other words is outside it, and I read the paragraph and its two neighbours in *Document layout* for one and found none. Seen red: the case failed on the merge-base command before the paragraph was edited, and `agentic mutate` removing the clause `still print a commit a rewrite took out of the branch` was red on the same case. A first mutant that only reworded the line before it survived, which showed it was no mutant of the guard, and it was replaced.
+```
+
 ### 2. Contract rule 6 makes a probe's commit "a new commit", which binds a probe's clone the rule leaves free
 
 ```iadd
@@ -61,6 +66,11 @@ states. Your final output is the report, and what is done with it is the
 caller's act.
 ```
 
+```iadd
+verdict: fixed 26d931577
+answer: Applied the paste-ready sentence in `skills/agent-contract/SKILL.md`: the clause now reads `A commit you make on the work item's branch is a new commit and rewrites none of the branch`, and it no longer hangs on the sentence whose subject is every commit, a probe's included. The new case asserts that clause and that `It is a new commit and rewrites none` is gone. It failed against the tree before the edit, and `agentic mutate` putting the old sentence back was red on that case. `skills/implement/SKILL.md` *A work item's branch is never rewritten, and a correction is a new commit* already says the probe's clone is not the branch (contract rule 7), so the two texts now agree with S4 as the fold words it.
+```
+
 ### 3. The rule on naming a commit does not reach the framer, which writes rows the rule names
 
 ```iadd
@@ -81,6 +91,12 @@ of the paragraph's lead in `skills/implement/framing.md` step 2, where the
 framer reads each other item's branch and pull request; a fourth section in
 the framer's list of step 1; or a decision that the framer's frame rows stay
 outside the rule, stated in the frame's Out list with its reason.
+```
+
+```iadd
+verdict: fixed 26d931577
+location: `agents/framer.md:163`
+answer: Took the option the fold chose, *Scope* item 12: the paragraph of `agents/framer.md` *Rules* opening **A question a command answers is answered by running it** now ends with a sentence that a commit, a pull request or a workflow's run the frame names, in *Overlap with the release* and in a row of `questions.md` among other places, is read by command first, citing `skills/implement/SKILL.md` *A record names a commit, a pull request or a workflow's run only after a command read it*. The paragraph of *Document layout* names `frame/plan.md` *Overlap with the release* beside the rows. The case holds the citation in `agents/framer.md`: it failed before the edit, and `agentic mutate` shortening the citation was red on it. No text under `skills/implement/framing.md` changed, as A21 and A22 reject. Whether the framer acts so at a live step is read by the next round. The phase record's sentence `No chosen row and no handover needed a change` and its count of the case's 11 tests state the commit its Status cell names and stay as they read; HEAD holds the fold's failure scenario in A10, rows A20 to A23 and a case of 13 tests. `gaps.md` states nothing the round's fixes make false, and its four rows stay open as they read.
 ```
 
 ## Confirmations
