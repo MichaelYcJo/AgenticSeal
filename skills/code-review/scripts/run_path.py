@@ -669,7 +669,8 @@ def _placed(item, frame, questions, judgments, anchors, notes):
     drawing order: a step for each of QUESTIONS, each of JUDGMENTS and each
     change of `frame/design.md` after the first, with FOLLOWS the index in
     ANCHORS, the phase steps and then the round steps in drawing order, of
-    the latest whose commit the dating commit's history holds, or None
+    the latest whose commit the dating commit's history holds, a round
+    whose `target:` commit is the dating commit itself aside, or None
     where it follows `frame`. The QUESTIONS and JUDGMENTS returned are the
     rows placed at no step: every one where the history places nothing,
     which NOTES then says, else none."""
