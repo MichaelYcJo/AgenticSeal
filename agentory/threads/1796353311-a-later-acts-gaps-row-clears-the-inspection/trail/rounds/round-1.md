@@ -52,6 +52,11 @@ the inspector clears past that row where the cell and the row name the same
 act and party.
 ```
 
+```iadd
+verdict: fixed b665c2dae
+answer: Applied the paste-ready paragraph in `skills/implement/framing.md`, read first against H1: it keeps the three names the cell holds, the later act's definition and the case's two pinned phrases. The paragraph now says two causes give a run to the orchestrator and excuse the build from it, and the later act's promise excuses it too and gives the run to no party of the run, so "alone" and "third kind" are gone. `git grep -n -i "two causes\|causes alone\|third kind" -- agents skills docs templates tests` at `b665c2dae` prints `skills/implement/framing.md:160`, whose sentence now holds, and `tests/text/test_a_question_says_who_can_answer_it.py:8`, which is about the values of a questions row and is unrelated. The search runs on those words, so a sentence stating the count in other words is outside it, and I read `agents/crafter.md` step 7, `skills/implement/orchestration.md` step 2 and `skills/code-review/SKILL.md` for one and found none.
+```
+
 The snippet keeps the phrases the case `test_each_party_that_writes_or_reads_the_row_of_a_later_acts_promise_says_so` pins in the paragraph: "a later act first applies" and "runs only after the pull request merges".
 
 ### 2. The closing memo leaves open a row that step 4 still names a `withheld` reason
@@ -71,6 +76,11 @@ A row is ended by marking it `closed`, not by removing it (`skills/implement/SKI
 
 ```markdown
 | closed Done when item 2, the role bundle's inspector: no run of this work item takes it, since the issue gives each side its own issue; the plugin's side is item 1's case, run in phase 1 | design *Scope* Out and `routing.md` *Why this way*; MichaelYcJo/owlery#802 carries the role bundle's side |
+```
+
+```iadd
+verdict: fixed b665c2dae
+answer: Closed the row in place in `gaps.md`, as the paste-ready row has it, so its `Item` cell opens with `closed` and its second cell names what answers it: design *Scope* Out and `routing.md` *Why this way*, and MichaelYcJo/owlery#802 for the role bundle's side. `frame/plan.md` *Phases* row 1 and `frame/design.md` *Scope* Out state the same split, and no other record states the row otherwise. `bin/agentic unverified` over the work item prints one open row, the suite's, which the orchestrator closes, and one closed.
 ```
 
 ## Confirmations
