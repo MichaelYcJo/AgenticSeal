@@ -28,7 +28,7 @@ The work changes text alone. The inspector's rule on open rows stands in `agents
 
 | Phase | Stands on | Delivers | Verified by | Status |
 |---|---|---|---|---|
-| 1 | nothing | design *Scope* items 1 to 9; H1 and H2 | `bin/test tests/<file> -q` on each test module the phase changes, and `bin/test tests/text tests/behaviour -q` (`CONTRIBUTING.md` *What a contribution is asked for*); `uvx ruff check` and `uvx ruff format --check` on each Python file the phase changes. The issue's *Done when* item 1, on the real path: the case of *Scope* item 9, which reads `agents/inspector.md` in the tree, shown red with the new sentences of step 4 deleted. *Done when* item 2: the plugin's side is item 1's case, and the role bundle's side is MichaelYcJo/owlery#802, which no run of this work item takes | |
+| 1 | nothing | design *Scope* items 1 to 9; H1 and H2 | `bin/test tests/<file> -q` on each test module the phase changes, and `bin/test tests/text tests/behaviour -q` (`CONTRIBUTING.md` *What a contribution is asked for*); `uvx ruff check` and `uvx ruff format --check` on each Python file the phase changes. The issue's *Done when* item 1, on the real path: the case of *Scope* item 9, which reads `agents/inspector.md` in the tree, shown red with the new sentences of step 4 deleted. *Done when* item 2: the plugin's side is item 1's case, and the role bundle's side is MichaelYcJo/owlery#802, which no run of this work item takes | edcc96966 |
 
 ## Overlap with the release
 
