@@ -22,6 +22,40 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # A pull request into a release branch that changes
+  # `.claude-plugin/plugin.json` and no other path runs no `pytest` leg
+  # (#1822). The version moves in the last pull request into the release
+  # branch, and the release pull request into `main` opens after it merges
+  # and runs every leg on that same tree, among them the ubuntu 3.14 and
+  # macOS legs and `tests/behaviour/test_release_hygiene.py`'s case on the
+  # version at or above the running one. So the five legs of the version
+  # move's own run read nothing the release run does not read again.
+  #
+  # The `if` runs this job only where a skip is possible: a pull request
+  # whose base starts with `release/` and whose event payload counts one
+  # changed file. Any other run skips the job, and `pytest` runs. The step
+  # reads the list of paths itself, from the merge ref's diff against the
+  # base, because the payload's count says how many paths and not which. The
+  # step is red where it cannot read the list, which no ruleset requires, and
+  # the output is then empty, so the legs run. The name stays outside
+  # `pytest (...)`, which `release_report.py` reads a leg's minutes by.
+  version-only:
+    name: version move only
+    if: ${{ github.event_name == 'pull_request' && startsWith(github.base_ref, 'release/') && github.event.pull_request.changed_files == 1 }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      skip: ${{ steps.judge.outputs.skip }}
+    steps:
+      # Depth 2: the merge commit and its first parent, the base's tip.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - id: judge
+        run: python3 lib/stop_commands.py python3 .github/scripts/version_only.py
+
   lint:
     runs-on: ubuntu-latest
     steps:
@@ -33,14 +67,21 @@ jobs:
       - run: python3 lib/stop_commands.py ruff check .
       - run: python3 lib/stop_commands.py ruff format --check .
 
+  # Runs on every run but one on which `version-only` reported a skip. The
+  # status function keeps it running where that job was skipped or failed:
+  # without one, a skipped or failed `needs:` job skips this one.
   pytest:
+    needs: version-only
+    if: ${{ !cancelled() && needs.version-only.outputs.skip != 'true' }}
     strategy:
       fail-fast: false
       matrix:
         # The legs are split by a pull request's base (#1516). This job runs
         # the whole suite on ubuntu and on Windows at the stated floor, on
-        # every run. `pytest-wide` below runs it on macOS at the floor and on
-        # ubuntu at Python 3.14, on every run but a pull request into
+        # every run but a version move's own pull request into a release
+        # branch (`version-only` above). `pytest-wide` below runs it on macOS
+        # at the floor and on ubuntu at Python 3.14, on every run but a pull
+        # request into
         # `release/*`: a pull request into `main`, a push to `main` and a
         # dispatch run every leg. Over the feature pull requests before the
         # split, macOS met no defect and every long wait was a macOS job
@@ -206,8 +247,10 @@ jobs:
 
   # The four Windows parts unioned into the file the next split divides by
   # (#931, #1486). It runs after every leg of the `pytest` job, which holds
-  # the Windows shards, green or red, unless the run was cancelled, and it
-  # is red whenever the parts cannot make the
+  # the Windows shards, green or red, unless the run was cancelled or the
+  # job was skipped (`version-only` above): with no part to union the script
+  # refuses, so a run whose `pytest` job did not run has no `durations` job
+  # either. It is red whenever the parts cannot make the
   # whole -- a part missing, an id in two parts, a part that does not parse
   # -- so no smaller file is ever uploaded or saved as the suite. Its summary
   # reports each shard's measured seconds and the spread. The union is
@@ -220,7 +263,7 @@ jobs:
   # `--count` is the number of entries above that carry `store`.
   durations:
     needs: pytest
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.pytest.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
