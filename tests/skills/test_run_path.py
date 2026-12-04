@@ -530,6 +530,26 @@ class Test_flow:
         assert [d[2] for d in inspections] == ["no", "yes"]
         assert not [n for _i, n in steps if n.endswith("now")]
 
+    def test_accepts_a_gate_step_for_each_run_block(self, repo):
+        """S10, H1: a `trail/gate.md` that holds two run blocks draws two
+        `gate` steps, each its keyword alone. Seen red against `run_path.py`
+        as `bda90ecc6` holds it, which drew one."""
+        item = build(
+            repo,
+            phases=[1],
+            rounds={1: round_record()},
+            gate=run_block("abcdef1") + "\n" + run_block("abcdef2"),
+            inspection=verdict(),
+        )
+        assert [name for _n, name in labels(item)][-3:] == [
+            "gate",
+            "gate",
+            "inspection",
+        ]
+        for form in (False, True):
+            held = held_in_flow(drawn(item, form), form)
+            assert held[5] == [] and held[6] == []
+
     def test_refuses_to_answer_an_undecided_inspection_yes_or_no(self, repo):
         """S6: an undecided block is drawn with that word."""
         item = build(
@@ -1120,6 +1140,228 @@ class Test_flow:
         assert notes[0].startswith(PATH.HISTORY_NOT_READ.split(" (")[0])
         assert "question" not in "\n".join(lines[: lines.index("")])
 
+    def withheld_run(self, repo):
+        """S19's run: phase 1 built at a commit; round 1 reviewing a later
+        one, its finding closed `fixed` at a commit after it; a run of the
+        gate, then a withheld inspection, each naming a later commit; a
+        judgment and a change of the frame committed after that
+        inspection's `target:` commit; round 2 reviewing a commit after
+        them; a second run of the gate, and a cleared inspection naming a
+        commit after it. `(item, commits)`, the commits by name."""
+        item = build(repo, design="# Design: the work\n", plan_text=plan([(1, "")]))
+        commits = {}
+        write(repo, "built.py", "x = 1\n")
+        commits["built"] = commit(repo, "fix: the build")
+        write(item, "trail/phases/phase-1.md", "# Phase\n")
+        write(item, "frame/plan.md", plan([(1, commits["built"][:9])]))
+        commits["reviewed"] = commit(repo, "docs: phase 1")
+        target = commits["reviewed"][:9]
+        write(
+            item,
+            "trail/rounds/round-1.md",
+            round_record(target=target, findings=[{}], base="nowhere"),
+        )
+        commit(repo, "docs: round 1")
+        write(repo, "built.py", "x = 2\n")
+        commits["fixed"] = commit(repo, "fix: round 1")
+        closed = {"verdict": f"fixed {commits['fixed'][:9]}"}
+        write(
+            item,
+            "trail/rounds/round-1.md",
+            round_record(target=target, findings=[closed], base="nowhere"),
+        )
+        commits["gated"] = commit(repo, "docs: close round 1")
+        write(item, "trail/gate.md", run_block(commits["gated"][:9]))
+        commits["inspected"] = commit(repo, "docs: the gate")
+        withheld = verdict("withheld", commits["inspected"][:9])
+        write(item, "inspection.md", withheld)
+        commit(repo, "docs: the inspection")
+        write(
+            item,
+            "frame/plan.md",
+            plan([(1, commits["built"][:9])], [("d", "J after the inspection")]),
+        )
+        write(item, "frame/design.md", "# Design: the work\n\nrepaired\n")
+        commits["repaired"] = commit(repo, "docs: fold the inspection")
+        write(
+            item,
+            "trail/rounds/round-2.md",
+            round_record(target=commits["repaired"][:9], base="nowhere"),
+        )
+        commits["gated again"] = commit(repo, "docs: round 2")
+        runs = (
+            run_block(commits["gated"][:9])
+            + "\n"
+            + run_block(commits["gated again"][:9])
+        )
+        write(item, "trail/gate.md", runs)
+        commits["inspected again"] = commit(repo, "docs: the gate again")
+        cleared = verdict("cleared", commits["inspected again"][:9])
+        write(item, "inspection.md", withheld + "\n" + cleared)
+        commit(repo, "docs: cleared")
+        return item, commits
+
+    def test_accepts_the_steps_in_the_order_of_the_commits_they_name(self, repo):
+        """S19, H1, H5: a run of the gate, a withheld inspection, the
+        judgment and the change of the frame committed after that
+        inspection's `target:` commit, round 2, a second run of the gate and
+        a cleared inspection stand in the order of their commits, in both
+        forms, each run of the gate a `gate` step of its own; the body's
+        section holds the same steps without the gate and the inspections.
+        Seen red against `run_path.py` as `bda90ecc6` holds it, which drew
+        one `gate` step and the inspections after round 2."""
+        item, _commits = self.withheld_run(repo)
+        assert labels(item) == [
+            (1, "routing"),
+            (2, "frame"),
+            (3, "phase 1"),
+            (4, "round 1"),
+            (5, "fix 1"),
+            (6, "gate"),
+            (7, "inspection"),
+            (8, "judgment"),
+            (9, "frame changed"),
+            (10, "round 2"),
+            (11, "gate"),
+            (12, "inspection"),
+        ]
+        for form in (False, True):
+            lines = drawn(item, form)
+            decisions = shape(lines, form)[1]
+            assert (7, "cleared?", "no") in decisions
+            assert (12, "cleared?", "yes") in decisions
+            held = held_in_flow(lines, form)
+            assert held[8] == ["J after the inspection"]
+            assert held[9] == ["docs: fold the inspection"]
+        assert read_flow(drawn(item), False) == read_flow(drawn(item, True), True)
+        assert notes_of(item) == []
+        assert shape([*PATH.section(item), ""], True)[0] == [
+            (1, "routing"),
+            (2, "frame"),
+            (3, "phase 1"),
+            (4, "round 1"),
+            (5, "fix 1"),
+            (6, "judgment"),
+            (7, "frame changed"),
+            (8, "round 2"),
+        ]
+
+    def test_accepts_each_row_after_the_step_whose_commit_it_follows(self, repo):
+        """S19, H5: a judgment committed after a round's `target:` commit and
+        before the commit its close names stands after the round's decision
+        and before its fix; a judgment the `fixed` commit first holds stands
+        after the fix; a phase whose `Status` commit follows the fix stands
+        after it; a judgment the commit a run of the gate names first holds
+        stands before that `gate` step; the round the closed finding owes
+        and the inspection, steps to come, stand last. Seen red against `run_path.py` as
+        `bda90ecc6` holds it, which drew every phase before every round and
+        a judgment after a round after its fix."""
+        item = build(repo, plan_text=plan([(1, ""), (2, "")]))
+        write(repo, "built.py", "x = 1\n")
+        built = commit(repo, "fix: phase 1")[:9]
+        write(item, "trail/phases/phase-1.md", "# Phase\n")
+        write(item, "frame/plan.md", plan([(1, built), (2, "")]))
+        target = commit(repo, "docs: phase 1")[:9]
+        write(
+            item,
+            "trail/rounds/round-1.md",
+            round_record(target=target, findings=[{}], base="nowhere"),
+        )
+        commit(repo, "docs: round 1")
+        rows = [("d", "J before the fix")]
+        write(item, "frame/plan.md", plan([(1, built), (2, "")], rows))
+        commit(repo, "docs: a judgment")
+        rows.append(("d", "J at the fix"))
+        write(item, "frame/plan.md", plan([(1, built), (2, "")], rows))
+        write(repo, "built.py", "x = 2\n")
+        fixed = commit(repo, "fix: round 1")[:9]
+        write(repo, "built.py", "x = 3\n")
+        second = commit(repo, "fix: phase 2")[:9]
+        write(
+            item,
+            "trail/rounds/round-1.md",
+            round_record(
+                target=target, findings=[{"verdict": f"fixed {fixed}"}], base="nowhere"
+            ),
+        )
+        write(item, "trail/phases/phase-2.md", "# Phase\n")
+        write(item, "frame/plan.md", plan([(1, built), (2, second)], rows))
+        commit(repo, "docs: close round 1, phase 2")
+        rows.append(("d", "J at the gate's run"))
+        write(item, "frame/plan.md", plan([(1, built), (2, second)], rows))
+        gated = commit(repo, "docs: a judgment the gate ran over")[:9]
+        write(item, "trail/gate.md", run_block(gated))
+        commit(repo, "docs: the gate")
+        assert labels(item) == [
+            (1, "routing"),
+            (2, "frame"),
+            (3, "phase 1"),
+            (4, "round 1"),
+            (5, "judgment"),
+            (6, "fix 1"),
+            (7, "judgment"),
+            (8, "phase 2"),
+            (9, "judgment"),
+            (10, "gate"),
+            (11, "round 2 now"),
+            (12, "inspection"),
+        ]
+        held = held_in_flow(drawn(item))
+        assert [held[5], held[7], held[9]] == [
+            ["J before the fix"],
+            ["J at the fix"],
+            ["J at the gate's run"],
+        ]
+        assert PATH.HISTORY_NOT_READ.split(" (")[0] not in "\n".join(notes_of(item))
+
+    def test_refuses_to_order_a_step_where_the_history_does_not_hold_a_run(self, repo):
+        """S7, H5: a run of the gate that names a commit HEAD's history does
+        not hold places no row and orders no step: the steps stand in
+        #1805's order, the judgment after the list, and the line on stderr
+        names the `run:` line. Seen red against `run_path.py` as `bda90ecc6`
+        holds it, which read no `run:` line."""
+        item, commits = self.withheld_run(repo)
+        runs = run_block(commits["gated"][:9]) + "\n" + run_block("abcdef9")
+        write(repo / ITEM, "trail/gate.md", runs)
+        assert [name for _n, name in labels(item)] == [
+            "routing",
+            "frame",
+            "phase 1",
+            "round 1",
+            "fix 1",
+            "round 2",
+            "gate",
+            "gate",
+            "inspection",
+            "inspection",
+        ]
+        assert notes_of(item) == [
+            PATH.HISTORY_NOT_READ.format(
+                why=PATH.UNHELD.format(what="the `run:` line", step="gate")
+            )
+        ]
+        assert content(drawn(item))[-2:] == [
+            PATH.JUDGMENTS_LINE,
+            "- J after the inspection",
+        ]
+
+    def test_accepts_a_row_no_commit_holds_after_the_last_step_naming_one(self, repo):
+        """S8, H5: a judgment on disk that no commit holds stands after the
+        last step, in the drawing's order, that names a commit, here the
+        cleared inspection. Seen red against `run_path.py` as `bda90ecc6`
+        holds it, which placed it after round 2 and before the gate."""
+        item, commits = self.withheld_run(repo)
+        write(
+            repo / ITEM,
+            "frame/plan.md",
+            plan(
+                [(1, commits["built"][:9])],
+                [("d", "J after the inspection"), ("d", "J not committed")],
+            ),
+        )
+        assert labels(item)[-2:] == [(12, "inspection"), (13, "judgment")]
+        assert held_in_flow(drawn(item))[13] == ["J not committed"]
+
     def test_refuses_a_design_that_cannot_be_read_as_utf_8_as_not_read(self, repo):
         """S6: a `frame/design.md` that is no UTF-8 text draws the `frame`
         step with the keyword `not read` and no line of content, in the flow
@@ -1366,18 +1608,28 @@ class Test_section:
     ):
         """S16 of #1842, H4, H5: for a work item whose history places a
         question, a judgment and a change of the frame, commits that touch
-        only `trail/gate.md` or `inspection.md`, a merge of the base into the
+        only `trail/gate.md` or `inspection.md`, whatever commit either then
+        names, one HEAD's history holds or one it does not, a merge of the base into the
         branch, and a merge commit whose first parent is the base, checked
         out as the pull request's check checks out GitHub's merge ref, leave
         the section as it was, line for line. Seen red with `--first-parent`
         added to `lib/record_history.py#_log`'s `git log`, which moves every
-        placed row at the merge ref."""
+        placed row at the merge ref, and with `section` reading the gate and
+        the inspections as `agentic path` does, which takes each placed row
+        out once a record names a commit HEAD's history does not hold."""
         item, _commits = Test_flow().placed(repo)
         before = PATH.section(item)
         assert any("question Q1" in line for line in before), before
-        for rel in ("trail/gate.md", "inspection.md"):
-            write(repo / ITEM, rel, "# a record\n")
+        head = git(repo, "rev-parse", "HEAD").stdout.strip()[:9]
+        for rel, held, unheld in (
+            ("trail/gate.md", run_block(head), run_block("abcdef9")),
+            ("inspection.md", verdict("withheld", head), verdict("cleared", "abcdef9")),
+        ):
+            write(repo / ITEM, rel, held)
             commit(repo, f"docs: {rel}")
+            assert PATH.section(item) == before, rel
+            write(repo / ITEM, rel, held + "\n" + unheld)
+            commit(repo, f"docs: {rel} again")
             assert PATH.section(item) == before, rel
         branch = git(repo, "branch", "--show-current").stdout.strip()
         root = git(repo, "rev-list", "--max-parents=0", "HEAD").stdout.strip()

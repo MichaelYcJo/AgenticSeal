@@ -260,14 +260,17 @@ UNHELD = "HEAD's history does not hold the commit that {what} of {step} names"
 # number)`. A question's decision is `(None, its Status cell)`: the step
 # itself asks, and only the answer is drawn. `cell` is the copied text the
 # keyword holds after the label, a question's `#` cell, or None.
-# `round_number` names a round, and `target` the commit its `target:` line
-# reviewed or a phase's `Status` cell names, which the edges back and the
-# history's places read; `base` is the base that `target:` line names or
-# None; `owed` is true of a fix whose closes hold a `fixed` or a `rejected`,
-# which the chain check may owe a verifying round.
+# `round_number` names a round, and `target` the commit the step's record
+# names for it: the one a round's `target:` line reviewed, a phase's `Status`
+# cell, a run block's `run:` line or an inspection's `target:` line, which
+# the edges back and the history's order and places read; `base` is the base
+# a round's `target:` line names or None; `owed` is true of a fix whose
+# closes hold a `fixed` or a `rejected`, which the chain check may owe a
+# verifying round; `fixed` is, for a fix, the commits its closes' `fixed`
+# verdicts name, and None for every other step.
 Step = collections.namedtuple(
     "Step",
-    "label ended read content decision backs round_number target base owed cell",
+    "label ended read content decision backs round_number target base owed cell fixed",
 )
 # What `flow` reads of a work item: its numbered steps, the rows of its
 # questions and the judgments of its run that the history placed at no step,
@@ -287,6 +290,7 @@ def _step(
     base=None,
     owed=False,
     cell=None,
+    fixed=None,
 ):
     return Step(
         label,
@@ -300,6 +304,7 @@ def _step(
         base,
         owed,
         cell,
+        fixed,
     )
 
 
@@ -542,7 +547,13 @@ def _round(path, notes):
         return step, None
     ended = all(f.verdict[0] != CHAIN.OPEN for f in parsed.findings)
     owed = any(f.verdict[0] in (CHAIN.FIXED, CHAIN.REJECTED) for f in parsed.findings)
-    return step, _step(f"fix {number}", ended, content=closes, owed=owed)
+    fixed = tuple(
+        held
+        for word, held in (f.verdict for f in parsed.findings)
+        if word == CHAIN.FIXED and held
+    )
+    fix = _step(f"fix {number}", ended, content=closes, owed=owed, fixed=fixed)
+    return step, fix
 
 
 def _close(finding):
@@ -564,25 +575,28 @@ def _rounds(item, notes):
     return [_round(path, notes) for path in ROUTING.rounds(item)]
 
 
-def _gate(item, notes):
-    """The `gate` step: ended where `trail/gate.md` holds a run block."""
+def _gates(item, notes):
+    """The `gate` steps, one for each run block of `trail/gate.md`, at the
+    commit its `run:` line names; one to come where the file holds none."""
     rel = OPTIN.GATE
     text, why = _text_of(os.path.join(item, rel))
     if text is None:
         if why:
             notes.append(f"{rel}: {why}")
-        return _step(GATE, False, read=why is None)
+        return [_step(GATE, False, read=why is None)]
     found = FIELDS.read(text, FIELDS.GATE)
     if found.refusals:
         line, sentence = found.refusals[0]
         notes.append(f"{rel}, line {line}: {_said(sentence)}")
-        return _step(GATE, False, read=False)
-    return _step(GATE, bool(found.blocks))
+        return [_step(GATE, False, read=False)]
+    runs = [block.fields[FIELDS.RUN].match["commit"] for block in found.blocks]
+    return [_step(GATE, True, target=run) for run in runs] or [_step(GATE, False)]
 
 
 def _inspections(item, notes):
-    """The `inspection` steps, one for each verdict block of `inspection.md`,
-    and one to come where the file holds none or its last block withheld."""
+    """The `inspection` steps, one for each verdict block of `inspection.md`
+    at the commit its `target:` line names, and one to come where the file
+    holds none or its last block withheld."""
     rel = OPTIN.INSPECTION
     text, why = _text_of(os.path.join(item, rel))
     if text is None:
@@ -607,6 +621,7 @@ def _inspections(item, notes):
                 True,
                 content=why,
                 decision=("cleared?", answer),
+                target=block.fields[FIELDS.TARGET].match["commit"],
             )
         )
     last = found.blocks[-1] if found.blocks else None
@@ -633,7 +648,36 @@ def _checkout(item):
         return None, None, _said(failed.line)
 
 
-def _history(item, frame, anchors):
+def _named(step):
+    """`[(commit, what)]`: each commit the record of STEP names for it, with
+    the words that say where the record names it."""
+    if step.fixed is not None:
+        return [(commit, "a `fixed` verdict") for commit in step.fixed]
+    if not step.target:
+        return []
+    if step.label == GATE:
+        return [(step.target, "the `run:` line")]
+    if step.label == INSPECTION or step.round_number:
+        return [(step.target, "the `target:` line")]
+    return [(step.target, "the `Status` cell")]
+
+
+def _reads(step):
+    """Whether STEP read the tree at the commit its record names: a round
+    at its `target:` commit, a run of the gate at its `run:` commit and an
+    inspection at its `target:` commit, each recorded after it."""
+    if step.fixed is not None:
+        return False
+    return step.label in (GATE, INSPECTION) or step.round_number is not None
+
+
+def _to_come(step):
+    """Whether STEP is a step to come: no record of it stands yet, so it
+    names no commit and stands after each step that has one."""
+    return not step.ended and step.read and step.fixed is None and not step.target
+
+
+def _history(item, frame, steps):
     """`(top, paths, versions, changes, why)` from git in the checkout
     holding ITEM: PATHS, git's paths from TOP of the work item's
     `frame/questions.md`, `frame/plan.md` and `frame/design.md`; VERSIONS,
@@ -641,17 +685,18 @@ def _history(item, frame, anchors):
     at each (`lib/record_history.py#versions`); and CHANGES, `(commit,
     subject)` for each commit after the first that changed
     `frame/design.md`, none where FRAME is false. WHY says why the history
-    places nothing, or is None: git does not read the records, or HEAD's
-    history does not hold a commit that one of ANCHORS names."""
+    orders no step and places nothing, or is None: git does not read the
+    records, or HEAD's history does not hold a commit that the record of
+    one of STEPS names (`_named`)."""
     top, rel, why = _checkout(item)
     if why:
         return None, [], [], [], why
     paths = [f"{rel}/{name}" for name in (OPTIN.QUESTIONS, OPTIN.PLAN, OPTIN.DESIGN)]
+    named = [(commit, what, step) for step in steps for commit, what in _named(step)]
     try:
-        missing = HISTORY.unheld(top, [anchor.target for anchor in anchors])
+        missing = HISTORY.unheld(top, [commit for commit, _what, _step in named])
         if missing is not None:
-            step = anchors[missing]
-            what = "the `target:` line" if step.round_number else "the `Status` cell"
+            _commit, what, step = named[missing]
             return None, [], [], [], UNHELD.format(what=what, step=step.label)
         versions, why = HISTORY.versions(top, paths)
         changes = []
@@ -664,21 +709,59 @@ def _history(item, frame, anchors):
     return top, paths, versions, changes[1:], None
 
 
-def _placed(item, frame, questions, judgments, anchors, notes):
-    """`(placed, questions, judgments)`. PLACED is `[(follows, step)]` in
-    drawing order: a step for each of QUESTIONS, each of JUDGMENTS and each
-    change of `frame/design.md` after the first, with FOLLOWS the index in
-    ANCHORS, the phase steps and then the round steps in drawing order, of
-    the latest whose commit the dating commit's history holds, a round
-    whose `target:` commit is the dating commit itself aside, or None
-    where it follows `frame`. The QUESTIONS and JUDGMENTS returned are the
-    rows placed at no step: every one where the history places nothing,
-    which NOTES then says, else none."""
-    top, paths, versions, changes, why = _history(item, frame is not None, anchors)
+def _order(top, steps):
+    """`(order, commits)`: the indexes of STEPS, given in #1805's order, in
+    the order of the commits they name, and the commit each stands at, in
+    that order, None for a step that names none. A fix stands at the latest
+    of the commits its closes' `fixed` verdicts name, and after its round. A
+    step that names no commit and has a record stays right after the step
+    before it in #1805's order, as a fix with no `fixed` close stays after
+    its round; the steps to come stand last, in #1805's order."""
+    commits = []
+    for step in steps:
+        if step.fixed is not None:
+            commits.append(HISTORY.latest(top, list(step.fixed)))
+        else:
+            commits.append(step.target or None)
+    units, unit_of = [], {}
+    for i, step in enumerate(steps):
+        if _to_come(step):
+            continue
+        if commits[i] or not units:
+            units.append([i])
+        else:
+            units[-1].append(i)
+        unit_of[i] = len(units) - 1
+    after = {}
+    for u, unit in enumerate(units):
+        head = unit[0]
+        if steps[head].fixed is not None and head - 1 in unit_of:
+            after[u] = [unit_of[head - 1]]
+    heads = [commits[unit[0]] for unit in units]
+    order = [i for u in HISTORY.ordered(top, heads, after) for i in units[u]]
+    order += [i for i, step in enumerate(steps) if _to_come(step)]
+    return order, [commits[i] for i in order]
+
+
+def _placed(item, frame, questions, judgments, steps, notes):
+    """`(order, questions, judgments)`. ORDER is STEPS, given in #1805's
+    order, in the order of the commits they name (`_order`), with a step for
+    each of QUESTIONS, each of JUDGMENTS and each change of
+    `frame/design.md` after the first right after the step of ORDER that
+    anchors it, or before every step where none does. The anchor of a row's
+    commit is the latest step whose commit that commit's history holds, a
+    round, a run of the gate or an inspection whose own commit it is aside,
+    since that step read the tree at it. The QUESTIONS and JUDGMENTS
+    returned are the rows placed at no step: every one where the history
+    orders nothing, with STEPS in #1805's order and NOTES saying why, else
+    none."""
+    top, paths, versions, changes, why = _history(item, frame is not None, steps)
     if why:
         if frame is not None or questions or judgments:
             notes.append(HISTORY_NOT_READ.format(why=why))
-        return [], questions, judgments
+        return list(steps), questions, judgments
+    order, targets = _order(top, steps)
+    ordered = [steps[i] for i in order]
     rel_questions, rel_plan, _rel_design = paths
     dated = []
     for at, (number, question, status) in enumerate(questions):
@@ -706,24 +789,25 @@ def _placed(item, frame, questions, judgments, anchors, notes):
         dated.append((HISTORY.earliest(versions, rel_plan, judged), 1, at, step))
     for at, (commit, subject) in enumerate(changes):
         dated.append((commit, 2, at, _step(FRAME_CHANGED, True, content=[subject])))
-    order = {version.commit: at for at, version in enumerate(versions)}
-    targets = [anchor.target for anchor in anchors]
-    # A round read the commit its `target:` line names, so a row that commit
-    # holds stood before the round.
-    read = {i for i, anchor in enumerate(anchors) if anchor.round_number}
+    by_commit = {version.commit: at for at, version in enumerate(versions)}
+    read = {k for k, step in enumerate(ordered) if _reads(step)}
     # A row no commit holds is placed as a commit made now would be: HEAD's
     # history holds every step's commit, so it follows the last of them.
-    now = max((i for i, target in enumerate(targets) if target), default=None)
+    now = max((k for k, target in enumerate(targets) if target), default=None)
     placed = []
     for commit, kind, at, step in dated:
         if commit is None:
             key, follows = (len(versions), kind, at), now
         else:
-            key = (order.get(commit, len(versions)), kind, at)
+            key = (by_commit.get(commit, len(versions)), kind, at)
             follows = HISTORY.follows(top, commit, targets, read)
         placed.append((key, follows, step))
     placed.sort(key=lambda each: each[0])
-    return [(follows, step) for _key, follows, step in placed], [], []
+    out = [step for _key, follows, step in placed if follows is None]
+    for k, step in enumerate(ordered):
+        out.append(step)
+        out += [row for _key, follows, row in placed if follows == k]
+    return out, [], []
 
 
 def _round_owed(item, rounds, last_fix, notes):
@@ -767,15 +851,17 @@ def _round_owed(item, rounds, last_fix, notes):
     return fallback
 
 
-def flow(item):
+def flow(item, closing=True):
     """`Flow` for the work item at ITEM: the steps of its path in order,
     numbered from 1 and the first with no record read marked, each as
-    `(number, step, now)`, a question, a judgment and a change of the frame
-    each at the step the history places it (`_placed`); the rows of
-    `frame/questions.md` as `[(number, question, status)]` and the `Judgment`
-    cells of the plan's judgments of the run that the history placed at no
-    step; and the sentences on what could not be read, each for a line on
-    stderr."""
+    `(number, step, now)`, in the order of the commits they name with a
+    question, a judgment and a change of the frame each at the step the
+    history places it (`_placed`); the rows of `frame/questions.md` as
+    `[(number, question, status)]` and the `Judgment` cells of the plan's
+    judgments of the run that the history placed at no step; and the
+    sentences on what could not be read, each for a line on stderr. Where
+    CLOSING is false, `trail/gate.md` and `inspection.md` are not read, and
+    no round to come is asked of the chain check: the body's section."""
     notes = []
     routing, review = _routing(item, notes)
     frame = _frame(item, notes)
@@ -783,37 +869,30 @@ def flow(item):
     questions = _questions(item, notes)
     built = _phases(item, phases, notes)
     rounds = _rounds(item, notes)
-    anchors = [*built, *(round_step for round_step, _fix in rounds)]
-    placed, questions, judgments = _placed(
-        item, frame, questions, judgments, anchors, notes
-    )
-    order = [s for s in (routing, frame) if s]
-    order += [step for follows, step in placed if follows is None]
-    for index, phase in enumerate(built):
-        order.append(phase)
-        order += [step for follows, step in placed if follows == index]
+    # The steps in #1805's order: the phases, each round with its fix, the
+    # round to come, the runs of the gate and the inspections.
+    steps = list(built)
+    for round_step, fix in rounds:
+        steps += [round_step] if fix is None else [round_step, fix]
     if not rounds and review == ROUTING.CHAIN and built and all(p.ended for p in built):
-        rounds_after = [(_step("round 1", False, round_number=1), None)]
-    else:
-        rounds_after = []
-    for index, (round_step, fix) in enumerate(rounds + rounds_after, len(built)):
-        order.append(round_step)
-        if fix is not None:
-            order.append(fix)
-        order += [step for follows, step in placed if follows == index]
-    gate = _gate(item, notes)
-    inspections = _inspections(item, notes)
-    # The inspector is spawned once the rounds have ended, so no round is owed
-    # once a verdict block stands.
-    inspected = any(step.ended for step in inspections)
-    if rounds and not inspected:
-        last_round, last_fix = rounds[-1]
-        closed = last_round.ended and (last_fix is None or last_fix.ended)
-        if closed and _round_owed(item, rounds, last_fix, notes):
-            number = last_round.round_number + 1
-            order.append(_step(f"round {number}", False, round_number=number))
-    order.append(gate)
-    order += inspections
+        steps.append(_step("round 1", False, round_number=1))
+    if closing:
+        gates = _gates(item, notes)
+        inspections = _inspections(item, notes)
+        # The inspector is spawned once the rounds have ended, so no round is
+        # owed once a verdict block stands.
+        inspected = any(step.ended for step in inspections)
+        if rounds and not inspected:
+            last_round, last_fix = rounds[-1]
+            closed = last_round.ended and (last_fix is None or last_fix.ended)
+            if closed and _round_owed(item, rounds, last_fix, notes):
+                number = last_round.round_number + 1
+                steps.append(_step(f"round {number}", False, round_number=number))
+        steps += gates + inspections
+    placed, questions, judgments = _placed(
+        item, frame, questions, judgments, steps, notes
+    )
+    order = [s for s in (routing, frame) if s] + placed
     marked = next((i for i, s in enumerate(order) if not s.ended), None)
     numbered = [(i + 1, step, i == marked) for i, step in enumerate(order)]
     return Flow(numbered, questions, judgments, notes)
@@ -934,8 +1013,8 @@ def section(item):
         return []
     kept = [
         (number, step, False)
-        for number, step, _now in flow(item).steps
-        if step.ended and step.label not in (GATE, INSPECTION)
+        for number, step, _now in flow(item, closing=False).steps
+        if step.ended
     ]
     return _mermaid_form(kept)
 

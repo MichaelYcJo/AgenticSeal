@@ -13,11 +13,14 @@ read in one `git cat-file --batch`. `earliest` gives the first of them whose
 text the caller's reader says holds a row, so a row rewritten in place is
 dated by the commit that wrote it as it reads, and a question by the commit
 that answered it. `changes` lists the commits that changed one file.
-`follows` gives the last step, of those that name a commit, whose commit a
-commit's history holds, and `unheld` the first step whose commit HEAD's
-history does not hold, which is how a tree that holds a squash of the work
-item, and not its branch, is told apart. This module reads no record's
-form: the caller hands `earliest` its reader of the rows.
+`ordered` puts the steps that name a commit in the order of their commits,
+`latest` gives the latest of the commits a fix's closes name, `follows`
+gives the last step, of those that name a commit, whose commit a commit's
+history holds, and `unheld` the first step whose commit HEAD's history does
+not hold, which is how a tree that holds a squash of the work item, and not
+its branch, is told apart. This module reads no record's form: the caller
+hands `earliest` its reader of the rows and the others the commits its
+records name.
 
 Every git command starts through `lib/gitcmd.py#git`, and none is one a git
 older than `lib/gitcmd.py#OLDEST` refuses.
@@ -116,6 +119,46 @@ def _holds(top, commit, ref):
         return gitcmd.is_ancestor(top, commit, ref)
     except gitcmd.Failed:
         return False
+
+
+def latest(top, commits):
+    """The latest of COMMITS in HEAD's history in TOP: walking them in
+    their order, a commit whose history holds the one kept replaces it; None
+    where COMMITS is empty."""
+    kept = None
+    for commit in commits:
+        if kept is None or _holds(top, kept, commit):
+            kept = commit
+    return kept
+
+
+def ordered(top, commits, after=None):
+    """The indexes of COMMITS, each a commit or None, in the order of their
+    commits in TOP: an index stands after each other whose commit its own
+    commit's history holds, where the two are not one commit, and after each
+    index AFTER, `{index: [index]}`, gives it. The rest keep the order
+    COMMITS gives them, so two that name one commit, or neither of whose
+    histories holds the other's, stand as given, and a None asks nothing. A
+    loop AFTER makes against the history is broken by the given order."""
+    count = len(commits)
+    before = {i: set((after or {}).get(i, ())) for i in range(count)}
+    named = [i for i in range(count) if commits[i]]
+    holds = {
+        (i, j): _holds(top, commits[j], commits[i])
+        for i in named
+        for j in named
+        if i != j
+    }
+    for (i, j), held in holds.items():
+        if held and not holds[(j, i)]:
+            before[i].add(j)
+    placed, out = set(), []
+    while len(out) < count:
+        left = [i for i in range(count) if i not in placed]
+        pick = next((i for i in left if before[i] <= placed), left[0])
+        placed.add(pick)
+        out.append(pick)
+    return out
 
 
 def follows(top, commit, targets, read=()):

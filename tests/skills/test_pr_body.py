@@ -509,8 +509,9 @@ def git_in(repo, *args):
 def history_item(tmp_path, records=RECORDS):
     """The work item NAME of `item_of`, holding RECORDS, in a history that
     is its own (#1842, H5): every record but the round records committed
-    with the plan's `Status` cells empty, then round 1 whose `target:` line
-    names that commit, then round 2 whose `target:` line names round 1's
+    with the plan's `Status` cells empty, then a commit of the fix, then
+    round 1 whose `target:` line names the first commit and whose close
+    names the fix's, then round 2 whose `target:` line names round 1's
     commit, so HEAD's history holds each commit a step names."""
     built = {k: v for k, v in records.items() if "rounds" not in k}
     built["frame/plan.md"] = (
@@ -522,12 +523,16 @@ def history_item(tmp_path, records=RECORDS):
     git_in(tmp_path, "add", "-A")
     git_in(tmp_path, "commit", "-qm", "the records")
     first = git_in(tmp_path, "rev-parse", "HEAD")
+    write(tmp_path, "fix.txt", "the fix\n")
+    git_in(tmp_path, "add", "-A")
+    git_in(tmp_path, "commit", "-qm", "the fix")
+    fixed = git_in(tmp_path, "rev-parse", "HEAD")
     write(
         item,
         "trail/rounds/round-1.md",
-        records["trail/rounds/round-1.md"].replace(
-            "target: 1111111", f"target: {first[:9]}"
-        ),
+        records["trail/rounds/round-1.md"]
+        .replace("target: 1111111", f"target: {first[:9]}")
+        .replace("verdict: fixed 2222222", f"verdict: fixed {fixed[:9]}"),
     )
     git_in(tmp_path, "add", "-A")
     git_in(tmp_path, "commit", "-qm", "round 1")
