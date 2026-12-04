@@ -104,6 +104,11 @@ def test_accepts_a_fix_with_no_fixed_close_right_after_its_round(self, repo):
 
 The close then names, in its `answer:`, each path into and out of `_placed` read from the code, with the case that holds it, as the section of `fix-pass.md` cited above asks.
 
+```iadd
+verdict: deferred #1846
+answer: The chain `round-1#3`, `round-3#2`, `round-4#1` reached its third finding at this round, so the run's fixes stop (`skills/code-review/orchestration.md`, the paragraph opening **A chain of findings that reaches its third finding stops the fixes**) and this `should` goes to issue #1846, which holds the four surviving mutants and points at this record's paste-ready cases.
+```
+
 ### 2. S14 says the body's section holds the flowchart `agentic path --mermaid` prints, and after a gate or an inspection the section numbers its steps otherwise
 
 ```iadd
@@ -137,6 +142,11 @@ docs/forms/the-inspection.md *The inspection*, "from the same reading
 otherwise write as they read.
 ```
 
+```iadd
+verdict: deferred #1847
+answer: The run's fixes stopped at this round's chain of three findings (`frame/plan.md` *Judgments of the run*), so this `should` goes to issue #1847. It asks that S14's reading, the section numbered without the `gate` steps and the inspections, be stated, and that #1805's `## Rule changes` `to` sentences be amended before the settle writes them.
+```
+
 ### 3. The account of round 3's fix pass's read of the range stands in no record, and its last close names no phase-record sentence the fix made false
 
 ```iadd
@@ -167,6 +177,11 @@ is taken among the phases, the rounds, the fixes, the runs of the gate and
 the inspections; line 19, `UNHELD` names a `target:` line or a `Status`
 cell, and at HEAD it also names a `run:` line, an inspection's `target:` line
 and a `fixed` verdict.
+```
+
+```iadd
+verdict: deferred #1848
+answer: The run's fixes stopped at this round's chain of three findings (`frame/plan.md` *Judgments of the run*), so this `should` goes to issue #1848, which asks for the range read's account and the two sentences of `trail/phases/phase-2.md` the fix made false of HEAD to be recorded where the next reader of the work item finds them.
 ```
 
 ## Confirmations
