@@ -273,9 +273,10 @@ gives it to the inspector.
 orchestrator weighs nothing to stop them.** A finding joins the finding its
 `reopens:` line names and the finding its `recurs:` line names, and the
 chain it ends runs back through those joins; a `regression:` line joins
-nothing. The length of a chain is a fact of those lines, so the read of
-the paragraph above, `chain_check.py` run with `--worktree`, prints it
-(`lib/finding_chain.py#notices`). Once the orchestrator has committed a
+nothing. The length of a chain is a fact of those lines, so the read the
+paragraph opening **Whether a round follows a fix pass is read off the chain
+check, not judged by eye** has the orchestrator run, `chain_check.py` with
+`--worktree`, prints it (`lib/finding_chain.py#notices`). Once the orchestrator has committed a
 round's record, and before it obtains that round's fix pass, it runs that
 read and looks in its output for the words
 `lib/finding_chain.py#REACHED` holds, "a chain of findings joined by
@@ -287,7 +288,8 @@ chain with fewer than three such findings stops nothing.
 
 At the round that holds a chain's third finding, the orchestrator writes the
 stop row in `frame/plan.md` *Judgments of the run*, its grounds naming the
-chain's findings, and the paragraph above binds every later row. From that
+chain's findings, and the paragraph opening **A row that judges the run
+excessive binds every row after it** binds every later row. From that
 round on, an open `must` gets its fix pass, and its verifying round unless
 the core's row gives that pass to the inspector. The orchestrator closes
 every other open finding, a `should` by the form, with `deferred #<N>`,
