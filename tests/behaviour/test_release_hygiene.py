@@ -13,7 +13,14 @@ import subprocess
 import sys
 
 import pytest
-from conftest import ROOT, build_tracked_tree, git_listing, load_lib_module, on_disk
+from conftest import (
+    ROOT,
+    build_tracked_tree,
+    git_listing,
+    load_lib_module,
+    on_disk,
+    section,
+)
 from workflows import load, stopped
 
 # No TARGET: its cases sweep every file the plugin loads for a version timer, and hold the release rules across the update skill, the workflows, the release documents and the records root.
@@ -1141,9 +1148,7 @@ def test_update_names_the_reload():
     `docs/releasing/release-checklist.md` *A notice telling somebody an
     update landed names the move it costs them*."""
     update = read_text("skills", "update", "SKILL.md")
-    start = update.index("## Output")
-    end = update.find("\n## ", start + 1)
-    flat = " ".join(update[start : end if end != -1 else len(update)].split())
+    flat = " ".join(section(update, "## Output").split())
     # The command the person types to load what landed.
     assert "/reload-plugins" in flat, "the update's output does not name the reload"
 

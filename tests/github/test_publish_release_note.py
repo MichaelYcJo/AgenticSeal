@@ -62,6 +62,7 @@ from conftest import (
     commit_everything,
     git_out,
     git_repo,
+    section,
     write,
 )
 from test_settle import unanswered
@@ -133,6 +134,9 @@ class Releases:
     def __init__(self, existing=()):
         self.existing = set(existing)
         self.calls = []
+        # The note of each `gh release create`, read from the file its
+        # `--notes-file` names at the call, since the file is gone after it.
+        self.notes = []
         # The comments each pull request holds, by number, which the
         # readings' read (`release_readings.py#comments`) is answered from.
         self.comments = {}
@@ -148,6 +152,11 @@ class Releases:
             args = ("gh", *held[1:])
         self.calls.append(args)
         if args[:3] == ("gh", "release", "create"):
+            assert "--notes" not in args, "the note went to gh as an argument"
+            with open(
+                args[args.index("--notes-file") + 1], encoding="utf-8", newline=""
+            ) as held:
+                self.notes.append(held.read())
             self.existing.add(args[3])
             return Done(0)
         if args[0] == "git" and "log" in args and "--format=%B" in args:
@@ -251,8 +260,8 @@ RELEASE = [
 
 
 def body_of(tracker):
-    args = tracker.creates()[0]
-    return args[args.index("--notes") + 1]
+    assert tracker.creates(), "no release was created"
+    return tracker.notes[0]
 
 
 def published(monkeypatch, tmp_path, pulls, **kw):
@@ -262,11 +271,11 @@ def published(monkeypatch, tmp_path, pulls, **kw):
 
 
 def lines_under(body, heading):
-    """The `- ` lines between `heading` and the next heading or fold."""
-    rest = body[body.index(heading) + len(heading) :]
+    """The `- ` lines of the section `conftest.section` reads under `heading`,
+    up to the first fold."""
     out = []
-    for line in rest.splitlines()[1:]:
-        if line.startswith(("### ", "<details>")):
+    for line in section(body, heading).splitlines():
+        if line.startswith("<details>"):
             break
         if line.startswith("- "):
             out.append(line)
@@ -429,7 +438,7 @@ class Test_main:
         assert len(created) == 1, tracker.calls
         args = created[0]
         assert args[3] == TAG
-        body = args[args.index("--notes") + 1]
+        body = tracker.notes[0]
         assert f"{LINK}\n{NOTES}" in body, body
         assert "changelog/" not in body, "the note still names a gathered file"
         assert "published the release" in capsys.readouterr().out
@@ -1052,7 +1061,7 @@ class Test_main:
         assert len(created) == 1, tracker.calls
         args = created[0]
         assert args[args.index("--title") + 1] == f"{VERSION} — {SYMPTOMS}"
-        body = args[args.index("--notes") + 1]
+        body = tracker.notes[0]
         assert body.startswith(f"{HEADER}\n\n<details>\n"), body[:200]
         assert body.count(HEADER) == 1, body
         assert body.endswith(
@@ -1628,7 +1637,7 @@ class Test_module:
         )
         text = doc.read()
         doc.close()
-        step = text[text.index("## The release pull request") :]
+        step = section(text, "## The release pull request")
         title = step.split('--title "', 1)[1].split('"', 1)[0]
         filled = title.replace("X.Y.Z", VERSION).replace(
             "<the symptoms the release answers>", SYMPTOMS
@@ -1664,6 +1673,46 @@ def gh_api_answers(monkeypatch, mod, returncode, stdout, stderr):
 RELEASE_MISSING = 'HTTP/2.0 404 Not Found\nContent-Type: x\n\n{"message":"Not Found"}'
 RELEASE_FORBIDDEN = 'HTTP/2.0 403 Forbidden\nContent-Type: x\n\n{"message":"x"}'
 RELEASE_PRESENT = 'HTTP/2.0 200 OK\nContent-Type: x\n\n{"tag_name":"v1.2.3"}'
+
+
+# Linux's bound on a single argument, its closing NUL counted, so an argument
+# of this many bytes or more is refused: the bound a note passed as one
+# argument would meet (#1804).
+ARG_BOUND = 131_072
+
+
+class Test_notes_file:
+    def test_accepts_a_note_past_the_argument_bound_whole_as_a_file(
+        self, monkeypatch, tmp_path
+    ):
+        """#1804 S1 and S3. `gh release create` gets `--notes-file` naming a
+        file whose text is the note byte for byte, its LF line ends kept, and
+        no argument of the call comes near the bound, for a note past it.
+        Seen red with `create` passing `--notes <body>`."""
+        mod, tracker = wire(monkeypatch, tmp_path)
+        body = "첫 줄\n" + "가" * 50_000 + "\n끝"
+        assert len(body.encode("utf-8")) > ARG_BOUND
+        mod.create(REPO, TAG, "a title", body)
+        (args,) = tracker.creates()
+        assert tracker.notes == [body]
+        assert max(len(a.encode("utf-8")) for a in args) < 4_096, args[:6]
+
+    def test_refuses_a_note_utf8_cannot_hold_and_leaves_no_file(
+        self, tmp_path, monkeypatch
+    ):
+        """#1804. A note UTF-8 cannot encode, a lone surrogate, is refused
+        while its file is written, before `gh` is called, and the directory
+        that would hold the file is gone once the block ends, as it is after
+        a note `gh` was given. Seen red with the file written under
+        `errors="surrogatepass"`, which wrote it."""
+        mod = publisher()
+        monkeypatch.setattr(mod.tempfile, "tempdir", str(tmp_path))
+        with pytest.raises(UnicodeEncodeError), mod.notes_file("a note \ud800"):
+            raise AssertionError("the block ran with a note UTF-8 cannot hold")
+        assert list(tmp_path.iterdir()) == []
+        with mod.notes_file("a note") as path:
+            assert os.path.isfile(path)
+        assert not os.path.exists(path)
 
 
 class Test_release_exists:

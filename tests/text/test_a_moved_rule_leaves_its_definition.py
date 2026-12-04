@@ -28,6 +28,7 @@ import re
 
 from conftest import ROOT, read, section
 from conftest import flattened as flat
+from conftest import opening as opening_of
 
 # No TARGET: its cases hold the acts and the applications each definition under agents/ keeps, and the rules the proofer, the crafter and the tracer kept from their rewrites.
 
@@ -178,7 +179,7 @@ def builder_rule(lead):
 def order_of_work():
     """`agents/crafter.md` *Order of work*, flattened."""
     text = read(CRAFTER)
-    return flat(text[text.index("\n## Order of work\n") : text.index("\n## Never\n")])
+    return flat(section(text, "## Order of work"))
 
 
 # One of the rules decision 1 of #967 names, by its lead and what its
@@ -438,7 +439,7 @@ def test_the_fix_pass_follows_its_own_file_and_the_form_states_the_close_block()
     )
 
 
-NARROW_SET = "\n## The narrow set, then the read of the range\n"
+NARROW_SET = "## The narrow set, then the read of the range"
 
 
 def test_whoever_makes_the_fix_pass_makes_the_reading_of_the_range():
@@ -452,8 +453,7 @@ def test_whoever_makes_the_fix_pass_makes_the_reading_of_the_range():
     flag its file is written with (#1787), the fold before the close
     blocks, and where the orchestrator writes the account."""
     text = read(FIX_PASS_FILE)
-    start = text.index(NARROW_SET)
-    section = flat(text[start : text.index("\n## ", start + len(NARROW_SET))])
+    narrow = flat(section(text, NARROW_SET))
     for fact in (
         # The builder's rules the pass resolves for the reading and for its
         # account.
@@ -472,7 +472,7 @@ def test_whoever_makes_the_fix_pass_makes_the_reading_of_the_range():
         # The file and the heading what the pass did not finish goes under.
         "`gaps.md` `## Not done`",
     ):
-        assert fact in section, (
+        assert fact in narrow, (
             f"*The narrow set, then the read of the range* no longer says {fact!r}"
         )
 
@@ -488,8 +488,7 @@ def test_a_fix_pass_takes_the_runs_its_fixes_reach_and_writes_the_row_of_each_it
     stand for the run. Whether a path a fix changed is one a promise's run
     covers is the fix pass's judgment, and the proofer's to read."""
     text = read(FIX_PASS_FILE)
-    start = text.index(NARROW_SET)
-    section = flat(text[start : text.index("\n## ", start + len(NARROW_SET))])
+    narrow = flat(section(text, NARROW_SET))
     for fact in (
         # The cell of `frame/plan.md` a fix pass reads its commands and runs
         # from.
@@ -512,7 +511,7 @@ def test_a_fix_pass_takes_the_runs_its_fixes_reach_and_writes_the_row_of_each_it
         # A row closed before the fix is no record of the run after it.
         "a row closed before the fix does not",
     ):
-        assert fact in section, (
+        assert fact in narrow, (
             f"*The narrow set, then the read of the range* no longer says {fact!r}"
         )
 
@@ -528,25 +527,24 @@ def test_a_fix_pass_reads_a_promises_run_from_every_phases_cell():
     promise's run covers a changed path is the fix pass's judgment, and the
     proofer's to read."""
     text = read(FIX_PASS_FILE)
-    start = text.index(NARROW_SET)
-    section = flat(text[start : text.index("\n## ", start + len(NARROW_SET))])
+    narrow = flat(section(text, NARROW_SET))
     # The cells the suites' commands are read from.
     suites = "From the cells of the phases whose paths the fixes changed, it takes the command of each suite"
-    assert suites in section, section
+    assert suites in narrow, narrow
     # The cells the runs on the real path are read from, in the sentence
     # that takes the run.
-    every = section.index("From the cell of every phase")
-    run = section.index(
+    every = narrow.index("From the cell of every phase")
+    run = narrow.index(
         "it takes the run on the real path of each promise whose run covers a path the fixes changed",
         every,
     )
-    assert ". " not in section[every:run], (
+    assert ". " not in narrow[every:run], (
         "the run on the real path is no longer read from the cell of every phase"
     )
     # The sentence that read both from the changed phases' cells alone.
     assert (
         "cells of the phases whose paths the fixes changed give the builder"
-        not in section
+        not in narrow
     ), "the sentence still reads the runs from the changed phases' cells alone"
 
 
@@ -555,7 +553,7 @@ def test_the_crafters_hand_back_names_the_follow_up_file():
     itself, and names the file a leftover goes to, which the orchestrator
     files from."""
     text = read(CRAFTER)
-    order = flat(text[text.index("\n## Order of work\n") : text.index("\n## Never\n")])
+    order = flat(section(text, "## Order of work"))
     # The path `agentory/follow-up.md`, the code span, where the orchestrator
     # files a leftover the hand-back names.
     assert "a leftover for `agentory/follow-up.md`" in order, (
@@ -566,7 +564,7 @@ def test_the_crafters_hand_back_names_the_follow_up_file():
 def crafter_step(n):
     """Step N of `agents/crafter.md` *Order of work*, flattened."""
     text = read(CRAFTER)
-    order = text[text.index("\n## Order of work\n") : text.index("\n## Never\n")]
+    order = section(text, "## Order of work")
     steps = re.split(r"\n(?=\d+\. )", order)
     return flat(next(step for step in steps if step.startswith(f"{n}. ")))
 
@@ -688,8 +686,7 @@ def test_the_fix_pass_writes_the_order_citation_into_the_row_it_hands_the_orches
     first paragraph alone: the next one cites the same section for the
     orchestrator's own fold, an act the citation does state."""
     text = read(FIX_PASS_FILE)
-    start = text.index(NARROW_SET) + len(NARROW_SET)
-    paragraph = flat(text[start : text.index("\n**Then the builder", start)])
+    paragraph = flat(section(text, NARROW_SET).strip().split("\n\n")[0])
     assert_the_row_carries_the_citation(
         paragraph,
         "the fix pass's sentence",
@@ -707,24 +704,28 @@ def test_a_crafter_takes_its_act_from_the_sentence_that_cites_an_orchestrators_f
     to open. The sentence keeps the bar, names the second orchestrator's
     file beside it, and says once what such a citation is to a crafter."""
     text = read(IMPLEMENT)
-    opening = flat(
-        text[text.index("**The orchestrator reads this file") : text.index("\n## ")]
-    )
+    under_the_title = opening_of(text, "# implement, spec-driven implementation")
+    lead = "**The orchestrator reads this file"
+    under_the_title = flat(under_the_title[under_the_title.index(lead) :])
     # The two orchestrator's files the crafter does not open.
     assert (
         "the crafter opens neither `skills/implement/orchestration.md` nor "
-        "`skills/code-review/orchestration.md`" in opening
+        "`skills/code-review/orchestration.md`" in under_the_title
     ), "the sentence under the title no longer bars both orchestrator's files"
     # The texts whose citations the reading covers.
     for path in ("`skills/implement/fix-pass.md`", "`agents/crafter.md`"):
-        assert path in opening, f"the sentence under the title no longer names {path}"
+        assert path in under_the_title, (
+            f"the sentence under the title no longer names {path}"
+        )
     # What a citation of either file is to a crafter, and where its act
     # comes from instead.
     assert (
-        "the citation says where an act of the orchestrator's is stated" in opening
+        "the citation says where an act of the orchestrator's is stated"
+        in under_the_title
     ), "the sentence under the title no longer says what a citation is to a crafter"
     assert (
-        "the crafter takes what it does from the sentence that cites it" in opening
+        "the crafter takes what it does from the sentence that cites it"
+        in under_the_title
     ), "the sentence under the title no longer says where a crafter's act comes from"
 
 
@@ -746,16 +747,16 @@ def test_the_tracer_opens_the_parity_skill_and_returns_original_not_found():
     every grader green. The second is S4: the skill's resolution order ends
     with the caller asking the user, and a subagent has nobody to ask."""
     text = read(TRACER)
-    rules = text[text.index("\n## Rules\n") :]
+    rules = section(text, "## Rules")
     guessed = next((p for p in rules.split("\n\n") if p.startswith(GUESSED)), "")
     # The words `original not found`, the code span, which the tracer returns
     # and its caller reads as no original resolved.
     assert "return `original not found` naming what was tried, and no findings" in flat(
         guessed
     ), "the rule no longer says what the tracer returns where no original resolves"
-    order = flat(text[text.index("\n## Order of work\n") : text.index("\n## Never\n")])
+    order = flat(section(text, "## Order of work"))
     # The path of the skill the tracer opens at step 1.
-    assert order.startswith("## Order of work 1. Open `skills/legacy-parity/SKILL.md`")
+    assert order.startswith("1. Open `skills/legacy-parity/SKILL.md`")
 
 
 # --- the first part of #1772: text one step acts on stands in the file that
@@ -775,7 +776,7 @@ RUN_OF_TWO_SENTENCE = (
 def inspector_step(n):
     """Step N of `agents/inspector.md` *Order of work*, flattened."""
     text = read(INSPECTOR)
-    order = text[text.index("\n## Order of work\n") : text.index("\n## Never\n")]
+    order = section(text, "## Order of work")
     steps = re.split(r"\n(?=\d+\. )", order)
     return flat(next(step for step in steps if step.startswith(f"{n}. ")))
 
@@ -931,9 +932,7 @@ def test_the_proofer_names_each_file_it_opens_and_when():
     assert "holds a merge of the base" in verifying, (
         "the rule on a verifying round does not say when the proofer opens it"
     )
-    order = proofer[
-        proofer.index("\n## Order of work\n") : proofer.index("\n## Never\n")
-    ]
+    order = section(proofer, "## Order of work")
     step_7 = flat(order[order.index("7. Write the record") :])
     assert "`skills/code-review/file-length.md`" in step_7, (
         "step 7 does not name the file of the `File length` rules"

@@ -22,8 +22,9 @@ themselves: the changelog fragment, the section `REMOVES` of
 `## Phases` section and the phase records' paths, each round record's `iadd`
 blocks and its findings' headings, the broad run's `iadd` blocks,
 `gaps.md`'s `## Not verified` and `## Not done` sections, and every line of
-`frame/questions.md` but its title, each heading among them one level down. It copies lines and composes
-none: no count, no summary, no rewording. Each section opens with a line of
+`frame/questions.md` but its title, each heading among them one level down. It
+copies lines and composes none but fixed ones and the screenshots' links: no
+count, no summary, no rewording. Each section opens with a line of
 `FIXED` naming its source, and a record that is not there is named by its
 own line of `FIXED`. So is a table of `frame/questions.md` that holds no
 row, in the table's place, and a `frame/questions.md` that holds no table
@@ -40,6 +41,20 @@ and a file that is not there, or that holds no such heading, is named by a
 line of `FIXED` in the section's place. A heading spelt another way is
 such a file: nothing is decided on it. The command reads no routing row
 and judges of no work item whether it changes a gate.
+
+The screenshots' links are the one section no record holds. Where git
+carries files under the work item's `screenshots/` at HEAD, a section
+`SHOTS_HEADING` opens, after the frame sections and before the fold, with
+one line for each file, written by `lib/screenshots.py#links` from git's
+listing and history in the work item's own checkout, as that module states.
+It is outside the fold and never folded, so every image shows and every
+link stands in the body. A work item with no such file has no section.
+Where a `screenshots/` stands in the work item's directory on disk and git
+cannot list HEAD there, the sentence `lib/screenshots.py#NOT_LISTED` joins
+the inspection mark's on the line opening `agentic pr-body:`, and no exit
+code changes. `--check` composes the section as the write form does, and a
+body line of it that differs is refused naming the file by its path from
+the repository's top.
 
 One fixed line depends on a record's verdict: the inspection mark, `MARK`,
 the plugin's icon at the default branch of the plugin's repository, stands
@@ -99,8 +114,8 @@ one space, does not hold the quote read the same way. A line that holds
 
 Below the line `HEADING` holds, the changelog fragment stands
 first, whole and outside any fold, so the pull request's reader meets it
-before the fold, the two frame sections follow it outside the fold, and the
-rest of the copy stands in one `<details>` fold,
+before the fold, the two frame sections and the screenshots' section follow
+it outside the fold, and the rest of the copy stands in one `<details>` fold,
 whose `<summary>` names the copy and is followed by a blank line so the
 Markdown inside renders, and nothing inside it is folded again. The squash
 commit keeps the fold's tags as text. A copied line equal to `HEADING` is
@@ -125,13 +140,14 @@ sections after the changelog's fold one at a time, the longest first,
 until the body fits, the two frame sections among them. A folded section
 keeps its heading, and a line of `FIXED`, `FOLDED`, stands in place of its
 text for each record `SECTIONS` names for it, a directory named once. The
-changelog's section never folds.
+changelog's section and the screenshots' never fold.
 The body is measured with room for the inspection mark's line whether or not the
 mark is written, so the run after the inspection folds what the inspector's check
 folded. Both forms name the folded sections on one line opening
 `agentic pr-body:`, and both refuse on the work item's directory where the
 body passes `LIMIT` with every section folded that a fold shortens,
-naming the length of the first part's files and of the changelog. Every
+naming the length of the first part's files, of the changelog and of the
+screenshots' section. Every
 copied line is refused or passed before any fold, so a line's refusal
 does not hang on the length of the other records.
 
@@ -175,8 +191,8 @@ Limits, stated here and not guarded:
 
 Exit: 0 written, or under `--check` the part above the heading is the lines
 of the files the keys ask for, in their order, and the part below it what
-the records give; 1 refused and nothing written, each cause on a line that
-opens with `refused:` naming the body file by its name, or a record, the
+the records and git's listing of the screenshots give; 1 refused and nothing
+written, each cause on a line that opens with `refused:` naming the body file by its name, or a record, the
 work item's directory or `config.json` by its path under the `agentory/`
 root, and the line; 2 the
 arguments are unusable,
@@ -232,8 +248,9 @@ except ImportError:
 # round records and whose `optin` names a work item's files,
 # `lib/config.py`, the one reader of an `agentory/config.json` key,
 # `lib/closing.py`, whose `keywords_in` is the one reader of a closing
-# keyword, and `lib/tables.py`, whose `table_cells` splits a table row into
-# its cells. An absent file is `lib/sibling.py#load`'s sentence and exit 2. As
+# keyword, `lib/tables.py`, whose `table_cells` splits a table row into
+# its cells, and `lib/screenshots.py`, whose `links` writes the screenshots'
+# links. An absent file is `lib/sibling.py#load`'s sentence and exit 2. As
 # a command, a module that raises while it loads ends the run at exit 2;
 # imported, the error is raised to the importer.
 try:
@@ -243,6 +260,7 @@ try:
     CONFIG = sibling.load("lib/config.py")
     CLOSER = sibling.load("lib/closing.py")
     TABLES = sibling.load("lib/tables.py")
+    SHOTS = sibling.load("lib/screenshots.py")
 except (OSError, SyntaxError, ImportError, ValueError) as _exc:
     if __name__ != "__main__":
         raise
@@ -267,9 +285,9 @@ HEADING = "## From the records"
 # fits under either count. Raising it does not make a longer body reach a
 # pull request; it moves the refusal back to `gh pr create`, after the inspection.
 LIMIT = 65536
-# The fold the generated part's sections after the changelog's and the two
-# frame sections' stand in, opened under the last of those and ended on the
-# part's last line.
+# The fold the generated part's sections after the changelog's, the two
+# frame sections' and the screenshots' stand in, opened under the last of
+# those and ended on the part's last line.
 FOLD = "<details>"
 FOLD_END = "</details>"
 # A `details` tag on a copied line, as GitHub reads one: `<details`
@@ -388,6 +406,11 @@ NO_NOT_VERIFIED = f"`{GAPS}` has no `{NOT_VERIFIED}` section."
 NO_NOT_DONE = f"`{GAPS}` has no `{NOT_DONE}` section."
 NO_QUESTION_TABLE = f"`{QUESTIONS}` holds no table line."
 NO_QUESTION_ROW = f"`{QUESTIONS}` holds a table with no row under its header."
+# The section of the screenshots' links, which stands after `OPERATIONAL`,
+# above the fold, and is never folded (`_shots`). The links under it are
+# `lib/screenshots.py#links`'.
+SHOTS_HEADING = "## Screenshots"
+SHOTS_FROM = f"From the files git carries under `{SHOTS.DIR}/` at HEAD."
 # The line a folded section holds under its heading for each record
 # `SECTIONS` names for it, in place of what it copies.
 FOLDED = (
@@ -494,6 +517,8 @@ FIXED = (
     NO_QUESTION_TABLE,
     NO_QUESTION_ROW,
     FOLDED,
+    SHOTS_HEADING,
+    SHOTS_FROM,
 )
 
 
@@ -834,6 +859,16 @@ def inspection_mark(item, root, manifest=None, base=None):
     return _mark_line(manifest or MANIFEST)
 
 
+def _leads(item, root, manifest=None, base=None):
+    """`(mark, links, note)` for the work item's directory ITEM in the
+    repository at ROOT: `inspection_mark`'s mark, `lib/screenshots.py#links`'s
+    `[(path, line)]`, and the one sentence `agentic pr-body` prints about
+    them, the two sentences joined by `; `, or None. Nothing here refuses."""
+    mark, note = inspection_mark(item, root, manifest, base)
+    links, why = SHOTS.links(item, root)
+    return mark, links, "; ".join(said for said in (note, why) if said) or None
+
+
 def _copied(rel, raw, first, stop):
     """The lines RAW holds from FIRST to STOP, each with its source `(REL,
     line)`, with blank lines at either end dropped."""
@@ -1085,6 +1120,23 @@ SECTIONS = (
 )
 
 
+def _shots(links):
+    """The lines of the screenshots' section for LINKS, `lib/screenshots.py#links`'s
+    `[(path, line)]`: `SHOTS_HEADING`, `SHOTS_FROM` and each link, laid out as
+    `_laid` lays a section, the file's path from the repository's top the
+    source of its link. Empty where LINKS is, so a work item with no
+    screenshot has no section."""
+    if not links:
+        return []
+    return _laid(
+        [
+            _fixed(SHOTS_HEADING),
+            _fixed(SHOTS_FROM),
+            [(line, path) for path, line in links],
+        ]
+    )
+
+
 def _units(text):
     """TEXT's length as `LIMIT` is held to it: its UTF-16 code units, two
     for a character outside the Basic Multilingual Plane and one for every
@@ -1223,20 +1275,24 @@ def _room(mark, manifest=None):
     return _units(line) + 2 if line else 0
 
 
-def _folded(top, sections, opener, parts=(), texts=None, room=0):
+def _folded(top, sections, opener, parts=(), texts=None, room=0, links=()):
     """`(below, headings)`: `_unfolded`'s TOP, SECTIONS and OPENER laid out
     as the part below `HEADING`, each section whole or folded, the sections
-    above the fold between TOP and OPENER, and `FOLD_END`; and the headings
-    of the folded sections, in body order.
+    above the fold between TOP and OPENER, the screenshots' section of LINKS
+    (`_shots`) after them and before OPENER, and `FOLD_END`; and the
+    headings of the folded sections, in body order.
 
     The body is measured as `main` writes it, PARTS, `first_part`'s files,
-    then `HEADING` and its line end, then the part, with ROOM added, by
-    `_units`. Where it passes `LIMIT`, the sections fold one at a time, the
-    longest first and, between two of one length, the earlier, until the
-    body fits; a section whose folded form is not shorter than its copy is
-    not folded. Refused on the work item's directory where the body still
-    passes `LIMIT`, naming its length with ROOM counted, each file of PARTS
-    and the changelog of TEXTS with theirs."""
+    then `HEADING` and its line end, then the part, the screenshots' section
+    among it, with ROOM added, by `_units`. Where it passes `LIMIT`, the
+    sections fold one at a time, the longest first and, between two of one
+    length, the earlier, until the body fits; a section whose folded form is
+    not shorter than its copy is not folded, and the screenshots' section
+    is never folded. Refused on the work item's directory where the body
+    still passes `LIMIT`, naming its length with ROOM counted, each file of
+    PARTS and the changelog of TEXTS with theirs, and the screenshots'
+    section with its."""
+    shots = _shots(links)
     whole = [_length(lines) for _heading, lines, _folded, _out in sections]
     short = [_length(lines) for _heading, _whole, lines, _out in sections]
     length = (
@@ -1245,6 +1301,7 @@ def _folded(top, sections, opener, parts=(), texts=None, room=0):
         + 1
         + _length(top)
         + _length(opener)
+        + _length(shots)
         + sum(whole)
         + _units(FOLD_END)
         + 1
@@ -1262,6 +1319,8 @@ def _folded(top, sections, opener, parts=(), texts=None, room=0):
         if texts and CHANGELOG in texts:
             files.append((CHANGELOG, texts[CHANGELOG]))
         held = [f"`{name}` holds {_units(text):,}" for name, text in files]
+        if shots:
+            held.append(f"`{SHOTS_HEADING}` holds {_length(shots):,}")
         which = "one of them" if len(held) > 1 else "it"
         why = TOO_LONG.format(length=length, files=_listed(held), which=which)
         raise Refused([("", 0, why)])
@@ -1271,13 +1330,13 @@ def _folded(top, sections, opener, parts=(), texts=None, room=0):
             if above == outside:
                 below += folded if i in chosen else lines
         if outside:
-            below += opener
+            below += shots + opener
     below.append((FOLD_END, None))
     return below, [sections[i][0] for i in sorted(chosen)]
 
 
 def _noted(note, headings, parts=()):
-    """NOTE, `inspection_mark`'s sentence, `FOLD_NOTE` naming HEADINGS where any
+    """NOTE, `_leads`' sentence, `FOLD_NOTE` naming HEADINGS where any
     section was folded, and `UNREAD_QUOTES` naming the lines of `pr.md`
     among PARTS, `first_part`'s files, that `quote_lines` did not read,
     joined by `; `; None where none stands."""
@@ -1298,17 +1357,19 @@ def _joined(below):
     return "\n".join(line for line, _source in below) + "\n"
 
 
-def compose(name, texts, mark=None, home=OPTIN.HOME, parts=()):
+def compose(name, texts, mark=None, home=OPTIN.HOME, parts=(), links=()):
     """The generated part of the body for the work item called NAME, from
     `read_item`'s mapping TEXTS: `HEADING`, then the part `_folded` lays
-    out, the inspection mark MARK first where `inspection_mark` gave one, the summary
-    naming the copy under HOME, the fold's end the last. PARTS are the
+    out, the inspection mark MARK first where `inspection_mark` gave one, the
+    screenshots' section of LINKS, `lib/screenshots.py#links`'s `[(path,
+    line)]`, after the sections above the fold, the summary naming the copy
+    under HOME, the fold's end the last. PARTS are the
     files of the body's first part, as `first_part` gives them, which the
     caller writes in front of the text: the fold measures the body they
     and the text make, and the plugin's own `MANIFEST` gives the mark's
     room."""
     top, sections, opener = _unfolded(name, texts, mark, home)
-    below, _headings = _folded(top, sections, opener, parts, texts, _room(mark))
+    below, _headings = _folded(top, sections, opener, parts, texts, _room(mark), links)
     return HEADING + "\n" + _joined(below)
 
 
@@ -1346,9 +1407,14 @@ def _body(path):
 
 
 def _source(pair):
+    """The words naming where PAIR, `(line, source)`, comes from: a fixed
+    line, the link of a file when SOURCE is its path from the repository's
+    top, as git gives it, or a record's line."""
     line, source = pair
     if source is None:
         return f"`{line}`, a fixed line"
+    if isinstance(source, str):
+        return f"`{line}`, the link of `{source}`"
     return f"`{line}` at `{source[0]}:{source[1]}`"
 
 
@@ -1421,7 +1487,8 @@ def _check(below, body, parts):
     matcher = difflib.SequenceMatcher(None, said, given, autojunk=False)
     for tag, i1, i2, j1, j2 in matcher.get_opcodes():
         if tag == "replace":
-            why = f"reads `{said[i1]}`; the records give {_source(below[j1])}"
+            giver = "git gives" if isinstance(below[j1][1], str) else "the records give"
+            why = f"reads `{said[i1]}`; {giver} {_source(below[j1])}"
         elif tag == "delete":
             run = _run(f"`{line}`" for line in said[i1:i2])
             why = f"reads {run}, which the records do not give"
@@ -1440,16 +1507,17 @@ def compared(item, body, root, manifest=None, base=None):
     directory ITEM in the repository at ROOT: the first part `first_part`
     gives from the two language keys, `HEADING`, the inspection mark `inspection_mark`
     gives from MANIFEST or the plugin's own, read against BASE where it is
-    given, and the records' copy, folded as `_folded` folds the body `main`
-    writes, with the mark's room from MANIFEST or the plugin's own. NOTE is
-    `_noted`'s: `inspection_mark`'s sentence, `UNREAD_QUOTES` where a line of
-    `pr.md` was not read as a quote, and `FOLD_NOTE` where a section was
-    folded, joined by `; `, or None where none stands; CAUSES are the `(where,
+    given, the records' copy and the screenshots' links `_leads` gives, folded
+    as `_folded` folds the body `main` writes, with the mark's room from
+    MANIFEST or the plugin's own. NOTE is `_noted`'s: `_leads`' sentence,
+    `inspection_mark`'s and the screenshots' joined, `UNREAD_QUOTES` where a
+    line of `pr.md` was not read as a quote, and `FOLD_NOTE` where a section
+    was folded, joined by `; `, or None where none stands; CAUSES are the `(where,
     line, why)` of `Refused`, a record's, the root's `config.json`'s or the
     body's, empty where BODY is that composition. `main --check` and the
     pull request's check, `chain_check.py#body`, both call this, so the
     body is read by one code path at the inspector and at the pull request."""
-    mark, note = inspection_mark(item, root, manifest, base)
+    mark, links, note = _leads(item, root, manifest, base)
     name = os.path.basename(os.path.normpath(os.path.abspath(item)))
     headings, parts = [], []
     try:
@@ -1457,7 +1525,7 @@ def compared(item, body, root, manifest=None, base=None):
         top, sections, opener = _unfolded(name, texts, mark, OPTIN.HOME)
         parts = first_part(item, root)
         below, headings = _folded(
-            top, sections, opener, parts, texts, _room(mark, manifest)
+            top, sections, opener, parts, texts, _room(mark, manifest), links
         )
         _check(below, body, parts)
     except Refused as refused:
@@ -1502,7 +1570,7 @@ def main(argv=None):
         action="store_true",
         help="write nothing; exit 1 where the part above the heading is not "
         "the files the language keys ask for or the part below it not the "
-        "records'",
+        "records' and the screenshots' links",
     )
     args = parser.parse_args(argv)
     if not os.path.isdir(args.item):
@@ -1530,17 +1598,20 @@ def main(argv=None):
         if causes:
             return 1
         said = f"agentic pr-body: {note}\n" if note else ""
+        shots = " and the screenshots' links" if SHOTS.links(args.item, root)[0] else ""
         print(
             f"{said}matches: {args.body} is {_names(parts)} above `{HEADING}` "
-            "and the records' text below it"
+            f"and the records' text{shots} below it"
         )
         return 0
-    mark, note = inspection_mark(args.item, root, base=base)
+    mark, links, note = _leads(args.item, root, base=base)
     try:
         texts = read_item(args.item)
         top, sections, opener = _unfolded(name, texts, mark, home)
         parts = first_part(args.item, root)
-        below, headings = _folded(top, sections, opener, parts, texts, _room(mark))
+        below, headings = _folded(
+            top, sections, opener, parts, texts, _room(mark), links
+        )
         try:
             with open(args.body, "w", encoding="utf-8", newline="") as handle:
                 handle.write(
@@ -1557,7 +1628,11 @@ def main(argv=None):
         return 1
     note = _noted(note, headings, parts)
     said = f"agentic pr-body: {note}\n" if note else ""
-    print(f"{said}wrote: {args.body} from {args.item}'s {_names(parts)} and records")
+    shots = " and the screenshots git carries" if links else ""
+    print(
+        f"{said}wrote: {args.body} from {args.item}'s {_names(parts)} "
+        f"and records{shots}"
+    )
     differs = release_note(texts)
     if differs:
         print(f"agentic pr-body: {differs}", file=sys.stderr)

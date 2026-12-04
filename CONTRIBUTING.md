@@ -24,6 +24,8 @@ instead takes the refusal with it.
 **The contributor opens the pull request when the work is done, and opens it
 ready.** Every push to an open pull request into `release/next` runs the
 suite on Linux and Windows, and a branch with no pull request runs nothing.
+The one pull request into `release/next` that runs no suite is the
+maintainer's that moves the version alone (*Running the checks*).
 macOS and Python 3.14 run on the release pull request into `main`. So the
 branch is pushed as often as the contributor likes, and the pull request
 opens once nothing is left to push. `skills/code-review/orchestration.md`
@@ -139,15 +141,20 @@ uvx --with-requirements tests/requirements.txt python3 -m pytest tests/ -q
 # or: pip install -r tests/requirements.txt && python3 -m pytest tests/
 ```
 
-CI runs these jobs: lint (`ruff check` and `ruff format --check`); `pytest`,
+CI runs these jobs: lint (`ruff check` and `ruff format --check`);
+`version-only`, which runs on a pull request into a release branch whose
+event payload counts one changed file and reports a skip where that file is
+`.claude-plugin/plugin.json`, the pull request that moves the version, whose
+tree the release pull request runs again on every leg; `pytest`,
 the suite on ubuntu and Windows at the floor stated above, Windows in four
 shards that `pytest-split` divides by the durations union the cache holds,
-and ubuntu as one job, on every run; `pytest-wide`, the suite on macOS at
+and ubuntu as one job, on every run but one on which `version-only` reported
+a skip; `pytest-wide`, the suite on macOS at
 the floor and on ubuntu at Python 3.14, each as one job, on every run but a
 pull request into a release branch, so a contribution's pull request skips
 it and the release pull request into `main` runs it; `durations`, which
-unions what the Windows shards measured and, on a run that is no pull
-request's, saves the union to the cache;
+unions what the Windows shards measured, on every run whose `pytest` job ran,
+and, on a run that is no pull request's, saves the union to the cache;
 `release-report`, which on a pull request into `main` only prints the
 release table against the last release tag, with each preload's and each
 document's change since an older release tag beside it, and fails nothing;
@@ -166,14 +173,15 @@ file is where that shows. Each `pytest` leg in `test.yml` carries a
 are set by.
 
 The durations union lives in `actions/cache`, never in the tree, and
-nothing refreshes it by hand. Every `tests` run measures it: each Windows
-shard runs with `--store-durations --clean-durations` and uploads the part
-it wrote, and the `durations` job unions the parts, writes each shard's
-measured seconds and their spread to its summary, and uploads the union as
-the `test-durations` artifact. On a run that is no pull request's, a push
-to `main` among them, the job also saves the union to the cache under a key
-starting `test-durations-`, and each Windows shard restores the newest
-such key before it divides. `.gitignore` names `.test_durations`, so
+nothing refreshes it by hand. Every `tests` run that runs the Windows leg
+measures it: each Windows shard runs with `--store-durations
+--clean-durations` and uploads the part it wrote, and the `durations` job
+unions the parts, writes each shard's measured seconds and their spread to
+its summary, and uploads the union as the `test-durations` artifact. On a
+run that is no pull request's, a push to `main` among them, the job also
+saves the union to the cache under a key starting `test-durations-`, and
+each Windows shard restores the newest such key before it divides.
+`.gitignore` names `.test_durations`, so
 a restored or downloaded copy is never committed. Where no cache matches,
 or the cache was evicted, every shard splits by count: the shards come out
 unbalanced, no case is dropped, and a shard past its leg's `timeout` fails. The

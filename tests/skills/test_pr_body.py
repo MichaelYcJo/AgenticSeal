@@ -20,6 +20,7 @@ from conftest import (
     config_json,
     load_module,
     mark_root,
+    section,
     write,
 )
 
@@ -410,16 +411,15 @@ def long_questions(rows, cell="x" * 90):
 
 
 def section_of(text, heading):
-    """The lines of TEXT from the line HEADING to the next `## ` line, or to
-    the fold's start or end."""
-    lines = text.split("\n")
-    first = lines.index(heading)
+    """The lines of TEXT from the line HEADING to the fold's start or end, or to
+    the section's own end, the next heading of its level or above, that
+    `conftest.section` places."""
+    lines = [heading, *section(text, heading).split("\n")]
     stop = next(
-        i
-        for i in range(first + 1, len(lines))
-        if lines[i].startswith("## ") or lines[i] in (PR.FOLD, "</details>")
+        (i for i, line in enumerate(lines) if i and line in (PR.FOLD, "</details>")),
+        len(lines),
     )
-    return lines[first:stop]
+    return lines[:stop]
 
 
 # #1204: a manifest with the two fields the mark's address is built from and
@@ -1167,6 +1167,101 @@ class Test_compose:
             f"; `pr.md` holds {units(own):,}, so it is shortened before "
             "`agentic pr-body` runs again"
         )
+
+
+# #1730: the links of a work item's screenshots, as `lib/screenshots.py#links`
+# gives them, and the lines of the section `agentic pr-body` writes for them.
+SHA = "a" * 40
+
+
+def links_of(count, folder="agentory/threads/x/screenshots"):
+    """COUNT links, `(path, line)` each, in the form `lib/screenshots.py`
+    writes, for files `0.png`, `1.png` and on."""
+    return [
+        (
+            f"{folder}/{n}.png",
+            f"- ![{n}.png](../blob/{SHA}/{folder}/{n}.png?raw=true)",
+        )
+        for n in range(count)
+    ]
+
+
+def shots_section(links):
+    """The lines of the screenshots' section for LINKS, each block followed by
+    a blank line, as a person reads them."""
+    return [
+        "## Screenshots",
+        "",
+        "From the files git carries under `screenshots/` at HEAD.",
+        "",
+        *(line for _path, line in links),
+        "",
+    ]
+
+
+class Test_module:
+    """#1730. The screenshots' section: after `## Operational impact`, above
+    the fold, never folded, and counted in the body's length."""
+
+    def test_accepts_the_section_after_the_operational_impact_above_the_fold(self):
+        """S1, S4. With links the section stands between the last section above
+        the fold and the fold's opening line, its heading and fixed line
+        first; the rest of the body is the one composed without them, and
+        with none the body holds no line of the section."""
+        links = links_of(3)
+        text = PR.compose(NAME, RECORDS, links=links)
+        fold = EXPECTED.index(PR.FOLD)
+        assert text == (
+            EXPECTED[:fold] + "\n".join(shots_section(links)) + "\n" + EXPECTED[fold:]
+        )
+        assert text.index("## Operational impact") < text.index("## Screenshots")
+        assert text.index("## Screenshots") < text.index(PR.FOLD)
+        assert "## Screenshots" not in EXPECTED
+        assert PR.compose(NAME, RECORDS, links=[]) == EXPECTED
+
+    def test_accepts_every_line_as_a_records_or_a_fixed_line_or_a_link(self):
+        links = links_of(2)
+        text = PR.compose(NAME, RECORDS, links=links)
+        assert unsourced(text, RECORDS) == [line for _path, line in links]
+
+    def test_refuses_to_fold_the_section_where_it_is_the_longest(self):
+        """S6. The section is longer than the one other section that is
+        long, and the body passes the limit, so the fold takes `## Not
+        verified` and leaves the links whole. Seen red with the section's
+        length left out of the body's measure, where the body passed the
+        limit."""
+        links = links_of(400)
+        texts = {**RECORDS, "gaps.md": long_gaps(300)}
+        assert sum(units(line) + 1 for _path, line in links) > sum(
+            units(line) + 1 for line in long_gaps(300).split("\n")
+        )
+        text = PR.compose(NAME, texts, links=links)
+        assert units(text) <= LIMIT, units(text)
+        assert section_of(text, "## Screenshots") == shots_section(links)
+        assert section_of(text, "## Not verified") == [
+            "## Not verified",
+            "",
+            FOLDED.format(path="gaps.md"),
+            "",
+        ]
+        assert unsourced(text, texts) == [line for _path, line in links]
+
+    def test_refuses_a_body_the_section_alone_takes_past_the_limit(self):
+        """S6. The refusal names the section's length beside the first part's
+        files and the changelog's, and asks for one of them to be shortened.
+        Seen red with the section's length left out of the refusal."""
+        links = links_of(800)
+        section = sum(units(line) + 1 for line in shots_section(links))
+        own = "p" * 10
+        with pytest.raises(PR.Refused) as refused:
+            PR.compose(NAME, RECORDS, parts=[("pr.md", own)], links=links)
+        [(where, line, why)] = refused.value.causes
+        assert (where, line) == ("", 0)
+        assert why.endswith(
+            f"; `pr.md` holds {units(own):,}, `changelog.md` holds "
+            f"{units(CHANGELOG):,} and `## Screenshots` holds {section:,}, "
+            "so one of them is shortened before `agentic pr-body` runs again"
+        ), why
 
 
 class Test_release_note:
@@ -2502,6 +2597,94 @@ class Test_main:
         assert text.count("Nothing else goes.") == 2
         capsys.readouterr()
         assert PR.main([str(item), "--body", str(body), "--check"]) == 0
+
+    def test_writes_each_committed_screenshots_link_and_refuses_a_body_without_it(
+        self, repo, tmp_path, monkeypatch, capsys
+    ):
+        """S1, S2, S3 through the command, in a repository with two
+        screenshots committed. The body holds the section with one link for
+        each file at the commit that added it, `--check` of it exits 0; the
+        body with the section's lines taken out is refused at each file, by
+        its path, and a file taken again and committed is refused by the line
+        that names the old commit, naming that file only. Seen red with the
+        links left out of `compared`, where both bodies passed."""
+        item = cleared_item(repo, verdict=None)
+        home = f"agentory/threads/{NAME}/screenshots"
+        write(repo, f"{home}/one.png", "one\n")
+        write(repo, f"{home}/sub/two words.png", "two\n")
+        git_in(repo, "add", "-A")
+        git_in(repo, "commit", "-qm", "the shots")
+        added = git_in(repo, "rev-parse", "HEAD")
+        monkeypatch.chdir(repo)
+        body = tmp_path / "pr-body.md"
+        assert PR.main([str(item), "--body", str(body)]) == 0
+        assert capsys.readouterr().out == (
+            f"wrote: {body} from {item}'s `pr.md` and records and the "
+            "screenshots git carries\n"
+        )
+        written = body.read_bytes().decode("utf-8")
+        one = f"- ![one.png](../blob/{added}/{home}/one.png?raw=true)"
+        two = (
+            f"- ![sub/two%20words.png](../blob/{added}/{home}/"
+            f"sub/two%20words.png?raw=true)"
+        )
+        assert [one, two] == [
+            line for line in written.split("\n") if line.startswith("- ![")
+        ]
+        assert PR.main([str(item), "--body", str(body), "--check"]) == 0
+        assert capsys.readouterr().out == (
+            f"matches: {body} is `pr.md` above `{PR.HEADING}` and the records' "
+            "text and the screenshots' links below it\n"
+        )
+        bare = written.replace(one + "\n", "").replace(two + "\n", "")
+        body.write_bytes(bare.encode("utf-8"))
+        assert PR.main([str(item), "--body", str(body), "--check"]) == 1
+        out = capsys.readouterr().out
+        assert f"the link of `{home}/one.png`" in out
+        assert f"the link of `{home}/sub/two words.png`" in out
+        write(repo, f"{home}/one.png", "one again\n")
+        git_in(repo, "add", "-A")
+        git_in(repo, "commit", "-qm", "a retake")
+        retaken = git_in(repo, "rev-parse", "HEAD")
+        body.write_bytes(written.encode("utf-8"))
+        assert PR.main([str(item), "--body", str(body), "--check"]) == 1
+        out = capsys.readouterr().out
+        assert f"reads `{one}`; git gives `- ![one.png](../blob/{retaken}/" in out
+        assert f"the link of `{home}/one.png`" in out
+        assert "two words" not in out
+
+    def test_names_a_local_mode_work_items_screenshots_it_cannot_link(
+        self, repo, tmp_path, monkeypatch, capsys
+    ):
+        """S8. A work item under the common git directory holding a
+        `screenshots/` on disk: the body holds no section, one `agentic
+        pr-body:` line says git does not list HEAD there, and the exit code
+        is the one it gives without the files. `--check` says the same and
+        exits 0. Seen red with the sentence left out of the notes, where the
+        line was absent."""
+        home = mark_root(repo / ".git" / "agentory")
+        write(home, "config.json", config_json(*LANGUAGES))
+        item = home / "threads" / NAME
+        for rel, text in RECORDS.items():
+            write(item, rel, text)
+        (item / "pr.md").write_bytes(OWN.encode("utf-8"))
+        write(item, "screenshots/a.png", "x\n")
+        monkeypatch.chdir(repo)
+        body = tmp_path / "pr-body.md"
+        said = (
+            "agentic pr-body: git does not list HEAD in the checkout this reads "
+            "for the work item's `screenshots/`, so the body links none of its files\n"
+        )
+        assert PR.main([str(item), "--body", str(body)]) == 0
+        assert capsys.readouterr().out == (
+            f"{said}wrote: {body} from {item}'s `pr.md` and records\n"
+        )
+        assert body.read_bytes() == (OWN + EXPECTED).encode("utf-8")
+        assert PR.main([str(item), "--body", str(body), "--check"]) == 0
+        assert capsys.readouterr().out == (
+            f"{said}matches: {body} is `pr.md` above `{PR.HEADING}` and the "
+            "records' text below it\n"
+        )
 
     def test_refuses_an_item_that_is_not_a_directory_at_exit_2(self, tmp_path):
         body = tmp_path / "pr-body.md"

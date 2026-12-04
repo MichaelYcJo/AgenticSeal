@@ -8,7 +8,7 @@ registration stands in `tests/test_conftest.py`'s `Test_module`.
 
 import os
 
-from conftest import ROOT, census_case
+from conftest import ROOT, census_case, flattened, section
 
 TARGET = "skills/settle/rule-changes.md"
 
@@ -20,8 +20,7 @@ def test_settle_owns_the_grammar():
     author reads; this module and `rules.py` only read it."""
     with open(SETTLE, encoding="utf-8") as handle:
         text = handle.read()
-    section = text.split("\n## A rule has one shape\n")[1].split("\n## ")[0]
-    section = " ".join(section.split())
+    shape = flattened(section(text, "## A rule has one shape"))
     for phrase in (
         # The label `skills/settle/scripts/rules.py#LABEL` matches at a check
         # line, which a framer writes into a rule.
@@ -32,7 +31,7 @@ def test_settle_owns_the_grammar():
         # The command a person runs to read every check line.
         "`agentic rules --check`",
     ):
-        assert phrase in section, f"settle no longer says: {phrase!r}"
+        assert phrase in shape, f"settle no longer says: {phrase!r}"
 
 
 test_census = census_case(TARGET)

@@ -64,7 +64,9 @@ from conftest import (
     config_json,
     git_out,
     mark_root,
+    opening,
     parity_file,
+    section,
     write,
 )
 from conftest import commit_everything as commit
@@ -3872,7 +3874,10 @@ def composed_body(root, item=ITEM):
     name = os.path.basename(item)
     parts = PR_BODY.first_part(path, str(root))
     own = "".join(text for _name, text in parts)
-    return own + PR_BODY.compose(name, PR_BODY.read_item(path), mark, parts=parts)
+    links, _why = PR_BODY.SHOTS.links(path, str(root))
+    return own + PR_BODY.compose(
+        name, PR_BODY.read_item(path), mark, parts=parts, links=links
+    )
 
 
 def payload(tmp_path, monkeypatch, body, draft=False):
@@ -4026,6 +4031,63 @@ class Test_body:
         git(root, "merge", "-q", "--no-ff", "feature/g", "-m", "the CI merge")
         monkeypatch.setenv("GITHUB_HEAD_REF", "feature/g")
         payload(tmp_path, monkeypatch, written)
+        code, out = check(root, capsys)
+        assert code == 0, out
+        assert body_lines(out) == [], out
+
+    def test_refuses_a_body_lacking_a_screenshots_link_naming_the_file(
+        self, bodied, tmp_path, monkeypatch, capsys
+    ):
+        """S2 (#1730). A branch that committed a screenshot, its body
+        composed with the link, passes; the same body with the link's line
+        taken out, as a body written before the work or by hand, fails a
+        ready pull request on a line of the body arm naming the file by its
+        path. Seen red with the links left out of `compared`, where both
+        bodies passed."""
+        root, _early, _late = bodied
+        path = f"{ITEM}/screenshots/one.png"
+        write(root, path, "one\n")
+        held = commit(root, "the screenshot")
+        written = composed_body(root)
+        line = f"- ![one.png](../blob/{held}/{path}?raw=true)"
+        assert line in written.split("\n")
+        monkeypatch.setenv("GITHUB_HEAD_REF", "feature/g")
+        payload(tmp_path, monkeypatch, written)
+        answered(monkeypatch)
+        code, out = check(root, capsys)
+        assert body_lines(out) == [], out
+        assert code == 0, out
+        payload(tmp_path, monkeypatch, written.replace(line + "\n", ""))
+        code, out = check(root, capsys)
+        assert code == 1, out
+        [said] = body_lines(out)
+        assert said.startswith(f"{ITEM}:0  the pull request's body, line "), said
+        assert f"the link of `{path}`" in said, said
+
+    def test_accepts_the_links_at_a_merge_past_a_later_base_commit_and_a_later_record(
+        self, bodied, tmp_path, monkeypatch, capsys
+    ):
+        """S5 (#1730), at the checkout CI makes. The body composed at the
+        branch's head holds a link at the commit that added the screenshot;
+        a commit of the records alone follows it, another pull request lands
+        on the base, and the merge commit the check runs at names the same
+        commit, so the arm passes the body."""
+        root, _early, _late = bodied
+        path = f"{ITEM}/screenshots/one.png"
+        write(root, path, "one\n")
+        held = commit(root, "the screenshot")
+        write(root, f"{ITEM}/gaps.md", "# Closing memo\n\n## Not done\n\nnothing\n")
+        commit(root, "a record")
+        written = composed_body(root)
+        assert f"{held}/{path}?raw=true" in written
+        git(root, "switch", "-q", "main")
+        write(root, "g.txt", "another pull request\n")
+        commit(root, "another pull request lands on the base")
+        git(root, "switch", "-q", "--detach", "main")
+        git(root, "merge", "-q", "--no-ff", "feature/g", "-m", "the CI merge")
+        monkeypatch.setenv("GITHUB_HEAD_REF", "feature/g")
+        payload(tmp_path, monkeypatch, written)
+        answered(monkeypatch)
         code, out = check(root, capsys)
         assert code == 0, out
         assert body_lines(out) == [], out
@@ -6681,12 +6743,18 @@ def test_the_proofer_and_the_review_skill_name_every_line_a_finding_needs():
     one of, read from `lib/fields.py`."""
     kind = chain.FIELDS.FINDING_BLOCK
     needed = [key for key, spec in kind.keys.items() if spec.many == chain.FIELDS.ONE]
-    proofer = " ".join((ROOT / "agents" / "proofer.md").read_text("utf-8").split())
-    step = proofer.split("7. Write the record", 1)[1].split("## Never", 1)[0]
-    skill = " ".join(
-        (ROOT / "skills" / "code-review" / "SKILL.md").read_text("utf-8").split()
+    order = " ".join(
+        section(
+            (ROOT / "agents" / "proofer.md").read_text("utf-8"), "## Order of work"
+        ).split()
     )
-    said = skill.split("## The record ", 1)[1]
+    step = order.split("7. Write the record", 1)[1]
+    said = " ".join(
+        section(
+            (ROOT / "skills" / "code-review" / "SKILL.md").read_text("utf-8"),
+            "## The record",
+        ).split()
+    )
     said = said.split("Each finding's section holds one finding block", 1)[1]
     said = said.split("The check refuses a finding whose block", 1)[0]
     for where, text in (
@@ -6724,7 +6792,12 @@ def test_the_template_is_the_record_the_check_reads():
     assert read.findings[0].number == 1
     assert [ref for _line, ref in read.confirms] == [(1, 2)]
     assert text.count("\nconfirms: ") == 1
-    head = text.split(chain.FINDINGS_HEADING)[0]
+    head = opening(text, "# Review round <N>: <work-item-id>")
+    # `opening` ends at the first heading under the title, whatever its name,
+    # so `## Findings` is asserted to be that heading: a heading inserted
+    # above it would leave a table under it unread by the line below.
+    titles = [line for _, line in reader.headings(reader.readable(text))]
+    assert titles[1] == chain.FINDINGS_HEADING, titles
     assert all(tables.table_cells(line) is None for line in reader.readable(head))
     assert read.target == "1a2b3c4"
     start = text.index(FENCE + "iadd\nverdict: ")

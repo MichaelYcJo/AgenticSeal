@@ -21,6 +21,7 @@ import conftest
 from conftest import (
     load_module as load,
 )
+from conftest import section
 from test_fields import TEMPLATE, fields
 
 # No TARGET: its cases walk every committed inspection.md and every inspector eval grader, and hold the inspection across its template, agents/inspector.md and docs/forms/the-inspection.md.
@@ -259,9 +260,8 @@ class TestDefinition:
         # and 2: the at-base clone carries no remote-tracking ref, so the
         # ref names nothing there; and a base resolving to nothing is the
         # orchestrator's input to repair, so `withheld`, not `undecided`.
-        intro = " ".join(
-            between(INSPECTOR, "You work in the clone", "## Order of work").split()
-        )
+        job = " ".join(section(INSPECTOR.read_text(encoding="utf-8"), "## Job").split())
+        intro = job[job.index("You work in the clone") :]
         # The citation of the gate's resolver, which the inspector's order
         # mirrors.
         assert "`gate_base.py#resolve_base`" in intro, intro
@@ -543,9 +543,10 @@ class TestDocument:
         """T23: `docs/forms/the-inspection.md` *The inspection* points at the
         definition's steps 3 and 4 for the acts. Whether it lists any of them
         is the proofer's to read."""
-        text = " ".join(DOCUMENT.read_text(encoding="utf-8").split())
-        section = text.split("## The inspection", 1)[1]
+        inspection = " ".join(
+            section(DOCUMENT.read_text(encoding="utf-8"), "## The inspection").split()
+        )
         # The citation of `agents/inspector.md`'s steps 3 and 4, which a reader
         # resolves to the inspector's acts.
-        assert "`agents/inspector.md` step 3" in section
-        assert "step 4" in section
+        assert "`agents/inspector.md` step 3" in inspection
+        assert "step 4" in inspection

@@ -292,6 +292,45 @@ class Test_section:
             conftest.section(text, "## A")
 
 
+class Test_opening:
+    """`opening` stops at the next heading of any level, where `section`
+    stops at one of its own level, and finds its heading as `section` does.
+    The accepting cases call `opening` alike and differ by their texts: a
+    fenced copy of the heading above the live one, a fenced heading line
+    inside the body, a subheading under the heading, and a higher heading
+    below it. The refusing pair differs by its text too: a longer heading
+    that begins with the asked one, and the asked one twice."""
+
+    def test_accepts_the_live_heading_below_a_fenced_copy(self):
+        text = "# T\n\n```\n## A\nquoted\n```\n\n## A\n\nlive\n"
+        assert conftest.opening(text, "## A") == "\nlive"
+
+    def test_refuses_to_end_at_a_heading_quoted_in_a_fence(self):
+        text = "## A\n\none\n```\n## B\n```\ntwo\n## B\n\nthree\n"
+        assert conftest.opening(text, "## A") == "\none\n```\n## B\n```\ntwo"
+
+    def test_accepts_the_text_up_to_a_subheading(self):
+        text = "## A\n\none\n\n### A1\n\ntwo\n\n## B\n\nthree\n"
+        assert conftest.opening(text, "## A") == "\none\n"
+
+    def test_accepts_the_text_up_to_a_higher_heading(self):
+        text = "## A\n\none\n\n# Top\n\ntwo\n"
+        assert conftest.opening(text, "## A") == "\none\n"
+
+    def test_accepts_a_heading_with_nothing_after_it_as_empty(self):
+        assert conftest.opening("## A\n", "## A") == ""
+
+    def test_refuses_a_longer_heading_that_begins_with_the_same_words(self):
+        text = "## A and more\n\nother\n\n## B\n\nthree\n"
+        with pytest.raises(AssertionError, match="## A"):
+            conftest.opening(text, "## A")
+
+    def test_refuses_a_heading_the_text_holds_twice(self):
+        text = "## A\n\none\n\n## A\n\ntwo\n"
+        with pytest.raises(AssertionError, match="## A"):
+            conftest.opening(text, "## A")
+
+
 class Test_repo_relative:
     def test_accepts_a_file_at_the_root_as_its_name(self):
         assert conftest.repo_relative(os.path.join(ROOT, "CLAUDE.md")) == "CLAUDE.md"

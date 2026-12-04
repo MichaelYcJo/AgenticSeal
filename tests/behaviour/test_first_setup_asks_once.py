@@ -497,7 +497,7 @@ def test_the_agentory_readme_points_at_the_drain():
     and where each goes is `skills/implement/orchestration.md`'s drain
     section's alone, and the README names the section."""
     text = read("templates", "setup", "agentory-README.md")
-    rules = flattened(text.split("\n## Export rules\n", 1)[1].split("\n## ", 1)[0])
+    rules = flattened(section(text, "## Export rules"))
     heading = (
         "## Orchestrator: drain the rows before the broad run, and keep the records"
     )

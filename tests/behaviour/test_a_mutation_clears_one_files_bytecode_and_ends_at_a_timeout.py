@@ -24,7 +24,7 @@ import os
 import re
 import sys
 
-from conftest import ROOT, flat
+from conftest import ROOT, flat, flattened, read, section
 
 # No TARGET: its cases hold agentic mutate's command and bound across skills/implement/SKILL.md, skills/verify/agentic-mutate.md and the script's constant.
 
@@ -76,8 +76,12 @@ def test_the_verify_skill_says_what_each_verdict_means():
     its verdicts with their exit codes. The section is
     `skills/verify/agentic-mutate.md`'s since #1312, and runs to the end of that
     file; its bound is the next case's."""
-    skill = flat("skills", "verify", "agentic-mutate.md")
-    section = skill[skill.index("## `agentic mutate`") :]
+    narrow = flattened(
+        section(
+            read("skills", "verify", "agentic-mutate.md"),
+            "## `agentic mutate` asks condition 2 of one unit, one break at a time",
+        )
+    )
     for said in (
         # The command line a reader copies for each break.
         "agentic mutate <file> --replace",
@@ -95,7 +99,7 @@ def test_the_verify_skill_says_what_each_verdict_means():
         # prints.
         "`no baseline`",
     ):
-        assert said in section, f"the section does not say {said!r}"
+        assert said in narrow, f"the section does not say {said!r}"
 
 
 def test_the_default_bound_is_the_one_both_documents_state(tmp_path, monkeypatch):

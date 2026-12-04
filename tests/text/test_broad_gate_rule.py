@@ -20,6 +20,7 @@ moved rule being pasted back, and
 """
 
 from conftest import flat, read, section
+from conftest import opening as opening_of
 
 # No TARGET: its cases hold the one broad run across the agent definitions, the skills and the documents that state it.
 
@@ -30,8 +31,9 @@ def test_the_broad_gate_section_cites_the_owner_of_its_timing():
     name points at a heading no file has; #1579 moved it to its own file.
     When the gate fires is the proofer's to read."""
     scope = read("skills", "verify", "orchestration.md")
-    section = scope.split("## The broad gate")[1].split("\n## ")[0]
-    flat = " ".join(section.split())  # re-wrapping a paragraph is not a regression
+    flat = " ".join(
+        section(scope, "## The broad gate").split()
+    )  # re-wrapping a paragraph is not a regression
     # The citation the orchestrator resolves to learn when the run comes:
     # the backticked path and the heading in italics, as since #940.
     assert f"`{'/'.join(SPAWN_FILE)}` *{SPAWN_SECTION}* owns when" in flat, (
@@ -230,8 +232,12 @@ def test_the_review_skill_cites_the_owner_for_when_the_orchestrator_opens_the_ga
     orchestrating a review run, so the orchestrator of a work item with no
     round read no moment there. Its subject is the orchestrator of any work
     item, and the moment is the owner's, cited."""
-    text = flat("skills", "code-review", "SKILL.md")
-    opening = text.split("## Two stages, in order")[0]
+    opening = " ".join(
+        opening_of(
+            read("skills", "code-review", "SKILL.md"),
+            "# code-review, compliance first, then quality",
+        ).split()
+    )
     assert (
         "The orchestrator of any work item opens "
         "`skills/code-review/gate-to-pull-request.md`" in opening
