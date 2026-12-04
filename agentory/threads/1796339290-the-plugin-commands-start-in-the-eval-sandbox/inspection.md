@@ -37,3 +37,34 @@ The base `origin/release/next` resolved through `release/next@{upstream}` to `23
 target: 4653019b4 against 233f86a46
 Verdict: withheld reason: frame/plan.md Judgments of the run row 3 (line 78), the orchestrator's, says "a stub that runs no Python exits nonzero or prints no prefix, and the refusal reads that as exit 2", and HEAD contradicts it: a python3 that exits 0 and prints nothing gives refuse_home_python an empty prefix, os.path.realpath("") is the working directory, so from a cwd outside the home directory run goes on to call_eval (executed from the audit clone: "claude is not on PATH", no refusal) and from a cwd under it the refusal fires with an empty prefix in its message; either the row says only what the code does, or the code refuses an empty answer, a code change a round reads, and the same case stated at evals/scripts/noninferiority.py:47 and :217 and evals/README.md:19 reads alongside it
 ```
+
+## Second run: 115dc9266 against 54e07f6b3
+
+The base `origin/release/next` now resolves through `release/next@{upstream}` to `54e07f6b3`. `trail/gate.md`'s newest run is `ce01300cf against 54e07f6b3`, an ancestor of HEAD, and only `trail/gate.md` follows it (executed, `git log --ignore-submodules=none --no-merges --name-only ce01300cf..HEAD ^54e07f6b3`). The merge of the base at `ce01300cf` resolved no path by hand (executed, `git show --remerge-diff --ignore-submodules=none --format= --name-only ce01300cf` printed nothing). `agentic pr-body … --base 54e07f6b3 --check` exited 0 on the body file. `chain_check.py --inspecting` named no confirmation owed to the inspector. Since the first run's target, `5a8f8aca2` changed `refuse_home_python`, its two docstrings, `evals/README.md`, `changelog.md` and the test file; `5dafea1d2` rewrote `frame/plan.md` *Judgments of the run* row 3 and the first run's S1 row above, the home path written as `/Users/x/`, outside the first run's verdict block; round 3 read both. This run re-runs only the claims those commits touched, and reads the parties again.
+
+### Claims re-run
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| The module's cases pass at HEAD | `trail/rounds/round-3.md` *Probes*, row 1 | `bin/test tests/evals/test_noninferiority.py -q` in the audit clone at `115dc9266` | holds: 183 passed |
+| The new case is red against the code before the fix | `trail/rounds/round-3.md` *Confirmations*, the case at `tests/evals/test_noninferiority.py:653` | HEAD's test file against `evals/scripts/noninferiority.py` at `4653019b4`, `-k Test_refuse_home_python` | holds: both parameters, `[]` and `[relative/prefix]`, failed on `DID NOT RAISE SystemExit`; the other 9 passed |
+| The first run's case is now refused on the real path | `frame/plan.md` *Judgments of the run* row 3; `changelog.md:3` | `env PATH=<scratch>/empty:/usr/bin:/bin /opt/homebrew/bin/python3.12 evals/scripts/noninferiority.py run --agent framer --tree <clone> --out <scratch>/r2-empty-side.json` from the audit clone, outside the home directory, `python3` a script `#!/bin/sh` then `exit 0`, no `claude` on that PATH | holds: exit 2, `printed '' when asked for its base prefix` and the advice; neither `r2-empty-side.json` nor `r2-empty-side.raw` stands |
+| A relative answer is refused the same way | `evals/scripts/noninferiority.py:47`, `:217`; `evals/README.md:19` | the same with `python3` a script that prints `relative/prefix` | holds: exit 2, `printed 'relative/prefix' when asked for its base prefix`; nothing written |
+| S1 and S2 still hold after the fix | `frame/design.md` S1, S2 | the same with `python3` linked to the uv-managed `python3.12` under `/Users/x/.local/share/uv`, then to `/opt/homebrew/bin/python3.12` | holds: exit 2 naming the prefix under the home directory, nothing written; then exit 2 with `claude is not on PATH`, nothing written |
+
+### The parties
+
+| Party | Says | Agrees with | Disagrees with |
+|---|---|---|---|
+| the design | H1 and S3 as at the first run: refuses where no `python3` is found, it cannot start, it exits nonzero, or the prefix lies under the home directory | the issue, unchanged; the code for each condition it names | none. The code also refuses an answer that is no absolute path, which H1 does not name; H1 names no condition as the only ones, the new branch exits 2 before `call_eval` and writes nothing, so neither of H1's readers acts differently, as round 3 *Confirmations* reads it |
+| the build | `5a8f8aca2`: an answer that is no absolute path is refused before either `realpath`, with exit 2 and a message quoting what was printed; the docstrings and the README say "prints no absolute path" and "answer with an absolute path" | the code at `evals/scripts/noninferiority.py:250`; the re-runs above | none |
+| the last round | Round 3 opens no finding; it took the empty and relative answers and S2 on the real path, showed the new case red without its guard and against a mutant testing emptiness alone, and read every statement of the refusal against the code | the re-runs above; `git grep -n -i -e 'cannot print' -e 'cannot answer' -e 'prints no' -e 'absolute path'` over `evals` and the work item's frame, changelog and memo, which prints only statements that agree with the code (executed, a sample of words) | none |
+| the changelog | adds "where it prints no absolute path for its prefix, such as nothing" and "what it printed instead" | the code and the real-path runs above | none |
+| the orchestrator's part of the pull request body | `pr.md`, unchanged since the first run | the issue and the list of what `pr.md` holds, as at the first run; `agentic pr-body --check` at the new base | none |
+| the orchestrator's records after the first run | `frame/plan.md` *Judgments of the run* row 3 now says a stub that runs no Python cannot start, exits nonzero or prints no absolute path, and that the refusal reads each as exit 2 | the code at `:239`, `:242` and `:250`, and the empty-answer run above | none |
+| `routing.md` and `gaps.md` | unchanged; `gaps.md` names Q1, the ubuntu and Windows legs, and the broad gate | the diff against `54e07f6b3`, which outside the work item's records changes `evals/README.md`, `evals/scripts/noninferiority.py` and `tests/evals/test_noninferiority.py` only; the CI row's "the new cases" covers the case `5a8f8aca2` adds; `trail/gate.md`'s run at `ce01300cf` answers the broad gate row | none |
+
+```iadd
+target: 115dc9266 against 54e07f6b3
+Verdict: cleared
+```
