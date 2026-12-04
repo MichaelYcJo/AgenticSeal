@@ -61,16 +61,18 @@ holds a round record, a section `PATH_HEADING` opens after the screenshots'
 section and before the fold, with the line `PATH_FROM` and a `<details>` of
 its own: `PATH_SUMMARY` followed by a blank line, the Mermaid flowchart
 `run_path.py#section` draws, and `</details>`. The flowchart holds the steps
-`agentic path` draws that have ended, in their order and with their numbers,
-each with the lines `agentic path` copies into it from its record, cut and
-written as entity codes by `lib/mermaid_label.py`, among them each question,
-judgment and change of the frame at the step the work item's history places
-it, an open question too, and neither the gate, an inspection, the step in
-progress nor the list under `agentic path`'s flowchart, which holds the rows
-the history placed at no step, with an answer that leads to a step outside
-the section ending at `end`, so a commit that adds only `trail/gate.md` or
-`inspection.md`, a merge of the base and the merge ref the pull request's
-check reads leave it as it was. Each of its lines is `DRAWN`, composed by
+`agentic path` draws that have ended but the runs of the gate and the
+inspections, in the order `agentic path` gives them and numbered without
+those, each with the lines `agentic path` copies into it from its record, cut
+and written as entity codes by `lib/mermaid_label.py`, among them each
+question, judgment and change of the frame at the step the work item's
+history places it, an open question too, and neither the step in progress
+nor the list under `agentic path`'s flowchart, which holds the rows the
+history placed at no step, with an answer that leads to a step outside the
+section ending at `end`. It is drawn without reading `trail/gate.md` or
+`inspection.md`, so a commit that changes only those, whatever commit either
+names, a merge of the base and the merge ref the pull request's check reads
+leave it as it was. Each of its lines is `DRAWN`, composed by
 `run_path.py` from the records and git, and read by none of the refusals of a
 copied line, since each character of a record that is no letter, digit or
 space stands in it as an entity code; a work item with no round record has no

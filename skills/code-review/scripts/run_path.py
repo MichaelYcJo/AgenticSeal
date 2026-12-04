@@ -10,12 +10,22 @@ person who follows a run types it again for a fresh drawing, in place of
 asking the session how far the run has got, which questions came up, what
 was chosen and what each step did.
 
-**The flowchart.** One node for each step the records name, in this order:
-`routing`, `frame`, `phase <N>` for each number the plan's `## Phases` table
-or a file `trail/phases/phase-<N>.md` gives, `round <N>` for each round
-record, `fix <N>` for a round that holds a finding, `gate` and `inspection`,
-one for each verdict block of `inspection.md`, with the steps the history
-places among them (below). A decision is a node of its
+**The flowchart.** One node for each step the records name: `routing`,
+`frame`, `phase <N>` for each number the plan's `## Phases` table or a file
+`trail/phases/phase-<N>.md` gives, `round <N>` for each round record, `fix
+<N>` for a round that holds a finding, `gate`, one for each run block of
+`trail/gate.md`, and `inspection`, one for each verdict block of
+`inspection.md`, with the steps the history places among them (below).
+After `routing` and `frame`, each step whose record names a commit stands
+at it: a phase at its `Status` cell's, a round at its `target:` line's, a
+fix at the latest its closes' `fixed` verdicts name, a run of the gate at
+its `run:` line's and an inspection at its `target:` line's. A step stands
+after each step whose commit its own commit's history holds, a fix after its
+round too, and otherwise in this order: the phases, each round followed by
+its fix, the runs of the gate, the inspections. A step whose record names no
+commit stays right after the step before it in that order, and a step with
+no record, one to come, stands after every step that has one. A decision is
+a node of its
 own: `findings?` after each round that was read, answered `yes` or `no`, and
 `cleared?` after each inspection, with the answer the records give on the
 edge it leaves, and only that edge is drawn. A `regression:`, `reopens:` or
@@ -31,19 +41,21 @@ commit that dates it (`lib/record_history.py`): a question at the earliest
 commit of HEAD's history whose `frame/questions.md` holds its row with a
 `Status` cell other than `open`, or where its cell reads `open`, holds its
 row; a judgment at the earliest whose plan holds its `Judgment` cell as it
-reads; a change at its own commit. It is placed after the latest phase whose
-`Status` cell is a commit, or the unit of the latest round whose `target:`
-commit, that commit's history holds, a round's own `target:` commit aside,
-since the round read it, and after `frame` where none does. Steps placed
-together stand in the order of their commits, and within one
-commit a question before a judgment and a judgment before a change, each
-kind in its table's order. A row no commit holds as it reads stands where a
-commit made now would, after each row a commit dates there. Where git does
-not read the work item, or HEAD's history does not hold a commit that a
-phase's `Status` cell or a round's `target:` line names, as in a tree that
-holds the work item's squash and not its branch, the history places
-nothing: no `frame changed` step is drawn, the questions and the judgments
-stand after the list, and one line on stderr, `HISTORY_NOT_READ`, says so.
+reads; a change at its own commit. It is placed right after the last step
+of the list whose commit that commit's history holds, and after `frame`
+where none does. A round, a run of the gate and an inspection read the tree
+at their own commit, so a row that commit first holds stands before them,
+and a phase and a fix closed at theirs, so it stands after them. Steps
+placed together stand in the order of their commits, and within one commit
+a question before a judgment and a judgment before a change, each kind in
+its table's order. A row no commit holds as it reads stands where a commit
+made now would: after the last step that names a commit, after each row a
+commit dates there. Where git does not read the work item, or HEAD's history
+does not hold a commit that the record of a step names, as in a tree that
+holds the work item's squash and not its branch, the history orders and
+places nothing: the steps stand in the order of their kinds above, no
+`frame changed` step is drawn, the questions and the judgments stand after
+the list, and one line on stderr, `HISTORY_NOT_READ`, says so.
 The questions' table is the one whose header `_questions_header` finds, in
 the file on disk and in the file as each commit holds it. A file that holds
 no table line, a line `lib/tables.py` reads as a table's row outside a
@@ -999,15 +1011,16 @@ def _mermaid_form(numbered):
 
 def section(item):
     """`[line]` for the pull request body's section of the work item at ITEM:
-    the Mermaid form of the steps `flow` gives that have ended, with their
+    the Mermaid form of the steps that have ended of the flow `flow` gives
+    where it reads neither `trail/gate.md` nor `inspection.md`, with their
     lines, in their order and with their numbers, each question, judgment
     and change of the frame the history placed among them, an open
-    question too, but `gate` and each `inspection`, with no step marked and
-    none of the rows the history placed at no step. A decision whose answer
-    leads to a step the section does not hold ends in `end`. The lines are
-    empty where the work item holds no round record. `agentic pr-body`
-    composes them (`skills/code-review/scripts/pr_body.py`),
-    so the body holds a drawing that a later record of the closing steps
+    question too, with no step marked and none of the rows the history
+    placed at no step. A decision whose answer leads to a step the section
+    does not hold ends in `end`. The lines are empty where the work item
+    holds no round record. `agentic pr-body` composes them
+    (`skills/code-review/scripts/pr_body.py`), so the body holds a drawing
+    that a later record of the closing steps, whatever commit it names,
     leaves as it was."""
     if not ROUTING.rounds(item):
         return []
