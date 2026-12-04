@@ -415,6 +415,10 @@ class Test_flow:
             inspection=verdict(),
         )
         text = "\n".join(content(drawn(item)))
+        assert text.startswith(
+            f"- 1 routing\n  - Review: {CHAIN}\n  - Destination: open the pull request"
+        )
+        assert "Axis" not in text
         assert "- 3 phase 1\n  - Status: closed at abc" in text
         assert "  - target: abcdef1 against main" in text
         assert "  - ### 1. The first thing; severity: must" in text
