@@ -1505,8 +1505,28 @@ def _source(pair):
 def _run(named):
     """The lines NAMED, a run a differ added or took out, each as it is
     named, in one phrase: a refusal names every line of the run, so a body
-    lacking the mark and the blank line under it names the mark."""
+    lacking the mark and the blank line under it names the mark, and only
+    a wholly missing path section is named once, as `_lacked` names it."""
     return ", then ".join(named)
+
+
+def _lacked(pairs):
+    """The names of PAIRS, `(line, source)`, a run the body lacks, each as
+    `_source` names it, except the path's section where the run holds its
+    heading as `_path` composes it: its lines, the heading through the end
+    of its `<details>` block, are named once, by the heading, since the
+    drawing's lines grow with the work item and the one fact is that the
+    section is missing."""
+    try:
+        start = pairs.index((PATH_HEADING, None))
+        end = pairs.index((FOLD_END, None), start) + 1
+    except ValueError:
+        return [_source(pair) for pair in pairs]
+    return [
+        *(_source(pair) for pair in pairs[:start]),
+        f"the whole section `{PATH_HEADING}`, which `agentic pr-body` writes",
+        *(_source(pair) for pair in pairs[end:]),
+    ]
 
 
 def _givers(names):
@@ -1577,7 +1597,7 @@ def _check(below, body, parts):
             run = _run(f"`{line}`" for line in said[i1:i2])
             why = f"reads {run}, which the records do not give"
         elif tag == "insert":
-            why = f"lacks {_run(_source(pair) for pair in below[j1:j2])}"
+            why = f"lacks {_run(_lacked(below[j1:j2]))}"
         else:
             continue
         causes.append((None, offset + i1 + 1, why))
