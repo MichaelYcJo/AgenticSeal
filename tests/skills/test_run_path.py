@@ -994,10 +994,10 @@ class Test_section:
         assert any('|"yes"| e' in line for line in lines), lines
         assert any(line.strip().endswith('(["end"])') for line in lines)
 
-    def test_refuses_a_gate_an_inspection_a_mark_and_a_content_line(self, repo):
+    def test_refuses_a_gate_an_inspection_a_mark_and_a_records_prose(self, repo):
         """H4, S16: a work item with its gate and a withheld inspection
-        beside it draws the same section as without them, and the section
-        marks no step."""
+        beside it draws the same section as without them, the section marks
+        no step, and it holds no prose of a record that no step copies."""
         rounds = {1: round_record()}
         item = build(repo, phases=[1], rounds=rounds)
         before = PATH.section(item)

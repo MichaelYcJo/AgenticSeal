@@ -204,8 +204,8 @@ GIT_NOT_READ = (
 )
 
 # One step: its keyword label, whether its record stands and says it ended,
-# whether its record's reader read it, the lines of content under the
-# flowchart, the decision `(question, answer)` that follows it, and its edges
+# whether its record's reader read it, the lines copied from its record,
+# which the flowchart cuts and the list under it holds whole, the decision `(question, answer)` that follows it, and its edges
 # back as `(label, round number)`. `round_number` names a round, and `target`
 # the commit its `target:` line reviewed or a phase's `Status` cell names,
 # which the edges back and the frame's changes read; `base` is the base that
