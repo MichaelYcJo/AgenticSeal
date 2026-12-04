@@ -179,7 +179,11 @@ check: tests/text/test_review_axes.py
 
 ## The narrow set, then the read of the range
 
-Once the fixes are committed, the fix pass takes what the *Verified by*
+Each fix is a new commit, and none rewrites a commit of the branch, the one
+the round record's `target:` line names among them, as
+`skills/implement/SKILL.md` *A work item's branch is never rewritten, and a
+correction is a new commit* states. Once the fixes are committed, the fix
+pass takes what the *Verified by*
 cells of `frame/plan.md` *Phases* give the builder. From the cells of the
 phases whose paths the fixes changed, it takes the command of each suite
 that owns a file of the set the *Review rounds 1..n* row of
