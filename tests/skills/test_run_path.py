@@ -639,6 +639,19 @@ class Test_flow:
         item = build(repo, plan_text=text, phases=[1])
         assert "phases not read" in " ".join(n for _i, n in labels(item))
 
+    def test_refuses_to_draw_a_change_of_a_design_the_work_item_no_longer_holds(
+        self, repo
+    ):
+        """H5: a work item that holds no `frame/design.md` draws no `frame`
+        step, and no `frame changed` step for the commits that changed the
+        one its history held."""
+        item = build(repo, phases=[1])
+        write(item, "frame/design.md", "# Design\n\nfolded\n")
+        commit(repo, "docs: fold it")
+        (repo / ITEM / "frame" / "design.md").unlink()
+        names = [name for _n, name in labels(item)]
+        assert "frame" not in names and "frame changed" not in names
+
     def test_refuses_to_draw_a_change_where_git_cannot_read_the_history(self, tmp_path):
         """S7: a work item outside a checkout draws no `frame changed` step
         and one line says the history was not read, and why."""
