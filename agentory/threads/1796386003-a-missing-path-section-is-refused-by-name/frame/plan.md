@@ -20,7 +20,7 @@ The tree as read at `478992229`.
 
 | Phase | Stands on | Delivers | Verified by | Status |
 |---|---|---|---|---|
-| 1 | nothing | *Scope* items 1 and 2 | `uv run --no-project tests/run_tests.py tests/skills/test_pr_body.py tests/skills/test_chain_check.py -q`; S1 by its case, shown red against `_check` as `478992229` holds it, recorded in the phase record; S2 by S15's `edited` case unchanged | pending |
+| 1 | nothing | *Scope* items 1 and 2 | `uv run --no-project tests/run_tests.py tests/skills/test_pr_body.py tests/skills/test_chain_check.py -q`; S1 by its case, shown red against `_check` as `478992229` holds it, recorded in the phase record; S2 by S15's `edited` case unchanged | 752b7649f |
 
 ## Overlap with the release
 
