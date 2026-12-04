@@ -22,19 +22,37 @@ ITEM = f"agentory/threads/{NAME}"
 IDENTITY = ["-c", "user.email=t@t.example", "-c", "user.name=t"]
 
 
-def run(repo, *args):
-    """`git -C REPO <args>`'s stdout, stripped."""
+def run(repo, *args, stdin=None):
+    """`git -C REPO <args>`'s stdout, stripped, with STDIN on its input."""
     return subprocess.run(
         ["git", *IDENTITY, "-C", str(repo), *args],
         check=True,
         capture_output=True,
         encoding="utf-8",
+        input=stdin,
     ).stdout.strip()
 
 
 def commit(repo, message="a commit"):
     """Every change in REPO committed; the new HEAD's full id."""
     run(repo, "add", "-A")
+    run(repo, "commit", "-qm", message)
+    return run(repo, "rev-parse", "HEAD")
+
+
+def track(repo, path, text="x\n"):
+    """The file PATH, from the repository's top, put into git's index with
+    no file on disk, so a name the platform's file system refuses (`?`, `*`
+    on Windows) is in the tree `commit_staged` commits, which is all `ls-tree`
+    and `git log` read. `commit`'s `add -A` would stage its removal."""
+    blob = run(repo, "hash-object", "-w", "--stdin", stdin=text)
+    run(repo, "update-index", "--add", "--cacheinfo", f"100644,{blob},{path}")
+    return path
+
+
+def commit_staged(repo, message="a commit"):
+    """What the index holds committed, the disk not added; the new HEAD's
+    full id."""
     run(repo, "commit", "-qm", message)
     return run(repo, "rev-parse", "HEAD")
 
@@ -106,8 +124,8 @@ class Test_listed:
         repo, item = born(tmp_path)
         names = ["sub/two words [x].png", "창 (main)?.png"]
         for name in names:
-            shot(repo, name)
-        commit(repo)
+            track(repo, f"{ITEM}/screenshots/{name}")
+        commit_staged(repo)
         paths, _why = SHOTS.listed(str(item), str(repo))
         assert sorted(paths) == sorted(f"{ITEM}/screenshots/{n}" for n in names)
 
@@ -214,9 +232,9 @@ class Test_listed:
 
     def test_refuses_to_read_a_path_as_a_pattern(self, tmp_path):
         repo, item = born(tmp_path)
-        shot(repo, "a*.png")
-        shot(repo, "a1.png")
-        commit(repo)
+        track(repo, f"{ITEM}/screenshots/a*.png")
+        track(repo, f"{ITEM}/screenshots/a1.png")
+        commit_staged(repo)
         paths, _why = SHOTS.listed(str(item), str(repo))
         assert paths == [f"{ITEM}/screenshots/a*.png", f"{ITEM}/screenshots/a1.png"]
 
@@ -225,9 +243,9 @@ class Test_listed:
         own files, and no other item's."""
         repo, _item = born(tmp_path)
         star = repo / "agentory" / "threads" / "x*"
-        write(star, "screenshots/in.png", "x\n")
-        write(repo, "agentory/threads/xy/screenshots/other.png", "y\n")
-        commit(repo)
+        track(repo, "agentory/threads/x*/screenshots/in.png")
+        track(repo, "agentory/threads/xy/screenshots/other.png", "y\n")
+        commit_staged(repo)
         assert SHOTS.listed(str(star), str(repo)) == (
             ["agentory/threads/x*/screenshots/in.png"],
             None,
@@ -319,10 +337,10 @@ class Test_newest:
         """`a*.png` names the one file, not `a1.png`, which a later commit
         changed."""
         repo, _item = born(tmp_path)
-        star = shot(repo, "a*.png")
-        held = commit(repo)
-        shot(repo, "a1.png")
-        commit(repo, "a later file")
+        star = track(repo, f"{ITEM}/screenshots/a*.png")
+        held = commit_staged(repo)
+        track(repo, f"{ITEM}/screenshots/a1.png")
+        commit_staged(repo, "a later file")
         assert SHOTS.newest(str(repo), star) == held
 
     def test_refuses_a_path_no_commit_changed_giving_no_commit(self, tmp_path):
@@ -338,8 +356,8 @@ class Test_links:
         repo, item = born(tmp_path)
         names = ["one.png", "sub/two words [x].png", "창 (main)?.png"]
         for name in names:
-            shot(repo, name)
-        head = commit(repo)
+            track(repo, f"{ITEM}/screenshots/{name}")
+        head = commit_staged(repo)
         found, why = SHOTS.links(str(item), str(repo))
         assert why is None
         assert found == [
