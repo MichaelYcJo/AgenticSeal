@@ -43,6 +43,9 @@ Exit codes: 0 written, the record's verdict holds, or a model was decided ·
 1 the record's verdict is not `pass`, or it disagrees with its numbers · 2
 nothing ran (arguments, a missing tool, an unreadable input), or `model`
 was handed a record that disagrees with its numbers or ran two suites.
+On macOS, `run` also writes 2 where the `python3` its PATH names is none, cannot
+start, prints no absolute path for its base prefix or has that prefix under the home directory, which the
+eval's sandbox cannot load (`refuse_home_python`).
 """
 
 import argparse
@@ -202,6 +205,61 @@ def write_git_shim(tree):
     with open(path, "w", encoding="utf-8") as f:
         f.write(f'#!/bin/sh\nexec {CLT_GIT} "$@"\n')
     os.chmod(path, 0o755)
+
+
+def refuse_home_python(path):
+    """On macOS, stop the run where the `python3` the side's PATH names cannot
+    be loaded inside the eval's sandbox: one whose `sys.base_prefix`, links
+    resolved, lies under the home directory, links resolved, such as a pyenv
+    or uv install. The sandbox lets the interpreter start and refuses the
+    library it loads from there, so each plugin command a session ran exited
+    134 (#1816). No `python3` on PATH, one the operating system cannot start,
+    or one that prints no absolute path for its prefix, stops the run too.
+
+    Another platform reads nothing."""
+    if sys.platform != "darwin":
+        return
+    advice = (
+        "the eval's sandbox refuses to load an interpreter's library from under "
+        "the home directory; put a python3 at or above the floor of "
+        "lib/launch.py, installed outside the home directory, first on PATH"
+    )
+    python = shutil.which("python3", path=path)
+    if not python:
+        print(f"no python3 on the side's PATH; {advice}", file=sys.stderr)
+        raise SystemExit(2)
+    try:
+        asked = subprocess.run(
+            [python, "-c", "import sys; print(sys.base_prefix)"],
+            env=dict(os.environ, PATH=path),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+    except OSError as error:
+        print(f"{python} cannot start: {error}; {advice}", file=sys.stderr)
+        raise SystemExit(2) from error
+    if asked.returncode:
+        print(
+            f"{python} exited {asked.returncode} when asked for its base prefix; "
+            f"{advice}",
+            file=sys.stderr,
+        )
+        raise SystemExit(2)
+    prefix = asked.stdout.strip()
+    if not os.path.isabs(prefix):
+        print(
+            f"{python} printed {prefix!r} when asked for its base prefix; {advice}",
+            file=sys.stderr,
+        )
+        raise SystemExit(2)
+    home = os.path.realpath(os.path.expanduser("~"))
+    if os.path.commonpath([os.path.realpath(prefix), home]) == home:
+        print(
+            f"{python} has its base prefix {prefix}, under {home}; {advice}",
+            file=sys.stderr,
+        )
+        raise SystemExit(2)
 
 
 def run_cost(trace_path):
@@ -457,6 +515,7 @@ def run_side(a):
             "suite_tree": suite_tree(a.suite_rev, a.agent),
         }
         env = dict(os.environ, PATH=side_path(tree, os.environ.get("PATH", "")))
+        refuse_home_python(env["PATH"])
         call_eval(command, env)
         if not os.path.isfile(raw):
             raise SystemExit("claude plugin eval wrote no JSON")
