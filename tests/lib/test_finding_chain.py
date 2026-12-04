@@ -41,19 +41,19 @@ def named(read):
 
 
 class Test_chains:
-    def test_a_finding_joined_to_none_ends_a_chain_of_one(self):
+    def test_refuses_a_finding_joined_to_none_a_longer_chain(self):
         read = rounds([found(1)], [found(1)])
         assert named(read)[(2, 1)] == [(2, 1)]
 
-    def test_a_reopens_line_joins_a_finding_to_the_one_it_names(self):
+    def test_accepts_a_reopens_line_as_a_join(self):
         read = rounds([found(1)], [found(1, reopens=(1, 1))])
         assert named(read)[(2, 1)] == [(1, 1), (2, 1)]
 
-    def test_a_recurs_line_joins_a_finding_to_the_one_it_names(self):
+    def test_accepts_a_recurs_line_as_a_join(self):
         read = rounds([found(1)], [found(2, recurs=(1, 1))])
         assert named(read)[(2, 2)] == [(1, 1), (2, 2)]
 
-    def test_a_chain_runs_through_reopens_and_recurs_lines_in_turn(self):
+    def test_accepts_reopens_and_recurs_lines_in_turn(self):
         read = rounds(
             [found(1)],
             [found(1, reopens=(1, 1))],
@@ -62,11 +62,11 @@ class Test_chains:
         )
         assert named(read)[(4, 1)] == [(1, 1), (2, 1), (3, 3), (4, 1)]
 
-    def test_two_lines_naming_one_finding_join_once(self):
+    def test_accepts_two_lines_naming_one_finding_as_one_join(self):
         read = rounds([found(1)], [found(1, reopens=(1, 1), recurs=(1, 1))])
         assert named(read)[(2, 1)] == [(1, 1), (2, 1)]
 
-    def test_two_lines_naming_two_findings_take_the_longer_chain(self):
+    def test_accepts_two_lines_naming_two_findings_and_takes_the_longer(self):
         read = rounds(
             [found(1), found(2)],
             [found(1, reopens=(1, 1))],
@@ -74,7 +74,7 @@ class Test_chains:
         )
         assert named(read)[(3, 1)] == [(1, 1), (2, 1), (3, 1)]
 
-    def test_the_other_line_is_the_longer_where_it_names_the_longer_chain(self):
+    def test_accepts_the_longer_chain_whichever_line_names_it(self):
         read = rounds(
             [found(1), found(2)],
             [found(1, reopens=(1, 1))],
@@ -87,32 +87,32 @@ class Test_chains:
         )
         assert named(read)[(3, 1)] == named(swapped)[(3, 1)]
 
-    def test_a_tie_takes_the_reopens_line_first(self):
+    def test_accepts_a_tie_and_takes_the_reopens_line_first(self):
         read = rounds([found(1), found(2)], [found(1, reopens=(1, 1), recurs=(1, 2))])
         assert named(read)[(2, 1)] == [(1, 1), (2, 1)]
 
-    def test_a_regression_line_joins_nothing(self):
+    def test_refuses_a_regression_line_as_a_join(self):
         read = rounds([found(1)], [found(1, regression=(1, 1))])
         assert named(read)[(2, 1)] == [(2, 1)]
 
-    def test_a_reference_to_a_finding_no_record_holds_joins_nothing(self):
+    def test_refuses_a_reference_to_a_finding_no_record_holds(self):
         read = rounds([found(1)], [found(1, reopens=(1, 9), recurs=(7, 1))])
         assert named(read)[(2, 1)] == [(2, 1)]
 
-    def test_a_reference_without_a_finding_number_joins_nothing(self):
+    def test_refuses_a_reference_without_a_finding_number(self):
         read = rounds([found(1)], [found(1, reopens=(1, None))])
         assert named(read)[(2, 1)] == [(2, 1)]
 
-    def test_a_reference_to_the_same_or_a_later_round_joins_nothing(self):
+    def test_refuses_a_reference_to_the_same_or_a_later_round(self):
         read = rounds([found(1, recurs=(2, 1))], [found(1, reopens=(2, 1))])
         assert named(read)[(1, 1)] == [(1, 1)]
         assert named(read)[(2, 1)] == [(2, 1)]
 
-    def test_a_reference_to_the_same_round_joins_nothing(self):
+    def test_refuses_a_reference_to_the_same_round(self):
         read = rounds([found(1), found(2, recurs=(1, 1))])
         assert named(read)[(1, 2)] == [(1, 2)]
 
-    def test_records_written_before_recurs_join_by_reopens_alone(self):
+    def test_accepts_records_written_before_recurs_and_joins_by_reopens(self):
         read = rounds(
             [found(1)], [found(1, reopens=(1, 1))], [found(1, reopens=(2, 1))]
         )
@@ -120,7 +120,7 @@ class Test_chains:
 
 
 class Test_notices:
-    def test_a_chain_of_three_findings_is_named_at_its_third(self):
+    def test_accepts_a_chain_of_three_findings_and_names_its_third(self):
         read = rounds(
             [found(1)], [found(1, reopens=(1, 1))], [found(1, reopens=(2, 1))]
         )
@@ -134,15 +134,15 @@ class Test_notices:
             )
         ]
 
-    def test_a_chain_of_two_findings_is_named_nowhere(self):
+    def test_refuses_a_chain_of_two_findings(self):
         read = rounds([found(1)], [found(1, reopens=(1, 1))], [found(2)])
         assert chain.notices(read) == []
 
-    def test_a_chain_of_recurs_lines_alone_is_named(self):
+    def test_accepts_a_chain_of_recurs_lines_alone(self):
         read = rounds([found(1)], [found(2, recurs=(1, 1))], [found(3, recurs=(2, 2))])
         assert [n[2][:11] for n in chain.notices(read)] == ["`round-3#3`"]
 
-    def test_a_chain_of_four_names_its_third_and_its_fourth(self):
+    def test_accepts_a_chain_of_four_and_names_its_third_and_fourth(self):
         read = rounds(
             [found(1)],
             [found(1, reopens=(1, 1))],
@@ -156,7 +156,7 @@ class Test_notices:
         ]
         assert said[1][2].endswith("`round-1#1`, `round-2#1`, `round-3#1`, `round-4#1`")
 
-    def test_each_notice_stands_at_its_findings_heading(self):
+    def test_accepts_a_notice_at_its_findings_heading(self):
         read = rounds(
             [found(1)],
             [found(1, reopens=(1, 1))],
@@ -166,7 +166,7 @@ class Test_notices:
             ("round-3.md", 42)
         ]
 
-    def test_a_regression_that_joins_nothing_names_no_chain(self):
+    def test_refuses_a_chain_a_regression_line_would_make(self):
         read = rounds(
             [found(1)],
             [found(1, reopens=(1, 1))],
@@ -174,7 +174,7 @@ class Test_notices:
         )
         assert chain.notices(read) == []
 
-    def test_no_rounds_name_nothing(self):
+    def test_refuses_no_rounds(self):
         assert chain.notices([]) == []
 
 

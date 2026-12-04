@@ -6184,6 +6184,34 @@ def said_at(out, rel, *words):
     ]
 
 
+def three_rounds(root, code, third):
+    """Three round records of the branch's work item, committed with the
+    closing records naming HEAD: round 1's finding fixed, round 2's
+    reopening it and fixed, and round 3's finding as THIRD says, a
+    `reopens:` line naming round 2's finding, or a confirmation of it."""
+    write(
+        root,
+        f"{ITEM}/trail/rounds/round-1.md",
+        record(code, [finding(1, f"fixed {code[:8]}")]),
+    )
+    write(
+        root,
+        f"{ITEM}/trail/rounds/round-2.md",
+        record(
+            code,
+            [finding(1, f"fixed {code[:8]}", reopens="round-1#1")],
+            n=2,
+        ),
+    )
+    if third == "reopens":
+        body = record(code, [finding(1, "deferred #9", reopens="round-2#1")], n=3)
+    else:
+        body = record(code, confirmations=confirm("round-2#1"), n=3)
+    write(root, f"{ITEM}/trail/rounds/round-3.md", body)
+    commit(root, "three rounds")
+    inspect(root)
+
+
 class Test_records:
     """H8 of #1725's work item: the records arm leaves to the inspection a
     last pass whose commits are small by count, and holds every other pass
@@ -6418,6 +6446,45 @@ class Test_records:
         assert code == 1, out
         assert said_at(out, ROUND_1, "### 1.", chain.VERIFYING_ROUND), out
 
+    def test_chain_notice_prints_the_notice_for_a_finding_reopened_twice(
+        self, branch, ready, capsys
+    ):
+        root, code = branch
+        three_rounds(root, code, "reopens")
+        status, out = check(root, capsys, "--worktree")
+        said = f"{ITEM}/trail/rounds/round-3.md:" + str(
+            line_at(
+                (root / ITEM / "trail/rounds/round-3.md").read_text(encoding="utf-8"),
+                "### 1. the parser drops a row",
+            )
+        )
+        assert said in out, out
+        assert (
+            "`round-3#1` a chain of findings joined by reopens: or recurs: lines "
+            "has reached its third finding: `round-1#1`, `round-2#1`, `round-3#1`"
+        ) in out, out
+        assert status == 0, out
+
+    def test_chain_notice_prints_no_notice_for_a_finding_reopened_once(
+        self, branch, ready, capsys
+    ):
+        root, code = branch
+        three_rounds(root, code, "confirms")
+        status, out = check(root, capsys, "--worktree")
+        assert "reached its third finding" not in out, out
+        assert status == 0, out
+
+    def test_chain_notice_prints_none_without_worktree_and_exits_as_it_does_with_it(
+        self, branch, ready, capsys
+    ):
+        root, code = branch
+        three_rounds(root, code, "reopens")
+        with_flag = check(root, capsys, "--worktree")
+        without = check(root, capsys)
+        assert "reached its third finding" in with_flag[1], with_flag[1]
+        assert "reached its third finding" not in without[1], without[1]
+        assert without[0] == with_flag[0], (with_flag, without)
+
 
 # --- retired ------------------------------------------------------------------------
 
@@ -6647,77 +6714,6 @@ class Test_retired:
         code, out = check(root, capsys, "--worktree")
         assert "so nothing is declared" not in out, out
         assert code == 0 and f"{MERGED_ITEM}/routing.md:0  retired: a settle" in out
-
-
-class Test_finding_chain_notice:
-    """The chain notice of `lib/finding_chain.py` through the entry point
-    (#1829): printed under `--worktree` for a finding that ends a chain of
-    three, and never in a run without it, whose exit code is the same."""
-
-    @staticmethod
-    def rounds(root, code, third):
-        """Three round records of the branch's work item, committed with the
-        closing records naming HEAD: round 1's finding fixed, round 2's
-        reopening it and fixed, and round 3's finding as THIRD says, a
-        `reopens:` line naming round 2's finding, or a confirmation of it."""
-        write(
-            root,
-            f"{ITEM}/trail/rounds/round-1.md",
-            record(code, [finding(1, f"fixed {code[:8]}")]),
-        )
-        write(
-            root,
-            f"{ITEM}/trail/rounds/round-2.md",
-            record(
-                code,
-                [finding(1, f"fixed {code[:8]}", reopens="round-1#1")],
-                n=2,
-            ),
-        )
-        if third == "reopens":
-            body = record(code, [finding(1, "deferred #9", reopens="round-2#1")], n=3)
-        else:
-            body = record(code, confirmations=confirm("round-2#1"), n=3)
-        write(root, f"{ITEM}/trail/rounds/round-3.md", body)
-        commit(root, "three rounds")
-        inspect(root)
-
-    def test_prints_the_notice_for_a_finding_reopened_twice(
-        self, branch, ready, capsys
-    ):
-        root, code = branch
-        self.rounds(root, code, "reopens")
-        status, out = check(root, capsys, "--worktree")
-        said = f"{ITEM}/trail/rounds/round-3.md:" + str(
-            line_at(
-                (root / ITEM / "trail/rounds/round-3.md").read_text(encoding="utf-8"),
-                "### 1. the parser drops a row",
-            )
-        )
-        assert said in out, out
-        assert (
-            "`round-3#1` a chain of findings joined by reopens: or recurs: lines "
-            "has reached its third finding: `round-1#1`, `round-2#1`, `round-3#1`"
-        ) in out, out
-        assert status == 0, out
-
-    def test_prints_no_notice_for_a_finding_reopened_once(self, branch, ready, capsys):
-        root, code = branch
-        self.rounds(root, code, "confirms")
-        status, out = check(root, capsys, "--worktree")
-        assert "reached its third finding" not in out, out
-        assert status == 0, out
-
-    def test_prints_none_without_worktree_and_exits_as_it_does_with_it(
-        self, branch, ready, capsys
-    ):
-        root, code = branch
-        self.rounds(root, code, "reopens")
-        with_flag = check(root, capsys, "--worktree")
-        without = check(root, capsys)
-        assert "reached its third finding" in with_flag[1], with_flag[1]
-        assert "reached its third finding" not in without[1], without[1]
-        assert without[0] == with_flag[0], (with_flag, without)
 
 
 class Test_module:
