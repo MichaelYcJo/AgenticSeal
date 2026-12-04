@@ -276,9 +276,9 @@ chain it ends runs back through those joins; a `regression:` line joins
 nothing. The length of a chain is a fact of those lines, so the read the
 paragraph opening **Whether a round follows a fix pass is read off the chain
 check, not judged by eye** has the orchestrator run, `chain_check.py` with
-`--worktree`, prints it (`lib/finding_chain.py#notices`). Once the orchestrator has committed a
-round's record, and before it obtains that round's fix pass, it runs that
-read and looks in its output for the words
+`--worktree`, prints it (`lib/finding_chain.py#notices`). Once the
+orchestrator has committed a round's record, and before it obtains that
+round's fix pass, it runs that read and looks in its output for the words
 `lib/finding_chain.py#REACHED` holds, "a chain of findings joined by
 reopens: or recurs: lines has reached its third finding", at that record.
 The notice lists the chain's findings, oldest first. A chain counts the
