@@ -174,8 +174,8 @@ def test_a_bodys_path_section_not_whole_exempts_nothing(tmp_path, form):
     `</details>` that ends the body's fold, exempts nothing, so a refused
     word on a line between its heading and that `</details>` is named; and
     a section whose own block no `</details>` closes is no whole form, so
-    each refused word inside it is named. Seen red against the test file as
-    `aa65d7e00` holds it, whose exemption ran from the heading to the next
+    each refused word inside it is named. Seen red against `hits` as #1842's
+    phase 2 built it, whose exemption ran from the heading to the next
     `</details>`, or to the file's end; the folded case is red too where the
     heading alone opens the exemption."""
     if form == "folded":
