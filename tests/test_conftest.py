@@ -303,7 +303,7 @@ class Test_opening:
 
     def test_accepts_the_live_heading_below_a_fenced_copy(self):
         text = "# T\n\n```\n## A\nquoted\n```\n\n## A\n\nlive\n"
-        assert conftest.opening(text, "## A") == "\nlive\n"
+        assert conftest.opening(text, "## A") == "\nlive"
 
     def test_refuses_to_end_at_a_heading_quoted_in_a_fence(self):
         text = "## A\n\none\n```\n## B\n```\ntwo\n## B\n\nthree\n"
