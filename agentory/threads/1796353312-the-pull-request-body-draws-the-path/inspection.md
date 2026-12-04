@@ -43,3 +43,25 @@ target: f0a5197b4 against aadde8754
 confirms: round-2#1
 Verdict: withheld reason: pr.md lacks the two quote lines of frame/questions.md Q1, whose Who can answer cell reads a person: its Question cell, then its Status cell now that it is answered, as skills/code-review/orchestration.md *Orchestrator: the pull request opens once the work item is cleared* lists them; agentic pr-body accepts both lines
 ```
+
+## Re-audit at `c84cb9392`
+
+The commits since the block above's target are `10d57a5f8`, which adds this file, and `c84cb9392`, which adds two lines to `pr.md`. Only the claims whose coordinates those commits touched were re-run. The parties were read again, against the same base `aadde8754`.
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| The broad run still covers HEAD | `trail/gate.md:4` | `git log --ignore-submodules=none --no-merges --name-only 34c8d999c..HEAD ^aadde8754` | holds, executed: the commits after it touch `trail/gate.md`, `frame/questions.md`, `inspection.md` and `pr.md`, all under the work item's directory |
+| `pr.md` holds Q1's `Question` cell, then its `Status` cell, before Q2's lines | `pr.md:5-6`; `frame/questions.md:14` | `git diff f0a5197b4..HEAD`; each line read against the Q1 row's cells | holds, executed and read: the two added lines are the two cells word for word, each cited `(\`frame/questions.md\` Q1)`. With them, `pr.md` holds every line the list of `skills/code-review/orchestration.md` *Orchestrator: the pull request opens once the work item is cleared* gives it |
+| The body file holds `pr.md` above the heading and the records' text below it | the body file at the same scratch path | `bin/agentic pr-body agentory/threads/1796353312-the-pull-request-body-draws-the-path --body <the file> --base aadde8754a9d0f5dec752e39c7dbede57f440aa0 --check` | holds, executed: exit 0, `matches: ...`. The body opens with the two Q1 lines before Q2's |
+| Round 2#1's close, read again for this block | `trail/rounds/round-2.md:79` | `git diff --stat f0a5197b4 HEAD`; `bin/test tests/skills/test_run_path.py -q -p no:randomly -p no:xdist -k nothing_to_fix` in the scratch clone at `c84cb9392` | holds, executed: the commits changed no code, so `run_path.py` and its cases are the ones the reruns above held. 4 passed |
+
+| Party | Says | Agrees with | Disagrees with |
+|---|---|---|---|
+| the orchestrator's part of the pull request body | `Closes #1805`. The prefix `feat:` with its grounds. Q1's `Question` and then its `Status`. Q2 and Q3, each its `Question` and then its `Default until answered`. The three rows of *Alternatives considered* that the framer left standing against the orchestrator's A2 proposal | the issue; `frame/plan.md` *Judgments of the run*; `frame/questions.md` Q1 to Q3; `frame/plan.md:16-18` | none |
+| the design, the build, the last round, the changelog and the orchestrator's records | as the table above states | as the table above states. No commit since `f0a5197b4` touches them | none |
+
+```iadd
+target: c84cb9392 against aadde8754
+confirms: round-2#1
+Verdict: cleared
+```
