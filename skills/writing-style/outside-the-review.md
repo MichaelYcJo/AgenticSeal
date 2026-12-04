@@ -36,13 +36,15 @@ once the work item is cleared* 가 정한다. 뒷부분은 `agentic pr-body` 가
 그중 `changelog.md` 조각은 접히지 않은 채 먼저 오고, 그 뒤에
 `frame/design.md` 의 `## Removes` 절과 `frame/plan.md` 의 `## Operational impact`
 절이 접히지 않은 채 오고, 작업 항목이 커밋한 스크린샷이 있으면 그 링크의 절이
-접히지 않은 채 이어 오며, 나머지 기록은 `<details>` 하나로 접혀 있다. 링크는
-기록의 줄이 아니라 `agentic pr-body` 가 git 의 목록에서 쓴 줄이다.
+접히지 않은 채 이어 오며, 라운드 기록이 있으면 끝난 단계를 그린 흐름도가 따로
+`<details>` 하나에 담겨 그 뒤에 오고, 나머지 기록은 `<details>` 하나로 접혀
+있다. 링크와 흐름도는 기록의 줄이 아니라 `agentic pr-body` 가 git 의 목록과
+기록에서 쓴 줄이다.
 오케스트레이터는 본문 파일 안에서 두 부분을
 고쳐 쓰지 않고, 쉬운 말로 바꾸지 않고, 번역하지 않는다. 번역은
 `pr.<lang>.md` 라는 기록에만 둔다. 앞부분이 `pr.<lang>.md` 와 `pr.md` 를
 이은 글(두 키가 같은 언어면 `pr.md` 하나)과 한 줄이라도 다르거나 뒷부분이
-기록의 줄이나 스크린샷의 링크와 다르면 inspector 의 `agentic pr-body --check` 가 판정을 보류한다. 이
+기록의 줄이나 스크린샷의 링크, 흐름도와 다르면 inspector 의 `agentic pr-body --check` 가 판정을 보류한다. 이
 절의 규칙은 작업 항목이 없는 PR 의 본문에 적용된다.
 
 ### 도메인 용어를 쉬운 말로 바꾼다

@@ -53,9 +53,12 @@ the orchestrator or to a person, the round reads that the promise's row of
 `gaps.md` `## Not verified` names that party, and the open row is no
 finding: those runs come after the last round
 (`skills/implement/orchestration.md` *Orchestrator: the order inside a
-ticket*). A promise the code does not keep, that no test holds, that only a
-test which cannot fail holds, or whose run the build owed does not show is
-a finding.
+ticket*). Where the cell gives the run to a later act, an act that runs
+only after the pull request merges, the round reads that the row names the
+act and its party as the cell does, and the open row is no finding; a row
+whose act or party differs from the cell's is. A promise the code does
+not keep, that no test holds, that only a test which cannot fail holds, or
+whose run the build owed does not show is a finding.
 check: tests/text/test_review_axes.py
 
 **A handover and a fixed decision are held word for word.** A handover is

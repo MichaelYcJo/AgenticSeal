@@ -220,7 +220,7 @@ orchestrator weighs what the next round can catch against what it costs:
 
 | | What |
 |---|---|
-| The signals that the run is not converging | a round finds as many findings as the one before it, or more; a finding carries a `regression:` line; a finding carries a `recurs:` line; one kind of finding returns with a new instance, each fix pass having fixed the coordinate it was handed; a fix adds a mechanism, a check, a mark or a grammar rule, in place of removing a cause |
+| The signals that the run is not converging | a round finds as many findings as the one before it, or more; a finding carries a `regression:` line; a finding carries a `recurs:` line; one kind of finding returns with a new instance, each fix pass having fixed the coordinate it was handed; a fix adds a mechanism, a check, a mark or a grammar rule, in place of removing a cause; a chain of findings joined by `reopens:` or `recurs:` lines reaches its third finding, which stops the fixes with no weighing (*A chain of findings that reaches its third finding stops the fixes* below) |
 | What the next round can catch | what the diff of the last fixes can break, because that diff is the round's target (the *Target* row above), and a sentence of a record a later step acts on that the fixes made false. A fix that changes no assertion, such as a test's comment or its name, can be caught out only on its own wording |
 | What going on costs | a round close to a finding round's price, since the frame, the inherited records and the probes set it |
 | What stopping costs | each open finding a home somebody acts on, by the homes *The run* gives, and a defect the release ships where the home is nobody's |
@@ -268,6 +268,35 @@ first finding round that reviews the new design. A repair that the
 inspector's withheld verdict asks for is no finding and takes no row, so the
 stop does not reach it. A round reads that repair unless the core's row
 gives it to the inspector.
+
+**A chain of findings that reaches its third finding stops the fixes, and the
+orchestrator weighs nothing to stop them.** A finding joins the finding its
+`reopens:` line names and the finding its `recurs:` line names, and the
+chain it ends runs back through those joins; a `regression:` line joins
+nothing. The length of a chain is a fact of those lines, so the read the
+paragraph opening **Whether a round follows a fix pass is read off the chain
+check, not judged by eye** has the orchestrator run, `chain_check.py` with
+`--worktree`, prints it (`lib/finding_chain.py#notices`). Once the
+orchestrator has committed a round's record, and before it obtains that
+round's fix pass, it runs that read and looks in its output for the words
+`lib/finding_chain.py#REACHED` holds, "a chain of findings joined by
+reopens: or recurs: lines has reached its third finding", at that record.
+The notice lists the chain's findings, oldest first. A chain counts the
+findings of rounds from the last design change on (*The run*), so the
+orchestrator reads each finding the notice lists against that start, and a
+chain with fewer than three such findings stops nothing.
+
+At the round that holds a chain's third finding, the orchestrator writes the
+stop row in `frame/plan.md` *Judgments of the run*, its grounds naming the
+chain's findings, and the paragraph opening **A row that judges the run
+excessive binds every row after it** binds every later row. From that
+round on, an open `must` gets its fix pass, and its verifying round unless
+the core's row gives that pass to the inspector. The orchestrator closes
+every other open finding, a `should` by the form, with `deferred #<N>`,
+where `#<N>` is an issue that owns the ground or a new one: rung 2 or rung 3
+of the homes *The run* gives, never rung 4 and never a fix. A chain's second
+finding, a first reopen among them, gets its fix pass as any finding does.
+Only a design change ends the stop.
 
 **Where the signal is one mechanism whose edges each fix pass chased, the next
 fix pass decides what the mechanism reads, and takes no further edge.** That is
@@ -381,9 +410,9 @@ where the check judges no work item, the inspector and the orchestrator
 hold all four rows.
 
 **A conflict with the base is integrated by merging the base into the
-branch, never by a rebase.** A work item's branch is not rebased for any
-reason, because a rebase orphans the commits every round record names on
-its `target:` line. The orchestrator merges once, after the branch whose
+branch, never by a rebase.** `skills/implement/SKILL.md` *A work item's
+branch is never rewritten, and a correction is a new commit* states the
+rule and its reason. The orchestrator merges once, after the branch whose
 changes conflict with this one has landed on the base. Where a work item's
 `frame/plan.md` *Overlap with the release* orders this branch after another
 work item, the orchestrator merges the base into this branch once that item

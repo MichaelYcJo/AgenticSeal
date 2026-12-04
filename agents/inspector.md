@@ -138,9 +138,21 @@ return.
    against the tree like every other. A closed row is read against what
    `skills/implement/orchestration.md` *Orchestrator: the order inside a
    ticket* has the orchestrator name in a row it closes. A row that stands
-   open is a `withheld` reason naming it, except a row that names a person for a run
-   whose platform the orchestrator's machine lacks too, which
-   `frame/questions.md` holds as that person's row.
+   open is a `withheld` reason naming it, except two kinds. The first names
+   a person for a run whose platform the orchestrator's machine lacks too,
+   which `frame/questions.md` holds as that person's row. The second is the
+   row of a promise that a later act first applies, an act that runs only
+   after the pull request merges, such as the settle of the release that
+   carries the work: no party closes it before the pull request, and the
+   settling session decides it after the release. It clears where the
+   phase's *Verified by* cell names, for that promise, a reading that holds
+   the rule before the merge, the later act and the party that takes it,
+   and the row's `Item` cell says that act first applies the promise while
+   its `Who must answer` cell names the same act and party. Read what the
+   cell and the row mean, never their spelling. A row whose cell gives the
+   promise's run to the build or the orchestrator, or names another act or
+   party, or whose act a party could take before the pull request, is a
+   `withheld` reason naming the row.
    Where `routing.md`'s `Implementation` row reads `crafter`, every phase of
    `frame/plan.md` whose Status cell holds a commit has its
    `trail/phases/phase-N.md`, and a declared party that left no record is a

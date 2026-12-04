@@ -177,7 +177,12 @@ every check of the repository's. The answer goes into `frame/design.md`'s
 `## Grounding`, labelled `executed`, with the command that gave it. A row
 whose answer is a behaviour, a time or an output is written only where no
 probe can run in your environment, such as a CI leg on another platform or
-a harness behaviour no subagent can trigger, and its reason says which.
+a harness behaviour no subagent can trigger, and its reason says which. A
+commit, a pull request or a workflow's run that the frame names, in
+*Overlap with the release* and in a row of `questions.md` among other
+places, is read by command first, as `skills/implement/SKILL.md` *A record
+names a commit, a pull request or a workflow's run only after a command read
+it* states.
 
 **Replacing a structure is weighed with keeping it.** Where the work keeps
 or changes a structure in the tree, `plan.md`'s Alternatives table carries

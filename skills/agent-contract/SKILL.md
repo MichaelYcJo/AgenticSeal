@@ -66,8 +66,11 @@ withheld from every agent: post nothing, push nothing, open no pull request,
 and spawn no agent. A commit you do make, a probe's included, writes the
 repository's absolute path after `git -C` in a command of its own, as
 `skills/implement/SKILL.md` *A commit names its repository in the command
-that makes it* states. Your final output is the report, and what is done with
-it is the caller's act.
+that makes it* states. A commit you make on the work item's branch is a new
+commit and rewrites none of the branch, as `skills/implement/SKILL.md` *A
+work item's branch is never rewritten, and a correction is a new commit*
+states. Your final output is the
+report, and what is done with it is the caller's act.
 
 ## 7 A probe is named `test_tmp_*`, run once, and leaves nothing outside your scratch
 
