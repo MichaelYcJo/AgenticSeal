@@ -70,15 +70,21 @@ A write not named here is a write you do not make.
    to a suite the cell does not name, run the file under that suite and
    name the missing command in `trail/phases/phase-N.md`. A run the cell
    gives to the orchestrator, because it spawns an agent or needs a
-   platform the build's machine lacks, is not yours to take, and a run the
-   cell gives you that you cannot take is not one you excuse. The promise
-   of each goes back `unverified`, in a row of `gaps.md` `## Not verified`
-   whose `Who must answer` cell names who takes the run. Where a row of
-   `frame/questions.md` names a person for that run, the cell names that
-   person. Otherwise the cell names the orchestrator and cites
-   `skills/implement/orchestration.md` *Orchestrator: the order inside a
-   ticket*, the section where the orchestrator takes the run and closes
-   the row, for the orchestrator and for the inspector that reads the row.
+   platform the build's machine lacks, is not yours to take, and nor is a
+   run the cell gives to a later act (`skills/implement/framing.md` *A
+   phase is verified by its suites, and each promise by a run on the real
+   path*). A run the cell gives you that you cannot take is not one you
+   excuse. The promise of each goes back `unverified`, in a row of
+   `gaps.md` `## Not verified` whose `Who must answer` cell names who
+   takes the run. Where a row of `frame/questions.md` names a person for
+   that run, the cell names that person. For the later act's run, the row
+   says in its `Item` cell that the act applies the promise first, and
+   names that act and its party in the `Who must answer` cell, with no
+   section of the orchestrator's. Otherwise the cell names the
+   orchestrator and cites `skills/implement/orchestration.md`
+   *Orchestrator: the order inside a ticket*, the section where the
+   orchestrator takes the run and closes the row, for the orchestrator
+   and for the inspector that reads the row.
 8. Close the phase: before writing the record, open the writing-style
    section rule 11 names for the records' language; then write
    `trail/phases/phase-N.md` from `templates/records/sdd-phase.md`, each
