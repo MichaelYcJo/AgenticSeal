@@ -1487,7 +1487,8 @@ def _check(below, body, parts):
     matcher = difflib.SequenceMatcher(None, said, given, autojunk=False)
     for tag, i1, i2, j1, j2 in matcher.get_opcodes():
         if tag == "replace":
-            why = f"reads `{said[i1]}`; the records give {_source(below[j1])}"
+            giver = "git gives" if isinstance(below[j1][1], str) else "the records give"
+            why = f"reads `{said[i1]}`; {giver} {_source(below[j1])}"
         elif tag == "delete":
             run = _run(f"`{line}`" for line in said[i1:i2])
             why = f"reads {run}, which the records do not give"
@@ -1597,9 +1598,10 @@ def main(argv=None):
         if causes:
             return 1
         said = f"agentic pr-body: {note}\n" if note else ""
+        shots = " and the screenshots' links" if SHOTS.links(args.item, root)[0] else ""
         print(
             f"{said}matches: {args.body} is {_names(parts)} above `{HEADING}` "
-            "and the records' text below it"
+            f"and the records' text{shots} below it"
         )
         return 0
     mark, links, note = _leads(args.item, root, base=base)
@@ -1626,7 +1628,11 @@ def main(argv=None):
         return 1
     note = _noted(note, headings, parts)
     said = f"agentic pr-body: {note}\n" if note else ""
-    print(f"{said}wrote: {args.body} from {args.item}'s {_names(parts)} and records")
+    shots = " and the screenshots git carries" if links else ""
+    print(
+        f"{said}wrote: {args.body} from {args.item}'s {_names(parts)} "
+        f"and records{shots}"
+    )
     differs = release_note(texts)
     if differs:
         print(f"agentic pr-body: {differs}", file=sys.stderr)

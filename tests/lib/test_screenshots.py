@@ -127,12 +127,14 @@ class Test_listed:
         )
 
     def test_refuses_a_file_git_does_not_carry_at_head_and_says_nothing(self, tmp_path):
-        """What stands on disk and in no commit is no file of the listing,
-        and no sentence names it: git's `status` is the orchestrator's."""
+        """What stands on disk or in the index and in no commit is no file of
+        the listing, and no sentence names it: git's `status` is the
+        orchestrator's."""
         repo, item = born(tmp_path)
         shot(repo, "kept.png")
         commit(repo)
         shot(repo, "uncommitted.png")
+        run(repo, "add", f"{ITEM}/screenshots/uncommitted.png")
         assert SHOTS.listed(str(item), str(repo)) == (
             [f"{ITEM}/screenshots/kept.png"],
             None,

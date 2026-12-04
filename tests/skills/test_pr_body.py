@@ -2611,7 +2611,6 @@ class Test_main:
         item = cleared_item(repo, verdict=None)
         home = f"agentory/threads/{NAME}/screenshots"
         write(repo, f"{home}/one.png", "one\n")
-        first = git_in(repo, "rev-parse", "HEAD")
         write(repo, f"{home}/sub/two words.png", "two\n")
         git_in(repo, "add", "-A")
         git_in(repo, "commit", "-qm", "the shots")
@@ -2619,6 +2618,10 @@ class Test_main:
         monkeypatch.chdir(repo)
         body = tmp_path / "pr-body.md"
         assert PR.main([str(item), "--body", str(body)]) == 0
+        assert capsys.readouterr().out == (
+            f"wrote: {body} from {item}'s `pr.md` and records and the "
+            "screenshots git carries\n"
+        )
         written = body.read_bytes().decode("utf-8")
         one = f"- ![one.png](../blob/{added}/{home}/one.png?raw=true)"
         two = (
@@ -2628,9 +2631,11 @@ class Test_main:
         assert [one, two] == [
             line for line in written.split("\n") if line.startswith("- ![")
         ]
-        assert first != added
         assert PR.main([str(item), "--body", str(body), "--check"]) == 0
-        capsys.readouterr()
+        assert capsys.readouterr().out == (
+            f"matches: {body} is `pr.md` above `{PR.HEADING}` and the records' "
+            "text and the screenshots' links below it\n"
+        )
         bare = written.replace(one + "\n", "").replace(two + "\n", "")
         body.write_bytes(bare.encode("utf-8"))
         assert PR.main([str(item), "--body", str(body), "--check"]) == 1
@@ -2644,9 +2649,7 @@ class Test_main:
         body.write_bytes(written.encode("utf-8"))
         assert PR.main([str(item), "--body", str(body), "--check"]) == 1
         out = capsys.readouterr().out
-        assert (
-            f"reads `{one}`; the records give `- ![one.png](../blob/{retaken}/" in out
-        )
+        assert f"reads `{one}`; git gives `- ![one.png](../blob/{retaken}/" in out
         assert f"the link of `{home}/one.png`" in out
         assert "two words" not in out
 
