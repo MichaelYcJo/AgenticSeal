@@ -45,7 +45,9 @@ holds the work item's squash and not its branch, the history places
 nothing: no `frame changed` step is drawn, the questions and the judgments
 stand after the list, and one line on stderr, `HISTORY_NOT_READ`, says so.
 The questions' table is the one whose header `_questions_header` finds, in
-the file on disk and in the file as each commit holds it.
+the file on disk and in the file as each commit holds it. A file that holds
+no table line, a line `lib/tables.py` reads as a table's row outside a
+fence, holds no question, as a frame that leaves none open is written.
 
 A step whose record its reader refuses is drawn with the keyword `not
 read`, and one line on stderr opening `agentic path:` names the record and
@@ -100,9 +102,9 @@ under `QUESTIONS_LINE`, each as its `#` and `Question` cells and its
 `Status` cell under them, and the rows of `frame/plan.md` *Judgments of the
 run*, under `JUDGMENTS_LINE`, each as its `Judgment` cell, each kind in its
 table's order and tied to no step. A file or a section that is not there,
-and a table that holds no row, adds no line; a table its reader refuses adds
-none either, and one line on stderr names the file and the reader's
-sentence.
+a table that holds no row, and a `frame/questions.md` that holds no table
+line add no line; a table its reader refuses adds none either, and one line
+on stderr names the file and the reader's sentence.
 
 **What it does not draw.** A decision that stands only in prose: which party
 a `regression:` was routed to, whether the orchestrator ended the rounds or
@@ -435,8 +437,9 @@ def _questions_header(text):
 
 def _questions(item, notes):
     """`[(number, question, status)]` for each row of `frame/questions.md`,
-    in its order: empty where the file is not there or its table holds no
-    row, and where its reader refuses the table, which NOTES then names."""
+    in its order: empty where the file is not there, holds no table line or
+    its table holds no row, and where its reader refuses the table, which
+    NOTES then names."""
     rel = OPTIN.QUESTIONS
     text, why = _text_of(os.path.join(item, rel))
     if text is None:
@@ -452,7 +455,13 @@ def _questions(item, notes):
 def _question_rows(text):
     """`(rows, why)`: `(number, question, status)` for each row of the
     questions' table of TEXT, found by `_questions_header`; WHY is the
-    reader's sentence where it refuses the table, and ROWS then empty."""
+    reader's sentence where it refuses the table, and ROWS then empty. A
+    TEXT that holds no table line, a line `TABLES.table_cells` reads as a
+    row among the lines `TABLES.unfenced` gives, the lines `gfm_table`
+    walks, holds no question, and WHY is None."""
+    lines = CHAIN.BLOCKS.gfm_lines(text)
+    if not any(TABLES.table_cells(line) for _at, line in TABLES.unfenced(lines)):
+        return [], None
     header = _questions_header(text)
     rows, refusals = TABLES.gfm_table(text, header)
     if refusals:

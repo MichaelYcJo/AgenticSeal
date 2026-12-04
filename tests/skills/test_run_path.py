@@ -853,24 +853,38 @@ class Test_flow:
 
     @pytest.mark.parametrize(
         "questions",
-        [None, "# Questions\n\n| # | Question | Status |\n|---|---|---|\n"],
-        ids=["no file", "no row"],
+        [
+            None,
+            "# Questions\n\n| # | Question | Status |\n|---|---|---|\n",
+            "# Questions\n\nNo question is open: the tree answered each.\n",
+            "# Questions\n\n```\n| # | Question | Status |\n|---|---|---|\n```\n",
+        ],
+        ids=["no file", "no row", "no table line", "a table line only in a fence"],
     )
     def test_refuses_to_say_anything_of_questions_absent_or_with_no_row(
         self, repo, questions
     ):
-        """S6: no `frame/questions.md`, or a table with no row, draws no
-        question and says nothing on stderr."""
+        """S6, H7: no `frame/questions.md`, a table with no row, or a file
+        that holds no table line, a line `lib/tables.py` reads as a table's
+        row outside a fence, draws no question and says nothing on stderr."""
         item = build(repo, questions=questions)
         assert PATH.QUESTIONS_LINE not in drawn(item)
         assert not [n for n in notes_of(item) if n.startswith("frame/questions.md")]
 
-    def test_refuses_a_questions_table_its_reader_refuses_with_one_line(self, repo):
-        """S6: a questions table its reader refuses draws no row, one note
+    @pytest.mark.parametrize(
+        "questions",
+        [
+            "# Questions\n\n| # | Question | Status |\n|---|---|---|\n| Q1 | a |\n",
+            "# Questions\n\n| a | b |\n|---|---|\n| 1 | 2 |\n",
+        ],
+        ids=["a row its reader refuses", "a table line under no header H7 finds"],
+    )
+    def test_refuses_a_questions_table_its_reader_refuses_with_one_line(
+        self, repo, questions
+    ):
+        """S6, H7: a questions table its reader refuses, or a file that
+        holds a table line and no header H7 finds, draws no row, one note
         names the file and the reader's sentence, and the exit code is 0."""
-        questions = (
-            "# Questions\n\n| # | Question | Status |\n|---|---|---|\n| Q1 | a |\n"
-        )
         item = build(repo, questions=questions)
         assert PATH.QUESTIONS_LINE not in drawn(item)
         said = [n for n in notes_of(item) if n.startswith("frame/questions.md: ")]
