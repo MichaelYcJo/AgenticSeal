@@ -74,6 +74,11 @@ The unit is `run_path.py#flow`, which round 1's finding 1 named. The frame says 
         assert "round 2 now" in [n for _i, n in labels(item)]
 ```
 
+```iadd
+verdict: fixed 85b7376c7
+answer: `run_path.py#flow` asks the chain check once the last round was read and each of its findings is closed, a round with no finding among them: `closed = last_round.ended and (last_fix is None or last_fix.ended)`, the condition the round's paste-ready fix gives. `_round_owed` takes the last fix; where the arm cannot be asked, the closes' words answer, true only where a close reads `fixed` or `rejected`, and only then does stderr say the chain check was not asked, so a round with no finding or with each finding deferred draws no round by the close's word and prints nothing. The class is every state of the last round that reaches this condition: no finding, each finding `deferred`, `fixed`, `rejected`, a mix, an open finding (the fix's marked step, as before), a round its reader refuses (no ask), with a verdict block (no ask), the arm asked and not asked. `Test_flow` holds the two new parametrised cases, each over a no-finding round and a `deferred #99` round, one with the arm asked (`round 2 now`, no stderr line) and one with the base unresolved (no round, no line), beside the `fixed`, `rejected`, small-by-count, verdict-block, uncommitted-record and newest-base cases of round 1's fix pass. Mutants of `agentic mutate` over `run_path.py` with `bin/test tests/skills/test_run_path.py -q -x`, each red: the old condition restored in front of the ask (`last_fix.owed`); `closed` demanding a fix step; the fallback answering true; the note written whatever the fallback gives. No sentence of a phase record or of `gaps.md` says less than HEAD: `trail/phases/phase-1.md` is already named in round 1's closes, and the changelog fragment states the rule this fix holds the code to. No frame change was needed, as the round says.
+```
+
 ## Confirmations
 
 ```iadd
