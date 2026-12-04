@@ -54,7 +54,10 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    on the real path: each run a phase's *Verified by* cell gives it, as
    `skills/implement/framing.md` *A phase is verified by its suites, and
    each promise by a run on the real path* states, and each run a phase or a fix pass
-   handed back `unverified`. A fix that a failing run causes is read by a
+   handed back `unverified`. A promise whose cell gives its run to a later
+   act has no run here: the orchestrator closes none of its row, which
+   stays open for the settling session. A fix that a
+   failing run causes is read by a
    round like any other fix, and the run is taken again once that round
    leaves no finding open. Where no round
    runs, that fix is the build's, and no round is owed to read it unless
