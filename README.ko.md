@@ -314,9 +314,10 @@ verifying round*). 세션은 회차가 끝날 때마다 한 회차를 더 돌릴
 다음 수정이 들어오면 쓸모가 없어지기 때문입니다(`docs/running/the-broad-gate.md`).
 검수자는 broad gate 의 기록과 다른 참여자의 기록을 모두 읽고,
 `agentic pr-body` 가 쓴 pull request 본문이 `pr.md`, 기록의 원문, 그리고
-작업 항목이 커밋한 스크린샷마다 하나씩 단 링크 그대로인지
-확인한 뒤 판정을 씁니다. 판정은 `cleared`, 트리와 어긋난 곳을 짚은
-`withheld`, 사용자에게 묻는 질문을 단 `undecided` 가운데 하나입니다. pull
+작업 항목이 커밋한 스크린샷마다 하나씩 단 링크, 리뷰 라운드가 있으면 끝난
+단계를 그린 흐름도 그대로인지 확인한 뒤 판정을 씁니다. 판정은 `cleared`,
+트리와 어긋난 곳을 짚은 `withheld`, 사용자에게 묻는 질문을 단 `undecided`
+가운데 하나입니다. pull
 request 는 작업 항목이 `cleared` 를 받은 뒤에 열리고,
 `Pull request inspection mark` 키가 `yes` 이면 본문에
 검수 표시(inspection mark)가 붙습니다. 두 언어 키가 서로 다른 언어를

@@ -312,8 +312,9 @@ item's records follow. No agent runs it,
 because a full run taken mid-review is spent by the next fix
 (`docs/running/the-broad-gate.md`). The inspector reads the gate's record and
 every other party's, checks that the pull request body `agentic pr-body` wrote
-is `pr.md`, the records' own text and a link to each
-screenshot the work item committed, and writes `cleared`, `withheld` with
+is `pr.md`, the records' own text, a link to each
+screenshot the work item committed and, for a work item with review rounds,
+the drawing of its ended steps, and writes `cleared`, `withheld` with
 what the tree contradicts, or `undecided` with a question for you. The pull
 request opens once the work item is cleared, and its body carries the inspection
 mark where the `Pull request inspection mark` key reads `yes`. Where the two
