@@ -64,7 +64,9 @@ from conftest import (
     config_json,
     git_out,
     mark_root,
+    opening,
     parity_file,
+    section,
     write,
 )
 from conftest import commit_everything as commit
@@ -6741,12 +6743,18 @@ def test_the_proofer_and_the_review_skill_name_every_line_a_finding_needs():
     one of, read from `lib/fields.py`."""
     kind = chain.FIELDS.FINDING_BLOCK
     needed = [key for key, spec in kind.keys.items() if spec.many == chain.FIELDS.ONE]
-    proofer = " ".join((ROOT / "agents" / "proofer.md").read_text("utf-8").split())
-    step = proofer.split("7. Write the record", 1)[1].split("## Never", 1)[0]
-    skill = " ".join(
-        (ROOT / "skills" / "code-review" / "SKILL.md").read_text("utf-8").split()
+    order = " ".join(
+        section(
+            (ROOT / "agents" / "proofer.md").read_text("utf-8"), "## Order of work"
+        ).split()
     )
-    said = skill.split("## The record ", 1)[1]
+    step = order.split("7. Write the record", 1)[1]
+    said = " ".join(
+        section(
+            (ROOT / "skills" / "code-review" / "SKILL.md").read_text("utf-8"),
+            "## The record",
+        ).split()
+    )
     said = said.split("Each finding's section holds one finding block", 1)[1]
     said = said.split("The check refuses a finding whose block", 1)[0]
     for where, text in (
@@ -6784,7 +6792,7 @@ def test_the_template_is_the_record_the_check_reads():
     assert read.findings[0].number == 1
     assert [ref for _line, ref in read.confirms] == [(1, 2)]
     assert text.count("\nconfirms: ") == 1
-    head = text.split(chain.FINDINGS_HEADING)[0]
+    head = opening(text, "# Review round <N>: <work-item-id>")
     assert all(tables.table_cells(line) is None for line in reader.readable(head))
     assert read.target == "1a2b3c4"
     start = text.index(FENCE + "iadd\nverdict: ")

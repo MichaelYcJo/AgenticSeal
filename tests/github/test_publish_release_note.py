@@ -62,6 +62,7 @@ from conftest import (
     commit_everything,
     git_out,
     git_repo,
+    section,
     write,
 )
 from test_settle import unanswered
@@ -270,11 +271,11 @@ def published(monkeypatch, tmp_path, pulls, **kw):
 
 
 def lines_under(body, heading):
-    """The `- ` lines between `heading` and the next heading or fold."""
-    rest = body[body.index(heading) + len(heading) :]
+    """The `- ` lines of the section `conftest.section` reads under `heading`,
+    up to the first fold."""
     out = []
-    for line in rest.splitlines()[1:]:
-        if line.startswith(("### ", "<details>")):
+    for line in section(body, heading).splitlines():
+        if line.startswith("<details>"):
             break
         if line.startswith("- "):
             out.append(line)
@@ -1636,7 +1637,7 @@ class Test_module:
         )
         text = doc.read()
         doc.close()
-        step = text[text.index("## The release pull request") :]
+        step = section(text, "## The release pull request")
         title = step.split('--title "', 1)[1].split('"', 1)[0]
         filled = title.replace("X.Y.Z", VERSION).replace(
             "<the symptoms the release answers>", SYMPTOMS
