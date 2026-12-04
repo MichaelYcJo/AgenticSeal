@@ -533,7 +533,7 @@ class Test_flow:
     def test_accepts_a_gate_step_for_each_run_block(self, repo):
         """S10, H1: a `trail/gate.md` that holds two run blocks draws two
         `gate` steps, each its keyword alone. Seen red against `run_path.py`
-        as `bda90ecc6` holds it, which drew one."""
+        as #1842's round 3 reviewed it, which drew one."""
         item = build(
             repo,
             phases=[1],
@@ -1208,7 +1208,7 @@ class Test_flow:
         a cleared inspection stand in the order of their commits, in both
         forms, each run of the gate a `gate` step of its own; the body's
         section holds the same steps without the gate and the inspections.
-        Seen red against `run_path.py` as `bda90ecc6` holds it, which drew
+        Seen red against `run_path.py` as #1842's round 3 reviewed it, which drew
         one `gate` step and the inspections after round 2."""
         item, _commits = self.withheld_run(repo)
         assert labels(item) == [
@@ -1254,7 +1254,7 @@ class Test_flow:
         after it; a judgment the commit a run of the gate names first holds
         stands before that `gate` step, and one an inspection's `target:`
         commit first holds before that inspection. Seen red against `run_path.py` as
-        `bda90ecc6` holds it, which drew every phase before every round and
+        #1842's round 3 reviewed it, which drew every phase before every round and
         a judgment after a round after its fix."""
         item = build(repo, plan_text=plan([(1, ""), (2, "")]))
         write(repo, "built.py", "x = 1\n")
@@ -1324,8 +1324,8 @@ class Test_flow:
         """S7, H5: a run of the gate that names a commit HEAD's history does
         not hold places no row and orders no step: the steps stand in
         #1805's order, the judgment after the list, and the line on stderr
-        names the `run:` line. Seen red against `run_path.py` as `bda90ecc6`
-        holds it, which read no `run:` line."""
+        names the `run:` line. Seen red against `run_path.py` as #1842's
+        round 3 reviewed it, which read no `run:` line."""
         item, commits = self.withheld_run(repo)
         runs = run_block(commits["gated"][:9]) + "\n" + run_block("abcdef9")
         write(repo / ITEM, "trail/gate.md", runs)
@@ -1354,8 +1354,8 @@ class Test_flow:
     def test_accepts_a_row_no_commit_holds_after_the_last_step_naming_one(self, repo):
         """S8, H5: a judgment on disk that no commit holds stands after the
         last step, in the drawing's order, that names a commit, here the
-        cleared inspection. Seen red against `run_path.py` as `bda90ecc6`
-        holds it, which placed it after round 2 and before the gate."""
+        cleared inspection. Seen red against `run_path.py` as #1842's
+        round 3 reviewed it, which placed it after round 2 and before the gate."""
         item, commits = self.withheld_run(repo)
         write(
             repo / ITEM,
