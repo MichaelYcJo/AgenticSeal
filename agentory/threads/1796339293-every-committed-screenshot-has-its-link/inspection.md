@@ -41,3 +41,35 @@ target: 0c2b14585 against 6d16eb692
 confirms: round-2#1
 Verdict: cleared
 ```
+
+## Re-audit at 6c7be5994
+
+The block above audited `0c2b14585`. Since that commit, `abff2be61` added this file. `4bb258c13` and `8792a0fcd` changed `tests/lib/test_screenshots.py`. `aff93e314` added `trail/rounds/round-3.md`, and `6c7be5994` added a run to `trail/gate.md`. No merge of the base came after `0c2b14585`, and `release/next@{upstream}` still resolves to `6d16eb692`. This audit re-runs the claims whose coordinates those commits touched, and reads the parties again.
+
+### Claims re-run
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| The broad run stands at HEAD, or at a commit only this work item's records follow | `trail/gate.md`, newest `run:` line | `git log --ignore-submodules=none --no-merges --name-only aff93e314..HEAD ^6d16eb692` | holds: `aff93e314` is an ancestor of HEAD, and only `6c7be5994` follows it, which touches only `trail/gate.md` |
+| The body file is `pr.md` above the heading and the records' text below it | the body file the prompt names | `agentic pr-body agentory/threads/1796339293-every-committed-screenshot-has-its-link --body <file> --base 6d16eb692 --check`, run under the installed release and again under `bin/agentic` | holds: exit 0 under both |
+| No confirmation is owed, and no commit after the last record is left unread | the records arm | `python3 skills/code-review/scripts/chain_check.py --baseline 6d16eb692 --root <worktree> --inspecting` | holds: round 3 holds no `fixed` finding. The check names the lapse of the block above and its `confirms: round-2#1`, which round 3 now carries itself, so this block names no `confirms:` |
+| The phase's narrow set passes at HEAD | `trail/phases/phase-1.md:23` | `bin/test tests/lib/test_screenshots.py tests/skills/test_pr_body.py tests/skills/test_chain_check.py tests/text/test_the_rules_have_one_owner.py -q` | holds: 621 passed |
+| The rewritten cases still fail when `--literal-pathspecs` is dropped from `newest` | `trail/phases/phase-1.md:20`, round 3 *Confirmations* | the flag removed from `lib/screenshots.py#newest`, then `bin/test tests/lib/test_screenshots.py -q` | holds: only `Test_newest::test_refuses_to_read_a_path_as_a_pattern` failed |
+| The rewritten cases still fail when the link's path is left unencoded | `trail/phases/phase-1.md:20`, round 3 *Confirmations* | `path=encoded(path)` replaced by `path=path` in `lib/screenshots.py#links` | holds: only `Test_links::test_accepts_one_line_for_each_file_in_the_form_owlery_reads` failed |
+| The rewritten cases still fail when git's paths are decoded as Latin-1 | round 3 *Probes* | `path.decode("utf-8", "surrogateescape")` replaced by `path.decode("latin-1")` in `lib/screenshots.py#listed` | holds: the two cases round 3 names failed, and no other case did |
+| The cases pass on every leg, Windows included | round 3 *Not judged* row 1, `gaps.md` `## Not verified` row 2 | `gh api repos/MichaelYcJo/AgenticSeal/actions/runs/47238180008` | holds at the run's level: the `tests` run at `6c7be5994` concluded `success`. The jobs listing answered HTTP 502 three times, so the result of each leg was not read |
+
+### The parties
+
+| Party | Says | Agrees with | Disagrees with |
+|---|---|---|---|
+| the design | unchanged since the block above | the same as above | none |
+| the build | `4bb258c13` and `8792a0fcd` change only how each case builds its repository: names go into git's index with no file on disk, and `core.protectNTFS` is set to false. The assertions do not change | the diff since `0c2b14585`; the mutants above. `lib/screenshots.py` reads only `ls-tree` and `git log` on the path that gives a listing | none |
+| the last round | round 3 opens no finding, confirms round-2#1, and leaves the Windows result to the pull request's leg | the diff at its target and at HEAD; the run at `6c7be5994` | none |
+| the changelog | unchanged since the block above | the same as above | none |
+| the orchestrator's part of the pull request body | unchanged since the block above | the same as above | none |
+
+```iadd
+target: 6c7be5994 against 6d16eb692
+Verdict: cleared
+```
