@@ -109,6 +109,23 @@ framer writes a decision's fold** of `skills/implement/orchestration.md`
 *Orchestrator: the order inside a ticket* states, and a reader holds it
 against HEAD.
 
+**A record names a commit, a pull request or a workflow's run only after a
+command read it.** The command runs in the session that writes the record: a
+commit through `git show` or `git log`, which also shows whether the work
+item's branch holds it, a pull request through `gh pr view <N>`, and a
+workflow's run, such as the one a merge's row names as standing in for the
+broad run, through `gh run view`. A fact the record states of the commit,
+the pull request or the run, such as that it exists, that the branch holds
+it, what it changed, the pull request's state or the run's result, is one
+that output printed. A commit, a pull request or a run taken from memory,
+from a summary or from another record is read by command again before it is
+named, since a mention in a file is no reading of it. Where no command can
+read it, the record does not name it as read: it labels the claim
+`unverified` and names who answers it. The rows of *Judgments of the run*,
+of `gaps.md` and of `frame/questions.md` are such records, and so are a
+phase record and a close block's `answer:`.
+check: tests/behaviour/test_a_work_items_branch_is_never_rewritten.py
+
 **A repository with no policy documents judges from the SDD set.** The order
 in which the documents outrank the code is *1. Read the documents that
 outrank the code first* below. Most repositories hold no policy documents,
@@ -292,6 +309,37 @@ shell: the session's own directory. A commit written with its path out
 lands where it says whichever way the `cd` went, and a person reading the
 transcript can see where that is.
 check: tests/behaviour/test_a_commit_names_its_repository.py
+
+**A work item's branch is never rewritten, and a correction is a new
+commit.** No commit the branch holds leaves its history: none is amended,
+the branch is neither rebased nor reset to an earlier commit, and no push of
+it is forced. The rule binds each party that commits on the branch, the
+framer, the crafter and the orchestrator, and for a push the orchestrator,
+which alone pushes (contract rule 6). It binds a commit pushed or not,
+since a round record's `target:` line, a close block's `fixed` verdict and a
+phase's Status cell name a commit before any push, and a party cannot tell
+from its own context whether the orchestrator has pushed the commit it is
+about to correct. A correction is a new commit on top. The base comes in by
+a merge (`skills/code-review/orchestration.md` *A conflict with the base is
+integrated by merging the base into the branch, never by a rebase*), and a
+push the remote refuses because its branch holds a commit the local branch
+lacks is answered by merging the remote branch, never by forcing the push.
+The reason is one for all four acts: the records name a commit by its hash,
+as a round's `target:` line, a `fixed` verdict, a Status cell,
+`trail/gate.md`, `inspection.md` and a row that names the commit a run ran
+at do, and a rewritten commit leaves each naming a commit the branch no
+longer holds. The pull request's check refuses that for a `target:` line
+and a `fixed` verdict alone, and a forced push also takes away the commits
+that the pull request's runs and other clones read. The rule's edge is the
+branch in the repository the run works in, its worktrees included. A clone
+a probe makes under its scratch directory is not that branch (contract rule
+7). Where only a rewrite repairs a commit, such as one that holds a
+secret's value or a trailer the pull request's check refuses, the run
+rewrites nothing: the crafter names the commit in its hand-back, and the
+orchestrator writes a row of `frame/questions.md` that `a person` answers,
+whose default says the run rewrote nothing, as `docs/running/the-run.md`
+*The run* leaves an act for the person.
+check: tests/behaviour/test_a_work_items_branch_is_never_rewritten.py
 
 **Before each commit, lint, format and typecheck the files it changes**,
 with the tools the repository configures; the repository-wide run of each
@@ -546,11 +594,19 @@ without the word `closed` shows, and so does a memo that left whole. That
 reading is what keeps "I verified it" and "I tidied it away" from being the
 same edit.
 
-No check judges whether the second cell of a closed row says what closed
-the item. `agentic unverified` refuses that cell only where it is empty or
-still the template's placeholder, and `agentic settle` prints it as it stands.
-Leaving the original answerer in place beside the word is how a closing goes
-out unproven, and only a reader catches it.
+**The second cell of a closed row names exactly what closed the item.** For
+a run, it names the command as it ran, the commit it ran at, read as
+`skills/implement/SKILL.md` *A record names a commit, a pull request or a
+workflow's run only after a command read it* states, and what the run showed
+of the item, in the terms its output gave. It claims no part of the item
+that the run did not show: each such part, a scenario, a case or a platform
+the run did not reach, stays open in a row of its own. No check judges the
+cell. `agentic unverified` refuses it only where it is empty or still the
+template's placeholder, and `agentic settle` prints it as it stands. A cell
+that says more than its run showed, or that leaves the original answerer in
+place beside the word, is how a closing goes out unproven, and only a reader
+catches it.
+check: tests/behaviour/test_a_work_items_branch_is_never_rewritten.py
 
 ### 5. Incorporate review: read the round records first
 

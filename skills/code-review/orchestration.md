@@ -410,9 +410,9 @@ where the check judges no work item, the inspector and the orchestrator
 hold all four rows.
 
 **A conflict with the base is integrated by merging the base into the
-branch, never by a rebase.** A work item's branch is not rebased for any
-reason, because a rebase orphans the commits every round record names on
-its `target:` line. The orchestrator merges once, after the branch whose
+branch, never by a rebase.** `skills/implement/SKILL.md` *A work item's
+branch is never rewritten, and a correction is a new commit* states the
+rule and its reason. The orchestrator merges once, after the branch whose
 changes conflict with this one has landed on the base. Where a work item's
 `frame/plan.md` *Overlap with the release* orders this branch after another
 work item, the orchestrator merges the base into this branch once that item
