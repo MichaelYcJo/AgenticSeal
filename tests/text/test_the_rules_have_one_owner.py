@@ -2370,4 +2370,4 @@ def test_the_readmes_do_not_have_the_proofer_read_pr_md():
     README."""
     assert "`changelog.md` and `pr.md` among them" not in flat(*README)
     assert "`changelog.md`, `pr.md` 등" not in flat(*README_KO)
-    assert "`pr.md` 와 기록의 원문 그대로인지" in flat(*README_KO)
+    assert "본문이 `pr.md`, 기록의 원문, 그리고" in flat(*README_KO)
