@@ -6649,6 +6649,77 @@ class Test_retired:
         assert code == 0 and f"{MERGED_ITEM}/routing.md:0  retired: a settle" in out
 
 
+class Test_finding_chain_notice:
+    """The chain notice of `lib/finding_chain.py` through the entry point
+    (#1829): printed under `--worktree` for a finding that ends a chain of
+    three, and never in a run without it, whose exit code is the same."""
+
+    @staticmethod
+    def rounds(root, code, third):
+        """Three round records of the branch's work item, committed with the
+        closing records naming HEAD: round 1's finding fixed, round 2's
+        reopening it and fixed, and round 3's finding as THIRD says, a
+        `reopens:` line naming round 2's finding, or a confirmation of it."""
+        write(
+            root,
+            f"{ITEM}/trail/rounds/round-1.md",
+            record(code, [finding(1, f"fixed {code[:8]}")]),
+        )
+        write(
+            root,
+            f"{ITEM}/trail/rounds/round-2.md",
+            record(
+                code,
+                [finding(1, f"fixed {code[:8]}", reopens="round-1#1")],
+                n=2,
+            ),
+        )
+        if third == "reopens":
+            body = record(code, [finding(1, "deferred #9", reopens="round-2#1")], n=3)
+        else:
+            body = record(code, confirmations=confirm("round-2#1"), n=3)
+        write(root, f"{ITEM}/trail/rounds/round-3.md", body)
+        commit(root, "three rounds")
+        inspect(root)
+
+    def test_prints_the_notice_for_a_finding_reopened_twice(
+        self, branch, ready, capsys
+    ):
+        root, code = branch
+        self.rounds(root, code, "reopens")
+        status, out = check(root, capsys, "--worktree")
+        said = f"{ITEM}/trail/rounds/round-3.md:" + str(
+            line_at(
+                (root / ITEM / "trail/rounds/round-3.md").read_text(encoding="utf-8"),
+                "### 1. the parser drops a row",
+            )
+        )
+        assert said in out, out
+        assert (
+            "`round-3#1` a chain of findings joined by reopens: or recurs: lines "
+            "has reached its third finding: `round-1#1`, `round-2#1`, `round-3#1`"
+        ) in out, out
+        assert status == 0, out
+
+    def test_prints_no_notice_for_a_finding_reopened_once(self, branch, ready, capsys):
+        root, code = branch
+        self.rounds(root, code, "confirms")
+        status, out = check(root, capsys, "--worktree")
+        assert "reached its third finding" not in out, out
+        assert status == 0, out
+
+    def test_prints_none_without_worktree_and_exits_as_it_does_with_it(
+        self, branch, ready, capsys
+    ):
+        root, code = branch
+        self.rounds(root, code, "reopens")
+        with_flag = check(root, capsys, "--worktree")
+        without = check(root, capsys)
+        assert "reached its third finding" in with_flag[1], with_flag[1]
+        assert "reached its third finding" not in without[1], without[1]
+        assert without[0] == with_flag[0], (with_flag, without)
+
+
 class Test_module:
     def test_a_script_copied_alone_exits_2_and_names_what_it_misses(self, tmp_path):
         """#590, and S4 of #1482. A copy of this script taken without its

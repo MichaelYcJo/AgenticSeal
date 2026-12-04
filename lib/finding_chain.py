@@ -49,8 +49,9 @@ def chains(rounds):
         for f in here.findings:
             best = []
             for said in (f.reopens, f.recurs):
-                if said is None or said[1] is None:
+                if said is None:
                     continue
+                # `ended` holds no key without a finding number.
                 n, m = said
                 joined = ended.get((n, m)) if n < here.number else None
                 if joined and len(joined) > len(best):

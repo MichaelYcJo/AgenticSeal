@@ -108,6 +108,10 @@ class Test_chains:
         assert named(read)[(1, 1)] == [(1, 1)]
         assert named(read)[(2, 1)] == [(2, 1)]
 
+    def test_a_reference_to_the_same_round_joins_nothing(self):
+        read = rounds([found(1), found(2, recurs=(1, 1))])
+        assert named(read)[(1, 2)] == [(1, 2)]
+
     def test_records_written_before_recurs_join_by_reopens_alone(self):
         read = rounds(
             [found(1)], [found(1, reopens=(1, 1))], [found(1, reopens=(2, 1))]
