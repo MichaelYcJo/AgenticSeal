@@ -9,8 +9,8 @@ suite* states the rule.
 
 Two kinds of text are exempt, for their reasons below, and nothing else is:
 the record shapes this plugin's own templates write, and the path section
-`agentic pr-body` composes into a pull request body. A replay or seeded case is
-not read at all. It is the record of a run at a recorded commit, which
+`agentic pr-body` composes into a pull request body. A replay or seeded case
+is not read at all. It is the record of a run at a recorded commit, which
 `tests/censuses.py#RECORDED_CASE` passes over whole too, and its bytes stay
 as that run read them.
 """
@@ -58,9 +58,8 @@ PR = load_module(
 def hits(suite):
     """`[(path relative to SUITE, line, word)]` for every refused word in a
     case file under SUITE outside a record shape and a body's path section.
-    A replay or seeded case is
-    passed over whole, as `RECORDED_CASE` reads its path under
-    `evals/behaviour/`."""
+    A replay or seeded case is passed over whole, as `RECORDED_CASE` reads
+    its path under `evals/behaviour/`."""
     found = []
     for path in case_files(suite):
         rel = os.path.relpath(path, suite)
