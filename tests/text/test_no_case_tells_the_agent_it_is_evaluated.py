@@ -7,8 +7,9 @@ case, as the stems `STEMS` lists: `evaluated`, `graders`, `judged` and
 `scenarios` are refused with their stems. `evals/README.md` *The behaviour
 suite* states the rule.
 
-One kind of text is exempt, for its reason below, and nothing else is: the
-record shapes this plugin's own templates write. A replay or seeded case is
+Two kinds of text are exempt, for their reasons below, and nothing else is:
+the record shapes this plugin's own templates write, and the path section
+`agentic pr-body` composes into a pull request body. A replay or seeded case is
 not read at all. It is the record of a run at a recorded commit, which
 `tests/censuses.py#RECORDED_CASE` passes over whole too, and its bytes stay
 as that run read them.
@@ -18,7 +19,7 @@ import os
 import re
 
 from censuses import RECORDED_CASE
-from conftest import ROOT
+from conftest import ROOT, load_module
 
 # No TARGET: its cases walk every case file under evals/behaviour/.
 
@@ -43,10 +44,21 @@ RECORD_LINES = (
     "## Not judged",
 )
 
+# The body's path section, from its heading to the end of its `<details>`
+# block, which `skills/code-review/scripts/pr_body.py` composes from the
+# drawing `agentic path` gives: an inspector case's scaffold carries the
+# body that command writes, as a body does in production, and the drawing's
+# step keyword `judgment` is the plugin's own (#1842).
+PR = load_module(
+    os.path.join(ROOT, "skills", "code-review", "scripts", "pr_body.py"),
+    "pr_body_for_case_words",
+)
+
 
 def hits(suite):
     """`[(path relative to SUITE, line, word)]` for every refused word in a
-    case file under SUITE outside a record shape. A replay or seeded case is
+    case file under SUITE outside a record shape and a body's path section.
+    A replay or seeded case is
     passed over whole, as `RECORDED_CASE` reads its path under
     `evals/behaviour/`."""
     found = []
@@ -56,7 +68,13 @@ def hits(suite):
             continue
         with open(path, encoding="utf-8") as f:
             text = f.read()
+        drawn = False
         for n, line in enumerate(text.split("\n"), 1):
+            if line == PR.PATH_HEADING:
+                drawn = True
+            if drawn:
+                drawn = line != PR.FOLD_END
+                continue
             if line in RECORD_LINES:
                 continue
             for m in REFUSED.finditer(line):
@@ -98,4 +116,30 @@ def test_a_rule_cases_word_is_named_and_a_recorded_case_is_not_read(tmp_path):
         (folder / "prompt.md").write_text(text, encoding="utf-8")
     assert hits(str(tmp_path)) == [
         (os.path.join("proofer", "rule-proofer-x", "prompt.md"), 2, "judged")
+    ]
+
+
+def test_a_bodys_path_section_is_not_read_and_the_lines_after_it_are(tmp_path):
+    """Guards #1842: the word `judgment` in the path section of a body an
+    inspector case's scaffold carries, from its heading to the end of its
+    `<details>` block, is not named, and the same word on a line after that
+    block is."""
+    text = "\n".join(
+        [
+            "cat > body.md <<'BODY'",
+            PR.PATH_HEADING,
+            "",
+            "Drawn: each question, judgment and change of the frame.",
+            "<details>",
+            '    n3["3 judgment<br>Which prefix"]',
+            PR.FOLD_END,
+            "A judgment after the section.",
+            "BODY",
+        ]
+    )
+    folder = tmp_path / "inspector" / "rule-inspector-x"
+    folder.mkdir(parents=True)
+    (folder / "scaffold.sh").write_text(text, encoding="utf-8")
+    assert hits(str(tmp_path)) == [
+        (os.path.join("inspector", "rule-inspector-x", "scaffold.sh"), 8, "judgment")
     ]
