@@ -851,6 +851,17 @@ class Test_flow:
         assert "- 3 question Q1\n  - Which?\n  - open\n" in "\n".join(drawn(item))
         assert notes_of(item) == []
 
+    def test_accepts_a_questions_table_whose_pipes_hold_no_space(self, repo):
+        """S6, H7: a table line is a line `lib/tables.py` reads as a row, so a
+        table written with no space beside its pipes is a table line, and
+        its row is drawn."""
+        questions = (
+            "# Questions\n\n|#|Question|Status|\n|---|---|---|\n|Q1|Which?|open|\n"
+        )
+        item = build(repo, questions=questions)
+        assert "- 3 question Q1\n  - Which?\n  - open\n" in "\n".join(drawn(item))
+        assert notes_of(item) == []
+
     @pytest.mark.parametrize(
         "questions",
         [
