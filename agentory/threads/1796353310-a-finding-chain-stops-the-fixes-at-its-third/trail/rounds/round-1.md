@@ -64,6 +64,11 @@ The fix belongs beside the three entry-point cases, where `three_rounds` already
 
 The fix pass shows the new case red with only the guard it names removed. That guard is the `if errors:` return of `chain_check.py#finding_of`. The fix pass then reads the failing line for the notice, as contract rule 15 asks.
 
+```iadd
+verdict: fixed 23681e418
+answer: The paste-ready fix was applied as written in `tests/skills/test_chain_check.py`: `three_rounds` gains the `refused` branch, and `test_chain_notice_prints_no_notice_for_a_finding_the_reader_refused` asserts no notice and exit 1. The frame part, S6's cell and *Scope* item 4, was carried by the fold b02e02dbf, which this pass built to. Seen red with only the guard it names changed: `agentic mutate skills/code-review/scripts/chain_check.py` replacing the `if errors:` of `finding_of` with `if errors and not finds:` makes the case fail at its notice assertion, `'reached its third finding' is contained here: ... `round-1#1`, `round-2#1`, `round-3#1``, the notice for the refused finding; the tool restored the file. The class: the entry-point cases are the only place a refused finding reaches the chain, and `lib/finding_chain.py` is handed no refused finding, so no other case owes one. `trail/phases/phase-1.md` carried two claims the round found false, that the entry-point cases hold no refused finding and that the reopened-once case was shown red by the `WORKTREE` and `problems` mutants; both now say what was run. `gaps.md` held neither sentence and is unchanged.
+```
+
 ## Confirmations
 
 What matched: H1, word for word. `lib/finding_chain.py#chains` joins a finding to the findings its `reopens:` and `recurs:` lines name in an earlier round. It keeps the longer joined chain and reads no `regression:`, `severity:`, `verdict:` or `kind:`. `notices` gives one entry for each finding that ends a chain of `THIRD` or more, at `here.path` and `f.heading_line`. The message holds the finding, the constant `REACHED` (which matches H1's words exactly), and the chain oldest first joined by `, `. The `: ` between the constant and the chain is L1's to choose. Executed: `bin/test tests/lib/test_finding_chain.py tests/text/test_review_axes.py -q` (46 passed) and the three `test_chain_notice_*` cases (passed).
