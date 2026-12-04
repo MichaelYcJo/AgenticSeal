@@ -3001,9 +3001,12 @@ class Test_main:
     def test_accepts_the_same_drawing_after_the_gate_the_inspection_and_a_merge(
         self, repo
     ):
-        """S16: commits that touch only `trail/gate.md` or `inspection.md`,
-        and a merge of the base into the branch, leave the section as it was
-        line for line."""
+        """S16 in S7's form: commits that touch only `trail/gate.md` or
+        `inspection.md`, and a merge of the base into the branch, leave the
+        section as it was line for line. The records name commits their
+        history does not hold, so the section places no question, judgment
+        or change of the frame; `tests/skills/test_run_path.py` *Test_section*
+        holds S16 for a section whose rows the history places."""
         item = cleared_item(repo, verdict=None)
         before = PR.RUN_PATH.section(str(item))
         assert before

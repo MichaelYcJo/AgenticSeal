@@ -1349,6 +1349,40 @@ class Test_section:
         assert PATH.QUESTIONS_LINE not in lines
         assert PATH.JUDGMENTS_LINE not in lines
 
+    def test_accepts_the_same_placed_rows_after_the_gate_the_inspection_and_merges(
+        self, repo
+    ):
+        """S16 of #1842, H4, H5: for a work item whose history places a
+        question, a judgment and a change of the frame, commits that touch
+        only `trail/gate.md` or `inspection.md`, a merge of the base into the
+        branch, and a merge commit whose first parent is the base, checked
+        out as the pull request's check checks out GitHub's merge ref, leave
+        the section as it was, line for line. Seen red with `--first-parent`
+        added to `lib/record_history.py#_log`'s `git log`, which moves every
+        placed row at the merge ref."""
+        item, _commits = Test_flow().placed(repo)
+        before = PATH.section(item)
+        assert any("question Q1" in line for line in before), before
+        for rel in ("trail/gate.md", "inspection.md"):
+            write(repo / ITEM, rel, "# a record\n")
+            commit(repo, f"docs: {rel}")
+            assert PATH.section(item) == before, rel
+        branch = git(repo, "branch", "--show-current").stdout.strip()
+        root = git(repo, "rev-list", "--max-parents=0", "HEAD").stdout.strip()
+        git(repo, "checkout", "-q", "-b", "the-base", root)
+        write(repo, "base.txt", "the base moved\n")
+        commit(repo, "the base moves")
+        git(repo, "checkout", "-q", branch)
+        git(repo, "merge", "-q", "--no-edit", "the-base")
+        assert PATH.section(item) == before, "a merge of the base"
+        head = git(repo, "rev-parse", "HEAD").stdout.strip()
+        git(repo, "checkout", "-q", "the-base")
+        write(repo, "base.txt", "the base moved again\n")
+        commit(repo, "the base moves again")
+        git(repo, "merge", "-q", "--no-ff", "--no-edit", head)
+        git(repo, "checkout", "-q", "--detach", "HEAD")
+        assert PATH.section(item) == before, "the merge ref"
+
     def test_refuses_a_row_the_history_does_not_place(self, repo):
         """H4, S7: where HEAD's history does not hold a round's `target:`
         commit, the section holds no question, no judgment and no change of
