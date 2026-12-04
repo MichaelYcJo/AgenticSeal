@@ -199,14 +199,38 @@ class TestDefinition:
         orchestrator's run on the real path left no record the inspector
         read, so an inspector could not see that the run was taken. Step 4
         reads the promise's row of the closing memo, and an open row is a
-        `withheld` reason. Which row names a person is the proofer's to
-        read."""
+        `withheld` reason, except a row that names a person and the row of
+        a promise that a later act first applies (#1830). Which row names
+        a person is the proofer's to read."""
         step = between(INSPECTOR, "4. **The parties against each other.**", "5. **")
         # The file and heading of the rows the inspector reads.
         assert "`gaps.md` `## Not verified`" in step, step
         # The file that holds a run no party's machine can take as a
         # person's row, whose open row is no `withheld` reason.
         assert "`frame/questions.md`" in step, step
+
+    def test_step_4_clears_an_open_row_of_a_promise_a_later_act_first_applies(self):
+        """#1830, design *Scope* items 1 and 9. A promise that only an act
+        after the pull request's merge first applies has a row no party
+        closes before the pull request, and the definition's words withheld
+        it. Step 4 names the kind and what clears it: the cell's three
+        names (design H1) and the row's act and party (H2), read for what
+        they mean. Whether a cell and a row mean the same act is the
+        inspector's and the proofer's to read, and no script reads it."""
+        step = between(INSPECTOR, "4. **The parties against each other.**", "5. **")
+        for fact in (
+            # The kind, in the words the framer's paragraph and the row use.
+            "a later act first applies",
+            # What makes an act a later one.
+            "runs only after the pull request merges",
+            # What the cell names for the promise.
+            "the party that takes it",
+            # What the row must name beside the cell.
+            "the same act and party",
+            # The reading is of meaning.
+            "never their spelling",
+        ):
+            assert fact in step, f"step 4 no longer says {fact!r}"
 
     def test_the_inspector_runs_on_opus_with_the_core_and_the_contract(self):
         head = INSPECTOR.read_text(encoding="utf-8").split("---")[1]
