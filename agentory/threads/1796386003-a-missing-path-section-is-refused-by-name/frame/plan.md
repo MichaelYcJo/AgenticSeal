@@ -34,3 +34,4 @@ None. No version moves here, since this repository moves `plugin.json` in a rele
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-12-04 | Which prefix the pull request's title takes: `fix:`. | The refusal hid its one fact, that the section is missing, inside thousands of characters, a defect the issue reports in a gate's output, and the change names the section once. | `skills/commit-pr-convention/SKILL.md` *Commit messages* |
