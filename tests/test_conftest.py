@@ -295,11 +295,11 @@ class Test_section:
 class Test_opening:
     """`opening` stops at the next heading of any level, where `section`
     stops at one of its own level, and finds its heading as `section` does.
-    The pairs: the fence pair, a fenced copy of the heading above the live
-    one and a fenced heading line inside the body; the stop pair, a
-    subheading under the heading and a higher heading below it; the refusal
-    pair, a longer heading that begins with the asked one and the asked one
-    twice."""
+    The accepting cases call `opening` alike and differ by their texts: a
+    fenced copy of the heading above the live one, a fenced heading line
+    inside the body, a subheading under the heading, and a higher heading
+    below it. The refusing pair differs by its text too: a longer heading
+    that begins with the asked one, and the asked one twice."""
 
     def test_accepts_the_live_heading_below_a_fenced_copy(self):
         text = "# T\n\n```\n## A\nquoted\n```\n\n## A\n\nlive\n"

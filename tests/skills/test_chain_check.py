@@ -6793,6 +6793,11 @@ def test_the_template_is_the_record_the_check_reads():
     assert [ref for _line, ref in read.confirms] == [(1, 2)]
     assert text.count("\nconfirms: ") == 1
     head = opening(text, "# Review round <N>: <work-item-id>")
+    # `opening` ends at the first heading under the title, whatever its name,
+    # so `## Findings` is asserted to be that heading: a heading inserted
+    # above it would leave a table under it unread by the line below.
+    titles = [line for _, line in reader.headings(reader.readable(text))]
+    assert titles[1] == chain.FINDINGS_HEADING, titles
     assert all(tables.table_cells(line) is None for line in reader.readable(head))
     assert read.target == "1a2b3c4"
     start = text.index(FENCE + "iadd\nverdict: ")

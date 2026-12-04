@@ -41,6 +41,7 @@ def script(*parts):
 # beside a failing file, and the wait's exit codes and states.
 chain = script("skills", "code-review", "scripts", "chain_check.py")
 fields = load_lib_module("fields.py", "agentic_fields_owner")
+LINES = load_lib_module("lines.py", "agentic_lines_owner")
 gate = script("skills", "verify", "scripts", "broad_gate.py")
 wait = script("skills", "code-review", "scripts", "pr_wait.py")
 # The reading of a merge's resolution, whose command the owner section gives
@@ -908,10 +909,17 @@ def test_the_orchestrator_reads_mergeable_and_integrates_a_conflict_by_a_merge()
 
 def the_order():
     """`skills/implement/orchestration.md` *Orchestrator: the order inside a
-    ticket*, flattened, up to the subsection under it."""
-    return flattened(
-        opening_of(read(*ORCH_IMPL), "## Orchestrator: the order inside a ticket")
-    )
+    ticket*, flattened, up to the subsection under it, which is asserted to be
+    *The frame is read against the issue at the spawn*: the cases assert
+    phrases absent from the order, so a heading inserted above that
+    subsection would narrow the text with each of them still green."""
+    text = read(*ORCH_IMPL)
+    order = "## Orchestrator: the order inside a ticket"
+    heads = [line for _, line in LINES.headings(LINES.readable(text))]
+    assert heads[heads.index(order) + 1] == (
+        "### The frame is read against the issue at the spawn"
+    ), heads
+    return flattened(opening_of(text, order))
 
 
 def test_a_decision_after_the_frame_is_folded_into_it():
