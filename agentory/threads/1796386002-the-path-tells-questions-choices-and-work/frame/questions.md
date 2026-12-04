@@ -7,6 +7,7 @@ The issue left these judgments open, and the tree, a document or a probe answere
 - What a phase shows when its `Delivers` cell holds only numbers: rows A5 and A6 and the two rows under A6, on G4.
 - How copied text is written for Mermaid and where it is cut: rows A3 and A4 and the rows under each, on G7 and G8.
 - Where a question and a judgment stand in the flow, and what a merged work item shows: rows A9, A10 and A11 and the rows under A9, on G5 and G6.
+- In which order the steps stand, which of them anchor a row, and how many `gate` steps a gate that ran twice shows: rows A23 and A24 and the rows under each, on `frame/design.md` G17.
 - What the body's section carries, and whether it reads the same at the merge ref: row A12, on G9.
 - What a fix shows, and whether a commit inside a copied line breaks the issue's bullet on commit hashes: row A7 and the rows under it, and the rows under A14, on `frame/design.md` G16.
 - Which decisions no form holds: `frame/design.md` *Scope*, out, its first two items.
