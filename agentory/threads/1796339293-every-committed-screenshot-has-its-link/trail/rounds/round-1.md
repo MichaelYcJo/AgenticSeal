@@ -105,6 +105,12 @@ rule 14).
 pr-body` wrote is `pr.md`, the records' own text and a link to each
 screenshot the work item committed,".
 
+
+```iadd
+verdict: fixed 78de700cd
+answer: the paste-ready fix applied, and its class read as the finding asks. The three printed lines now name what the body holds: the refusal of a changed line says "git gives" where the line is a screenshot's link and "the records give" where it is a record's; `matches:` ends "the records' text and the screenshots' links below it" and `wrote:` ends "and records and the screenshots git carries" where the work item has files git carries, and both keep their text where it has none, so the pins at `tests/skills/test_pr_body.py` 2536 and 2683 and the `and records` pins stand. `README.md` 314-316 reads as the record gives it. The class was listed by `git grep -n -E "records give|records' text|records' own text|and records" -- skills README.md lib`, each line read in its paragraph; it is a sample under contract rule 12. The `delete` branch's "which the records do not give" stays, as the round judged. `--check`'s help text already says "the records' and the screenshots' links". Cases: `Test_main.test_writes_each_committed_screenshots_link_and_refuses_a_body_without_it` now pins the `wrote:` and `matches:` lines of a body with links whole and the "git gives" refusal, and its `first` variable and `assert first != added` are gone; seen red at the base `pr_body.py`, where it failed. The no-screenshot lines of `test_names_a_local_mode_work_items_screenshots_it_cannot_link` pass unchanged. The `matches:` line reads `SHOTS.links` a second time (one `git ls-tree` and one `git log` for each file); the check already reads it in `compared`, and the line prints only after a pass, so the cost stands. Mutant: replacing `ls-tree -r -z HEAD` in `lib/screenshots.py` `listed` with `ls-files -z` fails `test_refuses_a_file_git_does_not_carry_at_head_and_says_nothing` after its `git add`, where it passed before; restored from git with `git checkout lib/screenshots.py`. No sentence of `trail/phases/phase-1.md` or `gaps.md` states the old lines. The narrow set `bin/test tests/lib/test_screenshots.py tests/skills/test_pr_body.py tests/skills/test_chain_check.py tests/evals/test_rule_cases.py tests/text tests/behaviour -q` gave 1636 passed, 19 skipped; `bin/agentic layout --check tests/lib/test_screenshots.py` read 1 file, 0 refused; `uvx ruff check` and `uvx ruff format --check` on the three Python files passed. Range read: `bin/agentic range agentory/threads/1796339293-every-committed-screenshot-has-its-link --from 0997b5e83 --out <scratch>/fix-1/range.txt --fix-pass` printed 436 lines, read to its last line, `| 2026-12-04 | The orchestrator no longer writes a screenshot's link into `pr.md`...` of `changelog.md`.
+```
+
 ### 2. The commit and pull request skill still states the body's second part with no screenshots' section
 
 ```iadd
@@ -140,6 +146,12 @@ first, then `## Removes` of `frame/design.md` and *Operational impact* of
 `frame/plan.md`, then, where git carries files under the work item's
 `screenshots/` at HEAD, a link to each, and the rest inside one `<details>`
 fold. What `pr.md` and
+```
+
+
+```iadd
+verdict: fixed 78de700cd
+answer: `skills/commit-pr-convention/SKILL.md` 226-229 now lists "then the screenshots' links where the work item has committed any" between *Operational impact* and the fold, in place. The first wording copied `gate-to-pull-request.md`'s sentence for 25 words and `tests/text/test_no_passage_is_pasted_into_a_second_file.py` failed on it, so the sentence names the section in its own words and the layout stays stated at its home. The class was listed by `git grep -n -E "pr-body|pr_body|changelog fragment" -- skills agents templates hooks lib README.md`, each hit read in its paragraph; no other sentence lists the second part's order. The text suite passes in the set above.
 ```
 
 ### 3. `## Rule changes` leaves the policy saying the inspector withholds only where the part below the heading is not what the records give
