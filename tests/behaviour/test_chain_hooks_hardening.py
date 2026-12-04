@@ -20,7 +20,7 @@ import subprocess
 import sys
 
 import pytest
-from conftest import ROOT, git_listing, shell_probe
+from conftest import ROOT, git_listing, opening, section, shell_probe
 
 # No TARGET: its cases hold what the plugin ships across its packaging, both READMEs, the skills and the agent definitions.
 
@@ -268,8 +268,7 @@ def test_parity_declaration_is_bootstrappable_not_hand_written():
         os.path.join(ROOT, "skills", "implement", "bootstrap.md"),
         encoding="utf-8",
     ).read()
-    bootstrap = implement.split("## Orchestrator: Bootstrap", 1)[1]
-    bootstrap = bootstrap.split("\n## ", 1)[0]
+    bootstrap = section(implement, "## Orchestrator: Bootstrap")
     # The procedure's path, which the orchestrator opens on the bootstrap's yes.
     assert "skills/parity-setup/SKILL.md" in bootstrap, (
         "the bootstrap's yes never reaches the parity-setup procedure"
@@ -320,11 +319,16 @@ def test_the_review_skill_opens_the_core_once_where_it_orchestrates():
     half, which the proofer never opens, cites that step for the core in
     the paragraph that cites it for the contract. The case reads that
     paragraph for the citation; its sentences are the proofer's to read."""
-    from conftest import flat
+    from conftest import flattened, read
 
-    text = flat("skills", "code-review", "orchestration.md")
-    start = text.index("**That contract binds the orchestrator too**")
-    paragraph = text[start : text.index("## Orchestrator:", start)]
+    text = flattened(
+        section(
+            read("skills", "code-review", "orchestration.md"),
+            "## Orchestrator: a phase is a fresh crafter, and a fix pass resumes "
+            "the implementer",
+        )
+    )
+    paragraph = text[text.index("**That contract binds the orchestrator too**") :]
     # The step the orchestrator opens for the contract, and the sentence
     # that sends it to the same step for how it holds the core.
     assert (
@@ -341,11 +345,15 @@ def test_the_orchestrator_holds_the_core_once_before_the_first_edit():
     from and the one open that stands in for a hook that printed nothing,
     such as a plugin installed after the session began. Step 1 names the
     hook's output and the file; its sentences are the proofer's to read."""
-    from conftest import flat
+    from conftest import flattened, read
 
-    text = flat("skills", "implement", "orchestration.md")
-    step = text.split("## Orchestrator: the order inside a ticket", 1)[1]
-    step = step.split(" 2. ", 1)[0]
+    text = flattened(
+        opening(
+            read("skills", "implement", "orchestration.md"),
+            "## Orchestrator: the order inside a ticket",
+        )
+    )
+    step = text.split(" 2. ", 1)[0]
     # The opening of the hook's output, which the orchestrator looks for in
     # its context, and the path of the core it opens where none stands.
     assert "`IADD core from`" in step, step

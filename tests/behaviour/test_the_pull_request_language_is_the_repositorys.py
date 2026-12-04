@@ -70,12 +70,14 @@ def test_the_branch_names_section_states_the_shapes_and_the_list_links_it():
     number that is not an issue's, as `perf/403-…` did, is back is the
     proofer's to read."""
     text = read(*SKILL)
-    # The heading the exclusion list's citation *Branch names* resolves to.
-    assert "## Branch names" in text, "the section was renamed; this case is now blind"
-    section = " ".join(text.split("## Branch names", 1)[1].split("\n## ", 1)[0].split())
+    # The heading the exclusion list's citation *Branch names* resolves to;
+    # `section` fails the case, naming it, where it is renamed.
+    states = flattened(section(text, "## Branch names"))
     for shape in BRANCH_SHAPES:
-        assert shape in section, f"*Branch names* does not state {shape!r}"
-    head = " ".join(text.split("## Branch names", 1)[0].split())
+        assert shape in states, f"*Branch names* does not state {shape!r}"
+    head = flattened(
+        section(text, "## The language is the repository's, and it says so in a file")
+    )
     # The citation *Branch names*, which a session reading the exclusion list
     # resolves to the section that states the shapes.
     assert "*Branch names* below states their shape" in head, (

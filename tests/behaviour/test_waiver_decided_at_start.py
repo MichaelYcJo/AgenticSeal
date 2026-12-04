@@ -863,11 +863,8 @@ def test_both_halves_of_the_frame_reading_cite_the_alternatives_table():
     lead = "**An orchestrator's reading of the frame is answered in one exchange.**"
     assert lead in flattened(raw), "`skills/implement/framing.md` lost the rule"
     paragraph = raw[raw.index(lead) :].split("\n\n", 1)[0]
-    orchestration = flattened(read(*ORCH))
-    heading = "### The frame is read against the issue at the spawn"
-    assert heading in orchestration, "the orchestrator's section is gone"
-    section = orchestration[orchestration.index(heading) :].split(" ## ", 1)[0]
-    for half, text in (("framer", flattened(paragraph)), ("orchestration", section)):
+    reading = reading_section()
+    for half, text in (("framer", flattened(paragraph)), ("orchestration", reading)):
         # The heading *Alternatives considered*, which the framer resolves in
         # `frame/plan.md` to write a rejected proposal as a row.
         assert "*Alternatives considered*" in text, (
@@ -882,15 +879,12 @@ def test_the_frame_reading_cites_what_the_framer_leaves_to_the_build():
     sentence of code detail, and it finds both by the framer's rule rather
     than by a copy of it. What the read sends and how the framer answers is
     the proofer's to read."""
-    orchestration = flattened(read(*ORCH))
-    heading = "### The frame is read against the issue at the spawn"
-    assert heading in orchestration, "the orchestrator's section is gone"
-    section = orchestration[orchestration.index(heading) :].split(" ## ", 1)[0]
+    reading = reading_section()
     # The citation of the framer's rule, which the orchestrator resolves to
     # what a frame states and what it leaves to the build.
     assert (
         "`agents/framer.md` *A frame states the plan and leaves the code to the build*"
-        in section
+        in reading
     ), "the frame's read no longer cites the framer's rule"
 
 
@@ -901,10 +895,7 @@ def test_the_frame_reading_looks_for_a_gap():
     looks for a gap of the frame, by the builder's rule that defines one,
     and for a later phase that names no handover it stands on. What the
     read sends and how the framer answers is the proofer's to read."""
-    orchestration = flattened(read(*ORCH))
-    heading = "### The frame is read against the issue at the spawn"
-    assert heading in orchestration, "the orchestrator's section is gone"
-    section = orchestration[orchestration.index(heading) :].split(" ## ", 1)[0]
+    reading = reading_section()
     missing = [
         fact
         for fact in (
@@ -918,7 +909,7 @@ def test_the_frame_reading_looks_for_a_gap():
             "`Stands on` cell is empty",
             "`nothing`",
         )
-        if fact not in section
+        if fact not in reading
     ]
     assert not missing, f"the frame's read no longer looks for {missing}"
 
@@ -926,11 +917,9 @@ def test_the_frame_reading_looks_for_a_gap():
 def reading_section():
     """*The frame is read against the issue at the spawn*, flattened, up to
     the next heading of its level or above."""
-    orchestration = flattened(read(*ORCH))
-    heading = "### The frame is read against the issue at the spawn"
-    assert heading in orchestration, "the orchestrator's section is gone"
-    rest = orchestration[orchestration.index(heading) + len(heading) :]
-    return heading + rest.split(" ## ", 1)[0].split(" ### ", 1)[0]
+    return flattened(
+        section(read(*ORCH), "### The frame is read against the issue at the spawn")
+    )
 
 
 def test_each_frame_reading_leaves_a_row_a_reading_with_no_proposal_among_them():
@@ -941,7 +930,7 @@ def test_each_frame_reading_leaves_a_row_a_reading_with_no_proposal_among_them()
     four counts and the frame's commit. Seen red against the section
     before the rewrite. How the row's cells are worded is the proofer's to
     read."""
-    section = reading_section()
+    reading = reading_section()
     missing = [
         fact
         for fact in (
@@ -958,7 +947,7 @@ def test_each_frame_reading_leaves_a_row_a_reading_with_no_proposal_among_them()
             # The coordinate the row names, the frame the reading read.
             "the commit of the frame the reading read",
         )
-        if fact not in section
+        if fact not in reading
     ]
     assert not missing, f"the reading's row no longer says {missing}"
 
@@ -972,14 +961,14 @@ def test_a_frame_departing_from_the_issue_found_after_the_spawn_takes_a_row():
     row that holds it takes no second row. Seen red against the section
     before the rule was written. How the cells are worded is the proofer's
     to read."""
-    section = reading_section()
+    reading = reading_section()
     lead = (
         "**A defect found after the spawn whose cause is a frame that departs "
         "from the issue takes a row of `frame/plan.md` *Judgments of the run* "
         "too.**"
     )
-    assert lead in section, "the section lost the departure's row"
-    rule = section[section.index(lead) :].split(" **", 1)[0]
+    assert lead in reading, "the section lost the departure's row"
+    rule = reading[reading.index(lead) :].split(" **", 1)[0]
     missing = [
         fact
         for fact in (
@@ -1191,19 +1180,17 @@ def test_the_batch_asks_for_the_language_rows_and_names_where_a_default_is_recor
     paragraph stands since #1477, for the two rows, the command whose titles
     stand beside the question, and the record of the default; the rule's
     sentences are the proofer's to read."""
-    text = read(*QUESTION)
-    assert KEYS in text, "the language keys' section was renamed; this case is blind"
-    section = flattened(text.split(KEYS, 1)[1].split("\n## ", 1)[0])
+    keys = flattened(section(read(*QUESTION), KEYS))
     # The two keys of `config.json` the batch asks for, which
     # `lib/config.py#declared_value` reads.
     for row in ("Commit and pull request language", "Record language"):
-        assert f"`{row}`" in section, f"the batch does not ask for `{row}`"
+        assert f"`{row}`" in keys, f"the batch does not ask for `{row}`"
     # The command whose titles the orchestrator shows beside the question.
-    assert "gh pr list --state all --limit 10" in section, (
+    assert "gh pr list --state all --limit 10" in keys, (
         "the batch shows no history beside the language question"
     )
     # The record of a default taken with nobody to ask, which `pr.md` quotes.
-    assert "`routing.md` *Why this way*" in section, (
+    assert "`routing.md` *Why this way*" in keys, (
         "a start with nobody to ask names no record of the default it took"
     )
 

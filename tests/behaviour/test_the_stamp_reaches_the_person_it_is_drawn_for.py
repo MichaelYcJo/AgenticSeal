@@ -59,10 +59,12 @@ def test_the_orchestrator_is_given_the_stamps_commands_and_the_runs_lines():
     the orchestrator draws none, and what it does with the inspector's line are
     the proofer's to read. Since #1579 that section stands in the file the
     orchestrator opens at the moment `skills/code-review/SKILL.md` names."""
-    text = flat("skills", "code-review", "gate-to-pull-request.md")
-    section = text.split(
-        "## Orchestrator: from the preflight to the open pull request", 1
-    )[1]
+    spawn = flattened(
+        section(
+            read("skills", "code-review", "gate-to-pull-request.md"),
+            "## Orchestrator: from the preflight to the open pull request",
+        )
+    )
     for fact in (
         # The command the inspector queues the stamp with, whose line the
         # orchestrator meets in the inspector's hand-back.
@@ -75,7 +77,7 @@ def test_the_orchestrator_is_given_the_stamps_commands_and_the_runs_lines():
         # to type, which the orchestrator quotes and never runs.
         "`agentic stamp --from`",
     ):
-        assert fact in section, fact
+        assert fact in spawn, fact
 
 
 def test_the_policy_names_the_command_the_marker_and_the_command_to_draw():
@@ -216,11 +218,9 @@ def test_both_readmes_say_what_the_stamp_hook_writes_and_leaves():
         ("README.md", "## What runs on your machine"),
         ("README.ko.md", "## 내 컴퓨터에서 도는 것"),
     ):
-        whole = read(edition)
-        # The section's heading, which bounds what the facts are read in.
-        assert heading in whole, (edition, heading)
-        section = whole.split(heading, 1)[1].split("\n## ", 1)[0]
-        text = flattened(section)
+        # The section's heading, which bounds what the facts are read in;
+        # `section` fails the case, naming it, where it is gone.
+        text = flattened(section(read(edition), heading))
         for fact in README_FACTS:
             assert fact in text, (edition, fact)
 

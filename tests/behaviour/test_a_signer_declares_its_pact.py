@@ -19,7 +19,17 @@ key the routing step names (S4).
 
 import os
 
-from conftest import ORDERS, ROOT, URL, flat, load_lib_module, load_module
+from conftest import (
+    ORDERS,
+    ROOT,
+    URL,
+    flat,
+    flattened,
+    load_lib_module,
+    load_module,
+    read,
+    section,
+)
 
 # No TARGET: its cases hold the pact's keys across lib/config.py, the configs this plugin writes, templates/setup/config.md, skills/config/SKILL.md and skills/implement/multi-repository.md.
 
@@ -87,11 +97,12 @@ def test_the_routing_step_mints_one_id_and_declares_the_signers():
     """S4. The id is minted once, each repository is committed in by its own
     path, and the pact's repository lists the other signers. Why a
     repository with no root is left alone is the proofer's to read."""
-    text = flat(*MULTI)
-    start = text.index(
-        "## Orchestrator: a work item that commits in more than one repository"
+    narrow = flattened(
+        section(
+            read(*MULTI),
+            "## Orchestrator: a work item that commits in more than one repository",
+        )
     )
-    section = text[start:]
     for said in (
         # The command the orchestrator runs once to mint the id.
         "`date +%s`",
@@ -104,4 +115,4 @@ def test_the_routing_step_mints_one_id_and_declares_the_signers():
         # at, which the orchestrator writes between the URLs.
         f"separated by `{config.PACT_SEPARATOR}`",
     ):
-        assert said in section, said
+        assert said in narrow, said
