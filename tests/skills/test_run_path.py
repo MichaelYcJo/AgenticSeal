@@ -392,6 +392,19 @@ class Test_flow:
         assert notes[0].startswith("git was not read")
         assert "frame changed" not in "\n".join(PATH.draw(str(item))[0])
 
+    def test_refuses_to_draw_a_change_of_records_kept_under_the_git_directory(
+        self, repo
+    ):
+        """S7: in local mode the records stand under the git directory, where
+        no commit holds them, so git is not read for them."""
+        item = repo / ".git" / "agentory" / "threads" / "1-x"
+        write(item, "routing.md", routing())
+        write(item, "frame/design.md", "# Design\n")
+        _numbered, _judgments, notes = PATH.flow(str(item))
+        assert [n.split(" (")[0] for n in notes] == [
+            "git was not read for the work item's `frame/design.md`"
+        ]
+
     def test_accepts_what_each_step_held_as_the_records_spell_it(self, repo):
         """S11: a round's finding heading and references, a fix's verdicts
         with the commit and the issue, a gate's run line, an inspection's
