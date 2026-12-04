@@ -75,7 +75,14 @@ judged (`carried_by`). The arms:
                 `fixed` finding of the last record is refused at its line;
                 the last record's `target:` commit is HEAD, or every commit
                 after it touches only the work item's own directory, or the
-                commits after it are small by count (`records`)
+                commits after it are small by count (`records`); and under
+                `--worktree` alone, a chain of findings joined by `reopens:`
+                or `recurs:` lines that reaches its third finding is a
+                notice at the record and heading of each finding that ends
+                such a chain (`lib/finding_chain.py#notices`), which
+                refuses nothing and which the orchestrator reads before a
+                round's fix pass (`skills/code-review/orchestration.md`
+                *Orchestrator: the run ends with a verifying round*)
   original      where git carries `agentory/parity.json` at HEAD and the pull
                 request changes a path outside the document roots
                 `lib/gate.py#touches_code` reads: the config's `Baseline
@@ -104,13 +111,15 @@ judged (`carried_by`). The arms:
                 `pr.<lang>.md` and `pr.md` the two language keys ask for,
                 the heading, the inspection mark where the `Pull request inspection mark`
                 key and the inspection, read against `--baseline` as the
-                inspection arm reads it, give one, the records' copy, and a
+                inspection arm reads it, give one, the records' copy, a
                 link to each file git carries under the work item's
-                `screenshots/` at HEAD, compared through
+                `screenshots/` at HEAD, and, where the work item holds a
+                round record, the drawing of its ended steps, compared through
                 `pr_body.py#compared`, the function `agentic
                 pr-body --check` calls; each differing line is refused on
                 the work item's directory naming the body's line, and for a
-                screenshot's link the file by its path, and a
+                screenshot's link the file by its path, and for a line of
+                the drawing that it is a line `agentic path` draws, and a
                 record that function refuses at its line, the root's
                 `config.json` lacking a language key among them; a payload with no
                 body, `--worktree`, and a pull request carrying more than
@@ -170,7 +179,9 @@ arm's first and then the other arms' in the order they run; where the run
 ends with exit 2, its reason, on stderr; and last every notice the run
 prints, on stdout where it ends with 0 or 1 and on stderr after the reason
 where it ends with 2 or an arm raises, in the order the arms produced them
-with the file-length arm's last; an arm that raises ends the run with exit 1,
+with the file-length arm's last, the records arm's notice of a chain that
+reached its third finding among them under `--worktree` and in the order of
+the rounds; an arm that raises ends the run with exit 1,
 its traceback printed on stderr as the reason. No notice stands before a
 refusal or a reason, so the quote holds what failed the arm whatever number
 of notices the run prints.
@@ -223,6 +234,10 @@ FILE_LENGTH_READER = "lib/file_length.py"
 # count of the commits after the last round record, which the records arm
 # judges a last pass by.
 SMALL_CHANGE_READER = "lib/small_change.py"
+# `lib/finding_chain.py`, the one reader of the chain of findings the
+# `reopens:` and `recurs:` lines of a work item's records join, whose notice
+# the records arm prints under `--worktree` (`records`).
+FINDING_CHAIN_READER = "lib/finding_chain.py"
 # `lib/merge_resolution.py`, the one reading of what a merge commit's
 # resolution changed, which the inspection's readers take for each merge
 # after the inspection's commit (`follows_inspection`).
@@ -1655,6 +1670,8 @@ def records(routing, root, item, rel, base, notices=None, owed=None):
         for f in read.findings:
             problems.extend(verdict_problems(root, path, f))
     last = rounds[-1]
+    if WORKTREE and notices is not None:
+        notices.extend(sibling.load(FINDING_CHAIN_READER).notices(rounds))
 
     def in_records(f):
         return located_in_records(item, f) and records_only(root, item, f.verdict[1])

@@ -3773,6 +3773,7 @@ class Test_main:
             ("pr-body", "skills/code-review/scripts/pr_body.py"),
             ("pr-wait", "skills/code-review/scripts/pr_wait.py"),
             ("pr-merge", "skills/code-review/scripts/pr_merge.py"),
+            ("path", "skills/code-review/scripts/run_path.py"),
             ("range", "skills/implement/scripts/range_read.py"),
         ],
     )

@@ -578,6 +578,39 @@ def test_the_orchestrator_reads_a_recurs_line_as_a_signal_and_routes_nothing():
         )
 
 
+def test_the_orchestrator_stops_the_fixes_at_a_chains_third_finding():
+    """#1829, *Scope* items 3 and 4: the orchestrator's row of signals names
+    a chain of findings joined by `reopens:` or `recurs:` lines that reaches
+    its third finding, and the paragraph on that chain cites the words of
+    `lib/finding_chain.py#REACHED`, says an open `must` gets its fix pass,
+    closes every other open finding `deferred #<N>` to an issue and never
+    to a fix, and gives a chain's second finding its fix pass. Seen red
+    against the file before the row and the paragraph were written, and by
+    `agentic mutate` with each fact below removed in turn. Whether a chain
+    counts, from the last design change on, is the orchestrator's to read."""
+    chain = load_lib_module("finding_chain.py", "finding_chain_for_review_axes")
+    run = section(read(ORCH), "## Orchestrator: the run ends with a verifying round")
+    row = next(
+        line
+        for line in run.split("\n")
+        if line.startswith("| The signals that the run is not converging |")
+    )
+    assert "a chain of findings joined by `reopens:` or `recurs:` lines" in row, (
+        f"{ORCH} names no chain of findings as a signal"
+    )
+    stop = led(ORCH, "A chain of findings that reaches its third finding")
+    for fact in (
+        f'the words `lib/finding_chain.py#REACHED` holds, "{chain.REACHED}"',
+        "an open `must` gets its fix pass",
+        "closes every other open finding",
+        "`deferred #<N>`",
+        "never rung 4 and never a fix",
+        "A chain's second finding, a first reopen among them, gets its fix pass",
+        "Only a design change ends the stop",
+    ):
+        assert fact in stop, f"{ORCH} *A chain of findings* lost {fact!r}"
+
+
 def test_the_proofer_reads_where_the_diff_put_each_subject_the_frame_placed():
     """#1727, A17 and *Scope* item 8: for each *Scope* item that places a
     subject in a module of its own and each `chosen` row that places a unit

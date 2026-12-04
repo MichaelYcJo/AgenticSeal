@@ -47,6 +47,7 @@ extend-exclude = ["*.md"]
 "skills/verify/scripts/stamp.py" = "py39"
 "skills/code-review/scripts/chain_check.py" = "py39"
 "skills/code-review/scripts/pr_body.py" = "py39"
+"skills/code-review/scripts/run_path.py" = "py39"
 "skills/settle/scripts/rule_changes.py" = "py39"
 "skills/settle/scripts/passages.py" = "py39"
 "skills/settle/scripts/rules.py" = "py39"

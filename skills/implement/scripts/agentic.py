@@ -175,6 +175,10 @@ TOOLS = {
         "merge a cleared pull request into the release branch where the person "
         "delegated it, never into the default branch",
     ),
+    "path": (
+        "skills/code-review/scripts/run_path.py",
+        "draw the path a work item's run has taken, from its records",
+    ),
     "range": (
         "skills/implement/scripts/range_read.py",
         "print a range's hunks with their paragraphs and units up to a bound, "

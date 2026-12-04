@@ -955,6 +955,25 @@ INSPECTOR_TRUTH = {
 }
 
 
+def drawn(item, branch, records):
+    """The lines of the body's path section for a work item whose records are
+    RECORDS, `{path: text}`, and whose routing is the one `base_project`
+    writes for BRANCH: `run_path.py#section` read over a directory holding
+    them, which `pr_body.compose` is handed as the drawing."""
+    with tempfile.TemporaryDirectory() as root:
+        folder = os.path.join(root, "agentory", "threads", item)
+        files = {
+            "routing.md": routing(item, branch, "framer", "crafter"),
+            **records,
+        }
+        for rel, text in files.items():
+            path = os.path.join(folder, *rel.split("/"))
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(text)
+        return pr_body.RUN_PATH.section(folder)
+
+
 def inspector_case(slug, true_case, extra, verdict, names, gate):
     """One reviewed work item for the inspector to inspect.
 
@@ -1045,7 +1064,16 @@ def inspector_case(slug, true_case, extra, verdict, names, gate):
     body = f"{evidence}/pr-body.md"
     lines += [
         write(f"{evidence}/issue-101.md", ISSUE),
-        write(body, own + pr_body.compose(item, records, parts=[("pr.md", own)])),
+        write(
+            body,
+            own
+            + pr_body.compose(
+                item,
+                records,
+                parts=[("pr.md", own)],
+                drawing=drawn(item, branch, records),
+            ),
+        ),
         fill(body, built + (ran if gate else [])),
     ]
     inspection = f"{folder}/inspection.md"

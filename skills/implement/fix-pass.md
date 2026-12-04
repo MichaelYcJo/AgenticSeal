@@ -179,7 +179,11 @@ check: tests/text/test_review_axes.py
 
 ## The narrow set, then the read of the range
 
-Once the fixes are committed, the fix pass takes what the *Verified by*
+Each fix is a new commit, and none rewrites a commit of the branch, the one
+the round record's `target:` line names among them, as
+`skills/implement/SKILL.md` *A work item's branch is never rewritten, and a
+correction is a new commit* states. Once the fixes are committed, the fix
+pass takes what the *Verified by*
 cells of `frame/plan.md` *Phases* give the builder. From the cells of the
 phases whose paths the fixes changed, it takes the command of each suite
 that owns a file of the set the *Review rounds 1..n* row of
@@ -199,10 +203,13 @@ person a row of `frame/questions.md` names for it, and where no such row
 stands, the orchestrator, followed by the citation of
 `skills/implement/orchestration.md` *Orchestrator: the order inside a
 ticket*, which tells the orchestrator that closes the row and the
-inspector that reads it where the run is taken. The fix pass writes that
-row where no open row of the promise stands: an open row already stands
-for the run, and a row closed before the fix does not, since it records a
-run over the path as it stood before.
+inspector that reads it where the run is taken. A run the cell gives to a
+later act is the orchestrator's no more than the build's, and its row is
+the one step 7 of `agents/crafter.md` *Order of work* states: the act and
+its party, not the orchestrator. The fix pass writes that row where no
+open row of the promise stands: an open row already stands for the run,
+and a row closed before the fix does not, since it records a run over the
+path as it stood before.
 
 **Then the builder makes the reading `skills/implement/SKILL.md` *Before
 the builder closes a phase or a fix pass, its range and the work item's

@@ -312,8 +312,9 @@ item's records follow. No agent runs it,
 because a full run taken mid-review is spent by the next fix
 (`docs/running/the-broad-gate.md`). The inspector reads the gate's record and
 every other party's, checks that the pull request body `agentic pr-body` wrote
-is `pr.md`, the records' own text and a link to each
-screenshot the work item committed, and writes `cleared`, `withheld` with
+is `pr.md`, the records' own text, a link to each
+screenshot the work item committed and, for a work item with review rounds,
+the drawing of its ended steps, and writes `cleared`, `withheld` with
 what the tree contradicts, or `undecided` with a question for you. The pull
 request opens once the work item is cleared, and its body carries the inspection
 mark where the `Pull request inspection mark` key reads `yes`. Where the two
@@ -466,6 +467,7 @@ after `!` in a session, or ask the session to run it.
 | `agentic rules <doc>` · `agentic rules --check` | prints a document's sections with the tests their `check:` lines name, or exits non-zero naming each line whose target is gone (`skills/settle/rule-changes.md` *A rule has one shape*) |
 | `agentic pact [ROOT]` | checks, in the repository that holds a pact, that every repository signed to it still agrees with it (`docs/layout/the-pact.md`) |
 | `agentic payload [--json] [--agent <name>] [--root <dir>]` | measures what a session's and each agent's startup context is made of, in bytes, with the tokens estimated from the bytes (`skills/verify/scripts/payload_meter.py`) |
+| `agentic path [--mermaid] [<item>]` | draws the path a work item's run has taken from its records, so you read how far a run has got and which step is in progress without asking the session: a step for each of routing, frame, phases, rounds, fixes, the gate and the inspections, with the answer each round and inspection gave and an edge back for each `regression:`, `reopens:` and `recurs:` line, then under it what each step's record holds. `--mermaid` prints the flowchart as a fenced Mermaid block in place of text. It writes nothing and exits 0 whatever it read. It does not draw a decision that stands only in prose, such as which party a `regression:` was routed to, whether the rounds ended, or a fold that changes no line of `frame/design.md` (`skills/code-review/scripts/run_path.py`) |
 | `/agentic:parity-setup` | declares that this repository ports from another codebase (`skills/parity-setup/SKILL.md`) |
 | `/agentic:config` | shows every key of `agentory/config.json`, which holds what this repository decided for itself, such as its two languages, where its records live and the command its broad gate runs, and changes any of it (`skills/config/SKILL.md`) |
 | `/agentic:update` | takes the newest release and names what is in it (`skills/update/SKILL.md`) |
