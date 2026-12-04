@@ -270,16 +270,14 @@ flowchart TD
     n1["1 routing"]
     n2["2 frame"]
     n3["3 phase 1"]
-    n4["4 phases not read"]
-    n5["5 round 1"]
-    d5{"findings?"}
-    e5(["end"])
+    n4["4 round 1"]
+    d4{"findings?"}
+    e4(["end"])
     n1 --> n2
     n2 --> n3
     n3 --> n4
-    n4 --> n5
-    n5 --> d5
-    d5 -->|"no"| e5
+    n4 --> d4
+    d4 -->|"no"| e4
 ```
 
 </details>

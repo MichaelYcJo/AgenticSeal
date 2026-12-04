@@ -45,10 +45,10 @@ def plan(phases=(), judgments=()):
     return "\n".join(out) + "\n"
 
 
-def round_record(target="abcdef1", findings=()):
-    """A round record: FINDINGS are dicts of `heading`, `severity`, the
-    reference keys and `verdict`."""
-    out = ["# Review round", "", "```iadd", f"target: {target} against main"]
+def round_record(target="abcdef1", findings=(), base="main"):
+    """A round record reviewing TARGET against BASE: FINDINGS are dicts of
+    `heading`, `severity`, the reference keys and `verdict`."""
+    out = ["# Review round", "", "```iadd", f"target: {target} against {base}"]
     out += ["```", "", "## Findings", ""]
     for number, found in enumerate(findings, 1):
         out += [f"### {number}. {found.get('heading', 'a symptom')}", ""]
@@ -206,13 +206,113 @@ class Test_flow:
         assert (5, "fix 1 now") in steps
 
     def test_refuses_a_fix_as_the_step_once_each_finding_is_closed(self, repo):
-        """S2, S3: closes that hold a `fixed` owe a next round, and that
-        round is the marked step in place of the fix."""
-        record = round_record(findings=[{"verdict": "fixed abcdef2"}])
-        item = build(repo, phases=[1], rounds={1: record})
+        """S2, S3: where the chain check cannot be asked, as here, where the
+        base `nowhere` is no revision of the repository, a close that reads
+        `fixed` or `rejected` draws the next round as the marked step in
+        place of the fix, and one line on stderr says the chain check was not
+        asked."""
+        for word in ("fixed abcdef2", "rejected"):
+            record = round_record(findings=[{"verdict": word}], base="nowhere")
+            item = build(repo, phases=[1], rounds={1: record})
+            names = [name for _n, name in labels(item)]
+            assert "fix 1" in names
+            assert "round 2 now" in names
+            notes = PATH.flow(item)[2]
+            assert [n for n in notes if n.startswith("the chain check was not asked")]
+
+    def chained(self, repo, tail, close, inspection=None):
+        """The work item with one round record whose one finding is closed
+        by CLOSE, in a repository where the target, a fix touching the files
+        of TAIL and the records follow the base, the base a commit of it."""
+        base = git(repo, "rev-parse", "HEAD").stdout.strip()
+        write(repo, "built.py", "x = 1\n")
+        git(repo, "add", "-A")
+        git(repo, "commit", "-qm", "the build")
+        target = git(repo, "rev-parse", "HEAD").stdout.strip()
+        for name in tail:
+            write(repo, name, "y = 1\n")
+        git(repo, "add", "-A")
+        git(repo, "commit", "-qm", "the fix")
+        fix = git(repo, "rev-parse", "HEAD").stdout.strip()
+        record = round_record(
+            target=target,
+            base=base,
+            findings=[{"verdict": close.format(fix=fix)}],
+        )
+        return build(repo, phases=[1], rounds={1: record}, inspection=inspection)
+
+    @pytest.mark.parametrize("close", ["fixed {fix}", "rejected"])
+    def test_accepts_the_next_round_where_the_chain_check_owes_a_verifying_round(
+        self, repo, close
+    ):
+        """S3, H1: a fix that touches two files is not small by count, so the
+        records arm of `chain_check.py` names the last record in the words of
+        `VERIFYING_ROUND`, and the next round is the marked step. A
+        `rejected` close is owed one whatever the commits after it hold. The
+        chain check was asked, so no line says it was not."""
+        item = self.chained(repo, ["one.py", "two.py"], close)
         names = [name for _n, name in labels(item)]
-        assert "fix 1" in names
         assert "round 2 now" in names
+        assert PATH.flow(item)[2] == []
+
+    def test_accepts_a_last_record_the_proofer_has_not_committed_yet(self, repo):
+        """H1: the records are read as they stand on disk, so a round record
+        rewritten to a `rejected` close and not committed owes the next
+        round, and the one committed does not."""
+        item = self.chained(repo, ["one.py", "two.py"], "deferred #1")
+        assert not [n for _i, n in labels(item) if n.startswith("round 2")]
+        base = git(repo, "rev-parse", "HEAD~3").stdout.strip()
+        target = git(repo, "rev-parse", "HEAD~2").stdout.strip()
+        record = round_record(
+            target=target, base=base, findings=[{"verdict": "rejected"}]
+        )
+        write(item, "trail/rounds/round-1.md", record)
+        assert "round 2 now" in [n for _i, n in labels(item)]
+
+    def test_accepts_the_newest_base_a_round_record_names(self, repo):
+        """H1: the base is the newest `target:` line's that names one: a
+        first record naming a base that does not resolve and a second
+        naming one that does are asked with the second's, so the chain check
+        is asked and no line says it was not."""
+        item = self.chained(repo, ["one.py", "two.py"], "rejected")
+        base = git(repo, "rev-parse", "HEAD~3").stdout.strip()
+        first = round_record(
+            target="abcdef1", base="nowhere", findings=[{"verdict": "rejected"}]
+        )
+        target = git(repo, "rev-parse", "HEAD~2").stdout.strip()
+        second = round_record(
+            target=target,
+            base=base,
+            findings=[
+                {"verdict": "rejected", "regression": "round-1#1"},
+            ],
+        )
+        write(item, "trail/rounds/round-1.md", first)
+        write(item, "trail/rounds/round-2.md", second)
+        notes = PATH.flow(item)[2]
+        assert not [n for n in notes if n.startswith("the chain check")]
+
+    def test_refuses_the_next_round_where_the_last_pass_is_small_by_count(self, repo):
+        """S3, H1: a fix that touches one file and a few lines is the
+        inspector's to confirm (`CONFIRMATION_OWED`), so no round is owed and
+        the gate is the marked step."""
+        item = self.chained(repo, ["one.py"], "fixed {fix}")
+        names = [name for _n, name in labels(item)]
+        assert not [n for n in names if n.startswith("round 2")]
+        assert "gate now" in names
+
+    def test_refuses_the_next_round_once_an_inspection_holds_a_verdict_block(
+        self, repo
+    ):
+        """S3, H1: after a `fixed` close that owes a verifying round, a
+        verdict block of `inspection.md` has ended the rounds, so none is
+        drawn, and the gate, which holds no run, is the marked step."""
+        item = self.chained(
+            repo, ["one.py", "two.py"], "fixed {fix}", inspection=verdict()
+        )
+        names = [name for _n, name in labels(item)]
+        assert not [n for n in names if n.startswith("round 2")]
+        assert "gate now" in names
 
     def test_accepts_a_finding_that_came_back_as_one_edge_back_for_each_line(
         self, repo
@@ -381,6 +481,54 @@ class Test_flow:
         names = [name.split(" ")[0:2] for _n, name in labels(item)]
         assert names.index(["frame", "changed"]) == names.index(["round", "1"]) + 1
 
+    def test_accepts_a_change_after_a_phase_placed_after_the_phase_its_status_names(
+        self, repo
+    ):
+        """S7: a phase whose `Status` cell is a commit alone anchors a change
+        its history holds, so the change stands after that phase and not
+        before it; a phase whose cell is other words anchors none, and a
+        change placed by no round or phase stands after `frame`."""
+        item = build(repo, plan_text=plan([(1, "x"), (2, "x")]), phases=[1, 2])
+        built = git(repo, "rev-parse", "HEAD").stdout.strip()
+        write(item, "frame/design.md", "# Design\n\nfolded\n")
+        git(repo, "commit", "-qam", "docs: fold it")
+        folded = git(repo, "rev-parse", "HEAD").stdout.strip()
+        write(item, "frame/plan.md", plan([(1, built[:9]), (2, "x")]))
+        git(repo, "commit", "-qam", "docs: the status")
+        names = [name for _n, name in labels(item)]
+        assert names[:5] == [
+            "routing",
+            "frame",
+            "phase 1",
+            f"frame changed {folded[:9]}",
+            "phase 2",
+        ]
+        write(item, "frame/plan.md", plan([(1, "x"), (2, "x")]))
+        names = [name for _n, name in labels(item)]
+        assert names[2] == f"frame changed {folded[:9]}"
+
+    def test_accepts_a_plan_whose_phase_header_lacks_the_stands_on_column(self, repo):
+        """H1: a plan of an earlier release holds `| Phase | Delivers |
+        Verified by | Status |`, and its phases and `Status` cells are read, not
+        drawn as `phases not read`."""
+        text = (
+            "# Plan\n\n## Phases\n\n| Phase | Delivers | Verified by | Status |\n"
+            "|---|---|---|---|\n| 1 | y | z | abc1234 |\n| 2 | y | z | |\n"
+        )
+        item = build(repo, plan_text=text, phases=[1])
+        names = [name for _n, name in labels(item)]
+        assert "phases not read" not in " ".join(names)
+        assert "phase 2 now" in names
+        assert "  - Status: abc1234" in drawn(item)
+
+    def test_refuses_a_phase_table_with_no_status_cell(self, repo):
+        """H1: a header whose first cell is `Phase` and that holds no `Status`
+        cell is no table of phases, drawn as `phases not read` with the
+        reader's sentence."""
+        text = "# Plan\n\n## Phases\n\n| Phase | Delivers |\n|---|---|\n| 1 | y |\n"
+        item = build(repo, plan_text=text, phases=[1])
+        assert "phases not read" in " ".join(n for _i, n in labels(item))
+
     def test_refuses_to_draw_a_change_where_git_cannot_read_the_history(self, tmp_path):
         """S7: a work item outside a checkout draws no `frame changed` step
         and one line says git was not read."""
@@ -482,6 +630,38 @@ class Test_draw:
         assert fancy[fancy.index("") - 1] == "```"
         assert any(n.endswith("now") for _i, n in shape(text, False)[0])
 
+    def test_accepts_the_counts_of_must_and_should_in_that_order(self, repo):
+        """H1, S2: a `should` finding written before a `must` one still reads
+        `1 must 1 should`, and a severity with no `must` leaves it out."""
+        record = round_record(findings=[{"severity": "should"}, {"severity": "must"}])
+        item = build(repo, phases=[1], rounds={1: record})
+        assert (4, "findings?", "yes: 1 must 1 should") in shape(drawn(item), False)[1]
+        record = round_record(findings=[{"severity": "should"}])
+        item = build(repo, phases=[1], rounds={1: record})
+        assert (4, "findings?", "yes: 1 should") in shape(drawn(item), False)[1]
+
+    def test_refuses_to_count_a_severity_that_opens_with_neither_word(self, repo):
+        """H1, S2, S10: a severity of another word, or one holding a quote,
+        is counted in neither and named on stderr, and no word of it reaches
+        a label of either form, so the Mermaid block stays one a renderer
+        reads."""
+        record = round_record(
+            findings=[
+                {"severity": "must"},
+                {"severity": 'must"x'},
+                {"severity": "높음"},
+            ]
+        )
+        item = build(repo, phases=[1], rounds={1: record})
+        for form in (False, True):
+            lines = drawn(item, form)
+            held = lines[: lines.index("")]
+            assert 'must"x' not in "\n".join(held)
+            assert "높음" not in "\n".join(held)
+        assert (4, "findings?", "yes: 1 must") in shape(drawn(item), False)[1]
+        notes = PATH.flow(item)[2]
+        assert len([n for n in notes if "opens with neither" in n]) == 2
+
     def test_refuses_a_label_that_holds_a_word_of_a_records_prose(self, repo):
         """S10: no finding's heading, answer or commit subject reaches a
         label of either form."""
@@ -560,6 +740,20 @@ class Test_section:
     def test_refuses_a_section_for_a_work_item_with_no_round(self, repo):
         """S17: no round record, no line."""
         assert PATH.section(build(repo, phases=[1])) == []
+
+    def test_accepts_a_change_of_the_frame_with_its_edge_back(self, repo):
+        """H4, S14: a `frame changed` step has ended, so the section holds it
+        and its edge back to `frame`, numbered as `agentic path` numbers it."""
+        item = build(repo, phases=[1])
+        write(item, "frame/design.md", "# Design\n\nfolded\n")
+        git(repo, "commit", "-qam", "docs: fold it")
+        folded = git(repo, "rev-parse", "HEAD").stdout.strip()
+        write(item, "trail/rounds/round-1.md", round_record())
+        git(repo, "add", "-A")
+        git(repo, "commit", "-qm", "round 1")
+        steps, _decisions, backs = shape([*PATH.section(item), ""], True)
+        assert (3, f"frame changed {folded[:9]}") in steps
+        assert backs == [(3, 2, "frame")]
 
 
 class Test_item_of:

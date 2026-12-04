@@ -216,22 +216,20 @@ flowchart TD
     n1["1 frame"]
     n2["2 phase 1"]
     n3["3 phase 2"]
-    n4["4 phases not read"]
-    n5["5 round 1"]
-    d5{"findings?"}
-    n6["6 fix 1"]
-    n7["7 round 2"]
-    d7{"findings?"}
-    e7(["end"])
+    n4["4 round 1"]
+    d4{"findings?"}
+    n5["5 fix 1"]
+    n6["6 round 2"]
+    d6{"findings?"}
+    e6(["end"])
     n1 --> n2
     n2 --> n3
     n3 --> n4
-    n4 --> n5
-    n5 --> d5
-    d5 -->|"yes: 1 must"| n6
-    n6 --> n7
-    n7 --> d7
-    d7 -->|"no"| e7
+    n4 --> d4
+    d4 -->|"yes: 1 must"| n5
+    n5 --> n6
+    n6 --> d6
+    d6 -->|"no"| e6
 ```
 
 </details>
@@ -2492,7 +2490,7 @@ class Test_main:
         assert capsys.readouterr().out == (
             f"refused: pr-body.md:5: reads ``, then `<details>`, then `{summary}`, "
             "which the records do not give\n"
-            "refused: pr-body.md:67: lacks ``, a fixed line, then `<details>`, a "
+            "refused: pr-body.md:65: lacks ``, a fixed line, then `<details>`, a "
             f"fixed line, then `{summary}`, a fixed line\n"
         )
         assert body.read_bytes() == (OWN + stale).encode("utf-8")
@@ -2827,7 +2825,7 @@ class Test_main:
         item = item_of(tmp_path, RECORDS)
         body = tmp_path / "pr-body.md"
         if how == "edited":
-            text = EXPECTED.replace('d7 -->|"no"| e7', 'd7 -->|"yes"| e7')
+            text = EXPECTED.replace('d6 -->|"no"| e6', 'd6 -->|"yes"| e6')
         elif how == "missing":
             text = EXPECTED.replace(EXPECTED[PATH_AT:FOLD_AT], "")
         else:
@@ -2845,7 +2843,7 @@ class Test_main:
         else:
             assert "a line `agentic path` draws from the records" in out, out
         if how == "edited":
-            assert 'the records give `    d7 -->|"no"| e7`, a line' in out, out
+            assert 'the records give `    d6 -->|"no"| e6`, a line' in out, out
 
     def test_accepts_the_same_drawing_after_the_gate_the_inspection_and_a_merge(
         self, repo

@@ -19,15 +19,24 @@ inspection, with the answer the records give on the edge it leaves, and only
 that edge is drawn. A `regression:`, `reopens:` or `recurs:` line is one edge
 back from its round to the round it names. A commit after the first that
 changed the work item's `frame/design.md` is a step `frame changed <commit>`,
-placed after the unit of the latest round whose `target:` commit that
-commit's history holds, and after `frame` where no round does, with an edge
-back to `frame`. A step whose record its reader refuses is drawn with the
+placed after the latest phase whose `Status` cell is a commit, or the unit of
+the latest round whose `target:` commit, that commit's history holds, and
+after `frame` where none does, with an edge back to `frame`. A step whose record its reader refuses is drawn with the
 keyword `not read`, and one line on stderr opening `agentic path:` names the
 record and the reader's sentence. **The marked step**, whose label ends with
 the keyword `now`, is the first step of that order with no record read: the
-next phase, the fix of a round with a finding left open, the round after a
-round whose closes hold a `fixed`, the gate, or the inspection after a
-`withheld`.
+next phase, the fix of a round with a finding left open, the round after the
+last round where the chain check owes a verifying round, the gate, or the
+inspection after a `withheld`. Whether one is owed is the answer of
+`chain_check.py`'s records arm, asked once each finding of the last round is
+closed and `inspection.md` holds no verdict block, with the base the newest
+round record's `target:` line naming one gives; where it cannot be asked, a
+close that reads `fixed` or `rejected` draws the round and a line on stderr
+says so. The `findings?` answer counts `must` findings, then `should`
+findings, and a finding whose `severity:` opens with neither word is named on
+stderr and counted in neither, so no word of a record reaches a label. The
+plan's `## Phases` table is read where the first cell of its header is
+`Phase`, with or without the `Stands on` column.
 
 Every label holds only keywords, digits, hexadecimal commits and references,
 so no prose of a record reaches it. The default form is text, each step on a
@@ -120,6 +129,11 @@ READER = CHAIN.SHARED_READER
 PREFIX = "agentic path:"
 PLAN_PHASES = "## Phases"
 PLAN_PHASES_HEADER = ("Phase", "Stands on", "Delivers", "Verified by", "Status")
+PHASE_CELL = "Phase"
+STATUS_CELL = "Status"
+COMMIT_CELL = re.compile(r"[0-9a-f]{7,40}")
+BASE_OF = re.compile(r" against (\S+)$")
+SEVERITIES = ("must", "should")
 PLAN_JUDGMENTS = "## Judgments of the run"
 PLAN_JUDGMENTS_HEADER = ("Date", "Judgment", "Grounds", "Judged against")
 JUDGMENTS_LINE = (
@@ -143,6 +157,14 @@ NO_ITEM_FOR_BRANCH = (
     "work item's directory as an argument"
 )
 NOT_A_DIRECTORY = "`{item}` is no directory"
+CHAIN_NOT_ASKED = (
+    "the chain check was not asked whether a verifying round is owed ({why}), "
+    "so a close that reads `fixed` or `rejected` draws the next round"
+)
+SEVERITY_NOT_COUNTED = (
+    "{rel}: {heading}: its severity `{severity}` opens with neither `must` nor "
+    "`should`, and the count on `findings?` leaves it out"
+)
 GIT_NOT_READ = (
     "git was not read for the work item's `frame/design.md` ({why}), so no "
     "`frame changed` step is drawn"
@@ -151,11 +173,14 @@ GIT_NOT_READ = (
 # One step: its keyword label, whether its record stands and says it ended,
 # whether its record's reader read it, the lines of content under the
 # flowchart, the decision `(question, answer)` that follows it, and its edges
-# back as `(label, round number)`. `round_number` and `target` name a round
-# and the commit its `target:` line reviewed, which the edges back and the
-# frame's changes read; `fixed` is true of a fix whose closes hold a `fixed`.
+# back as `(label, round number)`. `round_number` names a round, and `target`
+# the commit its `target:` line reviewed or a phase's `Status` cell names,
+# which the edges back and the frame's changes read; `base` is the base that
+# `target:` line names or None; `owed` is true of a fix whose closes hold a
+# `fixed` or a `rejected`, which the chain check may owe a verifying round.
 Step = collections.namedtuple(
-    "Step", "label ended read content decision backs round_number target fixed"
+    "Step",
+    "label ended read content decision backs round_number target base owed",
 )
 
 
@@ -168,7 +193,8 @@ def _step(
     backs=(),
     round_number=None,
     target=None,
-    fixed=False,
+    base=None,
+    owed=False,
 ):
     return Step(
         label,
@@ -179,7 +205,8 @@ def _step(
         list(backs),
         round_number,
         target,
-        fixed,
+        base,
+        owed,
     )
 
 
@@ -215,6 +242,23 @@ def _section_table(text, heading, header):
     return rows, (refusals[0] if refusals else None)
 
 
+def _phase_header(text):
+    """The header row of the plan's `## Phases` table: the first row of the
+    section whose first cell is `Phase` and that holds a `Status` cell, as its
+    cells, with or without the `Stands on` column plans of earlier releases
+    lack; `PLAN_PHASES_HEADER` where the section holds none, so the table is
+    refused in that header's name."""
+    lines = READER.readable(text)
+    starts = READER.sections(lines, PLAN_PHASES)
+    if len(starts) == 1:
+        raw = CHAIN.BLOCKS.gfm_lines(text)
+        for line in raw[starts[0] + 1 : CHAIN.section_end(lines, starts[0])]:
+            cells = TABLES.table_cells(line)
+            if cells and cells[0] == PHASE_CELL and STATUS_CELL in cells:
+                return cells
+    return PLAN_PHASES_HEADER
+
+
 def _routing(item, notes):
     """`(step, review answer)`: the `routing` step with a line for each row of
     `routing.md`, and its `Review` row's answer, or None."""
@@ -241,14 +285,16 @@ def _plan(item, notes):
             notes.append(f"{rel}: {why}")
         return ({}, None) if why is None else (None, None)
     phases, judgments = {}, None
-    rows, why = _section_table(text, PLAN_PHASES, PLAN_PHASES_HEADER)
+    header = _phase_header(text)
+    rows, why = _section_table(text, PLAN_PHASES, header)
     if why:
         notes.append(f"{rel}: {why}")
         phases = None
     else:
+        at = header.index(STATUS_CELL)
         for _line, cells in rows:
             if NUMBER.fullmatch(cells[0]):
-                phases[int(cells[0])] = cells[4]
+                phases[int(cells[0])] = cells[at]
     rows, why = _section_table(text, PLAN_JUDGMENTS, PLAN_JUDGMENTS_HEADER)
     if why:
         notes.append(f"{rel}: {why}")
@@ -280,7 +326,8 @@ def _phases(item, phases, notes):
             content.append(f"Status: {status}")
         if not stands:
             content.append(NO_PHASE_RECORD)
-        steps.append(_step(f"phase {number}", stands, content=content))
+        commit = status if status and COMMIT_CELL.fullmatch(status) else None
+        steps.append(_step(f"phase {number}", stands, content=content, target=commit))
     if phases is None:
         steps.append(_step("phases", True, read=False))
     return steps
@@ -305,7 +352,15 @@ def _round(path, notes):
         block = next(b for b in parsed.inside[k] if b.kind is FIELDS.FINDING_BLOCK)
         severity = block.fields[FIELDS.SEVERITY].value
         parts = [finding.heading, f"severity: {severity}"]
-        severities[severity.split(" ", 1)[0]] += 1
+        word = severity.split(" ", 1)[0]
+        if word in SEVERITIES:
+            severities[word] += 1
+        else:
+            notes.append(
+                SEVERITY_NOT_COUNTED.format(
+                    rel=rel, heading=finding.heading, severity=severity
+                )
+            )
         for key in (FIELDS.REGRESSION, FIELDS.REOPENS, FIELDS.RECURS):
             said = block.fields.get(key)
             if said is None:
@@ -314,8 +369,10 @@ def _round(path, notes):
             backs.append((f"{key} {said.value}", CHAIN.reference(said.match)[0]))
         content.append("; ".join(parts))
     if parsed.findings:
-        counts = " ".join(f"{count} {word}" for word, count in severities.items())
-        decision = ("findings?", f"yes: {counts}")
+        counts = " ".join(
+            f"{severities[word]} {word}" for word in SEVERITIES if severities[word]
+        )
+        decision = ("findings?", f"yes: {counts}" if counts else "yes")
     else:
         decision = ("findings?", "no")
     step = _step(
@@ -326,13 +383,14 @@ def _round(path, notes):
         backs=backs,
         round_number=number,
         target=target.match["commit"],
+        base=(BASE_OF.search(target.value) or [None, None])[1],
     )
     if not parsed.findings:
         return step, None
     held = [f"{f.number} {_verdict(f)}" for f in parsed.findings]
     ended = all(f.verdict[0] != CHAIN.OPEN for f in parsed.findings)
-    fixed = any(f.verdict[0] == CHAIN.FIXED for f in parsed.findings)
-    return step, _step(f"fix {number}", ended, content=held, fixed=fixed)
+    owed = any(f.verdict[0] in (CHAIN.FIXED, CHAIN.REJECTED) for f in parsed.findings)
+    return step, _step(f"fix {number}", ended, content=held, owed=owed)
 
 
 def _verdict(finding):
@@ -397,21 +455,33 @@ def _inspections(item, notes):
     return steps
 
 
+def _checkout(item):
+    """`(top, rel, why)`: the top of the checkout holding the work item ITEM,
+    ITEM's path from it as git spells paths, and WHY git is not read there,
+    or None."""
+    here = os.path.realpath(item)
+    try:
+        top = GITCMD.git(here, "rev-parse", "--show-toplevel")
+        if top.returncode:
+            return None, None, "outside a git checkout"
+        top = os.path.realpath(top.stdout.strip())
+        common = OPTIN.git_common_dir(top)
+        if common and GITCMD.inside(here, os.path.realpath(common)):
+            return None, None, "the records are kept under the git directory"
+        return top, GITCMD.git_path(os.path.relpath(here, top)), None
+    except GITCMD.Failed as failed:
+        return None, None, _said(failed.line)
+
+
 def _frame_changes(item):
     """`(top, changes, why)`: the top of the checkout holding ITEM and
     `[(commit, subject)]` for each commit after the first that changed the
     work item's `frame/design.md`, oldest first, from git there; WHY is the
     sentence for git not read, or None."""
-    here = os.path.realpath(item)
+    top, rel, why = _checkout(item)
+    if why:
+        return None, [], why
     try:
-        top = GITCMD.git(here, "rev-parse", "--show-toplevel")
-        if top.returncode:
-            return None, [], "outside a git checkout"
-        top = os.path.realpath(top.stdout.strip())
-        common = OPTIN.git_common_dir(top)
-        if common and GITCMD.inside(here, os.path.realpath(common)):
-            return None, [], "the records are kept under the git directory"
-        rel = GITCMD.git_path(os.path.relpath(here, top))
         done = GITCMD.git(
             top,
             "--literal-pathspecs",
@@ -434,10 +504,11 @@ def _frame_changes(item):
     return top, changes[1:], None
 
 
-def _frame_steps(item, design, rounds, notes):
+def _frame_steps(item, design, anchors, notes):
     """`[(place, step)]`: one `frame changed` step for each change of
-    `frame/design.md` after the first, with the index of the round whose unit
-    it follows in ROUNDS, or None where it follows `frame`."""
+    `frame/design.md` after the first, with the index in ANCHORS, the phase
+    steps and then the round steps in drawing order, of the latest whose
+    commit the change's history holds, or None where it follows `frame`."""
     if not design:
         return []
     top, changes, why = _frame_changes(item)
@@ -447,8 +518,8 @@ def _frame_steps(item, design, rounds, notes):
     placed = []
     for commit, subject in changes:
         follows = None
-        for index, (round_step, _fix) in enumerate(rounds):
-            if round_step.target and _held(top, round_step.target, commit):
+        for index, anchor in enumerate(anchors):
+            if anchor.target and _held(top, anchor.target, commit):
                 follows = index
         step = _step(
             f"frame changed {commit[:SHORT]}",
@@ -457,6 +528,44 @@ def _frame_steps(item, design, rounds, notes):
         )
         placed.append((follows, step))
     return placed
+
+
+def _round_owed(item, rounds, notes):
+    """Whether the next round is drawn after the last of ROUNDS, whose
+    findings are each closed with a `fixed` or a `rejected` among them: the
+    answer of `chain_check.py`'s records arm, asked with the base of the
+    newest round record's `target:` line that names one, true where it names
+    the last record in the words of `VERIFYING_ROUND`. Where the arm cannot be
+    asked, no base is named, git is not read or the base does not resolve,
+    the closes' words answer, true, and NOTES says the chain check was not
+    asked."""
+    top, rel, why = _checkout(item)
+    base = next((r.base for r, _f in reversed(rounds) if r.base), None)
+    if not why and not base:
+        why = "no round record's `target:` line names a base"
+    if not why:
+        try:
+            found = GITCMD.git(
+                top, "rev-parse", "--verify", "--quiet", f"{base}^{{commit}}"
+            )
+        except GITCMD.Failed as failed:
+            found, why = None, _said(failed.line)
+        if found is not None and found.returncode:
+            why = f"the base `{base}` does not resolve"
+    if not why:
+        before, CHAIN.WORKTREE = CHAIN.WORKTREE, True
+        try:
+            problems = CHAIN.records(
+                ROUTING, top, rel, f"{rel}/routing.md", base, [], []
+            )
+        except Exception as exc:  # the arm is asked and may be unable to answer
+            problems, why = [], f"it raised {type(exc).__name__}"
+        finally:
+            CHAIN.WORKTREE = before
+        if not why:
+            return any(CHAIN.VERIFYING_ROUND in said for _p, _l, said in problems)
+    notes.append(CHAIN_NOT_ASKED.format(why=why))
+    return True
 
 
 def _held(top, target, commit):
@@ -479,26 +588,35 @@ def flow(item):
     phases, judgments = _plan(item, notes)
     built = _phases(item, phases, notes)
     rounds = _rounds(item, notes)
-    changes = _frame_steps(item, design, rounds, notes)
+    anchors = [*built, *(round_step for round_step, _fix in rounds)]
+    changes = _frame_steps(item, design, anchors, notes)
     order = [s for s in (routing, _step("frame", True) if design else None) if s]
     order += [step for follows, step in changes if follows is None]
-    order += built
+    for index, phase in enumerate(built):
+        order.append(phase)
+        order += [step for follows, step in changes if follows == index]
     if not rounds and review == ROUTING.CHAIN and built and all(p.ended for p in built):
         rounds_after = [(_step("round 1", False, round_number=1), None)]
     else:
         rounds_after = []
-    for index, (round_step, fix) in enumerate(rounds + rounds_after):
+    for index, (round_step, fix) in enumerate(rounds + rounds_after, len(built)):
         order.append(round_step)
         if fix is not None:
             order.append(fix)
         order += [step for follows, step in changes if follows == index]
-    if rounds:
+    gate = _gate(item, notes)
+    inspections = _inspections(item, notes)
+    # The inspector is spawned once the rounds have ended, so no round is owed
+    # once a verdict block stands.
+    inspected = any(step.ended for step in inspections)
+    if rounds and not inspected:
         last_round, last_fix = rounds[-1]
-        if last_fix is not None and last_fix.fixed and last_fix.ended:
-            number = last_round.round_number + 1
-            order.append(_step(f"round {number}", False, round_number=number))
-    order.append(_gate(item, notes))
-    order += _inspections(item, notes)
+        if last_fix is not None and last_fix.owed and last_fix.ended:
+            if _round_owed(item, rounds, notes):
+                number = last_round.round_number + 1
+                order.append(_step(f"round {number}", False, round_number=number))
+    order.append(gate)
+    order += inspections
     marked = next((i for i, s in enumerate(order) if not s.ended), None)
     numbered = [(i + 1, step, i == marked) for i, step in enumerate(order)]
     return numbered, judgments, notes
