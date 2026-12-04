@@ -2,7 +2,7 @@
 
 The issue left these judgments open, and the tree answered each. Their grounds stand where each line points, and nobody reopens them here:
 
-- Where each rule has its one home, and which texts cite it: `frame/plan.md` *Alternatives considered* A1 to A3, A10, A11, A18 and A19, and `frame/design.md` *Grounding* G3.
+- Where each rule has its one home, and which texts cite it: `frame/plan.md` *Alternatives considered* A1 to A3, A10, A11 and A18 to A23, and `frame/design.md` *Grounding* G3.
 - Whether the first rule binds a commit nobody has pushed: it does (`frame/plan.md` *Alternatives considered* A4 and A5, and `frame/design.md` *Grounding* G4 and G5).
 - What the tree already said of either rule, the spawn's account of `agents/crafter.md` among it: `frame/design.md` *Grounding* G1, G6 and G7.
 - Whether the rebase keeps a home of its own: `frame/plan.md` *Alternatives considered* A8 and A9.
