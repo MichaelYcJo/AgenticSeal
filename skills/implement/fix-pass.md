@@ -201,11 +201,11 @@ stands, the orchestrator, followed by the citation of
 ticket*, which tells the orchestrator that closes the row and the
 inspector that reads it where the run is taken. A run the cell gives to a
 later act is the orchestrator's no more than the build's, and its row is
-the crafter's step 7 states: the act and its party, not the orchestrator.
-The fix pass writes that
-row where no open row of the promise stands: an open row already stands
-for the run, and a row closed before the fix does not, since it records a
-run over the path as it stood before.
+the one step 7 of `agents/crafter.md` *Order of work* states: the act and
+its party, not the orchestrator. The fix pass writes that row where no
+open row of the promise stands: an open row already stands for the run,
+and a row closed before the fix does not, since it records a run over the
+path as it stood before.
 
 **Then the builder makes the reading `skills/implement/SKILL.md` *Before
 the builder closes a phase or a fix pass, its range and the work item's

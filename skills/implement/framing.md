@@ -167,9 +167,8 @@ of `frame/questions.md` that `a person` answers, with that reason, as that
 section states.
 A third kind of promise is one that a later act first applies: an act
 that runs only after the pull request merges, so no party of the run can
-take it before the pull request opens. The settle after the
-release that carries the work is one. For such a promise the cell names
-three things: the reading that holds the rule before the merge, which is a
+take it before the pull request opens. The settle after the release that
+carries the work is one. For such a promise the cell names three things: the reading that holds the rule before the merge, which is a
 case that reads the rule's file in the tree, or, where the rule stands only
 as an operation of the design's `## Rule changes`, the round that reads
 that operation; the later act that first applies the promise; and the
