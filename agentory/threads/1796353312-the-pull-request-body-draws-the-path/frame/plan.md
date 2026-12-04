@@ -60,7 +60,13 @@ The work builds on `skills/code-review/scripts/chain_check.py`, the reader of a 
 
 ## Overlap with the release
 
-The spawn names #1829, #1830 and #1831. Read on 2026-12-04, the branch of #1829 at `574768d27` and the branch of #1830 at `8e75883d5` each held their work item's `routing.md` alone, and #1831 had no branch on the remote. By their issues, #1829 changes `skills/code-review/orchestration.md`, #1830 `agents/inspector.md` and #1831 the orchestrator's texts. This work changes none of the files those two issues name, and the files it changes are *Scope* items 1 to 5; among the orchestrator's texts it changes one sentence of `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the preflight to the open pull request*. Whether #1831 changes that section is not known to the frame, which read #1831's title alone, and the orchestrator that runs both answers it. On what was read, none meets this work. The stop #1829 asks for is a decision the drawing does not draw (`frame/design.md` *Scope*, out), whichever merges first.
+The spawn names #1829, #1830 and #1831. The work item's branch holds #1829 and #1830 since its merge of the release branch at `3a3095b60`, whose second parent `a7563addb` is #1829's squash, with #1830's `889cc22bd` under it. Between the merge base `f05a03845` and the two parents of that merge, both sides changed `skills/code-review/scripts/chain_check.py` and `tests/skills/test_chain_check.py` and no other path. Git merged both with no hand resolution: `git show --remerge-diff --format= --name-only 3a3095b60` prints nothing. #1830's commit changed no path this work changes. The stop #1829 adds at a finding chain's third finding is a decision the drawing does not draw (`frame/design.md` *Scope*, out).
+
+Read on 2026-12-04, #1831's branch stood at `6945497d4`, and its diff from its merge base with this branch names no path that this work changed between `f05a03845` and `4a748a673`, `skills/code-review/gate-to-pull-request.md` among them. It does not meet this work.
+
+| Work item | Where both change | Merges first | Grounds |
+|---|---|---|---|
+| #1829 | `skills/code-review/scripts/chain_check.py` and `tests/skills/test_chain_check.py`, in different hunks: #1829 has the records arm print, under `--worktree`, a notice of a finding chain that reached its third finding, which refuses nothing, and this work rewrites the docstring's sentences on what the body arm compares | #1829 | It was cleared and merged while this work's rounds ran, so this work took it in its merge of the release branch, and the rounds after `3a3095b60` read the merged files. `frame/design.md` H1 asks the records arm whether a verifying round is owed, and #1829's notice leaves what the arm refuses as it was, so the answer the command reads is the same on either side of the merge. |
 
 ## Operational impact
 
