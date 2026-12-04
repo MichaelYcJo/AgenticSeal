@@ -127,6 +127,8 @@ JUDGMENTS_LINE = (
 )
 NO_JUDGMENTS = "No row of the plan's judgments of the run was read."
 NO_PHASE_RECORD = "no phase record stands"
+GATE = "gate"
+INSPECTION = "inspection"
 NOT_READ = "not read"
 NOW = "now"
 END = "end"
@@ -353,14 +355,14 @@ def _gate(item, notes):
     if text is None:
         if why:
             notes.append(f"{rel}: {why}")
-        return _step("gate", False, read=why is None)
+        return _step(GATE, False, read=why is None)
     found = FIELDS.read(text, FIELDS.GATE)
     if found.refusals:
         line, sentence = found.refusals[0]
         notes.append(f"{rel}, line {line}: {_said(sentence)}")
-        return _step("gate", False, read=False)
+        return _step(GATE, False, read=False)
     content = [f"{FIELDS.RUN} {b.fields[FIELDS.RUN].value}" for b in found.blocks]
-    return _step("gate", bool(found.blocks), content=content)
+    return _step(GATE, bool(found.blocks), content=content)
 
 
 def _inspections(item, notes):
@@ -371,19 +373,19 @@ def _inspections(item, notes):
     if text is None:
         if why:
             notes.append(f"{rel}: {why}")
-        return [_step("inspection", False, read=why is None)]
+        return [_step(INSPECTION, False, read=why is None)]
     found = FIELDS.read(text, FIELDS.INSPECTION)
     if found.refusals:
         line, sentence = found.refusals[0]
         notes.append(f"{rel}, line {line}: {_said(sentence)}")
-        return [_step("inspection", False, read=False)]
+        return [_step(INSPECTION, False, read=False)]
     steps = []
     for block in found.blocks:
         word = FIELDS.verdict_word(block)
         answer = {FIELDS.CLEARED: "yes", FIELDS.WITHHELD: "no"}.get(word, word)
         steps.append(
             _step(
-                "inspection",
+                INSPECTION,
                 True,
                 content=[f"{FIELDS.INSPECTOR_VERDICT} {word}"],
                 decision=("cleared?", answer),
@@ -391,7 +393,7 @@ def _inspections(item, notes):
         )
     last = found.blocks[-1] if found.blocks else None
     if last is None or FIELDS.verdict_word(last) == FIELDS.WITHHELD:
-        steps.append(_step("inspection", False))
+        steps.append(_step(INSPECTION, False))
     return steps
 
 
@@ -583,6 +585,26 @@ def _mermaid_form(numbered):
     if marked:
         lines += ["    classDef now fill:#ffd,stroke:#333", f"    class n{marked} now"]
     return [*lines, "```"]
+
+
+def section(item):
+    """`[line]` for the pull request body's section of the work item at ITEM:
+    the Mermaid form of the steps `flow` gives that have ended, in their order
+    and with their numbers, but `gate` and each `inspection`, with no step
+    marked. A decision whose answer leads to a step the section does not hold
+    ends in `end`. The lines are empty where the work item holds no round
+    record. `agentic pr-body` composes them
+    (`skills/code-review/scripts/pr_body.py`), so the body holds a drawing
+    that a later record of the closing steps leaves as it was."""
+    if not ROUTING.rounds(item):
+        return []
+    numbered, _judgments, _notes = flow(item)
+    kept = [
+        (number, step, False)
+        for number, step, _now in numbered
+        if step.ended and step.label not in (GATE, INSPECTION)
+    ]
+    return _mermaid_form(kept)
 
 
 def _content_form(numbered, judgments):

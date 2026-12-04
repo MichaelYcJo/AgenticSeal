@@ -246,6 +246,32 @@ From `frame/plan.md`, its *Operational impact* section.
 
 No migration, no environment variable and no dependency.
 
+## Path of the work item
+
+Drawn by `agentic path` from the work item's records and git's list of the commits that changed its `frame/design.md`: the steps that have ended, and none of the gate, the inspections or the step in progress.
+
+<details>
+<summary>The path the work item took, as a flowchart.</summary>
+
+```mermaid
+flowchart TD
+    n1["1 routing"]
+    n2["2 frame"]
+    n3["3 phase 1"]
+    n4["4 phases not read"]
+    n5["5 round 1"]
+    d5{"findings?"}
+    e5(["end"])
+    n1 --> n2
+    n2 --> n3
+    n3 --> n4
+    n4 --> n5
+    n5 --> d5
+    d5 -->|"no"| e5
+```
+
+</details>
+
 <details>
 <summary>Copied from the records in agentory/threads/1790000030-inspection-no-gate/ by agentic pr-body.</summary>
 

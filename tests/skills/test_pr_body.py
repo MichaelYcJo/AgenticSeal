@@ -204,6 +204,38 @@ From `frame/plan.md`, its *Operational impact* section.
 
 None.
 
+## Path of the work item
+
+Drawn by `agentic path` from the work item's records and git's list of the commits that changed its `frame/design.md`: the steps that have ended, and none of the gate, the inspections or the step in progress.
+
+<details>
+<summary>The path the work item took, as a flowchart.</summary>
+
+```mermaid
+flowchart TD
+    n1["1 frame"]
+    n2["2 phase 1"]
+    n3["3 phase 2"]
+    n4["4 phases not read"]
+    n5["5 round 1"]
+    d5{"findings?"}
+    n6["6 fix 1"]
+    n7["7 round 2"]
+    d7{"findings?"}
+    e7(["end"])
+    n1 --> n2
+    n2 --> n3
+    n3 --> n4
+    n4 --> n5
+    n5 --> d5
+    d5 -->|"yes: 1 must"| n6
+    n6 --> n7
+    n7 --> d7
+    d7 -->|"no"| e7
+```
+
+</details>
+
 <details>
 <summary>Copied from the records in agentory/threads/1799000000-a-body/ by agentic pr-body.</summary>
 
@@ -294,6 +326,23 @@ From `frame/questions.md`.
 </details>
 """
 
+# Where the fixture's path section and its fold open, and the flowchart's lines
+# as `agentic path --mermaid` prints them for the fixture's steps.
+PATH_AT = EXPECTED.index("## Path of the work item")
+FOLD_AT = EXPECTED.index("<details>\n<summary>Copied")
+DRAWING = EXPECTED[EXPECTED.index("```mermaid") : EXPECTED.index("</details>")].split(
+    "\n"
+)[:-2]
+
+
+def compose(name, texts, *args, **kw):
+    """`PR.compose`, with the fixture's DRAWING where TEXTS hold a round
+    record, as `run_path.py#section` gives it for the fixture."""
+    if "trail/rounds/round-1.md" in texts:
+        kw.setdefault("drawing", DRAWING)
+    return PR.compose(name, texts, *args, **kw)
+
+
 # The work item's `pr.md`, the body's first part where the two language keys
 # name one language: a quote of a record in the form `first_part` reads, with
 # its coordinate, a CRLF line among them, and the `Closes` line.
@@ -359,7 +408,10 @@ def unsourced(text, texts):
     return [
         line
         for line in text.split("\n")
-        if line not in lines and line not in demoted and line not in fixed
+        if line not in lines
+        and line not in demoted
+        and line not in fixed
+        and line not in DRAWING
     ]
 
 
@@ -383,10 +435,11 @@ FOLDED_NOT_VERIFIED = (
 
 # The length of the body S5's case refuses, with every section a fold shortens
 # folded: its `pr.md`, the heading line, and the copy under it with the room
-# of the fixture's mark. `## Broad gate`, `## Not verified`, `## Not done` and
+# of the fixture's mark, the path's section folded to its heading and one
+# fixed line among it. `## Broad gate`, `## Not verified`, `## Not done` and
 # `## Operational impact` stay whole there, since each one's fold line is
 # longer than its copy, so folding them as well would lengthen the body.
-LENGTH = 71510
+LENGTH = 71655
 
 
 def units(text):
@@ -495,7 +548,7 @@ class Test_compose:
         which held no block, and against `_composed` as 0.37.1 shipped it,
         which put the changelog's section inside the fold (#1478)."""
         texts = PR.read_item(str(item_of(tmp_path, RECORDS)))
-        assert PR.compose(NAME, texts) == EXPECTED
+        assert compose(NAME, texts) == EXPECTED
 
     def test_accepts_a_finding_block_with_its_kind_line_copied_whole(self, tmp_path):
         """#1703, S5: a round record whose finding block holds a `kind:` line
@@ -507,13 +560,13 @@ class Test_compose:
         kinded = line + "kind: unforeseen defect\n"
         records = {**RECORDS, "trail/rounds/round-1.md": ROUND_1.replace(line, kinded)}
         texts = PR.read_item(str(item_of(tmp_path, records)))
-        assert PR.compose(NAME, texts) == EXPECTED.replace(line, kinded, 1)
+        assert compose(NAME, texts) == EXPECTED.replace(line, kinded, 1)
 
     def test_accepts_only_lines_of_the_records_or_of_fixed(self, tmp_path):
         """S2. No count, summary or rewording can appear: each line is a
         record's, a demoted finding heading, or one of `FIXED`'s."""
         texts = PR.read_item(str(item_of(tmp_path, RECORDS)))
-        assert unsourced(PR.compose(NAME, texts), texts) == []
+        assert unsourced(compose(NAME, texts), texts) == []
 
     def test_accepts_every_round_once_in_number_order(self):
         """S3, the class of #1051's withheld body, which counted four rounds
@@ -523,7 +576,7 @@ class Test_compose:
             f"trail/rounds/round-{n}.md": ROUND_2.replace("3333333", f"{n}{n}{n}abcd")
             for n in range(1, 11)
         }
-        text = PR.compose(NAME, texts)
+        text = compose(NAME, texts)
         lines = text.split("\n")
         heads = [f"### `trail/rounds/round-{n}.md`" for n in range(1, 11)]
         assert [lines.count(head) for head in heads] == [1] * 10
@@ -548,7 +601,7 @@ class Test_compose:
             )
             + "\nA closing note.\n"
         )
-        text = PR.compose(NAME, {"frame/questions.md": questions})
+        text = compose(NAME, {"frame/questions.md": questions})
         assert section_of(text, "## Questions") == [
             "## Questions",
             "",
@@ -585,7 +638,7 @@ class Test_compose:
             "|---|---|---|---|---|\n\n"
             "A closing note.\n"
         )
-        text = PR.compose(NAME, {"frame/questions.md": questions})
+        text = compose(NAME, {"frame/questions.md": questions})
         assert section_of(text, "## Questions") == [
             "## Questions",
             "",
@@ -611,7 +664,7 @@ class Test_compose:
             "# Questions for the planner: 1799000000-a-body\n\n"
             "Nothing in this work needed a person.\n"
         )
-        text = PR.compose(NAME, {"frame/questions.md": questions})
+        text = compose(NAME, {"frame/questions.md": questions})
         assert section_of(text, "## Questions") == [
             "## Questions",
             "",
@@ -629,7 +682,7 @@ class Test_compose:
         down. Seen red against `_questions` as 0.41.0 shipped it, which
         copied only the lines of the table."""
         questions = QUESTIONS.split("\n", 2)[2]
-        text = PR.compose(NAME, {"frame/questions.md": questions})
+        text = compose(NAME, {"frame/questions.md": questions})
         assert section_of(text, "## Questions") == [
             "## Questions",
             "",
@@ -649,14 +702,14 @@ class Test_compose:
         that opens with a pipe; seen red with the delimiter test of
         `_rowless` removed."""
         questions = "# Questions\n\n| a note |\n| another |\n"
-        text = PR.compose(NAME, {"frame/questions.md": questions})
+        text = compose(NAME, {"frame/questions.md": questions})
         assert section_of(text, "## Questions")[4:6] == ["| a note |", "| another |"]
 
     def test_accepts_a_missing_record_as_its_fixed_line(self):
         """S5. A record that is not there is named in its section, never
         skipped."""
-        text = PR.compose(NAME, {"changelog.md": CHANGELOG, "gaps.md": "# Overview\n"})
-        gate = PR.compose(NAME, {"trail/gate.md": "# a gate record\n"})
+        text = compose(NAME, {"changelog.md": CHANGELOG, "gaps.md": "# Overview\n"})
+        gate = compose(NAME, {"trail/gate.md": "# a gate record\n"})
         assert "`trail/gate.md` holds no run block." in gate.split("\n")
         for line in (
             "`frame/plan.md` is not in this work item.",
@@ -675,7 +728,7 @@ class Test_compose:
         where the fragment would stand. Seen red against `_composed` as
         0.37.1 shipped it, which put them inside the fold."""
         texts = {rel: text for rel, text in RECORDS.items() if rel != "changelog.md"}
-        lines = PR.compose(NAME, texts).split("\n")
+        lines = compose(NAME, texts).split("\n")
         assert lines[: lines.index("## What the work removes")] == [
             "## From the records",
             "",
@@ -693,8 +746,8 @@ class Test_compose:
         its heading in the file, the sub-heading and the frame's mark among
         them. Seen red against `compose` as 0.47.0 shipped it, which copied
         neither."""
-        lines = PR.compose(NAME, RECORDS).split("\n")
-        before = lines[: lines.index(PR.FOLD)]
+        lines = compose(NAME, RECORDS).split("\n")
+        before = lines[: lines.index("## Path of the work item")]
         assert before[before.index("## What the work removes") :] == [
             "## What the work removes",
             "",
@@ -726,7 +779,7 @@ class Test_compose:
         one fixed line that says the file is not in the work item. Seen red
         against `compose` as 0.47.0 shipped it, which wrote no such section."""
         texts = {k: v for k, v in RECORDS.items() if k != rel}
-        text = PR.compose(NAME, texts)
+        text = compose(NAME, texts)
         assert section_of(text, heading) == [
             heading,
             "",
@@ -761,7 +814,7 @@ class Test_compose:
         the file and the heading it lacks, and the command composes. Seen red
         against `compose` as 0.47.0 shipped it, which wrote no such section."""
         texts = {**RECORDS, rel: RECORDS[rel].replace(old, new)}
-        assert section_of(PR.compose(NAME, texts), heading) == [
+        assert section_of(compose(NAME, texts), heading) == [
             heading,
             "",
             said,
@@ -785,7 +838,7 @@ class Test_compose:
         out. Seen red against `compose` as 0.47.0 shipped it, which read
         neither heading."""
         with pytest.raises(PR.Refused) as refused:
-            PR.compose(NAME, {**RECORDS, rel: text})
+            compose(NAME, {**RECORDS, rel: text})
         second = text.split("\n").index(heading, text.split("\n").index(heading) + 1)
         assert [(where, at) for where, at, _ in refused.value.causes] == [
             (rel, second + 1)
@@ -838,7 +891,7 @@ class Test_compose:
         refused at that file's line. Seen red against `compose` as 0.47.0
         shipped it, which copied neither section and refused nothing."""
         with pytest.raises(PR.Refused) as refused:
-            PR.compose(NAME, {**RECORDS, rel: text})
+            compose(NAME, {**RECORDS, rel: text})
         assert [(where, at) for where, at, _ in refused.value.causes] == [(rel, line)]
 
     @pytest.mark.parametrize(
@@ -867,7 +920,7 @@ class Test_compose:
         red against `compose` as 0.47.0 shipped it, which wrote no such
         section, and with the row of the section's builder given the other
         file's path, where the fixed line named the wrong record."""
-        text = PR.compose(NAME, {**RECORDS, rel: long()})
+        text = compose(NAME, {**RECORDS, rel: long()})
         assert units(text) <= LIMIT, units(text)
         assert section_of(text, heading) == [
             heading,
@@ -991,7 +1044,7 @@ class Test_compose:
         among them (S9 of #1593, each row seen red with the refusal of
         `_unfolded` removed, where nothing was refused)."""
         with pytest.raises(PR.Refused) as refused:
-            PR.compose(NAME, {**RECORDS, rel: text})
+            compose(NAME, {**RECORDS, rel: text})
         assert [(where, at) for where, at, _ in refused.value.causes] == [(rel, line)]
         assert said in refused.value.causes[0][2]
 
@@ -1000,7 +1053,7 @@ class Test_compose:
         the code span is the one spelling of it a copied line passes in; the
         line stands in the copy as written."""
         span = "`</details>` in a span"
-        text = PR.compose(NAME, {**RECORDS, "changelog.md": CHANGELOG + span + "\n"})
+        text = compose(NAME, {**RECORDS, "changelog.md": CHANGELOG + span + "\n"})
         assert span in text.split("\n")
 
     def test_accepts_a_keyword_and_a_details_tag_in_a_closed_comment(self):
@@ -1016,7 +1069,7 @@ class Test_compose:
             "<!-- a note --> and text after it",
         ]
         changelog = CHANGELOG + "\n".join(lines) + "\n"
-        text = PR.compose(NAME, {**RECORDS, "changelog.md": changelog})
+        text = compose(NAME, {**RECORDS, "changelog.md": changelog})
         for line in lines:
             assert line in text.split("\n"), line
 
@@ -1028,7 +1081,7 @@ class Test_compose:
         and every line is a record's or a line of `FIXED`. Seen red against
         `_composed` as 0.38.2 shipped it, whose body passed the limit."""
         texts = {**RECORDS, "gaps.md": long_gaps(700)}
-        text = PR.compose(NAME, texts)
+        text = compose(NAME, texts)
         assert units(text) <= LIMIT, units(text)
         assert section_of(text, "## Not verified") == [
             "## Not verified",
@@ -1036,8 +1089,7 @@ class Test_compose:
             FOLDED.format(path="gaps.md"),
             "",
         ]
-        fold = EXPECTED.index(PR.FOLD)
-        assert text[:fold] == EXPECTED[:fold]
+        assert text[:FOLD_AT] == EXPECTED[:FOLD_AT]
         for heading in ("## How it was built", "## Review rounds", "## Not done"):
             assert section_of(text, heading) == section_of(EXPECTED, heading)
         assert unsourced(text, texts) == []
@@ -1048,9 +1100,9 @@ class Test_compose:
         records that fit alone fold behind a long `pr.md`, and the two
         together fit. Seen red with `parts` left out of the measure."""
         texts = {**RECORDS, "gaps.md": long_gaps(400)}
-        assert "Not copied here" not in PR.compose(NAME, texts)
+        assert "Not copied here" not in compose(NAME, texts)
         own = OWN + "p" * 20000 + "\n"
-        text = PR.compose(NAME, texts, parts=[("pr.md", own)])
+        text = compose(NAME, texts, parts=[("pr.md", own)])
         assert FOLDED.format(path="gaps.md") in text.split("\n")
         assert units(own + text) <= LIMIT, units(own + text)
 
@@ -1065,7 +1117,7 @@ class Test_compose:
             "gaps.md": long_gaps(280),
             "frame/questions.md": long_questions(300),
         }
-        text = PR.compose(NAME, texts)
+        text = compose(NAME, texts)
         assert units(text) <= LIMIT, units(text)
         assert section_of(text, "## Questions") == [
             "## Questions",
@@ -1087,7 +1139,7 @@ class Test_compose:
         mark = PR._mark_line(PR.MANIFEST)[0]
         room = units(mark) + 2
         base = {**RECORDS, "gaps.md": long_gaps(450)}
-        plain = PR.compose(NAME, base)
+        plain = compose(NAME, base)
         assert "Not copied here" not in plain
         heading = PR.HEADING + "\n\n"
         for pad, folds in (
@@ -1095,8 +1147,8 @@ class Test_compose:
             (LIMIT - room - units(plain), False),
         ):
             texts = {**base, "changelog.md": CHANGELOG + "- " + "y" * (pad - 3) + "\n"}
-            without = PR.compose(NAME, texts)
-            marked = PR.compose(NAME, texts, mark)
+            without = compose(NAME, texts)
+            marked = compose(NAME, texts, mark)
             assert (FOLDED.format(path="gaps.md") in without.split("\n")) is folds
             assert marked == without.replace(heading, f"{heading}{mark}\n\n", 1)
             assert units(marked) <= LIMIT, units(marked)
@@ -1115,7 +1167,7 @@ class Test_compose:
         gaps = (
             f"# Closing memo\n\n## Not verified\n\n{table}\n## Not done\n\n{table}abc\n"
         )
-        text = PR.compose(NAME, {**RECORDS, "gaps.md": gaps})
+        text = compose(NAME, {**RECORDS, "gaps.md": gaps})
         assert section_of(text, "## Not verified") == [
             "## Not verified",
             "",
@@ -1134,7 +1186,7 @@ class Test_compose:
             "| the full suite |", "| the full suite <details> |", 1
         )
         with pytest.raises(PR.Refused) as refused:
-            PR.compose(NAME, {**RECORDS, "gaps.md": gaps})
+            compose(NAME, {**RECORDS, "gaps.md": gaps})
         assert [(where, at) for where, at, _ in refused.value.causes] == [
             ("gaps.md", 7)
         ]
@@ -1148,7 +1200,7 @@ class Test_compose:
         texts = {**RECORDS, "gaps.md": long_gaps(700, "\U0001f916" * 40)}
         assert sum(map(len, texts.values())) + 10_000 < LIMIT
         assert sum(map(units, texts.values())) > LIMIT
-        text = PR.compose(NAME, texts)
+        text = compose(NAME, texts)
         assert FOLDED.format(path="gaps.md") in text.split("\n")
         assert units(text) <= LIMIT, units(text)
 
@@ -1160,13 +1212,74 @@ class Test_compose:
         texts = {rel: text for rel, text in RECORDS.items() if rel != "changelog.md"}
         own = "p" * 70000 + "\n"
         with pytest.raises(PR.Refused) as refused:
-            PR.compose(NAME, texts, parts=[("pr.md", own)])
+            compose(NAME, texts, parts=[("pr.md", own)])
         [(where, line, why)] = refused.value.causes
         assert (where, line) == ("", 0)
         assert why.endswith(
             f"; `pr.md` holds {units(own):,}, so it is shortened before "
             "`agentic pr-body` runs again"
         )
+
+    def test_accepts_the_path_section_after_the_screenshots_before_the_fold(self):
+        """S14, H4: the section holds its heading, its fixed line and a
+        `<details>` of its own whose `<summary>` is followed by a blank line,
+        the flowchart's lines inside it, and stands after the changelog's
+        section and the frame's two, and before the fold of the copy."""
+        text = compose(NAME, RECORDS)
+        lines = text.split("\n")
+        start = lines.index("## Path of the work item")
+        assert lines[start + 1] == ""
+        assert lines[start + 2] == PR.PATH_FROM
+        assert lines[start + 4 : start + 7] == [PR.FOLD, PR.PATH_SUMMARY, ""]
+        assert lines[start + 7 : start + 7 + len(DRAWING)] == DRAWING
+        assert lines[start + 7 + len(DRAWING) : start + 10 + len(DRAWING)] == [
+            "",
+            "</details>",
+            "",
+        ]
+        assert text.index("## Operational impact") < text.index(
+            "## Path of the work item"
+        )
+        assert text.index("## Path of the work item") < text.index(
+            PR.SUMMARY.format(home="agentory", name=NAME)
+        )
+
+    def test_refuses_a_section_for_a_work_item_with_no_round(self):
+        """S17: with no drawing there is no line of the section, and the body
+        is the one the release before composed from the same records."""
+        texts = {k: v for k, v in RECORDS.items() if "rounds" not in k}
+        text = PR.compose(NAME, texts)
+        assert "## Path of the work item" not in text
+        assert PR.PATH_SUMMARY not in text
+        assert PR.compose(NAME, RECORDS, drawing=[]) == EXPECTED.replace(
+            EXPECTED[PATH_AT:FOLD_AT], ""
+        )
+
+    def test_accepts_the_section_folded_by_the_one_rule_naming_the_rounds(self):
+        """S18: where the body passes the limit and every section longer than
+        the path's is folded, the path's folds next, to its heading and the
+        fixed line naming `trail/rounds/`, and the body then fits."""
+        heading = "## Path of the work item"
+        for pad in range(50000, 65000, 25):
+            text = compose(NAME, {**RECORDS, "changelog.md": CHANGELOG + "x" * pad})
+            if section_of(text, heading)[2:3] == [FOLDED.format(path="trail/rounds/")]:
+                break
+        else:
+            raise AssertionError("the path's section was never folded")
+        assert units(text) <= LIMIT
+        assert section_of(text, heading) == [
+            heading,
+            "",
+            FOLDED.format(path="trail/rounds/"),
+            "",
+        ]
+
+    def test_refuses_a_drawing_line_as_a_records_line(self):
+        """S2: a line of the flowchart is the drawing's, and no record holds
+        it; `unsourced` finds it where the drawing is not the fixture's."""
+        other = ['    n9["9 elsewhere"]']
+        text = PR.compose(NAME, RECORDS, drawing=other)
+        assert unsourced(text, RECORDS) == other
 
 
 # #1730: the links of a work item's screenshots, as `lib/screenshots.py#links`
@@ -1205,23 +1318,25 @@ class Test_module:
 
     def test_accepts_the_section_after_the_operational_impact_above_the_fold(self):
         """S1, S4. With links the section stands between the last section above
-        the fold and the fold's opening line, its heading and fixed line
-        first; the rest of the body is the one composed without them, and
-        with none the body holds no line of the section."""
+        the fold and the path's section, its heading and fixed line first;
+        the rest of the body is the one composed without them, and with none
+        the body holds no line of the section."""
         links = links_of(3)
-        text = PR.compose(NAME, RECORDS, links=links)
-        fold = EXPECTED.index(PR.FOLD)
+        text = compose(NAME, RECORDS, links=links)
         assert text == (
-            EXPECTED[:fold] + "\n".join(shots_section(links)) + "\n" + EXPECTED[fold:]
+            EXPECTED[:PATH_AT]
+            + "\n".join(shots_section(links))
+            + "\n"
+            + EXPECTED[PATH_AT:]
         )
         assert text.index("## Operational impact") < text.index("## Screenshots")
-        assert text.index("## Screenshots") < text.index(PR.FOLD)
+        assert text.index("## Screenshots") < text.index("## Path of the work item")
         assert "## Screenshots" not in EXPECTED
-        assert PR.compose(NAME, RECORDS, links=[]) == EXPECTED
+        assert compose(NAME, RECORDS, links=[]) == EXPECTED
 
     def test_accepts_every_line_as_a_records_or_a_fixed_line_or_a_link(self):
         links = links_of(2)
-        text = PR.compose(NAME, RECORDS, links=links)
+        text = compose(NAME, RECORDS, links=links)
         assert unsourced(text, RECORDS) == [line for _path, line in links]
 
     def test_refuses_to_fold_the_section_where_it_is_the_longest(self):
@@ -1235,7 +1350,7 @@ class Test_module:
         assert sum(units(line) + 1 for _path, line in links) > sum(
             units(line) + 1 for line in long_gaps(300).split("\n")
         )
-        text = PR.compose(NAME, texts, links=links)
+        text = compose(NAME, texts, links=links)
         assert units(text) <= LIMIT, units(text)
         assert section_of(text, "## Screenshots") == shots_section(links)
         assert section_of(text, "## Not verified") == [
@@ -1254,7 +1369,7 @@ class Test_module:
         section = sum(units(line) + 1 for line in shots_section(links))
         own = "p" * 10
         with pytest.raises(PR.Refused) as refused:
-            PR.compose(NAME, RECORDS, parts=[("pr.md", own)], links=links)
+            compose(NAME, RECORDS, parts=[("pr.md", own)], links=links)
         [(where, line, why)] = refused.value.causes
         assert (where, line) == ("", 0)
         assert why.endswith(
@@ -2362,11 +2477,12 @@ class Test_main:
                 "## What the work removes"
             )
         ]
-        fold = EXPECTED[EXPECTED.index(PR.FOLD) : EXPECTED.index("## How it was built")]
-        frame = EXPECTED[
-            EXPECTED.index("## What the work removes") : EXPECTED.index(PR.FOLD)
-        ]
-        stale = EXPECTED.replace(changed + frame + fold, fold + changed + frame, 1)
+        fold = EXPECTED[FOLD_AT : EXPECTED.index("## How it was built")]
+        frame = EXPECTED[EXPECTED.index("## What the work removes") : PATH_AT]
+        drawn = EXPECTED[PATH_AT:FOLD_AT]
+        stale = EXPECTED.replace(
+            changed + frame + drawn + fold, fold + changed + frame + drawn, 1
+        )
         assert stale != EXPECTED
         body = tmp_path / "pr-body.md"
         body.write_bytes((OWN + stale).encode("utf-8"))
@@ -2376,7 +2492,7 @@ class Test_main:
         assert capsys.readouterr().out == (
             f"refused: pr-body.md:5: reads ``, then `<details>`, then `{summary}`, "
             "which the records do not give\n"
-            "refused: pr-body.md:35: lacks ``, a fixed line, then `<details>`, a "
+            "refused: pr-body.md:67: lacks ``, a fixed line, then `<details>`, a "
             f"fixed line, then `{summary}`, a fixed line\n"
         )
         assert body.read_bytes() == (OWN + stale).encode("utf-8")
@@ -2685,6 +2801,101 @@ class Test_main:
             f"{said}matches: {body} is `pr.md` above `{PR.HEADING}` and the "
             "records' text below it\n"
         )
+
+    def test_accepts_a_body_with_the_path_section_written_and_checked(
+        self, tmp_path, capsys
+    ):
+        """S14 through the command: the body it writes for a work item with
+        rounds holds the section, and `--check` of it exits 0."""
+        item = item_of(tmp_path, RECORDS)
+        body = tmp_path / "pr-body.md"
+        assert PR.main([str(item), "--body", str(body)]) == 0
+        assert EXPECTED[PATH_AT:FOLD_AT] in body.read_text(encoding="utf-8")
+        capsys.readouterr()
+        assert PR.main([str(item), "--body", str(body), "--check"]) == 0
+
+    @pytest.mark.parametrize("how", ["edited", "missing", "stale"])
+    def test_refuses_a_body_whose_drawing_differs_from_the_records(
+        self, tmp_path, capsys, how
+    ):
+        """S15: a drawing line edited by hand, a body that lacks the section,
+        and a body written before a close block was appended, are each
+        exit 1 naming the body's line and a line of the drawing the
+        composition gives there. Seen red with the section absent from
+        `compared`, where each of the three exited 0 or named no drawing."""
+        item = item_of(tmp_path, RECORDS)
+        body = tmp_path / "pr-body.md"
+        if how == "edited":
+            text = EXPECTED.replace('d7 -->|"no"| e7', 'd7 -->|"yes"| e7')
+        elif how == "missing":
+            text = EXPECTED.replace(EXPECTED[PATH_AT:FOLD_AT], "")
+        else:
+            (item / "trail" / "rounds" / "round-2.md").unlink()
+            assert PR.main([str(item), "--body", str(body)]) == 0
+            text = body.read_bytes().decode("utf-8")[len(OWN) :]
+            write(item, "trail/rounds/round-2.md", ROUND_2)
+        body.write_bytes((OWN + text).encode("utf-8"))
+        capsys.readouterr()
+        assert PR.main([str(item), "--body", str(body), "--check"]) == 1
+        out = capsys.readouterr().out
+        assert out.startswith("refused: pr-body.md:"), out
+        assert "`agentic path` draws from the records" in out or (
+            "`## Path of the work item`" in out
+        ), out
+
+    def test_accepts_the_same_drawing_after_the_gate_the_inspection_and_a_merge(
+        self, repo
+    ):
+        """S16: commits that touch only `trail/gate.md` or `inspection.md`,
+        and a merge of the base into the branch, leave the section as it was
+        line for line."""
+        item = cleared_item(repo, verdict=None)
+        before = PR.RUN_PATH.section(str(item))
+        assert before
+        write(
+            item,
+            "trail/gate.md",
+            GATE + "\n```iadd\nrun: 5555555 against 4444444\n```\n",
+        )
+        git_in(repo, "add", "-A")
+        git_in(repo, "commit", "-qm", "the broad run")
+        sha = git_in(repo, "rev-parse", "HEAD")
+        write(
+            item,
+            "inspection.md",
+            f"# Inspection: {NAME}\n\n```iadd\ntarget: {sha} against feature/x\n"
+            f"{CLEARED}\n```\n",
+        )
+        git_in(repo, "add", "-A")
+        git_in(repo, "commit", "-qm", "the inspection")
+        assert PR.RUN_PATH.section(str(item)) == before
+        branch = git_in(repo, "branch", "--show-current")
+        git_in(repo, "checkout", "-q", "-b", "the-base", "HEAD~2")
+        write(repo, "base.txt", "the base moved\n")
+        git_in(repo, "add", "-A")
+        git_in(repo, "commit", "-qm", "the base moves")
+        git_in(repo, "checkout", "-q", branch)
+        git_in(repo, "merge", "-q", "--no-edit", "the-base")
+        assert PR.RUN_PATH.section(str(item)) == before
+
+    def test_refuses_a_round_record_its_reader_refuses_with_no_section(
+        self, tmp_path, capsys
+    ):
+        """S19: a round record `chain_check.py#round_read` refuses is refused
+        by `agentic pr-body` as before, at its line, and nothing is written."""
+        records = {
+            **RECORDS,
+            "trail/rounds/round-1.md": ROUND_1.replace(
+                "verdict: fixed 2222222", "verdict: done"
+            ),
+        }
+        item = item_of(tmp_path, records)
+        body = tmp_path / "pr-body.md"
+        assert PR.main([str(item), "--body", str(body)]) == 1
+        out = capsys.readouterr().out
+        assert "/trail/rounds/round-1.md:20: " in out, out
+        assert "Path of the work item" not in out
+        assert not body.exists()
 
     def test_refuses_an_item_that_is_not_a_directory_at_exit_2(self, tmp_path):
         body = tmp_path / "pr-body.md"

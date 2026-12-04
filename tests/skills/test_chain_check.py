@@ -3876,7 +3876,12 @@ def composed_body(root, item=ITEM):
     own = "".join(text for _name, text in parts)
     links, _why = PR_BODY.SHOTS.links(path, str(root))
     return own + PR_BODY.compose(
-        name, PR_BODY.read_item(path), mark, parts=parts, links=links
+        name,
+        PR_BODY.read_item(path),
+        mark,
+        parts=parts,
+        links=links,
+        drawing=PR_BODY.RUN_PATH.section(path),
     )
 
 
@@ -4002,6 +4007,35 @@ class Test_body:
         root, _early, late = _bodied_template
         assert MARK in late
         assert body_read(monkeypatch, root, late) == ([], [])
+
+    def test_accepts_the_body_with_the_path_section_and_refuses_an_edited_line(
+        self, bodied, monkeypatch
+    ):
+        """S14, S15, S16 at the pull request's check: a work item holding a
+        round record has the section in the body `agentic pr-body` composes,
+        the arm passes it through `compared` as it passes every other line,
+        a line of the drawing edited by hand is refused at the body's line
+        naming that the composition gives a line of the drawing there. The
+        fixture's broad run and inspection stand in the tree, and the section
+        holds neither. Seen red with the section
+        absent from `compared`, where the edited body passed."""
+        root, _early, _late = bodied
+        audited = git(root, "rev-parse", "HEAD~2")
+        write(
+            root,
+            f"{ITEM}/trail/rounds/round-1.md",
+            f"# Round\n\n```iadd\ntarget: {audited} against main\n```\n\n## Findings\n\nNone.\n",
+        )
+        written = composed_body(root)
+        assert "## Path of the work item" in written
+        assert body_read(monkeypatch, root, written) == ([], [])
+        edited = written.replace('-->|"no"|', '-->|"yes"|')
+        assert edited != written
+        problems, _notices = body_read(monkeypatch, root, edited)
+        assert len(problems) == 1, problems
+        item, line, said = problems[0]
+        assert item == ITEM and line == 0
+        assert "a line `agentic path` draws from the records" in said, said
 
     def test_accepts_the_body_at_a_merge_past_a_later_base_commit(
         self, bodied, tmp_path, monkeypatch, capsys

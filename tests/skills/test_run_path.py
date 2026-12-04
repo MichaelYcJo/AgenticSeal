@@ -517,6 +517,51 @@ class Test_draw:
             assert "\n".join(drawn(item, form)).isascii()
 
 
+class Test_section:
+    def test_accepts_the_ended_steps_in_their_order_and_numbers(self, repo):
+        """H4, S14: the Mermaid form of the steps that have ended, each with
+        the number `agentic path` gives it, in a fenced block."""
+        first = round_record(findings=[{"verdict": "fixed abcdef2"}])
+        item = build(repo, phases=[1], rounds={1: first, 2: round_record()})
+        lines = PATH.section(item)
+        assert lines[0] == "```mermaid" and lines[-1] == "```"
+        assert shape([*lines, ""], True)[0] == [
+            (1, "routing"),
+            (2, "frame"),
+            (3, "phase 1"),
+            (4, "round 1"),
+            (5, "fix 1"),
+            (6, "round 2"),
+        ]
+
+    def test_accepts_an_answer_that_leads_outside_the_section_as_the_end(self, repo):
+        """H4: a round with an open finding is drawn, its fix is not, and the
+        answer `yes` ends at `end`."""
+        item = build(repo, phases=[1], rounds={1: round_record(findings=[{}])})
+        lines = PATH.section(item)
+        assert not any("fix 1" in line for line in lines)
+        assert any('|"yes: 1 must"| e' in line for line in lines), lines
+        assert any(line.strip().endswith('(["end"])') for line in lines)
+
+    def test_refuses_a_gate_an_inspection_a_mark_and_a_content_line(self, repo):
+        """H4, S16: a work item with its gate and a withheld inspection
+        beside it draws the same section as without them, and the section
+        marks no step."""
+        rounds = {1: round_record()}
+        item = build(repo, phases=[1], rounds=rounds)
+        before = PATH.section(item)
+        write(item, "trail/gate.md", run_block())
+        write(item, "inspection.md", verdict("cleared"))
+        assert PATH.section(item) == before
+        text = "\n".join(before)
+        for word in ("gate", "inspection", "now", "Why it matters"):
+            assert word not in text
+
+    def test_refuses_a_section_for_a_work_item_with_no_round(self, repo):
+        """S17: no round record, no line."""
+        assert PATH.section(build(repo, phases=[1])) == []
+
+
 class Test_item_of:
     def test_accepts_the_one_work_item_the_checked_out_branch_names(self, tmp_path):
         """S8: no argument, and the worktree's branch is the `Branch` row of
