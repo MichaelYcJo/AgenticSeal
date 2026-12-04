@@ -119,14 +119,14 @@ pull request through `gh pr view <N>`; and a workflow's run, such as the one
 a merge's row names as standing in for the broad run, through `gh run view`.
 A fact the record states of the commit, the pull request or the run, such as
 that it exists, that the branch holds it, what it changed, the pull
-request's state or the run's result, is one that output printed. A commit, a pull request or a run taken from memory,
-from a summary such as a spawn prompt, or from another record is read by
-command again before it is named, since a mention in a file is no reading of
-it. Where no command can read it, the record does not name it as read: it
-labels the claim `unverified` and names who answers it. The rows of
-*Judgments of the run*, of `gaps.md` and of `frame/questions.md`, and
-`frame/plan.md` *Overlap with the release*, are such records, and so are a
-phase record and a close block's `answer:`.
+request's state or the run's result, is one that output printed. A commit,
+a pull request or a run taken from memory, from a summary such as a spawn
+prompt, or from another record is read by command again before it is named,
+since a mention in a file is no reading of it. Where no command can read
+it, the record does not name it as read: it labels the claim `unverified`
+and names who answers it. The rows of *Judgments of the run*, of `gaps.md`
+and of `frame/questions.md`, and `frame/plan.md` *Overlap with the release*,
+are such records, and so are a phase record and a close block's `answer:`.
 check: tests/behaviour/test_a_work_items_branch_is_never_rewritten.py
 
 **A repository with no policy documents judges from the SDD set.** The order
