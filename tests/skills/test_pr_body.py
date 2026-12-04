@@ -2839,11 +2839,35 @@ class Test_main:
         out = capsys.readouterr().out
         assert out.startswith("refused: pr-body.md:"), out
         if how == "missing":
-            assert "lacks ``, a fixed line, then `## Path of the work item`" in out
+            assert "the whole section `## Path of the work item`" in out, out
         else:
             assert "a line `agentic path` draws from the records" in out, out
         if how == "edited":
             assert 'the records give `    d6 -->|"no"| e6`, a line' in out, out
+
+    def test_names_a_wholly_missing_section_by_its_heading_and_no_drawn_line(
+        self, tmp_path, capsys
+    ):
+        """S1 of #1841: a body that lacks the whole path section is refused
+        in one line, at the body's line where the section belongs, naming
+        the section by its heading and none of the lines `agentic path`
+        draws. Seen red against `_check` as 0.51.0 shipped it, where the
+        line named each of the section's lines."""
+        item = item_of(tmp_path, RECORDS)
+        body = tmp_path / "pr-body.md"
+        text = OWN + EXPECTED.replace(EXPECTED[PATH_AT:FOLD_AT], "")
+        body.write_bytes(text.encode("utf-8"))
+        # The blank line above the fold, where the composition puts the
+        # blank line and the section it opens.
+        where = text[: text.index("\n<details>\n<summary>Copied")].count("\n") + 1
+        capsys.readouterr()
+        assert PR.main([str(item), "--body", str(body), "--check"]) == 1
+        out = capsys.readouterr().out
+        assert out.count("\n") == 1, out
+        assert out.startswith(f"refused: pr-body.md:{where}: lacks "), out
+        assert "the whole section `## Path of the work item`" in out, out
+        assert "draws from the records" not in out, out
+        assert "flowchart" not in out, out
 
     def test_accepts_the_same_drawing_after_the_gate_the_inspection_and_a_merge(
         self, repo
