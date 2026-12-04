@@ -57,6 +57,11 @@ def network_passage(path, heading, said):
 
 The fix pass also owes the records that say these cuts stay. The fourth bullet of `gaps.md` `## Not done` says `network_passage` stays, and the bullet on phase 2 says the same. A fold of `frame/design.md` *Scope* item 3, which the orchestrator owns, names both cases. With that, the changelog's "Each such case now asks `tests/conftest.py#section`" holds as written.
 
+```iadd
+verdict: fixed f5992b10e
+answer: Both cuts now read through the helper, as the paste-ready fix has them, in `tests/behaviour/test_chain_hooks_hardening.py`: the title paragraph reads `opening(README, "# agentic")`, and `network_passage(path, heading, said)` reads `section` of `## What runs on your machine` and of `## 내 컴퓨터에서 도는 것`, then the passage from the sentence within it to the section's end; its docstring and the case's docstring say "the end of its section". The paste-ready fix was read against the frame and the code and applied as written: both READMEs give the same text as the old cuts (the proofer's probe, and the narrow set passes). The frame part, G3's reading of its own walk as whole, Scope item 3's two entries and H1's Read by and plan A2's and phase 2's Stands on, was carried by the orchestrator's fold 02e716d04, which this fix pass built to. The class: the evidence command run again after the fix commit, `git grep -n -E '(index|find|split|partition)\(f?"\\?n?#|\\n##|\(\?=\^#|startswith\("#' -- 'tests/behaviour/*.py'`, no longer prints either line. It still prints fixtures that hold a heading string in a text a case builds (`test_a_cited_section_stands_in_its_file.py`, `test_a_section_marked_for_one_role_reaches_only_that_role.py`, `test_both_editions_carry_the_same_folds.py`, `test_release_hygiene.py`), the heading lists and orders `frame/design.md` Scope Out keeps (`test_a_phase_hands_the_next_one_a_record.py` lines 78 to 144, `test_unverified_rows_close.py:35`, `test_waiver_decided_at_start.py:663`), the key splits at `#` of `test_a_shrunken_corpus_declines_to_judge.py`, which are no Markdown headings, the shell and batch comment lines of `test_every_entry_point_runs_at_the_floor.py`, `test_first_setup_asks_once.py:279` and `test_the_gate_asks_the_range_ci_will_ask.py:301`, `test_one_heading_rule_holds_to_commonmark.py:6`, a docstring, and `test_the_set_a_work_item_always_has.py:124`, which reads the heading after one from `lib/lines.py`'s list. This list is a sample over those spellings, and `gaps.md` `## Not done` now says so in place of the lines that kept `network_passage` and called G3's listing whole; phase records stay as written, and phase 2's line that kept the two cuts is false of HEAD (`trail/phases/phase-2.md`, the paragraph opening **What stays in `tests/behaviour/`**, and `trail/phases/phase-3.md`, the paragraph opening **The question phase 2 left**). Seen red: `agentic mutate README.md` renaming the heading to `## What runs on your computer` makes `test_the_places_that_reach_the_network_are_named` fail at `tests/conftest.py:889` with `the text holds 0 headings '## What runs on your machine'`; the file was restored by the tool.
+```
+
 ### 2. A negative assertion over `opening` holds less than the old cut, which stopped at a heading it named
 
 ```iadd
@@ -100,6 +105,11 @@ def the_order():
     return flattened(opening_of(text, order))
 ```
 
+```iadd
+verdict: fixed f5992b10e
+answer: The paste-ready fix was applied in its own shape, with one change read against the code: the module `tests/text/test_the_rules_have_one_owner.py` holds no `lines` loader, so `LINES = load_lib_module("lines.py", "agentic_lines_owner")` is added beside `fields`. Each case now asserts the heading after the one `opening` was asked for: `test_the_template_is_the_record_the_check_reads` asserts `titles[1] == chain.FINDINGS_HEADING` over the headings `reader.headings(reader.readable(text))` lists, and `the_order()` asserts the heading after `## Orchestrator: the order inside a ticket` is `### The frame is read against the issue at the spawn`, which covers its callers' `not in order` assertions. The class, by the callers of `opening` in the tree (`git grep -n "opening(\|opening_of(" -- tests`): the other callers assert positive phrases only, as the finding lists (`test_a_moved_rule_leaves_its_definition.py`, `test_a_segment_feeds_the_flow_log.py`, `test_broad_gate_rule.py`, the verifying-round case at `test_the_rules_have_one_owner.py`, `test_chain_hooks_hardening.py:351`), so a heading inserted above the named one fails each loudly and they owe nothing; the frame's fold 02e716d04, `frame/design.md` Scope In paragraph, Scope items 3 and 4 and `frame/plan.md` A2, states the rule and names the two cases. Seen red, each with only its guard's cause: `agentic mutate templates/records/sdd-round.md` inserting `## Extra` with a table under the title fails `test_the_template_is_the_record_the_check_reads` at the new line with `assert '## Extra' == '## Findings'`; `agentic mutate skills/implement/orchestration.md` inserting `### Inserted` under the order's heading fails `test_a_decision_after_the_frame_is_folded_into_it` at `the_order()` with `assert '### Inserted' == '### The frame ... at the spawn'`. Each tool restored its file, and `git status` read clean for them.
+```
+
 ### 3. Four of the seven pairs the duplicate report prints in Test_opening carry no reason in the class docstring
 
 ```iadd
@@ -120,6 +130,11 @@ class Test_opening:
     inside the body, a subheading under the heading, and a higher heading
     below it. The refusing pair differs by its text too: a longer heading
     that begins with the asked one, and the asked one twice."""
+```
+
+```iadd
+verdict: fixed f5992b10e
+answer: `Test_opening`'s class docstring now says the four accepting cases call `opening` alike and differ by their texts, which are a fenced copy of the heading above the live one, a fenced heading line inside the body, a subheading under the heading and a higher heading below it, and that the refusing pair differs by its text too. That covers the seven pairs `bin/agentic layout --pairs` prints for the class (the six between the accepting cases, the fence-body case among them, and the refusing pair), the form `Test_section`'s docstring uses. `bin/agentic layout --check` exits 0 and `bin/test tests/skills/test_test_layout.py -q` passes. No case changed, so no case was seen red.
 ```
 
 ## Confirmations
