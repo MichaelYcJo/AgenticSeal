@@ -325,8 +325,9 @@ agentic unverified .    # what is still open, and where
 It never fails for an open item: punishing an honest row is how sessions learn
 to write none. It fails for a section it cannot read, because a tolerant reader
 reports zero there and zero reads as "everything has been closed". Close an
-item by opening its row with the word `closed` and saying what closed it; the
-row stays.
+item by opening its row with the word `closed` and saying what closed it, as
+`skills/implement/SKILL.md` *The second cell of a closed row names exactly what
+closed the item* states; the row stays.
 
 A row or a memo deleted rather than closed is the proofer's to read, in the
 closing memo's diff (`skills/implement/SKILL.md` *4. The closing memo holds only

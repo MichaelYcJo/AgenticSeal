@@ -32,17 +32,24 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    in the session's context, the orchestrator opens `skills/core/SKILL.md`
    once. The orchestrator opens `skills/agent-contract/SKILL.md` once,
    beside the core. In every route, the orchestrator's own commands, its
-   commits and the broad run among them, follow contract rule 21. The text
+   commits and the broad run among them, follow contract rule 21, and its
+   commits rewrite no commit of the branch and its pushes are never forced,
+   as `skills/implement/SKILL.md` *A work item's branch is never rewritten,
+   and a correction is a new commit* states. The text
    the orchestrator's commits write, its record edits, its folds of what a
    crafter names, `pr.md`, the rows of *Judgments of the run* and a merge's
    resolution among them, follows contract rule 19. By contract rule 4 and
-   contract rule 5, a fact that text states of a commit, a run or the tree
-   is one that a command the orchestrator ran printed or a file it opened
-   showed, and a fact it holds from its memory of the run it opens again
-   before it writes it. Where the orchestrator builds or fixes itself, each
-   rule of `skills/implement/SKILL.md` that names the builder and each rule
-   of the contract binds it, as `skills/implement/SKILL.md` *The builder is
-   the party that builds a phase or makes a fix pass* states.
+   contract rule 5, a fact that text states of a commit, a pull request or
+   a workflow's run is one that a command the orchestrator ran read, as
+   `skills/implement/SKILL.md` *A record names a commit, a pull request or
+   a workflow's run only after a command read it* states, and any other
+   fact it states of a run or of the tree is one that a command it ran
+   printed or a file it opened showed. A fact it holds from its memory of
+   the run it opens again before it writes it. Where the orchestrator
+   builds or fixes itself, each rule of `skills/implement/SKILL.md` that
+   names the builder and each rule of the contract binds it, as
+   `skills/implement/SKILL.md` *The builder is the party that builds a phase
+   or makes a fix pass* states.
 2. The framer writes `frame/design.md`, `plan.md` and `questions.md`. The orchestrator
    reads the frame against the issue, settles what it finds with the framer
    and spawns the crafter, or builds itself where `routing.md` answers
@@ -78,9 +85,10 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    of each run the orchestrator takes is the promise's row of `gaps.md`
    `## Not verified`, which the builder writes and the orchestrator closes
    in the form `skills/implement/SKILL.md` *4. The closing memo holds only what
-   the diff cannot show* gives, naming the command it ran and the commit it
-   ran at; until the row is closed, a claim of the promise stays
-   `unverified`. A run that needs a platform the orchestrator's machine
+   the diff cannot show* gives, its second cell naming what
+   `skills/implement/SKILL.md` *The second cell of a closed row names exactly
+   what closed the item* states; until the row is closed, a claim of the
+   promise stays `unverified`. A run that needs a platform the orchestrator's machine
    lacks too is a person's: the frame holds it as a row of
    `frame/questions.md` that a person answers, and its `gaps.md` row names
    that person. Once the pull request is open,
@@ -261,8 +269,11 @@ and the document it judged against as one row of `frame/plan.md`
 the row when it reads
 `plan.md` whole: the rewritten sentence keeps no reason for itself, and the
 settle reads the row. A row of *Judgments of the run*, this one or any
-other the orchestrator writes, names any commit only as a coordinate, and
-gives no inventory of a change, whether a commit holds the change or the
+other the orchestrator writes, names any commit only as a coordinate, names
+each commit, pull request and workflow's run only after the orchestrator
+read that one by command, as `skills/implement/SKILL.md` *A record names a
+commit, a pull request or a workflow's run only after a command read it*
+states, and gives no inventory of a change, whether a commit holds the change or the
 change is still to come, as a fold's is when its row is written: no number
 of lines, sentences or items, no list of what the change rewrote or will
 rewrite, and no word for the kind of change a fold made or will make.
