@@ -45,7 +45,7 @@ mode and the description of how the meter computes its columns, which
 
 import os
 
-from conftest import ROOT, flattened, load_lib_module, read, section
+from conftest import ROOT, flattened, load_lib_module, opening, read, section
 
 # No TARGET: its cases hold the flow log's measurement across skills/verify/orchestration.md and skills/verify/SKILL.md.
 
@@ -90,7 +90,9 @@ def test_the_section_is_the_orchestrators_and_the_crafters_skill_names_it():
     crafters = read(CRAFTERS_SKILL)
     # The path a reader of `skills/verify/SKILL.md` resolves to the
     # orchestrator's two acts.
-    assert "`skills/verify/orchestration.md`" in crafters.split("\n## ", 1)[0], (
+    assert "`skills/verify/orchestration.md`" in opening(
+        crafters, "# The Inspection Test"
+    ), (
         "the opening of `skills/verify/SKILL.md` does not say where the "
         "orchestrator's two acts are"
     )

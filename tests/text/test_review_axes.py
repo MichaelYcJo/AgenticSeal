@@ -167,11 +167,9 @@ def test_the_record_of_a_comparison_names_its_writer():
     put each line in a block: the round block, and the verdict block each
     run of the inspector appends."""
     text = read("skills", "legacy-parity", "SKILL.md")
-    heading = "\n## Recording the comparison\n"
     # The heading `agents/proofer.md` and `skills/implement/orchestration.md`
     # cite in italics.
-    assert heading in text, "`legacy-parity` lost its section on the record"
-    body = " ".join(text.split(heading, 1)[1].split("\n## ", 1)[0].split())
+    body = " ".join(section(text, "## Recording the comparison").split())
     for fact in (
         # The `Review` answers `lib/routing.py#REVIEW_ANSWERS` accepts, each a
         # row's first cell, which a reader matches against `routing.md`.
@@ -189,9 +187,7 @@ def test_the_resolution_order_ends_with_the_caller_asking():
     reader of the skill opens, and the base's wording made the reader ask.
     The order and who asks are the proofer's to read."""
     text = read("skills", "legacy-parity", "SKILL.md")
-    heading = "\n## The migration config\n"
-    assert heading in text, "`legacy-parity` lost its migration-config section"
-    body = " ".join(text.split(heading, 1)[1].split("\n## ", 1)[0].split())
+    body = " ".join(section(text, "## The migration config").split())
     for fact in (
         # The path of the file the declaration lives in, which a reader opens.
         "`~/.claude/agentic/parity-paths.json`",
@@ -391,8 +387,9 @@ def test_a_later_round_re_runs_an_executed_line():
     # The round record's heading a later round writes a deleted probe again
     # from.
     assert "`## Probes`" in record, "the-round-record.md lost `## Probes`"
-    skill = " ".join(read("skills", "code-review", "SKILL.md").split())
-    rounds = skill.split("## Earlier rounds", 1)[1].split("## The record", 1)[0]
+    rounds = " ".join(
+        section(read("skills", "code-review", "SKILL.md"), "## Earlier rounds").split()
+    )
     # The line a later round re-runs, the field and the value `lib/fields.py`
     # reads.
     assert "`evidence: executed`" in rounds, (

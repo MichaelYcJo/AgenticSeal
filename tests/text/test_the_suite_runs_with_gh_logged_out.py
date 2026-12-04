@@ -13,7 +13,7 @@ send, are `tests/test_conftest.py`'s `Test_module`. The case here reads
 
 import os
 
-from conftest import ROOT, census_case
+from conftest import ROOT, census_case, section
 from test_conftest import TOKENS
 
 TARGET = "CONTRIBUTING.md"
@@ -26,8 +26,7 @@ def test_contributing_says_the_suite_runs_logged_out():
     path = os.path.join(ROOT, *TARGET.split("/"))
     with open(path, encoding="utf-8") as handle:
         text = handle.read()
-    section = text.split("## Running the checks", 1)[1].split("\n## ", 1)[0]
-    prose = " ".join(section.split())
+    prose = " ".join(section(text, "## Running the checks").split())
     for needle in (
         # The variable the conftest points at an empty directory, which a
         # contributor reads when `gh` behaves differently under the suite.

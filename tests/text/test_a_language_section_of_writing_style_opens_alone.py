@@ -59,10 +59,11 @@ def headings(text):
     return [line for line in text.split("\n") if line.startswith("## ")]
 
 
-def first_paragraph(lines, heading):
-    """The first paragraph under HEADING: the lines after it, past blank
+def first_paragraph(text, heading):
+    """The first paragraph under HEADING: the lines of its section, past blank
     lines, up to the next blank line."""
-    i = lines.index(heading) + 1
+    lines = section(text, heading).split("\n")
+    i = 0
     while i < len(lines) and not lines[i].strip():
         i += 1
     para = []
@@ -95,7 +96,6 @@ def named_by_readers():
 
 def test_each_language_section_of_writing_style_opens_alone():
     text = read(SKILL)
-    lines = text.split("\n")
     present = headings(text)
 
     for heading in LANGUAGE_SECTIONS:
@@ -103,7 +103,7 @@ def test_each_language_section_of_writing_style_opens_alone():
             f"{SKILL} lost the heading {heading!r}, which an agent's record "
             "step opens by that spelling"
         )
-        para = first_paragraph(lines, heading)
+        para = first_paragraph(text, heading)
         missing = [name for name in ALSO_APPLIES if name not in para]
         assert not missing, (
             f"{SKILL} {heading}: its first paragraph does not name {missing}, "
@@ -180,9 +180,12 @@ def test_the_rules_for_text_an_agent_or_a_check_reads_reach_both_languages():
         )
     # The orchestrator writes a spawn prompt, which an agent reads, and opens
     # no language section to write it: the spawn step is where it is pointed.
-    spawn = read("skills/implement/orchestration.md")
-    spawn = spawn.split("### The frame is read against the issue at the spawn", 1)[-1]
-    spawn = " ".join(spawn.split("\n## ", 1)[0].split())
+    spawn = " ".join(
+        section(
+            read("skills/implement/orchestration.md"),
+            "### The frame is read against the issue at the spawn",
+        ).split()
+    )
     # The citation the orchestrator resolves at its spawn step.
     assert f"`{SKILL}` *{title}*" in spawn, (
         "the orchestrator's spawn step does not name the writing rules, so the "

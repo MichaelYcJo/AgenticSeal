@@ -14,7 +14,7 @@ read it are its S11.
 import os
 
 import pytest
-from conftest import ROOT, load_module
+from conftest import ROOT, load_module, section
 from conftest import flattened as flat
 
 # No TARGET: its cases hold the settle across its skill, both editions of the README and of the `agentory/` README, the framer's definition and the release checklist.
@@ -57,8 +57,7 @@ def test_the_skill_states_the_settling_sessions_procedure():
     names the file a measurement nobody has taken is re-homed in. The
     steps, their order, the row kinds and their order are the proofer's to
     read."""
-    text = flat(skill())
-    procedure = text.split("## The settling session's procedure")[1].split("## ")[0]
+    procedure = flat(section(skill(), "## The settling session's procedure"))
     # The path `agentory/follow-up.md`, where the settling session writes the
     # row for a measurement nobody has taken (`questions.md` Q1's default).
     assert "`agentory/follow-up.md` row" in procedure
@@ -150,7 +149,7 @@ def test_the_local_mode_section_names_what_a_local_settle_reads():
     local-mode file states where a work item's directory stands there, the
     flag and the two commands the release is read with, the module that
     reads the declaration and the command that takes a copy."""
-    section = flat(skill(LOCAL_MODE).split("\n## In local mode\n")[1].split("\n## ")[0])
+    local = flat(section(skill(LOCAL_MODE), "## In local mode"))
     for fact in (
         # The path a work item's directory has in local mode, which the
         # settling session opens.
@@ -165,7 +164,7 @@ def test_the_local_mode_section_names_what_a_local_settle_reads():
         # The command a person runs for a copy of the records.
         "`agentic export`",
     ):
-        assert fact in section, fact
+        assert fact in local, fact
 
 
 def test_step_5_sends_the_session_to_the_section_for_the_released_routes():
@@ -176,7 +175,7 @@ def test_step_5_sends_the_session_to_the_section_for_the_released_routes():
     has the session compose `git log --grep` on the trailer, which finds no
     `direct` route a squash merge took. Seen red against step 5 before #1732,
     which asked for the grep."""
-    procedure = flat(skill()).split("## The settling session's procedure")[1]
+    procedure = flat(section(skill(), "## The settling session's procedure"))
     step = procedure.split(" 5. ")[1].split(" 6. ")[0]
     # The section's name, which the dry run prints and the bullet of *What the
     # dry run shows* describes.
