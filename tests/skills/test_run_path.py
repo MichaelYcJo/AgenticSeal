@@ -191,7 +191,7 @@ class Test_flow:
         assert not [name for _n, name in labels(item) if name.endswith("now")]
 
     def test_accepts_a_round_with_an_open_finding_as_yes_and_its_fix_as_now(self, repo):
-        """S2: the decision answers yes with the count of each severity, and
+        """S2: the decision answers yes with the counts of `must` and of `should`, and
         the fix of the round is the marked step."""
         record = round_record(
             findings=[
@@ -258,8 +258,9 @@ class Test_flow:
     def test_accepts_a_last_record_the_proofer_has_not_committed_yet(self, repo):
         """H1: the records are read as they stand on disk, so a round record
         rewritten to a `rejected` close and not committed owes the next
-        round, and the one committed does not."""
-        item = self.chained(repo, ["one.py", "two.py"], "deferred #1")
+        round, where the one committed, a `fixed` close over a small tail,
+        does not."""
+        item = self.chained(repo, ["one.py"], "fixed {fix}")
         assert not [n for _i, n in labels(item) if n.startswith("round 2")]
         base = git(repo, "rev-parse", "HEAD~3").stdout.strip()
         target = git(repo, "rev-parse", "HEAD~2").stdout.strip()
@@ -465,7 +466,7 @@ class Test_flow:
 
     def test_accepts_a_change_after_a_round_placed_after_that_rounds_unit(self, repo):
         """S7: the change follows the latest round whose `target:` commit its
-        history holds, and a later round's target it does not hold is
+        history holds, a phase's `Status` commit aside, and a later round's target it does not hold is
         passed over."""
         item = build(repo, phases=[1])
         target = git(repo, "rev-parse", "HEAD").stdout.strip()
