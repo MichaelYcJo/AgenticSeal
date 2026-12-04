@@ -68,19 +68,18 @@ judgment and change of the frame at the step the work item's history places
 it, an open question too, and neither the gate, an inspection, the step in
 progress nor the list under `agentic path`'s flowchart, which holds the rows
 the history placed at no step, with an answer that leads to a step outside
-the section ending at
-`end`, so a commit that adds only `trail/gate.md` or `inspection.md`, a merge
-of the base and the merge ref the pull request's check reads leave it as it
-was. Each of its lines is `DRAWN`, composed by `run_path.py` from the records
-and git, and read by none of the refusals of a copied line, since each
-character of a record that is no letter, digit or space stands in it as an
-entity code; a work item with no round record has no section, and its
-body is the one a release without the section composes. The section folds as
-any section does, to its heading and one `FOLDED` line naming `trail/rounds/`.
-A round record `chain_check.py#round_read` refuses is refused here before the
-drawing is read, as it is without the section. `--check` composes the section
-as the write form does, and a body line of it that differs is refused naming
-the body's line and the drawing's.
+the section ending at `end`, so a commit that adds only `trail/gate.md` or
+`inspection.md`, a merge of the base and the merge ref the pull request's
+check reads leave it as it was. Each of its lines is `DRAWN`, composed by
+`run_path.py` from the records and git, and read by none of the refusals of a
+copied line, since each character of a record that is no letter, digit or
+space stands in it as an entity code; a work item with no round record has no
+section, and its body is the one a release without the section composes. The
+section folds as any section does, to its heading and one `FOLDED` line
+naming `trail/rounds/`. A round record `chain_check.py#round_read` refuses is
+refused here before the drawing is read, as it is without the section.
+`--check` composes the section as the write form does, and a body line of it
+that differs is refused naming the body's line and the drawing's.
 
 One fixed line depends on a record's verdict: the inspection mark, `MARK`,
 the plugin's icon at the default branch of the plugin's repository, stands

@@ -915,8 +915,9 @@ def section(item):
     and change of the frame the history placed among them, an open
     question too, but `gate` and each `inspection`, with no step marked and
     none of the rows the history placed at no step. A decision whose answer
-    leads to a step the section does not hold ends in `end`. The lines are empty where the work item holds no round record.
-    `agentic pr-body` composes them (`skills/code-review/scripts/pr_body.py`),
+    leads to a step the section does not hold ends in `end`. The lines are
+    empty where the work item holds no round record. `agentic pr-body`
+    composes them (`skills/code-review/scripts/pr_body.py`),
     so the body holds a drawing that a later record of the closing steps
     leaves as it was."""
     if not ROUTING.rounds(item):
