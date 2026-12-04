@@ -1252,8 +1252,8 @@ class Test_flow:
         and before its fix; a judgment the `fixed` commit first holds stands
         after the fix; a phase whose `Status` commit follows the fix stands
         after it; a judgment the commit a run of the gate names first holds
-        stands before that `gate` step; the round the closed finding owes
-        and the inspection, steps to come, stand last. Seen red against `run_path.py` as
+        stands before that `gate` step, and one an inspection's `target:`
+        commit first holds before that inspection. Seen red against `run_path.py` as
         `bda90ecc6` holds it, which drew every phase before every round and
         a judgment after a round after its fix."""
         item = build(repo, plan_text=plan([(1, ""), (2, "")]))
@@ -1292,6 +1292,11 @@ class Test_flow:
         gated = commit(repo, "docs: a judgment the gate ran over")[:9]
         write(item, "trail/gate.md", run_block(gated))
         commit(repo, "docs: the gate")
+        rows.append(("d", "J at the inspection's target"))
+        write(item, "frame/plan.md", plan([(1, built), (2, second)], rows))
+        inspected = commit(repo, "docs: a judgment the inspection read")[:9]
+        write(item, "inspection.md", verdict("cleared", inspected))
+        commit(repo, "docs: the inspection")
         assert labels(item) == [
             (1, "routing"),
             (2, "frame"),
@@ -1303,14 +1308,15 @@ class Test_flow:
             (8, "phase 2"),
             (9, "judgment"),
             (10, "gate"),
-            (11, "round 2 now"),
+            (11, "judgment"),
             (12, "inspection"),
         ]
         held = held_in_flow(drawn(item))
-        assert [held[5], held[7], held[9]] == [
+        assert [held[5], held[7], held[9], held[11]] == [
             ["J before the fix"],
             ["J at the fix"],
             ["J at the gate's run"],
+            ["J at the inspection's target"],
         ]
         assert PATH.HISTORY_NOT_READ.split(" (")[0] not in "\n".join(notes_of(item))
 
@@ -1361,6 +1367,62 @@ class Test_flow:
         )
         assert labels(item)[-2:] == [(12, "inspection"), (13, "judgment")]
         assert held_in_flow(drawn(item))[13] == ["J not committed"]
+
+    def test_accepts_a_step_to_come_after_each_step_with_a_record(self, repo):
+        """S19, H5: after a withheld inspection, the inspection to come
+        stands after the judgment, the change of the frame and the round
+        that followed the withheld one, and is the marked step."""
+        item, commits = self.withheld_run(repo)
+        write(repo / ITEM, "trail/gate.md", run_block(commits["gated"][:9]))
+        write(
+            repo / ITEM,
+            "inspection.md",
+            verdict("withheld", commits["inspected"][:9]),
+        )
+        assert [name for _n, name in labels(item)][4:] == [
+            "fix 1",
+            "gate",
+            "inspection",
+            "judgment",
+            "frame changed",
+            "round 2",
+            "inspection now",
+        ]
+
+    def test_accepts_a_fix_after_its_round_at_the_latest_commit_its_closes_name(
+        self, repo
+    ):
+        """H5: a fix stands at the latest of the commits its closes' `fixed`
+        verdicts name, so a judgment committed between two of them stands
+        before the fix; and a fix stands after its round where a close names
+        a commit the round's `target:` commit follows."""
+        item = build(repo, plan_text=plan([(1, "")]))
+        records = git(repo, "rev-parse", "HEAD").stdout.strip()[:9]
+        write(repo, "built.py", "x = 1\n")
+        target = commit(repo, "fix: the build")[:9]
+        write(repo, "built.py", "x = 2\n")
+        first = commit(repo, "fix: finding 1")[:9]
+        write(item, "frame/plan.md", plan([(1, "")], [("d", "J between")]))
+        commit(repo, "docs: a judgment")
+        write(repo, "built.py", "x = 3\n")
+        second = commit(repo, "fix: finding 2")[:9]
+        closes = [{"verdict": f"fixed {first}"}, {"verdict": f"fixed {second}"}]
+        write(
+            item,
+            "trail/rounds/round-1.md",
+            round_record(target=target, findings=closes, base="nowhere"),
+        )
+        commit(repo, "docs: round 1")
+        names = [name for _n, name in labels(item)]
+        assert names[2:5] == ["round 1", "judgment", "fix 1"]
+        early = [{"verdict": f"fixed {records}"}]
+        write(
+            item,
+            "trail/rounds/round-1.md",
+            round_record(target=target, findings=early, base="nowhere"),
+        )
+        names = [name for _n, name in labels(item)]
+        assert names.index("fix 1") == names.index("round 1") + 1
 
     def test_refuses_a_design_that_cannot_be_read_as_utf_8_as_not_read(self, repo):
         """S6: a `frame/design.md` that is no UTF-8 text draws the `frame`

@@ -5,7 +5,8 @@ with each file as each commit holds it, and the questions asked of them:
 which of them first holds a row, which step a commit follows, and whether
 the history holds each commit a step names. The reader is
 `skills/code-review/scripts/run_path.py`, which places a question, a
-judgment and a change of the frame in the flow by them (#1842, H5).
+judgment and a change of the frame in the flow by them, and orders its
+steps by the commits their records name (#1842, H5).
 
 The cases build a repository of their own with the real git.
 """
@@ -119,6 +120,58 @@ class Test_earliest:
         found, _why = HISTORY.versions(str(repo), [PLAN, QUESTIONS])
         assert HISTORY.earliest(found, PLAN, has("another")) is None
         assert HISTORY.earliest(found, QUESTIONS, lambda text: True) is None
+
+
+class Test_latest:
+    def test_accepts_the_commit_whose_history_holds_the_others(self, tmp_path):
+        """H5: of a fix's `fixed` commits, the latest, in whichever order
+        its closes name them."""
+        repo = git_repo(tmp_path / "repo")
+        write(repo, "a.txt", "1\n")
+        first = commit(repo, "first")
+        write(repo, "a.txt", "2\n")
+        second = commit(repo, "second")
+        write(repo, "a.txt", "3\n")
+        third = commit(repo, "third")
+        assert HISTORY.latest(str(repo), [second, third, first]) == third
+        assert HISTORY.latest(str(repo), [third[:9], first]) == third[:9]
+
+    def test_refuses_no_commit_with_none(self, tmp_path):
+        """H5: a fix whose closes name no `fixed` commit stands at none."""
+        repo = git_repo(tmp_path / "repo")
+        assert HISTORY.latest(str(repo), []) is None
+
+
+class Test_ordered:
+    def test_accepts_each_index_after_those_its_commit_follows(self, tmp_path):
+        """H5: the steps stand in the order of their commits, whatever order
+        they are given in; two that name one commit, and a step that names
+        none, keep the given order; AFTER holds an index after another."""
+        repo = git_repo(tmp_path / "repo")
+        write(repo, "a.txt", "1\n")
+        first = commit(repo, "first")
+        write(repo, "a.txt", "2\n")
+        second = commit(repo, "second")
+        given = [second, None, first, second[:9]]
+        assert HISTORY.ordered(str(repo), given) == [1, 2, 0, 3]
+        assert HISTORY.ordered(str(repo), [None, first], {0: [1]}) == [1, 0]
+
+    def test_refuses_to_move_steps_whose_histories_hold_neither(self, tmp_path):
+        """H5: two commits neither of whose histories holds the other's keep
+        the given order, and a loop AFTER makes against the history is
+        broken by it."""
+        repo = git_repo(tmp_path / "repo")
+        write(repo, "a.txt", "1\n")
+        root = commit(repo, "root")
+        git(repo, "checkout", "-q", "-b", "side")
+        write(repo, "b.txt", "side\n")
+        side = commit(repo, "side")
+        git(repo, "checkout", "-q", "-")
+        write(repo, "c.txt", "main\n")
+        main = commit(repo, "main")
+        assert HISTORY.ordered(str(repo), [main, side]) == [0, 1]
+        assert HISTORY.ordered(str(repo), [side, main]) == [0, 1]
+        assert HISTORY.ordered(str(repo), [root, main], {0: [1]}) == [0, 1]
 
 
 class Test_follows:
