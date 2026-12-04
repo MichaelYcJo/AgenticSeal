@@ -1891,11 +1891,37 @@ def test_a_promise_a_file_states_is_run_by_a_case_that_reads_the_file_in_the_tre
         assert fact in phases, f"the plan template's *Phases* no longer says {fact!r}"
 
 
+def test_each_party_that_writes_or_reads_the_row_of_a_later_acts_promise_says_so():
+    """#1830, design *Scope* items 2 to 7, plan *Alternatives considered*
+    row 11. The inspector's step clears the open row of a promise that a
+    later act first applies only where the framer wrote the cell (H1) and
+    the builder the row (H2), and each text of the party that writes, reads
+    or closes that row had named the orchestrator or a person as its only
+    answerer. Whether each sentence holds H1 and H2 is the proofer's to
+    read."""
+    rule = framing_rule(REAL_PATH_LEAD)
+    for fact in (
+        "a later act first applies",
+        "runs only after the pull request merges",
+    ):
+        assert fact in rule, f"the framer's paragraph no longer says {fact!r}"
+    phases = flattened(section(read(*PLAN_TEMPLATE), "## Phases"))
+    assert "a later act first applies" in phases, phases
+    for path, fact in (
+        (("agents", "crafter.md"), "run the cell gives to a later act"),
+        (FIX_PASS_PROCEDURE, "run the cell gives to a later act"),
+        (SKILL, "the cell gives the run to a later act"),
+        (ORCH_IMPL, "cell gives its run to a later act"),
+    ):
+        assert fact in flattened(read(*path)), f"{path} no longer says {fact!r}"
+
+
 def test_the_framer_writes_a_persons_row_for_a_run_no_machine_of_the_run_has():
     """#1702, design *Scope* item 30, round 2's finding 4. The order holds a
     run whose platform the orchestrator's machine lacks too as a person's
-    row of `frame/questions.md`, and the inspector lets only such a row
-    stand open. No sentence had the framer write it, and the file set's
+    row of `frame/questions.md`, and the inspector lets such a row stand
+    open, beside the row of a promise that a later act first applies
+    (#1830). No sentence had the framer write it, and the file set's
     values left a framer to write it as a measurement's row. The framer's
     paragraph writes the row, and the value names the run. Round 3's
     finding 3, design *Scope* item 35: the value named the run and left out
