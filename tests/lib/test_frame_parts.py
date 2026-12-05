@@ -9,7 +9,8 @@ the lines in place of the commit's subject (#1852, H3).
 The cases build a repository of their own with the real git.
 """
 
-from conftest import census_case, git, git_repo, load_lib_module, write
+from conftest import census_case, git_repo, load_lib_module, write
+from test_record_history import commit
 
 TARGET = "lib/frame_parts.py"
 
@@ -19,13 +20,6 @@ ITEM = "agentory/threads/1-x"
 DESIGN = "frame/design.md"
 PLAN = "frame/plan.md"
 QUESTIONS = "frame/questions.md"
-
-
-def commit(repo, message):
-    """Every change in REPO committed as MESSAGE; the commit's full id."""
-    git(repo, "add", "-A")
-    git(repo, "commit", "-qm", message)
-    return git(repo, "rev-parse", "HEAD").stdout.strip()
 
 
 def design(handovers, scope="1. One thing.", grounding="a fact", scenario="S1 One"):
