@@ -578,10 +578,15 @@ class Test_flow:
     ):
         """H3: two changes of the frame each hold the parts their own
         commit changed, the earlier step the earlier commit's."""
-        item = build(repo, phases=[1], design="# Design\n\n## Scope\n\na\n")
-        write(item, "frame/design.md", "# Design\n\n## Scope\n\nb\n")
+        text = "# Design\n\n## Scope\n\na\n\n## Removes\n\nc\n"
+        item = build(repo, phases=[1], design=text)
+        write(item, "frame/design.md", text.replace("\na\n", "\nb\n"))
         commit(repo, "docs: first fold")
-        write(item, "frame/design.md", "# Design\n\n## Scope\n\nb\n\n## Removes\n\nc\n")
+        write(
+            item,
+            "frame/design.md",
+            text.replace("\na\n", "\nb\n").replace("\nc\n", "\nd\n"),
+        )
         commit(repo, "docs: second fold")
         held = held_in_flow(drawn(item))
         assert held[3] == ["`frame/design.md`: `Scope`"]
