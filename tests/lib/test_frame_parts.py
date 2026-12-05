@@ -215,6 +215,24 @@ class Test_changed:
         assert why is None
         assert lines == ["`frame/design.md`: `Other`"]
 
+    def test_refuses_a_blank_line_as_naming_the_heading_above_it(self, tmp_path):
+        """H3, G9: a section appended after the last line of another names
+        the appended section's heading alone, though git gives the blank
+        line between them as a line under the heading above; and a commit
+        that changes blank lines alone, one holding spaces among them,
+        gives the file's line with no heading."""
+        repo = git_repo(tmp_path / "repo")
+        framed(repo)
+        text = design(HANDOVERS) + "\n## Removes\n\nNothing.\n"
+        write(repo / ITEM, DESIGN, text)
+        lines, why = changed(repo, commit(repo, "docs: append"))
+        assert why is None
+        assert lines == ["`frame/design.md`: `Removes`"]
+        write(repo / ITEM, DESIGN, text.replace("## Scope\n\n", "## Scope\n  \n\n"))
+        lines, why = changed(repo, commit(repo, "docs: space"))
+        assert why is None
+        assert lines == ["`frame/design.md`"]
+
     def test_refuses_a_commit_whose_parent_git_does_not_show_as_not_read(
         self, tmp_path
     ):

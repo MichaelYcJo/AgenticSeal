@@ -14,7 +14,11 @@ level-2 heading, a line opening `HEADING` outside a fence, under which a
 hunk of `git diff-tree -U0` holds a line the commit added, removed or
 changed, in the order of the hunks: a line of the parent's side names the
 heading the parent held it under, and a line above the file's first such
-heading names none. **A row's line** follows it for each row such a line
+heading names none. A line that holds nothing but whitespace names no
+heading, so a section appended after another's last line names its own
+heading alone, though git gives the blank line between them under the
+heading above, and a commit that changed blank lines alone gives the
+file's path with no heading. **A row's line** follows it for each row such a line
 is, of a table whose header `TABLES_OF` spells, read as
 `lib/tables.py#gfm_table` reads a table's row: the row's id cell, then its
 cell of words whole, as the commit holds the row, or as the parent held a
@@ -166,15 +170,18 @@ def _add(found, value):
 def _file_lines(name, before, after, hunks):
     """The file's line and its rows' lines for the frame file NAME, held as
     BEFORE by the parent and AFTER by the commit, '' where one holds none,
-    over HUNKS, `_hunks`' value."""
+    over HUNKS, `_hunks`' value. A line of a hunk that holds nothing but
+    whitespace names no heading."""
     heads = {"old": _headings(before), "new": _headings(after)}
+    held = {"old": blocks.gfm_lines(before), "new": blocks.gfm_lines(after)}
     rows = {"old": _rows(before), "new": _rows(after)}
     kept = {(row[0], row[1]) for row in rows["new"].values()}
     named, changed = [], []
     for old, new in hunks:
         for side, numbers in (("old", old), ("new", new)):
             for number in numbers:
-                _add(named, heads[side][number - 1])
+                if held[side][number - 1].strip():
+                    _add(named, heads[side][number - 1])
                 row = rows[side].get(number)
                 if row and (side == "new" or (row[0], row[1]) not in kept):
                     _add(changed, row)
