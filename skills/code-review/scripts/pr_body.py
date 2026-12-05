@@ -81,8 +81,11 @@ there, by its path, where that text opens a fence or holds what
 `frame changed` step's lines meet none of those refusals, since
 `lib/frame_parts.py` writes them through the same test. A work item with no
 round record has no section, and its body is the one a release without the
-section composes. The section folds as any section does, to its heading and
-one `FOLDED` line naming `trail/rounds/`. A round record
+section composes. The section folds last, after every other section a fold
+shortens, to its heading and one `FOLDED` line naming `trail/rounds/`: a
+reader reads the run by it on the page, and its list holds each round's
+findings and each fix's verdicts, which `## Review rounds` copies too. A
+round record
 `chain_check.py#round_read` refuses is refused here before the drawing is
 read, as it is without the section. `--check` composes the section as the
 write form does, and a body line of it that differs is refused naming the
@@ -170,8 +173,9 @@ after it as code, the fold's end among them.
 
 Where the whole body, the first part, `HEADING` and the part below it,
 would pass `LIMIT`, GitHub's limit, counted in UTF-16 code units, the
-sections after the changelog's fold one at a time, the longest first,
-until the body fits, the two frame sections among them. A folded section
+sections after the changelog's fold one at a time, the longest first and
+the path's section last, until the body fits, the two frame sections among
+them. A folded section
 keeps its heading, and a line of `FIXED`, `FOLDED`, stands in place of its
 text for each record `SECTIONS` names for it, a directory named once. The
 changelog's section and the screenshots' never fold.
@@ -481,6 +485,7 @@ class Listed:
 
 # Where the path's section stands among `_folded`'s sections: after the
 # screenshots' links, which no section is folded into, and before the fold.
+# `_folded` folds the section of this place after every other section.
 AFTER_SHOTS = "after the screenshots"
 # The line a folded section holds under its heading for each record
 # `SECTIONS` names for it, in place of what it copies.
@@ -1440,9 +1445,11 @@ def _folded(top, sections, opener, parts=(), texts=None, room=0, links=()):
     then `HEADING` and its line end, then the part, the screenshots' section
     among it, with ROOM added, by `_units`. Where it passes `LIMIT`, the
     sections fold one at a time, the longest first and, between two of one
-    length, the earlier, until the body fits; a section whose folded form is
-    not shorter than its copy is not folded, and the screenshots' section
-    is never folded. Refused on the work item's directory where the body
+    length, the earlier, and the path's section, whose place is
+    `AFTER_SHOTS`, after every other, until the body fits; a section whose
+    folded form is not shorter than its copy is not folded, and the
+    screenshots' section is never folded. Refused on the work item's
+    directory where the body
     still passes `LIMIT`, naming its length with ROOM counted, each file of
     PARTS and the changelog of TEXTS with theirs, and the screenshots'
     section with its."""
@@ -1462,7 +1469,8 @@ def _folded(top, sections, opener, parts=(), texts=None, room=0, links=()):
         + room
     )
     chosen = set()
-    for i in sorted(range(len(sections)), key=lambda i: (-whole[i], i)):
+    last = [sections[i][3] == AFTER_SHOTS for i in range(len(sections))]
+    for i in sorted(range(len(sections)), key=lambda i: (last[i], -whole[i], i)):
         if length <= LIMIT:
             break
         if short[i] < whole[i]:

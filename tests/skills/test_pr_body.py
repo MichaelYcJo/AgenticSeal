@@ -1340,9 +1340,10 @@ class Test_compose:
         )
 
     def test_accepts_the_section_folded_by_the_one_rule_naming_the_rounds(self):
-        """S18: where the body passes the limit and every section longer than
-        the path's is folded, the path's folds next, to its heading and the
-        fixed line naming `trail/rounds/`, and the body then fits."""
+        """S18, and S13 of #1852: where the body passes the limit with every
+        other section a fold shortens folded, the path's folds last, to its
+        heading and the fixed line naming `trail/rounds/`, and the body then
+        fits."""
         heading = "## Path of the work item"
         for pad in range(50000, 65000, 25):
             text = compose(NAME, {**RECORDS, "changelog.md": CHANGELOG + "x" * pad})
@@ -1351,6 +1352,52 @@ class Test_compose:
         else:
             raise AssertionError("the path's section was never folded")
         assert units(text) <= LIMIT
+        assert section_of(text, heading) == [
+            heading,
+            "",
+            FOLDED.format(path="trail/rounds/"),
+            "",
+        ]
+
+    def test_folds_the_path_section_after_every_other_section(self):
+        """S13, H4 of #1852. A body past GitHub's limit whose longest section
+        is the path's, its list holding long lines, folds `## Not verified`,
+        the other long section, and keeps the path's section whole, though
+        folding either would fit the body. With the changelog lengthened
+        until the body passes the limit with `## Not verified` folded, the
+        path's section folds too, to its heading and the line naming
+        `trail/rounds/`. Seen red against `pr_body.py` as `7e251412f` holds
+        it, where the path's section, the longest, folded first and
+        `## Not verified` stood whole."""
+        heading = "## Path of the work item"
+        listed = [(f"  - {'w' * 90} {n}", "frame/plan.md") for n in range(360)]
+        drawing = [*DRAWING, *listed]
+        texts = {**RECORDS, "gaps.md": long_gaps(260)}
+        path = sum(units(line) + 1 for line, _record in drawing)
+        gaps = sum(units(line) + 1 for line in long_gaps(260).split("\n"))
+        assert path > gaps
+        alone = compose(NAME, texts, drawing=DRAWING)
+        assert "Not copied here" not in alone
+        assert units(alone) + sum(units(line) + 1 for line, _ in listed) > LIMIT
+        text = compose(NAME, texts, drawing=drawing)
+        assert units(text) <= LIMIT, units(text)
+        assert section_of(text, "## Not verified") == [
+            "## Not verified",
+            "",
+            FOLDED.format(path="gaps.md"),
+            "",
+        ]
+        lines = text.split("\n")
+        start = lines.index(heading)
+        assert lines[start + 7 : start + 7 + len(drawing)] == [
+            line for line, _record in drawing
+        ]
+        longer = {**texts, "changelog.md": CHANGELOG + "x" * 30000 + "\n"}
+        text = compose(NAME, longer, drawing=drawing)
+        assert units(text) <= LIMIT, units(text)
+        assert section_of(text, "## Not verified")[2:3] == [
+            FOLDED.format(path="gaps.md")
+        ]
         assert section_of(text, heading) == [
             heading,
             "",
