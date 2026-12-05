@@ -3,18 +3,25 @@ requests, read once for every reader.
 
 `keywords_in` reads the issues a body closes, as GitHub reads them on a pull
 request into the default branch. `MERGED_PR` reads the pull request a squash
-merge's subject names. The readers are `skills/code-review/scripts/pr_body.py`,
+merge's subject names. `misread` reads one line of a body's copied text for
+what GitHub would read in it beside its text: a comment that hides the
+lines after it, a `details` tag (`TAG`) and a closing keyword. The readers
+are `skills/code-review/scripts/pr_body.py`, which refuses a copied line
+`misread` reads anything in, `lib/frame_parts.py`, which leaves out of a
+change of the frame a cell `misread` reads anything in, so that the body
+never refuses what a past commit holds,
 `skills/code-review/scripts/chain_check.py#carried_by`, and the release
 automation under `.github/scripts/`: `close_issues_on_release.py`,
 `issue_claims_check.py`, `label_merged_on_release_branch.py` and
 `publish_release_note.py`. Each loads this module through
-`lib/sibling.py#load` and keeps no copy, so a mask widened here widens for
-all of them.
+`lib/sibling.py#load`, or imports it by its stem as a `lib/` module does,
+and keeps no copy, so a mask widened here widens for all of them.
 
 Standard library only, and Python 3.9 syntax: `pr_body.py` reaches it on
 whatever `python3` starts it.
 """
 
+import collections
 import re
 
 # GitHub's own set. Each has to appear immediately before its number -- the
@@ -125,3 +132,37 @@ def keywords_in(body):
     """Closing keywords GitHub itself would read: prose only, with every
     fence, comment and code span `HIDDEN` masks collapsed to one space."""
     return CLOSING.findall(HIDDEN.sub(" ", body))
+
+
+# A `details` tag on a copied line, as GitHub reads one: `<details`
+# or `</details`, in any case and anywhere in the line, followed by
+# whitespace, `/`, `>` or the line's end, read once fences and code spans
+# are blanked. It opens a second fold, or, on a line inside the copy's one
+# fold, ends that fold early, whether the line is a sentence, a list item
+# or indented. The form a
+# record gives such a tag is a code span, the one spelling that passes;
+# what follows the lookahead, up to a `>`, only names the tag as read.
+TAG = re.compile(r"</?details(?=[\s/>]|$)[^>]*>?", re.IGNORECASE)
+
+# What `misread` reads in one line: whether it begins with a comment that no
+# `-->` closes on the line, the first `TAG` it holds or None, and the
+# numbers of the issues a closing keyword in it names.
+Misread = collections.namedtuple("Misread", "comment tag issues")
+
+
+def misread(line):
+    """`Misread` of LINE, one line of a body's copied text with the fence it
+    stands in, if any, already blanked. COMMENT is true where LINE begins,
+    after nothing but spaces, tabs and block markers, with a `<!--` that no
+    `-->` closes on the line, as `COMMENT`'s second arm matches it at the
+    line's start, since GitHub hides the lines after it. TAG is the first
+    `TAG` outside a comment and a code span, as `HIDDEN` blanks them. ISSUES
+    is `keywords_in(LINE)`. A line none of the three reads anything in is
+    falsy to `any`."""
+    opened = COMMENT.match(line)
+    tag = TAG.search(HIDDEN.sub(" ", line))
+    return Misread(
+        bool(opened) and "-->" not in opened.group(),
+        tag.group() if tag else None,
+        keywords_in(line),
+    )

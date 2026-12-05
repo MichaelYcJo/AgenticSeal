@@ -168,4 +168,37 @@ class Test_keywords_in:
         assert m.keywords_in(body) == claimed
 
 
+class Test_misread:
+    def test_accepts_a_line_whose_tag_keyword_and_comment_stand_in_code_spans(self):
+        """#1852 H3: a line that holds a `details` tag, a closing keyword and
+        a comment's opener only inside code spans, or a comment that closes
+        on the line, reads nothing, so `pr_body.py` copies it and
+        `lib/frame_parts.py` keeps it."""
+        m = _closer()
+        line = "`H4` keeps `<details>`, ``Closes #12`` and <!-- a note --> here"
+        assert not any(m.misread(line))
+        assert not any(m.misread("<!-- a note that closes --> and text"))
+        assert m.misread("`Scope <details>`") == m.Misread(False, None, [])
+
+    @pytest.mark.parametrize(
+        "line, read",
+        [
+            ("`H4` Ends </details> here.", (False, "</details>", [])),
+            ("`Q1` Which one, or closes #4?", (False, None, ["4"])),
+            ("- <!-- hides the rest", (True, None, [])),
+            ("<DETAILS open> fixes #7", (False, "<DETAILS open>", ["7"])),
+        ],
+    )
+    def test_refuses_a_tag_a_keyword_and_an_open_comment_outside_a_span(
+        self, line, read
+    ):
+        """#1852 H3, H4: a `details` tag, a closing keyword and a line that
+        opens with a comment no `-->` closes on the line are each read, the
+        reading `pr_body.py` refuses a copied line by and
+        `lib/frame_parts.py` leaves a cell of words out by."""
+        m = _closer()
+        assert tuple(m.misread(line)) == read
+        assert any(m.misread(line))
+
+
 test_census = census_case(TARGET)

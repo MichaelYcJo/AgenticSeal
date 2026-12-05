@@ -671,6 +671,38 @@ class Test_is_ancestor:
             gitcmd.is_ancestor(str(repo), first, second)
 
 
+class Test_batch_blobs:
+    def test_accepts_each_blobs_bytes_as_they_stand(self, tmp_path):
+        """#1852 S6: a blob is given as its bytes, bytes that are no UTF-8
+        among them, so a reader can tell a file that is no UTF-8 text from
+        one that is; `batch_texts` reads the same blob through `decoded`."""
+        repo = new_repo(tmp_path)
+        # A Windows git's `core.autocrlf` would store the CRLF as LF.
+        git(repo, "config", "core.autocrlf", "false")
+        (repo / "a.bin").write_bytes(b"one\r\n\xff\n")
+        commit(repo, "a")
+        names = ["HEAD:a.bin"]
+        done = gitcmd.git(
+            str(repo), "cat-file", "--batch", given=b"HEAD:a.bin\n", binary=True
+        )
+        assert gitcmd.batch_blobs(done.stdout, names) == [(b"one\r\n\xff\n", None)]
+        assert gitcmd.batch_texts(done.stdout, names) == [("one\n�\n", None)]
+
+    def test_refuses_a_name_that_holds_no_blob_by_the_batchs_answer(self, tmp_path):
+        """#1852 S6: a name the history holds no file at is given as the
+        answer `missing`, and a commit as its kind, never as bytes."""
+        repo = new_repo(tmp_path)
+        write(repo, "a.txt", "a\n")
+        commit(repo, "a")
+        names = ["HEAD:b.txt", "HEAD^{commit}"]
+        given = "".join(f"{name}\n" for name in names).encode("utf-8")
+        done = gitcmd.git(str(repo), "cat-file", "--batch", given=given, binary=True)
+        assert gitcmd.batch_blobs(done.stdout, names) == [
+            (None, "missing"),
+            (None, "commit"),
+        ]
+
+
 class Test_older:
     """#1642, design S6. The cases supply what `git version` printed, so a
     git older than `OLDEST` is read where none is installed."""

@@ -59,8 +59,17 @@ PR = load_module(
     "pr_body_for_case_words",
 )
 _DRAWING = "\0"
-_WHOLE = [line for line, _source in PR._laid(PR._path([_DRAWING]))]
+_WHOLE = [line for line, _source in PR._laid(PR._path([(_DRAWING, None)]))]
 OPENING = _WHOLE[: _WHOLE.index(_DRAWING)]
+# A drawing as `run_path.py#section` gives it, `(line, record)`: a node
+# holding the step keyword `judgment`, and the list under it holding it
+# again with the judgment's words.
+JUDGED = [
+    ('    n3["3 judgment"]', None),
+    ("", None),
+    ("- 3 judgment", "frame/plan.md"),
+    ("  - Which prefix", "frame/plan.md"),
+]
 
 
 def hits(suite):
@@ -165,7 +174,7 @@ def test_a_bodys_path_section_is_not_read_and_the_lines_after_it_are(tmp_path):
     is. Seen red with `whole_sections` holding `range(at + 1, end + 3)`,
     which exempts the line after, and `range(at, end + 2)`, which exempts
     the line before."""
-    section = laid(PR._path(['    n3["3 judgment<br>Which prefix"]']))
+    section = laid(PR._path(JUDGED))
     # `_laid` ends the section with a blank line; H8 reads the line right
     # after the section's `</details>`, so the word stands there.
     whole = section[: section.index(PR.FOLD_END) + 1]
@@ -206,7 +215,7 @@ def test_a_bodys_path_section_not_whole_exempts_nothing(tmp_path, form):
             PR.FOLD_END,
         ]
     else:
-        section = laid(PR._path(['    n3["3 judgment<br>Which prefix"]']))
+        section = laid(PR._path(JUDGED))
         section.remove(PR.FOLD_END)
     lines = ["cat > body.md <<'BODY'", *section, "BODY"]
     every = [
