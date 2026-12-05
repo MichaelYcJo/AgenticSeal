@@ -913,7 +913,7 @@ class Test_flow:
         """S4: a heading longer than 80 characters, and one of 80, stand
         whole in the list under the flow of both forms, no line of the flow
         holds either, and no line of the drawing ends in a cut. Seen red
-        against `run_path.py` as `da68e18c4` holds it, which held the first
+        against `run_path.py` as `6079831d2` holds it, which held the first
         77 characters and `...` in the flow."""
         long = "A heading that runs on " + "and on " * 12 + "to its end"
         exact = "x" * (80 - len("2. must: "))
@@ -1319,7 +1319,7 @@ class Test_flow:
         each with the number the command gives it (#1847). Seen red against
         `run_path.py` as #1842's round 3 reviewed it, which drew one `gate`
         step and the inspections after round 2, and against `run_path.py` as
-        `da68e18c4` holds it, which numbered the runs of the gate and the
+        `6079831d2` holds it, which numbered the runs of the gate and the
         inspections, so the command drew `10 round 2` where the section
         drew `8 round 2`."""
         item, _commits = self.withheld_run(repo)
@@ -1662,7 +1662,7 @@ class Test_draw:
         and its `#` cell written as entity codes, and nothing else, and the
         edge that leaves it carries no label; neither form's flow holds its
         `Question` or its `Status` cell, and the list holds both whole. Seen
-        red against `run_path.py` as `da68e18c4` holds it, which held the
+        red against `run_path.py` as `6079831d2` holds it, which held the
         `Question` cell after a `<br>` and the `Status` cell cut on the
         edge."""
         status = 'answered "yes" [by] `me`' + ", and on" * 12

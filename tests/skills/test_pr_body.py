@@ -3045,7 +3045,7 @@ class Test_main:
         `agentic pr-body`: it exits 1, writes nothing, and names the record
         the text was copied from by its path, with what GitHub would read
         in the line. Seen red against `pr_body.py` and `run_path.py` as
-        `da68e18c4` holds them, which wrote the body."""
+        `6079831d2` holds them, which wrote the body."""
         records = {**RECORDS, rel: RECORDS[rel].replace(old, new)}
         assert records[rel] != RECORDS[rel]
         item = history_item(tmp_path, records)
