@@ -60,28 +60,35 @@ The path's drawing is the other section no record holds. Where the work item
 holds a round record, a section `PATH_HEADING` opens after the screenshots'
 section and before the fold, with the line `PATH_FROM` and a `<details>` of
 its own: `PATH_SUMMARY` followed by a blank line, the Mermaid flowchart
-`run_path.py#section` draws, and `</details>`. The flowchart holds the steps
-`agentic path` draws that have ended but the runs of the gate and the
-inspections, in the order `agentic path` gives them and numbered without
-those, each with the lines `agentic path` copies into it from its record, cut
-and written as entity codes by `lib/mermaid_label.py`, among them each
-question, judgment and change of the frame at the step the work item's
+`run_path.py#section` draws, a blank line, the list under it, and
+`</details>`. The flowchart holds the steps `agentic path` draws that have
+ended but the runs of the gate and the inspections, in the order and with
+the numbers `agentic path` gives them, each node its label alone, among them
+each question, judgment and change of the frame at the step the work item's
 history places it, an open question too, and neither the step in progress
-nor the list under `agentic path`'s flowchart, which holds the rows the
-history placed at no step, with an answer that leads to a step outside the
-section ending at `end`. It is drawn without reading `trail/gate.md` or
-`inspection.md`, so a commit that changes only those, whatever commit either
-names, a merge of the base and the merge ref the pull request's check reads
-leave it as it was. Each of its lines is `DRAWN`, composed by
-`run_path.py` from the records and git, and read by none of the refusals of a
-copied line, since each character of a record that is no letter, digit or
-space stands in it as an entity code; a work item with no round record has no
-section, and its body is the one a release without the section composes. The
-section folds as any section does, to its heading and one `FOLDED` line
-naming `trail/rounds/`. A round record `chain_check.py#round_read` refuses is
-refused here before the drawing is read, as it is without the section.
-`--check` composes the section as the write form does, and a body line of it
-that differs is refused naming the body's line and the drawing's.
+nor the rows `agentic path` lists at no step, with an answer that leads to a
+step outside the section ending at `end`. The list holds the same steps,
+each opening with its label and holding whole, as a nested item, each line
+`agentic path` copies into it from its record. It is drawn without reading
+`trail/gate.md` or `inspection.md`, so a commit that changes only those,
+whatever commit either names, a merge of the base and the merge ref the pull
+request's check reads leave it as it was. A line of the flowchart is
+`DRAWN`, read by none of the refusals of a copied line, since a question's
+number and an edge's label stand in it as entity codes. A line of the list
+is a `Listed` naming the record its text is copied from, and is refused
+there, by its path, where that text opens a fence or holds what
+`CLOSER.misread` reads, as a copied line is refused (`_listed_causes`); a
+`frame changed` step's lines meet none of those refusals, since
+`lib/frame_parts.py` writes them through the same test. A work item with no
+round record has no section, and its body is the one a release without the
+section composes. The section folds last, after every other section a fold
+shortens, to its heading and one `FOLDED` line naming `trail/rounds/`: a
+reader reads the run by it on the page, and its list holds each round's
+findings and each fix's verdicts, which `## Review rounds` copies too. A
+round record `chain_check.py#round_read` refuses is refused here before the
+drawing is read, as it is without the section. `--check` composes the section as the
+write form does, and a body line of it that differs is refused naming the
+body's line and the drawing's.
 
 One fixed line depends on a record's verdict: the inspection mark, `MARK`,
 the plugin's icon at the default branch of the plugin's repository, stands
@@ -165,11 +172,12 @@ after it as code, the fold's end among them.
 
 Where the whole body, the first part, `HEADING` and the part below it,
 would pass `LIMIT`, GitHub's limit, counted in UTF-16 code units, the
-sections after the changelog's fold one at a time, the longest first,
-until the body fits, the two frame sections among them. A folded section
-keeps its heading, and a line of `FIXED`, `FOLDED`, stands in place of its
-text for each record `SECTIONS` names for it, a directory named once. The
-changelog's section and the screenshots' never fold.
+sections after the changelog's fold one at a time, the longest first and
+the path's section last, until the body fits, the two frame sections among
+them. A folded section keeps its heading, and a line of `FIXED`, `FOLDED`,
+stands in place of its text for each record `SECTIONS` names for it, a
+directory named once. The changelog's section and the screenshots' never
+fold.
 The body is measured with room for the inspection mark's line whether or not the
 mark is written, so the run after the inspection folds what the inspector's check
 folded. Both forms name the folded sections on one line opening
@@ -276,8 +284,9 @@ except ImportError:
 # `lib/routing.py`, whose `round_number` is the one ordering rule of
 # round records and whose `optin` names a work item's files,
 # `lib/config.py`, the one reader of an `agentory/config.json` key,
-# `lib/closing.py`, whose `keywords_in` is the one reader of a closing
-# keyword, `lib/tables.py`, whose `table_cells` splits a table row into
+# `lib/closing.py`, whose `misread` is the one reader of a closing
+# keyword, a `details` tag and a comment that hides the lines after it on
+# a copied line, `lib/tables.py`, whose `table_cells` splits a table row into
 # its cells, and `lib/screenshots.py`, whose `links` writes the screenshots'
 # links. An absent file is `lib/sibling.py#load`'s sentence and exit 2. As
 # a command, a module that raises while it loads ends the run at exit 2;
@@ -320,15 +329,6 @@ LIMIT = 65536
 # those and ended on the part's last line.
 FOLD = "<details>"
 FOLD_END = "</details>"
-# A `details` tag on a copied line, as GitHub reads one: `<details`
-# or `</details`, in any case and anywhere in the line, followed by
-# whitespace, `/`, `>` or the line's end, read once fences and code spans
-# are blanked. It opens a second fold, or, on a line inside the copy's one
-# fold, ends that fold early, whether the line is a sentence, a list item
-# or indented. The form a
-# record gives such a tag is a code span, the one spelling that passes;
-# what follows the lookahead, up to a `>`, only names the tag as read.
-TAG = re.compile(r"</?details(?=[\s/>]|$)[^>]*>?", re.IGNORECASE)
 # The record headings the generator reads, beside `gaps.md`'s
 # `## Not verified`, which is `lib/gaps.py#HEADING`.
 PHASES = "## Phases"
@@ -444,20 +444,25 @@ SHOTS_FROM = f"From the files git carries under `{SHOTS.DIR}/` at HEAD."
 # The section of the work item's path, which stands after the screenshots'
 # section and before the fold, in a `<details>` block of its own (`_path`).
 # Where the work item holds a round record it holds the Mermaid flowchart
-# `run_path.py#section` draws, and a work item with no round record has no
-# such section. The flowchart's lines are composed by `run_path.py`, the
-# records' text in them written as entity codes: their source is `DRAWN`,
-# which `_source` names.
+# `run_path.py#section` draws and the list under it, and a work item with no
+# round record has no such section. The section's lines are composed by
+# `run_path.py`: a line of the flowchart, whose only copied text is written
+# as entity codes, has the source `DRAWN`, and a line of the list, which
+# holds a record's text as Markdown, a `Listed` naming that record. `_source`
+# names both as a line `agentic path` draws.
 PATH_HEADING = "## Path of the work item"
 PATH_FROM = (
     "Drawn by `agentic path` from the work item's records and git's history of "
     f"its `{OPTIN.QUESTIONS}`, `{OPTIN.PLAN}` and `{OPTIN.DESIGN}`: the steps "
-    "that have ended, each with what its record says of it, a line cut short "
-    "there standing whole in that record, each question, judgment and change of "
-    "the frame at the step the history places it, and none of the gate, the "
-    "inspections or the step in progress."
+    "that have ended, each with the number `agentic path` gives it, each "
+    "question, judgment and change of the frame at the step the history places "
+    "it, and none of the gate, the inspections or the step in progress, with "
+    "what each step's record says of it listed whole under the flowchart."
 )
-PATH_SUMMARY = "<summary>The path the work item took, as a flowchart.</summary>"
+PATH_SUMMARY = (
+    "<summary>The path the work item took, as a flowchart, and what each step "
+    "did.</summary>"
+)
 
 
 class _Drawn:
@@ -466,8 +471,20 @@ class _Drawn:
 
 
 DRAWN = _Drawn()
+
+
+class Listed:
+    """The source of a line of the list under the flowchart: `run_path.py`
+    composes it, and its text is copied from the record at REL, its path
+    from the work item's directory, which a refusal of the line names."""
+
+    def __init__(self, rel):
+        self.rel = rel
+
+
 # Where the path's section stands among `_folded`'s sections: after the
 # screenshots' links, which no section is folded into, and before the fold.
+# `_folded` folds the section of this place after every other section.
 AFTER_SHOTS = "after the screenshots"
 # The line a folded section holds under its heading for each record
 # `SECTIONS` names for it, in place of what it copies.
@@ -1140,11 +1157,11 @@ def _questions(texts):
     return blocks
 
 
-def _claims(rel, line, seen):
-    """`(rel, line, why)` for each issue a closing keyword on the copied line
-    LINE of REL claims, read by `CLOSER.keywords_in` over SEEN, the record's
-    `readable` lines, so a fenced line, a comment and a code span claim
-    nothing."""
+def _claims(rel, line, issues):
+    """`(rel, line, why)` for each of ISSUES, the numbers a closing keyword
+    on the copied line LINE of REL claims, as `CLOSER.misread` reads them
+    over the record's `readable` line, so a fenced line, a comment and a
+    code span claim nothing."""
     return [
         (
             rel,
@@ -1153,7 +1170,7 @@ def _claims(rel, line, seen):
             f"this pull request ships; the `Closes` line is the orchestrator's "
             f"alone, above `{HEADING}`, so write #{number} here in a code span",
         )
-        for number in CLOSER.keywords_in(seen[line - 1])
+        for number in issues
     ]
 
 
@@ -1200,9 +1217,11 @@ def _shots(links):
 
 def _path(drawing):
     """The blocks of the path's section for DRAWING, `run_path.py#section`'s
-    lines: `PATH_HEADING`, `PATH_FROM`, and a `<details>` block of its own
-    holding the flowchart, its `<summary>` followed by a blank line so the
-    Markdown inside renders. Empty where DRAWING is."""
+    `(line, record)` pairs: `PATH_HEADING`, `PATH_FROM`, and a `<details>`
+    block of its own holding the flowchart and the list under it, its
+    `<summary>` followed by a blank line so the Markdown inside renders. A
+    line with no record is `DRAWN`, and a line of the list a `Listed` of its
+    record. Empty where DRAWING is."""
     if not drawing:
         return []
     return [
@@ -1212,11 +1231,49 @@ def _path(drawing):
             (FOLD, None),
             (PATH_SUMMARY, None),
             ("", None),
-            *((line, DRAWN) for line in drawing),
+            *((line, DRAWN if rel is None else Listed(rel)) for line, rel in drawing),
             ("", None),
             (FOLD_END, None),
         ],
     ]
+
+
+def _listed_causes(said, rel):
+    """`(rel, 0, why)` for each thing a reader of GitHub's page would read
+    in the text of SAID, a line of the list under the path's flowchart,
+    after its list marker, whose text is copied from the record at REL: the
+    comment, the `details` tag and the closing keywords `CLOSER.misread`
+    reads, and a fence `BLOCKS.fence_opener` reads, the test by which
+    `lib/frame_parts.py` keeps each line of a change of the frame out of
+    reach of it."""
+    text = said.lstrip(" ")[2:]
+    read = CLOSER.misread(text)
+    where = f"gives a line of the list under the flowchart of `{PATH_HEADING}`"
+    causes = []
+    if BLOCKS.fence_opener(text):
+        causes.append(
+            f"{where} that opens a fence, and GitHub shows every line after it as "
+            f"code, the fold's end `{FOLD_END}` among them; write it in a code span"
+        )
+    if read.comment:
+        causes.append(
+            f"{where} that begins with a `<!--` that no `-->` closes on the line, "
+            f"and GitHub hides the lines that follow it, the fold's end "
+            f"`{FOLD_END}` among them; write the `<!--` in a code span"
+        )
+    if read.tag:
+        causes.append(
+            f"{where} that holds `{read.tag}`, a `details` tag GitHub would read "
+            f"as the end of the section's block or a second one; write it in a "
+            f"code span"
+        )
+    causes += [
+        f"{where} that holds a closing keyword before #{number}, which would "
+        f"close that issue when this pull request ships; write #{number} there "
+        f"in a code span"
+        for number in read.issues
+    ]
+    return [(rel, 0, why) for why in causes]
 
 
 def _units(text):
@@ -1249,12 +1306,14 @@ def _unfolded(name, texts, mark=None, home=OPTIN.HOME, drawing=()):
     copy under HOME, the root's name, `lib/optin.py#HOME`, and a blank line.
     SECTIONS holds one `(heading, whole, folded, outside)` per row of
     `SECTIONS`, in body order, and a last one for the path's section where
-    DRAWING, `run_path.py#section`'s lines, is given: WHOLE its lines each
+    DRAWING, `run_path.py#section`'s `(line, record)` pairs, is given:
+    WHOLE its lines each
     block followed by a blank line, FOLDED its heading and one `FOLDED` line
     per record its row names, laid out the same way, and OUTSIDE whether it
     stands between TOP and OPENER, above the fold, or `AFTER_SHOTS`, which
     the path's does. `source` is `(path, line)` for a copied line, `DRAWN`
-    for a line of the drawing and None for a fixed one.
+    for a line of the flowchart, a `Listed` for a line of the list under it
+    and None for a fixed one.
 
     Refused at the record's line, over every section whether or not a fold
     later removes it, so a line passes or not whatever the other records'
@@ -1265,12 +1324,20 @@ def _unfolded(name, texts, mark=None, home=OPTIN.HOME, drawing=()):
     them, or begins with a `<!--` that no
     `-->` closes on the line, as `CLOSER.COMMENT`'s second arm matches it at
     the line's start, since GitHub would hide the lines after it and the
-    fold's end among them, or holds a `TAG` outside a fence, a comment and a
-    code span, which would fold a part again or, inside the fold, end it
-    early, or holds a closing keyword outside a fence, a comment and a code
-    span, since GitHub and the release's closer would close the issue it
-    names. The tag and the keyword are read on one line, blanked one way,
-    by `CLOSER.HIDDEN`."""
+    fold's end among them, or holds a `CLOSER.TAG` outside a fence, a
+    comment and a code span, which would fold a part again or, inside the
+    fold, end it early, or holds a closing keyword outside a fence, a
+    comment and a code span, since GitHub and the release's closer would
+    close the issue it names. The comment, the tag and the keyword are read
+    on one line by `CLOSER.misread`, the test `lib/frame_parts.py` reads
+    too, so a change of the frame holds no text this refuses.
+
+    Refused too at the record a line of the path's list copies its text
+    from, named by its path alone, where that text, after the line's list
+    marker, opens a fence as `BLOCKS.fence_opener` reads it, or holds what
+    `CLOSER.misread` reads (`_listed_causes`): the list holds a record's text
+    as Markdown, where a `</details>` would end the section's block and a
+    closing keyword would close an issue."""
     sections = []
     for build, paths, outside in SECTIONS:
         blocks = build(texts)
@@ -1303,6 +1370,7 @@ def _unfolded(name, texts, mark=None, home=OPTIN.HOME, drawing=()):
     }
     causes = []
     for said, (rel, line) in (p for p in copied if isinstance(p[1], tuple)):
+        read = CLOSER.misread(seen[rel][line - 1])
         if said == HEADING:
             causes.append(
                 (
@@ -1321,9 +1389,7 @@ def _unfolded(name, texts, mark=None, home=OPTIN.HOME, drawing=()):
                     f"`{FOLD_END}` among them; close the fence",
                 )
             )
-        elif (opened := CLOSER.COMMENT.match(seen[rel][line - 1])) and (
-            "-->" not in opened.group()
-        ):
+        elif read.comment:
             causes.append(
                 (
                     rel,
@@ -1334,17 +1400,20 @@ def _unfolded(name, texts, mark=None, home=OPTIN.HOME, drawing=()):
                     "them; write the `<!--` in a code span",
                 )
             )
-        elif tag := TAG.search(CLOSER.HIDDEN.sub(" ", seen[rel][line - 1])):
+        elif read.tag:
             causes.append(
                 (
                     rel,
                     line,
-                    f"holds `{tag.group()}`, a `details` tag GitHub would read "
+                    f"holds `{read.tag}`, a `details` tag GitHub would read "
                     f"as a second fold or as the end of the copy's one "
                     f"`{FOLD}`; write it in a code span",
                 )
             )
-        causes += _claims(rel, line, seen[rel])
+        causes += _claims(rel, line, read.issues)
+    for said, source in copied:
+        if isinstance(source, Listed):
+            causes += _listed_causes(said, source.rel)
     if causes:
         raise Refused(causes)
     return top, sections, opener
@@ -1375,12 +1444,13 @@ def _folded(top, sections, opener, parts=(), texts=None, room=0, links=()):
     then `HEADING` and its line end, then the part, the screenshots' section
     among it, with ROOM added, by `_units`. Where it passes `LIMIT`, the
     sections fold one at a time, the longest first and, between two of one
-    length, the earlier, until the body fits; a section whose folded form is
-    not shorter than its copy is not folded, and the screenshots' section
-    is never folded. Refused on the work item's directory where the body
-    still passes `LIMIT`, naming its length with ROOM counted, each file of
-    PARTS and the changelog of TEXTS with theirs, and the screenshots'
-    section with its."""
+    length, the earlier, and the path's section, whose place is
+    `AFTER_SHOTS`, after every other, until the body fits; a section whose
+    folded form is not shorter than its copy is not folded, and the
+    screenshots' section is never folded. Refused on the work item's
+    directory where the body still passes `LIMIT`, naming its length with
+    ROOM counted, each file of PARTS and the changelog of TEXTS with theirs,
+    and the screenshots' section with its."""
     shots = _shots(links)
     whole = [_length(lines) for _heading, lines, _folded, _out in sections]
     short = [_length(lines) for _heading, _whole, lines, _out in sections]
@@ -1397,7 +1467,8 @@ def _folded(top, sections, opener, parts=(), texts=None, room=0, links=()):
         + room
     )
     chosen = set()
-    for i in sorted(range(len(sections)), key=lambda i: (-whole[i], i)):
+    last = [sections[i][3] == AFTER_SHOTS for i in range(len(sections))]
+    for i in sorted(range(len(sections)), key=lambda i: (last[i], -whole[i], i)):
         if length <= LIMIT:
             break
         if short[i] < whole[i]:
@@ -1456,7 +1527,7 @@ def compose(name, texts, mark=None, home=OPTIN.HOME, parts=(), links=(), drawing
     out, the inspection mark MARK first where `inspection_mark` gave one, the
     screenshots' section of LINKS, `lib/screenshots.py#links`'s `[(path,
     line)]`, after the sections above the fold, the path's section of
-    DRAWING, `run_path.py#section`'s lines, after them, the summary naming
+    DRAWING, `run_path.py#section`'s pairs, after them, the summary naming
     the copy under HOME, the fold's end the last. PARTS are the
     files of the body's first part, as `first_part` gives them, which the
     caller writes in front of the text: the fold measures the body they
@@ -1507,7 +1578,7 @@ def _source(pair):
     line, source = pair
     if source is None:
         return f"`{line}`, a fixed line"
-    if source is DRAWN:
+    if source is DRAWN or isinstance(source, Listed):
         return f"`{line}`, a line `agentic path` draws from the records"
     if isinstance(source, str):
         return f"`{line}`, the link of `{source}`"

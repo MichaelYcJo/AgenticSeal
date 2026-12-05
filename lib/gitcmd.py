@@ -92,8 +92,9 @@ repository-relative path into the disk's, and `inside` answers whether a
 path on the disk is a directory or under it. `http_answer` reads the HTTP
 status and the body out of what `gh api -i` printed, so a caller decides
 on the status and not on the words of gh's stderr. `decoded` reads bytes
-git printed as `git` reads its text, and `batch_texts` reads what `git
-cat-file --batch` printed by the size each header gives.
+git printed as `git` reads its text, and `batch_blobs` reads what `git
+cat-file --batch` printed by the size each header gives, which
+`batch_texts` reads as `decoded` text.
 
 Standard library only, and Python 3.9 syntax: the `Stop` hook's
 `stamp.py`, and every hook that reads `lib/optin.py`, reach it on
@@ -357,12 +358,21 @@ def decoded(data):
 
 
 def batch_texts(out, names):
-    """`[(text, None) or (None, answer)]`, one for each of NAMES, in their
+    """`[(text, None) or (None, answer)]`, one for each of NAMES, as
+    `batch_blobs` reads them, with each blob's bytes read by `decoded`."""
+    return [
+        (decoded(data), None) if answer is None else (None, answer)
+        for data, answer in batch_blobs(out, names)
+    ]
+
+
+def batch_blobs(out, names):
+    """`[(bytes, None) or (None, answer)]`, one for each of NAMES, in their
     order, from OUT, the bytes `git cat-file --batch` printed when NAMES
-    were given it one per line: the object's text as `decoded` reads it
-    where it is a blob, or what the batch answered where it holds no file,
-    such as `missing`, or the kind of object it holds instead. Each object
-    is read by the size its header gives, never by a marker its bytes could
+    were given it one per line: the object's bytes where it is a blob, or
+    what the batch answered where it holds no file, such as `missing`, or
+    the kind of object it holds instead, such as `commit`. Each object is
+    read by the size its header gives, never by a marker its bytes could
     hold. A name holds no newline, which git would read as two names."""
     read, at = [], 0
     for name in names:
@@ -376,9 +386,7 @@ def batch_texts(out, names):
             continue
         size = int(fields[2])
         content, at = out[at : at + size], at + size + 1
-        read.append(
-            (decoded(content), None) if fields[1] == "blob" else (None, fields[1])
-        )
+        read.append((content, None) if fields[1] == "blob" else (None, fields[1]))
     return read
 
 
