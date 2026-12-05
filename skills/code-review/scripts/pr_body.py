@@ -85,9 +85,8 @@ section composes. The section folds last, after every other section a fold
 shortens, to its heading and one `FOLDED` line naming `trail/rounds/`: a
 reader reads the run by it on the page, and its list holds each round's
 findings and each fix's verdicts, which `## Review rounds` copies too. A
-round record
-`chain_check.py#round_read` refuses is refused here before the drawing is
-read, as it is without the section. `--check` composes the section as the
+round record `chain_check.py#round_read` refuses is refused here before the
+drawing is read, as it is without the section. `--check` composes the section as the
 write form does, and a body line of it that differs is refused naming the
 body's line and the drawing's.
 
@@ -175,10 +174,10 @@ Where the whole body, the first part, `HEADING` and the part below it,
 would pass `LIMIT`, GitHub's limit, counted in UTF-16 code units, the
 sections after the changelog's fold one at a time, the longest first and
 the path's section last, until the body fits, the two frame sections among
-them. A folded section
-keeps its heading, and a line of `FIXED`, `FOLDED`, stands in place of its
-text for each record `SECTIONS` names for it, a directory named once. The
-changelog's section and the screenshots' never fold.
+them. A folded section keeps its heading, and a line of `FIXED`, `FOLDED`,
+stands in place of its text for each record `SECTIONS` names for it, a
+directory named once. The changelog's section and the screenshots' never
+fold.
 The body is measured with room for the inspection mark's line whether or not the
 mark is written, so the run after the inspection folds what the inspector's check
 folded. Both forms name the folded sections on one line opening
@@ -1449,10 +1448,9 @@ def _folded(top, sections, opener, parts=(), texts=None, room=0, links=()):
     `AFTER_SHOTS`, after every other, until the body fits; a section whose
     folded form is not shorter than its copy is not folded, and the
     screenshots' section is never folded. Refused on the work item's
-    directory where the body
-    still passes `LIMIT`, naming its length with ROOM counted, each file of
-    PARTS and the changelog of TEXTS with theirs, and the screenshots'
-    section with its."""
+    directory where the body still passes `LIMIT`, naming its length with
+    ROOM counted, each file of PARTS and the changelog of TEXTS with theirs,
+    and the screenshots' section with its."""
     shots = _shots(links)
     whole = [_length(lines) for _heading, lines, _folded, _out in sections]
     short = [_length(lines) for _heading, _whole, lines, _out in sections]
