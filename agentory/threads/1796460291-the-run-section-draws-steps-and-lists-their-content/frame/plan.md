@@ -72,4 +72,4 @@ The spawn names no other open work item of the release. On 2026-12-05 `gh issue 
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-05 | What the reading of the frame at the spawn proposed: 1 proposal; 0 agree, 1 agree with a change, 0 reject. | The orchestrator read `frame/design.md` and `frame/plan.md` at `a60820d27` against #1852's proposal and *Done when* and against #1847's ask. It proposed that a `frame changed` step name a changed row of a `#` table by words a person reads beside its id, since #1852 faults a line that says nothing to a person about what changed in the frame and an id alone says nothing until the record is opened; the framer folded it with a change at `8245705cc`. | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
