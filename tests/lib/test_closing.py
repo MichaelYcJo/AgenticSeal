@@ -177,6 +177,7 @@ class Test_misread:
         m = _closer()
         line = "`H4` keeps `<details>`, ``Closes #12`` and <!-- a note --> here"
         assert not any(m.misread(line))
+        assert not any(m.misread("- <!-- a note that closes --> and text"))
         assert m.misread("`Scope <details>`") == m.Misread(False, None, [])
 
     @pytest.mark.parametrize(

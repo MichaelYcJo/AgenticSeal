@@ -48,6 +48,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import blocks
 import closing
 import gitcmd
 import lines as markdown
@@ -92,7 +93,7 @@ def _span(text):
 def _passes(line):
     """Whether LINE is no line the body refuses: `closing.misread` reads
     nothing in it, and it opens no fence."""
-    return not any(closing.misread(line)) and not tables.blocks.fence_opener(line)
+    return not any(closing.misread(line)) and not blocks.fence_opener(line)
 
 
 def _headings(text):
@@ -113,7 +114,7 @@ def _rows(text):
     None, WORDS the cell of words, and KEY the id, or the words where the
     table has no id cell."""
     found = {}
-    for _index, line in tables.unfenced(tables.blocks.gfm_lines(text)):
+    for _index, line in tables.unfenced(blocks.gfm_lines(text)):
         cells = tables.table_cells(line)
         for opening, whole, id_cell, words_cell in TABLES_OF:
             if not cells or (cells if whole else cells[: len(opening)]) != opening:
@@ -173,8 +174,7 @@ def _file_lines(name, before, after, hunks):
     for old, new in hunks:
         for side, numbers in (("old", old), ("new", new)):
             for number in numbers:
-                if number <= len(heads[side]):
-                    _add(named, heads[side][number - 1])
+                _add(named, heads[side][number - 1])
                 row = rows[side].get(number)
                 if row and (side == "new" or (row[0], row[1]) not in kept):
                     _add(changed, row)

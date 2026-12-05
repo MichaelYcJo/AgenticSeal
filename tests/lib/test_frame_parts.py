@@ -9,7 +9,7 @@ the lines in place of the commit's subject (#1852, H3).
 The cases build a repository of their own with the real git.
 """
 
-from conftest import census_case, git_repo, load_lib_module, write
+from conftest import census_case, git, git_repo, load_lib_module, write
 from test_record_history import commit
 
 TARGET = "lib/frame_parts.py"
@@ -173,6 +173,38 @@ class Test_changed:
             "`Q1`",
         ]
         assert not [line for line in lines if any(PARTS.closing.misread(line))]
+
+    def test_refuses_a_scenario_that_would_open_a_fence_by_its_code_span(
+        self, tmp_path
+    ):
+        """H3: a `Scenario` cell that would open a fence where it begins a
+        line of the body's list stands in a code span, which opens none."""
+        repo = git_repo(tmp_path / "repo")
+        framed(repo)
+        write(repo / ITEM, DESIGN, design(HANDOVERS, scenario="~~~ S1"))
+        lines, why = changed(repo, commit(repo, "docs: fold"))
+        assert why is None
+        assert lines == [
+            "`frame/design.md`: `User scenarios & acceptance`",
+            "S1 One",
+            "`~~~ S1`",
+        ]
+
+    def test_refuses_a_commit_whose_parent_git_does_not_show_as_not_read(
+        self, tmp_path
+    ):
+        """S6: a root commit that holds the frame has no parent to compare
+        with, so git shows no change of it, and its sentence names the
+        file."""
+        repo = tmp_path / "repo"
+        repo.mkdir()
+        git(repo, "init", "-q")
+        git(repo, "config", "user.email", "t@t.example")
+        git(repo, "config", "user.name", "t")
+        root = framed(repo)
+        lines, why = changed(repo, root)
+        assert lines == []
+        assert why == PARTS.NOT_DIFFED.format(path=DESIGN)
 
     def test_refuses_a_frame_file_that_is_no_utf8_text_as_not_read(self, tmp_path):
         """S6: a commit whose `frame/design.md` is no UTF-8 text gives no
