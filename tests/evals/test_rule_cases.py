@@ -150,7 +150,8 @@ class Test_main:
             )
             assert ran.returncode == 0, (name, ran.stderr)
             body = where / RC.EVIDENCE.format(item=work_item) / "pr-body.md"
-            assert " judgment<br>Which prefix" in body.read_text(encoding="utf-8"), name
+            text = body.read_text(encoding="utf-8")
+            assert "- 3 judgment\n  - Which prefix" in text, name
             capsys.readouterr()
             assert (
                 PR.main([str(where / folder), "--body", str(body), "--check"]) == 0

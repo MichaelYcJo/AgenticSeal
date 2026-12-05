@@ -36,35 +36,29 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gitcmd
 
-# One commit that changed a frame file: its full id, its subject as git
-# gives it, and `{path: text}` for each path asked, None where the commit
-# holds no file there.
-Version = collections.namedtuple("Version", "commit subject texts")
+# One commit that changed a frame file: its full id, and `{path: text}` for
+# each path asked, None where the commit holds no file there.
+Version = collections.namedtuple("Version", "commit texts")
 
 NOT_LISTED = "git did not list the history"
 
 
 def _log(top, paths):
-    """`([(commit, subject)], why)` for each commit of HEAD's history in TOP
-    that changed one of PATHS, oldest first."""
+    """`([commit], why)` for each commit of HEAD's history in TOP that
+    changed one of PATHS, oldest first."""
     done = gitcmd.git(
         top,
         "--literal-pathspecs",
         "log",
         "--reverse",
-        "--format=%H %s",
+        "--format=%H",
         "HEAD",
         "--",
         *paths,
     )
     if done.returncode:
         return [], NOT_LISTED
-    listed = []
-    for line in done.stdout.split("\n"):
-        commit, _space, subject = line.partition(" ")
-        if commit:
-            listed.append((commit, subject))
-    return listed, None
+    return [commit for commit in done.stdout.split("\n") if commit], None
 
 
 def versions(top, paths):
@@ -75,7 +69,7 @@ def versions(top, paths):
     listed, why = _log(top, paths)
     if why or not listed:
         return [], why
-    names = [f"{commit}:{path}" for commit, _subject in listed for path in paths]
+    names = [f"{commit}:{path}" for commit in listed for path in paths]
     if any("\n" in name for name in names):
         return [], "a path of the work item holds a line break"
     done = gitcmd.git(
@@ -89,16 +83,15 @@ def versions(top, paths):
         return [], "git did not read the frame's files at their commits"
     read = iter(gitcmd.batch_texts(done.stdout, names))
     found = []
-    for commit, subject in listed:
+    for commit in listed:
         texts = {path: next(read)[0] for path in paths}
-        found.append(Version(commit, subject, texts))
+        found.append(Version(commit, texts))
     return found, None
 
 
 def changes(top, path):
-    """`(changes, why)`: `(commit, subject)` for each commit of HEAD's
-    history in TOP that changed PATH, oldest first; WHY as `versions`
-    gives it."""
+    """`(changes, why)`: each commit of HEAD's history in TOP that changed
+    PATH, oldest first; WHY as `versions` gives it."""
     return _log(top, [path])
 
 

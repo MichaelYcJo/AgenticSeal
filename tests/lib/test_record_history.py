@@ -41,9 +41,9 @@ class Test_versions:
         self, tmp_path
     ):
         """H5: each commit of HEAD's history that changed one of the paths,
-        oldest first, with its subject and each path as that commit holds
-        it, and None for a path it holds no file at; a commit that changed
-        none of them is not listed."""
+        oldest first, with each path as that commit holds it, and None for
+        a path it holds no file at; a commit that changed none of them is
+        not listed, and no commit's subject is read (#1852)."""
         repo = git_repo(tmp_path / "repo")
         write(repo, QUESTIONS, "q one\n")
         first = commit(repo, "docs: ask")
@@ -53,10 +53,8 @@ class Test_versions:
         second = commit(repo, "docs: judge")
         found, why = HISTORY.versions(str(repo), [QUESTIONS, PLAN])
         assert why is None
-        assert [(v.commit, v.subject) for v in found] == [
-            (first, "docs: ask"),
-            (second, "docs: judge"),
-        ]
+        assert [v.commit for v in found] == [first, second]
+        assert HISTORY.Version._fields == ("commit", "texts")
         assert found[0].texts == {QUESTIONS: "q one\n", PLAN: None}
         assert found[1].texts == {QUESTIONS: "q one\n", PLAN: "a judgment\n"}
 
@@ -73,8 +71,9 @@ class Test_versions:
 
 class Test_changes:
     def test_accepts_each_commit_that_changed_the_path_oldest_first(self, tmp_path):
-        """H5: `(commit, subject)` for each commit that changed the one
-        path, the first among them, oldest first."""
+        """H5: each commit that changed the one path, the first among them,
+        oldest first, as its full id alone: no step reads its subject
+        (#1852)."""
         repo = git_repo(tmp_path / "repo")
         write(repo, DESIGN, "# Design\n")
         first = commit(repo, "docs: frame it")
@@ -82,10 +81,7 @@ class Test_changes:
         commit(repo, "docs: plan only")
         write(repo, DESIGN, "# Design\n\nfolded\n")
         folded = commit(repo, "docs: fold it")
-        assert HISTORY.changes(str(repo), DESIGN) == (
-            [(first, "docs: frame it"), (folded, "docs: fold it")],
-            None,
-        )
+        assert HISTORY.changes(str(repo), DESIGN) == ([first, folded], None)
 
     def test_refuses_a_checkout_with_no_commit_naming_why(self, tmp_path):
         """S7: no commit, no change, and WHY says the history was not
