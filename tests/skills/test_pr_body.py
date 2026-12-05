@@ -1366,9 +1366,10 @@ class Test_compose:
         folding either would fit the body. With the changelog lengthened
         until the body passes the limit with `## Not verified` folded, the
         path's section folds too, to its heading and the line naming
-        `trail/rounds/`. Seen red against `pr_body.py` as `7e251412f` holds
-        it, where the path's section, the longest, folded first and
-        `## Not verified` stood whole."""
+        `trail/rounds/`. Seen red with the fold's order taking the longest
+        section first whatever its place, as phase 2 of #1852 built it,
+        where the path's section folded first and `## Not verified` stood
+        whole."""
         heading = "## Path of the work item"
         listed = [(f"  - {'w' * 90} {n}", "frame/plan.md") for n in range(360)]
         drawing = [*DRAWING, *listed]
