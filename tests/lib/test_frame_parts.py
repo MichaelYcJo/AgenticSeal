@@ -190,6 +190,31 @@ class Test_changed:
             "`~~~ S1`",
         ]
 
+    def test_refuses_a_heading_whose_span_is_still_read_and_a_wider_handover_table(
+        self, tmp_path
+    ):
+        """H3: a heading whose code span `lib/closing.py#misread` still reads
+        a closing keyword in, as one holding a run of two backticks, is left
+        out of the file's line; and a table whose header holds a cell after
+        `#`, `Handover`, `Read by` is no handovers' table the template
+        spells, so its changed row is named by its heading alone."""
+        repo = git_repo(tmp_path / "repo")
+        framed(repo)
+        text = design(HANDOVERS) + (
+            "\n## a `` b closes #5\n\nx\n\n## Other\n\n"
+            "| # | Handover | Read by | Note |\n|---|---|---|---|\n| H9 | a | b | c |\n"
+        )
+        write(repo / ITEM, DESIGN, text)
+        commit(repo, "docs: add")
+        write(
+            repo / ITEM,
+            DESIGN,
+            text.replace("\nx\n", "\ny\n").replace("| c |", "| d |"),
+        )
+        lines, why = changed(repo, commit(repo, "docs: fold"))
+        assert why is None
+        assert lines == ["`frame/design.md`: `Other`"]
+
     def test_refuses_a_commit_whose_parent_git_does_not_show_as_not_read(
         self, tmp_path
     ):
