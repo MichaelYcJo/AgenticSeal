@@ -573,6 +573,20 @@ class Test_flow:
         )
         assert labels(item)[-1][1] == "inspection now"
 
+    def test_accepts_each_change_of_the_frame_with_the_parts_its_own_commit_changed(
+        self, repo
+    ):
+        """H3: two changes of the frame each hold the parts their own
+        commit changed, the earlier step the earlier commit's."""
+        item = build(repo, phases=[1], design="# Design\n\n## Scope\n\na\n")
+        write(item, "frame/design.md", "# Design\n\n## Scope\n\nb\n")
+        commit(repo, "docs: first fold")
+        write(item, "frame/design.md", "# Design\n\n## Scope\n\nb\n\n## Removes\n\nc\n")
+        commit(repo, "docs: second fold")
+        held = held_in_flow(drawn(item))
+        assert held[3] == ["`frame/design.md`: `Scope`"]
+        assert held[4] == ["`frame/design.md`: `Removes`"]
+
     def test_accepts_a_change_of_the_frame_as_a_step_holding_the_parts_it_changed(
         self, repo
     ):
