@@ -478,12 +478,6 @@ class Listed:
     def __init__(self, rel):
         self.rel = rel
 
-    def __eq__(self, other):
-        return isinstance(other, Listed) and other.rel == self.rel
-
-    def __hash__(self):
-        return hash(self.rel)
-
 
 # Where the path's section stands among `_folded`'s sections: after the
 # screenshots' links, which no section is folded into, and before the fold.

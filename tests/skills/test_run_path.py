@@ -531,6 +531,24 @@ class Test_flow:
             "inspection.md",
         ]
 
+    def test_refuses_a_gate_file_after_its_first_block_as_the_second_run(self, repo):
+        """H1: a `trail/gate.md` whose reader refuses a block after a run
+        block it read is drawn as one step, `gate 2 not read`, the number
+        after the block the file holds, and a refused `inspection.md` the
+        same as `inspection 2 not read`."""
+        item = build(
+            repo,
+            phases=[1],
+            rounds={1: round_record()},
+            gate=run_block() + "\n```iadd\nnot a block key\n```\n",
+            inspection=verdict("withheld") + "\n```iadd\nVerdict: cleared\n```\n",
+        )
+        names = [PATH._name(step, now) for _n, step, now in PATH.flow(item).steps]
+        assert [n for n in names if n.startswith(("gate", "inspection"))] == [
+            "gate 2 not read now",
+            "inspection 2 not read",
+        ]
+
     def test_accepts_a_plan_phase_table_its_reader_refuses_as_one_step_not_read(
         self, repo
     ):
