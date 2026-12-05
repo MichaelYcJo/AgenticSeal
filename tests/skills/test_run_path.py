@@ -573,23 +573,53 @@ class Test_flow:
         )
         assert labels(item)[-1][1] == "inspection now"
 
-    def test_accepts_a_change_of_the_frame_as_a_step_holding_its_subject(self, repo):
-        """H1: each commit after the first that changed `frame/design.md` is a
-        step `frame changed`, placed after `frame` where no round precedes
-        it, holding the commit's subject in the flow and in the list, with
-        no edge back to `frame` and no commit's id."""
-        item = build(repo, phases=[1])
-        write(item, "frame/design.md", "# Design\n\nfolded\n")
+    def test_accepts_a_change_of_the_frame_as_a_step_holding_the_parts_it_changed(
+        self, repo
+    ):
+        """H1, H3, S5: each commit after the first that changed
+        `frame/design.md` is a step `frame changed`, placed after `frame`
+        where no round precedes it, holding in place of the commit's
+        subject the parts of the frame it changed, as
+        `lib/frame_parts.py` gives them, in the flow and in the list: the
+        file's line with the heading, and the handover it changed with its
+        cell whole. No edge goes back to `frame`, and no line holds the
+        commit's id or a word of its subject (#1852)."""
+        table = "## Data & interfaces\n\n| # | Handover | Read by |\n|---|---|---|\n"
+        item = build(
+            repo, phases=[1], design="# Design\n\n" + table + "| H1 | a | b |\n"
+        )
+        write(
+            item,
+            "frame/design.md",
+            "# Design\n\n" + table + "| H1 | All of it. | b |\n",
+        )
         git(repo, "commit", "-qam", "docs: fold it")
         folded = git(repo, "rev-parse", "HEAD").stdout.strip()
+        parts = ["`frame/design.md`: `Data & interfaces`", "`H1` All of it."]
         for form in (False, True):
             lines = drawn(item, form)
             steps, _decisions, backs = shape(lines, form)
             assert (3, "frame changed") in steps
-            assert held_in_flow(lines, form)[3] == ["docs: fold it"]
+            assert held_in_flow(lines, form)[3] == parts
             assert backs == []
             assert folded[:7] not in "\n".join(lines)
-        assert "- 3 frame changed\n  - docs: fold it" in "\n".join(drawn(item))
+            assert "fold it" not in "\n".join(lines)
+        assert "- 3 frame changed\n  - " + "\n  - ".join(parts) in "\n".join(
+            drawn(item)
+        )
+
+    def test_refuses_a_change_of_the_frame_git_does_not_show_as_not_read(self, repo):
+        """S6: a commit whose `frame/design.md` is no UTF-8 text draws its
+        `frame changed` step with the keyword `not read` and no line, one
+        line on stderr names the commit and why, and the drawing goes on."""
+        item = build(repo, phases=[1])
+        with open(os.path.join(item, "frame", "design.md"), "wb") as handle:
+            handle.write(b"# Design\n\n\xff\n")
+        folded = commit(repo, "docs: fold it")
+        assert (3, "frame changed not read") in labels(item)
+        assert "- 3 frame changed not read\n  - not read" in "\n".join(drawn(item))
+        why = PATH.PARTS.NOT_TEXT.format(path="frame/design.md", held="the commit")
+        assert PATH.FRAME_NOT_READ.format(commit=folded[:12], why=why) in notes_of(item)
 
     def test_accepts_a_change_after_a_round_placed_after_that_rounds_unit(self, repo):
         """S7: the change follows the latest round whose `target:` commit its
@@ -1037,7 +1067,12 @@ class Test_flow:
             held = held_in_flow(lines, form)
             assert held[3] == ["Which reader?"]
             assert held[4] == ["J0 at the answer"]
-            assert held[5] == ["docs: fold Q1's answer"]
+            assert held[5] == [
+                "`frame/design.md`",
+                "`frame/plan.md`: `Judgments of the run`",
+                "`frame/questions.md`",
+                "`Q1` Which reader?",
+            ]
             assert held[7] == ["J1"]
             assert held[9] == ["Which cut?"]
             assert held[10] == ["J2"]
@@ -1232,7 +1267,10 @@ class Test_flow:
             assert (12, "cleared?", "yes") in decisions
             held = held_in_flow(lines, form)
             assert held[8] == ["J after the inspection"]
-            assert held[9] == ["docs: fold the inspection"]
+            assert held[9] == [
+                "`frame/design.md`",
+                "`frame/plan.md`: `Judgments of the run`",
+            ]
         assert read_flow(drawn(item), False) == read_flow(drawn(item, True), True)
         assert notes_of(item) == []
         assert shape([*PATH.section(item), ""], True)[0] == [
@@ -1476,22 +1514,24 @@ class Test_draw:
 
     def test_refuses_a_copied_character_that_would_break_the_block(self, repo):
         """S2, H3: a heading, a `Delivers` cell, a question's cells and a
-        commit's subject that hold a double quote, a bracket, a brace, a
-        pipe, a backtick, three backticks, a `details` tag, a `#` and a
-        closing keyword stand in the Mermaid block with no such character as
-        itself, in a node or on the edge that leaves a question, each
-        written as an entity code, and the list holds them as the records
-        spell them. A severity of another word or script is copied, and no
-        line on stderr names it."""
+        heading of the frame a change names that hold a double quote, a
+        bracket, a brace, a pipe, a backtick, three backticks, a `details`
+        tag, a `#` and a closing keyword stand in the Mermaid block with no
+        such character as itself, in a node or on the edge that leaves a
+        question, each written as an entity code, and the list holds them
+        as the records spell them. The commit's subject is no line (#1852).
+        A severity of another word or script is copied, and no line on
+        stderr names it."""
         trouble = 'a "q" [b] {c} d|e `f` ``` <details> #3 Closes #12'
         cell = trouble.replace("|", "\\|")
+        heading = 'a "q" [b] {c} d|e `f`'
         item = build(
             repo,
             phases=[1],
             plan_text=plan([(1, "", cell)]),
             questions=questions_of(("Q1", cell, cell)),
         )
-        write(item, "frame/design.md", "# Design\n\nfolded\n")
+        write(item, "frame/design.md", f"# Design\n\n## {heading}\n\nfolded\n")
         git(repo, "commit", "-qam", trouble)
         write(repo, "built.py", "x = 1\n")
         target = commit(repo, "fix: the build")
@@ -1521,7 +1561,7 @@ class Test_draw:
         ]
         assert held[3] == [trouble]
         assert (3, None, trouble) in shape(lines, True)[1]
-        assert held[4] == [trouble]
+        assert held[4] == [f"`frame/design.md`: `` {heading} ``"]
         assert held[5] == [trouble]
         assert held[6] == [f"1. must: {trouble}", '2. 높음"x: a symptom']
         assert f"  - 1. must: {trouble}" in content(lines)
@@ -1725,14 +1765,13 @@ class Test_section:
         for word in ("question", "judgment", "Which", PATH.QUESTIONS_LINE):
             assert word not in text
 
-    def test_accepts_a_change_of_the_frame_with_its_subject_and_no_edge_back(
-        self, repo
-    ):
-        """H4, S14: a `frame changed` step has ended, so the section holds it
-        with its subject and no edge back to `frame`, numbered as `agentic
-        path` numbers it."""
+    def test_accepts_a_change_of_the_frame_with_its_parts_and_no_edge_back(self, repo):
+        """H4, S14 of #1842, H3 of #1852: a `frame changed` step has ended,
+        so the section holds it with the parts of the frame its commit
+        changed, in place of its subject, and no edge back to `frame`,
+        numbered as `agentic path` numbers it."""
         item = build(repo, phases=[1])
-        write(item, "frame/design.md", "# Design\n\nfolded\n")
+        write(item, "frame/design.md", "# Design\n\n## Scope\n\nfolded\n")
         git(repo, "commit", "-qam", "docs: fold it")
         folded = git(repo, "rev-parse", "HEAD").stdout.strip()
         write(repo, "built.py", "x = 1\n")
@@ -1741,9 +1780,12 @@ class Test_section:
         commit(repo, "round 1")
         steps, _decisions, backs = shape([*PATH.section(item), ""], True)
         assert (3, "frame changed") in steps
-        assert held_in_flow([*PATH.section(item), ""], True)[3] == ["docs: fold it"]
+        assert held_in_flow([*PATH.section(item), ""], True)[3] == [
+            "`frame/design.md`: `Scope`"
+        ]
         assert backs == []
         assert folded[:7] not in "\n".join(PATH.section(item))
+        assert "fold it" not in "\n".join(PATH.section(item))
 
 
 class Test_item_of:

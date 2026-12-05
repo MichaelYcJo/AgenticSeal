@@ -276,8 +276,9 @@ except ImportError:
 # `lib/routing.py`, whose `round_number` is the one ordering rule of
 # round records and whose `optin` names a work item's files,
 # `lib/config.py`, the one reader of an `agentory/config.json` key,
-# `lib/closing.py`, whose `keywords_in` is the one reader of a closing
-# keyword, `lib/tables.py`, whose `table_cells` splits a table row into
+# `lib/closing.py`, whose `misread` is the one reader of a closing
+# keyword, a `details` tag and a comment that hides the lines after it on
+# a copied line, `lib/tables.py`, whose `table_cells` splits a table row into
 # its cells, and `lib/screenshots.py`, whose `links` writes the screenshots'
 # links. An absent file is `lib/sibling.py#load`'s sentence and exit 2. As
 # a command, a module that raises while it loads ends the run at exit 2;
@@ -320,15 +321,6 @@ LIMIT = 65536
 # those and ended on the part's last line.
 FOLD = "<details>"
 FOLD_END = "</details>"
-# A `details` tag on a copied line, as GitHub reads one: `<details`
-# or `</details`, in any case and anywhere in the line, followed by
-# whitespace, `/`, `>` or the line's end, read once fences and code spans
-# are blanked. It opens a second fold, or, on a line inside the copy's one
-# fold, ends that fold early, whether the line is a sentence, a list item
-# or indented. The form a
-# record gives such a tag is a code span, the one spelling that passes;
-# what follows the lookahead, up to a `>`, only names the tag as read.
-TAG = re.compile(r"</?details(?=[\s/>]|$)[^>]*>?", re.IGNORECASE)
 # The record headings the generator reads, beside `gaps.md`'s
 # `## Not verified`, which is `lib/gaps.py#HEADING`.
 PHASES = "## Phases"
@@ -1140,11 +1132,11 @@ def _questions(texts):
     return blocks
 
 
-def _claims(rel, line, seen):
-    """`(rel, line, why)` for each issue a closing keyword on the copied line
-    LINE of REL claims, read by `CLOSER.keywords_in` over SEEN, the record's
-    `readable` lines, so a fenced line, a comment and a code span claim
-    nothing."""
+def _claims(rel, line, issues):
+    """`(rel, line, why)` for each of ISSUES, the numbers a closing keyword
+    on the copied line LINE of REL claims, as `CLOSER.misread` reads them
+    over the record's `readable` line, so a fenced line, a comment and a
+    code span claim nothing."""
     return [
         (
             rel,
@@ -1153,7 +1145,7 @@ def _claims(rel, line, seen):
             f"this pull request ships; the `Closes` line is the orchestrator's "
             f"alone, above `{HEADING}`, so write #{number} here in a code span",
         )
-        for number in CLOSER.keywords_in(seen[line - 1])
+        for number in issues
     ]
 
 
@@ -1265,12 +1257,13 @@ def _unfolded(name, texts, mark=None, home=OPTIN.HOME, drawing=()):
     them, or begins with a `<!--` that no
     `-->` closes on the line, as `CLOSER.COMMENT`'s second arm matches it at
     the line's start, since GitHub would hide the lines after it and the
-    fold's end among them, or holds a `TAG` outside a fence, a comment and a
-    code span, which would fold a part again or, inside the fold, end it
-    early, or holds a closing keyword outside a fence, a comment and a code
-    span, since GitHub and the release's closer would close the issue it
-    names. The tag and the keyword are read on one line, blanked one way,
-    by `CLOSER.HIDDEN`."""
+    fold's end among them, or holds a `CLOSER.TAG` outside a fence, a
+    comment and a code span, which would fold a part again or, inside the
+    fold, end it early, or holds a closing keyword outside a fence, a
+    comment and a code span, since GitHub and the release's closer would
+    close the issue it names. The comment, the tag and the keyword are read
+    on one line by `CLOSER.misread`, the test `lib/frame_parts.py` reads
+    too, so a change of the frame holds no text this refuses."""
     sections = []
     for build, paths, outside in SECTIONS:
         blocks = build(texts)
@@ -1303,6 +1296,7 @@ def _unfolded(name, texts, mark=None, home=OPTIN.HOME, drawing=()):
     }
     causes = []
     for said, (rel, line) in (p for p in copied if isinstance(p[1], tuple)):
+        read = CLOSER.misread(seen[rel][line - 1])
         if said == HEADING:
             causes.append(
                 (
@@ -1321,9 +1315,7 @@ def _unfolded(name, texts, mark=None, home=OPTIN.HOME, drawing=()):
                     f"`{FOLD_END}` among them; close the fence",
                 )
             )
-        elif (opened := CLOSER.COMMENT.match(seen[rel][line - 1])) and (
-            "-->" not in opened.group()
-        ):
+        elif read.comment:
             causes.append(
                 (
                     rel,
@@ -1334,17 +1326,17 @@ def _unfolded(name, texts, mark=None, home=OPTIN.HOME, drawing=()):
                     "them; write the `<!--` in a code span",
                 )
             )
-        elif tag := TAG.search(CLOSER.HIDDEN.sub(" ", seen[rel][line - 1])):
+        elif read.tag:
             causes.append(
                 (
                     rel,
                     line,
-                    f"holds `{tag.group()}`, a `details` tag GitHub would read "
+                    f"holds `{read.tag}`, a `details` tag GitHub would read "
                     f"as a second fold or as the end of the copy's one "
                     f"`{FOLD}`; write it in a code span",
                 )
             )
-        causes += _claims(rel, line, seen[rel])
+        causes += _claims(rel, line, read.issues)
     if causes:
         raise Refused(causes)
     return top, sections, opener

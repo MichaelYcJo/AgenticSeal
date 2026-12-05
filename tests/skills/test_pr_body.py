@@ -2860,11 +2860,13 @@ class Test_main:
         self, tmp_path, capsys
     ):
         """S2 of #1842: a finding's heading that holds a quote, a bracket, a
-        brace, a pipe and backticks, and a change of the frame whose commit
-        subject holds three backticks, a `details` tag and a closing keyword,
-        reach the section's flowchart as entity codes: the body `agentic
-        pr-body` writes keeps one fenced block in the section and none of
-        those characters inside it, and `--check` of it exits 0."""
+        brace, a pipe and backticks, and a change of the frame that names a
+        heading holding a `details` tag and a closing keyword, reach the
+        section's flowchart as entity codes: the body `agentic pr-body`
+        writes keeps one fenced block in the section and none of those
+        characters inside it, the commit's subject, which holds three
+        backticks, a tag and a keyword too, stands nowhere in it (#1852),
+        and `--check` of it exits 0."""
         heading = 'The "q" [b] {c} d|e `f` breaks'
         subject = "docs: fold ``` <details> Closes #12"
         records = {
@@ -2874,7 +2876,8 @@ class Test_main:
             ),
         }
         item = history_item(tmp_path, records)
-        write(item, "frame/design.md", DESIGN + "\nfolded\n")
+        fold = "## Fold <details> closes #3"
+        write(item, "frame/design.md", DESIGN + f"\n{fold}\n\nfolded\n")
         git_in(tmp_path, "commit", "-qam", subject)
         body = tmp_path / "pr-body.md"
         assert PR.main([str(item), "--body", str(body)]) == 0
@@ -2882,7 +2885,9 @@ class Test_main:
         lines = text[text.index("```mermaid") :].split("\n")
         block = lines[1 : lines.index("```")]
         nodes = [line for line in block if re.match(r'\s+n\d+\["', line)]
-        assert any("frame changed" in line for line in nodes), nodes
+        changed = [line for line in nodes if "frame changed" in line]
+        assert changed and "Fold " in changed[0], nodes
+        assert "fold " not in "\n".join(block)
         for line in nodes:
             inside = line[line.index('["') + 2 : line.rindex('"]')]
             inside = inside.replace("<br>", "")

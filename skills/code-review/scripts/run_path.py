@@ -82,7 +82,12 @@ nowhere: the `routing` step a line for each row of `routing.md` but
 `frame/design.md`'s first line after `DESIGN_TITLE`, and nothing where that
 line has another shape, and `not read` where the file is no UTF-8 text; a
 question its `Question` cell; a judgment its `Judgment` cell; a `frame
-changed` step the commit's subject as git gives it; a phase its row's
+changed` step, in place of the commit's subject, the parts of the frame its
+commit changed as `lib/frame_parts.py` gives them: a line for each frame
+file it changed naming the level-2 headings under which it changed a line,
+and a line for each handover, question, scenario and phase it changed, its
+id and its cell of words whole, and `not read` with one line on stderr,
+`FRAME_NOT_READ`, where git does not show them; a phase its row's
 `Delivers` cell, and `NO_PHASE_RECORD` where no
 phase record stands; a round a line for each finding, its number, its
 `severity:` value and the text of its heading; a fix a line for each finding
@@ -181,6 +186,7 @@ try:
     GITCMD = sibling.load("lib/gitcmd.py")
     LABEL = sibling.load("lib/mermaid_label.py")
     HISTORY = sibling.load("lib/record_history.py")
+    PARTS = sibling.load("lib/frame_parts.py")
 except (OSError, SyntaxError, ImportError, ValueError) as _exc:
     if __name__ != "__main__":
         raise
@@ -261,6 +267,7 @@ HISTORY_NOT_READ = (
     "changes of `frame/design.md` stand ({why}), so no `frame changed` step "
     "is drawn and the questions and the judgments stand after the list"
 )
+FRAME_NOT_READ = "the change of the frame at {commit} is not read: {why}"
 OUTSIDE = "outside a git checkout"
 UNDER_GIT_DIRECTORY = "the records are kept under the git directory"
 UNHELD = "HEAD's history does not hold the commit that {what} of {step} names"
@@ -695,8 +702,9 @@ def _history(item, frame, steps):
     `frame/questions.md`, `frame/plan.md` and `frame/design.md`; VERSIONS,
     the commits of HEAD's history that changed one of them, with the three
     at each (`lib/record_history.py#versions`); and CHANGES, `(commit,
-    subject)` for each commit after the first that changed
-    `frame/design.md`, none where FRAME is false. WHY says why the history
+    (lines, why))` for each commit after the first that changed
+    `frame/design.md`, with what `lib/frame_parts.py#changed` gives of it,
+    none where FRAME is false. WHY says why the history
     orders no step and places nothing, or is None: git does not read the
     records, or HEAD's history does not hold a commit that the record of
     one of STEPS names (`_named`)."""
@@ -714,11 +722,13 @@ def _history(item, frame, steps):
         changes = []
         if not why and frame:
             changes, why = HISTORY.changes(top, paths[2])
+            changes = changes[1:]
     except GITCMD.Failed as failed:
         return None, [], [], [], _said(failed.line)
     if why:
         return None, [], [], [], why
-    return top, paths, versions, changes[1:], None
+    parts = PARTS.changed(top, rel, changes)
+    return top, paths, versions, list(zip(changes, parts)), None
 
 
 def _order(top, steps):
@@ -799,8 +809,11 @@ def _placed(item, frame, questions, judgments, steps, notes):
 
         step = _step(JUDGMENT, True, content=[judgment])
         dated.append((HISTORY.earliest(versions, rel_plan, judged), 1, at, step))
-    for at, (commit, subject) in enumerate(changes):
-        dated.append((commit, 2, at, _step(FRAME_CHANGED, True, content=[subject])))
+    for at, (commit, (lines, why)) in enumerate(changes):
+        if why:
+            notes.append(FRAME_NOT_READ.format(commit=commit[:12], why=why))
+        step = _step(FRAME_CHANGED, True, read=why is None, content=lines)
+        dated.append((commit, 2, at, step))
     by_commit = {version.commit: at for at, version in enumerate(versions)}
     read = {k for k, step in enumerate(ordered) if _reads(step)}
     # A row no commit holds is placed as a commit made now would be: HEAD's
