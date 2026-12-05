@@ -677,6 +677,8 @@ class Test_batch_blobs:
         among them, so a reader can tell a file that is no UTF-8 text from
         one that is; `batch_texts` reads the same blob through `decoded`."""
         repo = new_repo(tmp_path)
+        # A Windows git's `core.autocrlf` would store the CRLF as LF.
+        git(repo, "config", "core.autocrlf", "false")
         (repo / "a.bin").write_bytes(b"one\r\n\xff\n")
         commit(repo, "a")
         names = ["HEAD:a.bin"]
