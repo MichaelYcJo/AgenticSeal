@@ -120,7 +120,8 @@ judged (`carried_by`). The arms:
                 the work item's directory naming the body's line, and for a
                 screenshot's link the file by its path, and for a line of
                 the drawing that it is a line `agentic path` draws, and a
-                record that function refuses at its line, the root's
+                record that function refuses at its line, or by its path
+                for a line of the drawing's list, the root's
                 `config.json` lacking a language key among them; a payload with no
                 body, `--worktree`, and a pull request carrying more than
                 one judged work item holding `pr.md`, or several none of

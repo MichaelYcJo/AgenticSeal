@@ -206,19 +206,19 @@ None.
 
 ## Path of the work item
 
-Drawn by `agentic path` from the work item's records and git's history of its `frame/questions.md`, `frame/plan.md` and `frame/design.md`: the steps that have ended, each with what its record says of it, a line cut short there standing whole in that record, each question, judgment and change of the frame at the step the history places it, and none of the gate, the inspections or the step in progress.
+Drawn by `agentic path` from the work item's records and git's history of its `frame/questions.md`, `frame/plan.md` and `frame/design.md`: the steps that have ended, each with the number `agentic path` gives it, each question, judgment and change of the frame at the step the history places it, and none of the gate, the inspections or the step in progress, with what each step's record says of it listed whole under the flowchart.
 
 <details>
-<summary>The path the work item took, as a flowchart.</summary>
+<summary>The path the work item took, as a flowchart, and what each step did.</summary>
 
 ```mermaid
 flowchart TD
-    n1["1 frame<br>1799000000#45;a#45;body"]
-    n2["2 phase 1<br>the reader"]
-    n3["3 phase 2<br>the writer"]
-    n4["4 round 1<br>1#46; must#58; The writer drops the last line"]
+    n1["1 frame"]
+    n2["2 phase 1"]
+    n3["3 phase 2"]
+    n4["4 round 1"]
     d4{"findings?"}
-    n5["5 fix 1<br>1#46; fixed"]
+    n5["5 fix 1"]
     n6["6 round 2"]
     d6{"findings?"}
     e6(["end"])
@@ -231,6 +231,18 @@ flowchart TD
     n6 --> d6
     d6 -->|"no"| e6
 ```
+
+- 1 frame
+  - 1799000000-a-body
+- 2 phase 1
+  - the reader
+- 3 phase 2
+  - the writer
+- 4 round 1
+  - 1. must: The writer drops the last line
+- 5 fix 1
+  - 1. fixed
+- 6 round 2
 
 </details>
 
@@ -324,13 +336,41 @@ From `frame/questions.md`.
 </details>
 """
 
-# Where the fixture's path section and its fold open, and the flowchart's lines
-# as `agentic path --mermaid` prints them for the fixture's steps.
+# Where the fixture's path section and its fold open, and the section's
+# lines as `run_path.py#section` gives them for the fixture's steps: the
+# flowchart with no record, and each line of the list under it with the
+# record of its step, which `RECORD_OF` names by the step's label.
 PATH_AT = EXPECTED.index("## Path of the work item")
 FOLD_AT = EXPECTED.index("<details>\n<summary>Copied")
-DRAWING = EXPECTED[EXPECTED.index("```mermaid") : EXPECTED.index("</details>")].split(
-    "\n"
-)[:-2]
+RECORD_OF = {
+    "1 frame": "frame/design.md",
+    "2 phase 1": "frame/plan.md",
+    "3 phase 2": "frame/plan.md",
+    "4 round 1": "trail/rounds/round-1.md",
+    "5 fix 1": "trail/rounds/round-1.md",
+    "6 round 2": "trail/rounds/round-2.md",
+}
+
+
+def _sourced(lines):
+    """LINES as `(line, record)`: None up to the blank line under the
+    flowchart, and the record `RECORD_OF` names for each step's lines
+    after it."""
+    pairs, record = [], None
+    listed = False
+    for line in lines:
+        if listed and line.startswith("- "):
+            record = RECORD_OF[line[2:]]
+        pairs.append((line, record))
+        listed = listed or line == ""
+    return pairs
+
+
+DRAWING = _sourced(
+    EXPECTED[EXPECTED.index("```mermaid") : EXPECTED.index("</details>")].split("\n")[
+        :-2
+    ]
+)
 
 
 def compose(name, texts, *args, **kw):
@@ -409,7 +449,7 @@ def unsourced(text, texts):
         if line not in lines
         and line not in demoted
         and line not in fixed
-        and line not in DRAWING
+        and line not in [drawn for drawn, _record in DRAWING]
     ]
 
 
@@ -1273,7 +1313,9 @@ class Test_compose:
         assert lines[start + 1] == ""
         assert lines[start + 2] == PR.PATH_FROM
         assert lines[start + 4 : start + 7] == [PR.FOLD, PR.PATH_SUMMARY, ""]
-        assert lines[start + 7 : start + 7 + len(DRAWING)] == DRAWING
+        assert lines[start + 7 : start + 7 + len(DRAWING)] == [
+            line for line, _record in DRAWING
+        ]
         assert lines[start + 7 + len(DRAWING) : start + 10 + len(DRAWING)] == [
             "",
             "</details>",
@@ -1320,7 +1362,7 @@ class Test_compose:
         """S2: a line of the flowchart is the drawing's, and no record holds
         it; `unsourced` finds it where the drawing is not the fixture's."""
         other = ['    n9["9 elsewhere"]']
-        text = PR.compose(NAME, RECORDS, drawing=other)
+        text = PR.compose(NAME, RECORDS, drawing=[(line, None) for line in other])
         assert unsourced(text, RECORDS) == other
 
 
@@ -2534,7 +2576,7 @@ class Test_main:
         assert capsys.readouterr().out == (
             f"refused: pr-body.md:5: reads ``, then `<details>`, then `{summary}`, "
             "which the records do not give\n"
-            "refused: pr-body.md:65: lacks ``, a fixed line, then `<details>`, a "
+            "refused: pr-body.md:77: lacks ``, a fixed line, then `<details>`, a "
             f"fixed line, then `{summary}`, a fixed line\n"
         )
         assert body.read_bytes() == (OWN + stale).encode("utf-8")
@@ -2859,14 +2901,16 @@ class Test_main:
     def test_accepts_a_body_whose_records_hold_characters_that_break_a_block(
         self, tmp_path, capsys
     ):
-        """S2 of #1842: a finding's heading that holds a quote, a bracket, a
-        brace, a pipe and backticks, and a change of the frame that names a
-        heading holding a `details` tag and a closing keyword, reach the
-        section's flowchart as entity codes: the body `agentic pr-body`
-        writes keeps one fenced block in the section and none of those
-        characters inside it, the commit's subject, which holds three
-        backticks, a tag and a keyword too, stands nowhere in it (#1852),
-        and `--check` of it exits 0."""
+        """S2 of #1842, S2, S8, H3: a finding's heading that holds a quote, a
+        bracket, a brace, a pipe and backticks, and a change of the frame
+        that names a heading holding a `details` tag and a closing keyword,
+        stand in no node of the section's flowchart: the body `agentic
+        pr-body` writes keeps one fenced block in the section and none of
+        those characters inside its nodes, the list under it holds the
+        heading whole and the frame's heading in a code span, so nothing is
+        refused, the commit's subject, which holds three backticks, a tag
+        and a keyword too, stands nowhere in the section (#1852), and
+        `--check` of it exits 0."""
         heading = 'The "q" [b] {c} d|e `f` breaks'
         subject = "docs: fold ``` <details> Closes #12"
         records = {
@@ -2885,16 +2929,17 @@ class Test_main:
         lines = text[text.index("```mermaid") :].split("\n")
         block = lines[1 : lines.index("```")]
         nodes = [line for line in block if re.match(r'\s+n\d+\["', line)]
-        changed = [line for line in nodes if "frame changed" in line]
-        assert changed and "Fold " in changed[0], nodes
-        assert "fold " not in "\n".join(block)
+        assert [line for line in nodes if "frame changed" in line], nodes
         for line in nodes:
             inside = line[line.index('["') + 2 : line.rindex('"]')]
-            inside = inside.replace("<br>", "")
             for char in '"[]{}|`<>':
                 assert char not in inside, (char, line)
         assert "Closes #12" not in "\n".join(block)
         assert "<details>" not in "\n".join(block)
+        section = text[text.index("```mermaid") : text.index("</details>")]
+        assert f"  - 1. must: {heading}\n" in section, section
+        assert f"  - `frame/design.md`: `{fold[3:]}`\n" in section, section
+        assert "docs: fold" not in section
         capsys.readouterr()
         assert PR.main([str(item), "--body", str(body), "--check"]) == 0, (
             capsys.readouterr().out
@@ -2903,20 +2948,27 @@ class Test_main:
     def test_accepts_the_questions_the_history_places_in_the_section(
         self, tmp_path, capsys
     ):
-        """S14 of #1842, H4: for a work item whose history is its own, the
-        body `agentic pr-body` writes holds each question at the step the
-        history places it, the open one with `open` on the edge that leaves
-        it, and none of the lines that stand after `agentic path`'s list;
-        `--check` of it exits 0."""
+        """S14 of #1842, H4, S3: for a work item whose history is its own,
+        the body `agentic pr-body` writes holds each question at the step the
+        history places it, its node holding its label alone and the edge
+        that leaves it no label, the list under the flowchart holding its
+        `Question` and its `Status` cells whole, the open one's `open`, and
+        none of the lines that stand after `agentic path`'s list; `--check`
+        of it exits 0."""
         item = history_item(tmp_path)
         body = tmp_path / "pr-body.md"
         assert PR.main([str(item), "--body", str(body)]) == 0
         text = body.read_text(encoding="utf-8")
         block = text[text.index("```mermaid") : text.index("</details>")]
-        assert '    n2["2 question Q1<br>Which part first#63;"]' in block, block
-        assert '    n2 -->|"open"| n3' in block, block
-        assert '    n3["3 question Q2<br>Which heading#63;"]' in block, block
-        assert "answered 2026#45;10#45;28 by the owner" in block, block
+        assert '    n2["2 question Q1"]' in block, block
+        assert "    n2 --> n3" in block, block
+        assert '    n3["3 question Q2"]' in block, block
+        listed = block[block.index("```\n\n") :]
+        assert "- 2 question Q1\n  - Which part first?\n  - open\n" in listed
+        assert (
+            "- 3 question Q2\n  - Which heading?\n"
+            "  - answered 2026-10-28 by the owner\n"
+        ) in listed, listed
         assert block.index("question Q2") < block.index("phase 1"), block
         assert PR.RUN_PATH.QUESTIONS_LINE not in text
         capsys.readouterr()
@@ -2951,20 +3003,78 @@ class Test_main:
         assert out.startswith("refused: pr-body.md:"), out
         assert "a line `agentic path` draws from the records" in out, out
 
-    @pytest.mark.parametrize("how", ["edited", "missing", "stale"])
+    @pytest.mark.parametrize(
+        "rel, old, new, said",
+        [
+            (
+                "frame/design.md",
+                "# Design: 1799000000-a-body",
+                "# Design: the writer, which closes #44",
+                "holds a closing keyword before #44",
+            ),
+            (
+                "frame/plan.md",
+                "| 1 | the reader |",
+                "| 1 | ~~~ the reader |",
+                "opens a fence",
+            ),
+            (
+                "frame/plan.md",
+                "None.\n",
+                "None.\n\n## Judgments of the run\n\n"
+                "| Date | Judgment | Grounds | Judged against |\n|---|---|---|---|\n"
+                "| d | <!-- a judgment | g | a |\n",
+                "begins with a `<!--`",
+            ),
+            (
+                "frame/plan.md",
+                "| 2 | the writer |",
+                "| 2 | the writer <details> |",
+                "holds `<details>`",
+            ),
+        ],
+        ids=["a title's keyword", "a fence", "a judgment's comment", "a tag"],
+    )
+    def test_refuses_a_line_of_the_list_a_copied_line_is_refused_for(
+        self, tmp_path, capsys, rel, old, new, said
+    ):
+        """S8, H4: a design's title holding a closing keyword, a phase's
+        `Delivers` cell that would open a fence or holds a `details` tag,
+        and a judgment's cell that opens a comment it does not close, each
+        copied into a line of the section's list as Markdown, stop
+        `agentic pr-body`: it exits 1, writes nothing, and names the record
+        the text was copied from by its path, with what GitHub would read
+        in the line. Seen red against `pr_body.py` and `run_path.py` as
+        `da68e18c4` holds them, which wrote the body."""
+        records = {**RECORDS, rel: RECORDS[rel].replace(old, new)}
+        assert records[rel] != RECORDS[rel]
+        item = history_item(tmp_path, records)
+        body = tmp_path / "pr-body.md"
+        capsys.readouterr()
+        assert PR.main([str(item), "--body", str(body)]) == 1
+        out = capsys.readouterr().out
+        where = f"refused: agentory/threads/{NAME}/{rel}: gives a line of the list"
+        found = [line for line in out.split("\n") if line.startswith(where)]
+        assert found and said in found[0], out
+        assert not body.exists()
+
+    @pytest.mark.parametrize("how", ["edited", "listed", "missing", "stale"])
     def test_refuses_a_body_whose_drawing_differs_from_the_records(
         self, tmp_path, capsys, how
     ):
-        """S15: a drawing line edited by hand, a body that lacks the section,
-        and a body written before a close block was appended, are each
-        exit 1 naming the body's line and a line of the drawing the
-        composition gives there. Seen red with the section absent from
-        `compared`, where the edited and the missing body no longer named a
-        line of the drawing the composition gives."""
+        """S15 of #1842, S9: a line of the flowchart and a line of the list
+        under it edited by hand, a body that lacks the section, and a body
+        written before a close block was appended, are each exit 1 naming
+        the body's line and a line of the drawing the composition gives
+        there. Seen red with the section absent from `compared`, where the
+        edited and the missing body no longer named a line of the drawing
+        the composition gives."""
         item = item_of(tmp_path, RECORDS)
         body = tmp_path / "pr-body.md"
         if how == "edited":
             text = EXPECTED.replace('d6 -->|"no"| e6', 'd6 -->|"yes"| e6')
+        elif how == "listed":
+            text = EXPECTED.replace("  - 1. fixed\n", "  - 1. rejected\n")
         elif how == "missing":
             text = EXPECTED.replace(EXPECTED[PATH_AT:FOLD_AT], "")
         else:
@@ -2983,6 +3093,8 @@ class Test_main:
             assert "a line `agentic path` draws from the records" in out, out
         if how == "edited":
             assert 'the records give `    d6 -->|"no"| e6`, a line' in out, out
+        if how == "listed":
+            assert "the records give `  - 1. fixed`, a line" in out, out
 
     def test_names_a_wholly_missing_section_by_its_heading_and_no_drawn_line(
         self, tmp_path, capsys

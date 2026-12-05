@@ -142,7 +142,8 @@ def repo(tmp_path):
 
 
 def labels(item):
-    """`[(number, label with its keywords)]` of the steps `flow` gives."""
+    """`[(number, label with its keywords)]` of the steps `flow` gives,
+    NUMBER None for a run of the gate and an inspection."""
     return [(n, PATH._name(step, now)) for n, step, now in PATH.flow(item).steps]
 
 
@@ -161,67 +162,89 @@ def unescaped(text):
 
 
 def read_flow(lines, mermaid):
-    """`(steps, decisions, backs, held)` a drawing's flow holds, whichever
-    form it is in, from its lines up to the first blank one: HELD maps a
-    step's number to its lines, as a reader of either form sees them."""
-    steps, decisions, backs, held = [], [], [], {}
+    """`(steps, decisions, backs)` a drawing's flow holds, whichever form it
+    is in, from its lines up to the first blank one. STEPS are `(number,
+    keywords)`, NUMBER None for a step with no number of the drawing;
+    DECISIONS are `(number, question, answer)` in the steps' order, NUMBER
+    the step's keywords where it has none; BACKS are `(from, to, label)`."""
+    steps, decisions, backs = [], [], []
     flow_lines = lines[: lines.index("")]
     if mermaid:
+        keys = {}
         for line in flow_lines:
-            if found := re.fullmatch(r'\s+n(\d+)\["(.*)"\]', line):
-                head, *rest = found[2].split("<br>")
-                steps.append((int(found[1]), unescaped(head.split(" ", 1)[1])))
-                held[int(found[1])] = [unescaped(part) for part in rest]
-            elif found := re.fullmatch(r'\s+d(\d+)\{"(.*)"\}', line):
-                decisions.append([int(found[1]), found[2], None])
-            elif found := re.fullmatch(r'\s+d(\d+) -->\|"(.*)"\| \S+', line):
+            if found := re.fullmatch(r'\s+n(\w+)\["(.*)"\]', line):
+                label = unescaped(found[2])
+                number, _space, name = label.partition(" ")
+                step = (int(number), name) if number.isdigit() else (None, label)
+                keys[found[1]] = step
+                steps.append(step)
+            elif found := re.fullmatch(r'\s+d(\w+)\{"(.*)"\}', line):
+                decisions.append([found[1], found[2], None])
+            elif found := re.fullmatch(r'\s+d(\w+) -->\|"(.*)"\| \S+', line):
                 for each in decisions:
-                    if each[0] == int(found[1]):
+                    if each[0] == found[1]:
                         each[2] = found[2]
-            elif found := re.fullmatch(r'\s+n(\d+) -->\|"(.*)"\| \S+', line):
-                # A question's answer, on the edge that leaves its node.
-                decisions.append([int(found[1]), None, unescaped(found[2])])
             elif found := re.fullmatch(r'\s+n(\d+) -\.->\|"(.*)"\| n(\d+)', line):
                 backs.append((int(found[1]), int(found[3]), unescaped(found[2])))
+        decisions = [
+            (keys[key][1] if keys[key][0] is None else keys[key][0], question, said)
+            for key, question, said in decisions
+        ]
     else:
         at = None
         for line in flow_lines:
             if found := re.fullmatch(r" {0,2}(\d+) (.+)", line):
                 at = int(found[1])
                 steps.append((at, found[2]))
-                held[at] = []
-            elif found := re.fullmatch(r" {8}(.+)", line):
-                held[at].append(found[1])
+            elif (found := re.fullmatch(r" {4}(\w.*)", line)) and found[1] != "end":
+                at = found[1]
+                steps.append((None, at))
             elif found := re.fullmatch(r" {6}back to (\d+): (.+)", line):
                 backs.append((at, int(found[1]), found[2]))
-            elif found := re.fullmatch(r" {6}status: (.+)", line):
-                decisions.append([at, None, found[1]])
             elif found := re.fullmatch(r" {6}(\S+\?) (.+)", line):
-                decisions.append([at, found[1], found[2]])
-    decisions.sort(key=lambda each: each[0])
-    return steps, [tuple(d) for d in decisions], backs, held
+                decisions.append((at, found[1], found[2]))
+    return steps, decisions, backs
 
 
 def shape(lines, mermaid):
     """`(steps, decisions, backs)` a drawing's flow holds."""
-    return read_flow(lines, mermaid)[:3]
+    return read_flow(lines, mermaid)
 
 
-def held_in_flow(lines, mermaid=False):
-    """`{number: [line]}`: the lines each step holds in the flow."""
-    return read_flow(lines, mermaid)[3]
+def held_in_list(lines):
+    """`{number: [line]}`: the lines each step holds in the list under the
+    flowchart, keyed by its number of the drawing, or by its label where it
+    has none, up to the blank line before any row placed at no step."""
+    held, at = {}, None
+    for line in content(lines):
+        if not line:
+            break
+        if line.startswith("- "):
+            number, _space, _name = line[2:].partition(" ")
+            at = int(number) if number.isdigit() else line[2:]
+            held[at] = []
+        elif line.startswith("  - "):
+            held[at].append(line[4:])
+    return held
 
 
 def content(lines):
     return lines[lines.index("") + 1 :]
 
 
+def texts(pairs):
+    """The lines of PAIRS, `run_path.py#section`'s `(line, record)` each."""
+    return [line for line, _record in pairs]
+
+
 class Test_flow:
     def test_accepts_a_build_in_progress_and_marks_the_first_step_without_a_record(
         self, repo
     ):
-        """S1: three phases, one record, so phase 2 is the step in progress
-        and the gate and the inspection come after it."""
+        """S1, S7: three phases, one record, so phase 2 is the step in
+        progress, and the gate and the inspection to come after it each
+        take the first number of their kind and no number of the
+        drawing."""
         item = build(
             repo,
             plan_text=plan([(1, "a1"), (2, ""), (3, "")]),
@@ -233,8 +256,8 @@ class Test_flow:
             (3, "phase 1"),
             (4, "phase 2 now"),
             (5, "phase 3"),
-            (6, "gate"),
-            (7, "inspection"),
+            (None, "gate 1"),
+            (None, "inspection 1"),
         ]
 
     def test_refuses_to_mark_a_step_once_every_step_has_its_record(self, repo):
@@ -402,7 +425,7 @@ class Test_flow:
         item = self.chained(repo, ["one.py"], "fixed {fix}")
         names = [name for _n, name in labels(item)]
         assert not [n for n in names if n.startswith("round 2")]
-        assert "gate now" in names
+        assert "gate 1 now" in names
 
     def test_refuses_the_next_round_once_an_inspection_holds_a_verdict_block(
         self, repo
@@ -415,7 +438,7 @@ class Test_flow:
         )
         names = [name for _n, name in labels(item)]
         assert not [n for n in names if n.startswith("round 2")]
-        assert "gate now" in names
+        assert "gate 1 now" in names
 
     def test_accepts_a_finding_that_came_back_as_one_edge_back_for_each_line(
         self, repo
@@ -472,7 +495,7 @@ class Test_flow:
         item = build(repo, phases=[1], rounds={1: round_record()})
         steps, decisions, _backs = shape(drawn(item), False)
         assert (4, "findings?", "no") in decisions
-        assert steps[4] == (5, "gate now")
+        assert steps[4] == (None, "gate 1 now")
 
     def test_refuses_a_round_record_its_reader_refuses_as_not_read(self, repo):
         """S5: the step is drawn `not read` with no decision, the note names
@@ -488,7 +511,9 @@ class Test_flow:
     def test_refuses_a_gate_a_routing_and_an_inspection_their_readers_refuse(
         self, repo
     ):
-        """S5: each is drawn `not read` and named in its own note."""
+        """S5, S7: each is drawn `not read` and named in its own note, a
+        run of the gate and an inspection with the number after the last
+        block its file holds."""
         item = build(
             repo,
             gate="```iadd\nnot a block key\n```\n",
@@ -498,8 +523,8 @@ class Test_flow:
         numbered, notes = PATH.flow(item).steps, notes_of(item)
         names = [PATH._name(step, now) for _n, step, now in numbered]
         assert "routing not read" in names
-        assert "gate not read now" in names
-        assert "inspection not read" in names
+        assert "gate 1 not read now" in names
+        assert "inspection 1 not read" in names
         assert [n.split(":")[0].split(",")[0] for n in notes] == [
             "routing.md",
             "trail/gate.md",
@@ -532,8 +557,9 @@ class Test_flow:
 
     def test_accepts_a_gate_step_for_each_run_block(self, repo):
         """S10, H1: a `trail/gate.md` that holds two run blocks draws two
-        `gate` steps, each its keyword alone. Seen red against `run_path.py`
-        as #1842's round 3 reviewed it, which drew one."""
+        `gate` steps, each its keyword and its own number, and each holding
+        no line in the list. Seen red against `run_path.py` as #1842's round
+        3 reviewed it, which drew one."""
         item = build(
             repo,
             phases=[1],
@@ -541,14 +567,14 @@ class Test_flow:
             gate=run_block("abcdef1") + "\n" + run_block("abcdef2"),
             inspection=verdict(),
         )
-        assert [name for _n, name in labels(item)][-3:] == [
-            "gate",
-            "gate",
-            "inspection",
+        assert labels(item)[-3:] == [
+            (None, "gate 1"),
+            (None, "gate 2"),
+            (None, "inspection 1"),
         ]
         for form in (False, True):
-            held = held_in_flow(drawn(item, form), form)
-            assert held[5] == [] and held[6] == []
+            held = held_in_list(drawn(item, form))
+            assert held["gate 1"] == [] and held["gate 2"] == []
 
     def test_refuses_to_answer_an_undecided_inspection_yes_or_no(self, repo):
         """S6: an undecided block is drawn with that word."""
@@ -571,7 +597,7 @@ class Test_flow:
             gate=run_block(),
             inspection=verdict("withheld"),
         )
-        assert labels(item)[-1][1] == "inspection now"
+        assert labels(item)[-1] == (None, "inspection 2 now")
 
     def test_accepts_each_change_of_the_frame_with_the_parts_its_own_commit_changed(
         self, repo
@@ -588,7 +614,7 @@ class Test_flow:
             text.replace("\na\n", "\nb\n").replace("\nc\n", "\nd\n"),
         )
         commit(repo, "docs: second fold")
-        held = held_in_flow(drawn(item))
+        held = held_in_list(drawn(item))
         assert held[3] == ["`frame/design.md`: `Scope`"]
         assert held[4] == ["`frame/design.md`: `Removes`"]
 
@@ -599,7 +625,7 @@ class Test_flow:
         `frame/design.md` is a step `frame changed`, placed after `frame`
         where no round precedes it, holding in place of the commit's
         subject the parts of the frame it changed, as
-        `lib/frame_parts.py` gives them, in the flow and in the list: the
+        `lib/frame_parts.py` gives them, in the list under either form: the
         file's line with the heading, and the handover it changed with its
         cell whole. No edge goes back to `frame`, and no line holds the
         commit's id or a word of its subject (#1852)."""
@@ -619,7 +645,7 @@ class Test_flow:
             lines = drawn(item, form)
             steps, _decisions, backs = shape(lines, form)
             assert (3, "frame changed") in steps
-            assert held_in_flow(lines, form)[3] == parts
+            assert held_in_list(lines)[3] == parts
             assert backs == []
             assert folded[:7] not in "\n".join(lines)
             assert "fold it" not in "\n".join(lines)
@@ -745,12 +771,13 @@ class Test_flow:
         ]
 
     def test_accepts_what_each_step_holds_as_the_records_spell_it(self, repo):
-        """H1, S5, S9, S10: each step holds the lines its record's forms
-        give, in the flow of either form and in the list: the routing rows
-        but `Branch`, the design's title, a phase's `Delivers` cell, a
-        finding's number, severity and heading, a close's word and a
-        deferral's home, a withheld inspection's reason; the gate holds none.
-        A fix holds no word of a close's `answer:` line."""
+        """H1, H2, S1, S10: each step holds the lines its record's forms
+        give, in the list under the flow of either form and in no line of
+        the flow: the routing rows but `Branch`, the design's title, a
+        phase's `Delivers` cell, a finding's number, severity and heading, a
+        close's word and a deferral's home, a withheld inspection's reason;
+        the gate holds none. A fix holds no word of a close's `answer:`
+        line."""
         record = round_record(
             findings=[
                 {
@@ -792,12 +819,16 @@ class Test_flow:
                 "3. rejected",
                 "4. open",
             ],
-            6: [],
-            7: ["why"],
+            "gate 1": [],
+            "inspection 1": ["why"],
         }
         for form in (False, True):
-            held = held_in_flow(drawn(item, form), form)
+            lines = drawn(item, form)
+            held = held_in_list(lines)
             assert {n: held[n] for n in expected} == expected
+            flow_text = "\n".join(lines[: lines.index("")])
+            for said in [line for held in expected.values() for line in held]:
+                assert said not in flow_text, (form, said)
         text = "\n".join(content(drawn(item)))
         for number, lines in expected.items():
             assert "\n".join([f"  - {line}" for line in lines]) in text, number
@@ -843,35 +874,39 @@ class Test_flow:
             assert "1234567" not in said
 
     def test_accepts_a_title_of_another_shape_as_the_keyword_alone(self, repo):
-        """S5: a design whose first line does not open `# Design: ` draws
-        the `frame` step with no line."""
+        """H2: a design whose first line does not open `# Design: ` draws
+        the `frame` step with no line in the list."""
         item = build(repo, design="Design notes\n\n# Design: later\n")
-        assert held_in_flow(drawn(item))[2] == []
-        assert held_in_flow(drawn(item, True), True)[2] == []
+        assert held_in_list(drawn(item))[2] == []
+        assert held_in_list(drawn(item, True))[2] == []
 
     def test_refuses_to_copy_a_record_a_step_was_not_read_from(self, repo):
-        """S6: a step not read holds that in the list and nothing copied."""
+        """H2: a step not read holds the one line `not read` in the list
+        and nothing copied."""
         item = build(repo, phases=[1], rounds={1: "prose only, no block\n"})
         assert "- 4 round 1 not read now\n  - not read" in "\n".join(
             content(drawn(item))
         )
-        assert held_in_flow(drawn(item))[4] == []
+        assert held_in_list(drawn(item))[4] == ["not read"]
 
-    def test_accepts_a_line_longer_than_the_cut_cut_in_the_flow_and_whole_in_the_list(
+    def test_accepts_a_line_of_any_length_whole_in_the_list_and_none_in_the_flow(
         self, repo
     ):
-        """S3: a heading longer than 80 characters stands in the flow of both
-        forms as its first 77 characters and `...`, and whole in the list;
-        a line of 80 characters stands whole in the flow."""
+        """S4: a heading longer than 80 characters, and one of 80, stand
+        whole in the list under the flow of both forms, no line of the flow
+        holds either, and no line of the drawing ends in a cut. Seen red
+        against `run_path.py` as `da68e18c4` holds it, which held the first
+        77 characters and `...` in the flow."""
         long = "A heading that runs on " + "and on " * 12 + "to its end"
         exact = "x" * (80 - len("2. must: "))
         record = round_record(findings=[{"heading": long}, {"heading": exact}])
         item = build(repo, phases=[1], rounds={1: record})
-        line = f"1. must: {long}"
         for form in (False, True):
-            held = held_in_flow(drawn(item, form), form)[4]
-            assert held == [line[:77] + "...", f"2. must: {exact}"]
-        assert f"  - {line}" in content(drawn(item))
+            lines = drawn(item, form)
+            assert held_in_list(lines)[4] == [f"1. must: {long}", f"2. must: {exact}"]
+            flow_text = "\n".join(lines[: lines.index("")])
+            assert "A heading" not in flow_text and exact not in flow_text, form
+            assert not [line for line in lines if line.endswith("...")], form
 
     def test_accepts_the_questions_then_the_judgments_after_the_list(self, repo):
         """S7, H2, H6: where HEAD's history does not hold the commit a
@@ -1003,7 +1038,7 @@ class Test_flow:
         item = build(other, plan_text=text, phases=[1])
         assert PATH.JUDGMENTS_LINE not in drawn(item)
         assert notes_of(item) == []
-        assert held_in_flow(drawn(item))[3] == []
+        assert held_in_list(drawn(item))[3] == []
 
     def placed(self, repo):
         """A work item whose history places each kind of row: Q1 asked with
@@ -1059,8 +1094,8 @@ class Test_flow:
         self, repo
     ):
         """S1, S11, S12, H5: a question stands at the commit that answered
-        it and not where its row was added, with its `Status` cell as its
-        answer; within that commit the question stands first, the judgment
+        it and not where its row was added, its `Status` cell after its
+        `Question` cell in the list; within that commit the question stands first, the judgment
         it added next and the change of the frame last; a judgment stands
         after the phase whose `Status` commit its commit's history holds; a
         question and a judgment added after round 1 stand after it; no row
@@ -1078,13 +1113,13 @@ class Test_flow:
             (8, "round 1"),
             (9, "question Q2"),
             (10, "judgment"),
-            (11, "gate now"),
-            (12, "inspection"),
+            (None, "gate 1 now"),
+            (None, "inspection 1"),
         ]
         for form in (False, True):
             lines = drawn(item, form)
-            held = held_in_flow(lines, form)
-            assert held[3] == ["Which reader?"]
+            held = held_in_list(lines)
+            assert held[3] == ["Which reader?", "me"]
             assert held[4] == ["J0 at the answer"]
             assert held[5] == [
                 "`frame/design.md`",
@@ -1093,11 +1128,9 @@ class Test_flow:
                 "`Q1` Which reader?",
             ]
             assert held[7] == ["J1"]
-            assert held[9] == ["Which cut?"]
+            assert held[9] == ["Which cut?", "open"]
             assert held[10] == ["J2"]
-            decisions = shape(lines, form)[1]
-            assert (3, None, "me") in decisions
-            assert (9, None, "open") in decisions
+            assert [d for d in shape(lines, form)[1] if d[1] is None] == []
             assert PATH.QUESTIONS_LINE not in lines
             assert PATH.JUDGMENTS_LINE not in lines
         assert read_flow(drawn(item), False) == read_flow(drawn(item, True), True)
@@ -1120,7 +1153,7 @@ class Test_flow:
         commit(repo, "docs: reword J0")
         names = [name for _n, name in labels(item)]
         assert names[2:5] == ["question Q1", "frame changed", "phase 1"]
-        held = held_in_flow(drawn(item))
+        held = held_in_list(drawn(item))
         assert held[9] == ["J2"]
         assert held[10] == ["J0 reworded"]
 
@@ -1153,16 +1186,16 @@ class Test_flow:
             "judgment",
             "question Q3",
             "judgment",
-            "gate now",
+            "gate 1 now",
         ]
-        held = held_in_flow(drawn(item))
-        assert held[11] == ["Not yet committed?"]
+        held = held_in_list(drawn(item))
+        assert held[11] == ["Not yet committed?", "open"]
         assert held[12] == ["J3"]
 
     def test_accepts_an_answer_written_on_disk_where_no_commit_answers_it(self, repo):
         """S8, H5: a question answered on disk and not yet committed has no
         commit that holds its answer, so it stands where a commit made now
-        would, after round 1, with the answer the disk holds."""
+        would, after round 1, with the answer the disk holds in the list."""
         item, _commits = self.placed(repo)
         write(
             item,
@@ -1170,7 +1203,7 @@ class Test_flow:
             questions_of(("Q1", "Which reader?", "me"), ("Q2", "Which cut?", "80")),
         )
         assert labels(item)[8:10] == [(9, "judgment"), (10, "question Q2")]
-        assert (10, None, "80") in shape(drawn(item), False)[1]
+        assert held_in_list(drawn(item))[10] == ["Which cut?", "80"]
 
     def test_refuses_to_place_a_row_where_git_does_not_read_the_records(self, tmp_path):
         """S7: outside a checkout the questions and the judgments stand after
@@ -1256,14 +1289,21 @@ class Test_flow:
         return item, commits
 
     def test_accepts_the_steps_in_the_order_of_the_commits_they_name(self, repo):
-        """S19, H1, H5: a run of the gate, a withheld inspection, the
-        judgment and the change of the frame committed after that
-        inspection's `target:` commit, round 2, a second run of the gate and
-        a cleared inspection stand in the order of their commits, in both
-        forms, each run of the gate a `gate` step of its own; the body's
-        section holds the same steps without the gate and the inspections.
-        Seen red against `run_path.py` as #1842's round 3 reviewed it, which drew
-        one `gate` step and the inspections after round 2."""
+        """S7, S19 of #1842, H1, H5: a run of the gate, a withheld
+        inspection, the judgment and the change of the frame committed after
+        that inspection's `target:` commit, round 2, a second run of the
+        gate and a cleared inspection stand in the order of their commits,
+        in both forms, each run of the gate a `gate` step of its own. The
+        runs of the gate and the inspections carry their own numbers, `gate
+        1`, `inspection 1`, `gate 2` and `inspection 2`, and no number of
+        the drawing, every other step is numbered from 1, and the body's
+        section holds the same steps without the gate and the inspections,
+        each with the number the command gives it (#1847). Seen red against
+        `run_path.py` as #1842's round 3 reviewed it, which drew one `gate`
+        step and the inspections after round 2, and against `run_path.py` as
+        `da68e18c4` holds it, which numbered the runs of the gate and the
+        inspections, so the command drew `10 round 2` where the section
+        drew `8 round 2`."""
         item, _commits = self.withheld_run(repo)
         assert labels(item) == [
             (1, "routing"),
@@ -1271,28 +1311,31 @@ class Test_flow:
             (3, "phase 1"),
             (4, "round 1"),
             (5, "fix 1"),
-            (6, "gate"),
-            (7, "inspection"),
-            (8, "judgment"),
-            (9, "frame changed"),
-            (10, "round 2"),
-            (11, "gate"),
-            (12, "inspection"),
+            (None, "gate 1"),
+            (None, "inspection 1"),
+            (6, "judgment"),
+            (7, "frame changed"),
+            (8, "round 2"),
+            (None, "gate 2"),
+            (None, "inspection 2"),
         ]
         for form in (False, True):
             lines = drawn(item, form)
+            assert shape(lines, form)[0] == labels(item)
             decisions = shape(lines, form)[1]
-            assert (7, "cleared?", "no") in decisions
-            assert (12, "cleared?", "yes") in decisions
-            held = held_in_flow(lines, form)
-            assert held[8] == ["J after the inspection"]
-            assert held[9] == [
+            assert ("inspection 1", "cleared?", "no") in decisions
+            assert ("inspection 2", "cleared?", "yes") in decisions
+            held = held_in_list(lines)
+            assert held[6] == ["J after the inspection"]
+            assert held[7] == [
                 "`frame/design.md`",
                 "`frame/plan.md`: `Judgments of the run`",
             ]
+            assert held["inspection 1"] == ["why"]
         assert read_flow(drawn(item), False) == read_flow(drawn(item, True), True)
         assert notes_of(item) == []
-        assert shape([*PATH.section(item), ""], True)[0] == [
+        section = texts(PATH.section(item))
+        assert shape(section, True)[0] == [
             (1, "routing"),
             (2, "frame"),
             (3, "phase 1"),
@@ -1301,6 +1344,16 @@ class Test_flow:
             (6, "judgment"),
             (7, "frame changed"),
             (8, "round 2"),
+        ]
+        assert [line for line in section if line.startswith("- ")] == [
+            "- 1 routing",
+            "- 2 frame",
+            "- 3 phase 1",
+            "- 4 round 1",
+            "- 5 fix 1",
+            "- 6 judgment",
+            "- 7 frame changed",
+            "- 8 round 2",
         ]
 
     def test_accepts_each_row_after_the_step_whose_commit_it_follows(self, repo):
@@ -1364,12 +1417,12 @@ class Test_flow:
             (7, "judgment"),
             (8, "phase 2"),
             (9, "judgment"),
-            (10, "gate"),
-            (11, "judgment"),
-            (12, "inspection"),
+            (None, "gate 1"),
+            (10, "judgment"),
+            (None, "inspection 1"),
         ]
-        held = held_in_flow(drawn(item))
-        assert [held[5], held[7], held[9], held[11]] == [
+        held = held_in_list(drawn(item))
+        assert [held[5], held[7], held[9], held[10]] == [
             ["J before the fix"],
             ["J at the fix"],
             ["J at the gate's run"],
@@ -1393,14 +1446,14 @@ class Test_flow:
             "round 1",
             "fix 1",
             "round 2",
-            "gate",
-            "gate",
-            "inspection",
-            "inspection",
+            "gate 1",
+            "gate 2",
+            "inspection 1",
+            "inspection 2",
         ]
         assert notes_of(item) == [
             PATH.HISTORY_NOT_READ.format(
-                why=PATH.UNHELD.format(what="the `run:` line", step="gate")
+                why=PATH.UNHELD.format(what="the `run:` line", step="gate 2")
             )
         ]
         assert content(drawn(item))[-2:] == [
@@ -1422,8 +1475,8 @@ class Test_flow:
                 [("d", "J after the inspection"), ("d", "J not committed")],
             ),
         )
-        assert labels(item)[-2:] == [(12, "inspection"), (13, "judgment")]
-        assert held_in_flow(drawn(item))[13] == ["J not committed"]
+        assert labels(item)[-2:] == [(None, "inspection 2"), (9, "judgment")]
+        assert held_in_list(drawn(item))[9] == ["J not committed"]
 
     def test_accepts_a_step_to_come_after_each_step_with_a_record(self, repo):
         """S19, H5: after a withheld inspection, the inspection to come
@@ -1438,12 +1491,12 @@ class Test_flow:
         )
         assert [name for _n, name in labels(item)][4:] == [
             "fix 1",
-            "gate",
-            "inspection",
+            "gate 1",
+            "inspection 1",
             "judgment",
             "frame changed",
             "round 2",
-            "inspection now",
+            "inspection 2 now",
         ]
 
     def test_accepts_a_fix_after_its_round_at_the_latest_commit_its_closes_name(
@@ -1483,14 +1536,14 @@ class Test_flow:
 
     def test_refuses_a_design_that_cannot_be_read_as_utf_8_as_not_read(self, repo):
         """S6: a `frame/design.md` that is no UTF-8 text draws the `frame`
-        step with the keyword `not read` and no line of content, in the flow
-        and in the list, one line on stderr names the file, and the exit
-        code is 0."""
+        step with the keyword `not read`, and the list holds `not read` alone
+        under it, one line on stderr names the file, and the exit code is
+        0."""
         item = build(repo, phases=[1])
         (repo / ITEM / "frame" / "design.md").write_bytes(b"# Design: \xff\xfe\n")
         assert labels(item)[1] == (2, "frame not read")
         for form in (False, True):
-            assert held_in_flow(drawn(item, form), form)[2] == []
+            assert held_in_list(drawn(item, form))[2] == ["not read"]
         assert "- 2 frame not read\n  - not read\n- 3" in "\n".join(drawn(item))
         said = [n for n in notes_of(item) if n.startswith("frame/design.md: ")]
         assert len(said) == 1 and "UTF-8" in said[0]
@@ -1532,15 +1585,13 @@ class Test_draw:
         assert (4, "findings?", "yes") in shape(drawn(item), False)[1]
 
     def test_refuses_a_copied_character_that_would_break_the_block(self, repo):
-        """S2, H3: a heading, a `Delivers` cell, a question's cells and a
+        """S2, H1, H2: a heading, a `Delivers` cell, a question's cells and a
         heading of the frame a change names that hold a double quote, a
         bracket, a brace, a pipe, a backtick, three backticks, a `details`
-        tag, a `#` and a closing keyword stand in the Mermaid block with no
-        such character as itself, in a node or on the edge that leaves a
-        question, each written as an entity code, and the list holds them
-        as the records spell them. The commit's subject is no line (#1852).
-        A severity of another word or script is copied, and no line on
-        stderr names it."""
+        tag, a `#` and a closing keyword stand in no node and on no edge of
+        the Mermaid block, and the list under it holds them as the records
+        spell them. The commit's subject is no line (#1852). A severity of
+        another word or script is copied, and no line on stderr names it."""
         trouble = 'a "q" [b] {c} d|e `f` ``` <details> #3 Closes #12'
         cell = trouble.replace("|", "\\|")
         heading = 'a "q" [b] {c} d|e `f`'
@@ -1565,21 +1616,21 @@ class Test_draw:
             found = re.fullmatch(r'\s+n\d+(?:\["(.*)"\]| -->\|"(.*)"\| \S+)', line)
             if not found:
                 continue
-            inside = (found[1] or found[2]).replace("<br>", "")
+            inside = found[1] or found[2]
             for char in '"[]{}|`<>':
                 assert char not in inside, (char, line)
             assert "#" not in re.sub(r"#[0-9]+;", "", inside), line
         assert "```" not in "\n".join(block)
         assert "Closes #12" not in "\n".join(block)
-        held = held_in_flow(lines, True)
+        held = held_in_list(lines)
         assert [name for _n, name in shape(lines, True)[0][2:6]] == [
             "question Q1",
             "frame changed",
             "phase 1",
             "round 1",
         ]
-        assert held[3] == [trouble]
-        assert (3, None, trouble) in shape(lines, True)[1]
+        assert held[3] == [trouble, trouble]
+        assert "Closes" not in "\n".join(block) and "<br>" not in "\n".join(block)
         assert held[4] == [f"`frame/design.md`: `` {heading} ``"]
         assert held[5] == [trouble]
         assert held[6] == [f"1. must: {trouble}", '2. 높음"x: a symptom']
@@ -1589,23 +1640,25 @@ class Test_draw:
     def test_refuses_a_questions_number_and_answer_as_themselves_in_the_block(
         self, repo
     ):
-        """H3, H2: in the Mermaid form a question's `#` cell in its keyword
-        and its `Status` cell on the edge that leaves it are written as
-        entity codes, the `Status` cell cut as a line of content is; the
-        text form holds the answer cut under the step, and the list holds it
-        whole."""
+        """S2, H1, H2: in the Mermaid form a question's node holds `question`
+        and its `#` cell written as entity codes, and nothing else, and the
+        edge that leaves it carries no label; neither form's flow holds its
+        `Question` or its `Status` cell, and the list holds both whole. Seen
+        red against `run_path.py` as `da68e18c4` holds it, which held the
+        `Question` cell after a `<br>` and the `Status` cell cut on the
+        edge."""
         status = 'answered "yes" [by] `me`' + ", and on" * 12
         item = build(repo, questions=questions_of(("Q-1", "Which?", status)))
         fancy = drawn(item, True)
         node = next(line for line in fancy if "question" in line)
-        assert node == '    n3["3 question Q#45;1<br>Which#63;"]', node
-        edge = next(line for line in fancy if line.startswith("    n3 -->|"))
-        said = re.fullmatch(r'    n3 -->\|"(.*)"\| n4', edge)[1]
-        for char in '"[]`,':
-            assert char not in said, (char, edge)
-        assert unescaped(said) == status[:77] + "..."
-        assert (3, None, status[:77] + "...") in shape(drawn(item), False)[1]
-        assert f"  - {status}" in content(drawn(item))
+        assert node == '    n3["3 question Q#45;1"]', node
+        assert "    n3 --> ngate1" in fancy
+        assert not [line for line in fancy if line.startswith("    n3 -->|")]
+        for form in (False, True):
+            lines = drawn(item, form)
+            flow_text = "\n".join(lines[: lines.index("")])
+            assert "Which" not in flow_text and "answered" not in flow_text, form
+            assert held_in_list(lines)[3] == ["Which?", status]
 
     def test_accepts_a_drawing_that_follows_the_records_it_is_read_from(self, repo):
         """S10: a close block appended to a finding changes the step the
@@ -1623,8 +1676,8 @@ class Test_draw:
         assert (5, "fix 1") in shape(after, False)[0]
 
     def test_refuses_an_earlier_drawing_once_a_close_says_what_it_did(self, repo):
-        """S4, S9: a close block appended to an open finding changes the
-        fix's line in the flow of either form from `open` to the close's
+        """S9, H2: a close block appended to an open finding changes the
+        fix's line in the list under either form from `open` to the close's
         word, and no word of its `answer:` line, so a drawing held from
         before the close differs from the one the records now give."""
         item = build(repo, phases=[1], rounds={1: round_record(findings=[{}])})
@@ -1634,9 +1687,9 @@ class Test_draw:
             write(item, "trail/rounds/round-1.md", round_record(findings=[closed]))
             after = drawn(item, form)
             write(item, "trail/rounds/round-1.md", round_record(findings=[{}]))
-            assert after[: after.index("")] != before[: before.index("")]
-            assert held_in_flow(before, form)[5] == ["1. open"]
-            assert held_in_flow(after, form)[5] == ["1. fixed"]
+            assert content(after) != content(before)
+            assert held_in_list(before)[5] == ["1. open"]
+            assert held_in_list(after)[5] == ["1. fixed"]
 
     def test_accepts_only_ascii_in_the_fixed_text_of_either_form(self, repo):
         """H1: every fixed character is ASCII; a record's text is copied as
@@ -1648,16 +1701,20 @@ class Test_draw:
 
 class Test_section:
     def test_accepts_the_ended_steps_in_their_order_and_numbers(self, repo):
-        """H4, S14: the Mermaid form of the steps that have ended, each with
-        the number `agentic path` gives it and the lines it holds, in a
-        fenced block, the same flow `agentic path --mermaid` draws for them."""
+        """H4, S3: the Mermaid form of the steps that have ended, each with
+        the number `agentic path` gives it, in a fenced block, the same
+        nodes `agentic path --mermaid` draws for them, then a blank line and
+        the list of the same steps as the command lists them, each line of
+        the list with the path of the record its text is copied from, and
+        each line of the block and the blank line with none."""
         first = round_record(
             findings=[{"heading": "It drops a line", "verdict": "fixed abcdef2"}]
         )
         item = build(repo, phases=[1], rounds={1: first, 2: round_record()})
-        lines = PATH.section(item)
-        assert lines[0] == "```mermaid" and lines[-1] == "```"
-        assert shape([*lines, ""], True)[0] == [
+        pairs = PATH.section(item)
+        lines = texts(pairs)
+        assert lines[0] == "```mermaid" and lines[lines.index("") - 1] == "```"
+        assert shape(lines, True)[0] == [
             (1, "routing"),
             (2, "frame"),
             (3, "phase 1"),
@@ -1665,18 +1722,33 @@ class Test_section:
             (5, "fix 1"),
             (6, "round 2"),
         ]
-        held = held_in_flow([*lines, ""], True)
+        held = held_in_list(lines)
         assert held[4] == ["1. must: It drops a line"]
         assert held[5] == ["1. fixed"]
         drawing = drawn(item, True)
         nodes = {line for line in lines if re.match(r'\s+n\d+\["', line)}
         assert nodes and nodes <= set(drawing[: drawing.index("")])
+        listed = content(lines)
+        assert listed == content(drawing)[: len(listed)]
+        assert all(record is None for _line, record in pairs[: lines.index("") + 1])
+        assert dict(pairs[lines.index("") + 1 :]) == {
+            "- 1 routing": "routing.md",
+            f"  - Review: {CHAIN}": "routing.md",
+            "  - Destination: open the pull request": "routing.md",
+            "- 2 frame": "frame/design.md",
+            "- 3 phase 1": "frame/plan.md",
+            "- 4 round 1": "trail/rounds/round-1.md",
+            "  - 1. must: It drops a line": "trail/rounds/round-1.md",
+            "- 5 fix 1": "trail/rounds/round-1.md",
+            "  - 1. fixed": "trail/rounds/round-1.md",
+            "- 6 round 2": "trail/rounds/round-2.md",
+        }
 
     def test_accepts_an_answer_that_leads_outside_the_section_as_the_end(self, repo):
         """H4: a round with an open finding is drawn, its fix is not, and the
         answer `yes` ends at `end`."""
         item = build(repo, phases=[1], rounds={1: round_record(findings=[{}])})
-        lines = PATH.section(item)
+        lines = texts(PATH.section(item))
         assert not any("fix 1" in line for line in lines)
         assert any('|"yes"| e' in line for line in lines), lines
         assert any(line.strip().endswith('(["end"])') for line in lines)
@@ -1691,7 +1763,7 @@ class Test_section:
         write(item, "trail/gate.md", run_block())
         write(item, "inspection.md", verdict("cleared"))
         assert PATH.section(item) == before
-        text = "\n".join(before)
+        text = "\n".join(texts(before))
         for word in ("gate", "inspection", "now", "Why it matters"):
             assert word not in text
 
@@ -1703,10 +1775,11 @@ class Test_section:
         """H4, S14: the section holds each question, an open one among them,
         each judgment and each change of the frame at the step the history
         places it, numbered as `agentic path` numbers it, with a question's
-        answer on the edge that leaves it, and no list."""
+        answer under its cell in the list, and none of the rows the command
+        lists at no step."""
         item, _commits = Test_flow().placed(repo)
-        lines = PATH.section(item)
-        steps, decisions, _backs = shape([*lines, ""], True)
+        lines = texts(PATH.section(item))
+        steps, _decisions, _backs = shape(lines, True)
         assert steps == [
             (1, "routing"),
             (2, "frame"),
@@ -1719,8 +1792,9 @@ class Test_section:
             (9, "question Q2"),
             (10, "judgment"),
         ]
-        assert (3, None, "me") in decisions
-        assert (9, None, "open") in decisions
+        held = held_in_list(lines)
+        assert held[3] == ["Which reader?", "me"]
+        assert held[9] == ["Which cut?", "open"]
         assert PATH.QUESTIONS_LINE not in lines
         assert PATH.JUDGMENTS_LINE not in lines
 
@@ -1740,7 +1814,7 @@ class Test_section:
         out once a record names a commit HEAD's history does not hold."""
         item, _commits = Test_flow().placed(repo)
         before = PATH.section(item)
-        assert any("question Q1" in line for line in before), before
+        assert any("question Q1" in line for line, _record in before), before
         head = git(repo, "rev-parse", "HEAD").stdout.strip()[:9]
         for rel, held, unheld in (
             ("trail/gate.md", run_block(head), run_block("abcdef9")),
@@ -1780,7 +1854,7 @@ class Test_section:
             questions=questions_of(("Q1", "Which?", "open")),
             rounds={1: round_record(target="abcdef1")},
         )
-        text = "\n".join(PATH.section(item))
+        text = "\n".join(texts(PATH.section(item)))
         for word in ("question", "judgment", "Which", PATH.QUESTIONS_LINE):
             assert word not in text
 
@@ -1797,14 +1871,13 @@ class Test_section:
         target = commit(repo, "fix: the build")
         write(item, "trail/rounds/round-1.md", round_record(target=target))
         commit(repo, "round 1")
-        steps, _decisions, backs = shape([*PATH.section(item), ""], True)
+        lines = texts(PATH.section(item))
+        steps, _decisions, backs = shape(lines, True)
         assert (3, "frame changed") in steps
-        assert held_in_flow([*PATH.section(item), ""], True)[3] == [
-            "`frame/design.md`: `Scope`"
-        ]
+        assert held_in_list(lines)[3] == ["`frame/design.md`: `Scope`"]
         assert backs == []
-        assert folded[:7] not in "\n".join(PATH.section(item))
-        assert "fold it" not in "\n".join(PATH.section(item))
+        assert folded[:7] not in "\n".join(lines)
+        assert "fold it" not in "\n".join(lines)
 
 
 class Test_item_of:

@@ -968,9 +968,10 @@ SCAFFOLD_COMMITS = (
 
 
 def drawn(item, branch, records):
-    """The lines of the body's path section for a work item whose records are
-    RECORDS, `{path: text}`, and whose routing is the one `base_project`
-    writes for BRANCH: `run_path.py#section` read in a repository of its own
+    """The `(line, record)` pairs of the body's path section, its flowchart
+    and the list under it, for a work item whose records are RECORDS,
+    `{path: text}`, and whose routing is the one `base_project` writes for
+    BRANCH: `run_path.py#section` read in a repository of its own
     whose history is the one `inspector_case`'s scaffold commits
     (`SCAFFOLD_COMMITS`), its round record's `target:` line naming the build,
     which `pr_body.compose` is handed as the drawing. The section places the
