@@ -106,6 +106,9 @@ def test_a_list_the_frame_states_is_built_from_what_produces_its_members():
     assert "a field that is absent" in item
     assert "in the form an older build wrote" in item
     assert "two stated cases that hold at once" in item
+    assert "an input that is empty or unreadable" in item
+    assert "a source that gives its members in no order" in item
+    assert "a tool or a ref that refuses or answers nothing" in item
     assert "an acceptance row" in item
     assert "a placement in a *Scope* item" in item
     assert "its part of a handover" in item

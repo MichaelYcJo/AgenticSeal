@@ -262,18 +262,17 @@ chain check's `--worktree` run, as `skills/code-review/orchestration.md`
 *Orchestrator: the run ends with a verifying round* states.
 check: tests/behaviour/test_the_inspector_inspects.py
 
-**A phase record states what its phase found at the commit that
-closed it, and a fold reads the orchestrator's rows against the frame
-it leaves.** A fix that makes a sentence of a phase record false of
-HEAD leaves the sentence, and the close block's `answer:` names it and
-what HEAD holds, so no record of a moment is half rewritten to the
-present; a sentence that was false of its own commit is no such
-sentence, and a repair may correct it (`skills/implement/fix-pass.md`
-*The close blocks, last*). A framer's fold searches the work item's
-records for each name and word of the fact it changes before it reads
-the frame whole, and its hand-back names each statement the fold
-contradicts that the framer does not write, a *Judgments of the run*
-row among them (`skills/implement/fold-and-reframe.md`, #1718).
+**A phase record states what its phase found at the commit that closed
+it, and a fold reads the orchestrator's rows against the frame it
+leaves.** A fix that makes a sentence of a phase record false of HEAD
+leaves the sentence, and the close block's `answer:` names it and what
+HEAD holds, so no record of a moment is half rewritten to the present;
+what a repair may still correct is `skills/implement/fix-pass.md` *The
+close blocks, last*'s. A framer's fold searches the work item's records
+for each name and word of the fact it changes before it reads the frame
+whole, and its hand-back names each statement the fold contradicts that
+the framer does not write, a *Judgments of the run* row among them
+(`skills/implement/fold-and-reframe.md`, #1718).
 
 ## What a spawn costs
 

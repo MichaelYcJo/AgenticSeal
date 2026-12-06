@@ -115,7 +115,9 @@ sent.
 **A person may delegate at the outset the merge into the release branch,
 and the run then merges a work item's pull request only through
 `agentic pr-merge`, and only where the work item's `routing.md` reads
-`Merge` `the orchestrator`.** The person delegates it by their answer to
+`Merge` `the orchestrator` and no row of `frame/questions.md` waits on
+the person's look at the result (`skills/implement/orchestration.md`
+*Under agentic*).** The person delegates it by their answer to
 question 3 of `skills/implement/routing-question.md`, for the one request
 that batch belongs to. A merge writes the release branch and not a pull
 request's record, so the rule above on writes to the repository's own

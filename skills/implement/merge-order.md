@@ -18,8 +18,9 @@ work items: each one's issue, its branch, and its frame's path where the
 frame is committed. The items merge in the order their plans'
 `frame/plan.md` *Overlap with the release* sections state: the
 orchestrator merges an item through `agentic pr-merge` where its
-`routing.md` reads `Merge` `the orchestrator`, and the person merges it
-otherwise. Where two
+`routing.md` reads `Merge` `the orchestrator` and no row waits on a
+person's look at the result (`skills/implement/orchestration.md` *Under
+agentic*), and the person merges it otherwise. Where two
 plans state opposite orders for one pair, or where the item ordered first
 cannot be cleared before the other, the orchestrator chooses the order,
 with the item that carries the move first where a work item of the
