@@ -782,8 +782,8 @@ class Test_compose:
         as written and `NO_QUESTION_ROW` does not stand for them. Green
         against `_questions` as 0.41.0 shipped it, which copied every line
         that opens with a pipe; seen red with the delimiter test of
-        `_rowless` removed, the body's own reading `lib/questions.py#rowless`
-        took the place of in #1844."""
+        `_rowless` removed, the body's own reading, which
+        `lib/questions.py#rowless` replaced in #1844."""
         questions = "# Questions\n\n| a note |\n| another |\n"
         text = compose(NAME, {"frame/questions.md": questions})
         assert section_of(text, "## Questions")[4:6] == ["| a note |", "| another |"]

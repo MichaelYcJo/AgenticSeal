@@ -289,9 +289,10 @@ except ImportError:
 # keyword, a `details` tag and a comment that hides the lines after it on
 # a copied line, `lib/questions.py`, the one reader of which lines of
 # `frame/questions.md` are table lines and which of its tables hold no row,
-# and `lib/screenshots.py`, whose `links` writes the screenshots' links. An absent file is `lib/sibling.py#load`'s sentence and exit 2. As
-# a command, a module that raises while it loads ends the run at exit 2;
-# imported, the error is raised to the importer.
+# and `lib/screenshots.py`, whose `links` writes the screenshots' links. An
+# absent file is `lib/sibling.py#load`'s sentence and exit 2. As a command,
+# a module that raises while it loads ends the run at exit 2; imported, the
+# error is raised to the importer.
 try:
     CHAIN = sibling.load("skills/code-review/scripts/chain_check.py")
     GAPS = sibling.load("lib/gaps.py")
