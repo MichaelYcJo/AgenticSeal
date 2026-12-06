@@ -353,7 +353,12 @@ It also looks for a fact of `skills/implement/framing.md` *Each fact of the
 checklist is stated, or left to the build in so many words* that the work
 meets and the frame neither states nor leaves, and for a `left to the build` row
 whose reader is another program or a person outside the run, which that
-rule does not allow.
+rule does not allow. For each *Done when* item that names an instance, a
+figure, or a form the result must not take, it finds the scenario of
+`frame/design.md` *User scenarios & acceptance* or the `Verified by` cell
+of `frame/plan.md` *Phases* that holds that same instance, figure or form,
+and proposes one where the frame holds only the mechanism that should
+produce it.
 Each reading goes to the framer in one message, as a proposal with its
 grounds and coordinates and never as an instruction. The framer answers each with
 agree, agree with a change, or reject with grounds, folds what it agreed
@@ -711,7 +716,12 @@ needs a work item because it also changes behaviour or data, the run takes
 the taste on a default written as one row of `frame/questions.md`, and the
 person's look at the pull request decides it, not a round. A person who
 wants that look in the middle of the run leaves box 1 of the routing
-question unchecked under `manual`.
+question unchecked under `manual`. The look comes before the merge: where
+a row of `frame/questions.md` that a person answers by looking at the
+result stays open when the pull request is cleared, the orchestrator does
+not run the delegated merge for that pull request, even where `routing.md`
+reads `Merge` `the orchestrator`. It leaves the merge to the person, and
+its report names the row that waits on the person's look.
 
 **Each row is chosen for what the item needs**, in the vocabulary of *What
 the answer writes* above:
@@ -747,7 +757,11 @@ the answer writes* above:
   have, and the orchestrator granting it to itself would be the run
   choosing for the person what only the person may grant, as choosing
   `Automation` `no` for them would be. Where question 3 was not
-  put, no row is written.
+  put, no row is written. The value `the orchestrator` does not reach a
+  pull request whose `frame/questions.md` holds an open row that a person
+  answers by looking at the result: the paragraph opening **Work whose
+  done is a person's eye is not routed through review rounds** leaves that
+  merge to the person.
 - **Destination**: `open the pull request`, as under `complete`, unless the
   issue or the person's words in the batch ask for the branch back.
 

@@ -201,7 +201,9 @@ decided by your fold.
   a class a rule names. Build the list from what produces its members, the
   first method of contract rule 12, and not from the members in view. The
   cases of an input hold a field that is absent, a field in the form an
-  older build wrote, and two stated cases that hold at once. Each member
+  older build wrote, two stated cases that hold at once, an input that is
+  empty or unreadable, a source that gives its members in no order, and a
+  tool or a ref that refuses or answers nothing. Each member
   takes an acceptance row, a placement in a *Scope* item, or its part of a
   handover. Where the list cannot be made whole before the build, one
   `left to the build` row leaves each member the list does not name.
