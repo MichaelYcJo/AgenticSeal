@@ -686,9 +686,11 @@ class Test_flow:
     ):
         """S11, H3: with no round record, the broad gate arm is asked with
         the base the newest run block's `run:` line names; a commit after
-        the run outside the records marks the run after it. A base that
-        does not resolve leaves the arm unasked: no run to come is drawn and
-        no line says so. Seen red against `run_path.py` before #1845."""
+        the run outside the records marks the run after it, and a run block
+        at HEAD written and not committed yet draws none, since the arm
+        reads the records on disk. A base that does not resolve leaves the
+        arm unasked: no run to come is drawn and no line says so. Seen red
+        against `run_path.py` before #1845."""
         first = git(repo, "rev-parse", "HEAD").stdout.strip()[:9]
         item = build(repo, review=DIRECT)
         gated = git(repo, "rev-parse", "HEAD").stdout.strip()[:9]
@@ -697,6 +699,18 @@ class Test_flow:
         write(repo, "one.py", "z = 1\n")
         commit(repo, "fix: after the gate")
         assert labels(item)[-2:] == [(None, "gate 2 now"), (None, "inspection 1")]
+        head = git(repo, "rev-parse", "HEAD").stdout.strip()[:9]
+        runs = f"```iadd\nrun: {gated} against {first}\n```\n"
+        write(
+            item,
+            "trail/gate.md",
+            runs + f"\n```iadd\nrun: {head} against {first}\n```\n",
+        )
+        assert labels(item)[-3:] == [
+            (None, "gate 1"),
+            (None, "gate 2"),
+            (None, "inspection 1 now"),
+        ]
         write(item, "trail/gate.md", f"```iadd\nrun: {gated} against 1234567\n```\n")
         assert labels(item)[-2:] == [(None, "gate 1"), (None, "inspection 1 now")]
         assert notes_of(item) == []
