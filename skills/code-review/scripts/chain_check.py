@@ -1153,6 +1153,12 @@ MERGE_OWES = (
 )
 
 
+# The words, after what it is about, of each sentence of `follows_reason`
+# that names a commit or a merge after it (`LATER`); `run_path.py` reads the
+# broad gate arm's answer by them.
+BEHIND = "is behind HEAD"
+
+
 def follows_reason(found, what, outside="the work item's records"):
     """The sentence `follows`'s answer is refused with, about `what`."""
     kind, sha, path = found
@@ -1162,17 +1168,17 @@ def follows_reason(found, what, outside="the work item's records"):
         return f"{what} names `{sha}`, which HEAD does not descend from"
     if kind == "merged":
         return (
-            f"{what} is behind HEAD: merge {sha[:8]} after it changed `{path}` "
+            f"{what} {BEHIND}: merge {sha[:8]} after it changed `{path}` "
             f"in its resolution, outside {outside}"
         )
     if kind == "unread":
         return (
-            f"{what} is behind HEAD: merge {sha[:8]} after it is one whose "
+            f"{what} {BEHIND}: merge {sha[:8]} after it is one whose "
             f"resolution cannot be read ({path}), which counts as changing a "
             f"path outside {outside}"
         )
     return (
-        f"{what} is behind HEAD: commit {sha[:8]} after it touches `{path}`, "
+        f"{what} {BEHIND}: commit {sha[:8]} after it touches `{path}`, "
         f"outside {outside}"
     )
 
@@ -1882,6 +1888,10 @@ def blocks_of(rel, text, kinds, notices=None):
     return found.blocks, [(rel, line, why) for line, why in found.refusals]
 
 
+# What the broad gate arm's sentence on a newest run behind HEAD is about.
+NEWEST_RUN = "the newest gate run"
+
+
 def broad_gate(root, item, base, notices=None):
     """[(path, line, problem)] for the work item's `trail/gate.md`: absent,
     a line `lib/fields.py` refuses, no run block, or a newest run, the
@@ -1907,7 +1917,7 @@ def broad_gate(root, item, base, notices=None):
     behind = follows(root, sha, base, item)
     if behind is None:
         return []
-    return [(rel, 0, follows_reason(behind, "the newest gate run"))]
+    return [(rel, 0, follows_reason(behind, NEWEST_RUN))]
 
 
 # The words a message opens with where it names the state of a work item's
