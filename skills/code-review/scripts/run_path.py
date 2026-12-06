@@ -195,7 +195,7 @@ try:
     LABEL = sibling.load("lib/mermaid_label.py")
     HISTORY = sibling.load("lib/record_history.py")
     PARTS = sibling.load("lib/frame_parts.py")
-    ASKED = sibling.load("lib/questions.py")
+    QUESTIONS_READER = sibling.load("lib/questions.py")
 except (OSError, SyntaxError, ImportError, ValueError) as _exc:
     if __name__ != "__main__":
         raise
@@ -461,7 +461,7 @@ def _questions(item, notes):
         if why:
             notes.append(f"{rel}: {why}")
         return []
-    rows, why = ASKED.rows(text)
+    rows, why = QUESTIONS_READER.rows(text)
     if why:
         notes.append(f"{rel}: {_said(why)}")
     return rows
@@ -785,7 +785,7 @@ def _placed(item, frame, questions, judgments, steps, notes):
     for at, (number, question, status) in enumerate(questions):
 
         def asked(text, number=number, status=status):
-            rows, _why = ASKED.rows(text)
+            rows, _why = QUESTIONS_READER.rows(text)
             return any(
                 row[0] == number and (status == OPEN or row[2] != OPEN) for row in rows
             )

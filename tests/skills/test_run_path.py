@@ -1007,7 +1007,7 @@ class Test_flow:
         `lib/tables.py` reads it, and a header inside a closed comment above
         it is no header of the questions' table, so the row is drawn and
         nothing is said on stderr. Seen red against `_questions_header` as
-        `340f94db8` holds it, which read the header from every line of the
+        it stood before #1844, which read the header from every line of the
         file, the comment's among them, and so refused the table."""
         questions = (
             "# Questions\n\n<!--\n| # | Question | Who | Status |\n-->\n\n"

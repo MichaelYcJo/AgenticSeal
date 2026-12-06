@@ -298,7 +298,7 @@ try:
     ROUTING = sibling.load("lib/routing.py")
     CONFIG = sibling.load("lib/config.py")
     CLOSER = sibling.load("lib/closing.py")
-    ASKING = sibling.load("lib/questions.py")
+    QUESTIONS_READER = sibling.load("lib/questions.py")
     SHOTS = sibling.load("lib/screenshots.py")
     RUN_PATH = sibling.load("skills/code-review/scripts/run_path.py")
 except (OSError, SyntaxError, ImportError, ValueError) as _exc:
@@ -1121,7 +1121,7 @@ def _questions(texts):
     title = next(
         (i for i, line in enumerate(seen) if READER.heading_level(line) == 1), None
     )
-    rowless = ASKING.rowless(texts[QUESTIONS])
+    rowless = QUESTIONS_READER.rowless(texts[QUESTIONS])
     picked = []
     for i, line in enumerate(raw):
         if i == title or i - 1 in rowless:
@@ -1133,7 +1133,7 @@ def _questions(texts):
         else:
             picked.append((line, (QUESTIONS, i + 1)))
     blocks = [_fixed(ASKED), _fixed(FROM.format(path=QUESTIONS)), _trimmed(picked)]
-    if not ASKING.table_lines(texts[QUESTIONS]):
+    if not QUESTIONS_READER.table_lines(texts[QUESTIONS]):
         blocks.append(_fixed(NO_QUESTION_TABLE))
     return blocks
 

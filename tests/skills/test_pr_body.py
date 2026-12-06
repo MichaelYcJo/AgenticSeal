@@ -782,7 +782,8 @@ class Test_compose:
         as written and `NO_QUESTION_ROW` does not stand for them. Green
         against `_questions` as 0.41.0 shipped it, which copied every line
         that opens with a pipe; seen red with the delimiter test of
-        `_rowless` removed."""
+        `_rowless` removed, the body's own reading `lib/questions.py#rowless`
+        took the place of in #1844."""
         questions = "# Questions\n\n| a note |\n| another |\n"
         text = compose(NAME, {"frame/questions.md": questions})
         assert section_of(text, "## Questions")[4:6] == ["| a note |", "| another |"]
@@ -831,10 +832,10 @@ class Test_compose:
         of a table whose first row is written in dashes, which stands under
         a table line and opens no table of its own. A row in a closed comment,
         S4, reaches no section: the comment's `<!--` line is refused as
-        `test_refuses_a_record_it_cannot_copy_faithfully` holds. Seen red
-        against `_questions` as `340f94db8` holds it, which read a table
-        line by its first character, for each shape but the pipe after one
-        backslash."""
+        `test_refuses_a_record_it_cannot_copy_faithfully` holds of a copied
+        line. Seen red against `_questions` as it stood before #1844, which
+        read a table line by its first character, for each shape but the
+        pipe after one backslash and the first row written in dashes."""
         questions = "# Questions\n\n" + "\n".join(lines) + "\n"
         text = compose(NAME, {"frame/questions.md": questions})
         assert section_of(text, "## Questions") == [
