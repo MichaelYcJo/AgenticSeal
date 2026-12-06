@@ -95,10 +95,17 @@ class Test_header:
         assert QUESTIONS.header(text) == ("#", "Question", "Options", "Status")
 
     def test_refuses_a_header_without_its_three_cells_as_the_templates(self):
-        """H1: a file whose table lines hold no header with the three cells
-        gives `HEADER`, so the table is refused in the template's name."""
-        assert QUESTIONS.header("# Q\n\n| a | b |\n|---|---|\n") == QUESTIONS.HEADER
-        assert QUESTIONS.header("# Q\n\n| # | Question | Who |\n") == QUESTIONS.HEADER
+        """H1: a file whose table lines hold no header with the three cells,
+        each of the three missing in turn, gives `HEADER`, so the table is
+        refused in the template's name."""
+        for line in (
+            "| a | b |",
+            "| Id | Question | Status |",
+            "| # | Ask | Status |",
+            "| # | Question | Who |",
+        ):
+            text = "# Q\n\n" + line + "\n"
+            assert QUESTIONS.header(text) == QUESTIONS.HEADER, line
 
 
 class Test_rows:
