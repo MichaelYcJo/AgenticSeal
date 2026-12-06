@@ -49,14 +49,25 @@ after the release that ships it, and the history keeps it after that.
 check: tests/github/test_publish_release_note.py
 
 **A change to the way of working writes its process row in its own
-fragment.** A work item whose diff changes `skills/core/SKILL.md`, `CLAUDE.md`, an `agents/*.md` file, a `skills/*/orchestration.md` file, or one of the files cut from those for the step that opens them, `skills/code-review/gate-to-pull-request.md`, `skills/implement/bootstrap.md`, `skills/implement/fix-pass.md`, `skills/implement/fold-and-reframe.md`, `skills/implement/merge-order.md`, `skills/implement/multi-repository.md` and `skills/implement/routing-question.md`, ends its `changelog.md` with the line `### Process changes` and a table in
-the shape `templates/records/process.md` gives: one row per change, holding
-the date, the change, one line of why, and a link to the issue comment or
-commit it came from. The party that writes the fragment writes the table
-with it: the last phase's crafter where a crafter builds the work item
-(`agents/crafter.md` *Job*), and the orchestrator where the session does. A
-row written with its change leaves no write for the end of the release, and the
-next framer reads what the way of working became and why.
+fragment.** A work item whose diff changes `skills/core/SKILL.md`,
+`CLAUDE.md`, an `agents/*.md` file, a `skills/*/orchestration.md` file, or
+one of the files cut from those for the step that opens them,
+`skills/code-review/file-length.md`,
+`skills/code-review/gate-to-pull-request.md`,
+`skills/code-review/merge-round.md`, `skills/implement/bootstrap.md`,
+`skills/implement/fix-pass.md`, `skills/implement/fold-and-reframe.md`,
+`skills/implement/framing.md`, `skills/implement/merge-order.md`,
+`skills/implement/multi-repository.md`,
+`skills/implement/routing-question.md` and
+`skills/verify/one-run-of-two.md`, ends its `changelog.md` with the line
+`### Process changes` and a table in the shape `templates/records/process.md`
+gives: one row per change, holding the date, the change, one line of why,
+and a link to the issue comment or commit it came from. The party that
+writes the fragment writes the table with it: the last phase's crafter where
+a crafter builds the work item (`agents/crafter.md` *Job*), and the
+orchestrator where the session does. A row written with its change leaves no
+write for the end of the release, and the next framer reads what the way of
+working became and why.
 
 **The release note lifts every process row into one table.** Under the
 heading `### Process changes`, above the fragments, the note carries every
@@ -113,16 +124,18 @@ file answers.
 | `changelog.md` | this work item's entry in the next release's notes |
 | `trail/gate.md` | the orchestrator's one broad run, on either routing answer |
 | `inspection.md` | whether the inspector cleared the work, against the issue and the tree |
-| `pr.md` | what the pull request body opens with, after `pr.<lang>.md` where the two language keys of `agentory/config.json` differ: the `Closes` lines and quotes of the other records, each with its coordinate, committed before the first round so that every round reads it |
-| `pr.<lang>.md` | the body's opening in `Commit and pull request language`, where that key and `Record language` name different languages; written and committed with `pr.md`, read by every round, and placed by `agentic pr-body` as the body's first part |
+| `pr.md` | what the pull request body opens with, after `pr.<lang>.md` where the two language keys of `agentory/config.json` differ: the `Closes` and `Part of` lines and the quotes `skills/code-review/orchestration.md` *Orchestrator: the pull request opens once the work item is cleared* lists, each with its coordinate, written at the place `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* gives and read by the inspector |
+| `pr.<lang>.md` | the body's opening in `Commit and pull request language`, where that key and `Record language` name different languages; written and committed with `pr.md`, read by the inspector, and placed by `agentic pr-body` as the body's first part |
 | `frame/keep-<N>.txt` | which lines the content search of phase N's *Verified by* cell is to print at that phase's close, one line each as `git grep` prints it with no line number; `diff` compares it, and `agentic range` prints the lines a range changes in it (`skills/verify/SKILL.md` *An absence claim is only as good as the search behind it*) |
 | `frame/keep-<N>-paths.txt` | which paths the path search of phase N's *Verified by* cell is to print at that phase's close, where the old spelling stands in a path |
+| `screenshots/` | which screenshots the work item committed, where the repository's own policy asks for them; `agentic pr-body` shows each file git carries there at HEAD as an image in the pull request body |
 
 **The files keep these paths until the settle after their release, and
 leave together.** `routing.md`, the frame (`frame/design.md`, `frame/plan.md`, `frame/questions.md`, and each keep file `frame/keep-<N>.txt` and `frame/keep-<N>-paths.txt`), the trail (`trail/rounds/`,
-`trail/phases/`, `trail/gate.md`) and the files at the thread's top
+`trail/phases/`, `trail/gate.md`), the files at the thread's top
 (`gaps.md`, `changelog.md`, `inspection.md`, `pr.md`, and `pr.<lang>.md`
-where the two language keys differ) go with the directory, whole, when the
+where the two language keys differ) and `screenshots/`, where the work item
+committed screenshots, go with the directory, whole, when the
 settle removes it (`docs/checks/the-fold.md` *The fold, and what tells it from a deletion*,
 and `docs/releasing/release-checklist.md` *Settle what earlier releases left
 behind*). A document that still cites a record of it writes the path a

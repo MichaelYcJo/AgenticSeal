@@ -11,14 +11,27 @@ emoji stands anywhere in it. No report file stands beside it and nothing
 generates, copies or derives any part of it.
 check: tests/skills/test_chain_check.py tests/text/test_the_record_is_written_in_words.py
 
-**The record's fields stand in `iadd` blocks, and `lib/fields.py` is the one spelling of their grammar.** An `iadd` block is a fenced block opened by a line of three backticks and `iadd`, with nothing before or after them, outside every other fence. The first line of a block names its kind. `target:` opens the round's one block, which stands outside every finding and holds at most one `original:` line. `severity:` opens a finding's one block, which stands in the finding's `### <n>. <symptom>` section with its `location:` and `evidence:` lines and at most one of a `regression:` and a `reopens:` line. `verdict:` opens a finding's close block, at most one in its section, with its `answer:` line and a `location:` line where the fix went to a path the finding does not name. `confirms:` opens a confirmation's block outside every finding. Every line of a block is a field its kind takes, written `<key>: <value>` with the key exactly as the module spells it and the value matching the key's shape whole; a line that is not, a key over its count and a blank line are refused at their line, and the block is not read past it. Nothing outside a block is a field: a line shaped like one in prose decides nothing and is named by nothing, and where a field is owed its absence is refused. A finding with no close block is open. The record holds one `## Findings` heading, under which each `### <n>. <symptom>` heading opens a finding, and no two findings share a number. No `Record language` translates a key, a value's fixed words or the info string. A list of the ways a label is written grows by one row for every near miss a round finds and never converges, and a block leaves a reader nothing to guess: inside it every line is the form, and outside it none is (`skills/core/SKILL.md` *Judgment is spent where meaning is the question, and a script answers the rest*).
+**The record's fields stand in `iadd` blocks, and `lib/fields.py` is the one spelling of their grammar.** An `iadd` block is a fenced block opened by a line of three backticks and `iadd`, with nothing before or after them, outside every other fence. The first line of a block names its kind. `target:` opens the round's one block, which stands outside every finding and holds at most one `original:` line. `severity:` opens a finding's one block, which stands in the finding's `### <n>. <symptom>` section and holds its `location:` line and at most one each of `kind:`, `evidence:` and `recurs:`, with at most one of a `regression:` and a `reopens:` line. `verdict:` opens a finding's close block, at most one in its section, with its `answer:` line and a `location:` line where the fix went to a path the finding does not name. `confirms:` opens a confirmation's block outside every finding. Every line of a block is a field its kind takes, written `<key>: <value>` with the key exactly as the module spells it and the value matching the key's shape whole; a line that is not, a key over its count and a blank line are refused at their line, and the block is not read past it. Nothing outside a block is a field: a line shaped like one in prose decides nothing and is named by nothing, and where a field is owed its absence is refused. A finding with no close block is open. The record holds one `## Findings` heading, under which each `### <n>. <symptom>` heading opens a finding, and no two findings share a number. No `Record language` translates a key, a value's fixed words or the info string. A list of the ways a label is written grows by one row for every near miss a round finds and never converges, and a block leaves a reader nothing to guess: inside it every line is the form, and outside it none is (`skills/core/SKILL.md` *Judgment is spent where meaning is the question, and a script answers the rest*).
 check: tests/skills/test_chain_check.py
 
 **A finding's `verdict:` decides it, and severity is for people.** A finding with no close block is open; the fix pass's close block answers it with `fixed <commit>`, `rejected` (the finding does not hold, and `answer:` says why) or `deferred <home>`. `severity:` is `must` (fix before merge) or `should`
 (fix, or say why not); no script decides on the word, and the agents judge
 it. What this round confirmed holds is a `confirms:` entry of
 `## Confirmations`, and what it could not judge a row of `## Not judged`
-with who answers it; neither is a finding. A wrong sentence an agent reads and acts on is `should`, and so is a wrong line of a work item's own record that a script reads or copies: a line the check reads, a row `agentic unverified` reads, or a line `agentic pr-body` copies into the pull request body. A sentence of a record that restates another record's fact and has drifted from it is a finding, answered by removing the copy and citing the home, never by correcting the copy; one that has not drifted is no finding, since no template holds a place for a copy (`docs/layout/the-record-layout.md` *agentory/threads/<work-item-id>/*). A sentence in a record that merely reads badly is not a finding.
+with who answers it; neither is a finding. A wrong sentence an agent reads
+and acts on is `should`. So is a wrong sentence of a work item's own record
+that a later step acts on, and a line of any record that a check reads and
+would refuse; the records a later step acts on are the list of
+`agents/proofer.md` *Rules*, in the rule that opens **A round reads the
+records a later step acts on**. A sentence of such a record that restates
+another such record's fact and has drifted from it is a finding, answered
+by removing the copy and citing the home, never by correcting the copy;
+one that has not drifted is no finding, since no template holds a place
+for a copy (`docs/layout/the-record-layout.md`
+*agentory/threads/<work-item-id>/*). A sentence of a record no later step
+acts on is no finding where its only defect is that its wording differs
+from the code, and a sentence in any record that merely reads badly is not
+a finding.
 check: tests/skills/test_chain_check.py
 
 **A finding's `location:` names where the defect shows, and a `fixed` commit
@@ -64,11 +77,12 @@ check: fix-pass-two-lines
 **Each round answers to the next by reference.** A reference names an
 earlier record by its number and one of its findings by the finding's
 heading number, or, for a round's fix pass that no finding named, the
-record alone; the table's rows say which line takes which. A round names an
-earlier finding by one of three relations, each its own line: `confirms:`
-where its close holds; `reopens:` on a new finding where the close does not
-hold and no fix pass's commit made the defect; `regression:` on a new
-finding where a fix pass's own commit introduced it. A `reopens:` line
+record alone; the table's rows say which line takes which. A round answers
+an earlier finding's close by one of three relations, each its own line:
+`confirms:` where its close holds; `reopens:` on a new finding where the
+close does not hold and no fix pass's commit made the defect;
+`regression:` on a new finding where a fix pass's own commit introduced
+it. A fourth line, `recurs:`, answers no close (below). A `reopens:` line
 names a finding, since a fix pass no finding named closed nothing to
 reopen. A claim of the frame or the build that matched, with no earlier
 finding to name, is prose under `## Confirmations` and holds no block.
@@ -76,8 +90,8 @@ Every finding of round N at `fixed <commit>` or `rejected` is named by a
 `confirms:`, a `reopens:` or a `regression:` line of round N+1, and one
 left unnamed is refused at its own heading in round N's record; a
 `deferred <home>` finding owes nothing. Round 1 has no earlier record, so
-it writes no `confirms:`, `reopens:` or `regression:` line. A round with
-nothing to confirm leaves `## Confirmations` out.
+it writes no `confirms:`, `reopens:`, `regression:` or `recurs:` line. A
+round with nothing to confirm leaves `## Confirmations` out.
 check: tests/skills/test_chain_check.py
 
 **Every round file stays, so a finding can be followed from the round that
@@ -103,3 +117,55 @@ with no fix pass, such as `deferred the frame` on the framer's route or a
 as its writer, and the orchestrator writes and commits the close block of every finding it closes at that step together. A second hand on a close block gives a reader nothing: made before the orchestrator's commit it leaves no trace
 in the history, and made after it the round pays one more record commit.
 check: tests/text/test_the_rules_have_one_owner.py
+
+**A finding's `kind:` line names which of a round's reads found it, and no
+script decides on it.** Its value is one of `promise not shown`,
+`handover mismatch`, `decision changed`, `frame gap`, `unforeseen defect` and
+`acted-on record`, spelt as `lib/fields.py#FINDING_KINDS` spells them, and
+`skills/code-review/SKILL.md` *The record* says how a finding takes one.
+The proofer writes the line on each finding. The orchestrator sends each
+open finding where its kind sends it before the fix pass, a `frame gap`
+to the framer's fold and an `acted-on record` to the keeper of that record
+(`skills/code-review/orchestration.md`, the rule that opens **A round's
+findings go where their `kind:` line sends them**), and counts each work
+item's findings by kind in the run's table (`skills/verify/orchestration.md`
+*Measure the run, and feed the flow log*), so a rise in handover mismatches
+and frame gaps shows a frame that left too much to the build. The reader
+refuses a value outside the six and a second `kind:` line, and reads a
+finding block without the line, since a record written before the field
+holds none.
+check: tests/lib/test_fields.py tests/skills/test_chain_check.py
+
+**A finding's `recurs:` line says its unit was named before, and the fix
+pass that closes it owes the unit's whole class.** Its value is
+`round-<N>#<n>`, an earlier finding of the work item in the same function
+or method. A review of one work item, in a repository that runs the chain,
+found a defect in one function at four rounds running. Two of those
+findings had no `regression:` line, because the build and not a fix had
+written the code, so each fix pass repaired one place and the function
+came back (#1724). The check reads the line's shape and whether an earlier
+record holds the finding it names, and `lib/finding_chain.py` joins it,
+with the `reopens:` lines, into the chain of findings whose third finding
+`chain_check.py --worktree` names, which stops the fixes
+(`skills/code-review/orchestration.md` *Orchestrator: the run ends with a
+verifying round*, the paragraph opening **A chain of findings that reaches
+its third finding stops the fixes**). That the two findings share a unit is judged
+by the proofer alone. The line answers no close, so it stands beside the
+`confirms:`, `reopens:` or `regression:` line that a closed finding of the
+round before is owed, and never in its place. When a proofer writes the
+line is `skills/code-review/SKILL.md` *Earlier rounds*'s, and what the fix
+pass then owes is `skills/implement/fix-pass.md` *A fix covers the class,
+not the coordinate*'s.
+check: tests/skills/test_chain_check.py
+
+**A `fixed` close whose fix owed a list carries the list in its
+`answer:`.** A fix that replaced a mechanism names what the replaced code
+handled, a fix of a race names the case that opens the race's window, a
+fix whose mutation run left a mutant alive names how that mutant was
+closed, and a fix of a finding with a `recurs:` line names each path into
+and out of the unit, each with the case that holds it. The verifying round
+reads the list as a claim before it confirms the close. In one fix pass of
+a repository that runs the chain, a replaced reading dropped two cases the
+old one caught, a case of a race's fix never opened the race, and a
+surviving mutant was handed on as a follow-up, and the round after found
+each as a new defect (#1721). No script reads the list.

@@ -1,1 +1,0 @@
-docs/releasing/branch-and-release.md:inspection. The chain check reads no merge commit, so it passes that merge

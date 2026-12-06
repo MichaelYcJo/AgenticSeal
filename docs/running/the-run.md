@@ -21,7 +21,19 @@ the route sends back to its framer gets
 redesign's build and its rounds.
 check: tests/text/test_the_rules_have_one_owner.py
 
-**A leftover finding goes where somebody will act on it, and the orchestrator writes why there.** The homes, with when each fits, are the rows below; the cheapest home that reaches a party who agreed to act is the one to take, and a new issue is not the default. The row the orchestrator writes in `frame/plan.md` *Judgments of the run* names the home and the party:
+**A leftover finding goes where somebody will act on it, and the
+orchestrator writes why there.** The homes, with when each fits, are the
+rows below; the cheapest home that reaches a party who agreed to act is
+the one to take, and a new issue is not the default. The one exception is
+a finding that is not a `must` and stands open at or after the round
+where a chain of findings joined by `reopens:` or `recurs:` lines reaches
+its third finding: its home is an issue, rung 2 or rung 3 and never rung
+4, as `skills/code-review/orchestration.md` *Orchestrator: the run ends
+with a verifying round* states in the paragraph opening **A chain of
+findings that reaches its third finding stops the fixes**. The
+repository owner chose that such a run fixes its `must` findings alone
+and sends the rest to an issue (#1829). The row the orchestrator writes in
+`frame/plan.md` *Judgments of the run* names the home and the party:
 
 | Rung | When it fits | Where the finding goes |
 |---|---|---|
@@ -73,8 +85,9 @@ body and a comment on an issue that owns a prevention home
 (`skills/implement/orchestration.md` *Orchestrator: the order inside a
 ticket*); a comment on an issue that owns a deferred finding and an issue
 a leftover finding opens, as the table above gives them; the run's
-measurement comment on the flow log (`skills/verify/orchestration.md`
-*Measure the run, and feed the flow log*); and a workflow run on the work
+measurement comment on the work item's own pull request
+(`skills/verify/orchestration.md` *Measure the run, and feed the flow
+log*); and a workflow run on the work
 item's branch (`skills/code-review/orchestration.md` *Orchestrator: the
 pull request opens once the work item is cleared*). What the run writes to
 its own repository's pull requests and issues can be edited or closed, and
@@ -102,7 +115,9 @@ sent.
 **A person may delegate at the outset the merge into the release branch,
 and the run then merges a work item's pull request only through
 `agentic pr-merge`, and only where the work item's `routing.md` reads
-`Merge` `the orchestrator`.** The person delegates it by their answer to
+`Merge` `the orchestrator` and no row of `frame/questions.md` waits on
+the person's look at the result (`skills/implement/orchestration.md`
+*Under agentic*).** The person delegates it by their answer to
 question 3 of `skills/implement/routing-question.md`, for the one request
 that batch belongs to. A merge writes the release branch and not a pull
 request's record, so the rule above on writes to the repository's own

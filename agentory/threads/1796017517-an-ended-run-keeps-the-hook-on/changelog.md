@@ -1,9 +1,0 @@
-### Fixed
-
-- **A worktree left on the branch of a run whose inspection cleared no longer refuses every `AskUserQuestion` call (#1672).** `hooks/ask-under-automation.py` read the work item whose branch is checked out in the calling worktree for as long as that branch stayed checked out, so a session working in a worktree whose run had already ended was refused on every question until someone checked out another branch there. The hook now drops a work item whose `inspection.md` is cleared at HEAD, since a run ends at the inspector's hand-back. It reads the inspection through `skills/code-review/scripts/pr_body.py#cleared_at_head`, renamed from `_cleared_at_head`, against the second parent of the newest merge on HEAD's first-parent line, so a clean merge of a moved base after the verdict does not read as following it. A run resumed after its verdict commits outside the closing records, and the refusal returns from that commit. Where the reading fails, as in a copy of the plugin without `pr_body.py`, the work item is kept and the hook refuses as before. A run that ended without a cleared inspection, such as one routed to stop before the pull request, still refuses until another branch is checked out or the question states why it goes to a person. The hook's refusal, `lib/routing.py`, `docs/running/the-run.md` *The run*, `docs/running/what-a-script-gates.md` *The checks*, `skills/implement/orchestration.md` *What the answer writes*, `CONTRIBUTING.md`, `SECURITY.md` and both README editions say so.
-
-### Process changes
-
-| Date | Change | Why | Source |
-|---|---|---|---|
-| 2026-11-30 | The `AskUserQuestion` hook no longer reads a work item whose `inspection.md` is cleared at HEAD, so a session in a worktree whose work item's inspection cleared asks without the marker | A worktree left on an ended run's branch refused every question, though the refusal there caught nothing | https://github.com/MichaelYcJo/AgenticSeal/issues/1672 |

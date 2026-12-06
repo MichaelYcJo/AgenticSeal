@@ -60,7 +60,9 @@ hold, and the output names each; at exit 2 the command could not ask
 `gh` or `git`, or could not read the answer. At either, the orchestrator
 takes what `docs/running/the-run.md` *The run* gives a refusal, names in
 its report what the output names, and leaves the pull request open for
-the person.
+the person. A pull request that still waits on a person's look at the
+result is merged by no command: `skills/implement/orchestration.md`
+*Under agentic* leaves its merge to the person.
 
 **The stated limit: a defect that only one platform shows, in work nobody
 expected to be platform-specific, is found when the pull request opens,

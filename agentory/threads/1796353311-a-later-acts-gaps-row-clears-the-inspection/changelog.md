@@ -1,9 +1,0 @@
-### Changed
-
-- **The inspector clears the open row of a promise that a later act first applies (#1830).** A promise that only an act after the pull request's merge first applies, such as the settle of the release that carries the work, has a `gaps.md` `## Not verified` row that no party closes before the pull request. Step 4 of `agents/inspector.md` withheld on every open row but a person's, so such a work item was withheld, or cleared against the definition's words. Step 4 now clears the row where the phase's *Verified by* cell names the reading that holds the rule before the merge, the later act and the party that takes it, and the row names the same act and party. A row whose cell gives the run to the build or the orchestrator, names another act or party, or names an act a party could take before the pull request is still a `withheld` reason. The framer's paragraph in `skills/implement/framing.md` defines the kind and what its cell names, and the crafter, the fix pass, the proofer's round, the orchestrator's step and the plan template state their own party's act on that cell and its row. Before this change, no text had the framer write the cell or the builder write the row that step 4 would clear past. No script reads the cell or the row, and the settle decides the row after the release as it decides every open row.
-
-### Process changes
-
-| Date | Change | Why | Source |
-|---|---|---|---|
-| 2026-12-04 | The inspector clears an open `gaps.md` row of a promise that a later act first applies, where the phase's cell and the row name the same act and party; the framer writes the cell, the builder the row, and the round, the orchestrator and the inspector read them | A work item whose promise only the settle after the release first applies was withheld by the inspector, since no party before the pull request could close its row | https://github.com/MichaelYcJo/AgenticSeal/issues/1830 |
