@@ -288,9 +288,9 @@ UNHELD = "HEAD's history does not hold the commit that {what} of {step} names"
 # names for it: the one a round's `target:` line reviewed, a phase's `Status`
 # cell, a run block's `run:` line or an inspection's `target:` line, which
 # the edges back and the history's order and places read; `base` is the base
-# a round's `target:` line or a run block's `run:` line names, or None; `owed` is true of a fix whose
-# closes hold a `fixed` or a `rejected`, which the chain check may owe a
-# verifying round; `fixed` is, for a fix, the commits its closes' `fixed`
+# a round's `target:` line or a run block's `run:` line names, or None;
+# `owed` is true of a fix whose closes hold a `fixed` or a `rejected`, which
+# the chain check may owe a verifying round; `fixed` is, for a fix, the commits its closes' `fixed`
 # verdicts name, and None for every other step. `kind` is `GATE` for a run
 # of the gate and `INSPECTION` for an inspection, which carry their own
 # number in their label and no number of the drawing, and None for every
