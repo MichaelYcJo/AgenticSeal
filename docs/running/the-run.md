@@ -27,11 +27,12 @@ rows below; the cheapest home that reaches a party who agreed to act is
 the one to take, and a new issue is not the default. The one exception is
 a finding that is not a `must` and stands open at or after the round
 where a chain of findings joined by `reopens:` or `recurs:` lines reaches
-its third finding: its home is an issue, rung 2 or rung 3, as
-`skills/code-review/orchestration.md` *Orchestrator: the run ends with a
-verifying round* states, because the repository owner chose on
-2026-12-04 that such a run fixes its `must` findings alone and sends the
-rest to a follow-up issue. The row the orchestrator writes in
+its third finding: its home is an issue, rung 2 or rung 3 and never rung
+4, as `skills/code-review/orchestration.md` *Orchestrator: the run ends
+with a verifying round* states in the paragraph opening **A chain of
+findings that reaches its third finding stops the fixes**. The
+repository owner chose that such a run fixes its `must` findings alone
+and sends the rest to an issue (#1829). The row the orchestrator writes in
 `frame/plan.md` *Judgments of the run* names the home and the party:
 
 | Rung | When it fits | Where the finding goes |
@@ -84,8 +85,9 @@ body and a comment on an issue that owns a prevention home
 (`skills/implement/orchestration.md` *Orchestrator: the order inside a
 ticket*); a comment on an issue that owns a deferred finding and an issue
 a leftover finding opens, as the table above gives them; the run's
-measurement comment on the flow log (`skills/verify/orchestration.md`
-*Measure the run, and feed the flow log*); and a workflow run on the work
+measurement comment on the work item's own pull request
+(`skills/verify/orchestration.md` *Measure the run, and feed the flow
+log*); and a workflow run on the work
 item's branch (`skills/code-review/orchestration.md` *Orchestrator: the
 pull request opens once the work item is cleared*). What the run writes to
 its own repository's pull requests and issues can be edited or closed, and

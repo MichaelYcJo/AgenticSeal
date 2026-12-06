@@ -4,7 +4,7 @@ What the issue tracker's fields mean here, and which of them anything reads.
 `docs/releasing/branch-and-release.md` owns the merge rules, `docs/running/the-run.md`
 the round cap, and this document the tracker's conventions.
 
-## A milestone answers when, and takes four shapes
+## A milestone answers when, and takes three shapes
 
 **A milestone answers *when* and never a release's size, which is decided by
 what has to be in effect before the next work item starts.**
@@ -44,7 +44,8 @@ one branch is judged as one item.
 
 **What the criterion does not change.** It decides a release's size and nothing
 else. A goal milestone is still a pool and not a release, `backlog:` below
-is still the unscheduled pool, nothing schedules from either, and no script reads a goal or a `backlog:` milestone for a release's number.
+is still the unscheduled pool, nothing schedules from either, and no
+script reads a goal or a `backlog:` milestone for a release's number.
 
 `backlog:` is the unscheduled pool, and an issue leaves it in one act: the milestone
 changes. **A goal or release milestone's description states the goal and
@@ -53,7 +54,12 @@ one ticket sit on that ticket. No label or field holds the goal, and no
 script reads it. So "what is this goal, and why in that order" is answered
 without opening a file, and what a release shipped is its note.
 
-**The durable performance log carries no milestone.** It is the open `flow-baseline` issue, whose body is the current state, and it is a record kept rather than work finished, so no *when* applies to it: it is found by its label and pinned. It can roll to a new issue, and the new one carries the label and no milestone. An issue the log's readings send to be built goes to a goal or `backlog:` milestone like any other work.
+**The durable performance log carries no milestone.** It is the open
+`flow-baseline` issue, whose body is the current state. It is a record kept
+rather than work finished, so no *when* applies to it: it is found by its
+label and pinned. It can roll to a new issue, which carries the label and
+no milestone. An issue the log's readings send to be built goes to a goal
+or `backlog:` milestone like any other work.
 
 ## A release milestone names the release while it is built
 
@@ -143,25 +149,82 @@ check: tests/text/test_a_release_milestone_names_the_release.py
 
 ## A label answers *what it is about*, and survives the move
 
-GitHub gives an issue one milestone. That field is spent on *when*, so a concern that outlives a schedule needs a label instead: `measurement` is carried by the open `flow-baseline` issue and by the scheduled work that came out of the readings, whichever milestone each one sits in. Query the concern by label and the release by milestone; neither substitutes for the other.
+GitHub gives an issue one milestone. That field is spent on *when*, so a
+concern that outlives a schedule needs a label instead: `measurement` is
+carried by the open `flow-baseline` issue and by the scheduled work that
+came out of the readings, whichever milestone each one sits in. Query the
+concern by label and the release by milestone; neither substitutes for the
+other.
 
-**`from-review` marks an issue a review round filed.** A round that hands a finding to the tracker puts it on the new issue, and nothing reads the label; it exists for one query. `--label from-review --state all` beside `--state closed` gives the share of filed findings anybody went on to act on, and that share is why the filing decision is a ladder rather than a reflex. **Quote the date with the number.** The label set moves, so a share written without its as-of date goes false quietly, and a reader re-taking the query cannot tell which of the two changed. `docs/running/the-run.md` *The run* owns where a filed finding goes; this section owns what the label means.
+**`from-review` marks an issue a review round filed.** A round that hands a
+finding to the tracker puts it on the new issue, and nothing reads the label;
+it exists for one query. `--label from-review --state all` beside
+`--state closed` gives the share of filed findings anybody went on to act on,
+and that share is why the filing decision is a ladder rather than a reflex.
+**Quote the date with the number.** The label set moves, so a share written
+without its as-of date goes false quietly, and a reader re-taking the query
+cannot tell which of the two changed.
+`docs/running/the-run.md` *The run* owns where a filed finding goes; this
+section owns what the label means.
 
-**`flow-baseline` is a label that is not a topic.** It is the lookup key `agentic cost --label flow-baseline` and the settle's finding counts (`docs/releasing/release-checklist.md` *Settle what earlier releases left behind*) find the durable log by, and it carries one invariant: exactly one open. A reading of `--label measurement` finds everything and answers no lookup.
+**`flow-baseline` is a label that is not a topic.** It is the lookup key
+that finds the durable log: `agentic cost --label flow-baseline` posts a
+reading to it, and the settling session posts its finding counts to it
+(`docs/releasing/release-checklist.md` *Settle what earlier releases left
+behind*). It carries one invariant: exactly one issue carrying it is open.
+A reading of `--label measurement` finds everything and answers no lookup.
 
-**`size: now` says this ticket has to be in effect before the next work item starts.** It is where the sizing judgment above is written down, so the next release is cut without re-reading every open issue body. Two states and no more: a ticket carries it or it does not, and not carrying it means the ticket rides the next release that happens to carry it. There is no second level and no scale, because the sizing question has two answers and a taxonomy with four levels is one nobody maintains.
+**`size: now` says this ticket has to be in effect before the next work item
+starts.** It is where the sizing judgment above is written down, so the next
+release is cut without re-reading every open issue body. Two states and no
+more: a ticket carries it or it does not, and not carrying it means the ticket
+rides the next release that happens to carry it. There is no second level and
+no scale, because the sizing question has two answers and a taxonomy with four
+levels is one nobody maintains.
 
-**The prefix is what keeps it inside the rule this section opens with.** A label answers *what it is about*, and this one is about sizing, a concern that outlives every schedule, since every release is sized. What the release spends is the value, `now`, and not the subject. Two states means the subject never appears on the tracker carrying a second value, so a spent label is removed whole rather than re-valued. So the subject sits in the prefix and the verdict in the value, which is the shape `chain: capped` already has here, and `flow-baseline` above stays the one label that is not a topic at all. A bare `now` would be a schedule answer with no subject, and it reads as the ordinary adverb.
+**The prefix is what keeps it inside the rule this section opens with.** A
+label answers *what it is about*, and this one is about sizing, a concern that
+outlives every schedule, since every release is sized. What the release spends
+is the value, `now`, and not the subject. Two states means the subject never
+appears on the tracker carrying a second value, so a spent label is removed
+whole rather than re-valued. So the subject sits in the prefix and the verdict
+in the value, which is the shape `chain: capped` already has here, and
+`flow-baseline` above stays the one label that is not a topic at all. A
+bare `now` would be a schedule answer with no subject, and it reads as the
+ordinary adverb.
 
-**Nothing schedules from this label**: no workflow, no check and no script reads it to decide what happens next, so a stale one costs a reader a wrong answer about what has to go next and costs no automation anything.
+**Nothing schedules from this label**: no workflow, no check and no script
+reads it to decide what happens next, so a stale one costs a reader a wrong
+answer about what has to go next and costs no automation anything.
 
-**One thing reads it, and only to spend it.** `.github/workflows/close-issues-on-release.yml` removes `size: now` from each issue it closes when the release reaches `main`. The removal rides the close rather than preceding it, so a label write that fails cannot cost an issue its close.
+**One thing reads it, and only to spend it.**
+`.github/workflows/close-issues-on-release.yml` removes `size: now` from each
+issue it closes when the release reaches `main`. The removal rides the close
+rather than preceding it, so a label write that fails cannot cost an issue its
+close.
 
-**The judgment is made at filing, and again when an issue moves milestone.** Those are the two moments somebody is already reading the body, which is the whole argument for the label: the reading is cheap while it is happening anyway and expensive when it has to be repeated from scratch at a cut. A ticket filed without it is not a ticket judged *not now*: it is one nobody has judged, and the absence reads the same either way, which is the price of two states.
+**The judgment is made at filing, and again when an issue moves milestone.**
+Those are the two moments somebody is already reading the body, which is the
+whole argument for the label: the reading is cheap while it is happening
+anyway and expensive when it has to be repeated from scratch at a cut. A
+ticket filed without it is not a ticket judged *not now*: it is one nobody
+has judged, and the absence reads the same either way, which is the price of
+two states.
 
-**No sweep of the standing backlog is owed, and none should be done.** The judgment is cheap at filing and expensive in a batch; a sweep is the batch, performed once, by the very party the label exists to spare. An old ticket gets the label the next time somebody opens it for another reason. **`merged: next` goes on earlier inside that same release**, at the squash onto `release/next`: *A label says a ticket is already in, before the release ships* is that mechanism. It answers *is this in yet* while the release is being assembled; this one is spent only once the work is out. A label is the right home for the judgment for exactly that reason: it makes the answer durable without making it a gate anybody has to satisfy.
+**No sweep of the standing backlog is owed, and none should be done.** The
+judgment is cheap at filing and expensive in a batch; a sweep is the batch,
+performed once, by the very party the label exists to spare. An old ticket
+gets the label the next time somebody opens it for another reason.
+**`merged: next` goes on earlier inside that same release**, at the
+squash onto `release/next`: *A label says a ticket is already in, before the
+release ships* is that mechanism. It answers *is this in yet* while the
+release is being assembled; this one is spent only once the work is out. A
+label is the right home for the judgment for exactly that reason: it makes
+the answer durable without making it a gate anybody has to satisfy.
 
-**What it does not decide is which release the ticket lands in.** The criterion answers *now or not now*; ordinary scheduling answers the rest, and a ticket without the label can still be the next thing somebody picks up.
+**What it does not decide is which release the ticket lands in.** The criterion
+answers *now or not now*; ordinary scheduling answers the rest, and a ticket
+without the label can still be the next thing somebody picks up.
 check: tests/behaviour/test_a_declared_label_reaches_the_tracker.py
 
 ## A label says a ticket is already in, before the release ships
@@ -263,12 +326,13 @@ How a decision is folded into the body, and into the frame once the item is
 framed, is `skills/implement/orchestration.md` *Orchestrator: the order
 inside a ticket*.
 
-An issue that is a **log rather than a ticket**, the open `flow-baseline` issue, keeps its body the same way with different comments: the body is the current state of a measurement, a
-better baseline replaces the table, an observation that gets an answer is
-rewritten where it stands, and the comments are the readings a change was
-made on rather than decisions. The open `flow-baseline` issue's own body
-says so at the top, because the distinction is not guessable from the
-outside.
+An issue that is a **log rather than a ticket**, the open `flow-baseline`
+issue, keeps its body the same way with different comments: the body is the
+current state of a measurement, a better baseline replaces the table, an
+observation that gets an answer is rewritten where it stands, and the
+comments are the readings a change was made on rather than decisions. The
+open `flow-baseline` issue's own body says so at the top, because the
+distinction is not guessable from the outside.
 
 ## An issue is titled like a commit
 

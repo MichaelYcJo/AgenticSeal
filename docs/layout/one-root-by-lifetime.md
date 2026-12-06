@@ -243,7 +243,16 @@ serializer, and what will not read is refused, never read as absent.** A
 parser's result is a fact a script reads exactly, and a markdown table read
 by a walker held to a renderer is not one: each shape the two could
 disagree on was a defect of its own. A file that will not parse, or whose
-top level is not an object, is refused whole. A key written twice has no value, and neither has a key whose value is not of the JSON type `templates/setup/config.md` gives it, and every other key is read. Each value is a string in the grammar that file gives its key, so a shell command carries a pipe as written. `File length` and `Small change` are the exceptions, and the value of each is an object. `Small change` holds a whole number and a list of globs, each read as the parser returns it. `File length`'s exceptions are a list of paths, each with a reason, and `templates/setup/config.md` *File length* says why that list is read from the parser and not cut from a string.
+top level is not an object, is refused whole. A key written twice has no
+value, and neither has a key whose value is not of the JSON type
+`templates/setup/config.md` gives it; every other key is read. Each value is
+a string in the grammar that file gives its key, so a shell command carries
+a pipe as written. `File length` and `Small change` are the exceptions: the
+value of each is an object, and its members are read as the parser returns
+them. `Small change` holds a whole number and a list of globs.
+`File length`'s exceptions name paths, each with the reason it stands past
+the limit, and `templates/setup/config.md` *File length* says why that list is
+read from the parser and not cut from a string.
 check: tests/lib/test_config.py tests/skills/test_agentic.py
 
 **A git call that fails is not a git call that answered "nothing".** Empty

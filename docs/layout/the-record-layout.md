@@ -49,23 +49,25 @@ after the release that ships it, and the history keeps it after that.
 check: tests/github/test_publish_release_note.py
 
 **A change to the way of working writes its process row in its own
-fragment.** A work item whose diff changes `skills/core/SKILL.md`, `CLAUDE.md`, an `agents/*.md` file, a `skills/*/orchestration.md` file, or one of the files cut from those for the step that opens them,
+fragment.** A work item whose diff changes `skills/core/SKILL.md`,
+`CLAUDE.md`, an `agents/*.md` file, a `skills/*/orchestration.md` file, or
+one of the files cut from those for the step that opens them,
 `skills/code-review/file-length.md`,
 `skills/code-review/gate-to-pull-request.md`,
 `skills/code-review/merge-round.md`, `skills/implement/bootstrap.md`,
-`skills/implement/fix-pass.md`,
-`skills/implement/fold-and-reframe.md`,
+`skills/implement/fix-pass.md`, `skills/implement/fold-and-reframe.md`,
 `skills/implement/framing.md`, `skills/implement/merge-order.md`,
 `skills/implement/multi-repository.md`,
 `skills/implement/routing-question.md` and
-`skills/verify/one-run-of-two.md`, ends its `changelog.md` with the line `### Process changes` and a table in
-the shape `templates/records/process.md` gives: one row per change, holding
-the date, the change, one line of why, and a link to the issue comment or
-commit it came from. The party that writes the fragment writes the table
-with it: the last phase's crafter where a crafter builds the work item
-(`agents/crafter.md` *Job*), and the orchestrator where the session does. A
-row written with its change leaves no write for the end of the release, and the
-next framer reads what the way of working became and why.
+`skills/verify/one-run-of-two.md`, ends its `changelog.md` with the line
+`### Process changes` and a table in the shape `templates/records/process.md`
+gives: one row per change, holding the date, the change, one line of why,
+and a link to the issue comment or commit it came from. The party that
+writes the fragment writes the table with it: the last phase's crafter where
+a crafter builds the work item (`agents/crafter.md` *Job*), and the
+orchestrator where the session does. A row written with its change leaves no
+write for the end of the release, and the next framer reads what the way of
+working became and why.
 
 **The release note lifts every process row into one table.** Under the
 heading `### Process changes`, above the fragments, the note carries every
@@ -130,8 +132,10 @@ file answers.
 
 **The files keep these paths until the settle after their release, and
 leave together.** `routing.md`, the frame (`frame/design.md`, `frame/plan.md`, `frame/questions.md`, and each keep file `frame/keep-<N>.txt` and `frame/keep-<N>-paths.txt`), the trail (`trail/rounds/`,
-`trail/phases/`, `trail/gate.md`) and the files at the thread's top
-(`gaps.md`, `changelog.md`, `inspection.md`, `pr.md`, and `pr.<lang>.md` where the two language keys differ), and `screenshots/` where the work item committed screenshots, go with the directory, whole, when the
+`trail/phases/`, `trail/gate.md`), the files at the thread's top
+(`gaps.md`, `changelog.md`, `inspection.md`, `pr.md`, and `pr.<lang>.md`
+where the two language keys differ) and `screenshots/`, where the work item
+committed screenshots, go with the directory, whole, when the
 settle removes it (`docs/checks/the-fold.md` *The fold, and what tells it from a deletion*,
 and `docs/releasing/release-checklist.md` *Settle what earlier releases left
 behind*). A document that still cites a record of it writes the path a

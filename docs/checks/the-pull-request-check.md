@@ -7,9 +7,15 @@ a person who changes it; the inspector cites its code.
 
 **`chain_check.py` reads the declaration, the frame, the `## Rule changes`
 section of each `frame/design.md` it parses, the records, the broad gate's
-file, the inspector's inspection, the pull request's body where the run's event
-payload holds it, the `IADD-Routing` trailers of the pull request's own commits, the line counts of the commits after the last round record with `agentory/config.json`'s `Small change` key, and, where `agentory/parity.json` is declared, the
-migration config's `Baseline commit`, and, against a design's operations, the string constants of the test files under `tests/` and the rule documents, and, on every pull request, `agentory/config.json`'s `File length` key with the line counts of the files its `paths` name, and nothing else of a round record.** It judges the
+file, the inspector's inspection, the pull request's body where the run's
+event payload holds it, the `IADD-Routing` trailers of the pull request's
+own commits, the line counts of the commits after the last round record
+with `agentory/config.json`'s `Small change` key, on every pull request
+`agentory/config.json`'s `File length` key with the line counts of the
+files its `paths` name, where `agentory/parity.json` is declared the
+migration config's `Baseline commit`, and, against a design's operations,
+the string constants of the test files under `tests/` and the rule
+documents; of a round record it reads nothing else.** It judges the
 `routing.md` naming the pull request's branch and every one its own commits
 add or change. A ready pull request fails on any refusal, each named
 `path:line  why`; a draft, or a run that observed no pull request,
@@ -18,8 +24,8 @@ prints the same lines and exits 0. The run of `agentic gate` under
 pull request's state and judges as at a ready pull request, so a
 refusal the pull request would meet arrives before it opens. The arms
 that read what is written after that run, `trail/gate.md`,
-`inspection.md` with its `original:` line, and the body the inspection mark
-stands in, print there and do not fail.
+`inspection.md` with its `original:` and `confirms:` lines, and the body the
+inspection mark stands in, print there and do not fail.
 check: tests/skills/test_chain_check.py
 
 **An item is judged at the pull request that carries it.** A declaration
@@ -47,11 +53,65 @@ against the template and the next round's reading of the earlier records
 are there to catch.
 check: round-record-read-by-label
 
-**The last record is at HEAD, or only the work item's own records follow it, or the commits that follow it are small by count and the inspection confirms each of its `fixed` findings that no round read; and none of its findings is `rejected`.** The commits after the last record's `target:` are small by count where `lib/small_change.py` reads them so, by the counted clause of `skills/implement/orchestration.md` *A small change* and `agentory/config.json`'s `Small change` key. Where they are, a `fixed` finding of the last record that no round read is owed a `confirms:` line in the newest verdict block of `inspection.md`. Until that line stands, the check names the finding and says the inspector's confirmation is owed: a ready pull request fails on that line, a draft prints it, and the gate's own run prints it and does not fail, since the inspector writes after that run. Where they are not small by count, or the key will not read, the refusals below hold as they stand. A commit after the last record's `target:` commit that touches a file outside `agentory/threads/<id>/` is a fix nobody reviewed, and the refusal names it and says a verifying round is owed. So is a `rejected` finding of the last record, a `fixed <commit>` whose commit touched any path outside `agentory/threads/<id>/`, and a `fixed` finding whose own block's `location:` names no path under `agentory/threads/<id>/`, whatever its commit touched and whatever its close block's `location:` names, since no round after it read the fix or the rejection, and a change to the records does not answer, unread by a round, a finding the round placed wholly outside them. A path outside `agentory/threads/<id>/` that the finding names beside a record owes no round: the inspector reads what the finding asked of that path (`agents/inspector.md` step 4). In this repository's round records up to 2026-11-27, 19 findings that named such a path were fixed by a commit that touched the records alone, and no round after one found a change that path was owed and did not get (#1632). A `fixed <commit>` finding passes where the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party* gives its fix to the inspector, which reads every record at HEAD (`agents/inspector.md` step 2). A last record whose findings all read `deferred <home>` or such a `fixed`, or that holds none, passes.
+**The last record is at HEAD, or only the work item's own records follow
+it, or the commits that follow it are small by count and the inspection
+confirms each of its `fixed` findings that no round read; and none of its
+findings is `rejected`.** The commits after the last record's `target:`
+are small by count where `lib/small_change.py` reads them so, by the
+counted clause of `skills/implement/orchestration.md` *A small change* and
+`agentory/config.json`'s `Small change` key. A `rejected` finding of the
+last record is refused and owes a verifying round, since no round after it
+read the rejection. A `fixed <commit>` finding of the last record whose
+own block's `location:` names a place under `agentory/threads/<id>/`, and
+whose commit touched only that directory, passes: the inspector reads it
+at HEAD (`agents/inspector.md` step 2), and a path outside the directory
+that the finding names beside a record owes no round, since the inspector
+reads what the finding asked of that path (step 4). In this repository's
+round records up to 2026-11-27, 19 findings that named such a path were
+fixed by a commit that touched the records alone, and no round after one
+found a change that path was owed and did not get (#1632). Every other
+`fixed` finding of the last record, and every commit after the last
+record's `target:` that touches a file outside `agentory/threads/<id>/`,
+is judged by the count. Where the commits are small by count, no
+verifying round is owed, and each such finding is owed a `confirms:` line
+in the newest verdict block of `inspection.md`: until that line stands,
+the check names the finding and says the inspector's confirmation is
+owed, so a ready pull request fails on that line and a draft prints it. A
+`confirms:` line of that block that names no finding of the last record
+reading `fixed <commit>` is refused at its line. Where the commits are not
+small by count, or the key will not read, each such finding and the first
+such commit is a fix nobody reviewed, refused with the count and the bound,
+or why there is none, and with the words that a verifying round is owed,
+since a change to the records does not answer, unread by a round, a
+finding the round placed wholly outside them. Those are the rule the row
+*No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not
+licence to skip a party* cites. A last record whose findings all read
+`deferred <home>` or a `fixed` that passes, or that holds none, passes.
 check: last-record-at-head
 
 **The broad run has one home, `trail/gate.md`, on either routing answer.**
-`agentic gate --record <item>` appends there, on a green run, an `iadd` block holding `run: <tree> against <base>` and, where the run read a file the change grew past the `File length` key's `guide`, one `grew:` line naming the guide and each such file with its line count, below the block of every earlier run, and appends nothing where the last block names the same run. Where the run passed on the command's second run at `HEAD`, the gate also appends one line directly below that block for each file the first run failed, which names the file in backticks and the word `failing in one run of two`. A run that fails appends no block, and appends at the end of the file one such line for each file it read `failing in one run of two`, which also names the failed run's tree and base. Those lines stand outside every block, so the check reads them as prose and decides nothing on them, and a file that holds such lines and no run block is refused as one with no run block. The `grew:` line states what that run read at its tree, `agentic pr-body` copies it with the block, and the check decides nothing on it. At a ready pull request its newest run, the last block, is HEAD, or only the work item's records follow it.
+`agentic gate --record <item>` appends there, on a green run, below the
+block of every earlier run, an `iadd` block holding
+`run: <tree> against <base>`; then, where the run read a file the change grew past the
+`File length` key's `guide`, one `grew:` line naming the guide and each such file
+with its line count; and last, where the copy of the plugin that ran is not
+the gated tree's own and its manifest names a release, `plugin: <version>`,
+the release whose gate took the run. It appends nothing where the last
+block names the same run and the same release, so a plugin updated between
+two runs at one commit leaves a block naming the release that composes
+now. Where the run passed on the command's second run at `HEAD`, the gate
+also appends one line directly below that block for each file the first
+run failed, which names the file in backticks and the word
+`failing in one run of two`. A run that fails appends no block, and appends at the end of
+the file one such line for each file it read `failing in one run of two`,
+which also names the failed run's tree and base. Those lines stand outside
+every block, so the check reads them as prose and decides nothing on them,
+and a file that holds such lines and no run block is refused as one with
+no run block. The `grew:` line states what that run read at its tree,
+`agentic pr-body` copies it with the block, and the check decides nothing
+on it; the `plugin:` line is read by the workflow's step before the check
+(below). At a ready pull request its newest run, the last block, is HEAD,
+or only the work item's records follow it.
 check: tests/skills/test_gate_file.py tests/skills/test_chain_check.py
 
 **The check reads no record of the old table's shape.** It opens the
@@ -172,7 +232,15 @@ check: a-rule-change-names-the-pins-and-copies-it-breaks
 
 **Where the run's event payload holds the pull request's body, a ready
 pull request passes only where that body is what `agentic pr-body` composes
-at HEAD for the one judged work item the pull request carries: its `pr.md`, the heading, the inspection mark where the `Pull request inspection mark` key reads `yes` and the work item is cleared at HEAD, the records' copy, a link to each file git carries under the work item's `screenshots/` at HEAD, and, where the work item holds a round record, the flowchart of its path with what each step did listed under it.** A body that lacks a screenshot's link, or links it at another commit, differs on that line, and the refusal names the file. Where `agentory/config.json`'s two language keys differ, the body
+at HEAD for the one judged work item the pull request carries: its
+`pr.md`, the heading, the inspection mark where the
+`Pull request inspection mark` key reads `yes` and the work item is cleared at HEAD, the
+records' copy, a link to each file git carries under the work item's
+`screenshots/` at HEAD, and, where the work item holds a round record, the
+flowchart of its path with what each step did listed under it.** The
+layout of that body is `docs/forms/the-inspection.md` *The inspection*'s.
+A body that lacks a screenshot's link, or links it at another commit,
+differs on that line, and the refusal names the file. Where `agentory/config.json`'s two language keys differ, the body
 the check compares opens with the work item's `pr.<lang>.md` and then
 `pr.md`, as `agentic pr-body` composes it, and where either key is absent
 the check refuses on `agentory/config.json`, as `agentic pr-body` does. The
@@ -180,7 +248,9 @@ check reads the body from the file `GITHUB_EVENT_PATH` names, the file it reads 
 the function `agentic pr-body --check` compares with, so the inspector and the
 pull request read the body by one code path. Each differing line is
 refused on the work item's directory at line 0, since the body is no
-file of the checkout, and the refusal names the body's line and the record's line, the fixed line or the screenshot's link the composition gives there; a cause
+file of the checkout, and the refusal names the body's line and the
+record's line, the fixed line, the screenshot's link or the drawing's line
+the composition gives there; a cause
 placed at a record, such as a missing `pr.md`, is refused at that
 record's path and line. A body written before the inspector's verdict
 differs on the mark's line alone, and the refusal names that line. The
@@ -219,5 +289,27 @@ before this reading, as before every other arm, so nothing is counted
 there.
 check: tests/skills/test_chain_check.py
 
-**The workflow runs the check from the release that the gate record of the branch's work item names, and from the release its own clone step pins where no record names one.** A session composes its records and its pull request body with the plugin it has installed, and the check compares the body with what its own copy composes, so a check from another release can fail a body that nothing is wrong with. `skills/code-review/scripts/checks_release.py`, run from the pinned clone before the check, reads the `plugin:` line of the last run block of that work item's `trail/gate.md` and clones the tag it names. No record names a release on a pull request whose branch no `routing.md` names, in a tree with no records root, and where the last run block holds no such line, which is every record written before the line existed and every record the plugin's own repository writes from its tree. A `plugin:` line of another shape is named as not read and decides nothing. A named release that cannot be cloned, or whose clone holds no `lib/stop_commands.py`, fails the job and is not replaced by the pinned one, because a check from a release the record does not name is the mismatch this rule removes. The pinned script reads a record that a later release wrote, so a release keeps what that script reads: the `Branch` row of `routing.md`, the path `trail/gate.md`, the `iadd` fence, a run block's first line `run:`, and the `plugin:` line in its one spelling. A workflow written before this rule holds no such step and runs its pinned check on every pull request, and that check refuses the `plugin:` line.
+**The workflow runs the check from the release that the gate record of the
+branch's work item names, and from the release its own clone step pins
+where no record names one.** A session composes its records and its pull
+request body with the plugin it has installed, and the check compares the
+body with what its own copy composes, so a check from another release can
+fail a body that nothing is wrong with.
+`skills/code-review/scripts/checks_release.py`, run from the pinned clone
+as a step of `templates/setup/hygiene.yml` before the check, reads the
+`plugin:` line of the last run block of that work item's `trail/gate.md`
+and clones the tag it names. No record names a release on a pull request
+whose branch no `routing.md` names, in a tree with no records root, and
+where the last run block holds no such line, as every record the plugin's
+own repository writes from its tree. A `plugin:` line of another shape is
+named as not read and decides nothing. A named release that cannot be
+cloned, or whose clone holds no `lib/stop_commands.py`, fails the job and
+is not replaced by the pinned one, because a check from a release the
+record does not name is the mismatch this rule removes. The pinned script
+reads a record that a later release wrote, so a release keeps what that
+script reads: the `Branch` row of `routing.md`, the path `trail/gate.md`,
+the `iadd` fence, a run block's first line `run:`, and the `plugin:` line
+in its one spelling. A workflow file that holds no such step runs its
+pinned check on every pull request, and a pinned check whose reader does
+not know the `plugin:` line refuses it.
 check: tests/skills/test_checks_release.py tests/e2e/teammate/test_teammate_flow.py

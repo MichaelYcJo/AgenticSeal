@@ -73,11 +73,17 @@ issue, so a frame weaker than the issue asks is found by the party that holds th
 and decided by the party that drew the frame, and the orchestrator edits no frame file
 in that exchange. A decision made later in the run is folded by the framer too, so each
 sentence of the frame that says what the work is or why is the framer's; the
-orchestrator folds only the statements a crafter's hand-back names as contradicted by HEAD in a promise, in the scope or in a coordinate a later step reads by its value.
+orchestrator folds only the statements a crafter's hand-back names as contradicted by
+HEAD in a promise, in the scope or in a coordinate a later step reads by its value.
 One exchange bounds it, so neither a loop nor the orchestrator overriding the framer can
-start. Each reading leaves one row of `frame/plan.md` *Judgments of the run*, a reading that proposed nothing among them, and the run's comment on the flow log carries that row's counts beside the count of the defects found later whose cause is the frame departing from the issue, so the settle can weigh the reading. It is guidance and no check reads it. The procedure is
-`skills/implement/orchestration.md` *The frame is read against the issue at the spawn*,
-and the framer's half is `skills/implement/framing.md` *An orchestrator's reading of the frame is answered in one exchange*.
+start. Each reading leaves one row of `frame/plan.md` *Judgments of the run*, a reading
+that proposed nothing among them, and the run's table, posted on the work item's pull
+request, carries the counts of those rows beside the count of the defects found later
+whose cause is the frame departing from the issue, so the settle can weigh the reading
+against what it cost and what it missed. It is guidance and no check reads it. The
+procedure is `skills/implement/orchestration.md` *The frame is read against the issue at
+the spawn*, and the framer's half is `skills/implement/framing.md` *An orchestrator's
+reading of the frame is answered in one exchange*.
 
 **Contract rule 21 writes out the command forms Claude Code's parser
 holds for a person beside the forms it reads, and nothing reads an
@@ -127,23 +133,23 @@ state. Whether a sentence states today's state or a named moment's is
 the reader's judgment, so no script reads for one.
 check: tests/text/test_the_rules_have_one_owner.py
 
-**Contract rule 19 has the search for what stood on an old fact run
-on each name and word the fact carries, and leaves to a whole read
-what none of them finds.** The settle of the work items released
-after 0.40.1 found 11 stale copies among the 22 records-alone findings
-of the four items with the most, and each rule those copies broke
-stood when they were made (#1718). A fold and a fix searched the words
-of the sentence a finding named, or read the frame for those words, so
-a copy that named the fact by an identifier, a value or a row's number
-such as `G9` stood, and so did a sentence that stated it in none of
-its names or words. The search now runs on the fact's names and words,
-and the whole read reads each sentence for the fact: a conclusion in
-other words, a count of the list and a sentence that points at the
-amended one are found there. The same rule lets a count stand only in
-the sentence that opens its list, and names as states outside the
-branch the merge order of the release's other items, whoever chose it,
-and a phase's result that waits on such a state. Whether a sentence
-states the fact is the reader's judgment, so no script reads for one.
+**Contract rule 19 runs the search for what stood on an old fact on
+each name and word the fact carries, and leaves to a whole read what
+none of them finds.** The settle of the work items released after
+0.40.1 found 11 stale copies among the 22 records-alone findings of the
+four items with the most, and each rule those copies broke stood when
+they were made (#1718). A fold and a fix that search only the words of
+the sentence a finding named leave standing a copy that names the fact
+by an identifier, a value or a row's number such as `G9`, and a
+sentence that states it in none of its names or words. So the search
+takes the fact's names and words, and the whole read takes each
+sentence for the fact, where a conclusion in other words, a count of
+the list and a sentence that points at the amended one are found. The
+same rule lets a count stand only in the sentence that opens its list,
+and holds the order in which the release's other items merge, whoever
+chose it, and a phase's result that waits on such a state, as states
+outside the branch. Whether a sentence states the fact is the reader's
+judgment, so no script reads for one.
 
 ## What each party writes, and when
 
@@ -220,25 +226,35 @@ which the settle reads (`docs/running/the-run.md` *The run*).
 **A fix that needs a unit the frame does not name waits for the framer's fold,
 which designs the unit before the fix pass builds it, and every other fold
 after a fix or a build, except the fold of a gap of the frame and the fold of
-a handover or a `chosen` row the build could not keep, only removes or narrows what HEAD contradicts, and no fold answers a statement the build contradicts only in a name, an argument or a coordinate of the code.** Such a difference stays in the phase record's line on the departure, or in a close block's `answer:` after a fix pass: the code and that line hold it, and no later reader acts on the frame's wording of it. A fold after a build answers a changed promise, a changed scope, or a coordinate a later step reads by its value. The framer judges what the work should be, so it designs the unit, and the crafter builds it to that design. For the same reason the framer's fold decides a gap of the frame that a builder filled, and rewrites a handover or a `chosen` row the build could not keep, since a later phase or another reader stands on each. For the same
-reason the framer's fold decides a gap of the frame that a builder filled, and
-rewrites a handover or a `chosen` row the build could not keep, since a later
-phase or another reader stands on each. What a unit is, the fix pass's stop
-and its reason are `skills/implement/fix-pass.md` *A fix that needs a unit the
+a handover or a `chosen` row the build could not keep, only removes or narrows
+what HEAD contradicts, and no fold answers a statement the build contradicts
+only in a name, an argument or a coordinate of the code.** Such a difference
+stays in the phase record's line on the departure, or in a close block's
+`answer:` after a fix pass: the code and that line hold it, and no later
+reader acts on the frame's wording of it. A fold after a build answers a
+changed promise, a changed scope, or a coordinate a later step reads by its
+value. The framer judges what the work should be, so it designs the unit,
+and the crafter builds it to that design. For the same reason the framer's
+fold decides a gap of the frame that a builder filled, and rewrites a
+handover or a `chosen` row the build could not keep, since a later phase or
+another reader stands on each. What a unit is, the fix pass's stop and its
+reason are `skills/implement/fix-pass.md` *A fix that needs a unit the
 frame does not name waits for the fold*. The order and the narrowing are
 `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*.
 check: tests/text/test_the_rules_have_one_owner.py
 
 **A round's findings on a work item's records are bounded to the
-records some later step acts on, and the inspector reads, in place of a round, a fix pass that touched the records alone or whose commits are small by `skills/implement/orchestration.md` *A small change*.**
-One release of a repository that runs the chain left 214 findings in
-its round records, and 121 of them were located in the work items' own
-records, which that release's settle then rewrote or removed (#1703).
-In releases 0.0.2 to 0.0.4 of that repository, 8 of the 17 findings a
-first round missed compared a record with a fact or with another
-record (#1615), which is why the bound keeps the records a reader
-still acts on. `agents/proofer.md` *Rules* names those records and the
-keeper of each, and the inspector's read
+records some later step acts on, and the inspector reads, in place of a
+round, a fix pass that touched the records alone or whose commits are small
+by `skills/implement/orchestration.md` *A small change*.** One release of
+a repository that runs the chain left 214 findings in its round records, and
+121 of them were located in the work items' own records, which that
+release's settle then rewrote or removed (#1703). In releases 0.0.2 to 0.0.4
+of that repository, 8 of the 17 findings a first round missed compared a
+record with a fact or with another record (#1615), which is why the bound
+keeps the records a reader still acts on. The paragraph of
+`agents/proofer.md` *Rules* that opens **A round reads the records a later
+step acts on** names those records, and the inspector's read
 is `agents/inspector.md` step 4's. Whether a pass is the inspector's is the
 row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is
 not licence to skip a party*, which the orchestrator reads through the
@@ -251,11 +267,13 @@ closed it, and a fold reads the orchestrator's rows against the frame
 it leaves.** A fix that makes a sentence of a phase record false of
 HEAD leaves the sentence, and the close block's `answer:` names it and
 what HEAD holds, so no record of a moment is half rewritten to the
-present. A framer's fold searches the work item's records for each
-name and word of the fact it changes before it reads the frame whole,
-and its hand-back names each statement the fold contradicts that the
-framer does not write, a *Judgments of the run* row among them
-(#1718).
+present; a sentence that was false of its own commit is no such
+sentence, and a repair may correct it (`skills/implement/fix-pass.md`
+*The close blocks, last*). A framer's fold searches the work item's
+records for each name and word of the fact it changes before it reads
+the frame whole, and its hand-back names each statement the fold
+contradicts that the framer does not write, a *Judgments of the run*
+row among them (`skills/implement/fold-and-reframe.md`, #1718).
 
 ## What a spawn costs
 
@@ -274,12 +292,12 @@ anything, and paid once per spawn.
 check: tests/skills/test_payload_meter.py tests/behaviour/test_a_section_marked_for_one_role_reaches_only_that_role.py
 
 **`Implementation` is answered by whether the work is finding out or writing down, on
-the axis of replaceability.** Finding out what an original did, in a repository that declares
-`agentory/parity.json`, goes to `tracer`: a large input and a small output is what a subagent
-boundary is for, and since the orchestrator then takes those facts and writes the code
-itself, the row reads `the session`. Writing down stays with the orchestrator, because a
-delegate re-buys the context the orchestrator holds; the row reads `crafter` where the
-diff is large enough to crowd out what the orchestrator must keep in hand. That
-threshold is a number nobody has; the axis is replaceability and not cost, because the
-orchestrator is the one participant a release cannot replace mid-run. The row is deleted
-only for a work item that has no answer to give.
+the axis of replaceability.** Finding out what an original did, in a repository that
+declares `agentory/parity.json`, goes to `tracer`: a large input and a small output is
+what a subagent boundary is for, and since the orchestrator then takes those facts and
+writes the code itself, the row reads `the session`. Writing down stays with the
+orchestrator, because a delegate re-buys the context the orchestrator holds; the row
+reads `crafter` where the diff is large enough to crowd out what the orchestrator must
+keep in hand. That threshold is a number nobody has; the axis is replaceability and not
+cost, because the orchestrator is the one participant a release cannot replace mid-run.
+The row is deleted only for a work item that has no answer to give.

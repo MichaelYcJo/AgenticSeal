@@ -100,8 +100,16 @@ hand fires the publish workflow too.
   summary the type's name and the number of pull requests under it, and in
   it one line per pull request with the issues it closed, a
   `### 🙌 Thanks to` line for every author other than the repository owner
-  and bots, and how to update. The fragments follow, folded, each under a link to the pull request that added it. The readings come last: one fold holding each comment of the release's pull requests that opens with `<!-- agentic-cost-reading -->` and that the repository's owner, a member or a collaborator wrote, each under a link to the comment, or one line saying that no pull request of the release carries one (`docs/running/measuring-a-run.md` *Where a reading goes*). A pull request title is therefore
-  a line of the release note: write it as one. **Then the release's mark is
+  and bots, and how to update. The fragments follow, folded, each under a
+  link to the pull request that added it. The run readings come last, in
+  one fold: each comment on the release's pull requests whose first line
+  is `<!-- agentic-cost-reading -->` and whose author is the repository's
+  owner, a member or a collaborator, each under a link to the comment.
+  Where no pull request of the release carries one, one line says so, and
+  a pull request whose comments cannot be read is named in a line after
+  the fold and fails nothing (`docs/running/measuring-a-run.md` *Where a
+  reading goes*). A pull request title is therefore a line of the release
+  note: write it as one. **Then the release's mark is
   attached.** A second job in the same workflow runs only when this run
   created the release. It runs the suite at the tag and replaces the note's
   header with a paragraph holding the results the stamp states, as badges,
@@ -158,7 +166,7 @@ hand fires the publish workflow too.
 `docs/releasing/release-checklist.md` *After the merge* carries a box for each of the
 first two. The first confirms the workflow fired and is not where the note
 gets written; the second is where the command is run.
-check: tests/behaviour/test_a_release_publishes_its_note.py tests/github/test_publish_release_note.py tests/github/test_tag_release.py tests/text/test_the_release_tail_does_not_end_at_the_tag.py tests/behaviour/test_the_release_mark_is_drawn.py tests/github/test_release_mark.py
+check: tests/behaviour/test_a_release_publishes_its_note.py tests/github/test_publish_release_note.py tests/github/test_release_readings.py tests/github/test_tag_release.py tests/text/test_the_release_tail_does_not_end_at_the_tag.py tests/behaviour/test_the_release_mark_is_drawn.py tests/github/test_release_mark.py
 
 Which workflows GitHub starts on which event, and which run a newer push
 cancels, is GitHub's behaviour. No case here can start a run, so
@@ -310,10 +318,14 @@ request's `hygiene` run reported on. Neither ruleset requires a branch to
 be up to date with its base before it merges. Requiring it would make the
 second of two work items running side by side merge the release branch in
 once the first lands, which is often after the second's broad run and
-inspection. The chain check's records arm and broad gate arm read no merge commit, and its inspection arm reads only what the merge's resolution changed, so the check passes a merge that its own git makes the same way with no hand in it (`skills/code-review/scripts/chain_check.py#inspection`). The merge still moves HEAD past the work item's broad run and
-inspection. What the merge owes then is
-`skills/code-review/orchestration.md` *Orchestrator: the pull request
-opens once the work item is cleared*'s: a round where the merge's
+inspection. The chain check's records arm and broad gate arm read no
+merge commit, and its inspection arm reads only what the merge's
+resolution changed, so the check passes a merge that its own git makes the
+same way with no hand in it
+(`skills/code-review/scripts/chain_check.py#inspection`). The merge still
+moves HEAD past the work item's broad run and inspection. What the merge
+owes then is `skills/code-review/orchestration.md` *Orchestrator: the pull
+request opens once the work item is cleared*'s: a round where the merge's
 resolution changed a path outside the work item's records, the broad
 run again or the pull request's checks in its place, and the inspector
 again where the resolution changed a path other than the work item's
@@ -338,8 +350,13 @@ them.
   `chain_check.py` reads a round's `target:` commit only as HEAD or an ancestor
   of it, so the commits a round reviewed are read while the pull request that
   carries them is open, and no step fetches a ref the checkout lacks. The
-  checks ship to user repositories as `templates/setup/hygiene.yml`, run from a clone of this repository at the release the gate record of the branch's work item names, and where no record names one, at the release installed when `agentic pr-checks install` wrote the file, at first setup or later; that command refuses in local mode, because the checks read committed files and local
-  mode commits none.
+  checks ship to user repositories as `templates/setup/hygiene.yml`, run
+  from a clone of this repository at the release the gate record of the
+  branch's work item names, and where no record names one, at the release
+  installed when `agentic pr-checks install` wrote the file, at first setup
+  or later (`docs/checks/the-pull-request-check.md` *What the check reads
+  at the pull request*). That command refuses in local mode, because the
+  checks read committed files and local mode commits none.
 
   Keeping the branch is still worth something: it leaves the rounds and the
   verdict readable on a branch nobody merged, which is the only place the

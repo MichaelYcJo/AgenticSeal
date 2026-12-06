@@ -96,15 +96,66 @@ readings then says less than it seems to.
 
 ## Where a reading goes
 
-**A measurement nobody posted is a measurement nobody has.** The session that ran a work item measures its segments when the run ends and posts what they say, with the run's table, as one comment on the work item's own pull request, so no issue is kept open to receive it. The transcript stays on the machine that ran the segment after the session ends. So before the release pull request merges, the release posts what no session posted, one work item at a time, on each work item's pull request. Where no segment transcript on that machine names a work item, the comment says so. A work item with no pull request gets no comment and is told so; the instruction is unconditional prose and the posting is conditional on a place to post to.
+**A measurement nobody posted is a measurement nobody has.** The session
+that ran a work item measures its segments when the run ends and posts what
+they say, with the run's table, as one comment on the work item's own pull
+request, so no issue is kept open to receive it. The transcript stays on the
+machine that ran the segment after the session ends. So before the release
+pull request merges, the release posts what no session posted, one work item
+at a time, on each work item's pull request. Where no segment transcript on
+that machine names a work item, the comment says so. A work item with no
+pull request gets no comment and is told so; the instruction is
+unconditional prose and the posting is conditional on a place to post to.
 
-**A release's note carries the readings its pull requests hold.** The publish workflow reads the comments of each pull request the tag's range merged and puts each reading among them, written by the repository's owner, a member or a collaborator, into the note's last fold, under a link to the comment. Where no pull request of the release holds one, the note says so. The readings of a release are taken while it is built, after the previous release shipped, so the note that gathers them is that release's own. A repository whose notes this workflow does not compose stops at the comment, which stays on its pull request.
-check: tests/github/test_release_readings.py
-
-Two readings are kept apart because they answer different questions: a work item's pull request holds what that run cost, and the durable log holds findings that outlive a version. A repository declares its durable log with a label on one open issue, since the instruction ships to repositories that have no such issue at all, and **a repository that never measured and one that stopped are told apart**, so neither reads as the other's silence. The durable log carries no milestone, because it is no work (`docs/releasing/issues-and-milestones.md` *A milestone answers when, and takes three shapes*).
+Two readings are kept apart because they answer different questions: a work
+item's pull request holds what that run cost, and the durable log holds
+findings that outlive a version. A repository declares its durable log with
+a label on one open issue, since the instruction ships to repositories that
+have no such issue at all, and **a repository that never measured and one
+that stopped are told apart**, so neither reads as the other's silence. The
+durable log carries no milestone, because it is a record kept and not work
+to finish (`docs/releasing/issues-and-milestones.md` *A milestone answers
+when, and takes three shapes*).
 check: tests/text/test_a_segment_feeds_the_flow_log.py
 
-**Posting a run's reading is one command, and the release runs it again for every work item it ships.** `agentic cost --work-item <dir> --post --says <path|->` posts on a pull request of the branch the work item's `routing.md` names: the newest open one, else the newest merged one, else the newest closed one. It refuses without `--says`, because the numbers are the script's and what they say is the session's judgment, and a command that wrote that sentence itself would be posting one nobody wrote. Every state is answered: a branch with no pull request, or a `gh` that cannot run, and nothing is posted and nothing fails; comments that cannot be read, or a comment that fails, and nothing is posted and the exit says so. With `--label <label>` it posts instead to the one open issue that label declares, the durable log's way: a label no issue has carried posts nothing and fails nothing, and a history with nothing open, or more than one open issue, is named and posts nothing. **It never opens an issue**, because opening one is not a session's act: two sessions posting at once would both read zero and both create one. A posted reading opens with the line `<!-- agentic-cost-reading -->`, which the release note's gathering reads, and names each transcript it was read from, by file name, on a `# <file name>` line inside its fence. It reads those lines on the destination's comments and posts the readings of the work item's segments that no comment names, so the release's run after the run's own comment posts nothing unless a segment ran after that comment. It finds a segment by its spawn prompt naming the work item's directory or its branch. A segment whose prompt names several work items is counted for each, and the reading names it beside the other work items it names, because which run it belongs to is a judgment about the prompt and not a match a script reads.
+**A release's note carries the readings its pull requests hold.** The
+publish workflow reads the comments of each pull request the tag's range
+merged, and puts each reading among them that the repository's owner, a
+member or a collaborator wrote into the note's last fold, under a link to
+the comment; a reading by any other author is left out. Where no pull request
+of the release holds one, the note says so. A release's readings are taken
+while it is built, after the previous release shipped, so the note that
+gathers them is that release's own. A repository whose notes this workflow
+does not compose stops at the comment, which stays on its pull request.
+check: tests/github/test_release_readings.py
+
+**Posting a run's reading is one command, and the release runs it again for
+every work item it ships.**
+`agentic cost --work-item <dir> --post --says <path|->` posts on a pull
+request of the branch the work item's `routing.md` names: the newest open
+one, else the newest merged one, else the newest closed one. It refuses
+without `--says`, because the numbers are the script's and what they say is
+the session's judgment, and a command that wrote that sentence itself would
+be posting one nobody wrote. Every state is answered. A branch with no pull
+request, or a `gh` that cannot run, posts nothing and fails nothing; comments
+that cannot be read, or a comment that does not land, post nothing and exit
+non-zero. With `--label <label>` it posts instead to the one open issue that
+label declares, which is how the durable log is reached: a label no issue
+has carried posts nothing and fails nothing, and a history with nothing
+open, or more than one open issue, is named, posts nothing and exits
+non-zero. **It never opens an issue**, because opening one is not a
+session's act: two sessions posting at once would both read zero and both
+create one. A posted reading opens with the line
+`<!-- agentic-cost-reading -->`, which the release note's gathering reads,
+and names each transcript it was read from, by file name, on a
+`# <file name>` line inside its fence. It reads those lines on the
+destination's comments and posts the readings of the work item's segments
+that no comment names, so the release's run after the run's own comment
+posts nothing unless a segment ran after that comment. It finds a segment by
+its spawn prompt naming the work item's directory or its branch. A segment
+whose prompt names several work items is counted for each, and the reading
+names it beside the other work items it names, because which run it belongs
+to is a judgment about the prompt and not a match a script reads.
 check: tests/skills/test_session_cost.py tests/skills/test_reading_pull.py
 
 **A network write a person or a session starts is a place `README.md`

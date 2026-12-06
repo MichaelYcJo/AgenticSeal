@@ -1,14 +1,22 @@
 # The broad gate
 
-Narrow and often, broad once. The full suite, the repository-wide lint and the typecheck are a **single act**, taken once the build and any review rounds have ended, at the place `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* gives it, and before the pull request opens. This document says who takes it, what it
-runs, and what it is allowed to say.
+Narrow and often, broad once. The full suite, the repository-wide lint and
+the typecheck are a **single act**, taken once the build and any review
+rounds have ended, at the place `skills/implement/orchestration.md`
+*Orchestrator: the order inside a ticket* gives it, and before the pull
+request opens. This document says who takes it, what it runs, and what it is
+allowed to say.
 
 ## One act, one owner, and the owner is the orchestrator
 
 **A prohibition needs a holder, and the holder is the orchestrator.** No
-agent runs the broad gate. The orchestrator runs `agentic gate --base <base> --record <item>` at the place `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* gives it, with nothing else running, commits the record, and then spawns the inspector, which reads that record and runs nothing broad. A run inside an agent would be a second run of a suite the
-orchestrator takes once, and a prohibition with no holder is one every reader
-reasons past.
+agent runs the broad gate. The orchestrator runs `agentic gate --base <base>
+--record <item>` at the place `skills/implement/orchestration.md`
+*Orchestrator: the order inside a ticket* gives it, with nothing else running,
+commits the record, and then spawns the inspector, which reads that record
+and runs nothing broad. A run inside an agent would be a second run of a
+suite the orchestrator takes once, and a prohibition with no holder is one
+every reader reasons past.
 
 The run judges nothing. `agentic gate` runs the repository's broad command,
 reports what the commands said, and writes the work item's `trail/gate.md`;
@@ -41,13 +49,19 @@ an exit of 0 from the command does not say that nothing the session ran
 failed. Where a stop chose that code, as a test that calls
 `pytest.exit()` with a return code of 0 or `os._exit(0)` does, it does
 not say that the session ran every test it collected either. A run
-passed on that exit would write `trail/gate.md`, and the inspector would
-clear a suite that failed or that nobody finished. So the gate
-reads the pass off its own recorder's record. It counts a session as
+passed on that exit would append a run block to `trail/gate.md`, and the
+inspector would clear a suite that failed or that nobody finished. So
+the gate reads the pass off its own recorder's record. It counts a session as
 stopped part-way where its record holds no `end` line, where that
 line's `stopped` is not an empty list, or where its exit is not 0, 1
 or 5, as it does at the base. It counts a session as red where that
-line's `stopped` is an empty list and its exit is 1. Where any session of the command's run at `HEAD` reads either way, the run fails and appends no run block to `trail/gate.md`, unless that run's record holds a failing file and the command's second run at `HEAD`, which the gate takes for that reason, passes by the same reading and by its exit, and its record shows each file the first run failed passing (*What the gate runs*). Where the command exited 0, its failure form says so
+line's `stopped` is an empty list and its exit is 1. Where any session
+of the command's run at `HEAD` reads either way, the run fails and
+appends no run block to `trail/gate.md`, unless that run's record holds
+a failing file and the command's second run at `HEAD`, which the gate
+takes for that reason, passes by the same reading and by its exit, and
+its record shows each file the first run failed passing (*What the gate
+runs*). Where the command exited 0, its failure form says so
 first, and the failing files and the count of sessions that stopped
 follow as on any failing suite. One kind of stop stays out of the
 record's reach: a stop raised before the recorder writes a session's
@@ -118,20 +132,21 @@ itself, the one the pull request's check prints, and has no arm of its
 own for a file past the `limit`. `templates/setup/config.md`
 *File length* states which lines it prints, the `grew:` line it records
 and what fails the run.
-check: tests/skills/test_broad_gate.py
+check: tests/skills/test_broad_gate.py tests/skills/test_gate_report.py
 
 **A file that fails at `HEAD` is run again at `HEAD`, in the whole
-command, before anything is compared with the base.** The run at the
-base and the run at `HEAD` meet different load on the machine, so a
-comparison with the base alone would send the work back for a failure
-that the tree does not give again. Only a failure that repeats at
-`HEAD` is compared with the base, and the base still tells a failure
-it already had from one the branch brought.
-`templates/setup/config.md` *The criterion for choosing a value*, rule
-3, is the one home of the rest: why the second run is the whole
+command, before anything is compared with the base.** The run at the base
+and the run at `HEAD` meet different load on the machine, so a comparison
+with the base alone would send the work back for a failure the tree does
+not give again. A file one run fails and the other's record holds passing
+reads `failing in one run of two` and goes no further; only a failure both
+runs give, or one the other run cannot show passing, is compared with the
+base, which still tells a failure it already had from one the branch
+brought. `templates/setup/config.md` *What the gate reads when a test
+fails* is the one home of the rest: why the second run is the whole
 command, which word each file reads, when the suite passes on that run,
-and what the runs cost.
-check: tests/skills/test_broad_gate.py
+what a failed run records, and what the runs cost.
+check: tests/skills/test_broad_gate.py tests/skills/test_gate_compare.py
 
 ## What the runner owes the person who typed it
 
