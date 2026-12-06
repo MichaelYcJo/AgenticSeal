@@ -90,10 +90,15 @@ HEAD; where it cannot be asked, it draws no step and nothing is written.
 A run of the gate is also to come where `trail/gate.md` holds no run block,
 and an inspection where `inspection.md` holds no verdict block or its
 newest reads `withheld`. The steps to come stand in that order, the round,
-the gate, the inspection, after every step that has a record. Where the
-newest verdict reads `cleared` or `undecided`, neither arm is asked. The
-plan's `## Phases` table is read where the first cell of its header is
-`Phase`, with or without the `Stands on` column.
+the gate, the inspection. Where the history orders the steps, they stand
+after every step that has a record. Where it orders nothing (above), every
+step stands in the order of its kind: a round to come after the last round
+and its fix, before every run of the gate and every inspection that has a
+record, and a run of the gate to come after the last run block, before
+every inspection that has one. Where the newest verdict reads `cleared` or
+`undecided`, neither arm is asked. The plan's `## Phases` table is read
+where the first cell of its header is `Phase`, with or without the `Stands
+on` column.
 
 **What each step holds.** In the list under the flowchart, each step holds
 lines copied from the forms of its record as the record spells them, whole

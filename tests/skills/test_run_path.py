@@ -941,6 +941,22 @@ class Test_flow:
             PATH.HISTORY_NOT_READ.split(" (")[0]
         ]
 
+    def test_refuses_to_read_records_under_the_git_directory_git_is_told(
+        self, repo, monkeypatch
+    ):
+        """S7: where git is told its directory, as in a hook, git answers
+        from the records' own directory, and the records stand under the
+        git directory, so the line names that and not a missing checkout.
+        Without `GIT_DIR`, git 2.54 refuses to name a checkout from inside
+        its directory, so the case above reads `OUTSIDE` there."""
+        monkeypatch.setenv("GIT_DIR", str(repo / ".git"))
+        item = repo / ".git" / "agentory" / "threads" / "1-x"
+        write(item, "routing.md", routing())
+        write(item, "frame/design.md", "# Design\n")
+        assert notes_of(str(item)) == [
+            PATH.HISTORY_NOT_READ.format(why=PATH.UNDER_GIT_DIRECTORY)
+        ]
+
     def test_accepts_what_each_step_holds_as_the_records_spell_it(self, repo):
         """H1, H2, S1, S10: each step holds the lines its record's forms
         give, in the list under the flow of either form and in no line of
@@ -1443,6 +1459,82 @@ class Test_flow:
         assert notes[0].startswith(PATH.HISTORY_NOT_READ.split(" (")[0])
         assert "question" not in "\n".join(lines[: lines.index("")])
 
+    @pytest.mark.parametrize("kind", ["questions", "judgments"])
+    def test_refuses_to_place_one_kind_of_row_where_git_does_not_read_the_records(
+        self, tmp_path, kind
+    ):
+        """S7: outside a checkout, a work item that holds no design and rows
+        of one kind alone, questions or judgments, still has one line say
+        the history was not read for their places."""
+        item = tmp_path / "item"
+        write(item, "routing.md", routing())
+        if kind == "questions":
+            write(item, "frame/questions.md", questions_of(("Q1", "Which?", "open")))
+        else:
+            write(item, "frame/plan.md", plan(judgments=[("d", "J")]))
+        assert notes_of(str(item)) == [PATH.HISTORY_NOT_READ.format(why=PATH.OUTSIDE)]
+
+    @pytest.mark.parametrize("asked", ["--show-toplevel", "log"])
+    def test_refuses_to_place_a_row_where_git_gives_no_answer(
+        self, repo, monkeypatch, asked
+    ):
+        """S7: where git gives no answer, asked for the top of the checkout
+        or for the commits that changed the frame, the history places
+        nothing, the question stands after the list, and the line names
+        git's own sentence."""
+        item = build(repo, questions=questions_of(("Q1", "Which?", "open")))
+        real = PATH.GITCMD.git
+
+        def silent(root, *args, **kwargs):
+            if asked in args:
+                raise PATH.GITCMD.Unrun(("git", *args), "git gave no answer")
+            return real(root, *args, **kwargs)
+
+        monkeypatch.setattr(PATH.GITCMD, "git", silent)
+        assert notes_of(item) == [
+            PATH.HISTORY_NOT_READ.format(why="git gave no answer")
+        ]
+        assert content(drawn(item))[-3:] == [
+            PATH.QUESTIONS_LINE,
+            "- Q1 Which?",
+            "  - open",
+        ]
+
+    @pytest.mark.parametrize(
+        "where, why",
+        [
+            ("no commit", PATH.HISTORY.NOT_LISTED),
+            pytest.param(
+                "a line break",
+                "a path of the work item holds a line break",
+                marks=pytest.mark.skipif(
+                    os.name == "nt", reason="no Windows path holds a line break"
+                ),
+            ),
+        ],
+    )
+    def test_refuses_to_place_a_row_where_git_lists_no_history_of_the_frame(
+        self, tmp_path, where, why
+    ):
+        """S7: in a repository with no commit, or where the work item's path
+        holds a line break, which `lib/record_history.py#versions` cannot
+        ask git for, the history places nothing and the line names why,
+        whatever the commits that changed `frame/design.md` would say."""
+        repo = tmp_path / "repo"
+        if where == "no commit":
+            repo.mkdir()
+            git(repo, "init", "-q")
+            item = repo / ITEM
+        else:
+            repo = git_repo(repo)
+            item = repo / "agentory" / "threads" / "1-x\ny"
+        write(item, "routing.md", routing())
+        write(item, "frame/design.md", "# Design\n")
+        write(item, "frame/questions.md", questions_of(("Q1", "Which?", "open")))
+        if where != "no commit":
+            commit(repo, "the records")
+        assert notes_of(str(item)) == [PATH.HISTORY_NOT_READ.format(why=why)]
+
     def withheld_run(self, repo):
         """S19's run: phase 1 built at a commit; round 1 reviewing a later
         one, its finding closed `fixed` at a commit after it; a run of the
@@ -1677,6 +1769,49 @@ class Test_flow:
             "- J after the inspection",
         ]
 
+    @pytest.mark.parametrize("what", ["phase", "round", "fix", "inspection"])
+    def test_refuses_to_order_a_step_whose_other_commit_the_history_lacks(
+        self, repo, what
+    ):
+        """S7, H5 of #1842: a phase's `Status` commit, a round's `target:`
+        commit, a close's `fixed` commit or an inspection's `target:`
+        commit that HEAD's history does not hold orders no step and places
+        no row, and the line on stderr names the cell or the line of the
+        record that names it. Each member was seen red with the mutant of
+        its path in `_named` (#1846)."""
+        item, commits = self.withheld_run(repo)
+        if what == "phase":
+            judged = [("d", "J after the inspection")]
+            write(repo / ITEM, "frame/plan.md", plan([(1, "abcdef9")], judged))
+            said = PATH.UNHELD.format(what="the `Status` cell", step="phase 1")
+        elif what == "round":
+            unheld = round_record(target="abcdef9", base="nowhere")
+            write(repo / ITEM, "trail/rounds/round-2.md", unheld)
+            said = PATH.UNHELD.format(what="the `target:` line", step="round 2")
+        elif what == "fix":
+            closed = [{"verdict": "fixed abcdef9"}]
+            write(
+                repo / ITEM,
+                "trail/rounds/round-1.md",
+                round_record(
+                    target=commits["reviewed"][:9], findings=closed, base="nowhere"
+                ),
+            )
+            said = PATH.UNHELD.format(what="a `fixed` verdict", step="fix 1")
+        else:
+            withheld = verdict("withheld", commits["inspected"][:9])
+            write(
+                repo / ITEM,
+                "inspection.md",
+                withheld + "\n" + verdict("cleared", "abcdef9"),
+            )
+            said = PATH.UNHELD.format(what="the `target:` line", step="inspection 2")
+        assert notes_of(item) == [PATH.HISTORY_NOT_READ.format(why=said)]
+        assert content(drawn(item))[-2:] == [
+            PATH.JUDGMENTS_LINE,
+            "- J after the inspection",
+        ]
+
     def test_accepts_a_row_no_commit_holds_after_the_last_step_naming_one(self, repo):
         """S8, H5: a judgment on disk that no commit holds stands after the
         last step, in the drawing's order, that names a commit, here the
@@ -1749,6 +1884,105 @@ class Test_flow:
         )
         names = [name for _n, name in labels(item)]
         assert names.index("fix 1") == names.index("round 1") + 1
+
+    def test_accepts_a_fix_with_no_fixed_close_right_after_its_round(self, repo):
+        """H5 of #1842: a fix whose closes name no `fixed` commit has a
+        record and names no commit, so it stays right after its round,
+        before a phase whose `Status` commit follows the round's `target:`
+        commit (#1846)."""
+        item = build(repo, plan_text=plan([(1, ""), (2, "")]))
+        write(repo, "built.py", "x = 1\n")
+        built = commit(repo, "fix: phase 1")[:9]
+        write(item, "trail/phases/phase-1.md", "# Phase\n")
+        write(item, "frame/plan.md", plan([(1, built), (2, "")]))
+        target = commit(repo, "docs: phase 1")[:9]
+        write(
+            item,
+            "trail/rounds/round-1.md",
+            round_record(
+                target=target, findings=[{"verdict": "rejected"}], base="nowhere"
+            ),
+        )
+        write(repo, "built.py", "x = 2\n")
+        second = commit(repo, "fix: phase 2")[:9]
+        write(item, "trail/phases/phase-2.md", "# Phase\n")
+        write(item, "frame/plan.md", plan([(1, built), (2, second)]))
+        commit(repo, "docs: phase 2")
+        names = [name for _n, name in labels(item)]
+        assert names[2:6] == ["phase 1", "round 1", "fix 1", "phase 2"]
+
+    def test_accepts_a_fix_with_an_open_finding_right_after_its_round(self, repo):
+        """H5 of #1842: a fix whose finding has no close yet has a record and
+        names no commit, so it stays right after its round, before a run of
+        the gate whose `run:` commit follows the round's `target:` commit,
+        and is the marked step; it is no step to come (#1846)."""
+        target = git(repo, "rev-parse", "HEAD").stdout.strip()[:9]
+        record = round_record(target=target, findings=[{}], base="nowhere")
+        item = build(repo, phases=[1], rounds={1: record})
+        head = git(repo, "rev-parse", "HEAD").stdout.strip()[:9]
+        write(item, "trail/gate.md", run_block(head))
+        commit(repo, "docs: the gate")
+        names = [name for _n, name in labels(item)]
+        assert names[2:6] == ["phase 1", "round 1", "fix 1 now", "gate 1"]
+
+    def test_accepts_a_record_not_read_right_after_the_step_before_it(self, repo):
+        """H5 of #1842: a round record its reader refuses has a record and
+        names no commit, so it stays right after the step before it, before
+        a later round whose `target:` line names a commit; it is no step to
+        come (#1846)."""
+        item = build(repo, phases=[1], rounds={1: "no block in here\n"})
+        target = git(repo, "rev-parse", "HEAD").stdout.strip()[:9]
+        write(
+            item, "trail/rounds/round-2.md", round_record(target=target, base="nowhere")
+        )
+        commit(repo, "docs: round 2")
+        names = [name for _n, name in labels(item)]
+        assert names[2:5] == ["phase 1", "round 1 not read now", "round 2"]
+
+    def test_accepts_a_phase_at_its_status_commit_before_its_record_stands(self, repo):
+        """H5 of #1842: a phase whose `Status` cell names a commit and whose
+        phase record does not stand yet stands at that commit, before a
+        round whose `target:` commit follows it, and is the marked step; it
+        is no step to come (#1846)."""
+        item = build(repo, plan_text=plan([(1, "")]))
+        write(repo, "built.py", "x = 1\n")
+        built = commit(repo, "fix: phase 1")[:9]
+        write(item, "frame/plan.md", plan([(1, built)]))
+        target = commit(repo, "docs: phase 1's status")[:9]
+        write(
+            item, "trail/rounds/round-1.md", round_record(target=target, base="nowhere")
+        )
+        commit(repo, "docs: round 1")
+        names = [name for _n, name in labels(item)]
+        assert names[2:4] == ["phase 1 now", "round 1"]
+
+    def test_accepts_a_row_a_phases_status_commit_holds_after_the_phase(self, repo):
+        """H5 of #1842: a phase closed at the commit its `Status` cell names,
+        so a judgment that commit first holds stands after the phase; only a
+        round, a run of the gate and an inspection read the tree at their
+        own commit (#1846)."""
+        item = build(repo, plan_text=plan([(1, "")]))
+        write(repo, "built.py", "x = 1\n")
+        write(item, "frame/plan.md", plan([(1, "")], [("d", "J at the build")]))
+        built = commit(repo, "fix: phase 1")[:9]
+        write(item, "trail/phases/phase-1.md", "# Phase\n")
+        write(item, "frame/plan.md", plan([(1, built)], [("d", "J at the build")]))
+        commit(repo, "docs: phase 1")
+        names = [name for _n, name in labels(item)]
+        assert names[2:4] == ["phase 1", "judgment"]
+
+    def test_accepts_the_questions_of_one_commit_before_its_judgments(self, repo):
+        """H5 of #1842: within one commit the questions stand before the
+        judgments, each kind in its table's order, so a judgment the commit
+        adds stands after the second question it answers (#1846)."""
+        asked = questions_of(("Q1", "Which?", "open"), ("Q2", "Which cut?", "open"))
+        item = build(repo, plan_text=plan(), questions=asked)
+        answered = questions_of(("Q1", "Which?", "me"), ("Q2", "Which cut?", "80"))
+        write(item, "frame/questions.md", answered)
+        write(item, "frame/plan.md", plan(judgments=[("d", "J")]))
+        commit(repo, "docs: answer both")
+        names = [name for _n, name in labels(item)]
+        assert names[2:5] == ["question Q1", "question Q2", "judgment"]
 
     def test_refuses_a_design_that_cannot_be_read_as_utf_8_as_not_read(self, repo):
         """S6: a `frame/design.md` that is no UTF-8 text draws the `frame`
