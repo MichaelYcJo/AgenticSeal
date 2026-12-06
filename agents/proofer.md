@@ -129,6 +129,8 @@ the records:
   contribution guide and its pull request template ask of a pull request,
   where it has either, because `agentic pr-body` copies both into the body,
   and a finding there is located in the frame;
+- of `frame/design.md` and `frame/plan.md`, in any section, a sentence
+  that says what the work does or concludes;
 - `frame/plan.md` *Judgments of the run*;
 - the rows of `frame/questions.md`;
 - a keep file of the frame;
@@ -145,6 +147,11 @@ each to its end. A sentence of them that the target contradicts is a
 finding where its reader, acting on it, would do something wrong, and the
 round names it as a finding of the kind `acted-on record` located in that
 record; a difference that changes nothing its reader does is no finding.
+The inspector is the reader of a frame sentence that says what the work
+does or concludes: step 4 of `agents/inspector.md` withholds the
+inspection on such a sentence that HEAD contradicts. So such a sentence
+that the target contradicts is a finding of the kind `acted-on record`,
+whatever the frame's other readers would do with it.
 The coordinates and statements of the tree in a frame section dated to the
 commit the framer read state that commit, and the target does not
 contradict them; a sentence there that says what the work does or

@@ -155,17 +155,18 @@ def test_accepts_a_milestone_closed_after_the_release_reaches_main():
     assert "A goal milestone is not closed at the move" in milestone_section()
 
 
-def test_accepts_the_four_shapes_a_milestone_takes():
-    """S16: the table gains the `release:` row, the other three keep theirs,
-    and no script reads a goal, a `backlog:` or a `log:` milestone."""
+def test_accepts_the_three_shapes_a_milestone_takes():
+    """S16: the table holds the goal, the `release:` and the `backlog:` rows,
+    and no script reads a goal or a `backlog:` milestone."""
     text = read(MILESTONES)
-    assert "## A milestone answers when, and takes four shapes" in text
+    assert "## A milestone answers when, and takes three shapes" in text
     table = flat(
-        section(read(MILESTONES), "## A milestone answers when, and takes four shapes")
+        section(read(MILESTONES), "## A milestone answers when, and takes three shapes")
     )
-    for prefix in ("none: the goal", "`release: X.Y.Z`", "`backlog:`", "`log:`"):
+    for prefix in ("none: the goal", "`release: X.Y.Z`", "`backlog:`"):
         assert prefix in table, prefix
-    assert "no script reads a goal, a `backlog:` or a `log:` milestone" in table, table
+    assert "`log:`" not in table, table
+    assert "no script reads a goal or a `backlog:` milestone" in table, table
 
 
 # The texts #1769's *Scope* items 2 to 8 name, which S17 holds and no other.
@@ -193,7 +194,6 @@ def test_refuses_a_text_that_states_the_old_rule():
             ("[Nn]o", "milestone", "names"),
             ("No", "milestone", "and", "no"),
             ("A", "planned", "milestone", "is", "named"),
-            ("takes", "three", "shapes"),
             ("no", "issue", "moves", "between"),
             ("no", "milestone", "moves"),
             ("so", "no", "person", "approves"),

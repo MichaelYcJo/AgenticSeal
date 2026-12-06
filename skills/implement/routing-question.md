@@ -131,14 +131,15 @@ routed*). Where they go into the default branch, it is not put.
 
 | Order | Label | Description | Writes |
 |---|---|---|---|
-| 1 | **merge into the release branch** | Once a work item's pull request is cleared by the inspector and every check on its head passed, the session merges it into the release branch with `agentic pr-merge`, a squash pinned to that head. The command refuses the default branch: the merge into it is a release, and it stays yours. | `Merge` = `the orchestrator` |
+| 1 | **merge into the release branch** | Once a work item's pull request is cleared by the inspector, every check on its head passed, and no question waits on your look at the result, the session merges it into the release branch with `agentic pr-merge`, a squash pinned to that head. The command refuses the default branch: the merge into it is a release, and it stays yours. | `Merge` = `the orchestrator` |
 | 2 | **leave each merge to me** | The run ends at each open pull request, and you merge it. | `Merge` = `the person` |
 
 **Neither answer is marked.** The answer grants a permission the session
 does not have, and a mark would propose the grant. Both answers continue:
 under the first a work item ends at its merge, or at its open pull request
-where `agentic pr-merge` refuses, and under the second at its open pull
-request.
+where `agentic pr-merge` refuses or where a row of `frame/questions.md`
+waits on the person's look at the result (`skills/implement/orchestration.md`
+*Under agentic*), and under the second at its open pull request.
 
 **Only the person's answer writes the row.** Under `agentic` the
 orchestrator writes the row the person answered and never chooses it: a

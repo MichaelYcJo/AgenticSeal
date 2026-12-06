@@ -21,9 +21,10 @@ running.
 - [ ] Merge the release branch into a work item's branch only when the
       branch needs something the release branch holds; the squash discards
       the merge commit either way.
-      **Never rebase a work item's branch, for any reason.**
-      `skills/code-review/orchestration.md` *Orchestrator: the pull request
-      opens once the work item is cleared* states the rule and its reason.
+      **Never rewrite a work item's branch, for any reason: no rebase, no
+      amend and no forced push.** `skills/implement/SKILL.md` *A work
+      item's branch is never rewritten, and a correction is a new commit*
+      states the rule and its reason.
 - [ ] **`plugin.json` on `release/next` moves to the number the
       release's commit subjects read, in the last pull request into
       it**: the settle's below where the release settles, and otherwise
@@ -158,10 +159,16 @@ read the two together, and the one run after the last merge reads them
 together as well. Opened after the last merge, it runs `tests` once, on the
 tree the release ships, and what no pull request into `release/next` runs
 answers once: the `tests` workflow's ubuntu 3.14 and macOS legs,
-`release-report`, and the `hygiene` workflow's version step and release
-check. A defect that only the ubuntu 3.14 or the macOS leg meets is fixed by
-a pull request into `release/next`, which the release pull request's next
-run reads, and at whose push the number is read again. The orchestrator
+`release-report`, the `hygiene` workflow's version step and release check,
+and every `pytest` leg on the moved version. A pull request into a release
+branch that changes `.claude-plugin/plugin.json` and no other path runs no
+`pytest` leg (`.github/scripts/version_only.py`), so the pull request that
+moves the version runs none. A defect that only the ubuntu 3.14 or the
+macOS leg meets, or only the moved version meets, such as a loaded
+document that `tests/behaviour/test_release_hygiene.py` refuses for naming
+a version at or above the running one, is fixed by a pull request into
+`release/next`, which the release pull request's next run reads, and at
+whose push the number is read again. The orchestrator
 reads that moment from two commands after `git fetch origin`.
 `gh pr list --base release/next --state open` lists no pull request; a
 settle's pull request closes no issue, so only this command sees it. And the
@@ -194,12 +201,16 @@ them.
 `tests` run carries it in the `release-report` job's summary, under
 *Against vA.B.C*: each agent's preload bytes, the suite's seconds,
 each leg's minutes and each document's bytes, beside the same reading
-at the last release tag, and under it each test file's priced cases
-and seconds at the tag and now. It fails nothing, and no row of it is
-a verdict. The table has no band, so a preload or a document that grew
-is a row for the judgment `docs/running/measuring-a-run.md` *A band flags a
-reading for judgment, and a judgment decides whether it is worse*
-asks. The orchestrator writes that weighing in the pull request's
+at the last release tag. Each preload and each document also carries
+its change since an older release tag, a fixed number of releases
+before the last one, which the job's step sets and the column's header
+names. So growth split across releases in small steps shows as one
+total. Under the table stand each test file's priced cases and seconds
+at the tag and now. It fails nothing, and no row of it is a verdict.
+The table has no band, so a preload or a document that grew since
+either tag is a row for the judgment `docs/running/measuring-a-run.md`
+*A band flags a reading for judgment, and a judgment decides whether it
+is worse* asks. The orchestrator writes that weighing in the pull request's
 body, and opens an issue only for a row the weighing judges `worse`. A
 leg's minutes compare one run with one run and swing on the same code,
 so they are read and never acted on alone.
@@ -227,16 +238,17 @@ git diff --name-only --diff-filter=A \
 For each directory listed, it runs
 `agentic cost --work-item <that directory> --post --says <file>`. The file
 holds its sentence on what that work item's readings say, read against the
-work item's records. The command leaves out each segment a comment on the
-open `flow-measurement` log already names, the run's own comment among
-them, posts the rest, and posts nothing where no segment is left. Where no
-segment transcript on this machine names the work item, the comment says
-so. It runs before the merge because the merge's push rolls the log, and
-the roll says a log closed empty when it holds no comment (#198). It runs
-at the release and not at the settle, because a settle can cover several
-releases whose logs have already closed. No CI step can run it, because
-the transcripts are on the machine that ran the work and on no runner.
-check: tests/skills/test_session_cost.py
+work item's records. The command posts on the work item's pull request,
+leaves out each segment a comment there already names, the run's own
+comment among them, posts the rest, and posts nothing where no segment is
+left. Where no segment transcript on this machine names the work item, the
+comment says so. It runs before the merge because the merge's push
+publishes the release note, which gathers the readings the release's pull
+requests hold at that moment and is never published again. It runs at the
+release and not at the settle, because a settle can cover several releases
+whose notes are already published. No CI step can run it, because the
+transcripts are on the machine that ran the work and on no runner.
+check: tests/skills/test_session_cost.py tests/skills/test_reading_pull.py
 
 **Where the release carries settles alone, the release pull
 request's body is its release note.** A settle writes no changelog
@@ -257,10 +269,16 @@ that writes it rather than on the release that ships it, so the refusal covers
 every version at or above the running one rather than the running one alone,
 less the versions this repository has tagged: on `release/next`, until the
 release's last pull request moves the version, the running version is one that
-has already shipped, and a tag is what says so. Three exemptions, each argued
-where the rule is: the illustrative version this repository already writes,
-records of a moment under `docs/experiments/`, and a version belonging to
-another product.
+has already shipped, and a tag is what says so. Three exemptions, each
+argued where the rule is: the illustrative version, records of a moment
+under `docs/experiments/`, and a version belonging to another product.
+**The illustrative version is `1.2.3`, and a document that needs a version
+as an example writes it**, saying beside it that the number is not real.
+`1.2.3` is a version this repository has neither shipped nor is shipping,
+so it names no release and is exempt in every loaded file. **A version
+below the running one, or one this repository has tagged, is history and
+is kept**, which is what lets a document say which release an issue
+shipped in. The tag decides, never `plugin.json`, for the reason above.
 check: tests/behaviour/test_release_hygiene.py
 
 **A contributor whose base is wrong is told the base is wrong.** The
