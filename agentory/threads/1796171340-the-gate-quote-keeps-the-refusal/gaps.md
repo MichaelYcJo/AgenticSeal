@@ -5,7 +5,7 @@
 | Item | Who must answer |
 |---|---|
 | closed the broad gate: the full suite, the repository-wide lint and the format check (`skills/agent-contract/SKILL.md` rule 2) | the orchestrator's `agentic gate --record` at `1beb932fe`, 6226 passed and 11 skipped, chain exit 0; its run block stands in `trail/gate.md` |
-| the `tests` workflow's legs on Linux and Windows for the new cases. The build ran them on macOS alone | the orchestrator, reading the `tests` workflow on the pull request |
+| closed the `tests` workflow's legs on Linux and Windows for the new cases. The build ran them on macOS alone | answered: pull request #1773's `tests` run at `ab506dd77`, read with `gh pr view 1773 --json statusCheckRollup` on 2026-12-06: `pytest (ubuntu-latest, 3.12, 5)` and the four `pytest (windows-latest, 3.12, --splits 4 ...)` shards SUCCESS |
 
 ## Not done
 

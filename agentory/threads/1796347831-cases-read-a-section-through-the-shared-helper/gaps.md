@@ -4,7 +4,7 @@
 
 | Item | Who must answer |
 |---|---|
-| The broad gate: the ruff lint, the ruff format check and the full suite over the tree, at the last commit of the phase that built it. Phase 1 ran `uvx ruff check tests`, `uvx ruff format tests` and `bin/test tests/test_conftest.py tests/text -q` only; phase 2 ran `uvx ruff check tests/behaviour`, `uvx ruff format tests/behaviour` and `bin/test tests/behaviour -q` only; phase 3 ran `uvx ruff check tests/skills tests/github`, `uvx ruff format` over its five modules and `bin/test` over the five modules its *Verified by* cell names only. | the orchestrator, by `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* |
+| closed The broad gate: the ruff lint, the ruff format check and the full suite over the tree, at the last commit of the phase that built it. Phase 1 ran `uvx ruff check tests`, `uvx ruff format tests` and `bin/test tests/test_conftest.py tests/text -q` only; phase 2 ran `uvx ruff check tests/behaviour`, `uvx ruff format tests/behaviour` and `bin/test tests/behaviour -q` only; phase 3 ran `uvx ruff check tests/skills tests/github`, `uvx ruff format` over its five modules and `bin/test` over the five modules its *Verified by* cell names only. | answered: `agentic gate` passed at `12b66036b` against `1e527bacf`, the run block of `trail/gate.md`, which the gate appends only after a passing run of the `Broad gate` key of `agentory/config.json` (`uvx ruff check .`, `uvx ruff format --check .` and the whole suite) |
 
 ## Not done
 

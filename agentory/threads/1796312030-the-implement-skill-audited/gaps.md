@@ -4,8 +4,8 @@
 
 | Item | Who must answer |
 |---|---|
-| The broad gate (the full suite, the repository-wide lint and the typecheck) at the commits of phases 1, 2 and 3, which `agents/crafter.md` and contract rule 2 leave to the orchestrator: `unverified` | the orchestrator, at the broad run, `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* |
-| What a crafter, a framer and an orchestrator do under the renamed headings and the sentences phases 2 and 3 rewrote: no run starts an agent for this work (`frame/plan.md` *Phases*), `unverified` | the repository owner, who chose for #1772 that no eval comparison runs; the review rounds read each rewritten sentence against its row (S4, S5) |
+| closed The broad gate (the full suite, the repository-wide lint and the typecheck) at the commits of phases 1, 2 and 3, which `agents/crafter.md` and contract rule 2 leave to the orchestrator: `unverified` | answered: `agentic gate` passed at `8630149a1` against `5b3e54bc7`, the run block of `trail/gate.md`, which the gate appends only after a passing run of the `Broad gate` key of `agentory/config.json` (`uvx ruff check .`, `uvx ruff format --check .` and the whole suite); the key holds no typecheck, and the repository has none to run, a tree that holds the commits of phases 1, 2 and 3; the gate is one run after the build, not one per phase commit (`docs/running/the-broad-gate.md` *One act, one owner, and the owner is the orchestrator*) |
+| closed What a crafter, a framer and an orchestrator do under the renamed headings and the sentences phases 2 and 3 rewrote: no run starts an agent for this work (`frame/plan.md` *Phases*), `unverified` | a measurement no record asks for: it would decide whether a party acts on the rewritten sentences as each row states; the owner chose for #1772, now closed, that no eval comparison runs, and the review rounds read each sentence against its row; no open issue, failed run or other work item's rule rests on the answer, so nothing is opened |
 
 ## Not done
 

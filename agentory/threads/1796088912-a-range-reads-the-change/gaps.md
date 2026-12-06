@@ -4,7 +4,7 @@
 
 | Item | Who must answer |
 |---|---|
-| The broad gate: the full suite, the repository-wide lint and the format check, at the tree after the review rounds (`skills/agent-contract/SKILL.md` rule 2) | the orchestrator, by `skills/agent-contract/SKILL.md` rule 2 and `skills/verify/orchestration.md` *The broad gate* |
+| closed The broad gate: the full suite, the repository-wide lint and the format check, at the tree after the review rounds (`skills/agent-contract/SKILL.md` rule 2) | answered: `agentic gate` passed at `22d0e4c4` against `3ea40baa`, the run block of `trail/gate.md`, which the gate appends only after a passing run of the `Broad gate` key of `agentory/config.json` (`uvx ruff check .`, `uvx ruff format --check .` and the whole suite) |
 
 ## Not done
 
