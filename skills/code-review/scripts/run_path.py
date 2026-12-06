@@ -74,14 +74,26 @@ read`, and one line on stderr opening `agentic path:` names the record and
 the reader's sentence. **The marked step**, whose label ends with
 the keyword `now`, is the first step of that order with no record read: the
 next phase, the fix of a round with a finding left open, the round after the
-last round where the chain check owes a verifying round, the gate, or the
-inspection after a `withheld`. Whether one is owed is the answer of
-`chain_check.py`'s records arm, asked once each finding of the last round is
-closed and `inspection.md` holds no verdict block, with the base the newest
-round record's `target:` line naming one gives; where it cannot be asked, a
-close that reads `fixed` or `rejected` draws the round and a line on stderr
-says so. The plan's `## Phases` table is read where the first cell of its
-header is `Phase`, with or without the `Stands on` column.
+last round, a run of the gate, or the inspection. Where `inspection.md`
+holds no verdict block the command reads, or its newest reads `withheld`,
+two arms of `chain_check.py` say what is owed next. Its records arm, asked
+once each finding of the last round is closed, with the base the newest
+round record's `target:` line naming one gives, draws the round after the
+last round where it owes a verifying round; where it cannot be asked, no
+base is named, git does not read the records or the base does not resolve,
+a close that reads `fixed` or `rejected` draws the round and a line on
+stderr says so. Its broad gate arm, asked where `trail/gate.md` holds a run
+block, with the records arm's base, or where no round record names one the
+base the newest run block's `run:` line names, draws a run of the gate
+numbered after the last run block where it says the newest run is behind
+HEAD; where it cannot be asked, it draws no step and nothing is written.
+A run of the gate is also to come where `trail/gate.md` holds no run block,
+and an inspection where `inspection.md` holds no verdict block or its
+newest reads `withheld`. The steps to come stand in that order, the round,
+the gate, the inspection, after every step that has a record. Where the
+newest verdict reads `cleared` or `undecided`, neither arm is asked. The
+plan's `## Phases` table is read where the first cell of its header is
+`Phase`, with or without the `Stands on` column.
 
 **What each step holds.** In the list under the flowchart, each step holds
 lines copied from the forms of its record as the record spells them, whole
@@ -276,7 +288,7 @@ UNHELD = "HEAD's history does not hold the commit that {what} of {step} names"
 # names for it: the one a round's `target:` line reviewed, a phase's `Status`
 # cell, a run block's `run:` line or an inspection's `target:` line, which
 # the edges back and the history's order and places read; `base` is the base
-# a round's `target:` line names or None; `owed` is true of a fix whose
+# a round's `target:` line or a run block's `run:` line names, or None; `owed` is true of a fix whose
 # closes hold a `fixed` or a `rejected`, which the chain check may owe a
 # verifying round; `fixed` is, for a fix, the commits its closes' `fixed`
 # verdicts name, and None for every other step. `kind` is `GATE` for a run
@@ -600,8 +612,11 @@ def _gates(item, notes):
         line, sentence = found.refusals[0]
         notes.append(f"{rel}, line {line}: {_said(sentence)}")
         return [_closing(GATE, len(found.blocks) + 1, False, read=False)]
-    runs = [block.fields[FIELDS.RUN].match["commit"] for block in found.blocks]
-    steps = [_closing(GATE, n, True, target=run) for n, run in enumerate(runs, 1)]
+    runs = [block.fields[FIELDS.RUN].match for block in found.blocks]
+    steps = [
+        _closing(GATE, n, True, target=run["commit"], base=run["base"])
+        for n, run in enumerate(runs, 1)
+    ]
     return steps or [_closing(GATE, 1, False)]
 
 
@@ -838,18 +853,12 @@ def _placed(item, frame, questions, judgments, steps, notes):
     return out, [], []
 
 
-def _round_owed(item, rounds, last_fix, notes):
-    """Whether the next round is drawn after the last of ROUNDS, whose
-    findings are each closed, a round with no finding among them; LAST_FIX is
-    its fix step or None. The answer is that of `chain_check.py`'s records
-    arm, asked with the base of the newest round record's `target:` line that
-    names one: true where it names the last record in the words of
-    `VERIFYING_ROUND`. Where the arm cannot be
-    asked, no base is named, git is not read or the base does not resolve,
-    the closes' words answer: true where one reads `fixed` or `rejected`, and
-    then NOTES says the chain check was not asked, else false."""
+def _asked(item, base):
+    """`(top, rel, why)`: the checkout holding ITEM as `_checkout` gives it,
+    and WHY an arm of `chain_check.py` cannot be asked there with BASE, or
+    None: git does not read the records, no base is named, or git does not
+    resolve it."""
     top, rel, why = _checkout(item)
-    base = next((r.base for r, _f in reversed(rounds) if r.base), None)
     if not why and not base:
         why = "no round record's `target:` line names a base"
     if not why:
@@ -861,6 +870,19 @@ def _round_owed(item, rounds, last_fix, notes):
             found, why = None, _said(failed.line)
         if found is not None and found.returncode:
             why = f"the base `{base}` does not resolve"
+    return top, rel, why
+
+
+def _round_owed(item, rounds, base, last_fix, notes):
+    """Whether the next round is drawn after the last of ROUNDS, whose
+    findings are each closed, a round with no finding among them; LAST_FIX is
+    its fix step or None. The answer is that of `chain_check.py`'s records
+    arm, asked with BASE, the base of the newest round record's `target:`
+    line that names one: true where it names the last record in the words of
+    `VERIFYING_ROUND`. Where the arm cannot be asked (`_asked`), the closes'
+    words answer: true where one reads `fixed` or `rejected`, and then NOTES
+    says the chain check was not asked, else false."""
+    top, rel, why = _asked(item, base)
     if not why:
         before, CHAIN.WORKTREE = CHAIN.WORKTREE, True
         try:
@@ -879,6 +901,26 @@ def _round_owed(item, rounds, last_fix, notes):
     return fallback
 
 
+def _gate_owed(item, base):
+    """Whether a run of the gate is drawn after the last run block of
+    `trail/gate.md`. The answer is that of `chain_check.py`'s broad gate
+    arm, asked with BASE: true where it says the newest run is behind HEAD.
+    Where the arm cannot be asked (`_asked`), false, and nothing is
+    written."""
+    top, rel, why = _asked(item, base)
+    if why:
+        return False
+    before, CHAIN.WORKTREE = CHAIN.WORKTREE, True
+    try:
+        problems = CHAIN.broad_gate(top, rel, base)
+    except Exception:  # the arm is asked and may be unable to answer
+        return False
+    finally:
+        CHAIN.WORKTREE = before
+    behind = f"{CHAIN.NEWEST_RUN} {CHAIN.BEHIND}:"
+    return any(said.startswith(behind) for _p, _l, said in problems)
+
+
 def flow(item, closing=True):
     """`Flow` for the work item at ITEM: the steps of its path in order,
     the first with no record read marked, each as `(number, step, now)`,
@@ -892,7 +934,7 @@ def flow(item, closing=True):
     judgments of the run that the history placed at no step; and the
     sentences on what could not be read, each for a line on stderr. Where
     CLOSING is false, `trail/gate.md` and `inspection.md` are not read, and
-    no round to come is asked of the chain check: the body's section."""
+    no arm of the chain check is asked: the body's section."""
     notes = []
     routing, review = _routing(item, notes)
     frame = _frame(item, notes)
@@ -910,15 +952,21 @@ def flow(item, closing=True):
     if closing:
         gates = _gates(item, notes)
         inspections = _inspections(item, notes)
-        # The inspector is spawned once the rounds have ended, so no round is
-        # owed once a verdict block stands.
-        inspected = any(step.ended for step in inspections)
-        if rounds and not inspected:
-            last_round, last_fix = rounds[-1]
-            closed = last_round.ended and (last_fix is None or last_fix.ended)
-            if closed and _round_owed(item, rounds, last_fix, notes):
-                number = last_round.round_number + 1
-                steps.append(_step(f"round {number}", False, round_number=number))
+        # The last inspection is one to come or one not read where
+        # `inspection.md` holds no verdict block read or its newest reads
+        # `withheld`, and there what is owed next is asked. A newest verdict
+        # that reads `cleared` or `undecided` ends the rounds and the runs.
+        if not inspections[-1].ended:
+            base = next((r.base for r, _f in reversed(rounds) if r.base), None)
+            if rounds:
+                last_round, last_fix = rounds[-1]
+                closed = last_round.ended and (last_fix is None or last_fix.ended)
+                if closed and _round_owed(item, rounds, base, last_fix, notes):
+                    number = last_round.round_number + 1
+                    steps.append(_step(f"round {number}", False, round_number=number))
+            ran = [step for step in gates if step.ended]
+            if ran and _gate_owed(item, base or ran[-1].base):
+                gates.append(_closing(GATE, len(ran) + 1, False))
         steps += gates + inspections
     placed, questions, judgments = _placed(
         item, frame, questions, judgments, steps, notes

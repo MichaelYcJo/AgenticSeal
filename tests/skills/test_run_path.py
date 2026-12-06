@@ -617,6 +617,145 @@ class Test_flow:
         )
         assert labels(item)[-1] == (None, "inspection 2 now")
 
+    def repaired(self, repo, repair, verdicts=("withheld",), base=None):
+        """S8 to S13's run: round 1, whose one finding is closed `fixed` by a
+        fix to `one.py`, small by count; a run of the gate and a verdict
+        block for each of VERDICTS, each naming the commit of the records
+        that hold the round; then the repair, each path of REPAIR, from the
+        top of REPO, written and committed. BASE is the base the round
+        record names, the first commit where None; the run block names the
+        first commit."""
+        first = git(repo, "rev-parse", "HEAD").stdout.strip()
+        write(repo, "built.py", "x = 1\n")
+        target = commit(repo, "fix: the build")
+        write(repo, "one.py", "y = 1\n")
+        fix = commit(repo, "fix: round 1")
+        record = round_record(
+            target=target, base=base or first, findings=[{"verdict": f"fixed {fix}"}]
+        )
+        item = build(repo, phases=[1], rounds={1: record})
+        closed = git(repo, "rev-parse", "HEAD").stdout.strip()[:9]
+        write(
+            item, "trail/gate.md", f"```iadd\nrun: {closed} against {first[:9]}\n```\n"
+        )
+        if verdicts:
+            blocks = [verdict(word, closed) for word in verdicts]
+            write(item, "inspection.md", "\n".join(blocks))
+        commit(repo, "docs: the gate and the inspection")
+        for path in repair:
+            write(repo, path, "z = 1\n")
+        commit(repo, "fix: the repair")
+        return item
+
+    def test_accepts_the_round_the_gate_and_the_inspection_a_repair_owes(self, repo):
+        """S8, H3: a repair after a withheld verdict that touches two more
+        files is not small by count, so the records arm owes a verifying
+        round and the broad gate arm says the run is behind HEAD: the round
+        after the last round is marked, and the gate and the inspection to
+        come follow it, unmarked. Seen red against `run_path.py` before
+        #1845, which marked `inspection 2` and drew neither."""
+        item = self.repaired(repo, ["two.py", "three.py"])
+        assert [name for _n, name in labels(item)][-4:] == [
+            "inspection 1",
+            "round 2 now",
+            "gate 2",
+            "inspection 2",
+        ]
+        assert notes_of(item) == []
+
+    def test_accepts_the_gate_a_repair_small_by_count_owes(self, repo):
+        """S9, S11, H3: a repair that touches the one file the fix touched
+        stays small by count, so no round is owed and the run of the gate
+        numbered after the last run block is marked, before the inspection
+        to come, whether `inspection.md` holds a withheld verdict or no
+        verdict block. Seen red against `run_path.py` before #1845, which
+        marked the inspection."""
+        withheld = self.repaired(repo, ["one.py"])
+        assert labels(withheld)[-3:] == [
+            (None, "inspection 1"),
+            (None, "gate 2 now"),
+            (None, "inspection 2"),
+        ]
+        os.remove(os.path.join(withheld, "inspection.md"))
+        commit(repo, "docs: no verdict block")
+        assert labels(withheld)[-2:] == [(None, "gate 2 now"), (None, "inspection 1")]
+        assert notes_of(withheld) == []
+
+    def test_accepts_the_base_of_the_run_block_where_no_round_record_names_one(
+        self, repo
+    ):
+        """S11, H3: with no round record, the broad gate arm is asked with
+        the base the newest run block's `run:` line names; a commit after
+        the run outside the records marks the run after it. A base that
+        does not resolve leaves the arm unasked: no run to come is drawn and
+        no line says so. Seen red against `run_path.py` before #1845."""
+        first = git(repo, "rev-parse", "HEAD").stdout.strip()[:9]
+        item = build(repo, review=DIRECT)
+        gated = git(repo, "rev-parse", "HEAD").stdout.strip()[:9]
+        write(item, "trail/gate.md", f"```iadd\nrun: {gated} against {first}\n```\n")
+        commit(repo, "docs: the gate")
+        write(repo, "one.py", "z = 1\n")
+        commit(repo, "fix: after the gate")
+        assert labels(item)[-2:] == [(None, "gate 2 now"), (None, "inspection 1")]
+        write(item, "trail/gate.md", f"```iadd\nrun: {gated} against 1234567\n```\n")
+        assert labels(item)[-2:] == [(None, "gate 1"), (None, "inspection 1 now")]
+        assert notes_of(item) == []
+
+    def test_accepts_the_inspection_after_a_repair_in_the_records_alone(self, repo):
+        """S10, H3: a repair that touches only the work item's directory
+        owes neither a round nor a run of the gate, so the inspection to
+        come is marked."""
+        item = self.repaired(repo, [f"{ITEM}/gaps.md"])
+        names = [name for _n, name in labels(item)]
+        assert names[-3:] == ["gate 1", "inspection 1", "inspection 2 now"]
+
+    @pytest.mark.parametrize(
+        "verdicts", [("cleared",), ("withheld", "cleared"), ("undecided",)]
+    )
+    def test_refuses_to_ask_what_is_owed_after_a_cleared_or_undecided_verdict(
+        self, repo, verdicts
+    ):
+        """S12, H3: where the newest verdict reads `cleared` or `undecided`,
+        neither arm is asked, so a repair that would owe a round and a run
+        of the gate draws neither, and no step is marked."""
+        item = self.repaired(repo, ["two.py", "three.py"], verdicts)
+        names = [name for _n, name in labels(item)]
+        assert not [n for n in names if n.startswith(("round 2", "gate 2"))]
+        assert not [n for n in names if n.endswith("now")]
+
+    def test_refuses_a_run_to_come_where_the_broad_gate_arm_cannot_be_asked(
+        self, repo, tmp_path
+    ):
+        """S13, H3: where the base the round record names does not resolve,
+        the round to come is drawn by the close's word with the line that
+        says the chain check was not asked, and the broad gate arm, asked
+        with that base and not the run block's, is not asked: no run to come
+        is drawn and no line says so. Outside a git checkout the same
+        holds, the steps standing in the order of their kinds."""
+        item = self.repaired(repo, ["two.py", "three.py"], base="nowhere")
+        assert [name for _n, name in labels(item)][-3:] == [
+            "inspection 1",
+            "round 2 now",
+            "inspection 2",
+        ]
+        notes = notes_of(item)
+        assert len(notes) == 1 and notes[0].startswith("the chain check was not asked")
+        outside = tmp_path / "outside" / "item"
+        for name in ("routing.md", "trail/rounds/round-1.md", "trail/gate.md"):
+            write(outside, name, (repo / ITEM / name).read_text(encoding="utf-8"))
+        write(outside, "inspection.md", verdict("withheld"))
+        names = [name for _n, name in labels(str(outside))]
+        assert names[1:] == [
+            "round 1",
+            "fix 1",
+            "round 2 now",
+            "gate 1",
+            "inspection 1",
+            "inspection 2",
+        ]
+        notes = notes_of(str(outside))
+        assert len(notes) == 1 and notes[0].startswith("the chain check was not asked")
+
     def test_accepts_each_change_of_the_frame_with_the_parts_its_own_commit_changed(
         self, repo
     ):
