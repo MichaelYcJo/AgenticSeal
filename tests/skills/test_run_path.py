@@ -1000,6 +1000,23 @@ class Test_flow:
         assert "- 3 question Q1\n  - Which?\n  - open\n" in "\n".join(drawn(item))
         assert notes_of(item) == []
 
+    def test_accepts_an_indented_questions_table_under_a_header_in_a_comment(
+        self, repo
+    ):
+        """S5 of #1844, H1: a table indented two spaces is read as
+        `lib/tables.py` reads it, and a header inside a closed comment above
+        it is no header of the questions' table, so the row is drawn and
+        nothing is said on stderr. Seen red against `_questions_header` as
+        `340f94db8` holds it, which read the header from every line of the
+        file, the comment's among them, and so refused the table."""
+        questions = (
+            "# Questions\n\n<!--\n| # | Question | Who | Status |\n-->\n\n"
+            "  | # | Question | Status |\n  |---|---|---|\n  | Q1 | Which? | open |\n"
+        )
+        item = build(repo, questions=questions)
+        assert "- 3 question Q1\n  - Which?\n  - open\n" in "\n".join(drawn(item))
+        assert notes_of(item) == []
+
     @pytest.mark.parametrize(
         "questions",
         [
@@ -1007,15 +1024,31 @@ class Test_flow:
             "# Questions\n\n| # | Question | Status |\n|---|---|---|\n",
             "# Questions\n\nNo question is open: the tree answered each.\n",
             "# Questions\n\n```\n| # | Question | Status |\n|---|---|---|\n```\n",
+            "# Questions\n\n|\n",
+            "# Questions\n\n|   \n",
+            "# Questions\n\n| a \\\\| b |\n",
+            "# Questions\n\n<!--\n| Q1 | Which? | a person | a | a | open |\n-->\n",
         ],
-        ids=["no file", "no row", "no table line", "a table line only in a fence"],
+        ids=[
+            "no file",
+            "no row",
+            "no table line",
+            "a table line only in a fence",
+            "a lone pipe",
+            "a pipe and spaces",
+            "a pipe after two backslashes",
+            "a row in a closed comment",
+        ],
     )
     def test_refuses_to_say_anything_of_questions_absent_or_with_no_row(
         self, repo, questions
     ):
-        """S6, H7: no `frame/questions.md`, a table with no row, or a file
-        that holds no table line, a line `lib/tables.py` reads as a table's
-        row outside a fence, draws no question and says nothing on stderr."""
+        """S6, H7 of #1805, and S2, S3 and S4 of #1844: no
+        `frame/questions.md`, a table with no row, or a file that holds no
+        table line as `lib/questions.py` reads one, a line holding only a
+        pipe or a pipe and spaces, a pipe after an even run of backslashes
+        and a row in a closed comment or a fence among them, draws no
+        question and says nothing on stderr."""
         item = build(repo, questions=questions)
         assert PATH.QUESTIONS_LINE not in drawn(item)
         assert not [n for n in notes_of(item) if n.startswith("frame/questions.md")]
@@ -1025,15 +1058,27 @@ class Test_flow:
         [
             "# Questions\n\n| # | Question | Status |\n|---|---|---|\n| Q1 | a |\n",
             "# Questions\n\n| a | b |\n|---|---|\n| 1 | 2 |\n",
+            "# Questions\n\n  | Q1 | Which? | a person | a | a | open |\n",
+            "# Questions\n\n| a \\| b |\n",
+            "# Questions\n\n| # | Question | Status |\n|---|---|\n",
         ],
-        ids=["a row its reader refuses", "a table line under no header H7 finds"],
+        ids=[
+            "a row its reader refuses",
+            "a table line under no header H7 finds",
+            "an indented row",
+            "a pipe after one backslash",
+            "a delimiter row of another width",
+        ],
     )
     def test_refuses_a_questions_table_its_reader_refuses_with_one_line(
         self, repo, questions
     ):
-        """S6, H7: a questions table its reader refuses, or a file that
-        holds a table line and no header H7 finds, draws no row, one note
-        names the file and the reader's sentence, and the exit code is 0."""
+        """S6, H7 of #1805, and S1, S3 and S6 of #1844: a questions table
+        its reader refuses, a header over a delimiter row of another width
+        among them, or a file that holds a table line and no header H7
+        finds, an indented row and a row whose pipe follows one backslash
+        among them, draws no row, one note names the file and the reader's
+        sentence, and the exit code is 0."""
         item = build(repo, questions=questions)
         assert PATH.QUESTIONS_LINE not in drawn(item)
         said = [n for n in notes_of(item) if n.startswith("frame/questions.md: ")]

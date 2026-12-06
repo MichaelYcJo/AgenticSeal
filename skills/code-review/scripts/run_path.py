@@ -63,10 +63,11 @@ holds the work item's squash and not its branch, the history orders and
 places nothing: the steps stand in the order of their kinds above, no
 `frame changed` step is drawn, the questions and the judgments stand after
 the list, and one line on stderr, `HISTORY_NOT_READ`, says so.
-The questions' table is the one whose header `_questions_header` finds, in
-the file on disk and in the file as each commit holds it. A file that holds
-no table line, a line `lib/tables.py` reads as a table's row outside a
-fence, holds no question, as a frame that leaves none open is written.
+The questions' table and its rows are read by `lib/questions.py`, the
+reader `agentic pr-body` reads the file's table lines through, in the file
+on disk and in the file as each commit holds it. A file that holds no table
+line, as that module reads one, holds no question, as a frame that leaves
+none open is written.
 
 A step whose record its reader refuses is drawn with the keyword `not
 read`, and one line on stderr opening `agentic path:` names the record and
@@ -194,6 +195,7 @@ try:
     LABEL = sibling.load("lib/mermaid_label.py")
     HISTORY = sibling.load("lib/record_history.py")
     PARTS = sibling.load("lib/frame_parts.py")
+    ASKED = sibling.load("lib/questions.py")
 except (OSError, SyntaxError, ImportError, ValueError) as _exc:
     if __name__ != "__main__":
         raise
@@ -218,19 +220,6 @@ DESIGN_TITLE = "# Design: "
 BRANCH_ROW = "Branch"
 PLAN_JUDGMENTS = "## Judgments of the run"
 PLAN_JUDGMENTS_HEADER = ("Date", "Judgment", "Grounds", "Judged against")
-# The questions' table: its header as `templates/records/sdd-questions.md`
-# gives it, and the cells a header of another release is read by where its
-# other cells are spelt otherwise.
-QUESTIONS_HEADER = (
-    "#",
-    "Question",
-    "Who can answer",
-    "Options & what each implies",
-    "Default until answered",
-    "Status",
-)
-NUMBER_CELL = "#"
-QUESTION_CELL = "Question"
 # The one word of a question's `Status` cell the command compares: the
 # spelling `templates/records/sdd-questions.md` gives a question not yet
 # answered.
@@ -461,56 +450,21 @@ def _judgment_cells(text):
     return ([], why) if why else ([cells[1] for _line, cells in rows], None)
 
 
-def _questions_header(text):
-    """The header row of the questions' table: the first table line of TEXT
-    whose first cell is `#` and that holds a `Question` and a `Status` cell,
-    as its cells; `QUESTIONS_HEADER` where none does, so the table is
-    refused in that header's name."""
-    for line in CHAIN.BLOCKS.gfm_lines(text):
-        cells = TABLES.table_cells(line)
-        if (
-            cells
-            and cells[0] == NUMBER_CELL
-            and QUESTION_CELL in cells
-            and STATUS_CELL in cells
-        ):
-            return cells
-    return QUESTIONS_HEADER
-
-
 def _questions(item, notes):
     """`[(number, question, status)]` for each row of `frame/questions.md`,
-    in its order: empty where the file is not there, holds no table line or
-    its table holds no row, and where its reader refuses the table, which
-    NOTES then names."""
+    in its order, as `lib/questions.py#rows` reads them: empty where the
+    file is not there, holds no table line or its table holds no row, and
+    where that reader refuses the table, which NOTES then names."""
     rel = OPTIN.QUESTIONS
     text, why = _text_of(os.path.join(item, rel))
     if text is None:
         if why:
             notes.append(f"{rel}: {why}")
         return []
-    rows, why = _question_rows(text)
+    rows, why = ASKED.rows(text)
     if why:
-        notes.append(f"{rel}: {why}")
+        notes.append(f"{rel}: {_said(why)}")
     return rows
-
-
-def _question_rows(text):
-    """`(rows, why)`: `(number, question, status)` for each row of the
-    questions' table of TEXT, found by `_questions_header`; WHY is the
-    reader's sentence where it refuses the table, and ROWS then empty. A
-    TEXT that holds no table line, a line `TABLES.table_cells` reads as a
-    row among the lines `TABLES.unfenced` gives, the lines `gfm_table`
-    walks, holds no question, and WHY is None."""
-    lines = CHAIN.BLOCKS.gfm_lines(text)
-    if not any(TABLES.table_cells(line) for _at, line in TABLES.unfenced(lines)):
-        return [], None
-    header = _questions_header(text)
-    rows, refusals = TABLES.gfm_table(text, header)
-    if refusals:
-        return [], _said(refusals[0])
-    question, status = header.index(QUESTION_CELL), header.index(STATUS_CELL)
-    return [(cells[0], cells[question], cells[status]) for _line, cells in rows], None
 
 
 def _phases(item, phases, notes):
@@ -831,7 +785,7 @@ def _placed(item, frame, questions, judgments, steps, notes):
     for at, (number, question, status) in enumerate(questions):
 
         def asked(text, number=number, status=status):
-            rows, _why = _question_rows(text)
+            rows, _why = ASKED.rows(text)
             return any(
                 row[0] == number and (status == OPEN or row[2] != OPEN) for row in rows
             )

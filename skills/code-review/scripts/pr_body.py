@@ -28,7 +28,8 @@ path's drawing: no count, no summary, no rewording. Each section opens with a li
 `FIXED` naming its source, and a record that is not there is named by its
 own line of `FIXED`. So is a table of `frame/questions.md` that holds no
 row, in the table's place, and a `frame/questions.md` that holds no table
-line, after its copy.
+line, after its copy, each as `lib/questions.py` reads the file, the one
+reader `agentic path` draws the questions by.
 
 The two frame sections are copied for every work item, each whole: every
 line under its heading in its file, up to the next heading of level 2 or
@@ -286,9 +287,9 @@ except ImportError:
 # `lib/config.py`, the one reader of an `agentory/config.json` key,
 # `lib/closing.py`, whose `misread` is the one reader of a closing
 # keyword, a `details` tag and a comment that hides the lines after it on
-# a copied line, `lib/tables.py`, whose `table_cells` splits a table row into
-# its cells, and `lib/screenshots.py`, whose `links` writes the screenshots'
-# links. An absent file is `lib/sibling.py#load`'s sentence and exit 2. As
+# a copied line, `lib/questions.py`, the one reader of which lines of
+# `frame/questions.md` are table lines and which of its tables hold no row,
+# and `lib/screenshots.py`, whose `links` writes the screenshots' links. An absent file is `lib/sibling.py#load`'s sentence and exit 2. As
 # a command, a module that raises while it loads ends the run at exit 2;
 # imported, the error is raised to the importer.
 try:
@@ -297,7 +298,7 @@ try:
     ROUTING = sibling.load("lib/routing.py")
     CONFIG = sibling.load("lib/config.py")
     CLOSER = sibling.load("lib/closing.py")
-    TABLES = sibling.load("lib/tables.py")
+    ASKING = sibling.load("lib/questions.py")
     SHOTS = sibling.load("lib/screenshots.py")
     RUN_PATH = sibling.load("skills/code-review/scripts/run_path.py")
 except (OSError, SyntaxError, ImportError, ValueError) as _exc:
@@ -401,9 +402,6 @@ TRANSLATIONS = (
 )
 # The phase records' names, in the shape of `routing.py#ROUND_RE`.
 PHASE_RE = re.compile(r"phase-(\d+)\.md")
-# What a table line opens with: a line outside a fence whose first
-# character is this.
-TABLE = "|"
 
 # Every fixed line the generated part can hold, beside the inspection mark,
 # `MARK`. `{name}` is the work item's directory name, `{path}` a record's
@@ -1106,32 +1104,16 @@ def _gaps(texts, heading, missing):
     return [_fixed(heading), _fixed(FROM.format(path=GAPS)), _copied(GAPS, *found)]
 
 
-def _rowless(seen, tables):
-    """The first index of each table of SEEN, a record's `readable` lines,
-    that holds a header row and a delimiter row and no row under them: a run
-    of exactly two consecutive indexes of TABLES whose second line is a
-    delimiter row."""
-    runs = []
-    for i in sorted(tables):
-        if runs and runs[-1][-1] == i - 1:
-            runs[-1].append(i)
-        else:
-            runs.append([i])
-    return {
-        run[0]
-        for run in runs
-        if len(run) == 2 and READER.is_separator(TABLES.table_cells(seen[run[1]]))
-    }
-
-
 def _questions(texts):
     """The section of `frame/questions.md`: `ASKED`, `FROM`, and every line
     of the file but its title, the first line `readable` gives that is a
     level 1 heading, with blank lines at either end dropped. A heading
     among them is moved one level down, as `_round` moves a finding's, so
-    it nests under `ASKED`. A table that holds no row (`_rowless`) is
-    replaced by `NO_QUESTION_ROW`, and `NO_QUESTION_TABLE` follows the copy
-    where the file holds no table line."""
+    it nests under `ASKED`. A table that holds no row, its header and its
+    delimiter row, is replaced by `NO_QUESTION_ROW`, and `NO_QUESTION_TABLE`
+    follows the copy where the file holds no table line, each as
+    `lib/questions.py` reads it, the reader `agentic path` draws the
+    questions by."""
     if QUESTIONS not in texts:
         return [_fixed(ASKED), _fixed(ABSENT.format(path=QUESTIONS))]
     seen = READER.readable(texts[QUESTIONS])
@@ -1139,8 +1121,7 @@ def _questions(texts):
     title = next(
         (i for i, line in enumerate(seen) if READER.heading_level(line) == 1), None
     )
-    tables = {i for i, line in enumerate(seen) if line[:1] == TABLE}
-    rowless = _rowless(seen, tables)
+    rowless = ASKING.rowless(texts[QUESTIONS])
     picked = []
     for i, line in enumerate(raw):
         if i == title or i - 1 in rowless:
@@ -1152,7 +1133,7 @@ def _questions(texts):
         else:
             picked.append((line, (QUESTIONS, i + 1)))
     blocks = [_fixed(ASKED), _fixed(FROM.format(path=QUESTIONS)), _trimmed(picked)]
-    if not tables:
+    if not ASKING.table_lines(texts[QUESTIONS]):
         blocks.append(_fixed(NO_QUESTION_TABLE))
     return blocks
 
