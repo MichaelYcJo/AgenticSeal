@@ -1,17 +1,12 @@
 # The broad gate
 
-Narrow and often, broad once. The full suite, the repository-wide lint and
-the typecheck are a **single act**, taken after the review rounds settle and
-before the pull request opens. This document says who takes it, what it
+Narrow and often, broad once. The full suite, the repository-wide lint and the typecheck are a **single act**, taken once the build and any review rounds have ended, at the place `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* gives it, and before the pull request opens. This document says who takes it, what it
 runs, and what it is allowed to say.
 
 ## One act, one owner, and the owner is the orchestrator
 
 **A prohibition needs a holder, and the holder is the orchestrator.** No
-agent runs the broad gate. The orchestrator runs `agentic gate --base <base>
---record <item>` once the rounds settle, with nothing else running, commits
-the record, and then spawns the inspector, which reads that record and runs
-nothing broad. A run inside an agent would be a second run of a suite the
+agent runs the broad gate. The orchestrator runs `agentic gate --base <base> --record <item>` at the place `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* gives it, with nothing else running, commits the record, and then spawns the inspector, which reads that record and runs nothing broad. A run inside an agent would be a second run of a suite the
 orchestrator takes once, and a prohibition with no holder is one every reader
 reasons past.
 
@@ -30,7 +25,7 @@ no values file and no drawing. The verdict word `cleared` is the inspector's,
 and the stamp is queued from that verdict by the inspector, in either mode
 (`docs/checks/the-stamp.md` *The stamp*), so a green suite is never read as
 a cleared work item.
-check: tests/skills/test_broad_gate.py
+check: tests/skills/test_broad_gate.py tests/skills/test_gate_report.py
 
 Where a rule every agent is bound by lives, and where one agent's own rule
 lives, is `docs/running/the-agent-set.md` *One contract every agent receives, and
@@ -52,16 +47,14 @@ reads the pass off its own recorder's record. It counts a session as
 stopped part-way where its record holds no `end` line, where that
 line's `stopped` is not an empty list, or where its exit is not 0, 1
 or 5, as it does at the base. It counts a session as red where that
-line's `stopped` is an empty list and its exit is 1. Where any session
-at `HEAD` reads either way, the run fails and writes no
-`trail/gate.md`. Where the command exited 0, its failure form says so
+line's `stopped` is an empty list and its exit is 1. Where any session of the command's run at `HEAD` reads either way, the run fails and appends no run block to `trail/gate.md`, unless that run's record holds a failing file and the command's second run at `HEAD`, which the gate takes for that reason, passes by the same reading and by its exit, and its record shows each file the first run failed passing (*What the gate runs*). Where the command exited 0, its failure form says so
 first, and the failing files and the count of sessions that stopped
 follow as on any failing suite. One kind of stop stays out of the
 record's reach: a stop raised before the recorder writes a session's
-first line. `templates/setup/config.md` *The criterion for choosing a
-value*, rule 3, names the acts after the run loop that can turn the
+first line. `templates/setup/config.md` *What the gate reads when a
+test fails* names the acts after the run loop that can turn the
 command's exit into 0, and says how the gate reads a run with that stop.
-check: tests/skills/test_broad_gate.py
+check: tests/skills/test_broad_gate.py tests/skills/test_gate_record.py
 
 ## What the gate runs
 
@@ -84,7 +77,7 @@ supposed to save. The refusal names the form, quotes the value, and shows
 the key rewritten: exit 2, nothing run, the shape an absent key already
 takes. The criterion for choosing a value has one owner, the template that
 documents the key, and it is three rules rather than an example.
-check: tests/skills/test_broad_gate.py
+check: tests/skills/test_gate_key.py
 
 **The gate that measures a tree is the copy that tree ships, and its report
 says which copy measured it.** A gate found on PATH is the installed plugin's,
@@ -104,7 +97,7 @@ copy ran with no invoked copy named to compare against (invoked directly, or
 redirected by an installed copy that names none), and the pull request asks
 the same scripts again. The row prints nowhere else, because over a tree
 whose gate the branch did not change it says nothing a reader acts on.
-check: tests/skills/test_broad_gate.py
+check: tests/skills/test_gate_copy.py tests/skills/test_broad_gate.py
 
 **Where the shell is `cmd.exe`, a command name that starts in a directory
 with `/` is refused, and the refusal names its `\` spelling.** The gate
@@ -114,6 +107,30 @@ enough to repair it is a second shell inside the gate. Why `cmd.exe` fails
 on such a name, which words the gate reads as command names, what it names
 as not read, and how a key that runs under both shells is spelt have one
 owner, `templates/setup/config.md` *Broad gate*.
+check: tests/skills/test_gate_key.py
+
+**The gate names each file the change grew past the `File length`
+key's `guide`, in its report and in the run block it records, and
+refuses nothing for it.** The chain arm's output is kept in a file, so
+a notice printed only there would not reach the orchestrator or the
+pull request. The gate therefore reads `lib/file_length.py`'s reading
+itself, the one the pull request's check prints, and has no arm of its
+own for a file past the `limit`. `templates/setup/config.md`
+*File length* states which lines it prints, the `grew:` line it records
+and what fails the run.
+check: tests/skills/test_broad_gate.py
+
+**A file that fails at `HEAD` is run again at `HEAD`, in the whole
+command, before anything is compared with the base.** The run at the
+base and the run at `HEAD` meet different load on the machine, so a
+comparison with the base alone would send the work back for a failure
+that the tree does not give again. Only a failure that repeats at
+`HEAD` is compared with the base, and the base still tells a failure
+it already had from one the branch brought.
+`templates/setup/config.md` *The criterion for choosing a value*, rule
+3, is the one home of the rest: why the second run is the whole
+command, which word each file reads, when the suite passes on that run,
+and what the runs cost.
 check: tests/skills/test_broad_gate.py
 
 ## What the runner owes the person who typed it

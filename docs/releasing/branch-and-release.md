@@ -100,8 +100,7 @@ hand fires the publish workflow too.
   summary the type's name and the number of pull requests under it, and in
   it one line per pull request with the issues it closed, a
   `### 🙌 Thanks to` line for every author other than the repository owner
-  and bots, and how to update. The fragments follow, folded, each under a
-  link to the pull request that added it. A pull request title is therefore
+  and bots, and how to update. The fragments follow, folded, each under a link to the pull request that added it. The readings come last: one fold holding each comment of the release's pull requests that opens with `<!-- agentic-cost-reading -->` and that the repository's owner, a member or a collaborator wrote, each under a link to the comment, or one line saying that no pull request of the release carries one (`docs/running/measuring-a-run.md` *Where a reading goes*). A pull request title is therefore
   a line of the release note: write it as one. **Then the release's mark is
   attached.** A second job in the same workflow runs only when this run
   created the release. It runs the suite at the tag and replaces the note's
@@ -311,8 +310,7 @@ request's `hygiene` run reported on. Neither ruleset requires a branch to
 be up to date with its base before it merges. Requiring it would make the
 second of two work items running side by side merge the release branch in
 once the first lands, which is often after the second's broad run and
-inspection. The chain check reads no merge commit, so it passes that merge
-(`skills/code-review/scripts/chain_check.py#follows`). The merge still moves HEAD past the work item's broad run and
+inspection. The chain check's records arm and broad gate arm read no merge commit, and its inspection arm reads only what the merge's resolution changed, so the check passes a merge that its own git makes the same way with no hand in it (`skills/code-review/scripts/chain_check.py#inspection`). The merge still moves HEAD past the work item's broad run and
 inspection. What the merge owes then is
 `skills/code-review/orchestration.md` *Orchestrator: the pull request
 opens once the work item is cleared*'s: a round where the merge's
@@ -340,10 +338,7 @@ them.
   `chain_check.py` reads a round's `target:` commit only as HEAD or an ancestor
   of it, so the commits a round reviewed are read while the pull request that
   carries them is open, and no step fetches a ref the checkout lacks. The
-  checks ship to user repositories as `templates/setup/hygiene.yml`, run from a
-  clone of this repository at the release installed when
-  `agentic pr-checks install` wrote the file, at first setup or later; it
-  refuses in local mode, because the checks read committed files and local
+  checks ship to user repositories as `templates/setup/hygiene.yml`, run from a clone of this repository at the release the gate record of the branch's work item names, and where no record names one, at the release installed when `agentic pr-checks install` wrote the file, at first setup or later; that command refuses in local mode, because the checks read committed files and local
   mode commits none.
 
   Keeping the branch is still worth something: it leaves the rounds and the

@@ -22,7 +22,7 @@ hand-back carries to the orchestrator. The queue is keyed by the clone and by
 nothing else, so the stamp script reads no environment variable. The `Stop`
 hook runs `agentic stamp --stop`, which draws each undrawn file of the clone the
 payload's `cwd` is in, once, after that turn's text, and a subagent's end draws
-nothing. `withheld` and `undecided` queue nothing. Once per work item is held
+nothing. `withheld` and `undecided` queue nothing. Where the newest block reads `cleared` and a stamp for the work item is counted already, by a values file, an earlier block or the history, `--inspection` prints one line saying the work item is stamped and at which head, the head of the stamp a person saw. Where the newest block's audited commit is another commit that the work item's branch holds, or the clone holds no such branch to ask, it queues one note, once for that commit, which the `Stop` hook draws with no disc at the next turn's end, naming the work item, the stamped head and that commit. Where the clone holds the branch and the branch does not hold that commit, it queues no note and records no refusal, and the line says so. The stamp stays the work item's one disc. Once per work item is held
 by what the clone and the tree carry, with no count beside them: a values file
 already named for the work item, pending or drawn, in the clone's values
 directory is not written twice, whatever commit it named; a `cleared` whose
@@ -68,8 +68,7 @@ the refused verdict's block, and without a record that earlier block would
 count as the stamp. The record is an empty file,
 `<git-common-dir>/agentic-stamp-refused/<id>-<target>`, beside the values
 directory and never listed with it. One writer leaves it, for a row that stands
-in its own clone and nowhere else: `agentic stamp --inspection`, in either mode,
-where the `Branch` row's branch stands and does not hold the audited commit. It
+in its own clone and nowhere else: `agentic stamp --inspection`, in either mode, where no stamp for the work item is counted already and the `Branch` row's branch stands and does not hold the audited commit. A work item whose stamp is counted already records none: its line says the branch does not hold that commit, and no note is queued. It
 says one line naming the commit and the branch. In shared mode the pull
 request's check refuses the same row as stale; in local mode no check reads it.
 A recorded target matches a SHA when one is a prefix of the other and both are
@@ -130,10 +129,7 @@ line reaches the person through the inspector's hand-back and the orchestrator's
 quote of it, and nobody has watched a stamp the plugin's `Stop` hook draws on
 a screen yet.
 **Nor is the drawer's silence where it cannot draw.** No stamp is queued, and
-nothing is said, for an `inspection.md` the inspector wrote without running
-`agentic stamp --inspection`, as an inspector of an earlier release does, or one that
-arrived by a commit fetched from elsewhere or `agentic import`; or for a verdict
-whose work item names no branch, or a branch the clone no longer holds. A
+nothing is said, for an `inspection.md` the inspector wrote without running `agentic stamp --inspection`, as an inspector of an earlier release does, or one that arrived by a commit fetched from elsewhere or `agentic import`; or for a verdict whose work item names no branch, or a branch the clone no longer holds. A work item stamped already is not among them: `--inspection` says so and at which head. A
 `cleared` over a commit the branch does not hold still counts as the work item's
 stamp, so its repair draws none, where nothing queued it: by a person, or under
 an inspector that runs no `--inspection`. The pull request's check still refuses

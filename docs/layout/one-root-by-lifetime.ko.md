@@ -228,9 +228,7 @@ check: tests/behaviour/test_the_pull_request_language_is_the_repositorys.py
 것은 없는 것으로 읽지 않고 거절합니다.** 파서의 결과는 스크립트가 정확히
 읽는 사실이고, 렌더러에 맞춘 워커가 읽는 마크다운 표는 그렇지 않습니다. 둘이
 엇갈릴 수 있는 모양마다 결함이 하나씩 났습니다. 해석되지 않는 파일과 맨 위가
-객체가 아닌 파일은 통째로 거절합니다. 두 번 적힌 키와 값이 문자열이 아닌 키는
-값이 없고, 나머지 키는 읽습니다. 값은 모두 `templates/setup/config.md` 가 그
-키에 정한 문법의 문자열이므로, 셸 명령은 파이프를 적힌 그대로 담습니다.
+객체가 아닌 파일은 통째로 거절합니다. 두 번 적힌 키는 값이 없고, 값이 `templates/setup/config.md` 가 그 키에 정한 JSON 타입이 아닌 키도 값이 없으며, 나머지 키는 읽습니다. 값은 그 파일이 키에 정한 문법의 문자열이므로, 셸 명령은 파이프를 적힌 그대로 담습니다. `File length` 와 `Small change` 는 예외로, 값이 객체입니다. `Small change` 는 정수 하나와 glob 목록을 담고, 둘 다 파서가 돌려준 그대로 읽습니다. `File length` 의 예외 목록은 경로마다 이유가 붙는 목록이고, 그 목록을 문자열을 잘라서가 아니라 파서가 돌려준 값으로 읽는 까닭은 `templates/setup/config.md` *File length* 가 말합니다.
 check: tests/lib/test_config.py tests/skills/test_agentic.py
 
 **실패한 git 호출은 "없다" 고 답한 git 호출이 아닙니다.** 무엇이 없어서 출력이

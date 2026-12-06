@@ -21,7 +21,18 @@ the route sends back to its framer gets
 redesign's build and its rounds.
 check: tests/text/test_the_rules_have_one_owner.py
 
-**A leftover finding goes where somebody will act on it, and the orchestrator writes why there.** The homes, with when each fits, are the rows below; the cheapest home that reaches a party who agreed to act is the one to take, and a new issue is not the default. The row the orchestrator writes in `frame/plan.md` *Judgments of the run* names the home and the party:
+**A leftover finding goes where somebody will act on it, and the
+orchestrator writes why there.** The homes, with when each fits, are the
+rows below; the cheapest home that reaches a party who agreed to act is
+the one to take, and a new issue is not the default. The one exception is
+a finding that is not a `must` and stands open at or after the round
+where a chain of findings joined by `reopens:` or `recurs:` lines reaches
+its third finding: its home is an issue, rung 2 or rung 3, as
+`skills/code-review/orchestration.md` *Orchestrator: the run ends with a
+verifying round* states, because the repository owner chose on
+2026-12-04 that such a run fixes its `must` findings alone and sends the
+rest to a follow-up issue. The row the orchestrator writes in
+`frame/plan.md` *Judgments of the run* names the home and the party:
 
 | Rung | When it fits | Where the finding goes |
 |---|---|---|
