@@ -12,7 +12,7 @@ spelling the rule changes is the spelling these cases run. Each case runs them
 with real git in a repository of two linked worktrees, one holding a stash
 entry, and a case shows each failure it names by running the forms with the
 scratch index taken out (S2 to S4 of the work item). The last cases read the
-four places that ask for a run of old code and hold that each names rule 22.
+places that ask for a run of old code and hold that each names rule 22.
 """
 
 import os
@@ -216,17 +216,13 @@ def test_forms_without_the_scratch_index_are_caught(clone, paths):
 
 
 def test_the_forms_read_from_the_contract_carry_the_scratch_index():
-    """The edit above removes something: each of the three index forms holds
-    the scratch index in the contract's spelling."""
+    """The edit above removes something: each index form holds the
+    scratch index in the contract's spelling."""
     _, lines = forms()
     assert [line.startswith(SCRATCH_INDEX) for line in lines] == [True] * 3
 
 
 # --- the places that ask for a run of old code point to the rule ------------
-
-
-def folded(*path):
-    return " ".join(read(*path).split())
 
 
 def paragraph(text, opening):

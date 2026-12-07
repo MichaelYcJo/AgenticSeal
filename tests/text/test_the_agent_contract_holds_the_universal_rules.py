@@ -27,9 +27,9 @@ to review.
 Three facts are pinned, because a reader depends on their characters: rule
 1's two command forms, which an agent copies into a shell, rule 21's
 command forms, two that Claude Code's parser reads and one it cannot, which
-an agent copies into a shell, and rule 22's four command forms that run
-another commit's code in the agent's own worktree, with the two spellings
-it never types (#1868). Each is scoped to its section's BODY, not the
+an agent copies into a shell, and rule 22's command forms that run
+another commit's code in the agent's own worktree, with the spellings it
+never types (#1868). Each is scoped to its section's BODY, not the
 file and not the heading: a fact that moves to another section breaks the
 number a round record cited, and a heading that outlives its rule is a
 section that says nothing. Rule 11 spelt the places the `agentory/` root

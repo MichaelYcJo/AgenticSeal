@@ -49,10 +49,10 @@ change (or fails when the change is reverted). For a new test: it was
 observed failing against the pre-change code, run as contract rule 22
 states, except that a new test asserting that something is not named,
 counted, read or let through, where it passes there, is shown red the way
-contract rule 15 states. A check that
-has never been seen red is a counterfeit mark. This is the condition
-generic gates skip, and the one that catches assertion-free tests,
-mocked-away behavior, and wrong-file test runs.
+contract rule 15 states. A check that has never been seen red is a
+counterfeit mark. This is the condition generic gates skip, and the one
+that catches assertion-free tests, mocked-away behavior, and wrong-file test
+runs.
 
 #### An absence claim is only as good as the search behind it
 
