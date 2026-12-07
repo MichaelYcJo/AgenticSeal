@@ -77,11 +77,14 @@ each question, judgment and change of the frame at the step the work item's
 history places it, an open question too, and neither the step in progress
 nor the rows `agentic path` lists at no step, with an answer that leads to a
 step outside the section ending at `end`. The list holds the same steps,
-each opening with its label and holding whole, as a nested item, each line
-`agentic path` copies into it from its record. It is drawn without reading
-`trail/gate.md` or `inspection.md`, so a commit that changes only those,
-whatever commit either names, a merge of the base and the merge ref the pull
-request's check reads leave it as it was. A line of the flowchart is
+each opening with its label and holding, as a nested item, the one short line
+`agentic path` takes into it from its record: a question's summary and the
+option its `Status` names, a round's count of findings by severity, a fix's
+findings under each close's word and a change of the frame's headings
+(#1873). It is drawn without reading `trail/gate.md` or `inspection.md`, so
+a commit that changes only those, whatever commit either names, a merge of
+the base and the merge ref the pull request's check reads leave it as it
+was. A line of the flowchart is
 `DRAWN`, read by none of the refusals of a copied line, since a question's
 number and an edge's label stand in it as entity codes. A line of the list
 is a `Listed` naming the record its text is copied from, and is refused
@@ -92,12 +95,12 @@ there, by its path, where that text opens a fence or holds what
 round record has no section, and its body is the one a release without the
 section composes. The section folds last, after every other section a fold
 shortens, to its heading and one `FOLDED` line naming `trail/rounds/`: a
-reader reads the run by it on the page, and its list holds each round's
-findings and each fix's verdicts, which `## Review rounds` copies too. A
+reader reads the run by it on the page, and the sections `## Questions` and
+`## Review rounds` hold the rows and the findings whole. A
 round record `chain_check.py#round_read` refuses is refused here before the
-drawing is read, as it is without the section. `--check` composes the section as the
-write form does, and a body line of it that differs is refused naming the
-body's line and the drawing's.
+drawing is read, as it is without the section. `--check` composes the section
+as the write form does, and a body line of it that differs is refused naming
+the body's line and the drawing's.
 
 One fixed line depends on a record's verdict: the inspection mark, `MARK`,
 the plugin's icon at the default branch of the plugin's repository, stands
@@ -476,7 +479,7 @@ PATH_FROM = (
     "that have ended, each with the number `agentic path` gives it, each "
     "question, judgment and change of the frame at the step the history places "
     "it, and none of the gate, the inspections or the step in progress, with "
-    "what each step's record says of it listed whole under the flowchart."
+    "one short line for each step listed under the flowchart."
 )
 PATH_SUMMARY = (
     "<summary>The path the work item took, as a flowchart, and what each step "

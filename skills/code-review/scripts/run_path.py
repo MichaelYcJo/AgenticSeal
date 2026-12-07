@@ -101,34 +101,38 @@ where the first cell of its header is `Phase`, with or without the `Stands
 on` column.
 
 **What each step holds.** In the list under the flowchart, each step holds
-lines copied from the forms of its record as the record spells them, whole
-and reworded nowhere: the `routing` step a line for each row of
-`routing.md` but `Branch`, its axis, a colon and its answer; the `frame`
-step the text of `frame/design.md`'s first line after `DESIGN_TITLE`, and
-nothing where that line has another shape, and `not read` where the file is
-no UTF-8 text; a question its `Question` cell and then its `Status` cell; a
-judgment its `Judgment` cell; a `frame changed` step, in place of the
-commit's subject, the parts of the frame its commit changed as
-`lib/frame_parts.py` gives them: a line for each frame file it changed
-naming the level-2 headings under which it changed a line that is not
-blank, and a line for each handover, question, scenario and phase it
-changed, its id and its cell of words whole, and `not read` with one line
-on stderr,
-`FRAME_NOT_READ`, where git does not show them; a phase its row's
-`Delivers` cell, and `NO_PHASE_RECORD` where no
-phase record stands; a round a line for each finding, its number, its
-`severity:` value and the text of its heading; a fix a line for each finding
-of its round, its number, the word of its `verdict:` line and the home of
-a `deferred`, or `open` where no close block stands; the gate nothing; an
-inspection the text after `reason:` of a `withheld` verdict, or after
-`question:` of an `undecided` one, and nothing for `cleared`. **The command
-composes no commit's id, and copies no line in which a record names a
-step's commits**: no keyword, no edge's label and no line is a commit the
+at most one line (#1873), taken from a short form the record's writer wrote
+and never from text this command cut: the `routing` step each row of
+`routing.md` but `Branch` as its axis, a colon and its answer, joined by
+`; `; the `frame` step the text of `frame/design.md`'s first line after
+`DESIGN_TITLE`, and nothing where that line has another shape, and `not
+read` where the file is no UTF-8 text; a question its `Summary` cell, `: `
+and the name of the option its `Status` cell names, in bold as the cell
+spells it, or `open` where the question is open, and where the row lacks a
+summary or names no option, the words `NO_SUMMARY` or `NO_OPTION` in their
+place, which `agentic pr-body` refuses the row for
+(`lib/questions.py#facts`); a judgment its `Judgment` cell; a `frame
+changed` step, in place of the commit's subject, the line of each frame file
+its commit changed as `lib/frame_parts.py` gives it, naming the level-2
+headings under which it changed a line that is not blank, joined by `; `,
+and `not read` with one line on stderr, `FRAME_NOT_READ`, where git does not
+show them; a phase its row's `Delivers` cell, then `; ` and
+`NO_PHASE_RECORD` where no phase record stands; a round, for each
+`severity:` value, in the order of the first finding that carries it, the
+count of its findings and the value as written, joined by `, `, or `no
+finding`; a fix, for each word of a close's `verdict:` line, in the order of
+the first finding that carries it, the word and the numbers of the findings
+that carry it, joined by `, `, each `deferred` number followed by its home,
+the groups joined by `; `, a finding with no close under `open`; the gate
+nothing; an inspection the text after `reason:` of a `withheld` verdict, or
+after `question:` of an `undecided` one, and nothing for `cleared`. **The
+command composes no commit's id, and copies no line in which a record names
+a step's commits**: no keyword, no edge's label and no line is a commit the
 command put there, and no step copies a phase's `Status` cell, a round's
 `target:` line, the commit of a `fixed` verdict or a close's `answer:`
-line, where a fix pass names the commits of its fix. Each line it copies is
+line, where a fix pass names the commits of its fix. A line it copies is
 prose whose form asks for no commit, and a commit its writer put into such
-a line is copied with the line, since no copied line is reworded.
+a line is copied with the line.
 
 The default form is text, each step's label on a line of its own, then its
 decision and its edges back, because a terminal shows Mermaid as source.
@@ -141,16 +145,16 @@ Every fixed character of either form is ASCII.
 
 **The list under the flowchart.** In either form, one list item for each
 step, in the flow's order, opening with `- ` and the step's label as the
-flow holds it, and under it each line the step holds as a nested item,
-whole and cut nowhere; a step whose record was refused holds the one line
-`not read`. Where the history places nothing, the rows of `frame/questions.md` follow,
-under `QUESTIONS_LINE`, each as its `#` and `Question` cells and its
-`Status` cell under them, and the rows of `frame/plan.md` *Judgments of the
-run*, under `JUDGMENTS_LINE`, each as its `Judgment` cell, each kind in its
-table's order and tied to no step. A file or a section that is not there,
-a table that holds no row, and a `frame/questions.md` that holds no table
-line add no line; a table its reader refuses adds none either, and one line
-on stderr names the file and the reader's sentence.
+flow holds it, and under it the step's one line as a nested item; a step
+that holds no line has its label alone, and a step whose record was refused
+holds the one line `not read`. Where the history places nothing, the rows of
+`frame/questions.md` follow, under `QUESTIONS_LINE`, each as its `#` cell and
+under it the line of a question above, and the rows of `frame/plan.md`
+*Judgments of the run*, under `JUDGMENTS_LINE`, each as its `Judgment` cell,
+each kind in its table's order and tied to no step. A file or a section that
+is not there, a table that holds no row, and a `frame/questions.md` that
+holds no table line add no line; a table its reader refuses adds none
+either, and one line on stderr names the file and the reader's sentence.
 
 **What it does not draw.** A decision that stands only in prose: which party
 a `regression:` was routed to, whether the orchestrator ended the rounds or
@@ -237,9 +241,9 @@ DESIGN_TITLE = "# Design: "
 BRANCH_ROW = "Branch"
 PLAN_JUDGMENTS = "## Judgments of the run"
 PLAN_JUDGMENTS_HEADER = ("Date", "Judgment", "Grounds", "Judged against")
-# The one word of a question's `Status` cell the command compares: the
+# The one word of a question's `Status` cell the command reads: the
 # spelling `templates/records/sdd-questions.md` gives a question not yet
-# answered.
+# answered, which a question's line then ends with.
 OPEN = "open"
 QUESTION = "question"
 JUDGMENT = "judgment"
@@ -253,6 +257,12 @@ JUDGMENTS_LINE = (
     f"The judgments of the run of `{OPTIN.PLAN}`, in its order, at no step of the path:"
 )
 NO_PHASE_RECORD = "no phase record stands"
+# What a question's line holds where its row lacks a summary, and where its
+# `Status` is not `open` and names no option; `agentic pr-body` refuses
+# such a row.
+NO_SUMMARY = "no summary"
+NO_OPTION = "no option named"
+NO_FINDING = "no finding"
 GATE = "gate"
 INSPECTION = "inspection"
 NOT_READ = "not read"
@@ -284,11 +294,11 @@ UNHELD = "HEAD's history does not hold the commit that {what} of {step} names"
 
 # One step: its keyword label, whether its record stands and says it ended,
 # whether its record's reader read it, the lines copied from its record,
-# which the list under the flowchart holds whole, the decision `(question,
-# answer)` that follows it, and its edges back as `(label, round number)`. A
-# question's decision is `(None, its Status cell)`: the step itself asks, and
-# its answer stands in the list. `cell` is the copied text the keyword holds
-# after the label, a question's `#` cell, or None.
+# which the list under the flowchart holds as its one line, the decision
+# `(question, answer)` that follows it, and its edges back as `(label, round
+# number)`. A question's decision is `(None, None)`: the step itself asks, and
+# its summary and chosen option stand in the list. `cell` is the copied text
+# the keyword holds after the label, a question's `#` cell, or None.
 # `round_number` names a round, and `target` the commit the step's record
 # names for it: the one a round's `target:` line reviewed, a phase's `Status`
 # cell, a run block's `run:` line or an inspection's `target:` line, which
@@ -410,8 +420,10 @@ def _routing(item, notes):
         notes.append(f"{rel}: {why or 'is no declaration its reader reads'}")
         return _step("routing", True, read=False, record=rel), None
     rows = ROUTING.table_rows(text)[1:]
-    content = [f"{label}: {value}" for label, value in rows if label != BRANCH_ROW]
-    step = _step("routing", True, content=content, record=rel)
+    said = "; ".join(
+        f"{label}: {value}" for label, value in rows if label != BRANCH_ROW
+    )
+    step = _step("routing", True, content=[said] if said else [], record=rel)
     return step, ROUTING.parse(text)["review"]
 
 
@@ -468,8 +480,8 @@ def _judgment_cells(text):
 
 
 def _questions(item, notes):
-    """`[(number, question, status)]` for each row of `frame/questions.md`,
-    in its order, as `lib/questions.py#rows` reads them: empty where the
+    """`[Fact]` for each row of `frame/questions.md`, in its order, as
+    `lib/questions.py#facts` reads them: empty where the
     file is not there, holds no table line or its table holds no row, and
     where that reader refuses the table, which NOTES then names."""
     rel = OPTIN.QUESTIONS
@@ -478,10 +490,23 @@ def _questions(item, notes):
         if why:
             notes.append(f"{rel}: {why}")
         return []
-    rows, why = QUESTIONS_READER.rows(text)
+    found, why = QUESTIONS_READER.facts(text)
     if why:
         notes.append(f"{rel}: {_said(why)}")
-    return rows
+    return found
+
+
+def _question_line(fact):
+    """The one line of a question, FACT's: its summary, `: ` and its option's
+    name in bold, or `open`; `NO_SUMMARY` where it has no summary and
+    `NO_OPTION` where its `Status` is not `open` and names no option."""
+    if fact.option is not None:
+        said = f"**{fact.option}**"
+    elif fact.status.strip() == OPEN:
+        said = OPEN
+    else:
+        said = NO_OPTION
+    return f"{fact.summary or NO_SUMMARY}: {said}"
 
 
 def _phases(item, phases, notes):
@@ -502,9 +527,10 @@ def _phases(item, phases, notes):
     for number in sorted(found):
         stands = os.path.isfile(os.path.join(directory, f"phase-{number}.md"))
         status, delivers = (phases or {}).get(number, (None, ""))
-        content = [delivers] if delivers else []
+        said = [delivers] if delivers else []
         if not stands:
-            content.append(NO_PHASE_RECORD)
+            said.append(NO_PHASE_RECORD)
+        content = ["; ".join(said)] if said else []
         commit = status if status and COMMIT_CELL.fullmatch(status) else None
         steps.append(
             _step(
@@ -536,18 +562,17 @@ def _round(path, notes):
         )
         return step, None
     target = parsed.round.fields[FIELDS.TARGET]
-    content, backs, closes = [], [], []
-    for k, finding in enumerate(parsed.findings):
+    counts, backs = {}, []
+    for k in range(len(parsed.findings)):
         blocks = parsed.inside[k]
         block = next(b for b in blocks if b.kind is FIELDS.FINDING_BLOCK)
         severity = block.fields[FIELDS.SEVERITY].value
-        heading = finding.heading[len(f"### {finding.number}. ") :]
-        content.append(f"{finding.number}. {severity}: {heading}")
+        counts[severity] = counts.get(severity, 0) + 1
         for key in (FIELDS.REGRESSION, FIELDS.REOPENS, FIELDS.RECURS):
             said = block.fields.get(key)
             if said is not None:
                 backs.append((f"{key} {said.value}", CHAIN.reference(said.match)[0]))
-        closes.append(_close(finding))
+    content = [", ".join(f"{n} {word}" for word, n in counts.items()) or NO_FINDING]
     decision = ("findings?", "yes" if parsed.findings else "no")
     step = _step(
         f"round {number}",
@@ -570,21 +595,33 @@ def _round(path, notes):
         if word == CHAIN.FIXED and held
     )
     fix = _step(
-        f"fix {number}", ended, content=closes, owed=owed, fixed=fixed, record=rel
+        f"fix {number}",
+        ended,
+        content=[_closes(parsed.findings)],
+        owed=owed,
+        fixed=fixed,
+        record=rel,
     )
     return step, fix
 
 
-def _close(finding):
-    """The fix's line for FINDING: its number, the word of its `verdict:`
-    line and the home of a `deferred`; `open` where it has no close. A
-    `fixed` close's commit and its `answer:` line, where a fix pass names
-    the commits of its fix, are left out."""
-    word, held = finding.verdict
-    said = f"{finding.number}. {word}"
-    if word == CHAIN.DEFERRED and held:
-        said += f" {held}"
-    return said
+def _closes(findings):
+    """The fix's line for FINDINGS: for each word of a close's `verdict:`
+    line, in the order of the first finding that carries it, the word and the
+    numbers of the findings that carry it joined by `, `, each `deferred`
+    number followed by its home, the groups joined by `; `. A finding with no
+    close is under `open`. A `fixed` close's commit and its `answer:` line,
+    where a fix pass names the commits of its fix, are left out."""
+    groups = {}
+    for finding in findings:
+        word, held = finding.verdict
+        said = (
+            f"{finding.number} {held}"
+            if word == CHAIN.DEFERRED and held
+            else finding.number
+        )
+        groups.setdefault(word, []).append(str(said))
+    return "; ".join(f"{word} {', '.join(each)}" for word, each in groups.items())
 
 
 def _rounds(item, notes):
@@ -802,9 +839,9 @@ def _placed(item, frame, questions, judgments, steps, notes):
     ordered = [steps[i] for i in order]
     rel_questions, rel_plan, _rel_design = paths
     dated = []
-    for at, (number, question, status) in enumerate(questions):
+    for at, fact in enumerate(questions):
 
-        def asked(text, number=number, status=status):
+        def asked(text, number=fact.number, status=fact.status):
             rows, _why = QUESTIONS_READER.rows(text)
             return any(
                 row[0] == number and (status == OPEN or row[2] != OPEN) for row in rows
@@ -813,9 +850,9 @@ def _placed(item, frame, questions, judgments, steps, notes):
         step = _step(
             QUESTION,
             True,
-            content=[question],
-            decision=(None, status),
-            cell=number,
+            content=[_question_line(fact)],
+            decision=(None, None),
+            cell=fact.number,
             record=OPTIN.QUESTIONS,
         )
         dated.append((HISTORY.earliest(versions, rel_questions, asked), 0, at, step))
@@ -833,7 +870,7 @@ def _placed(item, frame, questions, judgments, steps, notes):
             FRAME_CHANGED,
             True,
             read=why is None,
-            content=lines,
+            content=["; ".join(lines)] if lines else [],
             record=OPTIN.DESIGN,
         )
         dated.append((commit, 2, at, step))
@@ -935,7 +972,7 @@ def flow(item, closing=True):
     order of the commits they name with a
     question, a judgment and a change of the frame each at the step the
     history places it (`_placed`); the rows of `frame/questions.md` as
-    `[(number, question, status)]` and the `Judgment` cells of the plan's
+    `[Fact]`, `lib/questions.py#facts`' rows, and the `Judgment` cells of the plan's
     judgments of the run that the history placed at no step; and the
     sentences on what could not be read, each for a line on stderr. Where
     CLOSING is false, `trail/gate.md` and `inspection.md` are not read, and
@@ -1091,17 +1128,13 @@ def _mermaid_form(numbered):
 def _listed(numbered):
     """`[(line, record)]`: the list under the flowchart for the steps of
     NUMBERED, each an item opening with the step's label as the flow holds
-    it, then each line of its content whole as a nested item, a question's
-    `Status` cell after its `Question` cell, or `not read` alone where its
-    record was refused. RECORD is the step's `record`, the path the text of
-    its lines is copied from."""
+    it, then its one line of content as a nested item, or `not read` alone
+    where its record was refused. RECORD is the step's `record`, the path the
+    text of its lines is copied from."""
     out = []
     for number, step, now in numbered:
         out.append((f"- {_label(number, step, now)}", step.record))
-        held = list(step.content)
-        if step.decision and step.decision[0] is None:
-            held.append(step.decision[1])
-        for line in [NOT_READ] if not step.read else held:
+        for line in [NOT_READ] if not step.read else step.content:
             out.append((f"  - {line}", step.record))
     return out
 
@@ -1142,8 +1175,8 @@ def _content_form(found):
     out = [line for line, _record in _listed(found.steps)]
     if found.questions:
         out += ["", QUESTIONS_LINE]
-        for number, question, status in found.questions:
-            out += [f"- {number} {question}", f"  - {status}"]
+        for fact in found.questions:
+            out += [f"- {fact.number}", f"  - {_question_line(fact)}"]
     if found.judgments:
         out += ["", JUDGMENTS_LINE]
         out += [f"- {judgment}" for judgment in found.judgments]

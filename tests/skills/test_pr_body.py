@@ -206,7 +206,7 @@ None.
 
 ## Path of the work item
 
-Drawn by `agentic path` from the work item's records and git's history of its `frame/questions.md`, `frame/plan.md` and `frame/design.md`: the steps that have ended, each with the number `agentic path` gives it, each question, judgment and change of the frame at the step the history places it, and none of the gate, the inspections or the step in progress, with what each step's record says of it listed whole under the flowchart.
+Drawn by `agentic path` from the work item's records and git's history of its `frame/questions.md`, `frame/plan.md` and `frame/design.md`: the steps that have ended, each with the number `agentic path` gives it, each question, judgment and change of the frame at the step the history places it, and none of the gate, the inspections or the step in progress, with one short line for each step listed under the flowchart.
 
 <details>
 <summary>The path the work item took, as a flowchart, and what each step did.</summary>
@@ -239,10 +239,11 @@ flowchart TD
 - 3 phase 2
   - the writer
 - 4 round 1
-  - 1. must: The writer drops the last line
+  - 1 must
 - 5 fix 1
-  - 1. fixed
+  - fixed 1
 - 6 round 2
+  - no finding
 
 </details>
 
@@ -2757,7 +2758,7 @@ class Test_main:
         assert capsys.readouterr().out == (
             f"refused: pr-body.md:5: reads ``, then `<details>`, then `{summary}`, "
             "which the records do not give\n"
-            "refused: pr-body.md:77: lacks ``, a fixed line, then `<details>`, a "
+            "refused: pr-body.md:78: lacks ``, a fixed line, then `<details>`, a "
             f"fixed line, then `{summary}`, a fixed line\n"
         )
         assert body.read_bytes() == (OWN + stale).encode("utf-8")
@@ -3088,8 +3089,9 @@ class Test_main:
         stand in no node of the section's flowchart: the body `agentic
         pr-body` writes keeps one fenced block in the section and none of
         those characters inside its nodes, the list under it holds the
-        heading whole and the frame's heading in a code span, so nothing is
-        refused, the commit's subject, which holds three backticks, a tag
+        round's count of findings and no word of the finding's heading, and
+        the frame's heading in a code span, so nothing is refused, the
+        commit's subject, which holds three backticks, a tag
         and a keyword too, stands nowhere in the section (#1852), and
         `--check` of it exits 0."""
         heading = 'The "q" [b] {c} d|e `f` breaks'
@@ -3118,7 +3120,7 @@ class Test_main:
         assert "Closes #12" not in "\n".join(block)
         assert "<details>" not in "\n".join(block)
         section = text[text.index("```mermaid") : text.index("</details>")]
-        assert f"  - 1. must: {heading}\n" in section, section
+        assert "  - 1 must\n" in section and heading not in section, section
         assert f"  - `frame/design.md`: `{fold[3:]}`\n" in section, section
         assert "docs: fold" not in section
         capsys.readouterr()
@@ -3133,8 +3135,8 @@ class Test_main:
         the body `agentic pr-body` writes holds each question at the step the
         history places it, its node holding its label alone and the edge
         that leaves it no label, the list under the flowchart holding its
-        `Question` and its `Status` cells whole, the open one's `open`, and
-        none of the lines that stand after `agentic path`'s list; `--check`
+        summary and the option its `Status` names in bold, the open one's
+        `open`, and no word of its `Question` cell, and none of the lines that stand after `agentic path`'s list; `--check`
         of it exits 0."""
         item = history_item(tmp_path)
         body = tmp_path / "pr-body.md"
@@ -3145,11 +3147,9 @@ class Test_main:
         assert "    n2 --> n3" in block, block
         assert '    n3["3 question Q2"]' in block, block
         listed = block[block.index("```\n\n") :]
-        assert "- 2 question Q1\n  - Which part first?\n  - open\n" in listed
-        assert (
-            "- 3 question Q2\n  - Which heading?\n"
-            "  - answered 2026-10-28 by the owner: **(a)**\n"
-        ) in listed, listed
+        assert "- 2 question Q1\n  - Part first: open\n" in listed
+        assert "- 3 question Q2\n  - Heading: **(a)**\n" in listed, listed
+        assert "Which" not in listed and "answered" not in listed, listed
         assert block.index("question Q2") < block.index("phase 1"), block
         assert PR.RUN_PATH.QUESTIONS_LINE not in text
         capsys.readouterr()
@@ -3214,15 +3214,28 @@ class Test_main:
                 "| 2 | the writer <details> |",
                 "holds `<details>`",
             ),
+            (
+                "frame/questions.md",
+                "| Q1 | Part first |",
+                "| Q1 | Part first, which closes #44 |",
+                "holds a closing keyword before #44",
+            ),
         ],
-        ids=["a title's keyword", "a fence", "a judgment's comment", "a tag"],
+        ids=[
+            "a title's keyword",
+            "a fence",
+            "a judgment's comment",
+            "a tag",
+            "a summary's keyword",
+        ],
     )
     def test_refuses_a_line_of_the_list_a_copied_line_is_refused_for(
         self, tmp_path, capsys, rel, old, new, said
     ):
         """S8, H4: a design's title holding a closing keyword, a phase's
         `Delivers` cell that would open a fence or holds a `details` tag,
-        and a judgment's cell that opens a comment it does not close, each
+        a question's summary that holds a closing keyword, and a judgment's
+        cell that opens a comment it does not close, each
         copied into a line of the section's list as Markdown, stop
         `agentic pr-body`: it exits 1, writes nothing, and names the record
         the text was copied from by its path, with what GitHub would read
@@ -3256,7 +3269,7 @@ class Test_main:
         if how == "edited":
             text = EXPECTED.replace('d6 -->|"no"| e6', 'd6 -->|"yes"| e6')
         elif how == "listed":
-            text = EXPECTED.replace("  - 1. fixed\n", "  - 1. rejected\n")
+            text = EXPECTED.replace("  - fixed 1\n", "  - rejected 1\n")
         elif how == "missing":
             text = EXPECTED.replace(EXPECTED[PATH_AT:FOLD_AT], "")
         else:
@@ -3276,7 +3289,7 @@ class Test_main:
         if how == "edited":
             assert 'the records give `    d6 -->|"no"| e6`, a line' in out, out
         if how == "listed":
-            assert "the records give `  - 1. fixed`, a line" in out, out
+            assert "the records give `  - fixed 1`, a line" in out, out
 
     def test_names_a_wholly_missing_section_by_its_heading_and_no_drawn_line(
         self, tmp_path, capsys
