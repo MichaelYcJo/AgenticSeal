@@ -1,0 +1,105 @@
+# Implementation Plan: 1796686163-close-blocks-are-placed-by-code
+
+## Technical context
+
+The tree as read at `bbab6130c`.
+
+- `skills/code-review/scripts/chain_check.py`: its reader of a round record
+  splits `## Findings` into one section per `### <n>.` heading and returns
+  each finding with its verdict, `open` where it holds no close block; the
+  command reads the record through it (`frame/design.md` G1).
+- `lib/fields.py`: the one statement of the `iadd` grammar, with the close
+  block's kind and a builder that refuses what the reader refuses
+  (`frame/design.md` G2).
+- `lib/sibling.py`: how one script of the plugin loads another by its path
+  from the plugin's root (`frame/design.md` G1).
+- `skills/implement/scripts/agentic.py`: the table of subcommands
+  `bin/agentic` dispatches through (`frame/design.md` G3).
+- `skills/implement/fix-pass.md` *The close blocks, last*, and
+  `skills/code-review/orchestration.md` *Orchestrator: a phase is a fresh
+  crafter, and a fix pass resumes the implementer*: the texts the writers
+  of close blocks follow (`frame/design.md` G6).
+
+## Alternatives considered
+
+| Approach | Failure scenario | Verdict |
+|---|---|---|
+| The writer of the closes, the fix pass or the orchestrator, writes one `closes: <n>` block per finding into a closes file outside the tree (H1) and runs `agentic close`, which places each block in its finding's section through the pull request check's own reader and refuses a second close and a close of a finding not open (H2) | A closes block names the wrong finding's number. The command places it, since the number is open; the round that follows the pass reads each close against its finding and finds it, as it finds a wrong close today | chosen: no close block is written into the record by hand, and a refusal reaches the party that can correct it inside the same spawn, since the writer runs the command itself. The writer of each block and the commit of the record stay as `docs/forms/the-round-record.md` *The round record* states them |
+| Keep the structure: the fix pass appends its close blocks by hand, and runs the chain check over the record before it hands back, so a misplaced block is refused earlier | The pass places a block outside its finding, the check names it, and the pass moves it by hand; the next pass does the same, since nothing changed what makes the error. The premise that keeps hand placement, that it errs rarely enough, is the issue's report of two Owlery releases against it (`frame/design.md` G5), and the orchestrator's `--worktree` run already refuses the block before the pull request in this plugin (`frame/design.md` G4) without ending the class | rejected |
+| The fix pass hands its closes back in its hand-back message, and the orchestrator places them, as Owlery's #869 has its daemon do | The orchestrator, a model and not code, copies the closes from the message into a file, so a block is again written by hand; a refusal found then costs a resume of the crafter. Owlery's daemon is code that runs between the agent and the record, and this plugin has no such code between the spawn and the orchestrator's commit | rejected |
+| One run per finding, with the verdict, the answer and the location as arguments: `agentic close <record> <n> --verdict ... --answer ...` | An `answer:` holds backticks, quotes and `$`, so a shell argument cuts or expands it, and contract rule 21 asks for plain POSIX command lines; several findings take several runs, so a refusal in the third leaves two placed | rejected |
+| The close block names its finding by a line of its own, so where it stands no longer matters | The record's form changes for every reader of it, the pull request check, `agentic pr-body`, `agentic path` and `.github/scripts/finding_counts.py` among them, and every record an earlier release wrote lacks the line | rejected |
+| Placement as a flag of `chain_check.py` | `chain_check.py` is the pull request check, whose subject is reading the records; a writer in it puts a second subject into one module, which *A new subject lives in a module of its own* refuses | rejected |
+| The command also commits the record | The orchestrator commits each step's close blocks together, once, after reading the pass's hand-back (`docs/forms/the-round-record.md` *The round record*, the paragraph on one writer); a commit by the command adds a record commit per run and takes the record out of the orchestrator's reading | rejected |
+| The command also refuses a `fixed` commit the branch does not hold | The chain check's records arm already reads it at the orchestrator's `--worktree` run and at the pull request (`frame/design.md` G4), and the issue names placement alone | rejected |
+| The number of blank lines around a placed block, and whether it goes before the trailing blank lines of its section | No reader breaks on either way: the round reader reads a block by its fence wherever it stands in its finding's section (`frame/design.md` G1), and no reader counts blank lines | left to the build |
+| The name and the place of the closes file inside the writer's scratch directory | No reader breaks on either way: the writer passes the path to the command, and no other party reads the file | left to the build |
+| Each place outside the policy root that states how a close block reaches a round record beyond the list of `frame/design.md` G6, and each sentence a case pins that *Scope* items 4 and 5 rewrite | The proofer of the round after the phase reads which places the build found and changed, in `trail/phases/phase-1.md` under `## What this phase found` | left to the build |
+
+## Phases
+
+| Phase | Stands on | Delivers | Verified by | Status |
+|---|---|---|---|---|
+| 1 | nothing | A fix pass, and the orchestrator where it closes a finding with no fix pass, put close blocks into a round record with a command instead of by hand: `agentic close` reads a file of `closes: <n>` blocks, places each at the end of its finding's section, and refuses a second close, a close of a finding that is not open and a block the grammar refuses, writing nothing then. *Scope* items 1 to 5; H1, H2 | The pytest suite, `bin/test <files> -q`, over the test files of the set the change falls in, `tests/skills/test_close_blocks.py`, `tests/lib/test_fields.py`, `tests/skills/test_agentic.py` and the `tests/text/` cases of `frame/design.md` G6 among them; `agentic layout --check` over the new test file. S1 to S13 are each held by a case that runs the command over files it writes. On the real path, from the phase's tree: `bin/agentic --help` (S13); `bin/agentic close` over a copy, in the crafter's scratch directory, of a round record a release tag holds with one finding's close block taken out, and a closes file for that finding (S1, S12); the same run again, which refuses the second close and leaves the record's bytes as the first run wrote them (S3); and a run whose closes file names a number the record holds no finding for (S4). S14: a case reading `skills/implement/fix-pass.md` and `skills/code-review/orchestration.md` in the tree holds the rule before the merge. What a fix pass does under that text is first applied by a later act, the first fix pass of a run on the release that carries this work, since a crafter spawned in this run follows the installed release's text and types its `agentic` (`frame/design.md` *Grounding*, the row of `CLAUDE.md`); the orchestrator of that run takes it | |
+
+## Overlap with the release
+
+Read with `gh issue view` on 2026-12-08: #1863 changes
+`skills/verify/scripts/mutation_check.py`; #1868 changes
+`agents/crafter.md`, `skills/verify/SKILL.md` and the agent contract's rule
+15; #1856 and #1857 change `skills/code-review/scripts/run_path.py`.
+`git branch -a` and `git ls-remote --heads origin` on 2026-12-08 printed no
+branch for any of them, so no frame of theirs was read. None meets this
+work as their issues state them. This work changes neither those files nor
+the round record's form that `run_path.py` reads, and `agents/crafter.md`
+stays as it reads (`frame/design.md` *Scope*, out of scope). Two places may
+meet once their frames stand, and each is judged by the later item's
+framer: `skills/implement/scripts/agentic.py`, whose subcommand table this
+work adds a row to and whose `mutate` row #1863 may reword; and
+`docs/running/what-a-script-gates.md` *The checks*, where this work's
+`## Rule changes` adds a last row and #1863, #1856 or #1857 may state a
+change to the row of their own command, which the settle applies in merge
+order without one touching the other's row.
+
+This work merges first, the order the milestone's description gave on
+2026-12-08. No meet makes another order cheaper. The reason that
+description gives, that the later items' fix passes write close blocks the
+way this work settles, does not hold inside this run: a crafter spawned in
+this repository follows the installed release's
+`skills/implement/fix-pass.md` and runs its `agentic`
+(`frame/design.md` *Grounding*, the row of `CLAUDE.md`), so the later
+items' fix passes in this run write their close blocks by hand, and the
+first passes to run `agentic close` are those of the run after the release
+ships.
+
+## Operational impact
+
+- No migration, no environment variable and no new dependency: the command
+  is standard-library Python, loaded through `bin/agentic` as every
+  subcommand is. A round record an earlier release wrote is read as it
+  stands (S12).
+- The version does not move in this pull request; it moves at the release
+  in a pull request of its own (`docs/releasing/branch-and-release.md`).
+- Failure direction: the change blocks more, and earlier. A wrong refusal
+  stops one close from being placed; the writer reads the refusal at once,
+  in the same spawn, and the finding stays open, which the chain check
+  names at the orchestrator's next `--worktree` run. A wrong placement, a
+  block for the wrong but open finding, is allowed through, and the round
+  after the pass reads every close against its finding. A refusal at the
+  write is the cheaper mistake, because a block placed wrong today costs a
+  repair turn and a record commit after the orchestrator's read.
+- Prompt budget: none. The command asks no person anything.
+- Platforms not tested: the build runs on macOS, and CI runs the suite on
+  Linux. Windows, where `bin/agentic.cmd` starts the same script and the
+  record is replaced whole, is tested by nobody in this run.
+- What the gate reads: the `closes:` blocks of the file it is given,
+  through `lib/fields.py`, and the round record's findings and sections,
+  through the pull request check's reader. It names as not read a fence
+  whose info string is `iadd` and whose line is not the opener, and decides
+  nothing on it. Whether a close answers its finding is judged by the round
+  that follows the pass, or by the inspector where no round follows it.
+
+## Judgments of the run
+
+| Date | Judgment | Grounds | Judged against |
+|---|---|---|---|
