@@ -969,12 +969,12 @@ def flow(item, closing=True):
     NUMBER None for a run of the gate and an inspection, which carry their
     own number in their label, and the other steps numbered from 1, so each
     step the body's section holds carries the number this gives it, in the
-    order of the commits they name with a
-    question, a judgment and a change of the frame each at the step the
-    history places it (`_placed`); the rows of `frame/questions.md` as
-    `[Fact]`, `lib/questions.py#facts`' rows, and the `Judgment` cells of the plan's
-    judgments of the run that the history placed at no step; and the
-    sentences on what could not be read, each for a line on stderr. Where
+    order of the commits they name with a question, a judgment and a change
+    of the frame each at the step the history places it (`_placed`); the
+    rows of `frame/questions.md` as `[Fact]`, `lib/questions.py#facts`' rows,
+    and the `Judgment` cells of the plan's judgments of the run that the
+    history placed at no step; and the sentences on what could not be read,
+    each for a line on stderr. Where
     CLOSING is false, `trail/gate.md` and `inspection.md` are not read, and
     no arm of the chain check is asked: the body's section."""
     notes = []
