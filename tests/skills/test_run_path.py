@@ -1080,14 +1080,15 @@ class Test_flow:
     def test_accepts_a_round_as_its_count_of_findings_by_severity_in_first_seen_order(
         self, repo
     ):
-        """S6 of #1873: a round whose findings carry `must`, `should` and
-        `must` has the line `2 must, 1 should`, the value as written and the
-        order of the first finding that carries it, and a round with no
+        """S6 of #1873: a round whose findings carry `should`, `must` and
+        `must` has the line `1 should, 2 must`, the value as written and the
+        order of the first finding that carries it, which is neither the
+        values' sorted order nor their counts' order, and a round with no
         finding the line `no finding`; no finding's heading stands in the
         list."""
         findings = [
-            {"severity": "must", "heading": "Alpha symptom"},
-            {"severity": "should", "heading": "Beta symptom"},
+            {"severity": "should", "heading": "Alpha symptom"},
+            {"severity": "must", "heading": "Beta symptom"},
             {"severity": "must", "heading": "Gamma symptom"},
         ]
         item = build(
@@ -1098,7 +1099,7 @@ class Test_flow:
         for form in (False, True):
             lines = drawn(item, form)
             held = held_in_list(lines)
-            assert held[4] == ["2 must, 1 should"]
+            assert held[4] == ["1 should, 2 must"]
             assert held[6] == [PATH.NO_FINDING]
             assert "symptom" not in "\n".join(lines)
 

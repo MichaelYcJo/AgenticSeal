@@ -155,7 +155,8 @@ class Test_facts:
     def test_accepts_a_row_with_its_summary_option_and_line(self):
         """H3: a row gives its number, summary, the name of the option its
         `Status` names, the `Status` cell, its 1-based line and no lack; an
-        `open` row names no option and lacks none."""
+        `open` row names no option and lacks none; of a `Status` that names two
+        options, the first is the row's option."""
         text = (
             "# Q\n\n" + SHEAD + srow(status="answered 2026-12-07 by the owner: **Two**")
         )
@@ -171,6 +172,8 @@ class Test_facts:
             (),
         )
         assert (got[1].option, got[1].lacks, got[1].line) == (None, (), 6)
+        two = srow(status="answered 2026-12-07 by the owner: **Two**, not **One**")
+        assert QUESTIONS.facts("# Q\n\n" + SHEAD + two)[0][0].option == "Two"
 
     def test_refuses_a_row_with_no_summary_in_each_way_it_has_none(self):
         """H1, H3: an empty `Summary` cell and a header with no `Summary`
