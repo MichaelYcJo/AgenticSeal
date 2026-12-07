@@ -87,7 +87,9 @@ from their template and each hold their rows of the table's first column:
   and the phases in their order, each with the handovers it stands on in
   its `Stands on` cell, what it delivers and how it is verified.
 - `frame/questions.md`, from `templates/records/sdd-questions.md`: the
-  open questions, each with its default.
+  open questions, each with its default. Each row's `Summary` cell holds the
+  question as one phrase on one line, and each option of its `Options & what
+  each implies` cell opens with its name in bold, as the template gives them.
 
 The keep files that `skills/verify/SKILL.md` *An absence claim is only as
 good as the search behind it* has the framer write before the build are

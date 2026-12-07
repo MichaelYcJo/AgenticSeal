@@ -31,6 +31,14 @@ row, in the table's place, and a `frame/questions.md` that holds no table
 line, after its copy, each as `lib/questions.py` reads the file, the one
 reader `agentic path` draws the questions by.
 
+**A row of `frame/questions.md` is refused**, whether or not the work item
+holds a round record, at the row's line: where it holds no `Summary` cell or
+an empty one, and where its `Status` other than `open` holds no `**` span
+that is the name of an option of its `Options & what each implies` cell, each
+fact as `lib/questions.py#facts` reads it, a row that lacks both named for
+each. A table that reader refuses refuses no row: a note on the line opening
+`agentic pr-body:` names the file and the reader's sentence.
+
 The two frame sections are copied for every work item, each whole: every
 line under its heading in its file, up to the next heading of level 2 or
 higher or the file's end, with the heading itself left out and blank lines
@@ -69,13 +77,16 @@ each question, judgment and change of the frame at the step the work item's
 history places it, an open question too, and neither the step in progress
 nor the rows `agentic path` lists at no step, with an answer that leads to a
 step outside the section ending at `end`. The list holds the same steps,
-each opening with its label and holding whole, as a nested item, each line
-`agentic path` copies into it from its record. It is drawn without reading
-`trail/gate.md` or `inspection.md`, so a commit that changes only those,
-whatever commit either names, a merge of the base and the merge ref the pull
-request's check reads leave it as it was. A line of the flowchart is
-`DRAWN`, read by none of the refusals of a copied line, since a question's
-number and an edge's label stand in it as entity codes. A line of the list
+each opening with its label and holding, as a nested item, the one short line
+`agentic path` takes into it from its record: a question's summary and the
+option its `Status` names, a round's count of findings by severity, a fix's
+findings under each close's word and a change of the frame's headings
+(#1873). It is drawn without reading `trail/gate.md` or `inspection.md`, so
+a commit that changes only those, whatever commit either names, a merge of
+the base and the merge ref the pull request's check reads leave it as it
+was. A line of the flowchart is `DRAWN`, read by none of the refusals of a
+copied line, since a question's number and an edge's label stand in it as
+entity codes. A line of the list
 is a `Listed` naming the record its text is copied from, and is refused
 there, by its path, where that text opens a fence or holds what
 `CLOSER.misread` reads, as a copied line is refused (`_listed_causes`); a
@@ -84,12 +95,12 @@ there, by its path, where that text opens a fence or holds what
 round record has no section, and its body is the one a release without the
 section composes. The section folds last, after every other section a fold
 shortens, to its heading and one `FOLDED` line naming `trail/rounds/`: a
-reader reads the run by it on the page, and its list holds each round's
-findings and each fix's verdicts, which `## Review rounds` copies too. A
-round record `chain_check.py#round_read` refuses is refused here before the
-drawing is read, as it is without the section. `--check` composes the section as the
-write form does, and a body line of it that differs is refused naming the
-body's line and the drawing's.
+reader reads the run by it on the page, and the sections `## Questions` and
+`## Review rounds` hold the rows and the findings whole. A round record
+`chain_check.py#round_read` refuses is refused here before the drawing is
+read, as it is without the section. `--check` composes the section
+as the write form does, and a body line of it that differs is refused naming
+the body's line and the drawing's.
 
 One fixed line depends on a record's verdict: the inspection mark, `MARK`,
 the plugin's icon at the default branch of the plugin's repository, stands
@@ -435,6 +446,18 @@ NO_NOT_VERIFIED = f"`{GAPS}` has no `{NOT_VERIFIED}` section."
 NO_NOT_DONE = f"`{GAPS}` has no `{NOT_DONE}` section."
 NO_QUESTION_TABLE = f"`{QUESTIONS}` holds no table line."
 NO_QUESTION_ROW = f"`{QUESTIONS}` holds a table with no row under its header."
+# A row of the questions' table that `lib/questions.py#facts` finds lacking
+# a fact, and the table its reader refuses.
+NO_SUMMARY = (
+    "row {number} holds no summary; write its `Summary` cell, one phrase on "
+    "one line, and add the cell after `#` where the header holds none"
+)
+NO_OPTION = (
+    "the `Status` of row {number} names no option of its `Options & what "
+    "each implies` cell; write the chosen option's name in bold, as that "
+    "cell spells it"
+)
+QUESTIONS_REFUSED = "`{path}` is not read for its rows: {why}"
 # The section of the screenshots' links, which stands after `OPERATIONAL`,
 # above the fold, and is never folded (`_shots`). The links under it are
 # `lib/screenshots.py#links`'.
@@ -456,7 +479,7 @@ PATH_FROM = (
     "that have ended, each with the number `agentic path` gives it, each "
     "question, judgment and change of the frame at the step the history places "
     "it, and none of the gate, the inspections or the step in progress, with "
-    "what each step's record says of it listed whole under the flowchart."
+    "one short line for each step listed under the flowchart."
 )
 PATH_SUMMARY = (
     "<summary>The path the work item took, as a flowchart, and what each step "
@@ -1396,9 +1419,39 @@ def _unfolded(name, texts, mark=None, home=OPTIN.HOME, drawing=()):
     for said, source in copied:
         if isinstance(source, Listed):
             causes += _listed_causes(said, source.rel)
+    causes += _question_causes(texts)
     if causes:
         raise Refused(causes)
     return top, sections, opener
+
+
+def _question_causes(texts):
+    """`(QUESTIONS, line, why)` for each row of `frame/questions.md` that
+    `lib/questions.py#facts` finds without a summary, and for each whose
+    `Status` other than `open` names no option, a row that lacks both named
+    for each. Nothing where the file is not there or its reader refuses the
+    table (`_questions_note` names that)."""
+    if QUESTIONS not in texts:
+        return []
+    found, _why = QUESTIONS_READER.facts(texts[QUESTIONS])
+    causes = []
+    for fact in found:
+        if QUESTIONS_READER.LACKS_SUMMARY in fact.lacks:
+            causes.append((QUESTIONS, fact.line, NO_SUMMARY.format(number=fact.number)))
+        if QUESTIONS_READER.LACKS_OPTION in fact.lacks:
+            causes.append((QUESTIONS, fact.line, NO_OPTION.format(number=fact.number)))
+    return causes
+
+
+def _questions_note(texts):
+    """The sentence `QUESTIONS_REFUSED` where `lib/questions.py` refuses the
+    table of `frame/questions.md` in TEXTS, else None."""
+    if not texts or QUESTIONS not in texts:
+        return None
+    _found, why = QUESTIONS_READER.facts(texts[QUESTIONS])
+    if why is None:
+        return None
+    return QUESTIONS_REFUSED.format(path=QUESTIONS, why=why)
 
 
 def _room(mark, manifest=None):
@@ -1481,11 +1534,12 @@ def _folded(top, sections, opener, parts=(), texts=None, room=0, links=()):
     return below, [sections[i][0] for i in sorted(chosen)]
 
 
-def _noted(note, headings, parts=()):
+def _noted(note, headings, parts=(), texts=None):
     """NOTE, `_leads`' sentence, `FOLD_NOTE` naming HEADINGS where any
     section was folded, and `UNREAD_QUOTES` naming the lines of `pr.md`
     among PARTS, `first_part`'s files, that `quote_lines` did not read,
-    joined by `; `; None where none stands."""
+    joined by `; `; None where none stands. TEXTS, `read_item`'s mapping,
+    adds `_questions_note`'s sentence after NOTE."""
     fold = unread = None
     if headings:
         fold = FOLD_NOTE.format(headings=_listed(f"`{h}`" for h in headings))
@@ -1496,7 +1550,8 @@ def _noted(note, headings, parts=()):
             + _listed(str(n) for n in lines),
             hold="holds" if len(lines) == 1 else "hold",
         )
-    return "; ".join(said for said in (note, unread, fold) if said) or None
+    asked = _questions_note(texts)
+    return "; ".join(said for said in (note, asked, unread, fold) if said) or None
 
 
 def _joined(below):
@@ -1689,7 +1744,7 @@ def compared(item, body, root, manifest=None, base=None):
     body is read by one code path at the inspector and at the pull request."""
     mark, links, note = _leads(item, root, manifest, base)
     name = os.path.basename(os.path.normpath(os.path.abspath(item)))
-    headings, parts = [], []
+    headings, parts, texts = [], [], {}
     try:
         texts = read_item(item)
         top, sections, opener = _unfolded(
@@ -1701,8 +1756,8 @@ def compared(item, body, root, manifest=None, base=None):
         )
         _check(below, body, parts)
     except Refused as refused:
-        return _noted(note, headings, parts), refused.causes
-    return _noted(note, headings, parts), []
+        return _noted(note, headings, parts, texts), refused.causes
+    return _noted(note, headings, parts, texts), []
 
 
 def _place(where, line, item, body, home):
@@ -1800,7 +1855,7 @@ def main(argv=None):
         for where, line, why in refused.causes:
             print(f"refused: {_place(where, line, args.item, args.body, home)}: {why}")
         return 1
-    note = _noted(note, headings, parts)
+    note = _noted(note, headings, parts, texts)
     said = f"agentic pr-body: {note}\n" if note else ""
     shots = " and the screenshots git carries" if links else ""
     print(
