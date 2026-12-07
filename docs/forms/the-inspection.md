@@ -199,8 +199,9 @@ records, a merge of the base and the merge commit CI checks out leave it
 as it was. It stands after the screenshots' links, outside the fold, in a
 `<details>` block of its own. Where the body passes GitHub's limit it
 folds last, after every other section a fold shortens, because it is what
-a reader reads the run by on the page, and its list is one short line for each step (#1852, #1873). A work item with no round record has no such section. A person
-follows a run that is still going with `agentic path`, which draws the
+a reader reads the run by on the page, and its list is one short line for
+each step (#1852, #1873). A work item with no round record has no such
+section. A person follows a run that is still going with `agentic path`, which draws the
 same flow and the same list, and adds each run of the gate, each
 inspection and the step that has no record yet. A run of the gate and an
 inspection carry their own number and no number of the drawing, so a step
