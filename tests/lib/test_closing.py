@@ -195,7 +195,7 @@ class Test_misread:
         """#1852 H3, H4: a `details` tag, a closing keyword and a line that
         opens with a comment no `-->` closes on the line are each read, the
         reading `pr_body.py` refuses a copied line by and
-        `lib/frame_parts.py` leaves a cell of words out by."""
+        `lib/frame_parts.py` leaves a heading's span out by."""
         m = _closer()
         assert tuple(m.misread(line)) == read
         assert any(m.misread(line))

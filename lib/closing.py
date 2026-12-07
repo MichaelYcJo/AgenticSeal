@@ -8,8 +8,8 @@ what GitHub would read in it beside its text: a comment that hides the
 lines after it, a `details` tag (`TAG`) and a closing keyword. The readers
 are `skills/code-review/scripts/pr_body.py`, which refuses a copied line
 `misread` reads anything in, `lib/frame_parts.py`, which leaves out of a
-change of the frame a cell `misread` reads anything in, so that the body
-never refuses what a past commit holds,
+change of the frame a heading whose span `misread` reads anything in, so
+that the body never refuses what a past commit holds,
 `skills/code-review/scripts/chain_check.py#carried_by`, and the release
 automation under `.github/scripts/`: `close_issues_on_release.py`,
 `issue_claims_check.py`, `label_merged_on_release_branch.py` and

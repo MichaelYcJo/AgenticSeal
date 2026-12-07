@@ -149,10 +149,10 @@ QUESTIONS = """\
 
 ## Rows
 
-| # | Question | Who can answer | Options | Default until answered | Status |
-|---|---|---|---|---|---|
-| Q1 | Which part first? | a person | (a) or (b) | (a) | open |
-| Q2 | Which heading? | a person | (a) or (b) | (a) | answered 2026-10-28 by the owner |
+| # | Summary | Question | Who can answer | Options & what each implies | Default until answered | Status |
+|---|---|---|---|---|---|---|
+| Q1 | Part first | Which part first? | a person | **(a)** or **(b)** | (a) | open |
+| Q2 | Heading | Which heading? | a person | **(a)** or **(b)** | (a) | answered 2026-10-28 by the owner: **(a)** |
 """
 
 RECORDS = {
@@ -206,7 +206,7 @@ None.
 
 ## Path of the work item
 
-Drawn by `agentic path` from the work item's records and git's history of its `frame/questions.md`, `frame/plan.md` and `frame/design.md`: the steps that have ended, each with the number `agentic path` gives it, each question, judgment and change of the frame at the step the history places it, and none of the gate, the inspections or the step in progress, with what each step's record says of it listed whole under the flowchart.
+Drawn by `agentic path` from the work item's records and git's history of its `frame/questions.md`, `frame/plan.md` and `frame/design.md`: the steps that have ended, each with the number `agentic path` gives it, each question, judgment and change of the frame at the step the history places it, and none of the gate, the inspections or the step in progress, with one short line for each step listed under the flowchart.
 
 <details>
 <summary>The path the work item took, as a flowchart, and what each step did.</summary>
@@ -239,10 +239,11 @@ flowchart TD
 - 3 phase 2
   - the writer
 - 4 round 1
-  - 1. must: The writer drops the last line
+  - 1 must
 - 5 fix 1
-  - 1. fixed
+  - fixed 1
 - 6 round 2
+  - no finding
 
 </details>
 
@@ -328,10 +329,10 @@ From `frame/questions.md`.
 
 ### Rows
 
-| # | Question | Who can answer | Options | Default until answered | Status |
-|---|---|---|---|---|---|
-| Q1 | Which part first? | a person | (a) or (b) | (a) | open |
-| Q2 | Which heading? | a person | (a) or (b) | (a) | answered 2026-10-28 by the owner |
+| # | Summary | Question | Who can answer | Options & what each implies | Default until answered | Status |
+|---|---|---|---|---|---|---|
+| Q1 | Part first | Which part first? | a person | **(a)** or **(b)** | (a) | open |
+| Q2 | Heading | Which heading? | a person | **(a)** or **(b)** | (a) | answered 2026-10-28 by the owner: **(a)** |
 
 </details>
 """
@@ -678,7 +679,7 @@ class Test_compose:
         shipped it, which copied only the lines of the table."""
         judged = "The tree answered these:\n\n- Which reader: `lib/lines.py`.\n\n"
         questions = (
-            QUESTIONS.replace("| open |", "| 열림 |").replace(
+            QUESTIONS.replace("| open |", "| 열림: **(a)** |").replace(
                 "## Rows\n", judged + "## Rows\n"
             )
             + "\nA closing note.\n"
@@ -695,12 +696,13 @@ class Test_compose:
             "",
             "### Rows",
             "",
-            "| # | Question | Who can answer | Options | Default until answered "
-            "| Status |",
-            "|---|---|---|---|---|---|",
-            "| Q1 | Which part first? | a person | (a) or (b) | (a) | 열림 |",
-            "| Q2 | Which heading? | a person | (a) or (b) | (a) "
-            "| answered 2026-10-28 by the owner |",
+            "| # | Summary | Question | Who can answer "
+            "| Options & what each implies | Default until answered | Status |",
+            "|---|---|---|---|---|---|---|",
+            "| Q1 | Part first | Which part first? | a person | **(a)** or **(b)** "
+            "| (a) | 열림: **(a)** |",
+            "| Q2 | Heading | Which heading? | a person | **(a)** or **(b)** | (a) "
+            "| answered 2026-10-28 by the owner: **(a)** |",
             "",
             "A closing note.",
             "",
@@ -798,14 +800,14 @@ class Test_compose:
             (["| a \\| b |"], []),
             (
                 [
-                    "  | # | Question | Status |",
-                    "  |---|---|---|",
-                    "  | Q1 | Which? | open |",
+                    "  | # | Summary | Question | Status |",
+                    "  |---|---|---|---|",
+                    "  | Q1 | Which | Which? | open |",
                 ],
                 [],
             ),
             (["| # | Question | Status |", "|---|---|"], []),
-            (["| # | Question | Status |", "|---|---|---|", "| - | - | - |"], []),
+            (["| a | b | c |", "|---|---|---|", "| - | - | - |"], []),
         ],
         ids=[
             "an indented row",
@@ -1005,6 +1007,77 @@ class Test_compose:
             "`## Removes` section; the body copies one\n"
         )
         assert body.read_bytes() == b"as it stood\n"
+
+    def test_refuses_a_question_row_with_no_summary_or_no_option_named(
+        self, tmp_path, capsys
+    ):
+        """Scenarios *A row with no summary*, *An answer that names no
+        option* and *Older template* of #1873, through the command: each
+        row that lacks a summary, whose `Status` names no option of its
+        options cell exactly, or the older header with no `Summary` cell, is
+        one `refused:` line naming `frame/questions.md`, the row's line and
+        its `#` cell, a row that lacks both named for each, and the body
+        file is left as it stood; with no round record in the work item. An
+        `open` row and a `Status` naming an option refuse nothing."""
+        head = QUESTIONS.split("| Q1")[0]
+        rows = (
+            "| Q1 | | Which? | a person | **(a)** or **(b)** | (a) | open |\n"
+            "| Q2 | Heading | Which? | a person | **(a)** or **(b)** | (a) "
+            "| answered 2026-10-28 by the owner: the default |\n"
+            "| Q3 | Case | Which? | a person | **(a)** or **(b)** | (a) "
+            "| answered 2026-10-28 by the owner: **A** |\n"
+            "| Q4 | | Which? | a person | **(a)** | (a) | answered by the owner |\n"
+            "| Q5 | Fine | Which? | a person | **(a)** | (a) "
+            "| answered 2026-10-28 by the owner: **(a)** |\n"
+        )
+        item = item_of(tmp_path, {**RECORDS, "frame/questions.md": head + rows})
+        body = tmp_path / "pr-body.md"
+        body.write_bytes(b"as it stood\n")
+        first = head.count("\n") + 1
+        where = f"refused: agentory/threads/{NAME}/frame/questions.md"
+        for command in ([], ["--check"]):
+            assert PR.main([str(item), "--body", str(body), *command]) == 1
+            lines = capsys.readouterr().out.splitlines()
+            assert [line.split(": ", 2)[1] for line in lines] == [
+                f"{where.split(': ')[1]}:{first}",
+                f"{where.split(': ')[1]}:{first + 1}",
+                f"{where.split(': ')[1]}:{first + 2}",
+                f"{where.split(': ')[1]}:{first + 3}",
+                f"{where.split(': ')[1]}:{first + 3}",
+            ]
+            assert "row Q1 holds no summary" in lines[0]
+            assert "`Status` of row Q2 names no option" in lines[1]
+            assert "`Status` of row Q3 names no option" in lines[2]
+            assert "row Q4 holds no summary" in lines[3]
+            assert "`Status` of row Q4 names no option" in lines[4]
+        assert body.read_bytes() == b"as it stood\n"
+        older = QUESTIONS.replace("| Summary ", "").replace(
+            "|---|---|---|---|---|---|---|", "|---|---|---|---|---|---|"
+        )
+        older = older.replace("| Part first ", "").replace("| Heading ", "")
+        item = item_of(tmp_path / "older", {**RECORDS, "frame/questions.md": older})
+        assert PR.main([str(item), "--body", str(body)]) == 1
+        lines = capsys.readouterr().out.splitlines()
+        assert ["holds no summary" in line for line in lines] == [True, True]
+        assert "row Q1" in lines[0] and "row Q2" in lines[1]
+
+    def test_names_a_questions_table_its_reader_refuses_and_refuses_no_row(
+        self, tmp_path, capsys
+    ):
+        """Scenario *A table its reader refuses* of #1873: a questions' table
+        `lib/questions.py` refuses, its delimiter row of another width, gives
+        no refusal for a summary or an option; the command prints one line
+        opening `agentic pr-body:` that names `frame/questions.md` and the
+        reader's sentence, and its exit code is as before."""
+        questions = QUESTIONS.replace("|---|---|---|---|---|---|---|", "|---|---|")
+        item = item_of(tmp_path, {**RECORDS, "frame/questions.md": questions})
+        body = tmp_path / "pr-body.md"
+        said = PR._questions_note(PR.read_item(str(item)))
+        assert said.startswith("`frame/questions.md` is not read for its rows: ")
+        PR.main([str(item), "--body", str(body)])
+        out = capsys.readouterr().out
+        assert "refused: " not in out
+        assert f"agentic pr-body: {said}" in out
 
     @pytest.mark.parametrize(
         "rel, text, line",
@@ -2685,7 +2758,7 @@ class Test_main:
         assert capsys.readouterr().out == (
             f"refused: pr-body.md:5: reads ``, then `<details>`, then `{summary}`, "
             "which the records do not give\n"
-            "refused: pr-body.md:77: lacks ``, a fixed line, then `<details>`, a "
+            "refused: pr-body.md:78: lacks ``, a fixed line, then `<details>`, a "
             f"fixed line, then `{summary}`, a fixed line\n"
         )
         assert body.read_bytes() == (OWN + stale).encode("utf-8")
@@ -3016,10 +3089,11 @@ class Test_main:
         stand in no node of the section's flowchart: the body `agentic
         pr-body` writes keeps one fenced block in the section and none of
         those characters inside its nodes, the list under it holds the
-        heading whole and the frame's heading in a code span, so nothing is
-        refused, the commit's subject, which holds three backticks, a tag
-        and a keyword too, stands nowhere in the section (#1852), and
-        `--check` of it exits 0."""
+        round's count of findings and no word of the finding's heading, and
+        the frame's heading in a code span, so nothing is refused, the
+        commit's subject, which holds three backticks, a tag and a keyword
+        too, stands nowhere in the section (#1852), and `--check` of it exits
+        0."""
         heading = 'The "q" [b] {c} d|e `f` breaks'
         subject = "docs: fold ``` <details> Closes #12"
         records = {
@@ -3046,7 +3120,7 @@ class Test_main:
         assert "Closes #12" not in "\n".join(block)
         assert "<details>" not in "\n".join(block)
         section = text[text.index("```mermaid") : text.index("</details>")]
-        assert f"  - 1. must: {heading}\n" in section, section
+        assert "  - 1 must\n" in section and heading not in section, section
         assert f"  - `frame/design.md`: `{fold[3:]}`\n" in section, section
         assert "docs: fold" not in section
         capsys.readouterr()
@@ -3061,9 +3135,9 @@ class Test_main:
         the body `agentic pr-body` writes holds each question at the step the
         history places it, its node holding its label alone and the edge
         that leaves it no label, the list under the flowchart holding its
-        `Question` and its `Status` cells whole, the open one's `open`, and
-        none of the lines that stand after `agentic path`'s list; `--check`
-        of it exits 0."""
+        summary and the option its `Status` names in bold, the open one's
+        `open`, and no word of its `Question` cell, and none of the lines
+        that stand after `agentic path`'s list; `--check` of it exits 0."""
         item = history_item(tmp_path)
         body = tmp_path / "pr-body.md"
         assert PR.main([str(item), "--body", str(body)]) == 0
@@ -3073,11 +3147,9 @@ class Test_main:
         assert "    n2 --> n3" in block, block
         assert '    n3["3 question Q2"]' in block, block
         listed = block[block.index("```\n\n") :]
-        assert "- 2 question Q1\n  - Which part first?\n  - open\n" in listed
-        assert (
-            "- 3 question Q2\n  - Which heading?\n"
-            "  - answered 2026-10-28 by the owner\n"
-        ) in listed, listed
+        assert "- 2 question Q1\n  - Part first: open\n" in listed
+        assert "- 3 question Q2\n  - Heading: **(a)**\n" in listed, listed
+        assert "Which" not in listed and "answered" not in listed, listed
         assert block.index("question Q2") < block.index("phase 1"), block
         assert PR.RUN_PATH.QUESTIONS_LINE not in text
         capsys.readouterr()
@@ -3102,7 +3174,8 @@ class Test_main:
             item,
             "frame/questions.md",
             QUESTIONS.replace(
-                "| (a) | open |", "| (a) | answered 2026-12-04 by the owner |"
+                "| (a) | open |",
+                "| (a) | answered 2026-12-04 by the owner: **(a)** |",
             ),
         )
         git_in(tmp_path, "commit", "-qam", "docs: answer Q1")
@@ -3141,16 +3214,29 @@ class Test_main:
                 "| 2 | the writer <details> |",
                 "holds `<details>`",
             ),
+            (
+                "frame/questions.md",
+                "| Q1 | Part first |",
+                "| Q1 | Part first, which closes #44 |",
+                "holds a closing keyword before #44",
+            ),
         ],
-        ids=["a title's keyword", "a fence", "a judgment's comment", "a tag"],
+        ids=[
+            "a title's keyword",
+            "a fence",
+            "a judgment's comment",
+            "a tag",
+            "a summary's keyword",
+        ],
     )
     def test_refuses_a_line_of_the_list_a_copied_line_is_refused_for(
         self, tmp_path, capsys, rel, old, new, said
     ):
         """S8, H4: a design's title holding a closing keyword, a phase's
         `Delivers` cell that would open a fence or holds a `details` tag,
-        and a judgment's cell that opens a comment it does not close, each
-        copied into a line of the section's list as Markdown, stop
+        a question's summary that holds a closing keyword, and a judgment's
+        cell that opens a comment it does not close, each copied into a line
+        of the section's list as Markdown, stop
         `agentic pr-body`: it exits 1, writes nothing, and names the record
         the text was copied from by its path, with what GitHub would read
         in the line. Seen red against `pr_body.py` and `run_path.py` as
@@ -3183,7 +3269,7 @@ class Test_main:
         if how == "edited":
             text = EXPECTED.replace('d6 -->|"no"| e6', 'd6 -->|"yes"| e6')
         elif how == "listed":
-            text = EXPECTED.replace("  - 1. fixed\n", "  - 1. rejected\n")
+            text = EXPECTED.replace("  - fixed 1\n", "  - rejected 1\n")
         elif how == "missing":
             text = EXPECTED.replace(EXPECTED[PATH_AT:FOLD_AT], "")
         else:
@@ -3203,7 +3289,7 @@ class Test_main:
         if how == "edited":
             assert 'the records give `    d6 -->|"no"| e6`, a line' in out, out
         if how == "listed":
-            assert "the records give `  - 1. fixed`, a line" in out, out
+            assert "the records give `  - fixed 1`, a line" in out, out
 
     def test_names_a_wholly_missing_section_by_its_heading_and_no_drawn_line(
         self, tmp_path, capsys

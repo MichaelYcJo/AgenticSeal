@@ -18,24 +18,17 @@ heading names none. A line that holds nothing but whitespace names no
 heading, so a section appended after another's last line names its own
 heading alone, though git gives the blank line between them under the
 heading above, and a commit that changed blank lines alone gives the
-file's path with no heading. **A row's line** follows it for each row such a line
-is, of a table whose header `TABLES_OF` spells, read as
-`lib/tables.py#gfm_table` reads a table's row: the row's id cell, then its
-cell of words whole, as the commit holds the row, or as the parent held a
-row whose id the commit's table no longer holds. A row of any other table
-is named by its heading alone.
+file's path with no heading. A row a commit changed is named by its heading
+alone: no line holds a row's id or its words (#1873), since the frame's
+files hold the rows.
 
-**Each heading and each id stands in a code span** (`_span`). A cell of
-words stands as Markdown, except where `lib/closing.py#misread` reads
-anything in the line it would make, the test by which
+**Each heading stands in a code span** (`_span`). A heading whose span
+`lib/closing.py#misread` reads anything in, the test by which
 `skills/code-review/scripts/pr_body.py` refuses a line copied from a record,
-or the line would open a fence: the row's line then holds its id alone, and
-a `Scenario` cell, which is its row's id, stands in a code span. A heading
-or an id whose span the same test still reads something in, as one holding
-a run of backticks can be, is left out. So no line this module gives is one
-the body refuses, and a branch that is never rewritten never holds a
-refusal it cannot repair. The lines hold no commit's id and no word of the
-commit's message.
+or that opens a fence, as one holding a run of backticks can, is left out.
+So no line this module gives is one the body refuses, and a branch that is
+never rewritten never holds a refusal it cannot repair. The lines hold no
+commit's id and no word of the commit's message.
 
 A commit git does not show, and a file of `FILES` the commit changed that
 the commit or its parent holds as no UTF-8 text, give no line and the
@@ -57,25 +50,11 @@ import closing
 import gitcmd
 import lines as markdown
 import optin
-import tables
 
 # The frame files a change names, in the order it names them.
 FILES = (optin.DESIGN, optin.PLAN, optin.QUESTIONS)
 # What opens a level-2 heading's line.
 HEADING = "## "
-# The tables whose rows a change names, each as the templates under
-# `templates/records/` spell its header: the cells the header holds, or
-# opens with where the second value is false, the cell of the row's id, and
-# the cell of its words. The handovers' table of `sdd-design.md` *Data &
-# interfaces*, the table of `sdd-questions.md`, the scenarios' table of
-# `sdd-design.md` *User scenarios & acceptance*, whose `Scenario` cell is
-# the row's id and its words at once, and `sdd-plan.md` *Phases*.
-TABLES_OF = (
-    (("#", "Handover", "Read by"), True, "#", "Handover"),
-    (("#", "Question"), False, "#", "Question"),
-    (("Scenario",), False, None, "Scenario"),
-    (("Phase",), False, "Phase", "Delivers"),
-)
 # One hunk's header as `git diff-tree -U0` writes it: where the lines start
 # on each side and how many there are, one where the count is left out.
 HUNK = re.compile(r"@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
@@ -112,28 +91,6 @@ def _headings(text):
     return out
 
 
-def _rows(text):
-    """`{line number: (table, key, id, words)}` for each row of TEXT of a
-    table `TABLES_OF` spells: TABLE the header's opening, ID the id cell or
-    None, WORDS the cell of words, and KEY the id, or the words where the
-    table has no id cell."""
-    found = {}
-    for _index, line in tables.unfenced(blocks.gfm_lines(text)):
-        cells = tables.table_cells(line)
-        for opening, whole, id_cell, words_cell in TABLES_OF:
-            if not cells or (cells if whole else cells[: len(opening)]) != opening:
-                continue
-            rows, _refusals = tables.gfm_table(text, cells)
-            at = cells.index(id_cell) if id_cell in cells else None
-            said = cells.index(words_cell) if words_cell in cells else None
-            for number, row in rows:
-                ident = row[at] if at is not None else None
-                words = row[said] if said is not None else None
-                key = ident if ident is not None else words
-                found[number] = (opening, key, ident, words)
-    return found
-
-
 def _hunks(out):
     """`[(old lines, new lines)]`, each a range of line numbers from 1, for
     each hunk header of OUT, what `git diff-tree -p -U0` printed."""
@@ -148,19 +105,6 @@ def _hunks(out):
     return found
 
 
-def _row_line(row):
-    """The line of ROW, `_rows`' value: the id in a code span and the cell
-    of words where the line passes, the id alone where it does not, the
-    `Scenario` cell alone or in a code span; None where nothing passes."""
-    _table, _key, ident, words = row
-    if ident is None:
-        held = [words, _span(words)] if words else []
-    else:
-        held = [f"{_span(ident)} {words}"] if words else []
-        held.append(_span(ident))
-    return next((line for line in held if _passes(line)), None)
-
-
 def _add(found, value):
     """VALUE appended to FOUND where it is no None and FOUND lacks it."""
     if value is not None and value not in found:
@@ -168,26 +112,20 @@ def _add(found, value):
 
 
 def _file_lines(name, before, after, hunks):
-    """The file's line and its rows' lines for the frame file NAME, held as
-    BEFORE by the parent and AFTER by the commit, '' where one holds none,
-    over HUNKS, `_hunks`' value. A line of a hunk that holds nothing but
-    whitespace names no heading."""
+    """The file's line for the frame file NAME, held as BEFORE by the parent
+    and AFTER by the commit, '' where one holds none, over HUNKS, `_hunks`'
+    value. A line of a hunk that holds nothing but whitespace names no
+    heading."""
     heads = {"old": _headings(before), "new": _headings(after)}
     held = {"old": blocks.gfm_lines(before), "new": blocks.gfm_lines(after)}
-    rows = {"old": _rows(before), "new": _rows(after)}
-    kept = {(row[0], row[1]) for row in rows["new"].values()}
-    named, changed = [], []
+    named = []
     for old, new in hunks:
         for side, numbers in (("old", old), ("new", new)):
             for number in numbers:
                 if held[side][number - 1].strip():
                     _add(named, heads[side][number - 1])
-                row = rows[side].get(number)
-                if row and (side == "new" or (row[0], row[1]) not in kept):
-                    _add(changed, row)
     spans = [span for span in map(_span, named) if _passes(span)]
-    line = _span(name) + (": " + ", ".join(spans) if spans else "")
-    return [line, *(held for held in map(_row_line, changed) if held is not None)]
+    return _span(name) + (": " + ", ".join(spans) if spans else "")
 
 
 def _changed(top, rel, commit):
@@ -232,7 +170,7 @@ def _changed(top, rel, commit):
             )
             if diff.returncode:
                 return [], NOT_DIFFED.format(path=name)
-            out += _file_lines(name, *texts, _hunks(diff.stdout))
+            out.append(_file_lines(name, *texts, _hunks(diff.stdout)))
     except gitcmd.Failed as failed:
         return [], " ".join(failed.line.split())
     return out, None
