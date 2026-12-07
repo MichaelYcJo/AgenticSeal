@@ -2,7 +2,7 @@
 
 ## What this phase found
 
-**The frame held, with one change of spelling.** Read against the tree at `fee9c926c` before building: `grep -n '^## ' skills/agent-contract/SKILL.md` printed headings 1 to 21 and `docs/running/the-agent-set.md` lists 8, 16 and 20 as retired, so 22 was the next number (G14). The four places of *Scope* items 2 to 5 stood as G10 and G12 state. No `chosen` row and no handover other than H2's placement of the status check was built other than as stated.
+**The frame held, with one change of spelling.** Read against the tree at `fee9c926c` before building: `grep -n '^## ' skills/agent-contract/SKILL.md` printed headings 1 to 21 and `docs/running/the-agent-set.md` lists 8, 16 and 20 as retired, so 22 was the next number (G14). The four places of *Scope* items 2 to 5 stood as G10 and G12 state. Each `chosen` row and each handover was built as stated, but for that one placement of H2's status check below.
 
 **H2's status check stands once in rule 22's body, in the prose, and not twice in the fenced block.** H2 lists `git -C <worktree> status --porcelain` once and H1 (b) runs it before and after. A first draft wrote it as the first and the last line of the fence. The parametrized case `test_deleting_a_pinned_phrase_is_caught` deletes one occurrence of a pinned spelling, and the second occurrence kept the pin green: `bin/test tests/text/test_the_agent_contract_holds_the_universal_rules.py -q` printed `FAILED ...[22-git -C <worktree> status --porcelain]` and `assert (22, 'git -C <worktree> status --porcelain') in []`. So rule 22 says in prose "with `git -C <worktree> status --porcelain` before the first and after the last", and the fence holds the three index forms with `# the run` between the restores. The order and the spellings are H2's; the proofer of round 1 reads the rule's wording against H1 (b).
 
@@ -16,7 +16,7 @@
 
 - The case of *Scope* item 7 holds the commit's whole tree (`:/`) by a check that the case's file is absent and the file HEAD deleted is present, and the code paths by a check that the case's file stays. H2 and S3 state both and give no check for the file the commit lacks.
 - The case skips where `posix_row_shell_or_skip` finds no POSIX shell, since the forms put an environment variable in front of a command, which `cmd.exe` does not read. The frame names no platform.
-- Two of the changed files needed an encoding on each `subprocess.run`: `bin/test tests/behaviour/test_every_tracked_file_meets_every_census.py -q` printed `encoding: subprocess.run(text=) in git reads or writes in the locale's encoding`, and the commit `925645e0a` names `encoding="utf-8"`.
+- The new case file needed an encoding on each `subprocess.run`: `bin/test tests/behaviour/test_every_tracked_file_meets_every_census.py -q` printed `encoding: subprocess.run(text=) in git reads or writes in the locale's encoding`, and the commit `925645e0a` names `encoding="utf-8"`.
 
 **Each case seen red.** The case of *Scope* item 6 was run before the pin was right: the one failure above is its own deletion case. The cases of *Scope* items 7 and 8 were shown red by `agentic mutate` after the commit `eedd4bfde`, each mutant removing the one guard its case names, and the failing line was read for that guard where the output printed one:
 
