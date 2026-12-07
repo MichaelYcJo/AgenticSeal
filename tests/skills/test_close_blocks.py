@@ -10,6 +10,7 @@ text: every line outside the placed blocks is compared with the line the
 record held.
 """
 
+import collections
 import os
 import pathlib
 
@@ -353,6 +354,22 @@ class Test_place:
         assert code == 0
         assert after.replace("\r\n", "").count("\n") == 0
         assert verdicts(after)[0] == {1: ("fixed", "1a2b3c4")}
+
+
+class Test__why_not_read:
+    Parsed = collections.namedtuple("Parsed", "errors")
+    ERRORS = [("r", 3, "outside"), ("r", 8, "inside"), ("r", 9, "later")]
+
+    def test_accepts_the_first_error_inside_the_section(self):
+        """The reason is the reader's own: an error standing in the finding's
+        section."""
+        assert CLOSE._why_not_read(self.Parsed(self.ERRORS), 6, 10) == "inside"
+
+    def test_refuses_with_the_records_first_error_else_the_commands_sentence(self):
+        """The reader named no error in the section: the record's first, and
+        where it named none, the command's own."""
+        assert CLOSE._why_not_read(self.Parsed(self.ERRORS), 20, 30) == "outside"
+        assert CLOSE._why_not_read(self.Parsed([]), 0, 5) == CLOSE.UNREAD
 
 
 class Test_main:

@@ -121,11 +121,11 @@ def _why_not_read(parsed, first, stop):
 
 
 def place(record_text, rel, closes_text, closes_name):
-    """`(new text or None, refusals, notices, placed)`: RECORD_TEXT, the record at
-    REL, with the close block of each block of CLOSES_TEXT, the closes file
-    CLOSES_NAME, placed in its finding's section, and the number of blocks
-    placed; None for the text where a refusal stands. Each refusal and notice is one line, without the
-    command's name."""
+    """`(new text or None, refusals, notices, placed)`: RECORD_TEXT, the
+    record at REL, with the close block of each block of CLOSES_TEXT, the
+    closes file CLOSES_NAME, placed in its finding's section, and the number
+    of blocks placed; None for the text where a refusal stands. Each refusal
+    and notice is one line, without the command's name."""
     refusals, notices = [], []
     read = FIELDS.read(closes_text, FIELDS.CLOSES_FILE)
     for line, why in read.refusals:
@@ -180,10 +180,8 @@ def place(record_text, rel, closes_text, closes_name):
     # From the last section up, so an index above the one being placed is
     # still the one the section was read at.
     for first, stop, block_lines in sorted(inserts, reverse=True):
-        last = max(
-            (i for i in range(first, stop) if lines[i].strip()),
-            default=first,
-        )
+        # The heading is not blank, so the section holds a last line.
+        last = max(i for i in range(first, stop) if lines[i].strip())
         ending = _ending(lines[last])
         lines[last] = lines[last].rstrip("\r\n") + ending
         text = [ending, *(line + ending for line in block_lines)]
