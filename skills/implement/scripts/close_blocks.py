@@ -32,6 +32,7 @@ naming the finding's number or the closes file's line, and writes nothing:
     record with no `## Findings` section;
   - a finding the reader does not return as open, with its reason: it is
     closed already, or its section is one the reader refuses;
+  - a number that two `### <n>.` headings of the record carry;
   - two blocks that name one finding;
   - a closes file that holds no block.
 

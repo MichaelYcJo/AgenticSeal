@@ -230,26 +230,33 @@ class Test_place:
         does not take, a blank line, and no `closes:` line first."""
         before = record(finding(1))
         cases = {
-            "no verdict": (block("closes: 1", "answer: x"), "no `verdict:`"),
+            "no verdict": (block("closes: 1", "answer: x"), "no `verdict:`", 3),
             "a verdict of another shape": (
                 block("closes: 1", "verdict: done"),
                 "verdict",
+                5,
             ),
             "a key of another kind": (
                 block("closes: 1", "verdict: rejected", "severity: must"),
                 "no field of a closes block",
+                6,
             ),
             "a blank line": (
                 block("closes: 1", "verdict: rejected", "", "answer: x"),
                 "blank line",
+                6,
             ),
-            "no closes line": (block("verdict: rejected"), "opens no `iadd` block"),
-            "a number from 0": (block("closes: 0", "verdict: rejected"), "closes:"),
+            "no closes line": (
+                block("verdict: rejected"),
+                "opens no `iadd` block",
+                4,
+            ),
+            "a number from 0": (block("closes: 0", "verdict: rejected"), "closes:", 4),
         }
-        for name, (text, why) in cases.items():
+        for name, (text, why, line) in cases.items():
             code, after, err = run(tmp_path, before, "Prose.\n\n" + text, capsys)
             assert (code, after) == (1, before), name
-            assert "closes.md:3:" in err or "closes.md:4:" in err or "closes.md:" in err
+            assert f"closes.md:{line}: " in err, (name, err)
             assert why in err, (name, err)
             assert "nothing was placed" not in err, name
 
