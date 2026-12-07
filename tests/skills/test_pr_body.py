@@ -149,10 +149,10 @@ QUESTIONS = """\
 
 ## Rows
 
-| # | Question | Who can answer | Options | Default until answered | Status |
-|---|---|---|---|---|---|
-| Q1 | Which part first? | a person | (a) or (b) | (a) | open |
-| Q2 | Which heading? | a person | (a) or (b) | (a) | answered 2026-10-28 by the owner |
+| # | Summary | Question | Who can answer | Options & what each implies | Default until answered | Status |
+|---|---|---|---|---|---|---|
+| Q1 | Part first | Which part first? | a person | **(a)** or **(b)** | (a) | open |
+| Q2 | Heading | Which heading? | a person | **(a)** or **(b)** | (a) | answered 2026-10-28 by the owner: **(a)** |
 """
 
 RECORDS = {
@@ -328,10 +328,10 @@ From `frame/questions.md`.
 
 ### Rows
 
-| # | Question | Who can answer | Options | Default until answered | Status |
-|---|---|---|---|---|---|
-| Q1 | Which part first? | a person | (a) or (b) | (a) | open |
-| Q2 | Which heading? | a person | (a) or (b) | (a) | answered 2026-10-28 by the owner |
+| # | Summary | Question | Who can answer | Options & what each implies | Default until answered | Status |
+|---|---|---|---|---|---|---|
+| Q1 | Part first | Which part first? | a person | **(a)** or **(b)** | (a) | open |
+| Q2 | Heading | Which heading? | a person | **(a)** or **(b)** | (a) | answered 2026-10-28 by the owner: **(a)** |
 
 </details>
 """
@@ -678,7 +678,7 @@ class Test_compose:
         shipped it, which copied only the lines of the table."""
         judged = "The tree answered these:\n\n- Which reader: `lib/lines.py`.\n\n"
         questions = (
-            QUESTIONS.replace("| open |", "| 열림 |").replace(
+            QUESTIONS.replace("| open |", "| 열림: **(a)** |").replace(
                 "## Rows\n", judged + "## Rows\n"
             )
             + "\nA closing note.\n"
@@ -695,12 +695,13 @@ class Test_compose:
             "",
             "### Rows",
             "",
-            "| # | Question | Who can answer | Options | Default until answered "
-            "| Status |",
-            "|---|---|---|---|---|---|",
-            "| Q1 | Which part first? | a person | (a) or (b) | (a) | 열림 |",
-            "| Q2 | Which heading? | a person | (a) or (b) | (a) "
-            "| answered 2026-10-28 by the owner |",
+            "| # | Summary | Question | Who can answer "
+            "| Options & what each implies | Default until answered | Status |",
+            "|---|---|---|---|---|---|---|",
+            "| Q1 | Part first | Which part first? | a person | **(a)** or **(b)** "
+            "| (a) | 열림: **(a)** |",
+            "| Q2 | Heading | Which heading? | a person | **(a)** or **(b)** | (a) "
+            "| answered 2026-10-28 by the owner: **(a)** |",
             "",
             "A closing note.",
             "",
@@ -798,14 +799,14 @@ class Test_compose:
             (["| a \\| b |"], []),
             (
                 [
-                    "  | # | Question | Status |",
-                    "  |---|---|---|",
-                    "  | Q1 | Which? | open |",
+                    "  | # | Summary | Question | Status |",
+                    "  |---|---|---|---|",
+                    "  | Q1 | Which | Which? | open |",
                 ],
                 [],
             ),
             (["| # | Question | Status |", "|---|---|"], []),
-            (["| # | Question | Status |", "|---|---|---|", "| - | - | - |"], []),
+            (["| a | b | c |", "|---|---|---|", "| - | - | - |"], []),
         ],
         ids=[
             "an indented row",
@@ -1005,6 +1006,77 @@ class Test_compose:
             "`## Removes` section; the body copies one\n"
         )
         assert body.read_bytes() == b"as it stood\n"
+
+    def test_refuses_a_question_row_with_no_summary_or_no_option_named(
+        self, tmp_path, capsys
+    ):
+        """Scenarios *A row with no summary*, *An answer that names no
+        option* and *Older template* of #1873, through the command: each
+        row that lacks a summary, whose `Status` names no option of its
+        options cell exactly, or the older header with no `Summary` cell, is
+        one `refused:` line naming `frame/questions.md`, the row's line and
+        its `#` cell, a row that lacks both named for each, and the body
+        file is left as it stood; with no round record in the work item. An
+        `open` row and a `Status` naming an option refuse nothing."""
+        head = QUESTIONS.split("| Q1")[0]
+        rows = (
+            "| Q1 | | Which? | a person | **(a)** or **(b)** | (a) | open |\n"
+            "| Q2 | Heading | Which? | a person | **(a)** or **(b)** | (a) "
+            "| answered 2026-10-28 by the owner: the default |\n"
+            "| Q3 | Case | Which? | a person | **(a)** or **(b)** | (a) "
+            "| answered 2026-10-28 by the owner: **A** |\n"
+            "| Q4 | | Which? | a person | **(a)** | (a) | answered by the owner |\n"
+            "| Q5 | Fine | Which? | a person | **(a)** | (a) "
+            "| answered 2026-10-28 by the owner: **(a)** |\n"
+        )
+        item = item_of(tmp_path, {**RECORDS, "frame/questions.md": head + rows})
+        body = tmp_path / "pr-body.md"
+        body.write_bytes(b"as it stood\n")
+        first = head.count("\n") + 1
+        where = f"refused: agentory/threads/{NAME}/frame/questions.md"
+        for command in ([], ["--check"]):
+            assert PR.main([str(item), "--body", str(body), *command]) == 1
+            lines = capsys.readouterr().out.splitlines()
+            assert [line.split(": ", 2)[1] for line in lines] == [
+                f"{where.split(': ')[1]}:{first}",
+                f"{where.split(': ')[1]}:{first + 1}",
+                f"{where.split(': ')[1]}:{first + 2}",
+                f"{where.split(': ')[1]}:{first + 3}",
+                f"{where.split(': ')[1]}:{first + 3}",
+            ]
+            assert "row Q1 holds no summary" in lines[0]
+            assert "`Status` of row Q2 names no option" in lines[1]
+            assert "`Status` of row Q3 names no option" in lines[2]
+            assert "row Q4 holds no summary" in lines[3]
+            assert "`Status` of row Q4 names no option" in lines[4]
+        assert body.read_bytes() == b"as it stood\n"
+        older = QUESTIONS.replace("| Summary ", "").replace(
+            "|---|---|---|---|---|---|---|", "|---|---|---|---|---|---|"
+        )
+        older = older.replace("| Part first ", "").replace("| Heading ", "")
+        item = item_of(tmp_path / "older", {**RECORDS, "frame/questions.md": older})
+        assert PR.main([str(item), "--body", str(body)]) == 1
+        lines = capsys.readouterr().out.splitlines()
+        assert ["holds no summary" in line for line in lines] == [True, True]
+        assert "row Q1" in lines[0] and "row Q2" in lines[1]
+
+    def test_names_a_questions_table_its_reader_refuses_and_refuses_no_row(
+        self, tmp_path, capsys
+    ):
+        """Scenario *A table its reader refuses* of #1873: a questions' table
+        `lib/questions.py` refuses, its delimiter row of another width, gives
+        no refusal for a summary or an option; the command prints one line
+        opening `agentic pr-body:` that names `frame/questions.md` and the
+        reader's sentence, and its exit code is as before."""
+        questions = QUESTIONS.replace("|---|---|---|---|---|---|---|", "|---|---|")
+        item = item_of(tmp_path, {**RECORDS, "frame/questions.md": questions})
+        body = tmp_path / "pr-body.md"
+        said = PR._questions_note(PR.read_item(str(item)))
+        assert said.startswith("`frame/questions.md` is not read for its rows: ")
+        PR.main([str(item), "--body", str(body)])
+        out = capsys.readouterr().out
+        assert "refused: " not in out
+        assert f"agentic pr-body: {said}" in out
 
     @pytest.mark.parametrize(
         "rel, text, line",
@@ -3076,7 +3148,7 @@ class Test_main:
         assert "- 2 question Q1\n  - Which part first?\n  - open\n" in listed
         assert (
             "- 3 question Q2\n  - Which heading?\n"
-            "  - answered 2026-10-28 by the owner\n"
+            "  - answered 2026-10-28 by the owner: **(a)**\n"
         ) in listed, listed
         assert block.index("question Q2") < block.index("phase 1"), block
         assert PR.RUN_PATH.QUESTIONS_LINE not in text
@@ -3102,7 +3174,8 @@ class Test_main:
             item,
             "frame/questions.md",
             QUESTIONS.replace(
-                "| (a) | open |", "| (a) | answered 2026-12-04 by the owner |"
+                "| (a) | open |",
+                "| (a) | answered 2026-12-04 by the owner: **(a)** |",
             ),
         )
         git_in(tmp_path, "commit", "-qam", "docs: answer Q1")

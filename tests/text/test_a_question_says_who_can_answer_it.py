@@ -34,8 +34,8 @@ def test_the_questions_template_carries_the_answerer_column():
     whatever header it finds there."""
     tpl = read("templates", "records", "sdd-questions.md")
     header = (
-        "| # | Question | Who can answer | Options & what each implies "
-        "| Default until answered | Status |"
+        "| # | Summary | Question | Who can answer "
+        "| Options & what each implies | Default until answered | Status |"
     )
     # The table header a session fills its rows into, `Who can answer`
     # among its columns.
@@ -47,10 +47,30 @@ def test_the_questions_template_carries_the_answerer_column():
     body = tpl[tpl.index(header) :]
     # The separator row with one cell per column, which a Markdown renderer
     # reads to draw the six columns.
-    assert "|---|---|---|---|---|---|" in body, (
+    assert "|---|---|---|---|---|---|---|" in body, (
         "the separator row still has the old column count, so the table "
         "renders with the answerer cell folded into its neighbour"
     )
+
+
+def test_the_summary_and_the_chosen_option_are_written_where_the_form_says():
+    """H1 and H2 of #1873. The questions' template holds the seven-cell
+    header and says in its row where the summary and the chosen option's bold
+    name are written; the framer's definition says it writes both; and
+    `skills/implement/SKILL.md` *3. The SDD file set* spells a `Status` as
+    `answered <date> by <who>: **<name>**`, which no script reads unless the
+    text a session works from says so."""
+    tpl = read("templates", "records", "sdd-questions.md")
+    assert "| # | Summary | Question |" in tpl
+    row = tpl[tpl.index("| Q1 |") :]
+    assert "one phrase on one line" in row
+    assert "answered <date> by <who>: **<option name>**" in row
+    framer = flat("agents", "framer.md")
+    assert "`Summary` cell holds the question as one phrase on one line" in framer
+    assert "opens with its name in bold" in framer
+    skill = flat("skills", "implement", "SKILL.md")
+    assert "`answered <date> by <who>: **<name>**`" in skill
+    assert "adds it to that cell with its name in bold" in skill
 
 
 def test_the_skill_names_the_three_answerers():

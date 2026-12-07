@@ -130,12 +130,80 @@ class Test_rows:
         sentence; a file with no table line, a lone pipe among them, gives
         neither."""
         rows, why = QUESTIONS.rows("# Q\n\n  " + ROW)
-        assert rows == [] and "holds no `| # | Question" in why
+        assert rows == [] and "holds no `| # | Summary | Question" in why
         narrow = "# Q\n\n| # | Question | Status |\n|---|---|\n"
         rows, why = QUESTIONS.rows(narrow)
         assert rows == [] and "delimiter row of 2 cells" in why
         assert QUESTIONS.rows("# Q\n\nNothing is open.\n") == ([], None)
         assert QUESTIONS.rows("# Q\n\n|\n") == ([], None)
+
+
+SHEAD = (
+    "| # | Summary | Question | Who can answer | Options & what each implies "
+    "| Default until answered | Status |\n|---|---|---|---|---|---|---|\n"
+)
+
+
+def srow(summary="Which reader?", options="**One** or **Two**", status="open"):
+    return f"| Q1 | {summary} | Which reader, and why? | a person | {options} | One | {status} |\n"
+
+
+class Test_facts:
+    """The cases read one input kind, a questions file, and differ by the
+    fact a row lacks or the table's refusal (H1, H2, H3 of #1873)."""
+
+    def test_accepts_a_row_with_its_summary_option_and_line(self):
+        """H3: a row gives its number, summary, the name of the option its
+        `Status` names, the `Status` cell, its 1-based line and no lack; an
+        `open` row names no option and lacks none."""
+        text = (
+            "# Q\n\n" + SHEAD + srow(status="answered 2026-12-07 by the owner: **Two**")
+        )
+        text += srow(status="open").replace("Q1", "Q2")
+        got, why = QUESTIONS.facts(text)
+        assert why is None
+        assert got[0] == QUESTIONS.Fact(
+            "Q1",
+            "Which reader?",
+            "Two",
+            "answered 2026-12-07 by the owner: **Two**",
+            5,
+            (),
+        )
+        assert (got[1].option, got[1].lacks, got[1].line) == (None, (), 6)
+
+    def test_refuses_a_row_with_no_summary_in_each_way_it_has_none(self):
+        """H1, H3: an empty `Summary` cell and a header with no `Summary`
+        cell each give the row no summary and the lack `summary`."""
+        empty = "# Q\n\n" + SHEAD + srow(summary="")
+        assert QUESTIONS.facts(empty)[0][0].summary is None
+        assert QUESTIONS.facts(empty)[0][0].lacks == (QUESTIONS.LACKS_SUMMARY,)
+        older = "# Q\n\n" + HEAD + ROW
+        got = QUESTIONS.facts(older)[0][0]
+        assert (got.summary, got.lacks) == (None, (QUESTIONS.LACKS_SUMMARY,))
+
+    def test_refuses_a_status_that_names_no_option_exactly(self):
+        """H2: a `Status` in words, one whose bold name differs from the
+        option's in a letter's case, and a bold span no option holds name no
+        option; the row lacks `option`, and both lacks are given in order."""
+        for status in (
+            "answered 2026-12-07 by the owner: the default",
+            "answered 2026-12-07 by the owner: **one**",
+            "answered 2026-12-07 by the owner: **Three**",
+        ):
+            got = QUESTIONS.facts("# Q\n\n" + SHEAD + srow(status=status))[0][0]
+            assert got.option is None and got.lacks == (QUESTIONS.LACKS_OPTION,), status
+        both = QUESTIONS.facts("# Q\n\n" + SHEAD + srow("", status="closed"))[0][0]
+        assert both.lacks == (QUESTIONS.LACKS_SUMMARY, QUESTIONS.LACKS_OPTION)
+
+    def test_refuses_a_table_the_walker_refuses_and_says_nothing_of_none(self):
+        """H3: where `tables.gfm_table` refuses the table the facts are none
+        and the sentence is the walker's; a file with no table line gives
+        neither."""
+        narrow = "# Q\n\n| # | Question | Status |\n|---|---|\n"
+        got, why = QUESTIONS.facts(narrow)
+        assert got == [] and "delimiter row of 2 cells" in why
+        assert QUESTIONS.facts("# Q\n\nNothing is open.\n") == ([], None)
 
 
 test_census = census_case(TARGET)

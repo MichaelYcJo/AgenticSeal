@@ -28,11 +28,22 @@ does, so the table is refused in that header's name. Its rows are read by
 `tables.gfm_table`. A file that holds no table line holds no question and no
 refusal, as a frame that leaves none open is written.
 
+**A row's facts** (`facts`) are what a script reads of a row beyond its
+three cells: its `Summary` cell, the name of the option its `Status` cell
+names, and which of the two the row lacks. An option's name is the text of
+a `**` span of the row's `Options & what each implies` cell. The row's
+chosen option is the first `**` span of its `Status` cell whose text is the
+text of such a span, compared exactly, and a `Status` that reads `open`
+names none and lacks none. A header with no `Summary` cell gives every row
+no summary.
+
 Standard library only, and Python 3.9 syntax: `run_path.py` and
 `pr_body.py` load it on whatever `python3` starts them.
 """
 
+import collections
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -44,6 +55,7 @@ import tables
 # where its other cells are spelt otherwise.
 HEADER = (
     "#",
+    "Summary",
     "Question",
     "Who can answer",
     "Options & what each implies",
@@ -51,8 +63,13 @@ HEADER = (
     "Status",
 )
 NUMBER_CELL = "#"
+SUMMARY_CELL = "Summary"
 QUESTION_CELL = "Question"
+OPTIONS_CELL = "Options & what each implies"
 STATUS_CELL = "Status"
+OPEN = "open"
+LACKS_SUMMARY = "summary"
+LACKS_OPTION = "option"
 
 
 def _shown(text):
@@ -111,3 +128,45 @@ def rows(text):
         return [], refusals[0]
     question, status = head.index(QUESTION_CELL), head.index(STATUS_CELL)
     return [(cells[0], cells[question], cells[status]) for _line, cells in found], None
+
+
+Fact = collections.namedtuple("Fact", "number summary option status line lacks")
+Fact.__doc__ = """One row of the questions' table, as `facts` gives it: NUMBER, its `#`
+cell; SUMMARY, its `Summary` cell or None where the header holds none or the
+cell is empty; OPTION, the name of the option its STATUS names or None;
+STATUS, its `Status` cell; LINE, the row's 1-based line in the file; and LACKS,
+the tuple of `LACKS_SUMMARY` and `LACKS_OPTION` the row lacks, in that order."""
+
+_BOLD = re.compile(r"\*\*(.+?)\*\*")
+
+
+def bold(cell):
+    """The text of each `**` span of CELL, in order."""
+    return _BOLD.findall(cell)
+
+
+def facts(text):
+    """`(facts, why)`: a `Fact` for each row of the questions' table of TEXT,
+    in its order, and WHY None; or no fact and WHY the walker's sentence where
+    `tables.gfm_table` refuses the table. A TEXT that holds no table line
+    gives no fact and no WHY, as `rows` does."""
+    if not table_lines(text):
+        return [], None
+    head = header(text)
+    found, refusals = tables.gfm_table(text, head)
+    if refusals:
+        return [], refusals[0]
+    at = {name: head.index(name) for name in head}
+    out = []
+    for line, cells in found:
+        summary = cells[at[SUMMARY_CELL]].strip() if SUMMARY_CELL in at else ""
+        status = cells[at[STATUS_CELL]]
+        names = bold(cells[at[OPTIONS_CELL]]) if OPTIONS_CELL in at else []
+        option = next((n for n in bold(status) if n in names), None)
+        lacks = []
+        if not summary:
+            lacks.append(LACKS_SUMMARY)
+        if status.strip() != OPEN and option is None:
+            lacks.append(LACKS_OPTION)
+        out.append(Fact(cells[0], summary or None, option, status, line, tuple(lacks)))
+    return out, None
