@@ -90,6 +90,10 @@ SHIPPED = {
         NO_WALK,
         "reads a range through git and the one work item it is named",
     ),
+    "agentic close": (
+        NO_WALK,
+        "reads the one round record and the one closes file it is named",
+    ),
     "agentic": (NOT_A_CHECK, "the mode command, writing agentory/config.json"),
     "agentic stamp": (
         NOT_A_CHECK,

@@ -40,12 +40,15 @@ in a record and how many a record holds are its reader's rules
 (`skills/code-review/scripts/chain_check.py`), since they turn on headings
 this module does not read.
 
+A closes file, which `agentic close` reads, holds `CLOSES_BLOCK`s and
+nothing else: the kind stands beside the close block's and takes its lines.
+
 `assemble` is the one way a command writes a block: it builds the block from
 `(key, value)` pairs and refuses pairs this reader would refuse.
 
 Standard library only; it imports `blocks` beside it. `chain_check.py`,
-`gate_file.py`, `gate_copy.py` and `checks_release.py` load it through
-`lib/sibling.py`; `lib/gaps.py` imports it beside it; `stamp.py`, which
+`gate_file.py`, `gate_copy.py`, `close_blocks.py` and `checks_release.py` load
+it through `lib/sibling.py`; `lib/gaps.py` imports it beside it; `stamp.py`, which
 `agentic stamp` runs, and `pr_body.py` reach it through `chain_check.FIELDS`.
 """
 
@@ -85,6 +88,7 @@ REGRESSION = "regression:"
 REOPENS = "reopens:"
 RECURS = "recurs:"
 VERDICT = "verdict:"
+CLOSES = "closes:"
 ANSWER = "answer:"
 CONFIRMS = "confirms:"
 INSPECTOR_VERDICT = "Verdict:"
@@ -219,6 +223,25 @@ CLOSE_BLOCK = Kind(
         ),
     },
 )
+# The closes block, the one kind a work item's records do not hold: a block of
+# the closes file a writer of close blocks hands `agentic close`
+# (`skills/implement/scripts/close_blocks.py`). It names the finding whose
+# close it carries by `closes: <n>`, the number of its `### <n>. ` heading,
+# and then holds the close block's lines, from the same specs, so a verdict
+# one reads is a verdict the other reads. The command places the lines after
+# `closes:` as a close block.
+CLOSES_BLOCK = Kind(
+    "closes",
+    {
+        CLOSES: Spec(
+            r"(?P<finding>[1-9][0-9]*)",
+            ONE,
+            "it is the number of the finding's `### <n>. ` heading, a whole "
+            "number from 1",
+        ),
+        **CLOSE_BLOCK.keys,
+    },
+)
 CONFIRMATION_BLOCK = Kind(
     "confirmation",
     {
@@ -305,6 +328,7 @@ RUN_BLOCK = Kind(
 ROUND_RECORD = (ROUND_BLOCK, FINDING_BLOCK, CLOSE_BLOCK, CONFIRMATION_BLOCK)
 INSPECTION = (VERDICT_BLOCK,)
 GATE = (RUN_BLOCK,)
+CLOSES_FILE = (CLOSES_BLOCK,)
 
 # What each refusal and notice says.
 UNCLOSED = (

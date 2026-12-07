@@ -59,6 +59,10 @@ orchestrator makes each fix pass itself, by
 `skills/implement/fix-pass.md`.** The resume threshold and the fresh spawn
 above do not apply. The orchestrator appends the close blocks of its own
 pass, as `skills/implement/fix-pass.md` *The close blocks, last* states.
+Every close block the orchestrator writes, those of its own pass and those
+of a finding it closes with no fix pass, reaches the record through
+`agentic close`, as `skills/implement/fix-pass.md` *The close blocks, last*
+gives it.
 
 **A round's findings go where their `kind:` line sends them, before the
 fix pass.** The orchestrator reads each open finding's `kind:` line, whose
