@@ -50,6 +50,11 @@ The class is the orders the frame's promises fix. The round listed them from the
         assert QUESTIONS.facts("# Q\n\n" + SHEAD + two)[0][0].option == "Two"
 ```
 
+```iadd
+verdict: fixed 542c9c645
+answer: Applied the paste-ready cases as written after reading them against the code. `test_accepts_a_round_as_its_count_of_findings_by_severity_in_first_seen_order` now feeds `should`, `must`, `must` and expects `1 should, 2 must`, and `Test_facts::test_accepts_a_row_with_its_summary_option_and_line` holds a `Status` of `**Two**, not **One**` giving `Two`. Seen red on each mutant alone: `run_path.py` iterating `sorted(counts.items())` fails the round case, and `lib/questions.py` iterating `reversed(bold(status))` fails the facts case (`bin/test tests/lib/test_questions.py tests/skills/test_run_path.py -q`: 2 failed, 147 passed), both restored after and 340 passed over the questions, path and body suites. The class is the orders the frame's promises fix, read from `frame/design.md` scenarios and H2 and H3: the routing rows in the file's order (held by `test_accepts_the_routing_rows_but_branch_as_one_line_in_the_files_order`), a fix's verdict words in first-seen order (`test_accepts_a_fix_as_the_findings_numbers_under_each_close_word`), the two lacks (`test_refuses_a_status_that_names_no_option_exactly`), a round's severities and H2's first matching span (the two cases above), and the frame headings in the hunks' order, which `tests/lib/test_frame_parts.py::test_accepts_the_headings_a_commit_changed_and_names_no_row` holds with `Scope` before `User scenarios & acceptance` and `Data & interfaces` after it, which is not their sorted order. The order of the frame files is `FILES`, which is also their sorted order, so no case can tell the two apart and none is owed; the numbers within a verdict word follow the findings' numbers, which are also sorted, so no input tells those apart either. No other order of the frame is held by no case.
+```
+
 ### 2. The Korean README names a frame file's title where the line holds the headings under which a line changed
 
 ```iadd
@@ -63,6 +68,11 @@ Why it matters: *Scope* item 9 has the `agentic path` row of both READMEs say wh
 
 ```markdown
 그리고 `frame/design.md` 를 바꾼 커밋마다 그 커밋의 제목 대신, 프레임 파일에서 커밋이 빈 줄이 아닌 줄을 바꾼 곳의 level-2 제목이 그것이다.
+```
+
+```iadd
+verdict: fixed aa3a779bc
+answer: The Korean row now reads `프레임 파일에서 커밋이 빈 줄이 아닌 줄을 바꾼 곳의 level-2 제목`, the English row's meaning, with the place that changed as the head noun. Run again after the last fix commit, `git grep -n -F '프레임 파일의 제목'` prints only this record's own lines quoting the old spelling (`round-1.md:59` and `round-1.md:62`), and no place of the tree states it. The whole Korean row was read against the English one, and the sentence of the findings matched. Account of the read of the range: `bin/agentic range agentory/threads/1796618525-the-path-list-holds-one-short-line-per-step --from 71693d9a4 --fix-pass --out <scratch>/range-fix1.txt` printed `range: 71693d9a4..aa3a779bc`, 232 lines, `bound: 40 lines, printed hunks cut at it: 1`. I read all 232 lines. The one hunk cut at the bound is the `tests/skills/test_run_path.py` hunk, whose changed lines (the docstring, the first two findings and the expected line) were printed; I opened no path at HEAD for the cut lines. The range holds the two fix commits, `README.ko.md` and the two test files, and no statement of the work item's records that a fix makes false: the phase 2 record states what it found at its own commit and holds no sentence about the Korean row's wording or about these two orders.
 ```
 
 ## Confirmations
