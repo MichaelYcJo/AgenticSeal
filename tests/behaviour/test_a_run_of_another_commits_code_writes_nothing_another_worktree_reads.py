@@ -20,7 +20,7 @@ import re
 import subprocess
 
 import pytest
-from conftest import read
+from conftest import posix_row_shell_or_skip, read
 from test_the_agent_contract_holds_the_universal_rules import CONTRACT, bodies
 
 # No TARGET: its cases hold rule 22 across the contract, rule 15, verify's
@@ -40,7 +40,7 @@ def git(*args, cwd, env=None):
         cwd=cwd,
         env={**os.environ, **(env or {})},
         capture_output=True,
-        text=True,
+        encoding="utf-8",
         check=True,
     )
     return result.stdout
@@ -125,7 +125,7 @@ class Clone:
             .replace("<paths>", paths)
         )
         return subprocess.run(
-            filled, shell=True, capture_output=True, text=True, check=True
+            filled, shell=True, capture_output=True, encoding="utf-8", check=True
         ).stdout
 
     def faults(self, lines, paths):
@@ -168,6 +168,9 @@ class Clone:
 
 @pytest.fixture
 def clone(tmp_path):
+    # The forms set an environment variable in front of a command, which a
+    # POSIX shell reads and `cmd.exe` does not.
+    posix_row_shell_or_skip()
     return Clone(tmp_path)
 
 
