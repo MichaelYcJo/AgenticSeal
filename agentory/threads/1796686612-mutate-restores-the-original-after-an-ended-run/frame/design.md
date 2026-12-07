@@ -107,8 +107,9 @@ In scope:
    Ctrl-C does: what the run started is ended and the target restored
    before anything is printed. Windows has no `SIGHUP`, and a `SIGTERM`
    there is raised only from inside the process, so on Windows a run ended
-   by anything but Ctrl-C is restored by the next start (S7). S1 to S6,
-   S16.
+   by anything but Ctrl-C is restored by the next start (S7). Every
+   restore of the run writes the bytes after the copy's first line. S1 to
+   S6, S16, S18.
 3. The same file's module docstring, the docstring of its not-restored
    error and the line it prints when a restore did not land: they state
    the copy, its place, the start's decision and the two signals, and the
@@ -150,9 +151,9 @@ Out of scope:
 | Scenario | Given / When / Then | Verifiable how |
 |---|---|---|
 | S1 the copy stands before the first mutant | Given a target in a git work tree, when a run of one pair or a batch reaches its baseline run, then the copy H1 names stands, holds the target's bytes as they were before the command started, names in `mutants` the hash of every pair's mutant, and is locked; it stands through every mutant's run | a case that reads the copy while the cases run; the real-path run of `frame/plan.md` phase 1 |
-| S2 an ordinary end leaves no copy | Given a run that ends at `red`, `SURVIVED`, `no baseline`, `timed out`, `could not start` or `could not run`, when it returns, then the target holds its bytes as they were before the command started and no copy stands | a case per verdict |
+| S2 an ordinary end leaves no copy | Given a run that ends at `red`, `SURVIVED`, `no baseline`, `timed out`, `could not start` or `could not run`, when it returns, then the target holds its bytes as they were before the command started, written back from the bytes after the copy's first line and compared with the copy's `original`, and no copy stands. So a copy the run wrote wrong ends the first ordinary run at `not restored` (S6), and not first at a start after a kill | a case per verdict; a case whose copy's bytes after the first line are changed while a mutant's cases run, which ends at `not restored` with the copy kept |
 | S3 a refusal writes no copy | Given an `OLD` that does not land once, a `.py` mutant that does not compile, a `--tests` holding a shell's operator, or a target that is not UTF-8, when the run refuses, then no copy was written and the target is untouched | a case per refusal |
-| S4 Ctrl-C | Given a run in its baseline or in a mutant's cases, when Ctrl-C reaches it, then it prints `interrupted`, exits 2, the target holds its bytes as they were before the command started, and no copy stands | the cases of the interrupt, extended to the copy |
+| S4 Ctrl-C | Given a run in its baseline or in a mutant's cases, when Ctrl-C reaches it, then it prints `interrupted`, exits 2, the target holds its bytes as they were before the command started, written back from the copy as S2 states, and no copy stands | the cases of the interrupt, extended to the copy |
 | S5 SIGTERM and SIGHUP on POSIX | Given a run in its baseline or in a mutant's cases, when the process receives `SIGTERM` or `SIGHUP`, then the cases' process group is ended, the target holds its bytes as they were before the command started, no copy stands, and the run exits 2 with an `interrupted` line naming the signal where standard output can still be written. Today the mutant stays (G2) | cases that signal the command's process, skipped where the platform lacks the signal; the real-path run |
 | S6 a restore that did not land keeps the copy | Given a restore that does not land, when the run ends at `not restored`, then the copy stays and the line names its path as where the original's bytes stand | a case of the not-restored path |
 | S7 the next start restores a left mutant | Given a copy whose run ended without its restore, `SIGKILL` among the ends, and whose target holds the bytes of a mutant its `mutants` names, when `agentic mutate` starts on any target whose git directory holds that copy, then before it reads its own target or writes anything it writes the copy's original bytes back, compares their sha256 with `original`, removes the copy, and prints a line naming the target and the copy ahead of its own lines; then it runs as asked, and its verdict and exit are the run's own | a case that leaves a copy and a mutant as a killed run does, then starts the command on another target; the real-path run, which kills the command |
@@ -166,6 +167,7 @@ Out of scope:
 | S15 an earlier build | Given a copy this build left, when a build before this one starts on its target, then that build reads no copy, holds the left mutant as the file's original and restores that at its own end; the copy still names that mutant, so the next start of this build or a later one restores the original as S7 states | read from H1 and S7; no case runs an earlier build |
 | S16 a copy that cannot be written | Given a git directory the run cannot write to, or a full disk, when the run would write its copy, then it refuses at exit 2 with the target untouched, and names the place it could not write | a case with a copies directory made read-only, on POSIX |
 | S17 the texts state the copy | Given the files of *Scope* items 3 to 5, when a reader opens them in the tree, then each states the copy, its place and the start's decision, and none says the original is held in memory alone or that nothing is read from git | the cases of `tests/behaviour/` that read `skills/verify/agentic-mutate.md` and `skills/implement/SKILL.md`, and the proofer's reading |
+| S18 an exception the run does not expect | Given a run whose copy is written, when an exception the run does not expect, such as an `OSError`, is raised while a mutant's cases run or while the run prints, then the target is written back from the copy as S2 states and the copy removed, or, where that restore does not land, the copy is kept as S6 states; the run exits 2 at `could not run` where standard output can still be written | a case that raises the exception inside a mutant's run and reads the target and the copy after it |
 
 ## Data & interfaces
 
