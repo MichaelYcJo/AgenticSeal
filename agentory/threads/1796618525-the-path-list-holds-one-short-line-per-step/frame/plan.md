@@ -106,4 +106,4 @@ first, since it is the one of the two that is built now.
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-07 | What did the reading of the frame against #1873 propose? 0 proposals: 0 agree, 0 agree with a change, 0 reject. | The frame as the framer wrote it on `d08b63351`, read against the issue's *Asked* and *Done when*: each of the four kinds of step stands in a scenario, the two drawing points in G3, the refusal in *Scope* item 5, and the form's text in *Scope* items 1 to 3; `frame/questions.md` Q1 asks a person about steps the issue does not name and builds this work item as framed under either answer | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
