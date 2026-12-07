@@ -166,16 +166,21 @@ phase, each round with the decision whether it found anything, and each
 fix, with one edge back for each `regression:`, `reopens:` and `recurs:`
 line. The flowchart holds each step's number and kind, the answers of the
 decisions and the edges back, and the list under it, in the same block
-and keyed by the same numbers, holds what the forms of each step's record
-say of it, whole and as the record spells it. A reader who sees only
-keywords and counts learns how many steps a run took and not what
-happened at any of them (#1842), and a sentence inside a flowchart's node
-is wrapped into a tall narrow box, and cut short tells nothing (#1852). A
-change of the frame names the level-2 headings of the frame's files under
-which its commit changed a line that is not blank, and copies whole each
-handover, question, scenario and phase it changed, in the cell the
-template gives the row's words in, because a commit's subject, and a
-row's number alone, say nothing of what changed in the frame (#1852).
+and keyed by the same numbers, holds one short line for each step, taken
+from a short form the record's writer wrote and never from text a script
+cut: a question's `Summary` cell and the option its `Status` cell names in
+bold, a round's count of findings by severity, the findings a fix closed
+under the word of each close, the headings a change of the frame changed,
+the routing's answers, and the design's title, a phase's `Delivers` cell,
+a judgment's `Judgment` cell and a withheld inspection's reason, each
+whole. A question's whole row copied into the list ran it to a paragraph
+a step, and the body's `## Questions` and `## Review rounds` sections
+already hold those rows whole (#1873). A sentence inside a flowchart's
+node is wrapped into a tall narrow box, and cut short tells nothing
+(#1852). A change of the frame names the level-2 headings of the frame's
+files under which its commit changed a line that is not blank, and copies
+no row it changed, because a commit's subject says nothing of what
+changed in the frame (#1852) and the frame's files hold the rows.
 Each character of a question's number and of an edge's label that is no
 letter, digit or space is written as a Mermaid entity code, so a quote, a
 bracket, a pipe, a tag or a closing keyword in a record breaks neither the
@@ -194,9 +199,7 @@ records, a merge of the base and the merge commit CI checks out leave it
 as it was. It stands after the screenshots' links, outside the fold, in a
 `<details>` block of its own. Where the body passes GitHub's limit it
 folds last, after every other section a fold shortens, because it is what
-a reader reads the run by on the page, and its list holds each round's
-findings and each fix's verdicts, which the round records' copy holds too
-(#1852). A work item with no round record has no such section. A person
+a reader reads the run by on the page, and its list is one short line for each step (#1852, #1873). A work item with no round record has no such section. A person
 follows a run that is still going with `agentic path`, which draws the
 same flow and the same list, and adds each run of the gate, each
 inspection and the step that has no record yet. A run of the gate and an
