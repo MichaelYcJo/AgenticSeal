@@ -3091,9 +3091,9 @@ class Test_main:
         those characters inside its nodes, the list under it holds the
         round's count of findings and no word of the finding's heading, and
         the frame's heading in a code span, so nothing is refused, the
-        commit's subject, which holds three backticks, a tag
-        and a keyword too, stands nowhere in the section (#1852), and
-        `--check` of it exits 0."""
+        commit's subject, which holds three backticks, a tag and a keyword
+        too, stands nowhere in the section (#1852), and `--check` of it exits
+        0."""
         heading = 'The "q" [b] {c} d|e `f` breaks'
         subject = "docs: fold ``` <details> Closes #12"
         records = {
@@ -3136,8 +3136,8 @@ class Test_main:
         history places it, its node holding its label alone and the edge
         that leaves it no label, the list under the flowchart holding its
         summary and the option its `Status` names in bold, the open one's
-        `open`, and no word of its `Question` cell, and none of the lines that stand after `agentic path`'s list; `--check`
-        of it exits 0."""
+        `open`, and no word of its `Question` cell, and none of the lines
+        that stand after `agentic path`'s list; `--check` of it exits 0."""
         item = history_item(tmp_path)
         body = tmp_path / "pr-body.md"
         assert PR.main([str(item), "--body", str(body)]) == 0
@@ -3235,8 +3235,8 @@ class Test_main:
         """S8, H4: a design's title holding a closing keyword, a phase's
         `Delivers` cell that would open a fence or holds a `details` tag,
         a question's summary that holds a closing keyword, and a judgment's
-        cell that opens a comment it does not close, each
-        copied into a line of the section's list as Markdown, stop
+        cell that opens a comment it does not close, each copied into a line
+        of the section's list as Markdown, stop
         `agentic pr-body`: it exits 1, writes nothing, and names the record
         the text was copied from by its path, with what GitHub would read
         in the line. Seen red against `pr_body.py` and `run_path.py` as

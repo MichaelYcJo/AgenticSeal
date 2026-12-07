@@ -84,9 +84,9 @@ findings under each close's word and a change of the frame's headings
 (#1873). It is drawn without reading `trail/gate.md` or `inspection.md`, so
 a commit that changes only those, whatever commit either names, a merge of
 the base and the merge ref the pull request's check reads leave it as it
-was. A line of the flowchart is
-`DRAWN`, read by none of the refusals of a copied line, since a question's
-number and an edge's label stand in it as entity codes. A line of the list
+was. A line of the flowchart is `DRAWN`, read by none of the refusals of a
+copied line, since a question's number and an edge's label stand in it as
+entity codes. A line of the list
 is a `Listed` naming the record its text is copied from, and is refused
 there, by its path, where that text opens a fence or holds what
 `CLOSER.misread` reads, as a copied line is refused (`_listed_causes`); a
@@ -96,9 +96,9 @@ round record has no section, and its body is the one a release without the
 section composes. The section folds last, after every other section a fold
 shortens, to its heading and one `FOLDED` line naming `trail/rounds/`: a
 reader reads the run by it on the page, and the sections `## Questions` and
-`## Review rounds` hold the rows and the findings whole. A
-round record `chain_check.py#round_read` refuses is refused here before the
-drawing is read, as it is without the section. `--check` composes the section
+`## Review rounds` hold the rows and the findings whole. A round record
+`chain_check.py#round_read` refuses is refused here before the drawing is
+read, as it is without the section. `--check` composes the section
 as the write form does, and a body line of it that differs is refused naming
 the body's line and the drawing's.
 

@@ -410,8 +410,9 @@ def _phase_header(text):
 
 
 def _routing(item, notes):
-    """`(step, review answer)`: the `routing` step with a line for each row of
-    `routing.md`, and its `Review` row's answer, or None."""
+    """`(step, review answer)`: the `routing` step with the one line that
+    joins each row of `routing.md` but `Branch`, and its `Review` row's
+    answer, or None."""
     rel = "routing.md"
     text, why = _text_of(os.path.join(item, rel))
     if text is None and why is None:
@@ -481,9 +482,9 @@ def _judgment_cells(text):
 
 def _questions(item, notes):
     """`[Fact]` for each row of `frame/questions.md`, in its order, as
-    `lib/questions.py#facts` reads them: empty where the
-    file is not there, holds no table line or its table holds no row, and
-    where that reader refuses the table, which NOTES then names."""
+    `lib/questions.py#facts` reads them: empty where the file is not there,
+    holds no table line or its table holds no row, and where that reader
+    refuses the table, which NOTES then names."""
     rel = OPTIN.QUESTIONS
     text, why = _text_of(os.path.join(item, rel))
     if text is None:
@@ -974,9 +975,9 @@ def flow(item, closing=True):
     rows of `frame/questions.md` as `[Fact]`, `lib/questions.py#facts`' rows,
     and the `Judgment` cells of the plan's judgments of the run that the
     history placed at no step; and the sentences on what could not be read,
-    each for a line on stderr. Where
-    CLOSING is false, `trail/gate.md` and `inspection.md` are not read, and
-    no arm of the chain check is asked: the body's section."""
+    each for a line on stderr. Where CLOSING is false, `trail/gate.md` and
+    `inspection.md` are not read, and no arm of the chain check is asked: the
+    body's section."""
     notes = []
     routing, review = _routing(item, notes)
     frame = _frame(item, notes)

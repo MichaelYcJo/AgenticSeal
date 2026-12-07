@@ -837,9 +837,10 @@ class Test_flow:
     ):
         """S8 of #1873: a commit that changed lines under `## Scope` and
         `## Data & interfaces` of `frame/design.md` and a row of
-        `frame/plan.md` *Phases* gives the step the one line `` `frame/design.md`:
-        `Scope`, `Data & interfaces`; `frame/plan.md`: `Phases` ``, the files'
-        lines joined by `; `, and no row's id or words."""
+        `frame/plan.md` *Phases* gives the step the one line `frame/design.md`
+        with `Scope` and `Data & interfaces`, `; `, then `frame/plan.md` with
+        `Phases`, each in code spans as `lib/frame_parts.py` writes them, the
+        files' lines joined by `; `, and no row's id or words."""
         design = (
             "# Design\n\n## Scope\n\na\n\n## Data & interfaces\n\n"
             "| # | Handover | Read by |\n|---|---|---|\n| H1 | one | b |\n"
@@ -1513,8 +1514,9 @@ class Test_flow:
     ):
         """S1, S11, S12, H5: a question stands at the commit that answered
         it and not where its row was added, its `Status` cell after its
-        summary, `: ` and its chosen option in the list; within that commit the question stands first, the judgment
-        it added next and the change of the frame last; a judgment stands
+        summary, `: ` and its chosen option in the list; within that commit
+        the question stands first, the judgment it added next and the change
+        of the frame last; a judgment stands
         after the phase whose `Status` commit its commit's history holds; a
         question and a judgment added after round 1 stand after it; no row
         stands after the list and nothing is said on stderr. Both forms hold

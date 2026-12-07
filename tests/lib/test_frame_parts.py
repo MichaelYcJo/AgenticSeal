@@ -2,9 +2,9 @@
 
 Which parts of a work item's frame files a commit changed, read from git:
 the level-2 headings under which it changed a line, and no row's words
-(#1873). The reader is
-`skills/code-review/scripts/run_path.py`, whose `frame changed` step holds
-the lines in place of the commit's subject (#1852, H3).
+(#1873). The reader is `skills/code-review/scripts/run_path.py`, whose
+`frame changed` step holds the lines in place of the commit's subject (#1852,
+H3).
 
 The cases build a repository of their own with the real git.
 """
@@ -107,6 +107,9 @@ class Test_changed:
             "`User scenarios & acceptance`, `Data & interfaces`",
             "`frame/questions.md`",
         ]
+        assert not [line for line in lines if "fold the reading" in line]
+        assert not [line for line in lines if folded[:7] in line]
+        assert not [line for line in lines if "rewritten" in line or "Q1" in line]
 
     def test_accepts_a_changed_phase_and_a_changed_row_by_the_heading_alone(
         self, tmp_path
