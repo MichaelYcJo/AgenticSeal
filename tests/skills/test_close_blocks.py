@@ -358,7 +358,7 @@ class Test_place:
 
 class Test__why_not_read:
     Parsed = collections.namedtuple("Parsed", "errors")
-    ERRORS = [("r", 3, "outside"), ("r", 8, "inside"), ("r", 9, "later")]
+    ERRORS = (("r", 3, "outside"), ("r", 8, "inside"), ("r", 9, "later"))
 
     def test_accepts_the_first_error_inside_the_section(self):
         """The reason is the reader's own: an error standing in the finding's
