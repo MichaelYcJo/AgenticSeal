@@ -92,4 +92,4 @@ to each branch's tip that list printed.
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-08 | What did the reading of the frame against #1863 propose? 2 proposals: 2 agree, 0 agree with a change, 0 reject. | The frame as the framer wrote it on `57dc48495`, read against the issue's *Done when*: P1, that every restore of the run writes the copy's bytes, since the line names the copy as the source of each restore and a row of *Alternatives considered* left the in-run restore's source to the build; P2, that a run ending on an exception it does not expect after the copy is written restores from the copy or keeps it, since the line says every exit path and no scenario named that end. The framer folded both on `4e1323d86` | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
