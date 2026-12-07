@@ -103,3 +103,4 @@ ships.
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-12-08 | What did the reading of the frame against #1867 propose? 0 proposals: 0 agree, 0 agree with a change, 0 reject. | The frame as the framer wrote it on `720db0539`, read against the issue's request that no close block be written into the record by hand and that a second close or a close of a finding not open be refused: the writer of every close block, the fix pass's and the orchestrator's, runs `agentic close` (*Scope* items 4 and 5, S14), the two refusals stand in S3 and S4, and the placement in S1; the issue has no *Done when*, and the choice it left open between its two designs stands in the `chosen` row of *Alternatives considered* beside the hand-back row | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
