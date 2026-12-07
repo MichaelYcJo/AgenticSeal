@@ -55,3 +55,4 @@ An agent spawned under an installed plugin that predates the release carrying th
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-12-08 | What did the reading of the frame against #1868 propose? 0 proposals: 0 agree, 0 agree with a change, 0 reject. | The frame as the framer wrote it on `2169a361c`, read against the issue's body and its comment: the rule that a run of another commit's code writes nothing another worktree reads stands in H1 (a), the bar on `git stash`, `git worktree add` and a branch or tag made for the run in H1 (d), the citations from contract rule 15, `skills/verify/SKILL.md` *2. Able to fail* and the crafter's run of a `new?` file at the base in *Scope* items 2 to 4, and the comment's way with a scratch index in H1 (b) and H2, held by S2 to S4; the issue has no *Done when* | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
