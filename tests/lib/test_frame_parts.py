@@ -1,10 +1,10 @@
 """`lib/frame_parts.py`, one class per function.
 
 Which parts of a work item's frame files a commit changed, read from git:
-the level-2 headings under which it changed a line, and whole, beside its
-id, each handover, question, scenario and phase it changed. The reader is
-`skills/code-review/scripts/run_path.py`, whose `frame changed` step holds
-the lines in place of the commit's subject (#1852, H3).
+the level-2 headings under which it changed a line, and no row's words
+(#1873). The reader is `skills/code-review/scripts/run_path.py`, whose
+`frame changed` step holds the lines in place of the commit's subject (#1852,
+H3).
 
 The cases build a repository of their own with the real git.
 """
@@ -78,18 +78,14 @@ def changed(repo, commit_id):
 
 
 class Test_changed:
-    def test_accepts_the_headings_and_each_changed_row_whole_beside_its_id(
-        self, tmp_path
-    ):
+    def test_accepts_the_headings_a_commit_changed_and_names_no_row(self, tmp_path):
         """S5: a fold that changes a scope line, a grounding row, the
         scenario's row, the handover H3 and the question Q1, and removes
-        H2, names `frame/design.md` with the three headings in the file's
-        order, the grounding row by its heading alone, the scenario by its
-        `Scenario` cell, H2 by its `Handover` cell as the parent held it,
-        H3 by its cell as the commit holds it, then `frame/questions.md`,
-        which holds no level-2 heading, and Q1 by its `Question` cell. A
-        file the commit did not change has no line, and no line holds the
-        commit's subject or its id."""
+        H2, names `frame/design.md` with the four headings in the file's
+        order, then `frame/questions.md`, which holds no level-2 heading. No
+        line holds a row's id or a word of a cell, and no line holds the
+        commit's subject or its id. A file the commit did not change has no
+        line."""
         repo = git_repo(tmp_path / "repo")
         framed(repo)
         write(
@@ -109,24 +105,20 @@ class Test_changed:
         assert lines == [
             "`frame/design.md`: `Grounding`, `Scope`, "
             "`User scenarios & acceptance`, `Data & interfaces`",
-            "S1 One",
-            "S1 One, renamed",
-            "`H2` The two.",
-            "`H3` The three, *rewritten*.",
             "`frame/questions.md`",
-            "`Q1` Which one now?",
         ]
         assert not [line for line in lines if "fold the reading" in line]
         assert not [line for line in lines if folded[:7] in line]
+        assert not [line for line in lines if "rewritten" in line or "Q1" in line]
 
-    def test_accepts_a_phase_by_its_delivers_cell_and_a_table_no_template_spells_by_its_heading(
+    def test_accepts_a_changed_phase_and_a_changed_row_by_the_heading_alone(
         self, tmp_path
     ):
-        """S5: in the plan, a changed phase is named by its `Phase` cell and
-        its `Delivers` cell, and a changed row of *Alternatives considered*,
-        a table no template gives a cell of words for, by its heading
-        alone; a line changed above the file's first level-2 heading adds
-        no heading, and a `## ` line inside a fence is no heading."""
+        """S5: in the plan, a changed phase and a changed row of
+        *Alternatives considered* are each named by their heading alone and
+        no cell of words stands; a line changed above the file's first
+        level-2 heading adds no heading, and a `## ` line inside a fence is
+        no heading."""
         repo = git_repo(tmp_path / "repo")
         framed(repo)
         text = plan("The slice, wider.", approach="A1. Another way")
@@ -138,82 +130,29 @@ class Test_changed:
         assert lines == [
             "`frame/design.md`: `Scope`",
             "`frame/plan.md`: `Alternatives considered`, `Phases`",
-            "`1` The slice, wider.",
         ]
 
-    def test_refuses_a_cell_a_copied_line_is_refused_for_by_its_id_alone(
-        self, tmp_path
-    ):
-        """S5, H3: a `Handover` cell holding a `details` tag and a `Question`
-        cell holding a closing keyword, outside a code span, would be
-        refused as a line copied from a record, so each row's line holds
-        its id alone; a `Scenario` cell, which is its row's id, stands in a
-        code span where it would be refused, and as Markdown otherwise; a
-        heading holding a tag stands in one too, beside the heading the
-        parent gave its line, and nothing the lines hold is refused by
-        `lib/closing.py#misread`."""
+    def test_refuses_a_heading_the_body_would_misread_by_leaving_it_out(self, tmp_path):
+        """H3: a heading holding a tag stands in a code span, beside the
+        heading the parent gave its line, and one whose code span
+        `lib/closing.py#misread` still reads a closing keyword in, as one
+        holding a run of two backticks, is left out of the file's line, so
+        nothing the lines hold is refused by `lib/closing.py#misread`."""
         repo = git_repo(tmp_path / "repo")
         framed(repo)
-        text = design(
-            [("H1", "The one."), ("H2", "The two."), ("H3", "Ends </details> here.")],
-            scenario="S1 Fixes #12",
-        )
-        text = text.replace("## Scope", "## Scope <details>")
-        write(repo / ITEM, DESIGN, text)
-        write(repo / ITEM, QUESTIONS, questions("Which one, or closes #4?"))
-        lines, why = changed(repo, commit(repo, "docs: fold"))
-        assert why is None
-        assert lines == [
-            "`frame/design.md`: `Scope`, `Scope <details>`, "
-            "`User scenarios & acceptance`, `Data & interfaces`",
-            "S1 One",
-            "`S1 Fixes #12`",
-            "`H3`",
-            "`frame/questions.md`",
-            "`Q1`",
-        ]
-        assert not [line for line in lines if any(PARTS.closing.misread(line))]
-
-    def test_refuses_a_scenario_that_would_open_a_fence_by_its_code_span(
-        self, tmp_path
-    ):
-        """H3: a `Scenario` cell that would open a fence where it begins a
-        line of the body's list stands in a code span, which opens none."""
-        repo = git_repo(tmp_path / "repo")
-        framed(repo)
-        write(repo / ITEM, DESIGN, design(HANDOVERS, scenario="~~~ S1"))
-        lines, why = changed(repo, commit(repo, "docs: fold"))
-        assert why is None
-        assert lines == [
-            "`frame/design.md`: `User scenarios & acceptance`",
-            "S1 One",
-            "`~~~ S1`",
-        ]
-
-    def test_refuses_a_heading_whose_span_is_still_read_and_a_wider_handover_table(
-        self, tmp_path
-    ):
-        """H3: a heading whose code span `lib/closing.py#misread` still reads
-        a closing keyword in, as one holding a run of two backticks, is left
-        out of the file's line; and a table whose header holds a cell after
-        `#`, `Handover`, `Read by` is no handovers' table the template
-        spells, so its changed row is named by its heading alone."""
-        repo = git_repo(tmp_path / "repo")
-        framed(repo)
-        text = design(HANDOVERS) + (
-            "\n## a `` b closes #5\n\nx\n\n## Other\n\n"
-            "| # | Handover | Read by | Note |\n|---|---|---|---|\n| H9 | a | b | c |\n"
-        )
+        text = design(HANDOVERS).replace("## Scope", "## Scope <details>")
+        text += "\n## a `` b closes #5\n\nx\n\n## Other\n\ny\n"
         write(repo / ITEM, DESIGN, text)
         commit(repo, "docs: add")
         write(
             repo / ITEM,
             DESIGN,
-            text.replace("\nx\n", "\ny\n").replace("| c |", "| d |"),
+            text.replace("1. One thing.", "1. Two things.").replace("\nx\n", "\nz\n"),
         )
         lines, why = changed(repo, commit(repo, "docs: fold"))
         assert why is None
-        assert lines == ["`frame/design.md`: `Other`"]
+        assert lines == ["`frame/design.md`: `Scope <details>`"]
+        assert not [line for line in lines if any(PARTS.closing.misread(line))]
 
     def test_refuses_a_blank_line_as_naming_the_heading_above_it(self, tmp_path):
         """H3, G9: a section appended after the last line of another names

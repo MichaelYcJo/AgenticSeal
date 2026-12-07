@@ -489,7 +489,10 @@ row queued behind one wastes a round trip. **the work**: unknowable at
 framing time; the phase that meets it decides it there and records the
 decision in its phase record, and it does not travel back to the framer. **The framer
 opens rows and does not own their answers**: the `Status` column is written
-by whoever answered, as `answered <date> by <who>`, never by whoever asked.
+by whoever answered, as `answered <date> by <who>: **<name>**`, `<name>` the
+name in bold of one option of the row's `Options & what each implies` cell,
+never by whoever asked. An answerer whose choice is no option of the row adds
+it to that cell with its name in bold, then names it.
 
 A work item's directory is `agentory/threads/<unix-epoch-seconds>-<slug>/` (e.g.
 `agentory/threads/1784780439-center-list-sort/`), bootstrapped from `templates/`. The
