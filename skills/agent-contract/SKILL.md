@@ -154,8 +154,8 @@ quietly taking it back.
 
 ## 15 A new case is not planted until it has been seen red
 
-Show the case failing, against the old code or with the sentence it pins
-deleted, before it is committed as a case, and say in the hand-back how it
+Show the case failing, against the old code, run as rule 22 states, or with
+the sentence it pins deleted, before it is committed as a case, and say in the hand-back how it
 was shown. A case that asserts something is not named, counted, read or
 let through passes against old code that does none of it, so it is shown
 red with only the guard it names removed, and its failing line is read for
@@ -256,3 +256,46 @@ literal path, or writes each variable in its path as `"${VAR:?}"`, which
 stops the line where the variable is unset or empty. These forms are
 examples of the rule, not a list of it: a form not named here is held to
 the same aim, and so is a named form Claude Code stops reading.
+
+## 22 Run another commit's code where no other worktree reads what the run writes
+
+Where you run the code of a commit other than your worktree's HEAD, such as
+a case shown red against the code before a change (rule 15), the run writes
+nothing another worktree of the clone reads: no stash entry, no ref and no
+worktree entry. Two ways keep that.
+
+**In the worktree you work in, while no other party works in it.** Run the
+forms below in order, with `git -C <worktree> status --porcelain` before the
+first and after the last. `<worktree>` is the worktree's absolute path,
+`<scratch>` your scratch directory of rule 17, `<commit>` the commit whose
+code runs, and `<paths>` the code the run needs at that commit, so a new
+case's file stays at HEAD, or `:/` for the whole tree at the commit.
+
+```
+GIT_INDEX_FILE=<scratch>/index git -C <worktree> read-tree HEAD
+GIT_INDEX_FILE=<scratch>/index git -C <worktree> restore --source=<commit> --staged --worktree -- <paths>
+# the run
+GIT_INDEX_FILE=<scratch>/index git -C <worktree> restore --source=HEAD --staged --worktree -- <paths>
+```
+
+The first status check prints nothing. Where it prints a line, commit
+first, since the round trip loses an uncommitted edit. The restore from
+HEAD and the last status check run whatever the run gave, a red case or a
+failed command among them. After a stop between the two restores, the same
+restore from HEAD with the same scratch index, then the status check, put
+the worktree back. The worktree keeps the dependencies installed in it, and
+the scratch index keeps the worktree's own index at HEAD, so a stop stages
+nothing for your next commit. Without the scratch index the commit's code
+stays staged, or a file HEAD deleted stays standing as untracked.
+
+**In a clone of your own.** Make it in your scratch directory with
+`git clone --no-local`, or write one file there with
+`git show <commit>:<path>`, and run the code there. A clone holds no
+installed dependency, so where the suite needs one, the run fails for a
+reason that is not the code's.
+
+Never `git stash`: the clone has one stash list for every worktree, and a
+push that saves nothing leaves the next pop to apply and drop another
+worktree's entry. Never `git worktree add`, whose entry every worktree
+lists and which holds no installed dependency. Never a branch or a tag made
+for the run, whose one namespace every worktree reads.
