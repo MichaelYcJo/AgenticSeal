@@ -51,10 +51,13 @@ class Test_second_parent:
         """S5, H2: a merge of a base that moved gives the commit the base
         stood at when it was merged in, which is not the base's tip once the
         base moves again. Seen red with the third id replaced by the
-        second, which named the branch's own parent."""
+        second, which named the branch's own parent, and with `--merges`
+        dropped, which named the commit after the merge."""
         first = base_moves(forked)
         git_out(forked, "merge", "-q", "--no-edit", "main")
         base_moves(forked, "h.txt")
+        write(forked, "after.txt", "after the merge\n")
+        commit_everything(forked, "a commit after the merge")
         assert base_of.second_parent(str(forked)) == first
 
     def test_accepts_the_newest_of_two_merges(self, forked):

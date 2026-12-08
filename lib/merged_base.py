@@ -42,8 +42,7 @@ def second_parent(root):
     """The second parent of the newest merge on HEAD's first-parent line of
     the checkout at ROOT, as the id git prints it, or None where git prints
     fewer than three ids: no merge there, no commit, or a command that
-    exits non-zero. `lib/gitcmd.py#Failed` where git does not start or
-    does not finish."""
-    found = gitcmd.git(root, *NEWEST_MERGE)
-    parents = found.stdout.split() if found.returncode == 0 else []
+    exits non-zero, which prints nothing. `lib/gitcmd.py#Failed` where git
+    does not start or does not finish."""
+    parents = gitcmd.git(root, *NEWEST_MERGE).stdout.split()
     return parents[2] if len(parents) >= 3 else None

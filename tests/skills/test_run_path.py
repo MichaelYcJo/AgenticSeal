@@ -850,7 +850,9 @@ class Test_flow:
         assert not [n for n in names if n.endswith("now")]
         assert notes_of(item) == []
 
-    @pytest.mark.parametrize("why", ["outside", "base", "unseen", "off", "raises"])
+    @pytest.mark.parametrize(
+        "why", ["outside", "base", "unseen", "off", "raises", "unrun"]
+    )
     def test_refuses_to_draw_a_step_to_come_where_a_lapse_cannot_be_read(
         self, repo, tmp_path, monkeypatch, why
     ):
@@ -885,9 +887,14 @@ class Test_flow:
                 git(repo, "switch", "-q", "-")
                 write(item, "inspection.md", text.replace(closed, elsewhere[:9]))
             else:
+                error = (
+                    PATH.GITCMD.Unrun(["git"], "git did not start")
+                    if why == "unrun"
+                    else ValueError("no reading")
+                )
 
                 def raising(*_args):
-                    raise ValueError("no reading")
+                    raise error
 
                 monkeypatch.setattr(PATH.CHAIN, "follows_inspection", raising)
         names = [name for _n, name in labels(item)]
