@@ -1023,7 +1023,10 @@ def test_each_file_the_proofer_opens_names_its_reader_and_the_step():
 # --- #1862, a case that drives a window or a process it does not own --------
 
 INSPECTOR = os.path.join(ROOT, "agents", "inspector.md")
-WHEN_A_CASE_ACTS = os.path.join("skills", "code-review", "when-a-case-acts.md")
+# The path as the definitions cite it, with `/` on every platform; the path
+# read from disk is joined from it.
+WHEN_A_CASE_ACTS_CITED = "skills/code-review/when-a-case-acts.md"
+WHEN_A_CASE_ACTS = os.path.join(*WHEN_A_CASE_ACTS_CITED.split("/"))
 THE_CLASS = "a case that drives a window or a process it does not own"
 
 
@@ -1033,7 +1036,7 @@ def test_each_reader_of_a_window_case_names_the_file_and_the_condition():
     acting before its state gives, and that a verifying round reads the pass."""
     order = section(read(PROOFER), "## Order of work")
     step_4 = flat(order[order.index("4. Review the target") : order.index("5. Where")])
-    assert f"`{WHEN_A_CASE_ACTS}`" in step_4, (
+    assert f"`{WHEN_A_CASE_ACTS_CITED}`" in step_4, (
         "step 4 of `agents/proofer.md` does not name the file of the reading"
     )
     assert f"adds or changes {THE_CLASS}" in step_4, (
@@ -1047,7 +1050,7 @@ def test_each_reader_of_a_window_case_names_the_file_and_the_condition():
             )
         ]
     )
-    assert f"`{WHEN_A_CASE_ACTS}`" in step_4, (
+    assert f"`{WHEN_A_CASE_ACTS_CITED}`" in step_4, (
         "step 4 of `agents/inspector.md` does not name the file of the reading"
     )
     assert f"adds or changes {THE_CLASS}" in step_4, (
@@ -1117,7 +1120,7 @@ def test_the_three_readings_of_a_window_case_have_one_home():
             "has answered the act that changed it",
         ):
             assert phrase not in text, (
-                f"`{path}` states a reading of the file `{WHEN_A_CASE_ACTS}`: {phrase!r}"
+                f"`{path}` states a reading of the file `{WHEN_A_CASE_ACTS_CITED}`: {phrase!r}"
             )
 
 
