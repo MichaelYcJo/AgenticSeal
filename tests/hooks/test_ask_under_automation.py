@@ -318,13 +318,18 @@ class Test_main:
         assert ITEM + " on branch " + BRANCH in reason, reason
 
     def test_refuses_where_the_plugin_holds_no_merged_base_module(self, tmp_path):
-        """S9 of #1856. A copy of the plugin holding every reader but
-        `lib/merged_base.py` cannot say which base the inspection is read
-        against, and a fact not read ends no run: the copy's hook refuses
-        the call that the whole copy lets through, and writes nothing to
-        stderr (`start` asserts it). Seen red against the hook before
-        #1856, which took its base from a command of its own and let the
-        call through."""
+        """S9 of #1856. A copy of the plugin whose `lib/merged_base.py`
+        stands but gives the hook no base to read (it holds no
+        `second_parent`) leaves the reader of the inspection loading, since
+        `pr_body.py` and `run_path.py` only load the module. The hook's own
+        read of the base then fails, a fact not read ends no run, and the
+        copy's hook refuses the call that the whole copy lets through,
+        writing nothing to stderr (`start` asserts it). Seen red against the
+        hook as `05fbaf2ca` has it, which took its base from a command of
+        its own, and with the hook's load of the module dropped and `None`
+        passed as the base. Taking the file out of the copy is no such case:
+        `pr_body.py` then fails to load and the guard refuses whatever the
+        hook does."""
         copy = tmp_path / "plugin"
         for part in ("hooks", "lib", "skills"):
             shutil.copytree(
@@ -336,7 +341,9 @@ class Test_main:
         inspected(repo)
         body = asked(repo, question("Which scope?"))
         assert start(body, where=copy, event=EVENT) == ""
-        os.remove(copy / "lib" / "merged_base.py")
+        (copy / "lib" / "merged_base.py").write_text(
+            '"""A module that gives no base."""\n', encoding="utf-8"
+        )
         reason = refused(start(body, where=copy, event=EVENT))
         assert ITEM + " on branch " + BRANCH in reason, reason
 
