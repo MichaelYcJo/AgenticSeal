@@ -25,7 +25,15 @@ import os
 import re
 
 import pytest
-from conftest import ROOT, flattened, load_lib_module, load_module, read, section
+from conftest import (
+    ROOT,
+    flattened,
+    load_lib_module,
+    load_module,
+    opening,
+    read,
+    section,
+)
 
 # No TARGET: its cases hold the routing rule across the orchestration, the routing question, the policy, the routing template and lib/routing.py, and walk every agent definition and every committed routing.md.
 
@@ -1206,3 +1214,68 @@ def test_the_orchestration_offers_the_vocabulary_the_parser_accepts():
     for answer in AXES:
         # Each answer the orchestrator copies into `routing.md`.
         assert f"`{answer}`" in orch, f"the orchestration lost `{answer}`"
+
+
+AFTER_THE_BATCH = (
+    "**After the batch, no question for the person holds an `agentic` run.**"
+)
+
+
+def test_no_question_holds_an_agentic_run_after_the_batch():
+    """S13 of #1905: *Under agentic* states, in one paragraph, that after the
+    batch no question for the person holds the run. The orchestrator answers
+    by the row's default or its own judgment, writes the answer as a row of
+    *Judgments of the run* beside the row of `frame/questions.md`, names each
+    answer in its report, and lets what only a person can give stop the one
+    work item it belongs to. Read in the file where the orchestrator reads
+    it, and in the plan template that names the new kind of row. Whether the
+    sentences give the grounds of the issue is the proofer's to read."""
+    paragraph = agentic_paragraph(AFTER_THE_BATCH)
+    for part in (
+        # The rule the paragraph stands on, and the row the run writes.
+        "`docs/running/the-run.md` *The run*",
+        "**After the batch asked before the first edit**",
+        "`frame/questions.md`",
+        "`frame/plan.md` *Judgments of the run*",
+        "`agentic pr-body`",
+        # The report that names each answer and how to reverse it.
+        "report",
+        "reverse",
+        # What stops one work item and lets the others go on.
+        "the one work item it belongs to",
+        "other work items",
+        "`skills/code-review/gate-to-pull-request.md`",
+        "`skills/verify/orchestration.md`",
+        # What refuses the call.
+        "`hooks/ask-under-automation.py`",
+    ):
+        assert part in paragraph, f"the paragraph lost `{part}`"
+    template = flattened(read("templates", "records", "sdd-plan.md"))
+    assert AFTER_THE_BATCH.rstrip(".*") in template, (
+        "the plan template names no row for an answer given after the batch"
+    )
+
+
+def test_a_route_that_ends_at_a_person_is_taken_on_its_default_under_agentic():
+    """S14 of #1905: `skills/code-review/orchestration.md` states once that a
+    route of that file which ends at a person, or at a row of
+    `frame/questions.md` a person answers, is taken on the row's default
+    under `agentic`, and cites *Under agentic* for the rest. The statement
+    stands above the file's first `##` section, so a reader of one route
+    meets it. The routes read without contradiction beside it, which is the
+    proofer's to read."""
+    text = flattened(
+        opening(
+            read("skills", "code-review", "orchestration.md"),
+            "# code-review, the orchestrator's half",
+        )
+    )
+    lead = "**Under `agentic`, a route of this file that ends at a person"
+    assert text.count(lead) == 1, "the file does not state the default once"
+    paragraph = text[text.index(lead) :]
+    for part in (
+        "`frame/questions.md`",
+        "default",
+        "`skills/implement/orchestration.md` *Under agentic*",
+    ):
+        assert part in paragraph, f"the statement lost `{part}`"

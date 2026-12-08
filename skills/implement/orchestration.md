@@ -844,6 +844,29 @@ would then waive a reader of a diff it has read itself
 (`skills/core/SKILL.md` *Each agent judges its own target, independently
 of the others*).
 
+**After the batch, no question for the person holds an `agentic` run.** A
+question that arises is answered by its row's default in
+`frame/questions.md`, and where no row stands, by the orchestrator's own
+judgment from the code and the policy, or by the choice easiest to undo,
+as the paragraph of `docs/running/the-run.md` *The run* opening **After
+the batch asked before the first edit** states. The orchestrator writes
+each such answer as a row of `frame/plan.md` *Judgments of the run*, with
+its grounds, beside the row of `frame/questions.md` that paragraph has it
+write and `agentic pr-body` quotes. Its report to the person names each
+answer and how to reverse it. An answer the person gives later is folded
+as that paragraph states. What only a person can give stops the one work
+item it belongs to, and no other: an act that leaves the machine and a
+refused merge (`docs/running/the-run.md` *The run*), a refusal about the
+`Broad gate` key and an `undecided` verdict
+(`skills/code-review/gate-to-pull-request.md`), the architecture question
+after a fourth return (`skills/verify/orchestration.md`), and a row that
+waits on a person's look (the paragraph above opening **Work whose done
+is a person's eye is not routed through review rounds**). For each, the
+orchestrator goes on with the request's other work items, puts no
+question while one of them runs, and names in its report what waits.
+`hooks/ask-under-automation.py` refuses the call of an orchestrator that
+puts one.
+
 ## Orchestrator: when a work item is required
 
 **When a work item is required**, and which files of the SDD set it writes,
