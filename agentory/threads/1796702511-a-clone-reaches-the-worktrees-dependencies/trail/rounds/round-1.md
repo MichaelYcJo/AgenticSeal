@@ -66,6 +66,12 @@ ignores itself. S7, G4, `## Rule changes`' `to` text and the changelog
 fragment's account follow the choice.
 ```
 
+```iadd
+verdict: fixed dd7fa76a3
+answer: Built to the folded frame (H1 (a) to (f), G4, G15, S10): rule 22's paragraph now has the `find <worktree>/<directory> -type f -exec grep -l -I -F <worktree> {} +` check before the copy (line 308), the fifth install condition that the runner reaches the directory through a file naming the worktree's path (line 319), and the item that a listed file naming the directory's own path bounds the run and any install to the copy's interpreter, `uv pip install --python <interpreter>` or `<interpreter> -m pip install` (line 331); FACTS[22] pins the find form and the two install forms, and the pinned-forms docstring names them (the fix-pass commit 2bf5f75c9 only drops a count there). Class, by contract rule 12's second method: the files of a directory that name the worktree are what H1 (e)'s form lists, so over this worktree's `.venv` the class is the ten text files under `.venv/bin/` (five console scripts `pytest`, `py.test`, `markdown-it`, `pygmentize`, `cffi-gen-src`, and `activate`, `.csh`, `.fish`, `.nu`, `.bat`), each naming the `.venv`'s own path, none a `.pth` (`find <worktree>/.venv -type f -name '*.pth' -exec grep -l -F <worktree> {} +` printed 0), and the `.pyc` files that `-I` leaves out name compile-time paths only; the rule handles that class by the interpreter-only reach and not by listing file kinds. The fix replaces no mechanism: it adds a check and a branch to the sentences that stood. The real-path run phase 1's cell now names (S2, S7, S10 first branch), run at dd7fa76a3 on macOS with uv 0.9.18, scratch `<scratch>/run`: marker made, then `git clone -q --no-local <worktree> <clone>` (HEAD dd7fa76a), H1 (e)'s form over the worktree's `.venv` listed ten files under `.venv/bin/` and its lines naming the worktree were the six forms of `#!<worktree>/.venv/bin/python` and `VIRTUAL_ENV=...<worktree>/.venv` in `activate`, `.csh`, `.fish`, `.nu` and `.bat`; `cp -R <worktree>/.venv <clone>/.venv` exited 0; `uv pip uninstall --python <clone>/.venv/bin/python pytest-xdist` printed `- pytest-xdist==3.8.0`; `bin/test tests/text/test_the_agent_contract_holds_the_universal_rules.py -q` in the clone (no `-p no:xdist`) printed `bin/test: <clone>/.venv/bin/python`, then `bin/test: adding pytest-xdist to <clone>/.venv. This run pays for it; ...`, `Installed 1 package`, `32 passed in 17.80s`, exit 0, `command grep -c -F building` over its output printed 0 (19 seconds wall, the install and the xdist start among it); afterwards `find <worktree>/.venv -newer <marker> | wc -l` printed 0, `git -C <clone> status --porcelain | wc -l` printed 0, the worktree's `git stash list`, `git worktree list` and `git for-each-ref` printed 0, 8 and 157 lines before and after (156 at phase 1, one ref more now, the same before and after this run), and the worktree's status printed nothing. S3 to S6, the second branch of S10 and S9 stay with the later act in `gaps.md` `## Not verified`. Seen red (contract rule 15): against the contract text before this fix, `bin/test tests/text/test_the_agent_contract_holds_the_universal_rules.py -q -p no:xdist` printed `6 failed, 26 passed`: `test_each_section_holds_its_rule[22]` (find, `uv pip install --python` and `-m pip install` absent), `test_deleting_a_pinned_phrase_is_caught` for those three, and the two one-line cases; no surviving mutant, since the contract text has no code to mutate and the test helper `off_one_line` is a part only the tests read.
+location: `skills/agent-contract/SKILL.md:301-348`, `tests/text/test_the_agent_contract_holds_the_universal_rules.py:94`, `agentory/threads/1796702511-a-clone-reaches-the-worktrees-dependencies/frame/design.md:74`
+```
+
 ### 2. Two command forms of rule 22 are wrapped across a line break inside their backticks
 
 ```iadd
@@ -103,6 +109,11 @@ Finding 1's fix rewrites the same two bullets; whichever text it lands on keeps 
   and not the commit's; or the copy exits non-zero.
 ```
 
+```iadd
+verdict: fixed dd7fa76a3
+answer: Each form of rule 22 that H1 names now stands whole on one line of the body: `git -C <worktree> status --porcelain --ignored` and `git -C <worktree> diff --quiet <commit> HEAD -- <manifests>` start their own lines (lines 307 and 330 of `skills/agent-contract/SKILL.md`), with the prose that introduced them rewritten around them as a trailing form after a colon or a "The check:" line; the other forms were already whole. New case `test_each_form_of_rule_22_stands_whole_on_one_line` reads every FACTS[22] spelling against single lines of the body, since `missing_facts` joins line breaks, and `test_a_form_wrapped_across_two_lines_is_caught` wraps the diff form in the real text and asserts `missing_facts` still passes it while `off_one_line` names it. Seen red: the one-line case against the text before this fix failed on the wrapped diff form and the absent forms (`assert ['`git -C <wo...pip install`'] == []`, five spellings); the wrapped-form case, with only its guard removed (`off_one_line` made to join the body's lines, as `missing_facts` does), failed on its last line, `assert [] == ['`git -C <worktree> diff --quiet <commit> HEAD -- <manifests>`']`, and the other 31 cases of the module passed. The class, the inline code spans of the whole contract that cross a line break outside fenced blocks: a script that counts the backticks of each line outside fences printed 0 odd lines at HEAD (base also 0, as the finding says). `evidence:`'s listing re-run: none at HEAD.
+```
+
 ### 3. The rule change's `to` text says a clone installs "only where" three conditions hold, and the contract installs in two more cases
 
 ```iadd
@@ -129,6 +140,12 @@ Why it matters: the settle writes the `to` text into `docs/running/the-agent-set
     files (#1883).
 ```
 
+```iadd
+verdict: fixed c40808b38
+answer: Closed by the framer's fold at c40808b38, which rewrote the `to` text of `## Rule changes` so that no "only" binds the list: it now says the clone "installs its own where" the dependencies' files differ at the commit, the worktree holds none, the directory names the worktree's own code, the runner goes through a file that names the worktree's path, "or where the copy, or a run after it, fails for a reason that is not the code's", and states the interpreter-only reach. The pass made no edit to it. The finding's `evidence:` command re-run at HEAD, `git grep -n -F 'installs its own only' HEAD -- agentory/threads/1796702511-a-clone-reaches-the-worktrees-dependencies docs skills agents`, prints two lines, both in `trail/rounds/round-1.md` (the finding's own `evidence:` and `Why it matters:` quoting the phrase), and none in `frame/design.md`, `docs/`, `skills/` or `agents/`: the finding's own block stands as the proofer wrote it.
+location: `agentory/threads/1796702511-a-clone-reaches-the-worktrees-dependencies/frame/design.md:85`
+```
+
 ### 4. The changelog fragment sets one module's 21 seconds against another module's run
 
 ```iadd
@@ -145,6 +162,12 @@ Why it matters: the fragment is copied into the release notes. It says "21 secon
 ```
 
 The last sentence of the block stands for the rest of the entry, which keeps its text.
+
+```iadd
+verdict: fixed 87528fcc9
+answer: The fragment now compares one module with itself, from G1 and G3: the first run of one module in a fresh clone took 21 seconds, and the same module took 2 to 3 seconds in a clone given a copy (the figure `frame/plan.md` states and the finding proposed). It also states the `find` check before the copy and why a recursive `grep` does not stand in for it, the fifth install condition, and that the run reaches the copy only through the copy's interpreter, with the two install forms. The finding's `evidence:` command re-run at HEAD, `git grep -n -F 'about a second' HEAD -- agentory/threads/1796702511-a-clone-reaches-the-worktrees-dependencies`, prints two lines, both in `trail/rounds/round-1.md` quoting the phrase in the finding's own block, and none in `changelog.md`. Statements the fold left false and this pass corrected in place, outside the framer's write scope: `gaps.md` `## Not verified` first row now names the second branch of S10 beside S3 to S6 and S9, and `## Not done` says the contract's forms and not "two forms" stand in `FACTS`; `trail/phases/phase-1.md` line 21 now names the `find` form for the `.pth` check and says why the recursive `grep` read nothing, and line 25 says the install step was not run in that run and that G15 and this pass ran it, not that it was left unrun; its line 27 names a user path as `/Users/x/`, which `tests/behaviour/test_every_tracked_file_meets_every_census.py` refused as a real user path (`real_identifiers`), a defect of the phase record's own commit and not of any fix. Sentences of the phase record HEAD makes false and this pass left as they read: none found; the record's *Seen red* paragraph states the two forms its phase added, true of its commit.
+location: `agentory/threads/1796702511-a-clone-reaches-the-worktrees-dependencies/changelog.md:3`
+```
 
 ## Confirmations
 
