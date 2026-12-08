@@ -365,6 +365,44 @@ def test_every_pytest_leg_names_each_case_it_skipped_and_each_it_failed():
         )
 
 
+# The shell the Windows legs run the cases that need a POSIX shell through
+# (#1880): Git Bash of the runner's Git for Windows, named in the matrix entry
+# and handed to the suite as this variable by the pytest step.
+POSIX_SHELL_VARIABLE = "AGENTIC_TEST_POSIX_SHELL"
+GIT_BASH = "C:\\Program Files\\Git\\bin\\bash.exe"
+
+
+def test_every_windows_leg_that_runs_the_suite_names_its_posix_shell():
+    """#1880. Without the variable the cases that need a POSIX shell skip on
+    Windows, where `shell=True` is `cmd.exe`, and nothing in the log says the
+    leg meant to run them. Every job that runs the suite is read, and each
+    Windows entry must carry the shell and the pytest step must hand it to the
+    suite as `AGENTIC_TEST_POSIX_SHELL`. Seen red with `posix_shell` taken off
+    one Windows entry, and with the step's `env` taken off."""
+    jobs = pytest_jobs(load(TEST))
+    assert jobs, "no job of test.yml runs pytest"
+    windows = 0
+    for name, job in jobs.items():
+        steps = [
+            step
+            for step in job["steps"]
+            if bare(step.get("run", "")).startswith("pytest ")
+        ]
+        assert len(steps) == 1, (name, steps)
+        for entry in job["strategy"]["matrix"]["include"]:
+            if not entry["os"].startswith("windows"):
+                continue
+            windows += 1
+            assert entry.get("posix_shell") == GIT_BASH, (
+                f"a Windows leg of `{name}` does not name Git Bash in "
+                f"`posix_shell`: {entry}"
+            )
+            assert steps[0].get("env", {}).get(POSIX_SHELL_VARIABLE) == (
+                "${{ matrix.posix_shell }}"
+            ), f"`{name}`'s pytest step does not hand `posix_shell` to the suite"
+    assert windows, "no Windows leg runs the suite"
+
+
 # The legs each job runs, as `(os, python)` in the file's order: the owner's
 # decision on #1516. `pytest` runs on every run but one on which `version-only`
 # reported a skip (#1822). `pytest-wide` runs on every run but a pull request

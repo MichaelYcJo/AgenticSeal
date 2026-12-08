@@ -591,3 +591,70 @@ class Test_census_case:
 
 
 test_census = conftest.census_case(TARGET)
+
+
+class Test_posix_row_shell_or_skip:
+    """The shell the cases that need a POSIX shell run each row through is the
+    one `AGENTIC_TEST_POSIX_SHELL` names, and a named shell that is none fails
+    the case (#1880)."""
+
+    def test_a_named_program_that_does_not_start_fails_and_names_the_variable(
+        self, monkeypatch, tmp_path
+    ):
+        monkeypatch.setenv(conftest.POSIX_SHELL_VARIABLE, str(tmp_path / "no-shell"))
+        with pytest.raises(pytest.fail.Exception) as raised:
+            conftest.posix_row_shell_or_skip()
+        assert conftest.POSIX_SHELL_VARIABLE in str(raised.value)
+        assert "no-shell" in str(raised.value)
+
+    def test_a_named_program_that_answers_wrong_fails_with_what_it_answered(
+        self, monkeypatch
+    ):
+        # Python run as `<python> -c "echo one; ..."` is a syntax error, exit 1.
+        monkeypatch.setenv(conftest.POSIX_SHELL_VARIABLE, sys.executable)
+        with pytest.raises(pytest.fail.Exception) as raised:
+            conftest.posix_row_shell_or_skip()
+        assert conftest.POSIX_SHELL_VARIABLE in str(raised.value)
+        assert "is not a POSIX shell" in str(raised.value)
+        assert "exit 1" in str(raised.value)
+
+    @pytest.mark.skipif(shutil.which("sh") is None, reason="no `sh` on PATH")
+    def test_a_named_shell_runs_each_row_through_its_own_dash_c(self, monkeypatch):
+        monkeypatch.setenv(conftest.POSIX_SHELL_VARIABLE, shutil.which("sh"))
+        run = conftest.posix_row_shell_or_skip()
+        assert run(
+            "echo a; echo $(echo b)", capture_output=True, encoding="utf-8"
+        ).stdout.split() == ["a", "b"]
+
+    @pytest.mark.parametrize("value", [None, ""], ids=["unset", "empty"])
+    def test_an_unset_or_empty_variable_asks_shell_true(self, monkeypatch, value):
+        if value is None:
+            monkeypatch.delenv(conftest.POSIX_SHELL_VARIABLE, raising=False)
+        else:
+            monkeypatch.setenv(conftest.POSIX_SHELL_VARIABLE, value)
+        seen = []
+
+        def fake(command, **kwargs):
+            seen.append((command, kwargs.get("shell")))
+            return types.SimpleNamespace(returncode=0, stdout="one\ntwo\n", stderr="")
+
+        monkeypatch.setattr(conftest.subprocess, "run", fake)
+        conftest.posix_row_shell_or_skip()
+        assert seen == [(conftest.POSIX_ROW_PROBE, True)]
+
+    @pytest.mark.parametrize("value", [None, ""], ids=["unset", "empty"])
+    def test_an_unset_or_empty_variable_skips_where_shell_true_is_no_posix_shell(
+        self, monkeypatch, value
+    ):
+        if value is None:
+            monkeypatch.delenv(conftest.POSIX_SHELL_VARIABLE, raising=False)
+        else:
+            monkeypatch.setenv(conftest.POSIX_SHELL_VARIABLE, value)
+
+        def cmd_exe(command, **kwargs):
+            return types.SimpleNamespace(returncode=0, stdout=command + "\n", stderr="")
+
+        monkeypatch.setattr(conftest.subprocess, "run", cmd_exe)
+        with pytest.raises(pytest.skip.Exception) as raised:
+            conftest.posix_row_shell_or_skip()
+        assert "`shell=True` here is not a POSIX shell" in str(raised.value)

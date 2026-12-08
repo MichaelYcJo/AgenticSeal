@@ -16,6 +16,7 @@ places that ask for a run of old code and hold that each names rule 22.
 """
 
 import os
+import pathlib
 import re
 import subprocess
 
@@ -64,7 +65,8 @@ class Clone:
     """A repository `main` of two commits, base and head, with linked
     worktrees a and b, a holding an ignored directory and b a stash entry."""
 
-    def __init__(self, root):
+    def __init__(self, root, run):
+        self.run = run
         self.root = str(root)
         self.main = os.path.join(self.root, "main")
         self.a = os.path.join(self.root, "a")
@@ -116,16 +118,18 @@ class Clone:
         return git("ls-files", "--stage", cwd=self.a)
 
     def sh(self, form, paths):
-        """Run FORM with its placeholders filled, in a shell, as an agent
-        copies it."""
+        """Run FORM with its placeholders filled, in the POSIX shell the probe
+        found, as an agent copies it. A path is written with forward slashes,
+        as a POSIX shell reads an absolute path: bash removes the backslashes
+        of an unquoted `C:\\Users\\x`, and Windows git reads `C:/Users/x`."""
         filled = (
-            form.replace("<worktree>", self.a)
-            .replace("<scratch>", self.scratch)
+            form.replace("<worktree>", pathlib.PurePath(self.a).as_posix())
+            .replace("<scratch>", pathlib.PurePath(self.scratch).as_posix())
             .replace("<commit>", self.base)
             .replace("<paths>", paths)
         )
-        return subprocess.run(
-            filled, shell=True, capture_output=True, encoding="utf-8", check=True
+        return self.run(
+            filled, capture_output=True, encoding="utf-8", check=True
         ).stdout
 
     def faults(self, lines, paths):
@@ -170,8 +174,7 @@ class Clone:
 def clone(tmp_path):
     # The forms set an environment variable in front of a command, which a
     # POSIX shell reads and `cmd.exe` does not.
-    posix_row_shell_or_skip()
-    return Clone(tmp_path)
+    return Clone(tmp_path, posix_row_shell_or_skip())
 
 
 CODE = "code.py gone.py new.py"
