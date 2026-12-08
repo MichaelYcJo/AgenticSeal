@@ -602,8 +602,11 @@ class Test_posix_row_shell_or_skip:
         self, monkeypatch, tmp_path
     ):
         monkeypatch.setenv(conftest.POSIX_SHELL_VARIABLE, str(tmp_path / "no-shell"))
-        with pytest.raises(pytest.fail.Exception) as raised:
+        with pytest.raises(BaseException) as raised:
             conftest.posix_row_shell_or_skip()
+        # A skip is not a failure: it raises its own exception, which a
+        # `pytest.raises(pytest.fail.Exception)` would let through as a skip.
+        assert raised.type is pytest.fail.Exception, raised.value
         assert conftest.POSIX_SHELL_VARIABLE in str(raised.value)
         assert "no-shell" in str(raised.value)
 
@@ -612,8 +615,11 @@ class Test_posix_row_shell_or_skip:
     ):
         # Python run as `<python> -c "echo one; ..."` is a syntax error, exit 1.
         monkeypatch.setenv(conftest.POSIX_SHELL_VARIABLE, sys.executable)
-        with pytest.raises(pytest.fail.Exception) as raised:
+        with pytest.raises(BaseException) as raised:
             conftest.posix_row_shell_or_skip()
+        # A skip is not a failure: it raises its own exception, which a
+        # `pytest.raises(pytest.fail.Exception)` would let through as a skip.
+        assert raised.type is pytest.fail.Exception, raised.value
         assert conftest.POSIX_SHELL_VARIABLE in str(raised.value)
         assert "is not a POSIX shell" in str(raised.value)
         assert "exit 1" in str(raised.value)
