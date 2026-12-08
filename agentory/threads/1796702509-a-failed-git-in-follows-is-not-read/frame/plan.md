@@ -33,7 +33,7 @@ The work builds on `skills/code-review/scripts/chain_check.py`, its reading of t
 
 | Work item | Where both change | Merges first | Grounds |
 |---|---|---|---|
-| #1884, `fix/1884-a-clean-base-merge-owes-no-round` | `skills/code-review/scripts/chain_check.py`: #1884 makes the records arm and the broad gate arm read a merge of the base by its resolution, and both arms read the answer of `follows` that this work changes (H1). Read from the issue on 2026-12-08; its frame stood uncommitted on its branch that day | #1884 | The milestone `release: 0.53.0` orders #1884 first, since a merge of the base meets every later item. This work's change to the arms is one sentence in `follows_reason`, so its rounds re-read S3 and S4 over #1884's arms at the rebase |
+| #1884, `fix/1884-a-clean-base-merge-owes-no-round` | `skills/code-review/scripts/chain_check.py`: #1884 makes the records arm and the broad gate arm read a merge of the base by its resolution, and both arms read the answer of `follows` that this work changes (H1). Read from the issue on 2026-12-08; its frame stood uncommitted on its branch that day | #1884 | The milestone `release: 0.53.0` orders #1884 first, since a merge of the base meets every later item. This work's change to the arms is one sentence in `follows_reason`, so the round after the orchestrator merges the base, once #1884 has landed there, re-reads S3 and S4 over #1884's arms |
 | #1888, `feat/1888-pr-body-composes-the-quote-lines` | `skills/code-review/scripts/chain_check.py`, the inspection arm and the closing records it lets follow a cleared verdict, and `skills/code-review/scripts/pr_body.py`, where this work changes `cleared_at_head` and #1888 changes how the body is composed. Read from the issue on 2026-12-08; its frame stood uncommitted on its branch that day | #1885 | The milestone orders this work before #1888. This work's diff is the smaller, and #1888's rounds then read its arm and its body over H1 |
 | #1886, `fix/1886-current-branch-reads-the-full-ref` | `tests/skills/test_chain_check.py`, where #1886 adds a case and this work adds the cases of S1 to S4. Read from #1886's `frame/plan.md` at its branch's commit `b47934775` on 2026-12-08 | #1886 | #1886 changes no line of `chain_check.py` and adds one case, so it is likelier to be cleared first, and its frame states the same order |
 
@@ -47,4 +47,4 @@ No migration, no variable and no dependency. A pull request whose check meets a 
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-08 | What did the reading of the frame against the issue at the spawn propose? 1 proposals: 0 agreed, 1 agreed with a change, 0 rejected. | the frame as committed at `f8445e340` | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
