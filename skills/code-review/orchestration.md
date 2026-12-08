@@ -429,28 +429,36 @@ the broad run and the inspector read the merged tree once: a merge before
 the newest broad run owes no broad run beyond the one ahead.
 
 **What a merge owes a round is read from the merge commit, by what its
-resolution changed.** Once the merge is committed, the orchestrator runs
+resolution changed.** The chain check's records arm reads each merge commit
+after the last round record's `target:` that HEAD holds and the base the
+arm is asked with does not
+(`skills/code-review/scripts/chain_check.py#records`), through
+`lib/merge_resolution.py`, which runs
 `git show --remerge-diff --ignore-submodules=none --format= --name-only <merge>`.
 It prints each path where the committed result differs from git's own
 merge of the two parents, the merge the git running the command makes
 under its own configuration: a path resolved by hand, and no path for a
 clean merge or for a file that git merges the same way. A path a merge
-driver or a `merge.*` setting of the orchestrator's machine resolved is
-one that machine's run does not print, and a git without that driver or
-setting prints. The flag keeps a moved
+driver or a `merge.*` setting of the machine that runs the command
+resolved is one that machine's run does not print, and a git without that
+driver or setting prints. The flag keeps a moved
 submodule pointer in the listing. Where the command does not run, or the
 merge has more than two parents, for which the command exits 0 and prints
-its warning in place of a listing, the orchestrator treats the merge as one
+its warning in place of a listing, the arm treats the merge as one
 whose resolution changed a path outside the work item's records. Where
 the command names a path outside `agentory/threads/<work-item-id>/`, the
-orchestrator spawns a verifying
-round on the resolution before the broad run or its stand-in below,
-because the chain check's records arm and broad gate arm list the branch's
-commits with `--no-merges` and leave the base's own commits out, so they
-read no merge commit (`skills/code-review/scripts/chain_check.py#follows`).
-The check's inspection arm reads this command for each merge after the
+arm refuses the last record, naming the merge, in the words that a
+verifying round is owed, whatever the count of the branch's own commits.
+The orchestrator reads that answer from the step `agentic path` marks
+after the merge and from the check's own refusal, and it runs no command
+of its own for it. It spawns a verifying
+round on the resolution before the broad run or its stand-in below. The
+broad gate arm takes the branch's commits with `--no-merges` and leaves
+the base's own commits out, so it reads no merge commit
+(`skills/code-review/scripts/chain_check.py#follows`). The check's
+inspection arm reads the same command for each merge after the
 inspection's commit (`skills/code-review/scripts/chain_check.py#inspection`),
-for the inspector, and no arm reads it for a round. That round's scope
+for the inspector. That round's scope
 is `skills/code-review/merge-round.md` *A round after a merge of the base
 reviews the branch's own commits and the merge's resolution, and holds the
 work item against the merged tree*. Where the command names paths in the records

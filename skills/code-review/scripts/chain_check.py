@@ -75,7 +75,11 @@ judged (`carried_by`). The arms:
                 `fixed` finding of the last record is refused at its line;
                 the last record's `target:` commit is HEAD, or every commit
                 after it touches only the work item's own directory, or the
-                commits after it are small by count (`records`); and under
+                commits after it are small by count (`records`), and no merge
+                commit after it that HEAD holds and the base does not
+                changed in its resolution a path outside the work item's
+                own directory, or cannot be read, as `lib/merge_resolution.py`
+                reads one (`merge_owing`); and under
                 `--worktree` alone, a chain of findings joined by `reopens:`
                 or `recurs:` lines that reaches its third finding is a
                 notice at the record and heading of each finding that ends
@@ -1146,6 +1150,27 @@ def follows_inspection(root, sha, base, item):
     return follows(root, sha, base, item, only=CLOSING_RECORDS, merges=True)
 
 
+def merge_owing(root, sha, base, item):
+    """None where no merge commit after `sha` that HEAD holds and BASE does
+    not owes a round; else, for the first such merge, oldest first, `("merged",
+    merge, path)` where its resolution changed `path` outside `item/`, or
+    `("unread", merge, why)` where `lib/merge_resolution.py#read` cannot read
+    it. Every merge is read, whatever commit stands before it: `follows`
+    answers with the first commit that does not hold, so a merge behind it
+    would never be asked. A merge git made on its own, and one whose
+    resolution changed only paths under `item/`, owe nothing; the base's
+    commits a merge brings are not the branch's."""
+    out = git(root, "rev-list", "--reverse", "--merges", "HEAD", f"^{sha}", f"^{base}")
+    for merge in (out or "").split():
+        reading = sibling.load(MERGE_RESOLUTION_READER).read(root, merge)
+        if reading.why is not None:
+            return ("unread", merge, reading.why)
+        for path in reading.paths:
+            if not path.startswith(f"{item}/"):
+                return ("merged", merge, path)
+    return None
+
+
 # Where a merge commit's answer says what such a merge owes.
 MERGE_OWES = (
     "`skills/code-review/orchestration.md` *Orchestrator: the pull request "
@@ -1637,9 +1662,10 @@ def records(routing, root, item, rel, base, notices=None, owed=None):
     the last record whose own `location:` names a place in the work item's
     own records, and whose commit touched them alone, passing as read at
     HEAD by the inspector; a last record
-    behind HEAD. A finding is named by its line and its heading. This is
-    the rule the row *No fix that no round reads* of `skills/core/SKILL.md`
-    cites.
+    behind HEAD; and a merge commit after the last record's `target:` that
+    `merge_owing` reads as owing a round. A finding is named by its line and
+    its heading. This is the rule the row *No fix that no round reads* of
+    `skills/core/SKILL.md` cites.
 
     **A last pass that is small by count is the inspection's.** Each other
     `fixed` finding of the last record, and each commit after its `target:`
@@ -1650,7 +1676,18 @@ def records(routing, root, item, rel, base, notices=None, owed=None):
     Where they are, no verifying round is owed, and each such finding is
     owed a `confirms:` line in the newest verdict block of `inspection.md`:
     until it stands, the finding is named
-    at its line in the words of `CONFIRMATION_OWED`. A `confirms:` line of
+    at its line in the words of `CONFIRMATION_OWED`.
+
+    **A merge after the last record's `target:` is read by its resolution,
+    apart from the count.** `merge_owing` reads each one, whatever commit
+    stands before it, since `follows` answers with the first commit that does
+    not hold. A merge whose resolution changed a path outside the work item's
+    records, or cannot be read, owes a verifying round whatever the count: the
+    last record is refused with the words of `VERIFYING_ROUND`, and no
+    `fixed` finding of it is owed a `confirms:` line, so each is judged as
+    where the commits are not small by count. A merge git made on its own,
+    and one whose resolution changed only the work item's records, owe
+    nothing, and the branch's own commits are judged by the count as before. A `confirms:` line of
     that block that names no finding of the last record reading `fixed
     <commit>` is refused at its line. Those two go to OWED where it is
     given, since the inspector writes them after the gate's run, and to the
@@ -1686,6 +1723,13 @@ def records(routing, root, item, rel, base, notices=None, owed=None):
     judged = [f for f in last.findings if f.verdict[0] == FIXED and not in_records(f)]
     # A record naming no commit it reviewed was refused by `round_read`.
     behind = None if last.target is None else follows(root, last.target, base, item)
+    # A merge is read apart from `follows`'s first answer, and only where the
+    # target is one HEAD descends from.
+    owing = (
+        None
+        if last.target is None or (behind and behind[0] in ("unseen", "off"))
+        else merge_owing(root, last.target, base, item)
+    )
     tail = None
     if last.target is not None and (judged or (behind and behind[0] == "after")):
         reader = sibling.load(SMALL_CHANGE_READER)
@@ -1694,16 +1738,26 @@ def records(routing, root, item, rel, base, notices=None, owed=None):
         if notices is not None and tail.notices:
             at = config_at(root, home)
             notices.extend((at, 0, said) for said in tail.notices)
-    held = tail is not None and tail.small
-    count = "" if tail is None or held else reader.said(tail)
+    small = tail is not None and tail.small
+    held = small and owing is None
+    count = "" if tail is None or small else reader.said(tail)
     problems.extend(channel(rounds, lambda f: in_records(f) or held, count))
-    if behind is not None and not (held and behind[0] == "after"):
+    if behind is not None and not (small and behind[0] == "after"):
         problems.append(
             (
                 last.path,
                 0,
                 follows_reason(behind, f"the last round's `{FIELDS.TARGET}`")
                 + (f"; {VERIFYING_ROUND}; {count}" if behind[0] == "after" else ""),
+            )
+        )
+    if owing is not None:
+        problems.append(
+            (
+                last.path,
+                0,
+                follows_reason(owing, f"the last round's `{FIELDS.TARGET}`")
+                + f"; {VERIFYING_ROUND}",
             )
         )
     inspector = problems if owed is None else owed
