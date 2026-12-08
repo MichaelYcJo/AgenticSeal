@@ -1200,18 +1200,14 @@ class Test_flow:
         write(item, "routing.md", routing())
         write(item, "frame/design.md", "# Design\n")
         notes = notes_of(str(item))
-        assert [n.split(" (")[0] for n in notes] == [
-            PATH.HISTORY_NOT_READ.split(" (")[0]
-        ]
+        assert notes == [PATH.HISTORY_NOT_READ.format(why=PATH.UNDER_GIT_DIRECTORY)]
 
     def test_refuses_to_read_records_under_the_git_directory_git_is_told(
         self, repo, monkeypatch
     ):
         """S7: where git is told its directory, as in a hook, git answers
         from the records' own directory, and the records stand under the
-        git directory, so the line names that and not a missing checkout.
-        Without `GIT_DIR`, git 2.54 refuses to name a checkout from inside
-        its directory, so the case above reads `OUTSIDE` there."""
+        git directory, so the line names that and not a missing checkout."""
         monkeypatch.setenv("GIT_DIR", str(repo / ".git"))
         item = repo / ".git" / "agentory" / "threads" / "1-x"
         write(item, "routing.md", routing())
