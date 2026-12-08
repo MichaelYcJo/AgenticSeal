@@ -66,22 +66,61 @@ and a case that already fails each exit non-zero, and without that run each
 would read `red` for a unit no case ran against. Then it writes the break,
 removes that file's cached bytecode
 for every interpreter tag, runs `--tests` with `PYTHONDONTWRITEBYTECODE=1`,
-puts the file back from the bytes it read first and compares their sha256,
-and removes the bytecode again. Nothing is read from git. The script is
-`skills/verify/scripts/mutation_check.py`.
+puts the file back from the copy it wrote before the baseline run and
+compares the sha256 of what it wrote, and removes the bytecode again. The
+script is `skills/verify/scripts/mutation_check.py`.
 
-The first line printed is the verdict, then the command's own output:
+**The original is kept in a copy, and the next start restores a file an ended
+run left.** The copy stands at `<git dir>/agentic-mutate/<name>.copy`, where
+`<git dir>` is what `git rev-parse --absolute-git-dir` prints in the file's
+directory, and beside the file as `<file>.agentic-mutate` where git cannot
+say. That is the one thing the command reads from git. It writes the copy
+there and nothing else to git, and to the work tree it writes the file it is
+named and, at its start, a file an ended run left holding a mutant. The run
+holds a lock on
+the copy and removes the copy once its last restore has landed. A `SIGKILL`,
+an out-of-memory kill or a power loss ends the run with no restore, and
+leaves the mutant on the file and the copy beside it. The next `agentic
+mutate` in the same work tree, on any file, decides each such copy before it
+reads its own file: it writes the original back where the file holds a mutant
+the copy names, removes a copy whose file holds the original, and prints a
+`restored:` line ahead of its own lines. It prints a `refused:` line, ends at
+exit 2 and writes nothing to any file, where the file holds neither, is gone
+or stands and cannot be read, where a copy cannot be opened or read or its
+bytes are not the original it names, where another run holds the file, and
+where the copy of its own run cannot be written, and the line names the copy or
+the place. A copy that is gone from its path when the start opens it is no left
+copy and is skipped. Where the start wrote a file and the bytes did not land,
+it prints a `not restored:` line instead, keeps that copy, restores the other
+copies, and ends at exit 2. A start that cannot remove a copy after it wrote a
+file ends as `could not run`, after the `restored:` lines it printed, and
+names that file and the copy that stands. The
+original's bytes follow the copy's first line, and the person or the builder
+reading a `refused:` or `not restored:` line restores the file from them and
+removes the copy.
+`SIGTERM` and `SIGHUP` end a run on POSIX as Ctrl-C does, and the file is
+restored before anything is printed. On Windows there is no `SIGHUP`, and a
+run ended by anything but Ctrl-C is restored by the next start.
+
+The first line printed is the verdict, then the command's own output, unless
+a start restored a file, refused a copy or failed to restore one, whose lines
+come before it:
 
 - `red`, exit 0: a case failed against the break, so the unit is watched.
 - `SURVIVED`, exit 1: the cases passed, so nothing they run watches the unit.
 - exit 2 for every run that measured nothing: `no baseline` (the cases fail
   without the break, so the break was never written), `timed out`, `could not
-  start`, `could not run`, `refused` (nothing was written: `<old>` does not
-  land once, a `.py` mutant does not compile, or `--tests` holds a shell's
-  operator), `not restored`
-  (the restore did not land, so the file may hold the break or what the
-  cases wrote; restore it from the commit made before the run), and
-  `interrupted`.
+  start`, `could not run`, `refused` (nothing was written to any file: `<old>`
+  does not land once, a `.py` mutant does not compile, `--tests` holds a
+  shell's operator, the copy cannot be written, or a start refused a left
+  copy, which the line names), `not restored` (the restore did not land, so
+  the file may hold the break or what the cases wrote; the copy is kept, the
+  line names it, and the original's bytes follow its first line; a start's
+  `not restored:` line says this of the file it wrote, and the start still
+  restores the other copies), and `interrupted`.
+- `restored:`, a start's line and no verdict: the file held a mutant its ended
+  run's copy names, was written back from the copy, and the copy is removed.
+  The run then goes on and prints its own verdict.
 
 So `agentic mutate … && agentic mutate …` stops at the first unit nothing
 watches, or at the first run that could not say.

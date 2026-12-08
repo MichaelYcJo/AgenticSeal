@@ -124,3 +124,28 @@ def test_the_default_bound_is_the_one_both_documents_state(tmp_path, monkeypatch
     assert f" {bound} s " in flat("skills", "implement", "SKILL.md")
     # The same bound, which a reader of the command's section waits on.
     assert f" {bound} seconds " in flat("skills", "verify", "agentic-mutate.md")
+
+
+def test_the_texts_state_the_copy_the_next_start_and_the_two_signals():
+    """#1863, S17. The command keeps the original in a copy and a start
+    restores a file an ended run left, so a session that reads the verify file
+    or the builder's rule learns that a run killed past every handler is
+    repaired by the next one, and that neither text still says the original
+    lives in memory alone or that nothing is read from git."""
+    for parts in (
+        ("skills", "verify", "agentic-mutate.md"),
+        ("skills", "implement", "SKILL.md"),
+    ):
+        text = flat(*parts)
+        assert "copy" in text and "next `agentic mutate`" in text, parts
+        assert "SIGKILL" in text, parts
+    verify = flat("skills", "verify", "agentic-mutate.md")
+    for said in (
+        "<git dir>/agentic-mutate/<name>.copy",
+        "`restored:`",
+        "SIGTERM",
+        "SIGHUP",
+    ):
+        assert said in verify, f"the verify file does not say {said!r}"
+    assert "Nothing is read from git" not in verify
+    assert "restore it from the commit made before the run" not in verify

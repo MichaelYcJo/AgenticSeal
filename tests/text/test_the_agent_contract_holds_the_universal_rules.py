@@ -24,10 +24,12 @@ its own rule's rewording, so a rule reworded to the same meaning stays
 green. A sentence deleted from inside a rule that keeps its heading is left
 to review.
 
-Two facts are pinned, because a reader depends on their characters: rule
-1's two command forms, which an agent copies into a shell, and rule 21's
+Three facts are pinned, because a reader depends on their characters: rule
+1's two command forms, which an agent copies into a shell, rule 21's
 command forms, two that Claude Code's parser reads and one it cannot, which
-an agent copies into a shell. Each is scoped to its section's BODY, not the
+an agent copies into a shell, and rule 22's command forms that run
+another commit's code in the agent's own worktree, with the spellings it
+never types (#1868). Each is scoped to its section's BODY, not the
 file and not the heading: a fact that moves to another section breaks the
 number a round record cited, and a heading that outlives its rule is a
 section that says nothing. Rule 11 spelt the places the `agentory/` root
@@ -82,6 +84,20 @@ FACTS = {
         "the command forms an agent copies into a shell, two that Claude "
         "Code's parser reads and one it holds for a person",
         ("`xargs <runner> < list`", '`"${VAR:?}"`', '`${(f)"$(cat list)"}`'),
+    ),
+    22: (
+        "the command forms an agent copies into a shell to run another "
+        "commit's code in its own worktree, and the two spellings it never types",
+        (
+            "`git -C <worktree> status --porcelain`",
+            "GIT_INDEX_FILE=<scratch>/index git -C <worktree> read-tree HEAD",
+            "GIT_INDEX_FILE=<scratch>/index git -C <worktree> restore"
+            " --source=<commit> --staged --worktree -- <paths>",
+            "GIT_INDEX_FILE=<scratch>/index git -C <worktree> restore"
+            " --source=HEAD --staged --worktree -- <paths>",
+            "`git stash`",
+            "`git worktree add`",
+        ),
     ),
 }
 

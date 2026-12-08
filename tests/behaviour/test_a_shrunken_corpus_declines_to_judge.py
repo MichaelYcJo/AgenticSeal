@@ -162,6 +162,11 @@ LISTS_A_FIXTURE = {
     # #1374's reader of a fixture commit's tree, which `dist_branch.py`'s
     # cases compare to the tag's; it opens no listed path.
     "tests/github/test_dist_branch.py#entries": 1,
+    # #1868's case of contract rule 22's forms reads `ls-files --stage` of a
+    # worktree it made in a temporary repository, before and after the forms
+    # run, to see whether the forms moved that worktree's own index; it opens
+    # no listed path.
+    "tests/behaviour/test_a_run_of_another_commits_code_writes_nothing_another_worktree_reads.py#staged": 1,
 }
 
 # Spelled as a map of call counts rather than as "one each" so a further call

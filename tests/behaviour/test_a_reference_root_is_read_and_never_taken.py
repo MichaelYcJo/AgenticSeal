@@ -68,7 +68,11 @@ SHIPPED = {
         "reads the policy root, each group its index names, and agentory/config.json",
     ),
     "agentic rules": (NO_WALK, "reads the one document it is named and its targets"),
-    "agentic mutate": (NO_WALK, "breaks and restores the one file it is named"),
+    "agentic mutate": (
+        NO_WALK,
+        "breaks and restores the one file it is named, and at its start reads "
+        "only the copies of ended runs under the git directory it names",
+    ),
     "agentic layout": (NO_WALK, "reads tests/ and the modules its files name"),
     "agentic deferrals": (NO_WALK, "reads the pull request body and round records"),
     "agentic pr-body": (NO_WALK, "reads the one work item it is named and a body file"),
@@ -89,6 +93,10 @@ SHIPPED = {
     "agentic range": (
         NO_WALK,
         "reads a range through git and the one work item it is named",
+    ),
+    "agentic close": (
+        NO_WALK,
+        "reads the one round record and the one closes file it is named",
     ),
     "agentic": (NOT_A_CHECK, "the mode command, writing agentory/config.json"),
     "agentic stamp": (

@@ -22,6 +22,7 @@ import __future__
 
 import hashlib
 import importlib.util
+import json
 import os
 import pathlib
 import platform
@@ -468,6 +469,88 @@ STARTS_AN_ESCAPED_CHILD = STARTS_A_CHILD.replace(
     '"import time; time.sleep(30)"])',
     '"import time; time.sleep(30)"], start_new_session=True)',
 )
+
+
+# --- the copy of the run's original (#1863) ----------------------------------
+
+COPY = ROOT / "skills" / "verify" / "scripts" / "mutation_copy.py"
+
+# A repository's copies, and what a run of the command makes of the target. The
+# cases read the copy from another process while a mutant's cases run, which
+# Windows' lock on the copy's first byte refuses to every reader but the run.
+POSIX_READ = pytest.mark.skipif(
+    os.name == "nt", reason="msvcrt locks the copy's first byte against other readers"
+)
+
+# Logs the target and every copy standing under the git directory it is
+# handed, each with its first line, its bytes after it and their sha256, then
+# fails against the mutant.
+RECORDS_THE_COPY = """\
+import glob, hashlib, json, os, sys
+target, log, git_dir = sys.argv[1:4]
+rows = []
+for name in sorted(glob.glob(os.path.join(git_dir, "agentic-mutate", "*.copy"))):
+    with open(name, "rb") as f:
+        first, _, rest = f.read().partition(b"\\n")
+    rows.append([name, json.loads(first), hashlib.sha256(rest).hexdigest(), rest.decode()])
+with open(target, encoding="utf-8") as f:
+    text = f.read()
+with open(log, "a", encoding="utf-8") as f:
+    f.write(json.dumps([text, rows]) + "\\n")
+sys.exit(1 if "= 2" in text else 0)
+"""
+
+# Writes its pid and a marker, then waits where the target holds what `when`
+# names: `mutant` for the mutated run, `baseline` for the run before it.
+WAITS_IN = """\
+import os, sys, time
+target, marker, when = sys.argv[1:4]
+with open(target, encoding="utf-8") as f:
+    mutant = "= 2" in f.read()
+if mutant == (when == "mutant"):
+    with open(marker, "w", encoding="utf-8") as f:
+        f.write(str(os.getpid()))
+    time.sleep(30)
+"""
+
+
+def git_dir_of(repo):
+    done = subprocess.run(
+        ["git", "-C", str(repo), "rev-parse", "--absolute-git-dir"],
+        check=True,
+        capture_output=True,
+        encoding="utf-8",
+    )
+    return done.stdout.strip()
+
+
+def copies_of(repo):
+    directory = os.path.join(git_dir_of(repo), "agentic-mutate")
+    if not os.path.isdir(directory):
+        return []
+    return sorted(os.path.join(directory, n) for n in os.listdir(directory))
+
+
+def repo_with(tmp_path, text="VALUE = 1\n", name="target.py"):
+    from conftest import git_repo
+
+    repo = git_repo(tmp_path / "repo")
+    target = repo / name
+    # Bytes, not text: `write_text` writes each `\n` as `\r\n` on Windows, and the
+    # cases compare the target with the bytes it held before the run.
+    target.write_bytes(text.encode("utf-8"))
+    return repo, target
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def wait_for(path, seconds=20):
+    deadline = time.monotonic() + seconds
+    while not path.exists() and time.monotonic() < deadline:
+        time.sleep(0.05)
+    return path.exists()
 
 
 class Test_main:
@@ -1077,7 +1160,7 @@ class Test_main:
         assert "sh -c '" in out, out
         assert target.read_text(encoding="utf-8") == "VALUE = 1\n"
 
-    # --- S4 · restored from held bytes, and the restore is proved -----------
+    # --- S4 · restored from the original, and the restore is proved -----------
 
     @pytest.mark.parametrize(
         "cases",
@@ -1777,6 +1860,516 @@ class Test_main:
             f"{target.read_bytes()!r}"
         )
 
+    def mutate_argv(self, target, *rest, command):
+        return [
+            str(target),
+            "--replace",
+            "VALUE = 1",
+            "VALUE = 2",
+            *rest,
+            "--tests",
+            command,
+        ]
+
+    # --- S1 · the copy stands before the first mutant
+
+    @POSIX_READ
+    def test_the_copy_stands_locked_with_the_originals_bytes_through_every_run(
+        self, tmp_path, capsys
+    ):
+        original = b"VALUE = 1\nOTHER = 1\n"
+        repo, target = repo_with(tmp_path)
+        target.write_bytes(original)
+        log = tmp_path / "seen.log"
+        argv = [
+            str(target),
+            "--replace",
+            "VALUE = 1",
+            "VALUE = 2",
+            "--replace",
+            "OTHER = 1",
+            "OTHER = 2",
+            "--tests",
+            cases_command(
+                probe(tmp_path, RECORDS_THE_COPY), target, log, git_dir_of(repo)
+            ),
+        ]
+        module().main(argv)
+        runs = [
+            json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()
+        ]
+        assert len(runs) == 3, "the baseline and each mutant ran"
+        real = os.path.realpath(target)
+        mutants = [
+            sha(b"VALUE = 2\nOTHER = 1\n"),
+            sha(b"VALUE = 1\nOTHER = 2\n"),
+        ]
+        for _text, rows in runs:
+            assert len(rows) == 1, f"the copy did not stand during a run: {rows}"
+            path, meta, rest_sha, rest = rows[0]
+            assert path.endswith(".copy")
+            assert path.startswith(os.path.join(git_dir_of(repo), "agentic-mutate"))
+            assert meta == {
+                "format": 1,
+                "target": real,
+                "original": sha(original),
+                "mutants": mutants,
+            }
+            assert rest.encode() == original and rest_sha == sha(original)
+        assert copies_of(repo) == []
+
+    # --- S2 · an ordinary end leaves no copy
+
+    @pytest.mark.parametrize(
+        ("kind", "verdict", "code"),
+        [
+            pytest.param("red", "red", 0, id="red"),
+            pytest.param("survives", "SURVIVED", 1, id="survived"),
+            pytest.param("fails", "no baseline", 2, id="no-baseline"),
+            pytest.param("hangs", "timed out", 2, id="timed-out", marks=POSIX_ENDING),
+            pytest.param("missing", "could not start", 2, id="could-not-start"),
+        ],
+    )
+    def test_every_verdict_removes_the_copy_and_leaves_the_original(
+        self, tmp_path, capsys, kind, verdict, code
+    ):
+        original = b"VALUE = 1\n"
+        repo, target = repo_with(tmp_path)
+        body = {
+            "red": FAILS_ON_THE_MUTANT,
+            "survives": PASSES,
+            "fails": FAILS,
+            "hangs": "import sys, time\nif 'VALUE = 2' in open(sys.argv[1]).read():\n    time.sleep(30)\n",
+            "missing": PASSES,
+        }[kind]
+        if kind == "missing":
+            command = shlex.join([str(tmp_path / "no-such-program"), "x"])
+        elif kind == "red":
+            command = red_on(tmp_path, target, "VALUE = 2")
+        else:
+            command = cases_command(probe(tmp_path, body), target)
+        extra = ["--timeout", "1"] if kind == "hangs" else []
+        code_got, out = run(self.mutate_argv(target, *extra, command=command), capsys)
+        assert code_got == code and out.startswith(verdict), out
+        assert target.read_bytes() == original
+        assert copies_of(repo) == [], f"a copy stands after `{verdict}`"
+
+    @POSIX_READ
+    def test_a_copy_the_run_wrote_wrong_ends_at_not_restored_with_the_copy_kept(
+        self, tmp_path, capsys
+    ):
+        """The restore writes the copy's bytes and compares them with
+        `original`, so a copy changed while the mutant's cases run is found by
+        the first ordinary run, not by a start after a kill."""
+        repo, target = repo_with(tmp_path)
+        gd = git_dir_of(repo)
+        body = (
+            "import glob, os, sys\n"
+            "if 'VALUE = 2' in open(sys.argv[1]).read():\n"
+            "    name = glob.glob(os.path.join(sys.argv[2], 'agentic-mutate', '*.copy'))[0]\n"
+            "    with open(name, 'ab') as f:\n"
+            "        f.write(b'tampered')\n"
+        )
+        code, out = run(
+            self.mutate_argv(
+                target, command=cases_command(probe(tmp_path, body), target, gd)
+            ),
+            capsys,
+        )
+        assert code == 2 and out.startswith("not restored:"), out
+        kept = copies_of(repo)
+        assert len(kept) == 1 and kept[0] in out, (kept, out)
+
+    # --- S3 · a refusal writes no copy
+
+    @pytest.mark.parametrize(
+        ("name", "text", "pair", "tests"),
+        [
+            pytest.param("target.py", "VALUE = 1\n", ("2", "3"), None, id="old-misses"),
+            pytest.param(
+                "target.py",
+                "VALUE = 1\n",
+                ("VALUE = 1", "VALUE = ("),
+                None,
+                id="not-compiled",
+            ),
+            pytest.param(
+                "target.py",
+                "VALUE = 1\n",
+                ("VALUE = 1", "VALUE = 2"),
+                "true && true",
+                id="operator",
+            ),
+        ],
+    )
+    def test_a_refusal_writes_no_copy_and_leaves_the_target(
+        self, tmp_path, capsys, name, text, pair, tests
+    ):
+        repo, target = repo_with(tmp_path, text, name)
+        argv = [
+            str(target),
+            "--replace",
+            *pair,
+            "--tests",
+            tests or red_on(tmp_path, target, "VALUE = 2"),
+        ]
+        code, out = run(argv, capsys)
+        assert code == 2 and out.startswith("refused"), out
+        assert copies_of(repo) == []
+        assert target.read_text(encoding="utf-8") == text
+
+    def test_a_target_that_is_not_utf8_writes_no_copy(self, tmp_path, capsys):
+        repo, target = repo_with(tmp_path)
+        target.write_bytes(b"\xff\xfe VALUE = 1\n")
+        code, out = run(
+            self.mutate_argv(target, command=red_on(tmp_path, target, "VALUE = 2")),
+            capsys,
+        )
+        assert code == 2 and out.startswith("refused"), out
+        assert copies_of(repo) == []
+        assert target.read_bytes() == b"\xff\xfe VALUE = 1\n"
+
+    # --- S4 · Ctrl-C, S5 · SIGTERM and SIGHUP
+
+    @POSIX_ENDING
+    def test_ctrl_c_in_a_mutants_cases_restores_from_the_copy_and_removes_it(
+        self, tmp_path, capsys, monkeypatch
+    ):
+        repo, target = repo_with(tmp_path)
+        mc = module()
+        real_wait = mc._wait
+        seen = []
+
+        def interrupted(proc, timeout):
+            if "VALUE = 2" not in target.read_text(encoding="utf-8"):
+                return real_wait(proc, timeout)
+            # The cases finish, so the run's group is reaped before Ctrl-C lands.
+            proc.wait()
+            seen.extend(copies_of(repo))
+            raise KeyboardInterrupt
+
+        monkeypatch.setattr(mc, "_wait", interrupted)
+        code = mc.main(
+            self.mutate_argv(target, command=red_on(tmp_path, target, "VALUE = 2"))
+        )
+        out = capsys.readouterr().out
+        assert code == 2 and out.startswith("interrupted"), out
+        assert len(seen) == 1, "no copy stood when Ctrl-C landed"
+        assert target.read_bytes() == b"VALUE = 1\n"
+        assert copies_of(repo) == []
+
+    @pytest.mark.skipif(
+        os.name == "nt", reason="Windows has no SIGHUP and raises SIGTERM only itself"
+    )
+    @pytest.mark.parametrize("signame", ["SIGTERM", "SIGHUP"])
+    @pytest.mark.parametrize("when", ["mutant", "baseline"])
+    def test_a_signal_ends_the_run_restores_the_file_and_leaves_no_copy(
+        self, tmp_path, signame, when
+    ):
+        """The host's own ends of a session. The command runs as a process,
+        since a handler is a process's; `WAITS_IN` holds its cases where the
+        file holds the mutant or the original, and the signal lands there."""
+        repo, target = repo_with(tmp_path)
+        marker = tmp_path / "marker.pid"
+        command = cases_command(probe(tmp_path, WAITS_IN), target, marker, when)
+        proc = subprocess.Popen(
+            [
+                sys.executable,
+                str(ROOT / TARGET),
+                *self.mutate_argv(target, command=command),
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            encoding="utf-8",
+        )
+        try:
+            assert wait_for(marker), "the cases never reached the wait"
+            os.kill(proc.pid, getattr(__import__("signal"), signame))
+            out, _ = proc.communicate(timeout=30)
+        finally:
+            end_if_alive(read_pid(marker))
+            if proc.poll() is None:
+                proc.kill()
+                proc.wait()
+        assert proc.returncode == 2, out
+        assert out.startswith("interrupted"), out
+        assert signame in out, out
+        assert target.read_bytes() == b"VALUE = 1\n"
+        assert copies_of(repo) == []
+        assert gone_within(read_pid(marker), 5), "the signal left the cases running"
+
+    # --- S6 · a restore that did not land keeps the copy
+
+    def test_a_restore_that_did_not_land_keeps_the_copy_and_names_its_path(
+        self, tmp_path, capsys, monkeypatch
+    ):
+        repo, target = repo_with(tmp_path)
+        mc = module()
+
+        def refuses(path, original, original_sha):
+            raise RuntimeError(f"{path} was not restored: deadbeef != {original_sha}")
+
+        monkeypatch.setattr(mc, "restore", refuses)
+        code = mc.main(
+            self.mutate_argv(target, command=red_on(tmp_path, target, "VALUE = 2"))
+        )
+        out = capsys.readouterr().out
+        assert code == 2 and out.startswith("not restored:"), out
+        (kept,) = copies_of(repo)
+        assert kept in out, f"the line does not name the copy: {out}"
+        assert "your own commit" not in out, out
+        with open(kept, "rb") as f:
+            assert f.read().split(b"\n", 1)[1] == b"VALUE = 1\n"
+
+    # --- S7 · the next start restores a mutant an ended run left
+
+    @POSIX_ENDING
+    def test_a_killed_run_leaves_a_mutant_the_next_start_restores_before_its_own_run(
+        self, tmp_path, capsys
+    ):
+        """SIGKILL, which no handler sees. The next start, on another file of
+        the repository, restores the first before it reads its own."""
+        repo, target = repo_with(tmp_path)
+        other = repo / "other.py"
+        other.write_bytes(b"VALUE = 1\n")
+        marker = tmp_path / "marker.pid"
+        command = cases_command(probe(tmp_path, WAITS_IN), target, marker, "mutant")
+        proc = subprocess.Popen(
+            [
+                sys.executable,
+                str(ROOT / TARGET),
+                *self.mutate_argv(target, command=command),
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        try:
+            assert wait_for(marker), "the cases never reached the wait"
+            proc.kill()
+            proc.wait()
+            assert target.read_bytes() == b"VALUE = 2\n", (
+                "the kill did not leave the mutant"
+            )
+            assert len(copies_of(repo)) == 1, "the kill left no copy"
+            code, out = run(
+                self.mutate_argv(other, command=red_on(tmp_path, other, "VALUE = 2")),
+                capsys,
+            )
+        finally:
+            end_if_alive(read_pid(marker))
+        lines = out.splitlines()
+        assert lines[0].startswith("restored:"), out
+        assert str(os.path.realpath(target)) in lines[0], out
+        assert lines[1].startswith("red"), out
+        assert code == 0
+        assert target.read_bytes() == b"VALUE = 1\n"
+        assert other.read_bytes() == b"VALUE = 1\n"
+        assert copies_of(repo) == []
+
+    # --- S11 · two runs on one target, S12 · two targets of one work tree
+
+    HOLDS_A_COPY = (
+        "import importlib.util, sys\n"
+        "spec = importlib.util.spec_from_file_location('mutation_copy', sys.argv[1])\n"
+        "mod = importlib.util.module_from_spec(spec)\n"
+        "spec.loader.exec_module(mod)\n"
+        "held = mod.Copy.create(sys.argv[2], b'VALUE = 1\\n', [])\n"
+        "print('ready', flush=True)\n"
+        "sys.stdin.read()\n"
+    )
+
+    def holder(self, target):
+        proc = subprocess.Popen(
+            [sys.executable, "-c", self.HOLDS_A_COPY, str(COPY), str(target)],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            encoding="utf-8",
+        )
+        assert proc.stdout.readline().strip() == "ready"
+        return proc
+
+    def test_a_second_run_on_the_target_refuses_and_writes_nothing(
+        self, tmp_path, capsys
+    ):
+        repo, target = repo_with(tmp_path)
+        proc = self.holder(target)
+        try:
+            before = copies_of(repo)
+            code, out = run(
+                self.mutate_argv(target, command=red_on(tmp_path, target, "VALUE = 2")),
+                capsys,
+            )
+            assert copies_of(repo) == before and len(before) == 1
+        finally:
+            proc.stdin.close()
+            proc.wait(timeout=30)
+        assert code == 2 and out.startswith("refused"), out
+        assert "in progress" in out, out
+        assert target.read_bytes() == b"VALUE = 1\n"
+
+    def test_a_run_on_another_target_goes_on_beside_a_run_in_progress(
+        self, tmp_path, capsys
+    ):
+        repo, target = repo_with(tmp_path)
+        other = repo / "other.py"
+        other.write_bytes(b"VALUE = 1\n")
+        proc = self.holder(target)
+        try:
+            before = copies_of(repo)
+            code, out = run(
+                self.mutate_argv(other, command=red_on(tmp_path, other, "VALUE = 2")),
+                capsys,
+            )
+            assert copies_of(repo) == before, "the other run read or removed the copy"
+        finally:
+            proc.stdin.close()
+            proc.wait(timeout=30)
+        assert code == 0 and out.startswith("red"), out
+        assert target.read_bytes() == b"VALUE = 1\n"
+
+    # --- S16 · a copy that cannot be written
+
+    @pytest.mark.skipif(
+        os.name == "nt" or (os.name != "nt" and os.geteuid() == 0),
+        reason="root writes a read-only directory",
+    )
+    def test_a_copies_directory_that_cannot_be_written_refuses_and_names_it(
+        self, tmp_path, capsys
+    ):
+        repo, target = repo_with(tmp_path)
+        directory = os.path.join(git_dir_of(repo), "agentic-mutate")
+        os.makedirs(directory)
+        os.chmod(directory, 0o555)
+        try:
+            code, out = run(
+                self.mutate_argv(target, command=red_on(tmp_path, target, "VALUE = 2")),
+                capsys,
+            )
+        finally:
+            os.chmod(directory, 0o755)
+        assert code == 2 and out.startswith("refused"), out
+        assert directory in out, f"the line does not name the place: {out}"
+        assert target.read_bytes() == b"VALUE = 1\n"
+
+    # --- S6 again, S10 · the other ways a restore fails, and a start that refuses
+
+    @pytest.mark.skipif(
+        os.name != "nt" and os.geteuid() == 0, reason="root writes a read-only file"
+    )
+    def test_a_restore_whose_write_raises_keeps_the_copy(self, tmp_path, capsys):
+        repo, target = repo_with(tmp_path)
+        try:
+            code, out = run(
+                self.mutate_argv(
+                    target,
+                    command=cases_command(
+                        probe(tmp_path, LOCKS_THE_MUTANT), target, "VALUE = 2"
+                    ),
+                ),
+                capsys,
+            )
+        finally:
+            os.chmod(target, 0o644)
+        assert code == 2 and out.startswith("not restored:"), out
+        (kept,) = copies_of(repo)
+        assert kept in out, out
+
+    def test_a_start_that_refuses_ends_the_command_before_its_cases_run(
+        self, tmp_path, capsys
+    ):
+        repo, target = repo_with(tmp_path)
+        left = repo / "left.py"
+        left.write_bytes(b"VALUE = 1\n")
+        copy = module().mutation_copy.Copy.create(str(left), b"VALUE = 1\n", [])
+        copy.kept = True
+        copy.end()
+        left.write_bytes(b"VALUE = 7\n")
+        ran = tmp_path / "ran.log"
+        code, out = run(
+            self.mutate_argv(
+                target,
+                command=cases_command(
+                    probe(
+                        tmp_path,
+                        f"open({str(ran)!r}, 'w').write('ran')\n",
+                    )
+                ),
+            ),
+            capsys,
+        )
+        assert code == 2 and out.startswith("refused"), out
+        assert not ran.exists(), "the cases ran after a refused start"
+        assert left.read_bytes() == b"VALUE = 7\n"
+        assert target.read_bytes() == b"VALUE = 1\n"
+        assert len(copies_of(repo)) == 1
+
+    # --- S18 · an exception the run does not expect
+
+    def test_an_exception_in_a_mutants_run_restores_from_the_copy_and_removes_it(
+        self, tmp_path, capsys, monkeypatch
+    ):
+        repo, target = repo_with(tmp_path)
+        mc = module()
+        real = mc.run_cases
+        calls, seen = [], []
+
+        def raises_in_the_mutants_run(*args, **kwargs):
+            calls.append(1)
+            if len(calls) == 1:
+                return real(*args, **kwargs)
+            seen.extend(copies_of(repo))
+            seen.append(target.read_bytes())
+            raise OSError("the disk went away")
+
+        monkeypatch.setattr(mc, "run_cases", raises_in_the_mutants_run)
+        code = mc.main(
+            self.mutate_argv(target, command=cases_command(probe(tmp_path, PASSES)))
+        )
+        out = capsys.readouterr().out
+        assert code == 2 and out.startswith("could not run"), out
+        assert len(seen) == 2 and seen[1] == b"VALUE = 2\n", seen
+        assert target.read_bytes() == b"VALUE = 1\n"
+        assert copies_of(repo) == []
+
+    def test_an_exception_while_the_batch_prints_removes_the_copy(
+        self, tmp_path, capsys, monkeypatch
+    ):
+        repo, target = repo_with(tmp_path, "VALUE = 1\nOTHER = 1\n")
+        mc = module()
+        seen = []
+
+        def raises_while_printing(*args, **kwargs):
+            seen.extend(copies_of(repo))
+            raise OSError("the pipe closed")
+
+        monkeypatch.setattr(mc, "_line", raises_while_printing)
+        standing_at_the_line = []
+
+        def prints(*args, **kwargs):
+            standing_at_the_line.append((args, copies_of(repo)))
+
+        monkeypatch.setattr(mc, "print", prints, raising=False)
+        code = mc.main(
+            [
+                str(target),
+                "--replace",
+                "VALUE = 1",
+                "VALUE = 2",
+                "--replace",
+                "OTHER = 1",
+                "OTHER = 2",
+                "--tests",
+                cases_command(probe(tmp_path, PASSES)),
+            ]
+        )
+        assert code == 2
+        assert len(seen) == 1, "no copy stood while the batch was between two runs"
+        ((args, standing),) = standing_at_the_line
+        assert args[0].startswith("could not run"), args
+        assert standing == [], "the copy stood when the line printed"
+        assert copies_of(repo) == []
+        assert target.read_bytes() == b"VALUE = 1\nOTHER = 1\n"
+
 
 class Test_module:
     @pytest.mark.skipif(
@@ -1856,8 +2449,8 @@ class Test_module:
         holds no mutated module, so the reason the message gives names none."""
         mc = module()
         path = tmp_path / "m.py"
-        path.write_text("x = 1\n", encoding="utf-8")
         original = b"x = 1\n"
+        path.write_bytes(original)
         wrong_sha = hashlib.sha256(b"something else\n").hexdigest()
         with pytest.raises(RuntimeError, match="was not restored") as raised:
             mc.restore(str(path), original, wrong_sha)
