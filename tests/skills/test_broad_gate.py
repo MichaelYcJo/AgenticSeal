@@ -388,6 +388,19 @@ class Test_gate:
         assert again.is_file()
         assert f"; full output: {again}\n" in out
 
+    def test_names_the_branch_beside_a_tag_of_the_same_name(
+        self, repo, tmp_path, monkeypatch, capsys
+    ):
+        """#1886, S4. With a tag that shares the branch's name, the line
+        names `feature` and not `heads/feature`."""
+        suite_alone(monkeypatch)
+        failing_here(repo)
+        git(repo, "tag", "feature")
+        assert gate.gate(namespace(repo, tmp_path / "out")) == 1
+        out = capsys.readouterr().out
+        assert out.startswith("BROAD GATE FAILED   feature @ "), out
+        assert "heads/" not in out.splitlines()[0], out
+
     def test_accepts_a_file_that_fails_in_one_run_of_two(
         self, repo, tmp_path, monkeypatch, capsys
     ):

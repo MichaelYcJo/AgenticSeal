@@ -4606,6 +4606,20 @@ class Test_declared_for_this_branch:
         assert os.path.normpath(os.path.join(common_dir(repo), "agentory")) in out, out
         assert "agentic mode shared" in out, out
 
+    def test_accepts_the_branch_beside_a_tag_of_the_same_name(self, repo, monkeypatch):
+        """#1886, S2. With a tag that shares the branch's name and no
+        `GITHUB_HEAD_REF`, the checked-out branch is read by its own name and
+        matches the declaration that names it."""
+        monkeypatch.delenv("GITHUB_HEAD_REF", raising=False)
+        declared = "agentory/threads/1799000001-an-item/routing.md"
+        write(repo, declared, DECLARES_FEATURE)
+        commit_everything_as_e(repo, "a declaration")
+        git(repo, "tag", "feature")
+        assert chain.declared_for_this_branch(str(repo), routing_module, WORK) == (
+            [declared],
+            "",
+        )
+
     def test_local_mode_says_the_check_judged_nothing(self, repo):
         """Naming the root does not turn an untracked declaration into a checked
         one: CI reads what git carries, and local mode commits nothing. At a
