@@ -413,8 +413,7 @@ def _section_table(text, heading, header, absent=False):
     of TEXT: `lib/tables.py#gfm_table`'s rows, and WHY the sentence naming
     what stopped the read, or None. A text with two such sections is read as
     holding no table, and so is one with none, which WHY names unless ABSENT
-    is true, where the section is allowed to be absent and gives no rows and
-    no WHY."""
+    is true: a section allowed to be absent gives no rows and no WHY."""
     lines = READER.readable(text)
     starts = READER.sections(lines, heading)
     if not starts and absent:
@@ -481,8 +480,8 @@ def _plan(item, notes):
     """`(phases, judgments)` from `frame/plan.md`: phases as `{number:
     (status, delivers)}`, empty where the plan holds no `## Phases` section,
     as a second-rung work item's plan holds none, or where the file is not
-    there, and None where the section's table was not read or the section
-    stands twice; and judgments as `[judgment]`, empty where the plan holds
+    there, and None where the file or the section's table was not read or the
+    section stands twice; and judgments as `[judgment]`, empty where the plan holds
     no such section or the table was not read."""
     rel = OPTIN.PLAN
     text, why = _text_of(os.path.join(item, rel))

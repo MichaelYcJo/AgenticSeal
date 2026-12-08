@@ -12,6 +12,8 @@
 | The suite and the broad gate over the tree at phase 3's commit: the crafter ran the phase's set, not the broad run | the orchestrator, `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* |
 | S19 on the real path: that an inspector spawned from the tree's `agents/inspector.md` writes `Verdict: cleared` for a work item with no `pr.md` and no body file. The run is `python3 evals/scripts/noninferiority.py run --agent inspector --rev HEAD --case rule-inspector-cleared --out <file>`, `<file>` under the orchestrator's scratch directory `<scratchpad>/1796702512-pr-body-composes-the-quote-lines/`, read for the verdict line of the case's `shape-verdict` grader. It spawns an agent, so the crafter did not run it | the orchestrator, `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* |
 | The Linux and Windows legs of the cases phase 3 adds, among them `tests/evals/test_rule_cases.py#Test_main`'s case that runs each inspector scaffold under bash | the pull request's checks on GitHub's runner |
+| The suite and the broad gate over the tree at the fix pass of round 1's last commit: the crafter ran the narrow set, `bin/test tests/text tests/behaviour -q`, and `uvx ruff check` and `uvx ruff format --check` on the files changed, not the broad run | the orchestrator, `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* |
+| The Linux and Windows legs of the cases the fix pass of round 1 adds, in `tests/skills/test_run_path.py` and `tests/text/test_the_rules_have_one_owner.py` | the pull request's checks on GitHub's runner |
 
 ## Not done
 

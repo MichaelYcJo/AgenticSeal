@@ -665,8 +665,8 @@ The orchestrator writes each row of *Judgments of the run* with a
 answer, as `templates/records/sdd-plan.md` asks, and the row that says why
 the title takes its prefix with the spelling above. The broad run's
 printed figures, a CI run taken after the build and the run's comparison
-table stand in no record that `pr.md` quotes, so none stands in `pr.md`: the copy
-carries `trail/gate.md`'s `run:` line, and the table goes to the flow log's
+table stand in no record that `pr.md` quotes, so none stands in `pr.md`:
+the copy carries `trail/gate.md`'s `run:` line, and the table goes to the flow log's
 comment alone (`skills/verify/orchestration.md` *Measure the run, and
 feed the flow log*).
 
