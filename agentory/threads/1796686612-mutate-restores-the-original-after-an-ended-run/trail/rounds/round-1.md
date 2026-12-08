@@ -38,6 +38,12 @@ The fix pass owes a case that reads the copy's bytes from disk with a binary rea
             )
 ```
 
+```iadd
+verdict: fixed 76ec1802c
+answer: `Copy.create` ORs `getattr(os, "O_BINARY", 0)` into its `os.open` flags, as the proofer's snippet has it; `Test_Copy::test_accepts_a_copy_opened_in_binary_mode_on_every_platform` gives `os.O_BINARY` a stand-in bit, strips it before the real call and asserts every open of the copy carries it, seen red against the code before the change (6 cases red in the first run) and red under the mutant that drops the `getattr` term in `agentic mutate`; only the Windows leg shows the bytes on disk hold no `\r\n`, so `gaps.md` `## Not verified` names the orchestrator, which reads that leg in CI
+location: `tests/skills/test_mutation_copy.py`
+```
+
 ### 2. A case of `Test_Copy` reads the copy through a second handle while the run's lock is held, which the Windows lock refuses
 
 ```iadd
@@ -73,6 +79,11 @@ Why it matters: `test_accepts_a_target_and_writes_one_json_line_then_the_origina
             }
         finally:
             os.remove(copy.path)
+```
+
+```iadd
+verdict: fixed 76ec1802c
+answer: The case now reads `original_bytes()` while the lock is held, then ends the copy with `kept` set and reads the file with a binary read after the lock is released, as the proofer's snippet has it, and removes the copy itself; the Windows leg is named in `gaps.md` `## Not verified` for the orchestrator to read in CI
 ```
 
 ### 3. An exception inside the start leaves `main` as a traceback at exit 1, `SURVIVED`'s code
@@ -134,6 +145,11 @@ The first snippet names the place and keeps the `restored:` line already appende
         return 2
 ```
 
+```iadd
+verdict: fixed 76ec1802c
+answer: `main` wraps `mutation_copy.start` in a `try` whose `except Exception` prints `could not run` and returns 2, and `start` takes a `say` callback so each `restored:` line is printed as its restore lands and a later failure does not lose it; the fix is written in my own words and not the proofer's first snippet, which prints `refused:` where the start may already have written a target, as the orchestrator's row of 2026-12-08 in `frame/plan.md` *Judgments of the run* rules for this end; held by `Test_start::test_says_each_line_as_its_restore_lands_though_a_later_removal_raises`, seen red before the `say` parameter existed
+```
+
 ### 4. The start locks a copy it opened earlier and never checks that the path still names that file, so it can act on a copy whose run has ended
 
 ```iadd
@@ -171,6 +187,11 @@ The probe drove that window by ending the live copy inside a patched `_lock`. Wh
             held.append((path, handle))
 ```
 
+```iadd
+verdict: fixed 76ec1802c
+answer: `start` compares `os.fstat` of the opened handle with `os.stat` of the path through `os.path.samestat` after the lock and skips a copy whose path names another file or none, as the proofer's snippet has it; `Test_start::test_skips_a_copy_whose_run_ended_between_the_open_and_the_lock` opens the window by ending the copy inside a patched `_lock` and runs as `gone` and `new-run`, seen red before the change, and the first start left of the `FileNotFoundError` skip is held by `test_skips_a_copy_gone_from_its_path_when_the_start_opens_it` after a mutant on that `except` survived the first run; on Windows the run's own removal against the start's open handle is not judged here and stays a row of the proofer's `## Not judged` for the Windows leg
+```
+
 ### 5. The verify file and the module docstring say the command writes nothing to git or to the work tree but the file it is named, and its start writes another file
 
 ```iadd
@@ -200,6 +221,11 @@ it writes the file it is named and, at its start, a file an ended run left
 holding a mutant.
 ```
 
+```iadd
+verdict: fixed 76ec1802c
+answer: Both sentences are rewritten as the proofer's snippets have them, in `skills/verify/agentic-mutate.md` and in the module docstring of `skills/verify/scripts/mutation_check.py`, and the verdict list and the docstring's table now state what each word of a start's line says; the finding's search, `git grep -n -i -E "writes nothing to git|nothing to the work tree|to the work tree but" -- . ':!agentory/threads'`, run again after the last fix commit, prints none
+```
+
 ### 6. `frame/design.md` G4 holds a real user path, which the census of every tracked file refuses
 
 ```iadd
@@ -219,6 +245,11 @@ Why it matters: the crafter's claim holds. `test_every_file_no_module_file_decla
   `/Users/x/Documents/GitHub/AgenticSeal/.git`; run in a directory
 ```
 
+```iadd
+verdict: fixed 76ec1802c
+answer: The framer's fold `8c9986325` writes G4's home directory as `<home>`; `tests/behaviour/test_every_tracked_file_meets_every_census.py` passes at `76ec1802c`, with the record of finding 7 corrected beside it
+```
+
 ### 7. The phase record quotes the census's refusal with the real user path, so the census refuses the phase record too, and the fold of the frame alone leaves it red
 
 ```iadd
@@ -232,6 +263,11 @@ Why it matters: line 5 of `trail/phases/phase-1.md` quotes the census's refusal 
 
 ```markdown
 `tests/behaviour/test_every_tracked_file_meets_every_census.py` refuses it with `agentory/threads/1796686612-mutate-restores-the-original-after-an-ended-run/frame/design.md:44: real_identifiers: /Users/x/ is a real user path, and fixtures use /Users/x/` (the user's name written as `x`), and again at line 46.
+```
+
+```iadd
+verdict: fixed 76ec1802c
+answer: Line 5 of `trail/phases/phase-1.md` quotes the census's refusal without the user path, in words, so the census passes on it; that is a sentence false of its own commit, which a repair may correct; the same file's other sentences that the fix pass made false of HEAD stay as they read, among them its account of the `refused:` line for a restore that did not land, which HEAD prints as `not restored:`
 ```
 
 ### 8. The start decides cases the frame names nowhere: three refusal classes beyond S9 and S10, and its own restore that does not land
@@ -264,6 +300,12 @@ The choices the frame leaves open, for the framer's fold:
   docstring then say of what was written;
 - whether `## Rule changes` `to` and `frame/plan.md` *Operational impact*
   name the refusals the frame settles on.
+```
+
+```iadd
+verdict: fixed 76ec1802c
+answer: The build meets the fold `8c9986325`: a copy that cannot be opened and a target that stands and cannot be read are refused (S9, S10) with cases on POSIX, `_restore` returns a `not restored:` line, `start` keeps that copy, restores and removes the others and returns for exit 2 (S19, H2) with `Test_start::test_refuses_a_restore_that_did_not_land_as_not_restored_and_goes_on`, and the changelog fragment, `skills/verify/agentic-mutate.md`, the verdict table and the docstrings of `mutation_check.py` and of `mutation_copy.py` say what H2 says; a copy gone from its path at the open is skipped; mutants of the build seen red are the `O_BINARY` term, the `samestat` guard, the `not restored` branch and the `say` guard, and the one that survived, the `FileNotFoundError` skip, is closed by `test_skips_a_copy_gone_from_its_path_when_the_start_opens_it` The account of the read of the range: I ran `bin/agentic range --from 10ff54a62 --out <scratch>/range-fix1.txt --fix-pass agentory/threads/1796686612-mutate-restores-the-original-after-an-ended-run` at HEAD `d1a0e096d`, which printed the hunks of `changelog.md`, the frame, `trail/rounds/round-1.md`, `agentic-mutate.md`, `mutation_check.py`, `mutation_copy.py` and `tests/skills/test_mutation_copy.py` with `gaps.md` and `changelog.md` whole, and read the 1382 lines it wrote from the first to the last; the read found a docstring that called a restore that did not land a refusal and a citation that wrapped past its line, both corrected in `d1a0e096d`, and no sentence of the range that disagrees with H2.
+location: `skills/verify/agentic-mutate.md`, `skills/verify/scripts/mutation_check.py`, `agentory/threads/1796686612-mutate-restores-the-original-after-an-ended-run/changelog.md`
 ```
 
 ## Confirmations
