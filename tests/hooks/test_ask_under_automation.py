@@ -523,7 +523,7 @@ def orchestrated(where, answer="yes", line=ANSWERED, branch=BRANCH):
     return repo, linked
 
 
-class Test_the_sessions_reading:
+class Test__others:
     """#1905. A session whose mark stands is refused a call made from a
     worktree that holds no work item while another worktree of the clone
     runs one the orchestrator answered. Each case runs both hooks' commands

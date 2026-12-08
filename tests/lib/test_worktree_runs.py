@@ -106,7 +106,9 @@ def test_a_worktree_whose_directory_is_gone_is_skipped(tmp_path):
     second = tmp_path / "second"
     git(repo, "worktree", "add", "-q", "-b", "feature/y", str(second))
     declare_automation(second / "agentory", "yes", "feature/y", "1780000001-b")
-    with open(second / "agentory/threads/1780000001-b/routing.md", "a") as f:
+    with open(
+        second / "agentory/threads/1780000001-b/routing.md", "a", encoding="utf-8"
+    ) as f:
         f.write("\n" + LINE + "\n")
     import shutil
 

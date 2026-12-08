@@ -783,7 +783,7 @@ class Test_orchestrator_lines:
 
     LINE = "Answered 2026-12-09 by the orchestrator, before the first edit."
 
-    def test_reads_the_line_once_as_answered(self):
+    def test_accepts_the_line_once_as_answered(self):
         """The line below the table, in the spelling the form gives it."""
         text = two_axis_text() + "\n" + self.LINE + "\n"
         assert routing.orchestrator_lines(text) == (1, [])
@@ -806,7 +806,7 @@ class Test_orchestrator_lines:
         ],
         ids=["case", "no-stop", "space", "trailing", "date-with-space", "no-date"],
     )
-    def test_names_another_spelling_as_near_and_reads_no_answer(self, line):
+    def test_refuses_another_spelling_as_near_and_reads_no_answer(self, line):
         """Seen red with the line matched in any case or with its stop left
         off: each spelling then counts as the answer."""
         text = two_axis_text() + "\n" + line + "\n"
