@@ -6528,6 +6528,27 @@ class Test_records:
         ), said
 
     @pytest.mark.rule("last-record-at-head")
+    def test_refuses_each_merge_resolved_by_hand_after_the_last_round(
+        self, branch, monkeypatch
+    ):
+        """#1884, H1: two merges of the base after the last record's
+        `target:`, each resolved by hand in `f.txt`: the records arm refuses
+        the last record once for each, naming both merges."""
+        root, _code = branch
+        first = by_hand(root, "feature/x")
+        git(root, "switch", "-q", "main")
+        write(root, "f.txt", "the base's, again\n")
+        commit(root, "f.txt on the base, again")
+        git(root, "switch", "-q", "feature/x")
+        assert conftest.git(root, "merge", "-q", "main", check=False).returncode == 1
+        write(root, "f.txt", "resolved by hand, again\n")
+        second = commit(root, "merge the base again, resolved by hand")
+        said = [why for _r, _n, why in records_read(monkeypatch, root)]
+        lines = [w for w in said if "merge " in w and chain.VERIFYING_ROUND in w]
+        assert len(lines) == 2, said
+        assert first[:8] in lines[0] and second[:8] in lines[1], said
+
+    @pytest.mark.rule("last-record-at-head")
     def test_reads_no_merge_where_the_target_is_off_the_branch(
         self, branch, monkeypatch
     ):

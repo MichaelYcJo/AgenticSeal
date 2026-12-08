@@ -447,7 +447,7 @@ merge has more than two parents, for which the command exits 0 and prints
 its warning in place of a listing, the arm treats the merge as one
 whose resolution changed a path outside the work item's records. Where
 the command names a path outside `agentory/threads/<work-item-id>/`, the
-arm refuses the last record, naming the merge, in the words that a
+arm refuses the last record, naming each such merge, in the words that a
 verifying round is owed, whatever the count of the branch's own commits.
 The orchestrator reads that answer from the step `agentic path` marks
 after the merge and from the check's own refusal, and it runs no command

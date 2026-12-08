@@ -1151,24 +1151,26 @@ def follows_inspection(root, sha, base, item):
 
 
 def merge_owing(root, sha, base, item):
-    """None where no merge commit after `sha` that HEAD holds and BASE does
-    not owes a round; else, for the first such merge, oldest first, `("merged",
-    merge, path)` where its resolution changed `path` outside `item/`, or
-    `("unread", merge, why)` where `lib/merge_resolution.py#read` cannot read
-    it. Every merge is read, whatever commit stands before it: `follows`
+    """[(kind, merge, said)] for each merge commit after `sha` that HEAD
+    holds and BASE does not and that owes a round, oldest first, an empty
+    list where none does: `("merged", merge, path)` where its resolution
+    changed `path` outside `item/`, or `("unread", merge, why)` where
+    `lib/merge_resolution.py#read` cannot read it. Every merge is read, whatever commit stands before it: `follows`
     answers with the first commit that does not hold, so a merge behind it
     would never be asked. A merge git made on its own, and one whose
     resolution changed only paths under `item/`, owe nothing; the base's
     commits a merge brings are not the branch's."""
     out = git(root, "rev-list", "--reverse", "--merges", "HEAD", f"^{sha}", f"^{base}")
+    owing = []
     for merge in (out or "").split():
         reading = sibling.load(MERGE_RESOLUTION_READER).read(root, merge)
         if reading.why is not None:
-            return ("unread", merge, reading.why)
-        for path in reading.paths:
-            if not path.startswith(f"{item}/"):
-                return ("merged", merge, path)
-    return None
+            owing.append(("unread", merge, reading.why))
+            continue
+        outside = [p for p in reading.paths if not p.startswith(f"{item}/")]
+        if outside:
+            owing.append(("merged", merge, outside[0]))
+    return owing
 
 
 # Where a merge commit's answer says what such a merge owes.
@@ -1726,7 +1728,7 @@ def records(routing, root, item, rel, base, notices=None, owed=None):
     # A merge is read apart from `follows`'s first answer, and only where the
     # target is one HEAD descends from.
     owing = (
-        None
+        []
         if last.target is None or (behind and behind[0] in ("unseen", "off"))
         else merge_owing(root, last.target, base, item)
     )
@@ -1739,7 +1741,7 @@ def records(routing, root, item, rel, base, notices=None, owed=None):
             at = config_at(root, home)
             notices.extend((at, 0, said) for said in tail.notices)
     small = tail is not None and tail.small
-    held = small and owing is None
+    held = small and not owing
     count = "" if tail is None or small else reader.said(tail)
     problems.extend(channel(rounds, lambda f: in_records(f) or held, count))
     if behind is not None and not (small and behind[0] == "after"):
@@ -1751,12 +1753,12 @@ def records(routing, root, item, rel, base, notices=None, owed=None):
                 + (f"; {VERIFYING_ROUND}; {count}" if behind[0] == "after" else ""),
             )
         )
-    if owing is not None:
+    for merge in owing:
         problems.append(
             (
                 last.path,
                 0,
-                follows_reason(owing, f"the last round's `{FIELDS.TARGET}`")
+                follows_reason(merge, f"the last round's `{FIELDS.TARGET}`")
                 + f"; {VERIFYING_ROUND}",
             )
         )
