@@ -243,13 +243,13 @@ decided by your fold.
   where the frame sets a number from runs or measurements, such as a count
   of shards, a count of parallel jobs or a timeout, and found by reading
   each number that *Scope*, a *Verified by* cell or a handover states and
-  asking what it was set from. `## Grounding`
-  names each limit outside the repository that bounds the number, such as a
-  hosted runner's jobs at once or a service's quota, with the read that
-  gave the limit, or labels the limit `unverified` and names who answers
-  it. What stands outside the repository is stated by `agents/framer.md`
-  *A fix of a symptom is framed only after what produces the symptom is
-  named*, which this item cites and gives no definition of its own.
+  asking what it was set from. `## Grounding` names each limit outside the
+  repository that bounds the number, such as a hosted runner's jobs at once
+  or a service's quota, with the read that gave the limit, or labels the
+  limit `unverified` and names who answers it. What stands outside the
+  repository is stated by `agents/framer.md` *A fix of a symptom is framed
+  only after what produces the symptom is named*, which this item cites and
+  gives no definition of its own.
 - **A commit the work item's own branch does not hold.** Met where the
   frame names a commit, such as the commit at which another work item's
   frame was read. Name it only where a `main` or release ref holds it,
