@@ -8,9 +8,9 @@
 | Whether a resumed session keeps its `session_id` (`frame/design.md` G16); no result of this phase stands on it, since a session under a new identifier is marked at its next spawn | the owner, at the first resumed run |
 | The orchestrator's reading of the paragraph that phase 2 adds to *Under agentic*: that an orchestrator of the release carrying this work answers a late question by its default and puts none after its batch. The cases read the sentences in the tree and no run followed them | the orchestrator of the run that loads the release carrying this work, in its report |
 | The Linux and Windows legs of `.github/workflows/test.yml` for the new hooks and modules: the cases ran on one macOS machine | the pull request's CI |
+| A framer acting on the two checklist items phase 3 adds: that a framer which sets a number from runs names the limits outside the repository in `## Grounding`, and names a commit another branch holds only where a `main` or release ref holds it. The cases read the sentences in the file and no run of a framer followed them | the orchestrator, at the first frame it spawns under the release carrying this work, in its reading of that frame's `## Grounding` |
 | The suite over the whole tree, the repository-wide lint and the typecheck | the orchestrator, at the broad gate (contract rule 2) |
 
 ## Not done
 
-- Phase 3 of `frame/plan.md`: it stands on #1875's rule in the release branch, and the spawn of phase 2 did not give it.
 - The sentences outside the policy root that state which worktree's work items a call answers for were searched by `git grep` on the hook's name and on `own_declarations`, which is a sample; `trail/phases/phase-1.md` `## What this phase found` names the search and what it printed.

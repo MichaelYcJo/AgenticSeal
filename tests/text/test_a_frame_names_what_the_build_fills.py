@@ -182,6 +182,53 @@ def test_what_a_check_of_the_tree_holds_a_phases_commit_to_is_read_and_stated():
     assert "or the order of the phases changes" in item
 
 
+def test_a_number_set_from_runs_names_the_limits_outside_the_repository():
+    """#1905 S15. A frame that sets a count of shards, a count of parallel
+    jobs or a timeout from runs names in `## Grounding` each limit outside
+    the repository that bounds it, with the read that gave it or the label
+    `unverified` and who answers it. The item gives no definition of what
+    stands outside the repository: it cites the rule of `agents/framer.md`
+    that states it, so the definition has one home."""
+    item = _item("A number set from runs, and the limits outside the repository.")
+    assert "sets a number from runs or measurements" in item
+    assert "a count of shards, a count of parallel jobs or a timeout" in item
+    assert (
+        "`## Grounding` names each limit outside the repository that bounds the number"
+        in item
+    )
+    assert "a hosted runner's jobs at once or a service's quota" in item
+    assert "with the read that gave the limit" in item
+    assert "or labels the limit `unverified` and names who answers it" in item
+    assert (
+        "`agents/framer.md` *A fix of a symptom is framed only after what produces the symptom is named*"
+        in item
+    )
+    assert "gives no definition of its own" in item
+
+
+def test_a_commit_the_branch_does_not_hold_is_named_only_where_a_main_or_release_ref_holds_it():
+    """#1905 S17. A frame names a commit its own work item's branch does not
+    hold only where a `main` or release ref holds it, which
+    `git for-each-ref --contains` shows; otherwise it states what its reader
+    needs with the date of the read, or cites the issue, and names no
+    commit. The commits of the work item's own branch stay named, in
+    `## Grounding` and in a Status cell. The check of
+    `tests/text/test_a_cited_commit_outlives_the_squash.py` reads no commit
+    named bare under `agentory/`, so this sentence is what covers them."""
+    item = _item("A commit the work item's own branch does not hold.")
+    assert "such as the commit at which another work item's frame was read" in item
+    assert "only where a `main` or release ref holds it" in item
+    assert (
+        "`git for-each-ref --format='%(refname)' --contains <commit>` shows by the refs it lists"
+        in item
+    )
+    assert "you run it before you commit the frame" in item
+    assert "states what its reader needs, with the date of the read" in item
+    assert "or cites the issue that holds it, and names no commit" in item
+    assert "`## Grounding` names the commit the tree was read at" in item
+    assert "a Status cell names a phase's commit" in item
+
+
 def test_the_rule_names_where_a_row_that_names_a_reader_points():
     """H3. A row that names a reader names the record that reader reads, and
     the rule cites the guide of `agents/framer.md` *Job* for which record it
