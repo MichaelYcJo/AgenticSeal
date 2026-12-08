@@ -57,4 +57,4 @@ The other items the spawn names, #1884, #1885, #1888, #1886 and #1879, were read
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-08 | What did the reading of the frame against the issue at the spawn propose? 0 proposals: 0 agreed, 0 agreed with a change, 0 rejected. | the frame as committed at `2cf9419f1` | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
