@@ -276,11 +276,13 @@ written only after `trail/gate.md` was read at HEAD, the sample was re-run
 and every party was compared, each with its row in `inspection.md`.
 
 **The inspection covers HEAD, and a re-run audits what came after.** The
-closing records are the two files `trail/gate.md` and `inspection.md`. A
+closing records are `trail/gate.md`, `inspection.md`, `pr.md` and each
+`pr.<lang>.md` beside it, the last two being the body's first part, which the
+orchestrator writes after the verdict and which no party clears. A
 commit of the branch's own after the one `inspection.md` names owes a new
 audit (`docs/forms/the-inspection.md` *The inspection*), except a commit
 that touches only the closing records. So does a merge of the base whose
-resolution changed a path other than those two files, as
+resolution changed a path other than the closing records, as
 `skills/code-review/orchestration.md` *Orchestrator: the pull request opens
 once the work item is cleared* reads it. Where an earlier
 `inspection.md` stands, the new audit re-runs only the claims whose

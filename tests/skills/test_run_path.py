@@ -752,6 +752,7 @@ class Test_flow:
         [
             (("cleared",), []),
             (("withheld", "cleared"), []),
+            (("cleared",), [f"{ITEM}/pr.md", f"{ITEM}/pr.ko.md"]),
             (("undecided",), ["two.py", "three.py"]),
         ],
     )
@@ -759,10 +760,10 @@ class Test_flow:
         self, repo, verdicts, repair
     ):
         """S6, S7, H1: a newest verdict reading `cleared` that only
-        `trail/gate.md` and `inspection.md` follow, or reading `undecided`
-        whatever follows it, draws neither a round nor a run of the gate nor
-        an inspection to come, and no step is marked, and nothing is
-        written to stderr."""
+        `trail/gate.md`, `inspection.md`, `pr.md` and each `pr.<lang>.md`
+        follow (#1888, S15), or reading `undecided` whatever follows it,
+        draws neither a round nor a run of the gate nor an inspection to
+        come, and no step is marked, and nothing is written to stderr."""
         item = self.repaired(repo, repair, verdicts)
         names = [name for _n, name in labels(item)]
         assert not [n for n in names if n.startswith(("round 2", "gate 2"))]
@@ -803,7 +804,7 @@ class Test_flow:
 
     def test_accepts_the_inspection_a_lapse_in_the_records_owes(self, repo):
         """S3, H1: a commit after a `cleared` verdict that touches a record
-        of the work item other than `trail/gate.md` and `inspection.md`
+        of the work item other than the closing records
         owes neither a round nor a run of the gate: `inspection 2` is
         marked. Seen red against `run_path.py` before #1856."""
         item = self.repaired(repo, [f"{ITEM}/gaps.md"], ("cleared",))

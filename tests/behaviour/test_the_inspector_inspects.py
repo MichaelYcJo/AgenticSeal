@@ -524,20 +524,20 @@ class TestDefinition:
 
     def test_the_inspection_rule_exempts_only_the_closing_records(self):
         """Round 1 of #969, finding 1. `chain_check.py#inspection` lets only
-        `trail/gate.md` and `inspection.md` follow the commit the inspection
-        names (`follows(..., only=CLOSING_RECORDS)`); an inspector told that any
+        `trail/gate.md`, `inspection.md`, `pr.md` and each `pr.<lang>.md`
+        follow the commit the inspection names (`follows(...,
+        only=CLOSING_RECORDS)`); an inspector told that any
         record of the work item may follow keeps an earlier verdict over a
         changelog or phase record it never read, and the check refuses it."""
         text = INSPECTOR.read_text(encoding="utf-8")
         start = text.index("**The inspection covers HEAD")
         rule = " ".join(text[start:].split("\n\n", 1)[0].split())
-        # The two paths `chain_check.py#CLOSING_RECORDS` lets follow the
-        # audited commit, which the inspector resolves to tell a commit that owes
-        # a new audit; the code spans are the fact. Since #1772 the rule names
-        # the two files in a sentence of their own, so they read as no list of
-        # three.
+        # The paths `chain_check.py#CLOSING_RECORDS` and `#CLOSING_PATTERN` let
+        # follow the audited commit, which the inspector resolves to tell a
+        # commit that owes a new audit; the code spans are the fact.
         assert (
-            "The closing records are the two files `trail/gate.md` and `inspection.md`."
+            "The closing records are `trail/gate.md`, `inspection.md`, `pr.md` and "
+            "each `pr.<lang>.md` beside it"
         ) in rule, rule
         assert "owes a new audit" in rule, rule
         assert "except a commit that touches only the closing records" in rule, rule

@@ -423,7 +423,7 @@ UNREAD_QUOTES = (
 # file matching `TRANSLATED`, whose middle part nothing reads.
 COMMIT_KEY = "Commit and pull request language"
 RECORD_KEY = "Record language"
-TRANSLATED = "pr.*.md"
+TRANSLATED = OPTIN.PR_TRANSLATED
 # The root's `config.json` by its path from a work item's directory, which
 # stands at `<root>/threads/<id>`: where a cause about a key stands.
 ROOT_CONFIG = "../../" + CONFIG.CONFIG

@@ -208,6 +208,7 @@ and changes no exit code.
 
 import argparse
 import collections
+import fnmatch
 import json
 import os
 import posixpath
@@ -385,11 +386,15 @@ except (OSError, SyntaxError, ImportError) as _exc:
     print(f"chain-check: the shared reader would not load ({_exc})", file=sys.stderr)
     raise SystemExit(2) from None
 
-# The closing records, `lib/optin.py`'s `GATE` and `INSPECTION`: the
-# orchestrator's run writes the one, the inspector the other, and they are the
-# only files that may follow the commit the inspection names, since the inspector
-# audited everything else on the branch.
-CLOSING_RECORDS = (OPTIN.GATE, OPTIN.INSPECTION)
+# The closing records, by their paths under the work item's directory,
+# `lib/optin.py`'s `GATE`, `INSPECTION` and `PR`, and each file directly in that
+# directory matching `PR_TRANSLATED`: the orchestrator's run writes the gate's
+# record, the inspector the inspection, and the orchestrator the body's first
+# part after the verdict, as a report no party clears. They are the only files
+# that may follow the commit the inspection names, since the inspector audited
+# everything else on the branch.
+CLOSING_RECORDS = (OPTIN.GATE, OPTIN.INSPECTION, OPTIN.PR)
+CLOSING_PATTERN = OPTIN.PR_TRANSLATED
 INSPECTING_SAYS = (
     f"{INSPECTING}: `{OPTIN.GATE}` is the file this run writes and "
     f"`{OPTIN.INSPECTION}` the one the inspector writes after it, so their arms "
@@ -1128,10 +1133,20 @@ def records_only(root, item, commit):
     return bool(changed) and all(under(p, item) for p in changed)
 
 
-def follows(root, sha, base, item, only=None, merges=False):
+def named_in(item, path, only, pattern):
+    """True where `path` is one of the files `only` names under `item/`, or a
+    file directly in `item/` whose name matches `pattern`, which `fnmatch`
+    would otherwise let reach below it."""
+    if path in {f"{item}/{name}" for name in only}:
+        return True
+    name = path[len(item) + 1 :]
+    return bool(pattern) and "/" not in name and fnmatch.fnmatchcase(name, pattern)
+
+
+def follows(root, sha, base, item, only=None, merges=False, pattern=None):
     """None where `sha` is HEAD or every commit after it on the branch
-    touches only `item/` — only the files of `item/` named in `only`, where
-    it is given — and, where `merges` is true, every merge commit after it
+    touches only `item/` — only the files of `item/` named in `only`, or
+    directly in `item/` matching `pattern`, where `only` is given — and, where `merges` is true, every merge commit after it
     changed in its resolution only those files; else why not.
 
     `("unseen", sha, "")` for a commit this repository cannot resolve,
@@ -1149,7 +1164,6 @@ def follows(root, sha, base, item, only=None, merges=False):
     commits are not the branch's. Without `merges` a merge commit is left
     out, as `git rev-list --no-merges` lists the commits; with it, a merge is
     read by what its resolution changed and not by what it brings."""
-    allowed = None if only is None else {f"{item}/{name}" for name in only}
     done, line = exit_of(root, "rev-parse", "--verify", "--quiet", f"{sha}^{{commit}}")
     if done.returncode == 1:
         return ("unseen", sha, "")
@@ -1184,7 +1198,7 @@ def follows(root, sha, base, item, only=None, merges=False):
                 return (FAILED, later, line)
         for path in paths:
             if not path.startswith(f"{item}/") or (
-                allowed is not None and path not in allowed
+                only is not None and not named_in(item, path, only, pattern)
             ):
                 return (kind, later, path)
     return None
@@ -1193,10 +1207,19 @@ def follows(root, sha, base, item, only=None, merges=False):
 def follows_inspection(root, sha, base, item):
     """`follows` as the inspection's two readers ask it of the commit `sha`
     its newest verdict block names: only the closing records may follow it,
-    and each merge commit after it is read by what its resolution changed.
+    `CLOSING_RECORDS` and the files matching `CLOSING_PATTERN`, and each merge
+    commit after it is read by what its resolution changed.
     `inspection` and `pr_body.py#cleared_at_head` both ask it here, so the
     arm and the inspection mark read one answer."""
-    return follows(root, sha, base, item, only=CLOSING_RECORDS, merges=True)
+    return follows(
+        root,
+        sha,
+        base,
+        item,
+        only=CLOSING_RECORDS,
+        merges=True,
+        pattern=CLOSING_PATTERN,
+    )
 
 
 def merge_owing(root, sha, base, item):

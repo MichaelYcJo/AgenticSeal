@@ -1739,6 +1739,69 @@ class Test_follows_inspection:
         monkeypatch.setattr(reader, "read", lambda _root, _merge: listed)
         assert chain.follows_inspection(str(root), audited, "main", ITEM) is None
 
+    @pytest.mark.parametrize(
+        "names", [["pr.md"], ["pr.ko.md"], ["pr.md", "pr.ko.md", "trail/gate.md"]]
+    )
+    def test_accepts_the_files_of_the_bodys_first_part_after_the_inspection(
+        self, item, names
+    ):
+        """#1888, S15 and H5: `pr.md` and each file directly in the work
+        item's directory matching `pr.*.md` follow the commit a verdict names,
+        alone or with the other closing records, and the inspection arm passes.
+        Seen red with `CLOSING_RECORDS` as `trail/gate.md` and `inspection.md`
+        alone."""
+        root, audited = item
+        for name in names:
+            write(root, f"{ITEM}/{name}", "a report\n")
+        commit(root, "the body's first part")
+        assert chain.follows_inspection(str(root), audited, "main", ITEM) is None
+        assert chain.inspection(str(root), ITEM, "main") == []
+
+    @pytest.mark.parametrize(
+        "rel",
+        [
+            "{item}/trail/pr.md",
+            "{item}/frame/pr.ko.md",
+            "{item}/pr.md.bak",
+            "{item}/pr.ko.txt",
+            "{item}/prx.md",
+            "{item}/pr/a.md",
+            "{item}/pr.a/b.md",
+            "{item}/changelog.md",
+            "agentory/threads/1-another/pr.md",
+            "pr.md",
+            "docs/pr.md",
+        ],
+    )
+    def test_refuses_a_path_beside_the_bodys_first_part_after_the_inspection(
+        self, item, rel
+    ):
+        """#1888, S16: a file named `pr.md` below a directory of the work
+        item, a file the pattern does not match, a `pr.md` of another work
+        item and a path outside the records still lapse the inspection, each
+        named with the commit. Seen red with the pattern matched by `fnmatch`
+        against the path below the work item, where `pr.a/b.md` matches
+        `pr.*.md`."""
+        root, audited = item
+        rel = rel.format(item=ITEM)
+        write(root, rel, "text\n")
+        later = commit(root, "a path outside the closing records")
+        assert chain.follows_inspection(str(root), audited, "main", ITEM) == (
+            "after",
+            later,
+            rel,
+        )
+
+    def test_accepts_a_resolution_inside_the_bodys_first_part(self, item, monkeypatch):
+        """#1888, S17: a merge of the base whose resolution changed only
+        `pr.md` and a translated file leaves the inspection cleared."""
+        root, audited = item
+        on_main(root, "g.txt", "the base moves\n", branch="feature/g")
+        reader = resolution()
+        listed = reader.Reading((f"{ITEM}/pr.md", f"{ITEM}/pr.ko.md"), None)
+        monkeypatch.setattr(reader, "read", lambda _root, _merge: listed)
+        assert chain.follows_inspection(str(root), audited, "main", ITEM) is None
+
     def test_refuses_a_resolution_by_hand_or_of_another_record(self, item, monkeypatch):
         """#1709, S1 and S3: a resolution of `f.txt` by hand is named with the
         merge and the path, and one that changed a record of the work item

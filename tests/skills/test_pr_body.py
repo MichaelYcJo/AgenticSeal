@@ -1942,6 +1942,20 @@ class Test_inspection_mark:
         manifest = manifest_of(tmp_path, MANIFEST)
         assert PR.inspection_mark(str(item), str(repo), manifest) == (None, None)
 
+    def test_accepts_an_inspection_the_first_parts_files_follow(self, repo, tmp_path):
+        """#1888, S15: `pr.md` and a `pr.<lang>.md` committed after the cleared
+        inspection leave the work item cleared, so the mark is written. Seen
+        red with the two files outside the closing records, where no mark
+        stood."""
+        item = cleared_item(repo)
+        write(repo, os.path.join(str(item), "pr.md"), "Closes #1\n")
+        write(repo, os.path.join(str(item), "pr.ko.md"), "Closes #1\n")
+        git_in(repo, "add", "-A")
+        git_in(repo, "commit", "-qm", "the body's first part")
+        manifest = manifest_of(tmp_path, MANIFEST)
+        mark, _ = PR.inspection_mark(str(item), str(repo), manifest)
+        assert mark is not None
+
     @pytest.mark.parametrize("how", ["by hand", "three parents", "refused"])
     def test_refuses_an_inspection_a_merge_lapsed(
         self, repo, tmp_path, monkeypatch, how

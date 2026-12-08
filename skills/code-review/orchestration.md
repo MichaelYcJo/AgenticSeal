@@ -526,7 +526,7 @@ refuses, and the inspector is owed as for a path resolved by hand
 (`lib/merge_resolution.py`); `agentic pr-body` and `agentic pr-merge`'s
 read of the inspection read it with the orchestrator's git and name
 nothing, and `agentic pr-merge` refuses at the pull request's checks. A
-merge whose command names nothing at the check, or only those two files,
+merge whose command names nothing at the check, or only closing records,
 brings the base's commits, each inspected in its own pull request, and
 git's own merge of them, and those readers read the work item as cleared
 after it. The
@@ -549,12 +549,14 @@ at the merge commit and the pull request's checks on it.
 
 **A commit after the newest broad run that changes only files under
 `agentory/threads/<work-item-id>/` owes no broad run.** Where such a commit
-changes a record other than `trail/gate.md` and `inspection.md` after the
-inspector has written its verdict, it owes `agentic pr-body` on the body file
-again and the inspector again, and the inspector reads every record at HEAD.
-Those two files may follow the verdict's commit, as the inspection arm
-reads it (`skills/code-review/scripts/chain_check.py#CLOSING_RECORDS`), so
-their commits owe neither another broad run nor another inspector. A commit
+changes a record other than `trail/gate.md`, `inspection.md`, `pr.md` and
+`pr.<lang>.md` after the inspector has written its verdict, it owes
+`agentic pr-body` on the body file again and the inspector again, and the
+inspector reads every record at HEAD. Those files may follow the verdict's
+commit, as the inspection arm reads it
+(`skills/code-review/scripts/chain_check.py#CLOSING_RECORDS` and
+`#CLOSING_PATTERN`), so their commits owe neither another broad run nor
+another inspector. A commit
 that changes any other path owes the broad run again, after the round that
 the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment
 is not licence to skip a party* gives it.

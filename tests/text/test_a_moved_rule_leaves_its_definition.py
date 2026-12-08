@@ -848,6 +848,28 @@ def test_the_core_does_not_state_where_the_check_refuses():
     assert "| No pull request without a cleared inspection |" in core
 
 
+def test_the_core_row_of_the_inspection_lets_the_first_part_follow():
+    """S21 of #1888. The row *No pull request without a cleared inspection*
+    names the files that may follow a verdict as `chain_check.py#CLOSING_RECORDS`
+    and `#CLOSING_PATTERN` give them, and says the body's first part is a
+    report written after the verdict that no party clears. Seen red with the
+    row as it stood, which named the two files `trail/gate.md` and
+    `inspection.md` alone."""
+    row = next(
+        flat(line)
+        for line in read(CORE).split("\n")
+        if line.startswith("| No pull request without a cleared inspection |")
+    )
+    assert (
+        "a commit that only `trail/gate.md`, `inspection.md`, `pr.md` and each "
+        "`pr.<lang>.md` follow"
+    ) in row, row
+    assert (
+        "the body's first part excepted, a report the orchestrator writes after "
+        "the verdict and no party clears"
+    ) in row, row
+
+
 def flattened_section(path, heading):
     return flat(section(read(path), heading))
 
