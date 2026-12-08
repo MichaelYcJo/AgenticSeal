@@ -170,6 +170,7 @@ class Test_main:
                 cwd=str(where),
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
                 check=True,
             ).stdout.split()
             assert len(build) == 1, (name, build)
@@ -179,6 +180,7 @@ class Test_main:
                 cwd=str(where),
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
                 check=True,
             ).stdout
             rows = [
