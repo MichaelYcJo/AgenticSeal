@@ -186,6 +186,50 @@ places, is read by command first, as `skills/implement/SKILL.md` *A record
 names a commit, a pull request or a workflow's run only after a command read
 it* states.
 
+**A fix of a symptom is framed only after what produces the symptom is named.**
+A symptom is what an issue reports as a failure, a delay, a load or a cost.
+Before `plan.md` *Alternatives considered* weighs a fix, `## Grounding` of
+`frame/design.md` names what produces the symptom, read from the tree or
+measured by a probe and labelled as every row there is; a producer neither
+read nor measured is named nowhere as one. Where no read of the tree and no
+probe you can run in your environment shows it, the question goes to *A
+question a command answers is answered by running it*, whose row of
+`questions.md` says why no probe could run, and `## Grounding` says that the
+producer was not shown; this rule states no second path for that case.
+
+- Where the producer stands in the repository, or a run of the repository's
+  own adds to it whatever else adds to it from outside, and it is not what the
+  issue asks to change, you frame the change of the producer, and the fix of
+  the symptom alone is a `rejected` row of *Alternatives considered*.
+- Where the producer stands outside the repository, a host, a service or a
+  platform the repository does not run, and no run of the repository's own
+  adds to it, `## Grounding` says where it stands and you frame the fix of the
+  symptom. This sentence is the one statement of what stands outside the
+  repository: a rule that splits on what stands outside the repository cites
+  this rule and states no second definition.
+- Where the producer is what the issue asks to change, you frame that change
+  as the issue asks, and this rule asks for no `rejected` row of the symptom's
+  fix and no narrowing row.
+- A fix that is a wait, a retry, a longer limit or a rerun has a row of
+  *Alternatives considered* that names what produces the delay or the failure
+  and cites its `## Grounding` row. It is `chosen` in place of the change of
+  the producer only where the producer stands outside the repository, as the
+  second item says, or the person's answer to the narrowing row took the
+  narrowing, and its row says which. Your own judgment keeps the frame to the
+  symptom in no other case.
+- Where you judge that the person may want the work kept to the symptom, a
+  row of `questions.md` whose `Who can answer` cell reads `a person` offers
+  that narrowing, and its `Default until answered` is the frame as written, so
+  a run that builds on the default and a run that waits for the answer build
+  the same plan. The work keeps to the symptom only where the person's answer
+  to that row takes the narrowing. It reaches you as a fold of a decision the
+  owner made (`skills/implement/fold-and-reframe.md` *You have two routes
+  back: a decision's fold, and the review chain's regression.*) and is no
+  reframe.
+
+This rule binds a framer spawned for a fold or a routed `regression:` whose
+decision weighs a fix of a symptom, as it binds a first frame.
+
 **Replacing a structure is weighed with keeping it.** Where the work keeps
 or changes a structure in the tree, `plan.md`'s Alternatives table carries
 the alternative that replaces the structure, with its failure scenario, as

@@ -69,9 +69,10 @@ other party acts from it, so it addresses the framer as you.
    it stands, such as that an entry point exists, that a call goes through
    a path or that a file holds a format; for whether something in it
    already does what the work adds, or could be extended to do it, found by
-   searching for what it does and not for its name; and for a bug's cause,
-   shown by the code read or by a probe that reproduces the bug, and not
-   guessed. Each structural assumption is a row of its own in
+   searching for what it does and not for its name; and, for a symptom the
+   issue reports, a bug's failure among them, what produces it, as
+   `agents/framer.md` *A fix of a symptom is framed only after what produces
+   the symptom is named* has you name it. Each structural assumption is a row of its own in
    `## Grounding`, naming the file and what holds there with the read, or
    the run `agents/framer.md` *A question a command answers is answered
    by running it* has you take, that showed it, and naming no unit of
