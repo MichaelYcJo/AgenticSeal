@@ -58,7 +58,7 @@ Out:
 
 | # | Handover | Read by |
 |---|---|---|
-| H1 | The file `skills/code-review/when-a-case-acts.md`, and the condition that opens it: the diff a round reviews, or a fix no round read that the inspector reads at step 4, adds or changes a case that drives a window or a process it does not own. The definitions and the file's opening name the class in those words, the issue's, and the file says what driving and owning mean. | The proofer at step 4 of `agents/proofer.md` *Order of work*; the inspector at step 4 of `agents/inspector.md` *Order of work*; the cases of *Scope* item 4; the settling session, through the operation of `## Rule changes` |
+| H1 | The file `skills/code-review/when-a-case-acts.md`, and the condition that opens it: the diff a round reviews, or a fix no round read that the inspector reads at step 4, holds a new or changed case that drives a window or a process it does not own. Each definition and the file's opening name the class by the issue's clause, "that drives a window or a process it does not own", said of a case, and only the words around that clause differ. Each definition states the condition as "adds or changes a case that drives a window or a process it does not own". The file's opening states it as "holds a case, new or changed, that drives a window or a process it does not own", so the file copies no passage of a definition (`frame/plan.md` A17). The file says what driving and owning mean. | The proofer at step 4 of `agents/proofer.md` *Order of work*; the inspector at step 4 of `agents/inspector.md` *Order of work*; the cases of *Scope* item 4; the settling session, through the operation of `## Rule changes` |
 
 ## Rule changes
 
