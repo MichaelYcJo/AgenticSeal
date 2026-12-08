@@ -151,6 +151,29 @@ chose it, and a phase's result that waits on such a state, as states
 outside the branch. Whether a sentence states the fact is the reader's
 judgment, so no script reads for one.
 
+**Contract rule 22 names the ways an agent runs the code of another
+commit, bars `git stash`, `git worktree add` and a branch or a tag
+made for the run, and nothing reads an agent's command for them.** The
+stash list, the refs and the worktree list are one for every worktree
+of a clone. A `git stash push` that saves nothing exits 0, and the pop
+after it applies and drops another worktree's entry: a crafter of a
+repository that runs the chain wrote another work's file into its
+worktree that way (MichaelYcJo/owlery#523). The way in a party's own
+worktree keeps the dependencies installed there, which a clone and an
+added worktree lack, and its scratch index keeps the worktree's own
+index at HEAD, so a stop halfway stages nothing for the next commit.
+The same index leaves the git the run calls answering from HEAD, so a
+run whose code reads git, such as a suite that lists the tracked
+files, takes the clone. Exporting the scratch index to the run is no
+way out, since a test's own repository would then stage into it.
+The forms are pinned because an agent copies them into a shell, and a
+form without the scratch index leaves old code staged or a deleted
+file standing. A hook that refused the barred commands would read a
+shell line for a command's words, which is Claude Code's parser's
+judgment, as the paragraph on contract rule 21 says, and it would
+refuse the same command in a session doing other work.
+check: tests/text/test_the_agent_contract_holds_the_universal_rules.py
+
 ## What each party writes, and when
 
 **A review round is one file the proofer writes, the fix pass writes two lines
