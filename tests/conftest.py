@@ -569,23 +569,43 @@ def fifo_or_skip(path):
 # What a POSIX shell answers, and what `cmd.exe` prints back verbatim.
 POSIX_ROW_PROBE = "echo one; echo $(echo two)"
 
+# The absolute path of a shell that runs `<program> -c <command>`: set and not
+# empty, it is the shell the cases that need a POSIX shell run each row
+# through, on any operating system (#1880).
+POSIX_SHELL_VARIABLE = "AGENTIC_TEST_POSIX_SHELL"
+
 
 def posix_row_shell_or_skip():
-    """Skip unless the shell behind `shell=True` here separates commands with
-    `;` and substitutes `$(…)` — the two things a `Broad gate` key's fixture
-    can be ABOUT.
+    """Return `run(command, **kwargs)`, which runs COMMAND through a POSIX
+    shell as `subprocess.run` does, or skip where there is none.
 
-    `gate_check.run` hands the command to `subprocess(shell=True)`, which is
-    `/bin/sh` on POSIX and `%COMSPEC%` — normally `cmd.exe` — on Windows.
-    `cmd.exe` has neither: `echo a; echo b` is one `echo` that succeeds, and
-    `$(echo x)` is a literal argument. So a fixture row written to fail, or
-    to substitute, does neither there — and a case built on one is not
-    failing to reproduce a defect, it has no defect to reproduce.
+    Which shell is asked in two ways.
+
+    **`AGENTIC_TEST_POSIX_SHELL` set and not empty** names the shell: its
+    own `-c` runs the command, and the probe asks that program. A program
+    that does not start, or that does not answer the probe with `one` and
+    `two`, FAILS the case and does not skip it, and the message names the
+    variable and what the program answered. A leg that names a shell means
+    to run the cases, and a skip there is the silent pass #1880 reports. The
+    Windows legs of `.github/workflows/test.yml` set it to Git Bash. A
+    `COMSPEC` that names bash would not do: Python starts
+    `<COMSPEC> /c "<command>"`, and bash reads `/c` as a script path.
+    `bash` on `PATH` would not do either, since on a `windows-latest` runner
+    it is `C:/Windows/System32/bash.exe`, the WSL launcher with no
+    distribution installed.
+
+    **Unset or empty**, the probe asks `shell=True`, which is `/bin/sh` on
+    POSIX and `%COMSPEC%` — normally `cmd.exe` — on Windows. `cmd.exe` has
+    neither a `;` separator nor `$(…)` substitution: `echo a; echo b` is
+    one `echo` that succeeds, and `$(echo x)` is a literal argument. So a
+    fixture row written to fail, or to substitute, does neither there, and a
+    case built on one is not failing to reproduce a defect, it has no defect
+    to reproduce. The case skips there, with the reason below.
 
     **This is `symlink_or_skip`'s rule followed, not excepted.** That rule is
     *ask by attempting*, and the thing to attempt here is exactly which shell
-    will run the row — asked through the same call the gate makes, so the
-    answer is the gate's own shell rather than a guess from `os.name`.
+    will run the row — asked through the same call the case makes, so the
+    answer is the shell's own rather than a guess from `os.name`.
     `skipif(os.name == "nt")` would be wrong in both of the directions that
     rule names: it drops the coverage on a Windows machine whose `COMSPEC` is
     a POSIX shell, and it keeps asserting on a POSIX machine whose `/bin/sh`
@@ -596,24 +616,48 @@ def posix_row_shell_or_skip():
     case passes the platform it means — `templates/setup/config.md` names
     what each shell does with the forms it lists.
     """
+    named = os.environ.get(POSIX_SHELL_VARIABLE, "")
+    if named:
+
+        def run(command, **kwargs):
+            # exempt from encoding: the caller's kwargs name it, as for subprocess.run
+            return subprocess.run([named, "-c", command], **kwargs)
+
+    else:
+
+        def run(command, **kwargs):
+            # exempt from encoding: the caller's kwargs name it, as for subprocess.run
+            return subprocess.run(command, shell=True, **kwargs)
+
     try:
-        r = subprocess.run(
+        r = run(
             POSIX_ROW_PROBE,
-            shell=True,
             capture_output=True,
             encoding="utf-8",
             errors="replace",
             timeout=15,
         )
     except (OSError, subprocess.SubprocessError) as exc:
+        if named:
+            pytest.fail(
+                f"{POSIX_SHELL_VARIABLE}={named!r} could not be run as "
+                f"`<program> -c <command>` ({exc})"
+            )
         pytest.skip(f"the shell behind `shell=True` could not be probed ({exc})")
     if r.returncode != 0 or r.stdout.split() != ["one", "two"]:
+        if named:
+            pytest.fail(
+                f"{POSIX_SHELL_VARIABLE}={named!r} is not a POSIX shell: "
+                f"{POSIX_ROW_PROBE!r} answered {r.stdout.strip()!r} "
+                f"(exit {r.returncode}, stderr {r.stderr.strip()!r})"
+            )
         pytest.skip(
             f"`shell=True` here is not a POSIX shell: {POSIX_ROW_PROBE!r} "
             f"answered {r.stdout.strip()!r} (exit {r.returncode}). A `;` "
             "separator and `$(…)` substitution are what this case's row is "
             "made of, and this shell has neither"
         )
+    return run
 
 
 def local_home(repo):
