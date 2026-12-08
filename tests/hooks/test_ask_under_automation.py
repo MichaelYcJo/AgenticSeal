@@ -597,7 +597,7 @@ class Test_the_sessions_reading:
         """S4. The refusal made for the first work item names the line of a
         second, which holds `orchestrator` in another case, as not read, and
         the second is not among the work items that refuse."""
-        repo, linked = orchestrated(tmp_path)
+        repo, _linked = orchestrated(tmp_path)
         near = "Answered 2026-12-09 by the Orchestrator, before the first edit."
         second = tmp_path / "second"
         git(repo, "worktree", "add", "-q", "-b", "b", str(second))
@@ -667,7 +667,7 @@ class Test_the_sessions_reading:
         worktree's reading keeps, while another holds one the orchestrator
         answered: the reason names both, each with its worktree. A call the
         worktree's reading refuses is refused with no mark."""
-        repo, linked = orchestrated(tmp_path)
+        repo, _linked = orchestrated(tmp_path)
         here = tmp_path / "own"
         git(repo, "worktree", "add", "-q", "-b", "o", str(here))
         declare_automation(here / "agentory", "yes", "o", "1780000003-o")
