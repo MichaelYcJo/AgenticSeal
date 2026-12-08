@@ -84,7 +84,8 @@ reads its own file: it writes the original back where the file holds a mutant
 the copy names, removes a copy whose file holds the original, and prints a
 `restored:` line ahead of its own lines. It refuses at exit 2, writing
 nothing to any file, where the file holds neither, where a copy cannot be
-read, and where another run holds the file, and the refusal names the copy.
+read, where another run holds the file, and where the copy of its own run
+cannot be written, and the refusal names the copy or the place.
 The original's bytes follow the copy's first line, and the person or the
 builder reading the refusal restores the file from them and removes the copy.
 `SIGTERM` and `SIGHUP` end a run on POSIX as Ctrl-C does, and the file is
@@ -99,8 +100,8 @@ a start restored a file or refused one, whose lines come before it:
 - exit 2 for every run that measured nothing: `no baseline` (the cases fail
   without the break, so the break was never written), `timed out`, `could not
   start`, `could not run`, `refused` (nothing was written: `<old>` does not
-  land once, a `.py` mutant does not compile, or `--tests` holds a shell's
-  operator), `not restored`
+  land once, a `.py` mutant does not compile, `--tests` holds a shell's
+  operator, or the copy cannot be written), `not restored`
   (the restore did not land, so the file may hold the break or what the
   cases wrote; the copy is kept, the line names it, and the original's bytes
   follow its first line), and `interrupted`.

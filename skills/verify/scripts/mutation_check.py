@@ -42,8 +42,9 @@ command's own output. The bound applies to each of the two runs.
   timed out        exit 2   the bound was reached; no verdict
   could not start  exit 2   the command could not be spawned; no verdict
   could not run    exit 2   anything else went wrong; no verdict
-  refused          exit 2   nothing was written: OLD does not land once, or
-                            a .py mutant does not compile
+  refused          exit 2   nothing was written: OLD does not land once, a
+                            .py mutant does not compile, or the copy of the
+                            original cannot be written, or a start refused one
   not restored     exit 2   the restore did not land, so the file may hold
                             the break or what the cases wrote; the original's
                             bytes stand in the run's copy, which is kept, and
