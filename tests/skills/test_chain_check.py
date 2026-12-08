@@ -1739,6 +1739,69 @@ class Test_follows_inspection:
         monkeypatch.setattr(reader, "read", lambda _root, _merge: listed)
         assert chain.follows_inspection(str(root), audited, "main", ITEM) is None
 
+    @pytest.mark.parametrize(
+        "names", [["pr.md"], ["pr.ko.md"], ["pr.md", "pr.ko.md", "trail/gate.md"]]
+    )
+    def test_accepts_the_files_of_the_bodys_first_part_after_the_inspection(
+        self, item, names
+    ):
+        """#1888, S15 and H5: `pr.md` and each file directly in the work
+        item's directory matching `pr.*.md` follow the commit a verdict names,
+        alone or with the other closing records, and the inspection arm passes.
+        Seen red with `CLOSING_RECORDS` as `trail/gate.md` and `inspection.md`
+        alone."""
+        root, audited = item
+        for name in names:
+            write(root, f"{ITEM}/{name}", "a report\n")
+        commit(root, "the body's first part")
+        assert chain.follows_inspection(str(root), audited, "main", ITEM) is None
+        assert chain.inspection(str(root), ITEM, "main") == []
+
+    @pytest.mark.parametrize(
+        "rel",
+        [
+            "{item}/trail/pr.md",
+            "{item}/frame/pr.ko.md",
+            "{item}/pr.md.bak",
+            "{item}/pr.ko.txt",
+            "{item}/prx.md",
+            "{item}/pr/a.md",
+            "{item}/pr.a/b.md",
+            "{item}/changelog.md",
+            "agentory/threads/1-another/pr.md",
+            "pr.md",
+            "docs/pr.md",
+        ],
+    )
+    def test_refuses_a_path_beside_the_bodys_first_part_after_the_inspection(
+        self, item, rel
+    ):
+        """#1888, S16: a file named `pr.md` below a directory of the work
+        item, a file the pattern does not match, a `pr.md` of another work
+        item and a path outside the records still lapse the inspection, each
+        named with the commit. Seen red with the pattern matched by `fnmatch`
+        against the path below the work item, where `pr.a/b.md` matches
+        `pr.*.md`."""
+        root, audited = item
+        rel = rel.format(item=ITEM)
+        write(root, rel, "text\n")
+        later = commit(root, "a path outside the closing records")
+        assert chain.follows_inspection(str(root), audited, "main", ITEM) == (
+            "after",
+            later,
+            rel,
+        )
+
+    def test_accepts_a_resolution_inside_the_bodys_first_part(self, item, monkeypatch):
+        """#1888, S17: a merge of the base whose resolution changed only
+        `pr.md` and a translated file leaves the inspection cleared."""
+        root, audited = item
+        on_main(root, "g.txt", "the base moves\n", branch="feature/g")
+        reader = resolution()
+        listed = reader.Reading((f"{ITEM}/pr.md", f"{ITEM}/pr.ko.md"), None)
+        monkeypatch.setattr(reader, "read", lambda _root, _merge: listed)
+        assert chain.follows_inspection(str(root), audited, "main", ITEM) is None
+
     def test_refuses_a_resolution_by_hand_or_of_another_record(self, item, monkeypatch):
         """#1709, S1 and S3: a resolution of `f.txt` by hand is named with the
         merge and the path, and one that changed a record of the work item
@@ -3963,6 +4026,14 @@ PR_BODY = load(
 # manifest, the one beside `pr_body.py`.
 MARK = PR_BODY._mark_line(PR_BODY.MANIFEST)[0]
 CHANGED_LINE = "- The body is the records'."
+# The plan `agentic pr-body` quotes the prefix row of (#1888): a work item with
+# none has no body, so a bodied branch holds one.
+PREFIX_PLAN = (
+    "# Plan\n\n## Judgments of the run\n\n"
+    "| Date | Judgment | Grounds | Judged against |\n|---|---|---|---|\n"
+    "| 2026-12-08 | Which prefix the pull request's title takes: `feat:`. "
+    "| The work adds a feature. | `skills/commit-pr-convention/SKILL.md` *Commit messages* |\n"
+)
 SECOND_ITEM = "agentory/threads/1791999998-another-work-item"
 # #1453: the two language keys of `config.json` the body's first part is
 # composed from; a case adds the mark key after them.
@@ -4026,6 +4097,7 @@ def _bodied_template(tmp_path_factory):
         f"{ITEM}/routing.md": CLEARED_ROUTING,
         f"{ITEM}/pr.md": "Closes #1.\n",
         f"{ITEM}/changelog.md": CHANGED_LINE + "\n",
+        f"{ITEM}/frame/plan.md": PREFIX_PLAN,
         "f.txt": "two\n",
     }
     _base, audited = imported(
@@ -4309,13 +4381,30 @@ class Test_body:
                 (
                     ITEM,
                     0,
-                    "the pull request's body, line 10: reads `- The body is "
+                    "the pull request's body, line 17: reads `- The body is "
                     f"anyone's.`; the records give `{CHANGED_LINE}` at "
                     "`changelog.md:1`",
                 )
             ],
             [],
         )
+
+    def test_refuses_a_quote_edited_on_github_naming_the_plans_line(
+        self, _bodied_template, monkeypatch
+    ):
+        """S11 of #1888. A quote of the prefix row edited on GitHub is refused
+        at the body's line, naming the row's line in `frame/plan.md`, by the
+        arm's one reading of the body. Seen red with the quotes' section left
+        out of the composition, where the arm exited 0."""
+        root, _early, late = _bodied_template
+        drifted = late.replace("`feat:`", "`fix:`")
+        assert drifted != late
+        problems, notices = body_read(monkeypatch, root, drifted)
+        assert notices == []
+        [(item, line, why)] = problems
+        assert (item, line) == (ITEM, 0)
+        assert why.startswith("the pull request's body, line 10: reads "), why
+        assert "quoted from the row at `frame/plan.md:7`" in why, why
 
     def test_refuses_a_null_body_as_an_empty_one(
         self, _bodied_template, tmp_path, monkeypatch

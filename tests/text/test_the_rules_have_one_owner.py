@@ -766,13 +766,17 @@ def test_the_framers_route_closes_each_finding_with_a_close_block_in_one_commit(
         )
 
 
-def test_the_orchestrator_writes_the_body_file_the_inspector_reads():
-    """S8 of #943 and S12 of #1044, the orchestrator's half. The steps from
-    the preflight to the open pull request name the commands that write the
-    pull request body's file and send it, and the constant that marks where
-    the copy of the records starts. Each is something the orchestrator types
-    or opens, so each is held by its spelling; the order and the wording
-    around them are the proofer's to read."""
+def test_the_orchestrator_writes_the_body_file_after_the_verdict():
+    """S8 of #943 and S12 of #1044, the orchestrator's half, and S20 of
+    #1888. The steps from the preflight to the open pull request name the
+    commands that write the pull request body's file and send it, and the
+    constant that marks where the copy of the records starts. Each is
+    something the orchestrator types or opens, so each is held by its
+    spelling; the order and the wording around them are the proofer's to
+    read, but for the order of the run, which the second half holds: after
+    the gate's record is committed, `agentic pr-body <item> --records`, then
+    the inspector with no body file, then, once `inspection.md` reading
+    `cleared` is committed, the body's write."""
     text = flat(*GATE_TO_PR)
     pinned = [
         # The command the orchestrator types to open the pull request from
@@ -790,6 +794,60 @@ def test_the_orchestrator_writes_the_body_file_the_inspector_reads():
     ]
     missing = [phrase for phrase in pinned if phrase not in text]
     assert missing == [], missing
+    records = text.index("then run `agentic pr-body <item> --records`, then spawn")
+    spawn = text.index("`inspector` with the base and the work item's directory")
+    written = text.index(
+        "**The orchestrator writes the pull request body once `inspection.md` "
+        "reading `cleared` is committed"
+    )
+    assert records < spawn < written, (
+        "the steps no longer run the records, then the inspector, then the body"
+    )
+    for gone in (
+        "the file holding the pull request body",
+        "the inspector's `agentic pr-body --check`",
+        "before every later spawn of the inspector",
+        "write the pull request body, then spawn",
+    ):
+        assert gone not in text, f"the steps still hold {gone!r}"
+
+
+def test_no_orchestrator_text_puts_the_gate_or_the_broad_run_after_pr_md():
+    """Finding 1 of round 1 of #1888. The run writes `pr.md` once
+    `inspection.md` reading `cleared` is committed, after the gate and the
+    broad run, so the two sentences that keep the gate's printed lines and
+    the run's figures out of `pr.md` give the rule that `pr.md` quotes
+    records alone, and no sentence says those runs come after `pr.md`."""
+    gate = flat(*GATE_TO_PR)
+    orch = flat(*ORCH)
+    assert (
+        "no record holds it, so `pr.md`, which quotes records alone, cannot quote it"
+        in gate
+    )
+    assert "stand in no record that `pr.md` quotes, so none stands in `pr.md`" in orch
+    for gone in (
+        "the gate prints it after `pr.md` is written",
+        "come after `pr.md` is committed",
+    ):
+        assert gone not in gate and gone not in orch, f"a text still says {gone!r}"
+
+
+def test_the_steps_list_what_the_body_holds_below_the_heading_in_its_order():
+    """Finding 2 of round 1 of #1888. The paragraph that says what
+    `agentic pr-body` writes lists the inspection mark and the quotes'
+    section between the heading's line and the changelog fragment, as H2
+    places them, so a reader who checks the written body against the list
+    finds no line the list leaves out."""
+    text = flat(*GATE_TO_PR)
+    heading = text.index(
+        "then the line `skills/code-review/scripts/pr_body.py#HEADING`"
+    )
+    mark = text.index(
+        "then the inspection mark where the repository turns it on", heading
+    )
+    quotes = text.index("then the quotes' section", mark)
+    fragment = text.index("then the changelog fragment", quotes)
+    assert heading < mark < quotes < fragment
 
 
 def test_the_owner_names_the_dispatch_command():
@@ -1792,6 +1850,60 @@ def test_the_closing_memo_holds_what_a_fix_pass_with_no_close_block_writes():
     )
 
 
+def test_a_second_rung_work_item_holds_a_plan_of_its_judgments_alone():
+    """S23 of #1888, `frame/design.md` H6 and *Scope* item 14. The closing
+    memo's section of `skills/implement/SKILL.md` says a work item on the
+    ladder's second rung holds a `frame/plan.md` there too, begun from the
+    template, with its title line and `## Judgments of the run` alone and
+    every other section deleted, and that the scope confirmation stands in
+    place of the plan's phases and alternatives and not in place of the file.
+    The file-set row of `frame/plan.md`, the second row of the ladder in the
+    order's file, and the placeholder of the closing memo's template say the
+    same and none says a scope confirmation replaces the plan. Seen red
+    against the four texts as they stood, which said it replaces the plan."""
+    skill = read(*IMPLEMENT)
+    start = skill.index("On the ladder's second rung")
+    memo = flattened(
+        skill[start : skill.index("**`## Not verified` is read by a machine", start)]
+    )
+    for fact in (
+        "stands in place of `plan.md`'s phases and alternatives, and not in "
+        "place of the file",
+        "holds a `frame/plan.md` there too, begun from `templates/records/sdd-plan.md`",
+        "its title line and the section `## Judgments of the run` alone and "
+        "every other section of the template deleted",
+    ):
+        assert fact in memo, f"the closing memo's section lost {fact!r}"
+    row = next(
+        flattened(line)
+        for line in read(*IMPLEMENT).splitlines()
+        if line.startswith("| `frame/plan.md` |")
+    )
+    assert "On the second rung the orchestrator begins the file" in row, row
+    ladder = next(
+        flattened(line)
+        for line in read(*ORCH_IMPL).splitlines()
+        if line.startswith("| It alters none of that and is more than one line")
+    )
+    assert "`plan.md` holding its title and *Judgments of the run* alone" in ladder
+    gaps = flat("templates", "records", "sdd-gaps.md")
+    assert (
+        "beside a `frame/plan.md` that holds its title and *Judgments of the run* alone"
+    ) in gaps, gaps
+    for name, text in (
+        ("the closing memo's section", memo),
+        ("the file-set row", row),
+        ("the ladder's row", ladder),
+        ("the closing memo's template", gaps),
+    ):
+        for gone in (
+            "replaces `plan.md`",
+            "replaces the plan",
+            "that replaces",
+        ):
+            assert gone not in text, f"{name} still says {gone!r}"
+
+
 def test_a_gap_and_a_handover_the_build_could_not_keep_reach_the_framer():
     """#1712, design *Scope* item 13, S8 and S9. The orchestrator folded
     alone each frame statement a crafter's hand-back named, by removing or
@@ -2159,12 +2271,16 @@ def test_the_owner_lists_the_lines_pr_md_holds_and_no_other_quote():
     ), "the owner still orders a quote of whatever the owner must see"
 
 
-def test_the_owner_cites_the_order_for_the_moment_and_names_the_inspector_as_the_reader():
-    """S10 and S13 of #1743. The owner of what `pr.md` holds states neither
-    the moment nor a round that reads the file: it cites step 2 of the order
-    for the moment, says no round reads `pr.md` or `pr.<lang>.md`, and names
-    the inspector as their reader. The paragraph on `pr.<lang>.md` names the
-    inspector too, and carries no sentence of a round that reads it."""
+def test_the_owner_cites_the_order_for_the_moment_and_names_no_reader():
+    """S10 and S13 of #1743, S22 of #1888. The owner of what `pr.md` holds
+    states neither the moment nor a round that reads the file: it cites step
+    2 of the order for the moment, which is once `inspection.md` reading
+    `cleared` is committed, and says no round and no inspection reads
+    `pr.md` or `pr.<lang>.md`. Where `Destination` reads `stop before the
+    pull request`, it has the orchestrator write and commit `pr.md` after the
+    verdict as for a pull request, and read a person's row in
+    `frame/questions.md` on the branch. The paragraph on `pr.<lang>.md` names
+    no reader and carries no sentence of a round that reads it."""
     owner = pr_md_owner()
     assert THE_ORDER in owner, "the owner no longer cites the order for the moment"
     assert "before it spawns the first round" not in owner, (
@@ -2176,16 +2292,34 @@ def test_the_owner_cites_the_order_for_the_moment_and_names_the_inspector_as_the
     assert "No review round reads `pr.md` or `pr.<lang>.md`" in owner, (
         "the owner no longer says no round reads the two files"
     )
-    assert "the inspector reads" in owner, (
-        "the owner no longer names the inspector as their reader"
+    assert "the inspector reads" not in owner, (
+        "the owner still names the inspector as their reader"
     )
+    for fact in (
+        "no inspection reads either",
+        "once `inspection.md` reading `cleared` is committed",
+        "Where `routing.md`'s `Destination` row reads `stop before the pull "
+        "request`, the orchestrator writes and commits `pr.md` after the "
+        "verdict as for a pull request, and a person's row is read in "
+        "`frame/questions.md` on the branch handed back",
+    ):
+        assert fact in owner, f"the owner of what `pr.md` holds lost {fact!r}"
     language = paragraph(ORCH, "**Where `config.json`'s `Commit and pull request")
     assert "every round reads it whole" not in language, (
         "the paragraph on `pr.<lang>.md` still has every round read it"
     )
-    assert "the inspector reads it" in language, (
-        "the paragraph on `pr.<lang>.md` no longer names its reader"
+    assert "the inspector reads it" not in language, (
+        "the paragraph on `pr.<lang>.md` still names the inspector as its reader"
     )
+    owed = paragraph(ORCH, "**A commit after the newest broad run that changes only")
+    assert "owes the inspector again and then the body's write" in owed, (
+        "the paragraph on a commit after the newest broad run no longer has a "
+        "record outside the closing records owe the inspector, then the body"
+    )
+    assert (
+        "No run of `agentic pr-body` on a body file comes before that inspection"
+        in (owed)
+    ), "the paragraph still lets a body file be written before that inspection"
     fold = paragraph(ORCH, "**Where a fix pass or a fold changes a sentence that")
     assert "before it spawns the next round" not in fold, (
         "the paragraph on a changed rendering still gives a round as the next act"
@@ -2198,15 +2332,19 @@ def test_the_owner_cites_the_order_for_the_moment_and_names_the_inspector_as_the
     )
 
 
-def test_the_order_writes_pr_md_after_the_runs_and_the_drain_and_before_the_preflight():
-    """S11 and S12 of #1743, `frame/design.md` H3. Step 2 of the order puts
-    the prefix row of `frame/plan.md` *Judgments of the run* and `pr.md`
-    after the last round leaves no finding open, after the orchestrator's
-    runs on the real path and the drain, and before `agentic gate
-    --preflight`; where no round runs, the runs come once the build's last
-    phase has closed. No sentence gives `pr.md` a place before the rounds.
-    Whether the sentences say who writes and who commits is the proofer's
-    to read."""
+def test_the_order_writes_the_prefix_row_before_the_preflight_and_pr_md_after_the_verdict():
+    """S11 and S12 of #1743, `frame/design.md` H3, and S20 of #1888. Step 2
+    of the order puts the prefix row of `frame/plan.md` *Judgments of the
+    run* after the last round leaves no finding open, after the
+    orchestrator's runs on the real path and the drain, and before
+    `agentic gate --preflight`, for every work item whichever route it takes
+    and whichever rung it stands on; where no round runs, the runs come once
+    the build's last phase has closed. Then come the preflight, the record,
+    `agentic pr-body <item> --records`, the inspector with no body file, and,
+    once `inspection.md` reading `cleared` is committed, `pr.md`, the run of
+    `agentic pr-body` and the open pull request. No sentence gives `pr.md` a
+    place before the preflight. Whether the sentences say who writes and who
+    commits is the proofer's to read."""
     order = the_order()
     rounds = order.index("The proofer's rounds follow")
     preflight = order.index("`agentic gate --preflight`")
@@ -2217,26 +2355,35 @@ def test_the_order_writes_pr_md_after_the_runs_and_the_drain_and_before_the_pref
         assert fact in order, f"the order no longer names {fact!r}"
     drain = order.index(drain_cite)
     prefix = order.index(prefix_row)
-    assert "`pr.md`" in order[prefix:], (
-        "the order no longer names `pr.md` after the row"
+    assert rounds < real_path < drain < prefix < preflight, (
+        "the order no longer places the prefix row after the runs on the real "
+        "path and the drain, and before `agentic gate --preflight`"
     )
-    written = order.index("`pr.md`", prefix)
-    assert rounds < real_path < drain < prefix < written < preflight, (
-        "the order no longer places `pr.md` after the runs on the real path "
-        "and the drain, and before `agentic gate --preflight`"
+    records = order.index("`agentic pr-body <item> --records`")
+    inspector = order.index("Then the inspector runs, with no body file in its spawn")
+    cleared = order.index("Once `inspection.md` reading `cleared` is committed")
+    written = order.index("`pr.md`, the pull request body's first part", cleared)
+    body = order.index("runs `agentic pr-body` to write the pull request body", written)
+    opens = order.index("the pull request opens", body)
+    assert preflight < records < inspector < cleared < written < body < opens, (
+        "the order no longer runs the records' check, then the inspector, then "
+        "writes `pr.md` and the body once the inspection is cleared"
     )
-    assert "before the first round" not in order, (
-        "the order still gives `pr.md` a place before the first round"
+    assert "`pr.md`" not in order[:cleared].split("The orchestrator then drains")[1], (
+        "the order still gives `pr.md` a place before the verdict"
     )
-    assert "once `pr.md` is committed" not in order, (
-        "the order still gives the no-round moment as `pr.md` committed"
-    )
-    # The no-round moment of the runs, and the commit that holds the file.
+    for gone in (
+        "before the first round",
+        "once `pr.md` is committed",
+        "commits them before `agentic gate --preflight`",
+        "which the orchestrator runs to write the pull request body from `pr.md`",
+    ):
+        assert gone not in order, f"the order still holds {gone!r}"
     assert "once the build's last phase has closed where" in order, (
         "the order no longer gives the build's last phase as the no-round moment"
     )
-    assert "commits them before `agentic gate --preflight`" in order, (
-        "the order no longer has `pr.md` committed before the preflight"
+    assert "whichever rung of *Orchestrator: when a work item is required*" in order, (
+        "the order no longer writes the prefix row on either rung"
     )
     # The step that sends the body's `Closes` line does not condition the
     # writer on the route.
@@ -2280,8 +2427,8 @@ def test_each_text_that_names_who_writes_pr_md_names_the_orchestrator_with_no_co
     assert "so every round reads it" not in why[:400], (
         "the convention still has every round read `pr.<lang>.md`"
     )
-    assert "the inspector reads it" in why[:400], (
-        "the convention no longer names the reader of `pr.<lang>.md`"
+    assert "the inspector reads it" not in why[:400], (
+        "the convention still has the inspector read `pr.<lang>.md`"
     )
 
     config = flat(*CONFIG_TEMPLATE)
@@ -2341,41 +2488,6 @@ def test_the_proofer_names_neither_pr_md_nor_its_rendering_and_reads_the_frames_
     )
 
 
-def test_the_inspector_reads_pr_md_against_the_owners_list_and_each_rendering_at_its_coordinate():
-    """S15 of #1743, `frame/design.md` *Scope* item 7. Step 2 says no round
-    read the first part, and has the inspector read each line of `pr.md`
-    against the list the owner of what `pr.md` holds gives, and each line of
-    `pr.<lang>.md` against the sentence at its coordinate. A `Closes` or
-    `Part of` line the issue does not bear out, a line of the list that
-    `pr.md` owes and lacks and a rendering that does not say what its
-    sentence says are each a `withheld` reason. The inspector suite's run is
-    the orchestrator's, and this case holds the text."""
-    step = next(
-        flattened(part)
-        for part in re.split(
-            r"\n(?=\d+\. )", section(read(*INSPECTOR), "## Order of work")
-        )
-        if part.startswith("2. ")
-    )
-    for fact in (
-        # The sources of the owner's lines (c) and (e), which the inspector
-        # reads to tell a line `pr.md` owes and lacks (round 1's finding 2).
-        "`frame/questions.md`",
-        "`routing.md`",
-        "No round read either file",
-        "`skills/code-review/orchestration.md` *Orchestrator: the pull request "
-        "opens once the work item is cleared*",
-        "`Closes`",
-        "`Part of`",
-        "`pr.<lang>.md`",
-        "`withheld`",
-    ):
-        assert fact in step, f"step 2 of the inspector lost {fact!r}"
-    assert "before the rounds read them" not in step, (
-        "step 2 of the inspector still says a round read the first part"
-    )
-
-
 def test_the_frames_two_sections_are_where_a_pull_requests_answers_stand():
     """#1743, `frame/design.md` *Scope* item 8. The plan template's
     *Operational impact* placeholder asks for what the repository's
@@ -2426,4 +2538,4 @@ def test_the_readmes_do_not_have_the_proofer_read_pr_md():
     README."""
     assert "`changelog.md` and `pr.md` among them" not in flat(*README)
     assert "`changelog.md`, `pr.md` 등" not in flat(*README_KO)
-    assert "본문이 `pr.md`, 기록의 원문, 그리고" in flat(*README_KO)
+    assert "본문은 `pr.md`, 기록의 원문, 작업 항목이" in flat(*README_KO)

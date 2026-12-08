@@ -576,6 +576,35 @@ class Test_flow:
         assert (3, "phase 1") in labels(item)
         assert (4, "phases not read") in labels(item)
 
+    def test_accepts_a_plan_with_no_phases_section_as_a_plan_with_no_phases(self, repo):
+        """S24, H6: a second-rung plan holds its title and `## Judgments of
+        the run` alone, and draws no `phases` step, names nothing as not read
+        and writes no note on `frame/plan.md`; its judgment is drawn, and a
+        file of `trail/phases/` still draws its `phase <N>` step."""
+        text = (
+            "# Plan\n\n"
+            + "## Judgments of the run"
+            + plan(judgments=[("2026-12-08", "the prefix")]).split(
+                "## Judgments of the run"
+            )[1]
+        )
+        assert "## Phases" not in text
+        item = build(repo, plan_text=text, phases=[1])
+        names = " ".join(n for _i, n in labels(item))
+        assert "phases" not in names and "not read" not in names
+        assert (4, "phase 1") in labels(item)
+        assert notes_of(item) == []
+        assert "the prefix" in "\n".join(drawn(item))
+
+    def test_refuses_a_plan_with_two_phases_sections_as_one_step_not_read(self, repo):
+        """S24: a second `## Phases` section is no absent one, so the
+        `phases` step marked not read and the note on the plan stand."""
+        text = plan([(1, "")]) + "\n## Phases\n\nagain\n"
+        item = build(repo, plan_text=text, phases=[1])
+        assert (3, "phase 1") in labels(item)
+        assert "phases not read" in " ".join(n for _i, n in labels(item))
+        assert any(n.startswith("frame/plan.md: ") for n in notes_of(item))
+
     def test_accepts_a_gate_and_inspections_with_each_verdict_answered(self, repo):
         """S6: `cleared` is yes, `withheld` is no and leads to the next
         inspection, which is the step in progress."""
@@ -752,6 +781,7 @@ class Test_flow:
         [
             (("cleared",), []),
             (("withheld", "cleared"), []),
+            (("cleared",), [f"{ITEM}/pr.md", f"{ITEM}/pr.ko.md"]),
             (("undecided",), ["two.py", "three.py"]),
         ],
     )
@@ -759,10 +789,10 @@ class Test_flow:
         self, repo, verdicts, repair
     ):
         """S6, S7, H1: a newest verdict reading `cleared` that only
-        `trail/gate.md` and `inspection.md` follow, or reading `undecided`
-        whatever follows it, draws neither a round nor a run of the gate nor
-        an inspection to come, and no step is marked, and nothing is
-        written to stderr."""
+        `trail/gate.md`, `inspection.md`, `pr.md` and each `pr.<lang>.md`
+        follow (#1888, S15), or reading `undecided` whatever follows it,
+        draws neither a round nor a run of the gate nor an inspection to
+        come, and no step is marked, and nothing is written to stderr."""
         item = self.repaired(repo, repair, verdicts)
         names = [name for _n, name in labels(item)]
         assert not [n for n in names if n.startswith(("round 2", "gate 2"))]
@@ -803,7 +833,7 @@ class Test_flow:
 
     def test_accepts_the_inspection_a_lapse_in_the_records_owes(self, repo):
         """S3, H1: a commit after a `cleared` verdict that touches a record
-        of the work item other than `trail/gate.md` and `inspection.md`
+        of the work item other than the closing records
         owes neither a round nor a run of the gate: `inspection 2` is
         marked. Seen red against `run_path.py` before #1856."""
         item = self.repaired(repo, [f"{ITEM}/gaps.md"], ("cleared",))

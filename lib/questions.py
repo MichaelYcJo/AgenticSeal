@@ -30,7 +30,9 @@ refusal, as a frame that leaves none open is written.
 
 **A row's facts** (`facts`) are what a script reads of a row beyond its
 three cells: its `Summary` cell, the name of the option its `Status` cell
-names, and which of the two the row lacks. An option's name is the text of
+names, and which of the two the row lacks. It gives the row's `Who can answer`
+and `Default until answered` cells too, which `lib/body_quotes.py` reads for
+the rows the body quotes. An option's name is the text of
 a `**` span of the row's `Options & what each implies` cell. The row's
 chosen option is the first `**` span of its `Status` cell whose text is the
 text of such a span, compared exactly, and a `Status` that reads `open`
@@ -66,6 +68,8 @@ NUMBER_CELL = "#"
 SUMMARY_CELL = "Summary"
 QUESTION_CELL = "Question"
 OPTIONS_CELL = "Options & what each implies"
+WHO_CELL = "Who can answer"
+DEFAULT_CELL = "Default until answered"
 STATUS_CELL = "Status"
 OPEN = "open"
 LACKS_SUMMARY = "summary"
@@ -130,12 +134,17 @@ def rows(text):
     return [(cells[0], cells[question], cells[status]) for _line, cells in found], None
 
 
-Fact = collections.namedtuple("Fact", "number summary option status line lacks")
+Fact = collections.namedtuple(
+    "Fact", "number summary option status line lacks question who default"
+)
 Fact.__doc__ = """One row of the questions' table, as `facts` gives it: NUMBER, its `#`
 cell; SUMMARY, its `Summary` cell or None where the header holds none or the
 cell is empty; OPTION, the name of the option its STATUS names or None;
-STATUS, its `Status` cell; LINE, the row's 1-based line in the file; and LACKS,
-the tuple of `LACKS_SUMMARY` and `LACKS_OPTION` the row lacks, in that order."""
+STATUS, its `Status` cell; LINE, the row's 1-based line in the file; LACKS,
+the tuple of `LACKS_SUMMARY` and `LACKS_OPTION` the row lacks, in that order;
+and QUESTION, WHO and DEFAULT, its `Question`, `Who can answer` and `Default
+until answered` cells as they stand, the last two None where the header holds
+no such cell."""
 
 _BOLD = re.compile(r"\*\*(.+?)\*\*")
 
@@ -168,5 +177,20 @@ def facts(text):
             lacks.append(LACKS_SUMMARY)
         if status.strip() != OPEN and option is None:
             lacks.append(LACKS_OPTION)
-        out.append(Fact(cells[0], summary or None, option, status, line, tuple(lacks)))
+        question = cells[at[QUESTION_CELL]]
+        who = cells[at[WHO_CELL]] if WHO_CELL in at else None
+        default = cells[at[DEFAULT_CELL]] if DEFAULT_CELL in at else None
+        out.append(
+            Fact(
+                cells[0],
+                summary or None,
+                option,
+                status,
+                line,
+                tuple(lacks),
+                question,
+                who,
+                default,
+            )
+        )
     return out, None

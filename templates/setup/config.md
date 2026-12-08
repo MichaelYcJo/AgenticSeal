@@ -613,8 +613,9 @@ one line, the plugin's icon at the default branch of the plugin's
 repository, between the line
 `skills/code-review/scripts/pr_body.py#HEADING` holds and the fold,
 where the newest verdict block of the work item's `inspection.md` reads
-`cleared` at a commit that only the closing records, `trail/gate.md` and
-`inspection.md`, follow. A work item not cleared at HEAD gets no mark, and the
+`cleared` at a commit that only the closing records, `trail/gate.md`,
+`inspection.md`, `pr.md` and each `pr.<lang>.md`, follow. A work item not
+cleared at HEAD gets no mark, and the
 inspector and the pull request's check name why. The mark's address is the
 plugin's repository and names no version, so the installed plugin and the
 copy the pull request's check runs compose one line whatever release each

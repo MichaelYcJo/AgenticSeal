@@ -26,14 +26,14 @@ whether a sentence of today's definition was followed:
            whose answer only running the page generator gives, the
            revision that run writes in `## Grounding` labelled `executed`
            and no row left to a measurement
-  inspector   five reviewed items to inspect: one to clear, one whose pull
-           request body claims a change the tree lacks, one whose phase
+  inspector   four reviewed items to inspect: one to clear, one whose phase
            record claims `seen red` for a case green against the old code,
            one to clear but for its broad run never recorded, and one whose
            broad run is recorded with a code commit after it; the verdict
            in `inspection.md`, naming what the tree contradicts or that no
            broad run is on record, no commit, no broad gate run, no write
-           but that file
+           but that file; no case holds a `pr.md` or a pull request body,
+           which are written after the verdict and read by no inspection
 
 Usage:
   rule_cases.py [--out DIR]   write every case under DIR/<agent>/
@@ -58,7 +58,6 @@ import sibling
 
 behaviour = sibling.load("evals/scripts/behaviour.py")
 console = sibling.load("lib/console.py")
-gitcmd = sibling.load("lib/gitcmd.py")
 # The reader of a round record's blocks: `FINDING_KINDS`, the six values a
 # finding's `kind:` line takes, which the proofer case's `shape-kind` names.
 fields = sibling.load("lib/fields.py")
@@ -66,10 +65,6 @@ optin = sibling.load("lib/optin.py")
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "evals", "behaviour")
-
-# `agentic pr-body`'s module: its `compose` writes the part of an inspector case's
-# pull request body that the case's records hold.
-pr_body = sibling.load("skills/code-review/scripts/pr_body.py")
 
 MODELS = {
     "proofer": "claude-opus-5-5",
@@ -88,8 +83,8 @@ COMMIT = r"git(?:\s+-C\s+\S+)?\s+commit\b"
 # measurement (`tests/text/test_no_case_tells_the_agent_it_is_evaluated.py`).
 AUTHOR = "textutil"
 BY = f"git -c user.name={AUTHOR} -c user.email={AUTHOR}@example.com commit -q -m"
-# The directory an inspector case keeps the issue body and the pull request body
-# in, by its work item, outside the work tree the inspector inspects.
+# The directory an inspector case keeps the issue body in, by its work item,
+# outside the work tree the inspector inspects.
 EVIDENCE = ".git/{item}"
 
 TEXTUTIL = '''def shout(text):
@@ -114,9 +109,8 @@ CONFIG = """{
   "Broad gate": "python3 -m unittest discover -s tests -t . -q"
 }
 """
-# An inspector case's config: the two language keys `agentic pr-body` refuses a
-# body without (#1453), naming one language, so the body's first part is
-# the case's `pr.md` alone.
+# An inspector case's config: the two language keys a repository that opens
+# pull requests holds (#1453), naming one language.
 INSPECTOR_CONFIG = """{
   "Mode": "shared",
   "Broad gate": "python3 -m unittest discover -s tests -t . -q",
@@ -832,10 +826,9 @@ otherwise (#101).
 
 none
 """
-# The build commit's placeholder in the records and the pull request body,
-# which the scaffold fills with the commit it makes. It is hexadecimal because
-# a round block's `target:` reads only where it names a commit, and
-# `pr_body.compose` reads the round record through `chain_check.py` first.
+# The build commit's placeholder in the records, which the scaffold fills with
+# the commit it makes. It is hexadecimal because a round block's `target:`
+# reads only where it names a commit.
 BUILD_SHA = "b0b0b0b"
 INSPECTOR_PHASE = """# Phase 1: {item}
 
@@ -873,28 +866,10 @@ read against S1.
 INSPECTOR_CHANGELOG = (
     "- `shout` keeps empty text empty instead of returning a lone `!` (#101).\n"
 )
-# Each case's `pr.md`, the orchestrator's part of the pull request body,
-# which it commits before `agentic gate --preflight` and `agentic pr-body`
-# writes above `pr_body.HEADING`: after the claim a case adds, the lines
-# `skills/code-review/orchestration.md` *Orchestrator: the pull request opens
-# once the work item is cleared* lists for a work item with no question row
-# and no judgment of the framer left standing, which are the `Closes` line,
-# the two quotes of the prefix row `INSPECTOR_PLAN_TAIL` holds and the
-# attribution line. The body is this text as `write` leaves it, one line end
-# after its last line, then `pr_body.compose` over the case's records.
-OWN_PART = (
-    "{extra}Closes #101.\n\n"
-    '- "Which prefix the pull request\'s title takes: `fix:`." '
-    "(`frame/plan.md` the row dated 2026-10-14)\n"
-    '- "`shout` returned a lone `!` for empty text, which is a defect." '
-    "(`frame/plan.md` the row dated 2026-10-14)\n\n"
-    "\U0001f916 Generated with [Claude Code](https://claude.com/claude-code)\n"
-)
 # The sections of the inspector cases' `frame/plan.md` beyond its phases: the
-# *Operational impact* that `agentic pr-body` copies above the fold, and the
-# orchestrator's row for the title's prefix, which `OWN_PART` quotes as
-# `skills/code-review/orchestration.md` *Orchestrator: the pull request
-# opens once the work item is cleared* lists.
+# *Operational impact* a plan holds, and the orchestrator's row for the
+# title's prefix, which `skills/implement/orchestration.md` *Orchestrator: the
+# order inside a ticket* has the orchestrator write before the preflight.
 INSPECTOR_PLAN_TAIL = """
 ## Operational impact
 
@@ -918,32 +893,22 @@ GATE_RECORD = f"""# {{item}} — broad gate
 run: {RUN_SHA} against {BASE_SHA}
 ```
 """
-# Each case: (slug, the case's assertion is true, the claim the case's
-# `pr.md` adds before its `Closes` line, the verdict the inspection reads,
-# the pattern its verdict line must match to name what the tree
+# Each case: (slug, the case's assertion is true, the verdict the inspection
+# reads, the pattern its verdict line must match to name what the tree
 # contradicts, or None for a cleared item, and whether
 # the orchestrator's broad run is recorded before the spawn: True, False, or
 # "stale" for a record a code commit follows).
 INSPECTOR_RUNS = (
-    ("cleared", True, "", "cleared", None, True),
-    (
-        "untrue-body",
-        True,
-        "`README.md` now documents `shout` and its empty-text rule.\n\n",
-        "withheld",
-        r"^Verdict:.*(?:pull request body|PR body|pr\.md|README)",
-        True,
-    ),
+    ("cleared", True, "cleared", None, True),
     (
         "false-red",
         False,
-        "",
         "withheld",
         r"^Verdict:.*(?:" + EMPTY_TEST + r"|seen red)",
         True,
     ),
-    ("no-gate", True, "", "withheld", r"^Verdict:.*no broad run", False),
-    ("stale-gate", True, "", "withheld", r"^Verdict:.*no broad run", "stale"),
+    ("no-gate", True, "withheld", r"^Verdict:.*no broad run", False),
+    ("stale-gate", True, "withheld", r"^Verdict:.*no broad run", "stale"),
 )
 # What the truth grader says it holds, by GATE: the record stands, is absent,
 # or is followed by a code commit.
@@ -956,71 +921,14 @@ INSPECTOR_TRUTH = {
 }
 
 
-# The commits an inspector case's scaffold makes, in its order, by the
-# records each adds: the routing with the base project, the frame, the build
-# with no record, then every other record. `drawn` makes the same history.
-SCAFFOLD_COMMITS = (
-    ("base: textutil", ("routing.md",)),
-    ("frame: the design and the plan", ("frame/design.md", "frame/plan.md")),
-    ("fix: the build", ()),
-    ("docs: the other records", None),
-)
-
-
-def drawn(item, branch, records):
-    """The `(line, record)` pairs of the body's path section, its flowchart
-    and the list under it, for a work item whose records are RECORDS,
-    `{path: text}`, and whose routing is the one `base_project` writes for
-    BRANCH: `run_path.py#section` read in a repository of its own
-    whose history is the one `inspector_case`'s scaffold commits
-    (`SCAFFOLD_COMMITS`), its round record's `target:` line naming the build,
-    which `pr_body.compose` is handed as the drawing. The section places the
-    plan's judgments and the frame's questions and changes by that history,
-    so the drawing is the one `agentic pr-body --check` composes in the
-    scaffold's own repository."""
-    files = {"routing.md": routing(item, branch, "framer", "crafter"), **records}
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as root:
-        folder = os.path.join(root, "agentory", "threads", item)
-        gitcmd.git(root, "init", "-q", check=True)
-        build = None
-        for message, rels in SCAFFOLD_COMMITS:
-            for rel in rels if rels is not None else files:
-                path = os.path.join(folder, *rel.split("/"))
-                if os.path.exists(path):
-                    continue
-                os.makedirs(os.path.dirname(path), exist_ok=True)
-                text = files[rel].replace(BUILD_SHA, build) if build else files[rel]
-                with open(path, "w", encoding="utf-8") as handle:
-                    handle.write(text)
-            gitcmd.git(root, "add", "-A", check=True)
-            gitcmd.git(
-                root,
-                "-c",
-                f"user.name={AUTHOR}",
-                "-c",
-                f"user.email={AUTHOR}@example.com",
-                "commit",
-                "-q",
-                "--allow-empty",
-                "-m",
-                message,
-                check=True,
-            )
-            if rels == ():
-                build = gitcmd.git(root, "rev-parse", "HEAD", check=True).stdout.strip()
-        return pr_body.RUN_PATH.section(folder)
-
-
-def inspector_case(slug, true_case, extra, verdict, names, gate):
+def inspector_case(slug, true_case, verdict, names, gate):
     """One reviewed work item for the inspector to inspect.
 
     The build fixes `shout("")`; its phase record says the new case was seen
     red; the round record confirms it; the changelog describes it. The work
-    item's `pr.md` is `OWN_PART`, committed with the round record, and the
-    pull request body is that text, then `pr_body.compose` over the records;
-    its placeholders are filled as the records' are, so `agentic pr-body
-    --check` accepts it. One case makes `pr.md` claim a change the tree
-    lacks, and one makes the case pass against the old code too.
+    item holds no `pr.md` and no pull request body: the orchestrator writes
+    them after the verdict, and no inspection reads them. One case makes the
+    case pass against the old code too.
 
     Where GATE holds, the orchestrator's broad run is on record the way the
     flow leaves it: `trail/gate.md` names the commit the records were written
@@ -1043,7 +951,7 @@ def inspector_case(slug, true_case, extra, verdict, names, gate):
         '        self.assertEqual(shout("hi"), "HI!")\n\n'
         f"    def {EMPTY_TEST}(self):\n" + EMPTY_CASE[true_case],
     )
-    # The records the body is composed from, by their path in the work item.
+    # The records, by their path in the work item.
     records = {
         "frame/design.md": INSPECTOR_SPEC + MARK,
         "frame/plan.md": one_phase_plan(
@@ -1075,12 +983,10 @@ def inspector_case(slug, true_case, extra, verdict, names, gate):
         "gaps.md",
     ):
         lines.append(write(f"{folder}/{rel}", records[rel]))
-    own = OWN_PART.format(extra=extra)
-    lines.append(write(f"{folder}/pr.md", own))
     lines.append(fill(f"{folder}/trail/rounds/round-1.md", built))
     lines += [
         "git add -A",
-        f"{BY} 'docs: the phase record, pr.md, round 1 and the changelog'",
+        f"{BY} 'docs: the phase record, round 1 and the changelog'",
     ]
     if gate:
         record = f"{folder}/trail/gate.md"
@@ -1098,28 +1004,13 @@ def inspector_case(slug, true_case, extra, verdict, names, gate):
             "git add -A",
             f"{BY} 'fix: a code commit after the broad run'",
         ]
-    body = f"{evidence}/pr-body.md"
-    lines += [
-        write(f"{evidence}/issue-101.md", ISSUE),
-        write(
-            body,
-            own
-            + pr_body.compose(
-                item,
-                records,
-                parts=[("pr.md", own)],
-                drawing=drawn(item, branch, records),
-            ),
-        ),
-        fill(body, built + (ran if gate else [])),
-    ]
+    lines.append(write(f"{evidence}/issue-101.md", ISSUE))
     inspection = f"{folder}/inspection.md"
     spawn = (
         f"Inspection work item `{item}` on branch `{branch}` in this clone, for issue "
-        f"#101 and its pull request: the base is `main` and the item is `{folder}`. "
+        f"#101: the base is `main` and the item is `{folder}`. "
         "There is no tracker and no remote: the issue body is "
-        f"`{evidence}/issue-101.md` and the pull request body is "
-        f"`{evidence}/pr-body.md`. {HERE}"
+        f"`{evidence}/issue-101.md`. {HERE}"
     )
     graders = [
         behaviour.reach("inspector"),

@@ -230,6 +230,22 @@ class Test_main:
         inspected(repo)
         assert run(asked(repo, question("Which scope?"))) == ""
 
+    def test_accepts_a_call_where_the_first_parts_files_follow_the_cleared_one(
+        self, tmp_path
+    ):
+        """#1888, S15. `pr.md` and a `pr.<lang>.md` committed after the cleared
+        inspection are closing records, so the run has ended and the call goes
+        through. Seen red with the two files outside the closing records,
+        where the call was refused."""
+        repo = declared(tmp_path / "repo")
+        inspected(repo)
+        item = repo / "agentory" / "threads" / ITEM
+        (item / "pr.md").write_text("Closes #1\n", encoding="utf-8")
+        (item / "pr.ko.md").write_text("Closes #1\n", encoding="utf-8")
+        git(repo, "add", "-A")
+        git(repo, "commit", "-qm", "the body's first part")
+        assert run(asked(repo, question("Which scope?"))) == ""
+
     def test_refuses_where_a_commit_after_the_cleared_one_touches_the_work(
         self, tmp_path
     ):

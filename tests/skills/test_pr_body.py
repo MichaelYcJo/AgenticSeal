@@ -35,8 +35,16 @@ CHANGELOG = """\
 - 본문의 사실은 기록에서 옵니다.
 """
 
+# The judgments' table stands above the sections a case appends text to the end
+# of, so such an addition cannot reach it.
 PLAN = """\
 # Implementation Plan: 1799000000-a-body
+
+## Judgments of the run
+
+| Date | Judgment | Grounds | Judged against |
+|---|---|---|---|
+| 2026-12-08 | Which prefix the pull request's title takes: `feat:`. | The work adds a feature. | `skills/commit-pr-convention/SKILL.md` *Commit messages* |
 
 ## Phases
 
@@ -61,7 +69,7 @@ DESIGN = """\
 
 | Removes | Coordinate | Where it lands |
 |---|---|---|
-| the old rule | `skills/x.md` | gone |
+| the old rule | `skills/commit-pr-convention/SKILL.md` | gone |
 
 ### A note
 
@@ -177,6 +185,17 @@ RECORDS = {
 EXPECTED = """\
 ## From the records
 
+## Quoted from the records
+
+From `frame/plan.md`, the row that says why the title takes its prefix, and `frame/questions.md`, the rows a person answers.
+
+- "Which prefix the pull request's title takes: `feat:`." (`frame/plan.md` *Judgments of the run*)
+- "The work adds a feature." (`frame/plan.md` *Judgments of the run*)
+- "Which part first?" (`frame/questions.md` Q1)
+- "(a)" (`frame/questions.md` Q1)
+- "Which heading?" (`frame/questions.md` Q2)
+- "answered 2026-10-28 by the owner: **(a)**" (`frame/questions.md` Q2)
+
 ## What changed
 
 From `changelog.md`.
@@ -190,7 +209,7 @@ From `frame/design.md`, its *Removes* section.
 
 | Removes | Coordinate | Where it lands |
 |---|---|---|
-| the old rule | `skills/x.md` | gone |
+| the old rule | `skills/commit-pr-convention/SKILL.md` | gone |
 
 ### A note
 
@@ -374,11 +393,22 @@ DRAWING = _sourced(
 )
 
 
-def compose(name, texts, *args, **kw):
+# A plan with the prefix row alone, which a case that composes a few records
+# gets in its TEXTS, so the body has the row it quotes (`lib/body_quotes.py`).
+PREFIX_ONLY_PLAN = (
+    "# Plan\n\n" + PLAN[PLAN.index("## Judgments of the run") : PLAN.index("## Phases")]
+)
+
+
+def compose(name, texts, *args, plan=True, **kw):
     """`PR.compose`, with the fixture's DRAWING where TEXTS hold a round
-    record, as `run_path.py#section` gives it for the fixture."""
+    record, as `run_path.py#section` gives it for the fixture, and with
+    `PREFIX_ONLY_PLAN` as the plan where TEXTS hold none, unless PLAN is
+    False."""
     if "trail/rounds/round-1.md" in texts:
         kw.setdefault("drawing", DRAWING)
+    if plan and "frame/plan.md" not in texts:
+        texts = {**texts, "frame/plan.md": PREFIX_ONLY_PLAN}
     return PR.compose(name, texts, *args, **kw)
 
 
@@ -432,10 +462,21 @@ UNCLOSED = (
 )
 
 
+# The quotes' section of EXPECTED, the lines it holds that no record holds as a
+# line, each a cell of a row in the form `lib/body_quotes.py` gives, and the
+# number of lines it adds above the changelog's section.
+QUOTES_SECTION = EXPECTED[
+    EXPECTED.index("## Quoted from the records") : EXPECTED.index("## What changed")
+]
+QUOTE_LINES = [line for line in QUOTES_SECTION.split("\n") if line.startswith("- ")]
+SHIFT = QUOTES_SECTION.count("\n")
+
+
 def unsourced(text, texts):
     """The lines of TEXT that are no line of a record in TEXTS, no finding
-    heading of one demoted a level, and no line `FIXED` gives with NAME or a
-    record's path filled in."""
+    heading of one demoted a level, no line of the quotes' section that
+    `QUOTE_LINES` names, and no line `FIXED` gives with NAME or a record's
+    path filled in."""
     lines = {line for record in texts.values() for line in record.split("\n")}
     demoted = {"#" + line for line in lines}
     paths = {*texts, *RECORDS, "trail/phases/", "trail/rounds/"}
@@ -449,6 +490,7 @@ def unsourced(text, texts):
         for line in text.split("\n")
         if line not in lines
         and line not in demoted
+        and line not in QUOTE_LINES
         and line not in fixed
         and line not in [drawn for drawn, _record in DRAWING]
     ]
@@ -475,15 +517,21 @@ FOLDED_NOT_VERIFIED = (
 # The length of the body S5's case refuses, with every section a fold shortens
 # folded: its `pr.md`, the heading line, and the copy under it with the room
 # of the fixture's mark, the path's section folded to its heading and one
-# fixed line among it. `## Broad gate`, `## Not verified`, `## Not done` and
+# fixed line among it, and the quotes' section. `## Broad gate`, `## Not verified`, `## Not done` and
 # `## Operational impact` stay whole there, since each one's fold line is
 # longer than its copy, so folding them as well would lengthen the body.
-LENGTH = 71655
+LENGTH = 72178
 
 
 def units(text):
     """TEXT's length in UTF-16 code units."""
     return len(text.encode("utf-16-le")) // 2
+
+
+def quoted_length():
+    """The units the quotes' section of EXPECTED takes in the body, each line's
+    end among them, counted here and not by `pr_body.py`."""
+    return sum(units(line) + 1 for line in QUOTES_SECTION.rstrip("\n").split("\n")) + 1
 
 
 def long_gaps(rows, cell="x" * 90):
@@ -857,7 +905,6 @@ class Test_compose:
         gate = compose(NAME, {"trail/gate.md": "# a gate record\n"})
         assert "`trail/gate.md` holds no run block." in gate.split("\n")
         for line in (
-            "`frame/plan.md` is not in this work item.",
             "`trail/phases/` holds no phase record.",
             "`trail/rounds/` holds no round record.",
             "`trail/gate.md` is not in this work item.",
@@ -866,6 +913,41 @@ class Test_compose:
             "`frame/questions.md` is not in this work item.",
         ):
             assert line in text.split("\n"), line
+
+    def test_places_the_quotes_between_the_mark_and_the_changelog_outside_the_fold(
+        self,
+    ):
+        """S1, S2, H2 of #1888. The quotes' section stands under `HEADING`
+        after the inspection mark's line and before the changelog's section,
+        and before the fold, as `EXPECTED` writes it."""
+        text = compose(NAME, RECORDS, mark=PR.MARK.format(src="s", alt="a", width=1))
+        lines = text.split("\n")
+        assert (
+            lines.index(PR.MARK.format(src="s", alt="a", width=1))
+            < lines.index(PR.QUOTED)
+            < lines.index("## What changed")
+            < lines.index(PR.FOLD)
+        )
+        assert section_of(text, PR.QUOTED) == section_of(EXPECTED, PR.QUOTED)
+
+    def test_never_folds_the_quotes_where_the_body_passes_the_limit(self):
+        """S18 of #1888. A body past the limit folds the sections a fold
+        shortens and leaves the quotes' section whole. Seen red with the
+        section placed among the sections that fold, which folded it."""
+        texts = {**RECORDS, "gaps.md": long_gaps(700)}
+        text = compose(NAME, texts)
+        assert FOLDED.format(path="gaps.md") in text.split("\n")
+        assert section_of(text, PR.QUOTED) == section_of(EXPECTED, PR.QUOTED)
+
+    def test_quotes_no_row_a_measurement_or_the_work_answers(self):
+        """S3 of #1888. A row whose `Who can answer` cell reads `a measurement`
+        or `the work` is quoted nowhere in the section."""
+        questions = QUESTIONS.replace("| a person |", "| a measurement |", 1).replace(
+            "| a person |", "| the work |", 1
+        )
+        text = compose(NAME, {**RECORDS, "frame/questions.md": questions})
+        quoted = section_of(text, PR.QUOTED)
+        assert [line for line in quoted if "frame/questions.md" in line][1:] == []
 
     def test_accepts_a_missing_changelog_above_the_fold(self):
         """S2 of #1478. Where `changelog.md` is not there, its section and
@@ -876,6 +958,8 @@ class Test_compose:
         lines = compose(NAME, texts).split("\n")
         assert lines[: lines.index("## What the work removes")] == [
             "## From the records",
+            "",
+            *QUOTES_SECTION.rstrip("\n").split("\n"),
             "",
             "## What changed",
             "",
@@ -913,15 +997,16 @@ class Test_compose:
         "rel, heading, line",
         [
             ("frame/design.md", "## What the work removes", "`frame/design.md`"),
-            ("frame/plan.md", "## Operational impact", "`frame/plan.md`"),
         ],
     )
     def test_names_a_frame_file_that_is_not_there_in_its_section(
         self, rel, heading, line
     ):
-        """S2 of #1743. Where the work item has no `frame/design.md`, or no
-        `frame/plan.md`, the section for that file holds its heading and the
-        one fixed line that says the file is not in the work item. Seen red
+        """S2 of #1743. Where the work item has no `frame/design.md`, the
+        section for that file holds its heading and the one fixed line that
+        says the file is not in the work item; a work item with no
+        `frame/plan.md` has no body, as the case of `lib/body_quotes.py` holds.
+        Seen red
         against `compose` as 0.47.0 shipped it, which wrote no such section."""
         texts = {k: v for k, v in RECORDS.items() if k != rel}
         text = compose(NAME, texts)
@@ -1092,10 +1177,10 @@ class Test_compose:
             (
                 "frame/plan.md",
                 PLAN.replace("None.", "Nothing, and this fixes #32."),
-                12,
+                18,
             ),
             ("frame/design.md", DESIGN + "\na <details> tag\n", 19),
-            ("frame/plan.md", PLAN + "\n```\nan example\n", 14),
+            ("frame/plan.md", PLAN + "\n```\nan example\n", 20),
         ],
     )
     def test_refuses_a_line_of_a_frame_section_the_body_cannot_hold(
@@ -1189,7 +1274,7 @@ class Test_compose:
                 "fold or as the end of the copy's one `<details>`; write it in a "
                 "code span",
             ),
-            ("frame/plan.md", PLAN + "\n## Phases\n\nagain\n", 14, "## Phases"),
+            ("frame/plan.md", PLAN + "\n## Phases\n\nagain\n", 20, "## Phases"),
             (
                 "changelog.md",
                 CHANGELOG
@@ -1432,7 +1517,8 @@ class Test_compose:
         [(where, line, why)] = refused.value.causes
         assert (where, line) == ("", 0)
         assert why.endswith(
-            f"; `pr.md` holds {units(own):,}, so it is shortened before "
+            f"; `pr.md` holds {units(own):,} and `## Quoted from the records` "
+            f"holds {quoted_length():,}, so one of them is shortened before "
             "`agentic pr-body` runs again"
         )
 
@@ -1639,9 +1725,10 @@ class Test_module:
         [(where, line, why)] = refused.value.causes
         assert (where, line) == ("", 0)
         assert why.endswith(
-            f"; `pr.md` holds {units(own):,}, `changelog.md` holds "
-            f"{units(CHANGELOG):,} and `## Screenshots` holds {section:,}, "
-            "so one of them is shortened before `agentic pr-body` runs again"
+            f"; `pr.md` holds {units(own):,}, `## Quoted from the records` holds "
+            f"{quoted_length():,}, `changelog.md` holds {units(CHANGELOG):,} "
+            f"and `## Screenshots` holds {section:,}, so one of them is "
+            "shortened before `agentic pr-body` runs again"
         ), why
 
 
@@ -1854,6 +1941,20 @@ class Test_inspection_mark:
         git_in(repo, "commit", "-qam", "a repair")
         manifest = manifest_of(tmp_path, MANIFEST)
         assert PR.inspection_mark(str(item), str(repo), manifest) == (None, None)
+
+    def test_accepts_an_inspection_the_first_parts_files_follow(self, repo, tmp_path):
+        """#1888, S15: `pr.md` and a `pr.<lang>.md` committed after the cleared
+        inspection leave the work item cleared, so the mark is written. Seen
+        red with the two files outside the closing records, where no mark
+        stood."""
+        item = cleared_item(repo)
+        write(repo, os.path.join(str(item), "pr.md"), "Closes #1\n")
+        write(repo, os.path.join(str(item), "pr.ko.md"), "Closes #1\n")
+        git_in(repo, "add", "-A")
+        git_in(repo, "commit", "-qm", "the body's first part")
+        manifest = manifest_of(tmp_path, MANIFEST)
+        mark, _ = PR.inspection_mark(str(item), str(repo), manifest)
+        assert mark is not None
 
     @pytest.mark.parametrize("how", ["by hand", "three parents", "refused"])
     def test_refuses_an_inspection_a_merge_lapsed(
@@ -2373,13 +2474,251 @@ class Test_main:
         assert capsys.readouterr().out == said
         assert body.read_bytes() == edited
 
+    @pytest.mark.parametrize(
+        "records, where, said",
+        [
+            (
+                lambda: {k: v for k, v in RECORDS.items() if k != "frame/plan.md"},
+                "frame/plan.md",
+                "is not there, so the body has no prefix row to quote",
+            ),
+            (
+                lambda: {**RECORDS, "frame/plan.md": "# Plan\n\n## Phases\n\nNone.\n"},
+                "frame/plan.md",
+                "holds no `## Judgments of the run` section",
+            ),
+            (
+                lambda: {
+                    **RECORDS,
+                    "frame/plan.md": PLAN.replace(
+                        "Which prefix", "Which kind of prefix"
+                    ),
+                },
+                "frame/plan.md",
+                "holds no row under `## Judgments of the run`, and the body quotes the "
+                "one row whose `Judgment` cell opens with `Which prefix the pull "
+                "request's title takes:`",
+            ),
+            (
+                lambda: {
+                    **RECORDS,
+                    "frame/plan.md": PLAN.replace(
+                        "`skills/commit-pr-convention/SKILL.md` *Commit messages* |\n",
+                        "`skills/commit-pr-convention/SKILL.md` *Commit messages* |\n"
+                        "| d | Which prefix the pull request's title takes: `fix:`. | g | a |\n",
+                    ),
+                },
+                "frame/plan.md:8",
+                "is a second row whose `Judgment` cell opens with",
+            ),
+            (
+                lambda: {
+                    **RECORDS,
+                    "frame/plan.md": PLAN.replace("The work adds a feature.", ""),
+                },
+                "frame/plan.md:7",
+                "holds an empty `Grounds` cell",
+            ),
+            (
+                lambda: {
+                    **RECORDS,
+                    "frame/questions.md": QUESTIONS.replace(
+                        "Which part first?", "Which part first, which closes #44?"
+                    ),
+                },
+                "frame/questions.md:7",
+                "closing keyword before #44 in its `Question` cell",
+            ),
+        ],
+        ids=[
+            "no plan",
+            "no judgments",
+            "no prefix row",
+            "a second prefix row",
+            "an empty grounds cell",
+            "a quoted cell that closes an issue",
+        ],
+    )
+    @pytest.mark.parametrize("form", ["write", "check", "records"])
+    def test_refuses_a_row_it_cannot_quote_at_the_rows_line(
+        self, tmp_path, capsys, form, records, where, said
+    ):
+        """S4, S5, S6, S7, S12 of #1888. A plan with no prefix row in the
+        spelling, a second one, an empty `Grounds` cell, and a person's row
+        whose quoted cell closes an issue, are each refused by the write
+        form, `--check` and `--records` at the record's path and line, naming
+        what the row lacks, and the body file is left as it stood. Seen red
+        against `pr_body.py` before the quotes' section, which composed the
+        body and quoted no row."""
+        item = item_of(tmp_path, records())
+        body = tmp_path / "pr-body.md"
+        body.write_bytes(b"as it stood\n")
+        argv = {
+            "write": [str(item), "--body", str(body)],
+            "check": [str(item), "--body", str(body), "--check"],
+            "records": [str(item), "--records"],
+        }[form]
+        capsys.readouterr()
+        assert PR.main(argv) == 1
+        out = capsys.readouterr().out
+        assert out.startswith(f"refused: agentory/threads/{NAME}/{where}: "), out
+        assert said in out, out
+        assert body.read_bytes() == b"as it stood\n"
+
+    def test_names_a_cell_outside_the_form_and_quotes_nothing_of_its_row(
+        self, tmp_path, capsys
+    ):
+        """S8 of #1888. A row whose `Who can answer` cell is `the owner` is
+        named on the line opening `agentic pr-body:` by its `#` cell and its
+        text, nothing of it is quoted, the rows beside it are, and the exit
+        code is 0."""
+        questions = QUESTIONS + (
+            "| Q3 | Owner | Which owner? | the owner | **(a)** | (a) | open |\n"
+        )
+        item = item_of(tmp_path, {**RECORDS, "frame/questions.md": questions})
+        body = tmp_path / "pr-body.md"
+        capsys.readouterr()
+        assert PR.main([str(item), "--body", str(body)]) == 0
+        out = capsys.readouterr().out
+        assert out.startswith(
+            "agentic pr-body: row Q3 of `frame/questions.md` holds `the owner`"
+        )
+        quoted = section_of(body.read_text(encoding="utf-8"), PR.QUOTED)
+        assert '- "Which part first?" (`frame/questions.md` Q1)' in quoted
+        assert not any("Which owner?" in line for line in quoted)
+
+    def test_quotes_no_row_where_the_questions_table_is_refused_and_names_the_file(
+        self, tmp_path, capsys
+    ):
+        """S9 of #1888. A questions' table `lib/questions.py` refuses quotes
+        no row, the note naming the file stands as it did, and the exit code
+        is 0."""
+        narrow = "# Q\n\n| # | Question | Status |\n|---|---|\n"
+        item = item_of(tmp_path, {**RECORDS, "frame/questions.md": narrow})
+        body = tmp_path / "pr-body.md"
+        capsys.readouterr()
+        assert PR.main([str(item), "--body", str(body)]) == 0
+        assert (
+            "`frame/questions.md` is not read for its rows" in capsys.readouterr().out
+        )
+        quoted = section_of(body.read_text(encoding="utf-8"), PR.QUOTED)
+        assert [line for line in quoted if "frame/questions.md" in line][1:] == []
+
+    def test_names_a_header_of_an_older_form_and_quotes_no_row(self, tmp_path, capsys):
+        """S10 of #1888. A questions' table whose header holds no `Default
+        until answered` cell quotes no row, the line opening `agentic
+        pr-body:` names the cell, and the exit code is 0."""
+        older = (
+            "# Q\n\n| # | Summary | Question | Who can answer | Options & what "
+            "each implies | Status |\n|---|---|---|---|---|---|\n"
+            "| Q1 | S | Which? | a person | **(a)** | open |\n"
+        )
+        item = item_of(tmp_path, {**RECORDS, "frame/questions.md": older})
+        body = tmp_path / "pr-body.md"
+        capsys.readouterr()
+        assert PR.main([str(item), "--body", str(body)]) == 0
+        out = capsys.readouterr().out
+        assert "holds no `Default until answered` cell in its header" in out, out
+        quoted = section_of(body.read_text(encoding="utf-8"), PR.QUOTED)
+        assert not any("Which?" in line for line in quoted)
+
+    def test_refuses_a_body_whose_quotes_differ_from_the_records_naming_both_lines(
+        self, tmp_path, capsys
+    ):
+        """S11 of #1888. A body whose quote of a row differs from what the
+        records give, here the default of an open row rewritten, is refused
+        under `--check` at the body's line, naming the quoted row's line in
+        the record; the file is left as it stood. Seen red with the quotes'
+        section left out of the comparison."""
+        item = item_of(tmp_path, RECORDS)
+        body = tmp_path / "pr-body.md"
+        edited = EXPECTED.replace(
+            '- "(a)" (`frame/questions.md` Q1)', '- "(b)" (`frame/questions.md` Q1)'
+        )
+        body.write_bytes((OWN + edited).encode("utf-8"))
+        capsys.readouterr()
+        assert PR.main([str(item), "--body", str(body), "--check"]) == 1
+        out = capsys.readouterr().out
+        assert out.startswith('refused: pr-body.md:13: reads `- "(b)"'), out
+        assert "quoted from the row at `frame/questions.md:7`" in out, out
+        assert body.read_bytes() == (OWN + edited).encode("utf-8")
+
+    def test_composes_a_records_run_with_no_pr_md_and_writes_nothing(
+        self, tmp_path, capsys
+    ):
+        """S12 of #1888. `--records` over a work item with no `pr.md` exits 0
+        where the part below the heading composes, writes no file, and exits
+        2 with `--body` or `--check` beside it. A language key that is absent
+        is refused at `config.json`, as the write form refuses it."""
+        item = item_of(tmp_path, RECORDS, own=None)
+        before = sorted(os.listdir(tmp_path))
+        capsys.readouterr()
+        assert PR.main([str(item), "--records"]) == 0
+        assert capsys.readouterr().out.startswith("composes: ")
+        assert sorted(os.listdir(tmp_path)) == before
+        assert not (item / "pr.md").exists()
+        for extra in (["--body", str(tmp_path / "b.md")], ["--check"]):
+            assert PR.main([str(item), "--records", *extra]) == 2
+        capsys.readouterr()
+        keyless = item_of(tmp_path / "k", RECORDS, own=None, rows=LANGUAGES[:1])
+        assert PR.main([str(keyless), "--records"]) == 1
+        assert "config.json" in capsys.readouterr().out
+
+    def test_composes_a_pr_md_that_quotes_a_row_the_command_quotes_too(
+        self, tmp_path, capsys
+    ):
+        """S14 of #1888. A `pr.md` that holds a quote line of the prefix row,
+        as one written under an earlier release does, is refused for nothing,
+        and the body holds the row twice."""
+        own = (
+            '- "Which prefix the pull request\'s title takes: `feat:`." '
+            "(`frame/plan.md` *Judgments of the run*)\n\nCloses #1.\n"
+        )
+        item = item_of(tmp_path, RECORDS, own=own)
+        body = tmp_path / "pr-body.md"
+        capsys.readouterr()
+        assert PR.main([str(item), "--body", str(body)]) == 0
+        text = body.read_text(encoding="utf-8")
+        assert (
+            text.count('- "Which prefix the pull request\'s title takes: `feat:`."')
+            == 2
+        )
+        assert PR.main([str(item), "--body", str(body), "--check"]) == 0
+
+    def test_composes_the_body_of_a_work_item_on_the_second_rung(
+        self, tmp_path, capsys
+    ):
+        """S23 of #1888, H6. A work item with no `frame/design.md` and no
+        `frame/questions.md`, whose `frame/plan.md` holds its title and
+        *Judgments of the run* alone, composes: the quotes' section holds the
+        row's two lines, the section that copies `## Operational impact` and
+        the one that copies `## Phases` each say the plan holds no such
+        section, and nothing names the plan as absent."""
+        records = {
+            "changelog.md": CHANGELOG,
+            "frame/plan.md": PREFIX_ONLY_PLAN,
+            "gaps.md": GAPS,
+        }
+        item = item_of(tmp_path, records)
+        body = tmp_path / "pr-body.md"
+        capsys.readouterr()
+        assert PR.main([str(item), "--body", str(body)]) == 0
+        text = body.read_text(encoding="utf-8")
+        assert text.count("(`frame/plan.md` *Judgments of the run*)") == 2
+        assert "`frame/plan.md` has no `## Operational impact` section." in text
+        assert "`frame/plan.md` has no `## Phases` section." in text
+        assert "`frame/plan.md` is not in this work item." not in text
+        assert PR.main([str(item), "--body", str(body), "--check"]) == 0
+
     @pytest.mark.parametrize("check", [False, True], ids=["write", "check"])
     def test_refuses_a_work_item_with_no_pr_md(self, tmp_path, capsys, check):
-        """The scenario *A work item with no `pr.md` is refused*. Either form
-        exits 1 on one `refused:` line naming `pr.md` by its path under the
-        `agentory/` root and the repair, and leaves the body file as it stood.
-        Seen red against `pr_body.py` as 0.33.0 shipped it, where both forms
-        exited 0."""
+        """The scenario *A work item with no `pr.md` is refused*, and S13 of
+        #1888. Either form exits 1 on one `refused:` line naming `pr.md` by
+        its path under the `agentory/` root and the repair, which says the
+        orchestrator writes the file once `inspection.md` reads `cleared`,
+        and leaves the body file as it stood. Seen red against `pr_body.py`
+        as 0.33.0 shipped it, where both forms exited 0, and as #1888's phase
+        2 left it, whose line named the preflight."""
         item = item_of(tmp_path, RECORDS, own=None)
         body = tmp_path / "pr-body.md"
         body.write_bytes(EXPECTED.encode("utf-8"))
@@ -2388,7 +2727,7 @@ class Test_main:
         assert PR.main(argv) == 1
         assert capsys.readouterr().out == (
             f"refused: agentory/threads/{NAME}/pr.md: is not there; the orchestrator "
-            "writes it before `agentic gate --preflight`\n"
+            "writes it once `inspection.md` reads `cleared`\n"
         )
         assert body.read_bytes() == EXPECTED.encode("utf-8")
 
@@ -2665,7 +3004,7 @@ class Test_main:
                 {},
                 "`Commit and pull request language` reads `Korean` and `Record "
                 "language` reads `English`, and no `pr.<lang>.md` stands beside "
-                "`pr.md`; the orchestrator writes it before `agentic gate --preflight`",
+                "`pr.md`; the orchestrator writes it once `inspection.md` reads `cleared`",
             ),
             (
                 {"pr.ko.md": TRANSLATION, "pr.ja.md": "A rendering.\n"},
@@ -2751,7 +3090,7 @@ class Test_main:
         capsys.readouterr()
         assert PR.main([str(item), "--body", str(body), "--check"]) == 1
         out = capsys.readouterr().out
-        assert out.startswith("refused: pr-body.md:10: ")
+        assert out.startswith(f"refused: pr-body.md:{10 + SHIFT}: ")
         assert "`changelog.md:1`" in out
         assert body.read_bytes() == (OWN + edited).encode("utf-8")
 
@@ -2782,9 +3121,9 @@ class Test_main:
         assert PR.main([str(item), "--body", str(body), "--check"]) == 1
         summary = PR.SUMMARY.format(home="agentory", name=NAME)
         assert capsys.readouterr().out == (
-            f"refused: pr-body.md:5: reads ``, then `<details>`, then `{summary}`, "
-            "which the records do not give\n"
-            "refused: pr-body.md:78: lacks ``, a fixed line, then `<details>`, a "
+            f"refused: pr-body.md:{5 + SHIFT}: reads ``, then `<details>`, then "
+            f"`{summary}`, which the records do not give\n"
+            f"refused: pr-body.md:{78 + SHIFT}: lacks ``, a fixed line, then `<details>`, a "
             f"fixed line, then `{summary}`, a fixed line\n"
         )
         assert body.read_bytes() == (OWN + stale).encode("utf-8")
@@ -2804,7 +3143,7 @@ class Test_main:
             (
                 "From `changelog.md`.\n",
                 "From `changelog.md`.\nA line.\nAnother line.\n",
-                "refused: pr-body.md:11: reads `A line.`, then `Another line.`, "
+                f"refused: pr-body.md:{11 + SHIFT}: reads `A line.`, then `Another line.`, "
                 "which the records do not give\n",
             ),
         ],
@@ -2907,8 +3246,9 @@ class Test_main:
             f"{LENGTH + translation:,} characters with every section after "
             "`## What changed` folded that a fold shortens, past GitHub's "
             f"65,536; `pr.ko.md` holds {translation:,}, `pr.md` holds "
-            f"{units(own):,} and `changelog.md` holds {units(changelog):,}, so "
-            "one of them is shortened before `agentic pr-body` runs again\n"
+            f"{units(own):,}, `## Quoted from the records` holds "
+            f"{quoted_length():,} and `changelog.md` holds {units(changelog):,}, "
+            "so one of them is shortened before `agentic pr-body` runs again\n"
         )
         for extra in ([], ["--check"]):
             assert PR.main([str(item), "--body", str(body), *extra]) == 1
@@ -2976,7 +3316,7 @@ class Test_main:
         assert PR.main([str(item), "--body", str(body), "--check"]) == 1
         out = capsys.readouterr().out
         assert out.startswith(
-            "refused: pr-body.md:12: lacks ``, a fixed line, then "
+            f"refused: pr-body.md:{12 + SHIFT}: lacks ``, a fixed line, then "
             "`## What the work removes`, a fixed line, then ``, a fixed line"
         )
         assert "`## Operational impact`" in out
@@ -3175,7 +3515,7 @@ class Test_main:
         listed = block[block.index("```\n\n") :]
         assert "- 2 question Q1\n  - Part first: open\n" in listed
         assert "- 3 question Q2\n  - Heading: **(a)**\n" in listed, listed
-        assert "Which" not in listed and "answered" not in listed, listed
+        assert "Which part first" not in listed and "answered" not in listed, listed
         assert block.index("question Q2") < block.index("phase 1"), block
         assert PR.RUN_PATH.QUESTIONS_LINE not in text
         capsys.readouterr()
@@ -3228,10 +3568,8 @@ class Test_main:
             ),
             (
                 "frame/plan.md",
-                "None.\n",
-                "None.\n\n## Judgments of the run\n\n"
-                "| Date | Judgment | Grounds | Judged against |\n|---|---|---|---|\n"
-                "| d | <!-- a judgment | g | a |\n",
+                "`skills/commit-pr-convention/SKILL.md` *Commit messages* |\n",
+                "`skills/commit-pr-convention/SKILL.md` *Commit messages* |\n| d | <!-- a judgment | g | a |\n",
                 "begins with a `<!--`",
             ),
             (

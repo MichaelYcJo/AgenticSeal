@@ -5,6 +5,17 @@ the part its other records hold, copied from them.
 
   agentic pr-body <item> --body <file>           write the body
   agentic pr-body <item> --body <file> --check   say whether it is still theirs
+  agentic pr-body <item> --records               say whether the records compose
+
+**`--records` writes nothing and reads no `pr.md`, `pr.<lang>.md` or
+inspection mark.** It composes the part below the line `HEADING` holds from
+the records, as the write form does, and checks the two language keys, so
+the orchestrator learns before it spawns the inspector, which reads no body,
+whether a record would make the body refuse. It exits 0 where nothing is
+refused, 1 with one `refused:` line for each cause in the write form's spelling, and 2 where
+`--body` or `--check` stands beside it. It measures the body against
+`LIMIT` with no first part and no `--base`: a body it passed can still be
+refused for its length at the write, which a shorter `pr.md` repairs.
 
 Either mode takes `--base <base>`, the base the pull request merges into,
 as a revision git resolves in the work item's checkout, such as
@@ -14,10 +25,10 @@ inspection keeps the mark where the merge brought only the base's commits.
 A base git cannot resolve writes no mark and is named. Without it the mark
 is read against the base the inspection's own `target:` line names.
 
-A body written by hand restates the records, and most of the inspector's
-withheld verdicts are over a sentence of it that restates one wrongly. This
+A body written by hand restates the records, and a sentence of it can restate
+one wrongly. This
 writes the part of the body below the line `HEADING` holds from the records
-themselves: the changelog fragment, the section `REMOVES` of
+themselves: the quotes' section, the changelog fragment, the section `REMOVES` of
 `frame/design.md` and the section `OPERATIONAL` of `frame/plan.md`, the plan's
 `## Phases` section and the phase records' paths, each round record's `iadd`
 blocks and its findings' headings, the broad run's `iadd` blocks,
@@ -38,6 +49,22 @@ that is the name of an option of its `Options & what each implies` cell, each
 fact as `lib/questions.py#facts` reads it, a row that lacks both named for
 each. A table that reader refuses refuses no row: a note on the line opening
 `agentic pr-body:` names the file and the reader's sentence.
+
+**The quotes' section** is the one part no record holds as lines and the
+command composes from rows: the `Judgment` and `Grounds` cells of the row of
+`frame/plan.md` *Judgments of the run* that says why the title takes its
+prefix, and the `Question` cell and then the `Default until answered` or
+`Status` cell of each row of `frame/questions.md` a person answers, each in
+one line `- "<cell>" (<coordinate>)`. `lib/body_quotes.py` states which
+rows and which refusals: a plan with no prefix row or a second one, an empty
+quoted cell, and a cell GitHub would misread are refused at the row's line.
+A row whose `Who can answer` cell is none of the form's values, and a
+questions' table whose header lacks a cell the quotes read, are named on
+the line opening `agentic pr-body:` and decide nothing. The section opens
+with `QUOTED` and a line of `FROM_QUOTED`, stands after the inspection mark
+and before the changelog's section, and is never folded. `--check` composes
+it as the write form does, and a body line of it that differs is refused
+naming the body's line and the row of the record it quotes.
 
 The two frame sections are copied for every work item, each whole: every
 line under its heading in its file, up to the next heading of level 2 or
@@ -109,9 +136,9 @@ between `HEADING` and the changelog's section where `agentory/config.json`'s
 reads `cleared` at HEAD, as `inspection_mark` reads them. Its address is built
 from the plugin's manifest, which is read and never written, and names no
 version, so two releases of the plugin compose one line. It carries
-no record text, and `--check` composes it the same way, so the inspector's
-check, run before its own verdict exists, reads a part with no mark from
-that run. The key and HEAD are read in the work item's own checkout, and in
+no record text, and `--check` composes it the same way, so a body composed
+while the work item was not cleared differs from one composed after its
+verdict on this line alone. The key and HEAD are read in the work item's own checkout, and in
 the working directory's where the item sits under the common git directory.
 A value other than `yes`, an inspection that checkout cannot read, and
 a manifest the address cannot be built from are named on one line opening
@@ -137,8 +164,8 @@ one file matching `pr.*.md` beside `pr.md`, its renderings in the commit
 language, then `pr.md`; where they name one language, it is `pr.md`, then
 any such file in name order. The file's middle part names its
 language for a person and is read by nothing here. The orchestrator commits
-the files before `agentic gate --preflight`, after any review rounds have
-ended (`skills/implement/orchestration.md` *Orchestrator: the order inside a
+the files once `inspection.md` reading `cleared` is committed
+(`skills/implement/orchestration.md` *Orchestrator: the order inside a
 ticket*), and a body file's earlier text is replaced whole. Both forms refuse
 at `config.json` where either key is absent, empty or refused, at the work
 item's directory where the keys differ and it holds no such file or more than
@@ -158,9 +185,9 @@ one space, does not hold the quote read the same way. A line that holds
 `" (` before a backtick outside the form is named, on the line opening
 `agentic pr-body:`, as a line not read, and decides nothing.
 
-Below the line `HEADING` holds, the changelog fragment stands
-first, whole and outside any fold, so the pull request's reader meets it
-before the fold, the two frame sections and the screenshots' section follow
+Below the line `HEADING` holds, the quotes' section and then the changelog
+fragment stand first, whole and outside any fold, so the pull request's
+reader meets them before the fold, the two frame sections and the screenshots' section follow
 it outside the fold, the path's section after them, and the rest of the copy
 stands in one `<details>` fold,
 whose `<summary>` names the copy and is followed by a blank line so the
@@ -188,15 +215,15 @@ sections after the changelog's fold one at a time, the longest first and
 the path's section last, until the body fits, the two frame sections among
 them. A folded section keeps its heading, and a line of `FIXED`, `FOLDED`,
 stands in place of its text for each record `SECTIONS` names for it, a
-directory named once. The changelog's section and the screenshots' never
-fold.
+directory named once. The quotes' section, the changelog's section and the
+screenshots' never fold.
 The body is measured with room for the inspection mark's line whether or not the
-mark is written, so the run after the inspection folds what the inspector's check
-folded. Both forms name the folded sections on one line opening
+mark is written, so a run while the work item is cleared folds what a run
+after its inspection lapsed folds. Both forms name the folded sections on one line opening
 `agentic pr-body:`, and both refuse on the work item's directory where the
 body passes `LIMIT` with every section folded that a fold shortens,
-naming the length of the first part's files, of the changelog and of the
-screenshots' section. Every
+naming the length of the first part's files, of the quotes' section, of the
+changelog and of the screenshots' section. Every
 copied line is refused or passed before any fold, so a line's refusal
 does not hang on the length of the other records.
 
@@ -232,11 +259,12 @@ Limits, stated here and not guarded:
 - A quote is read as a substring of the file its path names, so one that
   stands in the file under a heading or row other than the one its
   coordinate names passes; what follows the path is not read, and that
-  reading stays the rounds' and the inspector's. Each line is read, inside a
+  reading stays the orchestrator's, who writes the quote from the record.
+  Each line is read, inside a
   fence too, and a quote with no words stands in any file.
 - Exit 2's line names `<item>` as it was given, or the module that would not
-  load by its installed path. The normal flow gives neither: the inspector is
-  handed a work item's directory that exists, from an installed plugin.
+  load by its installed path. The normal flow gives neither: the orchestrator
+  runs it on a work item's directory that exists, from an installed plugin.
 
 Exit: 0 written, or under `--check` the part above the heading is the lines
 of the files the keys ask for, in their order, and the part below it what
@@ -300,6 +328,7 @@ except ImportError:
 # keyword, a `details` tag and a comment that hides the lines after it on
 # a copied line, `lib/questions.py`, the one reader of which lines of
 # `frame/questions.md` are table lines and which of its tables hold no row,
+# `lib/body_quotes.py`, which reads the rows the quotes' section quotes,
 # and `lib/screenshots.py`, whose `links` writes the screenshots' links. An
 # absent file is `lib/sibling.py#load`'s sentence and exit 2. As a command,
 # a module that raises while it loads ends the run at exit 2; imported, the
@@ -311,6 +340,7 @@ try:
     CONFIG = sibling.load("lib/config.py")
     CLOSER = sibling.load("lib/closing.py")
     QUESTIONS_READER = sibling.load("lib/questions.py")
+    BODY_QUOTES = sibling.load("lib/body_quotes.py")
     SHOTS = sibling.load("lib/screenshots.py")
     RUN_PATH = sibling.load("skills/code-review/scripts/run_path.py")
 except (OSError, SyntaxError, ImportError, ValueError) as _exc:
@@ -366,7 +396,7 @@ QUESTIONS = OPTIN.QUESTIONS
 # reads and no section copies.
 OWN_PART = OPTIN.PR
 NO_OWN_PART = (
-    "is not there; the orchestrator writes it before `agentic gate --preflight`"
+    "is not there; the orchestrator writes it once `inspection.md` reads `cleared`"
 )
 # A quote of `pr.md`, in the one spelling `skills/code-review/orchestration.md`
 # *Orchestrator: the pull request opens once the work item is cleared* gives it: a
@@ -394,7 +424,7 @@ UNREAD_QUOTES = (
 # file matching `TRANSLATED`, whose middle part nothing reads.
 COMMIT_KEY = "Commit and pull request language"
 RECORD_KEY = "Record language"
-TRANSLATED = "pr.*.md"
+TRANSLATED = OPTIN.PR_TRANSLATED
 # The root's `config.json` by its path from a work item's directory, which
 # stands at `<root>/threads/<id>`: where a cause about a key stands.
 ROOT_CONFIG = "../../" + CONFIG.CONFIG
@@ -406,7 +436,7 @@ NO_KEY = (
 NO_TRANSLATION = (
     f"`{COMMIT_KEY}` reads `{{commit}}` and `{RECORD_KEY}` reads `{{record}}`, "
     f"and no `pr.<lang>.md` stands beside `{OWN_PART}`; the orchestrator writes "
-    "it before `agentic gate --preflight`"
+    "it once `inspection.md` reads `cleared`"
 )
 TRANSLATIONS = (
     f"holds {{count}} files matching `{TRANSLATED}`, {{names}}, and one body has "
@@ -421,6 +451,13 @@ PHASE_RE = re.compile(r"phase-(\d+)\.md")
 SUMMARY = (
     f"<summary>Copied from the records in {{home}}/{OPTIN.WORK_ITEMS}/{{name}}/ "
     "by agentic pr-body.</summary>"
+)
+# The quotes' section, which stands between the inspection mark and the
+# changelog's section, outside every fold and never folded (`_quoted`).
+QUOTED = "## Quoted from the records"
+FROM_QUOTED = (
+    f"From `{PLAN}`, the row that says why the title takes its prefix, and "
+    f"`{QUESTIONS}`, the rows a person answers."
 )
 CHANGED = "## What changed"
 REMOVED = "## What the work removes"
@@ -502,6 +539,16 @@ class Listed:
 
     def __init__(self, rel):
         self.rel = rel
+
+
+class Quoted:
+    """The source of a line of the quotes' section: `lib/body_quotes.py`
+    composes it from the row at line LINE of the record at REL, its path
+    from the work item's directory."""
+
+    def __init__(self, rel, line):
+        self.rel = rel
+        self.line = line
 
 
 # Where the path's section stands among `_folded`'s sections: after the
@@ -592,6 +639,8 @@ FIXED = (
     FOLD,
     SUMMARY,
     FOLD_END,
+    QUOTED,
+    FROM_QUOTED,
     CHANGED,
     REMOVED,
     OPERATIONAL,
@@ -773,21 +822,12 @@ def _unstood(item, quotes):
     return causes
 
 
-def first_part(item, root):
-    """`[(name, text)]`, the files of the body's part above `HEADING` for the
-    work item's directory ITEM in the repository at ROOT, in their order,
-    each as `read_own` reads it.
-
-    The two language keys are read from the root's `config.json` through
-    `lib/config.py#declared_value`, in the same checkout `inspection_mark` reads,
-    and compared with case folded. Where they name different languages,
-    the work item's one file matching `TRANSLATED` comes first, then
-    `pr.md`; where they name one language, `pr.md` comes first, then each
-    such file in name order. Refused at the root's `config.json`, one cause
-    per key, where a key is absent, empty or refused, a file no key can be
-    read from among them; at `pr.md`'s line for each quote `_unstood`
-    refuses; and on the work item's directory where the keys differ and it
-    holds no such file, or more than one."""
+def _languages(root):
+    """`(values, causes)` for the two language keys of the root's
+    `config.json` in the repository at ROOT, through
+    `lib/config.py#declared_value`: VALUES the commit language and the record
+    language, and CAUSES, one `(ROOT_CONFIG, 0, why)` per key that is absent,
+    empty or refused, a file no key can be read from among them, each once."""
     home = OPTIN.home_at(root)
     values, causes = [], []
     for key in (COMMIT_KEY, RECORD_KEY):
@@ -808,6 +848,25 @@ def first_part(item, root):
             continue
         if cause not in causes:
             causes.append(cause)
+    return values, causes
+
+
+def first_part(item, root):
+    """`[(name, text)]`, the files of the body's part above `HEADING` for the
+    work item's directory ITEM in the repository at ROOT, in their order,
+    each as `read_own` reads it.
+
+    The two language keys are read from the root's `config.json` through
+    `lib/config.py#declared_value`, in the same checkout `inspection_mark` reads,
+    and compared with case folded. Where they name different languages,
+    the work item's one file matching `TRANSLATED` comes first, then
+    `pr.md`; where they name one language, `pr.md` comes first, then each
+    such file in name order. Refused at the root's `config.json`, one cause
+    per key, where a key is absent, empty or refused, a file no key can be
+    read from among them; at `pr.md`'s line for each quote `_unstood`
+    refuses; and on the work item's directory where the keys differ and it
+    holds no such file, or more than one."""
+    values, causes = _languages(root)
     if causes:
         raise Refused(causes)
     own = read_own(item)
@@ -1028,6 +1087,18 @@ def _changed(texts):
     ]
 
 
+def _quoted(texts):
+    """The quotes' section: `QUOTED`, `FROM_QUOTED` and each line
+    `lib/body_quotes.py#quotes` gives for the plan and the questions' file
+    in TEXTS, the source of each a `Quoted`."""
+    found, _causes, _notes = BODY_QUOTES.quotes(texts.get(PLAN), texts.get(QUESTIONS))
+    return [
+        _fixed(QUOTED),
+        _fixed(FROM_QUOTED),
+        [(quote.text, Quoted(quote.rel, quote.line)) for quote in found],
+    ]
+
+
 def _frame_section(texts, rel, heading, title, source, missing):
     """The section of the frame file REL that the body copies above the fold:
     TITLE, the body's heading for it, `source`, the fixed line naming REL and
@@ -1053,11 +1124,12 @@ def _operational(texts):
 
 
 def _built(texts):
+    # A plan that is not there is refused at `frame/plan.md` by
+    # `BODY_QUOTES.quotes` once the sections are built, so no body holds a
+    # line about it here, and it reads as a plan with no `PHASES` section.
     blocks = [_fixed(BUILT)]
-    found = _section(PLAN, texts[PLAN], PHASES) if PLAN in texts else None
-    if PLAN not in texts:
-        blocks.append(_fixed(ABSENT.format(path=PLAN)))
-    elif found is None:
+    found = _section(PLAN, texts.get(PLAN, ""), PHASES)
+    if found is None:
         blocks.append(_fixed(NO_PLAN_PHASES))
     else:
         blocks.append(_fixed(FROM_PHASES.format(path=PLAN)))
@@ -1314,9 +1386,10 @@ def _listed(phrases):
 def _unfolded(name, texts, mark=None, home=OPTIN.HOME, drawing=()):
     """`(top, sections, opener)` for the generated part below `HEADING`, that
     line left out, before any section is folded. TOP is `[(line, source)]`: a
-    blank line, the line MARK and a blank line where it is given, and the
-    changelog's section followed by a blank line, outside any fold so the
-    reader meets it before the fold. OPENER is `FOLD`, the summary naming the
+    blank line, the line MARK and a blank line where it is given, the quotes'
+    section (`_quoted`) followed by a blank line, and the changelog's section
+    followed by a blank line, outside any fold so the reader meets them
+    before the fold. OPENER is `FOLD`, the summary naming the
     copy under HOME, the root's name, `lib/optin.py#HOME`, and a blank line.
     SECTIONS holds one `(heading, whole, folded, outside)` per row of
     `SECTIONS`, in body order, and a last one for the path's section where
@@ -1364,7 +1437,7 @@ def _unfolded(name, texts, mark=None, home=OPTIN.HOME, drawing=()):
     top = [("", None)]
     if mark:
         top += [(mark, None), ("", None)]
-    top += _laid(_changed(texts))
+    top += _laid(_quoted(texts)) + _laid(_changed(texts))
     opener = [(FOLD, None), (SUMMARY.format(home=home, name=name), None), ("", None)]
     copied = top + [
         pair for _heading, whole, _folded, _out in sections for pair in whole
@@ -1429,6 +1502,7 @@ def _unfolded(name, texts, mark=None, home=OPTIN.HOME, drawing=()):
         if isinstance(source, Listed):
             causes += _listed_causes(said, source.rel)
     causes += _question_causes(texts)
+    causes += BODY_QUOTES.quotes(texts.get(PLAN), texts.get(QUESTIONS))[1]
     if causes:
         raise Refused(causes)
     return top, sections, opener
@@ -1519,10 +1593,11 @@ def _folded(top, sections, opener, parts=(), texts=None, room=0, links=()):
             chosen.add(i)
             length -= whole[i] - short[i]
     if length > LIMIT:
-        files = [(name, text) for name, text in parts]
+        held = [f"`{name}` holds {_units(text):,}" for name, text in parts]
+        if texts:
+            held.append(f"`{QUOTED}` holds {_length(_laid(_quoted(texts))):,}")
         if texts and CHANGELOG in texts:
-            files.append((CHANGELOG, texts[CHANGELOG]))
-        held = [f"`{name}` holds {_units(text):,}" for name, text in files]
+            held.append(f"`{CHANGELOG}` holds {_units(texts[CHANGELOG]):,}")
         if shots:
             held.append(f"`{SHOTS_HEADING}` holds {_length(shots):,}")
         which = "one of them" if len(held) > 1 else "it"
@@ -1560,7 +1635,14 @@ def _noted(note, headings, parts=(), texts=None):
             hold="holds" if len(lines) == 1 else "hold",
         )
     asked = _questions_note(texts)
-    return "; ".join(said for said in (note, asked, unread, fold) if said) or None
+    quoted = (
+        "; ".join(BODY_QUOTES.quotes(texts.get(PLAN), texts.get(QUESTIONS))[2])
+        if texts
+        else None
+    )
+    return (
+        "; ".join(said for said in (note, asked, quoted, unread, fold) if said) or None
+    )
 
 
 def _joined(below):
@@ -1626,6 +1708,8 @@ def _source(pair):
         return f"`{line}`, a fixed line"
     if source is DRAWN or isinstance(source, Listed):
         return f"`{line}`, a line `agentic path` draws from the records"
+    if isinstance(source, Quoted):
+        return f"`{line}`, quoted from the row at `{source.rel}:{source.line}`"
     if isinstance(source, str):
         return f"`{line}`, the link of `{source}`"
     return f"`{line}` at `{source[0]}:{source[1]}`"
@@ -1750,7 +1834,8 @@ def compared(item, body, root, manifest=None, base=None):
     line, why)` of `Refused`, a record's, the root's `config.json`'s or the
     body's, empty where BODY is that composition. `main --check` and the
     pull request's check, `chain_check.py#body`, both call this, so the
-    body is read by one code path at the inspector and at the pull request."""
+    body is read by one code path in the orchestrator's check of a body file
+    and at the pull request."""
     mark, links, note = _leads(item, root, manifest, base)
     name = os.path.basename(os.path.normpath(os.path.abspath(item)))
     headings, parts, texts = [], [], {}
@@ -1773,8 +1858,8 @@ def _place(where, line, item, body, home):
     """Where a cause stands, with no machine path in it: the body file BODY
     by its name, and a record by its path under HOME, the root's name,
     `lib/optin.py#HOME`, whatever path the work item ITEM was given by,
-    `ROOT_CONFIG` as the root's `config.json`. The inspector copies the first
-    `refused:` line into an `inspection.md` that is committed."""
+    `ROOT_CONFIG` as the root's `config.json`. A `refused:` line can be copied
+    into a record that is committed."""
     if where is None:
         path = os.path.basename(body)
     else:
@@ -1785,6 +1870,33 @@ def _place(where, line, item, body, home):
     return f"{path}:{line}" if line else path
 
 
+def _records(item, name, root, home):
+    """The run of `--records` for the work item's directory ITEM, called NAME,
+    in the repository at ROOT: the two language keys and the part below
+    `HEADING` composed from the records, with no first part and no inspection
+    mark, and nothing written. Exit 0 where nothing is refused and 1 with a
+    `refused:` line for each cause, in the spelling the write form gives."""
+    _values, causes = _languages(root)
+    links, why = SHOTS.links(item, root)
+    texts, headings = {}, []
+    try:
+        texts = read_item(item)
+        top, sections, opener = _unfolded(
+            name, texts, None, home, RUN_PATH.section(item)
+        )
+        _below, headings = _folded(top, sections, opener, (), texts, _room(None), links)
+    except Refused as refused:
+        causes += refused.causes
+    for where, line, cause in causes:
+        print(f"refused: {_place(where, line, item, '', home)}: {cause}")
+    if causes:
+        return 1
+    note = _noted(why, headings, (), texts)
+    said = f"agentic pr-body: {note}\n" if note else ""
+    print(f"{said}composes: the records of {item} give the part below `{HEADING}`")
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         prog="agentic pr-body",
@@ -1793,7 +1905,7 @@ def main(argv=None):
         f"`{HEADING}`, and the part its other records hold; or check it.",
     )
     parser.add_argument("item", help="the work item's directory")
-    parser.add_argument("--body", required=True, metavar="FILE", help="the body file")
+    parser.add_argument("--body", metavar="FILE", help="the body file")
     parser.add_argument(
         "--base",
         metavar="BASE",
@@ -1808,7 +1920,22 @@ def main(argv=None):
         "the files the language keys ask for or the part below it not the "
         "records' and the screenshots' links",
     )
+    parser.add_argument(
+        "--records",
+        action="store_true",
+        help="write nothing; exit 1 where a record, or a language key, would "
+        "make the body refuse; takes neither --body nor --check",
+    )
     args = parser.parse_args(argv)
+    if args.records and (args.body or args.check):
+        print(
+            "agentic pr-body: --records writes and checks no body file, so it "
+            "takes neither --body nor --check",
+            file=sys.stderr,
+        )
+        return 2
+    if not args.records and not args.body:
+        parser.error("--body is required, except under --records")
     if not os.path.isdir(args.item):
         print(f"agentic pr-body: {args.item} is not a directory", file=sys.stderr)
         return 2
@@ -1821,6 +1948,8 @@ def main(argv=None):
     root = OPTIN.repo_root(os.path.abspath(args.item)) or OPTIN.repo_root(os.getcwd())
     home = OPTIN.HOME
     base = args.base or None
+    if args.records:
+        return _records(args.item, name, root, home)
     if args.check:
         try:
             note, causes = compared(args.item, _body(args.body), root, base=base)

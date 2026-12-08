@@ -7,10 +7,8 @@ case, as the stems `STEMS` lists: `evaluated`, `graders`, `judged` and
 `scenarios` are refused with their stems. `evals/README.md` *The behaviour
 suite* states the rule.
 
-Two kinds of text are exempt, for their reasons below, and nothing else is:
-the record shapes this plugin's own templates write, and the path section
-`agentic pr-body` composes into a pull request body, in its whole form and
-not folded. A replay or seeded case
+One kind of text is exempt, for its reason below, and nothing else is: the
+record shapes this plugin's own templates write. A replay or seeded case
 is not read at all. It is the record of a run at a recorded commit, which
 `tests/censuses.py#RECORDED_CASE` passes over whole too, and its bytes stay
 as that run read them.
@@ -19,9 +17,8 @@ as that run read them.
 import os
 import re
 
-import pytest
 from censuses import RECORDED_CASE
-from conftest import ROOT, load_module
+from conftest import ROOT
 
 # No TARGET: its cases walk every case file under evals/behaviour/.
 
@@ -46,37 +43,11 @@ RECORD_LINES = (
     "## Not judged",
 )
 
-# The body's path section in its whole form, from its heading through the
-# `</details>` that closes its own `<details>` block, which
-# `skills/code-review/scripts/pr_body.py` composes from the drawing `agentic
-# path` gives: an inspector case's scaffold carries the body that command
-# writes, as a body does in production, and the drawing's step keyword
-# `judgment` is the plugin's own (#1842, `frame/design.md` H8). A folded
-# section exempts nothing. OPENING is the lines `pr_body.py` lays out for
-# the whole form before the drawing's first line, read from `pr_body.py`.
-PR = load_module(
-    os.path.join(ROOT, "skills", "code-review", "scripts", "pr_body.py"),
-    "pr_body_for_case_words",
-)
-_DRAWING = "\0"
-_WHOLE = [line for line, _source in PR._laid(PR._path([(_DRAWING, None)]))]
-OPENING = _WHOLE[: _WHOLE.index(_DRAWING)]
-# A drawing as `run_path.py#section` gives it, `(line, record)`: a node
-# holding the step keyword `judgment`, and the list under it holding it
-# again with the judgment's words.
-JUDGED = [
-    ('    n3["3 judgment"]', None),
-    ("", None),
-    ("- 3 judgment", "frame/plan.md"),
-    ("  - Which prefix", "frame/plan.md"),
-]
-
 
 def hits(suite):
     """`[(path relative to SUITE, line, word)]` for every refused word in a
-    case file under SUITE outside a record shape and a body's path section
-    in its whole form (`whole_sections`). A replay or seeded case is passed
-    over whole, as `RECORDED_CASE` reads its path under
+    case file under SUITE outside a record shape. A replay or seeded case is
+    passed over whole, as `RECORDED_CASE` reads its path under
     `evals/behaviour/`."""
     found = []
     for path in case_files(suite):
@@ -86,32 +57,12 @@ def hits(suite):
         with open(path, encoding="utf-8") as f:
             text = f.read()
         lines = text.split("\n")
-        drawn = whole_sections(lines)
         for n, line in enumerate(lines, 1):
-            if n in drawn or line in RECORD_LINES:
+            if line in RECORD_LINES:
                 continue
             for m in REFUSED.finditer(line):
                 found.append((rel, n, m.group()))
     return found
-
-
-def whole_sections(lines):
-    """The numbers, from 1, of the LINES a body's path section in its whole
-    form holds: each run of lines that opens with `OPENING` and ends at the
-    first `</details>` after it, that line among them. A section folded to
-    its heading opens no run, and an opening that no `</details>` follows is
-    no whole form."""
-    held = set()
-    for at in range(len(lines)):
-        if lines[at : at + len(OPENING)] != OPENING:
-            continue
-        after = at + len(OPENING)
-        end = next(
-            (i for i in range(after, len(lines)) if lines[i] == PR.FOLD_END), None
-        )
-        if end is not None:
-            held.update(range(at + 1, end + 2))
-    return held
 
 
 def case_files(suite):
@@ -149,79 +100,3 @@ def test_a_rule_cases_word_is_named_and_a_recorded_case_is_not_read(tmp_path):
     assert hits(str(tmp_path)) == [
         (os.path.join("proofer", "rule-proofer-x", "prompt.md"), 2, "judged")
     ]
-
-
-def scaffold_hits(tmp_path, lines):
-    """`hits` over one inspector case whose `scaffold.sh` holds LINES, each
-    hit as `(line number, word)`."""
-    folder = tmp_path / "inspector" / "rule-inspector-x"
-    folder.mkdir(parents=True)
-    (folder / "scaffold.sh").write_text("\n".join(lines), encoding="utf-8")
-    return [(n, word) for _path, n, word in hits(str(tmp_path))]
-
-
-def laid(blocks):
-    """The lines `pr_body.py` lays out for BLOCKS, as a body holds them."""
-    return [line for line, _source in PR._laid(blocks)]
-
-
-def test_a_bodys_path_section_is_not_read_and_the_lines_after_it_are(tmp_path):
-    """Guards #1842 S18, H8: the word `judgment` in the path section of a
-    body an inspector case's scaffold carries, in its whole form as
-    `pr_body.py` lays it out, from its heading through the `</details>`
-    that closes its own block, is not named, and the same word on the line
-    right before its heading and on the line right after that `</details>`
-    is. Seen red with `whole_sections` holding `range(at + 1, end + 3)`,
-    which exempts the line after, and `range(at, end + 2)`, which exempts
-    the line before."""
-    section = laid(PR._path(JUDGED))
-    # `_laid` ends the section with a blank line; H8 reads the line right
-    # after the section's `</details>`, so the word stands there.
-    whole = section[: section.index(PR.FOLD_END) + 1]
-    lines = [
-        "cat > body.md <<'BODY'",
-        "A judgment before it.",
-        *whole,
-        "A judgment after it.",
-        "BODY",
-    ]
-    assert scaffold_hits(tmp_path, lines) == [
-        (2, "judgment"),
-        (len(whole) + 3, "judgment"),
-    ]
-
-
-@pytest.mark.parametrize("form", ["folded", "unclosed"])
-def test_a_bodys_path_section_not_whole_exempts_nothing(tmp_path, form):
-    """Guards #1842 S18, H8: a section the body folds to its heading and one
-    `FOLDED` line, followed by the body's copied records and the
-    `</details>` that ends the body's fold, exempts nothing, so a refused
-    word on a line between its heading and that `</details>` is named; and
-    a section whose own block no `</details>` closes is no whole form, so
-    each refused word inside it is named. Seen red against `hits` as #1842's
-    phase 2 built it, whose exemption ran from the heading to the next
-    `</details>`, or to the file's end; the folded case is red too where the
-    heading alone opens the exemption."""
-    if form == "folded":
-        section = [
-            PR.PATH_HEADING,
-            "",
-            PR.FOLDED.format(path=PR.ROUND_DIR + "/"),
-            "",
-            # The body's fold copies the records after the section, so its
-            # `</details>` stands many lines below the section's heading.
-            *(f"A line {n} the copied records hold." for n in range(len(OPENING))),
-            "A judgment the copied records hold.",
-            PR.FOLD_END,
-        ]
-    else:
-        section = laid(PR._path(JUDGED))
-        section.remove(PR.FOLD_END)
-    lines = ["cat > body.md <<'BODY'", *section, "BODY"]
-    every = [
-        (n, found.group())
-        for n, line in enumerate(lines, 1)
-        for found in REFUSED.finditer(line)
-    ]
-    assert every
-    assert scaffold_hits(tmp_path, lines) == every

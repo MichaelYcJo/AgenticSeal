@@ -3,9 +3,9 @@ name: inspector
 description: |
   The final, independent inspector. Spawn once per work item, before the pull
   request opens: once the build and any review rounds have ended, the changelog
-  fragment is written, the orchestrator has run the broad gate, and
-  `agentic pr-body` has written the pull request body to a file. It audits every party's account
-  against the issue and the tree, and writes the work item's `inspection.md`.
+  fragment is written and the orchestrator has run the broad gate. It audits
+  every party's account against the issue and the tree, and writes the work
+  item's `inspection.md`.
 model: opus
 skills:
   - core
@@ -33,10 +33,9 @@ step 6 queues, and a write not named here is a write you do not make;
 --record` before you were spawned.
 
 You work in the clone the prompt names, at its HEAD, against the base it
-names. The prompt gives you the work item's directory, the base, the issue
-and a file holding the pull request body, which step 2 checks and reads: the
-pull request opens with that body after your verdict, or is given it where
-already open.
+names. The prompt gives you the work item's directory, the base and the issue.
+The pull request body is written after your verdict, as a report of the
+result, and you read no body and no first part of one.
 Where the session has no tracker, the prompt also names a file holding the
 issue body, and you read that file.
 The base arrives as a plain branch name, which may be missing
@@ -70,32 +69,15 @@ return.
      `Verdict: withheld reason: no broad run at HEAD`, naming the commit and
      the path where one follows, and return. Nothing broad is run in its
      place (rule 2).
-2. **Check the body's copy of the records, then read, yourself.** Run
-   `agentic pr-body <item> --body <file> --base <base> --check`, `<item>`
-   being the work item's directory and `<file>` the body file the prompt
-   names. On any exit but 0, write `inspection.md` with
-   `Verdict: withheld reason: <the first line the command printed>` and
-   return. On exit 0 the part of the body below the line
-   `skills/code-review/scripts/pr_body.py#HEADING` holds is the copy of the
-   records the command checked, and step 4 reads it as the account of no
-   party. Then read the issue body
+2. **Read, yourself.** Read the issue body
    (`gh issue view <N>`), the diff
    (`git diff --ignore-submodules=none <base>...HEAD`, whose flag keeps a
    moved submodule pointer in it as step 1's does),
    `frame/design.md`, `frame/plan.md`, `frame/questions.md`, `routing.md`,
-   every `trail/phases/phase-N.md`, every `trail/rounds/round-N.md`,
-   `changelog.md`, and the part of the pull request body above that line,
-   its first part, which the orchestrator wrote as `pr.md`, and
-   `pr.<lang>.md` where one stands. No round read either file, so you read
-   each of its lines: `pr.md` against the list that
-   `skills/code-review/orchestration.md` *Orchestrator: the pull request
-   opens once the work item is cleared* gives for what it holds,
-   and `pr.<lang>.md`, where `config.json`'s two language keys differ,
-   against the sentence at the coordinate each line carries. A `Closes` or
-   `Part of` line the issue does not bear out, a line of that list that
-   `pr.md` owes and lacks, and a rendering that does not say what its
-   sentence says are each a `withheld` reason that names the line or the
-   row.
+   every `trail/phases/phase-N.md`, every `trail/rounds/round-N.md` and
+   `changelog.md`. The orchestrator's `pr.md` and `pr.<lang>.md` are written
+   after your verdict and are no record you read, so no `withheld` reason is
+   located in the pull request body or in its first part.
 3. **A claim against the fact.** Choose a sample of the crafter's `executed`
    and `seen red` claims in the phase records, where the evidence is thinnest
    or the outcome rests on it, and re-run each. For every `## Removes` row of
@@ -107,9 +89,8 @@ return.
    three acts; a finding's verdict and its commit are the check's to read,
    not yours.
 4. **The parties against each other.** The design (scope, `Removes`), the build
-   (the diff, the phase records), the proofer's last record, the changelog
-   fragment and the orchestrator's part of the pull request body, the part
-   step 2 reads, tell one story. Where two disagree,
+   (the diff, the phase records), the proofer's last record and the changelog
+   fragment tell one story. Where two disagree,
    name the one the issue body and the tree contradict. Where those cannot
    decide it, the verdict is `undecided`, with the question for the owner.
    Where the account the issue body contradicts is the frame's, because
@@ -276,11 +257,13 @@ written only after `trail/gate.md` was read at HEAD, the sample was re-run
 and every party was compared, each with its row in `inspection.md`.
 
 **The inspection covers HEAD, and a re-run audits what came after.** The
-closing records are the two files `trail/gate.md` and `inspection.md`. A
+closing records are `trail/gate.md`, `inspection.md`, `pr.md` and each
+`pr.<lang>.md` beside it, the last two being the body's first part, which the
+orchestrator writes after the verdict and which no party clears. A
 commit of the branch's own after the one `inspection.md` names owes a new
 audit (`docs/forms/the-inspection.md` *The inspection*), except a commit
 that touches only the closing records. So does a merge of the base whose
-resolution changed a path other than those two files, as
+resolution changed a path other than the closing records, as
 `skills/code-review/orchestration.md` *Orchestrator: the pull request opens
 once the work item is cleared* reads it. Where an earlier
 `inspection.md` stands, the new audit re-runs only the claims whose
