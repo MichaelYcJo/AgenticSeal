@@ -215,9 +215,7 @@ class Copy:
 def _readable(raw: bytes):
     """`(meta, original)` for a copy's bytes, or a sentence saying why the
     copy cannot be read."""
-    first, newline, original = raw.partition(b"\n")
-    if not newline:
-        return "it holds no first line"
+    first, _newline, original = raw.partition(b"\n")
     try:
         meta = json.loads(first.decode("utf-8"))
     except (UnicodeDecodeError, ValueError) as exc:

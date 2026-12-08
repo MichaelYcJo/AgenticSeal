@@ -221,6 +221,27 @@ class Test_start:
         assert "format" in "\n".join(lines)
         assert target.read_bytes() == MUTANT
 
+    def test_refuses_a_first_line_that_is_json_and_no_object(self, tmp_path):
+        repo = git_repo(tmp_path / "repo")
+        target = a_target(repo)
+        copy = left_by_an_ended_run(target)
+        with open(copy, "wb") as f:
+            f.write(b"[1, 2]\n" + ORIGINAL)
+        lines, refused = mod.start(str(target))
+        assert refused is True and os.path.exists(copy)
+        assert copy in "\n".join(lines)
+        assert target.read_bytes() == MUTANT
+
+    def test_refuses_a_restore_whose_bytes_do_not_match_what_the_copy_names(
+        self, tmp_path
+    ):
+        target = a_target(tmp_path)
+        meta = {"target": str(target), "original": "0" * 64}
+        line = mod._restore("a.copy", None, meta, ORIGINAL)
+        assert "was not restored" in line and "a.copy" in line, line
+        meta["original"] = mod.sha256(ORIGINAL)
+        assert mod._restore("a.copy", None, meta, ORIGINAL) == ""
+
     def test_refuses_a_copy_whose_bytes_are_not_the_original_it_names(self, tmp_path):
         repo = git_repo(tmp_path / "repo")
         target = a_target(repo)
