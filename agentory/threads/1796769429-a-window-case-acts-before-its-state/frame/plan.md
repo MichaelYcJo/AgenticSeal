@@ -61,3 +61,4 @@ No migration, no environment variable and no dependency. This pull request does 
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-12-09 | What did the reading of the frame against the issue propose? 0 proposals; 0 agree, 0 agree with a change, 0 reject. The three readings of the issue's first *Done when* item, with each instance it names, stand in S3; its second item stands in S4; the inspector reads such a case where it reads a fix no round read, which is where the issue's "where it reads a case" meets `docs/forms/the-inspection.md`. | the frame at `b6a2a6075`, read against #1862's body as `gh issue view 1862` printed it on 2026-12-09 | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
