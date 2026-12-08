@@ -170,10 +170,23 @@ class Test_facts:
             "answered 2026-12-07 by the owner: **Two**",
             5,
             (),
+            "Which reader, and why?",
+            "a person",
+            "One",
         )
         assert (got[1].option, got[1].lacks, got[1].line) == (None, (), 6)
         two = srow(status="answered 2026-12-07 by the owner: **Two**, not **One**")
         assert QUESTIONS.facts("# Q\n\n" + SHEAD + two)[0][0].option == "Two"
+
+    def test_gives_the_cells_a_header_lacks_as_none(self):
+        """H3 of #1888: a row's `Question`, `Who can answer` and `Default
+        until answered` cells stand as written, and the last two are None
+        where the header holds no such cell."""
+        older = (
+            "# Q\n\n| # | Question | Status |\n|---|---|---|\n| Q1 | Which? | open |\n"
+        )
+        got = QUESTIONS.facts(older)[0][0]
+        assert (got.question, got.who, got.default) == ("Which?", None, None)
 
     def test_refuses_a_row_with_no_summary_in_each_way_it_has_none(self):
         """H1, H3: an empty `Summary` cell and a header with no `Summary`

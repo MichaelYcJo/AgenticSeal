@@ -164,7 +164,7 @@ TOOLS = {
     ),
     "pr-body": (
         "skills/code-review/scripts/pr_body.py",
-        "write a pull request body from a work item's pr.md and records, or check it",
+        "write a pull request body from a work item's pr.md and records, check it, or check the records alone",
     ),
     "pr-wait": (
         "skills/code-review/scripts/pr_wait.py",

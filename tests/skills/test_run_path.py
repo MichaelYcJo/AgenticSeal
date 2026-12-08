@@ -576,6 +576,35 @@ class Test_flow:
         assert (3, "phase 1") in labels(item)
         assert (4, "phases not read") in labels(item)
 
+    def test_accepts_a_plan_with_no_phases_section_as_a_plan_with_no_phases(self, repo):
+        """S24, H6: a second-rung plan holds its title and `## Judgments of
+        the run` alone, and draws no `phases` step, names nothing as not read
+        and writes no note on `frame/plan.md`; its judgment is drawn, and a
+        file of `trail/phases/` still draws its `phase <N>` step."""
+        text = (
+            "# Plan\n\n"
+            + "## Judgments of the run"
+            + plan(judgments=[("2026-12-08", "the prefix")]).split(
+                "## Judgments of the run"
+            )[1]
+        )
+        assert "## Phases" not in text
+        item = build(repo, plan_text=text, phases=[1])
+        names = " ".join(n for _i, n in labels(item))
+        assert "phases" not in names and "not read" not in names
+        assert (4, "phase 1") in labels(item)
+        assert notes_of(item) == []
+        assert "the prefix" in "\n".join(drawn(item))
+
+    def test_refuses_a_plan_with_two_phases_sections_as_one_step_not_read(self, repo):
+        """S24: a second `## Phases` section is no absent one, so the
+        `phases` step marked not read and the note on the plan stand."""
+        text = plan([(1, "")]) + "\n## Phases\n\nagain\n"
+        item = build(repo, plan_text=text, phases=[1])
+        assert (3, "phase 1") in labels(item)
+        assert "phases not read" in " ".join(n for _i, n in labels(item))
+        assert any(n.startswith("frame/plan.md: ") for n in notes_of(item))
+
     def test_accepts_a_gate_and_inspections_with_each_verdict_answered(self, repo):
         """S6: `cleared` is yes, `withheld` is no and leads to the next
         inspection, which is the step in progress."""
@@ -752,6 +781,7 @@ class Test_flow:
         [
             (("cleared",), []),
             (("withheld", "cleared"), []),
+            (("cleared",), [f"{ITEM}/pr.md", f"{ITEM}/pr.ko.md"]),
             (("undecided",), ["two.py", "three.py"]),
         ],
     )
@@ -759,10 +789,10 @@ class Test_flow:
         self, repo, verdicts, repair
     ):
         """S6, S7, H1: a newest verdict reading `cleared` that only
-        `trail/gate.md` and `inspection.md` follow, or reading `undecided`
-        whatever follows it, draws neither a round nor a run of the gate nor
-        an inspection to come, and no step is marked, and nothing is
-        written to stderr."""
+        `trail/gate.md`, `inspection.md`, `pr.md` and each `pr.<lang>.md`
+        follow (#1888, S15), or reading `undecided` whatever follows it,
+        draws neither a round nor a run of the gate nor an inspection to
+        come, and no step is marked, and nothing is written to stderr."""
         item = self.repaired(repo, repair, verdicts)
         names = [name for _n, name in labels(item)]
         assert not [n for n in names if n.startswith(("round 2", "gate 2"))]
@@ -803,7 +833,7 @@ class Test_flow:
 
     def test_accepts_the_inspection_a_lapse_in_the_records_owes(self, repo):
         """S3, H1: a commit after a `cleared` verdict that touches a record
-        of the work item other than `trail/gate.md` and `inspection.md`
+        of the work item other than the closing records
         owes neither a round nor a run of the gate: `inspection 2` is
         marked. Seen red against `run_path.py` before #1856."""
         item = self.repaired(repo, [f"{ITEM}/gaps.md"], ("cleared",))
@@ -860,6 +890,87 @@ class Test_flow:
         assert names[-1] == "inspection 1"
         assert not [n for n in names if n.endswith("now")]
         assert notes_of(item) == []
+
+    def test_refuses_a_round_and_a_gate_for_a_clean_merge_of_a_moved_base(self, repo):
+        """S1, H2: a withheld verdict, and the base gains a commit that is
+        merged in cleanly, git making the merge on its own and no other commit
+        following: the records arm and the broad gate arm are asked with the
+        base as it stood when it was merged in, so the base's commit reads as
+        no commit of the branch's, and the inspection to come is the marked
+        step, with no round and no run of the gate drawn after it. Seen red
+        against `23ece0501`, which asked both with the base the records name
+        and drew `round 2 now` and `gate 2`; and with `_asked` taking only the
+        records' base."""
+        item = self.repaired(repo, [])
+        self.moved(repo)
+        git(repo, "merge", "-q", "--no-edit", "base")
+        assert [name for _n, name in labels(item)][-3:] == [
+            "gate 1",
+            "inspection 1",
+            "inspection 2 now",
+        ]
+        assert notes_of(item) == []
+
+    def test_accepts_the_round_a_merge_resolved_by_hand_owes(self, repo):
+        """S2, H1, H2: the base and the branch both change `f.txt`, the
+        merge of the base resolves the conflict by hand, and a withheld
+        verdict precedes it: the records arm, asked with the base the merge
+        brought in, owes a verifying round, so the round after the last round
+        is the marked step."""
+        self.moved(repo, "f.txt", "the base's\n")
+        write(repo, "f.txt", "the branch's\n")
+        commit(repo, "fix: the branch changes it")
+        item = self.repaired(repo, [])
+        assert git(repo, "merge", "-q", "base", check=False).returncode == 1
+        write(repo, "f.txt", "resolved by hand\n")
+        commit(repo, "merge the base, resolved by hand")
+        names = [name for _n, name in labels(item)]
+        assert "round 2 now" in names, names
+        assert notes_of(item) == []
+
+    def test_accepts_the_round_a_repair_owes_after_a_merge_before_the_records(
+        self, repo
+    ):
+        """S10, H2: the newest merge on the first-parent line stands before
+        the commit the records name, as a merge of the base does, and a
+        repair of two files follows the verdict: the base the merge gives
+        holds no commit after the records, so each arm answers as it does
+        with the records' bases, the round, the gate and the inspection."""
+        self.moved(repo)
+        git(repo, "merge", "-q", "--no-edit", "base")
+        item = self.repaired(repo, ["two.py", "three.py"])
+        assert [name for _n, name in labels(item)][-4:] == [
+            "inspection 1",
+            "round 2 now",
+            "gate 2",
+            "inspection 2",
+        ]
+        assert notes_of(item) == []
+
+    @pytest.mark.parametrize("why", ["nowhere", "unrun"])
+    def test_refuses_the_arms_where_the_merged_base_cannot_be_read(
+        self, repo, monkeypatch, why
+    ):
+        """S9, H2: where the base `lib/merged_base.py` gives does not resolve,
+        or git does not start while it is read, neither arm is asked: the
+        round is drawn from the close's word, with the line that says the
+        chain check was not asked, and no run of the gate is drawn. Seen red
+        with the failure of that reading left to raise."""
+        item = self.repaired(repo, ["two.py", "three.py"])
+        if why == "nowhere":
+            monkeypatch.setattr(
+                PATH.MERGED_BASE, "second_parent", lambda _top: "nowhere"
+            )
+        else:
+
+            def unrun(_top):
+                raise PATH.GITCMD.Unrun(["git"], "git did not start")
+
+            monkeypatch.setattr(PATH.MERGED_BASE, "second_parent", unrun)
+        names = [name for _n, name in labels(item)]
+        assert names[-3:] == ["inspection 1", "round 2 now", "inspection 2"]
+        notes = notes_of(item)
+        assert len(notes) == 1 and notes[0].startswith("the chain check was not asked")
 
     def test_accepts_the_work_items_branch_where_a_tag_shares_its_name(self, repo):
         """Round 2, finding 1: a tag named as the work item's branch makes
@@ -970,6 +1081,60 @@ class Test_flow:
         assert len(notes) == 1, notes_of(item)
         if why == "outside":
             assert PATH.OUTSIDE in notes[0], notes
+
+    def unreadable_repair(self, repo, verdicts):
+        """`repaired`'s run with a repair of two files after the last verdict
+        and a commit after it, the repair's tree object then taken out of
+        REPO, so `git diff-tree` of it exits 128 while `git rev-list` still
+        lists it (#1885, G1)."""
+        item = self.repaired(repo, ["two.py", "three.py"], verdicts)
+        tree = git(repo, "rev-parse", "HEAD^{tree}").stdout.strip()
+        write(repo, "four.py", "z = 1\n")
+        commit(repo, "fix: after the repair")
+        gone = repo / ".git" / "objects" / tree[:2] / tree[2:]
+        gone.chmod(0o644)
+        gone.unlink()
+        return item
+
+    def test_says_a_lapse_was_not_read_where_a_git_command_of_it_exits_non_zero(
+        self, repo
+    ):
+        """#1885, S7, on the real path: a repair after a `cleared` verdict
+        whose tree git cannot read draws no step to come, marks nothing, and
+        says on stderr, opening with the words of every other lapse not
+        read, that whether the inspection has lapsed was not read and naming
+        git's line. Seen red against the reading before #1885, where the arm
+        read no path and the verdict stood without a word."""
+        item = self.unreadable_repair(repo, ("cleared",))
+        names = [name for _n, name in labels(item)]
+        assert names[-1] == "inspection 1"
+        assert not [n for n in names if n.endswith("now")]
+        lapse = "whether the inspection has lapsed was not read ("
+        notes = [note for note in notes_of(item) if note.startswith(lapse)]
+        assert len(notes) == 1, notes_of(item)
+        assert "`git diff-tree " in notes[0] and " exited 128: " in notes[0], notes
+
+    def test_draws_no_round_and_no_run_for_a_reading_git_did_not_answer(self, repo):
+        """#1885, S8: the same repair after a `withheld` verdict owes, where
+        git reads it, a round and a run of the gate. Where git cannot read
+        it, the records arm and the broad gate arm answer that they could not,
+        and the drawing draws neither, the round to come after the last
+        round's fix and the inspection to come being owed with no repair,
+        and writes no line, as before #1885. Green there and here."""
+        item = self.unreadable_repair(repo, ("withheld",))
+        assert [name for _n, name in labels(item)][2:] == [
+            "phase 1",
+            "round 1",
+            "fix 1",
+            "round 2 now",
+            "gate 1",
+            "inspection 1",
+            "inspection 2",
+        ]
+        # The object left out stops `git log` as well, which another reader
+        # says in its own line; the arms of the chain check say nothing.
+        said = [n for n in notes_of(item) if not n.startswith("the history was not")]
+        assert said == [], said
 
     def test_refuses_a_run_to_come_where_the_broad_gate_arm_cannot_be_asked(
         self, repo, tmp_path
@@ -2853,6 +3018,29 @@ class Test_module:
         assert done.returncode == 0
         assert done.stderr.startswith("agentic path: trail/rounds/round-1.md")
         assert "round 1 not read now" in done.stdout
+
+    def test_accepts_a_clean_merge_of_a_moved_base_drawn_by_the_script_itself(
+        self, repo
+    ):
+        """S1, H2, on the real path: the script `agentic path` runs, as a
+        subprocess in a repository where round 1's one finding is closed
+        `fixed`, a run of the gate and a `withheld` verdict name a base that
+        was the base's tip when written, and a clean merge of a base that
+        gained a commit follows: the drawing's last step is the inspection to
+        come marked `now`, with no round and no run of the gate to come after
+        the verdict, and stderr is empty. Seen red against `23ece0501`, which
+        drew `round 2 now`, `gate 2` and `inspection 2`."""
+        item = Test_flow().repaired(repo, [])
+        Test_flow().moved(repo)
+        git(repo, "merge", "-q", "--no-edit", "base")
+        done = subprocess.run(
+            [sys.executable, os.path.join(ROOT, *TARGET.split("/")), item],
+            capture_output=True,
+            encoding="utf-8",
+        )
+        assert done.returncode == 0 and done.stderr == ""
+        steps = [name for _n, name in shape(done.stdout.splitlines(), False)[0]]
+        assert steps[-3:] == ["gate 1", "inspection 1", "inspection 2 now"], steps
 
 
 test_census = census_case(TARGET)

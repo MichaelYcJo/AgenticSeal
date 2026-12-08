@@ -848,6 +848,53 @@ def test_the_core_does_not_state_where_the_check_refuses():
     assert "| No pull request without a cleared inspection |" in core
 
 
+def test_the_core_row_of_the_inspection_lets_the_first_part_follow():
+    """S21 of #1888. The row *No pull request without a cleared inspection*
+    names the files that may follow a verdict as `chain_check.py#CLOSING_RECORDS`
+    and `#CLOSING_PATTERN` give them, and says the body's first part is a
+    report written after the verdict that no party clears, with every closing
+    record committed after the verdict excepted as the row *No fix that no
+    round reads* excepts it, so a `trail/gate.md` committed after the verdict
+    has one answer in both rows (finding 3 of round 1). Seen red with the row
+    as it stood, which named the two files `trail/gate.md` and `inspection.md`
+    alone, and again with the cell excepting the first part alone."""
+    row = next(
+        flat(line)
+        for line in read(CORE).split("\n")
+        if line.startswith("| No pull request without a cleared inspection |")
+    )
+    assert (
+        "a commit that only `trail/gate.md`, `inspection.md`, `pr.md` and each "
+        "`pr.<lang>.md` follow"
+    ) in row, row
+    assert (
+        "the closing records committed after the verdict excepted: the broad "
+        "run's record of a merge after it, and the body's first part, a report "
+        "the orchestrator writes after the verdict and no party clears"
+    ) in row, row
+
+
+def test_the_core_row_of_the_fixes_excepts_a_closing_record_after_the_verdict():
+    """S21 of #1888, `frame/plan.md` A18. The row *No fix that no round
+    reads* excepts a closing record committed after the verdict from the
+    changes a round or the inspector reads, names the row *No pull request
+    without a cleared inspection* as the row that gives those files, and says
+    no party reads it, so no sentence of the table has a commit of `pr.md`
+    after the verdict read by the inspector. Seen red with the row as it
+    stood, which said every change after the last round is read."""
+    row = next(
+        flat(line)
+        for line in read(CORE).split("\n")
+        if line.startswith("| No fix that no round reads |")
+    )
+    assert (
+        "a closing record committed after the verdict is excepted, which the "
+        "row *No pull request without a cleared inspection* names and no party "
+        "reads"
+    ) in row, row
+    assert "every change after the last round is read by a round" in row, row
+
+
 def flattened_section(path, heading):
     return flat(section(read(path), heading))
 

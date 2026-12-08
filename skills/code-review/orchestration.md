@@ -429,28 +429,36 @@ the broad run and the inspector read the merged tree once: a merge before
 the newest broad run owes no broad run beyond the one ahead.
 
 **What a merge owes a round is read from the merge commit, by what its
-resolution changed.** Once the merge is committed, the orchestrator runs
+resolution changed.** The chain check's records arm reads each merge commit
+after the last round record's `target:` that HEAD holds and the base the
+arm is asked with does not
+(`skills/code-review/scripts/chain_check.py#records`), through
+`lib/merge_resolution.py`, which runs
 `git show --remerge-diff --ignore-submodules=none --format= --name-only <merge>`.
 It prints each path where the committed result differs from git's own
 merge of the two parents, the merge the git running the command makes
 under its own configuration: a path resolved by hand, and no path for a
 clean merge or for a file that git merges the same way. A path a merge
-driver or a `merge.*` setting of the orchestrator's machine resolved is
-one that machine's run does not print, and a git without that driver or
-setting prints. The flag keeps a moved
+driver or a `merge.*` setting of the machine that runs the command
+resolved is one that machine's run does not print, and a git without that
+driver or setting prints. The flag keeps a moved
 submodule pointer in the listing. Where the command does not run, or the
 merge has more than two parents, for which the command exits 0 and prints
-its warning in place of a listing, the orchestrator treats the merge as one
+its warning in place of a listing, the arm treats the merge as one
 whose resolution changed a path outside the work item's records. Where
 the command names a path outside `agentory/threads/<work-item-id>/`, the
-orchestrator spawns a verifying
-round on the resolution before the broad run or its stand-in below,
-because the chain check's records arm and broad gate arm list the branch's
-commits with `--no-merges` and leave the base's own commits out, so they
-read no merge commit (`skills/code-review/scripts/chain_check.py#follows`).
-The check's inspection arm reads this command for each merge after the
+arm refuses the last record, naming each such merge, in the words that a
+verifying round is owed, whatever the count of the branch's own commits.
+The orchestrator reads that answer from the step `agentic path` marks
+after the merge and from the check's own refusal, and it runs no command
+of its own for it. It spawns a verifying
+round on the resolution before the broad run or its stand-in below. The
+broad gate arm takes the branch's commits with `--no-merges` and leaves
+the base's own commits out, so it reads no merge commit
+(`skills/code-review/scripts/chain_check.py#follows`). The check's
+inspection arm reads the same command for each merge after the
 inspection's commit (`skills/code-review/scripts/chain_check.py#inspection`),
-for the inspector, and no arm reads it for a round. That round's scope
+for the inspector. That round's scope
 is `skills/code-review/merge-round.md` *A round after a merge of the base
 reviews the branch's own commits and the merge's resolution, and holds the
 work item against the merged tree*. Where the command names paths in the records
@@ -502,9 +510,8 @@ names on its `base` row, such as `origin/<branch>` after a fetch, and not a
 bare branch name, which `agentic pr-body` resolves to the local branch; so
 the inspection mark is read against the base the pull request's check
 reads. Where the command
-above names a path other than
-`agentory/threads/<work-item-id>/trail/gate.md` and
-`agentory/threads/<work-item-id>/inspection.md`, or the merge is one
+above names a path other than the closing records, under
+`agentory/threads/<work-item-id>/`, or the merge is one
 the command cannot read, the inspection has lapsed and the inspector is
 owed again. Its readers run the same command on the merge and read it so:
 the inspection arm of the pull request's check refuses
@@ -518,13 +525,13 @@ refuses, and the inspector is owed as for a path resolved by hand
 (`lib/merge_resolution.py`); `agentic pr-body` and `agentic pr-merge`'s
 read of the inspection read it with the orchestrator's git and name
 nothing, and `agentic pr-merge` refuses at the pull request's checks. A
-merge whose command names nothing at the check, or only those two files,
+merge whose command names nothing at the check, or only closing records,
 brings the base's commits, each inspected in its own pull request, and
 git's own merge of them, and those readers read the work item as cleared
 after it. The
-orchestrator runs `agentic pr-body`, and spawns the inspector where one is
-owed, after the verifying round's record is committed where one is owed,
-and after the
+orchestrator spawns the inspector where one is owed, and then runs
+`agentic pr-body` on the body file, after the verifying round's record is
+committed where one is owed, and after the
 broad run's record is committed or, where the stand-in is taken, once its
 conditions above hold at HEAD. Before it spawns the inspector after a merge
 past the newest broad run, the orchestrator writes one row of
@@ -541,12 +548,17 @@ at the merge commit and the pull request's checks on it.
 
 **A commit after the newest broad run that changes only files under
 `agentory/threads/<work-item-id>/` owes no broad run.** Where such a commit
-changes a record other than `trail/gate.md` and `inspection.md` after the
-inspector has written its verdict, it owes `agentic pr-body` on the body file
-again and the inspector again, and the inspector reads every record at HEAD.
-Those two files may follow the verdict's commit, as the inspection arm
-reads it (`skills/code-review/scripts/chain_check.py#CLOSING_RECORDS`), so
-their commits owe neither another broad run nor another inspector. A commit
+changes a record other than `trail/gate.md`, `inspection.md`, `pr.md` and
+`pr.<lang>.md` after the inspector has written its verdict, it owes the
+inspector again and then the body's write
+(`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
+preflight to the open pull request*), and the inspector reads every record at
+HEAD. No run of `agentic pr-body` on a body file comes before that
+inspection. Those files may follow the verdict's
+commit, as the inspection arm reads it
+(`skills/code-review/scripts/chain_check.py#CLOSING_RECORDS` and
+`#CLOSING_PATTERN`), so their commits owe neither another broad run nor
+another inspector. A commit
 that changes any other path owes the broad run again, after the round that
 the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment
 is not licence to skip a party* gives it.
@@ -574,7 +586,13 @@ run cannot have a pull request's merge commit, and it does not start the
 `hygiene` workflow, which starts only on a `pull_request` event. A leg
 that fails there is a defect like any a round finds, and it is repaired
 before the runs on the real path that `skills/implement/orchestration.md`
-*Orchestrator: the order inside a ticket*, step 2, places. Under `open the
+*Orchestrator: the order inside a ticket*, step 2, places. Its result is
+recorded as that step records each run the orchestrator takes, before the
+broad run: each `gaps.md` row the run answered closes, naming the run, and
+a platform on which the run reached none of a row's cases, a case it lists
+as skipped there among them, stays open in a row of its own, a person's
+through `frame/questions.md` where the orchestrator's machine lacks that
+platform too. Under `open the
 pull request`, where the repository has no such workflow, or that workflow
 declares no `workflow_dispatch`, the orchestrator dispatches nothing and
 names the platform risk in its hand-back.
@@ -583,18 +601,17 @@ names the platform risk in its hand-back.
 its `pr.<lang>.md` where the two language keys differ, as the paragraph on
 `pr.<lang>.md` below says. The orchestrator writes `pr.md` for every work
 item at the moment `skills/implement/orchestration.md` *Orchestrator: the
-order inside a ticket*, step 2, gives.**
-No review round reads `pr.md` or `pr.<lang>.md`, and the inspector reads
-both (`agents/inspector.md` *Order of work*, step 2). `pr.md` holds these
-lines and no other quote:
+order inside a ticket*, step 2, gives: once `inspection.md` reading `cleared`
+is committed, as a report of the result.**
+No review round reads `pr.md` or `pr.<lang>.md`, and no inspection reads
+either: the files may follow the verdict's commit, and `agentic pr-body` reads
+each quote of `pr.md` against the record its path names. Where `routing.md`'s
+`Destination` row reads `stop before the pull request`, the orchestrator
+writes and commits `pr.md` after the verdict as for a pull request, and a
+person's row is read in `frame/questions.md` on the branch handed back.
+`pr.md` holds these lines and no other quote:
 
 - the `Closes` and `Part of` lines;
-- why the title takes its prefix, as two quote lines from the
-  orchestrator's row of `frame/plan.md` *Judgments of the run*: the
-  `Judgment` cell, then the `Grounds` cell;
-- for each row of `frame/questions.md` whose `Who can answer` cell reads
-  `a person`: the `Question` cell, then the `Default until answered` cell,
-  or the `Status` cell once the row is answered;
 - for each row of `frame/plan.md` *Alternatives considered* that holds a
   judgment of the framer left standing against the orchestrator, after the
   exchange at the spawn or after a decision the framer rejected: the
@@ -602,6 +619,25 @@ lines and no other quote:
 - where the orchestrator wrote the two language keys as a default, the
   sentence of `routing.md` *Why this way* that says so;
 - the attribution line.
+
+**`agentic pr-body` composes the quotes of two kinds of row, so `pr.md`
+holds neither.** It writes them as a section of their own under the line
+`skills/code-review/scripts/pr_body.py#HEADING` holds, after the
+inspection mark and before the changelog's section, outside every fold and
+never folded. The first kind is the orchestrator's row of `frame/plan.md`
+*Judgments of the run* that says why the title takes its prefix, found by
+its `Judgment` cell opening with `Which prefix the pull request's title
+takes:`, the spelling `templates/records/sdd-plan.md` gives
+(`lib/body_quotes.py#PREFIX_OPEN`): its `Judgment` cell, then its `Grounds`
+cell. The second kind is each row of `frame/questions.md` whose `Who can
+answer` cell reads `a person`: its `Question` cell, then its `Default until
+answered` cell, or its `Status` cell once the row is answered. Each cell is
+one line in the quote's form, with the coordinate of its row. The command
+refuses a plan with no such row or with two, and an empty quoted cell, and
+it names a `Who can answer` cell that is none of the three values as not
+read and quotes nothing of its row. The orchestrator writes the row before
+it runs `agentic pr-body --records`, and the command refuses the body
+where the row is not in that spelling.
 
 What the work removes and what a deployer must not miss are no quote of
 `pr.md`: `agentic pr-body` copies `## Removes` of `frame/design.md` and
@@ -626,10 +662,11 @@ of a table row is two quote lines from that row, the cell that names what
 was decided first, with no sentence joining them.
 The orchestrator writes each row of *Judgments of the run* with a
 `Judgment` cell that names the question the judgment answers, then its
-answer, as `templates/records/sdd-plan.md` asks. The broad run's
+answer, as `templates/records/sdd-plan.md` asks, and the row that says why
+the title takes its prefix with the spelling above. The broad run's
 printed figures, a CI run taken after the build and the run's comparison
-table come after `pr.md` is committed, so none stands in `pr.md`: the copy
-carries `trail/gate.md`'s `run:` line, and the table goes to the flow log's
+table stand in no record that `pr.md` quotes, so none stands in `pr.md`:
+the copy carries `trail/gate.md`'s `run:` line, and the table goes to the flow log's
 comment alone (`skills/verify/orchestration.md` *Measure the run, and
 feed the flow log*).
 
@@ -639,8 +676,10 @@ language` keys name different languages, the orchestrator writes
 sentences rendered in `Commit and pull request language`, each followed by
 its coordinate in the shape a quote of `pr.md` carries one. First comes the
 sentence that opens each list item of the work item's `changelog.md`, in
-the fragment's order. Then comes each quote of `pr.md`, in `pr.md`'s order,
-with the coordinate the quote carries in `pr.md`. It holds nothing else. It
+the fragment's order. Then comes each line of the quotes' section that
+`agentic pr-body` composes, in the section's order, with the coordinate the
+line carries. Then comes each quote of `pr.md`, in `pr.md`'s order, with
+the coordinate the quote carries in `pr.md`. It holds nothing else. It
 renders no other sentence of the fragment, which stands whole in `Record
 language` under the line `skills/code-review/scripts/pr_body.py#HEADING`
 holds, above the fold, and neither of the two frame sections the copy
@@ -648,9 +687,8 @@ carries. It holds no `Closes`, `Part of` or attribution line,
 which `pr.md` already holds in that language, and no sentence of the
 orchestrator's own. `<lang>` is the orchestrator's spelling for the file's
 own language, the commit language, such as `ko`. `agentic pr-body` writes it
-above `pr.md`, so the body opens in the team's language, and the inspector
-reads it whole beside `pr.md`. Where the two keys name one language, no
-`pr.<lang>.md` is written.
+above `pr.md`, so the body opens in the team's language. Where the two keys
+name one language, no `pr.<lang>.md` is written.
 
 **Where a fix pass or a fold changes a sentence that `pr.md` quotes or that
 `pr.<lang>.md` renders after the orchestrator has committed them, the
@@ -658,11 +696,7 @@ orchestrator rewrites the quote and each rendering that stood on it, and
 commits them before it runs `agentic pr-body` again.** A quote of `pr.md`
 whose sentence changed is rewritten where `agentic pr-body` refuses it, or
 earlier where a hand-back names it or the plugin's `PostToolUse` hook,
-`hooks/edit-leaves-copies.py`, names it after the edit of its source. A
-`withheld` reason located in `pr.md` or `pr.<lang>.md` is repaired as
-`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
-preflight to the open pull request* states for a repair the inspector
-reads.
+`hooks/edit-leaves-copies.py`, names it after the edit of its source.
 
 **An orchestrator whose context has compacted works from the round record,
 not from its summary.** A compacted context holds a summary of what it

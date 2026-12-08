@@ -101,7 +101,7 @@ agentory/
     ├── gaps.md            the closing memo: what the diff cannot show
     ├── pr.md              the pull request body's first part, after
     │                      pr.<lang>.md where the two language keys differ;
-    │                      read by the inspector
+    │                      written after the verdict, read by no inspection
     ├── pr.<lang>.md       the first part's opening in the commit language,
     │                      where the two language keys differ
     └── inspection.md      the inspector's verdict on the work, at a SHA

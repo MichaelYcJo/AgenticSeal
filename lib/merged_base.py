@@ -11,7 +11,8 @@ stands where the base stood when it was merged in: the second parent of the
 newest merge on HEAD's first-parent line. Two readers take it:
 `hooks/ask-under-automation.py`, to tell a run that has ended, and
 `skills/code-review/scripts/run_path.py`, to tell a cleared inspection that
-has lapsed.
+has lapsed and to ask the records arm and the broad gate arm of
+`skills/code-review/scripts/chain_check.py`.
 
 Nothing here judges that the newest merge brought the base. A merge of
 another branch gives that branch's tip, and the base's commits then read as

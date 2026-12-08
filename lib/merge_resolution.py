@@ -3,12 +3,13 @@ result differs from git's own merge of its parents, or why that cannot be
 read.
 
 `skills/code-review/orchestration.md` *Orchestrator: the pull request opens
-once the work item is cleared* gives the orchestrator the command, and
+once the work item is cleared* states the command.
 `skills/code-review/scripts/chain_check.py#follows_inspection` reads this
-module's answer for each merge commit after a cleared inspection's commit.
-Both run `COMMAND` with the merge after it, so the orchestrator, the
-proofer and the check list the same paths where their git merges under the
-same configuration. The check adds `SEPARATED`, which changes only how git
+module's answer for each merge commit after a cleared inspection's commit,
+and `skills/code-review/scripts/chain_check.py#merge_owing` for each merge
+commit after the last round record's `target:`. Both run `COMMAND` with the
+merge after it, so the check's two arms list the same paths where their git
+merges under the same configuration. The check adds `SEPARATED`, which changes only how git
 separates the paths and leaves them unquoted.
 
 git's own merge is the one the git running the command makes, under that
@@ -18,7 +19,8 @@ a path a `merge.*` setting of that machine changed, and which the git of
 the pull request's runner does not hold, is listed there as a path the
 resolution changed. The check's listing is the one that holds the gate, so
 the inspection such a merge follows has lapsed at the pull request's check
-while the orchestrator's run of the command prints nothing.
+while the command run on the machine that holds the driver or setting
+prints nothing.
 
 `read` judges one commit:
 
