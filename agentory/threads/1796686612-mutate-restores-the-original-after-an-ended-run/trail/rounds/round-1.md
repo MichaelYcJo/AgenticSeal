@@ -246,7 +246,7 @@ Why it matters: the crafter's claim holds. `test_every_file_no_module_file_decla
 ```
 
 ```iadd
-verdict: fixed 76ec1802c
+verdict: fixed 8c9986325
 answer: The framer's fold `8c9986325` writes G4's home directory as `<home>`; `tests/behaviour/test_every_tracked_file_meets_every_census.py` passes at `76ec1802c`, with the record of finding 7 corrected beside it
 ```
 
