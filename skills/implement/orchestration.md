@@ -380,7 +380,13 @@ each party judges its own target
 the others*) and a second round would be the orchestrator overriding the
 framer. The spawn is the approval (`skills/implement/SKILL.md` *3. The SDD
 file set*), and a default the build goes on is recorded by its row of
-`frame/questions.md` and by no other line.
+`frame/questions.md` and by no other line. A proposal that changes which
+party answers a run keeps the rule of step 2 of *Orchestrator: the order
+inside a ticket*: a run that needs a platform the orchestrator's machine
+lacks too, a pull request's own check on its merge ref among them, stays a
+row of `frame/questions.md` that a person answers, and the orchestrator's
+reading of that check once the pull request is open is the row's default
+and not its answer (#1888).
 
 **Each reading leaves one row of `frame/plan.md` *Judgments of the run*, a
 reading that proposed nothing among them.** The orchestrator writes the row

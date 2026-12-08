@@ -52,11 +52,7 @@ may not be there. Where a question arises on a run whose `Automation` row
 does not read `no`, the orchestrator looks for its answer in the tree and
 in the work item's `frame/questions.md` first. Where neither answers it,
 the orchestrator proceeds on the default the question states, and where
-the decision is costly to undo, on the choice easiest to undo. It writes
-that default as one row of `frame/questions.md`, and quotes that row in the
-work item's `pr.md`, which the pull request body's first part holds, after
-`pr.<lang>.md` where the two language keys differ, where the owner can
-overturn it. An act the next paragraph withholds from the run is left for
+the decision is costly to undo, on the choice easiest to undo. It writes that default as one row of `frame/questions.md` whose `Who can answer` cell reads `a person`, and `agentic pr-body` quotes that row in the pull request body, above the changelog, where the owner can overturn it. An act the next paragraph withholds from the run is left for
 the person the same way, and is not asked. A question or a remark the
 owner raises during the run is taken up when it arrives: the framer folds
 it into the frame, or it goes into the code, and it is never deferred to
@@ -99,8 +95,7 @@ orchestrator prepares such an act and leaves it for the person as one row
 of the work item's `frame/questions.md`: its `Who can answer` cell reads
 `a person`, its `Summary` cell names the act in one phrase and its
 `Question` cell names it whole, and its `Default until answered` cell says what the run prepared and that
-the run did not take the act. The run then goes on to its destination, and
-`pr.md` quotes the row as it quotes a default. On a run whose `Automation`
+the run did not take the act. The run then goes on to its destination, and the pull request body quotes the row as it quotes a default. On a run whose `Automation`
 row reads `no`, the orchestrator may put the act to the person and take it
 on their answer. Making and editing on the machine go on without asking: a
 scratch file, a file outside the repository and a local `.env` are among

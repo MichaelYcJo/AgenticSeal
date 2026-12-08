@@ -318,18 +318,13 @@ request's `hygiene` run reported on. Neither ruleset requires a branch to
 be up to date with its base before it merges. Requiring it would make the
 second of two work items running side by side merge the release branch in
 once the first lands, which is often after the second's broad run and
-inspection. The chain check's records arm and broad gate arm read no
-merge commit, and its inspection arm reads only what the merge's
-resolution changed, so the check passes a merge that its own git makes the
-same way with no hand in it
-(`skills/code-review/scripts/chain_check.py#inspection`). The merge still
+inspection. The chain check's broad gate arm reads no merge commit, and its records arm and inspection arm read only what the merge's resolution changed, so the check passes a merge that its own git makes the same way with no hand in it (`skills/code-review/scripts/chain_check.py#records` and `skills/code-review/scripts/chain_check.py#inspection`). The merge still
 moves HEAD past the work item's broad run and inspection. What the merge
 owes then is `skills/code-review/orchestration.md` *Orchestrator: the pull
 request opens once the work item is cleared*'s: a round where the merge's
 resolution changed a path outside the work item's records, the broad
 run again or the pull request's checks in its place, and the inspector
-again where the resolution changed a path other than the work item's
-`trail/gate.md` and `inspection.md`. There are no bypass actors
+again where the resolution changed a path other than the work item's closing records, which `docs/forms/the-inspection.md` *The inspection* lists. There are no bypass actors
 and no override, so the rule applies to the owner too. A required check
 that is red is answered by the commit that turns it green. Where the check
 refused correct work, it is answered by fixing the check, never by passing
