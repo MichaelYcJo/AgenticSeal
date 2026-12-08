@@ -39,6 +39,11 @@ Why it matters: H1 (`frame/design.md:76`) fixes the citation: rule 22 is "cited 
 +    assert "contract rule 22" not in paragraph(text, opening)
 ```
 
+```iadd
+verdict: fixed b65410f39
+answer: Both files now cite `rule 22` bare. `agents/crafter.md` reads "as rule 22 states", and `test_the_crafter_runs_a_new_file_at_the_base_as_rule_22_states` asserts that string and that `contract rule 22` is absent from the paragraph; `agentic mutate agents/crafter.md --replace "as rule 22 states, before" "as contract rule 22 states, before"` over that case printed `red`, the failing line `assert 'as rule 22 states' in paragraph(...)`. `git grep -n "contract rule [0-9]" -- agents` printed nothing after the fix. The sentence of `trail/phases/phase-1.md` (the line opening "Over `skills/verify/SKILL.md`, `agents/crafter.md` and `skills/verify/orchestration.md`") quotes the crafter's old assertion `assert 'as contract rule 22 states' in paragraph(...)`; it was true of the commit its Status cell names and is false of HEAD, and stands as it reads. The citations in `skills/verify/orchestration.md` and `skills/verify/SKILL.md` keep `contract rule 22`, as the finding says. The fix pass ran the narrow set: the contract text case, the new case file, `test_every_agent_reads_the_contract.py`, `test_a_cited_section_stands_in_its_file.py` and `test_every_tracked_file_meets_every_census.py` printed `125 passed, 1 warning`, and `ruff check` and `ruff format --check` passed on the case file. Account of the read: `agentic range agentory/threads/1796686613-old-code-runs-without-git-stash --from 8239a01ae --out <scratch>/range-fix.txt --fix-pass` at `b65410f39` printed `range: 8239a01ae8e149028e22215987076bb5a348434a..b65410f3953f8f5dcde18e9c4315c48f7783dde5` and 372 lines; the read reached line 372 (the lines of the round record's own hunk were skimmed, not read). The statement HEAD contradicts in a frame file the pass does not write: none; `frame/design.md` G15 still quotes "Two facts are pinned" as the tree read at `cbf2e208d`. The frame's own sentence that `FACTS` pins "H2's spellings" stands.
+```
+
 ### 2. Rule 22 does not say that git, read during the run in the worktree, still reads HEAD's index
 
 ```iadd
@@ -65,6 +70,11 @@ a clone of your own.
 
 The added sentences assume no precondition beyond the rule's own. They name git commands only as examples and pin no spelling.
 
+```iadd
+verdict: fixed b65410f39
+answer: Applied the finding's sentences in rule 22 of `skills/agent-contract/SKILL.md`, widened as `frame/design.md` H1 (b) states after the fold of `d8aa8eae4`: the git the run calls still reads HEAD and the worktree's own index, so where the run's code lists the tracked files, reads a status or a diff, git answers with HEAD's commit and entries, and a run whose code reads git takes the clone. The sentence names git commands only as examples and pins no spelling; the fold names no case and rejects one of its own, since S2's assertion that A's `git ls-files --stage` reads as before holds the fact the limit stands on, so the sentence is prose and no `FACTS` pin was added. A mutation run deleting the new final sentence printed `SURVIVED` over `tests/text/test_the_agent_contract_holds_the_universal_rules.py`; that is the fold's decision, a prose limit no case holds, and the proofer reads it. Of the three files the fold's hand-back names as lagging: `gaps.md` `## Not done` now states the clone's missing dependencies for a party whose run reads git too, and `changelog.md` line 3 and its process row now state the limit; the `## Not verified` rows needed no change. Phase 1's record names no sentence of this limit. Other places: `git grep -n -E "scratch index|GIT_INDEX_FILE" -- skills agents` printed rule 22 only, so no other text states the way in place.
+```
+
 ### 3. The open row of S6 in `gaps.md` names the settling session, where the *Verified by* cell names the crafter that takes the later act
 
 ```iadd
@@ -78,6 +88,11 @@ Why it matters: phase 1's *Verified by* cell (`frame/plan.md:38`) gives S6 to a 
 
 ```markdown
 | S6's promise of what a crafter does under rule 22: the first crafter of a run on the release that carries this work shows a case red against another commit's code by a way of rule 22, and no other worktree's stash list, ref or worktree entry changes; the act applies the promise first, since a crafter spawned in this run reads the installed release's contract, which has no rule 22 | the later act of the *Verified by* cell: that crafter shows the case red under the release that carries this work and writes how it ran the old code in its phase record, which that run's proofer reads |
+```
+
+```iadd
+verdict: fixed b65410f39
+answer: The `gaps.md` row of S6 now names in its `Who must answer` cell the later act of phase 1's *Verified by* cell: that crafter shows the case red under the release that carries this work and writes how it ran the old code in its phase record, which that run's proofer reads. The `Item` cell kept its text, since it already says the act applies the promise first. The cell was not changed, because it is the frame's and gives the act to that crafter. The orchestrator's spawn prompt named the settling session for the row; it was the prompt's error, as the fix pass's prompt says.
 ```
 
 ### 4. `test_the_forms_read_from_the_contract_carry_the_scratch_index` covers nothing its group does not already cover
@@ -103,6 +118,11 @@ Why it matters: the case asserts that each of the three fence lines of rule 22 o
 -
 -
  # --- the places that ask for a run of old code point to the rule ------------
+```
+
+```iadd
+verdict: fixed b65410f39
+answer: Removed `test_the_forms_read_from_the_contract_carry_the_scratch_index`. Every state it failed in also fails `test_the_forms_leave_the_worktree_and_the_clone_as_they_were` and `FACTS`' pins, as the finding's probe shows. `test_forms_without_the_scratch_index_are_caught` stays, and `SCRATCH_INDEX` stays in use by `without_scratch_index`. `bin/test` over the file and the contract's text case passed after the removal.
 ```
 
 ## Confirmations
