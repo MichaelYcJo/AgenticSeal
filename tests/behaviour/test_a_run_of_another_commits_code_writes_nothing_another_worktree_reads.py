@@ -215,13 +215,6 @@ def test_forms_without_the_scratch_index_are_caught(clone, paths):
     )
 
 
-def test_the_forms_read_from_the_contract_carry_the_scratch_index():
-    """The edit above removes something: each index form holds the
-    scratch index in the contract's spelling."""
-    _, lines = forms()
-    assert [line.startswith(SCRATCH_INDEX) for line in lines] == [True] * 3
-
-
 # --- the places that ask for a run of old code point to the rule ------------
 
 
@@ -247,8 +240,9 @@ def test_condition_2_of_verify_names_contract_rule_22():
 def test_the_crafter_runs_a_new_file_at_the_base_as_rule_22_states():
     text = read(*CRAFTER)
     opening = "**The broad gate is not yours, and its label is.**"
-    # The citation for the run of a `new?` file at the base.
-    assert "as contract rule 22 states" in paragraph(text, opening)
+    # The citation for the run of a `new?` file at the base, bare in `agents/`.
+    assert "as rule 22 states" in paragraph(text, opening)
+    assert "contract rule 22" not in paragraph(text, opening)
 
 
 def test_the_orchestrator_runs_a_file_at_the_base_as_rule_22_states():

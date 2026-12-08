@@ -286,7 +286,11 @@ restore from HEAD with the same scratch index, then the status check, put
 the worktree back. The worktree keeps the dependencies installed in it, and
 the scratch index keeps the worktree's own index at HEAD, so a stop stages
 nothing for your next commit. Without the scratch index the commit's code
-stays staged, or a file HEAD deleted stays standing as untracked.
+stays staged, or a file HEAD deleted stays standing as untracked. The git
+the run calls still reads HEAD and the worktree's own index, so where the
+run's code calls git, as a listing of the tracked files, a status or a diff
+does, git answers with HEAD's commit and entries and not with the commit's
+files. A run whose code reads git takes the clone below.
 
 **In a clone of your own.** Make it in your scratch directory with
 `git clone --no-local`, or write one file there with
