@@ -75,8 +75,9 @@ the reader's sentence. **The marked step**, whose label ends with
 the keyword `now`, is the first step of that order with no record read: the
 next phase, the fix of a round with a finding left open, the round after the
 last round, a run of the gate, or the inspection. Where `inspection.md`
-holds no verdict block the command reads, or its newest reads `withheld`,
-two arms of `chain_check.py` say what is owed next. Its records arm, asked
+holds no verdict block the command reads, its newest reads `withheld`, or
+its newest reads `cleared` and has lapsed (below), two arms of
+`chain_check.py` say what is owed next. Its records arm, asked
 once each finding of the last round is closed, with the base the newest
 round record's `target:` line naming one gives, draws the round after the
 last round where it owes a verifying round; where it cannot be asked, no
@@ -88,15 +89,35 @@ base the newest run block's `run:` line names, draws a run of the gate
 numbered after the last run block where it says the newest run is behind
 HEAD; where it cannot be asked, it draws no step and nothing is written.
 A run of the gate is also to come where `trail/gate.md` holds no run block,
-and an inspection where `inspection.md` holds no verdict block or its
-newest reads `withheld`. The steps to come stand in that order, the round,
-the gate, the inspection. Where the history orders the steps, they stand
+and an inspection where `inspection.md` holds no verdict block, its newest
+reads `withheld`, or its newest reads `cleared` and has lapsed, numbered after
+the last verdict block. A newest verdict reading `cleared` has lapsed where
+`chain_check.py`'s reading of the commits after an inspected commit, the one
+its inspection arm asks, of the commit the block's `target:` line names, in a
+checkout of the branch the `Branch` row of the work item's `routing.md` names,
+finds
+a commit after it that touches a path outside `trail/gate.md` and
+`inspection.md`, or a merge after it that changed such a path in its
+resolution or cannot be read. It is asked against the base
+`lib/merged_base.py` gives, the second parent of the newest merge on HEAD's
+first-parent line, where the base stood when it was merged in, so a clean
+merge of a base that moved after the verdict lapses nothing; where that gives
+none, against the base the block's `target:` line names. The block's own
+decision keeps its answer, `yes`. Where whether it has lapsed cannot be read,
+git does not read the work item, the checkout is of another branch than the
+one `routing.md` names (the release branch after the work item merged, a
+detached HEAD, or no `Branch` row read, among them), the base does not resolve,
+git does not start or does not finish, the reading raises, or the commit the
+block names is unseen or off HEAD's history, no step to come is drawn and one line on stderr opening `agentic path:` says so
+and why. The steps to come stand in that order, the round, the gate, the
+inspection. Where the history orders the steps, they stand
 after every step that has a record. Where it orders nothing (above), every
 step stands in the order of its kind: a round to come after the last round
 and its fix, before every run of the gate and every inspection that has a
 record, and a run of the gate to come after the last run block, before
-every inspection that has one. Where the newest verdict reads `cleared` or
-`undecided`, neither arm is asked. The plan's `## Phases` table is read
+every inspection that has one. Where the newest verdict reads `undecided`,
+neither arm is asked, and where it reads `cleared` and has not lapsed, no step
+to come is drawn. The plan's `## Phases` table is read
 where the first cell of its header is `Phase`, with or without the `Stands
 on` column.
 
@@ -213,6 +234,7 @@ try:
     ROUTING = sibling.load("lib/routing.py")
     TABLES = sibling.load("lib/tables.py")
     GITCMD = sibling.load("lib/gitcmd.py")
+    MERGED_BASE = sibling.load("lib/merged_base.py")
     LABEL = sibling.load("lib/mermaid_label.py")
     HISTORY = sibling.load("lib/record_history.py")
     PARTS = sibling.load("lib/frame_parts.py")
@@ -266,6 +288,8 @@ NO_FINDING = "no finding"
 GATE = "gate"
 INSPECTION = "inspection"
 NOT_READ = "not read"
+YES = "yes"
+CLEARED_QUESTION = "cleared?"
 NOW = "now"
 END = "end"
 NUMBER = re.compile(r"[1-9][0-9]*")
@@ -281,6 +305,10 @@ NOT_A_DIRECTORY = "`{item}` is no directory"
 CHAIN_NOT_ASKED = (
     "the chain check was not asked whether a verifying round is owed ({why}), "
     "so a close that reads `fixed` or `rejected` draws the next round"
+)
+LAPSE_NOT_READ = (
+    "whether the inspection has lapsed was not read ({why}), so no step to come "
+    "is drawn and the drawing ends as the verdict reads"
 )
 HISTORY_NOT_READ = (
     "the history was not read for where the questions, the judgments and the "
@@ -683,7 +711,7 @@ def _inspections(item, notes):
     steps = []
     for number, block in enumerate(found.blocks, 1):
         word = FIELDS.verdict_word(block)
-        answer = {FIELDS.CLEARED: "yes", FIELDS.WITHHELD: "no"}.get(word, word)
+        answer = {FIELDS.CLEARED: YES, FIELDS.WITHHELD: "no"}.get(word, word)
         # What follows `reason:` or `question:`, the one word and the key
         # `lib/fields.py`'s verdict shape puts before it.
         why = block.fields[FIELDS.INSPECTOR_VERDICT].value.split(": ", 1)[1:]
@@ -693,8 +721,9 @@ def _inspections(item, notes):
                 number,
                 True,
                 content=why,
-                decision=("cleared?", answer),
+                decision=(CLEARED_QUESTION, answer),
                 target=block.fields[FIELDS.TARGET].match["commit"],
+                base=block.fields[FIELDS.TARGET].match["base"],
             )
         )
     last = found.blocks[-1] if found.blocks else None
@@ -709,13 +738,13 @@ def _checkout(item):
     or None."""
     here = os.path.realpath(item)
     try:
+        common = OPTIN.git_common_dir(here)
+        if common and GITCMD.inside(here, os.path.realpath(common)):
+            return None, None, UNDER_GIT_DIRECTORY
         top = GITCMD.git(here, "rev-parse", "--show-toplevel")
         if top.returncode:
             return None, None, OUTSIDE
         top = os.path.realpath(top.stdout.strip())
-        common = OPTIN.git_common_dir(top)
-        if common and GITCMD.inside(here, os.path.realpath(common)):
-            return None, None, UNDER_GIT_DIRECTORY
         return top, GITCMD.git_path(os.path.relpath(here, top)), None
     except GITCMD.Failed as failed:
         return None, None, _said(failed.line)
@@ -944,6 +973,73 @@ def _round_owed(item, rounds, base, last_fix, notes):
     return fallback
 
 
+def _on_own_branch(item, top):
+    """WHY the checkout at TOP is not the work item ITEM's own, or None: a
+    lapse is a commit of the work item's branch, and a checkout of another
+    branch, as the release branch after the work item merged, holds none that
+    is the work item's. `routing.md`'s `Branch` row names no branch that is
+    read, HEAD names no branch, git does not answer, or the branch checked out
+    is another one."""
+    text, _why = _text_of(os.path.join(item, "routing.md"))
+    parsed = ROUTING.parse(text) if text is not None else None
+    named = parsed["branch"] if parsed else None
+    if not named:
+        return f"no `{BRANCH_ROW}` row of `routing.md` is read"
+    # The branch as `lib/routing.py#own_declarations` reads it for the hook:
+    # the full ref with `refs/heads/` taken off. `--abbrev-ref` prints
+    # `heads/<name>` where a tag shares the branch's name.
+    try:
+        ref = GITCMD.git(top, "rev-parse", "--symbolic-full-name", "HEAD")
+    except GITCMD.Failed as failed:
+        return _said(failed.line)
+    full = ref.stdout.strip() if ref.returncode == 0 else ""
+    here = (
+        full[len(ROUTING.BRANCH_REF) :] if full.startswith(ROUTING.BRANCH_REF) else ""
+    )
+    if not here:
+        return "HEAD names no branch"
+    if here != named:
+        return f"the branch checked out is `{here}`, not `{named}`, which `routing.md` names"
+    return None
+
+
+def _lapsed(item, newest):
+    """`(lapsed, why)` for NEWEST, the inspection step of a newest verdict
+    reading `cleared`: whether a commit or a merge after the commit its
+    `target:` line names has lapsed it, as `chain_check.py`'s reading of the
+    commits after an inspected commit says (`follows_inspection`), the one
+    its inspection arm asks. The base it reads against is the one
+    `lib/merged_base.py` gives, and where that gives none the base the
+    `target:` line names, once git resolves it. WHY says what stopped the
+    reading, or is None: git does not read the work item, the checkout is not
+    of the branch `routing.md`'s `Branch` row names (`_on_own_branch`), the base does not
+    resolve, git does not answer, the reading raises, or the commit the
+    verdict names is unseen or off HEAD's history; the answer is not lapsed there."""
+    top, rel, why = _checkout(item)
+    if why:
+        return False, why
+    why = _on_own_branch(item, top)
+    if why:
+        return False, why
+    try:
+        base = MERGED_BASE.second_parent(top) or newest.base
+        found = GITCMD.git(
+            top, "rev-parse", "--verify", "--quiet", f"{base}^{{commit}}"
+        )
+        if found.returncode:
+            return False, f"the base `{base}` does not resolve"
+        behind = CHAIN.follows_inspection(top, newest.target, base, rel)
+    except GITCMD.Failed as failed:
+        return False, _said(failed.line)
+    except Exception as exc:  # the reading is asked and may be unable to answer
+        return False, f"it raised {type(exc).__name__}"
+    if behind is None:
+        return False, None
+    if behind[0] in CHAIN.LATER:
+        return True, None
+    return False, CHAIN.follows_reason(behind, "the inspection")
+
+
 def _gate_owed(item, base):
     """Whether a run of the gate is drawn after the last run block of
     `trail/gate.md`. The answer is that of `chain_check.py`'s broad gate
@@ -998,7 +1094,17 @@ def flow(item, closing=True):
         # The last inspection is one to come or one not read where
         # `inspection.md` holds no verdict block read or its newest reads
         # `withheld`, and there what is owed next is asked. A newest verdict
-        # that reads `cleared` or `undecided` ends the rounds and the runs.
+        # that reads `cleared` has lapsed where a commit or a merge follows
+        # it that `_lapsed` reads, and is asked the same way, with an
+        # inspection to come after the steps owed. One that reads
+        # `undecided` ends the rounds and the runs.
+        newest = inspections[-1]
+        if newest.ended and newest.decision == (CLEARED_QUESTION, YES):
+            lapsed, why = _lapsed(item, newest)
+            if why:
+                notes.append(LAPSE_NOT_READ.format(why=why))
+            if lapsed:
+                inspections.append(_closing(INSPECTION, len(inspections) + 1, False))
         if not inspections[-1].ended:
             base = next((r.base for r, _f in reversed(rounds) if r.base), None)
             if rounds:
