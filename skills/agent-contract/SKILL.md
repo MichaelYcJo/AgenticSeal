@@ -294,9 +294,33 @@ files. A run whose code reads git takes the clone below.
 
 **In a clone of your own.** Make it in your scratch directory with
 `git clone --no-local`, or write one file there with
-`git show <commit>:<path>`, and run the code there. A clone holds no
-installed dependency, so where the suite needs one, the run fails for a
-reason that is not the code's.
+`git show <commit>:<path>`, and run the code there. A clone made from your
+worktree reaches the worktree's dependencies by a copy, and a link is never
+the way:
+
+- Where the worktree holds the dependencies the run needs in directories git
+  ignores there, copy each such directory into the clone with
+  `cp -R <worktree>/<directory> <clone>/<directory>`, and install nothing.
+  `<clone>` is the clone's absolute path and `<directory>` the directory's
+  path from the worktree's top. `git -C <worktree> status --porcelain
+  --ignored` lists the ignored directories, and which of them hold
+  dependencies is your judgment.
+- Install in the clone in place of the copy, from the files the commit holds
+  and as the repository's runner does, where any of these holds: the
+  worktree holds no such directory; `git -C <worktree> diff --quiet <commit>
+  HEAD -- <manifests>` exits non-zero, `<manifests>` being the files the
+  dependencies are installed from, such as a requirements file or a
+  lockfile; a file in the directory names a path of the worktree outside the
+  directory, as an editable install's `.pth` file does, so the run would
+  import the worktree's code and not the commit's; or the copy exits
+  non-zero.
+- A run in the clone that fails after a copy for a reason that is not the
+  code's, such as a module it cannot find, is run again after an install in
+  the clone, and its failure is not read as the code's result.
+- A link is never made: a run through a symbolic link writes into the
+  worktree's directory where its runner installs a missing package, a
+  relative link inside the directory resolves to the worktree's files, and
+  the clone's `git status` lists the link.
 
 Never `git stash`: the clone has one stash list for every worktree, and a
 push that saves nothing leaves the next pop to apply and drop another

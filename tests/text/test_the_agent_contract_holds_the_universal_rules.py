@@ -28,8 +28,10 @@ Three facts are pinned, because a reader depends on their characters: rule
 1's two command forms, which an agent copies into a shell, rule 21's
 command forms, two that Claude Code's parser reads and one it cannot, which
 an agent copies into a shell, and rule 22's command forms that run
-another commit's code in the agent's own worktree, with the spellings it
-never types (#1868). Each is scoped to its section's BODY, not the
+another commit's code in the agent's own worktree, and the two that give a
+clone the worktree's dependencies, the copy and the check that the files
+they are installed from do not differ at the commit, with the spellings it
+never types (#1868, #1883). Each is scoped to its section's BODY, not the
 file and not the heading: a fact that moves to another section breaks the
 number a round record cited, and a heading that outlives its rule is a
 section that says nothing. Rule 11 spelt the places the `agentory/` root
@@ -87,7 +89,8 @@ FACTS = {
     ),
     22: (
         "the command forms an agent copies into a shell to run another "
-        "commit's code in its own worktree, and the two spellings it never types",
+        "commit's code in its own worktree or in a clone of it, and the two "
+        "spellings it never types",
         (
             "`git -C <worktree> status --porcelain`",
             "GIT_INDEX_FILE=<scratch>/index git -C <worktree> read-tree HEAD",
@@ -95,6 +98,8 @@ FACTS = {
             " --source=<commit> --staged --worktree -- <paths>",
             "GIT_INDEX_FILE=<scratch>/index git -C <worktree> restore"
             " --source=HEAD --staged --worktree -- <paths>",
+            "`cp -R <worktree>/<directory> <clone>/<directory>`",
+            "`git -C <worktree> diff --quiet <commit> HEAD -- <manifests>`",
             "`git stash`",
             "`git worktree add`",
         ),
