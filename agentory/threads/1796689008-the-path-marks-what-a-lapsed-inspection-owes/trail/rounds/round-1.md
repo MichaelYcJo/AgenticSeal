@@ -28,6 +28,11 @@ So the edge is the opposite of what A4 says. It is no false lapse from the base'
 | A4. The lapse is read against the base `lib/merged_base.py` gives, the second parent of the newest merge on HEAD's first-parent line, or the base the verdict's `target:` line names where that line holds no merge (H2) | Nothing judges that the newest merge brought the base. Where the newest merge on HEAD's first-parent line merged another branch, the base is that branch's tip, so that branch's own commits, and whatever it merged from the base, read as the base's and not as following the verdict: a lapse they bring is not read, and the drawing ends at `end` while the pull request's check, asked with the pull request's base, says the inspector runs again. The hook reads the same base and has the same wrong allow | chosen: it is the base the hook already reads to tell a run that has ended (G6), and it reads a clean merge of a moved base as no lapse (G3), as `docs/forms/the-inspection.md` *The three states* defines it |
 ```
 
+```iadd
+verdict: fixed ec91c5a18
+answer: The fold rewrote A4's failure scenario to the wrong allow a merge of another branch gives (ec91c5a18), and `gaps.md` `## Not done` no longer holds the row that asked for the fold. `lib/merged_base.py`'s docstring already said so after 75ac396ab. The build changed no code for this finding.
+```
+
 ### 2. S8 and H1 say a lapse is not read where git fails, and a `rev-list` or `diff-tree` of the reading that exits non-zero reads as no later commit
 
 ```iadd
@@ -45,6 +50,11 @@ git does not start or does not finish, the `rev-parse` of the base exits non-zer
 and add, after each: A `rev-list` or `diff-tree` that `chain_check.py#follows` starts and that exits non-zero reads there as no later commit, as it does for the pull request's check and the hook, so the verdict reads as held (`gaps.md` `## Not done`).
 ```
 
+```iadd
+verdict: fixed 46dddc4a5
+answer: The fold narrowed S8 and H1 to the failures the build reads (ec91c5a18) and names a non-zero rev-list or diff-tree inside the reading as out of scope; the build already read it so. `gaps.md` `## Not done` row 1 now says the frame names it out of scope, and drops its claim that S8 lists it. The build changed no code for this finding.
+```
+
 ### 3. *Scope* item 5 says the case G7 names holds S1 and S6, and the rebuilt case holds S6 and S7
 
 ```iadd
@@ -58,6 +68,11 @@ Why it matters: *Scope* item 5 says the case's "`cleared` members move to verdic
 
 ```markdown
 5. **The places G7 names**, each rewritten where it stands: the paragraph on the marked step of `run_path.py`'s module docstring, the comment above the two arms in its flow, and the case of `tests/skills/test_run_path.py` that G7 names. Its `cleared` members are followed by no commit but the closing records, so the case holds S6, and its `undecided` member keeps the repair and holds S7. S1 is held by a case of its own. S1, S6, S7.
+```
+
+```iadd
+verdict: fixed ec91c5a18
+answer: The fold rewrote Scope item 5 as built: the cleared members are followed by no commit but the closing records and hold S6, the undecided member holds S7, S1 has a case of its own. HEAD's case and the item agree; no other file needed a change.
 ```
 
 ### 4. `## Rule changes` leaves the hook's row saying it keeps a work item where `pr_body.py` or a module it loads is absent, and the hook now also keeps one where `lib/merged_base.py` is absent
@@ -80,6 +95,11 @@ Why it matters: the hook's row of `docs/running/what-a-script-gates.md` *The che
 ```
 
 G8's sentence on the hook's row then reads: "The row of the hook in the same table states the base the hook reads, which this work keeps, and the modules whose absence keeps a work item, to which this work adds `lib/merged_base.py`."
+
+```iadd
+verdict: fixed 46dddc4a5
+answer: The fold added a third operation on the hook's row (ec91c5a18), and G8 names both rows. `gaps.md` `## Not verified` row 3 now says three operations over the two rows. The hook's own docstring and its absent-module case already stated the cause. The policy row of the docs still holds the old text once, as the settle rewrites it by the third operation.
+```
 
 ## Confirmations
 
