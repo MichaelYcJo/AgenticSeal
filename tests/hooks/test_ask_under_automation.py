@@ -317,6 +317,36 @@ class Test_main:
         reason = refused(out)
         assert ITEM + " on branch " + BRANCH in reason, reason
 
+    def test_refuses_where_the_plugin_holds_no_merged_base_module(self, tmp_path):
+        """S9 of #1856. A copy of the plugin whose `lib/merged_base.py`
+        stands but gives the hook no base to read (it holds no
+        `second_parent`) leaves the reader of the inspection loading, since
+        `pr_body.py` and `run_path.py` only load the module. The hook's own
+        read of the base then fails, a fact not read ends no run, and the
+        copy's hook refuses the call that the whole copy lets through,
+        writing nothing to stderr (`start` asserts it). Seen red against the
+        hook as `05fbaf2ca` has it, which took its base from a command of
+        its own, and with the hook's load of the module dropped and `None`
+        passed as the base. Taking the file out of the copy is no such case:
+        `pr_body.py` then fails to load and the guard refuses whatever the
+        hook does."""
+        copy = tmp_path / "plugin"
+        for part in ("hooks", "lib", "skills"):
+            shutil.copytree(
+                os.path.join(ROOT, part),
+                copy / part,
+                ignore=shutil.ignore_patterns("__pycache__"),
+            )
+        repo = declared(tmp_path / "repo")
+        inspected(repo)
+        body = asked(repo, question("Which scope?"))
+        assert start(body, where=copy, event=EVENT) == ""
+        (copy / "lib" / "merged_base.py").write_text(
+            '"""A module that gives no base."""\n', encoding="utf-8"
+        )
+        reason = refused(start(body, where=copy, event=EVENT))
+        assert ITEM + " on branch " + BRANCH in reason, reason
+
     def test_accepts_a_call_whose_every_question_states_why(self, tmp_path):
         """S2. Each question holds `No default:` and a reason on its line,
         so the call goes through."""
