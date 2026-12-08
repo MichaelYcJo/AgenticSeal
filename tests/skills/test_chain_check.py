@@ -6528,6 +6528,25 @@ class Test_records:
         ), said
 
     @pytest.mark.rule("last-record-at-head")
+    def test_reads_no_merge_where_the_target_is_off_the_branch(
+        self, branch, monkeypatch
+    ):
+        """#1884, H1: a last record naming a commit HEAD does not descend from
+        is refused for that alone, and the merges HEAD holds are not read
+        against it, since every merge not in that commit would be listed."""
+        root, _code = branch
+        by_hand(root, "feature/x")
+        git(root, "switch", "-q", "main")
+        write(root, "h.txt", "elsewhere\n")
+        off = commit(root, "a commit the branch never had")
+        git(root, "switch", "-q", "feature/x")
+        last = record(off, confirmations=confirm("round-1#1"), n=2)
+        found = records_read(monkeypatch, root, {ROUND_2: last})
+        said = [why for _r, _n, why in found if "target:" in why]
+        assert len(said) == 1 and "does not descend" in said[0], found
+        assert not [w for w in said if chain.VERIFYING_ROUND in w], found
+
+    @pytest.mark.rule("last-record-at-head")
     def test_owes_no_confirmation_where_a_merge_owes_the_round(
         self, branch, monkeypatch
     ):
