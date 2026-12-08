@@ -34,3 +34,4 @@ None: no migration, no variable and no dependency. An eval run of the inspector 
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-12-09 | Is the route raised from `straight to the PR` to the review chain? Yes: the build writes again the four committed `evals/behaviour/inspector/rule-inspector-*/scaffold.sh` files, which the frame did not name, so the change reaches files outside its tests and outside `evals/scripts/rule_cases.py`, and the counted clause of *A small change* no longer holds. The frame's gap the crafter filled is folded into `frame/design.md` *Scope* item 1, and the *Grounding* row that held the change to one file is removed. | the crafter's hand-back of phase 1 and `trail/phases/phase-1.md`, its gap; `git diff --stat 4a3c238a0 043efef44` | `skills/implement/orchestration.md` *Under agentic*, the paragraph opening **A route is raised when the work outgrows it**, and *A small change* |

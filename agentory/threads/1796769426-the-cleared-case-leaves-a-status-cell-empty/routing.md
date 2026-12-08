@@ -2,7 +2,7 @@
 
 | Axis | Answer |
 |---|---|
-| Review | straight to the PR |
+| Review | through the review chain |
 | Destination | open the pull request |
 | Planning | the session |
 | Implementation | crafter |
@@ -18,7 +18,7 @@ The owner answered question 1 with `agentic` and question 3 with `merge into the
 
 - **Planning `the session`**: #1902 fixes the change at its coordinate: the case `inspector rule-inspector-cleared` of `evals/scripts/rule_cases.py` writes a `frame/plan.md` whose phase 1 Status cell is empty, and the issue asks that cell to name the commit the case's phase record says closed the phase. No design choice is left open.
 - **Implementation `crafter`**: the owner asked on 2026-12-03 that a small diff go to a Sonnet crafter rather than to the session.
-- **Review `straight to the PR`**: the change is small by `skills/implement/orchestration.md` *A small change*. It changes one file outside its tests, `evals/scripts/rule_cases.py`, by fewer than 50 lines. A case that reads the scaffold's plan for that Status cell fails with the change taken out. The scaffold is text an agent reads in an eval run, and no other program reads its format.
+- **Review `through the review chain`**: the route was raised from `straight to the PR` on 2026-12-09, after phase 1. The build also writes again the four committed `scaffold.sh` files the generator writes, so the change reaches files outside its tests that the grounds of the first route did not name, and it is not small by the counted clause of `skills/implement/orchestration.md` *A small change*. `frame/plan.md` *Judgments of the run* holds the raise.
 - **Automation `yes`**: under `agentic` the orchestrator writes `yes` for every item.
 - **Merge `the orchestrator`**: the owner's answer to question 3.
 - **Destination `open the pull request`**: neither the issue nor the batch asks for the branch back.

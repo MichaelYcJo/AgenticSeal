@@ -6,7 +6,6 @@ The tree as read at `6b7947e95`.
 
 | Policy clause | What it fixes for this work |
 |---|---|
-| `skills/implement/orchestration.md` *A small change* | The change stays within one file outside its tests, `evals/scripts/rule_cases.py`, and alters no format another program reads, which *Scope* holds it to. |
 | `skills/implement/SKILL.md` *Document layout*, the `trail/phases/phase-N.md` row | A phase record never names the commit that closed the phase: `plan.md`'s Status cell owns it, so in a closed phase that cell is the one record of the commit. |
 
 - **read**: `evals/scripts/rule_cases.py#inspector_case` writes `frame/plan.md` from `one_phase_plan`, whose phase 1 row ends with an empty Status cell, in the frame commit. The commit after the build writes `trail/phases/phase-1.md`, `trail/rounds/round-1.md`, `changelog.md` and `gaps.md`, and fills the round's `target:` with the build's commit through `fill` and `BUILD_SHA`. It leaves `frame/plan.md` as the frame commit wrote it. So the records say phase 1 was built, reviewed and closed, and its Status cell says it is not closed.
@@ -18,7 +17,7 @@ The tree as read at `6b7947e95`.
 ## Scope
 
 In:
-1. In each case `inspector_case` writes, the commit that writes the phase record also writes `frame/plan.md` with phase 1's Status cell naming the build's commit, filled as the round record's `target:` is.
+1. In each case `inspector_case` writes, the commit that writes the phase record also writes `frame/plan.md` with phase 1's Status cell naming the build's commit, filled as the round record's `target:` is. The four committed `evals/behaviour/inspector/rule-inspector-*/scaffold.sh` files, which `python3 evals/scripts/rule_cases.py` writes, are written again from the changed generator.
 2. A case in `tests/evals/test_rule_cases.py` runs each inspector case's scaffold under bash and asserts that, at the clone's HEAD, phase 1's Status cell of `frame/plan.md` holds the commit whose subject is the build's. It fails with *Scope* item 1 taken out.
 
 Out:
