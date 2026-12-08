@@ -2,6 +2,9 @@
 class per function. The cases hand `declared` a root written in a temporary
 directory, since the function reads `config.json` through `lib/config.py`."""
 
+import contextlib
+import sys
+
 import pytest
 from conftest import census_case, config_json, load_lib_module, mark_root, write
 
@@ -17,6 +20,27 @@ def root(tmp_path, *pairs, text=None):
     return str(home)
 
 
+# The least limit the interpreter accepts is 640 digits, so the cases hold one
+# above it.
+LIMIT = 700
+needs_a_limit = pytest.mark.skipif(
+    not hasattr(sys, "set_int_max_str_digits"),
+    reason="this interpreter sets no limit on a string of digits",
+)
+
+
+@contextlib.contextmanager
+def limited(digits):
+    """The interpreter's limit on a string of digits `int` converts set to
+    DIGITS for the block, and put back."""
+    held = sys.get_int_max_str_digits()
+    sys.set_int_max_str_digits(digits)
+    try:
+        yield
+    finally:
+        sys.set_int_max_str_digits(held)
+
+
 class Test_declared:
     @pytest.mark.parametrize(
         "value, seconds", [("1", 1), ("300", 300), ("007", 7), ("86400000", 86400000)]
@@ -24,7 +48,7 @@ class Test_declared:
     def test_accepts_a_string_of_digits_naming_one_second_or_more(
         self, tmp_path, value, seconds
     ):
-        """H1: no upper bound, and leading zeros read as the number."""
+        """H1: no number is the upper bound, and leading zeros read as the number."""
         assert rerun.declared(root(tmp_path, ("Rerun wait", value))) == (seconds, None)
 
     def test_accepts_nothing_declared_where_no_root_file_key_or_value_is(
@@ -51,6 +75,29 @@ class Test_declared:
         seconds, refusal = rerun.declared(root(tmp_path, ("Rerun wait", value)))
         assert seconds is None
         assert refusal.startswith(f"`Rerun wait` is {value!r}, and its value is")
+
+    @needs_a_limit
+    @pytest.mark.parametrize("value", ["1" * 701, "0" * 1000 + "1"])
+    def test_refuses_a_value_past_the_conversion_limit_and_never_raises(
+        self, tmp_path, value
+    ):
+        """H1, G16: a value of digits that `int` refuses is a key that will not
+        read, a refusal and no `ValueError`, whatever limit the interpreter
+        holds: the case sets it to `LIMIT` digits and asks for a value past
+        it, one of significant digits and one of leading zeros. Seen red
+        with the `ValueError` let out of `declared`."""
+        with limited(LIMIT):
+            seconds, refusal = rerun.declared(root(tmp_path, ("Rerun wait", value)))
+        assert seconds is None
+        assert refusal.startswith(f"`Rerun wait` is {value!r}, and its value is")
+
+    @needs_a_limit
+    def test_accepts_a_value_at_the_conversion_limit(self, tmp_path):
+        """H1: the last value `int` converts reads as its number, leading zeros
+        counted toward the limit."""
+        with limited(LIMIT):
+            value = "0" * (LIMIT - 1) + "1"
+            assert rerun.declared(root(tmp_path, ("Rerun wait", value))) == (1, None)
 
     def test_refuses_a_key_written_twice(self, tmp_path):
         """H1: a key written twice has no value, not its first."""

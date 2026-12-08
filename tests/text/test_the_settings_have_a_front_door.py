@@ -103,7 +103,8 @@ def test_the_rerun_wait_key_is_stated_where_a_person_and_the_orchestrator_read_i
     body = " ".join(section(text, "## Rerun wait").split())
     for fact in (
         "one or more of the digits `0` to `9` and no other character",
-        "It has no upper bound",
+        "No number is its upper bound",
+        "a value past that conversion limit",
         "an absent key, an empty value, no `config.json` and no records root declare nothing",
         "whose `conclusion` is `cancelled`, whose `steps` is an empty list and whose `runner_id` is the number 0",
         "The wait never asks GitHub to rerun anything",

@@ -11,6 +11,6 @@
 ## Not done
 
 - The key is not written in this repository's own `agentory/config.json`: this repository reruns nothing (`frame/design.md` *Grounding* G3), and `frame/design.md` *Scope* leaves it out.
-- The sentences of `docs/running/what-a-script-gates.md` *The checks* stay as they are: the two operations of `frame/design.md` `## Rule changes` state them, and the settle writes them.
+- The sentences of `docs/running/what-a-script-gates.md` *The checks* stay as they are: the operations of `frame/design.md` `## Rule changes` state them, and the settle writes them.
 - No annotation of a job is read, by `frame/plan.md` *Alternatives considered*, so a job cancelled while it was queued is held for the declared seconds as one no runner took.
 - The further places outside the policy root that state what the wait reads or when it ends, beyond the files `frame/design.md` *Grounding* G15 lists, are named in `trail/phases/phase-1.md` under `## What this phase found`, with the command and what it did not reach.

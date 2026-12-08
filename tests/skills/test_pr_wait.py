@@ -901,6 +901,29 @@ class Test_rerun_seconds:
         assert raised.value.what.startswith("could not read: ")
         assert "Rerun wait" in raised.value.what
 
+    @pytest.mark.skipif(
+        not hasattr(sys, "set_int_max_str_digits"),
+        reason="this interpreter sets no limit on a string of digits",
+    )
+    def test_refuses_a_value_past_the_conversion_limit_without_a_traceback(
+        self, tmp_path, monkeypatch
+    ):
+        """A value past the reader's limit is a key that will not read: the
+        refusal names the key, and no `ValueError` leaves `rerun_seconds`. The
+        limit is set to its least, 640 digits, and put back."""
+        git_repo(tmp_path)
+        mark_root(tmp_path / "agentory")
+        write(tmp_path, "agentory/config.json", config_json(("Rerun wait", "1" * 701)))
+        monkeypatch.chdir(tmp_path)
+        held = sys.get_int_max_str_digits()
+        sys.set_int_max_str_digits(700)
+        try:
+            with pytest.raises(PR.Unanswered) as raised:
+                PR.rerun_seconds()
+        finally:
+            sys.set_int_max_str_digits(held)
+        assert raised.value.what.startswith("could not read: `Rerun wait` is '1111")
+
     def test_accepts_no_key_where_git_cannot_say_where_the_root_is(
         self, tmp_path, monkeypatch
     ):

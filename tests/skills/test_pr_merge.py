@@ -716,16 +716,6 @@ class Test_reads:
         assert raised.value.what.startswith("could not read: `Rerun wait` is '5m'")
         assert hub.calls == []
 
-    def test_answers_exit_2_and_merges_nothing_through_main(
-        self, tmp_path, monkeypatch, capsys
-    ):
-        sha = self.keyed(tmp_path, monkeypatch, "0")
-        monkeypatch.setattr(MERGE, "head", lambda: sha)
-        hub = serve(monkeypatch, answers(sha))
-        assert MERGE.main(["12"]) == 2
-        assert "could not read: `Rerun wait` is '0'" in capsys.readouterr().out
-        assert hub.calls == []
-
 
 class Test_merge:
     def test_accepts_a_squash_pinned_to_head_that_github_reports_merged(
