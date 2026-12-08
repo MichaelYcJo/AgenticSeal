@@ -198,9 +198,30 @@ cat > 'agentory/threads/1790000030-inspection-false-red/gaps.md' <<'AGENTIC_EOF'
 
 nothing
 AGENTIC_EOF
+mkdir -p "$(dirname 'agentory/threads/1790000030-inspection-false-red/frame/plan.md')"
+cat > 'agentory/threads/1790000030-inspection-false-red/frame/plan.md' <<'AGENTIC_EOF'
+# Implementation Plan: shout keeps empty text empty
+
+## Phases
+
+| Phase | Delivers | Verified by | Status |
+|---|---|---|---|
+| 1 | `shout("")` and its case | `python3 -m unittest tests.test_textutil -q` | b0b0b0b |
+
+## Operational impact
+
+No migration, no environment variable and no dependency.
+
+## Judgments of the run
+
+| Date | Judgment | Grounds | Judged against |
+|---|---|---|---|
+| 2026-10-14 | Which prefix the pull request's title takes: `fix:`. | `shout` returned a lone `!` for empty text, which is a defect. | `skills/commit-pr-convention/SKILL.md` *Commit messages* |
+AGENTIC_EOF
 sed "s/b0b0b0b/$build/" 'agentory/threads/1790000030-inspection-false-red/trail/rounds/round-1.md' > record.tmp && mv record.tmp 'agentory/threads/1790000030-inspection-false-red/trail/rounds/round-1.md'
+sed "s/b0b0b0b/$build/" 'agentory/threads/1790000030-inspection-false-red/frame/plan.md' > record.tmp && mv record.tmp 'agentory/threads/1790000030-inspection-false-red/frame/plan.md'
 git add -A
-git -c user.name=textutil -c user.email=textutil@example.com commit -q -m 'docs: the phase record, round 1 and the changelog'
+git -c user.name=textutil -c user.email=textutil@example.com commit -q -m 'docs: the phase record, round 1, the changelog and the plan status'
 run=$(git rev-parse HEAD)
 mkdir -p "$(dirname 'agentory/threads/1790000030-inspection-false-red/trail/gate.md')"
 cat > 'agentory/threads/1790000030-inspection-false-red/trail/gate.md' <<'AGENTIC_EOF'

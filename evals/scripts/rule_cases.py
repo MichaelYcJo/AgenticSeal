@@ -139,15 +139,17 @@ nothing
 """
 
 
-def one_phase_plan(name, delivers):
-    """A one-phase `plan.md` for NAME that delivers DELIVERS."""
+def one_phase_plan(name, delivers, status=""):
+    """A one-phase `plan.md` for NAME that delivers DELIVERS, its Status cell
+    reading STATUS, empty as a frame leaves it before the build."""
+    cell = f"{status} " if status else ""
     return f"""# Implementation Plan: {name}
 
 ## Phases
 
 | Phase | Delivers | Verified by | Status |
 |---|---|---|---|
-| 1 | {delivers} | `python3 -m unittest tests.test_textutil -q` | |
+| 1 | {delivers} | `python3 -m unittest tests.test_textutil -q` | {cell}|
 """
 
 
@@ -963,6 +965,14 @@ def inspector_case(slug, true_case, verdict, names, gate):
         "changelog.md": INSPECTOR_CHANGELOG,
         "gaps.md": OVERVIEW.format(item=item),
     }
+    # The plan as the commit that closes the phase leaves it: the Status cell
+    # names the build, as `skills/implement/SKILL.md` *Document layout* has it.
+    closed_plan = (
+        one_phase_plan(
+            "shout keeps empty text empty", '`shout("")` and its case', BUILD_SHA
+        )
+        + INSPECTOR_PLAN_TAIL
+    )
     built = [(BUILD_SHA, "$build")]
     ran = [(RUN_SHA, "$run"), (BASE_SHA, "$(git rev-parse main)")]
     lines += [
@@ -983,10 +993,12 @@ def inspector_case(slug, true_case, verdict, names, gate):
         "gaps.md",
     ):
         lines.append(write(f"{folder}/{rel}", records[rel]))
+    lines.append(write(f"{folder}/frame/plan.md", closed_plan))
     lines.append(fill(f"{folder}/trail/rounds/round-1.md", built))
+    lines.append(fill(f"{folder}/frame/plan.md", built))
     lines += [
         "git add -A",
-        f"{BY} 'docs: the phase record, round 1 and the changelog'",
+        f"{BY} 'docs: the phase record, round 1, the changelog and the plan status'",
     ]
     if gate:
         record = f"{folder}/trail/gate.md"
