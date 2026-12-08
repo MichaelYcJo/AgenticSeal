@@ -1158,7 +1158,7 @@ class Test_main:
         assert "sh -c '" in out, out
         assert target.read_text(encoding="utf-8") == "VALUE = 1\n"
 
-    # --- S4 · restored from held bytes, and the restore is proved -----------
+    # --- S4 · restored from the original, and the restore is proved -----------
 
     @pytest.mark.parametrize(
         "cases",

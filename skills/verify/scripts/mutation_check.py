@@ -806,7 +806,7 @@ def main(argv=None) -> int:
         prog="agentic mutate",
         description=(
             "Run one mutation of one unit, or one per --replace pair: write "
-            "it, run the cases, restore the file from held bytes, and say "
+            "it, run the cases, restore the file from its copy, and say "
             "whether a case noticed."
         ),
     )
