@@ -57,6 +57,8 @@ def verb(args):
             BASE_VIEW: "base",
             "state": "state",
         }[args[-1]]
+    if args[0] == "api" and "/actions/jobs/" in args[1]:
+        return "job"
     if args[0] == "api":
         return "compare"
     return {
@@ -620,6 +622,112 @@ class Test_reads:
             f"could not read: `origin/{BASE}` names no commit in this checkout, "
             "so the inspection cannot be read against the base; fetch the base"
         ]
+
+
+class Test_reads_with_a_rerun_wait:
+    """`Rerun wait` in the records root: the checks are read as
+    `pr_wait.py#wait` reads them with the declared seconds (S7)."""
+
+    LINK = "https://github.com/MichaelYcJo/owlery/actions/runs/48170419437/job/111"
+
+    def keyed(self, tmp_path, monkeypatch, value):
+        sha = delegated(tmp_path, monkeypatch)
+        home = tmp_path / "repo" / "agentory"
+        write(home, "config.json", f'{{"Rerun wait": {json.dumps(value)}}}\n')
+        return sha
+
+    def held(self):
+        return {
+            "name": "pytest",
+            "workflow": "tests",
+            "event": "pull_request",
+            "bucket": "cancel",
+            "link": self.LINK,
+        }
+
+    def slept(self, monkeypatch):
+        """The wait's clock and sleep, time moving by what is slept."""
+        now = [0.0]
+        monkeypatch.setattr(MERGE.WAIT, "clock", lambda: now[0])
+        monkeypatch.setattr(
+            MERGE.WAIT, "sleep", lambda seconds: now.__setitem__(0, now[0] + seconds)
+        )
+        return now
+
+    def test_accepts_a_rerun_that_passes_where_the_wait_holds_the_check(
+        self, tmp_path, monkeypatch
+    ):
+        """The merge: the first deciding read holds a job no runner took, the
+        wait holds it, and the rerun's pass lets the reads hold. Seen red
+        against the wait before the key, where the first read refused."""
+        sha = self.keyed(tmp_path, monkeypatch, "300")
+        passed = {**self.held(), "bucket": "pass"}
+        hub = serve(
+            monkeypatch,
+            answers(
+                sha,
+                checks=[[self.held()], [self.held()], [passed], [passed]],
+                job=[
+                    {
+                        "conclusion": "cancelled",
+                        "runner_id": 0,
+                        "steps": [],
+                    }
+                ],
+            ),
+        )
+        self.slept(monkeypatch)
+        assert MERGE.reads(12, sha) == (BASE, [])
+        assert "job" in hub.verbs()
+        assert hub.verbs()[-2:] == ["compare", "base"]
+
+    def test_refuses_where_no_rerun_starts_and_names_the_held_check(
+        self, tmp_path, monkeypatch
+    ):
+        """The merge: the declared seconds pass with no rerun, and the
+        refusal is the wait's line, which says that no runner took the job."""
+        sha = self.keyed(tmp_path, monkeypatch, "20")
+        hub = serve(
+            monkeypatch,
+            answers(
+                sha,
+                checks=[[self.held()]],
+                job=[{"conclusion": "cancelled", "runner_id": 0, "steps": []}],
+            ),
+        )
+        now = self.slept(monkeypatch)
+        assert MERGE.reads(12, sha) == (
+            BASE,
+            [
+                "the checks at HEAD: a check failed or was cancelled\n"
+                "    cancelled: tests / pytest (no runner took its job; held 20 "
+                "seconds for a rerun)"
+            ],
+        )
+        assert now[0] == 20
+        assert "compare" not in hub.verbs()
+
+    def test_refuses_a_key_that_will_not_read_before_any_call_is_made(
+        self, tmp_path, monkeypatch
+    ):
+        """A key that will not read: exit 2 for the command, nothing asked of
+        `gh`, nothing merged."""
+        sha = self.keyed(tmp_path, monkeypatch, "5m")
+        hub = serve(monkeypatch, answers(sha))
+        with pytest.raises(MERGE.Unanswered) as raised:
+            MERGE.reads(12, sha)
+        assert raised.value.what.startswith("could not read: `Rerun wait` is '5m'")
+        assert hub.calls == []
+
+    def test_answers_exit_2_and_merges_nothing_through_main(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        sha = self.keyed(tmp_path, monkeypatch, "0")
+        monkeypatch.setattr(MERGE, "head", lambda: sha)
+        hub = serve(monkeypatch, answers(sha))
+        assert MERGE.main(["12"]) == 2
+        assert "could not read: `Rerun wait` is '0'" in capsys.readouterr().out
+        assert hub.calls == []
 
 
 class Test_merge:

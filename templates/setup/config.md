@@ -55,7 +55,8 @@ open), or whose top level is not one object is refused for every key,
 naming its path and the
 parser's message; a file that is absent still declares nothing, and a byte
 order mark an editor wrote reads. `agentic fold`, `agentic gate`, `agentic mode` and
-`agentic pact` print the refusal and exit 2 with nothing judged, as they do
+`agentic pact`, `agentic pr-wait <N>` and `agentic pr-merge` print the
+refusal and exit 2 with nothing judged, as they do
 for a value they cannot parse; `agentic pr-body` prints it and exits 1 with
 nothing written. `agentic rules`,
 `agentic settle` and `agentic unverified` read the `Policy root` and
@@ -826,3 +827,48 @@ refuses the last round record of a small pass the inspector read, and
 refuses a verdict block that holds a `confirms:` line, so a ready pull
 request of such a work item fails until a person writes the workflow
 again.
+
+## Rerun wait
+
+How long `agentic pr-wait` and `agentic pr-merge` hold a check as pending
+for a job that GitHub cancelled because no runner took it, where the
+repository reruns such a job. A repository that reruns nothing writes no
+key, and its wait ends at that check as it always did.
+
+```json
+"Rerun wait": "300"
+```
+
+Its value is a JSON string of one or more of the digits `0` to `9` and no
+other character, naming a whole number of seconds of 1 or more, as `"300"`
+does. It has no upper bound. Write more seconds than the repository's rerun
+takes to start after the run ends. The key declares that the repository
+reruns, so an absent key, an empty value, no `config.json` and no records
+root declare nothing, and the wait then holds nothing and reads no job.
+
+**What the wait does with it.** At a read where no check is pending and
+every run of the pull request has completed, the wait looks at each check
+in `gh`'s `cancel` bucket. A check of GitHub Actions has a `link` that ends
+`/actions/runs/<run id>/job/<job id>`, and the wait reads that job with `gh
+api`. A job whose `conclusion` is `cancelled`, whose `steps` is an empty
+list and whose `runner_id` is the number 0 is a job no runner took. A job
+that ran holds a runner or a step, and a check whose `link` names no job
+of GitHub Actions is not read; neither is held. While a read holds such a
+check, the wait polls on as for a pending check, up to the key's seconds
+from the first read of that run of reads, which the wait counts on its own
+clock. A rerun that starts makes the run and its check pending, and the
+wait then answers from the rerun. Where no rerun starts, the wait ends at
+the exit 1 it gives without the key, S seconds on, and the line of each
+check it held says that no runner took its job and for how many seconds it
+held. A job a person stopped, or a newer run cancelled, while it was
+queued holds the same three values as one no runner took, and the wait
+holds it too and then ends as it would have. The wait never asks GitHub to
+rerun anything.
+
+**A key that will not read is refused.** A value of another form, such as
+`0`, `-5`, `1.5`, `5m` or `" 300"`, a key written twice, a value that is
+no string and a `config.json` that will not read end `agentic pr-wait <N>`
+and `agentic pr-merge` at exit 2 with nothing read of the pull request,
+naming the key or printing the refusal of the file. `agentic pr-wait <N>
+--once` reads no key. A build released before this key reads a
+`config.json` that holds it as one that does not.
