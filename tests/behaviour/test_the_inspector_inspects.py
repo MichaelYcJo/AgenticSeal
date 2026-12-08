@@ -377,8 +377,8 @@ class TestDefinition:
         reads `crafter` and the work item holds no frame, step 4 gives a
         `withheld` reason naming the row and the file the frame misses, and
         cites the row of `skills/implement/orchestration.md` *Under agentic*
-        that says the combination does not stand. Shown red against the tree before the change,
-        where step 4 read nothing where no plan stood."""
+        that says the combination does not stand. Shown red against the tree
+        before the change, where step 4 read nothing where no plan stood."""
         step_4 = " ".join(between(INSPECTOR, "4. **", "5. **").split())
         opening = (
             "Where `routing.md`'s `Implementation` row reads `crafter` and the "
