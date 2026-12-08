@@ -2,13 +2,13 @@
 
 The proofer opens this file at step 4 of `agents/proofer.md` *Order of
 work*, and the inspector at step 4 of `agents/inspector.md` *Order of
-work*, where the diff they read adds or changes a case that drives a window
-or a process it does not own, and not otherwise. A case drives a window or a
-process when it sends the program an act, such as a press, a keystroke, a
-command or a signal, and then reads what the program did. The case does not
-own the program when another program runs it and answers in its own time: a
-built application, a daemon, a browser, a subprocess that works after the
-act returns.
+work*, where the diff they read holds a case, new or changed, that drives a
+window or a process it does not own, and not otherwise. A case drives a
+window or a process when it sends the program an act, such as a press, a
+keystroke, a command or a signal, and then reads what the program did. The
+case does not own the program when another program runs it and answers in
+its own time: a built application, a daemon, a browser, a subprocess that
+works after the act returns.
 
 **A case of this class is read for when it acts, besides what it asserts.**
 Its cause is one: the case's next act or its next read stands on a state

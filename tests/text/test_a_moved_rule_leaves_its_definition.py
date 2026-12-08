@@ -1069,9 +1069,10 @@ def test_the_file_of_a_window_case_names_its_readers_and_when():
     )
     assert "step 4 of `agents/proofer.md` *Order of work*" in opening
     assert "the inspector at step 4 of `agents/inspector.md` *Order of work*" in opening
-    assert f"adds or changes {THE_CLASS}" in opening, (
-        "the file's opening does not name the condition that opens it"
-    )
+    assert (
+        "a case, new or changed, that drives a window or a process it does not own"
+        in opening
+    ), "the file's opening does not name the condition that opens it"
 
 
 def test_the_file_of_a_window_case_names_the_three_readings_and_the_cause():
