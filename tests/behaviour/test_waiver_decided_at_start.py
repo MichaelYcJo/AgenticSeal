@@ -804,6 +804,7 @@ def test_a_crafter_never_builds_without_a_frame_and_the_session_draws_one():
         "`frame/plan.md` itself before the spawn",
         f"`{routing.PLANNING}` `{routing.BY_SESSION}`",
         "unless the **Planning** bullet calls for a framer",
+        "holds a `## Phases` table with at least one phase row",
     ):
         assert phrase in row, f"the row of {CRAFTER_ROW!r} does not say {phrase!r}"
 
@@ -867,6 +868,11 @@ def test_what_the_answer_writes_gives_a_crafter_item_a_planning_row_under_every_
     assert len(paragraph) == 1, paragraph
     assert CRAFTER_ROW in paragraph[0], paragraph[0]
     assert "No row is written where no frame is called for." not in paragraph[0]
+    assert (
+        "Under `complete` and `manual`, where no rung calls for a frame and "
+        "`Implementation` reads `crafter`"
+    ) in paragraph[0], paragraph[0]
+    assert "no frame is called for or chosen and the session builds" in paragraph[0]
 
 
 def test_a_crafter_stops_at_its_spawn_where_the_work_item_holds_no_frame():

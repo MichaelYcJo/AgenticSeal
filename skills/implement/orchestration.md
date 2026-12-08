@@ -588,10 +588,11 @@ person's, and this one is not. The row names who draws the frame, and the
 orchestrator writes it with the other rows, before the first edit: under
 `agentic` as the **Planning** bullet of *Under agentic* gives it, and under
 `complete` and `manual` as `framer` where the first rung of *Orchestrator:
-when a work item is required* calls for a frame. Where `Implementation` reads
-`crafter`, the row is written as that bullet gives it under every answer, by
-the row *`crafter` building with no frame* of *Under agentic*. No row is
-written where no frame is called for and the session builds the item.
+when a work item is required* calls for a frame. Under `complete` and
+`manual`, where no rung calls for a frame and `Implementation` reads
+`crafter`, the row is written as that bullet gives it, by the row
+*`crafter` building with no frame* of *Under agentic*. No row is written
+where no frame is called for or chosen and the session builds the item.
 
 **The orchestrator writes the answer down before the first edit**, in
 `agentory/threads/<work-item-id>/routing.md`, from
@@ -812,7 +813,7 @@ a rule to split.
 | Combination | Why it does not stand |
 |---|---|
 | a work item whose pull request opens without the broad run or without a cleared inspection | `skills/core/SKILL.md` *Judgment is not licence to skip a party*; only `direct`, which opens no work item, goes without both |
-| `crafter` building with no frame | the crafter builds a phase of `frame/plan.md` and fills its Status cell (`agents/crafter.md` *Order of work*), so an issue that fixes the change stands as no frame: the orchestrator draws the frame of `frame/design.md` and `frame/plan.md` itself before the spawn and writes `Planning` `the session`, unless the **Planning** bullet calls for a framer, and the inspector withholds on a crafter's work item that holds no such frame (`agents/inspector.md` step 4) |
+| `crafter` building with no frame | the crafter builds a phase of `frame/plan.md` and fills its Status cell (`agents/crafter.md` *Order of work*), so an issue that fixes the change stands as no frame: the orchestrator draws the frame of `frame/design.md` and `frame/plan.md` itself before the spawn and writes `Planning` `the session`, unless the **Planning** bullet calls for a framer. The plan it draws holds a `## Phases` table with at least one phase row, as `agents/crafter.md` *Order of work* step 4 reads a frame, and the inspector withholds on a crafter's work item that holds no such frame (`agents/inspector.md` step 4) |
 | `framer` recorded where `frame/design.md`'s mark names anyone else | `chain_check.py` refuses it |
 
 A framer and nothing more stands among the rest: `framer` for planning,
