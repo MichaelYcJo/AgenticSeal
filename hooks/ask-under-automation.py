@@ -23,10 +23,11 @@ The hook reads four things exactly and nothing else:
   item cleared at HEAD has ended its run, since a run ends at the
   inspector's hand-back (`skills/verify/orchestration.md` *Measure the run,
   and feed the flow log*), and is dropped. The base it is read against is
-  the second parent of the newest merge on HEAD's first-parent line, where
-  the base stood when it was merged in, so a clean merge of a moved base
-  after the verdict does not read as following it; with no merge there, it
-  is the inspection's own base. A run resumed after its verdict commits
+  the one `lib/merged_base.py#second_parent` gives, the second parent of the
+  newest merge on HEAD's first-parent line, where the base stood when it was
+  merged in, so a clean merge of a moved base after the verdict does not
+  read as following it; with no merge there, it is the inspection's own
+  base. A run resumed after its verdict commits
   outside the closing records, and its work item is read again from that
   commit; a merge after the verdict whose resolution changed a path outside
   them, or cannot be read, leaves the work item read in the same way;
@@ -61,11 +62,11 @@ each print nothing, and so does anything that raises, `lib/gitcmd.py#Failed`
 among them: the `__main__` block turns every raise into exit 0. An absent or
 unreadable `Automation` row is not among them: it refuses as a `yes` does,
 because it records no person's choice of a run that may stop to ask. Nor
-is a reading of `inspection.md` that fails: where `PR_BODY` or a module it
-loads is absent or raises, or a git command of the reading does not start,
-the work item counts as not ended and the hook refuses as it did before it
-read inspections, since the reading only takes refusals away and a fact
-not read takes none. That reading's wrong allows are a question in the
+is a reading of `inspection.md` that fails: where `PR_BODY`, `MERGED_BASE` or
+a module either loads is absent or raises, or a git command of the reading
+does not start, the work item counts as not ended and the hook refuses as it
+did before it read inspections, since the reading only takes refusals away
+and a fact not read takes none. That reading's wrong allows are a question in the
 window after a clean verdict and before the run's next commit, one after a
 merge of a branch other than the base, one after a merge whose conflict a
 merge driver or a `merge.*` setting of this machine resolved, which this
@@ -117,17 +118,10 @@ SECTION = "The run"
 # root, whose `cleared_at_head` tells a run that has ended.
 PR_BODY = "skills/code-review/scripts/pr_body.py"
 
-# The git command that prints the newest merge on HEAD's first-parent line
-# followed by its parents, or nothing where that line holds no merge.
-NEWEST_MERGE = (
-    "rev-list",
-    "-n",
-    "1",
-    "--merges",
-    "--first-parent",
-    "--parents",
-    "HEAD",
-)
+# The module that gives the base a cleared inspection is read against,
+# `/`-joined under the plugin root: the second parent of the newest merge on
+# HEAD's first-parent line.
+MERGED_BASE = "lib/merged_base.py"
 
 # The marker followed, on its line, by a character that is not blank.
 STATED = re.compile(re.escape(MARKER) + r"[^\S\r\n]*[^\s]")
@@ -226,28 +220,25 @@ def _reason(paragraph, items, unstated):
 def _ended(item, cwd, routing):
     """Whether the run of the work item whose directory is ITEM has ended:
     its `inspection.md` stands and `PR_BODY`'s `cleared_at_head` reads it
-    cleared at HEAD of the worktree CWD stands in, against the second parent
-    of the newest merge on HEAD's first-parent line where `NEWEST_MERGE`
-    prints one, the commit the base stood at when it was merged in, and
-    against the inspection's own base where it prints fewer than three
-    commits. ROUTING is the hook's `lib/routing.py`.
+    cleared at HEAD of the worktree CWD stands in, against the base
+    `MERGED_BASE`'s `second_parent` gives, the commit the base stood at when
+    it was merged in, and against the inspection's own base where it gives
+    none. ROUTING is the hook's `lib/routing.py`.
 
-    False where the file does not stand, and where `PR_BODY` or a module it
-    loads is absent or raises, or git does not start: a fact that was not
-    read ends no run, so the work item stays read and the hook refuses as it
+    False where the file does not stand, and where `PR_BODY`, `MERGED_BASE`
+    or a module either loads is absent or raises, or git does not start: a
+    fact that was not read ends no run, so the work item stays read and the hook refuses as it
     did before the reading. What a git command of `cleared_at_head` that
     exits non-zero answers is that function's own reading."""
     if not os.path.isfile(os.path.join(item, routing.optin.INSPECTION)):
         return False
     try:
-        import gitcmd
         import sibling
 
         with sibling.going_on():
             reader = sibling.load(PR_BODY)
-        parents = gitcmd.git(cwd, *NEWEST_MERGE).stdout.split()
-        base = parents[2] if len(parents) >= 3 else None
-        cleared, _note = reader.cleared_at_head(item, cwd, base)
+            merged = sibling.load(MERGED_BASE)
+        cleared, _note = reader.cleared_at_head(item, cwd, merged.second_parent(cwd))
         return cleared
     except (Exception, SystemExit):
         return False
