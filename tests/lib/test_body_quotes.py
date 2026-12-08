@@ -47,7 +47,7 @@ class Test_quotes:
     """The cases read one input kind, a plan and a questions' file, and
     differ by the row, the cell or the header they hold."""
 
-    def test_quotes_the_prefix_row_then_each_persons_row_in_order(self):
+    def test_accepts_the_prefix_row_then_each_persons_row_in_order(self):
         """S1, S2, H2: the prefix row gives its `Judgment` cell and then its
         `Grounds` cell, and each person's row its `Question` cell and then its
         default where it is open, its `Status` cell where it is answered, each

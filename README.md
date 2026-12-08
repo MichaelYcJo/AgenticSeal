@@ -170,11 +170,11 @@ a run that may stop to ask, which writes that file's `Automation` row as
 session builds on the question's default, writes the default into the work
 item's `frame/questions.md`, and the pull request body names it for you to
 overturn, or, where you asked for the branch back, the work item's
-`frame/questions.md` on that branch does. An act that leaves your machine, such as a deployment
-or a push to a branch other than the work item's own, is prepared and left
-for you the same way, and the run goes on to its pull request, or to the
-branch it hands back. The merge into a release branch you delegated is not
-among those acts. The run does not wait to push its own branch, to open
+`frame/questions.md` on that branch does. An act that leaves your machine,
+such as a deployment or a push to a branch other than the work item's own,
+is prepared and left for you the same way, and the run goes on to its pull
+request, or to the branch it hands back. The merge into a release branch you
+delegated is not among those acts. The run does not wait to push its own branch, to open
 its pull request, or for what the plugin's procedures have it write to
 your own repository's pull requests, issues and CI, such as the body of
 its pull request or a comment on the issue a deferred finding belongs to.
