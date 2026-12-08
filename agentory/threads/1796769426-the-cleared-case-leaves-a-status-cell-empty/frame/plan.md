@@ -1,0 +1,36 @@
+# Implementation Plan: 1796769426-the-cleared-case-leaves-a-status-cell-empty
+
+## Technical context
+
+The tree as read at `6b7947e95`.
+
+`evals/scripts/rule_cases.py#inspector_case`, `#one_phase_plan`, `#fill` and `BUILD_SHA`. The case's home is `tests/evals/test_rule_cases.py`, beside `test_an_inspector_case_holds_no_pr_md_and_no_pull_request_body`, whose helpers `scaffold_files` and `shell_probe` run and read a scaffold. What the records say today stands in `frame/design.md` *Grounding*.
+
+## Alternatives considered
+
+| Approach | Failure scenario | Verdict |
+|---|---|---|
+| The closing commit writes `frame/plan.md` again with `BUILD_SHA` in the Status cell, and `fill` puts the build's commit there, as it does for the round record | none found: the frame commit keeps the empty cell a frame has before its build, and the cell names the commit the round reads | chosen |
+| `one_phase_plan` writes `BUILD_SHA` in the cell from the frame commit on | the frame commit would name a commit that does not exist yet, which no real run writes, and `fill` runs only after the build | rejected |
+| The phase record names the commit | `skills/implement/SKILL.md` *Document layout* says the phase record never names the commit, so the fixture would teach the inspector the opposite of the form | rejected |
+
+Whether `one_phase_plan` takes an argument for the cell or the closing write builds the row itself, and where the case stands in the test file, are left to the build. No other program reads either choice.
+
+## Phases
+
+| Phase | Stands on | Delivers | Verified by | Status |
+|---|---|---|---|---|
+| 1 | nothing | *Scope* items 1 and 2 | `bin/test tests/evals/test_rule_cases.py -q`, the new case shown red at `6b7947e95` | |
+
+## Overlap with the release
+
+The release's other items, #1905, #1906, #1875, #1864 and #1862, change no file this item changes (read from their issues on 2026-12-09; no frame of theirs was committed yet). This item merges as it is cleared.
+
+## Operational impact
+
+None: no migration, no variable and no dependency. An eval run of the inspector cases reads records that agree with each other, so a `withheld` verdict in the cleared case points at the inspector.
+
+## Judgments of the run
+
+| Date | Judgment | Grounds | Judged against |
+|---|---|---|---|
