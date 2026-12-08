@@ -525,6 +525,15 @@ class Test_current_branch:
         git(repo, "checkout", "-q", "-b", "feature/x")
         assert routing.current_branch(str(repo)) == "feature/x"
 
+    def test_accepts_the_branch_beside_a_tag_of_the_same_name(self, tmp_path):
+        """#1886, S1. `git rev-parse --abbrev-ref HEAD` prints `heads/<name>`
+        where a tag shares the branch's name, and the branch's own name is
+        what the declarations are matched against."""
+        repo = git_repo(tmp_path / "repo")
+        git(repo, "checkout", "-q", "-b", "feat/the-work")
+        git(repo, "tag", "feat/the-work")
+        assert routing.current_branch(str(repo)) == "feat/the-work"
+
     def test_refuses_a_detached_head_and_a_git_that_did_not_answer(
         self, tmp_path, monkeypatch
     ):

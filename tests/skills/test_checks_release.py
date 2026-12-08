@@ -294,6 +294,19 @@ class Test_named_release:
         checks.declare(gate(run_block(f"plugin: {NAMED}")))
         assert CHECKS.named_release(checks.repo).version == NAMED
 
+    def test_accepts_the_branch_beside_a_tag_of_the_same_name(
+        self, checks, monkeypatch
+    ):
+        """#1886, S3. With a tag that shares the branch's name and no head
+        ref, the checked-out branch is read by its own name, so the work item
+        that names it is read and the sentence for no declaration is not the
+        answer."""
+        monkeypatch.delenv("GITHUB_HEAD_REF")
+        checks.declare(gate(run_block(f"plugin: {NAMED}")))
+        git_out(checks.repo, "tag", BRANCH)
+        got = CHECKS.named_release(checks.repo)
+        assert (got.version, got.record) == (NAMED, RECORD)
+
     def test_refuses_a_pull_request_no_declaration_names(self, checks, monkeypatch):
         # Row S9 (a).
         checks.declare(gate(run_block(f"plugin: {NAMED}")))

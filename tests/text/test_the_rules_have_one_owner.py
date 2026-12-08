@@ -1924,6 +1924,23 @@ def test_each_party_that_writes_or_reads_the_row_of_a_later_acts_promise_says_so
         assert fact in flattened(read(*path)), f"{path} no longer says {fact!r}"
 
 
+def test_the_order_leaves_a_later_acts_row_open_for_the_party_the_cell_names():
+    """#1879, design *Scope* items 1 and 2. Step 2 of the order named the
+    settling session as the party a later act's row stays open for, and a
+    spawn prompt drawn from it wrote that party where the cell named
+    another. Step 2 says the row names the act and the party the cell names,
+    as `skills/code-review/SKILL.md` *A promise is read four ways* does."""
+    order = flattened(read(*ORCH_IMPL))
+    step = order[order.index("has no run here:") :]
+    step = step[: step.index("A fix that a")]
+    for fact in (
+        "stays open naming the act and the party the cell names",
+        "`skills/code-review/SKILL.md` *A promise is read four ways*",
+    ):
+        assert fact in step, f"step 2 no longer says {fact!r}"
+    assert "settling session" not in step, step
+
+
 def test_the_framer_writes_a_persons_row_for_a_run_no_machine_of_the_run_has():
     """#1702, design *Scope* item 30, round 2's finding 4. The order holds a
     run whose platform the orchestrator's machine lacks too as a person's
