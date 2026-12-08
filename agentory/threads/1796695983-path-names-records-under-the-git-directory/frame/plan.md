@@ -20,7 +20,7 @@ No choice is left to the build.
 
 | Phase | Stands on | Delivers | Verified by | Status |
 |---|---|---|---|---|
-| 1 | nothing | `agentic path` says that records kept under the git directory stand there, and not outside a checkout, where `GIT_DIR` is not set; *Scope* items 1 and 2 | `bin/test tests/skills/test_run_path.py -q`, with the case of *Scope* item 2 shown red before the change; S1 on the real path: `bin/agentic path` on a work item under `.git/agentory/threads/` of a scratch repository, with `GIT_DIR` unset | open |
+| 1 | nothing | `agentic path` says that records kept under the git directory stand there, and not outside a checkout, where `GIT_DIR` is not set; *Scope* items 1 and 2 | `bin/test tests/skills/test_run_path.py -q`, with the case of *Scope* item 2 shown red before the change; S1 on the real path: `bin/agentic path` on a work item under `.git/agentory/threads/` of a scratch repository, with `GIT_DIR` unset | 550300f47 |
 
 ## Overlap with the release
 
