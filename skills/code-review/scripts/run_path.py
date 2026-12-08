@@ -413,7 +413,8 @@ def _section_table(text, heading, header, absent=False):
     of TEXT: `lib/tables.py#gfm_table`'s rows, and WHY the sentence naming
     what stopped the read, or None. A text with two such sections is read as
     holding no table, and so is one with none, which WHY names unless ABSENT
-    is true."""
+    is true, where the section is allowed to be absent and gives no rows and
+    no WHY."""
     lines = READER.readable(text)
     starts = READER.sections(lines, heading)
     if not starts and absent:
@@ -478,9 +479,11 @@ def _frame(item, notes):
 
 def _plan(item, notes):
     """`(phases, judgments)` from `frame/plan.md`: phases as `{number:
-    (status, delivers)}` or None where the table was not read, and judgments
-    as `[judgment]`, empty where the plan holds no such section or the table
-    was not read."""
+    (status, delivers)}`, empty where the plan holds no `## Phases` section,
+    as a second-rung work item's plan holds none, or where the file is not
+    there, and None where the section's table was not read or the section
+    stands twice; and judgments as `[judgment]`, empty where the plan holds
+    no such section or the table was not read."""
     rel = OPTIN.PLAN
     text, why = _text_of(os.path.join(item, rel))
     if text is None:
@@ -489,7 +492,7 @@ def _plan(item, notes):
         return ({}, []) if why is None else (None, [])
     phases, judgments = {}, []
     header = _phase_header(text)
-    rows, why = _section_table(text, PLAN_PHASES, header)
+    rows, why = _section_table(text, PLAN_PHASES, header, absent=True)
     if why:
         notes.append(f"{rel}: {why}")
         phases = None
@@ -547,7 +550,8 @@ def _question_line(fact):
 def _phases(item, phases, notes):
     """The `phase <N>` steps for the numbers the plan's rows and the files of
     `trail/phases/` give, lowest first, plus one `phases` step that was not
-    read where the plan's table was refused."""
+    read where the plan's table was refused or its section stands twice, and
+    none where the plan holds no such section."""
     found = set(phases or ())
     directory = os.path.join(item, *OPTIN.PHASES.split("/"))
     try:

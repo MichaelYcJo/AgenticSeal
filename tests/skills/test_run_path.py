@@ -576,6 +576,33 @@ class Test_flow:
         assert (3, "phase 1") in labels(item)
         assert (4, "phases not read") in labels(item)
 
+    def test_accepts_a_plan_with_no_phases_section_as_a_plan_with_no_phases(
+        self, repo
+    ):
+        """S24, H6: a second-rung plan holds its title and `## Judgments of
+        the run` alone, and draws no `phases` step, names nothing as not read
+        and writes no note on `frame/plan.md`; its judgment is drawn, and a
+        file of `trail/phases/` still draws its `phase <N>` step."""
+        text = "# Plan\n\n" + "## Judgments of the run" + plan(
+            judgments=[("2026-12-08", "the prefix")]
+        ).split("## Judgments of the run")[1]
+        assert "## Phases" not in text
+        item = build(repo, plan_text=text, phases=[1])
+        names = " ".join(n for _i, n in labels(item))
+        assert "phases" not in names and "not read" not in names
+        assert (4, "phase 1") in labels(item)
+        assert notes_of(item) == []
+        assert "the prefix" in "\n".join(drawn(item))
+
+    def test_refuses_a_plan_with_two_phases_sections_as_one_step_not_read(self, repo):
+        """S24: a second `## Phases` section is no absent one, so the
+        `phases` step marked not read and the note on the plan stand."""
+        text = plan([(1, "")]) + "\n## Phases\n\nagain\n"
+        item = build(repo, plan_text=text, phases=[1])
+        assert (3, "phase 1") in labels(item)
+        assert "phases not read" in " ".join(n for _i, n in labels(item))
+        assert any(n.startswith("frame/plan.md: ") for n in notes_of(item))
+
     def test_accepts_a_gate_and_inspections_with_each_verdict_answered(self, repo):
         """S6: `cleared` is yes, `withheld` is no and leads to the next
         inspection, which is the step in progress."""
