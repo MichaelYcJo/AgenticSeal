@@ -38,6 +38,9 @@ The work has no handover: `_checkout`'s return value and its three callers stay 
 
 ## Rule changes
 
+- nothing
+  why: no document under `docs/` or `skills/` states which reason the stderr note of `agentic path` gives for records kept under the git directory (`git grep` of both reasons' words under `docs` and `skills/**/*.md` finds none); the reason lives in `run_path.py` alone
+
 ## Removes
 
 | Removes | Coordinate | Where it lands, or why it can go |
