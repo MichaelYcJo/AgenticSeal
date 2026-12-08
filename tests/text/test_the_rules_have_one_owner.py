@@ -832,6 +832,24 @@ def test_no_orchestrator_text_puts_the_gate_or_the_broad_run_after_pr_md():
         assert gone not in gate and gone not in orch, f"a text still says {gone!r}"
 
 
+def test_the_steps_list_what_the_body_holds_below_the_heading_in_its_order():
+    """Finding 2 of round 1 of #1888. The paragraph that says what
+    `agentic pr-body` writes lists the inspection mark and the quotes'
+    section between the heading's line and the changelog fragment, as H2
+    places them, so a reader who checks the written body against the list
+    finds no line the list leaves out."""
+    text = flat(*GATE_TO_PR)
+    heading = text.index(
+        "then the line `skills/code-review/scripts/pr_body.py#HEADING`"
+    )
+    mark = text.index(
+        "then the inspection mark where the repository turns it on", heading
+    )
+    quotes = text.index("then the quotes' section", mark)
+    fragment = text.index("then the changelog fragment", quotes)
+    assert heading < mark < quotes < fragment
+
+
 def test_the_owner_names_the_dispatch_command():
     """S4 of #943 and #1058. The owner section names the run that pays for
     the other platforms before the pull request opens, as the command the

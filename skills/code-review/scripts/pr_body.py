@@ -1386,9 +1386,10 @@ def _listed(phrases):
 def _unfolded(name, texts, mark=None, home=OPTIN.HOME, drawing=()):
     """`(top, sections, opener)` for the generated part below `HEADING`, that
     line left out, before any section is folded. TOP is `[(line, source)]`: a
-    blank line, the line MARK and a blank line where it is given, and the
-    changelog's section followed by a blank line, outside any fold so the
-    reader meets it before the fold. OPENER is `FOLD`, the summary naming the
+    blank line, the line MARK and a blank line where it is given, the quotes'
+    section (`_quoted`) followed by a blank line, and the changelog's section
+    followed by a blank line, outside any fold so the reader meets them
+    before the fold. OPENER is `FOLD`, the summary naming the
     copy under HOME, the root's name, `lib/optin.py#HOME`, and a blank line.
     SECTIONS holds one `(heading, whole, folded, outside)` per row of
     `SECTIONS`, in body order, and a last one for the path's section where

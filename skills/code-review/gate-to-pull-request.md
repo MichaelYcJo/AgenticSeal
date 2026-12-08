@@ -153,7 +153,10 @@ bare branch name is not enough here: the gate resolves it to the branch it
 tracks, and `agentic pr-body` reads the local branch, which can stand
 behind it. It writes `pr.<lang>.md` where the
 two language keys differ, then `pr.md`, then the line
-`skills/code-review/scripts/pr_body.py#HEADING` holds, then the changelog
+`skills/code-review/scripts/pr_body.py#HEADING` holds, then the inspection
+mark where the repository turns it on, then the quotes' section
+`skills/code-review/orchestration.md` *Orchestrator: the pull request opens
+once the work item is cleared* describes, then the changelog
 fragment, then `## Removes` of `frame/design.md` and *Operational impact*
 of `frame/plan.md`, then, where git carries files under the work item's
 `screenshots/` at HEAD, a link to each, then, where the work item holds a
