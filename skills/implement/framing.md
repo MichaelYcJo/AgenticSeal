@@ -72,14 +72,13 @@ other party acts from it, so it addresses the framer as you.
    searching for what it does and not for its name; and, for a symptom the
    issue reports, a bug's failure among them, what produces it, as
    `agents/framer.md` *A fix of a symptom is framed only after what produces
-   the symptom is named* has you name it. Each structural assumption is a row of its own in
-   `## Grounding`, naming the file and what holds there with the read, or
-   the run `agents/framer.md` *A question a command answers is answered
-   by running it* has you take, that showed it, and naming no unit of
-   code. How a dependency behaves is the build's, except where a result the frame
-   promises or a choice between two approaches turns on it, which makes
-   it a question of step 5. What
-   steps 2 to 4 read goes into `## Grounding` only where a *Scope* edge, a
+   the symptom is named* has you name it. Each structural assumption is a
+   row of its own in `## Grounding`, naming the file and what holds there
+   with the read, or the run `agents/framer.md` *A question a command
+   answers is answered by running it* has you take, that showed it, and
+   naming no unit of code. How a dependency behaves is the build's, except
+   where a result the frame promises or a choice between two approaches
+   turns on it, which makes it a question of step 5. What steps 2 to 4 read goes into `## Grounding` only where a *Scope* edge, a
    decision or a phase's order stands on it. A source that gave the frame
    none of these, and a clause every work item is held to whatever its
    subject, such as a contract rule, is named in your report's line on
