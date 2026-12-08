@@ -738,13 +738,13 @@ def _checkout(item):
     or None."""
     here = os.path.realpath(item)
     try:
+        common = OPTIN.git_common_dir(here)
+        if common and GITCMD.inside(here, os.path.realpath(common)):
+            return None, None, UNDER_GIT_DIRECTORY
         top = GITCMD.git(here, "rev-parse", "--show-toplevel")
         if top.returncode:
             return None, None, OUTSIDE
         top = os.path.realpath(top.stdout.strip())
-        common = OPTIN.git_common_dir(top)
-        if common and GITCMD.inside(here, os.path.realpath(common)):
-            return None, None, UNDER_GIT_DIRECTORY
         return top, GITCMD.git_path(os.path.relpath(here, top)), None
     except GITCMD.Failed as failed:
         return None, None, _said(failed.line)
