@@ -1,0 +1,13 @@
+# Closing memo: 1796702511-a-clone-reaches-the-worktrees-dependencies
+
+## Not verified
+
+| Item | Who must answer |
+|---|---|
+| S3 to S6 (the dependencies differ at the commit, the worktree holds none, the directory names the worktree's own code, a run after a copy fails for a reason that is not the code's) and S9 (a party under the released plugin copies by H1 (a) and installs nothing in the clone): no run of this build took them, since an agent spawned here receives the installed plugin's last release's contract (`frame/design.md` G12). A later act applies the promise first: the first round or inspection of a run on the release that carries this work whose party takes a clone of a worktree holding its dependencies | that round's proofer or that inspection's inspector, on the release that carries this work; no section of the orchestrator's |
+| the broad gate (the full suite, the repository-wide lint and the typecheck) at the head of phase 1; only the narrow runs of `frame/plan.md` *Phases* row 1 ran | the orchestrator, `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* |
+| the copy on Linux and Windows: the run of S2 and S7 ran on macOS with uv 0.9.18, where the `.venv`'s interpreter is a link to a uv-managed one outside the directory | the orchestrator, `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*, where it takes a run of the other platforms, or the party of S9 on its platform, whose fallback to an install by H1 (b) and (c) holds where the copy fails |
+
+## Not done
+
+Nothing of phase 1's *Delivers* cell is left. No case runs the copy form in a temporary repository, which `frame/plan.md` *Alternatives considered* rejects, and the contract's text carries no mutant: its two forms stand in the `FACTS` cases, shown red against the old text in `trail/phases/phase-1.md`. `docs/running/the-agent-set.md` is not edited, the settle writes it from `## Rule changes`.
