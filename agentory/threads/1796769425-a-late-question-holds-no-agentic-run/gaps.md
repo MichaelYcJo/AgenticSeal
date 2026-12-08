@@ -6,10 +6,11 @@
 |---|---|
 | The act that applies this promise first is the first spawn of a plugin agent in a session that loads the release carrying this work: the harness's own firing of the two `PreToolUse` entries, `AskUserQuestion` and `Agent`: that a spawn of one of the plugin's agents in a session of the release carrying this work writes that session's mark, and that the same session's late `AskUserQuestion` call from a worktree holding no work item is then refused while another worktree runs a work item the orchestrator answered. Every case runs the commands with payloads in the shape the hooks reference gives, and no run fired them in a session | the orchestrator of the run that loads the release carrying this work, at that first spawn: it of a plugin agent it lists `<git-common-dir>/agentic-session-marks/` and says in its report whether its session's mark stands |
 | Whether a resumed session keeps its `session_id` (`frame/design.md` G16); no result of this phase stands on it, since a session under a new identifier is marked at its next spawn | the owner, at the first resumed run |
+| The orchestrator's reading of the paragraph that phase 2 adds to *Under agentic*: that an orchestrator of the release carrying this work answers a late question by its default and puts none after its batch. The cases read the sentences in the tree and no run followed them | the orchestrator of the run that loads the release carrying this work, in its report |
 | The Linux and Windows legs of `.github/workflows/test.yml` for the new hooks and modules: the cases ran on one macOS machine | the pull request's CI |
 | The suite over the whole tree, the repository-wide lint and the typecheck | the orchestrator, at the broad gate (contract rule 2) |
 
 ## Not done
 
-- Phase 2 and phase 3 of `frame/plan.md`, which the spawn did not give this phase.
+- Phase 3 of `frame/plan.md`: it stands on #1875's rule in the release branch, and the spawn of phase 2 did not give it.
 - The sentences outside the policy root that state which worktree's work items a call answers for were searched by `git grep` on the hook's name and on `own_declarations`, which is a sample; `trail/phases/phase-1.md` `## What this phase found` names the search and what it printed.
