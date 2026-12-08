@@ -103,6 +103,11 @@ verifying round is owed, whatever the count of the branch's own commits.
         assert first[:8] in lines[0] and second[:8] in lines[1], said
 ```
 
+```iadd
+verdict: fixed 40789f505
+answer: `merge_owing` now returns one `(kind, merge, said)` per merge that owes a round, oldest first, an empty list where none does, and `records` writes one refusal line for each; `held` reads `small and not owing`. The two-merge case `test_refuses_each_merge_resolved_by_hand_after_the_last_round` was shown red against the code at `ca0968a89`, which printed one line naming the first merge, and is green now. `agentic mutate` over `chain_check.py` with three mutants (break after the first owing merge, `held = small`, the `continue` after an unread merge removed) ran red for the first two; the third survived and is an equivalent mutant, since an unread merge carries no paths, so the branch it falls into appends nothing. The evidence command `git grep -n -F -e "first such merge" -e "naming the merge" -e "merge_owing" -- .` prints no `first such merge` and no `naming the merge` now; `orchestration.md:450` says "naming each such merge". It still prints the other `merge_owing` mentions (module docstring, the two `records` docstring lines, `lib/merge_resolution.py:9`, `pr_merge.py:86`, the test docstring at `tests/skills/test_chain_check.py:1671`), each of which already speaks of a merge or each merge and stays true. `trail/phases/phase-1.md` still holds its first-merge account as written, a record no later step acts on.
+```
+
 ### 2. A row of the closing memo's `## Not verified` names no party to answer it
 
 ```iadd
@@ -118,6 +123,11 @@ The gap is real and not hypothetical. `lib/gitcmd.py:402` sets `OLDEST = (2, 30)
 
 ```markdown
 | The git from 2.30 to 2.35 case, which `lib/gitcmd.py#OLDEST` admits: there every merge after the last round reads as one that cannot be read, so the records arm owes a round after a clean merge of the base. The suite ran on the macOS git of the build's machine only, and CI's runners carry a newer git | The orchestrator: it names this row to the owner in the pull request's account, and the owner decides whether a run on such a git is owed before the release |
+```
+
+```iadd
+verdict: fixed 40789f505
+answer: Row 3 of `gaps.md` `## Not verified` now reads as the round's replacement text: the git from 2.30 to 2.35 case that `lib/gitcmd.py#OLDEST` admits, with the orchestrator naming the row to the owner in the pull request's account and the owner deciding whether a run on such a git is owed. Nothing ran on such a git; the row stays `unverified` with its answerer named.
 ```
 
 ### 3. The changelog says the drawing reports every arm it cannot ask, and it reports none for the broad gate arm
@@ -138,6 +148,11 @@ The S9 case asserts one line, the round's. So a person who follows a run where n
 
 ```markdown
 Where git does not start or does not finish while the base is read, or the base does not resolve, neither arm is asked, as for any arm the drawing cannot ask: the round is drawn from the closes' words, with a line on stderr saying the chain check was not asked where they draw it, and no run of the gate to come is drawn, with no line for it.
+```
+
+```iadd
+verdict: fixed 40789f505
+answer: The changelog fragment now says that where git does not start or finish while the base is read, or the base does not resolve, neither arm is asked: the round is drawn from the closes' words with a stderr line where they draw it, and no run of the gate to come is drawn, with no line. I took the finding's wording and left the code alone, because `frame/design.md` S9 states the behaviour as "each arm is the one that cannot be asked, as before this work", the round's line on stderr and no gate line, which is what `run_path.py` does; the changelog was the sentence that disagreed with the frame.
 ```
 
 ## Confirmations
