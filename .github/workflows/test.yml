@@ -205,7 +205,22 @@ jobs:
       # `split` is empty on ubuntu, so each ubuntu leg runs the whole suite
       # as one job. `store` is empty everywhere but Windows, and it follows the
       # split because it is about the session the split leaves.
-      - run: python lib/stop_commands.py pytest tests/ -q -n auto --durations=50 -rfEs --no-fold-skipped ${{ matrix.split }} ${{ matrix.store }}
+      # `AGENTIC_TEST_POSIX_SHELL`: the shell the cases that need a POSIX shell
+      # run each row through (#1880). On Windows `shell=True` is `cmd.exe`, and
+      # `COMSPEC` set to bash would not reach one, since Python starts
+      # `<COMSPEC> /c "<row>"` and bash reads `/c` as a script path. `bash` on
+      # `PATH` is the WSL launcher with no distribution. So this step names
+      # Git Bash of the runner's Git for Windows where the runner is Windows,
+      # and the cases call it through its own `-c`. Elsewhere the variable is
+      # empty, and the cases use `shell=True`. A named shell that does not
+      # answer fails the case and does not skip it. The value is read from
+      # `runner.os` here and sits in no matrix entry, since a key in an entry
+      # lengthens the job name GitHub gives the leg, cuts it past 100
+      # characters, and `release_report.py#PYTEST_JOB` then reads no Windows
+      # leg.
+      - env:
+          AGENTIC_TEST_POSIX_SHELL: ${{ runner.os == 'Windows' && 'C:\Program Files\Git\bin\bash.exe' || '' }}
+        run: python lib/stop_commands.py pytest tests/ -q -n auto --durations=50 -rfEs --no-fold-skipped ${{ matrix.split }} ${{ matrix.store }}
       # A shard's part, uploaded whether its cases passed or failed: a red
       # case still has a price. Only where `store` is set, because anywhere
       # else `.test_durations` is the union the shard restored, and a part

@@ -203,12 +203,12 @@ ticket* gives them, and the inspector's spawn after them.
 you build your own: a wrapper in `bin/`, or whatever the contribution guide
 names first, works in your clone and is cheap on the second call. Type the
 narrow form, one module (`docs/running/the-run.md` *The handoff*). Where
-the repository's tests run under `pytest` and it ships no runner, make a
-`uv` venv inside the clone, since `pytest` is not installed for the system
-interpreter. A claim of absence, such
-as nothing in the suite catching this, is a probe: run it over the module that
-should catch it, report it as a probe, never as a proof, and name it on the
-finding's `evidence: executed` line.
+the repository's tests run under `pytest` and it ships no runner, and where
+rule 22 copies no dependency directory into the clone, make a `uv` venv
+inside the clone, since `pytest` is not installed for the system interpreter.
+A claim of absence, such as nothing in the suite catching this, is a probe:
+run it over the module that should catch it, report it as a probe, never as a
+proof, and name it on the finding's `evidence: executed` line.
 
 **A probe runs in the clone, and its files are edits.** A probe follows the
 probe rules of `skills/code-review/SKILL.md` and rule 7, and it runs in the

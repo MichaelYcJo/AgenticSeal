@@ -1665,13 +1665,55 @@ class Test_follows:
 
     def test_reads_no_merge_unless_asked(self, branch):
         """#1709, S8: a merge resolved by hand after the commit is left out
-        as `--no-merges` lists the commits, as the records arm and the broad
-        gate arm ask, and read by its resolution where `merges` is given."""
+        as `--no-merges` lists the commits, as the broad gate arm asks, and
+        read by its resolution where `merges` is given. The records arm asks
+        for no merge from `follows`: it reads each one apart, through
+        `merge_owing` (#1884)."""
         root, code = branch
         merge = by_hand(root, "feature/x")
         assert chain.follows(str(root), code, "main", ITEM) is None
         found = chain.follows(str(root), code, "main", ITEM, merges=True)
         assert found == ("merged", merge, "f.txt")
+
+    @pytest.mark.parametrize(
+        ("words", "code", "merges"),
+        [
+            (("rev-parse", "--verify"), 128, False),
+            (("rev-parse", "--verify"), 2, False),
+            (("merge-base", "--is-ancestor"), 128, False),
+            (("merge-base", "--is-ancestor"), 2, False),
+            (("rev-list", "--no-merges"), 128, False),
+            (("rev-list", "--parents"), 128, True),
+        ],
+    )
+    def test_names_a_git_command_that_exits_with_no_answer(
+        self, branch, monkeypatch, words, code, merges
+    ):
+        """#1885, S1 and H1: a command of the reading that exits non-zero with
+        an exit that is no answer is `failed`, naming the commit asked about
+        and git's line, and never `None`, which says only the allowed paths
+        follow. Seen red against the reading before #1885, where `rev-parse`
+        read as `unseen`, `merge-base` as `off` and a `rev-list` as no later
+        commit."""
+        root, code_sha = branch
+        full = git(root, "rev-parse", code_sha)
+        exiting(monkeypatch, *words, code=code)
+        kind, named, said = chain.follows(str(root), full, "main", ITEM, merges=merges)
+        assert (kind, named) == ("failed", full)
+        assert said.startswith(f"`git {words[0]} ") and words[1] in said, said
+        assert said.endswith(f" exited {code}: fatal: planted"), said
+
+    def test_names_a_commit_whose_tree_git_cannot_read(self, branch):
+        """#1885, S1, on the real path: a commit after the asked one whose
+        tree object is gone makes `diff-tree` exit 128, while `rev-list`
+        lists it, and the answer names that commit and git's line. Seen red
+        before #1885, where `touched` answered None and `follows` read no
+        path."""
+        root, code = branch
+        first = unreadable_after(root)
+        kind, named, said = chain.follows(str(root), code, "main", ITEM)
+        assert (kind, named) == ("failed", first)
+        assert said.startswith("`git diff-tree ") and " exited 128: " in said, said
 
 
 class Test_follows_inspection:
@@ -1996,6 +2038,43 @@ def refused_command(monkeypatch):
 
 def will_not_load():
     raise ImportError("a planted failure")
+
+
+def exiting(monkeypatch, *words, code=128, said="fatal: planted"):
+    """`lib/gitcmd.py#git` answering a command that holds each of WORDS as
+    one that exited CODE with SAID on stderr, and every other command as git
+    does: a runner that stands in for git, for the exit codes a scratch
+    repository does not give."""
+    real = chain.GITCMD.git
+
+    def answer(root, *args, **kwargs):
+        if all(word in args for word in words):
+            return subprocess.CompletedProcess(args, code, "", said + "\n")
+        return real(root, *args, **kwargs)
+
+    monkeypatch.setattr(chain.GITCMD, "git", answer)
+
+
+def without_tree(root, commit):
+    """The loose tree object of COMMIT taken out of ROOT's repository, so
+    `git diff-tree` of COMMIT exits 128 with `fatal: unable to read tree`
+    and `git rev-list` still lists it (#1885, G1)."""
+    tree = git(root, "rev-parse", f"{commit}^{{tree}}")
+    path = pathlib.Path(root, ".git", "objects", tree[:2], tree[2:])
+    path.chmod(0o644)
+    path.unlink()
+
+
+def unreadable_after(root):
+    """Two commits of the branch's own after what a record names, the first
+    with its tree object taken out, so the second stays HEAD and the records
+    at HEAD still read; the first commit."""
+    write(root, "f.txt", "three\n")
+    first = commit(root, "a commit whose tree git cannot read")
+    write(root, "g.txt", "four\n")
+    commit(root, "the commit after it")
+    without_tree(root, first)
+    return first
 
 
 @pytest.mark.rule("rule-changes-read-at-the-pull-request")
@@ -3381,6 +3460,22 @@ class Test_inspection:
             "which this repository cannot resolve"
         ), why
 
+    def test_names_a_reading_git_did_not_answer_as_not_cleared(self, item):
+        """#1885, S2, on the real path: a commit after the cleared one whose
+        tree git cannot read leaves the arm one refusal at line 0, opening
+        with the not cleared words and naming git's line. It says neither
+        that the inspection has lapsed nor that the inspector runs again,
+        since running it again changes nothing where git fails. Seen red at
+        the reading before #1885, where the arm passed the inspection."""
+        root, _sha = item
+        first = unreadable_after(root)
+        [(path, line, why)] = chain.inspection(str(root), ITEM, "main")
+        assert (path, line) == (f"{ITEM}/inspection.md", 0)
+        assert why.startswith("the work item is not cleared: "), why
+        assert first in why, why
+        assert "`git diff-tree " in why and " exited 128: " in why, why
+        assert chain.LAPSED not in why and "runs again" not in why, why
+
     def test_names_a_withheld_verdict_a_later_commit_follows_as_not_lapsed(
         self, item, monkeypatch
     ):
@@ -3779,6 +3874,19 @@ class Test_broad_gate:
                 chain.follows_reason(("after", code, "f.txt"), "the newest gate run"),
             )
         ]
+
+    def test_names_a_reading_git_did_not_answer_not_as_behind_head(self, item):
+        """#1885, S4, on the real path: a commit after the newest run whose
+        tree git cannot read leaves one problem at `trail/gate.md` line 0
+        naming git's line, and not in the words of `BEHIND`, which
+        `agentic path` reads as a run owed. Seen red against the reading before
+        #1885, where the arm named nothing."""
+        root, _sha = item
+        unreadable_after(root)
+        [(path, line, why)] = chain.broad_gate(str(root), ITEM, "main")
+        assert (path, line) == (f"{ITEM}/trail/gate.md", 0)
+        assert "`git diff-tree " in why and " exited 128: " in why, why
+        assert chain.BEHIND not in why, why
 
     def test_reads_no_merge_resolved_by_hand_after_the_run(self, item):
         """#1709, S8: a merge resolved by hand after the newest run is not a
@@ -4605,6 +4713,20 @@ class Test_declared_for_this_branch:
         assert "local mode" in out, out
         assert os.path.normpath(os.path.join(common_dir(repo), "agentory")) in out, out
         assert "agentic mode shared" in out, out
+
+    def test_accepts_the_branch_beside_a_tag_of_the_same_name(self, repo, monkeypatch):
+        """#1886, S2. With a tag that shares the branch's name and no
+        `GITHUB_HEAD_REF`, the checked-out branch is read by its own name and
+        matches the declaration that names it."""
+        monkeypatch.delenv("GITHUB_HEAD_REF", raising=False)
+        declared = "agentory/threads/1799000001-an-item/routing.md"
+        write(repo, declared, DECLARES_FEATURE)
+        commit_everything_as_e(repo, "a declaration")
+        git(repo, "tag", "feature")
+        assert chain.declared_for_this_branch(str(repo), routing_module, WORK) == (
+            [declared],
+            "",
+        )
 
     def test_local_mode_says_the_check_judged_nothing(self, repo):
         """Naming the root does not turn an untracked declaration into a checked
@@ -5465,15 +5587,15 @@ class Test_main:
         )
 
     @pytest.mark.rule("ready-needs-cleared")
-    def test_refuses_a_merge_resolved_by_hand_after_the_inspection_alone(
+    def test_refuses_a_merge_resolved_by_hand_after_the_inspection_on_two_arms(
         self, branch, ready
     ):
-        """#1709, *Done when* 1 and 2, S1, S2 and S8, run as CI runs the
-        check, in a process of its own: over a merge of the base git made
-        on its own after the cleared inspection it exits 0; over a merge of
-        the base resolved by hand after it, it exits 1, and its one refusal
-        is the inspection arm's line, the records arm and the broad gate arm
-        naming nothing."""
+        """#1709, *Done when* 1 and 2, S1, S2 and S8, and #1884, S8, run as CI
+        runs the check, in a process of its own: over a merge of the base git
+        made on its own after the cleared inspection it exits 0; over a merge
+        of the base resolved by hand after it, it exits 1, and its two
+        refusals are the records arm's, at the last record, and the
+        inspection arm's, the broad gate arm naming nothing."""
         root, _code = branch
         on_main(root, "g.txt", "the base moves\n")
         code, out = entry(root)
@@ -5482,7 +5604,12 @@ class Test_main:
         code, out = entry(root)
         assert code == 1, out
         assert [ln for ln in out.splitlines() if ln.startswith(f"{ITEM}/")] == [
-            f"{ITEM}/inspection.md:0  " + chain.lapsed(("merged", merge, "f.txt"))
+            f"{ROUND_2}:0  "
+            + chain.follows_reason(
+                ("merged", merge, "f.txt"), "the last round's `target:`"
+            )
+            + f"; {chain.VERIFYING_ROUND}",
+            f"{ITEM}/inspection.md:0  " + chain.lapsed(("merged", merge, "f.txt")),
         ], out
 
     @pytest.mark.rule("last-record-at-head")
@@ -6443,6 +6570,185 @@ class Test_records:
         confirming(root, "round-1#1")
         code, out = entry(root)
         assert code == 0, out
+
+    @pytest.mark.rule("last-record-at-head")
+    def test_refuses_a_merge_resolved_by_hand_after_the_last_round(self, branch, ready):
+        """#1884, S2, run as CI runs the check: a merge of the base after the
+        last record's `target:` whose resolution changed `f.txt` by hand owes
+        a verifying round, and the records arm refuses the last record naming
+        the merge and the path. A clean merge git made on its own, the
+        merge CI checks out among them, owes nothing."""
+        root, _code = branch
+        on_main(root, "g.txt", "the base moves\n")
+        code, out = entry(root)
+        assert code == 0, out
+        merge = by_hand(root, "feature/x")
+        code, out = entry(root)
+        assert code == 1, out
+        refused = said_at(out, ROUND_2, merge[:8], "`f.txt`", chain.VERIFYING_ROUND)
+        assert len(refused) == 1, out
+        assert (
+            refused[0]
+            == f"{ROUND_2}:0  "
+            + chain.follows_reason(
+                ("merged", merge, "f.txt"), "the last round's `target:`"
+            )
+            + f"; {chain.VERIFYING_ROUND}"
+        ), out
+
+    @pytest.mark.rule("last-record-at-head")
+    def test_names_a_reading_git_did_not_answer_not_as_a_round_owed(
+        self, branch, monkeypatch
+    ):
+        """#1885, S3, on the real path: a commit after the last record's
+        `target:` whose tree git cannot read leaves one problem at that
+        record, line 0, naming git's line and not in the words of
+        `VERIFYING_ROUND`, which `agentic path` reads as a round owed. Seen
+        red against the reading before #1885, where the arm named nothing."""
+        root, _code = branch
+        unreadable_after(root)
+        [(path, line, why)] = records_read(monkeypatch, root)
+        assert (path, line) == (ROUND_2, 0)
+        assert "`git diff-tree " in why and " exited 128: " in why, why
+        assert chain.VERIFYING_ROUND not in why, why
+
+    @pytest.mark.rule("last-record-at-head")
+    def test_names_a_failed_listing_once_not_once_for_each_reading(
+        self, branch, monkeypatch
+    ):
+        """#1885, H1: where every `rev-list` exits non-zero, `follows` has
+        answered `failed` for the last record, and the merges are not asked
+        again, so the record is refused once and not twice for one failure.
+        Seen red with the merges asked after a `failed` answer."""
+        root, _code = branch
+        exiting(monkeypatch, "rev-list", code=129)
+        [(path, line, why)] = records_read(monkeypatch, root)
+        assert (path, line) == (ROUND_2, 0)
+        assert " exited 129: fatal: planted" in why, why
+
+    @pytest.mark.rule("last-record-at-head")
+    def test_names_a_listing_of_the_merges_git_did_not_answer(
+        self, branch, monkeypatch
+    ):
+        """#1885, H1, `merge_owing`'s `rev-list --merges`: where it exits
+        non-zero, the last record is refused once, naming git's line and not
+        in the words of `VERIFYING_ROUND`. Seen red where the listing read as
+        no merge and the arm named nothing."""
+        root, _code = branch
+        exiting(monkeypatch, "rev-list", "--merges", code=129)
+        [(path, line, why)] = records_read(monkeypatch, root)
+        assert (path, line) == (ROUND_2, 0)
+        assert " exited 129: fatal: planted" in why, why
+        assert chain.VERIFYING_ROUND not in why, why
+
+    @pytest.mark.rule("last-record-at-head")
+    def test_refuses_a_merge_after_a_commit_small_by_count(self, branch, monkeypatch):
+        """#1884, S3: a commit of the branch's own that is small by count
+        stands between the last record's `target:` and the merge, and the
+        count passes it, yet the merge after it is read and refused. Seen red
+        where the merges are read only as the commit walk's first answer."""
+        root, _code = branch
+        write(root, "g.txt", "small\n")
+        commit(root, "a small commit of the branch's own")
+        assert records_read(monkeypatch, root) == []
+        merge = by_hand(root, "feature/x")
+        said = [why for _rel, _line, why in records_read(monkeypatch, root)]
+        assert any(
+            merge[:8] in why and "`f.txt`" in why and chain.VERIFYING_ROUND in why
+            for why in said
+        ), said
+
+    @pytest.mark.rule("last-record-at-head")
+    def test_passes_a_merge_resolved_inside_the_work_items_records(
+        self, branch, monkeypatch
+    ):
+        """#1884, S4: an add/add conflict in the work item's `gaps.md`,
+        resolved by hand, changed only a path under the work item's directory,
+        so the merge owes no round and the records arm is as it was."""
+        root, _code = branch
+        write(root, f"{ITEM}/gaps.md", "the branch's\n")
+        commit(root, "gaps on the branch")
+        git(root, "switch", "-q", "main")
+        write(root, f"{ITEM}/gaps.md", "the base's\n")
+        commit(root, "gaps on the base")
+        git(root, "switch", "-q", "feature/x")
+        assert conftest.git(root, "merge", "-q", "main", check=False).returncode == 1
+        write(root, f"{ITEM}/gaps.md", "resolved by hand\n")
+        commit(root, "merge the base, resolved inside the records")
+        assert records_read(monkeypatch, root) == []
+
+    @pytest.mark.rule("last-record-at-head")
+    def test_refuses_a_merge_it_cannot_read_saying_why(self, branch, monkeypatch):
+        """#1884, S5: a merge of three parents cannot be read, so it owes the
+        round as a resolution outside the records does, and the refusal says
+        why."""
+        root, _code = branch
+        merge = octopus(root, "feature/x")
+        said = [why for _rel, _line, why in records_read(monkeypatch, root)]
+        assert any(
+            merge[:8] in why
+            and "it has 3 parents" in why
+            and chain.VERIFYING_ROUND in why
+            for why in said
+        ), said
+
+    @pytest.mark.rule("last-record-at-head")
+    def test_refuses_each_merge_resolved_by_hand_after_the_last_round(
+        self, branch, monkeypatch
+    ):
+        """#1884, H1: two merges of the base after the last record's
+        `target:`, each resolved by hand in `f.txt`: the records arm refuses
+        the last record once for each, naming both merges."""
+        root, _code = branch
+        first = by_hand(root, "feature/x")
+        git(root, "switch", "-q", "main")
+        write(root, "f.txt", "the base's, again\n")
+        commit(root, "f.txt on the base, again")
+        git(root, "switch", "-q", "feature/x")
+        assert conftest.git(root, "merge", "-q", "main", check=False).returncode == 1
+        write(root, "f.txt", "resolved by hand, again\n")
+        second = commit(root, "merge the base again, resolved by hand")
+        said = [why for _r, _n, why in records_read(monkeypatch, root)]
+        lines = [w for w in said if "merge " in w and chain.VERIFYING_ROUND in w]
+        assert len(lines) == 2, said
+        assert first[:8] in lines[0] and second[:8] in lines[1], said
+
+    @pytest.mark.rule("last-record-at-head")
+    def test_reads_no_merge_where_the_target_is_off_the_branch(
+        self, branch, monkeypatch
+    ):
+        """#1884, H1: a last record naming a commit HEAD does not descend from
+        is refused for that alone, and the merges HEAD holds are not read
+        against it, since every merge not in that commit would be listed."""
+        root, _code = branch
+        by_hand(root, "feature/x")
+        git(root, "switch", "-q", "main")
+        write(root, "h.txt", "elsewhere\n")
+        off = commit(root, "a commit the branch never had")
+        git(root, "switch", "-q", "feature/x")
+        last = record(off, confirmations=confirm("round-1#1"), n=2)
+        found = records_read(monkeypatch, root, {ROUND_2: last})
+        said = [why for _r, _n, why in found if "target:" in why]
+        assert len(said) == 1 and "does not descend" in said[0], found
+        assert not [w for w in said if chain.VERIFYING_ROUND in w], found
+
+    @pytest.mark.rule("last-record-at-head")
+    def test_owes_no_confirmation_where_a_merge_owes_the_round(
+        self, branch, monkeypatch
+    ):
+        """#1884, H1: a `fixed` finding of the last record is owed the
+        inspector's confirmation where the commits after it are small by
+        count, and owed none where a merge resolved by hand stands after the
+        record: it is refused as owing the round, whatever the count."""
+        root, code_sha = branch
+        small_pass(root, code_sha)
+        owed = [why for _r, _n, why in records_read(monkeypatch, root)]
+        assert [w for w in owed if chain.CONFIRMATION_OWED in w], owed
+        by_hand(root, "feature/x")
+        said = [why for _r, _n, why in records_read(monkeypatch, root)]
+        assert not [w for w in said if chain.CONFIRMATION_OWED in w], said
+        assert [w for w in said if "### 1." in w and chain.VERIFYING_ROUND in w], said
+        assert [w for w in said if "merge " in w and chain.VERIFYING_ROUND in w], said
 
     @pytest.mark.parametrize(
         ("reference", "verdict"),

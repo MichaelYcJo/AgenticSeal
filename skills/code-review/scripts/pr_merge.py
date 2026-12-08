@@ -88,9 +88,10 @@ Why each read is there:
   this machine resolved reads here as no change, while the pull request's
   check, whose runner's git holds neither, names it and fails, so the
   refusal for that merge comes from read 7, the checks.
-  A base git cannot resolve is exit 2: against it
-  `chain_check.py#follows` lists no commit after the inspection, and would
-  clear an inspection a later commit lapsed. A stale one refuses more,
+  Where a git command of that reading exits non-zero, the arm names it as
+  not cleared, with git's line, and the command refuses at exit 1 as it does
+  for any arm line. A base git cannot resolve is exit 2: whether the
+  inspection has lapsed cannot be read against it. A stale one refuses more,
   never less.
 - **The checks are `agentic pr-wait`'s reading,** taken through its `wait`
   at HEAD, so this command keeps no second reading of the checks, and a
