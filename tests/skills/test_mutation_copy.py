@@ -358,6 +358,55 @@ class Test_start:
         )
         assert first.read_bytes() == ORIGINAL and second.read_bytes() == ORIGINAL
 
+    def test_re_raises_a_removal_that_fails_where_the_target_held_the_original(
+        self, tmp_path, monkeypatch
+    ):
+        """No target was written, so the start says no line and the error is
+        the removal's own: it names no restore."""
+        repo = git_repo(tmp_path / "repo")
+        target = a_target(repo)
+        copy = left_by_an_ended_run(target, holds=ORIGINAL)
+
+        def cannot_remove(path, handle):
+            handle.close()
+            raise PermissionError(13, "the copies directory is read-only", path)
+
+        monkeypatch.setattr(mod, "_remove", cannot_remove)
+        said = []
+        with pytest.raises(PermissionError) as raised:
+            mod.start(str(target), say=said.append)
+        assert said == []
+        assert "written back" not in str(raised.value), raised.value
+        assert os.path.exists(copy) and target.read_bytes() == ORIGINAL
+
+    def test_refuses_a_copy_whose_bytes_cannot_be_read_and_writes_to_no_target(
+        self, tmp_path, monkeypatch
+    ):
+        repo = git_repo(tmp_path / "repo")
+        target = a_target(repo)
+        copy = left_by_an_ended_run(target)
+        real_open = open
+
+        class Unreadable:
+            def __init__(self, handle):
+                self.handle = handle
+
+            def read(self, *args):
+                raise OSError("the disk went away")
+
+            def __getattr__(self, name):
+                return getattr(self.handle, name)
+
+        def open_unreadable(path, mode="r", *args, **kwargs):
+            handle = real_open(path, mode, *args, **kwargs)
+            return Unreadable(handle) if str(path) == copy else handle
+
+        monkeypatch.setattr(mod, "open", open_unreadable, raising=False)
+        lines, failed = mod.start(str(target))
+        assert failed is True and os.path.exists(copy)
+        assert lines[0].startswith("refused:") and copy in lines[0], lines
+        assert target.read_bytes() == MUTANT
+
     def test_skips_a_copy_gone_from_its_path_when_the_start_opens_it(
         self, tmp_path, monkeypatch
     ):

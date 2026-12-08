@@ -334,6 +334,13 @@ def start(target: str, say=None):
     a failure after a copy was restored and removed does not lose its
     `restored:` line.
 
+    The rule `start` decides by: a copy is acted on only where the start holds
+    its lock, the path still names the file it holds, and every fact the
+    decision stands on was read exactly. A copy that fails the first two is no
+    left copy and is skipped; one that fails the third is refused; each copy
+    that passes all three is decided, whatever the input that reached it, and
+    the removals and restores follow once none is refused.
+
     A `refused:` line says that nothing was written to any target: every copy
     is decided before the first write. A `not restored:` line says the start
     wrote that target and the bytes did not land; the copy is kept and the
