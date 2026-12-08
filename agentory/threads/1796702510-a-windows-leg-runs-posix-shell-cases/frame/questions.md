@@ -4,6 +4,7 @@ The ticket left these judgments open, and the tree and the probes answered them:
 
 - Whether a leg runs the cases or a reason is recorded: `frame/plan.md` *Alternatives considered*, the row opening "Record why no leg runs the cases".
 - How a Windows leg reaches a POSIX shell: `frame/plan.md` *Alternatives considered*, the row opening "The guarded cases call a POSIX shell by its own `-c`", with the rows opening "Set `COMSPEC` to Git Bash" and "The probe looks up `bash` or `sh` on `PATH`", and `frame/design.md` G4 and G5.
+- Where `test.yml` sets the variable so that the release report still reads each leg's job name: `frame/plan.md` *Alternatives considered*, the row opening "The pytest step's `env` sets H1's variable from the `runner` context", and `frame/design.md` G14 and G15.
 - Whether the Windows run needs a person: `frame/plan.md` *Alternatives considered*, the row opening "The Windows run is the orchestrator's dispatch".
 - Whether the cases that call `bash` by name come along: `frame/plan.md` *Alternatives considered*, the row opening "Also run the six cases".
 
