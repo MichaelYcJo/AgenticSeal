@@ -82,8 +82,9 @@ RULE_SENTENCES = {
         "a host, a service or a platform the repository does not run"
     ),
     "H2 a later rule cites this one and states no second definition": (
-        "a rule that splits on what stands outside the repository cites this rule "
-        "and states no second definition"
+        "a rule of this file or of `skills/implement/framing.md` that splits on "
+        "what stands outside the repository cites this rule by its opening "
+        "sentence and states no second definition"
     ),
     "S5 the issue asks to change the producer": (
         "Where the producer is what the issue asks to change, you frame that "

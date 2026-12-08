@@ -204,9 +204,11 @@ producer was not shown; this rule states no second path for that case.
 - Where the producer stands outside the repository, a host, a service or a
   platform the repository does not run, and no run of the repository's own
   adds to it, `## Grounding` says where it stands and you frame the fix of the
-  symptom. This sentence is the one statement of what stands outside the
-  repository: a rule that splits on what stands outside the repository cites
-  this rule and states no second definition.
+  symptom. The sentence before is the one statement, in the framer's texts,
+  of what stands outside the repository: a rule of this file or of
+  `skills/implement/framing.md` that splits on what stands outside the
+  repository cites this rule by its opening sentence and states no second
+  definition.
 - Where the producer is what the issue asks to change, you frame that change
   as the issue asks, and this rule asks for no `rejected` row of the symptom's
   fix and no narrowing row.
