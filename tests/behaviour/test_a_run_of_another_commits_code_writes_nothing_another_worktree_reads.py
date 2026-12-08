@@ -121,7 +121,7 @@ class Clone:
         """Run FORM with its placeholders filled, in the POSIX shell the probe
         found, as an agent copies it. A path is written with forward slashes,
         as a POSIX shell reads an absolute path: bash removes the backslashes
-        of an unquoted `C:\\Users\\x`, and Windows git reads `C:/Users/x`."""
+        of an unquoted `C:\\work\\x`, and Windows git reads `C:/work/x`."""
         filled = (
             form.replace("<worktree>", pathlib.PurePath(self.a).as_posix())
             .replace("<scratch>", pathlib.PurePath(self.scratch).as_posix())
