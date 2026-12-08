@@ -62,3 +62,37 @@ Two commits follow the block above. `23da56947` commits this file. `1de7533ca` r
 target: 1de7533ca against 6b7947e95
 Verdict: cleared
 ```
+
+## Re-run at `f94bfb0c0`
+
+Four commits follow the block above. `0bcf663a1` commits this file, and `0bb289cae` writes `pr.md`, both closing records. `82758590a` changes `tests/text/test_a_moved_rule_leaves_its_definition.py`, after the pull request's CI failed on one Windows leg. `f94bfb0c0` records a new broad run. `trail/gate.md` names its newest run at `82758590a`. `git log --ignore-submodules=none --no-merges --name-only 82758590a..HEAD ^6b7947e95` lists only `f94bfb0c0`, which touches `trail/gate.md` alone, so the broad run stands at HEAD. `trail/gate.md` holds no line naming a file `failing in one run of two`.
+
+No round record names `82758590a`. It touches a path outside the work item's records, so this run reads it as a fix no round read: against the issue, the frame and the two judged clauses of `skills/implement/orchestration.md` *A small change*. It carries the rest of the runs above, because no other commit since `1de7533ca` touched the code or a record those runs read.
+
+### Claims re-run
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| The old spelling of the cited path fails the step-4 assertion where `os.path` joins with `\` | the coordinator's spawn message; commit `82758590a` | The inspector's scratch clone at `f94bfb0c0`, with `WHEN_A_CASE_ACTS_CITED` built by `ntpath.join` as the old line built it on Windows: `.venv/bin/python -m pytest tests/text/test_a_moved_rule_leaves_its_definition.py -q -p no:xdist -k test_each_reader_of_a_window_case` | holds, executed: 1 failed, at the assertion "step 4 of `agents/proofer.md` does not name the file of the reading" |
+| HEAD's cases pass where the disk path is joined with `\` | commit `82758590a` | The same clone at `f94bfb0c0`, with only `WHEN_A_CASE_ACTS` joined by `ntpath.join`: the same pytest line with `-k "test_each_reader_of_a_window_case or have_one_home"` | holds, executed: 2 passed. Neither case compares the disk path to the definitions' text now |
+| The repair keeps the four cases and the file green at HEAD | commit `82758590a` | `bin/test tests/text/test_a_moved_rule_leaves_its_definition.py -q` and the same with `tests/text/test_no_passage_is_pasted_into_a_second_file.py`; `uvx ruff check` and `uvx ruff format --check` on the test file | holds, executed: 37 passed; exit 0; ruff exit 0 and exit 0 |
+| No other case of the file compares a path joined by `os.path.join` with text that cites it | rule 12, the class of the CI failure | `grep -n` over the file for each constant built by `os.path.join` from `"skills"`, read at each use | holds, executed and read, a sample: `ONE_RUN_OF_TWO`, `CODE_REVIEW_ORCHESTRATION`, `CORE`, `MERGE_ROUND`, `FILE_LENGTH`, `FRAMING` and `FOLD` are only read from disk or printed in a message. Only the new cases compared one with cited text, and `82758590a` changes all three of those comparisons |
+| The counted clause holds | `skills/implement/orchestration.md` *A small change* | `git show --stat 82758590a` | holds, executed: one file, under `tests/`; no file outside the tests and the records |
+| The first judged clause holds: a test holds the changed behaviour | the same | the two runs above | holds, executed: the step-4 assertion fails with the old spelling and passes with HEAD's on a `\` platform |
+| The second judged clause holds: no format another program reads changes | the same | read `82758590a` | holds, read: it changes only a test module's constants and three assertions |
+| The chain names no confirmation owed | `agents/inspector.md` step 4 | `python3 skills/code-review/scripts/chain_check.py --baseline 6b7947e95 --root <worktree> --inspecting` | holds, executed: exit 0. It names no finding owing confirmation. Before this block was written, it named `82758590a` as the commit that lapsed this inspection |
+
+### The parties
+
+| Party | Says | Agrees with | Disagrees with |
+|---|---|---|---|
+| the build | `82758590a` compares the cited path in its `/` spelling on every platform, and reads the file from disk by a path joined from it | the frame's *Scope* item 4, whose cases still hold S1 to S6 by the same names `trail/phases/phase-1.md:15` gives; the re-runs above | none |
+| the orchestrator's records after the last round | `f94bfb0c0` records the broad run at `82758590a`; no other record states the repair, and no record states a fact the repair changed | `trail/gate.md`; a `git grep -n -i -E "windows\|82758590\|ntpath"` over the records outside this file prints only the gate's `run:` line | none |
+| the design, the last round, the changelog | unchanged since `1de7533ca` | the issue and the tree, as the tables above record | none |
+
+The new gate run's counts (7287 passed, chain exit 0) are the orchestrator's account in its spawn message. The inspector read the `run:` line in `trail/gate.md` and did not open that run's log.
+
+```iadd
+target: f94bfb0c0 against 6b7947e95
+Verdict: cleared
+```
