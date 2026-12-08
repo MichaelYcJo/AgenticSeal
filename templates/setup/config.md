@@ -858,7 +858,7 @@ check, the wait polls on as for a pending check, up to the key's seconds
 from the first read of that run of reads, which the wait counts on its own
 clock. A rerun that starts makes the run and its check pending, and the
 wait then answers from the rerun. Where no rerun starts, the wait ends at
-the exit 1 it gives without the key, S seconds on, and the line of each
+the exit 1 it gives without the key, the key's seconds on, and the line of each
 check it held says that no runner took its job and for how many seconds it
 held. A job a person stopped, or a newer run cancelled, while it was
 queued holds the same three values as one no runner took, and the wait
