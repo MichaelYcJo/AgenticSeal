@@ -139,7 +139,8 @@ of the run's own, and each opens with one word that says what was written:
                  is 2
 
 A start that cannot remove a copy after it wrote a file ends as `could not
-run`, with the `restored:` lines it said before.
+run`, after the `restored:` lines of the copies it removed, and names the file
+it wrote and the copy that stands.
 `skills/implement/SKILL.md` *Commit before a mutation run, and restore from
 `agentic mutate`'s copy* keeps the commit a copy that cannot be
 read leaves the builder to restore from.
@@ -885,7 +886,7 @@ def main(argv=None) -> int:
 
     # A start decides the copies ended runs left before it reads its own
     # target, so a mutant left on disk is never held as the original.
-    # Each line is printed as its restore lands, so an exception after one
+    # Each line is printed once its copy is removed, so an exception after one
     # does not lose it.
     try:
         _left, refused = mutation_copy.start(

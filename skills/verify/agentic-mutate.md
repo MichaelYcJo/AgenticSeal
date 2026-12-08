@@ -93,7 +93,8 @@ the place. A copy that is gone from its path when the start opens it is no left
 copy and is skipped. Where the start wrote a file and the bytes did not land,
 it prints a `not restored:` line instead, keeps that copy, restores the other
 copies, and ends at exit 2. A start that cannot remove a copy after it wrote a
-file ends as `could not run`, after the `restored:` lines it printed. The
+file ends as `could not run`, after the `restored:` lines it printed, and
+names that file and the copy that stands. The
 original's bytes follow the copy's first line, and the person or the builder
 reading a `refused:` or `not restored:` line restores the file from them and
 removes the copy.
@@ -109,12 +110,17 @@ come before it:
 - `SURVIVED`, exit 1: the cases passed, so nothing they run watches the unit.
 - exit 2 for every run that measured nothing: `no baseline` (the cases fail
   without the break, so the break was never written), `timed out`, `could not
-  start`, `could not run`, `refused` (nothing was written: `<old>` does not
-  land once, a `.py` mutant does not compile, `--tests` holds a shell's
-  operator, or the copy cannot be written), `not restored`
-  (the restore did not land, so the file may hold the break or what the
-  cases wrote; the copy is kept, the line names it, and the original's bytes
-  follow its first line), and `interrupted`.
+  start`, `could not run`, `refused` (nothing was written to any file: `<old>`
+  does not land once, a `.py` mutant does not compile, `--tests` holds a
+  shell's operator, the copy cannot be written, or a start refused a left
+  copy, which the line names), `not restored` (the restore did not land, so
+  the file may hold the break or what the cases wrote; the copy is kept, the
+  line names it, and the original's bytes follow its first line; a start's
+  `not restored:` line says this of the file it wrote, and the start still
+  restores the other copies), and `interrupted`.
+- `restored:`, a start's line and no verdict: the file held a mutant its ended
+  run's copy names, was written back from the copy, and the copy is removed.
+  The run then goes on and prints its own verdict.
 
 So `agentic mutate … && agentic mutate …` stops at the first unit nothing
 watches, or at the first run that could not say.

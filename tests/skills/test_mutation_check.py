@@ -2131,7 +2131,7 @@ class Test_main:
         the repository, restores the first before it reads its own."""
         repo, target = repo_with(tmp_path)
         other = repo / "other.py"
-        other.write_text("VALUE = 1\n", encoding="utf-8")
+        other.write_bytes(b"VALUE = 1\n")
         marker = tmp_path / "marker.pid"
         command = cases_command(probe(tmp_path, WAITS_IN), target, marker, "mutant")
         proc = subprocess.Popen(
@@ -2212,7 +2212,7 @@ class Test_main:
     ):
         repo, target = repo_with(tmp_path)
         other = repo / "other.py"
-        other.write_text("VALUE = 1\n", encoding="utf-8")
+        other.write_bytes(b"VALUE = 1\n")
         proc = self.holder(target)
         try:
             before = copies_of(repo)
@@ -2279,7 +2279,7 @@ class Test_main:
     ):
         repo, target = repo_with(tmp_path)
         left = repo / "left.py"
-        left.write_text("VALUE = 1\n", encoding="utf-8")
+        left.write_bytes(b"VALUE = 1\n")
         copy = module().mutation_copy.Copy.create(str(left), b"VALUE = 1\n", [])
         copy.kept = True
         copy.end()
@@ -2449,8 +2449,8 @@ class Test_module:
         holds no mutated module, so the reason the message gives names none."""
         mc = module()
         path = tmp_path / "m.py"
-        path.write_text("x = 1\n", encoding="utf-8")
         original = b"x = 1\n"
+        path.write_bytes(original)
         wrong_sha = hashlib.sha256(b"something else\n").hexdigest()
         with pytest.raises(RuntimeError, match="was not restored") as raised:
             mc.restore(str(path), original, wrong_sha)

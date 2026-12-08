@@ -267,6 +267,9 @@ class Test_start:
         meta["original"] = mod.sha256(ORIGINAL)
         assert mod._restore("a.copy", None, meta, ORIGINAL) == ""
 
+    @pytest.mark.skipif(
+        os.name != "nt" and os.geteuid() == 0, reason="root opens a mode 0 file"
+    )
     def test_refuses_a_copy_the_start_cannot_open_and_writes_to_no_target(
         self, tmp_path
     ):
@@ -328,7 +331,7 @@ class Test_start:
         kept = next(line for line in lines if line.startswith("not restored:"))
         assert os.path.realpath(stuck) in kept and stuck_copy in kept, kept
 
-    def test_says_each_line_as_its_restore_lands_though_a_later_removal_raises(
+    def test_says_each_restored_line_once_its_copy_is_removed_and_names_one_it_could_not_remove(
         self, tmp_path, monkeypatch
     ):
         repo = git_repo(tmp_path / "repo")
@@ -346,9 +349,13 @@ class Test_start:
 
         monkeypatch.setattr(mod, "_remove", removes_once)
         said = []
-        with pytest.raises(PermissionError):
+        with pytest.raises(OSError) as raised:
             mod.start(str(first), say=said.append)
-        assert [line.split(":", 1)[0] for line in said] == ["restored", "restored"]
+        assert [line.split(":", 1)[0] for line in said] == ["restored"]
+        failed_copy = calls[1]
+        assert failed_copy in str(raised.value) and "PermissionError" in str(
+            raised.value
+        )
         assert first.read_bytes() == ORIGINAL and second.read_bytes() == ORIGINAL
 
     def test_skips_a_copy_gone_from_its_path_when_the_start_opens_it(

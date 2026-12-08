@@ -55,16 +55,22 @@ Nothing is written to any target until every copy is decided, so a
 `refused:` line says that nothing was written to any target. A restore of
 a decided copy that does not land prints a `not restored:` line instead: the
 start wrote that target, the copy is kept, the other copies are restored and
-removed, and the start ends at exit 2. A copy the start cannot remove after it
-wrote a target raises, and `main` ends as `could not run`; each `restored:`
-line has been said by then, since a line is said as its restore lands. What a
+removed, and the start ends at exit 2. A copy the start cannot remove raises; where
+the start wrote that copy's target, the exception names the target and the
+copy and no `restored:` line is said for it, since that line says the copy is
+removed, and `main` ends as `could not run`. Each other `restored:` line has
+been said by then, since a line is said once its copy is removed. What a
 refused copy's target should hold is the judgment of the agent that reads the
 refusal. Nothing is restored from git, from any commit, or from any source but
 the copy.
 
-**An edge the lock does not close.** A copy is created and locked as two
+**Edges the lock does not close.** A copy is created and locked as two
 acts, so a start that lists the directory between them can lock an empty
-file and refuses it as a copy it cannot read; it never removes it.
+file and refuses it as a copy it cannot read; it never removes it. On
+Windows a file another handle holds open cannot be removed, so a run that
+ends while a start holds its copy open fails its removal and ends at `could
+not run`, its file restored and its copy left for a start to remove, since the
+file holds the original.
 """
 
 from __future__ import annotations
@@ -324,13 +330,14 @@ def start(target: str, say=None):
     one. `(lines, failed)`: the lines of H2, in the order they were said, and
     whether any copy was refused or not restored, in which case the run does
     not go on. `say`, where given, is called with each line as it is made, so
-    a failure after a restore has landed does not lose its `restored:` line.
+    a failure after a copy was restored and removed does not lose its
+    `restored:` line.
 
     A `refused:` line says that nothing was written to any target: every copy
     is decided before the first write. A `not restored:` line says the start
     wrote that target and the bytes did not land; the copy is kept and the
-    others are still restored. A copy that cannot be removed after the target
-    was written raises."""
+    others are still restored. A copy that cannot be removed raises, and where
+    its target was written the exception names the target and the copy."""
     mine, paths = _candidates(target)
     held, plan, lines, failed = [], [], [], False
 
@@ -388,13 +395,26 @@ def start(target: str, say=None):
                     said(line)
                     failed = True
                     continue
+            try:
+                _remove(path, handle)
+            except OSError as exc:
+                if action != "restore":
+                    raise
+                # H2's `restored:` says the copy is removed, so a target
+                # written back whose copy stays is named in what `main` prints
+                # as `could not run`, and gets no `restored:` line.
+                raise OSError(
+                    f"{meta['target']} held a mutant of a run that ended and "
+                    f"its original is written back from {path}, but the copy "
+                    f"could not be removed ({type(exc).__name__}: {exc})"
+                ) from exc
+            held.remove((path, handle))
+            if action == "restore":
                 said(
                     f"restored: {meta['target']} held a mutant of a run that "
                     f"ended; its original is written back from {path}, and the "
                     f"copy is removed."
                 )
-            _remove(path, handle)
-            held.remove((path, handle))
         return lines, failed
     finally:
         for _path, handle in held:
