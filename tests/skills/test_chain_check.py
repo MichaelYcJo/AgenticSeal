@@ -1692,7 +1692,7 @@ class Test_follows:
         """#1885, S1 and H1: a command of the reading that exits non-zero with
         an exit that is no answer is `failed`, naming the commit asked about
         and git's line, and never `None`, which says only the allowed paths
-        follow. Seen red at `8757ac56d`, where `rev-parse` read as `unseen`,
+        follow. Seen red against the reading before #1885, where `rev-parse` read as `unseen`,
         `merge-base` as `off` and a `rev-list` as no later commit."""
         root, code_sha = branch
         full = git(root, "rev-parse", code_sha)
@@ -1706,7 +1706,7 @@ class Test_follows:
         """#1885, S1, on the real path: a commit after the asked one whose
         tree object is gone makes `diff-tree` exit 128, while `rev-list`
         lists it, and the answer names that commit and git's line. Seen red
-        at `8757ac56d`, where `touched` answered None and `follows` read no
+        before #1885, where `touched` answered None and `follows` read no
         path."""
         root, code = branch
         first = unreadable_after(root)
@@ -3482,7 +3482,7 @@ class Test_inspection:
         with the not cleared words and naming git's line. It says neither
         that the inspection has lapsed nor that the inspector runs again,
         since running it again changes nothing where git fails. Seen red at
-        `8757ac56d`, where the arm passed the inspection."""
+        the reading before #1885, where the arm passed the inspection."""
         root, _sha = item
         first = unreadable_after(root)
         [(path, line, why)] = chain.inspection(str(root), ITEM, "main")
@@ -3895,7 +3895,7 @@ class Test_broad_gate:
         """#1885, S4, on the real path: a commit after the newest run whose
         tree git cannot read leaves one problem at `trail/gate.md` line 0
         naming git's line, and not in the words of `BEHIND`, which
-        `agentic path` reads as a run owed. Seen red at `8757ac56d`, where
+        `agentic path` reads as a run owed. Seen red against the reading before #1885, where
         the arm named nothing."""
         root, _sha = item
         unreadable_after(root)
@@ -6620,7 +6620,7 @@ class Test_records:
         `target:` whose tree git cannot read leaves one problem at that
         record, line 0, naming git's line and not in the words of
         `VERIFYING_ROUND`, which `agentic path` reads as a round owed. Seen
-        red at `8757ac56d`, where the arm named nothing."""
+        red against the reading before #1885, where the arm named nothing."""
         root, _code = branch
         unreadable_after(root)
         [(path, line, why)] = records_read(monkeypatch, root)

@@ -1929,7 +1929,7 @@ class Test_inspection_mark:
         tree object is gone makes `diff-tree` exit 128, so whether the
         inspection has lapsed is not read. No mark, the line says so, names
         git's line and ends with the words of `NO_MARK`; and the answer is
-        not cleared. Seen red at `8757ac56d`, where `follows` read no path
+        not cleared. Seen red against the reading before #1885, where `follows` read no path
         and the mark stood."""
         item = cleared_item(repo)
         write(repo, "f.txt", "a repair\n")

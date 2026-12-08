@@ -1073,7 +1073,7 @@ class Test_flow:
         whose tree git cannot read draws no step to come, marks nothing, and
         says on stderr, opening with the words of every other lapse not
         read, that whether the inspection has lapsed was not read and naming
-        git's line. Seen red at `8757ac56d`, where the arm read no path and
+        git's line. Seen red against the reading before #1885, where the arm read no path and
         the verdict stood without a word."""
         item = self.unreadable_repair(repo, ("cleared",))
         names = [name for _n, name in labels(item)]
@@ -1090,7 +1090,7 @@ class Test_flow:
         it, the records arm and the broad gate arm answer that they could not,
         and the drawing draws neither, the round to come after the last
         round's fix and the inspection to come being owed with no repair,
-        and writes no line, as at `8757ac56d`. Green there and here."""
+        and writes no line, as before #1885. Green there and here."""
         item = self.unreadable_repair(repo, ("withheld",))
         assert [name for _n, name in labels(item)][2:] == [
             "phase 1",
