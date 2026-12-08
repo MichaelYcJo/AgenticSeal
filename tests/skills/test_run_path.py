@@ -861,6 +861,87 @@ class Test_flow:
         assert not [n for n in names if n.endswith("now")]
         assert notes_of(item) == []
 
+    def test_refuses_a_round_and_a_gate_for_a_clean_merge_of_a_moved_base(self, repo):
+        """S1, H2: a withheld verdict, and the base gains a commit that is
+        merged in cleanly, git making the merge on its own and no other commit
+        following: the records arm and the broad gate arm are asked with the
+        base as it stood when it was merged in, so the base's commit reads as
+        no commit of the branch's, and the inspection to come is the marked
+        step, with no round and no run of the gate drawn after it. Seen red
+        against `34f0d451e`, which asked both with the base the records name
+        and drew `round 2 now` and `gate 2`; and with `_asked` taking only the
+        records' base."""
+        item = self.repaired(repo, [])
+        self.moved(repo)
+        git(repo, "merge", "-q", "--no-edit", "base")
+        assert [name for _n, name in labels(item)][-3:] == [
+            "gate 1",
+            "inspection 1",
+            "inspection 2 now",
+        ]
+        assert notes_of(item) == []
+
+    def test_accepts_the_round_a_merge_resolved_by_hand_owes(self, repo):
+        """S2, H1, H2: the base and the branch both change `f.txt`, the
+        merge of the base resolves the conflict by hand, and a withheld
+        verdict precedes it: the records arm, asked with the base the merge
+        brought in, owes a verifying round, so the round after the last round
+        is the marked step."""
+        self.moved(repo, "f.txt", "the base's\n")
+        write(repo, "f.txt", "the branch's\n")
+        commit(repo, "fix: the branch changes it")
+        item = self.repaired(repo, [])
+        assert git(repo, "merge", "-q", "base", check=False).returncode == 1
+        write(repo, "f.txt", "resolved by hand\n")
+        commit(repo, "merge the base, resolved by hand")
+        names = [name for _n, name in labels(item)]
+        assert "round 2 now" in names, names
+        assert notes_of(item) == []
+
+    def test_accepts_the_round_a_repair_owes_after_a_merge_before_the_records(
+        self, repo
+    ):
+        """S10, H2: the newest merge on the first-parent line stands before
+        the commit the records name, as a merge of the base does, and a
+        repair of two files follows the verdict: the base the merge gives
+        holds no commit after the records, so each arm answers as it does
+        with the records' bases, the round, the gate and the inspection."""
+        self.moved(repo)
+        git(repo, "merge", "-q", "--no-edit", "base")
+        item = self.repaired(repo, ["two.py", "three.py"])
+        assert [name for _n, name in labels(item)][-4:] == [
+            "inspection 1",
+            "round 2 now",
+            "gate 2",
+            "inspection 2",
+        ]
+        assert notes_of(item) == []
+
+    @pytest.mark.parametrize("why", ["nowhere", "unrun"])
+    def test_refuses_the_arms_where_the_merged_base_cannot_be_read(
+        self, repo, monkeypatch, why
+    ):
+        """S9, H2: where the base `lib/merged_base.py` gives does not resolve,
+        or git does not start while it is read, neither arm is asked: the
+        round is drawn from the close's word, with the line that says the
+        chain check was not asked, and no run of the gate is drawn. Seen red
+        with the failure of that reading left to raise."""
+        item = self.repaired(repo, ["two.py", "three.py"])
+        if why == "nowhere":
+            monkeypatch.setattr(
+                PATH.MERGED_BASE, "second_parent", lambda _top: "nowhere"
+            )
+        else:
+
+            def unrun(_top):
+                raise PATH.GITCMD.Unrun(["git"], "git did not start")
+
+            monkeypatch.setattr(PATH.MERGED_BASE, "second_parent", unrun)
+        names = [name for _n, name in labels(item)]
+        assert names[-3:] == ["inspection 1", "round 2 now", "inspection 2"]
+        notes = notes_of(item)
+        assert len(notes) == 1 and notes[0].startswith("the chain check was not asked")
+
     def test_accepts_the_work_items_branch_where_a_tag_shares_its_name(self, repo):
         """Round 2, finding 1: a tag named as the work item's branch makes
         `git rev-parse --abbrev-ref HEAD` print `heads/<name>`, and the
