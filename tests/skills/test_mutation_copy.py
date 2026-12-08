@@ -374,6 +374,17 @@ class Test_start:
         """S10's last sentence. The run ends in the window after the start opened
         the copy: the path names no file, or the file of a second run, and the
         start acts on neither."""
+        # A file held open cannot be removed where Python opens it without
+        # delete sharing, which is how Windows ends the run's removal against the
+        # start's open handle, so the window does not exist there. Asked by
+        # attempting the removal.
+        probe = tmp_path / "held-open"
+        probe.write_bytes(b"x")
+        with open(probe, "r+b"):
+            try:
+                os.remove(probe)
+            except PermissionError:
+                pytest.skip("this platform refuses to remove a file held open")
         repo = git_repo(tmp_path / "repo")
         target = a_target(repo)
         copy = left_by_an_ended_run(target)

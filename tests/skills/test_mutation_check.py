@@ -536,7 +536,9 @@ def repo_with(tmp_path, text="VALUE = 1\n", name="target.py"):
 
     repo = git_repo(tmp_path / "repo")
     target = repo / name
-    target.write_text(text, encoding="utf-8")
+    # Bytes, not text: `write_text` writes each `\n` as `\r\n` on Windows, and the
+    # cases compare the target with the bytes it held before the run.
+    target.write_bytes(text.encode("utf-8"))
     return repo, target
 
 
