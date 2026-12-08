@@ -32,6 +32,11 @@ outside every block in every file it reads, as the `refused` entry of
 `lib/fields.py`'s docstring lists them; each is refused at its line.
 ```
 
+```iadd
+verdict: fixed 6fe8ffb02
+answer: The docstring of `close_blocks.py` no longer copies a list. It says a line outside every block decides nothing except a line that `lib/fields.py#read` refuses outside every block in every file it reads, as the `refused` entry of that module's docstring lists them, with a line opening with `<!--` as one example, each refused at its line; the kinds stay in the one place that states them. Every other sentence of my files that states those kinds, read by the same rule: `git grep -n -E "<!--|never closes|HTML block|fence line"` over `close_blocks.py`, this work item's `changelog.md` and `gaps.md`, `tests/skills/test_close_blocks.py` and `skills/implement/fix-pass.md` printed only the docstring line fixed here, so `changelog.md` (which says "a line outside every block") stands; the list is a sample on those spellings. Round 1's paste-ready text listed the same two kinds and I applied it as given, which round 2 names. No case reads the docstring. Account of the read of the range: `bin/agentic range agentory/threads/1796686163-close-blocks-are-placed-by-code --from 5915228e5e47ace36a498a1a72e845a5d475b6b9 --out <scratch>/fix-2/range.txt --fix-pass` at 6fe8ffb02 printed `range: 5915228e5..6fe8ffb02`, 53 lines, `bound: 40 lines, printed hunks cut at it: 0`; I read all 53 lines, the one hunk of `close_blocks.py`, and `gaps.md` and `changelog.md` whole, with the frame files and `routing.md` named as not printed whole and no hunk in them. The narrow set `bin/test tests/skills/test_close_blocks.py tests/skills/test_agentic.py tests/lib/test_fields.py tests/text tests/behaviour -q` passed (1698 passed, 21 skipped), `uvx ruff check` and `ruff format` clean. No frame statement is left to fold.
+```
+
 ## Confirmations
 
 ```iadd
