@@ -37,3 +37,28 @@ The inspector audited `cb2e2f285` against `release/next`, which resolves through
 target: cb2e2f285 against 6b7947e95
 Verdict: withheld reason: the orchestrator's records disagree with the rules and the tree in gaps.md. Row gaps.md:8, the operation of frame/design.md ## Rule changes, is closed by 758649401, while the phase's Verified by cell gives that promise to the settle after the release, taken by the settling session, and skills/implement/orchestration.md *Orchestrator: the order inside a ticket* has the orchestrator close none of such a row; at HEAD docs/layout/the-record-layout.md:57 still does not list the new file. Reopen the row with its Item saying the settle first applies the operation and its Who must answer naming the settle and the settling session. Row gaps.md:9 credits the verifying round with the whole-file reading of "no list of spellings", which trail/rounds/round-2.md:42 leaves to the inspector, and keeps the inspector beside the word closed; its cell should name round 1's Confirmations at trail/rounds/round-1.md:88 for the whole file and round 2 for the fix.
 ```
+
+## Re-run at `1de7533ca`
+
+Two commits follow the block above. `23da56947` commits this file. `1de7533ca` rewrites rows 8 and 9 of `gaps.md`. Both touch only the work item's records, so this run re-reads those two rows and the records that state the same facts. It carries the rest of the run above, because no commit since `cb2e2f285` touched the code or the claims it re-ran. The newest broad run is still `9d8fd97a8`. `git log --ignore-submodules=none --no-merges --name-only 9d8fd97a8..HEAD ^6b7947e95` lists no path outside `agentory/threads/1796769429-a-window-case-acts-before-its-state/`.
+
+### Claims re-run
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| Row 8 is an open later-act row: the settle after the release first applies the operation, and the settle and the session that settles it answer the row | `gaps.md:8` | `git diff cb2e2f285..HEAD -- <item>/gaps.md`, read against `frame/plan.md:42` *Verified by* and `agents/inspector.md` step 4 | holds, read. The row has no `closed`. Its Item says the settle first applies the operation, and its Who must answer names that settle and the session that settles it. The phase's *Verified by* cell names the round's reading before the merge, the same act and the same party. No party could apply the operation before the pull request, because the settle runs after the release. So the row clears under step 4's later-act exception |
+| Row 9 credits round 1 for the whole-file reading and round 2 for the fix lines, with no inspector beside `closed` | `gaps.md:9` | read against `trail/rounds/round-1.md:88` and `trail/rounds/round-2.md:17-25`, `:42` | holds, read. Round 1's paragraph opening "What matched: the issue's second *Done when* item" read the whole file at `d444fe807` and found no harness call named. Round 2 confirms `round-1#1` and `round-1#2` over the fix lines. The cell claims no more than those two records show |
+| No other record still says the `## Rule changes` row is closed, or credits round 2 with the whole-file reading | `frame/design.md:14`, `frame/design.md:61`, `frame/plan.md:42`, `trail/phases/phase-1.md:34` | `git grep -n -i -E 'settl\|gaps.md:9\|row.*closed' -- <item> ':!<item>/inspection.md' ':!<item>/trail/rounds'`, a sample under rule 12 | holds, executed. Each line printed gives the operation to the settle, which agrees with the reopened row. `trail/rounds/round-1.md:88` names `gaps.md:9` as the row that gave the item to that round, a statement of that round's time |
+| The chain names no confirmation owed, and names this file as behind HEAD only through `1de7533ca` | `agents/inspector.md` step 4 | `python3 skills/code-review/scripts/chain_check.py --baseline 6b7947e95 --root <worktree> --inspecting` | holds, executed: exit 0. It names no finding owing confirmation. It prints that the inspection is behind HEAD at `1de7533ca`, which is the commit this run reads |
+
+### The parties
+
+| Party | Says | Agrees with | Disagrees with |
+|---|---|---|---|
+| the orchestrator's records after the last round | `1de7533ca` reopens row 8 for the settle and its session, and credits rounds 1 and 2 in row 9 | `frame/plan.md:42`, `trail/phases/phase-1.md:34`, `trail/rounds/round-1.md:88`, `trail/rounds/round-2.md:42`, and `docs/layout/the-record-layout.md:57` at HEAD, which does not yet list the file the row leaves to the settle | none |
+| the design, the build, the last round, the changelog | unchanged since `cb2e2f285`, as the table above records | the issue and the tree, as the table above records | none |
+
+```iadd
+target: 1de7533ca against 6b7947e95
+Verdict: cleared
+```
