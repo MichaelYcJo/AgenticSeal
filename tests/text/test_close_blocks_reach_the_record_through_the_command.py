@@ -80,11 +80,8 @@ def test_every_close_block_the_orchestrator_writes_goes_through_the_command():
     """S14: those of its own pass and those of a finding it closes with no fix
     pass."""
     text = _orchestrator_paragraph(
-        "**Where `routing.md` answers `Implementation` with `the session`, the orchestrator makes"
+        "**Every close block the orchestrator writes reaches the record through"
     )
-    assert (
-        "Every close block the orchestrator writes, those of its own pass and "
-        "those of a finding it closes with no fix pass, reaches the record "
-        "through `agentic close`, as `skills/implement/fix-pass.md` *The close "
-        "blocks, last* gives it" in text
-    )
+    assert "whatever `routing.md` answers" in text
+    assert "at the stop, at a rung's home and on the framer's route" in text
+    assert "`skills/implement/fix-pass.md` *The close blocks, last*" in text

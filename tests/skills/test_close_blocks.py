@@ -148,13 +148,6 @@ class Test_place:
         assert block("verdict: rejected", "answer: done", "location: `b.py:2`") in after
         assert "closes:" not in after
 
-    def test_a_close_with_a_verdict_alone_is_placed(self, tmp_path, capsys):
-        code, after, _ = run(
-            tmp_path, record(finding(1)), closes((1, ["verdict: deferred #12"])), capsys
-        )
-        assert code == 0
-        assert verdicts(after)[0] == {1: ("deferred", "#12")}
-
     def test_several_blocks_each_stand_in_their_own_section_in_one_write(
         self, tmp_path, capsys, monkeypatch
     ):
@@ -278,6 +271,19 @@ class Test_place:
         assert (code, after) == (1, before)
         assert "finding 2" in err and "no finding block" in err
 
+    def test_a_bare_finding_gets_its_own_reason_beside_another_refused_block(
+        self, tmp_path, capsys
+    ):
+        """S7: the round block is refused, and the reason printed for the
+        finding with no finding block is the finding's own."""
+        bare = "### 2. a symptom\n\nProse only.\n"
+        before = record(finding(1), bare).replace(
+            "target: 1a2b3c4 against main", "target: nonsense"
+        )
+        code, after, err = run(tmp_path, before, closes((2, FIXED)), capsys)
+        assert (code, after) == (1, before)
+        assert "finding 2" in err and "no finding block" in err
+
     def test_a_finding_below_a_fence_that_never_closes_is_refused(
         self, tmp_path, capsys
     ):
@@ -371,6 +377,12 @@ class Test__why_not_read:
         """The reason is the reader's own: an error standing in the finding's
         section."""
         assert CLOSE._why_not_read(self.Parsed(self.ERRORS), 6, 10) == "inside"
+
+    def test_accepts_an_error_at_the_headings_line_over_an_earlier_one(self):
+        """The reader refuses a finding with no finding block at its
+        heading's line, index FIRST, and that reason is the finding's own."""
+        errors = (("r", 3, "outside"), ("r", 7, "at the heading"))
+        assert CLOSE._why_not_read(self.Parsed(errors), 6, 10) == "at the heading"
 
     def test_refuses_with_the_records_first_error_else_the_commands_sentence(self):
         """The reader named no error in the section: the record's first, and

@@ -11,7 +11,9 @@ finding's `### <n>. <symptom>` heading, and then holds the close block's
 lines: one `verdict:` line (`fixed <commit>`, `rejected` or `deferred
 <home>`), at most one `answer:` line and at most one `location:` line, as
 `lib/fields.py#CLOSES_BLOCK` spells them. A line outside every block is
-prose and is not read.
+prose and decides nothing, except a line `lib/fields.py#read` refuses
+outside a block: one opening with `<!--`, and a fence line the walk cannot
+place, since a block below either would go unread.
 
 For each block the command writes, at the end of the section of the finding
 `closes:` names, after the last line of the section that is not blank, a
@@ -23,11 +25,12 @@ the round record as the writer left it.
 
 The record is read through `chain_check.py`'s round reader, the one the pull
 request check reads it through, so a finding is open here exactly where the
-check holds it open. The command refuses, each refusal on its own stderr line
-naming the finding's number or the closes file's line, and writes nothing:
+check holds it open. The command refuses, each refusal on its own stderr
+line naming the finding's number, the closes file's line, or the closes file
+where it holds no block, and writes nothing:
 
-  - a block the grammar refuses, at its line of the closes file with the
-    reader's reason;
+  - a block or a line outside every block that the grammar refuses, at its
+    line of the closes file with the reader's reason;
   - a `closes:` number the record holds no `### <n>.` finding for, and a
     record with no `## Findings` section;
   - a finding the reader does not return as open, with its reason: it is
@@ -114,9 +117,9 @@ def _block_lines(block):
 
 def _why_not_read(parsed, first, stop):
     """The reader's reason a finding whose section is the lines FIRST up to
-    STOP is not returned: its first error that stands in the section, or the
-    record's first, or UNREAD."""
-    inside = [e for e in parsed.errors if first < e[1] - 1 < stop]
+    STOP is not returned: its first error that stands in the section, its
+    heading's line among them, or the record's first, or UNREAD."""
+    inside = [e for e in parsed.errors if first <= e[1] - 1 < stop]
     errors = inside or parsed.errors
     return errors[0][2] if errors else UNREAD
 
