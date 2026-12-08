@@ -60,6 +60,13 @@ orchestrator makes each fix pass itself, by
 above do not apply. The orchestrator appends the close blocks of its own
 pass, as `skills/implement/fix-pass.md` *The close blocks, last* states.
 
+**Every close block the orchestrator writes reaches the record through
+`agentic close`, whatever `routing.md` answers.** Those of its own fix
+pass, and those of a finding it closes with no fix pass, at the stop, at
+a rung's home and on the framer's route, go into a closes file that the
+command places, as `skills/implement/fix-pass.md` *The close blocks,
+last* gives it.
+
 **A round's findings go where their `kind:` line sends them, before the
 fix pass.** The orchestrator reads each open finding's `kind:` line, whose
 values `skills/code-review/SKILL.md` *The record* defines, before it

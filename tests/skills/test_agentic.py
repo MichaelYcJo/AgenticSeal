@@ -3775,6 +3775,7 @@ class Test_main:
             ("pr-merge", "skills/code-review/scripts/pr_merge.py"),
             ("path", "skills/code-review/scripts/run_path.py"),
             ("range", "skills/implement/scripts/range_read.py"),
+            ("close", "skills/implement/scripts/close_blocks.py"),
         ],
     )
     def test_accepts_each_tool_and_hands_its_script_every_argument(
@@ -3839,6 +3840,18 @@ class Test_main:
         assert (
             "the one broad run, taken once the build and any review rounds have ended"
             in shown
+        )
+
+    def test_the_close_line_names_both_refusals(self, capsys, tmp_path):
+        """#1867, S13: `agentic --help` lists `close` and says what it
+        refuses, a second close and a close of a finding that is not open
+        (contract rule 14)."""
+        with pytest.raises(SystemExit):
+            AGENTIC.main(["--help"], cwd=str(tmp_path))
+        shown = " ".join(capsys.readouterr().out.split())
+        assert (
+            "close place a fix pass's close blocks into a round record, refusing "
+            "a second close and a close of a finding that is not open" in shown
         )
 
     def test_the_range_line_names_the_records_a_fix_pass_prints_whole(

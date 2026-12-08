@@ -947,5 +947,40 @@ class Test_module:
         ]
         assert firsts and all(f.startswith(fields.TARGET + " ") for f in firsts), firsts
 
+    def test_reads_a_number_then_the_close_blocks_lines(self):
+        """#1867, H1: a closes block opens with `closes: <n>` and takes the
+        close block's `verdict:`, `answer:` and `location:` lines."""
+        text = block(
+            "closes: 12", f"verdict: fixed {SHA}", "answer: done", "location: `a.py:1`"
+        )
+        found = fields.read(text, fields.CLOSES_FILE)
+        assert (found.refusals, found.notices) == ([], [])
+        (closes,) = found.blocks
+        assert closes.kind is fields.CLOSES_BLOCK
+        assert closes.fields[fields.CLOSES].match["finding"] == "12"
+        assert closes.fields[fields.VERDICT].match["commit"] == SHA
+
+    @pytest.mark.parametrize("value", ["0", "01", "-1", "x", "1 2", ""])
+    def test_refuses_a_number_that_is_no_finding_heading_number(self, value):
+        line = f"closes: {value}".rstrip()
+        text = block(line, "verdict: rejected")
+        said = fields.SHAPE.format(
+            line=line, key="closes:", says=fields.CLOSES_BLOCK.keys[fields.CLOSES].says
+        )
+        found = fields.read(text, fields.CLOSES_FILE)
+        assert (found.blocks, found.refusals) == ([], [(line_of(text, line), said)])
+
+    def test_takes_the_close_blocks_specs_so_both_read_one_verdict(self):
+        for key, spec in fields.CLOSE_BLOCK.keys.items():
+            assert fields.CLOSES_BLOCK.keys[key] is spec
+
+    def test_a_round_record_holds_no_closes_block(self):
+        """The kind is no kind of a record: a round record's reader refuses
+        a block opening with `closes:`."""
+        found = fields.read(
+            block("closes: 1", "verdict: rejected"), fields.ROUND_RECORD
+        )
+        assert found.blocks == [] and found.refusals
+
 
 test_census = census_case(TARGET)
