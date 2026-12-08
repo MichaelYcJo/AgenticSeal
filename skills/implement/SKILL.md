@@ -353,8 +353,12 @@ through `pnpm`.
 
 **Commit before a mutation run, and restore from `agentic mutate`'s copy.** A
 revert through `git checkout -- <file>` restores the committed state and
-takes every uncommitted fix in that file with it; `agentic mutate` holds the
-bytes it read and compares the hash after the restore.
+takes every uncommitted fix in that file with it; `agentic mutate` writes the
+original to a copy under the repository's git directory before its first run,
+restores the file from that copy and compares the hash after the restore. A
+run that ended without its restore, `SIGKILL` among the ends, leaves the copy,
+and the next `agentic mutate` in the work tree writes the original back before
+it runs; a `not restored` or a refusal names the copy to restore from.
 
 **Mutation-test every unit that adds behaviour, and batch the mutants of one
 file in one call.** The builder breaks one unit at a time, runs the cases

@@ -32,9 +32,9 @@ that passes: a red means a case failed BECAUSE of the break, never because
 the command selected nothing or a case was already failing. Then it writes
 the break, removes the mutated file's cached bytecode for every interpreter
 tag, runs the command with `PYTHONDONTWRITEBYTECODE=1` under a bound, puts
-the file back from the bytes it read first and compares their sha256,
-removes the bytecode again, and prints one verdict line, then the command's
-own output. The bound applies to each of the two runs.
+the file back from the copy it wrote first and compares the sha256 of what
+it wrote, removes the bytecode again, and prints one verdict line, then the
+command's own output. The bound applies to each of the two runs.
 
   red              exit 0   a case failed against the mutation
   SURVIVED         exit 1   the cases passed, so nothing they run watches it
@@ -42,12 +42,16 @@ own output. The bound applies to each of the two runs.
   timed out        exit 2   the bound was reached; no verdict
   could not start  exit 2   the command could not be spawned; no verdict
   could not run    exit 2   anything else went wrong; no verdict
-  refused          exit 2   nothing was written: OLD does not land once, or
-                            a .py mutant does not compile
+  refused          exit 2   nothing was written: OLD does not land once, a
+                            .py mutant does not compile, --tests holds a
+                            shell's operator, the copy of the original cannot
+                            be written, or a start refused a left copy
   not restored     exit 2   the restore did not land, so the file may hold
-                            the break or what the cases wrote; restore it
-                            from the commit made before the run
-  interrupted      exit 2   Ctrl-C; the run was ended and the file restored
+                            the break or what the cases wrote; the original's
+                            bytes stand in the run's copy, which is kept, and
+                            the line names it
+  interrupted      exit 2   Ctrl-C, SIGTERM or SIGHUP; the run was ended and
+                            the file restored
 
 Exit 2 is everything that measured nothing, so `agentic mutate ... &&
 agentic mutate ...` stops at the first unit nothing watches or the first run
@@ -104,13 +108,42 @@ caches that are right and miss the one that is not. The removal is
 interpreter's tag, and on one machine `python3` is 3.14 while `bin/test`'s
 virtualenv reads 3.13.
 
-**What it does not protect.** The original is held in this process's memory
-for the length of one run and nowhere else, so a `SIGKILL` delivered between
-the write and the restore leaves the mutation on disk.
-`skills/implement/SKILL.md` *Commit before a mutation run, and restore from
-`agentic mutate`'s copy* is what bounds that loss.
+**The copy, and what ends a run that no handler sees.** The original is
+written to a copy of its own before the baseline run, and every restore of the
+run writes the copy's bytes. `skills/verify/scripts/mutation_copy.py` states
+where the copy stands, what it holds and how the next start decides one an
+ended run left: a `SIGKILL`, an out-of-memory kill or a power loss leaves the
+mutant on disk and the copy beside it, and the next `agentic mutate`, on any
+file of the same work tree, writes the original back before it reads its own
+file and prints a line first. A start refuses, at exit 2 and with nothing
+written, where it cannot prove the file holds the ended run's own leaving.
+`SIGTERM` and `SIGHUP` end the run as Ctrl-C does, on POSIX, so the file is
+restored before anything is printed. Windows has no `SIGHUP`, and a
+`SIGTERM` there is raised only from inside the process, so there a run ended
+by anything but Ctrl-C is restored by the next start.
 
-Nothing is read from or written to git.
+The only thing it reads from git is where the git directory is, to place the
+copy. It writes the copy there and nothing else to git, and to the work tree
+it writes the file it is named and, at its start, a file an ended run left
+holding a mutant. A start prints one line for each left copy it decides, ahead
+of the run's own, and each opens with one word that says what was written:
+
+  restored:      the file held a mutant the copy names, was written back from
+                 the copy, and the copy is removed
+  refused:       nothing was written to any file; the copy is left, and the
+                 line names it. The run does not go on, and the exit is 2
+  not restored:  the start wrote that file and the bytes did not land, so it
+                 may hold the mutant or part of the original; the copy is
+                 kept and the line names it as where the original's bytes
+                 stand. The start restores the other copies, and the exit
+                 is 2
+
+A start that cannot remove a copy after it wrote a file ends as `could not
+run`, after the `restored:` lines of the copies it removed, and names the file
+it wrote and the copy that stands.
+`skills/implement/SKILL.md` *Commit before a mutation run, and restore from
+`agentic mutate`'s copy* keeps the commit a copy that cannot be
+read leaves the builder to restore from.
 """
 
 from __future__ import annotations
@@ -126,6 +159,13 @@ import sys
 import tempfile
 import time
 import warnings
+
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "lib")
+)
+import sibling
+
+mutation_copy = sibling.load("skills/verify/scripts/mutation_copy.py")
 
 # Seconds the command is waited for: about twice the slowest legitimate
 # mutated run the flow logs record (158 s), and a sixth of the hang that cost
@@ -303,7 +343,19 @@ class Refused(Exception):
 
 class NotRestored(Exception):
     """The restore did not land, so the file may hold the break or what the
-    cases wrote, and is restored from the commit made before the run."""
+    cases wrote. The run's copy is kept, and `copy` is its path, where the
+    original's bytes stand."""
+
+    copy = None
+
+
+class Signalled(KeyboardInterrupt):
+    """A `SIGTERM` or a `SIGHUP`, raised as Ctrl-C is, so one `except` ends
+    the run the same way. `name` is the signal's."""
+
+    def __init__(self, name):
+        super().__init__(name)
+        self.name = name
 
 
 def mutated(text: str, old: str, new: str, path: str) -> str:
@@ -506,35 +558,42 @@ def mutation_run(
     `NO_BASELINE` when the cases fail before the write; `NotRestored` when
     the restore did not land, which replaces whatever the run said. A red or
     a SURVIVED carries `compiled`'s clause where the file was not compiled."""
-    original, original_sha, text = _held(path)
+    original, _sha, text = _held(path)
     after = mutated(text, old, new, path)
     uncompiled = compiled(path, original, [after], numbered=False)
     env = _environment()
+    copy = _copy_of(path, original, [after])
 
-    # Every removal is handed `cwd`: a relative `PYTHONPYCACHEPREFIX` names a
-    # mirror under the directory the cases import from, not this process's.
-    clear_bytecode_cache(path, cwd=cwd)
-    # The restore's reach starts here, at the baseline, not at the write: the
-    # cases may write the file themselves, and every exit -- an interrupt in
-    # the baseline included -- is reported as the file holding the bytes it
-    # held before the command started. The compare in
-    # `_put_back` restores only bytes that differ, so a baseline that leaves
-    # the file alone still writes nothing.
     try:
-        refusal = _baseline(command, cwd=cwd, env=env, timeout=timeout)
-        if refusal:
-            return refusal
-        with open(path, "wb") as f:
-            f.write(after.encode("utf-8"))
-        # Again after the write: the baseline's cases may have written the
-        # original's `.pyc`, which a same-length break matches.
+        # Every removal is handed `cwd`: a relative `PYTHONPYCACHEPREFIX` names
+        # a mirror under the directory the cases import from, not this
+        # process's.
         clear_bytecode_cache(path, cwd=cwd)
-        verdict, detail, output = run_cases(command, cwd=cwd, env=env, timeout=timeout)
-        if uncompiled and verdict in EXIT:
-            detail = f"{detail}; {uncompiled}"
-        return verdict, detail, output
+        # The restore's reach starts here, at the baseline, not at the write:
+        # the cases may write the file themselves, and every exit -- an
+        # interrupt in the baseline included -- is reported as the file
+        # holding the bytes it held before the command started. The compare
+        # in `_put_back` restores only bytes that differ, so a baseline that
+        # leaves the file alone still writes nothing.
+        try:
+            refusal = _baseline(command, cwd=cwd, env=env, timeout=timeout)
+            if refusal:
+                return refusal
+            with open(path, "wb") as f:
+                f.write(after.encode("utf-8"))
+            # Again after the write: the baseline's cases may have written the
+            # original's `.pyc`, which a same-length break matches.
+            clear_bytecode_cache(path, cwd=cwd)
+            verdict, detail, output = run_cases(
+                command, cwd=cwd, env=env, timeout=timeout
+            )
+            if uncompiled and verdict in EXIT:
+                detail = f"{detail}; {uncompiled}"
+            return verdict, detail, output
+        finally:
+            _put_back(path, copy, cwd)
     finally:
-        _put_back(path, original, original_sha, cwd)
+        copy.end()
 
 
 def batch_run(
@@ -557,7 +616,7 @@ def batch_run(
     mutant that does not compile; `NotRestored` ends the batch where it
     happens. The baseline's item carries `compiled`'s clause where the file
     was not compiled."""
-    original, original_sha, text = _held(path)
+    original, _sha, text = _held(path)
     afters = []
     for number, (old, new) in enumerate(pairs, 1):
         try:
@@ -566,31 +625,35 @@ def batch_run(
             raise Refused(f"pair {number}: {exc}") from exc
     uncompiled = compiled(path, original, afters, numbered=True)
     env = _environment()
+    copy = _copy_of(path, original, afters)
 
-    clear_bytecode_cache(path, cwd=cwd)
-    started = time.monotonic()
     try:
-        refusal = _baseline(command, cwd=cwd, env=env, timeout=timeout)
-    finally:
-        _put_back(path, original, original_sha, cwd)
-    seconds = time.monotonic() - started
-    if refusal:
-        yield (*refusal, seconds)
-        return
-    passed = "the cases pass against the file as it is"
-    yield BASELINE, f"{passed}; {uncompiled}" if uncompiled else passed, "", seconds
-
-    for after in afters:
+        clear_bytecode_cache(path, cwd=cwd)
         started = time.monotonic()
         try:
-            with open(path, "wb") as f:
-                f.write(after.encode("utf-8"))
-            result = run_cases(command, cwd=cwd, env=env, timeout=timeout)
+            refusal = _baseline(command, cwd=cwd, env=env, timeout=timeout)
         finally:
-            # The restore clears the bytecode after it, so the next mutant's
-            # run meets none of what this one's cases wrote.
-            _put_back(path, original, original_sha, cwd)
-        yield (*result, time.monotonic() - started)
+            _put_back(path, copy, cwd)
+        seconds = time.monotonic() - started
+        if refusal:
+            yield (*refusal, seconds)
+            return
+        passed = "the cases pass against the file as it is"
+        yield BASELINE, f"{passed}; {uncompiled}" if uncompiled else passed, "", seconds
+
+        for after in afters:
+            started = time.monotonic()
+            try:
+                with open(path, "wb") as f:
+                    f.write(after.encode("utf-8"))
+                result = run_cases(command, cwd=cwd, env=env, timeout=timeout)
+            finally:
+                # The restore clears the bytecode after it, so the next
+                # mutant's run meets none of what this one's cases wrote.
+                _put_back(path, copy, cwd)
+            yield (*result, time.monotonic() - started)
+    finally:
+        copy.end()
 
 
 def _held(path: str):
@@ -604,6 +667,20 @@ def _held(path: str):
     except UnicodeDecodeError as exc:
         raise Refused(f"{path} is not UTF-8 text ({exc}); nothing was written") from exc
     return original, original_sha, text
+
+
+def _copy_of(path: str, original: bytes, afters):
+    """The run's copy, written and locked before anything runs; `Refused`
+    naming the place where it cannot be written, or where another run holds
+    the target."""
+    mutants = [mutation_copy.sha256(after.encode("utf-8")) for after in afters]
+    try:
+        return mutation_copy.Copy.create(path, original, mutants)
+    except mutation_copy.Unwritable as exc:
+        raise Refused(
+            f"the copy of the original could not be written: {exc}. Nothing "
+            f"was written to {path} and the cases did not run."
+        ) from exc
 
 
 def _environment() -> dict:
@@ -655,9 +732,16 @@ def _exit_of(detail: str) -> str:
     return detail[detail.rfind("(exit ") + 1 : detail.rfind(")")]
 
 
-def _put_back(path: str, original: bytes, original_sha: str, cwd: str) -> None:
-    """Restore the file from the held bytes where it differs, then remove its
-    bytecode; `NotRestored` where the restore did not land."""
+def _put_back(path: str, copy, cwd: str) -> None:
+    """Restore the file from the copy's bytes where it differs, then remove its
+    bytecode; `NotRestored` where the restore did not land, and the copy is
+    then kept.
+
+    The bytes written are the ones after the copy's first line, read from the
+    file, and the compare is against the sha256 the run took before it wrote
+    the copy, so a copy that came out wrong ends here and not at a later
+    start."""
+    original_sha = copy.original_sha
     try:
         # Only over bytes that differ. A write that never reached the file
         # -- it was read-only before the command started -- leaves nothing
@@ -670,19 +754,69 @@ def _put_back(path: str, original: bytes, original_sha: str, cwd: str) -> None:
         except OSError:
             on_disk = None
         if on_disk != original_sha:
-            restore(path, original, original_sha)
+            restore(path, copy.original_bytes(), original_sha)
     except RuntimeError as exc:
-        raise NotRestored(str(exc)) from exc
+        copy.kept = True
+        raise _not_restored(str(exc), copy) from exc
     except BaseException as exc:
         # A write that raised -- the cases made the file read-only or
         # removed its directory, or a second Ctrl-C landed inside the
         # write -- is a restore that did not land as surely as a hash
         # that differs.
-        raise NotRestored(
+        copy.kept = True
+        raise _not_restored(
             f"{path} was not restored: writing it back raised "
-            f"{type(exc).__name__}: {exc}."
+            f"{type(exc).__name__}: {exc}.",
+            copy,
         ) from exc
     clear_bytecode_cache(path, cwd=cwd)
+
+
+def _say(line: str) -> None:
+    """Print where the output can still be written: a host that ended the run
+    by closing its terminal leaves no place for the line."""
+    try:
+        print(line, flush=True)
+    except (OSError, ValueError):
+        pass
+
+
+def _end_on_signals() -> dict:
+    """Make a `SIGTERM` or a `SIGHUP` end the run as Ctrl-C does, on POSIX and
+    from the main thread: the handler raises `Signalled`, which `run_cases`
+    and `main` read as `KeyboardInterrupt`, so what the run started is ended
+    and the file restored before anything is printed. The handlers the process
+    had are returned for `_restore_handlers`. Windows has no `SIGHUP`, and a
+    `SIGTERM` there is raised only from inside the process, so a run ended
+    there by anything but Ctrl-C is restored by the next start."""
+    held = {}
+    if os.name == "nt":
+        return held
+    for name in ("SIGTERM", "SIGHUP"):
+        number = getattr(signal, name, None)
+        if number is None:
+            continue
+
+        def handler(received, frame, name=name):
+            raise Signalled(name)
+
+        try:
+            held[number] = signal.signal(number, handler)
+        except ValueError:
+            # Not the main thread: the process's own handlers stand.
+            return held
+    return held
+
+
+def _restore_handlers(held: dict) -> None:
+    for number, handler in held.items():
+        signal.signal(number, handler)
+
+
+def _not_restored(message: str, copy) -> NotRestored:
+    error = NotRestored(message)
+    error.copy = copy.path
+    return error
 
 
 def main(argv=None) -> int:
@@ -691,7 +825,7 @@ def main(argv=None) -> int:
         prog="agentic mutate",
         description=(
             "Run one mutation of one unit, or one per --replace pair: write "
-            "it, run the cases, restore the file from held bytes, and say "
+            "it, run the cases, restore the file from its copy, and say "
             "whether a case noticed."
         ),
     )
@@ -750,19 +884,45 @@ def main(argv=None) -> int:
         )
         return 2
 
+    # A start decides the copies ended runs left before it reads its own
+    # target, so a mutant left on disk is never held as the original.
+    # Each line is printed once its copy is removed, so an exception after one
+    # does not lose it.
+    try:
+        _left, refused = mutation_copy.start(
+            args.path, say=lambda line: print(line, flush=True)
+        )
+    except Exception as exc:
+        # Left to Python, an exception exits 1, which is SURVIVED's code. The
+        # start raises where it cannot remove a copy after it wrote a target,
+        # so this is `could not run` and not a refusal, which says that
+        # nothing was written.
+        print(
+            f"{COULD_NOT_RUN}: the start could not finish the copies ended runs "
+            f"left ({type(exc).__name__}: {exc}). No verdict.",
+            flush=True,
+        )
+        return 2
+    if refused:
+        return 2
+
     started = time.monotonic()
+    handlers = _end_on_signals()
     try:
         if len(args.replace) > 1:
-            return _report_batch(
-                batch_run(
-                    args.path,
-                    args.replace,
-                    command,
-                    cwd=args.cwd or os.getcwd(),
-                    timeout=args.timeout or None,
-                ),
-                started,
+            results = batch_run(
+                args.path,
+                args.replace,
+                command,
+                cwd=args.cwd or os.getcwd(),
+                timeout=args.timeout or None,
             )
+            try:
+                return _report_batch(results, started)
+            finally:
+                # Closed here and not left to the garbage collector, so the
+                # copy is released before anything more is printed.
+                results.close()
         verdict, detail, output = mutation_run(
             args.path,
             args.replace[0][0],
@@ -776,22 +936,26 @@ def main(argv=None) -> int:
         return 2
     except NotRestored as exc:
         print(
-            f"{NOT_RESTORED}: {exc} Restore it from your own commit before "
-            f"anything else reads it.",
+            f"{NOT_RESTORED}: {exc} The original's bytes stand in the copy "
+            f"{exc.copy}, after its first line; restore the file from them, "
+            f"and remove the copy once it holds what it should.",
             flush=True,
         )
         return 2
-    except KeyboardInterrupt:
+    except KeyboardInterrupt as exc:
         # Reached after `run_cases` ended what it started, and after the
         # `finally` of `mutation_run` or `batch_run` put back any bytes that
-        # differ from the ones held: the break, or what the cases wrote, in
-        # the baseline as well as in a mutant's run. A restore that fails
-        # raises `NotRestored` instead, which is reported above. So the
-        # sentence below is true wherever the interrupt lands.
-        print(
-            f"{INTERRUPTED}: no verdict. What the run started was ended, and "
-            f"{args.path} holds the bytes it held before the command started.",
-            flush=True,
+        # differ from the ones the copy holds: the break, or what the cases
+        # wrote, in the baseline as well as in a mutant's run. A restore that
+        # fails raises `NotRestored` instead, which is reported above. So the
+        # sentence below is true wherever the interrupt lands. A signal's
+        # name is said where one ended the run, and a host that closed the
+        # terminal may leave nowhere to say it.
+        by = f" ({exc.name})" if isinstance(exc, Signalled) else ""
+        _say(
+            f"{INTERRUPTED}: no verdict{by}. What the run started was ended, "
+            f"and {args.path} holds the bytes it held before the command "
+            f"started."
         )
         return 2
     except Exception as exc:
@@ -805,6 +969,8 @@ def main(argv=None) -> int:
             flush=True,
         )
         return 2
+    finally:
+        _restore_handlers(handlers)
     print(_line(verdict, detail, time.monotonic() - started), flush=True)
     if output.strip():
         print(output.rstrip("\n"), flush=True)
