@@ -59,6 +59,12 @@ which made that part the work item's `pr.md`; the table stands in no record
 the section that owns its rows as the table's one destination. ..."""
 ```
 
+```iadd
+verdict: fixed f4aff136e
+answer: Both sentences now give the reason that `pr.md` quotes records alone, as the paste-ready fix words it, and the docstring of `tests/text/test_the_chain_section_has_one_shape.py` says the table stands in no record `pr.md` quotes and no longer says the inspector reads `pr.md`. The new case `test_no_orchestrator_text_puts_the_gate_or_the_broad_run_after_pr_md` in `tests/text/test_the_rules_have_one_owner.py` pins the two new sentences and the absence of the two old ones; it was seen red with the two texts restored from HEAD before the fix, failing on the line asserting the gate sentence. The evidence command, run again at 35a970be7 as `git grep -n -I -E 'pr\.md` (is|are) (written|committed)' HEAD -- . ':!agentory/threads'`, prints four lines, all in `tests/text/test_the_rules_have_one_owner.py`: lines 829 and 830 are the two old phrases of the new case's gone-list, line 2194 is a comment heading of a section about `pr.md` written after the rounds, and line 2377 is an entry of an existing gone-list; each asserts an absence and stands. The same fact in other words, searched by `git grep -n -I -E 'after `pr\.md`|before `pr\.md`|(prints|printed|comes?|come) after.{0,40}pr\.md|(gate|broad run).{0,60}(before|after).{0,30}pr\.md'`, printed no other text; that search is a sample over those spellings.
+location: `tests/text/test_the_rules_have_one_owner.py`
+```
+
 ### 2. Two texts that list the body's parts below the heading leave out the quotes' section
 
 ```iadd
@@ -91,6 +97,12 @@ fragment, then `## Removes` of `frame/design.md` and *Operational impact*
     the fold. ...
 ```
 
+```iadd
+verdict: fixed 6e12c5e37
+answer: The paragraph of `skills/code-review/gate-to-pull-request.md` now lists the inspection mark where the repository turns it on and the quotes' section between the heading's line and the changelog fragment, and the docstring of `pr_body.py#_unfolded` names the quotes' section (`_quoted`) in TOP, as the paste-ready fix words them. The case `test_the_steps_list_what_the_body_holds_below_the_heading_in_its_order` pins the order of the four phrases; seen red with `gate-to-pull-request.md` restored from HEAD, failing at the lookup of the mark's phrase with a `ValueError`. The evidence command, run again at 35a970be7, prints `docs/forms/the-inspection.md:32` and `:126`, which list the body's sections without the quotes' section and stand because the policy root is the settle's to write by the operation of `## Rule changes` on `docs/forms/the-inspection.md` *The inspection*, as the round says and as `gaps.md` `## Not done` records; `skills/code-review/orchestration.md:626`, `pr_body.py:65`, `:134`, `:188`, `:218`, `:456` and `skills/commit-pr-convention/SKILL.md:228`, which state the order with the quotes' section or say only that the mark or the first part stands before the changelog and so hold; and the two lines this fix wrote. That search is a sample over those spellings, and the tests were left out of it.
+location: `tests/text/test_the_rules_have_one_owner.py`
+```
+
 ### 3. The core's rows 2 and 4 give a `trail/gate.md` committed after the verdict two answers
 
 ```iadd
@@ -115,6 +127,12 @@ Why it matters: the orchestrator, the proofer and the inspector each read this t
     ) in row, row
 ```
 
+```iadd
+verdict: fixed d20885a51
+answer: The *What it protects* cell of the row *No pull request without a cleared inspection* now reads, as the paste-ready fix words it, "the closing records committed after the verdict excepted: the broad run's record of a merge after it, and the body's first part, a report the orchestrator writes after the verdict and no party clears", so a `trail/gate.md` committed after the verdict has one answer in this row and in *No fix that no round reads*; no code changed. `test_the_core_row_of_the_inspection_lets_the_first_part_follow` holds the new words and was seen red on the old cell, failing on the second assertion. `git grep -n -F "the body's first part excepted" HEAD -- . ':!agentory/threads'` prints nothing at 35a970be7. The changelog fragment's core bullet and its core row of *Process changes* now state the exception of the closing records (bd16e1c50). The phase 2 record states the old cell at its commit and stands as it reads.
+location: `agentory/threads/1796702512-pr-body-composes-the-quote-lines/changelog.md`
+```
+
 ### 4. `agentic path` draws a `phases` step marked `not read` for every second-rung work item, whose plan H6 shapes with no `## Phases` section
 
 ```iadd
@@ -136,6 +154,12 @@ Why it matters: H6 shapes the plan of a second-rung work item as its title line 
     rows, why = _section_table(text, PLAN_PHASES, header, absent=True)
 ```
 
+```iadd
+verdict: fixed 87b9433af
+answer: `run_path.py#_plan` now reads the `## Phases` section with `absent=True`, so a plan with none draws no `phases` step and writes no note, while a plan with two such sections and a table the reader refuses keep the step marked not read and the note; the docstrings of `_plan`, `_phases` and `_section_table` say so (87b9433af, 35a970be7). The plan reader's paths: an absent file gives no phases and no note; an unreadable file gives None and a note; a section absent gives no phases and no note; a section twice gives None and a note; a refused table gives None and a note; a read table gives its rows. The first three cases are held by existing and new cases (`test_accepts_a_plan_with_no_phases_section_as_a_plan_with_no_phases` holds the absent section; the absent file by the cases that build no plan), the section twice by `test_refuses_a_plan_with_two_phases_sections_as_one_step_not_read`, the refused table by `test_accepts_a_plan_phase_table_its_reader_refuses_as_one_step_not_read`. Seen red: the first case at 505a04fa1's `run_path.py` before the fix, failing on the line asserting no `phases` step; the second with the guard `len(starts) != 1` in `_section_table` weakened to `not starts`, failing on the line asserting `phases not read`. On the real path, `python3 skills/code-review/scripts/run_path.py` in a clone under the scratch directory on a work item whose plan holds its title and a prefix row under `## Judgments of the run` alone drew routing, judgment, `gate 1 now` and `inspection 1`, no `phases` step, and wrote nothing on stderr (exit 0); the same item at 505a04fa1's script drew `3 phases not read` and wrote `frame/plan.md: holds no `## Phases` section`. The changelog's second-rung bullet states what `agentic path` draws (bd16e1c50).
+location: `tests/skills/test_run_path.py`, `agentory/threads/1796702512-pr-body-composes-the-quote-lines/changelog.md`
+```
+
 ### 5. `test_a_quotes_coordinate_exempts_nothing` covers nothing its group does not already cover
 
 ```iadd
@@ -150,6 +174,11 @@ Why it matters: the case asserts that a refused word on a line of a `scaffold.sh
 ```python
 # tests/text/test_no_case_tells_the_agent_it_is_evaluated.py: delete
 # test_a_quotes_coordinate_exempts_nothing (lines 105-122) whole.
+```
+
+```iadd
+verdict: fixed d5bc6a72a
+answer: `test_a_quotes_coordinate_exempts_nothing` is removed from `tests/text/test_no_case_tells_the_agent_it_is_evaluated.py`; `test_no_case_file_holds_a_refused_word` and `test_a_rule_cases_word_is_named_and_a_recorded_case_is_not_read` stay and pass. The sentences of `trail/phases/phase-3.md` lines 15, 34 and 35 name the removed case and state it as built at that phase's commit, so they stand as they read and are named here as sentences HEAD contradicts. Account of the read of the range: the commit the read ran at is 35a970be7; the command is `bin/agentic range agentory/threads/1796702512-pr-body-composes-the-quote-lines --from 505a04fa1 --out <scratch>/range.txt --fix-pass`, which printed `agentic range: 505a04fa16f6d24ee98a305d845eb0c421e901c4..bd16e1c50754bb13492b90179c84e58f7e550989`, `wrote: <scratch>/range.txt, 984 lines`, `bound: 40 lines, printed hunks cut at it: 3` and four `not printed whole` lines for `routing.md`, `frame/design.md`, `frame/plan.md` and `frame/questions.md`. It ran at bd16e1c50, one commit before 35a970be7, which changed two docstrings and `gaps.md`, read as `git show 35a970be7`'s hunks. I read lines 414 to 984 of the file to its last line; lines 1 to 413 of it, the hunks of the frame files, the round record and the first lines of the changelog, I did not read as printed: I read the frame's hunks by `git diff -U0 505a04fa1 HEAD -- agentory/threads/1796702512-pr-body-composes-the-quote-lines/frame` and the round record whole by `cat`, and the changelog whole at its end in the file. The corrections the read produced are the two docstrings and the reflowed sentence of `skills/code-review/orchestration.md` in 35a970be7, printed by `git show 35a970be7`. The samples are the `git grep` commands quoted in the closes of findings 1 to 3, each a sample over its spellings, and the part they did not reach is `docs/`, which the frame leaves to the settle. Statements the read leaves standing: `docs/forms/the-inspection.md:32` and `:126` as the close of finding 2 says; the phase records as findings 3 and 5 say; `gaps.md` `## Not verified` rows for S19 and S11 and S15, which this fix pass does not change. Narrow set run at 35a970be7: `bin/test tests/skills/test_run_path.py tests/skills/test_pr_body.py tests/skills/test_chain_check.py -q` exit 0, `bin/test tests/text tests/behaviour -q` 1136 passed and 22 skipped, `uvx ruff check` and `uvx ruff format --check` on the seven changed Python files passed; the broad gate was not run, and `gaps.md` `## Not verified` names the orchestrator for it. No mutant survived because no mutation run was taken: the units the fix changes are a reader's `absent` argument and texts, and the case that holds the argument was seen red with its one guard removed.
 ```
 
 ## Confirmations
