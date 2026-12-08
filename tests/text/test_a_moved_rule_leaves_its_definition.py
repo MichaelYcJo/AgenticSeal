@@ -1091,6 +1091,13 @@ def test_the_file_of_a_window_case_names_the_three_readings_and_the_cause():
         ),
     }.items():
         assert phrase in text, f"the file does not name the reading: {reading}"
+    assert "enabled it and let it stand still" in text, (
+        "the first reading does not name a control that is drawn and enabled "
+        "but still moving, which the issue names"
+    )
+    assert "the read lands while the program is still mid-act" in text, (
+        "the third reading does not say why it fails on a slower machine"
+    )
     assert "the case goes on without seeing that state reached" in text, (
         "the file does not name the class by its cause"
     )

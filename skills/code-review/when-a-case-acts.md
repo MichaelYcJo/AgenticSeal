@@ -25,9 +25,9 @@ by the same cause: ask what state the next line of the case stands on, and
 what in the case shows that state reached.
 
 - **An act sent before the state it assumes is reached.** A press on a
-  control before the program drew or enabled it, a keystroke before the
-  editor measured its lines, an act before a chain of earlier acts came to
-  rest. The program drops the act or takes it at the wrong place, and the
+  control before the program drew it, enabled it and let it stand still, a
+  keystroke before the editor measured its lines, an act before a chain of
+  earlier acts came to rest. The program drops the act or takes it at the wrong place, and the
   case's next read finds nothing wrong with the case. It fails on a machine
   where the program was one step behind.
 - **A state awaited on a deadline shorter than the harness's own bound, or
@@ -39,9 +39,11 @@ what in the case shows that state reached.
 - **A state outside the program read before the program that changes it has
   answered the act that changed it.** What git, a file or a socket holds
   moves when the other program has finished its act, which the case's act
-  returning does not say. A read between the program's own two steps, such
-  as the index between an add and a commit, sees a state that was never the
-  program's result.
+  returning does not say. On a fast machine the program has finished before
+  the case reads, so the read finds the result. On a slower one the read
+  lands while the program is still mid-act. A read between the program's
+  own two steps, such as the index between an add and a commit, sees a state
+  that was never the program's result.
 
 A case that waits for its state to stand, through the harness's own wait for
 a condition the program sets, reaches its next act or read on the state and
