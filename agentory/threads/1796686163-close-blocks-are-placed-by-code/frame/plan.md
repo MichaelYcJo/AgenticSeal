@@ -90,12 +90,16 @@ ships.
   write is the cheaper mistake, because a block placed wrong today costs a
   repair turn and a record commit after the orchestrator's read.
 - Prompt budget: none. The command asks no person anything.
-- Platforms not tested: the build runs on macOS, and CI runs the suite on
-  Linux. Windows, where `bin/agentic.cmd` starts the same script and the
-  record is replaced whole, is tested by nobody in this run.
-- What the gate reads: the `closes:` blocks of the file it is given,
-  through `lib/fields.py`, and the round record's findings and sections,
-  through the pull request check's reader. It names as not read a fence
+- Platforms: the build runs on macOS. The pull request's CI runs the whole
+  suite on Linux and on Windows (`.github/workflows/test.yml`, the `pytest`
+  job), on every run but a version move's own pull request into a release
+  branch, and this pull request moves no version. Its Windows leg is the
+  first run on Windows, where `bin/agentic.cmd` starts the same script and
+  the record is replaced whole; `gaps.md` `## Not verified` gives that leg
+  to the orchestrator.
+- What the gate reads: the file it is given, its `closes:` blocks and each
+  line outside them, through `lib/fields.py`'s reader, and the round
+  record's findings and sections, through the pull request check's reader. It names as not read a fence
   whose info string is `iadd` and whose line is not the opener, and decides
   nothing on it. Whether a close answers its finding is judged by the round
   that follows the pass, or by the inspector where no round follows it.
@@ -106,3 +110,5 @@ ships.
 |---|---|---|---|
 | 2026-12-08 | What did the reading of the frame against #1867 propose? 0 proposals: 0 agree, 0 agree with a change, 0 reject. | The frame as the framer wrote it on `720db0539`, read against the issue's request that no close block be written into the record by hand and that a second close or a close of a finding not open be refused: the writer of every close block, the fix pass's and the orchestrator's, runs `agentic close` (*Scope* items 4 and 5, S14), the two refusals stand in S3 and S4, and the placement in S1; the issue has no *Done when*, and the choice it left open between its two designs stands in the `chosen` row of *Alternatives considered* beside the hand-back row | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
 | 2026-12-08 | Does the refusal phase 1 added, of a `closes:` number that two `### <n>.` headings of the record carry, go to the framer's fold? Yes: it is a gap of the frame the builder filled, a case of failure H2's list of refusals does not name. | `trail/phases/phase-1.md` *What this phase found*, the bullet on a number two headings carry, at `102cb8cec`; `frame/design.md` H2 and S4 to S7; the other choices that bullet list names are names, message text and internal structure, which `agents/framer.md` *A frame states the plan and leaves the code to the build* leaves to every build, and take no fold | `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*, the paragraph opening **A decision made after the frame is committed is folded** |
+| 2026-12-08 | Where do round 1's findings go? `round-1#3`'s statements in `frame/design.md` H1, H2 and `## Rule changes`, and `round-1#4`'s sentence of *Operational impact*, go to the framer's fold, before the fix pass. `round-1#1`, `round-1#2`, `round-1#5`, `round-1#6` and `round-1#3`'s statements in `skills/implement/scripts/close_blocks.py`'s docstring go to the fix pass, which takes them after the fold. | Each finding's `kind:` and `location:` lines in `trail/rounds/round-1.md` at `6785f782c`: findings 3 and 4 are `acted-on record` findings located in frame sentences outside *Judgments of the run*, and finding 5 is located in `gaps.md`, which the fix pass keeps | `skills/code-review/orchestration.md` *Orchestrator: a phase is a fresh crafter, and a fix pass resumes the implementer*, the paragraph opening **A round's findings go where their `kind:` line sends them** |
+| 2026-12-08 | Is `round-1#5`, a `gaps.md` row of a later act naming the settling session where the *Verified by* cell names another party, a problem that recurs in this run? Yes: `round-1#3` of #1868's work item found the same, and both rows follow the orchestrator's spawn prompts, which told each crafter to leave the row open for the settling session. The prevention home is the orchestrator's own spawn prompts from here on, which name the row's answerer as the cell names it; the sentence of `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* step 2 that the prompts were drawn from, "which stays open for the settling session", goes to an issue, since no work item of this release changes that file. | `trail/rounds/round-1.md` finding 5 at `6785f782c`; `trail/rounds/round-1.md` finding 3 of `1796686613-old-code-runs-without-git-stash` at its commit `a3c3d613a`; `skills/code-review/SKILL.md` *A promise is read four ways*, which has the row name the party the cell gives the run to | `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*, the paragraph opening **A problem that recurs within a run gets a prevention home at once**; *Orchestrator: where a decision or a lesson is written* |

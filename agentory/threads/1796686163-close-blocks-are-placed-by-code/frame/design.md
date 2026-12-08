@@ -101,6 +101,25 @@ The tree as read at `bbab6130c`.
   25000 governs the policy documents at the settle, and
   `wc -c docs/running/what-a-script-gates.md` printed 27502 bytes, far
   below it after the one row `## Rule changes` adds.
+- G9 `executed`, at `6785f782c`, for the fold of `trail/rounds/round-1.md`
+  finding 3. A closes file is read through `lib/fields.py#read`, which
+  refuses some lines outside every block in every file it reads, so H1's
+  prose decides nothing only outside those lines. Command:
+  `python3 -I test_tmp_closes_prose.py` in
+  `/private/tmp/claude-501/s/393238366713/scratchpad/1796686163-close-blocks-are-placed-by-code/framer-3/`,
+  against a `git clone --no-local` at `6785f782c`, running
+  `skills/implement/scripts/agentic.py close` over copies of this work
+  item's `trail/rounds/round-1.md`, whose findings are all open, with a
+  closes file holding `closes: 4` and `verdict: rejected`. It printed: the
+  block alone, and the block with plain prose lines above and below it,
+  exit 0; a `<!-- my closes -->` line above the block, exit 1 at
+  the closes file's line 1 with the reader's refusal of an HTML comment; a
+  `<the closes of round 1>` line above the block, exit 1 at both of the
+  block's fence lines with the reader's refusal of a fence line the walk
+  cannot place; a `text` fence below the block that never closes, exit 1
+  at that fence's line with the reader's refusal of a fence that never
+  closes; a file of prose alone, exit 1 naming the closes file and no
+  line. Each exit 1 left the record's bytes unchanged.
 
 ## Scope
 
@@ -184,8 +203,8 @@ Out of scope:
 
 | # | Handover | Read by |
 |---|---|---|
-| H1 | The closes file. A text file outside the working tree, in the writer's scratch directory (contract rule 17). Its fields stand in `iadd` blocks as `lib/fields.py` reads them, one block per finding the writer closes. A block's first line is `closes: <n>`, where `<n>` is the number of the finding's `### <n>. <symptom>` heading, a whole number from 1. Then come the lines of the close block, each spelt as the close block's kind spells it: one `verdict:` line (`fixed <commit>`, `rejected` or `deferred <home>`), at most one `answer:` line, and at most one `location:` line. A line outside every block is prose and is not read. The kind is defined in `lib/fields.py` beside the close block's kind, from the same value shapes | `agentic close`; the fix pass and the orchestrator, which write the file by `skills/implement/fix-pass.md` *The close blocks, last* |
-| H2 | The command. `agentic close <round record> <closes file>`, both paths as given on the command line. It reads the record from the disk, never from a commit, and writes it only where every block of the closes file is placed; it makes no commit. For each block it writes, into the section of the finding `closes:` names, after the last line of that section that is not blank, the close block holding the same `verdict:`, `answer:` and `location:` lines in that order and no `closes:` line, so the record holds the form `docs/forms/the-round-record.md` *The round record* gives. It refuses a block that names a finding the record's round reader does not return as open, a finding the record does not hold, a number that two `### <n>.` headings of the record carry, a finding named by two blocks, a block `lib/fields.py` refuses, and a file holding no closes block. Exit 0: every block placed. Exit 1: a refusal, each refusal on its own stderr line naming the finding's number or the closes file's line, and the record unchanged. Exit 2: a file that cannot be read or written, or arguments argparse refuses, and the record unchanged | the fix pass and the orchestrator, which run it; `skills/code-review/scripts/chain_check.py`, `agentic pr-body`, `agentic path` and `.github/scripts/finding_counts.py`, which read the record it leaves |
+| H1 | The closes file. A text file outside the working tree, in the writer's scratch directory (contract rule 17). Its fields stand in `iadd` blocks as `lib/fields.py` reads them, one block per finding the writer closes. A block's first line is `closes: <n>`, where `<n>` is the number of the finding's `### <n>. <symptom>` heading, a whole number from 1. Then come the lines of the close block, each spelt as the close block's kind spells it: one `verdict:` line (`fixed <commit>`, `rejected` or `deferred <home>`), at most one `answer:` line, and at most one `location:` line. A line outside every block is prose and decides nothing, except a line that `lib/fields.py#read` refuses in every file it reads, such as a line opening with `<!--`, a fence that never closes, or a fence line below a line that opens an HTML block (G9). H2 refuses such a line, because a block below it could go unread. The kind is defined in `lib/fields.py` beside the close block's kind, from the same value shapes | `agentic close`; the fix pass and the orchestrator, which write the file by `skills/implement/fix-pass.md` *The close blocks, last* |
+| H2 | The command. `agentic close <round record> <closes file>`, both paths as given on the command line. It reads the record from the disk, never from a commit, and writes it only where every block of the closes file is placed; it makes no commit. For each block it writes, into the section of the finding `closes:` names, after the last line of that section that is not blank, the close block holding the same `verdict:`, `answer:` and `location:` lines in that order and no `closes:` line, so the record holds the form `docs/forms/the-round-record.md` *The round record* gives. It refuses a block that names a finding the record's round reader does not return as open, a finding the record does not hold, a number that two `### <n>.` headings of the record carry, a finding named by two blocks, a block or a line outside every block that `lib/fields.py` refuses (H1), and a file holding no closes block. Exit 0: every block placed. Exit 1: a refusal, each refusal on its own stderr line naming the finding's number, the closes file's line, or, for a file holding no closes block, the closes file, and the record unchanged. Exit 2: a file that cannot be read or written, or arguments argparse refuses, and the record unchanged | the fix pass and the orchestrator, which run it; `skills/code-review/scripts/chain_check.py`, `agentic pr-body`, `agentic path` and `.github/scripts/finding_counts.py`, which read the record it leaves |
 
 ## Rule changes
 
@@ -210,7 +229,7 @@ Out of scope:
 - add
   file: docs/running/what-a-script-gates.md
   section: The checks
-  to: | `agentic close` (`skills/implement/scripts/close_blocks.py`) | the fix pass, the crafter's or the orchestrator's, after its last fix commit; the orchestrator, where it closes a finding with no fix pass | the `closes:` blocks of the file it is given, through `lib/fields.py`; the round record's findings and their sections, through `chain_check.py`'s round reader | refuses at exit 1, writing nothing, a block the reader refuses, a `closes:` line naming a finding the record does not hold open, a `closes:` number that two `### <n>.` headings of the record carry, two blocks naming one finding, and a file holding no `closes:` block; names a fence whose info string is `iadd` and whose line is not the opener as not read, and decides nothing on it; exits 2, writing nothing, where a file cannot be read or the record cannot be written | whether the close answers its finding: the round that follows the pass, or the inspector where no round follows it |
+  to: | `agentic close` (`skills/implement/scripts/close_blocks.py`) | the fix pass, the crafter's or the orchestrator's, after its last fix commit; the orchestrator, where it closes a finding with no fix pass | the file it is given, its `closes:` blocks and each line outside them, through `lib/fields.py`'s reader; the round record's findings and their sections, through `chain_check.py`'s round reader | refuses at exit 1, writing nothing, a block, or a line outside every block, that `lib/fields.py`'s reader refuses, a `closes:` line naming a finding the record does not hold open, a `closes:` number that two `### <n>.` headings of the record carry, two blocks naming one finding, and a file holding no `closes:` block; names a fence whose info string is `iadd` and whose line is not the opener as not read, and decides nothing on it; exits 2, writing nothing, where a file cannot be read or the record cannot be written | whether the close answers its finding: the round that follows the pass, or the inspector where no round follows it |
 
 ## Removes
 
