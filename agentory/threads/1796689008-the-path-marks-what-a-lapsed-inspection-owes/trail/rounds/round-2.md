@@ -64,6 +64,11 @@ def current_branch(cwd):
         assert routing.current_branch(str(repo)) == "feature/x"
 ```
 
+```iadd
+verdict: fixed ccffe38aa
+answer: `_on_own_branch` now reads the branch as `lib/routing.py#own_declarations` reads it for the hook: `git rev-parse --symbolic-full-name HEAD` with `refs/heads/` taken off. `lib/routing.py#current_branch` and its three callers older than this work (`chain_check.py`, `checks_release.py`, `broad_gate.py`) are left as they are, as the orchestrator's last row of `frame/plan.md` *Judgments of the run* decides, and `gaps.md` `## Not done` names them. The replaced lines' four inputs are kept: a branch gives its name, a detached HEAD gives none and the drawing says "HEAD names no branch" (member `detached` of the S11 case), a git that does not start gives the sentence of `Failed`, and a non-zero exit gives none. The new case `test_accepts_the_work_items_branch_where_a_tag_shares_its_name` was seen red with `ROUTING.current_branch(top)` in place of the new reading, and the three members of the S11 case stay green. One mutant survived, the `startswith(refs/heads/)` test set true. It is equivalent: `--symbolic-full-name HEAD` prints `refs/heads/<name>` or `HEAD`, and `HEAD` is shorter than the prefix, so the slice of it is empty either way. The `evidence:` search `git grep -n current_branch -- . ':!agentory'` still prints the older callers and `lib/routing.py`, which stand for the reason above.
+```
+
 ### 2. Round 1's close blocks of findings 2 and 4 name `46dddc4a5`, which the chain check refuses, since the frame sentences they fix changed in `ec91c5a18`
 
 ```iadd
@@ -84,6 +89,11 @@ verdict: fixed ec91c5a18
 ```
 
 The line above replaces the `verdict:` line of the close block under finding 2 (`round-1.md:54`) and under finding 4 (`round-1.md:100`), in a new commit, inside each close's `iadd` fence.
+
+```iadd
+verdict: fixed f6d9ae575
+answer: The `verdict:` line of the close blocks under finding 2 and finding 4 of `trail/rounds/round-1.md` now reads `fixed ec91c5a18`, the commit that changed the frame sentences their `location:` lines name. Each `answer:` stays as it stood.
+```
 
 ## Confirmations
 
