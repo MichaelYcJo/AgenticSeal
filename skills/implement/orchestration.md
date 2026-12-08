@@ -575,7 +575,15 @@ the row does not read `no`, the orchestrator writes the marker
 reason the question goes to a person, such as that the person asked for it
 during the run. The hook does not judge whether a question goes to
 a person: the orchestrator writes why, and the person reads it in the
-question. The pull request's check decides nothing on the row.
+question. The hook also holds a session that has spawned one of the
+plugin's agents, which a run does after its batch, while another worktree of
+the clone holds a work item whose `routing.md` carries the line
+`Answered <date> by the orchestrator, before the first edit.` once, whose row
+does not read `no` and whose `inspection.md` is not cleared at that
+worktree's HEAD, so an orchestrator working from a worktree of its own is
+refused as one working in the item's worktree is
+(`hooks/ask-under-automation.py`). The pull request's check decides nothing
+on the row.
 
 **The declaration has one more row, and nobody is asked about it.**
 

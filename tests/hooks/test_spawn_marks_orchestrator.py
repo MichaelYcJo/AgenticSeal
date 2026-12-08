@@ -102,7 +102,9 @@ def test_a_payload_that_is_not_a_spawn_of_the_plugins_agent_marks_nothing(
     elif case == "no-type":
         del body["tool_input"]["subagent_type"]
     elif case == "another-plugin":
-        body["tool_input"]["subagent_type"] = "other:crafter"
+        # Eight characters before `crafter`, the length of the prefix, so a
+        # hook that cut them without reading them would accept it.
+        body["tool_input"]["subagent_type"] = "other:xxcrafter"
     elif case == "no-agent-file":
         body["tool_input"]["subagent_type"] = "agentic:nobody"
     else:

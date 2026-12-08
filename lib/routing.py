@@ -106,7 +106,11 @@ PLANNING_ANSWERS = (BY_FRAMER, BY_SESSION)
 # `own_declarations`, and refuses an `AskUserQuestion` call while the row of
 # the work item checked out where the call is made does not read `no`, an
 # absent or unreadable row among them, except where that work item's
-# `inspection.md` is cleared at HEAD, since its run has ended.
+# `inspection.md` is cleared at HEAD, since its run has ended. For a session
+# marked by `hooks/spawn-marks-orchestrator.py` it reads the other worktrees
+# of the clone too (`lib/worktree_runs.py`), keeping a work item whose
+# `routing.md` holds the orchestrator's answer line once
+# (`orchestrator_lines`).
 AUTOMATION = "Automation"
 AUTOMATION_YES = "yes"
 AUTOMATION_NO = "no"
@@ -440,7 +444,9 @@ def own_declarations(cwd):
     `declarations` gives them: (path, parsed) pairs.
 
     **A declaration is read where the branch it names is the one checked
-    out in that worktree**, and no other worktree's. The orchestrator makes
+    out in that worktree**, and no other worktree's; `lib/worktree_runs.py`
+    reads the other worktrees of the clone the same way, for a session
+    that has spawned one of the plugin's agents. The orchestrator makes
     the work item's branch with `git switch`
     (`skills/implement/orchestration.md` *Orchestrator: the order inside a
     ticket* step 1), so that branch names the run of the session working

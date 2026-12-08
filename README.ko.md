@@ -363,7 +363,7 @@ tracer 가 가져옵니다. 프레임은 옮기는 진입점마다 원본이 내
 사용자 컴퓨터에서 도는 것은 사용자나 세션이 시작하는 `agentic` 명령, 그리고
 Claude Code 가 자기 이벤트에 맞춰 돌리는 플러그인의 훅입니다.
 
-**플러그인은 훅 네 개를 `hooks/hooks.json` 에 등록해 함께 내보내고, 그중
+**플러그인은 훅을 `hooks/hooks.json` 에 등록해 함께 내보내고, 그중
 사용자 설정에 쓰는 훅은 없습니다.**
 
 - **`SessionStart`** 는 세션이 시작할 때, 그리고 `/clear` 나 압축(compaction)
@@ -379,14 +379,25 @@ Claude Code 가 자기 이벤트에 맞춰 돌리는 플러그인의 훅입니�
   없으면 아무 말도 하지 않습니다.
 - **`PreToolUse`** 는 `AskUserQuestion` 호출마다 그 앞에서
   `hooks/ask-under-automation.py` 를 돌립니다. 세션이 질문하는 worktree 에
-  브랜치가 체크아웃된 작업 항목의 `routing.md` 만 읽고, 다른 worktree 의 것은
-  읽지 않습니다. 그 파일의 `Automation` 행이 `no` 가 아니거나 행이 아예
-  없고, 그 작업 항목의 `inspection.md` 가 HEAD 에서 cleared 로 읽히지 않으면
-  (cleared 로 읽히면 실행이 끝난 것입니다), 질문마다 같은 줄에
-  `No default:` 와 이유를 적지 않은 그 호출 하나를 거절하고, 실행이
-  지킬 규칙(`docs/running/the-run.md` *The run*)과 호출을 통과시키는 꼴을
-  세션에 알려 줍니다. 턴을 끝내지는 않습니다. 세션은 거절을 읽고 이어서
-  갑니다. 다른 곳에서는 아무것도 찍지 않습니다.
+  브랜치가 체크아웃된 작업 항목의 `routing.md` 를 읽습니다. 그 파일의
+  `Automation` 행이 `no` 가 아니거나 행이 아예 없고, 그 작업 항목의
+  `inspection.md` 가 HEAD 에서 cleared 로 읽히지 않으면 (cleared 로 읽히면
+  실행이 끝난 것입니다), 질문마다 같은 줄에 `No default:` 와 이유를 적지 않은
+  그 호출 하나를 거절합니다. 클론의 다른 worktree 는 플러그인의 에이전트를
+  띄운 적이 있는 세션에 대해서만 읽습니다(다음 항목). 그때에도
+  `routing.md` 에 `Answered <date> by the orchestrator, before the first
+  edit.` 줄이 정확히 한 번 있고, `Automation` 행이 `no` 가 아니며,
+  `inspection.md` 가 그 worktree 의 HEAD 에서 cleared 로 읽히지 않는 작업
+  항목만 셉니다. 호출한 자리에 체크아웃된 작업 항목이 `no` 로 읽히면 어느 쪽
+  읽기로도 거절하지 않습니다. 거절은 실행이 지킬 규칙(`docs/running/the-run.md`
+  *The run*)과 호출을 통과시키는 꼴을 세션에 알려 줍니다. 턴을 끝내지는
+  않습니다. 세션은 거절을 읽고 이어서 갑니다. 다른 곳에서는 아무것도 찍지
+  않습니다.
+- **`PreToolUse`** 는 `Agent` 호출마다 그 앞에서
+  `hooks/spawn-marks-orchestrator.py` 를 돌립니다. 메인 세션이 `agentory/`
+  루트가 있는 저장소에서 플러그인의 에이전트를 띄우면, 위의 훅이 있는지만
+  보는 빈 파일을 `<git-common-dir>/agentic-session-marks/` 아래에 세션 이름으로
+  씁니다. 아무것도 찍지 않고 아무것도 거절하지 않습니다.
 - **`PostToolUse`** 는 세션이나 서브에이전트의 `Edit` 호출마다 그 뒤에
   `hooks/edit-leaves-copies.py` 를 돌립니다. 고친 파일이 `agentory/` 루트 아래
   작업 항목의 기록이고 그 `trail/` 밖에 있으며 `inspection.md` 가 아니면,
@@ -425,7 +436,10 @@ fix pass 마다 디렉터리를 하나씩 따로 씁니다. 에이전트는 자�
 `<git-common-dir>/agentic-stamp/` 아래에 쓰고, 도장 훅은 그린 뒤 그 파일의
 이름을 바꿀 뿐 지우지 않습니다. 감사한 커밋이 작업 항목 브랜치에 없어 거절된
 `cleared` 는 어느 모드에서든 `<git-common-dir>/agentic-stamp-refused/` 아래에 빈
-파일을 남깁니다. 이 파일도 지우는 것이 없습니다.
+파일을 남깁니다. 이 파일도 지우는 것이 없습니다. `Agent` 훅은 플러그인의
+에이전트를 띄운 세션마다 빈 파일 하나를 `<git-common-dir>/agentic-session-marks/`
+아래에 남기고, 이 파일도 지우는 것이 없습니다. 코드도 경로도 프롬프트도 담지
+않습니다.
 
 훅은 모두 네트워크를 타지 않습니다. 아래 자리가 네트워크를 탑니다. 이것들은
 명령이나 IADD 프로세스의 단계입니다. 그래서 사용자나 세션이 시작할 때
