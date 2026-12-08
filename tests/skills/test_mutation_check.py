@@ -2276,10 +2276,12 @@ class Test_main:
         self, tmp_path, capsys
     ):
         repo, target = repo_with(tmp_path)
-        copy = module().mutation_copy.Copy.create(str(target), b"VALUE = 1\n", [])
+        left = repo / "left.py"
+        left.write_text("VALUE = 1\n", encoding="utf-8")
+        copy = module().mutation_copy.Copy.create(str(left), b"VALUE = 1\n", [])
         copy.kept = True
         copy.end()
-        target.write_bytes(b"VALUE = 7\n")
+        left.write_bytes(b"VALUE = 7\n")
         ran = tmp_path / "ran.log"
         code, out = run(
             self.mutate_argv(
@@ -2295,7 +2297,8 @@ class Test_main:
         )
         assert code == 2 and out.startswith("refused"), out
         assert not ran.exists(), "the cases ran after a refused start"
-        assert target.read_bytes() == b"VALUE = 7\n"
+        assert left.read_bytes() == b"VALUE = 7\n"
+        assert target.read_bytes() == b"VALUE = 1\n"
         assert len(copies_of(repo)) == 1
 
     # --- S18 · an exception the run does not expect
