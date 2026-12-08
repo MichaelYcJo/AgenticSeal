@@ -83,4 +83,4 @@ No migration, no environment variable and no dependency. This pull request does 
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-09 | What did the reading of the frame against the issue propose? 0 proposals; 0 agree, 0 agree with a change, 0 reject. The correction's guard is phase 1 and keeps the marker that lets a stated reason through (S1, S2); the first *Done when* item's parts stand in S13; the second in S14, aimed at the routes G11 names since the file holds no phrase "a row for the owner"; the third in phase 3, which stands on #1875's rule in the tree. | the frame at `8b54c194159d26e181ae1a26117b3f145f72df99`, read against #1905's body as `gh issue view 1905` printed it on 2026-12-09 | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
