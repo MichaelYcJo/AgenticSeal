@@ -529,9 +529,9 @@ merge whose command names nothing at the check, or only closing records,
 brings the base's commits, each inspected in its own pull request, and
 git's own merge of them, and those readers read the work item as cleared
 after it. The
-orchestrator runs `agentic pr-body`, and spawns the inspector where one is
-owed, after the verifying round's record is committed where one is owed,
-and after the
+orchestrator spawns the inspector where one is owed, and then runs
+`agentic pr-body` on the body file, after the verifying round's record is
+committed where one is owed, and after the
 broad run's record is committed or, where the stand-in is taken, once its
 conditions above hold at HEAD. Before it spawns the inspector after a merge
 past the newest broad run, the orchestrator writes one row of
@@ -549,9 +549,12 @@ at the merge commit and the pull request's checks on it.
 **A commit after the newest broad run that changes only files under
 `agentory/threads/<work-item-id>/` owes no broad run.** Where such a commit
 changes a record other than `trail/gate.md`, `inspection.md`, `pr.md` and
-`pr.<lang>.md` after the inspector has written its verdict, it owes
-`agentic pr-body` on the body file again and the inspector again, and the
-inspector reads every record at HEAD. Those files may follow the verdict's
+`pr.<lang>.md` after the inspector has written its verdict, it owes the
+inspector again and then the body's write
+(`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
+preflight to the open pull request*), and the inspector reads every record at
+HEAD. No run of `agentic pr-body` on a body file comes before that
+inspection. Those files may follow the verdict's
 commit, as the inspection arm reads it
 (`skills/code-review/scripts/chain_check.py#CLOSING_RECORDS` and
 `#CLOSING_PATTERN`), so their commits owe neither another broad run nor
@@ -598,10 +601,15 @@ names the platform risk in its hand-back.
 its `pr.<lang>.md` where the two language keys differ, as the paragraph on
 `pr.<lang>.md` below says. The orchestrator writes `pr.md` for every work
 item at the moment `skills/implement/orchestration.md` *Orchestrator: the
-order inside a ticket*, step 2, gives.**
-No review round reads `pr.md` or `pr.<lang>.md`, and the inspector reads
-both (`agents/inspector.md` *Order of work*, step 2). `pr.md` holds these
-lines and no other quote:
+order inside a ticket*, step 2, gives: once `inspection.md` reading `cleared`
+is committed, as a report of the result.**
+No review round reads `pr.md` or `pr.<lang>.md`, and no inspection reads
+either: the files may follow the verdict's commit, and `agentic pr-body` reads
+each quote of `pr.md` against the record its path names. Where `routing.md`'s
+`Destination` row reads `stop before the pull request`, the orchestrator
+writes and commits `pr.md` after the verdict as for a pull request, and a
+person's row is read in `frame/questions.md` on the branch handed back.
+`pr.md` holds these lines and no other quote:
 
 - the `Closes` and `Part of` lines;
 - for each row of `frame/plan.md` *Alternatives considered* that holds a
@@ -679,9 +687,8 @@ carries. It holds no `Closes`, `Part of` or attribution line,
 which `pr.md` already holds in that language, and no sentence of the
 orchestrator's own. `<lang>` is the orchestrator's spelling for the file's
 own language, the commit language, such as `ko`. `agentic pr-body` writes it
-above `pr.md`, so the body opens in the team's language, and the inspector
-reads it whole beside `pr.md`. Where the two keys name one language, no
-`pr.<lang>.md` is written.
+above `pr.md`, so the body opens in the team's language. Where the two keys
+name one language, no `pr.<lang>.md` is written.
 
 **Where a fix pass or a fold changes a sentence that `pr.md` quotes or that
 `pr.<lang>.md` renders after the orchestrator has committed them, the
@@ -689,11 +696,7 @@ orchestrator rewrites the quote and each rendering that stood on it, and
 commits them before it runs `agentic pr-body` again.** A quote of `pr.md`
 whose sentence changed is rewritten where `agentic pr-body` refuses it, or
 earlier where a hand-back names it or the plugin's `PostToolUse` hook,
-`hooks/edit-leaves-copies.py`, names it after the edit of its source. A
-`withheld` reason located in `pr.md` or `pr.<lang>.md` is repaired as
-`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
-preflight to the open pull request* states for a repair the inspector
-reads.
+`hooks/edit-leaves-copies.py`, names it after the edit of its source.
 
 **An orchestrator whose context has compacted works from the round record,
 not from its summary.** A compacted context holds a summary of what it

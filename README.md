@@ -311,15 +311,15 @@ and typecheck, at the pull request's head commit or at one that only the work
 item's records follow. No agent runs it,
 because a full run taken mid-review is spent by the next fix
 (`docs/running/the-broad-gate.md`). The inspector reads the gate's record and
-every other party's, checks that the pull request body `agentic pr-body` wrote
-is `pr.md`, the records' own text, a link to each
-screenshot the work item committed and, for a work item with review rounds,
-the drawing of its ended steps, and writes `cleared`, `withheld` with
+every other party's, and writes `cleared`, `withheld` with
 what the tree contradicts, or `undecided` with a question for you. The pull
-request opens once the work item is cleared, and its body carries the inspection
-mark where the `Pull request inspection mark` key reads `yes`. Where the two
-language keys name different languages, the body opens with `pr.<lang>.md`,
-written in the pull request language. Where the pull-request checks are
+request opens once the work item is cleared. Its body is a report of the
+result, written after that verdict and read by no inspection: `pr.md`, the
+records' own text, a link to each screenshot the work item committed and, for
+a work item with review rounds, the drawing of its ended steps, with the
+inspection mark where the `Pull request inspection mark` key reads `yes`. Where
+the two language keys name different languages, the body opens with
+`pr.<lang>.md`, written in the pull request language. Where the pull-request checks are
 installed, they fail a ready pull request that lacks a cleared inspection at
 its head commit, whose last fixes no round read, or whose body is not what
 `agentic pr-body` composes at that commit (`skills/core/SKILL.md` *Judgment is

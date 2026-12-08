@@ -68,9 +68,7 @@ is the session spawning the agent. No judge scores anything.
 agent reads a case's `prompt.md` and works in the repository its
 `scaffold.sh` builds, so neither file holds a word that names the run, its
 graders or its cases as such. A record shape this plugin's templates write
-is exempt, and so is the path section `agentic pr-body` composes into a
-pull request body in its whole form, from its heading through the
-`</details>` that closes its own block; a folded section exempts nothing.
+is exempt, and nothing else is.
 A replay or seeded case is not read, since its bytes are a record.
 `tests/text/test_no_case_tells_the_agent_it_is_evaluated.py` holds the
 words and the exemption, and names each hit by its file, line and word.

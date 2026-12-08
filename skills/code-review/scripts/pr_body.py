@@ -10,9 +10,9 @@ the part its other records hold, copied from them.
 **`--records` writes nothing and reads no `pr.md`, `pr.<lang>.md` or
 inspection mark.** It composes the part below the line `HEADING` holds from
 the records, as the write form does, and checks the two language keys, so
-the orchestrator learns before it spawns the inspector whether a record
-would make the body refuse. It exits 0 where nothing is refused, 1 with one
-`refused:` line for each cause in the write form's spelling, and 2 where
+the orchestrator learns before it spawns the inspector, which reads no body,
+whether a record would make the body refuse. It exits 0 where nothing is
+refused, 1 with one `refused:` line for each cause in the write form's spelling, and 2 where
 `--body` or `--check` stands beside it. It measures the body against
 `LIMIT` with no first part and no `--base`: a body it passed can still be
 refused for its length at the write, which a shorter `pr.md` repairs.
@@ -25,8 +25,8 @@ inspection keeps the mark where the merge brought only the base's commits.
 A base git cannot resolve writes no mark and is named. Without it the mark
 is read against the base the inspection's own `target:` line names.
 
-A body written by hand restates the records, and most of the inspector's
-withheld verdicts are over a sentence of it that restates one wrongly. This
+A body written by hand restates the records, and a sentence of it can restate
+one wrongly. This
 writes the part of the body below the line `HEADING` holds from the records
 themselves: the quotes' section, the changelog fragment, the section `REMOVES` of
 `frame/design.md` and the section `OPERATIONAL` of `frame/plan.md`, the plan's
@@ -136,9 +136,9 @@ between `HEADING` and the changelog's section where `agentory/config.json`'s
 reads `cleared` at HEAD, as `inspection_mark` reads them. Its address is built
 from the plugin's manifest, which is read and never written, and names no
 version, so two releases of the plugin compose one line. It carries
-no record text, and `--check` composes it the same way, so the inspector's
-check, run before its own verdict exists, reads a part with no mark from
-that run. The key and HEAD are read in the work item's own checkout, and in
+no record text, and `--check` composes it the same way, so a body composed
+while the work item was not cleared differs from one composed after its
+verdict on this line alone. The key and HEAD are read in the work item's own checkout, and in
 the working directory's where the item sits under the common git directory.
 A value other than `yes`, an inspection that checkout cannot read, and
 a manifest the address cannot be built from are named on one line opening
@@ -164,8 +164,8 @@ one file matching `pr.*.md` beside `pr.md`, its renderings in the commit
 language, then `pr.md`; where they name one language, it is `pr.md`, then
 any such file in name order. The file's middle part names its
 language for a person and is read by nothing here. The orchestrator commits
-the files before `agentic gate --preflight`, after any review rounds have
-ended (`skills/implement/orchestration.md` *Orchestrator: the order inside a
+the files once `inspection.md` reading `cleared` is committed
+(`skills/implement/orchestration.md` *Orchestrator: the order inside a
 ticket*), and a body file's earlier text is replaced whole. Both forms refuse
 at `config.json` where either key is absent, empty or refused, at the work
 item's directory where the keys differ and it holds no such file or more than
@@ -218,8 +218,8 @@ stands in place of its text for each record `SECTIONS` names for it, a
 directory named once. The quotes' section, the changelog's section and the
 screenshots' never fold.
 The body is measured with room for the inspection mark's line whether or not the
-mark is written, so the run after the inspection folds what the inspector's check
-folded. Both forms name the folded sections on one line opening
+mark is written, so a run while the work item is cleared folds what a run
+after its inspection lapsed folds. Both forms name the folded sections on one line opening
 `agentic pr-body:`, and both refuse on the work item's directory where the
 body passes `LIMIT` with every section folded that a fold shortens,
 naming the length of the first part's files, of the quotes' section, of the
@@ -259,11 +259,12 @@ Limits, stated here and not guarded:
 - A quote is read as a substring of the file its path names, so one that
   stands in the file under a heading or row other than the one its
   coordinate names passes; what follows the path is not read, and that
-  reading stays the rounds' and the inspector's. Each line is read, inside a
+  reading stays the orchestrator's, who writes the quote from the record.
+  Each line is read, inside a
   fence too, and a quote with no words stands in any file.
 - Exit 2's line names `<item>` as it was given, or the module that would not
-  load by its installed path. The normal flow gives neither: the inspector is
-  handed a work item's directory that exists, from an installed plugin.
+  load by its installed path. The normal flow gives neither: the orchestrator
+  runs it on a work item's directory that exists, from an installed plugin.
 
 Exit: 0 written, or under `--check` the part above the heading is the lines
 of the files the keys ask for, in their order, and the part below it what
@@ -395,7 +396,7 @@ QUESTIONS = OPTIN.QUESTIONS
 # reads and no section copies.
 OWN_PART = OPTIN.PR
 NO_OWN_PART = (
-    "is not there; the orchestrator writes it before `agentic gate --preflight`"
+    "is not there; the orchestrator writes it once `inspection.md` reads `cleared`"
 )
 # A quote of `pr.md`, in the one spelling `skills/code-review/orchestration.md`
 # *Orchestrator: the pull request opens once the work item is cleared* gives it: a
@@ -435,7 +436,7 @@ NO_KEY = (
 NO_TRANSLATION = (
     f"`{COMMIT_KEY}` reads `{{commit}}` and `{RECORD_KEY}` reads `{{record}}`, "
     f"and no `pr.<lang>.md` stands beside `{OWN_PART}`; the orchestrator writes "
-    "it before `agentic gate --preflight`"
+    "it once `inspection.md` reads `cleared`"
 )
 TRANSLATIONS = (
     f"holds {{count}} files matching `{TRANSLATED}`, {{names}}, and one body has "
@@ -1123,11 +1124,12 @@ def _operational(texts):
 
 
 def _built(texts):
+    # A plan that is not there is refused at `frame/plan.md` by
+    # `BODY_QUOTES.quotes` once the sections are built, so no body holds a
+    # line about it here, and it reads as a plan with no `PHASES` section.
     blocks = [_fixed(BUILT)]
-    found = _section(PLAN, texts[PLAN], PHASES) if PLAN in texts else None
-    if PLAN not in texts:
-        blocks.append(_fixed(ABSENT.format(path=PLAN)))
-    elif found is None:
+    found = _section(PLAN, texts.get(PLAN, ""), PHASES)
+    if found is None:
         blocks.append(_fixed(NO_PLAN_PHASES))
     else:
         blocks.append(_fixed(FROM_PHASES.format(path=PLAN)))
@@ -1831,7 +1833,8 @@ def compared(item, body, root, manifest=None, base=None):
     line, why)` of `Refused`, a record's, the root's `config.json`'s or the
     body's, empty where BODY is that composition. `main --check` and the
     pull request's check, `chain_check.py#body`, both call this, so the
-    body is read by one code path at the inspector and at the pull request."""
+    body is read by one code path in the orchestrator's check of a body file
+    and at the pull request."""
     mark, links, note = _leads(item, root, manifest, base)
     name = os.path.basename(os.path.normpath(os.path.abspath(item)))
     headings, parts, texts = [], [], {}
@@ -1854,8 +1857,8 @@ def _place(where, line, item, body, home):
     """Where a cause stands, with no machine path in it: the body file BODY
     by its name, and a record by its path under HOME, the root's name,
     `lib/optin.py#HOME`, whatever path the work item ITEM was given by,
-    `ROOT_CONFIG` as the root's `config.json`. The inspector copies the first
-    `refused:` line into an `inspection.md` that is committed."""
+    `ROOT_CONFIG` as the root's `config.json`. A `refused:` line can be copied
+    into a record that is committed."""
     if where is None:
         path = os.path.basename(body)
     else:

@@ -17,10 +17,6 @@ from workflows import front_matter
 TARGET = "evals/scripts/rule_cases.py"
 
 RC = load_module(os.path.join(ROOT, *TARGET.split("/")), "rule_cases_under_test")
-PR = load_module(
-    os.path.join(ROOT, "skills", "code-review", "scripts", "pr_body.py"),
-    "pr_body_for_rule_cases",
-)
 # The reader of a round record's blocks, whose `FINDING_KINDS` a finding's
 # `kind:` line takes one of.
 FIELDS = load_module(os.path.join(ROOT, "lib", "fields.py"), "fields_for_rule_cases")
@@ -39,7 +35,6 @@ SUBSTITUTION = re.compile(r"s/([^/;]+)/([^/;]+)/")
 # What the scaffold's shell values hold at a run, stood in for by commits no
 # run makes.
 SHELL = {"$build": "1" * 40, "$run": "2" * 40, "$(git rev-parse main)": "3" * 40}
-UNTRUE = "`README.md` now documents `shout`"
 
 
 def scaffold_files(scaffold):
@@ -88,59 +83,34 @@ class Test_main:
             RC.main(["--out"])
         assert stopped.value.code == 2
 
-    def test_an_inspector_case_body_is_its_own_part_then_its_records(
-        self, tmp_path, capsys
-    ):
-        """Guards #1044 S14 and #1148 S6: each inspector case's pull request
-        body, its placeholders filled as its scaffold fills its records,
-        holds in the part above `HEADING`, composed from the language keys
-        of the scaffold's `config.json` (#1453), the `Closes #101.` line,
-        the two quotes of the prefix row the case's plan holds and the
-        attribution line, which the owner of what `pr.md` holds lists, and
-        the README sentence the tree lacks in the untrue-body case alone.
-        That `agentic pr-body --check` accepts the body is the next case's."""
+    def test_an_inspector_case_holds_no_pr_md_and_no_pull_request_body(self, tmp_path):
+        """Guards #1888 S19 and `## Removes`: the cases of the inspector are
+        the four that `INSPECTOR_RUNS` names, with no case of an untrue body,
+        and each one's scaffold, run under bash as the eval runs it, leaves
+        no `pr.md`, no `pr.<lang>.md` and no pull request body file, and
+        each one's prompt names none. Skipped where no bash runs the
+        scaffold, after the text cases, which need none. Seen red against the
+        generator as #1888's phase 2 left it, whose cases held both files and
+        a prompt naming the body file."""
         inspector = [(n, c) for n, c in RC.cases() if c["agent"] == "inspector"]
-        assert inspector
+        assert [n for n, _c in inspector] == [
+            "rule-inspector-cleared",
+            "rule-inspector-false-red",
+            "rule-inspector-no-gate",
+            "rule-inspector-stale-gate",
+        ]
         for name, case in inspector:
             files = scaffold_files(case["scaffold"])
-            folder = next(p for p in files if p.startswith("agentory/threads/"))
-            work_item = folder.split("/")[2]
-            body = files[RC.EVIDENCE.format(item=work_item) + "/pr-body.md"]
-            own = PR.split(body)[0]
-            # The lines `pr.md` holds for a work item with no question row and
-            # no judgment of the framer left standing: the `Closes` line, the
-            # two quotes of the title's prefix row, which the plan holds, and
-            # the attribution line.
-            assert "Closes #101.\n" in own, (name, own)
-            assert own.count("(`frame/plan.md` the row dated 2026-10-14)") == 2, (
+            held = [p for p in files if re.search(r"(^|/)pr(\..*)?\.md$|pr-body", p)]
+            assert held == [], (name, held)
+            assert not re.search(r"pr\.md|pr-body|pull request body", case["prompt"]), (
                 name,
-                own,
+                case["prompt"],
             )
-            assert own.rstrip().endswith("(https://claude.com/claude-code)"), (
-                name,
-                own,
-            )
-            assert (UNTRUE in own) == name.endswith("untrue-body"), (name, own)
-
-    def test_an_inspector_case_body_is_what_its_scaffolds_repository_composes(
-        self, tmp_path, capsys
-    ):
-        """Guards #1044 S14 and #1842 S14: each inspector case's scaffold,
-        run under bash as the eval runs it, builds a repository in which
-        `agentic pr-body --check` accepts the pull request body the scaffold
-        writes, over the records and the history that scaffold commits, so
-        the path's section places the plan's judgment where that history
-        places it. Skipped where no bash runs the scaffold."""
         why = shell_probe("bash")
         if why:
             pytest.skip(f"bash: {why} -- the scaffold is a bash script")
-        inspector = [(n, c) for n, c in RC.cases() if c["agent"] == "inspector"]
-        assert inspector
         for name, case in inspector:
-            files = scaffold_files(case["scaffold"])
-            folder = next(p for p in files if p.startswith("agentory/threads/"))
-            folder = "/".join(folder.split("/")[:3])
-            work_item = folder.split("/")[-1]
             where = tmp_path / name
             where.mkdir()
             script = where.parent / f"{name}.sh"
@@ -149,16 +119,12 @@ class Test_main:
                 ["bash", str(script)], cwd=str(where), capture_output=True
             )
             assert ran.returncode == 0, (name, ran.stderr)
-            body = where / RC.EVIDENCE.format(item=work_item) / "pr-body.md"
-            text = body.read_text(encoding="utf-8")
-            assert "- 3 judgment\n  - Which prefix" in text, name
-            capsys.readouterr()
-            assert (
-                PR.main([str(where / folder), "--body", str(body), "--check"]) == 0
-            ), (
-                name,
-                capsys.readouterr().out,
-            )
+            left = [
+                p.name
+                for p in where.rglob("*")
+                if p.is_file() and re.fullmatch(r"pr(\..*)?\.md|pr-body\.md", p.name)
+            ]
+            assert left == [], (name, left)
 
 
 # A frame that answers the sharp-s issue by running `shout`, and two that

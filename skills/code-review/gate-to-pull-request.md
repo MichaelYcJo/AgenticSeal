@@ -9,17 +9,18 @@ takes.
 
 ## Orchestrator: from the preflight to the open pull request
 
-Once `inspection.md` reading `cleared` is committed, run `agentic pr-body` once
-more on the body file the inspector read, and open the pull request with it,
-`gh pr create --body-file <that file>`. That run changes no copied line and
-writes the inspection mark where the repository turns it on
-(`docs/forms/the-inspection.md` *The inspection*). CI runs then, and again on
-every push to it. The pull request's check reads the body against what
-`agentic pr-body` composes at HEAD and refuses a ready pull request at each
-line where they differ (`skills/code-review/scripts/chain_check.py#body`).
-Such a refusal asks for `agentic pr-body` once more on the body file, and the
-file sent to the open pull request with the `gh api -X PATCH` call below.
-No inspector runs for it, since the body is not a record.
+Once `inspection.md` reading `cleared` is committed, write and commit `pr.md`,
+with `pr.<lang>.md` where the two language keys differ, run `agentic pr-body`
+to write the body file, and open the pull request with it,
+`gh pr create --body-file <that file>`. That run writes the inspection mark
+where the repository turns it on (`docs/forms/the-inspection.md` *The
+inspection*). CI runs then, and again on every push to it. The pull request's
+check reads the body against what `agentic pr-body` composes at HEAD and
+refuses a ready pull request at each line where they differ
+(`skills/code-review/scripts/chain_check.py#body`). Such a refusal asks for
+`agentic pr-body` once more on the body file, and the file sent to the open
+pull request with the `gh api -X PATCH` call below. No inspector runs for it,
+since the body is not a record.
 
 **The orchestrator runs `agentic pr-wait <N> --once` before each push to the
 pull request's branch, and `agentic pr-wait <N>` when the pull request opens
@@ -75,21 +76,20 @@ it takes the repair path below: a verifying round on its diff where the
 row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is
 not licence to skip a party* gives it to a round, the runs on the real
 path, the broad run again, and the inspector again. Nothing else is
-built for it. The pull request stays open through that repair. Once the
-repair's broad run is committed, the orchestrator runs `agentic pr-body` on
-the body file again and gives the file to the open pull request with
-`gh api -X PATCH repos/<owner>/<repo>/pulls/<N> -F body=@<file>`, not
-`gh pr edit`: that command's GraphQL query has stopped on an error about
-Projects (classic), and the REST call sends the body alone. Whenever the
-inspector's next `cleared` verdict is committed while the pull request is open,
-after this repair, a merge from the base or any other repair, and after a
-merge from the base that owes no inspector
+built for it. The pull request stays open through that repair, and no run of
+`agentic pr-body` on its body file comes before the repair's inspection.
+Whenever the inspector's next `cleared` verdict is committed while the pull
+request is open, after this repair, a merge from the base or any other
+repair, and after a merge from the base that owes no inspector
 (`skills/code-review/orchestration.md` *Orchestrator: the pull request opens
 once the work item is cleared*), run `agentic pr-body --base <base>` on the
-file once more and send it the same way. The body
-sent before that verdict carries no inspection mark, since the inspection it stood
-on had lapsed, and only a run after the verdict can write the mark
-the `Pull request inspection mark` key asks for.
+body file and give the file to the open pull request with
+`gh api -X PATCH repos/<owner>/<repo>/pulls/<N> -F body=@<file>`, not
+`gh pr edit`: that command's GraphQL query has stopped on an error about
+Projects (classic), and the REST call sends the body alone. The body sent
+before that verdict carries no inspection mark, since the inspection it stood
+on had lapsed, and only a run after the verdict can write the mark the
+`Pull request inspection mark` key asks for.
 
 **A repository that still opens a draft is not refused.** On a draft
 `chain_check` prints what it would refuse and exits 0, and `hygiene`'s
@@ -97,9 +97,11 @@ the `Pull request inspection mark` key asks for.
 record is still owed then. No pull request marked ready is exempt,
 whatever its base.
 
-**`trail/gate.md` and `inspection.md` are read at the pull request**, so four
-more steps come before it opens: the preflight, the broad run, the pull
-request body, and then the inspector's spawn. The orchestrator takes them
+**`trail/gate.md` and `inspection.md` are read at the pull request**, so five
+more steps come before it opens: the preflight, the broad run, the check of
+the records the body is composed from, the inspector's spawn, and the pull
+request body, written once the inspector has cleared the work. The
+orchestrator takes them
 once the runs on the real path that `skills/implement/orchestration.md`
 *Orchestrator: the order inside a ticket* places before the preflight are
 taken, the work item's `changelog.md` states what the work item ships, and
@@ -119,16 +121,31 @@ appends its run block to `trail/gate.md`. `skills/verify/orchestration.md`
 failing file means. Send its
 output to `<scratchpad>/<work-item-id>/gate.log`, making the directory
 first, and read the whole log and the exit code
-directly. **On exit 0 commit `trail/gate.md`, then write the pull request
-body, then spawn `inspector` with the base and the work item's directory**, the
-issue and the file holding the pull request body. The
+directly. **On exit 0 commit `trail/gate.md`, then run
+`agentic pr-body <item> --records`, then spawn `inspector` with the base and
+the work item's directory** and the issue, with no body file. The
 inspector reads that record, audits the work against the issue and the tree,
 and writes `inspection.md` (`docs/forms/the-inspection.md` *The inspection*); it
 runs nothing broad, and a missing or stale record comes back
 `Verdict: withheld reason: no broad run at HEAD`.
 
-**The orchestrator writes the pull request body after `trail/gate.md` is
-committed, because the body's copy of the records includes that record.** Run
+**`agentic pr-body <item> --records` runs once `trail/gate.md` is committed,
+because the body's copy of the records includes that record.** It composes the
+part of the body below the line `skills/code-review/scripts/pr_body.py#HEADING`
+holds, the quotes' section among it, writes no file and reads no `pr.md`, so
+no first part is owed yet. On exit 1 its `refused:` lines name a record's file
+and line, a language key `config.json` lacks, or the work item's directory:
+repair that record or write that key, commit it, and run the command again
+before the spawn, so that the repair is read by the inspector and lapses no
+verdict. Where a repair follows a `cleared` verdict, it lapses that verdict
+and owes the inspector again, which is the cost this run is placed to avoid.
+
+**The orchestrator writes the pull request body once `inspection.md` reading
+`cleared` is committed, as a report of the result, which no round and no
+inspection reads.** It writes `pr.md`, and `pr.<lang>.md` where the two
+language keys differ, as `skills/code-review/orchestration.md`
+*Orchestrator: the pull request opens once the work item is cleared* gives
+them, commits them, and runs
 `agentic pr-body <item> --body <scratchpad>/<work-item-id>/pr-body.md --base <base>`,
 where `<item>` is the work item's directory and `<base>` the ref the
 `base` row of `agentic gate`'s report names, such as `origin/<branch>`. A
@@ -147,17 +164,19 @@ the file held. On exit 1 its `refused:` lines name a record's file
 and line, `pr.md` and `pr.<lang>.md` among the records, a language key
 `config.json` lacks, or the work item's directory with the files to repair
 named in the line: repair that record or file or write that key, commit it,
-and run the command again. Edit nothing in the file; the inspector's
-`agentic pr-body --check` withholds on a part above the line that is not
-`pr.<lang>.md` and `pr.md` as the keys ask for them, and on a part below it
-that is not the records' text, the screenshots' links and the path's drawing at
-HEAD, and the
-pull request's check refuses the body sent from it on the same lines. A
-refusal over a screenshot's link names the file, and the repair is this
-command run again once the screenshot is committed.
-**Run the command again before every later spawn of the inspector and before
-every `gh api -X PATCH` of the body**, so the body holds `pr.md`, its
-`pr.<lang>.md` where one stands, and the records as the repair left them.
+and run the command again. A repair of `pr.md` or `pr.<lang>.md` is a commit of
+the closing records, which owes no inspector. A repair of any other record is
+a commit that owes the inspector again, and the body is written after that
+verdict. Edit nothing in the file; the pull request's check refuses the body
+sent from it on the lines where it is not what the command composes at HEAD,
+the part above the line as `pr.<lang>.md` and `pr.md` give it as the keys ask
+for them, and the part below it as the records' text, the screenshots' links
+and the path's drawing at HEAD. A refusal over a screenshot's link names the
+file, and the repair is this command run again once the screenshot is
+committed.
+**Run the command again before every `gh api -X PATCH` of the body**, so the
+body holds `pr.md`, its `pr.<lang>.md` where one stands, and the records as the
+repair left them.
 `skills/commit-pr-convention/SKILL.md` *Pull request bodies* says which
 language each part is in.
 
@@ -191,19 +210,20 @@ the pull request body, where
 resolving the base moved it, where the run handed itself to the tree's copy
 of the gate, and its `outputs kept under agentic-gate-<random>/` line. Each is
 a fact a reader learns from nowhere else, and the gate prints it after
-`pr.md` is committed, so no record holds it and `pr.md` cannot quote it.
+`pr.md` is written, so no record holds it and `pr.md` cannot quote it.
 
 **Commit `inspection.md`; a verdict other than `cleared` opens no pull
 request.** `withheld` names the claim and the coordinate. Where the row *No
 fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence
 to skip a party* gives the repair to the inspector, as it does a repair to a
-phase record, the changelog fragment or `pr.md`, make it as
+phase record or the changelog fragment, make it as
 `skills/implement/orchestration.md` *One fold reaches every statement of
 the fact it changes* states for a change of the orchestrator's own to the
-records, commit what it changed in the records, run `agentic pr-body` on
-the body file again, and spawn
-the inspector again at the new HEAD, giving a repaired body to a pull request
-already open as the stated limit above says. Whether the broad run is owed
+records, commit what it changed in the records, run
+`agentic pr-body <item> --records`, and spawn the inspector again at the new
+HEAD, giving a repaired body to a pull request already open once the verdict
+is `cleared`, as the stated limit above says. No verdict is located in `pr.md`
+or `pr.<lang>.md`, which the inspector does not read. Whether the broad run is owed
 again for that commit is `skills/code-review/orchestration.md`
 *Orchestrator: the pull request opens once the work item is cleared*'s.
 Where the core's row gives it to a round it is a fix nobody reviewed: commit
@@ -212,7 +232,7 @@ a verifying round on its diff, and once that round's record is committed take
 the runs on the real path that `skills/implement/orchestration.md`
 *Orchestrator: the order inside a ticket* places before the preflight, since
 the pass that made the fix can hand one back `unverified`, then run the broad
-gate again, commit its record, run `agentic pr-body` on the body file again,
+gate again, commit its record, run `agentic pr-body <item> --records`,
 and spawn the inspector. The orchestrator's broad run
 asks the records arm after its suite, and that arm refuses a commit outside
 the work item after the last round's `target:` commit, so a run taken

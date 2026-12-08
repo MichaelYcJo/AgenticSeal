@@ -74,7 +74,7 @@ class TestTemplate:
         template opens with a verdict a grader reads. Seen red against the
         comment that listed the three shapes at the start of their lines."""
         patterns = inspector_verdict_patterns()
-        assert len(patterns) >= 9, patterns
+        assert len(patterns) >= 7, patterns
         text = TEMPLATE.read_text(encoding="utf-8")
         hits = [p for p in patterns if re.search(p, text, re.M)]
         # The patterns the inspector's eval graders match a verdict with, which
@@ -308,36 +308,44 @@ class TestDefinition:
         Protects: an inspector that audits a pull request's diff and never sees
         that it moves a submodule's pointer, where `diff.ignoreSubmodules` or a
         `.gitmodules` entry's `ignore` reads `all`."""
-        step = " ".join(
-            between(INSPECTOR, "2. **Check the body's copy", "3. **").split()
-        )
+        step = " ".join(between(INSPECTOR, "2. **Read, yourself", "3. **").split())
         # The `git` command the inspector types to read the diff it audits.
         assert "`git diff --ignore-submodules=none <base>...HEAD`" in step, step
 
-    def test_the_inspector_checks_the_copy_with_the_command_and_its_exit(
-        self,
-    ):
-        """S13 of #1044. The part of the body below `pr_body.py#HEADING` is
-        the records' own text, so step 2 checks it with `agentic pr-body
-        --check` and withholds on any exit but 0, naming what the command
-        printed. Step 2 names the command, the exit code it waits on, the
-        verdict line and the constant that holds the line; that steps 2 and 4
-        and *Never* then read only the orchestrator's part as a party is the
-        proofer's to read."""
-        step_2 = between(INSPECTOR, "2. **", "3. **")
-        pinned = [
-            # The command the inspector runs on the body file.
-            "`agentic pr-body <item> --body <file> --base <base> --check`",
-            # The exit code the inspector waits on before it reads on.
-            "exit 0",
-            # The verdict line `lib/fields.py` parses, as the inspector writes it.
-            "`Verdict: withheld reason: <the first line the command printed>`",
-            # The citation of the constant that holds the line the inspector
-            # splits the body at.
-            "`skills/code-review/scripts/pr_body.py#HEADING`",
-        ]
-        missing = [phrase for phrase in pinned if phrase not in step_2]
-        assert missing == [], missing
+    def test_the_inspector_reads_no_body_and_withholds_on_none(self):
+        """S19 of #1888, the owner's decision that no inspection is withheld
+        on the pull request body (#1888). The description, *Job* and *Order
+        of work* name no body file, no `agentic pr-body` and no `--check`,
+        step 2 lists neither `pr.md` nor `pr.<lang>.md` among what the
+        inspector reads, and it says that no `withheld` reason is located in
+        the pull request body or in its first part. The rule on the closing
+        records still names the two files, as files that may follow the
+        verdict. The inspector's run on the real path is the orchestrator's,
+        and this case holds the text. Seen red against the definition as
+        #1888's phase 2 left it, which ran `agentic pr-body <item> --body
+        <file> --base <base> --check` at step 2."""
+        text = INSPECTOR.read_text(encoding="utf-8")
+        reading = text[: text.index("**The inspection covers HEAD")]
+        flat = " ".join(reading.split())
+        for gone in (
+            "agentic pr-body",
+            "--check",
+            "body file",
+            "file holding the pull request body",
+            "pr_body.py#HEADING",
+            "orchestrator's part of the pull request body",
+        ):
+            assert gone not in flat, f"the inspector's definition still holds {gone!r}"
+        step_2 = " ".join(between(INSPECTOR, "2. **", "3. **").split())
+        reads, said = step_2.split("The orchestrator's `pr.md`")
+        for name in ("`pr.md`", "`pr.<lang>.md`"):
+            assert name not in reads, f"step 2 lists {name} among what it reads"
+        assert "`pr.<lang>.md` are written after your verdict" in said, said
+        assert "are no record you read" in said, said
+        assert (
+            "no `withheld` reason is located in the pull request body or in its "
+            "first part"
+        ) in step_2, step_2
 
     def test_step_4_withholds_where_a_declared_crafter_left_no_phase_record(self):
         """#1376, *Scope* item 6. The implementer mark and notice went with

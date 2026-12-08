@@ -73,16 +73,23 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    states; the run is taken again after the fix and before the preflight.
    The orchestrator then drains the rows (*Orchestrator: drain the rows
    before the broad run, and keep the records* below), writes the prefix row
-   of `frame/plan.md` *Judgments of the run* and the work item's `pr.md`, the
-   pull request body's first part, with its `pr.<lang>.md` where the two
-   language keys differ, and commits them before `agentic gate --preflight`,
-   for every work item and whichever route it takes.
-   Then come `agentic gate --preflight` and `agentic gate --record`, both
-   run by the orchestrator, then
-   `agentic pr-body`, which the orchestrator runs to write the pull request
-   body from `pr.md` and the records, then the inspector, and then the pull
-   request opens (`skills/code-review/orchestration.md` *Orchestrator: the
-   pull request opens once the work item is cleared* owns when). The record
+   of `frame/plan.md` *Judgments of the run*, and commits it before
+   `agentic gate --preflight`, for every work item, whichever route it takes
+   and whichever rung of *Orchestrator: when a work item is required* it
+   stands on. Then come `agentic gate --preflight` and
+   `agentic gate --record`, both run by the orchestrator, and once the
+   gate's record is committed `agentic pr-body <item> --records`, which
+   composes the part of the pull request body below its heading from the
+   records and writes no file, so a record the body would refuse is repaired
+   before the inspector reads it. Then the inspector runs, with no body file
+   in its spawn. Once `inspection.md` reading `cleared` is committed, the
+   orchestrator writes the work item's `pr.md`, the pull request body's first
+   part, with its `pr.<lang>.md` where the two language keys differ, commits
+   them, runs `agentic pr-body` to write the pull request body from them and
+   the records, and the pull request opens
+   (`skills/code-review/orchestration.md` *Orchestrator: the pull request
+   opens once the work item is cleared* owns when). The two files are a
+   report of the result: no round and no inspection reads them. The record
    of each run the orchestrator takes is the promise's row of `gaps.md`
    `## Not verified`, which the builder writes and the orchestrator closes
    in the form `skills/implement/SKILL.md` *4. The closing memo holds only what
@@ -836,7 +843,7 @@ says who frames it.
 | Work | What to write |
 |---|---|
 | It **alters observable behaviour**: a gate's verdict, a hook's output, a skill's or agent's instructions, a public API, text a person reads and acts on. Or it changes a value someone waits on or is limited by, such as a timeout, a retry count, a rate or a size cap, and NAMING that value is what puts it on this rung | `frame/design.md` and `plan.md` **before** implementing, with `plan.md` approved as `skills/implement/SKILL.md` *3. The SDD file set* states, then the closing memo |
-| It alters none of that and is more than one line: a refactor, a performance pass, a formatting sweep, a test that pins what already holds. These four are DEFAULTS, not a closed list: a performance pass that moves a timeout a person waits on belongs on the rung above, and the value's name is what moves it | the closing memo. A one-line scope confirmation replaces the plan |
+| It alters none of that and is more than one line: a refactor, a performance pass, a formatting sweep, a test that pins what already holds. These four are DEFAULTS, not a closed list: a performance pass that moves a timeout a person waits on belongs on the rung above, and the value's name is what moves it | the closing memo, whose one-line scope confirmation stands in place of the plan's phases and alternatives, and `plan.md` holding its title and *Judgments of the run* alone |
 | A typo, a config value, a one-line fix | nothing |
 
 **Behaviour, not file count, and the difference runs both ways.**

@@ -2685,13 +2685,40 @@ class Test_main:
         )
         assert PR.main([str(item), "--body", str(body), "--check"]) == 0
 
+    def test_composes_the_body_of_a_work_item_on_the_second_rung(
+        self, tmp_path, capsys
+    ):
+        """S23 of #1888, H6. A work item with no `frame/design.md` and no
+        `frame/questions.md`, whose `frame/plan.md` holds its title and
+        *Judgments of the run* alone, composes: the quotes' section holds the
+        row's two lines, the section that copies `## Operational impact` and
+        the one that copies `## Phases` each say the plan holds no such
+        section, and nothing names the plan as absent."""
+        records = {
+            "changelog.md": CHANGELOG,
+            "frame/plan.md": PREFIX_ONLY_PLAN,
+            "gaps.md": GAPS,
+        }
+        item = item_of(tmp_path, records)
+        body = tmp_path / "pr-body.md"
+        capsys.readouterr()
+        assert PR.main([str(item), "--body", str(body)]) == 0
+        text = body.read_text(encoding="utf-8")
+        assert text.count("(`frame/plan.md` *Judgments of the run*)") == 2
+        assert "`frame/plan.md` has no `## Operational impact` section." in text
+        assert "`frame/plan.md` has no `## Phases` section." in text
+        assert "`frame/plan.md` is not in this work item." not in text
+        assert PR.main([str(item), "--body", str(body), "--check"]) == 0
+
     @pytest.mark.parametrize("check", [False, True], ids=["write", "check"])
     def test_refuses_a_work_item_with_no_pr_md(self, tmp_path, capsys, check):
-        """The scenario *A work item with no `pr.md` is refused*. Either form
-        exits 1 on one `refused:` line naming `pr.md` by its path under the
-        `agentory/` root and the repair, and leaves the body file as it stood.
-        Seen red against `pr_body.py` as 0.33.0 shipped it, where both forms
-        exited 0."""
+        """The scenario *A work item with no `pr.md` is refused*, and S13 of
+        #1888. Either form exits 1 on one `refused:` line naming `pr.md` by
+        its path under the `agentory/` root and the repair, which says the
+        orchestrator writes the file once `inspection.md` reads `cleared`,
+        and leaves the body file as it stood. Seen red against `pr_body.py`
+        as 0.33.0 shipped it, where both forms exited 0, and as #1888's phase
+        2 left it, whose line named the preflight."""
         item = item_of(tmp_path, RECORDS, own=None)
         body = tmp_path / "pr-body.md"
         body.write_bytes(EXPECTED.encode("utf-8"))
@@ -2700,7 +2727,7 @@ class Test_main:
         assert PR.main(argv) == 1
         assert capsys.readouterr().out == (
             f"refused: agentory/threads/{NAME}/pr.md: is not there; the orchestrator "
-            "writes it before `agentic gate --preflight`\n"
+            "writes it once `inspection.md` reads `cleared`\n"
         )
         assert body.read_bytes() == EXPECTED.encode("utf-8")
 
@@ -2977,7 +3004,7 @@ class Test_main:
                 {},
                 "`Commit and pull request language` reads `Korean` and `Record "
                 "language` reads `English`, and no `pr.<lang>.md` stands beside "
-                "`pr.md`; the orchestrator writes it before `agentic gate --preflight`",
+                "`pr.md`; the orchestrator writes it once `inspection.md` reads `cleared`",
             ),
             (
                 {"pr.ko.md": TRANSLATION, "pr.ja.md": "A rendering.\n"},

@@ -10,7 +10,7 @@
 
 | Party | Says | Agrees with | Disagrees with |
 |---|---|---|---|
-| <one of: the design, the build, the last round, the changelog, the orchestrator's part of the pull request body> | <what it says the work is> | <the parties and facts it agrees with> | <none, or what contradicts it> |
+| <one of: the design, the build, the last round, the changelog> | <what it says the work is> | <the parties and facts it agrees with> | <none, or what contradicts it> |
 
 ```iadd
 target: <the commit audited, `<sha> against <base>`, each one word>
