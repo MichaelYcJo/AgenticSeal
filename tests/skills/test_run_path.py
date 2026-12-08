@@ -2935,5 +2935,28 @@ class Test_module:
         assert done.stderr.startswith("agentic path: trail/rounds/round-1.md")
         assert "round 1 not read now" in done.stdout
 
+    def test_accepts_a_clean_merge_of_a_moved_base_drawn_by_the_script_itself(
+        self, repo
+    ):
+        """S1, H2, on the real path: the script `agentic path` runs, as a
+        subprocess in a repository where round 1's one finding is closed
+        `fixed`, a run of the gate and a `withheld` verdict name a base that
+        was the base's tip when written, and a clean merge of a base that
+        gained a commit follows: the drawing's last step is the inspection to
+        come marked `now`, with no round and no run of the gate to come after
+        the verdict, and stderr is empty. Seen red against `34f0d451e`, which
+        drew `round 2 now`, `gate 2` and `inspection 2`."""
+        item = Test_flow().repaired(repo, [])
+        Test_flow().moved(repo)
+        git(repo, "merge", "-q", "--no-edit", "base")
+        done = subprocess.run(
+            [sys.executable, os.path.join(ROOT, *TARGET.split("/")), item],
+            capture_output=True,
+            encoding="utf-8",
+        )
+        assert done.returncode == 0 and done.stderr == ""
+        steps = [name for _n, name in shape(done.stdout.splitlines(), False)[0]]
+        assert steps[-3:] == ["gate 1", "inspection 1", "inspection 2 now"], steps
+
 
 test_census = census_case(TARGET)
