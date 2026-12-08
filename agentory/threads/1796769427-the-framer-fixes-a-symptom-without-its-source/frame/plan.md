@@ -52,3 +52,4 @@ No migration, no environment variable and no dependency. The version moves at th
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-12-09 | What did the reading of the frame against the issue propose? 0 proposals; 0 agree, 0 agree with a change, 0 reject. The frame places the rule and its step where the issue's *What to do* asks, and where it leaves the issue's wording (A6, A7) it narrows a second way out the issue's own rounds named. | the frame at `9f9b9a5d0`, read against #1875's body as `gh issue view 1875` printed it on 2026-12-09 | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
