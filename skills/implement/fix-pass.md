@@ -1,8 +1,9 @@
 # implement, the fix pass
 
 A fix pass opens this file before it judges the first finding of a round
-record, and nothing else opens it. A fix pass is the crafter's or the
-orchestrator's. The crafter opens this file at step 9 of
+record, and nothing else opens it, except that the orchestrator also opens
+*The close blocks, last* for a close block it writes with no fix pass. A fix
+pass is the crafter's or the orchestrator's. The crafter opens this file at step 9 of
 `agents/crafter.md`. The orchestrator opens it from
 `skills/implement/SKILL.md` *5. Incorporate review: read the round records
 first*, and makes every fix pass where `routing.md` answers
@@ -234,12 +235,21 @@ check: tests/text/test_a_moved_rule_leaves_its_definition.py
 
 ## The close blocks, last
 
-**A fix pass appends close blocks and writes no phase record.** It appends
-one close block per finding it answers, the `iadd` block
-`templates/records/sdd-round.md` places in the finding's section after its
-paste-ready fix, each line spelt as `lib/fields.py` reads it. Two
-paragraphs of the form state what the block holds, and the fix pass reads
-both before it writes the first block: `docs/forms/the-round-record.md` *A
+**A fix pass appends close blocks and writes no phase record.** It writes
+one closes block per finding it answers into a closes file outside the
+working tree, in its scratch directory (contract rule 17). A closes block is
+an `iadd` block that opens with `closes: <n>`, `<n>` the number of the
+finding's `### <n>.` heading, and holds the lines of the close block that
+`templates/records/sdd-round.md` shows (`lib/fields.py#CLOSES_BLOCK`). The
+fix pass writes no close block into the record by hand: it runs `agentic
+close <round record> <closes file>`, which places each block at the end of
+its finding's section and refuses a block the grammar refuses, a finding the
+record does not hold open, a second close of one finding and a file holding
+no block, writing nothing then. Where the command refuses, the pass corrects
+its closes file and runs it again, or, where the refusal is the command's
+error, names it in its hand-back as contract rule 18 asks. Two paragraphs of
+the form state what the block holds, and the fix pass reads both before it
+writes the first block: `docs/forms/the-round-record.md` *A
 finding's `verdict:` decides it, and severity is for people* gives the
 values its `verdict:` takes, and `docs/forms/the-round-record.md` *The fix
 pass appends one close block per finding and edits nothing else in the
@@ -262,9 +272,10 @@ sentence that was false of its own commit is no such sentence, and a
 repair may correct it, as `skills/implement/orchestration.md`, the
 paragraph opening **One fold reaches every statement of the fact it
 changes**, has the orchestrator's repair do.
-Last, after its last fix commit and its corrections, the fix pass appends
-the close block of every finding it answered, and commits none of them:
-the orchestrator commits the round record as the pass left it.
+Last, after its last fix commit and its corrections, the fix pass runs
+`agentic close` over the closes block of every finding it answered, and
+commits none of the blocks it placed: the orchestrator commits the round
+record as the pass left it.
 check: tests/text/test_a_moved_rule_leaves_its_definition.py
 
 ## The changelog fragment comes along
