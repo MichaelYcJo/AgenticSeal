@@ -588,8 +588,10 @@ person's, and this one is not. The row names who draws the frame, and the
 orchestrator writes it with the other rows, before the first edit: under
 `agentic` as the **Planning** bullet of *Under agentic* gives it, and under
 `complete` and `manual` as `framer` where the first rung of *Orchestrator:
-when a work item is required* calls for a frame. No row is written where no
-frame is called for or chosen.
+when a work item is required* calls for a frame. Where `Implementation` reads
+`crafter`, the row is written as that bullet gives it under every answer, by
+the row *`crafter` building with no frame* of *Under agentic*. No row is
+written where no frame is called for and the session builds the item.
 
 **The orchestrator writes the answer down before the first edit**, in
 `agentory/threads/<work-item-id>/routing.md`, from
@@ -743,8 +745,11 @@ the answer writes* above:
 - **Planning**: `framer` where the issue leaves a design choice open, or
   where the work changes a rule that more than one document states,
   counting a document kept in two languages as one document; `the session`
-  where the issue fixes the change at its coordinate; no row where the item
-  needs no frame.
+  where the issue fixes the change at its coordinate; no row only where the
+  session builds an item that needs no frame. An item `Implementation`
+  `crafter` builds takes `framer` or `the session` by this bullet's own
+  criterion, as the row *`crafter` building with no frame* of the table under
+  **Three combinations do not stand** below says.
 - **Implementation**: by the criterion *What the answer writes* states.
 - **Review**: `straight to the PR` where the change is small by *A small
   change* above, and `through the review chain` otherwise. Work never
@@ -807,7 +812,7 @@ a rule to split.
 | Combination | Why it does not stand |
 |---|---|
 | a work item whose pull request opens without the broad run or without a cleared inspection | `skills/core/SKILL.md` *Judgment is not licence to skip a party*; only `direct`, which opens no work item, goes without both |
-| `crafter` building with no frame | the crafter builds a phase of `frame/plan.md` and fills its Status cell (`agents/crafter.md` *Order of work*) |
+| `crafter` building with no frame | the crafter builds a phase of `frame/plan.md` and fills its Status cell (`agents/crafter.md` *Order of work*), so an issue that fixes the change stands as no frame: the orchestrator draws the frame of `frame/design.md` and `frame/plan.md` itself before the spawn and writes `Planning` `the session`, unless the **Planning** bullet calls for a framer, and the inspector withholds on a crafter's work item that holds no such frame (`agents/inspector.md` step 4) |
 | `framer` recorded where `frame/design.md`'s mark names anyone else | `chain_check.py` refuses it |
 
 A framer and nothing more stands among the rest: `framer` for planning,
@@ -861,6 +866,12 @@ says who frames it.
   fixtures can touch many files and alter nothing anyone can observe: no
   verdict, no output and no instruction changes. The suite runs faster and
   says the same things.
+
+**A crafter's item is framed whatever its rung**: an item a crafter builds
+writes `frame/design.md` and `frame/plan.md` before implementing, whatever
+its rung, by the row *`crafter` building with no frame* of *Under agentic*.
+The second rung's plan that holds its title and *Judgments of the run*
+alone has no phase for a crafter to build.
 
 The ladder counts neither files nor lines, because a count of either is
 known only once the edit is made, and the approval of `plan.md` that a
