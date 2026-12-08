@@ -852,9 +852,12 @@ def test_the_core_row_of_the_inspection_lets_the_first_part_follow():
     """S21 of #1888. The row *No pull request without a cleared inspection*
     names the files that may follow a verdict as `chain_check.py#CLOSING_RECORDS`
     and `#CLOSING_PATTERN` give them, and says the body's first part is a
-    report written after the verdict that no party clears. Seen red with the
-    row as it stood, which named the two files `trail/gate.md` and
-    `inspection.md` alone."""
+    report written after the verdict that no party clears, with every closing
+    record committed after the verdict excepted as the row *No fix that no
+    round reads* excepts it, so a `trail/gate.md` committed after the verdict
+    has one answer in both rows (finding 3 of round 1). Seen red with the row
+    as it stood, which named the two files `trail/gate.md` and `inspection.md`
+    alone, and again with the cell excepting the first part alone."""
     row = next(
         flat(line)
         for line in read(CORE).split("\n")
@@ -865,8 +868,9 @@ def test_the_core_row_of_the_inspection_lets_the_first_part_follow():
         "`pr.<lang>.md` follow"
     ) in row, row
     assert (
-        "the body's first part excepted, a report the orchestrator writes after "
-        "the verdict and no party clears"
+        "the closing records committed after the verdict excepted: the broad "
+        "run's record of a merge after it, and the body's first part, a report "
+        "the orchestrator writes after the verdict and no party clears"
     ) in row, row
 
 
