@@ -21,4 +21,4 @@
 
 **S11.** The path section of `agentic pr-body` asks neither arm; `tests/skills/test_pr_body.py` and the section's cases of `test_run_path.py` stayed green with no edit.
 
-**Lines the build left to the settle.** The four `## Rule changes` operations of `frame/design.md` are not applied to `docs/` by this phase either, as the plan's phase 1 *Verified by* cell states for the settle after the release.
+**Lines the build left to the settle.** The five `## Rule changes` operations of `frame/design.md` are not applied to `docs/` by this phase either, as the plan's phase 1 *Verified by* cell states for the settle after the release.

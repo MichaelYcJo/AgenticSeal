@@ -1,8 +1,13 @@
 # Questions for the planner: 1796702508-a-clean-base-merge-owes-no-round
 
-The frame leaves no question open. The judgments the issue left open, each answered from the tree:
+Two questions went to a person, after the inspection withheld on them (`inspection.md`, `target: 17357caba`), and are answered in the table below. The judgments the issue left open, each answered from the tree:
 
 - What counts as a clean merge, and what a merge owes the records arm: `frame/design.md` H1, with *Grounding* G4 and the `chosen` row of `frame/plan.md` *Alternatives considered* on the records arm reading each merge.
 - What a merge owes the broad gate arm: the `chosen` row of `frame/plan.md` *Alternatives considered* on the broad gate arm keeping no merge, beside the `rejected` row the issue's ask takes.
 - Which base `agentic path` asks the two arms with: `frame/design.md` H2, with *Grounding* G3 and G7.
 - Whether the orchestrator keeps its own reading of a merge: `frame/design.md` `## Removes`.
+
+| # | Summary | Question | Who can answer | Options & what each implies | Default until answered | Status |
+|---|---|---|---|---|---|---|
+| Q1 | Whether the broad gate arm reads a merge of the base by its resolution, as the issue asks | #1884's `Asked:` sentence has both the records arm and the broad gate arm read a merge of the base by its resolution; the frame builds the records arm alone and keeps the broad gate arm reading no merge (`frame/plan.md` *Alternatives considered*, the `rejected` row on the broad gate arm), since after a merge resolved by hand the arm would refuse where the pull request's checks stand in for the broad run. Does the work take the records arm alone? | a person | **Records arm only**: the work stands as built, `pr.md` keeps `Closes #1884`, and the broad gate arm keeps reading no merge while the pull request's checks stand in for the broad run. **Part of; file a follow-up**: `pr.md` writes `Part of #1884`, and the broad gate arm goes to an issue of its own. **Do the broad gate arm too**: a fold, a build phase, a round and an inspection more | none: the inspection withholds until it is answered | answered 2026-12-08 by the owner: **Records arm only** |
+| Q2 | Whether the stand-in cases answer for a git from 2.30 to 2.35 | No run reached a git from 2.30 to 2.35, which `lib/gitcmd.py#OLDEST` admits. Two cases stand in for it by having git refuse `--remerge-diff`, and show that a clean merge then owes a verifying round, the cost and not a pass. Is the stand-in enough, or is a run on such a git owed? | a person | **Stand-in is enough**: the closing memo keeps an open row for the platform no run reached, naming this answer. **Need a real run**: the orchestrator installs a git of that range and runs the records arm once, and the row closes on that run | none: the inspection withholds until it is answered | answered 2026-12-08 by the owner: **Stand-in is enough** |

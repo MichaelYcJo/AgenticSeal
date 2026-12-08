@@ -24,4 +24,4 @@
 
 **What phase 2 needs.** The records arm now refuses a merge that `agentic path` still asks against the base of a record. Until phase 2 changes the base, the drawing can draw `round N now` for a clean merge of a moved base, because the arm's `^<base>` does not hold the merged-in commits and each merge among them is read by its resolution (clean ones owe nothing, but the base's own merge commits resolved by hand would read as owing). Phase 2's H2 removes that.
 
-**Lines the build left to the settle.** The four `## Rule changes` operations of `frame/design.md` are not applied to `docs/` by this phase, as the plan's *Verified by* cell states: `docs/releasing/branch-and-release.md` keeps its sentence that the records arm reads no merge, which the keep file lists.
+**Lines the build left to the settle.** The five `## Rule changes` operations of `frame/design.md` are not applied to `docs/` by this phase, as the plan's *Verified by* cell states: `docs/releasing/branch-and-release.md` keeps its sentence that the records arm reads no merge, which the keep file lists.
