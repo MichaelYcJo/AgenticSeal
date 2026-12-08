@@ -2481,8 +2481,9 @@ class Test_main:
                     ),
                 },
                 "frame/plan.md",
-                "holds no row under `## Judgments of the run` whose `Judgment` cell "
-                "opens with `Which prefix the pull request's title takes:`",
+                "holds no row under `## Judgments of the run`, and the body quotes the "
+                "one row whose `Judgment` cell opens with `Which prefix the pull "
+                "request's title takes:`",
             ),
             (
                 lambda: {

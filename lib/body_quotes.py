@@ -78,7 +78,7 @@ SPELLING = (
 )
 NO_SECTION = f"holds no `{HEADING}` section, and {SPELLING}"
 TWO_SECTIONS = f"holds a second `{HEADING}` section, and {SPELLING}"
-NO_ROW = f"holds no row under `{HEADING}` whose `{JUDGMENT_CELL}` cell opens with `{PREFIX_OPEN}`, and {SPELLING}"
+NO_ROW = f"holds no row under `{HEADING}`, and {SPELLING}"
 SECOND_ROW = (
     f"is a second row whose `{JUDGMENT_CELL}` cell opens with `{PREFIX_OPEN}`; "
     "the body quotes one, so the plan holds one such row"
