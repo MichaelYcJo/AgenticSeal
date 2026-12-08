@@ -139,8 +139,9 @@ of the run's own, and each opens with one word that says what was written:
                  is 2
 
 A start that cannot remove a copy after it wrote a file ends as `could not
-run`, with the `restored:` lines it said before. `skills/implement/SKILL.md` *Commit before a mutation run, and
-restore from `agentic mutate`'s copy* keeps the commit a copy that cannot be
+run`, with the `restored:` lines it said before.
+`skills/implement/SKILL.md` *Commit before a mutation run, and restore from
+`agentic mutate`'s copy* keeps the commit a copy that cannot be
 read leaves the builder to restore from.
 """
 

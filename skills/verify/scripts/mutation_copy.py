@@ -55,7 +55,7 @@ Nothing is written to any target until every copy is decided, so a
 `refused:` line says that nothing was written to any target. A restore of
 a decided copy that does not land prints a `not restored:` line instead: the
 start wrote that target, the copy is kept, the other copies are restored and
-removed, and the start ends refused. A copy the start cannot remove after it
+removed, and the start ends at exit 2. A copy the start cannot remove after it
 wrote a target raises, and `main` ends as `could not run`; each `restored:`
 line has been said by then, since a line is said as its restore lands. What a
 refused copy's target should hold is the judgment of the agent that reads the
