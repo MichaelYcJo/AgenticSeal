@@ -665,12 +665,14 @@ class Test_wait_rerun:
         the held check is held, and the three are named at the end, the
         sentence on the held one alone."""
         stopped = check("lint", "cancel", link=job_link("222"))
+        # A failed check never has its job read, whatever the job would say.
+        failed = check("check", "fail", link=job_link("444"))
         serve(
             monkeypatch,
             views=[view()],
-            checks=[[check("check", "fail"), self.HELD, stopped]],
+            checks=[[failed, self.HELD, stopped]],
             runs=[[run("completed")]],
-            jobs={"111": NO_RUNNER, "222": RAN},
+            jobs={"111": NO_RUNNER, "222": RAN, "444": NO_RUNNER},
         )
         assert PR.wait(12, HEAD, 20) == (
             1,
@@ -901,6 +903,19 @@ class Test_rerun_seconds:
             PR.rerun_seconds()
         assert raised.value.what.startswith("could not read: ")
         assert "Rerun wait" in raised.value.what
+
+    def test_accepts_no_key_where_git_cannot_say_where_the_root_is(
+        self, tmp_path, monkeypatch
+    ):
+        """A `git rev-parse --show-toplevel` past the bound reads as no
+        root, as `lib/optin.py#repo_root` reads it, so the wait holds nothing
+        and answers as it did before the key, with no traceback."""
+        git_repo(tmp_path)
+        mark_root(tmp_path / "agentory")
+        write(tmp_path, "agentory/config.json", config_json(("Rerun wait", "300")))
+        monkeypatch.chdir(tmp_path)
+        unanswered(monkeypatch, "rev-parse", "--show-toplevel")
+        assert PR.rerun_seconds() is None
 
     def test_refuses_a_config_that_will_not_parse_in_the_refusal_of_config(
         self, tmp_path, monkeypatch

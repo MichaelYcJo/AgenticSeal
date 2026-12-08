@@ -368,12 +368,10 @@ def _unstarted(listed):
 def rerun_seconds():
     """The seconds `Rerun wait` declares in the records root this checkout
     resolves, None where it declares nothing, or `Unanswered` where the key
-    or the file will not read, or git cannot say where the root is."""
-    try:
-        home = optin.home(os.curdir)
-    except gitcmd.Failed as failed:
-        raise Unanswered(f"could not ask: {failed.line}") from None
-    seconds, refusal = rerun_wait.declared(home)
+    or the file will not read. A git that cannot say where the root is reads
+    as no root, as `lib/optin.py#repo_root` reads it everywhere, and the
+    wait then holds nothing: its answer is the one it gave before the key."""
+    seconds, refusal = rerun_wait.declared(optin.home(os.curdir))
     if refusal is not None:
         raise Unanswered(f"could not read: {refusal}")
     return seconds
