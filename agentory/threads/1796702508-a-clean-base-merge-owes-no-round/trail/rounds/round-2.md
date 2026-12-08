@@ -30,6 +30,11 @@ What the stand-in cases claim was checked and holds. The probe of `## Probes` ma
 | closed The git from 2.30 to 2.35 case, which `lib/gitcmd.py#OLDEST` admits: there every merge after the last round reads as one that cannot be read, so the records arm owes a round after a clean merge of the base. The suite ran on the macOS git of the build's machine only, and CI's runners carry a newer git | the orchestrator ran `bin/test "tests/lib/test_merge_resolution.py::Test_read::test_refuses_a_command_git_refuses_with_its_first_line" "tests/skills/test_chain_check.py::Test_records::test_refuses_a_merge_it_cannot_read_saying_why" -q` at `40789f505`: 2 passed. The first stands in for that git by having `--remerge-diff` refused, as git before 2.36 refuses it, and reads the merge as one that cannot be read; the second has the records arm refuse the last record for such a merge, saying why. So on such a git a clean merge of the base owes a verifying round, the cost and not a pass; no git from 2.30 to 2.35 ran |
 ```
 
+```iadd
+verdict: fixed 5849a7d06
+answer: The Item cell of `gaps.md` row 9 now opens with the word `closed`, no colon, as `lib/gaps.py#closing_word` reads it; `gaps.check_file` on the file at 5849a7d06 lists rows 9 and 10 as closed and rows 7 and 8 as open. The row's text is unchanged.
+```
+
 ## Confirmations
 
 ```iadd
