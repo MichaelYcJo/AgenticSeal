@@ -48,6 +48,11 @@ def test_every_close_block_the_orchestrator_writes_goes_through_the_command():
     assert "`skills/implement/fix-pass.md` *The close blocks, last*" in text
 ```
 
+```iadd
+verdict: fixed c97ffa3b7
+answer: The sentence moved out of the paragraph limited to `Implementation` `the session` into a paragraph of its own, whose bold lead reads "Every close block the orchestrator writes reaches the record through `agentic close`, whatever `routing.md` answers" and names the stop, a rung's home and the framer's route, as the paste-ready fix has it; the S14 case now looks the paragraph up by that lead and pins "whatever `routing.md` answers" and the three places, red before the edit and green after. The grep of the finding, run again at HEAD, still prints `skills/code-review/orchestration.md` lines 60, 147, 245, 254 and 387; each stands because it states the verb for a party and a place, and the new paragraph beside the first governs them all. The sentence of `trail/phases/phase-1.md` that calls the added sentence part of the paragraph opening "Where `routing.md` answers `Implementation` with `the session`" is false of HEAD and stays as the record of that commit.
+```
+
 ### 2. `agentic close` gives another error's reason for a finding with no finding block whenever the reader refused a line above it
 
 ```iadd
@@ -75,6 +80,11 @@ def _why_not_read(parsed, first, stop):
         heading's line, index FIRST, and that reason is the finding's own."""
         errors = (("r", 3, "outside"), ("r", 7, "at the heading"))
         assert CLOSE._why_not_read(self.Parsed(errors), 6, 10) == "at the heading"
+```
+
+```iadd
+verdict: fixed c97ffa3b7
+answer: `_why_not_read` keeps an error at the heading's own line now (`first <= e[1] - 1 < stop`). Two cases: `test_accepts_an_error_at_the_headings_line_over_an_earlier_one` for the function and `test_a_bare_finding_gets_its_own_reason_beside_another_refused_block` through `main`, a record whose round block is refused and whose finding 2 has no finding block; both were red before the edit, and `agentic mutate` of the bound back to `first <` is red. The paths into the function are each held: an error in the section (this pair), an error only outside it (`test_refuses_with_the_records_first_error_else_the_commands_sentence`, first assertion), and no error (the same case, second assertion).
 ```
 
 ### 3. H1, H2 and the new row of *The checks* say a closes file's prose is not read and every refusal names a number or a line, and the command refuses prose lines and names the file alone
@@ -125,6 +135,12 @@ file where it holds no block, and writes nothing:
     line of the closes file with the reader's reason;
 ```
 
+```iadd
+verdict: fixed c97ffa3b7
+answer: The frame statements were folded by 8394a0a07. The docstring of `close_blocks.py` now says a line outside every block decides nothing except a line `lib/fields.py#read` refuses, names the closes file where it holds no block, and lists a block or a line outside every block that the grammar refuses, as the finding's words have it. `changelog.md` line 3 weighed and changed: its refusals now name a line outside every block and a number two headings of the record carry. `git grep -n -F "prose and is not read"` at HEAD prints only this round record's own quotation; the docstring wording of the refusals list was read against H1 and H2 as folded, and no test pins the docstring.
+location: `agentory/threads/1796686163-close-blocks-are-placed-by-code/changelog.md`
+```
+
 ### 4. *Operational impact* says nobody tests Windows in this run, and the pull request's CI runs the whole suite on Windows
 
 ```iadd
@@ -145,6 +161,12 @@ Why it matters: `frame/plan.md:93-95` reads "CI runs the suite on Linux. Windows
   `gaps.md` `## Not verified` gives that leg to the orchestrator.
 ```
 
+```iadd
+verdict: fixed 8394a0a07
+answer: The framer's fold 8394a0a07 rewrote the *Platforms* bullet of `frame/plan.md` *Operational impact* to say the pull request's CI runs the suite on Windows and that its Windows leg is given to the orchestrator in `gaps.md`; read in the range, and `gaps.md` row 2 agrees with it.
+location: `agentory/threads/1796686163-close-blocks-are-placed-by-code/frame/plan.md`
+```
+
 ### 5. The `gaps.md` row of S14's later act names the settling session, where the phase's *Verified by* cell gives the act to the orchestrator of that run
 
 ```iadd
@@ -160,6 +182,11 @@ Why it matters: `skills/code-review/SKILL.md` *A promise is read four ways* cove
 | S14's promise of what a fix pass does under the new text: the first fix pass of a run on the release that carries this work writes a closes file and runs `agentic close`; the act applies the promise first, since a crafter spawned in this run follows the installed release's `skills/implement/fix-pass.md` and types its `agentic`, which has no `close` | the orchestrator of that run, which reads its first fix pass, as `frame/plan.md` *Phases* gives the act |
 ```
 
+```iadd
+verdict: fixed c97ffa3b7
+answer: The `gaps.md` row of S14's later act now names the orchestrator of that run, which reads its first fix pass, as the *Verified by* cell of `frame/plan.md` *Phases* gives the act. The cell is unchanged. The row stays open: the act is not taken.
+```
+
 ### 6. `test_a_close_with_a_verdict_alone_is_placed` holds nothing the cases beside it do not
 
 ```iadd
@@ -173,6 +200,11 @@ Why it matters: the case places a block holding a `verdict:` line alone, `deferr
 
 ```python
 # tests/skills/test_close_blocks.py: delete the case, lines 151-156.
+```
+
+```iadd
+verdict: fixed c97ffa3b7
+answer: The case is removed; `test_several_blocks_each_stand_in_their_own_section_in_one_write` and the S12 case hold the verdicts it placed. Account of the read of the range: `bin/agentic range agentory/threads/1796686163-close-blocks-are-placed-by-code --from 24dd858f7 --out <scratch>/fix-1/range.txt --fix-pass` at c97ffa3b7 printed `range: 24dd858f7..c97ffa3b7`, 716 lines, `bound: 40 lines, printed hunks cut at it: 3`. I read lines 382 to 457 (orchestration.md and close_blocks.py hunks) and 693 to 716 (gaps.md and changelog.md whole); the frame hunks (lines 11 to 153, the fold), the round record's own hunk (166 to 381) and the two test files' hunks (458 to 688) I did not read in the file, and I read the changes to those test files as I wrote them. The frame and routing.md were not printed whole by --fix-pass and no hunk states a frame fact HEAD contradicts. The narrow set `bin/test tests/lib tests/skills tests/text tests/behaviour -q` passed (5761 passed, 22 skipped) at c97ffa3b7, `uvx ruff check .` and `uvx ruff format --check .` clean, `agentic layout --check tests` 0 refused. No frame or routing.md statement is left for the orchestrator to fold.
 ```
 
 ## Confirmations
