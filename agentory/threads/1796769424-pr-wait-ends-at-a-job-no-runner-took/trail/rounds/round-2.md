@@ -36,6 +36,11 @@ root declare nothing, and the wait then holds nothing and reads no job.
 
 The snippet replaces `templates/setup/config.md:842-850` whole. It keeps the two facts `tests/text/test_the_settings_have_a_front_door.py` pins from this paragraph, "No number is its upper bound" and "an absent key, an empty value, no `config.json` and no records root declare nothing". That test joins whitespace before it compares, so the rewrap does not break the pins. No line is longer than 80 columns.
 
+```iadd
+verdict: fixed c014bdd1d
+answer: `templates/setup/config.md` *Rerun wait* now says a value past the conversion limit "will not read, as the paragraph *A key that will not read is refused* below says", the paragraph the record names, using the record's text. The two pinned facts of `tests/text/test_the_settings_have_a_front_door.py` ("No number is its upper bound" and "an absent key, an empty value, no `config.json` and no records root declare nothing") stay in the paragraph, and `bin/test tests/text/test_the_settings_have_a_front_door.py tests/behaviour/test_docs_line_wrap.py` passed. No new pin is added, so none is shown red. `git grep -n -F "next paragraph" -- templates/setup/config.md` now prints only `:37` and `:40`, two sentences of another section this pass does not touch, whose pointers were not in the finding.
+```
+
 ### 2. The new `rerun_seconds` case for a value past the conversion limit covers nothing its group does not already cover
 
 ```iadd
@@ -68,6 +73,11 @@ A mutant of `rerun_seconds` that this case would fail on also fails the parametr
 ```
 
 The close owes one more change. Round 1's close of finding 3, in `trail/rounds/round-1.md`, names this case as the holder "through `rerun_seconds`". That record is history, and the fix pass does not rewrite it. The new close's `answer:` names the three cases above in its place.
+
+```iadd
+verdict: fixed c014bdd1d
+answer: Deleted `Test_rerun_seconds.test_refuses_a_value_past_the_conversion_limit_without_a_traceback` from `tests/skills/test_pr_wait.py`. `import sys` stays, since `sys` is used elsewhere in the file (`grep -c "sys\." tests/skills/test_pr_wait.py` printed 12). The acceptance row *A value past the reader's limit* stays held by `Test_declared.test_refuses_a_value_past_the_conversion_limit_and_never_raises` (`tests/lib/test_rerun_wait.py`), by `Test_rerun_seconds.test_refuses_a_key_that_will_not_read` and by `Test_main.test_refuses_a_key_that_will_not_read_before_the_pull_request_is_read`, which are the three cases the finding names and which round 1's close of finding 3 did not name for it. A deletion adds no behaviour, so no mutation run applies. `bin/test tests/skills/test_pr_wait.py` with the two text files gave 154 passed, ruff check and format are clean, and `agentic layout --check tests` reports 0 refused.
+```
 
 ## Confirmations
 
