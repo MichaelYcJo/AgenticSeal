@@ -62,4 +62,5 @@ The release's other items, #1905, #1902, #1875, #1864 and #1862, change no file 
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-12-09 | What did the reading of the frame against the issue propose? 0 proposals; 0 agree, 0 agree with a change, 0 reject. The *Done when* item's three parts stand in rows of *User scenarios & acceptance*: the hold for a declared time (*The rerun passes*, *No rerun starts*), the answer from the rerun (*The rerun passes*, *The rerun fails*), and today's answer where nothing reruns (*No key*). The hold beside a failed check stands on the frame's read of the issue's repository (G5), without which the hold would never run there. | the frame at `c8476591b`, read against #1906's body as `gh issue view 1906` printed it on 2026-12-09 | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
 | | | | |
