@@ -138,6 +138,12 @@ return.
    `frame/plan.md` whose Status cell holds a commit has its
    `trail/phases/phase-N.md`, and a declared party that left no record is a
    `withheld` reason naming the phase.
+   Where `routing.md`'s `Implementation` row reads `crafter` and the work
+   item holds no frame, that is a `withheld` reason naming the
+   `Implementation` row and the file the frame misses: a frame stands where
+   `frame/design.md` stands and `frame/plan.md` stands with a `## Phases`
+   table holding at least one phase row, and the combination is the one
+   `skills/implement/orchestration.md` *Under agentic* says does not stand.
    Where `routing.md` *Why this way* says the orchestrator chose the rows,
    under the routing answer `agentic`, its grounds are the orchestrator's
    account, read against the diff like every other. A diff the grounds do
