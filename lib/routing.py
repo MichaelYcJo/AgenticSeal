@@ -299,19 +299,29 @@ def parse(text):
     }
 
 
+# The prefix of the full ref `current_branch` and `own_declarations` read as
+# a branch; a detached `HEAD` prints `HEAD`, which names none.
+BRANCH_REF = "refs/heads/"
+
+
 def current_branch(cwd):
     """The checked-out branch, or "" when detached, unreadable or where git
     did not answer.
 
-    A detached HEAD matches no declaration. That is the correct direction: nothing on a detached HEAD is the work item a branch
-    was declared for.
+    The branch is read as `own_declarations` reads it: the full ref of
+    `HEAD`, kept only under `BRANCH_REF`, with that prefix stripped.
+    `--abbrev-ref` is not asked, because it prints `heads/<name>` where a
+    tag shares the branch's name. A detached HEAD matches no declaration:
+    `--symbolic-full-name` prints `HEAD` there, which is under no
+    `BRANCH_REF`. That is the correct direction: nothing on a detached HEAD
+    is the work item a branch was declared for.
     """
     try:
-        out = gitcmd.git(cwd or ".", "rev-parse", "--abbrev-ref", "HEAD")
+        out = gitcmd.git(cwd or ".", "rev-parse", "--symbolic-full-name", "HEAD")
     except gitcmd.Failed:
         return ""
-    name = out.stdout.strip() if out.returncode == 0 else ""
-    return "" if name == "HEAD" else name
+    ref = out.stdout.strip() if out.returncode == 0 else ""
+    return ref[len(BRANCH_REF) :] if ref.startswith(BRANCH_REF) else ""
 
 
 def read_declaration(path):
@@ -382,11 +392,6 @@ def item_dir(root, branch):
         return ""
     matching = [path for path, d in declarations(root) if d["branch"] == branch]
     return os.path.dirname(matching[0]) if len(matching) == 1 else ""
-
-
-# The prefix of the full ref `own_declarations` reads as a branch; a
-# detached `HEAD` prints `HEAD`, which names none.
-BRANCH_REF = "refs/heads/"
 
 
 def own_declarations(cwd):
