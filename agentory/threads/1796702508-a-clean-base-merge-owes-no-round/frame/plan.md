@@ -68,4 +68,4 @@ What the gate reads: for each merge commit after the last round record's `target
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-08 | What did the reading of the frame against the issue at the spawn propose? 0 proposals: 0 agreed, 0 agreed with a change, 0 rejected. | the frame as committed at `8dcb44695` | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
