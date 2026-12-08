@@ -1,0 +1,13 @@
+# Closing memo: a Windows leg runs the POSIX shell cases (#1880)
+
+## Not verified
+
+| Item | Who must answer |
+|---|---|
+| S1 and Q1: that the four Windows shards of `.github/workflows/test.yml` run the five cases of `tests/behaviour/test_a_run_of_another_commits_code_writes_nothing_another_worktree_reads.py` through Git Bash at `C:\Program Files\Git\bin\bash.exe` (G6: no run read `bash.exe` there) and pass, which also answers whether contract rule 22's forms and the guarded module's forward-slash fill of `<worktree>` and `<scratch>` pass under Git Bash (Q1). The build's machine is macOS. Where a case is red, `frame/design.md` *Scope* item 6 applies | the orchestrator, who takes the dispatch of `test.yml` on the pushed branch and reads each Windows shard's log, as `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* states |
+| the broad gate: the full suite, the repository-wide lint and the typecheck | the orchestrator, as contract rule 2 states |
+
+## Not done
+
+- The six cases of G9 that call `bash` by name, the four that run a POSIX wrapper of `bin/`, #1863's Windows cases and `COMSPEC` in `skills/verify/scripts/gate_key.py` are outside the work (`frame/design.md` *Scope*, out), and no case of them was changed.
+- The job name a Windows shard reports now carries the `posix_shell` value, which `frame/plan.md` *Alternatives considered* names; no run read the name.
