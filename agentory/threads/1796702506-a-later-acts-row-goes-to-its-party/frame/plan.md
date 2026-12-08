@@ -20,7 +20,7 @@ The wording of the new sentence, and the name and place of the case within its g
 
 | Phase | Stands on | Delivers | Verified by | Status |
 |---|---|---|---|---|
-| 1 | nothing | *Scope* items 1 and 2: step 2 names the cell's act and party for a later act's row | `bin/test tests/text/test_the_rules_have_one_owner.py -q`, with the new case shown red against step 2 at `23ece0501`; S2 by reading step 2 beside `skills/code-review/SKILL.md` *A promise is read four ways* | |
+| 1 | nothing | *Scope* items 1 and 2: step 2 names the cell's act and party for a later act's row | `bin/test tests/text/test_the_rules_have_one_owner.py -q`, with the new case shown red against step 2 at `23ece0501`; S2 by reading step 2 beside `skills/code-review/SKILL.md` *A promise is read four ways* | ecd8349b9 |
 
 ## Overlap with the release
 
