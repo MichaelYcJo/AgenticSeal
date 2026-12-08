@@ -107,6 +107,18 @@ class Test_main:
                 name,
                 case["prompt"],
             )
+            # The issue body the prompt names is written, and no record keeps
+            # a placeholder commit the scaffold was to fill with a real one.
+            work_item = next(p for p in files if p.startswith("agentory/threads/"))
+            issue = RC.EVIDENCE.format(item=work_item.split("/")[2]) + "/issue-101.md"
+            assert issue in files and issue in case["prompt"], (name, issue)
+            left = [
+                p
+                for p, text in files.items()
+                for sha in (RC.BUILD_SHA, RC.RUN_SHA, RC.BASE_SHA)
+                if sha in text
+            ]
+            assert left == [], (name, left)
         why = shell_probe("bash")
         if why:
             pytest.skip(f"bash: {why} -- the scaffold is a bash script")
