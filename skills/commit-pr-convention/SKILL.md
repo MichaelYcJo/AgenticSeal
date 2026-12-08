@@ -147,10 +147,11 @@ that writes a rule change a released work item stated is `chore:`, and a
 section it rewrites that no released work item decided is that rewrite's
 kind.
 
-**The orchestrator states the grounds for a pull request's title** in its
-part of the body, as *Pull request bodies* says, and `agents/inspector.md` step
-4 reads that part against the design and the diff, so a prefix the change
-does not bear out is a disagreement the inspector names.
+**The orchestrator states the grounds for a pull request's title** as one row
+of `frame/plan.md` *Judgments of the run*, which `agentic pr-body` quotes in the
+body, as *Pull request bodies* says, and `agents/inspector.md` step 2 reads that
+row with the plan, so a prefix the change does not bear out is a disagreement
+the inspector can name.
 
 **An issue's title takes the prefix the pull request that closes it will
 take**, chosen by this table, so no issue is filed `chore:` by default, and
@@ -223,8 +224,9 @@ commits `pr.md` at the moment `skills/implement/orchestration.md`
 *Orchestrator: the order inside a ticket*, step 2, gives, and
 `agentic pr-body` writes the first part above the line
 `skills/code-review/scripts/pr_body.py#HEADING` holds, then the second part
-under that line from the work item's other records: the changelog fragment
-first, then `## Removes` of `frame/design.md` and *Operational impact* of
+under that line from the work item's other records: the quotes of the
+prefix row and of each row a person answers first, then the changelog fragment,
+then `## Removes` of `frame/design.md` and *Operational impact* of
 `frame/plan.md`, then the screenshots' links where the work item has
 committed any, then the drawing of its ended steps where it holds a round
 record, and the rest inside one `<details>` fold. What `pr.md` and
@@ -243,8 +245,8 @@ comment alone (`skills/verify/orchestration.md` *Measure the run, and feed
 the flow log*, which owns its rows).
 
 **Why the title takes its prefix, and the kind that came closest where one
-did, is one row of `frame/plan.md` *Judgments of the run*, which `pr.md`
-quotes.** The orchestrator writes that row before it writes `pr.md`.
+did, is one row of `frame/plan.md` *Judgments of the run*, which `agentic
+pr-body` quotes.** The orchestrator writes that row before it writes `pr.md`.
 
 **Where the two keys name different languages, the body opens in the
 team's language.** The orchestrator writes a translated file, the mirror,
@@ -261,9 +263,9 @@ mirror is written.
   `<root>/threads/<work-item-id>/pr.ko.md`; one whose records are Korean
   and whose team writes English keeps `pr.en.md`. `<root>` resolves the way
   the language section above resolves it.
-- **Why there**: it is a record of the work item, as `pr.md` is, so the
-  inspector reads it, and `agentic pr-body` copies it into the body, where a
-  reader of the pull request reads it in either mode.
+- **Why there**: it is a record of the work item, as `pr.md` is, so no
+  session's context holds it alone, and `agentic pr-body` copies it into the
+  body, where a reader of the pull request reads it in either mode.
 - **Not a hosted document or artifact.** A hosted document is private by
   default, so its link in a public pull request opens for nobody but its
   author; it stays readable only through a share somebody makes by hand; and

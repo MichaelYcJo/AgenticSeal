@@ -2,7 +2,7 @@
 
 ## Scope confirmation
 
-<second-rung work only: the one line that replaces `plan.md`; delete otherwise>
+<second-rung work only: the one line that stands in place of the plan's phases and alternatives, beside a `frame/plan.md` that holds its title and *Judgments of the run* alone; delete otherwise>
 
 ## Not verified
 

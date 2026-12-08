@@ -96,6 +96,11 @@ bin/test                                 # everything, in parallel: the orchestr
 uvx ruff check . && uvx ruff format .    # the linter and formatter CI holds the tree to
 ```
 
+On Windows, set `AGENTIC_TEST_POSIX_SHELL` to the absolute path of Git Bash's
+`bash.exe` to run the cases that ask `tests/conftest.py#posix_row_shell_or_skip`
+for a POSIX shell, as the Windows legs of `.github/workflows/test.yml` do;
+those cases skip without it.
+
 Both forms run under `-n auto` unless the command line passes its own `-n`,
 `-p no:xdist` or `--pdb`, and the runner installs `pytest-xdist` into a
 `.venv` that lacks it, and each pinned package into one that lacks that

@@ -67,6 +67,9 @@ CHANGELOG = "changelog.md"
 # `agentic pr-body` writes above the copy of the records, after the work item's
 # `pr.<lang>.md` where the two language keys differ.
 PR = "pr.md"
+# The name pattern of the translated file beside `pr.md`, `pr.<lang>.md`, matched
+# against a file directly in the work item's directory by `fnmatch.fnmatchcase`.
+PR_TRANSLATED = "pr.*.md"
 # The migration config, directly under the root: `chain_check.py` reads it at
 # HEAD under the shared root.
 PARITY_CONFIG = "parity.json"

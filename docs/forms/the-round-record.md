@@ -65,14 +65,14 @@ names again. A probe the line names stands in the earlier round's scratch direct
 check's to read (`agents/inspector.md` step 3).
 check: tests/text/test_review_axes.py
 
-**The fix pass appends one close block per finding and edits nothing else in the file.** The block stands in the finding's section, after its paste-ready fix, and holds its `verdict:` line, with the commit for `fixed`, and its `answer:` line: what was done, why the finding does not hold, or where it went. Where the finding's `evidence:` line names a command that lists the places stating a fact, the fix pass runs it again after its fix, and `answer:` names each place it still prints and why that place stands. Where its fix went to a path the finding's `location:` does not name, the close block carries a `location:` line naming it, and its answer says so. The finding's own block is the proofer's and is never edited.
+**The fix pass appends one close block per finding and edits nothing else in the file.** The block reaches the record through `agentic close`, which places it at the end of the finding's section, after its paste-ready fix. Every close block reaches a round record through that command, the orchestrator's among them where it closes a finding with no fix pass, so none is written into the record by hand. The command reads the record through the pull request check's own reader, refuses a close of a finding the record does not hold open and a second close of one finding, and writes nothing where it refuses one. The block holds its `verdict:` line, with the commit for `fixed`, and its `answer:` line: what was done, why the finding does not hold, or where it went. Where the finding's `evidence:` line names a command that lists the places stating a fact, the fix pass runs it again after its fix, and `answer:` names each place it still prints and why that place stands. Where its fix went to a path the finding's `location:` does not name, the close block carries a `location:` line naming it, and its answer says so. The finding's own block is the proofer's and is never edited.
 A repair a commit made, a correction to a record among them, closes
 `fixed <commit>`, with the record's path on `location:`. A repair made
 outside the tree, an issue or a pull request body edited, makes no commit
 on the branch and closes `deferred <where it was repaired>`, such as
 `deferred #<issue>`, with `answer:` saying what changed there; it owes the next
 round nothing. `rejected` means only that the finding does not hold.
-check: fix-pass-two-lines
+check: fix-pass-two-lines tests/skills/test_close_blocks.py
 
 **Each round answers to the next by reference.** A reference names an
 earlier record by its number and one of its findings by the finding's
