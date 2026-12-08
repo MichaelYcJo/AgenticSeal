@@ -38,3 +38,4 @@ None: no migration, no variable and no dependency. The orchestrator's next spawn
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-12-08 | Which prefix the pull request's title takes: `fix:`. Step 2 named the settling session as the party a later act's row stays open for, against `skills/code-review/SKILL.md` *A promise is read four ways*, which the tree stated before the change; the work adds no command, no form and no refusal. | `changelog.md`; `git diff --stat 257b30d9c HEAD` changes `skills/implement/orchestration.md` and `tests/text/test_the_rules_have_one_owner.py` outside the records | `skills/commit-pr-convention/SKILL.md` *Commit messages*, the prefix table |
