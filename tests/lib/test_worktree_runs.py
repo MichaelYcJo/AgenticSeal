@@ -49,6 +49,18 @@ def test_lists_the_run_of_the_other_worktree_and_not_its_own(tmp_path):
     assert worktree_runs.other_runs(str(linked), never_ended) == ([], [])
 
 
+def test_a_work_item_of_another_branch_is_not_the_worktrees_run(tmp_path):
+    """The directory of a released item stays in the tree: a worktree
+    reads only the item whose `routing.md` names the branch it has checked
+    out. Seen red with the branch comparison removed."""
+    repo, linked = run_in_other_worktree(tmp_path)
+    path = declare_automation(linked / "agentory", "yes", "feature/released", "1779-r")
+    with open(path, "a", encoding="utf-8") as f:
+        f.write("\n" + LINE + "\n")
+    runs, _unread = worktree_runs.other_runs(str(repo), never_ended)
+    assert [name for name, *_ in runs] == [ITEM], runs
+
+
 def test_a_run_that_has_ended_is_left_out(tmp_path):
     """`ended` answers true for the item's directory and worktree: S6."""
     repo, _linked = run_in_other_worktree(tmp_path)
