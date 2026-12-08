@@ -568,6 +568,9 @@ BASE_GIVEN_UNSEEN = (
     "`--base {base}` names a base this repository cannot resolve, so whether "
     f"the inspection has lapsed is not read and {NO_MARK}"
 )
+# The same, where a git command of the reading of the commits after the
+# cleared one exited non-zero: `{said}` is git's line.
+NOT_READ = f"whether the inspection has lapsed is not read ({{said}}), so {NO_MARK}"
 NOT_IN_HISTORY = (
     "the inspection is cleared at `{commit}`, which HEAD in {root} does not "
     f"hold, so whether it has lapsed is not read and {NO_MARK}"
@@ -851,11 +854,14 @@ def cleared_at_head(item, root, base=None):
     read as following the inspection; and otherwise the base the same
     `target:` line names, which is right at the branch head, where no later
     base commit is reachable. NOTE names what ROOT cannot read the inspection
-    against: a base it cannot resolve, where `follows` would list no later
-    commit, named by `BASE_GIVEN_UNSEEN` where BASE gave it and by
-    `BASE_UNSEEN` where the inspection did, and a cleared commit its HEAD does not hold, as in a checkout
-    other than the work item's. Every other way of not being cleared is the
-    inspector's and the pull request check's to name."""
+    against: a base it cannot resolve, so whether the inspection has lapsed
+    cannot be read against it, named by `BASE_GIVEN_UNSEEN` where BASE gave it
+    and by `BASE_UNSEEN` where the inspection did; a cleared commit its HEAD
+    does not hold, as in a checkout other than the work item's
+    (`NOT_IN_HISTORY`); and a git command of the reading of the commits after
+    the cleared one that exited non-zero, with git's line (`NOT_READ`). The
+    work item is not cleared in each. Every other way of not being cleared is
+    the inspector's and the pull request check's to name."""
     try:
         with open(os.path.join(item, OPTIN.INSPECTION), encoding="utf-8") as handle:
             text = handle.read()
@@ -880,6 +886,8 @@ def cleared_at_head(item, root, base=None):
     behind = CHAIN.follows_inspection(root, target["commit"], base, rel)
     if behind is not None and behind[0] in ("unseen", "off"):
         return False, NOT_IN_HISTORY.format(commit=target["commit"], root=root)
+    if behind is not None and behind[0] == CHAIN.FAILED:
+        return False, NOT_READ.format(said=behind[2])
     return behind is None, None
 
 
@@ -946,7 +954,8 @@ def inspection_mark(item, root, manifest=None, base=None):
     inspection's own base (`cleared_at_head`). An absent
     or empty key, and a work item not cleared at HEAD, write no mark and say
     nothing. Any other value, a refused key, a base that does not resolve,
-    a cleared commit HEAD does not hold, and a manifest the address cannot be
+    a cleared commit HEAD does not hold, a git command of the reading of the
+    commits after it that exited non-zero, and a manifest the address cannot be
     built from, at MANIFEST or the
     plugin's own, write no mark and are named. Nothing here refuses: the
     mark is a picture, and no key of it stops the body."""

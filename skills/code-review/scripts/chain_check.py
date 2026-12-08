@@ -79,7 +79,9 @@ judged (`carried_by`). The arms:
                 commit after it that HEAD holds and the base does not
                 changed in its resolution a path outside the work item's
                 own directory, or cannot be read, as `lib/merge_resolution.py`
-                reads one (`merge_owing`); and under
+                reads one (`merge_owing`); a git command of that reading that
+                exits non-zero is refused as not read, naming git's line
+                (`follows`, `FAILED`); and under
                 `--worktree` alone, a chain of findings joined by `reopens:`
                 or `recurs:` lines that reaches its third finding is a
                 notice at the record and heading of each finding that ends
@@ -99,7 +101,8 @@ judged (`carried_by`). The arms:
   broad gate    the last run block of `trail/gate.md`, the newest run, read
                 through `lib/fields.py`, is HEAD, or every commit after
                 it touches only the work item's own directory; a record with
-                no run block, or with a line the reader refuses, fails
+                no run block, or with a line the reader refuses, fails, and
+                so does a git command of that reading that exits non-zero
   inspection     the last verdict block of `inspection.md`, the newest run of
                 the inspector, read through `lib/fields.py`, names HEAD,
                 or every commit after it touches only the closing records
@@ -108,7 +111,9 @@ judged (`carried_by`). The arms:
                 (`follows_inspection`), and its `Verdict:` reads `cleared`;
                 an inspection with no verdict block, or with a line the
                 reader refuses, fails, and a merge whose resolution cannot
-                be read is refused as one that changed another path
+                be read is refused as one that changed another path, and a
+                git command of that reading that exits non-zero as not
+                cleared
   body          where the event payload holds `pull_request.body`, that
                 body is what `agentic pr-body` composes at HEAD for the one
                 judged work item that is not retired: its first part, the
@@ -1058,15 +1063,47 @@ def channel(rounds, read_at_head=lambda finding: False, count=""):
     return problems
 
 
+# The kind of `follows`'s answer for a git command of the reading that
+# exited non-zero with an exit that is no answer. It names no commit after
+# the asked one, so it is no member of `LATER`.
+FAILED = "failed"
+
+
+def exit_of(root, *args):
+    """`(done, line)`: the `subprocess.CompletedProcess` of `git -C root
+    <args>`, and `lib/gitcmd.py#Exited`'s line for it where its exit is
+    non-zero, which names the command, `exited <code>` and git's first line
+    on stderr, else None. `lib/gitcmd.py#Unrun` where git did not answer,
+    which `main` reads."""
+    done = GITCMD.git(root, *args)
+    if done.returncode == 0:
+        return done, None
+    return done, GITCMD.Exited(["git", *args], done.returncode, done.stderr).line
+
+
+def asked(root, *args):
+    """`(stdout, None)` where `git -C root <args>` exits 0, else `(None,
+    line)`, `exit_of`'s line."""
+    done, line = exit_of(root, *args)
+    return (done.stdout if line is None else None), line
+
+
+DIFF_TREE = ("diff-tree", "--no-commit-id", "--name-only", "-r", "--root", "-z")
+
+
+def touched_by(root, commit):
+    """`(paths, None)` the `commit` changed, the root commit's included, or
+    `(None, line)` where `diff-tree` exited non-zero, as `asked` words it."""
+    out, line = asked(root, *DIFF_TREE, commit)
+    if out is None:
+        return None, line
+    return [path for path in out.split("\0") if path], None
+
+
 def touched(root, commit):
     """The paths `commit` changed, the root commit's included, or None
     where git cannot say."""
-    out = git(
-        root, "diff-tree", "--no-commit-id", "--name-only", "-r", "--root", "-z", commit
-    )
-    if out is None:
-        return None
-    return [path for path in out.split("\0") if path]
+    return touched_by(root, commit)[0]
 
 
 def under(path, located):
@@ -1103,28 +1140,37 @@ def follows(root, sha, base, item, only=None, merges=False):
     path)` for one touching `path` outside what may follow, `("merged",
     merge, path)` for a merge whose resolution changed `path` outside it,
     and `("unread", merge, why)` for a merge whose resolution
-    `lib/merge_resolution.py#read` cannot read, saying why. The base's own
+    `lib/merge_resolution.py#read` cannot read, saying why. A git command of
+    the reading that exits non-zero, other than `rev-parse --verify --quiet`
+    and `merge-base --is-ancestor` at exit 1, which answer `unseen` and `off`,
+    gives `(FAILED, commit, line)`: the commit asked about, or the one
+    `diff-tree` could not read, and `exit_of`'s line. Whether a commit follows
+    is not read there, and `None` says only that none does. The base's own
     commits are not the branch's. Without `merges` a merge commit is left
     out, as `git rev-list --no-merges` lists the commits; with it, a merge is
     read by what its resolution changed and not by what it brings."""
     allowed = None if only is None else {f"{item}/{name}" for name in only}
-    full = git(root, "rev-parse", "--verify", "--quiet", f"{sha}^{{commit}}")
-    if full is None:
+    done, line = exit_of(root, "rev-parse", "--verify", "--quiet", f"{sha}^{{commit}}")
+    if done.returncode == 1:
         return ("unseen", sha, "")
-    full = full.strip()
-    if not GITCMD.is_ancestor(root, full, "HEAD"):
+    if line:
+        return (FAILED, sha, line)
+    full = done.stdout.strip()
+    done, line = exit_of(root, "merge-base", "--is-ancestor", full, "HEAD")
+    if done.returncode == 1:
         return ("off", sha, "")
+    if line:
+        return (FAILED, sha, line)
+    kept = "--parents" if merges else "--no-merges"
+    listing = ("rev-list", "--reverse", kept, "HEAD", f"^{full}", f"^{base}")
+    out, line = asked(root, *listing)
+    if out is None:
+        return ("failed", sha, line)
     if merges:
-        out = git(
-            root, "rev-list", "--reverse", "--parents", "HEAD", f"^{full}", f"^{base}"
-        )
-        listed = [line.split() for line in (out or "").split("\n") if line.strip()]
+        listed = [line.split() for line in out.split("\n") if line.strip()]
         later_commits = [(shas[0], len(shas) > 2) for shas in listed]
     else:
-        out = git(
-            root, "rev-list", "--reverse", "--no-merges", "HEAD", f"^{full}", f"^{base}"
-        )
-        later_commits = [(later, False) for later in (out or "").split()]
+        later_commits = [(later, False) for later in out.split()]
     for later, merge in later_commits:
         if merge:
             reading = sibling.load(MERGE_RESOLUTION_READER).read(root, later)
@@ -1132,7 +1178,10 @@ def follows(root, sha, base, item, only=None, merges=False):
                 return ("unread", later, reading.why)
             kind, paths = "merged", reading.paths
         else:
-            kind, paths = "after", touched(root, later) or []
+            kind = "after"
+            paths, line = touched_by(root, later)
+            if line:
+                return (FAILED, later, line)
         for path in paths:
             if not path.startswith(f"{item}/") or (
                 allowed is not None and path not in allowed
@@ -1155,14 +1204,21 @@ def merge_owing(root, sha, base, item):
     holds and BASE does not and that owes a round, oldest first, an empty
     list where none does: `("merged", merge, path)` where its resolution
     changed `path` outside `item/`, or `("unread", merge, why)` where
-    `lib/merge_resolution.py#read` cannot read it. Every merge is read, whatever commit stands before it: `follows`
+    `lib/merge_resolution.py#read` cannot read it; and the one entry
+    `(FAILED, sha, line)`, as `follows` gives it, where the `rev-list` of the
+    merges exits non-zero, since which merges the branch holds is then not read.
+    Every merge is read, whatever commit stands before it: `follows`
     answers with the first commit that does not hold, so a merge behind it
     would never be asked. A merge git made on its own, and one whose
     resolution changed only paths under `item/`, owe nothing; the base's
     commits a merge brings are not the branch's."""
-    out = git(root, "rev-list", "--reverse", "--merges", "HEAD", f"^{sha}", f"^{base}")
+    out, line = asked(
+        root, "rev-list", "--reverse", "--merges", "HEAD", f"^{sha}", f"^{base}"
+    )
+    if out is None:
+        return [(FAILED, sha, line)]
     owing = []
-    for merge in (out or "").split():
+    for merge in out.split():
         reading = sibling.load(MERGE_RESOLUTION_READER).read(root, merge)
         if reading.why is not None:
             owing.append(("unread", merge, reading.why))
@@ -1203,6 +1259,10 @@ def follows_reason(found, what, outside="the work item's records"):
             f"{what} {BEHIND}: merge {sha[:8]} after it is one whose "
             f"resolution cannot be read ({path}), which counts as changing a "
             f"path outside {outside}"
+        )
+    if kind == FAILED:
+        return (
+            f"{what} names `{sha}`, and whether a commit follows it is not read: {path}"
         )
     return (
         f"{what} {BEHIND}: commit {sha[:8]} after it touches `{path}`, "
@@ -1726,10 +1786,10 @@ def records(routing, root, item, rel, base, notices=None, owed=None):
     # A record naming no commit it reviewed was refused by `round_read`.
     behind = None if last.target is None else follows(root, last.target, base, item)
     # A merge is read apart from `follows`'s first answer, and only where the
-    # target is one HEAD descends from.
+    # target is one HEAD descends from and git answered the reading.
     owing = (
         []
-        if last.target is None or (behind and behind[0] in ("unseen", "off"))
+        if last.target is None or (behind and behind[0] in ("unseen", "off", FAILED))
         else merge_owing(root, last.target, base, item)
     )
     tail = None
@@ -1759,7 +1819,7 @@ def records(routing, root, item, rel, base, notices=None, owed=None):
                 last.path,
                 0,
                 follows_reason(merge, f"the last round's `{FIELDS.TARGET}`")
-                + f"; {VERIFYING_ROUND}",
+                + ("" if merge[0] == FAILED else f"; {VERIFYING_ROUND}"),
             )
         )
     inspector = problems if owed is None else owed

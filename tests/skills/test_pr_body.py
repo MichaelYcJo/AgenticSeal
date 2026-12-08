@@ -1922,6 +1922,31 @@ class Test_inspection_mark:
             "and the body carries no inspection mark",
         )
 
+    def test_refuses_an_inspection_whose_later_commits_git_cannot_read(
+        self, repo, tmp_path
+    ):
+        """#1885, S5, on the real path: a commit after the cleared one whose
+        tree object is gone makes `diff-tree` exit 128, so whether the
+        inspection has lapsed is not read. No mark, the line says so, names
+        git's line and ends with the words of `NO_MARK`; and the answer is
+        not cleared. Seen red at `8757ac56d`, where `follows` read no path
+        and the mark stood."""
+        item = cleared_item(repo)
+        write(repo, "f.txt", "a repair\n")
+        git_in(repo, "commit", "-qam", "a repair")
+        tree = git_in(repo, "rev-parse", "HEAD^{tree}")
+        gone = repo / ".git" / "objects" / tree[:2] / tree[2:]
+        gone.chmod(0o644)
+        gone.unlink()
+        manifest = manifest_of(tmp_path, MANIFEST)
+        mark, note = PR.inspection_mark(str(item), str(repo), manifest, "feature/x")
+        assert mark is None
+        assert note.startswith(
+            "whether the inspection has lapsed is not read (`git "
+        ), note
+        assert " exited 128: " in note and note.endswith(PR.NO_MARK), note
+        assert PR.cleared_at_head(str(item), str(repo), "feature/x")[0] is False
+
     @pytest.mark.parametrize("held", ["off", "unseen"])
     def test_refuses_an_inspection_head_does_not_hold_naming_it(
         self, repo, tmp_path, held
