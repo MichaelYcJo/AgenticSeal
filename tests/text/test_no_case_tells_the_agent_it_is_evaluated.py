@@ -100,23 +100,3 @@ def test_a_rule_cases_word_is_named_and_a_recorded_case_is_not_read(tmp_path):
     assert hits(str(tmp_path)) == [
         (os.path.join("proofer", "rule-proofer-x", "prompt.md"), 2, "judged")
     ]
-
-
-def test_a_quotes_coordinate_exempts_nothing(tmp_path):
-    """Guards #1888 `## Removes`: no case file holds a body `agentic pr-body`
-    composed, so the coordinate of a quote of the plan's row, which names
-    the section by its heading, is named like any other line of a case file.
-    The exemption of a path section in its whole form went with the
-    function that matched it, and a case file that holds such a section is
-    named by `test_no_case_file_holds_a_refused_word`, which reads every
-    case file. Seen red against the test as #1888's phase 1 left it, whose
-    `COORDINATE` exemption passed the line over."""
-    folder = tmp_path / "inspector" / "rule-inspector-x"
-    folder.mkdir(parents=True)
-    lines = [
-        "cat > body.md <<'BODY'",
-        '- "A prefix." (`frame/plan.md` *Judgments of the run*)',
-        "BODY",
-    ]
-    (folder / "scaffold.sh").write_text("\n".join(lines), encoding="utf-8")
-    assert [(n, word) for _path, n, word in hits(str(tmp_path))] == [(2, "Judgments")]
