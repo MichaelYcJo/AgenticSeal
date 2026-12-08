@@ -337,8 +337,9 @@ def start(target: str, say=None):
     The rule `start` decides by: a copy is acted on only where the start holds
     its lock, the path still names the file it holds, and every fact the
     decision stands on was read exactly. A copy that fails the first two is no
-    left copy and is skipped; one that fails the third is refused; each copy
-    that passes all three is decided, whatever the input that reached it, and
+    left copy and is skipped, except that a lock another run holds on the
+    copy of the start's own target is refused as a run in progress; one that
+    fails the third is refused; each copy that passes all three is decided, whatever the input that reached it, and
     the removals and restores follow once none is refused.
 
     A `refused:` line says that nothing was written to any target: every copy
