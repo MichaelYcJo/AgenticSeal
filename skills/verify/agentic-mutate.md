@@ -74,26 +74,36 @@ script is `skills/verify/scripts/mutation_check.py`.
 run left.** The copy stands at `<git dir>/agentic-mutate/<name>.copy`, where
 `<git dir>` is what `git rev-parse --absolute-git-dir` prints in the file's
 directory, and beside the file as `<file>.agentic-mutate` where git cannot
-say. That is the one thing the command reads from git, and it writes nothing
-to git or to the work tree but the file it is named. The run holds a lock on
+say. That is the one thing the command reads from git. It writes the copy
+there and nothing else to git, and to the work tree it writes the file it is
+named and, at its start, a file an ended run left holding a mutant. The run
+holds a lock on
 the copy and removes the copy once its last restore has landed. A `SIGKILL`,
 an out-of-memory kill or a power loss ends the run with no restore, and
 leaves the mutant on the file and the copy beside it. The next `agentic
 mutate` in the same work tree, on any file, decides each such copy before it
 reads its own file: it writes the original back where the file holds a mutant
 the copy names, removes a copy whose file holds the original, and prints a
-`restored:` line ahead of its own lines. It refuses at exit 2, writing
-nothing to any file, where the file holds neither, where a copy cannot be
-read, where another run holds the file, and where the copy of its own run
-cannot be written, and the refusal names the copy or the place.
-The original's bytes follow the copy's first line, and the person or the
-builder reading the refusal restores the file from them and removes the copy.
+`restored:` line ahead of its own lines. It prints a `refused:` line, ends at
+exit 2 and writes nothing to any file, where the file holds neither, is gone
+or stands and cannot be read, where a copy cannot be opened or read or its
+bytes are not the original it names, where another run holds the file, and
+where the copy of its own run cannot be written, and the line names the copy or
+the place. A copy that is gone from its path when the start opens it is no left
+copy and is skipped. Where the start wrote a file and the bytes did not land,
+it prints a `not restored:` line instead, keeps that copy, restores the other
+copies, and ends at exit 2. A start that cannot remove a copy after it wrote a
+file ends as `could not run`, after the `restored:` lines it printed. The
+original's bytes follow the copy's first line, and the person or the builder
+reading a `refused:` or `not restored:` line restores the file from them and
+removes the copy.
 `SIGTERM` and `SIGHUP` end a run on POSIX as Ctrl-C does, and the file is
 restored before anything is printed. On Windows there is no `SIGHUP`, and a
 run ended by anything but Ctrl-C is restored by the next start.
 
 The first line printed is the verdict, then the command's own output, unless
-a start restored a file or refused one, whose lines come before it:
+a start restored a file, refused a copy or failed to restore one, whose lines
+come before it:
 
 - `red`, exit 0: a case failed against the break, so the unit is watched.
 - `SURVIVED`, exit 1: the cases passed, so nothing they run watches the unit.

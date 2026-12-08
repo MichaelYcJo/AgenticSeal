@@ -43,8 +43,9 @@ command's own output. The bound applies to each of the two runs.
   could not start  exit 2   the command could not be spawned; no verdict
   could not run    exit 2   anything else went wrong; no verdict
   refused          exit 2   nothing was written: OLD does not land once, a
-                            .py mutant does not compile, or the copy of the
-                            original cannot be written, or a start refused one
+                            .py mutant does not compile, --tests holds a
+                            shell's operator, the copy of the original cannot
+                            be written, or a start refused a left copy
   not restored     exit 2   the restore did not land, so the file may hold
                             the break or what the cases wrote; the original's
                             bytes stand in the run's copy, which is kept, and
@@ -122,8 +123,23 @@ restored before anything is printed. Windows has no `SIGHUP`, and a
 by anything but Ctrl-C is restored by the next start.
 
 The only thing it reads from git is where the git directory is, to place the
-copy; it writes nothing to git and nothing to the work tree but the file it
-is named. `skills/implement/SKILL.md` *Commit before a mutation run, and
+copy. It writes the copy there and nothing else to git, and to the work tree
+it writes the file it is named and, at its start, a file an ended run left
+holding a mutant. A start prints one line for each left copy it decides, ahead
+of the run's own, and each opens with one word that says what was written:
+
+  restored:      the file held a mutant the copy names, was written back from
+                 the copy, and the copy is removed
+  refused:       nothing was written to any file; the copy is left, and the
+                 line names it. The run does not go on, and the exit is 2
+  not restored:  the start wrote that file and the bytes did not land, so it
+                 may hold the mutant or part of the original; the copy is
+                 kept and the line names it as where the original's bytes
+                 stand. The start restores the other copies, and the exit
+                 is 2
+
+A start that cannot remove a copy after it wrote a file ends as `could not
+run`, with the `restored:` lines it said before. `skills/implement/SKILL.md` *Commit before a mutation run, and
 restore from `agentic mutate`'s copy* keeps the commit a copy that cannot be
 read leaves the builder to restore from.
 """
@@ -868,9 +884,23 @@ def main(argv=None) -> int:
 
     # A start decides the copies ended runs left before it reads its own
     # target, so a mutant left on disk is never held as the original.
-    left, refused = mutation_copy.start(args.path)
-    for line in left:
-        print(line, flush=True)
+    # Each line is printed as its restore lands, so an exception after one
+    # does not lose it.
+    try:
+        _left, refused = mutation_copy.start(
+            args.path, say=lambda line: print(line, flush=True)
+        )
+    except Exception as exc:
+        # Left to Python, an exception exits 1, which is SURVIVED's code. The
+        # start raises where it cannot remove a copy after it wrote a target,
+        # so this is `could not run` and not a refusal, which says that
+        # nothing was written.
+        print(
+            f"{COULD_NOT_RUN}: the start could not finish the copies ended runs "
+            f"left ({type(exc).__name__}: {exc}). No verdict.",
+            flush=True,
+        )
+        return 2
     if refused:
         return 2
 

@@ -101,6 +101,11 @@ class Test_Copy:
         repo = git_repo(tmp_path / "repo")
         target = a_target(repo)
         copy = mod.Copy.create(str(target), ORIGINAL, [mod.sha256(MUTANT)])
+        assert copy.original_bytes() == ORIGINAL
+        # Windows locks the first byte against every other handle, so the bytes
+        # on disk are read once the run's lock is released.
+        copy.kept = True
+        copy.end()
         try:
             with open(copy.path, "rb") as f:
                 first, newline, rest = f.read().partition(b"\n")
@@ -111,9 +116,28 @@ class Test_Copy:
                 "original": mod.sha256(ORIGINAL),
                 "mutants": [mod.sha256(MUTANT)],
             }
-            assert copy.original_bytes() == ORIGINAL
         finally:
-            copy.end()
+            os.remove(copy.path)
+
+    def test_accepts_a_copy_opened_in_binary_mode_on_every_platform(
+        self, tmp_path, monkeypatch
+    ):
+        """Windows opens a descriptor in text mode unless `O_BINARY` is among the
+        flags, and text mode writes each `\\n` as `\\r\\n`. `O_BINARY` is 0
+        elsewhere, so the case gives it a bit and strips it before the real call."""
+        bit = 1 << 30
+        monkeypatch.setattr(os, "O_BINARY", bit, raising=False)
+        real, flags_seen = os.open, []
+
+        def open_recording(path, flags, mode=0o777):
+            flags_seen.append(flags)
+            return real(path, flags & ~bit, mode)
+
+        monkeypatch.setattr(os, "open", open_recording)
+        target = a_target(tmp_path)
+        copy = mod.Copy.create(str(target), ORIGINAL, [])
+        copy.end()
+        assert flags_seen and all(flags & bit for flags in flags_seen), flags_seen
 
     def test_accepts_a_target_and_holds_a_lock_a_second_handle_cannot_take_until_it_ends(
         self, tmp_path
@@ -238,9 +262,120 @@ class Test_start:
         target = a_target(tmp_path)
         meta = {"target": str(target), "original": "0" * 64}
         line = mod._restore("a.copy", None, meta, ORIGINAL)
-        assert "was not restored" in line and "a.copy" in line, line
+        assert line.startswith("not restored:"), line
+        assert "a.copy" in line, line
         meta["original"] = mod.sha256(ORIGINAL)
         assert mod._restore("a.copy", None, meta, ORIGINAL) == ""
+
+    def test_refuses_a_copy_the_start_cannot_open_and_writes_to_no_target(
+        self, tmp_path
+    ):
+        repo = git_repo(tmp_path / "repo")
+        shut = a_target(repo, "shut.py")
+        shut_copy = left_by_an_ended_run(shut)
+        fine = a_target(repo, "fine.py")
+        fine_copy = left_by_an_ended_run(fine)
+        os.chmod(shut_copy, 0)
+        try:
+            lines, refused = mod.start(str(fine))
+        finally:
+            os.chmod(shut_copy, 0o644)
+        assert refused is True
+        assert any(line.startswith("refused:") and shut_copy in line for line in lines)
+        assert os.path.exists(shut_copy) and os.path.exists(fine_copy)
+        assert fine.read_bytes() == MUTANT, "a target was written beside a refusal"
+
+    @pytest.mark.skipif(
+        os.name == "nt" or os.geteuid() == 0, reason="root reads a mode 0 file"
+    )
+    def test_refuses_a_target_that_stands_and_cannot_be_read(self, tmp_path):
+        repo = git_repo(tmp_path / "repo")
+        target = a_target(repo)
+        copy = left_by_an_ended_run(target)
+        os.chmod(target, 0)
+        try:
+            lines, refused = mod.start(str(target))
+        finally:
+            os.chmod(target, 0o644)
+        assert refused is True and os.path.exists(copy)
+        text = "\n".join(lines)
+        assert text.startswith("refused:") and copy in text, text
+        assert target.read_bytes() == MUTANT
+
+    @pytest.mark.skipif(
+        os.name == "nt" or os.geteuid() == 0, reason="root writes a read-only file"
+    )
+    def test_refuses_a_restore_that_did_not_land_as_not_restored_and_goes_on(
+        self, tmp_path
+    ):
+        """S19. The start keeps that copy, restores the other, and no line of it
+        opens `refused:`."""
+        repo = git_repo(tmp_path / "repo")
+        stuck = a_target(repo, "stuck.py")
+        stuck_copy = left_by_an_ended_run(stuck)
+        os.chmod(stuck, 0o444)
+        fine = a_target(repo, "fine.py")
+        fine_copy = left_by_an_ended_run(fine)
+        try:
+            lines, refused = mod.start(str(fine))
+        finally:
+            os.chmod(stuck, 0o644)
+        assert refused is True
+        assert os.path.exists(stuck_copy) and not os.path.exists(fine_copy)
+        assert fine.read_bytes() == ORIGINAL and stuck.read_bytes() == MUTANT
+        opened = sorted(line.split(":", 1)[0] for line in lines)
+        assert opened == ["not restored", "restored"], lines
+        kept = next(line for line in lines if line.startswith("not restored:"))
+        assert os.path.realpath(stuck) in kept and stuck_copy in kept, kept
+
+    def test_says_each_line_as_its_restore_lands_though_a_later_removal_raises(
+        self, tmp_path, monkeypatch
+    ):
+        repo = git_repo(tmp_path / "repo")
+        first = a_target(repo, "first.py")
+        left_by_an_ended_run(first)
+        second = a_target(repo, "second.py")
+        left_by_an_ended_run(second)
+        real, calls = mod._remove, []
+
+        def removes_once(path, handle):
+            calls.append(path)
+            if len(calls) == 2:
+                raise PermissionError("the copies directory is read-only")
+            return real(path, handle)
+
+        monkeypatch.setattr(mod, "_remove", removes_once)
+        said = []
+        with pytest.raises(PermissionError):
+            mod.start(str(first), say=said.append)
+        assert [line.split(":", 1)[0] for line in said] == ["restored", "restored"]
+        assert first.read_bytes() == ORIGINAL and second.read_bytes() == ORIGINAL
+
+    @pytest.mark.parametrize("replaced", [False, True], ids=["gone", "new-run"])
+    def test_skips_a_copy_whose_run_ended_between_the_open_and_the_lock(
+        self, tmp_path, monkeypatch, replaced
+    ):
+        """S10's last sentence. The run ends in the window after the start opened
+        the copy: the path names no file, or the file of a second run, and the
+        start acts on neither."""
+        repo = git_repo(tmp_path / "repo")
+        target = a_target(repo)
+        copy = left_by_an_ended_run(target)
+        real = mod._lock
+
+        def lock_after_the_run_ended(handle):
+            os.remove(copy)
+            if replaced:
+                with open(copy, "wb") as f:
+                    f.write(b"another run's copy")
+            return real(handle)
+
+        monkeypatch.setattr(mod, "_lock", lock_after_the_run_ended)
+        assert mod.start(str(target)) == ([], False)
+        assert target.read_bytes() == MUTANT, "the start restored from a stale handle"
+        assert not replaced or os.path.exists(copy), (
+            "the start removed another run's copy"
+        )
 
     def test_refuses_a_copy_whose_bytes_are_not_the_original_it_names(self, tmp_path):
         repo = git_repo(tmp_path / "repo")

@@ -41,16 +41,26 @@ exactly what those facts prove and no more:
                                               `original`, the copy removed
   the target holds the original               the copy removed, nothing
                                               written
-  the target holds anything else, or is gone refused, the copy left
-  the copy's first line is no object of the
-  format above, or its bytes do not match
-  `original`                                  refused, the copy left
-  a run is in progress on the same target     refused
+  the target holds anything else, is gone, or
+  stands and cannot be read                   `refused:`, the copy left
+  the copy cannot be opened, its first line
+  is no object of the format above, or its
+  bytes do not match `original`               `refused:`, the copy left
+  a run is in progress on the same target     `refused:`
+  a copy that is gone from its path when the
+  start opens it, or that a run ended between
+  the open and the lock                       skipped, it is no left copy
 
-Nothing is written to any target until every copy is decided, so a refusal
-leaves every target as it was. What a refused copy's target should hold is
-the judgment of the agent that reads the refusal. Nothing is restored from
-git, from any commit, or from any source but the copy.
+Nothing is written to any target until every copy is decided, so a
+`refused:` line says that nothing was written to any target. A restore of
+a decided copy that does not land prints a `not restored:` line instead: the
+start wrote that target, the copy is kept, the other copies are restored and
+removed, and the start ends refused. A copy the start cannot remove after it
+wrote a target raises, and `main` ends as `could not run`; each `restored:`
+line has been said by then, since a line is said as its restore lands. What a
+refused copy's target should hold is the judgment of the agent that reads the
+refusal. Nothing is restored from git, from any commit, or from any source but
+the copy.
 
 **An edge the lock does not close.** A copy is created and locked as two
 acts, so a start that lists the directory between them can lock an empty
@@ -169,7 +179,13 @@ class Copy:
         )
         try:
             os.makedirs(os.path.dirname(path), exist_ok=True)
-            descriptor = os.open(path, os.O_CREAT | os.O_EXCL | os.O_RDWR, 0o644)
+            # `O_BINARY` exists on Windows alone: without it the descriptor is
+            # in text mode there, and each `\n` is written as `\r\n`.
+            descriptor = os.open(
+                path,
+                os.O_CREAT | os.O_EXCL | os.O_RDWR | getattr(os, "O_BINARY", 0),
+                0o644,
+            )
         except OSError as exc:
             raise Unwritable(
                 f"{path} cannot be created ({type(exc).__name__}: {exc})"
@@ -303,13 +319,26 @@ def _candidates(target: str):
     return mine, [os.path.join(directory, n) for n in names]
 
 
-def start(target: str):
+def start(target: str, say=None):
     """Decide every copy an ended run left where a start on `target` finds
-    one. `(lines, refused)`: the lines to print before the run's own, and
-    whether any copy was refused. Where one is refused, nothing was written to
-    any target."""
+    one. `(lines, failed)`: the lines of H2, in the order they were said, and
+    whether any copy was refused or not restored, in which case the run does
+    not go on. `say`, where given, is called with each line as it is made, so
+    a failure after a restore has landed does not lose its `restored:` line.
+
+    A `refused:` line says that nothing was written to any target: every copy
+    is decided before the first write. A `not restored:` line says the start
+    wrote that target and the bytes did not land; the copy is kept and the
+    others are still restored. A copy that cannot be removed after the target
+    was written raises."""
     mine, paths = _candidates(target)
-    held, plan, lines, refused = [], [], [], False
+    held, plan, lines, failed = [], [], [], False
+
+    def said(line):
+        lines.append(line)
+        if say is not None:
+            say(line)
+
     try:
         for path in paths:
             try:
@@ -318,44 +347,55 @@ def start(target: str):
             except FileNotFoundError:
                 continue
             except OSError as exc:
-                lines.append(
+                said(
                     f"refused: the copy {path} cannot be opened "
                     f"({type(exc).__name__}: {exc}). Nothing was written."
                 )
-                refused = True
+                failed = True
                 continue
             if not _lock(handle):
                 handle.close()
                 if path == mine:
-                    lines.append(
+                    said(
                         f"refused: a run is in progress on {os.path.realpath(target)}; "
                         f"it holds {path}. Nothing was written."
                     )
-                    refused = True
+                    failed = True
+                continue
+            # The run that held the copy can end between the open and the lock,
+            # and the path then names another run's copy or none: such a copy
+            # is no left copy. `os.path.samestat` compares device and file
+            # index, which `os.stat` fills on POSIX and on Windows alike.
+            try:
+                same = os.path.samestat(os.fstat(handle.fileno()), os.stat(path))
+            except OSError:
+                same = False
+            if not same:
+                handle.close()
                 continue
             held.append((path, handle))
             action, line, meta, original = _decide(path, handle)
             if action == "refuse":
-                lines.append(f"refused: {line}")
-                refused = True
+                said(f"refused: {line}")
+                failed = True
             plan.append((path, handle, action, meta, original))
-        if refused:
+        if failed:
             return lines, True
         for path, handle, action, meta, original in plan:
             if action == "restore":
                 line = _restore(path, handle, meta, original)
                 if line:
-                    lines.append(line)
-                    refused = True
+                    said(line)
+                    failed = True
                     continue
-                lines.append(
+                said(
                     f"restored: {meta['target']} held a mutant of a run that "
                     f"ended; its original is written back from {path}, and the "
                     f"copy is removed."
                 )
             _remove(path, handle)
             held.remove((path, handle))
-        return lines, refused
+        return lines, failed
     finally:
         for _path, handle in held:
             handle.close()
@@ -363,7 +403,7 @@ def start(target: str):
 
 def _restore(path: str, handle, meta, original: bytes) -> str:
     """Write `original` over the target and prove it landed: `""`, or the
-    refusal line, with the copy left."""
+    `not restored:` line, with the copy left."""
     target = meta["target"]
     try:
         with open(target, "wb") as f:
@@ -377,6 +417,7 @@ def _restore(path: str, handle, meta, original: bytes) -> str:
             return ""
         why = f"it holds {back}, not {meta['original']}"
     return (
-        f"refused: {target} was not restored from {path} ({why}). The copy is "
-        f"left where it stands; the original's bytes follow its first line."
+        f"not restored: {target} was written from {path} and did not take "
+        f"({why}), so it may hold the mutant or part of the original. The copy "
+        f"is kept where it stands; the original's bytes follow its first line."
     )
