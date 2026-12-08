@@ -78,8 +78,9 @@ other party acts from it, so it addresses the framer as you.
    answers is answered by running it* has you take, that showed it, and
    naming no unit of code. How a dependency behaves is the build's, except
    where a result the frame promises or a choice between two approaches
-   turns on it, which makes it a question of step 5. What steps 2 to 4 read goes into `## Grounding` only where a *Scope* edge, a
-   decision or a phase's order stands on it. A source that gave the frame
+   turns on it, which makes it a question of step 5. What steps 2 to 4 read
+   goes into `## Grounding` only where a *Scope* edge, a decision or a
+   phase's order stands on it. A source that gave the frame
    none of these, and a clause every work item is held to whatever its
    subject, such as a contract rule, is named in your report's line on
    what you read (step 7) and in no file of the frame.
