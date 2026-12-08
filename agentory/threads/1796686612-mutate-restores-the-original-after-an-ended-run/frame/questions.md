@@ -18,4 +18,8 @@ grounds stand:
 - How two runs at once are kept apart: `frame/design.md` H1's lock and S11
   to S13, and the `frame/plan.md` row of the process number.
 
-No question is open.
+The run met one question after the frame, which the tree does not answer, and which `docs/running/the-run.md` *The run* has the run proceed on by its default while the owner may overturn it:
+
+| # | Summary | Question | Who can answer | Options & what each implies | Default until answered | Status |
+|---|---|---|---|---|---|---|
+| Q1 | Whether the pull request merges without a Windows run of a killed run and the lock's edges | The Windows legs of `tests` skip the cases of a kill or Ctrl-C of `agentic mutate` and its next start, of the copy read under the run's `msvcrt` lock, and of a run ending between a start's open and lock (run 47959611681), and the orchestrator's machine is macOS, so no run of this release reaches them on Windows: does the work merge into the release branch without those runs? | the owner | **merge without those Windows runs**: the work merges with the Linux and macOS runs of the same cases and the Windows runs of the rest; **hold for a Windows run**: the work waits for a person to run those cases on Windows, and may leave the release | **merge without those Windows runs**, since a merge into the release branch is undone by a revert before the release, and the owner merges the release into `main` | open |
