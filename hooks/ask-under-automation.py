@@ -113,8 +113,13 @@ machine's git reads as no change and the pull request's check, on a git
 without them, reads as lapsing the inspection. A wrong allow costs one question that
 should have waited; a wrong deny under a hook that fires on every call
 would be an outage. The hook writes nothing, reaches no network, and
-starts one `git rev-parse` per call, plus the one `lib/optin.py#home_at`
-asks from a linked worktree. For each kept work
+starts one `git rev-parse` per call for the worktree's reading, plus the
+one `lib/optin.py#home_at` asks from a linked worktree. The session's
+reading starts, on every call whether or not the session is marked, the
+`rev-parse --show-toplevel` of `lib/optin.py#repo_root` and, from a linked
+worktree, the `rev-parse --git-common-dir` of `git_common_dir`; for a
+marked session it starts one `git worktree list` more and reads each other
+worktree as the worktree's reading reads its own. For each kept work
 item whose `inspection.md` stands, it also starts one `git rev-list` for
 the newest merge and the commands `cleared_at_head` starts: a `rev-parse`
 of the base and of the cleared commit, an ancestry check, a `rev-list` of
@@ -282,7 +287,9 @@ def _reason(paragraph, items, unstated, others=(), unread=()):
             "Work items whose `Automation` row does not read `no`: "
             + "; ".join(name + " on branch " + branch for name, branch in items)
             + ". A call answers for the work item whose branch is checked out in "
-            "the worktree it is made from, and for no other worktree's. A work "
+            "the worktree it is made from, and, for a session that has spawned "
+            "one of the plugin's agents, for a work item of another worktree of "
+            "this clone whose `routing.md` the orchestrator answered. A work "
             "item whose `inspection.md` is cleared at HEAD is not read here, "
             "since its run has ended. Where a run ended without such an "
             "inspection, checking out another branch in that worktree ends this "

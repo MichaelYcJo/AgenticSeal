@@ -83,6 +83,17 @@ def test_a_spawn_from_a_linked_worktree_marks_the_clones_common_directory(tmp_pa
     assert marks(repo) == [SESSION]
 
 
+def test_a_spawn_marks_where_the_root_is_under_the_common_git_directory(tmp_path):
+    """S9, local mode: the records root stands under the common git
+    directory and none in the tree, and the spawn still marks its session.
+    Seen red with the hook's root test reading only `<top>/agentory`."""
+    repo = git_repo(tmp_path / "repo")
+    mark_root(repo / ".git" / "agentory")
+    assert not (repo / "agentory").exists()
+    assert run(spawned(repo)) == ""
+    assert marks(repo) == [SESSION]
+
+
 @pytest.mark.parametrize(
     "case",
     ["subagent", "other-type", "no-type", "another-plugin", "no-agent-file", "bare"],

@@ -12,8 +12,9 @@ path (#1608). The cases run the hook's command as `hooks/hooks.json` spells
 it, through `tests/hooks/test_core_start.py#start`: its `python3` half with
 this interpreter in place of `python3` and `${CLAUDE_PLUGIN_ROOT}` filled
 in. Which work items a call answers for is `tests/lib/test_routing.py`'s
-`Test_own_declarations`, and the registration is held by
-`tests/behaviour/test_chain_hooks_hardening.py`.
+`Test_own_declarations` for the worktree a call is made from, and
+`tests/lib/test_worktree_runs.py` for the other worktrees of the clone, and
+the registration is held by `tests/behaviour/test_chain_hooks_hardening.py`.
 """
 
 import json
@@ -164,7 +165,9 @@ class Test_main:
         assert ITEM + " on branch " + BRANCH in reason, reason
         opened = (
             "A call answers for the work item whose branch is checked out in "
-            "the worktree it is made from, and for no other worktree's."
+            "the worktree it is made from, and, for a session that has spawned "
+            "one of the plugin's agents, for a work item of another worktree of "
+            "this clone whose `routing.md` the orchestrator answered."
         )
         ends = (
             "A work item whose `inspection.md` is cleared at HEAD is not read "
@@ -532,6 +535,25 @@ class Test__others:
     files. Each is seen red against `6b7947e95`, which has no reading of
     another worktree."""
 
+    def test_refuses_the_marked_session_where_the_root_is_under_the_common_git_directory(
+        self, tmp_path
+    ):
+        """S1, local mode: the records root stands under the clone's common
+        git directory, so the `Agent` hook finds it there and marks the
+        session, and the other worktree's work item is read from that one
+        root by the branch its worktree has checked out."""
+        repo = git_repo(tmp_path / "repo")
+        linked = tmp_path / "linked"
+        git(repo, "worktree", "add", "-q", "-b", BRANCH, str(linked))
+        path = declare_automation(repo / ".git" / "agentory", "yes", BRANCH, ITEM)
+        with open(path, "a", encoding="utf-8") as f:
+            f.write("\n" + ANSWERED + "\n")
+        assert not (repo / "agentory").exists()
+        marked(repo)
+        reason = refused(run(asked_by(SESSION, repo, question("Which scope?"))))
+        assert ITEM + " on branch " + BRANCH + " in " in reason, reason
+        assert os.path.normpath(str(linked)) in reason, reason
+
     def test_refuses_the_marked_session_and_names_both_worktrees(self, tmp_path):
         """S1. The reason holds the paragraph, the work item with its branch
         and its worktree, that the session spawned one of the plugin's
@@ -688,10 +710,10 @@ class Test__others:
         assert run(asked_by(SESSION, repo, question("Which scope?"))) == ""
 
     def test_reads_nothing_where_git_cannot_list_the_worktrees(self, tmp_path):
-        """S12. The other worktree's directory is removed and git prunes its
-        entry: git lists no run, and the call is let through. Seen as a
-        directory git still lists but is gone, the listed worktree is skipped
-        (`tests/lib/test_worktree_runs.py`)."""
+        """S12, a listed worktree whose directory is gone. The other
+        worktree's directory is removed; git still lists it, as `prunable`,
+        and the reading skips it, so the call is let through. That git
+        lists no worktree at all is `tests/lib/test_worktree_runs.py`'s."""
         repo, linked = orchestrated(tmp_path)
         marked(repo)
         assert refused(run(asked_by(SESSION, repo, question("Which scope?"))))
