@@ -34,7 +34,7 @@ Out:
 
 ## Data & interfaces
 
-H1. `one_phase_plan`'s signature and what it returns for its other callers stay as they are.
+H1. Each call of `one_phase_plan` that stood at `6b7947e95`, with two arguments, stays valid and returns byte for byte what it returned; a third argument for the Status cell, defaulting to empty, is the build's to add.
 
 ## Rule changes
 
