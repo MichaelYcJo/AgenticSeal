@@ -10,4 +10,3 @@
 ## Not done
 
 - The six cases of G9 that call `bash` by name, the four that run a POSIX wrapper of `bin/`, #1863's Windows cases and `COMSPEC` in `skills/verify/scripts/gate_key.py` are outside the work (`frame/design.md` *Scope*, out), and no case of them was changed.
-- The job name a Windows shard reports now carries the `posix_shell` value, which `frame/plan.md` *Alternatives considered* names; no run read the name.
