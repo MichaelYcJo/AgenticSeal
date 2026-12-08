@@ -111,7 +111,7 @@ In each row, W is a linked worktree of a clone that has checked out the branch o
   file: docs/running/what-a-script-gates.md
   section: The checks
   from: names a question holding the marker with its case changed as not read and refuses the call; reads no other spelling
-  to: reads no work item of another worktree where the payload holds no `session_id`, where the mark cannot be read, where git does not list the worktrees, or for a listed worktree that cannot be read; reads a `routing.md` that holds the orchestrator's answer line twice, or in another spelling, as one the orchestrator did not answer, and names such a line in a refusal it makes for another work item; names a question holding the marker with its case changed as not read and refuses the call; reads no other spelling
+  to: reads no work item of another worktree where the payload holds no `session_id`, where the mark cannot be read, where git does not list the worktrees, or for a listed worktree that cannot be read; reads a `routing.md` that holds the orchestrator's answer line twice, or in another spelling, as one the orchestrator did not answer; in a refusal it makes for another work item, names as not read each line of that `routing.md` that opens with `Answered`, holds `orchestrator` in any case and is not the answer line, and names nothing for an answer line written twice; names a question holding the marker with its case changed as not read and refuses the call; reads no other spelling
 - add
   file: docs/running/what-a-script-gates.md
   section: The checks
