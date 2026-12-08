@@ -28,7 +28,7 @@ Three facts are pinned, because a reader depends on their characters: rule
 1's two command forms, which an agent copies into a shell, rule 21's
 command forms, two that Claude Code's parser reads and one it cannot, which
 an agent copies into a shell, and rule 22's command forms that run
-another commit's code in the agent's own worktree, and the five that give a
+another commit's code in the agent's own worktree, and the ones that give a
 clone the worktree's dependencies: the copy, the check that the files they
 are installed from do not differ at the commit, the list of the ignored
 directories, the check of what a directory names, and the two installs that

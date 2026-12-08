@@ -10,4 +10,4 @@
 
 ## Not done
 
-Nothing of phase 1's *Delivers* cell is left. No case runs the copy form in a temporary repository, which `frame/plan.md` *Alternatives considered* rejects, and the contract's text carries no mutant: its two forms stand in the `FACTS` cases, shown red against the old text in `trail/phases/phase-1.md`. `docs/running/the-agent-set.md` is not edited, the settle writes it from `## Rule changes`.
+Nothing of phase 1's *Delivers* cell is left. No case runs the copy form in a temporary repository, which `frame/plan.md` *Alternatives considered* rejects, and the contract's text carries no mutant: its forms stand in the `FACTS` cases, shown red against the old text in `trail/phases/phase-1.md` and, for the forms round 1 added, in `trail/rounds/round-1.md` finding 1's close. `docs/running/the-agent-set.md` is not edited, the settle writes it from `## Rule changes`.
