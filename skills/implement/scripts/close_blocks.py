@@ -11,9 +11,10 @@ finding's `### <n>. <symptom>` heading, and then holds the close block's
 lines: one `verdict:` line (`fixed <commit>`, `rejected` or `deferred
 <home>`), at most one `answer:` line and at most one `location:` line, as
 `lib/fields.py#CLOSES_BLOCK` spells them. A line outside every block is
-prose and decides nothing, except a line `lib/fields.py#read` refuses
-outside a block: one opening with `<!--`, and a fence line the walk cannot
-place, since a block below either would go unread.
+prose and decides nothing, except a line that `lib/fields.py#read` refuses
+outside every block in every file it reads, as the `refused` entry of
+`lib/fields.py`'s docstring lists them, such as a line opening with `<!--`;
+each is refused at its line.
 
 For each block the command writes, at the end of the section of the finding
 `closes:` names, after the last line of the section that is not blank, a
