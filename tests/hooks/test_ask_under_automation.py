@@ -265,8 +265,8 @@ class Test_main:
         """#1885, S6, on the real path: a commit after the cleared one whose
         tree object is gone makes `git diff-tree` exit 128, so whether the
         inspection has lapsed is not read, the work item is kept and the call
-        is refused, naming it. Seen red against the reading before #1885, where `follows` read
-        no path and the call went through."""
+        is refused, naming it. Seen red against the reading before #1885, where
+        `follows` read no path and the call went through."""
         repo = declared(tmp_path / "repo")
         inspected(repo)
         (repo / "f.txt").write_text("two\n", encoding="utf-8")

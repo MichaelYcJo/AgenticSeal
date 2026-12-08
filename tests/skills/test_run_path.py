@@ -1073,8 +1073,8 @@ class Test_flow:
         whose tree git cannot read draws no step to come, marks nothing, and
         says on stderr, opening with the words of every other lapse not
         read, that whether the inspection has lapsed was not read and naming
-        git's line. Seen red against the reading before #1885, where the arm read no path and
-        the verdict stood without a word."""
+        git's line. Seen red against the reading before #1885, where the arm
+        read no path and the verdict stood without a word."""
         item = self.unreadable_repair(repo, ("cleared",))
         names = [name for _n, name in labels(item)]
         assert names[-1] == "inspection 1"

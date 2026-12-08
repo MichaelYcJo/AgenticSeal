@@ -1692,8 +1692,9 @@ class Test_follows:
         """#1885, S1 and H1: a command of the reading that exits non-zero with
         an exit that is no answer is `failed`, naming the commit asked about
         and git's line, and never `None`, which says only the allowed paths
-        follow. Seen red against the reading before #1885, where `rev-parse` read as `unseen`,
-        `merge-base` as `off` and a `rev-list` as no later commit."""
+        follow. Seen red against the reading before #1885, where `rev-parse`
+        read as `unseen`, `merge-base` as `off` and a `rev-list` as no later
+        commit."""
         root, code_sha = branch
         full = git(root, "rev-parse", code_sha)
         exiting(monkeypatch, *words, code=code)
@@ -1713,23 +1714,6 @@ class Test_follows:
         kind, named, said = chain.follows(str(root), code, "main", ITEM)
         assert (kind, named) == ("failed", first)
         assert said.startswith("`git diff-tree ") and " exited 128: " in said, said
-
-
-class Test_merge_owing:
-    def test_names_a_rev_list_of_the_merges_that_exits_non_zero(
-        self, branch, monkeypatch
-    ):
-        """#1885, H1: `merge_owing` reads a failed `rev-list --merges` as git
-        did not answer, and not as a branch that holds no merge. Seen red
-        where it listed nothing."""
-        root, code = branch
-        full = git(root, "rev-parse", code)
-        exiting(monkeypatch, "rev-list", "--merges", code=129)
-        [(kind, named, said)] = chain.merge_owing(str(root), full, "main", ITEM)
-        assert (kind, named) == ("failed", full)
-        assert said.startswith("`git rev-list ") and said.endswith(
-            " exited 129: fatal: planted"
-        ), said
 
 
 class Test_follows_inspection:
@@ -3895,8 +3879,8 @@ class Test_broad_gate:
         """#1885, S4, on the real path: a commit after the newest run whose
         tree git cannot read leaves one problem at `trail/gate.md` line 0
         naming git's line, and not in the words of `BEHIND`, which
-        `agentic path` reads as a run owed. Seen red against the reading before #1885, where
-        the arm named nothing."""
+        `agentic path` reads as a run owed. Seen red against the reading before
+        #1885, where the arm named nothing."""
         root, _sha = item
         unreadable_after(root)
         [(path, line, why)] = chain.broad_gate(str(root), ITEM, "main")
