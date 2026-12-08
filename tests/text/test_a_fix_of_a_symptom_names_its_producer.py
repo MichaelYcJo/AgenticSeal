@@ -81,6 +81,10 @@ RULE_SENTENCES = {
     "H2 what stands outside the repository is stated here once": (
         "a host, a service or a platform the repository does not run"
     ),
+    "H2 the sentence before is the one statement in the framer's texts": (
+        "The sentence before is the one statement, in the framer's texts, of "
+        "what stands outside the repository"
+    ),
     "H2 a later rule cites this one and states no second definition": (
         "a rule of this file or of `skills/implement/framing.md` that splits on "
         "what stands outside the repository cites this rule by its opening "
