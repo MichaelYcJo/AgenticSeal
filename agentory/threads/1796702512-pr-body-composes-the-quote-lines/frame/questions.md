@@ -9,6 +9,8 @@ The issue left these open, and the tree answered each, so none is a row:
 - Whether the inspector keeps its check of the body (`frame/plan.md` *Alternatives considered* A8).
 - Whether a work item with no `frame/plan.md` gets a body, and what a work item on the ladder's second rung holds: the file, with its judgments alone (`frame/plan.md` *Alternatives considered* A15).
 - Whether the core's row *No fix that no round reads* answers for a closing record committed after the verdict: it excepts one, and gives it to no reader (`frame/plan.md` *Alternatives considered* A18).
+- Whether the core's row *No pull request without a cleared inspection* excepts the body's first part alone or each closing record committed after the verdict: each of them (`frame/plan.md` *Alternatives considered* A19).
+- What `agentic path` draws for a plan with no `## Phases` section, as a second-rung work item's is: no phases and nothing named as not read (`frame/plan.md` *Alternatives considered* A20).
 - Which sentences of the policy root on the two files `trail/gate.md` and `inspection.md` the settle rewrites beyond `docs/forms/the-inspection.md`: the one of `docs/releasing/branch-and-release.md`, and not the row of `docs/running/the-review-and-parity-arms.md` (`frame/design.md` *Grounding* G20).
 - Whether the spelling the prefix row is found by is one the records already hold (`frame/design.md` *Grounding* G6).
 
