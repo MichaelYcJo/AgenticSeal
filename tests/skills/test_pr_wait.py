@@ -910,7 +910,8 @@ class Test_rerun_seconds:
     ):
         """A value past the reader's limit is a key that will not read: the
         refusal names the key, and no `ValueError` leaves `rerun_seconds`. The
-        limit is set to its least, 640 digits, and put back."""
+        limit is set to 700 digits, above the least the interpreter accepts,
+        and put back."""
         git_repo(tmp_path)
         mark_root(tmp_path / "agentory")
         write(tmp_path, "agentory/config.json", config_json(("Rerun wait", "1" * 701)))
