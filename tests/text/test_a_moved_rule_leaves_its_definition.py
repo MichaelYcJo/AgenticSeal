@@ -1020,6 +1020,99 @@ def test_each_file_the_proofer_opens_names_its_reader_and_the_step():
         )
 
 
+# --- #1862, a case that drives a window or a process it does not own --------
+
+INSPECTOR = os.path.join(ROOT, "agents", "inspector.md")
+WHEN_A_CASE_ACTS = os.path.join("skills", "code-review", "when-a-case-acts.md")
+THE_CLASS = "a case that drives a window or a process it does not own"
+
+
+def test_each_reader_of_a_window_case_names_the_file_and_the_condition():
+    """S1 and S5 of #1862. Step 4 of each definition names the file and the
+    condition that opens it; the inspector's step also says what a case found
+    acting before its state gives, and that a verifying round reads the pass."""
+    order = section(read(PROOFER), "## Order of work")
+    step_4 = flat(order[order.index("4. Review the target") : order.index("5. Where")])
+    assert f"`{WHEN_A_CASE_ACTS}`" in step_4, (
+        "step 4 of `agents/proofer.md` does not name the file of the reading"
+    )
+    assert f"adds or changes {THE_CLASS}" in step_4, (
+        "step 4 of `agents/proofer.md` does not say when the proofer opens it"
+    )
+    order = section(read(INSPECTOR), "## Order of work")
+    step_4 = flat(
+        order[
+            order.index("4. **The parties against each other.**") : order.index(
+                "5. **Write"
+            )
+        ]
+    )
+    assert f"`{WHEN_A_CASE_ACTS}`" in step_4, (
+        "step 4 of `agents/inspector.md` does not name the file of the reading"
+    )
+    assert f"adds or changes {THE_CLASS}" in step_4, (
+        "step 4 of `agents/inspector.md` does not say when the inspector opens it"
+    )
+    assert "first judged clause" in step_4
+    assert (
+        "is a `withheld` reason that names the case and says a verifying round "
+        "reads the pass"
+    ) in step_4, "the inspector's step does not say what a case acting early gives"
+
+
+def test_the_file_of_a_window_case_names_its_readers_and_when():
+    """S2 of #1862. Under its title the file names the proofer at step 4 of
+    its definition, the inspector at step 4 of theirs, and the condition."""
+    opening = flat(read(WHEN_A_CASE_ACTS).split("\n\n", 2)[1])
+    assert opening.startswith("The proofer opens this file"), (
+        "the file does not open by naming its reader"
+    )
+    assert "step 4 of `agents/proofer.md` *Order of work*" in opening
+    assert "the inspector at step 4 of `agents/inspector.md` *Order of work*" in opening
+    assert f"adds or changes {THE_CLASS}" in opening, (
+        "the file's opening does not name the condition that opens it"
+    )
+
+
+def test_the_file_of_a_window_case_names_the_three_readings_and_the_cause():
+    """S3 and S4 of #1862. One phrase per reading, the cause the three share,
+    and the sentence that a pass at full speed clears nothing."""
+    text = flat(read(WHEN_A_CASE_ACTS))
+    for reading, phrase in {
+        "an act sent before its state": "An act sent before the state it assumes is reached",
+        "a deadline or a span": (
+            "A state awaited on a deadline shorter than the harness's own bound, "
+            "or on a span of time"
+        ),
+        "a state outside the program": (
+            "A state outside the program read before the program that changes it "
+            "has answered the act that changed it"
+        ),
+    }.items():
+        assert phrase in text, f"the file does not name the reading: {reading}"
+    assert "the case goes on without seeing that state reached" in text, (
+        "the file does not name the class by its cause"
+    )
+    assert (
+        "A pass of the case at full speed on your own machine is therefore no "
+        "ground to clear it"
+    ) in text, "the file does not say a pass at full speed clears nothing"
+
+
+def test_the_three_readings_of_a_window_case_have_one_home():
+    """S6 of #1862. Neither definition states a reading; the file does."""
+    for path in (PROOFER, INSPECTOR):
+        text = flat(read(path))
+        for phrase in (
+            "before the state it assumes is reached",
+            "shorter than the harness's own bound",
+            "has answered the act that changed it",
+        ):
+            assert phrase not in text, (
+                f"`{path}` states a reading of the file `{WHEN_A_CASE_ACTS}`: {phrase!r}"
+            )
+
+
 # --- the first part of #1772, a first frame's method -------------------------
 
 FRAMER = os.path.join(ROOT, "agents", "framer.md")
