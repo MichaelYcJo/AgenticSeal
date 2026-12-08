@@ -1944,7 +1944,7 @@ class Test_inspection_mark:
         assert note.startswith(
             "whether the inspection has lapsed is not read (`git "
         ), note
-        assert " exited 128: " in note and note.endswith(PR.NO_MARK), note
+        assert " exited 128: " in note and note.endswith(f"), so {PR.NO_MARK}"), note
         assert PR.cleared_at_head(str(item), str(repo), "feature/x")[0] is False
 
     @pytest.mark.parametrize("held", ["off", "unseen"])
