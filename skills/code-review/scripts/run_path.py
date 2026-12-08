@@ -77,15 +77,21 @@ next phase, the fix of a round with a finding left open, the round after the
 last round, a run of the gate, or the inspection. Where `inspection.md`
 holds no verdict block the command reads, its newest reads `withheld`, or
 its newest reads `cleared` and has lapsed (below), two arms of
-`chain_check.py` say what is owed next. Its records arm, asked
-once each finding of the last round is closed, with the base the newest
-round record's `target:` line naming one gives, draws the round after the
+`chain_check.py` say what is owed next. Each is asked against the base
+`lib/merged_base.py` gives, the second parent of the newest merge on HEAD's
+first-parent line, where the base stood when it was merged in, so a clean
+merge of a base that moved after the records were written reads none of the
+base's commits as the branch's. Where that gives none, the records arm takes
+the base the newest round record's `target:` line naming one gives, and the
+broad gate arm that base or, where no round record names one, the base the
+newest run block's `run:` line names. Its records arm, asked
+once each finding of the last round is closed, draws the round after the
 last round where it owes a verifying round; where it cannot be asked, no
-base is named, git does not read the records or the base does not resolve,
+base is named, git does not read the records, git does not start or does not
+finish while the base is read, or the base does not resolve,
 a close that reads `fixed` or `rejected` draws the round and a line on
 stderr says so. Its broad gate arm, asked where `trail/gate.md` holds a run
-block, with the records arm's base, or where no round record names one the
-base the newest run block's `run:` line names, draws a run of the gate
+block, draws a run of the gate
 numbered after the last run block where it says the newest run is behind
 HEAD; where it cannot be asked, it draws no step and nothing is written.
 A run of the gate is also to come where `trail/gate.md` holds no run block,
@@ -926,11 +932,22 @@ def _placed(item, frame, questions, judgments, steps, notes):
 
 
 def _asked(item, base):
-    """`(top, rel, why)`: the checkout holding ITEM as `_checkout` gives it,
-    and WHY an arm of `chain_check.py` cannot be asked there with BASE, or
-    None: git does not read the records, no base is named, or git does not
-    resolve it."""
+    """`(top, rel, base, why)`: the checkout holding ITEM as `_checkout`
+    gives it, the base an arm of `chain_check.py` is asked with there, and
+    WHY it cannot be asked, or None. The base is the one
+    `lib/merged_base.py` gives, the second parent of the newest merge on
+    HEAD's first-parent line, where the base stood when it was merged in, so
+    a clean merge of a base that moved after the records were written does
+    not read the base's commits as the branch's; where that gives none, BASE,
+    the one a record names. It cannot be asked where git does not read the
+    records, does not start or does not finish while the base is read, no
+    base is named, or git does not resolve the base."""
     top, rel, why = _checkout(item)
+    if not why:
+        try:
+            base = MERGED_BASE.second_parent(top) or base
+        except GITCMD.Failed as failed:
+            why = _said(failed.line)
     if not why and not base:
         why = "no round record's `target:` line names a base"
     if not why:
@@ -942,19 +959,19 @@ def _asked(item, base):
             found, why = None, _said(failed.line)
         if found is not None and found.returncode:
             why = f"the base `{base}` does not resolve"
-    return top, rel, why
+    return top, rel, base, why
 
 
 def _round_owed(item, rounds, base, last_fix, notes):
     """Whether the next round is drawn after the last of ROUNDS, whose
     findings are each closed, a round with no finding among them; LAST_FIX is
     its fix step or None. The answer is that of `chain_check.py`'s records
-    arm, asked with BASE, the base of the newest round record's `target:`
-    line that names one: true where it names the last record in the words of
+    arm, asked with the base `_asked` gives, BASE where `lib/merged_base.py`
+    gives none: true where it names the last record in the words of
     `VERIFYING_ROUND`. Where the arm cannot be asked (`_asked`), the closes'
     words answer: true where one reads `fixed` or `rejected`, and then NOTES
     says the chain check was not asked, else false."""
-    top, rel, why = _asked(item, base)
+    top, rel, base, why = _asked(item, base)
     if not why:
         before, CHAIN.WORKTREE = CHAIN.WORKTREE, True
         try:
@@ -1043,10 +1060,11 @@ def _lapsed(item, newest):
 def _gate_owed(item, base):
     """Whether a run of the gate is drawn after the last run block of
     `trail/gate.md`. The answer is that of `chain_check.py`'s broad gate
-    arm, asked with BASE: true where it says the newest run is behind HEAD.
+    arm, asked with the base `_asked` gives, BASE where `lib/merged_base.py`
+    gives none: true where it says the newest run is behind HEAD.
     Where the arm cannot be asked (`_asked`), false, and nothing is
     written."""
-    top, rel, why = _asked(item, base)
+    top, rel, base, why = _asked(item, base)
     if why:
         return False
     before, CHAIN.WORKTREE = CHAIN.WORKTREE, True

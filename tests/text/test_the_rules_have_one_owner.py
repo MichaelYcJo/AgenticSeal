@@ -812,8 +812,9 @@ def test_the_orchestrator_reads_mergeable_and_integrates_a_conflict_by_a_merge()
     branch of a merged pull request reaches no pull request, and the wait
     reads every workflow's checks rather than one workflow's run. A conflict
     is integrated by a merge, never a rebase, and the chain check's records
-    arm and broad gate arm read no merge commit, so a resolution outside the
-    records gets a verifying round. #1222 adds a poll before the wait,
+    arm reads each merge commit by its resolution (#1884) and the broad
+    gate arm reads none, so a resolution outside the records gets a
+    verifying round. #1222 adds a poll before the wait,
     because the wait run before a
     check has reported exits 1 without waiting, and counts the checks of
     `pull_request` runs alone. #1494 replaces the read, the poll and the wait
@@ -828,9 +829,10 @@ def test_the_orchestrator_reads_mergeable_and_integrates_a_conflict_by_a_merge()
     with; each row's act is the proofer's to read. Since #1579 the merge
     stands in the owner section and the wait in the steps from the
     preflight to the open pull request, so the case reads both. #1583 and
-    #1631 have the orchestrator read what a merge's resolution changed
-    from the merge commit, by a command any later reader re-runs on it,
-    and the case holds that command; what each reading owes is the
+    #1631 gave the orchestrator the read of what a merge's resolution
+    changed from the merge commit, by a command any later reader re-runs
+    on it, and #1884 moves that read to the records arm, so the case holds
+    the command as what the arm reads; what each reading owes is the
     proofer's to read. The first review round of #1583 and #1631 adds the
     read that shows the job standing in for the broad run passed rather
     than skipped, and the exit 0 row's citation of the section that gives
@@ -838,7 +840,7 @@ def test_the_orchestrator_reads_mergeable_and_integrates_a_conflict_by_a_merge()
     citation. #1709 has the inspection arm read the same command for each
     merge after the inspection's commit, through `lib/merge_resolution.py`,
     so the case reads the command from that module and holds the arm's
-    citation in the section."""
+    citation in the section, and the records arm's with it."""
     owner = flattened(
         section(
             read(*ORCH),
@@ -889,6 +891,9 @@ def test_the_orchestrator_reads_mergeable_and_integrates_a_conflict_by_a_merge()
         # The arm that reads the same command for each merge after the
         # inspection's commit.
         "`skills/code-review/scripts/chain_check.py#inspection`",
+        # The arm that reads it for each merge after the last round record's
+        # `target:`, for a round.
+        "`skills/code-review/scripts/chain_check.py#records`",
         # The read that shows each job standing in for the broad run passed
         # and was not skipped, since the wait's exit 0 counts a skipped check.
         "`gh pr checks <N>`",
