@@ -46,4 +46,4 @@ H1. Each call of `one_phase_plan` that stood at `6b7947e95`, with two arguments,
 - nothing
   why: the frame commit still writes the plan with an empty cell, as a frame does before its build, and the change adds the closing write after it
 
-Framed 2026-12-09 by the orchestrator, before the build.
+Framed 2026-12-09 by the session, before the build.
