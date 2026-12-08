@@ -174,9 +174,16 @@ class Test_main:
             ).stdout.split()
             assert len(build) == 1, (name, build)
             plan = next(where.glob("agentory/threads/*/frame/plan.md"))
+            at_head = subprocess.run(
+                ["git", "show", f"HEAD:{plan.relative_to(where).as_posix()}"],
+                cwd=str(where),
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout
             rows = [
                 [cell.strip() for cell in line.strip().strip("|").split("|")]
-                for line in plan.read_text(encoding="utf-8").splitlines()
+                for line in at_head.splitlines()
                 if re.match(r"\| 1 \|", line)
             ]
             assert [row[-1] for row in rows] == [build[0]], (name, rows)
