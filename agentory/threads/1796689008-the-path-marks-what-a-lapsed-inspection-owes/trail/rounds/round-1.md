@@ -51,7 +51,7 @@ and add, after each: A `rev-list` or `diff-tree` that `chain_check.py#follows` s
 ```
 
 ```iadd
-verdict: fixed 46dddc4a5
+verdict: fixed ec91c5a18
 answer: The fold narrowed S8 and H1 to the failures the build reads (ec91c5a18) and names a non-zero rev-list or diff-tree inside the reading as out of scope; the build already read it so. `gaps.md` `## Not done` row 1 now says the frame names it out of scope, and drops its claim that S8 lists it. The build changed no code for this finding.
 ```
 
@@ -97,7 +97,7 @@ Why it matters: the hook's row of `docs/running/what-a-script-gates.md` *The che
 G8's sentence on the hook's row then reads: "The row of the hook in the same table states the base the hook reads, which this work keeps, and the modules whose absence keeps a work item, to which this work adds `lib/merged_base.py`."
 
 ```iadd
-verdict: fixed 46dddc4a5
+verdict: fixed ec91c5a18
 answer: The fold added a third operation on the hook's row (ec91c5a18), and G8 names both rows. `gaps.md` `## Not verified` row 3 now says three operations over the two rows. The hook's own docstring and its absent-module case already stated the cause. The policy row of the docs still holds the old text once, as the settle rewrites it by the third operation.
 ```
 
