@@ -1030,8 +1030,10 @@ def _lapsed(item, newest):
     `target:` line names, once git resolves it. WHY says what stopped the
     reading, or is None: git does not read the work item, the checkout is not
     of the branch `routing.md`'s `Branch` row names (`_on_own_branch`), the base does not
-    resolve, git does not answer, the reading raises, or the commit the
-    verdict names is unseen or off HEAD's history; the answer is not lapsed there."""
+    resolve, git does not answer, the reading raises, the commit the
+    verdict names is unseen or off HEAD's history, or a git command of the
+    reading exits non-zero (`chain_check.py#FAILED`, whose sentence names git's
+    line); the answer is not lapsed there."""
     top, rel, why = _checkout(item)
     if why:
         return False, why

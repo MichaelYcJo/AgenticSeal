@@ -66,15 +66,16 @@ is a reading of `inspection.md` that fails: where `PR_BODY`, `MERGED_BASE` or
 a module either loads is absent or raises, or a git command of the reading
 does not start, the work item counts as not ended and the hook refuses as it
 did before it read inspections, since the reading only takes refusals away
-and a fact not read takes none. That reading's wrong allows are a question in
+and a fact not read takes none. A git command of the reading that exits
+non-zero, such as the `rev-list` of the commits after the cleared one or a
+`diff-tree` of one of them, is not a fact read either: `cleared_at_head`
+answers not cleared there, so the work item is kept, and the hook's code
+reads nothing more. That reading's wrong allows are a question in
 the window after a clean verdict and before the run's next commit, one after a
-merge of a branch other than the base, one after a merge whose conflict a
+merge of a branch other than the base, and one after a merge whose conflict a
 merge driver or a `merge.*` setting of this machine resolved, which this
 machine's git reads as no change and the pull request's check, on a git
-without them, reads as lapsing the inspection, and one where
-the `rev-list` or a `diff-tree` that
-`skills/code-review/scripts/chain_check.py#follows` starts exits non-zero,
-which it reads as no later commit. A wrong allow costs one question that
+without them, reads as lapsing the inspection. A wrong allow costs one question that
 should have waited; a wrong deny under a hook that fires on every call
 would be an outage. The hook writes nothing, reaches no network, and
 starts one `git rev-parse` per call, plus the one `lib/optin.py#home_at`

@@ -261,6 +261,23 @@ class Test_main:
         git(repo, "merge", "-q", "--no-edit", "base")
         assert run(asked(repo, question("Which scope?"))) == ""
 
+    def test_refuses_where_a_git_command_of_the_reading_exits_non_zero(self, tmp_path):
+        """#1885, S6, on the real path: a commit after the cleared one whose
+        tree object is gone makes `git diff-tree` exit 128, so whether the
+        inspection has lapsed is not read, the work item is kept and the call
+        is refused, naming it. Seen red against the reading before #1885, where
+        `follows` read no path and the call went through."""
+        repo = declared(tmp_path / "repo")
+        inspected(repo)
+        (repo / "f.txt").write_text("two\n", encoding="utf-8")
+        git(repo, "commit", "-qam", "a fix nobody read")
+        tree = git_out(repo, "rev-parse", "HEAD^{tree}")
+        gone = repo / ".git" / "objects" / tree[:2] / tree[2:]
+        gone.chmod(0o644)
+        gone.unlink()
+        reason = refused(run(asked(repo, question("Which scope?"))))
+        assert ITEM + " on branch " + BRANCH in reason, reason
+
     def test_refuses_where_a_merge_resolved_by_hand_follows_the_verdict(self, tmp_path):
         """#1709, S7. After the verdict, the base changes `f.txt`, which the
         branch changed too, and the branch merges it with the conflict

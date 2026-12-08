@@ -1052,6 +1052,60 @@ class Test_flow:
         if why == "outside":
             assert PATH.OUTSIDE in notes[0], notes
 
+    def unreadable_repair(self, repo, verdicts):
+        """`repaired`'s run with a repair of two files after the last verdict
+        and a commit after it, the repair's tree object then taken out of
+        REPO, so `git diff-tree` of it exits 128 while `git rev-list` still
+        lists it (#1885, G1)."""
+        item = self.repaired(repo, ["two.py", "three.py"], verdicts)
+        tree = git(repo, "rev-parse", "HEAD^{tree}").stdout.strip()
+        write(repo, "four.py", "z = 1\n")
+        commit(repo, "fix: after the repair")
+        gone = repo / ".git" / "objects" / tree[:2] / tree[2:]
+        gone.chmod(0o644)
+        gone.unlink()
+        return item
+
+    def test_says_a_lapse_was_not_read_where_a_git_command_of_it_exits_non_zero(
+        self, repo
+    ):
+        """#1885, S7, on the real path: a repair after a `cleared` verdict
+        whose tree git cannot read draws no step to come, marks nothing, and
+        says on stderr, opening with the words of every other lapse not
+        read, that whether the inspection has lapsed was not read and naming
+        git's line. Seen red against the reading before #1885, where the arm
+        read no path and the verdict stood without a word."""
+        item = self.unreadable_repair(repo, ("cleared",))
+        names = [name for _n, name in labels(item)]
+        assert names[-1] == "inspection 1"
+        assert not [n for n in names if n.endswith("now")]
+        lapse = "whether the inspection has lapsed was not read ("
+        notes = [note for note in notes_of(item) if note.startswith(lapse)]
+        assert len(notes) == 1, notes_of(item)
+        assert "`git diff-tree " in notes[0] and " exited 128: " in notes[0], notes
+
+    def test_draws_no_round_and_no_run_for_a_reading_git_did_not_answer(self, repo):
+        """#1885, S8: the same repair after a `withheld` verdict owes, where
+        git reads it, a round and a run of the gate. Where git cannot read
+        it, the records arm and the broad gate arm answer that they could not,
+        and the drawing draws neither, the round to come after the last
+        round's fix and the inspection to come being owed with no repair,
+        and writes no line, as before #1885. Green there and here."""
+        item = self.unreadable_repair(repo, ("withheld",))
+        assert [name for _n, name in labels(item)][2:] == [
+            "phase 1",
+            "round 1",
+            "fix 1",
+            "round 2 now",
+            "gate 1",
+            "inspection 1",
+            "inspection 2",
+        ]
+        # The object left out stops `git log` as well, which another reader
+        # says in its own line; the arms of the chain check say nothing.
+        said = [n for n in notes_of(item) if not n.startswith("the history was not")]
+        assert said == [], said
+
     def test_refuses_a_run_to_come_where_the_broad_gate_arm_cannot_be_asked(
         self, repo, tmp_path
     ):
