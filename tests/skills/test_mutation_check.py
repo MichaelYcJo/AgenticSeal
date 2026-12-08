@@ -2249,6 +2249,55 @@ class Test_main:
         assert directory in out, f"the line does not name the place: {out}"
         assert target.read_bytes() == b"VALUE = 1\n"
 
+    # --- S6 again, S10 · the other ways a restore fails, and a start that refuses
+
+    @pytest.mark.skipif(
+        os.name != "nt" and os.geteuid() == 0, reason="root writes a read-only file"
+    )
+    def test_a_restore_whose_write_raises_keeps_the_copy(self, tmp_path, capsys):
+        repo, target = repo_with(tmp_path)
+        try:
+            code, out = run(
+                self.mutate_argv(
+                    target,
+                    command=cases_command(
+                        probe(tmp_path, LOCKS_THE_MUTANT), target, "VALUE = 2"
+                    ),
+                ),
+                capsys,
+            )
+        finally:
+            os.chmod(target, 0o644)
+        assert code == 2 and out.startswith("not restored:"), out
+        (kept,) = copies_of(repo)
+        assert kept in out, out
+
+    def test_a_start_that_refuses_ends_the_command_before_its_cases_run(
+        self, tmp_path, capsys
+    ):
+        repo, target = repo_with(tmp_path)
+        copy = module().mutation_copy.Copy.create(str(target), b"VALUE = 1\n", [])
+        copy.kept = True
+        copy.end()
+        target.write_bytes(b"VALUE = 7\n")
+        ran = tmp_path / "ran.log"
+        code, out = run(
+            self.mutate_argv(
+                target,
+                command=cases_command(
+                    probe(
+                        tmp_path,
+                        f"open({str(ran)!r}, 'w').write('ran')\n",
+                    )
+                ),
+            ),
+            capsys,
+        )
+        assert code == 2 and out.startswith("refused"), out
+        assert not ran.exists(), "the cases ran after a refused start"
+        assert target.read_bytes() == b"VALUE = 7\n"
+        assert len(copies_of(repo)) == 1
+
     # --- S18 · an exception the run does not expect
 
     def test_an_exception_in_a_mutants_run_restores_from_the_copy_and_removes_it(
@@ -2289,6 +2338,12 @@ class Test_main:
             raise OSError("the pipe closed")
 
         monkeypatch.setattr(mc, "_line", raises_while_printing)
+        standing_at_the_line = []
+
+        def prints(*args, **kwargs):
+            standing_at_the_line.append((args, copies_of(repo)))
+
+        monkeypatch.setattr(mc, "print", prints, raising=False)
         code = mc.main(
             [
                 str(target),
@@ -2302,9 +2357,11 @@ class Test_main:
                 cases_command(probe(tmp_path, PASSES)),
             ]
         )
-        out = capsys.readouterr().out
-        assert code == 2 and out.startswith("could not run"), out
+        assert code == 2
         assert len(seen) == 1, "no copy stood while the batch was between two runs"
+        ((args, standing),) = standing_at_the_line
+        assert args[0].startswith("could not run"), args
+        assert standing == [], "the copy stood when the line printed"
         assert copies_of(repo) == []
         assert target.read_bytes() == b"VALUE = 1\nOTHER = 1\n"
 
