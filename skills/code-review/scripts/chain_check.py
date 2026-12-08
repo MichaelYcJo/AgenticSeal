@@ -1755,7 +1755,14 @@ def records(routing, root, item, rel, base, notices=None, owed=None):
     `fixed` finding of it is owed a `confirms:` line, so each is judged as
     where the commits are not small by count. A merge git made on its own,
     and one whose resolution changed only the work item's records, owe
-    nothing, and the branch's own commits are judged by the count as before."""
+    nothing, and the branch's own commits are judged by the count as before.
+
+    **A git command of that reading that exits non-zero is refused as not
+    read.** `follows` answers `FAILED` for the target, or `merge_owing` for
+    its listing of the merges, and the last record is refused once at line 0,
+    naming git's line and in no words of `VERIFYING_ROUND`, since no round is
+    owed for a failure. `merge_owing` is not asked after a `FAILED` answer of
+    `follows`."""
     found = round_records(routing, root, item)
     if not found:
         return [
