@@ -132,10 +132,10 @@ jobs:
           # table in a job's log prints single phases, the 50 slowest of that
           # one job, so it can add up neither a case's phases nor a module's
           # cases.
-          - { os: windows-latest, python: "3.12", split: "--splits 4 --group 1", store: "--store-durations --clean-durations", timeout: 10, posix_shell: 'C:\Program Files\Git\bin\bash.exe' }
-          - { os: windows-latest, python: "3.12", split: "--splits 4 --group 2", store: "--store-durations --clean-durations", timeout: 10, posix_shell: 'C:\Program Files\Git\bin\bash.exe' }
-          - { os: windows-latest, python: "3.12", split: "--splits 4 --group 3", store: "--store-durations --clean-durations", timeout: 10, posix_shell: 'C:\Program Files\Git\bin\bash.exe' }
-          - { os: windows-latest, python: "3.12", split: "--splits 4 --group 4", store: "--store-durations --clean-durations", timeout: 10, posix_shell: 'C:\Program Files\Git\bin\bash.exe' }
+          - { os: windows-latest, python: "3.12", split: "--splits 4 --group 1", store: "--store-durations --clean-durations", timeout: 10 }
+          - { os: windows-latest, python: "3.12", split: "--splits 4 --group 2", store: "--store-durations --clean-durations", timeout: 10 }
+          - { os: windows-latest, python: "3.12", split: "--splits 4 --group 3", store: "--store-durations --clean-durations", timeout: 10 }
+          - { os: windows-latest, python: "3.12", split: "--splits 4 --group 4", store: "--store-durations --clean-durations", timeout: 10 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: ${{ matrix.timeout }}
     steps: &pytest-steps
@@ -209,13 +209,17 @@ jobs:
       # run each row through (#1880). On Windows `shell=True` is `cmd.exe`, and
       # `COMSPEC` set to bash would not reach one, since Python starts
       # `<COMSPEC> /c "<row>"` and bash reads `/c` as a script path. `bash` on
-      # `PATH` is the WSL launcher with no distribution. So each Windows entry
-      # names Git Bash of the runner's Git for Windows in `posix_shell`, and
-      # the cases call it through its own `-c`. A leg whose entry has none
-      # leaves the variable empty, and the cases use `shell=True` there. A
-      # named shell that does not answer fails the case and does not skip it.
+      # `PATH` is the WSL launcher with no distribution. So this step names
+      # Git Bash of the runner's Git for Windows where the runner is Windows,
+      # and the cases call it through its own `-c`. Elsewhere the variable is
+      # empty, and the cases use `shell=True`. A named shell that does not
+      # answer fails the case and does not skip it. The value is read from
+      # `runner.os` here and sits in no matrix entry, since a key in an entry
+      # lengthens the job name GitHub gives the leg, cuts it past 100
+      # characters, and `release_report.py#PYTEST_JOB` then reads no Windows
+      # leg.
       - env:
-          AGENTIC_TEST_POSIX_SHELL: ${{ matrix.posix_shell }}
+          AGENTIC_TEST_POSIX_SHELL: ${{ runner.os == 'Windows' && 'C:\Program Files\Git\bin\bash.exe' || '' }}
         run: python lib/stop_commands.py pytest tests/ -q -n auto --durations=50 -rfEs --no-fold-skipped ${{ matrix.split }} ${{ matrix.store }}
       # A shard's part, uploaded whether its cases passed or failed: a red
       # case still has a price. Only where `store` is set, because anywhere

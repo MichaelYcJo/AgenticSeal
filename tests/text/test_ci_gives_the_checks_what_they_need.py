@@ -61,6 +61,7 @@ step the template shares, is read from the file's text, because a parser
 drops comments.
 """
 
+import importlib.util
 import os
 import re
 
@@ -366,19 +367,25 @@ def test_every_pytest_leg_names_each_case_it_skipped_and_each_it_failed():
 
 
 # The shell the Windows legs run the cases that need a POSIX shell through
-# (#1880): Git Bash of the runner's Git for Windows, named in the matrix entry
-# and handed to the suite as this variable by the pytest step.
+# (#1880): Git Bash of the runner's Git for Windows, handed to the suite as
+# this variable by the pytest step, which reads the runner's operating system.
+# No matrix entry carries it, because a key of an entry lengthens the name
+# GitHub gives the leg (`test_every_leg_has_a_job_name_the_release_report_reads`).
 POSIX_SHELL_VARIABLE = "AGENTIC_TEST_POSIX_SHELL"
-GIT_BASH = "C:\\Program Files\\Git\\bin\\bash.exe"
+POSIX_SHELL_VALUE = (
+    "${{ runner.os == 'Windows' && 'C:\\Program Files\\Git\\bin\\bash.exe' || '' }}"
+)
 
 
 def test_every_windows_leg_that_runs_the_suite_names_its_posix_shell():
     """#1880. Without the variable the cases that need a POSIX shell skip on
     Windows, where `shell=True` is `cmd.exe`, and nothing in the log says the
-    leg meant to run them. Every job that runs the suite is read, and each
-    Windows entry must carry the shell and the pytest step must hand it to the
-    suite as `AGENTIC_TEST_POSIX_SHELL`. Seen red with `posix_shell` taken off
-    one Windows entry, and with the step's `env` taken off."""
+    leg meant to run them. Every job that runs the suite is read, and its
+    pytest step must set `AGENTIC_TEST_POSIX_SHELL` from the runner's
+    operating system, so a Windows leg gets Git Bash and no other leg gets a
+    value. The job is named on a failure. Seen red against the workflow with
+    the value in a matrix key (`${{ matrix.posix_shell }}`), and with the
+    step's `env` taken off."""
     jobs = pytest_jobs(load(TEST))
     assert jobs, "no job of test.yml runs pytest"
     windows = 0
@@ -389,18 +396,62 @@ def test_every_windows_leg_that_runs_the_suite_names_its_posix_shell():
             if bare(step.get("run", "")).startswith("pytest ")
         ]
         assert len(steps) == 1, (name, steps)
-        for entry in job["strategy"]["matrix"]["include"]:
-            if not entry["os"].startswith("windows"):
-                continue
-            windows += 1
-            assert entry.get("posix_shell") == GIT_BASH, (
-                f"a Windows leg of `{name}` does not name Git Bash in "
-                f"`posix_shell`: {entry}"
-            )
-            assert steps[0].get("env", {}).get(POSIX_SHELL_VARIABLE) == (
-                "${{ matrix.posix_shell }}"
-            ), f"`{name}`'s pytest step does not hand `posix_shell` to the suite"
+        assert steps[0].get("env", {}).get(POSIX_SHELL_VARIABLE) == POSIX_SHELL_VALUE, (
+            f"`{name}`'s pytest step does not set `{POSIX_SHELL_VARIABLE}` "
+            f"to `{POSIX_SHELL_VALUE}`: {steps[0].get('env')}"
+        )
+        windows += sum(
+            entry["os"].startswith("windows")
+            for entry in job["strategy"]["matrix"]["include"]
+        )
     assert windows, "no Windows leg runs the suite"
+
+
+_REPORT_SPEC = importlib.util.spec_from_file_location(
+    "agentic_release_report_under_ci_names",
+    os.path.join(ROOT, ".github", "scripts", "release_report.py"),
+)
+RELEASE_REPORT = importlib.util.module_from_spec(_REPORT_SPEC)
+_REPORT_SPEC.loader.exec_module(RELEASE_REPORT)
+
+# GitHub cuts a job name past this many characters to its first 97 and `...`.
+JOB_NAME_LIMIT = 100
+MATRIX_VALUE = re.compile(r"\$\{\{\s*matrix\.(\w+)\s*\}\}")
+
+
+def reported_name(job_id, job, entry):
+    """The name GitHub reports for the leg ENTRY of JOB, as `frame/design.md`
+    G14 reads it: the job's `name:` with the entry's values put in, or, where
+    the job has none, the job's id and the entry's values in the order the
+    entry writes them, joined by `, ` inside parentheses."""
+    if "name" in job:
+        return MATRIX_VALUE.sub(lambda m: entry[m.group(1)], job["name"])
+    return f"{job_id} ({', '.join(entry.values())})"
+
+
+def test_every_leg_has_a_job_name_the_release_report_reads():
+    """#1880. `.github/scripts/release_report.py#PYTEST_JOB` reads a leg's
+    minutes by the leg's job name, and GitHub cuts a name past 100 characters
+    to `...`, which drops the closing parenthesis the pattern needs. Each leg
+    of every job that runs the suite has a name of at most 100 characters
+    that the pattern fullmatches, giving the leg's operating system and
+    Python. Seen red with a `posix_shell` key holding Git Bash's path on a
+    Windows entry."""
+    jobs = pytest_jobs(load(TEST))
+    assert jobs, "no job of test.yml runs pytest"
+    for job_id, job in jobs.items():
+        for entry in job["strategy"]["matrix"]["include"]:
+            name = reported_name(job_id, job, entry)
+            assert len(name) <= JOB_NAME_LIMIT, (
+                f"`{job_id}`'s leg is named `{name}`, {len(name)} characters; "
+                f"GitHub cuts a name past {JOB_NAME_LIMIT}"
+            )
+            match = RELEASE_REPORT.PYTEST_JOB.fullmatch(name)
+            assert match, f"release_report.PYTEST_JOB reads no leg in `{name}`"
+            assert match.groups() == (entry["os"].split("-")[0], entry["python"]), (
+                name,
+                match.groups(),
+            )
 
 
 # The legs each job runs, as `(os, python)` in the file's order: the owner's
