@@ -28,8 +28,14 @@ Three facts are pinned, because a reader depends on their characters: rule
 1's two command forms, which an agent copies into a shell, rule 21's
 command forms, two that Claude Code's parser reads and one it cannot, which
 an agent copies into a shell, and rule 22's command forms that run
-another commit's code in the agent's own worktree, with the spellings it
-never types (#1868). Each is scoped to its section's BODY, not the
+another commit's code in the agent's own worktree, and the ones that give a
+clone the worktree's dependencies: the copy, the check that the files they
+are installed from do not differ at the commit, the list of the ignored
+directories, the check of what a directory names, and the two installs that
+name the copy's interpreter, with the spellings it never types (#1868,
+#1883). Each of rule 22's forms stands whole on one line of its body, since
+an agent copies a line into a shell and a form wrapped across two lines runs
+as two commands. Each is scoped to its section's BODY, not the
 file and not the heading: a fact that moves to another section breaks the
 number a round record cited, and a heading that outlives its rule is a
 section that says nothing. Rule 11 spelt the places the `agentory/` root
@@ -87,7 +93,8 @@ FACTS = {
     ),
     22: (
         "the command forms an agent copies into a shell to run another "
-        "commit's code in its own worktree, and the two spellings it never types",
+        "commit's code in its own worktree or in a clone of it, and the two "
+        "spellings it never types",
         (
             "`git -C <worktree> status --porcelain`",
             "GIT_INDEX_FILE=<scratch>/index git -C <worktree> read-tree HEAD",
@@ -95,6 +102,12 @@ FACTS = {
             " --source=<commit> --staged --worktree -- <paths>",
             "GIT_INDEX_FILE=<scratch>/index git -C <worktree> restore"
             " --source=HEAD --staged --worktree -- <paths>",
+            "`cp -R <worktree>/<directory> <clone>/<directory>`",
+            "`git -C <worktree> status --porcelain --ignored`",
+            "`git -C <worktree> diff --quiet <commit> HEAD -- <manifests>`",
+            "`find <worktree>/<directory> -type f -exec grep -l -I -F <worktree> {} +`",
+            "`uv pip install --python <interpreter>`",
+            "`<interpreter> -m pip install`",
             "`git stash`",
             "`git worktree add`",
         ),
@@ -242,6 +255,31 @@ def test_no_pin_is_its_own_heading():
 def test_each_section_holds_its_rule(number):
     missing = [s for n, s in missing_facts(read(CONTRACT)) if n == number]
     assert missing == [], f"rule {number} no longer holds {FACTS[number][0]}: {missing}"
+
+
+def off_one_line(text, number):
+    """[spelling] of rule NUMBER's FACTS that no single line of its body
+    holds whole. `missing_facts` joins the body's line breaks, so a form
+    wrapped across two lines passes it, and an agent that copies the line
+    runs the form as two commands."""
+    lines = bodies(text).get(number, "").splitlines()
+    return [s for s in FACTS[number][1] if not any(s in line for line in lines)]
+
+
+def test_each_form_of_rule_22_stands_whole_on_one_line():
+    assert off_one_line(read(CONTRACT), 22) == []
+
+
+def test_a_form_wrapped_across_two_lines_is_caught():
+    """The joined-lines check passes a form with a line break in it; the
+    one-line check names it."""
+    text = read(CONTRACT)
+    spelling = "`git -C <worktree> diff --quiet <commit> HEAD -- <manifests>`"
+    _, start, end = spans(text)[22]
+    at = start + text[start:end].index(spelling) + spelling.index("<commit>") - 1
+    mutated = text[:at] + "\n" + text[at + 1 :]
+    assert (22, spelling) not in missing_facts(mutated)
+    assert off_one_line(mutated, 22) == [spelling]
 
 
 # --- the check can fail ----------------------------------------------------
