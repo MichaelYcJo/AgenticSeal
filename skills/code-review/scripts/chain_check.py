@@ -1146,8 +1146,9 @@ def named_in(item, path, only, pattern):
 def follows(root, sha, base, item, only=None, merges=False, pattern=None):
     """None where `sha` is HEAD or every commit after it on the branch
     touches only `item/` — only the files of `item/` named in `only`, or
-    directly in `item/` matching `pattern`, where `only` is given — and, where `merges` is true, every merge commit after it
-    changed in its resolution only those files; else why not.
+    directly in `item/` matching `pattern`, where `only` is given — and,
+    where `merges` is true, every merge commit after it changed in its
+    resolution only those files; else why not.
 
     `("unseen", sha, "")` for a commit this repository cannot resolve,
     `("off", sha, "")` for one HEAD does not descend from, and for the first
