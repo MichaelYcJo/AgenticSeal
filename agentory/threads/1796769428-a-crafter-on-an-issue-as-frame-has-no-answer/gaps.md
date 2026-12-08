@@ -4,7 +4,7 @@
 
 | Item | Who must answer |
 |---|---|
-| The suite and the broad gate over the tree at the phase's commit: the crafter ran `bin/test tests/text tests/behaviour -q`, `bin/test tests/lib/test_routing.py -q`, and `uvx ruff check` and `uvx ruff format --check` on `lib/routing.py` and the two test files, not the broad run | the orchestrator, who takes the broad run as `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* states |
+| closed The suite and the broad gate over the tree at the phase's commit: the crafter ran `bin/test tests/text tests/behaviour -q`, `bin/test tests/lib/test_routing.py -q`, and `uvx ruff check` and `uvx ruff format --check` on `lib/routing.py` and the two test files, not the broad run | the orchestrator ran `bin/agentic gate --base release/next --record agentory/threads/1796769428-a-crafter-on-an-issue-as-frame-has-no-answer` at `efb0afc40` against `origin/release/next` at `6b7947e95`, committed in `14efef9d9`: `BROAD GATE PASSED`, `suite ✓ 7290 passed · 22 skipped`, `chain ✓ exit 0` |
 
 ## Not done
 
