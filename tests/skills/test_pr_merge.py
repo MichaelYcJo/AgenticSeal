@@ -623,11 +623,8 @@ class Test_reads:
             "so the inspection cannot be read against the base; fetch the base"
         ]
 
-
-class Test_reads_with_a_rerun_wait:
-    """`Rerun wait` in the records root: the checks are read as
-    `pr_wait.py#wait` reads them with the declared seconds (S7)."""
-
+    # `Rerun wait` in the records root: the checks are read as
+    # `pr_wait.py#wait` reads them with the declared seconds (S7).
     LINK = "https://github.com/MichaelYcJo/owlery/actions/runs/48170419437/job/111"
 
     def keyed(self, tmp_path, monkeypatch, value):

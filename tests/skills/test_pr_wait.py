@@ -552,12 +552,9 @@ class Test_wait:
             "tests / lint, which is none of pass, skipping, fail, cancel, pending"
         ]
 
-
-class Test_wait_rerun:
-    """`Rerun wait` declared: a deciding read that holds a cancelled check
-    whose job no runner took is held as pending, up to S seconds from the
-    series' first read. Each case serves the values of G4 for the job."""
-
+    # `Rerun wait` declared: a deciding read that holds a cancelled check
+    # whose job no runner took is held as pending, up to S seconds from the
+    # series' first read. Each case serves the values of G4 for the job.
     HELD = check("pytest", "cancel", link=job_link("111"))
 
     def test_accepts_a_wait_with_no_key_and_asks_what_it_asked_before(
@@ -1051,7 +1048,7 @@ class Test_main:
         serve(
             monkeypatch,
             views=[view()],
-            checks=[[Test_wait_rerun.HELD]],
+            checks=[[Test_wait.HELD]],
             runs=[[run("completed")]],
             jobs={"111": NO_RUNNER},
         )
