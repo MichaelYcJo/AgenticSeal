@@ -812,6 +812,26 @@ def test_the_orchestrator_writes_the_body_file_after_the_verdict():
         assert gone not in text, f"the steps still hold {gone!r}"
 
 
+def test_no_orchestrator_text_puts_the_gate_or_the_broad_run_after_pr_md():
+    """Finding 1 of round 1 of #1888. The run writes `pr.md` once
+    `inspection.md` reading `cleared` is committed, after the gate and the
+    broad run, so the two sentences that keep the gate's printed lines and
+    the run's figures out of `pr.md` give the rule that `pr.md` quotes
+    records alone, and no sentence says those runs come after `pr.md`."""
+    gate = flat(*GATE_TO_PR)
+    orch = flat(*ORCH)
+    assert (
+        "no record holds it, so `pr.md`, which quotes records alone, cannot quote it"
+        in gate
+    )
+    assert "stand in no record that `pr.md` quotes, so none stands in `pr.md`" in orch
+    for gone in (
+        "the gate prints it after `pr.md` is written",
+        "come after `pr.md` is committed",
+    ):
+        assert gone not in gate and gone not in orch, f"a text still says {gone!r}"
+
+
 def test_the_owner_names_the_dispatch_command():
     """S4 of #943 and #1058. The owner section names the run that pays for
     the other platforms before the pull request opens, as the command the

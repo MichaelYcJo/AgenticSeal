@@ -209,8 +209,8 @@ orchestrator quotes, as printed, in its report to the person and not in
 the pull request body, where
 resolving the base moved it, where the run handed itself to the tree's copy
 of the gate, and its `outputs kept under agentic-gate-<random>/` line. Each is
-a fact a reader learns from nowhere else, and the gate prints it after
-`pr.md` is written, so no record holds it and `pr.md` cannot quote it.
+a fact a reader learns from nowhere else, and no record holds it, so
+`pr.md`, which quotes records alone, cannot quote it.
 
 **Commit `inspection.md`; a verdict other than `cleared` opens no pull
 request.** `withheld` names the claim and the coordinate. Where the row *No
