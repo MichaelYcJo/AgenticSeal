@@ -1,3 +1,0 @@
-### Fixed
-
-- **`agentic path` names the right reason where a work item's records are kept under the git directory (#1857).** In local mode the `agentory/` root stands under the repository's git directory. Run from there without `GIT_DIR` set, `git rev-parse --show-toplevel` refuses, so `agentic path` wrote its note with the reason `outside a git checkout` for records that stand in a repository. It now asks whether the work item stands under the repository's common git directory first, and asks for the top level of a checkout only after, so the note says `the records are kept under the git directory`. Records in a checkout, and records no repository holds, are read as before.
