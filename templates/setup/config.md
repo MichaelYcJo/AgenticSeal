@@ -843,11 +843,11 @@ Its value is a JSON string of one or more of the digits `0` to `9` and no
 other character, naming a whole number of seconds of 1 or more, as `"300"`
 does. No number is its upper bound: a value of so many digits that Python
 will not convert it to an integer, a limit the interpreter sets and which
-counts leading zeros, will not read, as the next paragraph says. Write more
-seconds than the repository's rerun takes to start after the run ends. The
-key declares that the repository reruns, so an absent key, an empty value, no
-`config.json` and no records root declare nothing, and the wait then holds
-nothing and reads no job.
+counts leading zeros, will not read, as the paragraph *A key that will not
+read is refused* below says. Write more seconds than the repository's rerun
+takes to start after the run ends. The key declares that the repository
+reruns, so an absent key, an empty value, no `config.json` and no records
+root declare nothing, and the wait then holds nothing and reads no job.
 
 **What the wait does with it.** At a read where no check is pending and
 every run of the pull request has completed, the wait looks at each check
