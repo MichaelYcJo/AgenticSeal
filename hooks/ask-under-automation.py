@@ -11,7 +11,7 @@ when it wrote `routing.md` and still put two questions to a person who was
 not there, so the rule is shown where the question is made rather than
 recalled from half an hour earlier.
 
-The hook reads four things exactly and nothing else:
+The worktree's reading reads four things exactly and nothing else:
 
 - the work items of the worktree the call is made from, as
   `lib/routing.py#own_declarations` gives them, and of those the ones whose
@@ -36,8 +36,43 @@ The hook reads four things exactly and nothing else:
 - in each question's text, `MARKER` in its one spelling, followed on the
   same line by a character that is not blank.
 
-Where such a work item stands and any question of the call does not hold
-that form, it prints a `PreToolUse` deny object whose reason holds the
+**A second reading holds the session that orchestrates a run from another
+worktree.** The first, above, is the worktree's reading, and it answers for
+the worktree the call is made from alone: a session on `main` that opens a
+new request is refused nothing for another session's run (#1690). A session
+that orchestrates a run under the routing answer `agentic` works from a
+worktree whose branch names no work item, so the worktree's reading never
+holds it, and its late questions went to a person who was not there (#1905).
+The session's reading holds it, and reads three more things exactly:
+
+- the session's mark, `lib/session_mark.py#marked` of the payload's
+  `session_id` under the clone's common git directory, which
+  `hooks/spawn-marks-orchestrator.py` writes when the session spawns one of
+  the plugin's agents, which a run does after its batch. A session that has
+  spawned none is refused nothing for another worktree's run, and a
+  session that continues a run is held from its first spawn;
+- each other worktree of the clone, as `lib/worktree_runs.py#other_runs`
+  lists them, a work item of it read as the worktree's reading reads its
+  own, from the branch checked out there and against that worktree's HEAD;
+- of those, only a work item whose `routing.md` holds the line
+  `ANSWER` once, as `lib/routing.py#orchestrator_lines` reads it, which is
+  how the orchestrator says it chose the rows under `agentic`. A line that
+  opens with `Answered`, holds `orchestrator` in any case and is not that
+  line is named in the refusal as not read, and decides nothing.
+
+A call made where the checked-out work item reads `Automation` `no` with its
+run not ended is refused on neither reading, since the person chose there a
+run that may stop to ask. Where the mark cannot be read, git does not list
+the worktrees, a listed worktree cannot be read or `lib/session_mark.py` or
+`lib/worktree_runs.py` is absent or raises, the session's reading gives no
+work item for what it could not read and the worktree's reading decides as
+before. The reading starts one `git worktree list` and, for each other
+worktree, the commands the worktree's reading starts for its own. A mark
+stays after its session ends and nothing prunes it: it refuses nothing
+where no such work item stands.
+
+Where such a work item stands on either reading and any question of the call
+does not hold that form, it prints a `PreToolUse` deny object whose reason holds the
 paragraph, read from the plugin root, those work items with their
 branches, which work item the call answers for and what
 ends the refusal, the header of each question that does not state why, and the form
@@ -124,6 +159,10 @@ PR_BODY = "skills/code-review/scripts/pr_body.py"
 # HEAD's first-parent line.
 MERGED_BASE = "lib/merged_base.py"
 
+# The line a work item's `routing.md` holds once where the orchestrator
+# answered it, as `lib/routing.py#ANSWERED` reads it, spelt for a person.
+ANSWER = "Answered <date> by the orchestrator, before the first edit."
+
 # The marker followed, on its line, by a character that is not blank.
 STATED = re.compile(re.escape(MARKER) + r"[^\S\r\n]*[^\s]")
 
@@ -169,29 +208,94 @@ def _label(one):
     )
 
 
-def _reason(paragraph, items, unstated):
+def _reason(paragraph, items, unstated, others=(), unread=()):
     """The refusal's text: the rule, the work items whose `Automation` row
     does not read `no`, which work item the call answers for and what ends
     the refusal, the questions that do not state why they go to a person,
-    the form, and each spelling of the marker this hook did not read."""
+    the form, and each spelling of the marker this hook did not read.
+
+    ITEMS are the work items of the worktree's reading, `(name, branch)`.
+    OTHERS are those of the session's reading, `(name, branch, worktree)`,
+    and UNREAD the lines of `lib/worktree_runs.py#other_runs`, `(name,
+    worktree, line)`, named as not read. Where OTHERS is empty the text is
+    the worktree's reading's alone."""
     rule = paragraph or (
         "Read the paragraph of `" + DOC + "` *" + SECTION + "* that opens with: " + LEAD
     )
     named = ", ".join(_label(one) for one in unstated)
+    if others:
+        head = (
+            "This AskUserQuestion call is refused by the plugin's PreToolUse hook, "
+            "hooks/ask-under-automation.py, because this session has spawned "
+            "one of the plugin's agents, which a run does after its batch, and "
+            "a work item of this clone whose run the orchestrator answered "
+            "does not read `Automation` `no` and has not ended. The rule, from `"
+            + DOC
+            + "` *"
+            + SECTION
+            + "*:"
+        )
+        held = []
+        if items:
+            held.append(
+                "Checked out where this call is made: "
+                + "; ".join(name + " on branch " + branch for name, branch in items)
+                + "."
+            )
+        held.append(
+            "Run by the orchestrator, checked out in another worktree of this clone: "
+            + "; ".join(
+                name + " on branch " + branch + " in " + where
+                for name, branch, where in others
+            )
+            + ". A work item counts there where its `routing.md` holds the "
+            "line `" + ANSWER + "` once, its `Automation` row does not read "
+            "`no` and its `inspection.md` is not cleared at that worktree's HEAD. "
+            "The refusal ends where that work item's `inspection.md` is cleared "
+            "at that worktree's HEAD, or where that worktree checks out "
+            "another branch or is removed."
+        )
+        for name, where, line in unread:
+            held.append(
+                "Not read: the line `"
+                + line
+                + "` of "
+                + name
+                + " in "
+                + where
+                + " opens with `Answered` and names the orchestrator, and is "
+                "not the line this hook reads, `" + ANSWER + "`."
+            )
+        reasons = (
+            "such as that the person asked for it during the run, that the "
+            "call opens the batch of another request this session takes, or "
+            "that the run of the work item named above has ended."
+        )
+    else:
+        head = (
+            "This AskUserQuestion call is refused by the plugin's PreToolUse hook, "
+            "hooks/ask-under-automation.py, because the work item checked out "
+            "where this call is made does not read `Automation` `no`. The rule, "
+            "from `" + DOC + "` *" + SECTION + "*:"
+        )
+        held = [
+            "Work items whose `Automation` row does not read `no`: "
+            + "; ".join(name + " on branch " + branch for name, branch in items)
+            + ". A call answers for the work item whose branch is checked out in "
+            "the worktree it is made from, and for no other worktree's. A work "
+            "item whose `inspection.md` is cleared at HEAD is not read here, "
+            "since its run has ended. Where a run ended without such an "
+            "inspection, checking out another branch in that worktree ends this "
+            "refusal, and that work item's records take nothing from this call."
+        ]
+        reasons = (
+            "such as that the person asked for it during the run, or that the "
+            "run of the work item named above has ended."
+        )
     parts = [
-        "This AskUserQuestion call is refused by the plugin's PreToolUse hook, "
-        "hooks/ask-under-automation.py, because the work item checked out "
-        "where this call is made does not read `Automation` `no`. The rule, "
-        "from `" + DOC + "` *" + SECTION + "*:",
+        head,
         rule,
-        "Work items whose `Automation` row does not read `no`: "
-        + "; ".join(name + " on branch " + branch for name, branch in items)
-        + ". A call answers for the work item whose branch is checked out in "
-        "the worktree it is made from, and for no other worktree's. A work "
-        "item whose `inspection.md` is cleared at HEAD is not read here, "
-        "since its run has ended. Where a run ended without such an "
-        "inspection, checking out another branch in that worktree ends this "
-        "refusal, and that work item's records take nothing from this call.",
+        *held,
         "The questions that do not state why they go to a person: "
         + named
         + ". Where the tree or the frame/questions.md of the work item this "
@@ -199,9 +303,9 @@ def _reason(paragraph, items, unstated):
         "it as that paragraph says. A question that goes to a person states "
         "why in its own text: `"
         + MARKER
-        + "` and the reason, on the same line, such as that the person asked "
-        "for it during the run, or that the run of the work item named above "
-        "has ended. A call whose every question does so goes through.",
+        + "` and the reason, on the same line, "
+        + reasons
+        + " A call whose every question does so goes through.",
     ]
     for one in unstated:
         for spelt in sorted({m.group(0) for m in NEAR.finditer(one["question"])}):
@@ -245,6 +349,34 @@ def _ended(item, cwd, routing):
         return False
 
 
+def _others(payload, routing):
+    """`(runs, unread)` of the session's reading, as
+    `lib/worktree_runs.py#other_runs` gives them, or two empty lists: where
+    the payload's session is not marked for the clone, where a work item
+    checked out where the call is made reads `Automation` `no` with its run
+    not ended, since the person chose there a run that may stop to ask, and
+    where anything of the reading fails, `session_mark` or `worktree_runs`
+    absent among it, so the worktree's reading decides alone."""
+    cwd = payload["cwd"]
+    try:
+        import session_mark
+        import worktree_runs
+
+        common = routing.optin.git_common_dir(routing.optin.repo_root(cwd))
+        if not session_mark.marked(common, payload.get("session_id")):
+            return [], []
+        for path, parsed in routing.own_declarations(cwd):
+            if parsed["automation"] == routing.AUTOMATION_NO and not _ended(
+                os.path.dirname(path), cwd, routing
+            ):
+                return [], []
+        return worktree_runs.other_runs(
+            cwd, lambda item, where: _ended(item, where, routing)
+        )
+    except (Exception, SystemExit):
+        return [], []
+
+
 def main():
     """Print the deny object for the payload on stdin where it refuses, and
     nothing otherwise. A payload that is not a JSON object raises here, and
@@ -263,7 +395,8 @@ def main():
         for path, branch in kept
         if not _ended(os.path.dirname(path), payload["cwd"], routing)
     ]
-    if not items:
+    others, unread = _others(payload, routing)
+    if not items and not others:
         return
     questions = _questions(payload.get("tool_input"))
     if questions is None:
@@ -276,7 +409,9 @@ def main():
         "hookSpecificOutput": {
             "hookEventName": "PreToolUse",
             "permissionDecision": "deny",
-            "permissionDecisionReason": _reason(_paragraph(root), items, unstated),
+            "permissionDecisionReason": _reason(
+                _paragraph(root), items, unstated, others, unread
+            ),
         }
     }
     sys.stdout.write(json.dumps(said) + "\n")

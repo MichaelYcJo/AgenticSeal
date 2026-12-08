@@ -131,6 +131,47 @@ MERGE_ANSWERS = (MERGE_ORCHESTRATOR, MERGE_PERSON)
 
 FILENAME = "routing.md"
 
+# The line the orchestrator writes under `agentic`, in the one spelling
+# `templates/records/sdd-routing.md` gives it with `the orchestrator` for
+# `<who>`: `<date>` is one run of characters that holds no white space.
+# `orchestrator_lines` counts it, and a declaration that holds it once is
+# one the orchestrator answered.
+ANSWERED = re.compile(r"Answered (\S+) by the orchestrator, before the first edit\.")
+
+
+def orchestrator_lines(text):
+    """`(exact, near)` for the declaration TEXT: how many of the lines
+    `shown` reads are `ANSWERED` whole, and the lines that open with
+    `Answered`, hold `orchestrator` in any case and are not that line.
+
+    A declaration was answered by the orchestrator where `exact` is 1. It
+    was not where `exact` is 0 or more than 1, which is the rule
+    `config_value` gives a label written twice. A line in `near` is one a
+    reader of this module does not read as the answer, whatever it meant;
+    whether it meant the orchestrator's answer is the judgment of the party
+    that reads it named, so nothing here decides on it. `shown` hides what
+    a renderer hides, so a line quoted in a fence or parked in a comment is
+    neither."""
+    exact, near = 0, []
+    for _index, line in shown(blocks.gfm_lines(text)):
+        if ANSWERED.fullmatch(line):
+            exact += 1
+        elif line.startswith("Answered") and "orchestrator" in line.lower():
+            near.append(line)
+    return exact, near
+
+
+def orchestrator_answer(path):
+    """`orchestrator_lines` of the `routing.md` at PATH, or `(0, [])` where
+    it cannot be read or decoded: a file nobody can read answers nothing.
+    `lib/worktree_runs.py` reads each other worktree's declaration through
+    it."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            return orchestrator_lines(f.read())
+    except (OSError, UnicodeDecodeError):
+        return 0, []
+
 
 def shown(lines):
     """[(index, line)] for each of LINES `table_rows` reads, ending removed.
