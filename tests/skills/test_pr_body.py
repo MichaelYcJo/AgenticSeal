@@ -520,7 +520,7 @@ FOLDED_NOT_VERIFIED = (
 # fixed line among it, and the quotes' section. `## Broad gate`, `## Not verified`, `## Not done` and
 # `## Operational impact` stay whole there, since each one's fold line is
 # longer than its copy, so folding them as well would lengthen the body.
-LENGTH = 72164
+LENGTH = 72178
 
 
 def units(text):
