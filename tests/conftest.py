@@ -588,7 +588,7 @@ def posix_row_shell_or_skip():
     variable and what the program answered. A leg that names a shell means
     to run the cases, and a skip there is the silent pass #1880 reports. The
     Windows legs of `.github/workflows/test.yml` set it to Git Bash. A
-    `COMSPEC` that names a POSIX shell would not do: Python starts
+    `COMSPEC` that names bash would not do: Python starts
     `<COMSPEC> /c "<command>"`, and bash reads `/c` as a script path.
     `bash` on `PATH` would not do either, since on a `windows-latest` runner
     it is `C:/Windows/System32/bash.exe`, the WSL launcher with no
