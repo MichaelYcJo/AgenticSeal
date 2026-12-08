@@ -255,7 +255,8 @@ def parse(text):
     `Planning`'s one reader is `chain_check.py`, which reads a `framer` answer
     against the frame's mark, and no script reads `Implementation`: the inspector
     reads it and withholds where a declared `crafter` left a closed phase with
-    no record (`agents/inspector.md` step 4). So a wrong answer here is read
+    no record, and where a declared `crafter` has no frame to build to
+    (`agents/inspector.md` step 4). So a wrong answer here is read
     against a record the run left, where a wrong answer above decides what the
     pull request owes. That is why
     the rows are optional rather than lenient, and it is also the asymmetry to
@@ -265,8 +266,9 @@ def parse(text):
     session should copy, and a test parses that file so it cannot drift.
 
     The two optional rows are read independently of each other. One answered
-    and one absent is a common state -- a session that framed the work itself
-    and spawned `crafter` to build it -- so neither may stand in for the other.
+    and one absent is a common state -- a declaration written before the
+    `Planning` row existed has `Implementation` alone -- so neither may stand
+    in for the other.
 
     `Automation` is the fifth row and it is read on the same looser terms, for
     the same reason one step further along: the pull request's check decides
