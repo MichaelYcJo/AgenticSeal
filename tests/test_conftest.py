@@ -598,7 +598,7 @@ class Test_posix_row_shell_or_skip:
     one `AGENTIC_TEST_POSIX_SHELL` names, and a named shell that is none fails
     the case (#1880)."""
 
-    def test_a_named_program_that_does_not_start_fails_and_names_the_variable(
+    def test_refuses_a_named_program_that_does_not_start_and_names_the_variable(
         self, monkeypatch, tmp_path
     ):
         monkeypatch.setenv(conftest.POSIX_SHELL_VARIABLE, str(tmp_path / "no-shell"))
@@ -610,7 +610,7 @@ class Test_posix_row_shell_or_skip:
         assert conftest.POSIX_SHELL_VARIABLE in str(raised.value)
         assert "no-shell" in str(raised.value)
 
-    def test_a_named_program_that_answers_wrong_fails_with_what_it_answered(
+    def test_refuses_a_named_program_that_answers_wrong_with_what_it_answered(
         self, monkeypatch
     ):
         # Python run as `<python> -c "echo one; ..."` is a syntax error, exit 1.
@@ -625,7 +625,9 @@ class Test_posix_row_shell_or_skip:
         assert "exit 1" in str(raised.value)
 
     @pytest.mark.skipif(shutil.which("sh") is None, reason="no `sh` on PATH")
-    def test_a_named_shell_runs_each_row_through_its_own_dash_c(self, monkeypatch):
+    def test_accepts_a_named_shell_and_runs_each_row_through_its_own_dash_c(
+        self, monkeypatch
+    ):
         monkeypatch.setenv(conftest.POSIX_SHELL_VARIABLE, shutil.which("sh"))
         run = conftest.posix_row_shell_or_skip()
         assert run(
@@ -633,7 +635,9 @@ class Test_posix_row_shell_or_skip:
         ).stdout.split() == ["a", "b"]
 
     @pytest.mark.parametrize("value", [None, ""], ids=["unset", "empty"])
-    def test_an_unset_or_empty_variable_asks_shell_true(self, monkeypatch, value):
+    def test_accepts_an_unset_or_empty_variable_and_asks_shell_true(
+        self, monkeypatch, value
+    ):
         if value is None:
             monkeypatch.delenv(conftest.POSIX_SHELL_VARIABLE, raising=False)
         else:
@@ -649,7 +653,7 @@ class Test_posix_row_shell_or_skip:
         assert seen == [(conftest.POSIX_ROW_PROBE, True)]
 
     @pytest.mark.parametrize("value", [None, ""], ids=["unset", "empty"])
-    def test_an_unset_or_empty_variable_skips_where_shell_true_is_no_posix_shell(
+    def test_accepts_an_unset_or_empty_variable_and_skips_where_shell_true_is_no_posix_shell(
         self, monkeypatch, value
     ):
         if value is None:
