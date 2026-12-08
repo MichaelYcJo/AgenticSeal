@@ -868,7 +868,7 @@ class Test_flow:
         base as it stood when it was merged in, so the base's commit reads as
         no commit of the branch's, and the inspection to come is the marked
         step, with no round and no run of the gate drawn after it. Seen red
-        against `34f0d451e`, which asked both with the base the records name
+        against `23ece0501`, which asked both with the base the records name
         and drew `round 2 now` and `gate 2`; and with `_asked` taking only the
         records' base."""
         item = self.repaired(repo, [])
@@ -2944,7 +2944,7 @@ class Test_module:
         was the base's tip when written, and a clean merge of a base that
         gained a commit follows: the drawing's last step is the inspection to
         come marked `now`, with no round and no run of the gate to come after
-        the verdict, and stderr is empty. Seen red against `34f0d451e`, which
+        the verdict, and stderr is empty. Seen red against `23ece0501`, which
         drew `round 2 now`, `gate 2` and `inspection 2`."""
         item = Test_flow().repaired(repo, [])
         Test_flow().moved(repo)
