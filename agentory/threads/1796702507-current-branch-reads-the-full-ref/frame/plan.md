@@ -20,7 +20,7 @@ Whether `current_branch` and `own_declarations` share one helper for the reading
 
 | Phase | Stands on | Delivers | Verified by | Status |
 |---|---|---|---|---|
-| 1 | nothing | *Scope* items 1 to 3 | `bin/test tests/lib/test_routing.py tests/skills/test_chain_check.py tests/skills/test_checks_release.py tests/skills/test_broad_gate.py -q`, each new case shown red at `23ece0501`; S1 on the real path: `current_branch` called on a scratch repository's checkout with a tag that shares the branch's name | |
+| 1 | nothing | *Scope* items 1 to 3 | `bin/test tests/lib/test_routing.py tests/skills/test_chain_check.py tests/skills/test_checks_release.py tests/skills/test_broad_gate.py -q`, each new case shown red at `23ece0501`; S1 on the real path: `current_branch` called on a scratch repository's checkout with a tag that shares the branch's name | 50f4e29f1 |
 
 ## Overlap with the release
 
