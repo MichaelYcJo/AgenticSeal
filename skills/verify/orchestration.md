@@ -72,10 +72,8 @@ second run passes and its record holds passing each file the first run
 failed. The gate then runs its whole command once more at the base for the
 other failing files alone, and reads each of them against that run.
 `templates/setup/config.md` *What the gate reads when a test fails* states
-each run and each word. A file run at the base by hand runs in a
-`git worktree add` of the base commit, never under `git stash`: every
-worktree and session of the clone shares the one stash stack, so a pop can
-take another session's entry.
+each run and each word. A file run at the base by hand runs as
+contract rule 22 states.
 
 - **`failing on base too`** (`skills/verify/scripts/gate_compare.py#ON_BASE`):
   not this work's finding. The orchestrator names the failure and gives it

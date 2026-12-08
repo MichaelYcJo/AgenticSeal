@@ -179,6 +179,11 @@ TOOLS = {
         "skills/code-review/scripts/run_path.py",
         "draw the path a work item's run has taken, from its records",
     ),
+    "close": (
+        "skills/implement/scripts/close_blocks.py",
+        "place a fix pass's close blocks into a round record, refusing a second "
+        "close and a close of a finding that is not open",
+    ),
     "range": (
         "skills/implement/scripts/range_read.py",
         "print a range's hunks with their paragraphs and units up to a bound, "

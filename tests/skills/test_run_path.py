@@ -136,16 +136,27 @@ def run_block(sha="abcdef1"):
     return f"```iadd\nrun: {sha} against 1234567\n```\n"
 
 
-def verdict(word="cleared", sha="abcdef1"):
+def verdict(word="cleared", sha="abcdef1", base="main"):
     said = {"withheld": "withheld reason: why", "undecided": "undecided question: q"}
     return (
-        f"```iadd\ntarget: {sha} against main\nVerdict: {said.get(word, word)}\n```\n"
+        f"```iadd\ntarget: {sha} against {base}\nVerdict: {said.get(word, word)}\n```\n"
     )
+
+
+def named_repo(where):
+    """`git_repo` with its branches named here and not by the machine's
+    `init.defaultBranch`: the first commit stands on `main`, which a verdict
+    names as its base, and the branch checked out is `BRANCH`, the one
+    `routing()` names."""
+    git_repo(where)
+    git(where, "branch", "-m", "main")
+    git(where, "switch", "-q", "-c", BRANCH)
+    return where
 
 
 @pytest.fixture
 def repo(tmp_path):
-    return git_repo(tmp_path / "repo")
+    return named_repo(tmp_path / "repo")
 
 
 def labels(item):
@@ -624,14 +635,17 @@ class Test_flow:
         )
         assert labels(item)[-1] == (None, "inspection 2 now")
 
-    def repaired(self, repo, repair, verdicts=("withheld",), base=None):
+    def repaired(
+        self, repo, repair, verdicts=("withheld",), base=None, verdict_base=None
+    ):
         """S8 to S13's run: round 1, whose one finding is closed `fixed` by a
         fix to `one.py`, small by count; a run of the gate and a verdict
         block for each of VERDICTS, each naming the commit of the records
-        that hold the round; then the repair, each path of REPAIR, from the
-        top of REPO, written and committed. BASE is the base the round
-        record names, the first commit where None; the run block names the
-        first commit."""
+        that hold the round against VERDICT_BASE, the first commit where
+        None; then the repair, each path of REPAIR, from the top of REPO,
+        written and committed, and no commit where REPAIR is empty. BASE is
+        the base the round record names, the first commit where None; the
+        run block names the first commit."""
         first = git(repo, "rev-parse", "HEAD").stdout.strip()
         write(repo, "built.py", "x = 1\n")
         target = commit(repo, "fix: the build")
@@ -646,12 +660,15 @@ class Test_flow:
             item, "trail/gate.md", f"```iadd\nrun: {closed} against {first[:9]}\n```\n"
         )
         if verdicts:
-            blocks = [verdict(word, closed) for word in verdicts]
+            blocks = [
+                verdict(word, closed, verdict_base or first[:9]) for word in verdicts
+            ]
             write(item, "inspection.md", "\n".join(blocks))
         commit(repo, "docs: the gate and the inspection")
         for path in repair:
             write(repo, path, "z = 1\n")
-        commit(repo, "fix: the repair")
+        if repair:
+            commit(repo, "fix: the repair")
         return item
 
     def test_accepts_the_round_the_gate_and_the_inspection_a_repair_owes(self, repo):
@@ -731,18 +748,228 @@ class Test_flow:
         assert names[-3:] == ["gate 1", "inspection 1", "inspection 2 now"]
 
     @pytest.mark.parametrize(
-        "verdicts", [("cleared",), ("withheld", "cleared"), ("undecided",)]
+        "verdicts, repair",
+        [
+            (("cleared",), []),
+            (("withheld", "cleared"), []),
+            (("undecided",), ["two.py", "three.py"]),
+        ],
     )
-    def test_refuses_to_ask_what_is_owed_after_a_cleared_or_undecided_verdict(
-        self, repo, verdicts
+    def test_refuses_to_draw_a_step_to_come_where_the_newest_verdict_holds(
+        self, repo, verdicts, repair
     ):
-        """S12, H3: where the newest verdict reads `cleared` or `undecided`,
-        neither arm is asked, so a repair that would owe a round and a run
-        of the gate draws neither, and no step is marked."""
-        item = self.repaired(repo, ["two.py", "three.py"], verdicts)
+        """S6, S7, H1: a newest verdict reading `cleared` that only
+        `trail/gate.md` and `inspection.md` follow, or reading `undecided`
+        whatever follows it, draws neither a round nor a run of the gate nor
+        an inspection to come, and no step is marked, and nothing is
+        written to stderr."""
+        item = self.repaired(repo, repair, verdicts)
         names = [name for _n, name in labels(item)]
         assert not [n for n in names if n.startswith(("round 2", "gate 2"))]
         assert not [n for n in names if n.endswith("now")]
+        assert names[-1] == f"inspection {len(verdicts)}"
+        assert notes_of(item) == []
+
+    def test_accepts_the_round_the_gate_and_the_inspection_a_lapse_owes(self, repo):
+        """S1, H1: a commit after a `cleared` verdict that touches two more
+        files outside the records is not small by count, so the round after
+        the last round is marked, and `gate 2` and `inspection 2` follow it,
+        unmarked; the verdict's own decision still reads `yes`. Seen red
+        against `run_path.py` before #1856, which ended at `inspection 1`
+        with no step marked."""
+        item = self.repaired(repo, ["two.py", "three.py"], ("cleared",))
+        assert [name for _n, name in labels(item)][-4:] == [
+            "inspection 1",
+            "round 2 now",
+            "gate 2",
+            "inspection 2",
+        ]
+        answers = [(d[1], d[2]) for d in shape(drawn(item), False)[1]]
+        assert ("cleared?", "yes") in answers
+        assert notes_of(item) == []
+
+    def test_accepts_the_gate_a_lapse_small_by_count_owes(self, repo):
+        """S2, H1: a commit after a `cleared` verdict that touches the one
+        file the fix touched owes no round, so the run of the gate numbered
+        after the last run block is marked, and `inspection 2` follows it.
+        Seen red against `run_path.py` before #1856."""
+        item = self.repaired(repo, ["one.py"], ("cleared",))
+        assert [name for _n, name in labels(item)][-3:] == [
+            "inspection 1",
+            "gate 2 now",
+            "inspection 2",
+        ]
+        assert notes_of(item) == []
+
+    def test_accepts_the_inspection_a_lapse_in_the_records_owes(self, repo):
+        """S3, H1: a commit after a `cleared` verdict that touches a record
+        of the work item other than `trail/gate.md` and `inspection.md`
+        owes neither a round nor a run of the gate: `inspection 2` is
+        marked. Seen red against `run_path.py` before #1856."""
+        item = self.repaired(repo, [f"{ITEM}/gaps.md"], ("cleared",))
+        assert [name for _n, name in labels(item)][-3:] == [
+            "gate 1",
+            "inspection 1",
+            "inspection 2 now",
+        ]
+        assert notes_of(item) == []
+
+    def moved(self, repo, name="g.py", text="the base moves\n"):
+        """A branch `base` cut from the first commit gains a commit that
+        writes NAME; REPO's own branch is checked out again, the name of the
+        branch returned."""
+        own = git(repo, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+        first = git(repo, "rev-list", "--max-parents=0", "HEAD").stdout.split()[0]
+        git(repo, "switch", "-q", "-c", "base", first)
+        write(repo, name, text)
+        commit(repo, "the base moves")
+        git(repo, "switch", "-q", own)
+        return own
+
+    def test_accepts_a_lapse_by_a_merge_resolved_by_hand(self, repo):
+        """S4, H1: the base and the branch both change `f.txt`, the verdict
+        follows the branch's change, and the merge of the base resolves the
+        conflict by hand: the merge changed a path outside the records, so
+        an inspection numbered after the last verdict block is drawn and the
+        first step to come is marked. Seen red against `run_path.py` before
+        #1856."""
+        self.moved(repo, "f.txt", "the base's\n")
+        write(repo, "f.txt", "the branch's\n")
+        commit(repo, "fix: the branch changes it")
+        item = self.repaired(repo, [], ("cleared",))
+        assert git(repo, "merge", "-q", "base", check=False).returncode == 1
+        write(repo, "f.txt", "resolved by hand\n")
+        commit(repo, "merge the base, resolved by hand")
+        names = [name for _n, name in labels(item)]
+        assert names[-1] == "inspection 2"
+        assert [n for n in names if n.endswith("now")] != []
+        assert notes_of(item) == []
+
+    def test_refuses_to_read_a_clean_merge_of_a_moved_base_as_a_lapse(self, repo):
+        """S5, H2: the base gains a commit after the verdict and is merged in
+        cleanly, git making the merge on its own and no other commit
+        following: the base `lib/merged_base.py` gives, the base as it stood
+        when it was merged in, keeps the base's commit from reading as the
+        branch's, so no step to come is drawn and no step is marked. Seen
+        red with that base replaced by the verdict's own, which named the
+        base's commit as following the verdict."""
+        item = self.repaired(repo, [], ("cleared",))
+        self.moved(repo)
+        git(repo, "merge", "-q", "--no-edit", "base")
+        names = [name for _n, name in labels(item)]
+        assert names[-1] == "inspection 1"
+        assert not [n for n in names if n.endswith("now")]
+        assert notes_of(item) == []
+
+    def test_accepts_the_work_items_branch_where_a_tag_shares_its_name(self, repo):
+        """Round 2, finding 1: a tag named as the work item's branch makes
+        `git rev-parse --abbrev-ref HEAD` print `heads/<name>`, and the
+        drawing read its own branch as another one. The branch is read off
+        the full ref as the hook reads it, so the lapse that stands is drawn
+        and nothing is said on stderr. Seen red with the branch read through
+        `--abbrev-ref`."""
+        item = self.repaired(repo, ["two.py", "three.py"], ("cleared",))
+        git(repo, "tag", BRANCH)
+        names = [name for _n, name in labels(item)]
+        assert names[-4:] == ["inspection 1", "round 2 now", "gate 2", "inspection 2"]
+        assert notes_of(item) == []
+
+    @pytest.mark.parametrize("where", ["release", "detached", "no row"])
+    def test_refuses_to_read_a_lapse_in_a_checkout_of_another_branch(self, repo, where):
+        """S11, H1: the work item merged into another branch, which a commit
+        outside the records follows, is drawn from a checkout of that branch,
+        from a detached HEAD, or with no `Branch` row of `routing.md` read:
+        no step to come is drawn, nothing is marked, and one line says that
+        whether the inspection has lapsed was not read, and why. Seen red
+        against `run_path.py` before the branch condition, which drew `round 2 now` on
+        the release branch, and with the guard that reads the branch removed."""
+        item = self.repaired(repo, [], ("cleared",))
+        first = git(repo, "rev-list", "--max-parents=0", "HEAD").stdout.split()[0]
+        git(repo, "switch", "-q", "-c", "release", first)
+        git(repo, "merge", "-q", "--no-ff", "-m", "merge the work", BRANCH)
+        write(repo, "two.py", "z = 1\n")
+        write(repo, "three.py", "z = 1\n")
+        commit(repo, "fix: after the merge")
+        if where == "detached":
+            git(repo, "switch", "-q", "--detach", BRANCH)
+            write(repo, "two.py", "z = 2\n")
+            write(repo, "three.py", "z = 2\n")
+            commit(repo, "fix: on no branch")
+        elif where == "no row":
+            git(repo, "switch", "-q", BRANCH)
+            write(item, "routing.md", "# Routing: x\n")
+            commit(repo, "docs: no Branch row")
+            write(repo, "two.py", "z = 3\n")
+            write(repo, "three.py", "z = 3\n")
+            commit(repo, "fix: after the verdict")
+        names = [name for _n, name in labels(item)]
+        assert names[-1] == "inspection 1"
+        assert not [n for n in names if n.endswith("now")]
+        lapse = "whether the inspection has lapsed was not read ("
+        notes = [note for note in notes_of(item) if note.startswith(lapse)]
+        assert len(notes) == 1, notes_of(item)
+        said = {
+            "release": "the branch checked out is `release`, not `feat/the-work`",
+            "detached": "HEAD names no branch",
+            "no row": "no `Branch` row of `routing.md` is read",
+        }[where]
+        assert said in notes[0], notes
+
+    @pytest.mark.parametrize(
+        "why", ["outside", "base", "unseen", "off", "raises", "unrun"]
+    )
+    def test_refuses_to_draw_a_step_to_come_where_a_lapse_cannot_be_read(
+        self, repo, tmp_path, monkeypatch, why
+    ):
+        """S8, H1: where git does not read the work item, the base does not
+        resolve, the commit the verdict names does not resolve or is not
+        HEAD's ancestor, or the reading raises, a repair that would lapse
+        the verdict draws no step to come, nothing is marked, and one line
+        says that whether the inspection has lapsed was not read, and why.
+        Seen red with the guard that leaves the lapse unread set to read it."""
+        if why == "outside":
+            first = git(repo, "rev-parse", "HEAD").stdout.strip()[:9]
+            item = self.repaired(repo, ["two.py", "three.py"], ("cleared",))
+            outside = tmp_path / "outside" / "item"
+            for name in ("routing.md", "trail/rounds/round-1.md", "trail/gate.md"):
+                write(outside, name, (repo / ITEM / name).read_text(encoding="utf-8"))
+            write(outside, "inspection.md", verdict("cleared", first, first))
+            item = str(outside)
+        elif why == "base":
+            item = self.repaired(
+                repo, ["two.py", "three.py"], ("cleared",), verdict_base="nowhere"
+            )
+        else:
+            item = self.repaired(repo, ["two.py", "three.py"], ("cleared",))
+            text = (repo / ITEM / "inspection.md").read_text(encoding="utf-8")
+            closed = re.search(r"target: ([0-9a-f]+) against", text)[1]
+            if why == "unseen":
+                write(item, "inspection.md", text.replace(closed, "abcdef1"))
+            elif why == "off":
+                git(repo, "switch", "-q", "-c", "elsewhere", "HEAD~1")
+                write(repo, "e.py", "e = 1\n")
+                elsewhere = commit(repo, "elsewhere")
+                git(repo, "switch", "-q", "-")
+                write(item, "inspection.md", text.replace(closed, elsewhere[:9]))
+            else:
+                error = (
+                    PATH.GITCMD.Unrun(["git"], "git did not start")
+                    if why == "unrun"
+                    else ValueError("no reading")
+                )
+
+                def raising(*_args):
+                    raise error
+
+                monkeypatch.setattr(PATH.CHAIN, "follows_inspection", raising)
+        names = [name for _n, name in labels(item)]
+        assert names[-1] == "inspection 1"
+        assert not [n for n in names if n.endswith("now")]
+        lapse = "whether the inspection has lapsed was not read ("
+        notes = [note for note in notes_of(item) if note.startswith(lapse)]
+        assert len(notes) == 1, notes_of(item)
+        if why == "outside":
+            assert PATH.OUTSIDE in notes[0], notes
 
     def test_refuses_a_run_to_come_where_the_broad_gate_arm_cannot_be_asked(
         self, repo, tmp_path
@@ -973,18 +1200,14 @@ class Test_flow:
         write(item, "routing.md", routing())
         write(item, "frame/design.md", "# Design\n")
         notes = notes_of(str(item))
-        assert [n.split(" (")[0] for n in notes] == [
-            PATH.HISTORY_NOT_READ.split(" (")[0]
-        ]
+        assert notes == [PATH.HISTORY_NOT_READ.format(why=PATH.UNDER_GIT_DIRECTORY)]
 
     def test_refuses_to_read_records_under_the_git_directory_git_is_told(
         self, repo, monkeypatch
     ):
         """S7: where git is told its directory, as in a hook, git answers
         from the records' own directory, and the records stand under the
-        git directory, so the line names that and not a missing checkout.
-        Without `GIT_DIR`, git 2.54 refuses to name a checkout from inside
-        its directory, so the case above reads `OUTSIDE` there."""
+        git directory, so the line names that and not a missing checkout."""
         monkeypatch.setenv("GIT_DIR", str(repo / ".git"))
         item = repo / ".git" / "agentory" / "threads" / "1-x"
         write(item, "routing.md", routing())
@@ -1992,7 +2215,16 @@ class Test_flow:
                 withheld + "\n" + verdict("cleared", "abcdef9"),
             )
             said = PATH.UNHELD.format(what="the `target:` line", step="inspection 2")
-        assert notes_of(item) == [PATH.HISTORY_NOT_READ.format(why=said)]
+        expected = [PATH.HISTORY_NOT_READ.format(why=said)]
+        if what == "inspection":
+            # The newest verdict reads `cleared` and names a commit this
+            # repository cannot resolve, which whether it has lapsed (#1856)
+            # says before the history does.
+            unseen = (
+                "the inspection names `abcdef9`, which this repository cannot resolve"
+            )
+            expected.insert(0, PATH.LAPSE_NOT_READ.format(why=unseen))
+        assert notes_of(item) == expected
         assert content(drawn(item))[-2:] == [
             PATH.JUDGMENTS_LINE,
             "- J after the inspection",
