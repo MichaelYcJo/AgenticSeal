@@ -3963,6 +3963,14 @@ PR_BODY = load(
 # manifest, the one beside `pr_body.py`.
 MARK = PR_BODY._mark_line(PR_BODY.MANIFEST)[0]
 CHANGED_LINE = "- The body is the records'."
+# The plan `agentic pr-body` quotes the prefix row of (#1888): a work item with
+# none has no body, so a bodied branch holds one.
+PREFIX_PLAN = (
+    "# Plan\n\n## Judgments of the run\n\n"
+    "| Date | Judgment | Grounds | Judged against |\n|---|---|---|---|\n"
+    "| 2026-12-08 | Which prefix the pull request's title takes: `feat:`. "
+    "| The work adds a feature. | `skills/commit-pr-convention/SKILL.md` *Commit messages* |\n"
+)
 SECOND_ITEM = "agentory/threads/1791999998-another-work-item"
 # #1453: the two language keys of `config.json` the body's first part is
 # composed from; a case adds the mark key after them.
@@ -4026,6 +4034,7 @@ def _bodied_template(tmp_path_factory):
         f"{ITEM}/routing.md": CLEARED_ROUTING,
         f"{ITEM}/pr.md": "Closes #1.\n",
         f"{ITEM}/changelog.md": CHANGED_LINE + "\n",
+        f"{ITEM}/frame/plan.md": PREFIX_PLAN,
         "f.txt": "two\n",
     }
     _base, audited = imported(
@@ -4309,13 +4318,30 @@ class Test_body:
                 (
                     ITEM,
                     0,
-                    "the pull request's body, line 10: reads `- The body is "
+                    "the pull request's body, line 17: reads `- The body is "
                     f"anyone's.`; the records give `{CHANGED_LINE}` at "
                     "`changelog.md:1`",
                 )
             ],
             [],
         )
+
+    def test_refuses_a_quote_edited_on_github_naming_the_plans_line(
+        self, _bodied_template, monkeypatch
+    ):
+        """S11 of #1888. A quote of the prefix row edited on GitHub is refused
+        at the body's line, naming the row's line in `frame/plan.md`, by the
+        arm's one reading of the body. Seen red with the quotes' section left
+        out of the composition, where the arm exited 0."""
+        root, _early, late = _bodied_template
+        drifted = late.replace("`feat:`", "`fix:`")
+        assert drifted != late
+        problems, notices = body_read(monkeypatch, root, drifted)
+        assert notices == []
+        [(item, line, why)] = problems
+        assert (item, line) == (ITEM, 0)
+        assert why.startswith("the pull request's body, line 10: reads "), why
+        assert "quoted from the row at `frame/plan.md:7`" in why, why
 
     def test_refuses_a_null_body_as_an_empty_one(
         self, _bodied_template, tmp_path, monkeypatch

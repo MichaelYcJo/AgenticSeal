@@ -33,7 +33,8 @@ proofer 는 이 파일을 열지 않는다. proofer 가 쓰는 글은 리뷰 코
 once the work item is cleared* 가 정한다. 뒷부분은 `agentic pr-body` 가 작업 항목의
 기록을 그대로 옮겨 쓴 글이고,
 `skills/code-review/scripts/pr_body.py#HEADING` 이 담은 줄 아래에 놓인다.
-그중 `changelog.md` 조각은 접히지 않은 채 먼저 오고, 그 뒤에
+그중 prefix 행과 사람이 답하는 행을 인용한 절이 접히지 않은 채 먼저 오고,
+그 뒤에 `changelog.md` 조각이 접히지 않은 채 오고, 그 뒤에
 `frame/design.md` 의 `## Removes` 절과 `frame/plan.md` 의 `## Operational impact`
 절이 접히지 않은 채 오고, 작업 항목이 커밋한 스크린샷이 있으면 그 링크의 절이
 접히지 않은 채 이어 오며, 라운드 기록이 있으면 끝난 단계를 그린 흐름도가 따로

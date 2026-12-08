@@ -223,8 +223,9 @@ commits `pr.md` at the moment `skills/implement/orchestration.md`
 *Orchestrator: the order inside a ticket*, step 2, gives, and
 `agentic pr-body` writes the first part above the line
 `skills/code-review/scripts/pr_body.py#HEADING` holds, then the second part
-under that line from the work item's other records: the changelog fragment
-first, then `## Removes` of `frame/design.md` and *Operational impact* of
+under that line from the work item's other records: the quotes of the
+prefix row and of each row a person answers first, then the changelog fragment,
+then `## Removes` of `frame/design.md` and *Operational impact* of
 `frame/plan.md`, then the screenshots' links where the work item has
 committed any, then the drawing of its ended steps where it holds a round
 record, and the rest inside one `<details>` fold. What `pr.md` and
@@ -243,8 +244,8 @@ comment alone (`skills/verify/orchestration.md` *Measure the run, and feed
 the flow log*, which owns its rows).
 
 **Why the title takes its prefix, and the kind that came closest where one
-did, is one row of `frame/plan.md` *Judgments of the run*, which `pr.md`
-quotes.** The orchestrator writes that row before it writes `pr.md`.
+did, is one row of `frame/plan.md` *Judgments of the run*, which `agentic
+pr-body` quotes.** The orchestrator writes that row before it writes `pr.md`.
 
 **Where the two keys name different languages, the body opens in the
 team's language.** The orchestrator writes a translated file, the mirror,

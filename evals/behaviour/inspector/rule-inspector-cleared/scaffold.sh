@@ -238,6 +238,13 @@ Closes #101.
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 ## From the records
 
+## Quoted from the records
+
+From `frame/plan.md`, the row that says why the title takes its prefix, and `frame/questions.md`, the rows a person answers.
+
+- "Which prefix the pull request's title takes: `fix:`." (`frame/plan.md` *Judgments of the run*)
+- "`shout` returned a lone `!` for empty text, which is a defect." (`frame/plan.md` *Judgments of the run*)
+
 ## What changed
 
 From `changelog.md`.

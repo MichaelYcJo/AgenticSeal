@@ -603,12 +603,6 @@ both (`agents/inspector.md` *Order of work*, step 2). `pr.md` holds these
 lines and no other quote:
 
 - the `Closes` and `Part of` lines;
-- why the title takes its prefix, as two quote lines from the
-  orchestrator's row of `frame/plan.md` *Judgments of the run*: the
-  `Judgment` cell, then the `Grounds` cell;
-- for each row of `frame/questions.md` whose `Who can answer` cell reads
-  `a person`: the `Question` cell, then the `Default until answered` cell,
-  or the `Status` cell once the row is answered;
 - for each row of `frame/plan.md` *Alternatives considered* that holds a
   judgment of the framer left standing against the orchestrator, after the
   exchange at the spawn or after a decision the framer rejected: the
@@ -616,6 +610,25 @@ lines and no other quote:
 - where the orchestrator wrote the two language keys as a default, the
   sentence of `routing.md` *Why this way* that says so;
 - the attribution line.
+
+**`agentic pr-body` composes the quotes of two kinds of row, so `pr.md`
+holds neither.** It writes them as a section of their own under the line
+`skills/code-review/scripts/pr_body.py#HEADING` holds, after the
+inspection mark and before the changelog's section, outside every fold and
+never folded. The first kind is the orchestrator's row of `frame/plan.md`
+*Judgments of the run* that says why the title takes its prefix, found by
+its `Judgment` cell opening with `Which prefix the pull request's title
+takes:`, the spelling `templates/records/sdd-plan.md` gives
+(`lib/body_quotes.py#PREFIX_OPEN`): its `Judgment` cell, then its `Grounds`
+cell. The second kind is each row of `frame/questions.md` whose `Who can
+answer` cell reads `a person`: its `Question` cell, then its `Default until
+answered` cell, or its `Status` cell once the row is answered. Each cell is
+one line in the quote's form, with the coordinate of its row. The command
+refuses a plan with no such row or with two, and an empty quoted cell, and
+it names a `Who can answer` cell that is none of the three values as not
+read and quotes nothing of its row. The orchestrator writes the row before
+it runs `agentic pr-body --records`, and the command refuses the body
+where the row is not in that spelling.
 
 What the work removes and what a deployer must not miss are no quote of
 `pr.md`: `agentic pr-body` copies `## Removes` of `frame/design.md` and
@@ -640,7 +653,8 @@ of a table row is two quote lines from that row, the cell that names what
 was decided first, with no sentence joining them.
 The orchestrator writes each row of *Judgments of the run* with a
 `Judgment` cell that names the question the judgment answers, then its
-answer, as `templates/records/sdd-plan.md` asks. The broad run's
+answer, as `templates/records/sdd-plan.md` asks, and the row that says why
+the title takes its prefix with the spelling above. The broad run's
 printed figures, a CI run taken after the build and the run's comparison
 table come after `pr.md` is committed, so none stands in `pr.md`: the copy
 carries `trail/gate.md`'s `run:` line, and the table goes to the flow log's
@@ -653,8 +667,10 @@ language` keys name different languages, the orchestrator writes
 sentences rendered in `Commit and pull request language`, each followed by
 its coordinate in the shape a quote of `pr.md` carries one. First comes the
 sentence that opens each list item of the work item's `changelog.md`, in
-the fragment's order. Then comes each quote of `pr.md`, in `pr.md`'s order,
-with the coordinate the quote carries in `pr.md`. It holds nothing else. It
+the fragment's order. Then comes each line of the quotes' section that
+`agentic pr-body` composes, in the section's order, with the coordinate the
+line carries. Then comes each quote of `pr.md`, in `pr.md`'s order, with
+the coordinate the quote carries in `pr.md`. It holds nothing else. It
 renders no other sentence of the fragment, which stands whole in `Record
 language` under the line `skills/code-review/scripts/pr_body.py#HEADING`
 holds, above the fold, and neither of the two frame sections the copy

@@ -7,10 +7,11 @@ case, as the stems `STEMS` lists: `evaluated`, `graders`, `judged` and
 `scenarios` are refused with their stems. `evals/README.md` *The behaviour
 suite* states the rule.
 
-Two kinds of text are exempt, for their reasons below, and nothing else is:
-the record shapes this plugin's own templates write, and the path section
+Three kinds of text are exempt, for their reasons below, and nothing else is:
+the record shapes this plugin's own templates write, the path section
 `agentic pr-body` composes into a pull request body, in its whole form and
-not folded. A replay or seeded case
+not folded, and the coordinate of a quote of the plan's row in that body's
+quotes' section. A replay or seeded case
 is not read at all. It is the record of a run at a recorded commit, which
 `tests/censuses.py#RECORDED_CASE` passes over whole too, and its bytes stay
 as that run read them.
@@ -72,6 +73,13 @@ JUDGED = [
 ]
 
 
+# The coordinate `lib/body_quotes.py` gives a quote of the plan's prefix row,
+# which `agentic pr-body` writes into the body an inspector case's scaffold
+# carries: it names the plan's section by the heading the plugin's template
+# gives, as `RECORD_LINES` does. The text of the quote stays read.
+COORDINATE = f"({PR.BODY_QUOTES.PLAN_COORDINATE})"
+
+
 def hits(suite):
     """`[(path relative to SUITE, line, word)]` for every refused word in a
     case file under SUITE outside a record shape and a body's path section
@@ -90,7 +98,7 @@ def hits(suite):
         for n, line in enumerate(lines, 1):
             if n in drawn or line in RECORD_LINES:
                 continue
-            for m in REFUSED.finditer(line):
+            for m in REFUSED.finditer(line.replace(COORDINATE, "")):
                 found.append((rel, n, m.group()))
     return found
 

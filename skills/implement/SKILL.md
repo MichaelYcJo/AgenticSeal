@@ -483,10 +483,10 @@ run on the real path that needs a platform no machine of the run has
 ticket*), or an act that leaves the machine, which the run leaves for the
 person (`docs/running/the-run.md` *The run*).
 Where the work item's `Automation` row does not read `no`, such a row does
-not block the build: the run builds on the row's default, and the work
-item's `pr.md` quotes the row for the person to overturn, at the top of the
-pull request body where one opens and on the branch handed back where none
-does. Where it reads `no`, the orchestrator may put the row to the person
+not block the build: the run builds on the row's default, and `agentic
+pr-body` quotes the row for the person to overturn, above the changelog in
+the pull request body where one opens; where none opens, the row stands in
+`frame/questions.md` on the branch handed back. Where it reads `no`, the orchestrator may put the row to the person
 (`docs/running/the-run.md` *The run*). **a measurement**: a probe,
 a command or a count settles it, so a person is the wrong instrument and a
 row queued behind one wastes a round trip. **the work**: unknowable at
