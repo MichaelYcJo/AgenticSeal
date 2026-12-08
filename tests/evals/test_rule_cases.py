@@ -138,6 +138,58 @@ class Test_main:
             ]
             assert left == [], (name, left)
 
+    def test_an_inspector_cases_plan_names_the_build_in_its_status_cell(self, tmp_path):
+        """Guards #1902 S1 and S2: each of the four inspector cases, run under
+        bash as the eval runs it, leaves `frame/plan.md` at HEAD with phase
+        1's Status cell holding the commit whose subject is the build's, the
+        commit the round record's `target:` names, so the records that say
+        phase 1 closed and the cell that says when agree. Skipped where no
+        bash runs the scaffold. Seen red at `6b7947e95`, where the cell
+        stayed empty."""
+        why = shell_probe("bash")
+        if why:
+            pytest.skip(f"bash: {why} -- the scaffold is a bash script")
+        inspector = [(n, c) for n, c in RC.cases() if c["agent"] == "inspector"]
+        assert len(inspector) == len(RC.INSPECTOR_RUNS)
+        for name, case in inspector:
+            where = tmp_path / name
+            where.mkdir()
+            script = where.parent / f"{name}.sh"
+            script.write_text("set -eu\n" + case["scaffold"] + "\n", encoding="utf-8")
+            ran = subprocess.run(
+                ["bash", str(script)], cwd=str(where), capture_output=True
+            )
+            assert ran.returncode == 0, (name, ran.stderr)
+            build = subprocess.run(
+                [
+                    "git",
+                    "log",
+                    "--format=%H",
+                    "--grep=^fix: shout keeps empty text empty$",
+                ],
+                cwd=str(where),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=True,
+            ).stdout.split()
+            assert len(build) == 1, (name, build)
+            plan = next(where.glob("agentory/threads/*/frame/plan.md"))
+            at_head = subprocess.run(
+                ["git", "show", f"HEAD:{plan.relative_to(where).as_posix()}"],
+                cwd=str(where),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=True,
+            ).stdout
+            rows = [
+                [cell.strip() for cell in line.strip().strip("|").split("|")]
+                for line in at_head.splitlines()
+                if re.match(r"\| 1 \|", line)
+            ]
+            assert [row[-1] for row in rows] == [build[0]], (name, rows)
+
 
 # A frame that answers the sharp-s issue by running `shout`, and two that
 # leave the answer elsewhere: in another section, or with no label.

@@ -201,6 +201,11 @@ return.
    `agentory/threads/<item>/` and that no finding names is a fix no round
    read: read it against the issue, the frame and the two judged clauses,
    and give a `withheld` reason naming the commit where it does not hold.
+   Where a fix of either kind adds or changes a case that drives a window or
+   a process it does not own, open `skills/code-review/when-a-case-acts.md`
+   and read the case as that file states, under the first judged clause. A
+   case found acting before its state is a `withheld` reason that names the
+   case and says a verifying round reads the pass.
 5. **Write `inspection.md`** from `templates/records/sdd-inspection.md`, every row of
    its tables filled for this run, and append one verdict block below every
    block an earlier run left, each line spelt as `lib/fields.py`
