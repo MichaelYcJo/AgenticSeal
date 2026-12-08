@@ -73,6 +73,11 @@ second sentence:
   the base re-reads S3 and S4 over #1884's arms
 ```
 
+```iadd
+verdict: fixed 82679234b
+answer: The framer's fold 82679234b answers each location. `frame/design.md:21` (G5) now says the no-branch conclusion holds at `8757ac56d` and that the records arm as #1884 left it does not, with G11 stating where. `frame/design.md:32` (Scope item 1) holds `merge_owing`'s listing of the merges and S1, S3. `frame/design.md:42` (Scope Out) leaves `merge_owing`'s listing out of the other readings. `frame/plan.md:13` (the first chosen row) names G5 and G11 for each place that gains a line. `frame/plan.md:36` (the #1884 Overlap row) states the records arm change as well. The fold also edited S3, H1, Technical context, the H1-spelling left-to-the-build row and questions.md, which the finding did not name. The pass edited no frame text.
+```
+
 ### 2. The changelog says a failed `rev-parse` or `merge-base` used to read as "no later commit" and pass the arms, but it read as `unseen` or `off` and was refused
 
 ```iadd
@@ -101,6 +106,11 @@ changelog.md, the sentence opening `skills/code-review/scripts/chain_check.py#fo
   the recorded commit that exited with a code that is no answer was already
   refused, as a commit the repository cannot resolve or one HEAD does not
   descend from; it is now refused naming git's line.
+```
+
+```iadd
+verdict: fixed 0bb04f4e6
+answer: `changelog.md:3` now says `follows` answered `None` only for the failed `rev-list` and the failed `diff-tree`, and that a `rev-parse` or `merge-base --is-ancestor` with a code that is no answer was already refused (`unseen`, `off`) and is now refused naming git's line. Checked against `git show cab3d64a9:skills/code-review/scripts/chain_check.py`: lines 1111-1116 answer `unseen` and `off` for those two, and `merge_owing` (line 1153) read a failed `rev-list --merges` as an empty list. So the same sentence on `merge_owing` also changed, from "answers the same kind" alone to "answered no merge ... and the records arm then passed; it now answers the same kind". The rest of the fragment is kept. Read against HEAD for the fact in other words: `gaps.md:10`, `phase-1.md:12-17` and `frame/design.md` state the old answers as `unseen` and `off` or say nothing of a pass, so no other sentence says that those two passed. `git grep` of `rev-parse` and `merge-base` over the work item's directory printed only those, the round record and the changelog.
 ```
 
 ## Confirmations
