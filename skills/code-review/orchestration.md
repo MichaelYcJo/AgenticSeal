@@ -510,9 +510,8 @@ names on its `base` row, such as `origin/<branch>` after a fetch, and not a
 bare branch name, which `agentic pr-body` resolves to the local branch; so
 the inspection mark is read against the base the pull request's check
 reads. Where the command
-above names a path other than
-`agentory/threads/<work-item-id>/trail/gate.md` and
-`agentory/threads/<work-item-id>/inspection.md`, or the merge is one
+above names a path other than the closing records, under
+`agentory/threads/<work-item-id>/`, or the merge is one
 the command cannot read, the inspection has lapsed and the inspector is
 owed again. Its readers run the same command on the merge and read it so:
 the inspection arm of the pull request's check refuses
