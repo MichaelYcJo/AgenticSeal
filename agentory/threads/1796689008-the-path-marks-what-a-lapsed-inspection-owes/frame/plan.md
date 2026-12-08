@@ -65,3 +65,4 @@ No migration, no environment variable and no new dependency. This work does not 
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-12-08 | What did the reading of the frame against #1856 propose? 0 proposals: 0 agree, 0 agree with a change, 0 reject. | The frame as the framer wrote it on `a35e3109f`, read against the issue's ask that after a lapsed `cleared` verdict the drawing marks the step owed next, as #1845 asks after a `withheld` one, or gives grounds for ending at `end`: the frame takes the first answer (*Scope* items 1 and 3, H1, S1 to S4, the `chosen` row A1 of *Alternatives considered*), states what an unreadable lapse draws (item 4, S8), and leaves `undecided` and the bases the other two arms are asked with out of scope on grounds the issue does not contest; the issue has no *Done when* | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
