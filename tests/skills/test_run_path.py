@@ -903,6 +903,8 @@ class Test_flow:
         lapse = "whether the inspection has lapsed was not read ("
         notes = [note for note in notes_of(item) if note.startswith(lapse)]
         assert len(notes) == 1, notes_of(item)
+        if why == "outside":
+            assert PATH.OUTSIDE in notes[0], notes
 
     def test_refuses_a_run_to_come_where_the_broad_gate_arm_cannot_be_asked(
         self, repo, tmp_path
