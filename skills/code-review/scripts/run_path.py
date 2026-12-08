@@ -111,8 +111,9 @@ after every step that has a record. Where it orders nothing (above), every
 step stands in the order of its kind: a round to come after the last round
 and its fix, before every run of the gate and every inspection that has a
 record, and a run of the gate to come after the last run block, before
-every inspection that has one. Where the newest verdict reads `undecided`, neither arm is asked, and where
-it reads `cleared` and has not lapsed, none is drawn. The plan's `## Phases` table is read
+every inspection that has one. Where the newest verdict reads `undecided`,
+neither arm is asked, and where it reads `cleared` and has not lapsed, no step
+to come is drawn. The plan's `## Phases` table is read
 where the first cell of its header is `Phase`, with or without the `Stands
 on` column.
 
@@ -978,7 +979,7 @@ def _lapsed(item, newest):
     `target:` line names, once git resolves it. WHY says what stopped the
     reading, or is None: git does not read the work item, the base does not
     resolve, git does not answer, the reading raises, or the commit the
-    verdict names is unseen or off HEAD's history; LAPSED is false there."""
+    verdict names is unseen or off HEAD's history; the answer is not lapsed there."""
     top, rel, why = _checkout(item)
     if why:
         return False, why

@@ -13,11 +13,10 @@ newest merge on HEAD's first-parent line. Two readers take it:
 `skills/code-review/scripts/run_path.py`, to tell a cleared inspection that
 has lapsed.
 
-A merge made somewhere other than HEAD's first-parent line, as a merge
-reached through another merge, gives no base here, and the base's commits it
-brought then read as following the inspection. Nothing here judges whether
-the merge brought only the base: what a merge changed in its resolution is
-`lib/merge_resolution.py`'s.
+Nothing here judges that the newest merge brought the base. A merge of
+another branch gives that branch's tip, and the base's commits then read as
+following the inspection or not by that tip. What a merge changed in its
+resolution is `lib/merge_resolution.py`'s.
 
 Standard library only, and Python 3.9 syntax: the hook that loads it runs
 on whatever `python3` starts it.

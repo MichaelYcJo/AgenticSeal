@@ -71,9 +71,7 @@ class Test_second_parent:
 
     def test_refuses_to_name_a_base_where_the_line_holds_no_merge(self, forked):
         """H2: a branch with no merge on its first-parent line gives none,
-        so a reader falls back on the inspection's own base. Seen red with
-        `--merges` dropped from the command, which named a commit of the
-        line that is no merge."""
+        so a reader falls back on the inspection's own base."""
         assert base_of.second_parent(str(forked)) is None
 
     def test_refuses_to_name_a_base_where_git_exits_non_zero(self, tmp_path):

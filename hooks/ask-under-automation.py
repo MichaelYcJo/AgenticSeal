@@ -66,8 +66,8 @@ is a reading of `inspection.md` that fails: where `PR_BODY`, `MERGED_BASE` or
 a module either loads is absent or raises, or a git command of the reading
 does not start, the work item counts as not ended and the hook refuses as it
 did before it read inspections, since the reading only takes refusals away
-and a fact not read takes none. That reading's wrong allows are a question in the
-window after a clean verdict and before the run's next commit, one after a
+and a fact not read takes none. That reading's wrong allows are a question in
+the window after a clean verdict and before the run's next commit, one after a
 merge of a branch other than the base, one after a merge whose conflict a
 merge driver or a `merge.*` setting of this machine resolved, which this
 machine's git reads as no change and the pull request's check, on a git
@@ -227,8 +227,8 @@ def _ended(item, cwd, routing):
 
     False where the file does not stand, and where `PR_BODY`, `MERGED_BASE`
     or a module either loads is absent or raises, or git does not start: a
-    fact that was not read ends no run, so the work item stays read and the hook refuses as it
-    did before the reading. What a git command of `cleared_at_head` that
+    fact that was not read ends no run, so the work item stays read and the
+    hook refuses as it did before the reading. What a git command of `cleared_at_head` that
     exits non-zero answers is that function's own reading."""
     if not os.path.isfile(os.path.join(item, routing.optin.INSPECTION)):
         return False
