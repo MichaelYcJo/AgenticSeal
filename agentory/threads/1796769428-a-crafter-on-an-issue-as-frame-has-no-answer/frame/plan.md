@@ -46,3 +46,4 @@ None: no migration, no variable and no dependency. The version moves at the rele
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-12-09 | What did the reading of the frame against the issue propose? 0 proposals; 0 agree, 0 agree with a change, 0 reject. The issue's *Done when* asks *Under agentic* to state which of its two answers holds, with its reason, and an inspector one answer: the frame takes the second answer with its reason (*Alternatives considered*, the first two rows) and gives the inspector `withheld`. | the frame at `1843856633d93a6ed418d464364aa02e2593ef4a`, read against #1864's body as `gh issue view 1864` printed it on 2026-12-09 | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
