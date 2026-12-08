@@ -69,10 +69,7 @@ that the finding names beside a record owes no round, since the inspector
 reads what the finding asked of that path (step 4). In this repository's
 round records up to 2026-11-27, 19 findings that named such a path were
 fixed by a commit that touched the records alone, and no round after one
-found a change that path was owed and did not get (#1632). Every other
-`fixed` finding of the last record, and every commit after the last
-record's `target:` that touches a file outside `agentory/threads/<id>/`,
-is judged by the count. Where the commits are small by count, no
+found a change that path was owed and did not get (#1632). Every other `fixed` finding of the last record, and every commit after the last record's `target:` that touches a file outside `agentory/threads/<id>/`, is judged by the count. Each merge commit after that `target:` is read by what its resolution changed, through `lib/merge_resolution.py`, and not by the base's commits it brings, which were each reviewed in their own pull request. A merge whose resolution changed a path outside `agentory/threads/<id>/`, or whose resolution cannot be read, owes a verifying round whatever the count, since a resolution made by hand is a change no round read: the last record is refused with the words that one is owed, and no `fixed` finding of it is owed a `confirms:` line. A merge that git makes the same way on its own, and one whose resolution changed only the work item's records, owe nothing. Where the commits are small by count, no
 verifying round is owed, and each such finding is owed a `confirms:` line
 in the newest verdict block of `inspection.md`: until that line stands,
 the check names the finding and says the inspector's confirmation is
@@ -233,9 +230,7 @@ check: a-rule-change-names-the-pins-and-copies-it-breaks
 **Where the run's event payload holds the pull request's body, a ready
 pull request passes only where that body is what `agentic pr-body` composes
 at HEAD for the one judged work item the pull request carries: its
-`pr.md`, the heading, the inspection mark where the
-`Pull request inspection mark` key reads `yes` and the work item is cleared at HEAD, the
-records' copy, a link to each file git carries under the work item's
+`pr.md`, the heading, the inspection mark where the `Pull request inspection mark` key reads `yes` and the work item is cleared at HEAD, the quotes of the prefix row and of each row a person answers, the records' copy, a link to each file git carries under the work item's
 `screenshots/` at HEAD, and, where the work item holds a round record, the
 flowchart of its path with what each step did listed under it.** The
 layout of that body is `docs/forms/the-inspection.md` *The inspection*'s.
@@ -245,8 +240,7 @@ the check compares opens with the work item's `pr.<lang>.md` and then
 `pr.md`, as `agentic pr-body` composes it, and where either key is absent
 the check refuses on `agentory/config.json`, as `agentic pr-body` does. The
 check reads the body from the file `GITHUB_EVENT_PATH` names, the file it reads the draft state from, and compares it through
-the function `agentic pr-body --check` compares with, so the inspector and the
-pull request read the body by one code path. Each differing line is
+the function `agentic pr-body --check` compares with, so the orchestrator's check of a body file and the pull request read the body by one code path. Each differing line is
 refused on the work item's directory at line 0, since the body is no
 file of the checkout, and the refusal names the body's line and the
 record's line, the fixed line, the screenshot's link or the drawing's line
@@ -267,9 +261,7 @@ workflow runs on `edited`, because a body edit is no commit and the
 payload is not the body GitHub shows: a re-run of an old run replays the
 body the run began with, and an `edited` event on a merged pull request
 runs the check against a tree the branch's commits are not in, where the
-red gates nothing. In local mode nothing is declared, and the body is
-held by the inspector's `agentic pr-body --check` and by the orchestrator's run
-after the inspection.
+red gates nothing. In local mode nothing is declared, and the body is held by the orchestrator's run of `agentic pr-body` after the inspection alone.
 check: body-is-what-pr-body-composes
 
 **On every pull request, declared or not, the check reads

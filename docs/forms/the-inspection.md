@@ -6,9 +6,7 @@ check read it.
 ## The inspection
 
 **The inspector is the final, independent party to judge the work**, and what it verifies
-against is `agents/inspector.md` *Job*'s. It runs after the changelog fragment is written, the
-orchestrator's broad run has written `trail/gate.md`, and the pull request
-body is written from the records, on both routing answers; it reads that
+against is `agents/inspector.md` *Job*'s. It runs after the changelog fragment is written and the orchestrator's broad run has written `trail/gate.md`, on both routing answers, and before the pull request body is written; it reads that
 record and runs nothing broad, and its order of work is
 `agents/inspector.md`'s.
 
@@ -19,17 +17,13 @@ names none of them, so the list has one home. Each act is one row of
 re-judge the design or the code's quality.
 check: tests/behaviour/test_the_inspector_inspects.py
 
-**The pull request body opens with the orchestrator's part, the work item's
-`pr.md`, and the records' copy follows it, the sections a reader must meet
-before the fold first and the rest in one fold; the inspector reads only
-the orchestrator's part.** `agentic pr-body` writes above the line
+**The pull request body is a report of the result, written once the inspector has cleared the work, and no inspection reads it: it opens with the orchestrator's part, the work item's `pr.md`, and the records' copy follows it, the sections a reader must meet before the fold first and the rest in one fold.** `agentic pr-body` writes above the line
 `skills/code-review/scripts/pr_body.py#HEADING` holds the work item's
 `pr.<lang>.md`, where `agentory/config.json`'s
 `Commit and pull request language` and `Record language` keys name different languages, and then
 `pr.md`, each as its bytes stand; where the two keys name one language,
 `pr.md` comes first and any `pr.<lang>.md` follows it. Below that line it
-writes the copy of the work item's records, in this order, each section
-outside the fold until the last: the changelog fragment, whole; the
+writes the copy of the work item's records, in this order, each section outside the fold until the last: the quotes of the rows a reader must not miss, which are the `Judgment` cell and then the `Grounds` cell of the row of `frame/plan.md` *Judgments of the run* that says why the title takes its prefix, and, for each row of `frame/questions.md` whose `Who can answer` cell reads `a person`, its `Question` cell and then its `Default until answered` cell, or its `Status` cell once the row is answered; the changelog fragment, whole; the
 `## Removes` section of `frame/design.md` and the *Operational impact*
 section of `frame/plan.md`, each whole, so that whoever decides the merge
 meets what the work removes and what a deployer must not miss before the
@@ -45,18 +39,11 @@ and `pr.<lang>.md` hold is stated in `skills/code-review/orchestration.md`
 *Orchestrator: the pull request opens once the work item is cleared*, and
 neither holds a sentence of the orchestrator's own account. The
 orchestrator writes them at the place `skills/implement/orchestration.md`
-*Orchestrator: the order inside a ticket* gives, after any review rounds
-have ended, so no round reads them and the inspector is their reader.
+*Orchestrator: the order inside a ticket* gives, once `inspection.md` reading `cleared` is committed, so no round and no inspection reads them: `agentic pr-body` reads each quote of `pr.md` against the record its path names, and the reader of the rest is the pull request's.
 `agentic pr-body` refuses where either language key is absent, so a body
 is composed only for a repository that declared its languages. A reader
 who stops after the first screen has the orchestrator's part, and the
-squash commit keeps the blocks' tags as text. The inspector runs
-`agentic pr-body --check` on the body file before it compares the
-parties, and withholds where the part above the line is not what `pr.md`
-and, where the keys differ, `pr.<lang>.md` give, or the part below it is
-not what the records and git's listing of the work item's `screenshots/`
-at HEAD give. The copy then gives it nothing to compare: the records it
-copies are what the inspector audits.
+squash commit keeps the blocks' tags as text. Before it spawns the inspector, the orchestrator runs `agentic pr-body --records`, which composes the part below the line and writes nothing, so a record the body would refuse is repaired before the audit and not after it. The inspector reads no body: the records the copy holds are what it audits, and in the run of one release three verdicts were withheld on a hand copy of a row's cell (#1888).
 check: tests/skills/test_pr_body.py tests/behaviour/test_the_inspector_inspects.py
 
 **Its verdict is `inspection.md`, from `templates/records/sdd-inspection.md`**:
@@ -79,9 +66,7 @@ goes on a line below the newest block, and the inspector runs again at
 the new HEAD and appends its block.
 check: tests/behaviour/test_the_inspector_inspects.py tests/skills/test_chain_check.py
 
-**A ready pull request passes only where the newest verdict block of `inspection.md` names HEAD and reads `cleared`.** Only the closing records, `trail/gate.md` and `inspection.md`,
-may follow the commit it names, since every other file on the branch is one
-the inspector audited. A newest block reading `withheld` or `undecided`, an unfilled template, a block that does not parse or a lapsed inspection each fail naming the file; a draft prints them.
+**A ready pull request passes only where the newest verdict block of `inspection.md` names HEAD and reads `cleared`.** Only the closing records may follow the commit it names: `trail/gate.md` and `inspection.md`, and the files of the body's first part, `pr.md` and `pr.<lang>.md`, which the orchestrator writes after the verdict as a report of it. Every other file on the branch is one the inspector audited. A newest block reading `withheld` or `undecided`, an unfilled template, a block that does not parse or a lapsed inspection each fail naming the file; a draft prints them.
 check: ready-needs-cleared
 
 **How it errs.** It samples, so a false claim outside the sample passes, and
@@ -101,19 +86,13 @@ means (`docs/checks/the-stamp.md` *The stamp*). It reads the row and HEAD in the
 checkout, and, for a work item under the common git directory, in the
 checkout the command runs in. It reads the inspection against the base `agentic pr-body --base`
 names, the ref the pull request merges into, and against the base the
-verdict block names where none is given. A base that git cannot
-resolve there, and a cleared commit that checkout's HEAD does not hold,
-put no mark either, and are named, since whether the inspection has
-lapsed cannot then be read. The key's other
+verdict block names where none is given. A base that git cannot resolve there, a cleared commit that
+checkout's HEAD does not hold, and a command of the reading of the
+commits after that commit that exits non-zero there, other than the one
+that reads a merge's resolution, put no mark either, and are named,
+since whether the inspection has lapsed cannot then be read. The key's other
 values, and what the mark's address ties a body to, are
-`templates/setup/config.md` *The inspection mark*'s. The inspector's
-`agentic pr-body --check` runs before its own verdict exists, so the copy
-it checks carries no mark from that run. The orchestrator runs
-`agentic pr-body` once more after it commits a `cleared` inspection, and that
-run changes no copied line, because the copy reads no `inspection.md`. The
-pull request's check reads the body against what `agentic pr-body` composes
-at HEAD, so a body sent before that run fails a ready pull request on the
-mark's line (`docs/checks/the-pull-request-check.md` *What the check reads
+`templates/setup/config.md` *The inspection mark*'s. The orchestrator writes the body with `agentic pr-body` after it commits a `cleared` inspection, so that run writes the mark. A run after a later commit of the closing records changes no copied line, because the copy reads neither `inspection.md` nor a file of the first part. The pull request's check reads the body against what `agentic pr-body` composes at HEAD, so a body composed while the work item was not cleared fails a ready pull request on the mark's line (`docs/checks/the-pull-request-check.md` *What the check reads
 at the pull request*).
 check: tests/skills/test_pr_body.py
 
@@ -123,14 +102,7 @@ characters, the sections of the records' copy after the changelog's, but
 the screenshots' links, are folded, the longest first and the path's
 section last, until the body fits.** A folded section keeps its heading,
 and a fixed line in place of its text names the record that holds it, by
-its path in the work item. The changelog's section and the screenshots'
-links are never folded, and a body that passes the limit with every other
-section folded is refused, with nothing written and the length of the
-first part's files, of the changelog and of the screenshots' section
-named, so one of them is cut first. The fold leaves room for the inspection
-mark's line whether or not the mark is written, so the run after a
-`cleared` inspection folds what the inspector's check folded and changes no
-copied line. GitHub refuses a longer body, and the pull request's check
+its path in the work item. The quotes' section, the changelog's section and the screenshots' links are never folded, and a body that passes the limit with every other section folded is refused, with nothing written and the length of the first part's files, of the quotes' section, of the changelog and of the screenshots' section named, so one of them is cut first. The fold leaves room for the inspection mark's line whether or not the mark is written, so a run while the work item is cleared folds what a run after its inspection lapsed folds, and the mark's line is the one line that differs. GitHub refuses a longer body, and the pull request's check
 reads the body as `agentic pr-body` composes it, so without the fold a work
 item whose records pass the limit has no body both accept (#1559).
 check: tests/skills/test_pr_body.py
@@ -222,17 +194,17 @@ inspected in their own pull request. After such a merge the inspection
 has lapsed only where the merge's resolution changed a path other than
 the closing records, or where the resolution cannot be read.
 `chain_check.py` reads the resolution of each merge commit after the
-inspected commit through `lib/merge_resolution.py`, which runs the command
-`skills/code-review/orchestration.md` *Orchestrator: the pull request
-opens once the work item is cleared* gives the orchestrator. The command
+inspected commit through `lib/merge_resolution.py`, which runs the command `skills/code-review/orchestration.md` *Orchestrator: the pull request opens once the work item is cleared* states. The command
 prints nothing for a merge that git, under the configuration the check
 runs with, makes the same way on its own. A path that a merge driver or a
 `merge.*` setting of the merging machine resolved, and that the check's
 git does not hold, is one the command lists there. A merge of more than
 two parents, and one the command fails on, as a git older than 2.36 does
 for every merge, cannot be read. It is *not cleared* in every other case: no
-`inspection.md`, a newest block reading `withheld` or `undecided`, a block
-that does not parse, or a commit HEAD does not descend from. A ready pull
+`inspection.md`, a newest block reading `withheld` or `undecided`, a block that does not parse, a commit HEAD does not descend from, or a
+commit whose later commits git does not read, where a command of that
+reading other than the one that reads a merge's resolution exits
+non-zero, since whether the inspection has lapsed is then not read. A ready pull
 request passes, and a body carries the inspection mark, only where the
 work item is cleared. A message of `chain_check.py`, `pr_body.py` or the
 stamp that describes one of these states names it in these words.
