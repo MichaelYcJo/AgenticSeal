@@ -72,8 +72,10 @@ Out:
 
 | Removes | Coordinate | Where it lands, or why it can go |
 |---|---|---|
-| The stop that holds only where `routing.md` declares a framer, and the sentence that a missing `frame/design.md` is not evidence about the rung | `agents/crafter.md` *Order of work*, step 4 | replaced by the stop on H1 of *Scope* item 5, which holds whatever the `Planning` row and the rung read |
+| The stop that holds only where `routing.md` declares a framer, and the sentence that a missing `frame/design.md` is not evidence about the rung | `agents/crafter.md` *Order of work*, step 4 | replaced by the stop on H1 of *Scope* item 5, which holds whatever the `Planning` row and the rung read. A work item with no `frame/design.md` does not hold H1, so the new stop catches every item the old one caught. What the old stop caught: `git log --all -G'directory disagree' -- agentory` (executed) printed no commit whose records hold its hand-back, though a stop writes no record of its own, so a catch could also have gone unrecorded. What it cost: one step of `agents/crafter.md`, read on each crafter spawn, which the new stop takes over |
 | The example that a session framed the work itself and spawned `crafter` with one optional row absent | `lib/routing.py#parse` | that state is the combination the row of *Scope* item 1 says does not stand; *Scope* item 7 |
 | The clause that no row is written where the item needs no frame, as read for an item a crafter builds | `skills/implement/orchestration.md` *Under agentic*, the **Planning** bullet | narrowed by *Scope* item 2 to the session's own build |
+
+The inspector's `withheld` reason of *Scope* item 6 takes no reason of step 4 away. The reason beside it, on a phase whose Status cell holds a commit and that has no record, reads a phase that was framed and built, which H1 does not read, so it stays.
 
 Framed 2026-12-09 by framer, before the build.
