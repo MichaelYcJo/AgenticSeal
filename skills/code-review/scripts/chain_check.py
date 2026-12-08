@@ -1676,7 +1676,13 @@ def records(routing, root, item, rel, base, notices=None, owed=None):
     Where they are, no verifying round is owed, and each such finding is
     owed a `confirms:` line in the newest verdict block of `inspection.md`:
     until it stands, the finding is named
-    at its line in the words of `CONFIRMATION_OWED`.
+    at its line in the words of `CONFIRMATION_OWED`. A `confirms:` line of
+    that block that names no finding of the last record reading `fixed
+    <commit>` is refused at its line. Those two go to OWED where it is
+    given, since the inspector writes them after the gate's run, and to the
+    problems otherwise. The reading runs only where a finding or a commit
+    is judged by it, and each member of the key it did not read goes to
+    NOTICES at the config.
 
     **A merge after the last record's `target:` is read by its resolution,
     apart from the count.** `merge_owing` reads each one, whatever commit
@@ -1687,13 +1693,7 @@ def records(routing, root, item, rel, base, notices=None, owed=None):
     `fixed` finding of it is owed a `confirms:` line, so each is judged as
     where the commits are not small by count. A merge git made on its own,
     and one whose resolution changed only the work item's records, owe
-    nothing, and the branch's own commits are judged by the count as before. A `confirms:` line of
-    that block that names no finding of the last record reading `fixed
-    <commit>` is refused at its line. Those two go to OWED where it is
-    given, since the inspector writes them after the gate's run, and to the
-    problems otherwise. The reading runs only where a finding or a commit
-    is judged by it, and each member of the key it did not read goes to
-    NOTICES at the config."""
+    nothing, and the branch's own commits are judged by the count as before."""
     found = round_records(routing, root, item)
     if not found:
         return [
