@@ -351,6 +351,22 @@ class Test_start:
         assert [line.split(":", 1)[0] for line in said] == ["restored", "restored"]
         assert first.read_bytes() == ORIGINAL and second.read_bytes() == ORIGINAL
 
+    def test_skips_a_copy_gone_from_its_path_when_the_start_opens_it(
+        self, tmp_path, monkeypatch
+    ):
+        """S10's last sentence, the open itself: a path listed and gone is no
+        left copy, and is not a refusal."""
+        repo = git_repo(tmp_path / "repo")
+        target = a_target(repo)
+        real = mod._candidates
+
+        def candidates_with_a_gone_one(t):
+            mine, paths = real(t)
+            return mine, [*paths, str(tmp_path / "gone.copy")]
+
+        monkeypatch.setattr(mod, "_candidates", candidates_with_a_gone_one)
+        assert mod.start(str(target)) == ([], False)
+
     @pytest.mark.parametrize("replaced", [False, True], ids=["gone", "new-run"])
     def test_skips_a_copy_whose_run_ended_between_the_open_and_the_lock(
         self, tmp_path, monkeypatch, replaced
