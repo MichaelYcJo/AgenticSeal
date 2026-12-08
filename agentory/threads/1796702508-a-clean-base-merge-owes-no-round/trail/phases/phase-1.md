@@ -1,0 +1,27 @@
+# Phase 1: 1796702508-a-clean-base-merge-owes-no-round
+
+## What this phase found
+
+**The frame held against the tree.** Each coordinate of `frame/design.md` *Grounding* that phase 1 builds on was opened at HEAD of the phase's start (`55901c05f`): `follows`, `records`, `lib/merge_resolution.py#read`, `lib/small_change.py#read`, and the three cases of G9. No *no* to report. `frame/keep-1.txt` was run as `skills/verify/SKILL.md` *An absence claim is only as good as the search behind it* gives it and printed nothing at the close.
+
+**Decisions taken from `left to the build` rows** (judged against `frame/plan.md` *Alternatives considered*, read by the proofer of the round after this phase):
+
+- The records arm reads the merges in a pass of its own, `chain_check.py#merge_owing`, and not through a new mode of `follows`. It lists `git rev-list --reverse --merges HEAD ^<target> ^<base>` and reads each merge through `lib/merge_resolution.py#read`. `follows` is left as it was, since its first answer is the very thing G4 shows hides a later merge.
+- `merge_owing` is not asked where `follows` answered `unseen` or `off`: with a target HEAD does not descend from, the listing would name every merge not in that commit. A case pins it, seen red by mutation (below).
+- The refusal for an owing merge is a line of its own at the last record, `follows_reason(<merge answer>, "the last round's `target:`")` then `; ` and `VERIFYING_ROUND`, with no count. Where a commit of the branch's own is also behind and not small by count, its line stays as before, and where it is small, its line is dropped, since the merge line already says the round is owed.
+- `held` (no verifying round owed, `confirms:` lines owed) is `small and owing is None`; the count printed in a refusal is taken from the tail's own `small`, not from `held`, so a tail that is small by count prints no count even where a merge owes the round.
+- Only `chain_check.py#records` and the text it states are changed. The broad gate arm reads no merge, as H1 and S7 keep.
+
+**Departures from the frame:** none. Two sentences of the orchestrator's paragraph were kept in words the keep search does not match (`broad gate arm takes the branch's commits with --no-merges`), so the search prints only its two kept lines.
+
+**What was shown red.** Four of the five new cases of `tests/skills/test_chain_check.py` `Test_records` failed against the tree before `chain_check.py` was edited (`bin/test tests/skills/test_chain_check.py -q -p no:xdist -k "after_the_last_round or small_by_count or inside_the_work_items_records or cannot_read_saying_why or owes_no_confirmation"`: 4 failed, 6 passed). The fifth, the resolution inside the records (S4), asserts a merge is not refused and passes against the old code; and `test_refuses_a_merge_resolved_by_hand_after_the_inspection_on_two_arms` (S8, rewritten from `..._alone`) failed on the new code's extra line until rewritten.
+
+**Mutation run** (`agentic mutate skills/code-review/scripts/chain_check.py`, seven `--replace` pairs, `--tests "bin/test tests/skills/test_chain_check.py -x -q -p no:xdist -k Test_records"`, run at `69b22b3bd`): 6 red and 1 survived. Red: the first-answer model of G4 (`follows(..., merges=True)` in place of `merge_owing`, S3); the records-only filter replaced by `if True` (S4); the unread branch removed (S5); `held = small` (confirmation case); `--merges` replaced by `--no-merges` (S2); the `if owing is not None` append removed. The survivor was the `("unseen", "off")` guard, so the case `test_reads_no_merge_where_the_target_is_off_the_branch` was added in `d47925706`, and a second `agentic mutate` of that one pair with `-k target_is_off` ended red.
+
+**S2 on the real path.** `test_refuses_a_merge_resolved_by_hand_after_the_last_round` and `..._after_the_inspection_on_two_arms` run `skills/code-review/scripts/chain_check.py --baseline main --root <repo>` as a subprocess through `entry`, in a repository the case builds with a merge resolved by hand after the last round: exit 1 with the records arm's line at `round-2.md`, and exit 0 over a clean merge. They ran in the suite below.
+
+**Suite.** `bin/test tests/skills/test_chain_check.py tests/skills/test_run_path.py tests/skills/test_broad_gate.py tests/text/test_the_rules_have_one_owner.py tests/lib/test_merge_resolution.py tests/lib/test_small_change.py -q`: 670 passed, run at `d47925706`; `tests/skills/test_chain_check.py` alone, 337 passed, rerun at `3b3f04df5` after a docstring-only commit. `agentic path` and `agentic gate` ask the records arm: `test_run_path.py` and `test_broad_gate.py` stayed green with no edit, so H2's drawing change is phase 2's.
+
+**What phase 2 needs.** The records arm now refuses a merge that `agentic path` still asks against the base of a record. Until phase 2 changes the base, the drawing can draw `round N now` for a clean merge of a moved base, because the arm's `^<base>` does not hold the merged-in commits and each merge among them is read by its resolution (clean ones owe nothing, but the base's own merge commits resolved by hand would read as owing). Phase 2's H2 removes that.
+
+**Lines the build left to the settle.** The four `## Rule changes` operations of `frame/design.md` are not applied to `docs/` by this phase, as the plan's *Verified by* cell states: `docs/releasing/branch-and-release.md` keeps its sentence that the records arm reads no merge, which the keep file lists.
