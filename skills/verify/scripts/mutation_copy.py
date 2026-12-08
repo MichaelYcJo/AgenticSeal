@@ -55,11 +55,12 @@ Nothing is written to any target until every copy is decided, so a
 `refused:` line says that nothing was written to any target. A restore of
 a decided copy that does not land prints a `not restored:` line instead: the
 start wrote that target, the copy is kept, the other copies are restored and
-removed, and the start ends at exit 2. A copy the start cannot remove raises; where
-the start wrote that copy's target, the exception names the target and the
-copy and no `restored:` line is said for it, since that line says the copy is
-removed, and `main` ends as `could not run`. Each other `restored:` line has
-been said by then, since a line is said once its copy is removed. What a
+removed, and the start ends at exit 2. A copy the start cannot remove
+raises; where the start wrote that copy's target, the exception names the
+target and the copy and no `restored:` line is said for it, since that line
+says the copy is removed, and `main` ends as `could not run`. Each other
+`restored:` line has been said by then, since a line is said once its copy is
+removed. What a
 refused copy's target should hold is the judgment of the agent that reads the
 refusal. Nothing is restored from git, from any commit, or from any source but
 the copy.
