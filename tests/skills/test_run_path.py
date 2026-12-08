@@ -861,6 +861,19 @@ class Test_flow:
         assert not [n for n in names if n.endswith("now")]
         assert notes_of(item) == []
 
+    def test_accepts_the_work_items_branch_where_a_tag_shares_its_name(self, repo):
+        """Round 2, finding 1: a tag named as the work item's branch makes
+        `git rev-parse --abbrev-ref HEAD` print `heads/<name>`, and the
+        drawing read its own branch as another one. The branch is read off
+        the full ref as the hook reads it, so the lapse that stands is drawn
+        and nothing is said on stderr. Seen red with the branch read through
+        `--abbrev-ref`."""
+        item = self.repaired(repo, ["two.py", "three.py"], ("cleared",))
+        git(repo, "tag", BRANCH)
+        names = [name for _n, name in labels(item)]
+        assert names[-4:] == ["inspection 1", "round 2 now", "gate 2", "inspection 2"]
+        assert notes_of(item) == []
+
     @pytest.mark.parametrize("where", ["release", "detached", "no row"])
     def test_refuses_to_read_a_lapse_in_a_checkout_of_another_branch(self, repo, where):
         """S11, H1: the work item merged into another branch, which a commit
@@ -868,8 +881,8 @@ class Test_flow:
         from a detached HEAD, or with no `Branch` row of `routing.md` read:
         no step to come is drawn, nothing is marked, and one line says that
         whether the inspection has lapsed was not read, and why. Seen red
-        against `run_path.py` at `c6b1f4274`, which drew `round 2 now` on the
-        release branch, and with the guard that reads the branch removed."""
+        against `run_path.py` before the branch condition, which drew `round 2 now` on
+        the release branch, and with the guard that reads the branch removed."""
         item = self.repaired(repo, [], ("cleared",))
         first = git(repo, "rev-list", "--max-parents=0", "HEAD").stdout.split()[0]
         git(repo, "switch", "-q", "-c", "release", first)

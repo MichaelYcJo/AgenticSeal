@@ -978,13 +978,24 @@ def _on_own_branch(item, top):
     lapse is a commit of the work item's branch, and a checkout of another
     branch, as the release branch after the work item merged, holds none that
     is the work item's. `routing.md`'s `Branch` row names no branch that is
-    read, HEAD names no branch, or the branch checked out is another one."""
+    read, HEAD names no branch, git does not answer, or the branch checked out
+    is another one."""
     text, _why = _text_of(os.path.join(item, "routing.md"))
     parsed = ROUTING.parse(text) if text is not None else None
     named = parsed["branch"] if parsed else None
     if not named:
         return f"no `{BRANCH_ROW}` row of `routing.md` is read"
-    here = ROUTING.current_branch(top)
+    # The branch as `lib/routing.py#own_declarations` reads it for the hook:
+    # the full ref with `refs/heads/` taken off. `--abbrev-ref` prints
+    # `heads/<name>` where a tag shares the branch's name.
+    try:
+        ref = GITCMD.git(top, "rev-parse", "--symbolic-full-name", "HEAD")
+    except GITCMD.Failed as failed:
+        return _said(failed.line)
+    full = ref.stdout.strip() if ref.returncode == 0 else ""
+    here = (
+        full[len(ROUTING.BRANCH_REF) :] if full.startswith(ROUTING.BRANCH_REF) else ""
+    )
     if not here:
         return "HEAD names no branch"
     if here != named:
