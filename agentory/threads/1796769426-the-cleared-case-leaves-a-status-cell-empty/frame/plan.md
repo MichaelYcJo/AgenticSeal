@@ -20,7 +20,7 @@ Whether `one_phase_plan` takes an argument for the cell or the closing write bui
 
 | Phase | Stands on | Delivers | Verified by | Status |
 |---|---|---|---|---|
-| 1 | nothing | *Scope* items 1 and 2 | `bin/test tests/evals/test_rule_cases.py -q`, the new case shown red at `6b7947e95` | |
+| 1 | nothing | *Scope* items 1 and 2 | `bin/test tests/evals/test_rule_cases.py -q`, the new case shown red at `6b7947e95` | 25e23a054c5bbdcfa4bd8510266a40fa405dead7 |
 
 ## Overlap with the release
 
