@@ -7,7 +7,7 @@ grounds stand:
   names the file and refuses to start: the `frame/plan.md` *Alternatives
   considered* row that is `chosen` for the copy, beside the two rows of a
   start that always refuses and one that always restores; the cases are
-  `frame/design.md` S7 to S10.
+  `frame/design.md` S7 to S10 and S19.
 - Where the copy stands, given that the command writes no output of its
   own for it to stand beside: `frame/design.md` G3 and H1, and the
   `frame/plan.md` rows of the copy beside the target, in the temporary
