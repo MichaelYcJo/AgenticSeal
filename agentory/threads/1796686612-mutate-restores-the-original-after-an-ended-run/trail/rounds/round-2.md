@@ -52,6 +52,11 @@ def repo_with(tmp_path, text="VALUE = 1\n", name="target.py"):
         left.write_bytes(b"VALUE = 1\n")
 ```
 
+```iadd
+verdict: fixed 75122f9ae
+answer: `repo_with` writes bytes since `f169ba1e8`, and the three other writes of the finding, `other` twice and `left` once, now use `write_bytes(b"VALUE = 1\n")` as the proofer's snippet has it; I read every `write_text` of `tests/skills/test_mutation_check.py` after the fix and changed a fourth, the `path` of the case that calls `mc.restore` with an `original` and a hash, to write the `original` bytes it compares; the two left, the target before the wrapper's subprocess run and the module file of the bytecode case, compare no bytes; narrow suite 147 passed on macOS and the Windows leg is `unverified` until the orchestrator dispatches the run again
+```
+
 ### 2. On Windows the case of round 1's finding 4 removes a file the start holds open, which Windows refuses
 
 ```iadd
@@ -84,6 +89,12 @@ Windows a file another handle holds open cannot be removed, so a run that
 ends while a start holds its copy open fails its removal and ends at
 `could not run`, its file restored and its copy left for a start to
 remove, since the file holds the original.
+```
+
+```iadd
+verdict: fixed 06f8ab282
+answer: `f169ba1e8` skips the case where a file held open cannot be removed, decided by attempting the removal as `tests/conftest.py`'s `symlink_or_skip` does and not by `os.name`, and the module docstring of `skills/verify/scripts/mutation_copy.py` now states the edge under `**Edges the lock does not close.**`: on Windows a run that ends while a start holds its copy open fails its removal and ends at `could not run`, its file restored and its copy left for a start to remove; the case's skip on Windows and that end are `unverified` until the orchestrator's next Windows run
+location: `skills/verify/scripts/mutation_copy.py`
 ```
 
 ### 3. A start says `restored: ... and the copy is removed.` before it removes the copy, and the line stays where the removal raises
@@ -173,6 +184,11 @@ copy that stands.
         assert first.read_bytes() == ORIGINAL and second.read_bytes() == ORIGINAL
 ```
 
+```iadd
+verdict: fixed 06f8ab282
+answer: The line promised three facts, the target written back, its bytes hashed to `original`, and the copy removed, so `start` now says `restored:` after `_remove` lands and, where the removal of a restored target's copy raises, raises an `OSError` that names the target, the copy and the cause, which `main` prints as `could not run`; a removal that raises for a copy whose target held the original is re-raised as it was, since no `restored:` line stood for it; I rewrote the places the search printed (module and `start` docstrings, the docstring and comment in `mutation_check.py`, `agentic-mutate.md`) and the case, now `test_says_each_restored_line_once_its_copy_is_removed_and_names_one_it_could_not_remove`, seen red against the code before the change on `['restored', 'restored'] == ['restored']`, and the two mutants of the new branch, `if action != "restore":` turned to `==` and the final `if action == "restore":` turned to `!=`, both went red; the paths into and out of the unit are a refused copy (`refused:` and return, held by the refusal cases), a restore that did not land (`not restored:`, `test_refuses_a_restore_that_did_not_land_as_not_restored_and_goes_on`), a restore and a removal that land (`restored:` after the removal), a copy removed with the target holding the original (nothing said), a removal that raises after a restore (the new case) and a removal that raises with no restore (re-raised, held by the case of `main`'s `could not run`); the `frame/plan.md` judgment row holds as written, the `restored:` lines said before a failure are kept for copies whose removal landed
+```
+
 ### 4. The verify file's list of verdicts gives no `restored:`, and its `refused` leaves out a start's refusal of a left copy
 
 ```iadd
@@ -203,6 +219,11 @@ Why it matters: the close of round 1's finding 8 says `skills/verify/agentic-mut
   The run then goes on and prints its own verdict.
 ```
 
+```iadd
+verdict: fixed 75122f9ae
+answer: The list of verdicts in `skills/verify/agentic-mutate.md` now has a `restored:` entry and the `refused` entry names a start's refusal of a left copy, with `not restored` saying what a start's line means, as the proofer's snippet has it; the sentences of H2's readers are the paragraph above the list and the module docstring table of `mutation_check.py`, which already give those meanings, read again at HEAD
+```
+
 ### 5. The case of a copy the start cannot open has no guard for root, which its two sibling cases carry
 
 ```iadd
@@ -220,6 +241,11 @@ Why it matters: the unit is `test_refuses_a_copy_the_start_cannot_open_and_write
         os.name != "nt" and os.geteuid() == 0, reason="root opens a mode 0 file"
     )
     def test_refuses_a_copy_the_start_cannot_open_and_writes_to_no_target(
+```
+
+```iadd
+verdict: fixed 75122f9ae
+answer: The case carries `os.name != "nt" and os.geteuid() == 0` as the proofer's snippet has it, the guard `test_refuses_a_target_that_stands_and_cannot_be_read` carries; the root run is `unverified` since I ran as an ordinary user The account of the read of the range: I ran `bin/agentic range --from ef2b0eeff --out <scratch>/range-fix2.txt --fix-pass agentory/threads/1796686612-mutate-restores-the-original-after-an-ended-run` at HEAD `06f8ab282` and read the 1179 lines it wrote, with the hunks of `mutation_copy.py`, `mutation_check.py`, `agentic-mutate.md` and both test files; it showed one docstring line past its width, wrapped in `06f8ab282`, and no sentence of the range that states the old order of the `restored:` line.
 ```
 
 ## Confirmations
