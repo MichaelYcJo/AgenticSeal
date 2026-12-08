@@ -93,7 +93,9 @@ and an inspection where `inspection.md` holds no verdict block, its newest
 reads `withheld`, or its newest reads `cleared` and has lapsed, numbered after
 the last verdict block. A newest verdict reading `cleared` has lapsed where
 `chain_check.py`'s reading of the commits after an inspected commit, the one
-its inspection arm asks, of the commit the block's `target:` line names, finds
+its inspection arm asks, of the commit the block's `target:` line names, in a
+checkout of the branch the `Branch` row of the work item's `routing.md` names,
+finds
 a commit after it that touches a path outside `trail/gate.md` and
 `inspection.md`, or a merge after it that changed such a path in its
 resolution or cannot be read. It is asked against the base
@@ -102,9 +104,11 @@ first-parent line, where the base stood when it was merged in, so a clean
 merge of a base that moved after the verdict lapses nothing; where that gives
 none, against the base the block's `target:` line names. The block's own
 decision keeps its answer, `yes`. Where whether it has lapsed cannot be read,
-git does not read the work item, the base does not resolve, git does not
-answer, or the commit the block names is unseen or off HEAD's history, no
-step to come is drawn and one line on stderr opening `agentic path:` says so
+git does not read the work item, the checkout is of another branch than the
+one `routing.md` names (the release branch after the work item merged, a
+detached HEAD, or no `Branch` row read, among them), the base does not resolve,
+git does not start or does not finish, the reading raises, or the commit the
+block names is unseen or off HEAD's history, no step to come is drawn and one line on stderr opening `agentic path:` says so
 and why. The steps to come stand in that order, the round, the gate, the
 inspection. Where the history orders the steps, they stand
 after every step that has a record. Where it orders nothing (above), every
@@ -969,6 +973,25 @@ def _round_owed(item, rounds, base, last_fix, notes):
     return fallback
 
 
+def _on_own_branch(item, top):
+    """WHY the checkout at TOP is not the work item ITEM's own, or None: a
+    lapse is a commit of the work item's branch, and a checkout of another
+    branch, as the release branch after the work item merged, holds none that
+    is the work item's. `routing.md`'s `Branch` row names no branch that is
+    read, HEAD names no branch, or the branch checked out is another one."""
+    text, _why = _text_of(os.path.join(item, "routing.md"))
+    parsed = ROUTING.parse(text) if text is not None else None
+    named = parsed["branch"] if parsed else None
+    if not named:
+        return f"no `{BRANCH_ROW}` row of `routing.md` is read"
+    here = ROUTING.current_branch(top)
+    if not here:
+        return "HEAD names no branch"
+    if here != named:
+        return f"the branch checked out is `{here}`, not `{named}`, which `routing.md` names"
+    return None
+
+
 def _lapsed(item, newest):
     """`(lapsed, why)` for NEWEST, the inspection step of a newest verdict
     reading `cleared`: whether a commit or a merge after the commit its
@@ -977,10 +1000,14 @@ def _lapsed(item, newest):
     its inspection arm asks. The base it reads against is the one
     `lib/merged_base.py` gives, and where that gives none the base the
     `target:` line names, once git resolves it. WHY says what stopped the
-    reading, or is None: git does not read the work item, the base does not
+    reading, or is None: git does not read the work item, the checkout is not
+    of the branch `routing.md`'s `Branch` row names (`_on_own_branch`), the base does not
     resolve, git does not answer, the reading raises, or the commit the
     verdict names is unseen or off HEAD's history; the answer is not lapsed there."""
     top, rel, why = _checkout(item)
+    if why:
+        return False, why
+    why = _on_own_branch(item, top)
     if why:
         return False, why
     try:

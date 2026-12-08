@@ -143,9 +143,20 @@ def verdict(word="cleared", sha="abcdef1", base="main"):
     )
 
 
+def named_repo(where):
+    """`git_repo` with its branches named here and not by the machine's
+    `init.defaultBranch`: the first commit stands on `main`, which a verdict
+    names as its base, and the branch checked out is `BRANCH`, the one
+    `routing()` names."""
+    git_repo(where)
+    git(where, "branch", "-m", "main")
+    git(where, "switch", "-q", "-c", BRANCH)
+    return where
+
+
 @pytest.fixture
 def repo(tmp_path):
-    return git_repo(tmp_path / "repo")
+    return named_repo(tmp_path / "repo")
 
 
 def labels(item):
@@ -849,6 +860,47 @@ class Test_flow:
         assert names[-1] == "inspection 1"
         assert not [n for n in names if n.endswith("now")]
         assert notes_of(item) == []
+
+    @pytest.mark.parametrize("where", ["release", "detached", "no row"])
+    def test_refuses_to_read_a_lapse_in_a_checkout_of_another_branch(self, repo, where):
+        """S11, H1: the work item merged into another branch, which a commit
+        outside the records follows, is drawn from a checkout of that branch,
+        from a detached HEAD, or with no `Branch` row of `routing.md` read:
+        no step to come is drawn, nothing is marked, and one line says that
+        whether the inspection has lapsed was not read, and why. Seen red
+        against `run_path.py` at `c6b1f4274`, which drew `round 2 now` on the
+        release branch, and with the guard that reads the branch removed."""
+        item = self.repaired(repo, [], ("cleared",))
+        first = git(repo, "rev-list", "--max-parents=0", "HEAD").stdout.split()[0]
+        git(repo, "switch", "-q", "-c", "release", first)
+        git(repo, "merge", "-q", "--no-ff", "-m", "merge the work", BRANCH)
+        write(repo, "two.py", "z = 1\n")
+        write(repo, "three.py", "z = 1\n")
+        commit(repo, "fix: after the merge")
+        if where == "detached":
+            git(repo, "switch", "-q", "--detach", BRANCH)
+            write(repo, "two.py", "z = 2\n")
+            write(repo, "three.py", "z = 2\n")
+            commit(repo, "fix: on no branch")
+        elif where == "no row":
+            git(repo, "switch", "-q", BRANCH)
+            write(item, "routing.md", "# Routing: x\n")
+            commit(repo, "docs: no Branch row")
+            write(repo, "two.py", "z = 3\n")
+            write(repo, "three.py", "z = 3\n")
+            commit(repo, "fix: after the verdict")
+        names = [name for _n, name in labels(item)]
+        assert names[-1] == "inspection 1"
+        assert not [n for n in names if n.endswith("now")]
+        lapse = "whether the inspection has lapsed was not read ("
+        notes = [note for note in notes_of(item) if note.startswith(lapse)]
+        assert len(notes) == 1, notes_of(item)
+        said = {
+            "release": "the branch checked out is `release`, not `feat/the-work`",
+            "detached": "HEAD names no branch",
+            "no row": "no `Branch` row of `routing.md` is read",
+        }[where]
+        assert said in notes[0], notes
 
     @pytest.mark.parametrize(
         "why", ["outside", "base", "unseen", "off", "raises", "unrun"]
