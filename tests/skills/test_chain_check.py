@@ -6629,6 +6629,20 @@ class Test_records:
         assert chain.VERIFYING_ROUND not in why, why
 
     @pytest.mark.rule("last-record-at-head")
+    def test_names_a_failed_listing_once_not_once_for_each_reading(
+        self, branch, monkeypatch
+    ):
+        """#1885, H1: where every `rev-list` exits non-zero, `follows` has
+        answered `failed` for the last record, and the merges are not asked
+        again, so the record is refused once and not twice for one failure.
+        Seen red with the merges asked after a `failed` answer."""
+        root, _code = branch
+        exiting(monkeypatch, "rev-list", code=129)
+        [(path, line, why)] = records_read(monkeypatch, root)
+        assert (path, line) == (ROUND_2, 0)
+        assert " exited 129: fatal: planted" in why, why
+
+    @pytest.mark.rule("last-record-at-head")
     def test_names_a_listing_of_the_merges_git_did_not_answer(
         self, branch, monkeypatch
     ):

@@ -1165,7 +1165,7 @@ def follows(root, sha, base, item, only=None, merges=False):
     listing = ("rev-list", "--reverse", kept, "HEAD", f"^{full}", f"^{base}")
     out, line = asked(root, *listing)
     if out is None:
-        return ("failed", sha, line)
+        return (FAILED, sha, line)
     if merges:
         listed = [line.split() for line in out.split("\n") if line.strip()]
         later_commits = [(shas[0], len(shas) > 2) for shas in listed]
