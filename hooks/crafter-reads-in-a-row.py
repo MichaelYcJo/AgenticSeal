@@ -37,8 +37,8 @@ relative `cwd`, a `cwd` in no repository, a git that does not start, a
 directory that cannot be made and a link at `READS_DIR` each print nothing,
 and so does anything that raises: the `__main__` block turns every raise
 into exit 0. Through a link at `READS_DIR` the hook writes and removes
-nothing, a batch that ends the run among them. A link at the crafter's own file is read as no count and
-removed as a link, never followed. It never prints `decision`, `continue`
+nothing, a batch that ends the run among them. A link at the crafter's own
+file is read as no count and removed as a link, never followed. It never prints `decision`, `continue`
 or `stopReason`, so it refuses nothing and never stops the crafter's loop.
 Its command in `hooks/hooks.json` ends with ` || exit 0`, so the command
 exits 0 whatever happens, a file its interpreter cannot load among them.
