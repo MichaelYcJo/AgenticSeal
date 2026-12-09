@@ -32,6 +32,12 @@ The template's cell of *Scope* item 14, which the fix pass of round 2 builds at 
 
 The line replaces the sentence of the same opening in the *Verified by* cell of *Phases* row 3. The other sentences of the cell and the Status cell stay.
 
+```iadd
+verdict: fixed b70964f62
+answer: Closed by the framer's fold `b70964f62`, not by the finding's paste. The paste kept the clause and said the fix pass of round 2 builds the template cell "at the commit the Status cell names"; the fold dropped the clause, so the *Verified by* cell of *Phases* row 3 now reads "The template's cell of *Scope* item 14: the case of S18, reading the cell in the tree.", with no statement of when it was built, which the Status cell `1f8754276f91143e761e44bdb49e3e2699bf055e` already states. The fold also rewrote the `left to the build` row on phase 3's leads to say "after those items", which no later Status edit makes false. The builder changed no code or text for this finding. Read of the range, run after the last commit `f544bcb65`: `bin/agentic range agentory/threads/1796769425-a-late-question-holds-no-agentic-run --from 201d1451d --out <scratch>/crafter-3/range4.txt --fix-pass` printed `agentic range: 201d1451d8b04a64a06a14ce3db0990f7ba2e31e..f544bcb65b9d3441067e23e84d01e74ab09dd685` and `wrote: ..., 116 lines`; read all 116 lines, which hold the fold's hunks of `frame/plan.md`, the `gaps.md` hunk and `gaps.md` and `changelog.md` whole. Sample: `git grep -n -I -e "builds after the commit" -e "it of a plugin agent" -- . ':!agentory/threads/*/trail'` printed nothing; the two phrases stand only in the round records (round-2.md:112, round-3.md:23), which keep what they said. Also repaired in its own commit `f544bcb65`: the answerer cell of the first row of `gaps.md` `## Not verified` now reads "at that first spawn of a plugin agent: it lists `<git-common-dir>/agentic-session-marks/` and says in its report whether its session's mark stands". No test ran: the pass changes a frame cell and a memo cell no case reads.
+location: `agentory/threads/1796769425-a-late-question-holds-no-agentic-run/frame/plan.md`
+```
+
 ## Confirmations
 
 ```iadd
