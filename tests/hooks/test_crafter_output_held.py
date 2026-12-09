@@ -322,7 +322,9 @@ class Test_passed:
         elif case == "agent-path":
             body["agent_id"] = "../x"
         elif case == "tool-path":
-            body["tool_use_id"] = "a/b"
+            # Two levels up from the crafter's directory: the common git
+            # directory itself, which stands there to be written in.
+            body["tool_use_id"] = "../../x"
         elif case == "agent-none":
             body["agent_id"] = None
         elif case == "cwd-none":
@@ -331,7 +333,8 @@ class Test_passed:
             body["cwd"] = "repo"
         assert run(json.dumps(body), cwd=tmp_path) == ""
         assert held_files(repo) == []
-        assert not (tmp_path / "x").exists()
+        assert not (repo / ".git" / "x").exists()
+        assert not (repo / ".git" / "x.txt").exists()
 
     def test_a_cwd_in_no_repository_prints_nothing(self, tmp_path):
         """*Hold fails open*: a `cwd` in no git repository, and one that is
