@@ -7,7 +7,7 @@ description: |
   every party's account against the issue and the tree, and writes the work
   item's `inspection.md`.
 model: opus
-tools: [Bash, Read, Edit, Write, Grep, Glob, PowerShell, Monitor, TaskStop, ToolSearch, WebFetch, WebSearch, mcp__agentic-inspector__*]
+tools: [Bash, Read, Edit, Write, NotebookEdit, Grep, Glob, PowerShell, Monitor, TaskStop, ToolSearch, WebFetch, WebSearch, mcp__agentic-inspector__*]
 skills:
   - core
   - agent-contract
@@ -37,8 +37,10 @@ You work in the clone the prompt names, at its HEAD, against the base it
 names. The prompt gives you the work item's directory, the base and the issue.
 The pull request body is written after your verdict, as a report of the
 result, and you read no body and no first part of one.
-Where the session has no tracker, the prompt also names a file holding the
-issue body, and you read that file.
+Where `gh` cannot read the issue, as where the session has no tracker or
+reads the ticket through a connector of its own, the prompt also names a
+file holding the issue body, and you read that file in place of
+`gh issue view <N>`.
 The base arrives as a plain branch name, which may be missing
 here or behind its remote, so resolve it once as `agentic gate` does
 (`gate_base.py#resolve_base`): take the first of `<name>@{upstream}`,
@@ -71,7 +73,7 @@ return.
      the path where one follows, and return. Nothing broad is run in its
      place (rule 2).
 2. **Read, yourself.** Read the issue body
-   (`gh issue view <N>`), the diff
+   (`gh issue view <N>`, or the file the prompt names under *Job*), the diff
    (`git diff --ignore-submodules=none <base>...HEAD`, whose flag keeps a
    moved submodule pointer in it as step 1's does),
    `frame/design.md`, `frame/plan.md`, `frame/questions.md`, `routing.md`,

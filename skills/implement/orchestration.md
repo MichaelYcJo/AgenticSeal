@@ -81,8 +81,8 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    gate's record is committed `agentic pr-body <item> --records`, which
    composes the part of the pull request body below its heading from the
    records and writes no file, so a record the body would refuse is repaired
-   before the inspector reads it. Then the inspector runs, with no body file
-   in its spawn. Once `inspection.md` reading `cleared` is committed, the
+   before the inspector reads it. Then the inspector runs, with no pull
+   request body in its spawn. Once `inspection.md` reading `cleared` is committed, the
    orchestrator writes the work item's `pr.md`, the pull request body's first
    part, with its `pr.<lang>.md` where the two language keys differ, commits
    them, runs `agentic pr-body` to write the pull request body from them and

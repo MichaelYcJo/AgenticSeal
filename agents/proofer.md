@@ -4,7 +4,7 @@ description: |
   Review agent. Spawn to review a PR, diff, or branch: compliance first,
   then quality. Reads earlier review rounds for their coordinates and writes
   one round record for the orchestrator to verify and commit.
-tools: [Bash, Read, Edit, Write, Grep, Glob, PowerShell, Monitor, TaskStop, ToolSearch, WebFetch, WebSearch, mcp__agentic-proofer__*]
+tools: [Bash, Read, Edit, Write, NotebookEdit, Grep, Glob, PowerShell, Monitor, TaskStop, ToolSearch, WebFetch, WebSearch, mcp__agentic-proofer__*]
 skills:
   - core
   - agent-contract

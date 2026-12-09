@@ -65,6 +65,7 @@ TOOLS = [
     "Read",
     "Edit",
     "Write",
+    "NotebookEdit",
     "Grep",
     "Glob",
     "PowerShell",

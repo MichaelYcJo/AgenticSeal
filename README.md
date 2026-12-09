@@ -294,8 +294,9 @@ cost of inference.
 ### What an agent holds
 
 Each agent's definition names the tools the agent holds, in its `tools:`
-list: the shell, reading, writing, editing and searching files, the tools that watch
-and stop a background run, `ToolSearch`, `WebFetch` and `WebSearch`. An agent
+list: the shell, reading, writing, editing and searching files, editing
+notebooks, the tools that watch and stop a background run, `ToolSearch`,
+`WebFetch` and `WebSearch`. An agent
 holds no other tool of your session. The MCP servers and connectors your
 session loads stay the session's, so their tool names do not ride on every
 call an agent makes. An agent spawns no other agent and loads no skill
