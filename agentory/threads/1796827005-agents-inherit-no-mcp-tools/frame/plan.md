@@ -31,7 +31,7 @@ The tree as read at `1501dc5d6d2a73bca84c4b7db8a7fe260c8c15ac`.
 
 | Approach | Failure scenario | Verdict |
 |---|---|---|
-| One list for every agent, H1, the union of what the roles called (G10) less the tools the rows below drop, plus the platform's shell and search tools | A role that never needs `WebSearch` holds its name deferred | chosen: a tool a role lacks stops it mid-run with no way to get it, while a deferred name costs a few tokens (G8: the framer's first call grew by 46 tokens with one more deferred tool, 22,806 against 22,852); one list is also one fact the shape case holds |
+| One list for every agent, H1, the union of what the roles called (G10) less the tools the rows below drop, plus the tools and the entry the rows below name | A role that never needs `WebSearch` holds its name deferred | chosen: a tool a role lacks stops it mid-run with no way to get it, while a deferred name costs a few tokens (G8: the framer's first call grew by 46 tokens with one more deferred tool, 22,806 against 22,852); one list is also one fact the shape case holds |
 | A list per role, each the tools that role called in G10 | The inspector, which called no `WebFetch`, meets an issue that links a page and cannot read it; a role's list changes each time a run calls a new tool | rejected |
 | No `tools:` list, and `disallowedTools: [mcp__*]` in each definition | The agent keeps the skill listing (24,564 bytes in G2) and every other inherited tool, and no repository can open a server to an agent, since `disallowedTools` applies before `tools` | rejected |
 | Keep the inheritance and measure only | Every call of every agent keeps paying about 15,000 tokens per session's MCP servers (G2) | rejected |
