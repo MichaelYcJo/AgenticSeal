@@ -194,7 +194,12 @@ context of a call is the sum of the three input counts of the call's
    `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
    preflight to the open pull request*, the paragraph that spawns the
    inspector, which states H3 once for every spawn of the inspector the
-   section makes. `README.md` and `README.ko.md` *How it works* and
+   run makes and names where each one stands; and
+   `skills/code-review/orchestration.md` *Orchestrator: the pull request
+   opens once the work item is cleared*, the sentence that spawns the
+   inspector after a merge from the base, which cites that paragraph for
+   the file, since that spawn stands in no line of the gate section
+   (round 2 finding 1). `README.md` and `README.ko.md` *How it works* and
    `changelog.md` change only where a sentence of theirs then differs from
    H3 (G13).
 9. In, folded with round 1: `NotebookEdit` joins H1, so the five
@@ -221,7 +226,7 @@ context of a call is the sum of the three input counts of the call's
 | # | Handover | Read by |
 |---|---|---|
 | H1 | Each definition `agents/<name>.md` carries one frontmatter key `tools:` whose members are, in this order, `Bash`, `Read`, `Edit`, `Write`, `NotebookEdit`, `Grep`, `Glob`, `PowerShell`, `Monitor`, `TaskStop`, `ToolSearch`, `WebFetch`, `WebSearch` and `mcp__agentic-<name>__*`, where `<name>` is the definition's `name:`. The list names no other tool | Claude Code, which resolves the list at each spawn of `agentic:<name>`; the case of *Scope* item 2; the work item #1917, which reads the crafter's list |
-| H3 | Where `gh` cannot read the issue, as where the session has no tracker or reads the ticket through a connector of its own, the orchestrator writes the issue body, as the session read it, to `<scratchpad>/<work-item-id>/issue.md` before it spawns the inspector, and names that file in each spawn of the inspector, a spawn again after a repair or a merge among them. The inspector then reads that file in place of `gh issue view <N>`. Where `gh` reads the issue, no file is written and the spawn names none | the inspector, at `agents/inspector.md` *Order of work* step 2; the orchestrator, at `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the preflight to the open pull request* |
+| H3 | Where `gh` cannot read the issue, as where the session has no tracker or reads the ticket through a connector of its own, the orchestrator names `<scratchpad>/<work-item-id>/issue.md` in each spawn of the inspector the run makes, a spawn again after a repair or after a merge from the base among them. Before each such spawn where the scratchpad of the session that spawns does not hold that file, as before the first spawn and in a later session that resumes the run, the orchestrator writes the issue body there, as that session read it. The inspector then reads that file in place of `gh issue view <N>`. Where `gh` reads the issue, no file is written and the spawn names none | the inspector, at `agents/inspector.md` *Order of work* step 2; the orchestrator, at `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the preflight to the open pull request*, and at the spawn after a merge from the base in `skills/code-review/orchestration.md` *Orchestrator: the pull request opens once the work item is cleared* |
 | H2 | A repository opens one MCP server to one agent by registering it under the server name `agentic-<name>`, `<name>` one of `crafter`, `framer`, `proofer`, `inspector` and `tracer`, in any MCP configuration the session loads: the repository's `.mcp.json`, `claude mcp add --scope project`, `--scope local` or `--scope user`, or `--mcp-config`. The agent then holds every tool of that server, deferred behind `ToolSearch`; no other agent of the plugin holds them, and the session holds them as it holds every server it loads. With no such server the entry resolves to nothing | a person who sets up a repository, through `README.md` *How it works*; Claude Code |
 
 ## Rule changes

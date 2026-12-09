@@ -22,6 +22,10 @@ The tree as read at `1501dc5d6d2a73bca84c4b7db8a7fe260c8c15ac`.
   `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
   preflight to the open pull request*: where the inspector reads the issue
   body, and the spawn that hands it the issue (G13), which H3 changes.
+- `skills/code-review/orchestration.md` *Orchestrator: the pull request
+  opens once the work item is cleared*: the spawn of the inspector after a
+  merge from the base, which no line of the gate section gives (round 2
+  finding 1), and which H3 reaches by a citation of the gate paragraph.
 
 ## Alternatives considered
 
@@ -46,7 +50,9 @@ The tree as read at `1501dc5d6d2a73bca84c4b7db8a7fe260c8c15ac`.
 | No way for a repository to open a server | *Asked* item 3 of the issue goes unanswered | rejected |
 | The orchestrator reads an outside ticket and writes it where the agents read it, by default | A session that has not read the ticket spawns the inspector with no file, and the inspector withholds for want of its reference | chosen: the owner's direction of 2026-12-09 on the issue, which the orchestrator took for round 1 finding 1. The framer's spawn already hands it the issue whole (G13), and the inspector's spawn names the file H3 states wherever `gh` cannot read the issue, so `README.md` *How it works* states it as the default |
 | The orchestrator's texts stay as they are, and `README.md`, `README.ko.md` and `changelog.md` say instead that the inspector reads an outside ticket through `gh` or through a server H2 opens to it | A person whose tracker `gh` cannot read registers a second connection to it as `agentic-inspector` before any inspection can clear, though the session already reads the ticket | rejected |
-| H3's file stands at `<scratchpad>/<work-item-id>/issue.md`, beside the `gate.log` the same section writes there | A spawn of the inspector in a later session names a file that session's scratchpad does not hold | chosen: the session that spawns the inspector holds the connector and reads the ticket, so it writes the file again in its own scratchpad; nothing of an outside tracker is committed |
+| H3's file stands at `<scratchpad>/<work-item-id>/issue.md`, beside the `gate.log` the same section writes there | A spawn of the inspector in a later session names a file that session's scratchpad does not hold | chosen: the session that spawns the inspector holds the connector and reads the ticket, so it writes the file again in its own scratchpad; nothing of an outside tracker is committed. The write stands in the gate paragraph that states H3, as a step before each spawn where the spawning session's scratchpad lacks the file, since that paragraph is the one place every spawn of the inspector reads H3 from |
+| The spawn after a merge from the base carries H3 by a clause of its own sentence in `skills/code-review/orchestration.md` that cites the gate paragraph | One more unit changes, a clause of one sentence | chosen: the orchestrator stands at that sentence when it spawns the inspector after a merge, and reads no line of the gate section there (round 2 finding 1); the clause cites the gate paragraph, so H3 stays stated once |
+| The gate paragraph alone lists the spawn after a merge, citing `skills/code-review/orchestration.md`, and that file stays as it is | The orchestrator spawning after a merge reads `skills/code-review/orchestration.md` and meets no word of the file, so its inspector runs `gh issue view <N>` against a tracker `gh` cannot read | rejected |
 | H3's file stands in the work item's directory, `agentory/threads/<work-item-id>/issue.md` | In shared mode the outside tracker's text is committed, so it reaches the repository's history and the pull request, where a private ticket of a public repository is published; the directory gains a file `docs/layout/the-record-layout.md` *agentory/threads/<work-item-id>/* does not name | rejected |
 | The spawn prompt holds the body, with no file | Each spawn again after a repair or a merge copies the body anew, and the inspector's *Job* already reads a file for a session with no tracker, so two paths would carry one fact | rejected |
 | H3's file stands under the git common directory | Nothing prunes it, and every session of the clone reads a body that belongs to one run | rejected |
