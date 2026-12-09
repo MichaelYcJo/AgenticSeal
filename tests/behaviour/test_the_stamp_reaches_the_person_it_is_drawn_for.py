@@ -201,6 +201,9 @@ README_FACTS = (
     "`agentic stamp --inspection`",
     "`<git-common-dir>/agentic-stamp/`",
     "`<git-common-dir>/agentic-stamp-refused/`",
+    # The `Agent` hook (#1905) and the directory its marks stand in.
+    "`hooks/spawn-marks-orchestrator.py`",
+    "`<git-common-dir>/agentic-session-marks/`",
 )
 
 

@@ -775,6 +775,70 @@ class Test_rounds_unreadable:
         assert routing.rounds_unreadable(str(tmp_path)) is False
 
 
+class Test_orchestrator_lines:
+    """#1905 H2: a declaration was answered by the orchestrator where one
+    shown line reads whole `Answered <date> by the orchestrator, before the
+    first edit.`; the lines that open with `Answered`, hold `orchestrator` in
+    any case and are not that line are counted apart and decide nothing."""
+
+    LINE = "Answered 2026-12-09 by the orchestrator, before the first edit."
+
+    def test_accepts_the_line_once_as_answered(self):
+        """The line below the table, in the spelling the form gives it."""
+        text = two_axis_text() + "\n" + self.LINE + "\n"
+        assert routing.orchestrator_lines(text) == (1, [])
+
+    def test_reads_a_line_written_twice_as_two(self):
+        """A second line makes `exact` 2, which the hook does not read as an
+        answer: a label written twice has no value."""
+        text = two_axis_text() + "\n" + self.LINE + "\n" + self.LINE + "\n"
+        assert routing.orchestrator_lines(text) == (2, [])
+
+    @pytest.mark.parametrize(
+        "line",
+        [
+            "Answered 2026-12-09 by the Orchestrator, before the first edit.",
+            "Answered 2026-12-09 by the orchestrator, before the first edit",
+            "Answered 2026-12-09 by the orchestrator , before the first edit.",
+            "Answered 2026-12-09 by the orchestrator, before the first edit. ",
+            "Answered 2026-12-09 15:04 by the orchestrator, before the first edit.",
+            "Answered by the orchestrator, before the first edit.",
+        ],
+        ids=["case", "no-stop", "space", "trailing", "date-with-space", "no-date"],
+    )
+    def test_refuses_another_spelling_as_near_and_reads_no_answer(self, line):
+        """Seen red with the line matched in any case or with its stop left
+        off: each spelling then counts as the answer."""
+        text = two_axis_text() + "\n" + line + "\n"
+        assert routing.orchestrator_lines(text) == (0, [line])
+
+    def test_reads_no_other_answerer_as_near(self):
+        """`by the person` holds no `orchestrator`: it is no near line."""
+        text = (
+            two_axis_text()
+            + "\nAnswered 2026-12-09 by the person, before the first edit.\n"
+        )
+        assert routing.orchestrator_lines(text) == (0, [])
+
+    def test_reads_no_line_a_renderer_hides(self):
+        """A line quoted in a fence, which a reader of the page does not see,
+        is no answer and no near line."""
+        text = two_axis_text() + "\n```\n" + self.LINE + "\n```\n"
+        assert routing.orchestrator_lines(text) == (0, [])
+
+    def test_the_file_reader_gives_nothing_where_the_file_cannot_be_read(
+        self, tmp_path
+    ):
+        """A missing file and one that is not UTF-8 answer nothing."""
+        bad = tmp_path / "routing.md"
+        bad.write_bytes(b"\xff\xfe" + self.LINE.encode())
+        assert routing.orchestrator_answer(str(tmp_path / "none.md")) == (0, [])
+        assert routing.orchestrator_answer(str(bad)) == (0, [])
+        good = tmp_path / "good.md"
+        good.write_text(two_axis_text() + "\n" + self.LINE + "\n", encoding="utf-8")
+        assert routing.orchestrator_answer(str(good)) == (1, [])
+
+
 class Test_module:
     def test_the_template_and_the_committed_declarations_still_parse(self):
         """R10's floor, S11. `templates/records/sdd-routing.md` carries its table and a

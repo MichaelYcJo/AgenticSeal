@@ -24,13 +24,18 @@ TARGET = "hooks/core-start.py"
 VARIABLE = "${CLAUDE_PLUGIN_ROOT}"
 
 
-def command(where=ROOT, event="SessionStart"):
+def command(where=ROOT, event="SessionStart", matcher=None):
     """The `python3` half of the EVENT command in `hooks/hooks.json`, as
     words: `python3` read as this interpreter, and `${CLAUDE_PLUGIN_ROOT}`
-    as WHERE. `tests/hooks/test_ask_under_automation.py` runs its hook
-    through it."""
+    as WHERE. An event that holds more than one entry is read at the entry
+    whose `matcher` is MATCHER, as `PreToolUse` holds one for
+    `AskUserQuestion` and one for `Agent`.
+    `tests/hooks/test_ask_under_automation.py` and
+    `tests/hooks/test_spawn_marks_orchestrator.py` run their hooks through
+    it."""
     with open(os.path.join(ROOT, "hooks", "hooks.json"), encoding="utf-8") as f:
-        (entry,) = json.load(f)["hooks"][event]
+        entries = json.load(f)["hooks"][event]
+    (entry,) = [e for e in entries if matcher is None or e.get("matcher") == matcher]
     (hook,) = entry["hooks"]
     first = hook["command"].split(" || ")[0]
     words = shlex.split(first)
@@ -38,8 +43,9 @@ def command(where=ROOT, event="SessionStart"):
     return [sys.executable] + [w.replace(VARIABLE, str(where)) for w in words[1:]]
 
 
-def start(body, root=None, where=ROOT, cwd=None, event="SessionStart"):
-    """The EVENT command run as the harness runs it, with BODY on stdin,
+def start(body, root=None, where=ROOT, cwd=None, event="SessionStart", matcher=None):
+    """The EVENT command, at its entry MATCHER names where the event holds
+    more than one, run as the harness runs it, with BODY on stdin,
     `CLAUDE_PLUGIN_ROOT` set to ROOT, or unset where ROOT is None, the script
     found under WHERE and the process started in CWD; its stdout. The hook
     writes nothing to stderr and exits 0."""
@@ -47,7 +53,7 @@ def start(body, root=None, where=ROOT, cwd=None, event="SessionStart"):
     if root is not None:
         env["CLAUDE_PLUGIN_ROOT"] = str(root)
     r = subprocess.run(
-        command(where, event),
+        command(where, event, matcher),
         input=body,
         capture_output=True,
         encoding="utf-8",

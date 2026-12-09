@@ -575,7 +575,15 @@ the row does not read `no`, the orchestrator writes the marker
 reason the question goes to a person, such as that the person asked for it
 during the run. The hook does not judge whether a question goes to
 a person: the orchestrator writes why, and the person reads it in the
-question. The pull request's check decides nothing on the row.
+question. The hook also holds a session that has spawned one of the
+plugin's agents, which a run does after its batch, while another worktree of
+the clone holds a work item whose `routing.md` carries the line
+`Answered <date> by the orchestrator, before the first edit.` once, whose row
+does not read `no` and whose `inspection.md` is not cleared at that
+worktree's HEAD, so an orchestrator working from a worktree of its own is
+refused as one working in the item's worktree is
+(`hooks/ask-under-automation.py`). The pull request's check decides nothing
+on the row.
 
 **The declaration has one more row, and nobody is asked about it.**
 
@@ -841,6 +849,29 @@ is not lowered when the build turns out smaller, because the orchestrator
 would then waive a reader of a diff it has read itself
 (`skills/core/SKILL.md` *Each agent judges its own target, independently
 of the others*).
+
+**After the batch, no question for the person holds an `agentic` run.** A
+question that arises is answered by its row's default in
+`frame/questions.md`, and where no row stands, by the orchestrator's own
+judgment from the code and the policy, or by the choice easiest to undo,
+as the paragraph of `docs/running/the-run.md` *The run* opening **After
+the batch asked before the first edit** states. The orchestrator writes
+each such answer as a row of `frame/plan.md` *Judgments of the run*, with
+its grounds, beside the row of `frame/questions.md` that paragraph has it
+write and `agentic pr-body` quotes. Its report to the person names each
+answer and how to reverse it. An answer the person gives later is folded
+as that paragraph states. What only a person can give stops the one work
+item it belongs to, and no other: an act that leaves the machine and a
+refused merge (`docs/running/the-run.md` *The run*), a refusal about the
+`Broad gate` key and an `undecided` verdict
+(`skills/code-review/gate-to-pull-request.md`), the architecture question
+after a fourth return (`skills/verify/orchestration.md`), and a row that
+waits on a person's look (the paragraph above opening **Work whose done
+is a person's eye is not routed through review rounds**). For each, the
+orchestrator goes on with the request's other work items, puts no
+question while one of them runs, and names in its report what waits.
+`hooks/ask-under-automation.py` refuses the call of an orchestrator that
+puts one.
 
 ## Orchestrator: when a work item is required
 

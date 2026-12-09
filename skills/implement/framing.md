@@ -239,6 +239,28 @@ decided by your fold.
   missing, such as a citation of a section a later phase writes: the earlier
   phase's *Delivers* cell states what it writes in that place, or the order
   of the phases changes.
+- **A number set from runs, and the limits outside the repository.** Met
+  where the frame sets a number from runs or measurements, such as a count
+  of shards, a count of parallel jobs or a timeout, and found by reading
+  each number the frame states, in *Scope*, a handover, a row of
+  *Alternatives considered* and a cell of *Phases* among other places, and
+  asking what it was set from. `## Grounding` names each limit outside the
+  repository that bounds the number, such as a hosted runner's jobs at once
+  or a service's quota, with the read that gave the limit, or labels the
+  limit `unverified` and names who answers it. What stands outside the
+  repository is stated by `agents/framer.md` *A fix of a symptom is framed
+  only after what produces the symptom is named*, which this item cites and
+  gives no definition of its own.
+- **A commit the work item's own branch does not hold.** Met where the
+  frame names a commit, such as the commit at which another work item's
+  frame was read. Name it only where a `main` or release ref holds it,
+  which `git for-each-ref --format='%(refname)' --contains <commit>` shows
+  by the refs it lists; the command only reads, so you run it before you
+  commit the frame. Where no such ref holds it, the frame states what its
+  reader needs, with the date of the read, or cites the issue that holds
+  it, and names no commit. The sentence leaves the work item's own commits
+  as they stand: `## Grounding` names the commit the tree was read at, and
+  a Status cell names a phase's commit.
 
 **Bound each call, not the reading.** The files your spawn prompt names go
 out in one call whatever their number, as rule 10 says. Each call of the

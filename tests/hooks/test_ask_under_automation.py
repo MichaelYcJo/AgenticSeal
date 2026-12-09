@@ -12,8 +12,9 @@ path (#1608). The cases run the hook's command as `hooks/hooks.json` spells
 it, through `tests/hooks/test_core_start.py#start`: its `python3` half with
 this interpreter in place of `python3` and `${CLAUDE_PLUGIN_ROOT}` filled
 in. Which work items a call answers for is `tests/lib/test_routing.py`'s
-`Test_own_declarations`, and the registration is held by
-`tests/behaviour/test_chain_hooks_hardening.py`.
+`Test_own_declarations` for the worktree a call is made from, and
+`tests/lib/test_worktree_runs.py` for the other worktrees of the clone, and
+the registration is held by `tests/behaviour/test_chain_hooks_hardening.py`.
 """
 
 import json
@@ -30,6 +31,7 @@ from conftest import (
     git_repo,
     iadd_block,
     load,
+    mark_root,
 )
 from test_core_start import start
 
@@ -121,7 +123,7 @@ def asked(cwd, *questions):
 
 def run(body, root=None):
     """The hook's stdout for BODY, `CLAUDE_PLUGIN_ROOT` at ROOT or unset."""
-    return start(body, root=root, event=EVENT)
+    return start(body, root=root, event=EVENT, matcher="AskUserQuestion")
 
 
 def refused(out):
@@ -163,7 +165,9 @@ class Test_main:
         assert ITEM + " on branch " + BRANCH in reason, reason
         opened = (
             "A call answers for the work item whose branch is checked out in "
-            "the worktree it is made from, and for no other worktree's."
+            "the worktree it is made from, and, for a session that has spawned "
+            "one of the plugin's agents, for a work item of another worktree of "
+            "this clone whose `routing.md` the orchestrator answered."
         )
         ends = (
             "A work item whose `inspection.md` is cleared at HEAD is not read "
@@ -346,7 +350,12 @@ class Test_main:
         repo = declared(tmp_path / "repo")
         inspected(repo)
         assert run(asked(repo, question("Which scope?"))) == ""
-        out = start(asked(repo, question("Which scope?")), where=copy, event=EVENT)
+        out = start(
+            asked(repo, question("Which scope?")),
+            where=copy,
+            event=EVENT,
+            matcher="AskUserQuestion",
+        )
         reason = refused(out)
         assert ITEM + " on branch " + BRANCH in reason, reason
 
@@ -373,11 +382,13 @@ class Test_main:
         repo = declared(tmp_path / "repo")
         inspected(repo)
         body = asked(repo, question("Which scope?"))
-        assert start(body, where=copy, event=EVENT) == ""
+        assert start(body, where=copy, event=EVENT, matcher="AskUserQuestion") == ""
         (copy / "lib" / "merged_base.py").write_text(
             '"""A module that gives no base."""\n', encoding="utf-8"
         )
-        reason = refused(start(body, where=copy, event=EVENT))
+        reason = refused(
+            start(body, where=copy, event=EVENT, matcher="AskUserQuestion")
+        )
         assert ITEM + " on branch " + BRANCH in reason, reason
 
     def test_accepts_a_call_whose_every_question_states_why(self, tmp_path):
@@ -468,6 +479,261 @@ class Test_main:
         said = f"`{DOC}` *The run* that opens with: {hook.LEAD}"
         assert said in reason, reason
         assert paragraph()[-1] not in reason, reason
+
+
+SESSION = "11111111-aaaa-2222-bbbb-333333333333"
+OTHER_SESSION = "99999999-ffff-8888-eeee-777777777777"
+ANSWERED = "Answered 2026-12-09 by the orchestrator, before the first edit."
+
+
+def marked(repo, session=SESSION, cwd=None):
+    """SESSION marked for REPO's clone by the `Agent` hook's own command, as
+    the harness runs it on a spawn of one of the plugin's agents."""
+    body = json.dumps(
+        {
+            "session_id": session,
+            "cwd": str(cwd or repo),
+            "hook_event_name": EVENT,
+            "tool_name": "Agent",
+            "tool_input": {"subagent_type": "agentic:crafter"},
+        }
+    )
+    assert start(body, event=EVENT, matcher="Agent") == ""
+
+
+def asked_by(session, cwd, *questions):
+    """`asked`, with SESSION's identifier in the payload."""
+    body = json.loads(asked(cwd, *questions))
+    body["session_id"] = session
+    return json.dumps(body)
+
+
+def orchestrated(where, answer="yes", line=ANSWERED, branch=BRANCH):
+    """A clone at WHERE whose main worktree stands on its default branch,
+    which names no work item, with a records root, and a linked worktree
+    `linked` beside it on BRANCH holding ITEM's `routing.md`, its
+    `Automation` row reading ANSWER and LINE under its table where LINE is
+    not None; the pair (main, linked). The main worktree is where the
+    orchestrating session works, which #1905's defect is about."""
+    repo = git_repo(where / "repo")
+    mark_root(repo / "agentory")
+    linked = where / "linked"
+    git(repo, "worktree", "add", "-q", "-b", branch, str(linked))
+    path = declare_automation(linked / "agentory", answer, branch, ITEM)
+    if line is not None:
+        with open(path, "a", encoding="utf-8") as f:
+            f.write("\n" + line + "\n")
+    return repo, linked
+
+
+class Test__others:
+    """#1905. A session whose mark stands is refused a call made from a
+    worktree that holds no work item while another worktree of the clone
+    runs one the orchestrator answered. Each case runs both hooks' commands
+    as `hooks/hooks.json` spells them, in a clone git made with a linked
+    worktree, with no stand-in for git, for the records or for the plugin's
+    files. Each is seen red against `6b7947e95`, which has no reading of
+    another worktree."""
+
+    def test_refuses_the_marked_session_where_the_root_is_under_the_common_git_directory(
+        self, tmp_path
+    ):
+        """S1, local mode: the records root stands under the clone's common
+        git directory, so the `Agent` hook finds it there and marks the
+        session, and the other worktree's work item is read from that one
+        root by the branch its worktree has checked out."""
+        repo = git_repo(tmp_path / "repo")
+        linked = tmp_path / "linked"
+        git(repo, "worktree", "add", "-q", "-b", BRANCH, str(linked))
+        path = declare_automation(repo / ".git" / "agentory", "yes", BRANCH, ITEM)
+        with open(path, "a", encoding="utf-8") as f:
+            f.write("\n" + ANSWERED + "\n")
+        assert not (repo / "agentory").exists()
+        marked(repo)
+        reason = refused(run(asked_by(SESSION, repo, question("Which scope?"))))
+        assert ITEM + " on branch " + BRANCH + " in " in reason, reason
+        assert os.path.normpath(str(linked)) in reason, reason
+
+    def test_refuses_the_marked_session_and_names_both_worktrees(self, tmp_path):
+        """S1. The reason holds the paragraph, the work item with its branch
+        and its worktree, that the session spawned one of the plugin's
+        agents, what ends the refusal, the question that states no reason
+        and the form that lets a call through, with the opening batch of
+        another request as an example of a reason."""
+        repo, linked = orchestrated(tmp_path)
+        marked(repo)
+        reason = refused(run(asked_by(SESSION, repo, question("Which scope?"))))
+        lines = paragraph()
+        assert lines[0] in reason and lines[-1] in reason, reason
+        assert ITEM + " on branch " + BRANCH + " in " in reason, reason
+        assert os.path.normpath(str(linked)) in reason, reason
+        assert "this session has spawned one of the plugin's agents" in reason, reason
+        assert "cleared at that worktree's HEAD" in reason, reason
+        assert '"Scope"' in reason, reason
+        assert "`No default:` and the reason, on the same line" in reason, reason
+        assert "opens the batch of another request" in reason, reason
+
+    def test_accepts_the_marked_session_where_every_question_states_why(self, tmp_path):
+        """S2."""
+        repo, _linked = orchestrated(tmp_path)
+        marked(repo)
+        body = asked_by(
+            SESSION,
+            repo,
+            question("Ship it? No default: the person asked for it.", "Ship"),
+        )
+        assert run(body) == ""
+
+    def test_accepts_a_session_with_no_mark_and_another_sessions_mark_refuses_nothing(
+        self, tmp_path
+    ):
+        """S3. The call of a session that spawned nothing is let through
+        whatever the other worktree holds; the mark of one session does not
+        hold another."""
+        repo, _linked = orchestrated(tmp_path)
+        assert run(asked_by(SESSION, repo, question("Which scope?"))) == ""
+        marked(repo)
+        assert run(asked_by(OTHER_SESSION, repo, question("Which scope?"))) == ""
+        assert run(asked(repo, question("Which scope?"))) == ""
+
+    @pytest.mark.parametrize(
+        "line",
+        [
+            None,
+            "Answered 2026-12-09 by the person, before the first edit.",
+            ANSWERED + "\n\n" + ANSWERED,
+            "Answered 2026-12-09 by the Orchestrator, before the first edit.",
+        ],
+        ids=["absent", "another-who", "twice", "another-spelling"],
+    )
+    def test_accepts_where_the_orchestrator_did_not_answer(self, tmp_path, line):
+        """S4. A `routing.md` with no line, another `<who>`, the line twice
+        or another spelling is no run the orchestrator answered."""
+        repo, _linked = orchestrated(tmp_path, line=line)
+        marked(repo)
+        assert run(asked_by(SESSION, repo, question("Which scope?"))) == ""
+
+    def test_names_a_near_line_as_not_read_where_it_refuses_for_another_item(
+        self, tmp_path
+    ):
+        """S4. The refusal made for the first work item names the line of a
+        second, which holds `orchestrator` in another case, as not read, and
+        the second is not among the work items that refuse."""
+        repo, _linked = orchestrated(tmp_path)
+        near = "Answered 2026-12-09 by the Orchestrator, before the first edit."
+        second = tmp_path / "second"
+        git(repo, "worktree", "add", "-q", "-b", "b", str(second))
+        path = declare_automation(second / "agentory", "yes", "b", "1780000001-b")
+        path.write_text(
+            path.read_text(encoding="utf-8") + "\n" + near + "\n", encoding="utf-8"
+        )
+        marked(repo)
+        reason = refused(run(asked_by(SESSION, repo, question("Which scope?"))))
+        assert ITEM + " on branch " + BRANCH + " in " in reason, reason
+        assert "1780000001-b on branch" not in reason, reason
+        assert "Not read: the line `" + near + "`" in reason, reason
+
+    def test_accepts_where_the_other_worktrees_row_reads_no(self, tmp_path):
+        """S5."""
+        repo, _linked = orchestrated(tmp_path, answer="no")
+        marked(repo)
+        assert run(asked_by(SESSION, repo, question("Which scope?"))) == ""
+
+    def test_accepts_where_the_other_run_has_ended(self, tmp_path):
+        """S6. The work item is cleared at its own worktree's HEAD."""
+        repo, linked = orchestrated(tmp_path)
+        inspected(linked)
+        marked(repo)
+        assert run(asked_by(SESSION, repo, question("Which scope?"))) == ""
+
+    def test_refuses_where_the_other_run_goes_on_after_its_verdict(self, tmp_path):
+        """S6. A commit after the cleared one touches the work: the run
+        goes on and the call is refused."""
+        repo, linked = orchestrated(tmp_path)
+        inspected(linked)
+        (linked / "f.txt").write_text("two\n", encoding="utf-8")
+        git(linked, "commit", "-qam", "a fix after the verdict")
+        marked(repo)
+        assert refused(run(asked_by(SESSION, repo, question("Which scope?"))))
+
+    def test_refuses_where_reading_the_other_inspection_fails(self, tmp_path):
+        """S6. Where the reader of the inspection is absent from the plugin,
+        a fact not read ends no run, so the item is kept and the call is
+        refused, as the worktree's reading does for its own."""
+        repo, linked = orchestrated(tmp_path)
+        inspected(linked)
+        marked(repo)
+        copy = tmp_path / "plugin"
+        for part in ("hooks", "lib"):
+            shutil.copytree(
+                os.path.join(ROOT, part),
+                copy / part,
+                ignore=shutil.ignore_patterns("__pycache__"),
+            )
+        body = asked_by(SESSION, repo, question("Which scope?"))
+        assert refused(start(body, where=copy, event=EVENT, matcher="AskUserQuestion"))
+
+    def test_accepts_a_call_made_where_the_checked_out_item_reads_no(self, tmp_path):
+        """S7. The call comes from a worktree whose own work item reads `no`
+        and is not cleared, while another worktree runs one the orchestrator
+        answered."""
+        repo, _linked = orchestrated(tmp_path)
+        here = tmp_path / "manual"
+        git(repo, "worktree", "add", "-q", "-b", "m", str(here))
+        declare_automation(here / "agentory", "no", "m", "1780000002-m")
+        marked(repo, cwd=here)
+        assert run(asked_by(SESSION, here, question("Which scope?"))) == ""
+
+    def test_names_both_work_items_where_both_readings_hold(self, tmp_path):
+        """S8. The call is made from a worktree whose own work item the
+        worktree's reading keeps, while another holds one the orchestrator
+        answered: the reason names both, each with its worktree. A call the
+        worktree's reading refuses is refused with no mark."""
+        repo, _linked = orchestrated(tmp_path)
+        here = tmp_path / "own"
+        git(repo, "worktree", "add", "-q", "-b", "o", str(here))
+        declare_automation(here / "agentory", "yes", "o", "1780000003-o")
+        assert "1780000003-o on branch o" in refused(
+            run(asked_by(OTHER_SESSION, here, question("Which scope?")))
+        )
+        marked(repo, cwd=here)
+        reason = refused(run(asked_by(SESSION, here, question("Which scope?"))))
+        assert "1780000003-o on branch o" in reason, reason
+        assert ITEM + " on branch " + BRANCH + " in " in reason, reason
+
+    def test_a_mark_alone_refuses_nothing(self, tmp_path):
+        """S11. A marked session in a clone whose worktrees hold no work
+        item is let through."""
+        repo = git_repo(tmp_path / "repo")
+        mark_root(repo / "agentory")
+        marked(repo)
+        assert run(asked_by(SESSION, repo, question("Which scope?"))) == ""
+
+    def test_reads_nothing_where_git_cannot_list_the_worktrees(self, tmp_path):
+        """S12, a listed worktree whose directory is gone. The other
+        worktree's directory is removed; git still lists it, as `prunable`,
+        and the reading skips it, so the call is let through. That git
+        lists no worktree at all is `tests/lib/test_worktree_runs.py`'s."""
+        repo, linked = orchestrated(tmp_path)
+        marked(repo)
+        assert refused(run(asked_by(SESSION, repo, question("Which scope?"))))
+        shutil.rmtree(linked)
+        assert run(asked_by(SESSION, repo, question("Which scope?"))) == ""
+
+    def test_accepts_a_payload_with_no_session_id(self, tmp_path):
+        """S10 of the reading: no `session_id` is no mark."""
+        repo, _linked = orchestrated(tmp_path)
+        marked(repo)
+        assert run(asked(repo, question("Which scope?"))) == ""
+
+    def test_the_reason_where_the_session_reading_is_absent_stays_the_worktrees(
+        self, tmp_path
+    ):
+        """S8, the worktree's text: where only the worktree's reading holds,
+        the reason names no other worktree."""
+        repo = declared(tmp_path / "repo")
+        reason = refused(run(asked_by(SESSION, repo, question("Which scope?"))))
+        assert "checked out in another worktree" not in reason, reason
 
 
 test_census = census_case(TARGET)

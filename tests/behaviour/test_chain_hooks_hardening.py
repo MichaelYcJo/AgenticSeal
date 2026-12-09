@@ -28,17 +28,19 @@ from conftest import ROOT, git_listing, opening, section, shell_probe
 
 # The entries `hooks/hooks.json` registers, each event's matcher (None for
 # an entry with none), and the files `hooks/` holds.
-HOOK_ENTRIES = {
-    "Stop": None,
-    "SessionStart": "startup|clear|compact",
-    "PreToolUse": "AskUserQuestion",
-    "PostToolUse": "Edit",
-}
+HOOK_ENTRIES = [
+    ("Stop", None),
+    ("SessionStart", "startup|clear|compact"),
+    ("PreToolUse", "AskUserQuestion"),
+    ("PreToolUse", "Agent"),
+    ("PostToolUse", "Edit"),
+]
 HOOK_FILES = [
     "hooks/ask-under-automation.py",
     "hooks/core-start.py",
     "hooks/edit-leaves-copies.py",
     "hooks/hooks.json",
+    "hooks/spawn-marks-orchestrator.py",
 ]
 PLUGIN_ROOT = "${CLAUDE_PLUGIN_ROOT}/"
 
@@ -49,8 +51,10 @@ def test_the_plugin_registers_its_hooks_and_writes_none_into_git():
     runs `stamp.py --stop`, a `SessionStart` entry matched to
     `startup|clear|compact` that runs `hooks/core-start.py`, a `PreToolUse`
     entry matched to `AskUserQuestion` that runs
-    `hooks/ask-under-automation.py`, and a `PostToolUse` entry matched to
-    `Edit` that runs `hooks/edit-leaves-copies.py`. Each holds one command
+    `hooks/ask-under-automation.py`, a `PreToolUse` entry matched to `Agent`
+    that runs `hooks/spawn-marks-orchestrator.py` (#1905), and a
+    `PostToolUse` entry matched to `Edit` that runs
+    `hooks/edit-leaves-copies.py`. Each holds one command
     hook, three parts joined by ` || `: `python3` then `py -3`, naming one
     tracked script under `${CLAUDE_PLUGIN_ROOT}` with the same arguments,
     then `exit 0`, so the command exits 0 whatever its halves did. The harness
@@ -65,9 +69,13 @@ def test_the_plugin_registers_its_hooks_and_writes_none_into_git():
     directory lists the plugin with its hooks, or lists it on condition
     they go, the removal undoes: `hooks/hooks.json`, `hooks/core-start.py`,
     `hooks/ask-under-automation.py`, `hooks/edit-leaves-copies.py`,
-    `lib/core.py`,
-    `lib/routing.py#own_declarations`, `tests/hooks/test_core_start.py`,
+    `hooks/spawn-marks-orchestrator.py`, `lib/core.py`,
+    `lib/session_mark.py`, `lib/worktree_runs.py`,
+    `lib/routing.py#own_declarations`, `lib/routing.py#orchestrator_lines`,
+    `tests/hooks/test_core_start.py`,
     `tests/hooks/test_ask_under_automation.py`,
+    `tests/hooks/test_spawn_marks_orchestrator.py`,
+    `tests/lib/test_session_mark.py`, `tests/lib/test_worktree_runs.py`,
     `tests/hooks/test_edit_leaves_copies.py`, `tests/lib/test_core.py`,
     `Test_own_declarations` in `tests/lib/test_routing.py`, this case,
     `hooks` in the hygiene step's pattern and the roots sentence of
@@ -84,11 +92,20 @@ def test_the_plugin_registers_its_hooks_and_writes_none_into_git():
     with open(os.path.join(ROOT, "hooks", "hooks.json"), encoding="utf-8") as f:
         registered = json.load(f)
     assert list(registered) == ["hooks"], list(registered)
-    assert sorted(registered["hooks"]) == sorted(HOOK_ENTRIES), registered["hooks"]
+    assert sorted(registered["hooks"]) == sorted({e for e, _m in HOOK_ENTRIES}), (
+        registered["hooks"]
+    )
     tracked = git_listing(ROOT, "ls-files")
-    for event, matcher in HOOK_ENTRIES.items():
-        (entry,) = registered["hooks"][event]
-        assert entry.get("matcher") == matcher, (event, entry)
+    held = [
+        (event, entry.get("matcher"))
+        for event, entries in registered["hooks"].items()
+        for entry in entries
+    ]
+    assert sorted(held, key=str) == sorted(HOOK_ENTRIES, key=str), held
+    for event, matcher in HOOK_ENTRIES:
+        (entry,) = [
+            e for e in registered["hooks"][event] if e.get("matcher") == matcher
+        ]
         assert sorted(entry) == sorted(["hooks"] + (["matcher"] if matcher else []))
         (hook,) = entry["hooks"]
         assert hook["type"] == "command", (event, hook)
@@ -106,8 +123,12 @@ def test_the_plugin_registers_its_hooks_and_writes_none_into_git():
     assert os.path.isfile(os.path.join(ROOT, "lib", "optin.py"))
 
 
-@pytest.mark.parametrize("event", sorted(HOOK_ENTRIES))
-def test_each_hook_command_exits_0_where_its_script_cannot_be_opened(event, tmp_path):
+@pytest.mark.parametrize(
+    "event,matcher", HOOK_ENTRIES, ids=[f"{e}-{m}" for e, m in HOOK_ENTRIES]
+)
+def test_each_hook_command_exits_0_where_its_script_cannot_be_opened(
+    event, matcher, tmp_path
+):
     """Round 2 of #1430, finding 1. A `python3` handed a file it cannot open
     exits 2, the `py -3` half then hands the same file to a `py` where one
     stands, and a `Stop` command's exit 2 keeps the turn going. Each command
@@ -119,7 +140,11 @@ def test_each_hook_command_exits_0_where_its_script_cannot_be_opened(event, tmp_
     if why:
         pytest.skip(f"sh: {why}")
     with open(os.path.join(ROOT, "hooks", "hooks.json"), encoding="utf-8") as f:
-        ((hook,),) = [e["hooks"] for e in json.load(f)["hooks"][event]]
+        ((hook,),) = [
+            e["hooks"]
+            for e in json.load(f)["hooks"][event]
+            if e.get("matcher") == matcher
+        ]
     py = tmp_path / "py"
     py.write_text("#!/bin/sh\nexit 2\n", encoding="utf-8")
     py.chmod(0o755)
