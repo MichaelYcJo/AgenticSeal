@@ -53,6 +53,11 @@ context of a call is the sum of the three input counts of the call's
   9,732 bytes (`d780d38b`); the unlisted crafter received 16,009 bytes there
   (`6fe7df7e`) (executed). No frontmatter field the plugin sets removed it,
   so its producer is the harness, which stands outside the repository.
+  After the message, the listed crafter's second call read 23,122 tokens
+  against 19,682 at its first (`13506712`), and the unlisted crafter's
+  40,288 against 34,723 (`6fe7df7e`) (executed). The difference per call
+  is thus 15,041 at the first call and 17,166 at the second, from one run
+  of each, each second call also holding one `Bash` result.
 - **G4, what the harness hands an agent survives the list.**
   `SubagentHandback` stood in the tools of every listed agent, and each
   called it, in the foreground and in the background (`825d14b0`,
@@ -160,8 +165,8 @@ context of a call is the sum of the three input counts of the call's
    *What a spawn costs*.
 5. Out: the MCP servers' instructions that reach a listed agent from its
    second call (G3). No field of a plugin's definition removes them, and
-   their producer is the harness. The orchestrator decides whether an issue
-   is filed upstream.
+   their producer is the harness. Filing it upstream is an act that leaves
+   the machine, and it is the owner's.
 6. Out: the orchestrator's own session, which keeps every tool of the
    session, and so every connector, as the default of H2 needs.
 7. Out: a per-spawn choice of tools, which the issue does not ask.
@@ -170,7 +175,7 @@ context of a call is the sum of the three input counts of the call's
 
 | Scenario | Given / When / Then | Verifiable how |
 |---|---|---|
-| A1 The list drops the MCP share | Given a session with MCP servers connected and no server named `agentic-<name>`, when the orchestrator spawns any agent of the plugin, then the agent holds no `mcp__` tool and its first call's context is lower than the same definition's without a list by about the share G2 measured | the orchestrator's rerun of the G2 probe against the branch's definitions (`plan.md` phase 1) |
+| A1 The list drops the MCP share | Given a session with MCP servers connected and no server named `agentic-<name>`, when the orchestrator spawns any agent of the plugin, then the agent holds no `mcp__` tool, and its context at its first call and at its second, after the servers' instructions arrive (G3), is lower than the same definition's without a list by about the shares G3 measured | the orchestrator's rerun of the G2 probe against the branch's definitions (`plan.md` phase 1) |
 | A2 The hand-back survives the list | Given an agent under its list, when it is spawned in the foreground or in the background, then it hands back through `SubagentHandback`, and a background run's completion reaches the session as G4 records | the same run |
 | A3 A crafter still builds | Given a crafter under its list, when it builds a phase and when it runs a fix pass, then each hands back as before, and no call fails for want of a tool | the orchestrator's eval and measured fix pass (`plan.md` phase 1) |
 | A4 One server opened to one agent | Given a server registered under the name `agentic-framer`, when the framer and the crafter are spawned, then the framer can load and call that server's tools and the crafter holds none of them | the orchestrator's run with the server registered, as G8 ran it |
