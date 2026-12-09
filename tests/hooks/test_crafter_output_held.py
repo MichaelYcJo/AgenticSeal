@@ -1,7 +1,7 @@
-"""`hooks/crafter-output-held.py`: a crafter's `Bash` output past 6,000
-bytes waits in a file under the clone's common git directory, and the
-crafter receives the output's first and last lines under a line naming the
-file (#1917, `frame/design.md` H1 and H2).
+"""`hooks/crafter-output-held.py`: the output past 6,000 bytes of a
+crafter's `Bash` call that succeeds waits in a file under the clone's
+common git directory, and the crafter receives the output's first and last
+lines under a line naming the file (#1917, `frame/design.md` H1 and H2).
 
 The cases run the hook's command as `hooks/hooks.json` spells it, through
 `tests/hooks/test_core_start.py#start`, at the `PostToolUse` entry matched

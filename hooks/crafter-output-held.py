@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""PostToolUse on `Bash`: hold a crafter's long command output in a file
-under the clone's common git directory, and hand the crafter its first and
-last lines under a line naming the file.
+"""PostToolUse on `Bash`: hold the long output of a crafter's call that
+succeeds in a file under the clone's common git directory, and hand the
+crafter its first and last lines under a line naming the file.
 
 A result stays in the crafter's context and is read again with every later
 call of its spawn, so a long output it needed a few lines of costs it on
@@ -13,9 +13,10 @@ saving survives a read of every held file again.
 The hook reads the payload's `agent_type`, which must read `CRAFTER`
 exactly, as a plugin's hook inside a subagent receives it; its `tool_name`,
 `Bash`; its `tool_input`'s `command`; its `tool_response`'s `stdout`,
-`stderr` and `isImage`; its `agent_id` and `tool_use_id`; and its `cwd`. An
-output is held where `stdout` and `stderr` together, as UTF-8, pass
-`THRESHOLD` bytes. The whole output, `stdout` then `stderr`, is written to
+`stderr` and `isImage`; its `agent_id` and `tool_use_id`; and its `cwd`. The
+output of a call that succeeds is held where `stdout` and `stderr` together,
+as UTF-8, pass `THRESHOLD` bytes. The whole output, `stdout` then
+`stderr`, is written to
 `<git-common-dir>/HELD_DIR/<agent_id>/<tool_use_id>.txt`, the common git
 directory read from the `cwd`, so every linked worktree of the clone shares
 it and git never commits it. The result's `stdout` is then replaced by a
@@ -26,6 +27,10 @@ out. The result's `stderr` is emptied and its other fields keep their
 values. Where the hook holds an output, it also removes each held file
 whose last change is older than `AGE`, and each crafter's directory left
 empty whose own last change is older than that.
+
+Claude Code runs this event after a call that succeeds. A call that fails,
+as a command that exits non-zero does, runs `PostToolUseFailure`, which the
+plugin does not hook, so its output reaches the crafter whole.
 
 A command whose text names `HELD_DIR` reads a held file, so its output
 reaches the crafter whole: a read of a held file never yields a second one.

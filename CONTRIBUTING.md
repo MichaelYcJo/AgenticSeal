@@ -523,9 +523,11 @@ question is not its difficulty, it is when it arrives.
   `hooks/edit-leaves-copies.py`, which names the places in a work item's
   records that still hold the words an edit of one of them replaced, a
   `PostToolUse` entry matched to `Bash` that runs
-  `hooks/crafter-output-held.py`, which holds a crafter's command output
-  past 6,000 bytes in a file under the common git directory and hands the
-  crafter its first and last lines with the file's path, and a
+  `hooks/crafter-output-held.py`, which holds the output past 6,000 bytes
+  of a crafter's command that succeeds in a file under the common git
+  directory and hands the crafter its first and last lines with the file's
+  path, a command that exits non-zero being a call that fails, whose
+  output no `PostToolUse` hook sees, and a
   `PostToolBatch` entry that runs `hooks/crafter-reads-in-a-row.py`, which
   counts a crafter's batches in a row of one read each in a file under the
   common git directory and tells the crafter, at the third, that

@@ -436,13 +436,15 @@ your settings.**
   that still holds them, with its line, to whoever made the edit, who
   decides whether that place states the same fact. It refuses nothing.
   Anywhere else, and where it finds no such place, it prints nothing.
-- **`PostToolUse`**, after each `Bash` call of the plugin's crafter, runs
-  `hooks/crafter-output-held.py`. Where the command's output and its error
-  output together pass 6,000 bytes, it writes the whole output to a file
-  under `<git-common-dir>/agentic-held/`, named for the crafter and the
-  call, and the crafter receives in place of the output a line naming that
-  file and the output's first and last lines, 2,000 bytes at most. A
-  command that names a held file receives its output whole. It refuses
+- **`PostToolUse`**, after each `Bash` call of the plugin's crafter that
+  succeeds, runs `hooks/crafter-output-held.py`. Where the command's output
+  and its error output together pass 6,000 bytes, it writes the whole
+  output to a file under `<git-common-dir>/agentic-held/`, named for the
+  crafter and the call, and the crafter receives in place of the output a
+  line naming that file and the output's first and last lines, 2,000 bytes
+  at most. A command that exits non-zero is a call that fails, after which
+  Claude Code runs no `PostToolUse` hook, so its output arrives whole. A
+  command that names a held file receives its output whole too. It refuses
   nothing. For the session, any other agent and a shorter output it prints
   nothing, and the output arrives whole.
 - **`PostToolBatch`**, after each batch of tool calls of the plugin's

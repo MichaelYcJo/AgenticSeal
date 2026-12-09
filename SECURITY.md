@@ -34,8 +34,9 @@ a reader should keep separate:
   `hooks/edit-leaves-copies.py`, which reads a work item's records after
   each `Edit` call of one of them and names, in the session's context, the
   places that still hold the words the edit replaced, the `PostToolUse`
-  hook `hooks/crafter-output-held.py`, which writes a crafter's `Bash`
-  output past 6,000 bytes to a file under the common git directory, removes
+  hook `hooks/crafter-output-held.py`, which writes the output past 6,000
+  bytes of a crafter's `Bash` call that succeeds to a file under the common
+  git directory, and not a failed call's, removes
   such files older than 7 days, and hands the crafter the output's first
   and last lines in its place, and the `PostToolBatch` hook
   `hooks/crafter-reads-in-a-row.py`, which reads each batch of a crafter's
