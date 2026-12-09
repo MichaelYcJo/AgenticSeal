@@ -369,6 +369,30 @@ def test_each_readme_names_the_server_that_reaches_one_agent(path, heading):
         assert f"`{named}`" in text, f"{path} {heading} does not name `{named}`"
 
 
+ISSUE_FILE = "`<scratchpad>/<work-item-id>/issue.md`"
+GATE = "skills/code-review/gate-to-pull-request.md"
+GATE_SECTION = "## Orchestrator: from the preflight to the open pull request"
+
+
+def test_an_issue_gh_cannot_read_reaches_the_inspector_as_a_file():
+    """Under its list the inspector holds no connector, so an issue `gh`
+    cannot read reaches it only as a file the orchestrator writes and names
+    in each spawn (#1918's `frame/design.md` H3 and A9). The facts a reader
+    acts on: the gate section, which every spawn of the inspector follows,
+    names the file, and the inspector's *Job* takes a file the prompt names
+    in place of `gh issue view <N>`. The spawn after a merge of the base, in
+    `skills/code-review/orchestration.md`, cites the gate section in several
+    places of its section, so a case on that citation would pass with the
+    one sentence on the issue file gone; whether it still points there is
+    the rounds' reading."""
+    gate = section(read(GATE), GATE_SECTION)
+    assert ISSUE_FILE in gate, f"{GATE} {GATE_SECTION} names no {ISSUE_FILE}"
+    job = section(read("agents/inspector.md"), "## Job")
+    assert "`gh issue view <N>`" in job and "file" in job, (
+        "agents/inspector.md *Job* names no file read in place of `gh issue view <N>`"
+    )
+
+
 def test_a_missing_or_extra_section_is_caught():
     gone = GOOD.replace("## Order of work\n", "")
     assert any("headings" in p for p in shape_problems(gone))
