@@ -393,9 +393,9 @@ def test_an_issue_gh_cannot_read_reaches_the_inspector_as_a_file():
     condition. The sentence that spawns the inspector after a merge of the
     base names the condition and cites the gate section; the section's other
     citations of the gate section stand in no sentence that names the
-    condition, so they do not stand in for it. The inspector's *Job* reads a file in place of
-    `gh issue view <N>` under that condition, and its *Order of work* step 2
-    names that file beside the command."""
+    condition, so they do not stand in for it. The inspector's *Job* reads a
+    file in place of `gh issue view <N>` under that condition, and its *Order
+    of work* step 2 names that file beside the command."""
     gate = sentences_of(GATE, GATE_SECTION)
     assert any(ISSUE_FILE in s for s in gate), (
         f"{GATE} {GATE_SECTION} names no {ISSUE_FILE}"
