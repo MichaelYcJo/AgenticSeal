@@ -33,11 +33,15 @@ a reader should keep separate:
   the plugin's agents and refuses nothing, the `PostToolUse` hook
   `hooks/edit-leaves-copies.py`, which reads a work item's records after
   each `Edit` call of one of them and names, in the session's context, the
-  places that still hold the words the edit replaced, and the `PostToolUse`
+  places that still hold the words the edit replaced, the `PostToolUse`
   hook `hooks/crafter-output-held.py`, which writes a crafter's `Bash`
   output past 6,000 bytes to a file under the common git directory, removes
   such files older than 7 days, and hands the crafter the output's first
-  and last lines in its place. `hooks/hooks.json`
+  and last lines in its place, and the `PostToolBatch` hook
+  `hooks/crafter-reads-in-a-row.py`, which reads each batch of a crafter's
+  tool calls, writes a file holding one number under the common git
+  directory, removes such files older than 7 days, and may add one line to
+  the crafter's context. `hooks/hooks.json`
   registers each of them. A defect in any of them is worth more than the
   same defect in a checker, because nobody chose to run it at that moment.
 

@@ -419,6 +419,37 @@ def test_an_issue_gh_cannot_read_reaches_the_inspector_as_a_file():
     ), f"agents/inspector.md *Order of work* step 2 names no file beside {VIEW}"
 
 
+def test_the_crafter_opens_the_files_its_frame_names_in_one_call():
+    """#1917's `frame/design.md` *Scope* item 4, row *Opening read*. Of the
+    calls a crafter spent finding a coordinate, 35.3% read a file or a name
+    its item's frame named (its G4), so step 2 of the crafter's *Order of
+    work* reads the work item's records in one call and then opens every
+    file the frame's *Scope* items name in one call, before any search for
+    them. Each fact is read in the sentence that carries it, and the step
+    keeps every record it listed before."""
+    step = [
+        s
+        for s in sentences_of("agents/crafter.md", "## Order of work")
+        if "`frame/design.md`" in s or "*Scope* items" in s
+    ]
+    records = [s for s in step if "`frame/design.md`" in s and "one call" in s]
+    assert records, f"agents/crafter.md step 2 reads no records in one call: {step}"
+    for record in (
+        "`routing.md`",
+        "`frame/plan.md`",
+        "`frame/questions.md`",
+        "`trail/phases/`",
+        "`agentory/follow-up.md`",
+        "the handoff names",
+    ):
+        # Each record the crafter opened at step 2 before #1917.
+        assert record in records[0], (record, records[0])
+    assert any(
+        "*Scope* items" in s and "one call" in s and "before you search" in s
+        for s in step
+    ), f"agents/crafter.md step 2 opens no Scope files in one call: {step}"
+
+
 def test_a_missing_or_extra_section_is_caught():
     gone = GOOD.replace("## Order of work\n", "")
     assert any("headings" in p for p in shape_problems(gone))

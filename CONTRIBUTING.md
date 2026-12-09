@@ -521,16 +521,21 @@ question is not its difficulty, it is when it arrives.
   directory and refuses nothing, a
   `PostToolUse` entry matched to `Edit` that runs
   `hooks/edit-leaves-copies.py`, which names the places in a work item's
-  records that still hold the words an edit of one of them replaced, and a
+  records that still hold the words an edit of one of them replaced, a
   `PostToolUse` entry matched to `Bash` that runs
   `hooks/crafter-output-held.py`, which holds a crafter's command output
   past 6,000 bytes in a file under the common git directory and hands the
-  crafter its first and last lines with the file's path.
+  crafter its first and last lines with the file's path, and a
+  `PostToolBatch` entry that runs `hooks/crafter-reads-in-a-row.py`, which
+  counts a crafter's batches in a row of one read each in a file under the
+  common git directory and tells the crafter, at the third, that
+  independent reads go out in one message.
   The plugin directory refuses a plugin that registers a command hook
   (#1376), and the owner chose on 2026-11-08 to ship such hooks until a
   listing is possible (#1430), filed #1608 for the `PreToolUse` one, and
   filed #1612, whose frame chose the `PostToolUse` one on `Edit`, and
-  #1917, whose frame chose the one on `Bash`. Each
+  #1917, whose frame chose the one on `Bash` and the `PostToolBatch` one.
+  Each
   command is `python3 <script> || py -3 <script> || exit 0`, with the
   script named under `${CLAUDE_PLUGIN_ROOT}`: shebangs and exec bits do not
   exist on Windows, and `python3` is the one name its official installer

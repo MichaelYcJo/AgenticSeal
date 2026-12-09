@@ -445,6 +445,15 @@ your settings.**
   command that names a held file receives its output whole. It refuses
   nothing. For the session, any other agent and a shorter output it prints
   nothing, and the output arrives whole.
+- **`PostToolBatch`**, after each batch of tool calls of the plugin's
+  crafter, runs `hooks/crafter-reads-in-a-row.py`. It counts the batches
+  in a row that each hold one call that only reads, keeping the count in a
+  file named for the crafter under `<git-common-dir>/agentic-reads/`, and
+  removes the file when a batch ends the run. At the third such batch the
+  crafter receives one line saying that reads which do not wait on each
+  other's results go out in one message. Whether a `Bash` command only
+  reads is guessed from its words. It refuses nothing and never stops the
+  crafter. For the session and any other agent it prints nothing.
 
 Each command is `python3 "<script>" || py -3 "<script>" || exit 0`, with
 the script under the plugin's own directory, so an update moves every hook
@@ -469,7 +478,8 @@ repair of it.
 No hook sends your code, your paths or your prompts anywhere: what the
 `SessionStart` hook prints, the reason the `PreToolUse` hook refuses a call
 with, the places `hooks/edit-leaves-copies.py` names, and the lines
-`hooks/crafter-output-held.py` hands the crafter, go into the session's or
+`hooks/crafter-output-held.py` and `hooks/crafter-reads-in-a-row.py` hand
+the crafter, go into the session's or
 the agent's own context, as a file the session opens does. These side effects are
 worth stating outright: the inspector's `agentic stamp --inspection`, run once on
 an `inspection.md` reading `cleared`, writes the stamp's values under
@@ -483,7 +493,10 @@ spawned one of the plugin's agents, under
 which holds no code, no path and no prompt. The crafter's `Bash` hook
 leaves each output it held, whatever the crafter's command printed, under
 `<git-common-dir>/agentic-held/`, and removes each such file older than 7
-days when it next holds an output.
+days when it next holds an output. The crafter's batch hook leaves a file
+holding one number under `<git-common-dir>/agentic-reads/` only for a
+crafter that stopped within a run of reads, and removes each such file
+older than 7 days when it next writes a count.
 
 No hook reaches a network. The places below do: each is a command or a
 step of the IADD process, so it runs when you or the session starts

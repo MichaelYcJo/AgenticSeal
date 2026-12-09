@@ -41,10 +41,13 @@ A write not named here is a write you do not make.
 
 1. Open `skills/implement/SKILL.md` and follow it: the precedence, the file
    set, test-first, the closing memo and the fix pass.
-2. Read the work item: `routing.md`, `frame/design.md`, `frame/plan.md`,
-   `frame/questions.md`, the earlier `trail/phases/`, `agentory/follow-up.md`, and
-   every coordinate the handoff names. Where `agentory/parity.json` is declared, open
-   `skills/legacy-parity/SKILL.md` before judging anything.
+2. Read the work item in one call: `routing.md`, `frame/design.md`,
+   `frame/plan.md`, `frame/questions.md`, the earlier `trail/phases/`,
+   `agentory/follow-up.md`, and every coordinate the handoff names. Then
+   open, in one call, every file the frame's *Scope* items name that the
+   tree holds, before you search the tree for any of them. Where
+   `agentory/parity.json` is declared, open `skills/legacy-parity/SKILL.md`
+   before judging anything.
 3. Say whether the frame holds before you build to it, as
    `skills/implement/SKILL.md` *The frame is judged before it is built to*
    states.

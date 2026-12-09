@@ -208,6 +208,11 @@ README_FACTS = (
     # stand in.
     "`hooks/crafter-output-held.py`",
     "`<git-common-dir>/agentic-held/`",
+    # The harness event of the crafter's batch hook (#1917), its script and
+    # the directory its counts stand in.
+    "`PostToolBatch`",
+    "`hooks/crafter-reads-in-a-row.py`",
+    "`<git-common-dir>/agentic-reads/`",
 )
 
 
@@ -215,7 +220,8 @@ def test_both_readmes_say_what_the_stamp_hook_writes_and_leaves():
     """Round 1's yellow 4. The inventory a user reads to learn what runs on
     their machine did not list the `Stop` hook, in either edition. Since
     #1430 the plugin ships hooks again, since #1608 a `PreToolUse` one
-    too, since #1612 a `PostToolUse` one and since #1917 a second, so each
+    too, since #1612 a `PostToolUse` one and since #1917 a second and a
+    `PostToolBatch` one, so each
     edition names each of them, the files and commands they
     run, and the directories the queue and the hooks leave. The editions move together,
     so both are read, each in its section alone, since *Install* names the

@@ -33,8 +33,9 @@ def command(where=ROOT, event="SessionStart", matcher=None):
     and one for `Bash`.
     `tests/hooks/test_ask_under_automation.py`,
     `tests/hooks/test_spawn_marks_orchestrator.py`,
-    `tests/hooks/test_edit_leaves_copies.py` and
-    `tests/hooks/test_crafter_output_held.py` run their hooks through it."""
+    `tests/hooks/test_edit_leaves_copies.py`,
+    `tests/hooks/test_crafter_output_held.py` and
+    `tests/hooks/test_crafter_reads_in_a_row.py` run their hooks through it."""
     with open(os.path.join(ROOT, "hooks", "hooks.json"), encoding="utf-8") as f:
         entries = json.load(f)["hooks"][event]
     (entry,) = [e for e in entries if matcher is None or e.get("matcher") == matcher]

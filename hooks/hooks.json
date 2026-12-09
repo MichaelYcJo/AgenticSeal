@@ -60,6 +60,16 @@
           }
         ]
       }
+    ],
+    "PostToolBatch": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/crafter-reads-in-a-row.py\" || py -3 \"${CLAUDE_PLUGIN_ROOT}/hooks/crafter-reads-in-a-row.py\" || exit 0"
+          }
+        ]
+      }
     ]
   }
 }
