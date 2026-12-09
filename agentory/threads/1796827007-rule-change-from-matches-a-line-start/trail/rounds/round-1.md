@@ -64,6 +64,12 @@ Over 222 past operations it names <N> pairs of work items, each a real overlap (
 **narrowed**: ... <N> pairs of work items in 222 past operations. ...
 ```
 
+```iadd
+verdict: fixed 9bf77e296
+answer: The framer's fold at 9bf77e296 reran the branch's dry run (`settle.py --root <clone at the settle's parent> --released-at HEAD`) over each of G3's seven settles: only `8b937562f` prints `same text:` lines, seven, from seven pairs of operations, and a second probe calling `same_text` on every two operations of a group gives the same seven and none at the other six. G4 is rewritten whole to that count and command, with the old probe's figure marked a lower bound and why it missed two pairs, and the example widened to the three designs at `docs/checks/the-pull-request-check.md`; the `chosen` row of `frame/plan.md` and Q1 read "seven pairs of work items". Q1 stays open with its default, since the count does not change what either option implies. Read at 9bf77e296: `grep -rn -i -w -e five` over `frame/` prints nothing. The fold changes no code, so no case and no mutation run is owed.
+location: `agentory/threads/1796827007-rule-change-from-matches-a-line-start/frame/design.md`, `agentory/threads/1796827007-rule-change-from-matches-a-line-start/frame/plan.md`, `agentory/threads/1796827007-rule-change-from-matches-a-line-start/frame/questions.md`
+```
+
 ## Confirmations
 
 What matched: H1 word for word. `settle.py#SAME_TEXT` (`skills/settle/scripts/settle.py:905-909`, the constant's lines) opens `same text: `, names the earlier work item and then the later one in the group's merge order, and names `<file>:<line>`. The dry run prints it under its group after the operations and the `unordered:` lines (`settle.py:1927-1931`). `--draft` prints it after the `not placed` lines and before the count and `DRAFTED` (`settle.py:2054-2069`). `Test_main::test_two_designs_whose_froms_quote_one_text_are_named_and_both_drafted` and `Test_report::test_local_mode_names_two_designs_that_quote_one_text` hold both positions exactly (read, and executed below).
