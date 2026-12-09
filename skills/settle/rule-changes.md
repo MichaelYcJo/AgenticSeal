@@ -40,6 +40,10 @@ comes first, then one field per line, indented two spaces:
   precondition: a `from` the section no longer holds is history, and the dry
   run says so. The dry run compares it, and `to`, with runs of whitespace
   collapsed; every other character, emoji included, is matched as itself.
+  A framer who changes text that another pending design's `from` also
+  quotes, and who means to replace what that design's `to` writes, quotes
+  that `to` as the `from`. Otherwise the settle names the two operations on
+  a `same text:` line and keeps what each `to` adds.
 - A value continues on the lines below it indented four spaces, and lands
   with that indent removed. A code span closes on the line that opens it: a
   line that begins inside a span an earlier line opened is refused at its

@@ -188,3 +188,21 @@ def test_step_5_sends_the_session_to_the_section_for_the_released_routes():
     # The instruction `## Removes` of #1732's design takes out.
     assert "which `git log --grep` lists" not in step, step
     assert "`Seal-Routing: no work item`, and `git log --grep`" not in step, step
+
+
+def test_step_4_keeps_what_each_to_of_a_same_text_pair_adds():
+    """#1916, design *Scope* item 4 and *User scenarios* row *The settle
+    keeps what each `to` adds*. Step 4 of the settling session's procedure
+    reads the dry run's `same text:` line by its opening, says that an
+    operation it names restates nothing of the earlier one, and keeps what
+    each `to` adds, the code deciding where the two cannot both stand. The
+    settle after the release is the run on the real path. Seen red against
+    step 4 before #1916."""
+    procedure = flat(section(skill(), "## The settling session's procedure"))
+    step = procedure.split(" 4. ")[1].split(" 5. ")[0]
+    # The line's opening, which `skills/settle/scripts/settle.py#SAME_TEXT`
+    # prints.
+    assert "`same text:` line" in step, step
+    assert "restates nothing of the earlier one" in step, step
+    assert "keeps what each `to` adds" in step, step
+    assert "where the two cannot both stand, the code decides" in step, step
