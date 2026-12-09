@@ -142,11 +142,24 @@ the other readings' scripts. "Top 15" is the 15 heaviest crafter spawns of
 - **G12, the A/B item.** Owlery commits `174d592f78fc` and `545e37ce8f63`
   stand on Owlery's `main` (executed: `git for-each-ref --contains`), and
   `545e37ce8f63`, the squash of item `1796730553`, changes 997 lines outside
-  its records (executed: `git show --numstat`). The earlier A/B of 2026-12-09
-  (the issue's second comment, read) built that item's phase 1 on another
-  machine with v0.54.0: a mean crafter weight of 3.78M over 101 and 122
-  calls, a median context per call of about 263k, runs of 3,487,254 and
-  4,063,497.
+  its records (executed: `git show --numstat`). Owlery commit `2ad9bcba`,
+  the item's frame commit, stands on Owlery's `origin/release/v0.6.0`
+  (executed: `git for-each-ref --contains`); its parent is `c6ad4c44`, the
+  item's routing commit, whose parent is `174d592f78fc` (executed: `git log
+  --format='%h %p'`), so it holds the same base and the frame as first
+  committed. At `545e37ce8f63` the item's `frame/plan.md` holds the run's
+  later records: its phase 1 Status cell reads `built, ebe47010, ...`, and
+  its *Judgments of the run* holds four dated rows, where at `2ad9bcba` the
+  cell is empty and the section holds none (executed: `git show`). The item's `routing.md` at
+  `2ad9bcba` names the branch
+  `refactor/1044-the-daemons-decisions-are-tested-through-a-running-daemon`
+  (executed: `git show`). The earlier A/B of 2026-12-09 (the issue's second
+  comment, read) built that item's phase 1 on another machine with v0.54.0:
+  a mean crafter weight of 3.78M over 101 and 122 calls, a median context
+  per call of about 263k, runs of 3,487,254 and 4,063,497. `agents/crafter.md`
+  at the tag `v0.54.0` carries no `tools:` line, and at `8ef23ec1d`, this
+  branch's base on the release branch, it carries #1919's list (executed:
+  `git show v0.54.0:agents/crafter.md`, `git show 8ef23ec1d:agents/crafter.md`).
 - **G13, the places that state the plugin's hook set.** `git grep` at the
   commit above for the hook scripts' names, `PostToolUse` and the house
   rule's words (executed) prints `README.md` and `README.ko.md` *What runs
@@ -237,7 +250,7 @@ Out of scope, each with why:
 | Reads line | Given a crafter, when the third batch in a row holds exactly one tool call and that call only reads, then H3 reaches the crafter once; a batch of two or more calls, or a call that edits, writes or runs, ends the run, and H3 comes again only in a later run; the hook never prints `decision`, `continue` or `stopReason` | the module's cases; the orchestrator's run of phase 2's *Verified by* cell |
 | Reads line, other parties | Given a batch of the main session or of another agent, or a payload the hook cannot read, when the hook runs, then it prints nothing and exits 0 | the module's cases |
 | Opening read | Given a crafter spawned for a phase, when it reads the work item at step 2 of its *Order of work*, then the files the frame's *Scope* items name and the tree holds go out in the same call as the work item's records | a case reading `agents/crafter.md` in the tree; in the A/B, side B's first read calls |
-| A/B run | Given Owlery item `1796730553` built twice by side A, AgenticSeal `v0.54.0`, and twice by side B, this branch at phase 2's commit, as `frame/plan.md` *Phases* runs it, when the orchestrator reads the four runs' crafter transcripts, then side B's mean weight per spawn is at most 90% of side A's mean, its median context per call at most 90% of side A's, its calls per spawn at most 110% of side A's, and the item's suite passes in all four runs; a difference smaller than the spread between side A's own two runs is read as no result | the orchestrator's A/B record, posted on #1917, against these targets and against G2's and G5's computed savings |
+| A/B run | Given Owlery item `1796730553` built twice by side A, AgenticSeal at this branch's base `8ef23ec1d`, and twice by side B, this branch at phase 2's commit, as `frame/plan.md` *Phases* runs it, when the orchestrator reads the four runs' crafter transcripts, then side B's mean weight per spawn is at most 90% of side A's mean, its median context per call at most 90% of side A's, its calls per spawn at most 110% of side A's, and the item's suite passes in all four runs; a difference smaller than the spread between side A's own two runs is read as no result | the orchestrator's A/B record, posted on #1917, against these targets and against G2's and G5's computed savings |
 
 ## Data & interfaces
 
