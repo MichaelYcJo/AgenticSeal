@@ -369,16 +369,20 @@ class Test_main:
     @pytest.mark.parametrize("at", ["reads", "file"])
     def test_refuses_a_link_on_the_counts_path(self, tmp_path, at):
         """A link at `agentic-reads/` can name a place outside the clone, so
-        the hook writes nothing through it and prints nothing. A link at the
-        crafter's own file is removed as a link, never followed, and the
-        count starts again from a file of its own."""
+        the hook writes and removes nothing through it, a batch that ends
+        the run among them, and prints nothing. A link at the crafter's own
+        file is removed as a link, never followed, and the count starts
+        again from a file of its own."""
         repo = git_repo(tmp_path / "repo")
         outside = tmp_path / "outside"
         outside.mkdir()
         reads = repo / ".git" / "agentic-reads"
         if at == "reads":
             symlink_or_skip(str(outside), str(reads), directory=True)
-            assert lines_over(repo, [[call()]] * 3) == ["", "", ""]
+            (outside / AGENT).write_text("1\n", encoding="utf-8")
+            batches = [[call()]] * 3 + [[call(), call()]]
+            assert lines_over(repo, batches) == ["", "", "", ""]
+            assert (outside / AGENT).read_text(encoding="utf-8") == "1\n"
         else:
             reads.mkdir()
             target = outside / "n"
@@ -389,7 +393,7 @@ class Test_main:
             assert said(out[2]).startswith(OPENS), out
             assert not os.path.islink(str(reads / AGENT))
             assert target.read_text(encoding="utf-8") == "2\n"
-        assert sorted(os.listdir(str(outside))) == ([] if at == "reads" else ["n"])
+        assert sorted(os.listdir(str(outside))) == ([AGENT] if at == "reads" else ["n"])
 
     def test_accepts_a_count_that_removes_each_count_older_than_7_days(self, tmp_path):
         """A crafter whose run never ended, as one stopped between two reads,

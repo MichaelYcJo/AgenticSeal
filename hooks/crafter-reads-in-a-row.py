@@ -36,7 +36,8 @@ another shape, an `agent_id` that cannot name a file (`NAMEABLE`), a
 relative `cwd`, a `cwd` in no repository, a git that does not start, a
 directory that cannot be made and a link at `READS_DIR` each print nothing,
 and so does anything that raises: the `__main__` block turns every raise
-into exit 0. A link at the crafter's own file is read as no count and
+into exit 0. Through a link at `READS_DIR` the hook writes and removes
+nothing, a batch that ends the run among them. A link at the crafter's own file is read as no count and
 removed as a link, never followed. It never prints `decision`, `continue`
 or `stopReason`, so it refuses nothing and never stops the crafter's loop.
 Its command in `hooks/hooks.json` ends with ` || exit 0`, so the command
@@ -276,7 +277,10 @@ def main():
     reads = os.path.join(common, READS_DIR)
     path = os.path.join(reads, agent)
     if not alone:
-        _forget(path)
+        # A link at `READS_DIR` can name a directory outside the clone, and
+        # the removal would reach a file there.
+        if not os.path.islink(reads):
+            _forget(path)
         return
     count = _count(path) + 1
     _keep(reads, path, count)
