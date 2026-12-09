@@ -191,10 +191,13 @@ the other readings' scripts. "Top 15" is the 15 heaviest crafter spawns of
    crafter's reads go out one call at a time. Rows *Reads line* and *Reads
    line, other parties* are its results.
 3. `hooks/hooks.json` registers both, as H4 states.
-4. `agents/crafter.md` *Order of work* step 2: the crafter opens the files
-   the frame's *Scope* items name and the tree holds, in the same call as
-   the work item's records (row *Opening read*), which G4 measures. The step keeps every
-   file it lists now.
+4. `agents/crafter.md` *Order of work* step 2: the crafter reads the work
+   item's records in one call, and in the next call opens the files the
+   frame's *Scope* items name and the tree holds, before it searches the
+   tree for any of them (row *Opening read*), which G4 measures. The
+   crafter learns those files only from `frame/design.md`, one of the
+   records, so they cannot go out in the records' call. The step keeps
+   every file it lists now.
 5. `tests/behaviour/test_chain_hooks_hardening.py`'s lists of the entries
    `hooks/hooks.json` registers and of the files `hooks/` holds take the two
    new entries and files.
@@ -249,7 +252,7 @@ Out of scope, each with why:
 | Older harness | Given a harness whose payload carries no `agent_type`, or that ignores `updatedToolOutput`, or that has no `PostToolBatch` event, when the crafter runs, then it works as under v0.54.0: the result is whole and no line of H3 appears | the module's cases for the absent field; read, for the other two, from the docs (G8, G9) |
 | Reads line | Given a crafter, when the third batch in a row holds exactly one tool call and that call only reads, then H3 reaches the crafter once; a batch of two or more calls, or a call that edits, writes or runs, ends the run, and H3 comes again only in a later run; the hook never prints `decision`, `continue` or `stopReason` | the module's cases; the orchestrator's run of phase 2's *Verified by* cell |
 | Reads line, other parties | Given a batch of the main session or of another agent, or a payload the hook cannot read, when the hook runs, then it prints nothing and exits 0 | the module's cases |
-| Opening read | Given a crafter spawned for a phase, when it reads the work item at step 2 of its *Order of work*, then the files the frame's *Scope* items name and the tree holds go out in the same call as the work item's records | a case reading `agents/crafter.md` in the tree; in the A/B, side B's first read calls |
+| Opening read | Given a crafter spawned for a phase, when it reads the work item at step 2 of its *Order of work*, then the work item's records go out in one call, and the files the frame's *Scope* items name and the tree holds go out together in the next call, before any search of the tree for one of them | a case reading `agents/crafter.md` in the tree; in the A/B, side B's opening calls |
 | A/B run | Given Owlery item `1796730553` built twice by side A, AgenticSeal at this branch's base `8ef23ec1d`, and twice by side B, this branch at phase 2's commit, as `frame/plan.md` *Phases* runs it, when the orchestrator reads the four runs' crafter transcripts, then side B's mean weight per spawn is at most 90% of side A's mean, its median context per call at most 90% of side A's, its calls per spawn at most 110% of side A's, and the item's suite passes in all four runs; a difference smaller than the spread between side A's own two runs is read as no result | the orchestrator's A/B record, posted on #1917, against these targets and against G2's and G5's computed savings |
 
 ## Data & interfaces
@@ -270,7 +273,7 @@ Out of scope, each with why:
 - add
   file: docs/running/what-a-script-gates.md
   section: The checks
-  to: | the `PostToolBatch` hook (`hooks/crafter-reads-in-a-row.py`) | each batch of tool calls of a subagent whose payload's `agent_type` reads `agentic:crafter` | the payload's `agent_type`, `agent_id` and `tool_calls`, each call's `tool_name` and `tool_input`; whether a `Bash` command only reads is guessed from its words, and the guess decides only whether a line reaches the crafter's context | prints nothing for a payload or a field it cannot read; refuses nothing and never stops the crafter's loop | the crafter judges which of its reads wait on each other's results |
+  to: | the `PostToolBatch` hook (`hooks/crafter-reads-in-a-row.py`) | each batch of tool calls of a subagent whose payload's `agent_type` reads `agentic:crafter` | the payload's `agent_type`, `agent_id`, `cwd` and `tool_calls`, each call's `tool_name` and `tool_input`; whether a `Bash` command only reads is guessed from its words, and the guess decides only whether a line reaches the crafter's context; for a crafter's batch it starts git for the common git directory and keeps the length of the crafter's run of reads in one file, `<git-common-dir>/agentic-reads/<agent_id>`, which it removes when a batch ends the run, and where it writes a count it removes each count whose last change is older than 7 days | prints nothing for a payload or a field it cannot read, an `agent_id` that cannot name a file, a relative `cwd`, a `cwd` in no repository, a git that does not start, a directory it cannot make and a link at `agentic-reads/`; a link at the crafter's own file is read as no count and removed as a link, never followed; it refuses nothing and never stops the crafter's loop | the crafter judges which of its reads wait on each other's results |
 
 ## Removes
 
