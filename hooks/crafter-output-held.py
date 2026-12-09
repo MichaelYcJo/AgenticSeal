@@ -200,23 +200,27 @@ def main():
     payload = json.load(sys.stdin)
     if payload.get("agent_type") != CRAFTER or payload.get("tool_name") != "Bash":
         return
+    # A `command` that is a list would answer `in` without raising.
     command = payload["tool_input"]["command"]
     if not isinstance(command, str) or HELD_DIR in command:
         return
     response = payload["tool_response"]
     out, err = response["stdout"], response["stderr"]
-    if not isinstance(out, str) or not isinstance(err, str) or response.get("isImage"):
+    if response.get("isImage"):
         return
+    # A `stdout` or a `stderr` that is not a string raises here.
     data = (out + err).encode("utf-8", "replace")
     if len(data) <= THRESHOLD:
         return
     agent, tool, cwd = payload["agent_id"], payload["tool_use_id"], payload["cwd"]
+    # An `agent_id`, a `tool_use_id` or a `cwd` that is not a string raises
+    # at its test below.
     for name in (agent, tool):
-        if not isinstance(name, str) or not NAMEABLE.fullmatch(name):
+        if not NAMEABLE.fullmatch(name):
             return
     # A relative `cwd` would be read against wherever the harness started
     # this process, not where the crafter works.
-    if not isinstance(cwd, str) or not os.path.isabs(cwd):
+    if not os.path.isabs(cwd):
         return
     sys.path.insert(0, LIB)
     import optin

@@ -291,7 +291,7 @@ class Test_passed:
             "stdout-none",
             "no-stderr",
             "image",
-            "command-none",
+            "command-list",
             "agent-path",
             "tool-path",
             "agent-none",
@@ -317,8 +317,8 @@ class Test_passed:
             del body["tool_response"]["stderr"]
         elif case == "image":
             body["tool_response"]["isImage"] = True
-        elif case == "command-none":
-            body["tool_input"]["command"] = None
+        elif case == "command-list":
+            body["tool_input"]["command"] = ["bin/test", "tests"]
         elif case == "agent-path":
             body["agent_id"] = "../x"
         elif case == "tool-path":
@@ -335,11 +335,12 @@ class Test_passed:
 
     def test_a_cwd_in_no_repository_prints_nothing(self, tmp_path):
         """*Hold fails open*: a `cwd` in no git repository, and one that is
-        not there."""
+        not there. The process starts outside any repository too, so a hold
+        against no common git directory would show there."""
         outside = tmp_path / "outside"
         outside.mkdir()
-        assert run(ran(outside, numbered(2000))) == ""
-        assert run(ran(tmp_path / "gone", numbered(2000))) == ""
+        assert run(ran(outside, numbered(2000)), cwd=outside) == ""
+        assert run(ran(tmp_path / "gone", numbered(2000)), cwd=outside) == ""
         assert os.listdir(str(outside)) == []
 
     def test_a_git_that_does_not_start_prints_nothing(self, tmp_path):
