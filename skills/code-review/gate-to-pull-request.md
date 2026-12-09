@@ -135,8 +135,9 @@ write the issue body, as the session read it, to
 in it and in every later spawn of the inspector this section makes, a spawn
 again after a repair or a merge among them; where `gh` reads the issue,
 write no file and name none. The inspector reads that record, audits the
-work against the issue and the tree, and writes `inspection.md` (`docs/forms/the-inspection.md` *The inspection*); it
-runs nothing broad, and a missing or stale record comes back
+work against the issue and the tree, and writes `inspection.md`
+(`docs/forms/the-inspection.md` *The inspection*); it runs nothing broad,
+and a missing or stale record comes back
 `Verdict: withheld reason: no broad run at HEAD`.
 
 **`agentic pr-body <item> --records` runs once `trail/gate.md` is committed,
