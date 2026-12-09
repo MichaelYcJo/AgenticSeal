@@ -16,7 +16,7 @@ The tree as read at `d30a048f94f8a883804aee78ce24e4d684488539`.
 
 The readings below were run on 2026-12-10 on this machine with Claude Code
 2.1.335 (`claude --version`, executed), over the Owlery transcripts under
-`~/.claude/projects/-Users-michael-Documents-GitHub-owlery`, with the
+the Owlery repository's folder under `~/.claude/projects/`, with the
 weights of the issue: input 1, output 5, cache write 1.25, cache read 0.1.
 The scripts of the 2026-12-10 reading (`carry.py`, `streaks.py`) and of
 the earlier framer (`ctx.py`, `fold.py`, `attrib.py`) are the issue's
