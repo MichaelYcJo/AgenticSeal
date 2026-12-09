@@ -130,8 +130,9 @@ changed once, with its line ends, creates the one an `add` with no section
 names and deletes the one a `remove` empties, and prints the dry run's
 `same text:` lines, how many operations it placed of how many and the
 sentence that sends the settling session to the procedure's step 4. The
-`same text:` lines are read from the working tree before the draft writes. A second run applies every operation again to what
-the first left: that is a limit the skill states, not a guard.
+`same text:` lines are read from the working tree before the draft writes.
+A second run applies every operation again to what the first left: that is
+a limit the skill states, not a guard.
 
 **`--apply` removes, and only that.** It removes every released work item
 directory whose record holds no open row in the working tree, unless its
