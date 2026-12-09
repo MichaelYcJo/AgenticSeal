@@ -46,3 +46,4 @@ None. No key, dependency or form of a record changes. The dry run and `--draft` 
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-12-09 | What did the reading of the frame against #1916 propose? 0 proposals; 0 agree, 0 agree with a change, 0 reject. | The frame at `e5cd1f93c`. Its narrowing of the issue's first *Done when* is argued in design G3 and G4 and left to the owner as `frame/questions.md` Q1, whose default the build takes; the second *Done when* is held by *Scope* item 4, the *Rule changes* operation and phase 1's *Verified by*; the issue's case is the scenario *The issue's case*. | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
