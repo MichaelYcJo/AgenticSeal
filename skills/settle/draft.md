@@ -47,7 +47,8 @@ question of meaning stays the settling session's, as step 4 states: which
 operation is a group's latest decision, and what an earlier one it restates
 leaves standing; how a section keeps what each `to` of a pair named on a
 `same text:` line adds, where the draft wrote the later `to` over the
-earlier one's or did not place it; whether a section the draft wrote reads as one rule, or
+earlier one's or did not place it; whether a section the draft wrote reads
+as one rule, or
 holds a check line with the old paragraph still running on below it; whether
 a sentence still names what another design removed; how each operation not
 placed is written; and whether the code has moved past the decision. A

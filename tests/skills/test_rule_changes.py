@@ -579,7 +579,7 @@ class Test_same_text:
         ],
         ids=["one line", "the later match begins a line down", "a sub-section"],
     )
-    def test_names_two_work_items_whose_froms_quote_one_text(
+    def test_accepts_two_work_items_whose_froms_quote_one_text(
         self, text, earlier, later, line
     ):
         """#1916, design *Scope* item 1. Two operations of two work items
@@ -615,7 +615,7 @@ class Test_same_text:
             "a place not there",
         ],
     )
-    def test_names_no_pair_where_no_character_of_the_document_is_shared(self, ops):
+    def test_refuses_a_pair_where_no_character_of_the_document_is_shared(self, ops):
         """#1916, design *User scenarios* rows *One line, no shared text*,
         *One design's two operations* and *An operation with no `from`, or
         one not found*. An operation with no `from` is a `remove` of its
@@ -627,14 +627,14 @@ class Test_same_text:
         ]
         assert rules.same_text(built, {"docs/a.md": CELLS}.get) == []
 
-    def test_names_no_pair_in_a_document_not_in_the_tree(self):
+    def test_refuses_a_pair_in_a_document_not_in_the_tree(self):
         ops = [
             ("a", one_op("change", "S", "old sentence.", "x.")),
             ("b", one_op("change", "S", "old sentence.", "y.")),
         ]
         assert rules.same_text(ops, {}.get) == []
 
-    def test_reads_every_occurrence_of_a_from_the_section_holds_twice(self):
+    def test_accepts_any_occurrence_of_a_from_the_section_holds_twice(self):
         """#1916, design *User scenarios* row *A `from` the section holds
         twice*: the earlier `from` stands twice, and only its second
         occurrence shares text with the later one. Seen red with the first
@@ -650,7 +650,7 @@ class Test_same_text:
         found = rules.same_text(ops, {"docs/a.md": WRAPPED}.get)
         assert found == [("a", "b", "docs/a.md", 6)], found
 
-    def test_names_no_pair_across_two_documents(self):
+    def test_refuses_a_pair_across_two_documents(self):
         """Two documents that hold one text are two texts."""
         ops = [
             ("a", one_op("change", "S", "old sentence.", "x.")),
@@ -658,7 +658,7 @@ class Test_same_text:
         ]
         assert rules.same_text(ops, {"docs/a.md": DOC, "docs/b.md": DOC}.get) == []
 
-    def test_names_two_work_items_once_at_one_line(self):
+    def test_accepts_two_work_items_once_at_one_line(self):
         """Two operations of one design that each share text with one of
         another design at one line give the two work items once."""
         ops = [
