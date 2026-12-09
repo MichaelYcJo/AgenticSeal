@@ -191,6 +191,8 @@ def test_a_number_set_from_runs_names_the_limits_outside_the_repository():
     that states it, so the definition has one home."""
     item = _item("A number set from runs, and the limits outside the repository.")
     assert "sets a number from runs or measurements" in item
+    assert "found by reading each number the frame states" in item
+    assert "a row of *Alternatives considered*" in item
     assert "a count of shards, a count of parallel jobs or a timeout" in item
     assert (
         "`## Grounding` names each limit outside the repository that bounds the number"
@@ -227,6 +229,27 @@ def test_a_commit_the_branch_does_not_hold_is_named_only_where_a_main_or_release
     assert "or cites the issue that holds it, and names no commit" in item
     assert "`## Grounding` names the commit the tree was read at" in item
     assert "a Status cell names a phase's commit" in item
+
+
+def test_the_plan_templates_overlap_cell_offers_a_commit_only_as_the_checklist_item_allows():
+    """#1905 S18. The framer fills *Overlap with the release* from the cell,
+    so the cell states the date of a read, names a commit beside it only as
+    the checklist item of S17 allows, and cites that item by a lead the
+    checklist holds. The old offer of the commit as the date's equal is
+    absent."""
+    overlap = flattened(section(read(PLAN_TEMPLATE), "## Overlap with the release"))
+    assert (
+        "is stated with the date it was read at, as contract rule 19 states" in overlap
+    )
+    assert "or the commit it was read at" not in overlap
+    lead = "A commit the work item's own branch does not hold."
+    assert (
+        f"only as the item **{lead}** of `skills/implement/framing.md` "
+        "*Each fact of the checklist is stated, or left to the build in so many words*"
+        in overlap
+    )
+    # The cited lead is an item of the checklist, so a changed lead fails here.
+    assert _item(lead)
 
 
 def test_the_rule_names_where_a_row_that_names_a_reader_points():

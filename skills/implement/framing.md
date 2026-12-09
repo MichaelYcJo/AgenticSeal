@@ -242,7 +242,8 @@ decided by your fold.
 - **A number set from runs, and the limits outside the repository.** Met
   where the frame sets a number from runs or measurements, such as a count
   of shards, a count of parallel jobs or a timeout, and found by reading
-  each number that *Scope*, a *Verified by* cell or a handover states and
+  each number the frame states, in *Scope*, a handover, a row of
+  *Alternatives considered* and a cell of *Phases* among other places, and
   asking what it was set from. `## Grounding` names each limit outside the
   repository that bounds the number, such as a hosted runner's jobs at once
   or a service's quota, with the read that gave the limit, or labels the
