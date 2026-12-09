@@ -129,14 +129,13 @@ first, and read the whole log and the exit code
 directly. **On exit 0 commit `trail/gate.md`, then run
 `agentic pr-body <item> --records`, then spawn `inspector` with the base and
 the work item's directory** and the issue, with no pull request body. Where
-`gh` cannot read the issue, as where the session has no tracker or reads the
-ticket through a connector of its own, write the issue body, as the session
-read it, to `<scratchpad>/<work-item-id>/issue.md` before the spawn, and name
-that file in it and in every later spawn of the inspector this section makes,
-a spawn again after a repair or a merge among them; where `gh` reads the
-issue, write no file and name none. The
-inspector reads that record, audits the work against the issue and the tree,
-and writes `inspection.md` (`docs/forms/the-inspection.md` *The inspection*); it
+`gh` cannot read the issue, in the cases `agents/inspector.md` *Job* names,
+write the issue body, as the session read it, to
+`<scratchpad>/<work-item-id>/issue.md` before the spawn, and name that file
+in it and in every later spawn of the inspector this section makes, a spawn
+again after a repair or a merge among them; where `gh` reads the issue,
+write no file and name none. The inspector reads that record, audits the
+work against the issue and the tree, and writes `inspection.md` (`docs/forms/the-inspection.md` *The inspection*); it
 runs nothing broad, and a missing or stale record comes back
 `Verdict: withheld reason: no broad run at HEAD`.
 
