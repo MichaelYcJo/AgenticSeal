@@ -199,7 +199,9 @@ context of a call is the sum of the three input counts of the call's
    opens once the work item is cleared*, the sentence that spawns the
    inspector after a merge from the base, which cites that paragraph for
    the file, since that spawn stands in no line of the gate section
-   (round 2 finding 1). `README.md` and `README.ko.md` *How it works* and
+   (round 2 finding 1). A case holds H3 in those three texts before the
+   merge, as `frame/plan.md` *Phases* phase 1 states (inspection of
+   `5cd561e21`). `README.md` and `README.ko.md` *How it works* and
    `changelog.md` change only where a sentence of theirs then differs from
    H3 (G13).
 9. In, folded with round 1: `NotebookEdit` joins H1, so the five
