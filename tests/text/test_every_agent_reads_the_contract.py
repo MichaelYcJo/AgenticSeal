@@ -204,8 +204,7 @@ def test_every_definition_has_the_shape_and_preloads_the_core_and_the_contract(p
 
     It catches a third skill creeping into a `skills:` list, which no eval
     sees while the output is right, a `tools:` list lost, widened or naming
-    another agent's server, and a section lost or added in a later edit; no
-    other case reads a definition's `tools:` list or headings. With no
+    another agent's server, and a section lost or added in a later edit. With no
     definition skipped, it is also what keeps a definition that drops
     `agent-contract` (#957 round 1, finding 3) or `core` (#1177 S1) red."""
     assert shape_problems(read(path)) == [], name(path)
