@@ -88,4 +88,4 @@ order. #1917's frame stood uncommitted in its worktree, a skeleton
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-09 | What did the reading of the frame against #1918 propose? 1 proposal; 0 agree, 1 agree with a change, 0 reject. | The frame at `6157c4dd4`. The proposal: the measurement rerun also reads each agent's second call, after the servers' instructions of design G3 arrive, since the issue's per-call saving rests on what every later call pays. The framer agreed and moved where the difference is written from the phase record to the run's `gaps.md` row, which the orchestrator closes; folded at `dfae7f963`. | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
