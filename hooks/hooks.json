@@ -50,6 +50,15 @@
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/edit-leaves-copies.py\" || py -3 \"${CLAUDE_PLUGIN_ROOT}/hooks/edit-leaves-copies.py\" || exit 0"
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/crafter-output-held.py\" || py -3 \"${CLAUDE_PLUGIN_ROOT}/hooks/crafter-output-held.py\" || exit 0"
+          }
+        ]
       }
     ]
   }

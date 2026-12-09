@@ -29,10 +29,12 @@ def command(where=ROOT, event="SessionStart", matcher=None):
     words: `python3` read as this interpreter, and `${CLAUDE_PLUGIN_ROOT}`
     as WHERE. An event that holds more than one entry is read at the entry
     whose `matcher` is MATCHER, as `PreToolUse` holds one for
-    `AskUserQuestion` and one for `Agent`.
-    `tests/hooks/test_ask_under_automation.py` and
-    `tests/hooks/test_spawn_marks_orchestrator.py` run their hooks through
-    it."""
+    `AskUserQuestion` and one for `Agent`, and `PostToolUse` one for `Edit`
+    and one for `Bash`.
+    `tests/hooks/test_ask_under_automation.py`,
+    `tests/hooks/test_spawn_marks_orchestrator.py`,
+    `tests/hooks/test_edit_leaves_copies.py` and
+    `tests/hooks/test_crafter_output_held.py` run their hooks through it."""
     with open(os.path.join(ROOT, "hooks", "hooks.json"), encoding="utf-8") as f:
         entries = json.load(f)["hooks"][event]
     (entry,) = [e for e in entries if matcher is None or e.get("matcher") == matcher]

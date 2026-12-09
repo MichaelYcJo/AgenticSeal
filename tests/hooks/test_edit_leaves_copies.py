@@ -81,7 +81,7 @@ def edited(path, old, new, tool="Edit"):
 def run(body, cwd=None):
     """The hook's stdout for BODY, the process started in CWD. `start`
     asserts the exit code 0 and an empty stderr."""
-    return start(body, event=EVENT, cwd=cwd)
+    return start(body, event=EVENT, matcher="Edit", cwd=cwd)
 
 
 def context(out):

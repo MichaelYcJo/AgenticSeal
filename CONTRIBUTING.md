@@ -518,14 +518,19 @@ question is not its difficulty, it is when it arrives.
   answered, a `PreToolUse` entry matched to `Agent` that runs
   `hooks/spawn-marks-orchestrator.py`, which marks the session that spawns
   one of the plugin's agents with an empty file under the common git
-  directory and refuses nothing, and a
+  directory and refuses nothing, a
   `PostToolUse` entry matched to `Edit` that runs
   `hooks/edit-leaves-copies.py`, which names the places in a work item's
-  records that still hold the words an edit of one of them replaced.
+  records that still hold the words an edit of one of them replaced, and a
+  `PostToolUse` entry matched to `Bash` that runs
+  `hooks/crafter-output-held.py`, which holds a crafter's command output
+  past 6,000 bytes in a file under the common git directory and hands the
+  crafter its first and last lines with the file's path.
   The plugin directory refuses a plugin that registers a command hook
   (#1376), and the owner chose on 2026-11-08 to ship such hooks until a
   listing is possible (#1430), filed #1608 for the `PreToolUse` one, and
-  filed #1612, whose frame chose the `PostToolUse` one. Each
+  filed #1612, whose frame chose the `PostToolUse` one on `Edit`, and
+  #1917, whose frame chose the one on `Bash`. Each
   command is `python3 <script> || py -3 <script> || exit 0`, with the
   script named under `${CLAUDE_PLUGIN_ROOT}`: shebangs and exec bits do not
   exist on Windows, and `python3` is the one name its official installer

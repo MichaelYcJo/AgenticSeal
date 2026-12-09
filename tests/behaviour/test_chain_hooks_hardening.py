@@ -4,12 +4,14 @@ agent definitions, of `CONTRIBUTING.md` and of `docs/running/the-run.md`,
 and the work item directories under `agentory/threads/`.
 
 The module is named for the plugin's hooks, which #1376 removed and #1430
-brought back; #1608 added the `PreToolUse` hook and #1612 the
-`PostToolUse` one. What the stamp's `Stop` command draws is held in
-`tests/skills/test_stamp.py`, what the `SessionStart` command prints in
-`tests/hooks/test_core_start.py`, what the `PreToolUse` command refuses in
-`tests/hooks/test_ask_under_automation.py`, and what the `PostToolUse`
-command names in `tests/hooks/test_edit_leaves_copies.py`.
+brought back; #1608 added the `PreToolUse` hook, #1612 the
+`PostToolUse` one on `Edit` and #1917 the one on `Bash`. What the stamp's
+`Stop` command draws is held in `tests/skills/test_stamp.py`, what the
+`SessionStart` command prints in `tests/hooks/test_core_start.py`, what the
+`PreToolUse` command refuses in `tests/hooks/test_ask_under_automation.py`,
+what the `PostToolUse` command on `Edit` names in
+`tests/hooks/test_edit_leaves_copies.py`, and what the one on `Bash` holds
+in `tests/hooks/test_crafter_output_held.py`.
 """
 
 import json
@@ -34,10 +36,12 @@ HOOK_ENTRIES = [
     ("PreToolUse", "AskUserQuestion"),
     ("PreToolUse", "Agent"),
     ("PostToolUse", "Edit"),
+    ("PostToolUse", "Bash"),
 ]
 HOOK_FILES = [
     "hooks/ask-under-automation.py",
     "hooks/core-start.py",
+    "hooks/crafter-output-held.py",
     "hooks/edit-leaves-copies.py",
     "hooks/hooks.json",
     "hooks/spawn-marks-orchestrator.py",
@@ -46,15 +50,17 @@ PLUGIN_ROOT = "${CLAUDE_PLUGIN_ROOT}/"
 
 
 def test_the_plugin_registers_its_hooks_and_writes_none_into_git():
-    """#1430 *Scope* items 1 and 4, #1608 S8 and #1612 A12. The plugin ships
+    """#1430 *Scope* items 1 and 4, #1608 S8, #1612 A12 and #1917 *Scope*
+    item 5. The plugin ships
     command hooks and no dispatcher: a `Stop` entry with no matcher that
     runs `stamp.py --stop`, a `SessionStart` entry matched to
     `startup|clear|compact` that runs `hooks/core-start.py`, a `PreToolUse`
     entry matched to `AskUserQuestion` that runs
     `hooks/ask-under-automation.py`, a `PreToolUse` entry matched to `Agent`
-    that runs `hooks/spawn-marks-orchestrator.py` (#1905), and a
+    that runs `hooks/spawn-marks-orchestrator.py` (#1905), a
     `PostToolUse` entry matched to `Edit` that runs
-    `hooks/edit-leaves-copies.py`. Each holds one command
+    `hooks/edit-leaves-copies.py`, and a `PostToolUse` entry matched to
+    `Bash` that runs `hooks/crafter-output-held.py`. Each holds one command
     hook, three parts joined by ` || `: `python3` then `py -3`, naming one
     tracked script under `${CLAUDE_PLUGIN_ROOT}` with the same arguments,
     then `exit 0`, so the command exits 0 whatever its halves did. The harness
@@ -65,18 +71,21 @@ def test_the_plugin_registers_its_hooks_and_writes_none_into_git():
     The plugin directory refuses a plugin that registers a command hook
     (#1376), and the owner chose on 2026-11-08 to ship such hooks until a
     listing is possible (#1430), filed #1608 for the `PreToolUse` one, and
-    filed #1612, whose frame chose the `PostToolUse` one. When the
+    filed #1612, whose frame chose the `PostToolUse` one on `Edit`, and
+    #1917, whose frame chose the one on `Bash`. When the
     directory lists the plugin with its hooks, or lists it on condition
     they go, the removal undoes: `hooks/hooks.json`, `hooks/core-start.py`,
     `hooks/ask-under-automation.py`, `hooks/edit-leaves-copies.py`,
-    `hooks/spawn-marks-orchestrator.py`, `lib/core.py`,
+    `hooks/spawn-marks-orchestrator.py`, `hooks/crafter-output-held.py`,
+    `lib/core.py`,
     `lib/session_mark.py`, `lib/worktree_runs.py`,
     `lib/routing.py#own_declarations`, `lib/routing.py#orchestrator_lines`,
     `tests/hooks/test_core_start.py`,
     `tests/hooks/test_ask_under_automation.py`,
     `tests/hooks/test_spawn_marks_orchestrator.py`,
     `tests/lib/test_session_mark.py`, `tests/lib/test_worktree_runs.py`,
-    `tests/hooks/test_edit_leaves_copies.py`, `tests/lib/test_core.py`,
+    `tests/hooks/test_edit_leaves_copies.py`,
+    `tests/hooks/test_crafter_output_held.py`, `tests/lib/test_core.py`,
     `Test_own_declarations` in `tests/lib/test_routing.py`, this case,
     `hooks` in the hygiene step's pattern and the roots sentence of
     `docs/releasing/branch-and-release.md` *Cutting a release*, `ruff.toml`'s
@@ -85,7 +94,7 @@ def test_the_plugin_registers_its_hooks_and_writes_none_into_git():
     derivation, `skills/verify/scripts/payload_meter.py#HOOK_ROW`, and the
     sentences this command lists:
 
-        git grep -n "SessionStart\\|hooks/hooks.json\\|core-start\\|lib/core\\|IADD core from\\|PreToolUse\\|ask-under-automation\\|PostToolUse\\|edit-leaves-copies"
+        git grep -n "SessionStart\\|hooks/hooks.json\\|core-start\\|lib/core\\|IADD core from\\|PreToolUse\\|ask-under-automation\\|PostToolUse\\|edit-leaves-copies\\|crafter-output-held\\|agentic-held"
 
     and it gives the core and the stamp new carriers, which that work's frame
     decides."""
@@ -507,8 +516,9 @@ def test_the_places_that_reach_the_network_are_named():
     """#1055 S4 and #1382. Since #1430 the plugin ships hooks, the stamp's
     `Stop` hook and the `SessionStart` hook that prints the core, since
     #1608 the `PreToolUse` hook that reads the calling worktree's work
-    item before a question, and since #1612 the `PostToolUse` hook that reads a work
-    item's records after an edit of one, and none reaches a network. Each README edition's passage,
+    item before a question, since #1612 the `PostToolUse` hook that reads a work
+    item's records after an edit of one, and since #1917 the `PostToolUse`
+    hook that holds a crafter's long command output, and none reaches a network. Each README edition's passage,
     from the sentence that says so to the end of its section, names every place
     in `NETWORK_PLACES`, and `CONTRIBUTING.md` points at the passage."""
     from conftest import flat

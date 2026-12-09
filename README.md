@@ -436,6 +436,15 @@ your settings.**
   that still holds them, with its line, to whoever made the edit, who
   decides whether that place states the same fact. It refuses nothing.
   Anywhere else, and where it finds no such place, it prints nothing.
+- **`PostToolUse`**, after each `Bash` call of the plugin's crafter, runs
+  `hooks/crafter-output-held.py`. Where the command's output and its error
+  output together pass 6,000 bytes, it writes the whole output to a file
+  under `<git-common-dir>/agentic-held/`, named for the crafter and the
+  call, and the crafter receives in place of the output a line naming that
+  file and the output's first and last lines, 2,000 bytes at most. A
+  command that names a held file receives its output whole. It refuses
+  nothing. For the session, any other agent and a shorter output it prints
+  nothing, and the output arrives whole.
 
 Each command is `python3 "<script>" || py -3 "<script>" || exit 0`, with
 the script under the plugin's own directory, so an update moves every hook
@@ -459,8 +468,9 @@ repair of it.
 
 No hook sends your code, your paths or your prompts anywhere: what the
 `SessionStart` hook prints, the reason the `PreToolUse` hook refuses a call
-with, and the places the `PostToolUse` hook names, go into the session's
-own context, as a file the session opens does. These side effects are
+with, the places `hooks/edit-leaves-copies.py` names, and the lines
+`hooks/crafter-output-held.py` hands the crafter, go into the session's or
+the agent's own context, as a file the session opens does. These side effects are
 worth stating outright: the inspector's `agentic stamp --inspection`, run once on
 an `inspection.md` reading `cleared`, writes the stamp's values under
 `<git-common-dir>/agentic-stamp/`, which the stamp's hook renames once
@@ -470,7 +480,10 @@ is not on the work item's branch leaves an empty file under
 prunes either. The `Agent` hook leaves one empty file for each session that
 spawned one of the plugin's agents, under
 `<git-common-dir>/agentic-session-marks/`, which nothing prunes either and
-which holds no code, no path and no prompt.
+which holds no code, no path and no prompt. The crafter's `Bash` hook
+leaves each output it held, whatever the crafter's command printed, under
+`<git-common-dir>/agentic-held/`, and removes each such file older than 7
+days when it next holds an output.
 
 No hook reaches a network. The places below do: each is a command or a
 step of the IADD process, so it runs when you or the session starts
