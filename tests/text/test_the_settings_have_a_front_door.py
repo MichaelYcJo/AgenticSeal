@@ -47,6 +47,9 @@ ROWS = (
     # The bound and the tests of a small change, read by the pull request's
     # check for the commits after the last round record (#1704, #1725).
     "Small change",
+    # The seconds `agentic pr-wait` and `agentic pr-merge` hold a cancelled
+    # check whose job no runner took (#1906).
+    "Rerun wait",
 )
 
 
@@ -86,6 +89,34 @@ def test_the_small_change_key_has_one_home_and_every_string_rule_names_it():
     assert stringy, "no paragraph of the template names `File length` as no string"
     for paragraph in stringy:
         assert "`Small change`" in paragraph, paragraph
+
+
+def test_the_rerun_wait_key_is_stated_where_a_person_and_the_orchestrator_read_it():
+    """#1906, *Scope* items 5 to 7 of its design: the template's *Rerun wait*
+    section states the key's grammar, what the wait does with it and what
+    a key that will not read does; the sentence that lists the commands
+    printing a refusal at exit 2 names `agentic pr-wait` and `agentic
+    pr-merge`; and the orchestrator's step names the key at the wait's limits
+    and at exit 1. Whether the sentences read as H1 and H2 state them is the
+    proofer's to read."""
+    text = read(*TEMPLATE)
+    body = " ".join(section(text, "## Rerun wait").split())
+    for fact in (
+        "one or more of the digits `0` to `9` and no other character",
+        "No number is its upper bound",
+        "a value past that conversion limit",
+        "an absent key, an empty value, no `config.json` and no records root declare nothing",
+        "whose `conclusion` is `cancelled`, whose `steps` is an empty list and whose `runner_id` is the number 0",
+        "The wait never asks GitHub to rerun anything",
+        "`agentic pr-wait <N> --once` reads no key",
+    ):
+        assert fact in body, f"*Rerun wait* no longer states {fact!r}"
+    assert "`agentic pr-wait <N>` and `agentic pr-merge` print the refusal" in " ".join(
+        text.split()
+    )
+    gate = flat("skills", "code-review", "gate-to-pull-request.md")
+    assert "`Rerun wait`" in gate, "the orchestrator's step does not name the key"
+    assert "no runner took its job" in gate, "the exit 1 row says nothing of the line"
 
 
 @pytest.mark.parametrize("row", ROWS)

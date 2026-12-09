@@ -49,6 +49,7 @@ present hides exactly those.
 | `Pull request inspection mark` | *off: no mark* | whether `agentic pr-body` writes the plugin's inspection mark under the pull request body's `## From the records` heading once the work item is cleared at HEAD; `yes` turns it on |
 | `File length` | *not declared: no file is counted* | the line counts this repository holds its files to, as one JSON object: a `guide` the pull request's check names each grown file past, a `limit` it refuses each unlisted file past, the `paths` it counts, and the `exceptions`, each a file with the reason it stays |
 | `Small change` | *not declared: the plugin's bound and globs* | the bound of the counted clause of the test of a small change and the globs of the paths it reads as tests, as one JSON object: the `lines` the commits after the last round record stay under, and the `tests` they leave uncounted |
+| `Rerun wait` | *not declared: the wait ends at a cancelled check as it always did* | the seconds `agentic pr-wait` and `agentic pr-merge` hold a cancelled check whose job no runner took as pending, for a repository that reruns such a job; a string of digits, as `"300"` |
 | `Release note inspection mark` | *off: no image* | whether the release's `mark` job attaches the mark image and shows it beside the results in the release note's header; `yes` turns it on. Read only by this plugin's own release workflow, so a key in any other repository changes nothing |
 
 **The two language keys are required.** The ways a key is absent, and what
@@ -141,6 +142,13 @@ pins. No key records that; the file is the record.
   pull request's check then reads no last pass as small by count and says
   why at the refusal it gives such a pass, so read the value back against
   that section after the edit.
+- **`Rerun wait`** is only a key too. Edit or add it in place, and point at
+  `$CLAUDE_PLUGIN_ROOT/templates/setup/config.md` *Rerun wait* for what it
+  accepts and what an absent one means, rather than restating it. The
+  number of seconds is the person's, longer than the repository's rerun
+  takes to start, so ask for it rather than proposing one. A value that
+  will not read ends `agentic pr-wait` and `agentic pr-merge` at exit 2, so
+  read it back against that section after the edit.
 - **`Reference specs`, `Pact` or `Pact signers`** is only a key too. Edit
   or add it in place, and point at
   `$CLAUDE_PLUGIN_ROOT/templates/setup/config.md` *Reference specs* or *Pact*
