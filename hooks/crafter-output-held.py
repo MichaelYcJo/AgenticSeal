@@ -34,10 +34,9 @@ reaches the crafter whole: a read of a held file never yields a second one.
 not a JSON object, another agent's or the main session's, a field that is
 missing or of another shape, an image, an `agent_id` or a `tool_use_id`
 that cannot name a file (`NAMEABLE`), a relative `cwd`, a `cwd` in no
-repository, a git that
-does not start, a directory that cannot be made, a link at `HELD_DIR`, at
-the crafter's directory or at the call's file, and a file of the call that
-stands already each print nothing, and so does anything that raises: the
+repository, a git that does not start, a directory that cannot be made, a
+link at `HELD_DIR`, at the crafter's directory or at the call's file, and a
+file of the call that stands already each print nothing, and so does anything that raises: the
 `__main__` block turns every raise into exit 0. A removal that fails leaves
 that file and goes on. A wrong hold costs the crafter one read of the file;
 a wrong pass-through costs only context. It refuses nothing and never stops
@@ -45,9 +44,9 @@ a turn. Its command in `hooks/hooks.json` ends with ` || exit 0`, so the
 command exits 0 whatever happens, a file its interpreter cannot load among
 them.
 
-It starts one `git rev-parse --show-toplevel` where it holds an output,
-plus the one `lib/optin.py#git_common_dir` asks from a linked worktree, and
-none otherwise. It reaches no network. A `PowerShell` result and a `Read`
+It starts one `git rev-parse --show-toplevel` where an output passes
+`THRESHOLD`, plus the one `lib/optin.py#git_common_dir` asks from a linked
+worktree, and none otherwise. It reaches no network. A `PowerShell` result and a `Read`
 result are not held, since `hooks/hooks.json` matches it to `Bash` alone.
 """
 

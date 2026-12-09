@@ -50,8 +50,11 @@ person, program or later phase breaks on it** (`skills/implement/SKILL.md`
   its files are removed, because a removal changes it.
 - The hook runs `lib/optin.py#repo_root` and `lib/optin.py#git_common_dir`
   for the common git directory, the reads `hooks/spawn-marks-orchestrator.py`
-  makes, and needs no records root: the `agent_type` test already confines
-  it to the crafter.
+  makes, in place of H2's one `git rev-parse --git-common-dir` from the
+  `cwd`. They name the same directory: a main worktree's `.git` is answered
+  without a process, and a linked worktree's is asked of git from its top.
+  The hook needs no records root: the `agent_type` test already confines it
+  to the crafter.
 
 **Each place outside the policy root that states the plugin's hook set,
 beyond those G13 names** (the `left to the build` row of `frame/plan.md`
@@ -81,7 +84,7 @@ read:
 The READMEs, `CONTRIBUTING.md` *House rules* and `SECURITY.md` *What this
 project is, and where its risk actually sits* name the new hook by its
 file, and each sentence that said "the `PostToolUse` hook" of
-`hooks/edit-leaves-copies.py` now names that file.
+`hooks/edit-leaves-copies.py` now names that file or its matcher `Edit`.
 
 **Seen red.** Every case of `tests/hooks/test_crafter_output_held.py` was
 run before the hook existed, with `bin/test
