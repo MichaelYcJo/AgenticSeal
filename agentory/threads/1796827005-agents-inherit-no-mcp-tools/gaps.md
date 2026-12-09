@@ -10,6 +10,7 @@
 | `frame/design.md` G7 on Linux and Windows: whether `Grep`, `Glob` and `PowerShell` resolve there and whether an agent under the list launches and works there. Every run of the frame and of this phase was on one macOS machine | the repository owner, on a Linux or Windows machine running the release that carries this work |
 | `frame/design.md` A8: that under a Claude Code that hands an agent no `SubagentHandback`, the agent's final message is its report as before the list. No older build runs on this machine | the inspector, which reads it as a claim of the design |
 | The Linux and Windows legs of `.github/workflows/test.yml` for `tests/text/test_every_agent_reads_the_contract.py`: the cases ran on one macOS machine | the pull request's CI |
+| The act that applies this promise first is the first spawn of the inspector in a run whose session reads its ticket through a connector, or has no tracker: `frame/design.md` A9, that the spawn names `<scratchpad>/<work-item-id>/issue.md` holding the body as the session read it, and that the inspector reads its reference there and not through `gh`. Round 1's fix pass changed `agents/inspector.md` and `skills/code-review/gate-to-pull-request.md` to H3, the rounds read the two texts, and no session of this run reads its ticket through a connector | the orchestrator of that run, at that spawn |
 | The suite over the whole tree, the repository-wide lint and the typecheck | the orchestrator, in the broad gate |
 
 ## Not done
