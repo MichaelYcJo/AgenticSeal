@@ -372,6 +372,29 @@ class TestDefinition:
         missing = [phrase for phrase in pinned if phrase not in step_4]
         assert missing == [], missing
 
+    def test_step_4_withholds_where_a_declared_crafter_has_no_frame(self):
+        """#1864, *Scope* item 6, S2. Where `routing.md`'s `Implementation` row
+        reads `crafter` and the work item holds no frame, step 4 gives a
+        `withheld` reason naming the row and the file the frame misses, and
+        cites the row of `skills/implement/orchestration.md` *Under agentic*
+        that says the combination does not stand. Shown red against the tree
+        before the change, where step 4 read nothing where no plan stood."""
+        step_4 = " ".join(between(INSPECTOR, "4. **", "5. **").split())
+        opening = (
+            "Where `routing.md`'s `Implementation` row reads `crafter` and the "
+            "work item holds no frame,"
+        )
+        head = step_4.index(opening)
+        paragraph = step_4[head : head + 600]
+        for phrase in (
+            "`withheld` reason naming the `Implementation` row and the file the "
+            "frame misses",
+            "`frame/design.md` stands and `frame/plan.md` stands with a "
+            "`## Phases` table holding at least one phase row",
+            "`skills/implement/orchestration.md` *Under agentic*",
+        ):
+            assert phrase in paragraph, f"{phrase!r} is not in: {paragraph}"
+
     def test_step_4_reads_a_records_only_fix_over_its_diff(self):
         """#1615, *Scope* item 2. A `fixed` finding of the last record whose
         own `location:` names a place in the work item's records, and whose

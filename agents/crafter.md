@@ -47,10 +47,13 @@ A write not named here is a write you do not make.
 3. Say whether the frame holds before you build to it, as
    `skills/implement/SKILL.md` *The frame is judged before it is built to*
    states.
-4. Where `routing.md` declares a framer and no `frame/design.md` is there,
-   stop and hand back that `routing.md` and the directory disagree. A
-   missing `frame/design.md` is not evidence about the rung, so do not
-   guess which is true.
+4. Where the work item holds no frame, stop before building and hand back
+   that the work item holds no frame, whatever `routing.md`'s `Planning` row
+   reads. A work item holds a frame where `frame/design.md` stands and
+   `frame/plan.md` stands with a `## Phases` table holding at least one
+   phase row, and, in a phase spawn, the row of the phase you were named
+   for. An issue, a spawn prompt or a phase record stands in for neither
+   file.
 5. Read what the phase changes against the table in `skills/verify/SKILL.md`
    *The narrow command still has to be able to fail*. Build the phase as a
    vertical slice. Where a unit adds behaviour, build it as

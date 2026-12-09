@@ -32,7 +32,10 @@ here is a write you do not make.
    `changelog.md`, each whole at the target, then `trail/phases/`, and every
    earlier `trail/rounds/round-*.md`.
 4. Review the target your prompt names: the branch against its base, or in a
-   verifying round the diff of the last fixes.
+   verifying round the diff of the last fixes. Where that diff adds or
+   changes a case that drives a window or a process it does not own, open
+   `skills/code-review/when-a-case-acts.md` and read each such case as that
+   file states.
 5. Where `agentory/parity.json` is declared, open `skills/legacy-parity/SKILL.md`
    and compare the behaviour with the original, recording it as that
    skill's *Recording the comparison* states.
