@@ -18,6 +18,10 @@ The tree as read at `1501dc5d6d2a73bca84c4b7db8a7fe260c8c15ac`.
   design's `## Rule changes` adds to.
 - `hooks/spawn-marks-orchestrator.py`: marks a spawn whose `subagent_type`
   opens with `agentic:` (G9), which every spawn keeps under H2.
+- `agents/inspector.md` *Job* and *Order of work* step 2, and
+  `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
+  preflight to the open pull request*: where the inspector reads the issue
+  body, and the spawn that hands it the issue (G13), which H3 changes.
 
 ## Alternatives considered
 
@@ -40,7 +44,14 @@ The tree as read at `1501dc5d6d2a73bca84c4b7db8a7fe260c8c15ac`.
 | The plugin's definitions name the server in `mcpServers:` | Claude Code ignores `mcpServers` in a plugin's definition (G9) | rejected |
 | One reserved server name, `agentic`, in every agent's list | The server reaches all five agents, where the owner's remark asks for one agent | rejected |
 | No way for a repository to open a server | *Asked* item 3 of the issue goes unanswered | rejected |
-| The orchestrator reads an outside ticket and writes it where the agents read it, by default | none found | chosen: the paths G13 reads already carry it, so the orchestrator's texts stay as they are and `README.md` *How it works* states it as the default |
+| The orchestrator reads an outside ticket and writes it where the agents read it, by default | A session that has not read the ticket spawns the inspector with no file, and the inspector withholds for want of its reference | chosen: the owner's direction of 2026-12-09 on the issue, which the orchestrator took for round 1 finding 1. The framer's spawn already hands it the issue whole (G13), and the inspector's spawn names the file H3 states wherever `gh` cannot read the issue, so `README.md` *How it works* states it as the default |
+| The orchestrator's texts stay as they are, and `README.md`, `README.ko.md` and `changelog.md` say instead that the inspector reads an outside ticket through `gh` or through a server H2 opens to it | A person whose tracker `gh` cannot read registers a second connection to it as `agentic-inspector` before any inspection can clear, though the session already reads the ticket | rejected |
+| H3's file stands at `<scratchpad>/<work-item-id>/issue.md`, beside the `gate.log` the same section writes there | A spawn of the inspector in a later session names a file that session's scratchpad does not hold | chosen: the session that spawns the inspector holds the connector and reads the ticket, so it writes the file again in its own scratchpad; nothing of an outside tracker is committed |
+| H3's file stands in the work item's directory, `agentory/threads/<work-item-id>/issue.md` | In shared mode the outside tracker's text is committed, so it reaches the repository's history and the pull request, where a private ticket of a public repository is published; the directory gains a file `docs/layout/the-record-layout.md` *agentory/threads/<work-item-id>/* does not name | rejected |
+| The spawn prompt holds the body, with no file | Each spawn again after a repair or a merge copies the body anew, and the inspector's *Job* already reads a file for a session with no tracker, so two paths would carry one fact | rejected |
+| H3's file stands under the git common directory | Nothing prunes it, and every session of the clone reads a body that belongs to one run | rejected |
+| Name `NotebookEdit` | A role that never edits a notebook holds its name deferred | chosen: the orchestrator's decision on round 1, taken on the choice easiest to undo. A crafter in a user's repository edits a `.ipynb` file only through it, and a deferred name costs about what G8 measured (G16) |
+| Leave `NotebookEdit` out | A crafter whose phase changes a notebook edits its JSON through `Edit` or `Bash`, or stops | rejected |
 | The rule stands in `docs/running/the-agent-set.md` *What a spawn costs*, through `## Rule changes` | none found | chosen: the section owns what a spawn pays for, and the work's subject is the code (`frame/design.md` *Grounding*, the clause of `skills/implement/SKILL.md` *Document layout*) |
 | The YAML spelling of the `tools:` line, a flow list on one line or a block list | none found | left to the build: Claude Code reads either, and the only other reader is the case the build writes beside it |
 | How the shape case reads the `tools:` line, through `payload_meter.py#frontmatter` or a reading of its own | none found | left to the build: the meter's other readers read only `name:` and `skills:`, so neither way changes what they read |

@@ -131,10 +131,21 @@ context of a call is the sum of the three input counts of the call's
   `Monitor`, `TaskStop`, `ToolSearch`, `WebFetch` and `WebSearch` prints no
   line that asks an agent to call one; the texts name `Read`, `Edit` and
   `Write` (executed, `grep`).
-- **G13, an outside ticket already reaches an agent without a connector.**
-  `agents/inspector.md` *Job* reads a file the prompt names where the
-  session has no tracker, and `skills/implement/framing.md` *Order of work*
-  step 2 has the spawn's line stand in for a ticket `gh` cannot read (read).
+- **G13, a ticket `gh` cannot read reaches the framer and not the
+  inspector.** `skills/implement/orchestration.md` *Orchestrator: the order
+  inside a ticket* has the framer's spawn hand it the issue whole, and
+  `skills/implement/framing.md` *Order of work* step 2 reads the ticket as
+  the spawn hands it (read). The inspector reads the issue body with
+  `gh issue view <N>` (`agents/inspector.md` *Order of work* step 2), and a
+  file the prompt names only where the session has no tracker
+  (`agents/inspector.md` *Job*); the spawn
+  `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
+  preflight to the open pull request* states hands it the base, the work
+  item's directory and the issue, and no orchestrator text writes such a
+  file (read; round 1 finding 1's search, executed by the proofer at the
+  build's commit). Under H1 the inspector holds no connector, so a session
+  that reads its ticket through one leaves the inspector without its
+  reference until H3 is built.
 - **G14, the readers of a definition's frontmatter.**
   `tests/text/test_every_agent_reads_the_contract.py` holds every
   definition's shape, and its docstring says no other case reads a
@@ -147,6 +158,13 @@ context of a call is the sum of the three input counts of the call's
   (executed, `wc -c`). `README.md` has a Korean edition, `README.ko.md`,
   whose headings `tests/behaviour/test_both_editions_carry_the_same_folds.py`
   reads (read).
+- **G16, `NotebookEdit` is a deferred tool.** In the orchestrator's
+  probe `949954a3`, the unlisted agent held `NotebookEdit` among its
+  deferred tools, beside `Monitor`, `TaskStop`, `WebFetch` and `WebSearch`
+  (executed, the framer's `test_tmp_toolnames.py`). Under a list that
+  names `ToolSearch` it stays deferred, at the cost G8 measured for one
+  deferred name (inferred from G5 and G8, not measured for this tool).
+  G10 holds no call of it, since no run read there edited a notebook.
 
 ## Scope
 
@@ -170,6 +188,19 @@ context of a call is the sum of the three input counts of the call's
 6. Out: the orchestrator's own session, which keeps every tool of the
    session, and so every connector, as the default of H2 needs.
 7. Out: a per-spawn choice of tools, which the issue does not ask.
+8. In, folded from round 1 finding 1: H3. The units are
+   `agents/inspector.md` *Job*, the sentence on a session with no tracker,
+   and *Order of work* step 2, the reading of the issue body; and
+   `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
+   preflight to the open pull request*, the paragraph that spawns the
+   inspector, which states H3 once for every spawn of the inspector the
+   section makes. `README.md` and `README.ko.md` *How it works* and
+   `changelog.md` change only where a sentence of theirs then differs from
+   H3 (G13).
+9. In, folded with round 1: `NotebookEdit` joins H1, so the five
+   `tools:` lines, the shape case of *Scope* item 2, the README section of
+   *Scope* item 3 where it names what an agent holds, and `changelog.md`
+   where it lists the members change with it.
 
 ## User scenarios & acceptance *(mandatory)*
 
@@ -182,13 +213,15 @@ context of a call is the sum of the three input counts of the call's
 | A5 No server registered | Given no server named `agentic-<name>`, when that agent is spawned, then it launches and works as G7 records | the runs of A1 and A2 |
 | A6 Each definition states its list | Given the tree, then each `agents/*.md` holds the list H1 states, with its own name in its last entry | the case of *Scope* item 2, reading `agents/` in the tree |
 | A7 A person finds the way | Given a person whose repository needs an MCP tool in an agent, when they read `README.md` or `README.ko.md` *How it works*, then they find the default, the server name H2 gives and where it is set | a case that reads both editions in the tree, and the run of A4 |
+| A9 An outside ticket reaches the inspector | Given a session that reads its ticket through a connector, or has no tracker, when the orchestrator spawns the inspector, then the spawn names `<scratchpad>/<work-item-id>/issue.md`, which holds the body as the session read it, and the inspector reads its reference there and not through `gh`; given a ticket `gh` reads, the spawn names no file | the rounds' reading of `agents/inspector.md` and `skills/code-review/gate-to-pull-request.md` against H3; no session of the run reads its ticket through a connector |
 | A8 An older harness | Given a Claude Code that gives an agent no `SubagentHandback`, then the agent's final message is its report, as it was before the list, since the list does not name the tool | `unverified`: no older build runs on this machine; the inspector reads it as a claim of the design |
 
 ## Data & interfaces
 
 | # | Handover | Read by |
 |---|---|---|
-| H1 | Each definition `agents/<name>.md` carries one frontmatter key `tools:` whose members are, in this order, `Bash`, `Read`, `Edit`, `Write`, `Grep`, `Glob`, `PowerShell`, `Monitor`, `TaskStop`, `ToolSearch`, `WebFetch`, `WebSearch` and `mcp__agentic-<name>__*`, where `<name>` is the definition's `name:`. The list names no other tool | Claude Code, which resolves the list at each spawn of `agentic:<name>`; the case of *Scope* item 2; the work item #1917, which reads the crafter's list |
+| H1 | Each definition `agents/<name>.md` carries one frontmatter key `tools:` whose members are, in this order, `Bash`, `Read`, `Edit`, `Write`, `NotebookEdit`, `Grep`, `Glob`, `PowerShell`, `Monitor`, `TaskStop`, `ToolSearch`, `WebFetch`, `WebSearch` and `mcp__agentic-<name>__*`, where `<name>` is the definition's `name:`. The list names no other tool | Claude Code, which resolves the list at each spawn of `agentic:<name>`; the case of *Scope* item 2; the work item #1917, which reads the crafter's list |
+| H3 | Where `gh` cannot read the issue, as where the session has no tracker or reads the ticket through a connector of its own, the orchestrator writes the issue body, as the session read it, to `<scratchpad>/<work-item-id>/issue.md` before it spawns the inspector, and names that file in each spawn of the inspector, a spawn again after a repair or a merge among them. The inspector then reads that file in place of `gh issue view <N>`. Where `gh` reads the issue, no file is written and the spawn names none | the inspector, at `agents/inspector.md` *Order of work* step 2; the orchestrator, at `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the preflight to the open pull request* |
 | H2 | A repository opens one MCP server to one agent by registering it under the server name `agentic-<name>`, `<name>` one of `crafter`, `framer`, `proofer`, `inspector` and `tracer`, in any MCP configuration the session loads: the repository's `.mcp.json`, `claude mcp add --scope project`, `--scope local` or `--scope user`, or `--mcp-config`. The agent then holds every tool of that server, deferred behind `ToolSearch`; no other agent of the plugin holds them, and the session holds them as it holds every server it loads. With no such server the entry resolves to nothing | a person who sets up a repository, through `README.md` *How it works*; Claude Code |
 
 ## Rule changes

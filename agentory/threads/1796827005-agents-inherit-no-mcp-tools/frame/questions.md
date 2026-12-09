@@ -2,10 +2,10 @@
 
 The issue and the owner's remark of 2026-12-09 left these open, and the tree or a probe answered each, so none is a row:
 
-- Which tools each agent's list names: one list for all five agents (`frame/plan.md` *Alternatives considered*, the rows on one list, `Agent`, `Skill`, `SendMessage`, `ToolSearch`, `Grep`, `Glob` and `PowerShell`, and `SubagentHandback`), from what the roles called (`frame/design.md` *Grounding* G10).
+- Which tools each agent's list names: one list for all five agents (`frame/plan.md` *Alternatives considered*, the rows on one list, `Agent`, `Skill`, `SendMessage`, `ToolSearch`, `Grep`, `Glob` and `PowerShell`, `SubagentHandback`, and `NotebookEdit`), from what the roles called (`frame/design.md` *Grounding* G10).
 - Whether `SubagentHandback` still reaches an agent under a list, and whether a backgrounded run still notifies its session: both hold (`frame/design.md` *Grounding* G4).
 - Whether the list removes the MCP servers' whole share: it removes their tool names, and their instructions still arrive from an agent's second call (`frame/design.md` *Grounding* G2 and G3, *Scope* item 5).
-- Whether an outside ticket, such as one a Jira connector reads, makes the connector the orchestrator's alone: by default yes, and the way out opens one named server to one named agent (`frame/plan.md` *Alternatives considered*, the rows on the orchestrator's default and on the reserved server name; `frame/design.md` *Data & interfaces* H2).
+- Whether an outside ticket, such as one a Jira connector reads, makes the connector the orchestrator's alone: by default yes, and the way out opens one named server to one named agent (`frame/plan.md` *Alternatives considered*, the rows on the orchestrator's default, on the home of H3's file and on the reserved server name; `frame/design.md` *Data & interfaces* H2 and H3).
 - Whether a repository's own copy of a definition could carry the server instead: it does not take the plugin's spawn (`frame/design.md` *Grounding* G9).
 - Who takes the measurement rerun, the crafter's phase and fix pass, and the trial of the way out: the orchestrator, since each run spawns an agent (`frame/plan.md` *Phases*, phase 1).
 
