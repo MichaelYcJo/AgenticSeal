@@ -9,7 +9,7 @@
 | The orchestrator's reading of the paragraph that phase 2 adds to *Under agentic*: that an orchestrator of the release carrying this work answers a late question by its default and puts none after its batch. The cases read the sentences in the tree and no run followed them | the orchestrator of the run that loads the release carrying this work, in its report |
 | The Linux and Windows legs of `.github/workflows/test.yml` for the new hooks and modules: the cases ran on one macOS machine | the pull request's CI |
 | A framer acting on the two checklist items phase 3 adds: that a framer which sets a number from runs names the limits outside the repository in `## Grounding`, and names a commit another branch holds only where a `main` or release ref holds it. The cases read the sentences in the file and no run of a framer followed them | the orchestrator, at the first frame it spawns under the release carrying this work, in its reading of that frame's `## Grounding` |
-| The suite over the whole tree, the repository-wide lint and the typecheck | the orchestrator, at the broad gate (contract rule 2) |
+| closed The suite over the whole tree, the repository-wide lint and the typecheck | the orchestrator ran `bin/agentic gate --base release/next --record agentory/threads/1796769425-a-late-question-holds-no-agentic-run` at `ea183d022` against `origin/release/next` at `6f825e0ac`, committed in `a7b54cf31`: `BROAD GATE PASSED`, `suite ✓ 7405 passed · 22 skipped`, `chain ✓ exit 0` |
 
 ## Not done
 
