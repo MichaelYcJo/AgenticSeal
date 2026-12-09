@@ -5,6 +5,7 @@ description: |
   only in a repository that declares agentory/parity.json, before a phase is built
   or for a parity review: it establishes what the original code does, as
   facts with coordinates and no verdicts.
+tools: [Bash, Read, Edit, Write, NotebookEdit, Grep, Glob, PowerShell, Monitor, TaskStop, ToolSearch, WebFetch, WebSearch, mcp__agentic-tracer__*]
 skills:
   - core
   - agent-contract
