@@ -88,10 +88,10 @@ order. #1917's frame stood uncommitted in its worktree, a skeleton
   wrong list stops a role at the first call of a tool it lacks, until the
   definition is changed and the plugin updated; a list too wide only costs
   context. So H1 holds what the roles called (`frame/design.md` G10) less
-  `Agent`, `Skill` and `SendMessage`, which the rows of *Alternatives
-  considered* on each leave out, and adds the shell and search tools a
-  platform gives and `NotebookEdit`, because the stop is the dearer
-  mistake.
+  `Agent`, `Skill`, `SendMessage` and `SubagentHandback`, which the rows of
+  *Alternatives considered* on each leave out, and adds the shell and
+  search tools a platform gives, `NotebookEdit` and the agent's own entry
+  `mcp__agentic-<name>__*`, because the stop is the dearer mistake.
 - **Prompt budget**: the change asks a person nothing. A repository that
   registers a server under H2 in its `.mcp.json` meets Claude Code's own
   approval of the project's servers, once per person, at a session's start.
