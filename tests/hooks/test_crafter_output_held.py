@@ -130,10 +130,14 @@ def parts(text):
     return int(m[1]), m[2], head, (int(counts[1]), int(counts[2])), tail
 
 
-class Test_held:
-    """*Long output held*, *Last lines kept* and *Concurrent calls*."""
+class Test_main:
+    """*Long output held*, *Concurrent calls*, *Short output, other
+    parties*, *A held file read again*, *Hold fails open*, *Older harness*,
+    *Last lines kept* and *Held files age out*, each through the hook's
+    command. The pairs differ by the payload the case sends and the clone
+    its fixture builds."""
 
-    def test_a_crafters_long_output_waits_in_the_file_and_the_crafter_gets_h1(
+    def test_accepts_a_crafters_long_output_into_the_file_and_hands_it_h1(
         self, tmp_path
     ):
         """*Long output held*. The result's `stdout` opens with H1's first
@@ -158,43 +162,7 @@ class Test_held:
             "noOutputExpected": False,
         }
 
-    def test_the_first_and_last_lines_stay_within_2000_bytes_and_the_count_is_whole(
-        self, tmp_path
-    ):
-        """*Last lines kept*. The command ends in `echo $?`, so its last line
-        is the exit code, which stands last; the first line stands first;
-        the lines shown hold at most 2,000 bytes, and the line between
-        them counts the lines and bytes left out, which with the lines
-        shown make the whole."""
-        repo = git_repo(tmp_path / "repo")
-        out = numbered(3000) + "0\n"
-        body = json.loads(ran(repo, out))
-        body["tool_input"]["command"] = "bin/test tests -q >/dev/null 2>&1; echo $?"
-        n, _, head, (lines, size), tail = parts(
-            updated(run(json.dumps(body)))["stdout"]
-        )
-        assert head.startswith("line 1\nline 2\n"), head
-        assert tail.endswith("line 3000\n0\n"), tail
-        shown = len(head.encode("utf-8")) + len(tail.encode("utf-8"))
-        assert shown <= KEPT, shown
-        assert shown > KEPT - 20, shown
-        assert size + shown == n
-        assert lines + head.count("\n") + tail.count("\n") == out.count("\n")
-
-    def test_a_line_longer_than_what_is_kept_is_cut_at_a_character(self, tmp_path):
-        """*Last lines kept*, a line no budget holds whole: a run of
-        three-byte characters with no newline keeps its start and its end,
-        cut where a character begins, within 2,000 bytes."""
-        repo = git_repo(tmp_path / "repo")
-        out = "가" * 2_100
-        n, _, head, (_, size), tail = parts(updated(run(ran(repo, out)))["stdout"])
-        assert n == 6_300
-        assert set(head) == {"가", "\n"} and set(tail) == {"가"}, (head, tail)
-        shown = len(head.rstrip("\n").encode("utf-8")) + len(tail.encode("utf-8"))
-        assert KEPT - 6 <= shown <= KEPT, shown
-        assert size == n - shown
-
-    def test_the_threshold_counts_bytes_not_characters(self, tmp_path):
+    def test_accepts_an_output_past_6000_bytes_counted_in_bytes(self, tmp_path):
         """*Long output held* at its edge: 6,000 bytes pass whole, 6,001
         are held, and 2,001 three-byte characters, 6,003 bytes, are held."""
         repo = git_repo(tmp_path / "repo")
@@ -206,7 +174,9 @@ class Test_held:
         n, _, _, _, _ = parts(updated(run(json.dumps(other)))["stdout"])
         assert n == 6_003
 
-    def test_a_linked_worktree_holds_under_the_clones_common_directory(self, tmp_path):
+    def test_accepts_a_linked_worktree_under_the_clones_common_directory(
+        self, tmp_path
+    ):
         """H2: a crafter working in a linked worktree holds its output under
         the common git directory, not under the worktree's `.git` file."""
         repo = git_repo(tmp_path / "repo")
@@ -222,7 +192,7 @@ class Test_held:
         )
         assert path == where(repo)
 
-    def test_calls_at_once_each_hold_their_own_file(self, tmp_path):
+    def test_accepts_calls_at_once_each_into_its_own_file(self, tmp_path):
         """*Concurrent calls*: parallel calls of one crafter and calls of two
         crafters in one clone each write the file of their own `agent_id`
         and `tool_use_id`, and each result names its own."""
@@ -243,17 +213,10 @@ class Test_held:
             assert head.startswith(f"{agent} {tool}\n"), head
         assert held_files(repo) == sorted(os.path.join(a, t + ".txt") for a, t in calls)
 
-
-class Test_passed:
-    """*Short output, other parties*, *A held file read again*, *Hold fails
-    open* and *Older harness*: the hook prints nothing and writes no file."""
-
     @pytest.mark.parametrize(
         "agent_type", [None, "agentic:proofer", "probe:crafter", "agentic:crafter2"]
     )
-    def test_another_party_or_no_agent_type_gets_its_output_whole(
-        self, tmp_path, agent_type
-    ):
+    def test_refuses_another_party_or_no_agent_type(self, tmp_path, agent_type):
         """*Short output, other parties* and *Older harness*: a payload with
         no `agent_type`, as the main session's and an older harness's are,
         and one of another agent, print nothing."""
@@ -266,7 +229,7 @@ class Test_passed:
         assert run(json.dumps(body)) == ""
         assert held_files(repo) == []
 
-    def test_a_command_that_names_a_held_file_gets_its_output_whole(self, tmp_path):
+    def test_refuses_a_command_that_names_a_held_file(self, tmp_path):
         """*A held file read again*: the crafter reads the file H1 named,
         and its output reaches it whole, so a read of a held file never
         yields a second held file."""
@@ -279,7 +242,7 @@ class Test_passed:
         assert held_files(repo) == [os.path.join(AGENT, TOOL + ".txt")]
 
     @pytest.mark.parametrize("body", ["not json", "[1]", "null", "", "{}"])
-    def test_a_payload_that_is_not_an_object_prints_nothing(self, body):
+    def test_refuses_a_payload_that_is_not_an_object(self, body):
         """*Hold fails open*. `start` asserts exit 0 and an empty stderr."""
         assert run(body) == ""
 
@@ -299,7 +262,7 @@ class Test_passed:
             "cwd-relative",
         ],
     )
-    def test_a_field_of_another_shape_prints_nothing(self, tmp_path, case):
+    def test_refuses_a_field_of_another_shape(self, tmp_path, case):
         """*Hold fails open*: a field of another shape, an image result, an
         `agent_id` or `tool_use_id` that cannot name a file, and a relative
         `cwd`, read from where the process starts, which is the repository's
@@ -336,7 +299,7 @@ class Test_passed:
         assert not (repo / ".git" / "x").exists()
         assert not (repo / ".git" / "x.txt").exists()
 
-    def test_a_cwd_in_no_repository_prints_nothing(self, tmp_path):
+    def test_refuses_a_cwd_in_no_repository(self, tmp_path):
         """*Hold fails open*: a `cwd` in no git repository, and one that is
         not there. The process starts outside any repository too, so a hold
         against no common git directory would show there."""
@@ -346,7 +309,7 @@ class Test_passed:
         assert run(ran(tmp_path / "gone", numbered(2000)), cwd=outside) == ""
         assert os.listdir(str(outside)) == []
 
-    def test_a_git_that_does_not_start_prints_nothing(self, tmp_path):
+    def test_refuses_where_git_does_not_start(self, tmp_path):
         """*Hold fails open*: no `git` on the `PATH`."""
         repo = git_repo(tmp_path / "repo")
         bare = tmp_path / "bare"
@@ -356,8 +319,44 @@ class Test_passed:
         assert run(ran(repo, numbered(2000)), env=env) == ""
         assert held_files(repo) == []
 
+    def test_accepts_the_first_and_last_lines_within_2000_bytes_and_counts_the_rest(
+        self, tmp_path
+    ):
+        """*Last lines kept*. The command ends in `echo $?`, so its last line
+        is the exit code, which stands last; the first line stands first;
+        the lines shown hold at most 2,000 bytes, and the line between
+        them counts the lines and bytes left out, which with the lines
+        shown make the whole."""
+        repo = git_repo(tmp_path / "repo")
+        out = numbered(3000) + "0\n"
+        body = json.loads(ran(repo, out))
+        body["tool_input"]["command"] = "bin/test tests -q >/dev/null 2>&1; echo $?"
+        n, _, head, (lines, size), tail = parts(
+            updated(run(json.dumps(body)))["stdout"]
+        )
+        assert head.startswith("line 1\nline 2\n"), head
+        assert tail.endswith("line 3000\n0\n"), tail
+        shown = len(head.encode("utf-8")) + len(tail.encode("utf-8"))
+        assert shown <= KEPT, shown
+        assert shown > KEPT - 20, shown
+        assert size + shown == n
+        assert lines + head.count("\n") + tail.count("\n") == out.count("\n")
+
+    def test_accepts_a_line_longer_than_what_is_kept_cut_at_a_character(self, tmp_path):
+        """*Last lines kept*, a line no budget holds whole: a run of
+        three-byte characters with no newline keeps its start and its end,
+        cut where a character begins, within 2,000 bytes."""
+        repo = git_repo(tmp_path / "repo")
+        out = "가" * 2_100
+        n, _, head, (_, size), tail = parts(updated(run(ran(repo, out)))["stdout"])
+        assert n == 6_300
+        assert set(head) == {"가", "\n"} and set(tail) == {"가"}, (head, tail)
+        shown = len(head.rstrip("\n").encode("utf-8")) + len(tail.encode("utf-8"))
+        assert KEPT - 6 <= shown <= KEPT, shown
+        assert size == n - shown
+
     @pytest.mark.parametrize("at", ["held", "agent"])
-    def test_a_directory_that_cannot_be_made_prints_nothing(self, tmp_path, at):
+    def test_refuses_a_directory_that_cannot_be_made(self, tmp_path, at):
         """*Hold fails open*: a file stands where `agentic-held/`, or the
         crafter's directory under it, would."""
         repo = git_repo(tmp_path / "repo")
@@ -369,7 +368,7 @@ class Test_passed:
             (held / AGENT).write_text("x", encoding="utf-8")
         assert run(ran(repo, numbered(2000))) == ""
 
-    def test_a_held_file_already_there_is_not_written_over(self, tmp_path):
+    def test_refuses_to_write_over_a_held_file_already_there(self, tmp_path):
         """*Hold fails open*: the file of the call stands already, so the
         call prints nothing and leaves the file as it was."""
         repo = git_repo(tmp_path / "repo")
@@ -382,7 +381,7 @@ class Test_passed:
             assert f.read() == "before\n"
 
     @pytest.mark.parametrize("at", ["held", "agent", "file"])
-    def test_a_link_on_the_held_path_is_not_followed(self, tmp_path, at):
+    def test_refuses_a_link_on_the_held_path(self, tmp_path, at):
         """*Hold fails open*: a link at `agentic-held/`, at the crafter's
         directory or at the call's file can name a place outside the clone,
         so the hook writes nothing through it and prints nothing."""
@@ -402,11 +401,7 @@ class Test_passed:
         assert run(ran(repo, numbered(2000))) == ""
         assert os.listdir(str(outside)) == []
 
-
-class Test_aged:
-    """*Held files age out*."""
-
-    def test_a_hold_removes_each_held_file_older_than_7_days_and_keeps_the_rest(
+    def test_accepts_a_hold_that_removes_each_held_file_older_than_7_days(
         self, tmp_path
     ):
         """Files of 8 days go, of 6 days stay, under any crafter's
@@ -437,7 +432,7 @@ class Test_aged:
             [AGENT, "old-agent", "young-agent"]
         )
 
-    def test_a_call_that_holds_nothing_removes_nothing(self, tmp_path):
+    def test_refuses_to_age_out_files_on_a_call_that_holds_nothing(self, tmp_path):
         """H2: the age is read when the hook next holds an output, so a
         short output leaves an old file where it stands."""
         repo = git_repo(tmp_path / "repo")
