@@ -296,11 +296,14 @@ class Test_passed:
             "tool-path",
             "agent-none",
             "cwd-none",
+            "cwd-relative",
         ],
     )
     def test_a_field_of_another_shape_prints_nothing(self, tmp_path, case):
-        """*Hold fails open*: a field of another shape, an image result, and
-        an `agent_id` or `tool_use_id` that cannot name a file."""
+        """*Hold fails open*: a field of another shape, an image result, an
+        `agent_id` or `tool_use_id` that cannot name a file, and a relative
+        `cwd`, read from where the process starts, which is the repository's
+        parent here."""
         repo = git_repo(tmp_path / "repo")
         body = json.loads(ran(repo, numbered(2000)))
         if case == "other-tool":
@@ -322,9 +325,11 @@ class Test_passed:
             body["tool_use_id"] = "a/b"
         elif case == "agent-none":
             body["agent_id"] = None
-        else:
+        elif case == "cwd-none":
             body["cwd"] = 7
-        assert run(json.dumps(body)) == ""
+        else:
+            body["cwd"] = "repo"
+        assert run(json.dumps(body), cwd=tmp_path) == ""
         assert held_files(repo) == []
         assert not (tmp_path / "x").exists()
 

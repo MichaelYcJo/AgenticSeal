@@ -33,7 +33,8 @@ reaches the crafter whole: a read of a held file never yields a second one.
 **It fails toward the output reaching the crafter whole.** A payload that is
 not a JSON object, another agent's or the main session's, a field that is
 missing or of another shape, an image, an `agent_id` or a `tool_use_id`
-that cannot name a file (`NAMEABLE`), a `cwd` in no repository, a git that
+that cannot name a file (`NAMEABLE`), a relative `cwd`, a `cwd` in no
+repository, a git that
 does not start, a directory that cannot be made, a link at `HELD_DIR`, at
 the crafter's directory or at the call's file, and a file of the call that
 stands already each print nothing, and so does anything that raises: the
@@ -80,14 +81,6 @@ AGE = 7 * 24 * 60 * 60
 NAMEABLE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
 
 
-def _lines(data):
-    """DATA's lines, each with its newline, the last one without where DATA
-    does not end in one."""
-    lines = [line + b"\n" for line in data.split(b"\n")]
-    lines[-1] = lines[-1][:-1]
-    return lines if lines[-1] else lines[:-1]
-
-
 def _kept(lines, room):
     """The bytes of the whole LINES, taken in order, that fit in ROOM bytes,
     or ROOM where the first line alone does not fit."""
@@ -111,7 +104,7 @@ def _shown(data, path):
     """H1's text for the held output DATA at PATH: the first line naming
     them, the first lines, the line counting what was left out, and the
     last lines."""
-    lines = _lines(data)
+    lines = data.splitlines(True)
     head = _boundary(data, _kept(lines, HEAD), -1)
     tail = _boundary(data, len(data) - _kept(reversed(lines), KEPT - head), 1)
     left = data[head:tail]
@@ -136,15 +129,14 @@ def _shown(data, path):
 
 def _directory(path):
     """Make the directory PATH where it is not there. Raise `OSError` where
-    PATH is a link, or is something other than a directory once made."""
-    if os.path.islink(path):
-        raise OSError("a link: " + path)
+    PATH is a link, which `os.mkdir` leaves standing. A file at PATH raises
+    at the first open under it."""
     try:
         os.mkdir(path)
     except FileExistsError:
         pass
-    if os.path.islink(path) or not os.path.isdir(path):
-        raise OSError("not a directory: " + path)
+    if os.path.islink(path):
+        raise OSError("a link: " + path)
 
 
 def _write(common, agent, tool, data):
@@ -157,10 +149,11 @@ def _write(common, agent, tool, data):
     _directory(held)
     _directory(own)
     path = os.path.join(own, tool + ".txt")
-    # `O_EXCL` refuses a file or a link already at the path, so no call
-    # writes another's file or through a link.
-    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
-    flags |= getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
+    # `O_EXCL` with `O_CREAT` refuses a file or a link already at the path,
+    # so no call writes another's file or through a link. `O_BINARY`, which
+    # only Windows has, keeps its runtime from writing a newline as two
+    # bytes, so the file holds the bytes counted.
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0)
     with os.fdopen(os.open(path, flags, 0o600), "wb") as f:
         f.write(data)
     return path
@@ -221,7 +214,9 @@ def main():
     for name in (agent, tool):
         if not isinstance(name, str) or not NAMEABLE.fullmatch(name):
             return
-    if not isinstance(cwd, str):
+    # A relative `cwd` would be read against wherever the harness started
+    # this process, not where the crafter works.
+    if not isinstance(cwd, str) or not os.path.isabs(cwd):
         return
     sys.path.insert(0, LIB)
     import optin
