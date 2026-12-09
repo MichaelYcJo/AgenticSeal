@@ -15,10 +15,14 @@ Exit codes:
 
   0  the deciding read holds only checks that passed or were skipped
   1  the deciding read holds a check that failed or was cancelled; each is
-     named by its workflow and its name
+     named by its workflow and its name. Where `Rerun wait` is declared, a
+     cancelled check whose job no runner took is first held for the
+     declared seconds, and its line then says so
   2  the command could not ask, or could not read the answer: no `gh`, a
      `gh` or `git` call that exits non-zero, a value of `state`, `mergeable`
-     or `bucket` that `gh` does not name, or an unusable argument
+     or `bucket` that `gh` does not name, a job whose answer is no JSON
+     object, a `Rerun wait` or a `config.json` that will not read, or an
+     unusable argument
   3  within two minutes of the start, the pull request's head never became
      HEAD, `mergeable` was never known, or no check of a `pull_request` run
      was listed on HEAD; or, after such a check was listed, the head left
@@ -29,25 +33,38 @@ Exit codes:
   6  the pull request is open and conflicts with its base
 
 Under `--once` the command reads the state once and exits 0 for an open
-pull request, 4 and 5 as above, and reads nothing else, HEAD included.
+pull request, 4 and 5 as above, and reads nothing else, HEAD included, and
+no `Rerun wait`.
+
+Before the first poll, after HEAD, the command reads `Rerun wait` from the
+`config.json` of the records root this checkout resolves, through
+`lib/rerun_wait.py`. Where it declares nothing, the polls below are asked
+for exactly as they are without the key.
 
 What each poll reads, every ten seconds, in this order:
 
   1. `gh pr view <N> --json state,mergeable,headRefOid,statusCheckRollup`
   2. once the pull request is open, mergeable, its head is HEAD and the
      rollup holds a check, and after the start under a `mergeable` of
-     `UNKNOWN` too: `gh pr checks <N> --json name,workflow,event,bucket`
+     `UNKNOWN` too: `gh pr checks <N> --json name,workflow,event,bucket`,
+     with `link` after `bucket` where `Rerun wait` is declared
   3. once a check of event `pull_request` is listed and none is pending:
      `gh run list --commit <HEAD> --event pull_request --json
      status,workflowName`, and where every run it lists has completed, an
      empty list among such answers, `gh pr checks` once more, and the
-     command decides on that read where nothing in it is pending
+     command decides on that read where nothing in it is pending, the
+     deciding read
+  4. where `Rerun wait` is declared, for each check of the deciding read in
+     the `cancel` bucket, `gh api repos/{owner}/{repo}/actions/jobs/<id>`,
+     the id being the job's in the check's `link`
+     (`skills/code-review/scripts/unstarted_job.py`)
 
 Exits 4, 5 and 6 are taken at whichever read first shows them. The
 two-minute limit runs from the start until the first check of a
 `pull_request` run is listed on HEAD, and no time limit applies after
-that: CI's own job timeouts bound the wait, and a job that waits for a
-runner can run longer than any limit short enough to help. After the
+that, the hold on a job no runner took apart: CI's own job timeouts bound
+the wait, and a job that waits for a runner can run longer than any limit
+short enough to help. After the
 start, a read whose head is not HEAD ends the wait at exit 3, and a
 `mergeable` of `UNKNOWN` reads the checks as `MERGEABLE` does: GitHub
 can compute it again while the checks of HEAD run, as when the base
@@ -93,6 +110,28 @@ Why each read is there:
   cancelled (`pkg/cmd/pr/checks/aggregate.go` in `cli/cli`, at v2.92.0).
   So this command reads `gh`'s JSON and decides by itself, and never runs
   `--watch`, which also ends in the gap above.
+- **A cancelled check whose job no runner took is held, where the
+  repository reruns it.** GitHub cancels a job it finds no runner for, and
+  the same bucket holds a job a person stopped, so the job tells them
+  apart: its `conclusion` is `cancelled`, its `steps` an empty list and its
+  `runner_id` the number 0. A repository that reruns such a job from its own
+  workflow declares `Rerun wait`, the seconds the rerun may take to start
+  after the run ends, and the wait holds the check as pending for them.
+  The seconds are counted on this machine's clock from the first deciding
+  read of an unbroken series of reads that hold such a check: a poll that
+  reaches no deciding read, or whose deciding read holds none, ends the
+  series, and no time GitHub answers is compared. A started rerun reads as
+  a pending check to the reads above, so the wait answers from it with no
+  new state, and a rerun whose job no runner took either starts a series of
+  its own. A held check stands beside a failed check as well, since a job
+  that needs the job no runner took fails. Where no rerun starts, the wait
+  decides as it would have, and the line of each held check says so.
+  Annotations are not read: the sentence GitHub words there is not stable,
+  so a job cancelled while it was queued reads as one no runner took and is
+  held too, and the cost is the declared seconds. The wait asks GitHub to
+  rerun nothing. A `Rerun wait` that will not read is exit 2, because a
+  value read as absent would be today's exit 1 with nothing saying the key
+  was not read.
 - **Every bad check is named at once.** The command waits until nothing is
   pending rather than stopping at the first failure, so a second check that
   fails on its own shows before the repair, not after the next push.
@@ -134,6 +173,9 @@ except ImportError:
 
 console = sibling.load("lib/console.py")
 gitcmd = sibling.load("lib/gitcmd.py")
+optin = sibling.load("lib/optin.py")
+rerun_wait = sibling.load("lib/rerun_wait.py")
+unstarted_job = sibling.load("skills/code-review/scripts/unstarted_job.py")
 
 PASSED, FAILED, UNANSWERED, NO_CHECK, MERGED, CLOSED, CONFLICTING = range(7)
 
@@ -142,6 +184,9 @@ LIMIT = 120  # seconds from the start for a `pull_request` check to be listed
 
 VIEW = ("state", "mergeable", "headRefOid", "statusCheckRollup")
 CHECKS = ("name", "workflow", "event", "bucket")
+# What the read asks for where `Rerun wait` is declared: the link of each
+# check names its job.
+CHECKS_WITH_LINK = (*CHECKS, "link")
 RUNS = ("status", "workflowName")
 
 STATES = {"OPEN": None, "MERGED": (MERGED, "merged"), "CLOSED": (CLOSED, "closed")}
@@ -250,9 +295,10 @@ def _view(number):
     return answer
 
 
-def _checks(number):
-    """Every check `gh pr checks` lists, each with a bucket `gh` names."""
-    listed = _answer(list, "pr", "checks", str(number), "--json", ",".join(CHECKS))
+def _checks(number, fields=CHECKS):
+    """Every check `gh pr checks` lists with FIELDS, each with a bucket `gh`
+    names."""
+    listed = _answer(list, "pr", "checks", str(number), "--json", ",".join(fields))
     for entry in listed:
         if not isinstance(entry, dict) or entry.get("bucket") not in BUCKETS:
             bucket = entry.get("bucket") if isinstance(entry, dict) else None
@@ -290,23 +336,58 @@ def _settled(listed):
     return _started(listed) and not any(e["bucket"] == "pending" for e in listed)
 
 
-def decide(listed):
+def decide(listed, held=(), seconds=0):
     """(exit, lines) for a read with nothing pending: 0 where every check
-    passed or was skipped, 1 naming each that failed or was cancelled."""
+    passed or was skipped, 1 naming each that failed or was cancelled. Each
+    entry of HELD, an entry of LISTED the wait held for SECONDS seconds as
+    one whose job no runner took, says so in its line."""
     bad = [entry for entry in listed if entry["bucket"] in BAD]
     if not bad:
         return PASSED, ["every check passed or was skipped"]
+    said = f" (no runner took its job; held {seconds} seconds for a rerun)"
     return FAILED, ["a check failed or was cancelled"] + [
-        f"  {BAD[entry['bucket']]}: {_named(entry)}" for entry in bad
+        f"  {BAD[entry['bucket']]}: {_named(entry)}"
+        + (said if any(entry is one for one in held) else "")
+        for entry in bad
     ]
 
 
-def wait(number, sha):
+def _unstarted(listed):
+    """The entries of LISTED in the `cancel` bucket whose job no runner took,
+    each job read with `gh api`; a call that fails raises `Unanswered`."""
+    return [
+        entry
+        for entry in listed
+        if entry["bucket"] == "cancel"
+        and unstarted_job.unstarted(
+            entry.get("link"), lambda *args: _answer(dict, *args)
+        )
+    ]
+
+
+def rerun_seconds():
+    """The seconds `Rerun wait` declares in the records root this checkout
+    resolves, None where it declares nothing, or `Unanswered` where the key
+    or the file will not read. A git that cannot say where the root is reads
+    as no root, as `lib/optin.py#repo_root` reads it everywhere, and the
+    wait then holds nothing: its answer is the one it gave before the key."""
+    seconds, refusal = rerun_wait.declared(optin.home(os.curdir))
+    if refusal is not None:
+        raise Unanswered(f"could not read: {refusal}")
+    return seconds
+
+
+def wait(number, sha, rerun=None):
     """(exit, lines) once pull request NUMBER's checks at SHA are decided,
     or it is merged, closed or conflicting, or no `pull_request` check was
-    listed on SHA within `LIMIT`, or its head left SHA after one was. A
-    call that fails raises `Unanswered`."""
+    listed on SHA within `LIMIT`, or its head left SHA after one was. RERUN
+    is the seconds `Rerun wait` declares, None for none: a deciding read
+    that holds a cancelled check whose job no runner took is then held as
+    pending until the series of such reads has lasted RERUN seconds. A call
+    that fails raises `Unanswered`."""
     start, started = clock(), False
+    fields = CHECKS if rerun is None else CHECKS_WITH_LINK
+    series = None
     while True:
         pr = _view(number)
         if STATES[pr["state"]]:
@@ -321,13 +402,20 @@ def wait(number, sha):
                 f"after its checks started, so no check of {sha} can be read any more"
             ]
         unknown = pr["mergeable"] == "UNKNOWN" and not started
+        holding = False
         if not unknown and not moved and pr["statusCheckRollup"]:
-            listed = _checks(number)
+            listed = _checks(number, fields)
             started = started or _started(listed)
             if _settled(listed) and _completed(sha):
-                final = _checks(number)
+                final = _checks(number, fields)
                 if _settled(final):
-                    return decide(final)
+                    held = _unstarted(final) if rerun is not None else []
+                    series = clock() if held and series is None else series
+                    if not held or clock() - series >= rerun:
+                        return decide(final, held, rerun)
+                    holding = True
+        if not holding:
+            series = None
         if not started and clock() - start >= LIMIT:
             if unknown:
                 return NO_CHECK, [
@@ -379,7 +467,7 @@ def main(argv=None):
             code, sha, lines = once(args.number)
         else:
             sha = head()
-            code, lines = wait(args.number, sha)
+            code, lines = wait(args.number, sha, rerun_seconds())
     except Unanswered as exc:
         code, lines = UNANSWERED, exc.lines()
     at = f" at {sha}" if sha else ""

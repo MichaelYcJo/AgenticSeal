@@ -512,7 +512,13 @@ question is not its difficulty, it is when it arrives.
   to `AskUserQuestion` that runs `hooks/ask-under-automation.py`, which
   refuses a question while the work item checked out where it is asked
   does not read `Automation` `no`, its `inspection.md` is not cleared at
-  HEAD, and the question does not state why it goes to a person, and a
+  HEAD, and the question does not state why it goes to a person, and
+  likewise, for a session whose mark stands, while another worktree of the
+  clone holds such a work item whose `routing.md` the orchestrator
+  answered, a `PreToolUse` entry matched to `Agent` that runs
+  `hooks/spawn-marks-orchestrator.py`, which marks the session that spawns
+  one of the plugin's agents with an empty file under the common git
+  directory and refuses nothing, and a
   `PostToolUse` entry matched to `Edit` that runs
   `hooks/edit-leaves-copies.py`, which names the places in a work item's
   records that still hold the words an edit of one of them replaced.

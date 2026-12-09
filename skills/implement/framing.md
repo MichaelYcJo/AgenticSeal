@@ -69,17 +69,18 @@ other party acts from it, so it addresses the framer as you.
    it stands, such as that an entry point exists, that a call goes through
    a path or that a file holds a format; for whether something in it
    already does what the work adds, or could be extended to do it, found by
-   searching for what it does and not for its name; and for a bug's cause,
-   shown by the code read or by a probe that reproduces the bug, and not
-   guessed. Each structural assumption is a row of its own in
-   `## Grounding`, naming the file and what holds there with the read, or
-   the run `agents/framer.md` *A question a command answers is answered
-   by running it* has you take, that showed it, and naming no unit of
-   code. How a dependency behaves is the build's, except where a result the frame
-   promises or a choice between two approaches turns on it, which makes
-   it a question of step 5. What
-   steps 2 to 4 read goes into `## Grounding` only where a *Scope* edge, a
-   decision or a phase's order stands on it. A source that gave the frame
+   searching for what it does and not for its name; and, for a symptom the
+   issue reports, a bug's failure among them, what produces it, as
+   `agents/framer.md` *A fix of a symptom is framed only after what produces
+   the symptom is named* has you name it. Each structural assumption is a
+   row of its own in `## Grounding`, naming the file and what holds there
+   with the read, or the run `agents/framer.md` *A question a command
+   answers is answered by running it* has you take, that showed it, and
+   naming no unit of code. How a dependency behaves is the build's, except
+   where a result the frame promises or a choice between two approaches
+   turns on it, which makes it a question of step 5. What steps 2 to 4 read
+   goes into `## Grounding` only where a *Scope* edge, a decision or a
+   phase's order stands on it. A source that gave the frame
    none of these, and a clause every work item is held to whatever its
    subject, such as a contract rule, is named in your report's line on
    what you read (step 7) and in no file of the frame.
@@ -238,6 +239,28 @@ decided by your fold.
   missing, such as a citation of a section a later phase writes: the earlier
   phase's *Delivers* cell states what it writes in that place, or the order
   of the phases changes.
+- **A number set from runs, and the limits outside the repository.** Met
+  where the frame sets a number from runs or measurements, such as a count
+  of shards, a count of parallel jobs or a timeout, and found by reading
+  each number the frame states, in *Scope*, a handover, a row of
+  *Alternatives considered* and a cell of *Phases* among other places, and
+  asking what it was set from. `## Grounding` names each limit outside the
+  repository that bounds the number, such as a hosted runner's jobs at once
+  or a service's quota, with the read that gave the limit, or labels the
+  limit `unverified` and names who answers it. What stands outside the
+  repository is stated by `agents/framer.md` *A fix of a symptom is framed
+  only after what produces the symptom is named*, which this item cites and
+  gives no definition of its own.
+- **A commit the work item's own branch does not hold.** Met where the
+  frame names a commit, such as the commit at which another work item's
+  frame was read. Name it only where a `main` or release ref holds it,
+  which `git for-each-ref --format='%(refname)' --contains <commit>` shows
+  by the refs it lists; the command only reads, so you run it before you
+  commit the frame. Where no such ref holds it, the frame states what its
+  reader needs, with the date of the read, or cites the issue that holds
+  it, and names no commit. The sentence leaves the work item's own commits
+  as they stand: `## Grounding` names the commit the tree was read at, and
+  a Status cell names a phase's commit.
 
 **Bound each call, not the reading.** The files your spawn prompt names go
 out in one call whatever their number, as rule 10 says. Each call of the

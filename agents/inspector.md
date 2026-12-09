@@ -138,6 +138,12 @@ return.
    `frame/plan.md` whose Status cell holds a commit has its
    `trail/phases/phase-N.md`, and a declared party that left no record is a
    `withheld` reason naming the phase.
+   Where `routing.md`'s `Implementation` row reads `crafter` and the work
+   item holds no frame, that is a `withheld` reason naming the
+   `Implementation` row and the file the frame misses: a frame stands where
+   `frame/design.md` stands and `frame/plan.md` stands with a `## Phases`
+   table holding at least one phase row, and the combination is the one
+   `skills/implement/orchestration.md` *Under agentic* says does not stand.
    Where `routing.md` *Why this way* says the orchestrator chose the rows,
    under the routing answer `agentic`, its grounds are the orchestrator's
    account, read against the diff like every other. A diff the grounds do
@@ -195,6 +201,11 @@ return.
    `agentory/threads/<item>/` and that no finding names is a fix no round
    read: read it against the issue, the frame and the two judged clauses,
    and give a `withheld` reason naming the commit where it does not hold.
+   Where a fix of either kind adds or changes a case that drives a window or
+   a process it does not own, open `skills/code-review/when-a-case-acts.md`
+   and read the case as that file states, under the first judged clause. A
+   case found acting before its state is a `withheld` reason that names the
+   case and says a verifying round reads the pass.
 5. **Write `inspection.md`** from `templates/records/sdd-inspection.md`, every row of
    its tables filled for this run, and append one verdict block below every
    block an earlier run left, each line spelt as `lib/fields.py`
