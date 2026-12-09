@@ -222,7 +222,7 @@ def _keep(reads, path, count):
     if os.path.islink(reads):
         raise OSError("a link: " + reads)
     _forget(path)
-    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0)
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
     with os.fdopen(os.open(path, flags, 0o600), "w", encoding="utf-8") as f:
         f.write(str(count) + "\n")
 
