@@ -4,6 +4,7 @@ description: |
   Implementation agent. Spawn to build one phase of one work item, or to run
   one fix pass over a round record, against the written frame; hands the
   committed work back under the three labels for the review chain.
+tools: [Bash, Read, Edit, Write, Grep, Glob, PowerShell, Monitor, TaskStop, ToolSearch, WebFetch, WebSearch, mcp__agentic-crafter__*]
 skills:
   - core
   - agent-contract

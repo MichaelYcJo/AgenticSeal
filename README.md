@@ -291,6 +291,32 @@ cost of inference.
 | Skills | — | The skills an agent holds from its first call are in the column to the left. These a session loads on its own when the work calls for them, and an agent opens each at the step that names it: `code-review`, `commit-pr-convention`, `implement`, `legacy-parity`, `settle`, `verify`, `writing-style`. The rest you invoke by name, under *Commands* |
 | Core | — | `skills/core/SKILL.md`. Every agent preloads it, and the plugin's `SessionStart` hook prints it into each session in a repository with an `agentory/` root, so nothing is written into your `CLAUDE.md`. It sets no response language |
 
+### What an agent holds
+
+Each agent's definition names the tools the agent holds, in its `tools:`
+list: the shell, reading, editing and searching files, the tools that watch
+and stop a background run, `ToolSearch`, `WebFetch` and `WebSearch`. An agent
+holds no other tool of your session. The MCP servers and connectors your
+session loads stay the session's, so their tool names do not ride on every
+call an agent makes. An agent spawns no other agent and loads no skill
+through `Skill`: it opens each skill's file at the step that names it.
+
+A ticket in an outside tracker reaches an agent through your session. The
+session reads it with its own connector and hands the agent what the agent
+needs, in the spawn prompt or in a file the prompt names.
+
+To open one MCP server to one agent, register the server under the name
+`agentic-<name>`, where `<name>` is `crafter`, `framer`, `proofer`,
+`inspector` or `tracer`. Any MCP configuration your session loads will do:
+the repository's `.mcp.json`, `claude mcp add` with `--scope project`,
+`--scope local` or `--scope user`, or `--mcp-config`. Each definition's list
+ends with the entry `mcp__agentic-<name>__*`, so that agent holds every tool
+of the server, deferred until it searches for one, and no other agent of the
+plugin holds them. Your session holds them as it holds every server it loads,
+and Claude Code asks each person once to approve a server that `.mcp.json`
+names. Where no server has the name, the entry resolves to nothing and costs
+nothing.
+
 ### The review chain
 
 The proofer starts cold. It is a subagent, so the conversation that built the

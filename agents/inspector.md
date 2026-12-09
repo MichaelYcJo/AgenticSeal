@@ -7,6 +7,7 @@ description: |
   every party's account against the issue and the tree, and writes the work
   item's `inspection.md`.
 model: opus
+tools: [Bash, Read, Edit, Write, Grep, Glob, PowerShell, Monitor, TaskStop, ToolSearch, WebFetch, WebSearch, mcp__agentic-inspector__*]
 skills:
   - core
   - agent-contract
