@@ -1,0 +1,91 @@
+# Implementation Plan: 1796827005-agents-inherit-no-mcp-tools
+
+## Technical context
+
+The tree as read at `1501dc5d6d2a73bca84c4b7db8a7fe260c8c15ac`.
+
+- `agents/crafter.md`, `agents/framer.md`, `agents/proofer.md`,
+  `agents/inspector.md` and `agents/tracer.md`: the frontmatter each one
+  gains a `tools:` line in (`frame/design.md` G1). That Claude Code honours
+  the line in a plugin's definition is G2.
+- `tests/text/test_every_agent_reads_the_contract.py`: the shape case, the
+  one case that reads a definition's frontmatter (G14).
+- `skills/verify/scripts/payload_meter.py#frontmatter`: reads `name:` and
+  `skills:` and passes over a `tools:` line (G14).
+- `README.md` *How it works* and `README.ko.md` *동작 방식*: where a person
+  setting up a repository reads what an agent holds (G15 for the editions).
+- `docs/running/the-agent-set.md` *What a spawn costs*: the section the
+  design's `## Rule changes` adds to.
+- `hooks/spawn-marks-orchestrator.py`: marks a spawn whose `subagent_type`
+  opens with `agentic:` (G9), which every spawn keeps under H2.
+
+## Alternatives considered
+
+| Approach | Failure scenario | Verdict |
+|---|---|---|
+| One list for every agent, H1, the union of what the roles called (G10) less the tools the rows below drop, plus the platform's shell and search tools | A role that never needs `WebSearch` holds its name deferred | chosen: a tool a role lacks stops it mid-run with no way to get it, while a deferred name costs a few tokens (G8: the framer's first call grew by 46 tokens with one more deferred tool, 22,806 against 22,852); one list is also one fact the shape case holds |
+| A list per role, each the tools that role called in G10 | The inspector, which called no `WebFetch`, meets an issue that links a page and cannot read it; a role's list changes each time a run calls a new tool | rejected |
+| No `tools:` list, and `disallowedTools: [mcp__*]` in each definition | The agent keeps the skill listing (24,564 bytes in G2) and every other inherited tool, and no repository can open a server to an agent, since `disallowedTools` applies before `tools` | rejected |
+| Keep the inheritance and measure only | Every call of every agent keeps paying about 15,000 tokens per session's MCP servers (G2) | rejected |
+| Leave `Agent` out of every list | An agent that would have handed a search to a sub-agent does it itself, as rule 6 already asks | chosen: contract rule 6 withholds spawning from every agent, and the five spawns of G10 broke it |
+| Name `Agent` | The list offers a tool the contract forbids | rejected |
+| Leave `Skill` out of every list | An agent that would have loaded a skill through `Skill` opens its file with `Read`, as each definition and the texts it opens already ask (G12) | chosen: `Skill` brings the session's skill listing into every spawn (G6), and the `skills:` preload arrives without it (G4) |
+| Name `Skill` | Every spawn pays the skill listing, 24,564 bytes in G2 | rejected |
+| Leave `SendMessage` out of every list | A crafter can no longer send its caller a note after its report | chosen: rule 6 makes the report an agent's one output, and the crafter's `SendMessage` calls of G10 copied or followed the report |
+| Name `ToolSearch` | none found | chosen: with it the tools a call rarely needs stay deferred, 3,431 tokens fewer at the framer's first call (G5); without it a server H2 opens would load in full (G9) |
+| Name `Grep`, `Glob` and `PowerShell` | none found where they do not resolve (G7) | chosen: a platform whose session holds them in place of what `Bash` gives here keeps them, and an entry that resolves to nothing costs nothing |
+| Do not name `SubagentHandback` | A harness that hands an agent no such tool leaves the final message as the report, as before (`frame/design.md` A8) | chosen: the harness hands the tool to an agent under any list (G4), so naming it states twice what the harness does |
+| A repository opens one server to one agent by the reserved server name H2, an entry of each agent's own list | A repository that needs two servers in one agent can open only one under the name; a person registers a second connection to the server under that name | chosen: it opens one named server to one named agent, which the owner's remark of 2026-12-09 asks, the plugin's spawns and hooks stay as they are, and a repository with no such server pays nothing (G7, G8) |
+| A repository copies a definition into `.claude/agents/<name>.md` with its server in `tools:` | The orchestrator's spawn of `agentic:<name>` still runs the plugin's definition (G9); a spawn under the bare name is not marked by `hooks/spawn-marks-orchestrator.py` (G9); every release's change to the definition misses the copy | rejected |
+| The plugin's definitions name the server in `mcpServers:` | Claude Code ignores `mcpServers` in a plugin's definition (G9) | rejected |
+| One reserved server name, `agentic`, in every agent's list | The server reaches all five agents, where the owner's remark asks for one agent | rejected |
+| No way for a repository to open a server | *Asked* item 3 of the issue goes unanswered | rejected |
+| The orchestrator reads an outside ticket and writes it where the agents read it, by default | none found | chosen: the paths G13 reads already carry it, so the orchestrator's texts stay as they are and `README.md` *How it works* states it as the default |
+| The rule stands in `docs/running/the-agent-set.md` *What a spawn costs*, through `## Rule changes` | none found | chosen: the section owns what a spawn pays for, and the work's subject is the code (`frame/design.md` *Grounding*, the clause of `skills/implement/SKILL.md` *Document layout*) |
+| The YAML spelling of the `tools:` line, a flow list on one line or a block list | none found | left to the build: Claude Code reads either, and the only other reader is the case the build writes beside it |
+| How the shape case reads the `tools:` line, through `payload_meter.py#frontmatter` or a reading of its own | none found | left to the build: the meter's other readers read only `name:` and `skills:`, so neither way changes what they read |
+| The heading and the words of the README section of *Scope* item 3 | none found | left to the build: no program reads the section's words, and `tests/behaviour/test_both_editions_carry_the_same_folds.py` reads both editions as the build writes them |
+
+## Phases
+
+| Phase | Stands on | Delivers | Verified by | Status |
+|---|---|---|---|---|
+| 1 | nothing | Every agent of the plugin holds only the tools its definition lists, a repository can open one MCP server to one agent by its name, and the README says how. *Scope* items 1 to 4; H1 and H2 | `bin/test tests/text/test_every_agent_reads_the_contract.py -q`, `bin/test tests/behaviour/test_both_editions_carry_the_same_folds.py tests/behaviour/test_docs_line_wrap.py -q`, and `bin/test tests/skills/test_payload_meter.py -q` where the meter's reader changes. *Done when* item 1, the list, is held by the shape case reading `agents/` in the tree, and its measurement by the orchestrator, since the run spawns an agent: the G2 probe rerun against a clone of the branch at the phase's commit, each of the five agents spawned once in the foreground and the crafter once in the background, read as G2 reads them, beside the crafter's definition at the release branch as the control. *Done when* item 2 is the orchestrator's, since the run spawns an agent: `python3 evals/scripts/noninferiority.py run --agent crafter` with `--tree` at the phase's commit and a baseline side at the merge base, then `compare`, for the phases; and one fix pass by the branch's crafter, loaded as G2 loads it, over a round record holding one finding against a phase that crafter committed in a scratch repository a crafter case's `scaffold.sh` built, read for a hand-back through `SubagentHandback` and for no call that failed for want of a tool. *Done when* item 3 is held by a case reading both README editions in the tree, and its trial by the orchestrator's run of `frame/design.md` A4, a server registered as `agentic-framer` through `--mcp-config` as G8 ran it, since the run spawns an agent | |
+
+## Overlap with the release
+
+Read on 2026-12-09. The spawn names #1917 and #1916; the milestone
+`release: 0.55.0`, read by `gh api` on that date, puts #1918 first in merge
+order. #1917's frame stood uncommitted in its worktree, a skeleton
+`frame/design.md`; #1916's frame stood committed on its branch, and its
+`plan.md` *Overlap with the release* says it shares no file with this work.
+
+| Work item | Where both change | Merges first | Grounds |
+|---|---|---|---|
+| #1917 | `agents/crafter.md`: this work its frontmatter, #1917 possibly its body. #1917 also reads H1: a design in which the crafter hands its reads to a sub-agent, a candidate its issue names, needs `Agent` in the crafter's list and a change of contract rule 6 | #1918 | This diff is a frontmatter line in five files, the README and a case, so it is likelier to clear first, and merging first lets #1917's frame read H1 on the release branch rather than a list still under review. A body edit and a frontmatter line do not touch one hunk, so the later merge costs at most a rebase without a conflict |
+| #1916 | No file. #1916 changes `skills/settle/scripts/rule_changes.py#apply_op`, which applies this design's `add` operation at the settle after the release | #1918 | The settle runs after both have merged, so either order applies the operation with #1916's reader; the milestone's order is kept |
+
+## Operational impact
+
+- **Failure direction**: the list lets an agent call less than it could. A
+  wrong list stops a role at the first call of a tool it lacks, until the
+  definition is changed and the plugin updated; a list too wide only costs
+  context. The list is the union of what the roles called (`frame/design.md`
+  G10) because the stop is the dearer mistake.
+- **Prompt budget**: the change asks a person nothing. A repository that
+  registers a server under H2 in its `.mcp.json` meets Claude Code's own
+  approval of the project's servers, once per person, at a session's start.
+- **Platforms not tested**: Linux and Windows, where `Grep`, `Glob` and
+  `PowerShell` may resolve (`frame/design.md` G7).
+- **What it reads**: Claude Code reads the list at each spawn; no script of
+  the plugin gates on it.
+- **Compatibility**: an agent no longer holds `Agent`, `Skill`,
+  `SendMessage`, the MCP tools of the session or the other built-in tools
+  outside H1. A repository whose runs used one of them through an agent
+  loses it, and H2 is the way back for an MCP tool.
+
+## Judgments of the run
+
+| Date | Judgment | Grounds | Judged against |
+|---|---|---|---|
+| | | | |
