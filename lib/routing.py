@@ -106,7 +106,11 @@ PLANNING_ANSWERS = (BY_FRAMER, BY_SESSION)
 # `own_declarations`, and refuses an `AskUserQuestion` call while the row of
 # the work item checked out where the call is made does not read `no`, an
 # absent or unreadable row among them, except where that work item's
-# `inspection.md` is cleared at HEAD, since its run has ended.
+# `inspection.md` is cleared at HEAD, since its run has ended. For a session
+# marked by `hooks/spawn-marks-orchestrator.py` it reads the other worktrees
+# of the clone too (`lib/worktree_runs.py`), keeping a work item whose
+# `routing.md` holds the orchestrator's answer line once
+# (`orchestrator_lines`).
 AUTOMATION = "Automation"
 AUTOMATION_YES = "yes"
 AUTOMATION_NO = "no"
@@ -130,6 +134,47 @@ MERGE_PERSON = "the person"
 MERGE_ANSWERS = (MERGE_ORCHESTRATOR, MERGE_PERSON)
 
 FILENAME = "routing.md"
+
+# The line the orchestrator writes under `agentic`, in the one spelling
+# `templates/records/sdd-routing.md` gives it with `the orchestrator` for
+# `<who>`: `<date>` is one run of characters that holds no white space.
+# `orchestrator_lines` counts it, and a declaration that holds it once is
+# one the orchestrator answered.
+ANSWERED = re.compile(r"Answered (\S+) by the orchestrator, before the first edit\.")
+
+
+def orchestrator_lines(text):
+    """`(exact, near)` for the declaration TEXT: how many of the lines
+    `shown` reads are `ANSWERED` whole, and the lines that open with
+    `Answered`, hold `orchestrator` in any case and are not that line.
+
+    A declaration was answered by the orchestrator where `exact` is 1. It
+    was not where `exact` is 0 or more than 1, which is the rule
+    `config_value` gives a label written twice. A line in `near` is one a
+    reader of this module does not read as the answer, whatever it meant;
+    whether it meant the orchestrator's answer is the judgment of the party
+    that reads it named, so nothing here decides on it. `shown` hides what
+    a renderer hides, so a line quoted in a fence or parked in a comment is
+    neither."""
+    exact, near = 0, []
+    for _index, line in shown(blocks.gfm_lines(text)):
+        if ANSWERED.fullmatch(line):
+            exact += 1
+        elif line.startswith("Answered") and "orchestrator" in line.lower():
+            near.append(line)
+    return exact, near
+
+
+def orchestrator_answer(path):
+    """`orchestrator_lines` of the `routing.md` at PATH, or `(0, [])` where
+    it cannot be read or decoded: a file nobody can read answers nothing.
+    `lib/worktree_runs.py` reads each other worktree's declaration through
+    it."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            return orchestrator_lines(f.read())
+    except (OSError, UnicodeDecodeError):
+        return 0, []
 
 
 def shown(lines):
@@ -210,7 +255,8 @@ def parse(text):
     `Planning`'s one reader is `chain_check.py`, which reads a `framer` answer
     against the frame's mark, and no script reads `Implementation`: the inspector
     reads it and withholds where a declared `crafter` left a closed phase with
-    no record (`agents/inspector.md` step 4). So a wrong answer here is read
+    no record, and where a declared `crafter` has no frame to build to
+    (`agents/inspector.md` step 4). So a wrong answer here is read
     against a record the run left, where a wrong answer above decides what the
     pull request owes. That is why
     the rows are optional rather than lenient, and it is also the asymmetry to
@@ -220,8 +266,9 @@ def parse(text):
     session should copy, and a test parses that file so it cannot drift.
 
     The two optional rows are read independently of each other. One answered
-    and one absent is a common state -- a session that framed the work itself
-    and spawned `crafter` to build it -- so neither may stand in for the other.
+    and one absent is a common state -- a declaration written before the
+    `Planning` row existed has `Implementation` alone -- so neither may stand
+    in for the other.
 
     `Automation` is the fifth row and it is read on the same looser terms, for
     the same reason one step further along: the pull request's check decides
@@ -399,7 +446,9 @@ def own_declarations(cwd):
     `declarations` gives them: (path, parsed) pairs.
 
     **A declaration is read where the branch it names is the one checked
-    out in that worktree**, and no other worktree's. The orchestrator makes
+    out in that worktree**, and no other worktree's; `lib/worktree_runs.py`
+    reads the other worktrees of the clone the same way, for a session
+    that has spawned one of the plugin's agents. The orchestrator makes
     the work item's branch with `git switch`
     (`skills/implement/orchestration.md` *Orchestrator: the order inside a
     ticket* step 1), so that branch names the run of the session working

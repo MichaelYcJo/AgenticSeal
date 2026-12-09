@@ -16,7 +16,16 @@ import subprocess
 import sys
 
 import pytest
-from conftest import ROOT, census_case, git, load_module, write
+from conftest import (
+    ROOT,
+    census_case,
+    config_json,
+    git,
+    git_repo,
+    load_module,
+    mark_root,
+    write,
+)
 from test_settle import past_the_bound, unanswered
 
 TARGET = "skills/code-review/scripts/pr_wait.py"
@@ -47,9 +56,39 @@ def view(state="OPEN", mergeable="MERGEABLE", head=HEAD, rollup=1):
     }
 
 
-def check(name, bucket, event="pull_request", workflow="tests"):
-    """One entry of `gh pr checks --json name,workflow,event,bucket`."""
-    return {"name": name, "workflow": workflow, "event": event, "bucket": bucket}
+def check(name, bucket, event="pull_request", workflow="tests", link=None):
+    """One entry of `gh pr checks --json name,workflow,event,bucket`, and of
+    `...,link` where LINK is given."""
+    entry = {"name": name, "workflow": workflow, "event": event, "bucket": bucket}
+    if link is not None:
+        entry["link"] = link
+    return entry
+
+
+def job_link(job):
+    """The `link` `gh pr checks` printed for a check of GitHub Actions on
+    2026-12-09, whose last segment is the job's own id (G8)."""
+    return f"https://github.com/MichaelYcJo/owlery/actions/runs/48170419437/job/{job}"
+
+
+# What `gh api repos/{owner}/{repo}/actions/jobs/<id>` answered on 2026-12-09
+# for a job no runner took (G4), and the same job as a job that ran holds it.
+NO_RUNNER = {
+    "conclusion": "cancelled",
+    "runner_id": 0,
+    "runner_name": "",
+    "steps": [],
+    "status": "completed",
+    "run_attempt": 1,
+}
+RAN = {
+    "conclusion": "failure",
+    "runner_id": 7,
+    "runner_name": "GitHub Actions 7",
+    "steps": [{"name": "Set up job", "conclusion": "success"}],
+    "status": "completed",
+    "run_attempt": 1,
+}
 
 
 def run(status, workflow="tests"):
@@ -69,12 +108,20 @@ class Hub:
     """`gh` as the command calls it: each call recorded in order, and each
     verb answered from its own list of answers, the last repeating."""
 
-    def __init__(self, views, checks=(), runs=()):
+    def __init__(self, views, checks=(), runs=(), jobs=None):
         self.served = {"view": list(views), "checks": list(checks), "runs": list(runs)}
+        self.jobs = jobs or {}
         self.calls = []
 
     def gh(self, *args):
         self.calls.append(args)
+        if args[0] == "api":
+            # A job answer that is an exception is raised, one that is a
+            # string is printed as it is.
+            answer = self.jobs[args[1].rsplit("/", 1)[1]]
+            if isinstance(answer, Exception):
+                raise answer
+            return answer if isinstance(answer, str) else json.dumps(answer)
         queue = self.served[VERBS[args[:2]]]
         assert queue, (
             f"the command asked `gh {' '.join(args)}`, which this case does not serve"
@@ -83,7 +130,7 @@ class Hub:
         return json.dumps(answer)
 
     def verbs(self):
-        return [VERBS[args[:2]] for args in self.calls]
+        return ["job" if args[0] == "api" else VERBS[args[:2]] for args in self.calls]
 
 
 class Clock:
@@ -109,9 +156,9 @@ def clock(monkeypatch):
     return held
 
 
-def serve(monkeypatch, views, checks=(), runs=()):
+def serve(monkeypatch, views, checks=(), runs=(), jobs=None):
     """A `Hub` answering in place of the module's `gh`."""
-    hub = Hub(views, checks, runs)
+    hub = Hub(views, checks, runs, jobs)
     monkeypatch.setattr(PR, "gh", hub.gh)
     return hub
 
@@ -505,6 +552,379 @@ class Test_wait:
             "tests / lint, which is none of pass, skipping, fail, cancel, pending"
         ]
 
+    # `Rerun wait` declared: a deciding read that holds a cancelled check
+    # whose job no runner took is held as pending, up to S seconds from the
+    # series' first read. Each case serves the values of G4 for the job.
+    HELD = check("pytest", "cancel", link=job_link("111"))
+
+    def test_accepts_a_wait_with_no_key_and_asks_what_it_asked_before(
+        self, monkeypatch, clock
+    ):
+        """No key: the wait is asked for no `link`, makes no call of `gh
+        api` (the hub serves no job and raises on one), and decides at the
+        first deciding read. Seen red with the `link` always asked for."""
+        hub = serve(
+            monkeypatch,
+            views=[view()],
+            checks=[[check("pytest", "cancel", link=job_link("111"))]],
+            runs=[[run("completed")]],
+        )
+        assert PR.wait(12, HEAD) == (
+            1,
+            ["a check failed or was cancelled", "  cancelled: tests / pytest"],
+        )
+        assert clock.now == 0
+        assert "job" not in hub.verbs()
+        assert {args[-1] for args in hub.calls if args[:2] == ("pr", "checks")} == {
+            "name,workflow,event,bucket"
+        }
+
+    def test_accepts_a_rerun_that_passes(self, monkeypatch, clock):
+        """The rerun passes: the deciding read holds the check, a later poll
+        shows the rerun pending, and the wait answers from the rerun's pass.
+        The checks are asked for with their `link`."""
+        hub = serve(
+            monkeypatch,
+            views=[view()],
+            checks=[
+                [self.HELD],
+                [self.HELD],
+                [check("pytest", "pending")],
+                [check("pytest", "pass")],
+                [check("pytest", "pass")],
+            ],
+            runs=[[run("completed")]],
+            jobs={"111": NO_RUNNER},
+        )
+        assert PR.wait(12, HEAD, 300) == (0, ["every check passed or was skipped"])
+        assert clock.now == 20
+        assert hub.calls[1] == (
+            "pr",
+            "checks",
+            "12",
+            "--json",
+            "name,workflow,event,bucket,link",
+        )
+        assert hub.calls[4] == (
+            "api",
+            "repos/{owner}/{repo}/actions/jobs/111",
+        )
+
+    def test_refuses_a_rerun_that_fails_naming_its_check(self, monkeypatch, clock):
+        """The rerun fails: the wait exits 1 naming the rerun's check as
+        failed, with no mention of a hold."""
+        serve(
+            monkeypatch,
+            views=[view()],
+            checks=[
+                [self.HELD],
+                [self.HELD],
+                [check("pytest", "pending")],
+                [check("pytest", "fail")],
+                [check("pytest", "fail")],
+            ],
+            runs=[[run("completed")]],
+            jobs={"111": NO_RUNNER},
+        )
+        assert PR.wait(12, HEAD, 300) == (
+            1,
+            ["a check failed or was cancelled", "  failed: tests / pytest"],
+        )
+
+    def test_refuses_where_no_rerun_starts_after_the_declared_seconds(
+        self, monkeypatch, clock
+    ):
+        """No rerun starts: the wait holds S seconds, and decides on that
+        read as it does without the key, the line saying that no runner
+        took the job and how long the wait held. Seen red with the hold
+        removed, where it decided at the first read."""
+        serve(
+            monkeypatch,
+            views=[view()],
+            checks=[[self.HELD]],
+            runs=[[run("completed")]],
+            jobs={"111": NO_RUNNER},
+        )
+        assert PR.wait(12, HEAD, 30) == (
+            1,
+            [
+                "a check failed or was cancelled",
+                "  cancelled: tests / pytest (no runner took its job; held 30 "
+                "seconds for a rerun)",
+            ],
+        )
+        assert clock.now == 30
+
+    def test_refuses_beside_a_failed_check_and_names_each_at_the_end(
+        self, monkeypatch, clock
+    ):
+        """Beside a failed check, and a cancelled one whose job ran (G5):
+        the held check is held, and the three are named at the end, the
+        sentence on the held one alone."""
+        stopped = check("lint", "cancel", link=job_link("222"))
+        # A failed check never has its job read, whatever the job would say.
+        failed = check("check", "fail", link=job_link("444"))
+        serve(
+            monkeypatch,
+            views=[view()],
+            checks=[[failed, self.HELD, stopped]],
+            runs=[[run("completed")]],
+            jobs={"111": NO_RUNNER, "222": RAN, "444": NO_RUNNER},
+        )
+        assert PR.wait(12, HEAD, 20) == (
+            1,
+            [
+                "a check failed or was cancelled",
+                "  failed: tests / check",
+                "  cancelled: tests / pytest (no runner took its job; held 20 "
+                "seconds for a rerun)",
+                "  cancelled: tests / lint",
+            ],
+        )
+        assert clock.now == 20
+
+    def test_holds_a_new_series_where_the_rerun_took_no_runner_either(
+        self, monkeypatch, clock
+    ):
+        """No runner again: the rerun's check is pending at the second poll,
+        which ends the series, and the rerun's job, another job, starts a
+        new series at the first deciding read after it, held S seconds from
+        there."""
+        again = check("pytest", "cancel", link=job_link("333"))
+        serve(
+            monkeypatch,
+            views=[view()],
+            checks=[
+                [self.HELD],
+                [self.HELD],
+                [check("pytest", "pending")],
+                [again],
+                [again],
+            ],
+            runs=[[run("completed")]],
+            jobs={"111": NO_RUNNER, "333": NO_RUNNER},
+        )
+        code, lines = PR.wait(12, HEAD, 30)
+        assert code == 1
+        assert lines[-1].endswith(
+            "(no runner took its job; held 30 seconds for a rerun)"
+        )
+        assert clock.now == 50
+
+    def test_ends_the_series_at_a_run_that_has_not_completed(self, monkeypatch, clock):
+        """A poll that reaches no deciding read because a run has not
+        completed ends the series: the second series is S seconds from its
+        own first read."""
+        serve(
+            monkeypatch,
+            views=[view()],
+            checks=[[self.HELD]],
+            runs=[[run("completed")], [run("in_progress")], [run("completed")]],
+            jobs={"111": NO_RUNNER},
+        )
+        assert PR.wait(12, HEAD, 30)[0] == 1
+        assert clock.now == 50
+
+    @pytest.mark.parametrize(
+        "job",
+        [
+            {**NO_RUNNER, "conclusion": "failure"},
+            {**NO_RUNNER, "steps": [{"name": "Set up job"}]},
+            {**NO_RUNNER, "runner_id": 7},
+            {**NO_RUNNER, "runner_id": None},
+            {**NO_RUNNER, "runner_id": False},
+            {**NO_RUNNER, "steps": None},
+        ],
+        ids=[
+            "conclusion",
+            "steps",
+            "runner",
+            "null runner",
+            "false runner",
+            "no steps",
+        ],
+    )
+    def test_refuses_a_job_that_ran_at_the_first_read(self, monkeypatch, clock, job):
+        """A job that ran: the check is not held, and with no held check the
+        wait exits 1 at that read, after one read of the job. Each of the
+        three values keeps the hold off alone."""
+        hub = serve(
+            monkeypatch,
+            views=[view()],
+            checks=[[self.HELD]],
+            runs=[[run("completed")]],
+            jobs={"111": job},
+        )
+        assert PR.wait(12, HEAD, 300) == (
+            1,
+            ["a check failed or was cancelled", "  cancelled: tests / pytest"],
+        )
+        assert clock.now == 0
+        assert hub.verbs().count("job") == 1
+
+    @pytest.mark.parametrize(
+        "link",
+        [
+            None,
+            "",
+            "https://github.com/MichaelYcJo/owlery/actions/runs/48170419437",
+            "https://github.com/MichaelYcJo/owlery/actions/runs/48170419437/job/abc",
+            "https://github.com/MichaelYcJo/owlery/actions/runs/x/job/111",
+            "https://github.com/MichaelYcJo/owlery/actions/runs/1/job/111/attempts",
+            "https://ci.example.com/build/12",
+        ],
+    )
+    def test_refuses_a_check_with_no_job_behind_its_link(
+        self, monkeypatch, clock, link
+    ):
+        """No job behind the check: no job is read for it (the hub serves
+        none and raises on a read), and it reads as cancelled."""
+        entry = check("pytest", "cancel", link=link)
+        hub = serve(
+            monkeypatch,
+            views=[view()],
+            checks=[[entry]],
+            runs=[[run("completed")]],
+        )
+        assert PR.wait(12, HEAD, 300) == (
+            1,
+            ["a check failed or was cancelled", "  cancelled: tests / pytest"],
+        )
+        assert "job" not in hub.verbs()
+
+    @pytest.mark.parametrize("answer", ["[]", "not json"])
+    def test_refuses_a_job_gh_prints_no_object_for(self, monkeypatch, clock, answer):
+        """The job cannot be read: an answer that is no JSON object is exit
+        2 naming the call."""
+        serve(
+            monkeypatch,
+            views=[view()],
+            checks=[[self.HELD]],
+            runs=[[run("completed")]],
+            jobs={"111": answer},
+        )
+        with pytest.raises(PR.Unanswered) as raised:
+            PR.wait(12, HEAD, 300)
+        assert raised.value.lines() == [
+            "could not read the answer: `gh api "
+            "repos/{owner}/{repo}/actions/jobs/111` printed no JSON dict"
+        ]
+
+    def test_refuses_a_job_gh_cannot_ask_for_naming_what_gh_said(
+        self, monkeypatch, clock
+    ):
+        """The job cannot be read: a `gh api` that exits non-zero ends the
+        wait at exit 2 with the call and what `gh` said, as `gh` does for
+        every call, here as 404 for an id no job has (G9)."""
+        asked = PR.Unanswered(
+            "could not ask: `gh api repos/{owner}/{repo}/actions/jobs/111` exited 1",
+            "gh: Not Found (HTTP 404)",
+        )
+        serve(
+            monkeypatch,
+            views=[view()],
+            checks=[[self.HELD]],
+            runs=[[run("completed")]],
+            jobs={"111": asked},
+        )
+        with pytest.raises(PR.Unanswered) as raised:
+            PR.wait(12, HEAD, 300)
+        assert raised.value.lines() == [
+            "could not ask: `gh api repos/{owner}/{repo}/actions/jobs/111` exited 1",
+            "  gh: Not Found (HTTP 404)",
+        ]
+
+    @pytest.mark.parametrize(
+        "answer, code",
+        [
+            (view(state="MERGED", mergeable="UNKNOWN"), 4),
+            (view(state="CLOSED"), 5),
+            (view(mergeable="CONFLICTING"), 6),
+            (view(head=BEFORE), 3),
+        ],
+    )
+    def test_refuses_a_pull_request_that_changes_in_a_series(
+        self, monkeypatch, clock, answer, code
+    ):
+        """The pull request changes in a series: the poll after the first
+        held read reads the state first, and the wait exits as it does
+        without the key."""
+        hub = serve(
+            monkeypatch,
+            views=[view(), answer],
+            checks=[[self.HELD]],
+            runs=[[run("completed")]],
+            jobs={"111": NO_RUNNER},
+        )
+        assert PR.wait(12, HEAD, 300)[0] == code
+        assert hub.verbs() == ["view", "checks", "runs", "checks", "job", "view"]
+
+
+class Test_rerun_seconds:
+    def test_accepts_a_key_the_records_root_declares(self, tmp_path, monkeypatch):
+        git_repo(tmp_path)
+        mark_root(tmp_path / "agentory")
+        write(tmp_path, "agentory/config.json", config_json(("Rerun wait", "300")))
+        monkeypatch.chdir(tmp_path)
+        assert PR.rerun_seconds() == 300
+
+    def test_accepts_no_key_where_the_root_holds_none(self, tmp_path, monkeypatch):
+        git_repo(tmp_path)
+        mark_root(tmp_path / "agentory")
+        monkeypatch.chdir(tmp_path)
+        assert PR.rerun_seconds() is None
+
+    def test_accepts_no_key_where_there_is_no_records_root(self, tmp_path, monkeypatch):
+        git_repo(tmp_path)
+        monkeypatch.chdir(tmp_path)
+        assert PR.rerun_seconds() is None
+
+    @pytest.mark.parametrize(
+        "pairs",
+        [
+            [("Rerun wait", "0")],
+            [("Rerun wait", "-5")],
+            [("Rerun wait", "1.5")],
+            [("Rerun wait", "5m")],
+            [("Rerun wait", " 300")],
+            [("Rerun wait", "300"), ("Rerun wait", "300")],
+            [("Rerun wait", 300)],
+        ],
+    )
+    def test_refuses_a_key_that_will_not_read(self, tmp_path, monkeypatch, pairs):
+        git_repo(tmp_path)
+        mark_root(tmp_path / "agentory")
+        write(tmp_path, "agentory/config.json", config_json(*pairs))
+        monkeypatch.chdir(tmp_path)
+        with pytest.raises(PR.Unanswered) as raised:
+            PR.rerun_seconds()
+        assert raised.value.what.startswith("could not read: ")
+        assert "Rerun wait" in raised.value.what
+
+    def test_accepts_no_key_where_git_cannot_say_where_the_root_is(
+        self, tmp_path, monkeypatch
+    ):
+        """A `git rev-parse --show-toplevel` past the bound reads as no
+        root, as `lib/optin.py#repo_root` reads it, so the wait holds nothing
+        and answers as it did before the key, with no traceback."""
+        git_repo(tmp_path)
+        mark_root(tmp_path / "agentory")
+        write(tmp_path, "agentory/config.json", config_json(("Rerun wait", "300")))
+        monkeypatch.chdir(tmp_path)
+        unanswered(monkeypatch, "rev-parse", "--show-toplevel")
+        assert PR.rerun_seconds() is None
+
+    def test_refuses_a_config_that_will_not_parse_in_the_refusal_of_config(
+        self, tmp_path, monkeypatch
+    ):
+        git_repo(tmp_path)
+        mark_root(tmp_path / "agentory")
+        write(tmp_path, "agentory/config.json", "{not json")
+        monkeypatch.chdir(tmp_path)
+        with pytest.raises(PR.Unanswered) as raised:
+            PR.rerun_seconds()
+        assert "does not parse as JSON" in raised.value.what
+
 
 class Test_once:
     @pytest.mark.parametrize(
@@ -581,6 +1001,60 @@ class Test_main:
             capsys.readouterr().out
             == f"agentic pr-wait: pull request #12 at {HEAD}: closed\n"
         )
+
+    def test_refuses_a_key_that_will_not_read_before_the_pull_request_is_read(
+        self, tmp_path, monkeypatch, clock, capsys
+    ):
+        """A key that will not read: exit 2 naming the key, with no call of
+        `gh` made, the wait's own `git rev-parse HEAD` apart."""
+        git_repo(tmp_path)
+        mark_root(tmp_path / "agentory")
+        write(tmp_path, "agentory/config.json", config_json(("Rerun wait", "5m")))
+        monkeypatch.chdir(tmp_path)
+        monkeypatch.setattr(PR, "head", lambda: HEAD)
+        hub = serve(monkeypatch, views=[view()])
+        assert PR.main(["12"]) == 2
+        out = capsys.readouterr().out
+        assert out.startswith(
+            f"agentic pr-wait: pull request #12 at {HEAD}: could not read: "
+            "`Rerun wait` is '5m'"
+        )
+        assert hub.calls == []
+
+    def test_accepts_once_where_the_key_will_not_read(
+        self, tmp_path, monkeypatch, clock, capsys
+    ):
+        """`--once` reads no key: it answers as it does without one."""
+        git_repo(tmp_path)
+        mark_root(tmp_path / "agentory")
+        write(tmp_path, "agentory/config.json", config_json(("Rerun wait", "5m")))
+        monkeypatch.chdir(tmp_path)
+        serve(monkeypatch, views=[view()])
+        assert PR.main(["12", "--once"]) == 0
+        assert (
+            capsys.readouterr().out
+            == f"agentic pr-wait: pull request #12 at {HEAD}: open\n"
+        )
+
+    def test_holds_a_job_no_runner_took_where_the_key_is_declared(
+        self, tmp_path, monkeypatch, clock, capsys
+    ):
+        """The key through `main`: the declared seconds reach the wait."""
+        git_repo(tmp_path)
+        mark_root(tmp_path / "agentory")
+        write(tmp_path, "agentory/config.json", config_json(("Rerun wait", "20")))
+        monkeypatch.chdir(tmp_path)
+        monkeypatch.setattr(PR, "head", lambda: HEAD)
+        serve(
+            monkeypatch,
+            views=[view()],
+            checks=[[Test_wait.HELD]],
+            runs=[[run("completed")]],
+            jobs={"111": NO_RUNNER},
+        )
+        assert PR.main(["12"]) == 1
+        assert clock.now == 20
+        assert "held 20 seconds for a rerun" in capsys.readouterr().out
 
     def test_refuses_a_number_that_names_no_pull_request(self):
         with pytest.raises(SystemExit) as raised:

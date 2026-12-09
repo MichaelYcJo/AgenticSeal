@@ -24,9 +24,13 @@ a reader should keep separate:
   asking: the stamp's `Stop` hook at the end of each turn, the
   `SessionStart` hook, which prints the core at a session's start where its
   repository holds an `agentory/` root, the `PreToolUse` hook, which reads
-  the work item checked out in the worktree a call is made from, and its
-  `inspection.md` with the commits after the one it clears, before each
-  `AskUserQuestion` call and may refuse that call, and the `PostToolUse`
+  the work item checked out in the worktree a call is made from, and for a
+  session that has spawned one of the plugin's agents the work items of the
+  clone's other worktrees, and their `inspection.md` with the commits after
+  the one it clears, before each `AskUserQuestion` call and may refuse that
+  call, a second `PreToolUse` hook, which writes an empty file naming the
+  session under the common git directory when the session spawns one of
+  the plugin's agents and refuses nothing, and the `PostToolUse`
   hook, which reads a work item's records after each `Edit` call of one of
   them and names, in the session's context, the places that still hold the
   words the edit replaced. `hooks/hooks.json`

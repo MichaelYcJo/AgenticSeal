@@ -13,6 +13,13 @@ the two stages, the comparison axes, the probe rules, the cross-session
 records and the findings format. The orchestrator reads both. The proofer
 opens that one at its first step and never opens this one.
 
+**Under `agentic`, a route of this file that ends at a person, or at a row of
+`frame/questions.md` that a person answers, is taken on the row's default,
+and the run goes on.** A finding the orchestrator relays to a person is a
+line of its report and no question. `skills/implement/orchestration.md`
+*Under agentic* states what the orchestrator writes for each answer it gives
+and what it does with what only a person can give.
+
 Every `##` heading here opens with `Orchestrator:`.
 
 ## Orchestrator: a phase is a fresh crafter, and a fix pass resumes the implementer

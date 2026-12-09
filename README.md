@@ -364,8 +364,8 @@ method.
 What runs on your machine is an `agentic` command you or the session starts,
 and the plugin's hooks, which Claude Code runs at its own events.
 
-**The plugin ships four hooks, registered in `hooks/hooks.json`, and none
-writes into your settings.**
+**The plugin registers its hooks in `hooks/hooks.json`, and none writes into
+your settings.**
 
 - **`SessionStart`**, at a session's start and again after `/clear` or a
   compaction, runs `hooks/core-start.py`. Where the session's repository
@@ -380,15 +380,27 @@ writes into your settings.**
   session works in, once, and says nothing where none waits.
 - **`PreToolUse`**, before each `AskUserQuestion` call, runs
   `hooks/ask-under-automation.py`. It reads the `routing.md` of the work
-  item on the branch the session's own worktree has checked out, and no
-  other worktree's. Where that file's `Automation` row does not read `no`,
-  an absent row among them, and the work item's `inspection.md` does not
-  read cleared at HEAD, which would say its run has ended, it refuses that
-  one call unless each of its questions holds `No default:` and a reason on
-  the same line, and tells
-  the session the rule the run keeps (`docs/running/the-run.md` *The run*)
-  and what lets the call through. It never ends a turn: the session reads
-  the refusal and goes on. Anywhere else it prints nothing.
+  item on the branch the session's own worktree has checked out. Where that
+  file's `Automation` row does not read `no`, an absent row among them, and
+  the work item's `inspection.md` does not read cleared at HEAD, which would
+  say its run has ended, it refuses that one call unless each of its
+  questions holds `No default:` and a reason on the same line. It reads
+  another worktree of the clone only for a session that has spawned one of
+  the plugin's agents (the next entry), and there only a work item whose
+  `routing.md` holds the line `Answered <date> by the orchestrator, before
+  the first edit.` once, whose `Automation` row does not read `no` and
+  whose `inspection.md` does not read cleared at that worktree's HEAD. A
+  call made where the checked-out work item reads `no` is refused on
+  neither reading. A refusal tells the session the rule the run keeps
+  (`docs/running/the-run.md` *The run*) and what lets the call through. It
+  never ends a turn: the session reads the refusal and goes on. Anywhere
+  else it prints nothing.
+- **`PreToolUse`**, before each `Agent` call, runs
+  `hooks/spawn-marks-orchestrator.py`. Where the main session spawns one of
+  the plugin's agents in a repository that holds an `agentory/` root, it
+  writes an empty file named for the session under
+  `<git-common-dir>/agentic-session-marks/`, which the hook above reads by
+  its presence. It prints nothing and refuses nothing.
 - **`PostToolUse`**, after each `Edit` call of the session or a subagent,
   runs `hooks/edit-leaves-copies.py`. Where the edited file is a work
   item's record under an `agentory/` root, outside its `trail/` and other than
@@ -428,7 +440,10 @@ an `inspection.md` reading `cleared`, writes the stamp's values under
 drawn and nothing prunes, and a `cleared` refused because its audited commit
 is not on the work item's branch leaves an empty file under
 `<git-common-dir>/agentic-stamp-refused/`, in either mode, which nothing
-prunes either.
+prunes either. The `Agent` hook leaves one empty file for each session that
+spawned one of the plugin's agents, under
+`<git-common-dir>/agentic-session-marks/`, which nothing prunes either and
+which holds no code, no path and no prompt.
 
 No hook reaches a network. The places below do: each is a command or a
 step of the IADD process, so it runs when you or the session starts

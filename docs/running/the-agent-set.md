@@ -98,26 +98,37 @@ orchestrator among them, cannot see that it caused one.
 check: tests/text/test_the_agent_contract_holds_the_universal_rules.py
 
 **Contract rule 22 names the ways an agent runs the code of another
-commit, bars `git stash`, `git worktree add` and a branch or a tag
-made for the run, and nothing reads an agent's command for them.** The
-stash list, the refs and the worktree list are one for every worktree
-of a clone. A `git stash push` that saves nothing exits 0, and the pop
-after it applies and drops another worktree's entry: a crafter of a
-repository that runs the chain wrote another work's file into its
-worktree that way (MichaelYcJo/owlery#523). The way in a party's own
-worktree keeps the dependencies installed there, which a clone and an
-added worktree lack, and its scratch index keeps the worktree's own
-index at HEAD, so a stop halfway stages nothing for the next commit.
-The same index leaves the git the run calls answering from HEAD, so a
-run whose code reads git, such as a suite that lists the tracked
-files, takes the clone. Exporting the scratch index to the run is no
-way out, since a test's own repository would then stage into it.
-The forms are pinned because an agent copies them into a shell, and a
-form without the scratch index leaves old code staged or a deleted
-file standing. A hook that refused the barred commands would read a
-shell line for a command's words, which is Claude Code's parser's
-judgment, as the paragraph on contract rule 21 says, and it would
-refuse the same command in a session doing other work.
+commit, bars `git stash`, `git worktree add` and a branch or a tag made
+for the run, and nothing reads an agent's command for them.** The stash
+list, the refs and the worktree list are one for every worktree of a
+clone. A `git stash push` that saves nothing exits 0, and the pop after
+it applies and drops another worktree's entry: a crafter of a repository
+that runs the chain wrote another work's file into its worktree that way
+(MichaelYcJo/owlery#523). The way in a party's own worktree keeps the
+dependencies installed there, which an added worktree lacks, and its
+scratch index keeps the worktree's own index at HEAD, so a stop halfway
+stages nothing for the next commit. The same index leaves the git the
+run calls answering from HEAD, so a run whose code reads git, such as a
+suite that lists the tracked files, takes the clone. Exporting the
+scratch index to the run is no way out, since a test's own repository
+would then stage into it. A clone reaches the dependencies by a copy of
+each directory the worktree installed them in, and a run or an install
+reaches the copy only through the copy's own interpreter, since a
+virtual environment's scripts name the worktree's directory. The clone
+installs its own where the files the dependencies are installed from
+differ at the commit, where the worktree holds none, where the directory
+names the worktree's own code, where the repository's runner goes
+through a file that names the worktree's path, or where the copy, or a
+run after it, fails for a reason that is not the code's. A clone that
+installed its own paid a build on every round and inspection that took
+one, and a run through a link to the worktree's directory would install
+into it and resolve the worktree's files (#1883). The forms are pinned
+because an agent copies them into a shell, and a form without the
+scratch index leaves old code staged or a deleted file standing. A hook
+that refused the barred commands would read a shell line for a command's
+words, which is Claude Code's parser's judgment, as the paragraph on
+contract rule 21 says, and it would refuse the same command in a session
+doing other work.
 check: tests/text/test_the_agent_contract_holds_the_universal_rules.py
 
 **Contract rule 19 keeps a change from writing a count or a universal
@@ -189,11 +200,12 @@ facts and no verdict, and returns `original not found` where the original
 does not resolve is read from `agents/tracer.md`, not observed.
 
 **The last party audits the others, and is independent of them.** The
-inspector's reference is the issue body and the tree, so the orchestrator's
-part of a pull request body, a phase record or a review verdict that says
-what the tree does not is caught by a party that wrote none of them. It
-re-judges neither the frame nor the code's quality, which stay the framer's
-and the proofer's, and it runs on Opus, the level of the agents it audits.
+inspector's reference is the issue body and the tree, so a phase record
+or a review verdict that says what the tree does not is caught by a
+party that wrote none of them. It reads no pull request body, which is a
+report written after its verdict, and it re-judges neither the frame nor
+the code's quality, which stay the framer's and the proofer's, and it
+runs on Opus, the level of the agents it audits.
 `docs/forms/the-inspection.md` *The inspection* holds the rule.
 check: tests/behaviour/test_the_inspector_inspects.py
 

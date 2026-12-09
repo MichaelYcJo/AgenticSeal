@@ -40,7 +40,11 @@ What it reads, in this order:
      orchestrator`
   6. `chain_check.py#inspection` names no problem for that work item at
      HEAD, read against `origin/<base>`
-  7. `pr_wait.py#wait(<N>, HEAD)` returns `PASSED`
+  7. `pr_wait.py#wait(<N>, HEAD, <Rerun wait>)` returns `PASSED`, the
+     seconds read through `pr_wait.py#rerun_seconds` before read 1: a
+     `Rerun wait` or a `config.json` that will not read is exit 2 with
+     nothing asked, and a declared one makes the wait hold a cancelled
+     check whose job no runner took as it does for `agentic pr-wait`
   8. `gh api repos/{owner}/{repo}/compare/<base>...<HEAD>`'s `status` reads
      `ahead` or `identical`
   9. `gh pr view <N> --json baseRefName` once more: the base is still the
@@ -303,10 +307,11 @@ def _inspection(top, item, base):
     ]
 
 
-def _checks(number, sha):
+def _checks(number, sha, rerun):
     """Read 7: [] where pr-wait's wait at SHA passed, else its lines as one
-    refusal."""
-    code, lines = WAIT.wait(number, sha)
+    refusal. RERUN is the seconds `Rerun wait` declares, None for none,
+    which the wait holds a cancelled check whose job no runner took for."""
+    code, lines = WAIT.wait(number, sha, rerun)
     if code == WAIT.PASSED:
         return []
     return [
@@ -341,6 +346,7 @@ def reads(number, sha):
     request NUMBER from this checkout, whose HEAD is SHA; no refusal means
     every read held. A call that fails, or a value it does not name, raises
     `Unanswered`."""
+    rerun = WAIT.rerun_seconds()
     pr = _view(number)
     base = pr.get("baseRefName")
     if pr["state"] != "OPEN":
@@ -371,7 +377,7 @@ def reads(number, sha):
             refused.extend(_inspection(top, item, base))
     if refused:
         return base, refused
-    refused = _checks(number, sha)
+    refused = _checks(number, sha, rerun)
     if refused:
         return base, refused
     refused = _compare(base, sha)

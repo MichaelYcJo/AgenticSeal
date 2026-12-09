@@ -1,2 +1,0 @@
-docs/releasing/branch-and-release.md:inspection. The chain check's records arm and broad gate arm read no
-skills/code-review/orchestration.md:`agents/inspector.md` step 1 and the pull request check's broad gate arm read

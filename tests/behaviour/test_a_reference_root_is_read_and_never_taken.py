@@ -78,12 +78,13 @@ SHIPPED = {
     "agentic pr-body": (NO_WALK, "reads the one work item it is named and a body file"),
     "agentic pr-wait": (
         NO_WALK,
-        "reads a pull request through gh and HEAD through git",
+        "reads a pull request through gh, HEAD through git, and `Rerun wait` from "
+        "the root's config.json",
     ),
     "agentic pr-merge": (
         NO_WALK,
-        "reads a pull request through gh, HEAD through git, and the work item "
-        "the checked-out branch declares",
+        "reads a pull request through gh, HEAD through git, `Rerun wait` from the "
+        "root's config.json, and the work item the checked-out branch declares",
     ),
     "agentic path": (
         NO_WALK,

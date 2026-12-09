@@ -380,7 +380,13 @@ each party judges its own target
 the others*) and a second round would be the orchestrator overriding the
 framer. The spawn is the approval (`skills/implement/SKILL.md` *3. The SDD
 file set*), and a default the build goes on is recorded by its row of
-`frame/questions.md` and by no other line.
+`frame/questions.md` and by no other line. A proposal that changes which
+party answers a run keeps the rule of step 2 of *Orchestrator: the order
+inside a ticket*: a run that needs a platform the orchestrator's machine
+lacks too, a pull request's own check on its merge ref among them, stays a
+row of `frame/questions.md` that a person answers, and the orchestrator's
+reading of that check once the pull request is open is the row's default
+and not its answer (#1888).
 
 **Each reading leaves one row of `frame/plan.md` *Judgments of the run*, a
 reading that proposed nothing among them.** The orchestrator writes the row
@@ -569,7 +575,15 @@ the row does not read `no`, the orchestrator writes the marker
 reason the question goes to a person, such as that the person asked for it
 during the run. The hook does not judge whether a question goes to
 a person: the orchestrator writes why, and the person reads it in the
-question. The pull request's check decides nothing on the row.
+question. The hook also holds a session that has spawned one of the
+plugin's agents, which a run does after its batch, while another worktree of
+the clone holds a work item whose `routing.md` carries the line
+`Answered <date> by the orchestrator, before the first edit.` once, whose row
+does not read `no` and whose `inspection.md` is not cleared at that
+worktree's HEAD, so an orchestrator working from a worktree of its own is
+refused as one working in the item's worktree is
+(`hooks/ask-under-automation.py`). The pull request's check decides nothing
+on the row.
 
 **The declaration has one more row, and nobody is asked about it.**
 
@@ -582,8 +596,11 @@ person's, and this one is not. The row names who draws the frame, and the
 orchestrator writes it with the other rows, before the first edit: under
 `agentic` as the **Planning** bullet of *Under agentic* gives it, and under
 `complete` and `manual` as `framer` where the first rung of *Orchestrator:
-when a work item is required* calls for a frame. No row is written where no
-frame is called for or chosen.
+when a work item is required* calls for a frame. Under `complete` and
+`manual`, where no rung calls for a frame and `Implementation` reads
+`crafter`, the row is written as that bullet gives it, by the row
+*`crafter` building with no frame* of *Under agentic*. No row is written
+where no frame is called for or chosen and the session builds the item.
 
 **The orchestrator writes the answer down before the first edit**, in
 `agentory/threads/<work-item-id>/routing.md`, from
@@ -737,8 +754,11 @@ the answer writes* above:
 - **Planning**: `framer` where the issue leaves a design choice open, or
   where the work changes a rule that more than one document states,
   counting a document kept in two languages as one document; `the session`
-  where the issue fixes the change at its coordinate; no row where the item
-  needs no frame.
+  where the issue fixes the change at its coordinate; no row only where the
+  session builds an item that needs no frame. An item `Implementation`
+  `crafter` builds takes `framer` or `the session` by this bullet's own
+  criterion, as the row *`crafter` building with no frame* of the table under
+  **Three combinations do not stand** below says.
 - **Implementation**: by the criterion *What the answer writes* states.
 - **Review**: `straight to the PR` where the change is small by *A small
   change* above, and `through the review chain` otherwise. Work never
@@ -801,7 +821,7 @@ a rule to split.
 | Combination | Why it does not stand |
 |---|---|
 | a work item whose pull request opens without the broad run or without a cleared inspection | `skills/core/SKILL.md` *Judgment is not licence to skip a party*; only `direct`, which opens no work item, goes without both |
-| `crafter` building with no frame | the crafter builds a phase of `frame/plan.md` and fills its Status cell (`agents/crafter.md` *Order of work*) |
+| `crafter` building with no frame | the crafter builds a phase of `frame/plan.md` and fills its Status cell (`agents/crafter.md` *Order of work*), so an issue that fixes the change stands as no frame: the orchestrator draws the frame of `frame/design.md` and `frame/plan.md` itself before the spawn and writes `Planning` `the session`, unless the **Planning** bullet calls for a framer. The plan it draws holds a `## Phases` table with at least one phase row, as `agents/crafter.md` *Order of work* step 4 reads a frame, and the inspector withholds on a crafter's work item that holds no such frame (`agents/inspector.md` step 4) |
 | `framer` recorded where `frame/design.md`'s mark names anyone else | `chain_check.py` refuses it |
 
 A framer and nothing more stands among the rest: `framer` for planning,
@@ -830,6 +850,29 @@ would then waive a reader of a diff it has read itself
 (`skills/core/SKILL.md` *Each agent judges its own target, independently
 of the others*).
 
+**After the batch, no question for the person holds an `agentic` run.** A
+question that arises is answered by its row's default in
+`frame/questions.md`, and where no row stands, by the orchestrator's own
+judgment from the code and the policy, or by the choice easiest to undo,
+as the paragraph of `docs/running/the-run.md` *The run* opening **After
+the batch asked before the first edit** states. The orchestrator writes
+each such answer as a row of `frame/plan.md` *Judgments of the run*, with
+its grounds, beside the row of `frame/questions.md` that paragraph has it
+write and `agentic pr-body` quotes. Its report to the person names each
+answer and how to reverse it. An answer the person gives later is folded
+as that paragraph states. What only a person can give stops the one work
+item it belongs to, and no other: an act that leaves the machine and a
+refused merge (`docs/running/the-run.md` *The run*), a refusal about the
+`Broad gate` key and an `undecided` verdict
+(`skills/code-review/gate-to-pull-request.md`), the architecture question
+after a fourth return (`skills/verify/orchestration.md`), and a row that
+waits on a person's look (the paragraph above opening **Work whose done
+is a person's eye is not routed through review rounds**). For each, the
+orchestrator goes on with the request's other work items, puts no
+question while one of them runs, and names in its report what waits.
+`hooks/ask-under-automation.py` refuses the call of an orchestrator that
+puts one.
+
 ## Orchestrator: when a work item is required
 
 **When a work item is required**, and which files of the SDD set it writes,
@@ -855,6 +898,12 @@ says who frames it.
   fixtures can touch many files and alter nothing anyone can observe: no
   verdict, no output and no instruction changes. The suite runs faster and
   says the same things.
+
+**A crafter's item is framed whatever its rung**: an item a crafter builds
+writes `frame/design.md` and `frame/plan.md` before implementing, whatever
+its rung, by the row *`crafter` building with no frame* of *Under agentic*.
+The second rung's plan that holds its title and *Judgments of the run*
+alone has no phase for a crafter to build.
 
 The ladder counts neither files nor lines, because a count of either is
 known only once the edit is made, and the approval of `plan.md` that a
