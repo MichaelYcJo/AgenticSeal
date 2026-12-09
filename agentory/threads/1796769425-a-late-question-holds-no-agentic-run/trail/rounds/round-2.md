@@ -36,6 +36,11 @@ otherwise. Where the template changes, the frame also says which case pins
 the placeholder's new sentence, since no case reads it now.
 ```
 
+```iadd
+verdict: fixed 1f8754276
+answer: Built Scope item 14 and S18 as the fold 6e6bd6f27 states them, not from the finding's paste. The cell of `templates/records/sdd-plan.md` *Overlap with the release* now says another item's branch, framing or merge is stated with the date it was read at, as contract rule 19 states, and a commit is named beside the date only as the item **A commit the work item's own branch does not hold.** of `skills/implement/framing.md` *Each fact of the checklist is stated, or left to the build in so many words* allows; it keeps each other sentence. The case `test_the_plan_templates_overlap_cell_offers_a_commit_only_as_the_checklist_item_allows` in `tests/text/test_a_frame_names_what_the_build_fills.py` reads the cell, asserts the date sentence, the citation and that the old offer `or the commit it was read at` is absent, and finds the cited lead as an item of the checklist through `_item`. Seen red by restoring only the template from HEAD before the fix with the cases kept (contract rule 15 and 22): 1 failed, on `assert 'is stated with the date it was read at, as contract rule 19 states' in '<each other open work item ...'`, the guard it names. `git grep -n -I -e "or the commit it was read at" -e "a Verified by cell or a handover states" -- . ':!agentory/threads/*/trail'` after the last fix commit prints the frame's G20 and a judgment row of `plan.md`, which quote the old offer as what they replace, and the case's absence assertion; none states it as the template's text. The changelog fragment bullet and the `framing.md` process row now say the cell changes. Plan row 3's Status cell names 1f8754276, the commit that builds the item. Narrow set at 74e9f74eb: `bin/test tests/text tests/behaviour tests/skills -q` gave 4383 passed, 23 skipped, 1 warning (`skills/code-review/SKILL.md:397`, a file the branch does not change); ruff check and format --check clean on the test file. Account of the read: `bin/agentic range agentory/threads/1796769425-a-late-question-holds-no-agentic-run --from 4eb2d624b --out <scratch>/crafter-3/range3.txt --fix-pass` printed `range: 4eb2d624bf9f646f2bef757d4cb7c4febe258b78..74e9f74eb661551d3199db5fe83b06b8f934e5fa`, `bound: 40 lines; ...`, and the file is 482 lines; read lines 1 to 20 and 286 to 482, which hold the changelog, `framing.md`, template and test hunks and `gaps.md` and `changelog.md` whole; not read lines 21 to 285, the frame hunks of the fold and `round-2.md`, which the verifying round reads. No frame statement is contradicted by HEAD in what the builder writes. No mutant run: the fix changes text and a case. The part the `git grep` sample did not reach is a sentence that offers the commit in other words, which no search finds.
+```
+
 ### 2. The new checklist item's way of finding a number skips the row where a longer limit is chosen
 
 ```iadd
@@ -73,6 +78,11 @@ The `git grep` printed the method's one line, `skills/implement/framing.md:245`.
 ```
 
 The item's lead stays on one line of the file, since `_item` counts `- **<lead>**` in the unflattened text. The two new assertions are shown red against the item as it stands at the target, as contract rule 15 states.
+
+```iadd
+verdict: fixed 1f8754276
+answer: Applied the finding's item text as pasted, after reading it against the frame and the file: S15 words no finding method, the lead stays on one line, and the text holds no count or universal contract rule 19 refuses. The item now reads "found by reading each number the frame states, in *Scope*, a handover, a row of *Alternatives considered* and a cell of *Phases* among other places". The two assertions went into `test_a_number_set_from_runs_names_the_limits_outside_the_repository`. Seen red by restoring `skills/implement/framing.md` to HEAD with the cases kept: 2 failed together with finding 1's case restored too, the first on `assert 'found by reading each number the frame states' in 'Met where the frame sets a number ...'`, the guard it names. The changelog fragment bullet states the method. The narrow set, the read of the range and the `git grep` sample are in the answer to finding 1.
+```
 
 ## Confirmations
 
