@@ -56,16 +56,27 @@ the decision is costly to undo, on the choice easiest to undo. It writes that de
 the person the same way, and is not asked. A question or a remark the
 owner raises during the run is taken up when it arrives: the framer folds
 it into the frame, or it goes into the code, and it is never deferred to
-the pull request body. The plugin's `PreToolUse` hook refuses an
-`AskUserQuestion` call made where a work item's branch is checked out,
-that work item's `Automation` row does not read `no` and its
-`inspection.md` is not cleared at HEAD, which would say its run has ended,
-unless each question of the call holds, in its text, the marker
-`hooks/ask-under-automation.py#MARKER` holds, followed on the same line by
-why the question goes to a person, such as the person having asked for it
-during the run, as `docs/running/what-a-script-gates.md` *The checks*
-states.
-check: tests/hooks/test_ask_under_automation.py
+the pull request body. The plugin's `PreToolUse` hook on `AskUserQuestion`
+refuses a call on either of the readings below, unless each question of the
+call holds, in its text, the marker `hooks/ask-under-automation.py#MARKER`
+holds, followed on the same line by why the question goes to a person, such
+as the person having asked for it during the run. The worktree's reading
+refuses a call made where a work item's branch is checked out, that work
+item's `Automation` row does not read `no` and its `inspection.md` is not
+cleared at HEAD, which would say its run has ended. The session's reading
+holds the session that orchestrates a run under the routing answer `agentic`
+from a worktree of its own. It refuses a call of a session that has spawned
+one of the plugin's agents, which a run does only after its batch, while
+another worktree of the clone has checked out the branch of a work item
+whose `routing.md` the orchestrator answered, whose `Automation` row does
+not read `no` and whose `inspection.md` is not cleared at that worktree's
+HEAD. A session that has spawned no such agent is refused nothing for
+another worktree's run, so a session that opens a new request puts its
+batch. A call made where the checked-out work item's row reads `no` and its
+run has not ended is refused on neither reading, since the person chose
+there a run that may stop to ask. `docs/running/what-a-script-gates.md` *The
+checks* states what each hook reads.
+check: tests/hooks/test_ask_under_automation.py tests/hooks/test_spawn_marks_orchestrator.py
 
 **An act that leaves the machine waits for the person, except the acts
 the plugin's documents order of the run itself: pushing the work item's
