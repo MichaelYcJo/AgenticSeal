@@ -33,7 +33,7 @@ import os
 import re
 
 import pytest
-from conftest import ROOT, load, read, section
+from conftest import ROOT, flattened, load, read, section
 from conftest import repo_relative as name
 
 # No TARGET: its cases walk every definition under agents/ and each skill their skills: lists preload.
@@ -370,27 +370,53 @@ def test_each_readme_names_the_server_that_reaches_one_agent(path, heading):
 
 
 ISSUE_FILE = "`<scratchpad>/<work-item-id>/issue.md`"
+CANNOT_READ = "`gh` cannot read the issue"
+VIEW = "`gh issue view <N>`"
 GATE = "skills/code-review/gate-to-pull-request.md"
 GATE_SECTION = "## Orchestrator: from the preflight to the open pull request"
+MERGE = "skills/code-review/orchestration.md"
+MERGE_SECTION = "## Orchestrator: the pull request opens once the work item is cleared"
+
+
+def sentences_of(path, heading):
+    """The sentences of one section of the file at PATH, each run of
+    whitespace one space, so a fact is read in the sentence that carries it
+    and not anywhere in the section."""
+    return re.split(r"(?<=[.!?])\s+", flattened(section(read(path), heading)))
 
 
 def test_an_issue_gh_cannot_read_reaches_the_inspector_as_a_file():
     """Under its list the inspector holds no connector, so an issue `gh`
     cannot read reaches it only as a file the orchestrator writes and names
-    in each spawn (#1918's `frame/design.md` H3 and A9). The facts a reader
-    acts on: the gate section, which every spawn of the inspector follows,
-    names the file, and the inspector's *Job* takes a file the prompt names
-    in place of `gh issue view <N>`. The spawn after a merge of the base, in
-    `skills/code-review/orchestration.md`, cites the gate section in several
-    places of its section, so a case on that citation would pass with the
-    one sentence on the issue file gone; whether it still points there is
-    the rounds' reading."""
-    gate = section(read(GATE), GATE_SECTION)
-    assert ISSUE_FILE in gate, f"{GATE} {GATE_SECTION} names no {ISSUE_FILE}"
-    job = section(read("agents/inspector.md"), "## Job")
-    assert "`gh issue view <N>`" in job and "file" in job, (
-        "agents/inspector.md *Job* names no file read in place of `gh issue view <N>`"
+    in each spawn (#1918's `frame/design.md` H3 and A9). Each fact is read
+    in the sentence that carries it. The gate section names the file and the
+    condition. The sentence that spawns the inspector after a merge of the
+    base names the condition and cites the gate section; the section's other
+    citations of the gate section stand in no sentence that names the
+    condition, so they do not stand in for it. The inspector's *Job* reads a file in place of
+    `gh issue view <N>` under that condition, and its *Order of work* step 2
+    names that file beside the command."""
+    gate = sentences_of(GATE, GATE_SECTION)
+    assert any(ISSUE_FILE in s for s in gate), (
+        f"{GATE} {GATE_SECTION} names no {ISSUE_FILE}"
     )
+    assert any(CANNOT_READ in s for s in gate), (
+        f"{GATE} {GATE_SECTION} names no case where {CANNOT_READ}"
+    )
+    assert any(
+        "spawns the inspector" in s and GATE in s and CANNOT_READ in s
+        for s in sentences_of(MERGE, MERGE_SECTION)
+    ), (
+        f"{MERGE} {MERGE_SECTION}: the spawn after a merge cites no {GATE} for the issue file"
+    )
+    assert any(
+        VIEW in s and CANNOT_READ in s and "file" in s
+        for s in sentences_of("agents/inspector.md", "## Job")
+    ), f"agents/inspector.md *Job* reads no file in place of {VIEW} where {CANNOT_READ}"
+    assert any(
+        VIEW in s and "file" in s and "*Job*" in s
+        for s in sentences_of("agents/inspector.md", "## Order of work")
+    ), f"agents/inspector.md *Order of work* step 2 names no file beside {VIEW}"
 
 
 def test_a_missing_or_extra_section_is_caught():
