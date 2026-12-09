@@ -1,8 +1,13 @@
-"""Every agent definition has one shape and preloads the core, then the contract.
+"""Every agent definition has one shape, preloads the core, then the contract,
+and names the tools its agent holds.
 
 `frame/design.md` *The shape of a definition* of #957: frontmatter whose `skills:`
 list is fixed, one opening paragraph naming the two files it preloads, then
-`## Job`, `## Order of work`, `## Never` and `## Rules`, in that order. The
+`## Job`, `## Order of work`, `## Never` and `## Rules`, in that order. #1918
+(its `frame/design.md` H1) fixed the frontmatter's `tools:` list too: an agent
+whose definition names no list holds every tool of the session, each MCP
+server's among them, and the list's last entry opens one server to that agent
+alone, by the server name `agentic-<name>`. The
 opening's words, and whether every definition words it alike, are the
 proofer's to read. #1177 made the list `core` then `agent-contract`,
 values before rules, so every agent receives `skills/core/SKILL.md` as well.
@@ -28,7 +33,7 @@ import os
 import re
 
 import pytest
-from conftest import ROOT, load, read
+from conftest import ROOT, flattened, load, read, section
 from conftest import repo_relative as name
 
 # No TARGET: its cases walk every definition under agents/ and each skill their skills: lists preload.
@@ -53,6 +58,60 @@ SENTENCE = (
 # The headings a definition carries, which its own steps and the other
 # definitions cite in italics.
 SECTIONS = ("## Job", "## Order of work", "## Never", "## Rules")
+# The tools every definition's `tools:` list names, in this order, before the
+# entry of the definition's own server (#1918's `frame/design.md` H1).
+TOOLS = [
+    "Bash",
+    "Read",
+    "Edit",
+    "Write",
+    "NotebookEdit",
+    "Grep",
+    "Glob",
+    "PowerShell",
+    "Monitor",
+    "TaskStop",
+    "ToolSearch",
+    "WebFetch",
+    "WebSearch",
+]
+# The MCP server name a repository registers to open a server to the one agent
+# whose `name:` stands for `{name}` (#1918's `frame/design.md` H2).
+SERVER = "agentic-{name}"
+# The README sections that tell a person what an agent holds and how a server
+# reaches one agent.
+READMES = (("README.md", "## How it works"), ("README.ko.md", "## 동작 방식"))
+
+
+def own_entry(name):
+    """The last entry of the `tools:` list of the definition named NAME: every
+    tool of the server registered under that agent's server name."""
+    return f"mcp__{SERVER.format(name=name)}__*"
+
+
+def tools_problems(head, name):
+    """Every way the frontmatter HEAD of the definition named NAME departs from
+    the `tools:` list it names, each as a sentence.
+
+    A definition writes its list as a flow sequence on one line,
+    `tools: [Bash, Read, ...]`, and that is the one spelling read here. A
+    `tools:` line in another spelling, or a second one, is named as not read,
+    and no list is taken from it."""
+    lines = [line for line in head.split("\n") if line.startswith("tools:")]
+    if not lines:
+        return ["no `tools:` list, so the agent holds every tool of the session"]
+    found = re.fullmatch(r"tools:[ \t]*\[(.*)\][ \t]*", lines[0])
+    if len(lines) > 1 or found is None:
+        return [
+            f"the `tools:` lines {lines} are not read: a definition writes its "
+            "list once, as `tools: [<entry>, ...]` on one line"
+        ]
+    listed = [entry.strip() for entry in found.group(1).split(",")]
+    wanted = [*TOOLS, own_entry(name)]
+    if listed != wanted:
+        return [f"`tools:` lists {listed}, not {wanted}"]
+    return []
+
 
 # A backticked path into the plugin's own tree. A placeholder (`<…>`), a glob,
 # a `path::name` target and a `path#anchor` are not paths and are not read.
@@ -79,9 +138,10 @@ def shape_problems(text):
     if head is None:
         return ["no frontmatter"]
     problems = []
-    _name, skills = meter.frontmatter(text)
+    agent, skills = meter.frontmatter(text)
     if skills != PRELOADS:
         problems.append(f"`skills:` lists {skills}, not {PRELOADS}")
+    problems.extend(tools_problems(head, agent))
     opening = opening_paragraph(body) or ""
     if f"`{CORE}`" not in opening or f"`{CONTRACT}`" not in opening:
         problems.append(
@@ -140,11 +200,12 @@ def test_the_sentence_names_the_core():
 @pytest.mark.parametrize("path", AGENTS, ids=name)
 def test_every_definition_has_the_shape_and_preloads_the_core_and_the_contract(path):
     """A definition preloads `core` then `agent-contract` and nothing else,
-    opens with the one sentence and carries the four sections in order (S1).
+    names the tools of `TOOLS` and its own server's entry, opens with the one
+    sentence and carries the four sections in order (S1).
 
     It catches a third skill creeping into a `skills:` list, which no eval
-    sees while the output is right, and a section lost or added in a later
-    edit; no other case reads a definition's frontmatter or headings. With no
+    sees while the output is right, a `tools:` list lost, widened or naming
+    another agent's server, and a section lost or added in a later edit. With no
     definition skipped, it is also what keeps a definition that drops
     `agent-contract` (#957 round 1, finding 3) or `core` (#1177 S1) red."""
     assert shape_problems(read(path)) == [], name(path)
@@ -212,6 +273,7 @@ GOOD = f"""---
 name: sixth
 description: |
   A sixth agent.
+tools: [{", ".join(TOOLS)}, mcp__agentic-sixth__*]
 skills:
   - core
   - agent-contract
@@ -271,6 +333,90 @@ def test_a_dropped_or_reordered_core_is_caught():
     )
     assert swapped != GOOD
     assert any("`skills:`" in p for p in shape_problems(swapped))
+
+
+def test_a_missing_widened_or_misnamed_tools_list_is_caught():
+    """A definition with no list holds every tool of the session; a list with
+    one more tool hands the agent a tool H1 leaves out, as `Agent` would; an
+    entry naming another agent's server opens that server to the wrong agent;
+    and a list in a spelling this case does not read is named, not taken."""
+    line = f"tools: [{', '.join(TOOLS)}, mcp__agentic-sixth__*]\n"
+    assert line in GOOD
+    gone = GOOD.replace(line, "")
+    assert any("no `tools:` list" in p for p in shape_problems(gone))
+    wider = GOOD.replace("WebSearch, ", "WebSearch, Agent, ")
+    assert wider != GOOD
+    assert any("`tools:` lists" in p for p in shape_problems(wider))
+    other = GOOD.replace("mcp__agentic-sixth__*", "mcp__agentic-framer__*")
+    assert other != GOOD
+    assert any("`tools:` lists" in p for p in shape_problems(other))
+    entries = [*TOOLS, own_entry("sixth")]
+    block = GOOD.replace(line, "tools:\n" + "".join(f"  - {t}\n" for t in entries))
+    assert any("not read" in p for p in shape_problems(block))
+    twice = GOOD.replace(line, line + line)
+    assert any("not read" in p for p in shape_problems(twice))
+
+
+@pytest.mark.parametrize(("path", "heading"), READMES)
+def test_each_readme_names_the_server_that_reaches_one_agent(path, heading):
+    """A person whose repository needs an MCP tool in one agent finds the
+    server name to register in the README's section on how it works, in each
+    edition (#1918's `frame/design.md` A7). The name and the entry are those
+    the definitions' lists are held to above, so a server name changed in the
+    lists leaves both editions red until they name the new one."""
+    text = section(read(path), heading)
+    for named in (SERVER.format(name="<name>"), own_entry("<name>"), ".mcp.json"):
+        assert f"`{named}`" in text, f"{path} {heading} does not name `{named}`"
+
+
+ISSUE_FILE = "`<scratchpad>/<work-item-id>/issue.md`"
+CANNOT_READ = "`gh` cannot read the issue"
+VIEW = "`gh issue view <N>`"
+GATE = "skills/code-review/gate-to-pull-request.md"
+GATE_SECTION = "## Orchestrator: from the preflight to the open pull request"
+MERGE = "skills/code-review/orchestration.md"
+MERGE_SECTION = "## Orchestrator: the pull request opens once the work item is cleared"
+
+
+def sentences_of(path, heading):
+    """The sentences of one section of the file at PATH, each run of
+    whitespace one space, so a fact is read in the sentence that carries it
+    and not anywhere in the section."""
+    return re.split(r"(?<=[.!?])\s+", flattened(section(read(path), heading)))
+
+
+def test_an_issue_gh_cannot_read_reaches_the_inspector_as_a_file():
+    """Under its list the inspector holds no connector, so an issue `gh`
+    cannot read reaches it only as a file the orchestrator writes and names
+    in each spawn (#1918's `frame/design.md` H3 and A9). Each fact is read
+    in the sentence that carries it. The gate section names the file and the
+    condition. The sentence that spawns the inspector after a merge of the
+    base names the condition and cites the gate section; the section's other
+    citations of the gate section stand in no sentence that names the
+    condition, so they do not stand in for it. The inspector's *Job* reads a
+    file in place of `gh issue view <N>` under that condition, and its *Order
+    of work* step 2 names that file beside the command."""
+    gate = sentences_of(GATE, GATE_SECTION)
+    assert any(ISSUE_FILE in s for s in gate), (
+        f"{GATE} {GATE_SECTION} names no {ISSUE_FILE}"
+    )
+    assert any(CANNOT_READ in s for s in gate), (
+        f"{GATE} {GATE_SECTION} names no case where {CANNOT_READ}"
+    )
+    assert any(
+        "spawns the inspector" in s and GATE in s and CANNOT_READ in s
+        for s in sentences_of(MERGE, MERGE_SECTION)
+    ), (
+        f"{MERGE} {MERGE_SECTION}: the spawn after a merge cites no {GATE} for the issue file"
+    )
+    assert any(
+        VIEW in s and CANNOT_READ in s and "file" in s
+        for s in sentences_of("agents/inspector.md", "## Job")
+    ), f"agents/inspector.md *Job* reads no file in place of {VIEW} where {CANNOT_READ}"
+    assert any(
+        VIEW in s and "file" in s and "*Job*" in s
+        for s in sentences_of("agents/inspector.md", "## Order of work")
+    ), f"agents/inspector.md *Order of work* step 2 names no file beside {VIEW}"
 
 
 def test_a_missing_or_extra_section_is_caught():
