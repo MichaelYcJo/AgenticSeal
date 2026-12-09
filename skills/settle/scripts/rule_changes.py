@@ -817,15 +817,9 @@ def same_text(ops, read):
     take part in no pair. Two operations of one work item are not compared.
     Two operations whose matches share text at more than one place are
     given at the first, and two work items are given once at one line."""
-    texts, found = {}, []
-    for work_item, o in ops:
-        if not o.old:
-            continue
-        if o.file not in texts:
-            texts[o.file] = read(o.file)
-        hits = _matches(texts[o.file], o)
-        if hits:
-            found.append((work_item, o.file, hits))
+    found = [
+        (work_item, o.file, _matches(read(o.file), o)) for work_item, o in ops if o.old
+    ]
     out = []
     for n, (a, file, hits) in enumerate(found):
         for b, other, theirs in found[n + 1 :]:

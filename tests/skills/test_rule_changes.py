@@ -645,6 +645,18 @@ class Test_same_text:
         ]
         found = rules.same_text(ops, {"docs/a.md": WRAPPED}.get)
         assert found == [("a", "b", "docs/a.md", 7)], found
+        # Where both `from`s stand at both places, the first place is given.
+        ops[1] = ("b", one_op("change", "S", "old sentence.", "y."))
+        found = rules.same_text(ops, {"docs/a.md": WRAPPED}.get)
+        assert found == [("a", "b", "docs/a.md", 6)], found
+
+    def test_names_no_pair_across_two_documents(self):
+        """Two documents that hold one text are two texts."""
+        ops = [
+            ("a", one_op("change", "S", "old sentence.", "x.")),
+            ("b", one_op("change", "S", "old sentence.", "y.", file="docs/b.md")),
+        ]
+        assert rules.same_text(ops, {"docs/a.md": DOC, "docs/b.md": DOC}.get) == []
 
     def test_names_two_work_items_once_at_one_line(self):
         """Two operations of one design that each share text with one of
