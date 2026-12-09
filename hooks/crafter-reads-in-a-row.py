@@ -118,7 +118,7 @@ def _writes(word, then):
     """True where the shell word WORD, followed by the word THEN, is a
     redirection that writes a file: a `>` other than one into `NOWHERE` or
     onto another descriptor."""
-    if ">" not in word or word.strip("<>&|") or word == "<<":
+    if ">" not in word or word.strip("<>&|"):
         return False
     if word.endswith("&") and then.isdigit():
         return False
@@ -128,7 +128,7 @@ def _writes(word, then):
 def _part_reads(words):
     """True where the command WORDS, one part of a line, runs a reader with
     no argument that makes it write or run."""
-    while words and "=" in words[0] and not words[0].startswith("="):
+    while words and "=" in words[0]:
         words = words[1:]
     if not words:
         return True
@@ -151,16 +151,16 @@ def _part_reads(words):
 def _command_reads(text):
     """Whether the `Bash` command TEXT only reads, guessed from its words: a
     line split at each newline and each join, each part a reader by
-    `_part_reads`, with no here-document and no redirection that writes a
-    file. A command that cannot be split into words, or holds none, is no
-    read."""
+    `_part_reads`, with no redirection that writes a file. A here-document's
+    lines are parts of their own. A command that cannot be split into words,
+    or holds none, is no read."""
     lexer = shlex.shlex(text.replace("\n", " ; "), posix=True, punctuation_chars=True)
     lexer.whitespace_split = True
     try:
         words = list(lexer)
     except ValueError:
         return False
-    if not words or "<<" in words or "<<<" in words:
+    if not words:
         return False
     part = []
     for at, word in enumerate(words):
@@ -178,16 +178,14 @@ def _command_reads(text):
 
 def _reads(one):
     """Whether the call ONE of a batch only reads. A call of another shape
-    raises."""
+    raises, and so does a `Bash` call whose `command` is not a string."""
     tool = one["tool_name"]
     if tool in READ_TOOLS:
         return True
     if tool != "Bash":
         return False
-    command = one["tool_input"]["command"]
-    if not isinstance(command, str):
-        raise TypeError("command")
-    return _command_reads(command)
+    # A `command` that is not a string raises at its first use.
+    return _command_reads(one["tool_input"]["command"])
 
 
 def _count(path):
@@ -261,8 +259,6 @@ def main():
     if payload.get("agent_type") != CRAFTER:
         return
     calls, agent, cwd = payload["tool_calls"], payload["agent_id"], payload["cwd"]
-    if not isinstance(calls, list) or not calls:
-        return
     # An `agent_id` or a `cwd` that is not a string raises at its test.
     if not NAMEABLE.fullmatch(agent):
         return
