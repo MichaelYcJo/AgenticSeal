@@ -239,51 +239,61 @@ def test_the_crafters_rules_name_what_their_readers_resolve():
 
 
 READ_WHOLE = (
-    "Before the builder closes a phase or a fix pass, its range and the work "
-    "item's records are read whole against HEAD."
+    "Then the builder reads its range, and the records it writes, whole against HEAD."
 )
 ACCOUNT = (
     "The account of that read quotes its commands and describes no read in other words."
 )
+CONTRADICTED = (
+    "A statement HEAD contradicts is fixed where the builder writes it, and "
+    "named where it does not."
+)
+
+
+def fix_pass_rule(lead):
+    """The paragraph of `skills/implement/fix-pass.md` *The narrow set, then
+    the read of the range* that opens with **LEAD**, as written, or "" where
+    none does."""
+    return lead_paragraph(section(read(FIX_PASS_FILE), NARROW_SET), lead)
 
 
 def test_the_builder_reads_its_range_and_the_records_whole_before_it_closes():
     """#1318, Scope item 2. 35 of the 37 `regression:` findings of 0.27.0 to
     0.30.1 stood in the fixing party's own diff or in its work item's
     records (`frame/design.md` G9), a set closed enough to read whole. So
-    after its last commit, in a phase and in a fix pass, the builder reads
-    its range hunk by hunk and the six files that state the present, fixes
-    what it writes, has the frame's statements folded, and calls only the
-    tree-wide search a sample.
+    after its last commit the builder of a fix pass reads its range hunk by
+    hunk and the records that state the present, fixes what it writes, has
+    the frame's statements folded, and calls only the tree-wide search a
+    sample.
 
     #1472 moved the closed set's reason and the proofer's share out of
     contract rule 12, which every agent preloads, into this rule: reading it
     whole is rule 12's second method, and neither a sample's unreached part
-    nor what is not finished is left to the proofer. #1628 and #1629 moved
-    the rule to `skills/implement/SKILL.md`, said of the builder, so that an
-    orchestrator that builds a phase reads it too, and gave it `agentic range`,
-    the command that prints what it asks to be read (#1624). Step 10 of
-    `agents/crafter.md` cites it, not restating it.
+    nor what is not finished is left to the proofer. #1624 gave it
+    `agentic range`, the command that prints what it asks to be read.
 
-    #1787 split the records part by the act: a phase's file prints the six
-    records whole, and a fix pass's file, written with `--fix-pass`, prints
-    whole only the two records the builder writes, since from the command's
-    first release to #1787 no account and no judgment row held a catch from
-    the whole print of the other four in a fix pass. A statement of those
-    four that no hunk reaches is read by the party that reads the pass next,
-    which the rule names."""
-    paragraph = builder_rule(READ_WHOLE)
-    # The rule's bold lead, which step 10 and `skills/implement/fix-pass.md`
-    # cite in italics and a reader of either resolves here.
+    #1787 printed whole in a fix pass only the two records the builder
+    writes, since no account and no judgment row held a catch from the
+    whole print of the other four. A statement of those four that no hunk
+    reaches is read by the party that reads the pass next, which the rule
+    names.
+
+    #1926 took the read from a phase, whose reads cost 6% to 12% of a run
+    and caught one comment and three sentences, and left it to the fix
+    pass, whose catch record #1318's count is. The rule stands in the fix
+    pass's own section, and the command prints one form and takes no
+    `--fix-pass`."""
+    paragraph = fix_pass_rule(READ_WHOLE)
     assert paragraph, (
-        "`skills/implement/SKILL.md` lost its rule on reading the range whole"
+        "*The narrow set, then the read of the range* lost its rule on reading "
+        "the range whole"
     )
     said = flat(paragraph)
     for fact in (
         # The command the builder runs to print the read, as it types it.
-        "agentic range <item> --from <commit> --out <file>",
-        # The directory whose files the builder reads whole.
-        "`agentory/threads/<work-item-id>/`",
+        "`agentic range <item> --from <commit> --out <file>`",
+        # The line of the round record whose commit the range starts after.
+        "`target:`",
         # The command the builder runs for the other statements of a rule.
         "`git grep`",
         # The file and the heading the builder writes what it did not finish
@@ -291,22 +301,19 @@ def test_the_builder_reads_its_range_and_the_records_whole_before_it_closes():
         "`gaps.md` `## Not done`",
         # The contract rule whose second method the closed set is read by.
         "contract rule 12",
-        # The command a fix pass's builder types, with the flag that prints
-        # whole only the records it writes (#1787, H1).
-        "agentic range <item> --from <commit> --out <file> --fix-pass",
-        # The two records a fix pass's file prints whole.
-        "holds `gaps.md` and `changelog.md` whole",
+        # The two records the file prints whole.
+        "the file holds `gaps.md` and `changelog.md` whole",
         # The parties that read whole, after the pass, a frame or
         # `routing.md` statement no hunk of its range reaches.
         "`agents/proofer.md` *Order of work*",
         "`agents/inspector.md` *Order of work*",
+        # The builder's rule the pass resolves for what it does with a
+        # statement HEAD contradicts.
+        f"`skills/implement/SKILL.md` *{CONTRADICTED[:-1]}*",
     ):
         assert fact in said, f"the rule lost {fact!r}"
-    # The citation of the rule in italics, which step 10's reader resolves to
-    # the paragraph above.
-    assert f"`skills/implement/SKILL.md` *{READ_WHOLE[:-1]}*" in order_of_work(), (
-        "step 10 no longer cites the rule on reading the range whole"
-    )
+    # The flag the command no longer takes (#1926, H2).
+    assert "--fix-pass" not in said
 
 
 def test_the_builders_read_of_a_hunk_stops_at_the_bound_the_file_names():
@@ -316,7 +323,7 @@ def test_the_builders_read_of_a_hunk_stops_at_the_bound_the_file_names():
     rule that sent the builder to every cut hunk's unit would restore the
     read the bound removes. Whether the sentences mean it is the round's
     reading."""
-    said = flat(builder_rule(READ_WHOLE))
+    said = flat(fix_pass_rule(READ_WHOLE))
     for fact in (
         # The line of the range file that names the bound.
         "the bound the file's second line names",
@@ -340,8 +347,9 @@ def test_the_account_of_the_read_quotes_its_commands_where_each_builder_writes_i
 
     #1787: builders that did not read a file to its last line said so in
     places no record kept, so the account names the line the read reached,
-    and for a read that stopped short what was read in place of the rest."""
-    said = flat(builder_rule(ACCOUNT))
+    and for a read that stopped short what was read in place of the rest.
+    #1926 moved the account with the read into the fix pass's section."""
+    said = flat(fix_pass_rule(ACCOUNT))
     for fact in (
         # The command whose line the account quotes as typed.
         "`agentic range`",
@@ -352,17 +360,66 @@ def test_the_account_of_the_read_quotes_its_commands_where_each_builder_writes_i
         "what it read in their place",
         # The command of the sample the account quotes.
         "`git grep`",
-        # Where the orchestrator writes the account for a phase.
-        "`trail/phases/phase-N.md` `## What this phase found`",
-        # The section that says where the orchestrator writes it for a pass.
-        "`skills/implement/fix-pass.md` *The narrow set, then the read of the range*",
+        # Where the crafter writes it.
+        "The crafter writes the account in its hand-back.",
+        # Where the orchestrator writes it, and where a pass with no close
+        # block puts it.
+        "`answer:`",
+        "the account goes into `gaps.md` `## Not done`",
     ):
         assert fact in said, f"the account's rule lost {fact!r}"
-    # The citation of the account's rule in italics, which step 10's reader
-    # resolves for what the hand-back's account holds.
-    assert f"`skills/implement/SKILL.md` *{ACCOUNT[:-1]}*" in order_of_work(), (
-        "step 10 no longer cites the account's rule"
+
+
+def test_a_phase_closes_without_the_read_of_its_range():
+    """#1926, design A7. A phase's builder runs no `agentic range` and
+    writes no account: the round that follows reads the phase's diff and
+    records in its own context. What a builder does with a statement HEAD
+    contradicts stays stated for it in `skills/implement/SKILL.md`, since
+    the orchestrator writes a correction row from each frame statement a
+    hand-back names, and the paragraph opening **A name is not folded**
+    cites the builder's record of a difference there. Shown red against the
+    texts before #1926, which held the read for a phase."""
+    for path, where in (
+        (IMPLEMENT, "`skills/implement/SKILL.md`"),
+        (CRAFTER, "`agents/crafter.md`"),
+    ):
+        assert "agentic range" not in read(path), f"{where} still names `agentic range`"
+    paragraph = builder_rule(CONTRADICTED)
+    assert paragraph, (
+        "`skills/implement/SKILL.md` lost its rule on a statement HEAD contradicts"
     )
+    said = flat(paragraph)
+    for fact in (
+        # A phase makes no read of its range.
+        "A phase closes with no read of its range",
+        # The section that holds the read for a fix pass.
+        "`skills/implement/fix-pass.md` *The narrow set, then the read of the range*",
+        # The files the builder fixes a contradicted statement in.
+        "`gaps.md`, `changelog.md`, the phase record and the phase's Status cell",
+        # What the crafter's hand-back names for the orchestrator's
+        # correction row.
+        "the crafter names in its hand-back with its coordinate and the fact HEAD gives",
+        # The paragraph that gives a difference no correction, and where the
+        # builder records the difference then.
+        "the paragraph opening **A name is not folded** of "
+        "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*",
+        "`trail/phases/phase-N.md`'s `## What this phase found`",
+        "no statement to fold",
+    ):
+        assert fact in said, f"the rule lost {fact!r}"
+    citation = f"`skills/implement/SKILL.md` *{CONTRADICTED[:-1]}*"
+    # Step 10 sends the hand-back's statements to the rule.
+    assert citation in order_of_work(), "step 10 no longer cites the rule"
+    # The paragraph opening **A name is not folded** cites it for the
+    # builder's record of a difference.
+    orchestration = flat(
+        read(os.path.join(ROOT, "skills", "implement", "orchestration.md"))
+    )
+    assert citation in orchestration, (
+        "`skills/implement/orchestration.md` no longer cites the rule for the record of a difference"
+    )
+    # The fix pass's section holds the command and the account's rule.
+    assert fix_pass_rule(READ_WHOLE) and fix_pass_rule(ACCOUNT)
 
 
 BUILDER = (
@@ -416,10 +473,9 @@ def test_the_fix_pass_follows_its_own_file_and_the_form_states_the_close_block()
         "contract rule 11",
         # The field the fix pass writes its own wording of a fix into.
         "`answer:`",
-        # The builder's rule a fix pass resolves for the reading it makes
-        # after its last fix (#1318), in `skills/implement/SKILL.md` since
-        # #1628 and #1629.
-        f"`skills/implement/SKILL.md` *{READ_WHOLE[:-1]}*",
+        # The builder's rule a fix pass resolves for what it does with a
+        # statement its read shows HEAD contradicts (#1926).
+        f"`skills/implement/SKILL.md` *{CONTRADICTED[:-1]}*",
     ):
         assert fact in said, f"`skills/implement/fix-pass.md` lost {fact!r}"
     form = flat(read(ROUND_RECORD_FORM))
@@ -447,22 +503,26 @@ def test_whoever_makes_the_fix_pass_makes_the_reading_of_the_range():
     orchestrator's. Bound to the crafter alone, the reading of the range and
     the records whole was asked of nobody in the orchestrator's pass, and
     one fact stated in several records was fixed one sentence at a time
-    (owlery#236). Since #1628 and #1629 the rule names the builder and
-    stands in `skills/implement/SKILL.md`, so the paragraph cites it and
-    keeps what is the pass's own: the commit its range starts after, the
-    flag its file is written with (#1787), the fold before the close
-    blocks, and where the orchestrator writes the account."""
+    (owlery#236). Since #1628 and #1629 the rule names the builder. Since
+    #1926 the read is the fix pass's alone and stands in this section, with
+    the commit its range starts after, the command its file is written
+    with, the fold before the close blocks and where the orchestrator
+    writes the account, and the section cites
+    `skills/implement/SKILL.md` for what every builder does with a
+    statement HEAD contradicts."""
     text = read(FIX_PASS_FILE)
     narrow = flat(section(text, NARROW_SET))
     for fact in (
-        # The builder's rules the pass resolves for the reading and for its
-        # account.
-        f"`skills/implement/SKILL.md` *{READ_WHOLE[:-1]}*",
-        f"`skills/implement/SKILL.md` *{ACCOUNT[:-1]}*",
+        # The builder's rule the pass resolves for a statement HEAD
+        # contradicts, and the pass's own rules on the reading and on its
+        # account (#1926).
+        f"`skills/implement/SKILL.md` *{CONTRADICTED[:-1]}*",
+        f"**{READ_WHOLE}**",
+        f"**{ACCOUNT}**",
         # The line of the round record whose commit the range starts after.
         "`target:`",
-        # The flag a fix pass writes its range file with (#1787, H1).
-        "`--fix-pass`",
+        # The command a fix pass writes its range file with.
+        "`agentic range <item> --from <commit> --out <file>`",
         # The section the orchestrator corrects a frame or `routing.md`
         # statement by, as it corrects one a crafter's hand-back names.
         "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*",

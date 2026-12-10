@@ -212,26 +212,65 @@ open row of the promise stands: an open row already stands for the run,
 and a row closed before the fix does not, since it records a run over the
 path as it stood before.
 
-**Then the builder makes the reading `skills/implement/SKILL.md` *Before
-the builder closes a phase or a fix pass, its range and the work item's
-records are read whole against HEAD* asks for, with `--fix-pass`, over
-the range that starts after the commit the round record's `target:` line
-names, or after the
-commit the `target:` line of the newest `inspection.md` block names where
-the pass makes the repair an inspector's `withheld` verdict asks for.** The
+**Then the builder reads its range, and the records it writes, whole
+against HEAD.** After its last commit it runs
+`agentic range <item> --from <commit> --out <file>`. `<item>` is the work
+item's directory, `<commit>` the commit the round record's `target:` line
+names, or the commit the `target:` line of the newest `inspection.md` block
+names where the pass makes the repair an inspector's `withheld` verdict
+asks for, and `<file>` stands under the builder's scratch directory
+(contract rule 17). The builder reads `<file>` to its last line. It holds
+every hunk of the range with the paragraph and the unit around it, up to
+the bound the file's second line names: a line of the paragraph or unit,
+a case's name, docstring or comment among them, prints only where it
+stands no further than that bound from the hunk's own lines. A hunk the
+bound cut says so on its header line. A keep file's hunk prints alone at
+its own lines. After the hunks, the file holds `gaps.md` and `changelog.md`
+whole, the records the builder writes, and names `routing.md`,
+`frame/design.md`, `frame/plan.md` and `frame/questions.md` each as not
+printed whole, so the builder reads each of those by the hunks its range
+holds in it. A statement of `routing.md` or of a frame file that stands
+farther from every hunk than the bound is read whole after the pass by the
+round that follows it (`agents/proofer.md` *Order of work*). Where no round
+follows it, the inspector reads against HEAD only the parts of those files
+that step 4 of `agents/inspector.md` *Order of work* lists. The builder
+fixes or names each statement the read shows HEAD contradicts, as
+`skills/implement/SKILL.md` *A statement HEAD contradicts is fixed where
+the builder writes it, and named where it does not* states. The
 orchestrator's pass repairs a statement HEAD contradicts in `routing.md`,
 and writes a correction row for each frame statement HEAD contradicts that
 the paragraph opening **A name is not folded** of
 `skills/implement/orchestration.md` *Orchestrator: the order inside a
 ticket* gives a correction, in a commit of its own before it appends the
-close blocks, as that section states. The orchestrator writes the account
-`skills/implement/SKILL.md` *The account of that read quotes its commands
-and describes no read in other words* asks for into the `answer:` of the
-close block of the finding it concerns, and otherwise into the `answer:`
-of the last close block the pass appends. Where the pass appends no close
-block, because no finding names its fix, the account goes into `gaps.md`
-`## Not done`. What the pass did not finish goes to `gaps.md`
-`## Not done` too.
+close blocks, as that section states. The hunks and those two records are
+a closed set, and reading it whole is contract rule 12's second method, so
+none of it is handed on as a sample. The lines the bound kept out of a hunk
+are not in that set: the builder opens the path at HEAD for them only where
+it cannot tell without them what a printed statement says or which unit it
+belongs to. Then the builder finds the other places across the tree that
+state each rule its range reworded or removed, by `git grep` on its words
+and by its `check:` target, and corrects each or says in the account why it
+stands; that list is a sample, and the account calls it one and says where
+the part it did not reach stands. What the pass did not finish goes to
+`gaps.md` `## Not done` with why. Neither that nor the part a sample did not
+reach is the proofer's share.
+
+**The account of that read quotes its commands and describes no read in
+other words.** It names the commit the read ran at, which is HEAD after
+the builder's last fix commit. It quotes, as typed, the `agentic range`
+line with the lines the command printed, and beside them states the line
+of the file the read reached. A read that stopped short of the file's last
+line names the lines of the file it did not read, and what it read in
+their place, quoting each command of that read as typed. The account also
+quotes each command that printed a correction's hunk after the commit that
+made the correction, and each `git grep` of the sample. Then it gives each
+statement the read leaves standing, with why, and where the part the
+sample did not reach stands. The crafter writes the account in its
+hand-back. The orchestrator writes it into the `answer:` of the close block
+of the finding it concerns, and otherwise into the `answer:` of the last
+close block the pass appends. Where the pass appends no close block,
+because no finding names its fix, the account goes into `gaps.md`
+`## Not done`.
 check: tests/text/test_a_moved_rule_leaves_its_definition.py
 
 ## The close blocks, last

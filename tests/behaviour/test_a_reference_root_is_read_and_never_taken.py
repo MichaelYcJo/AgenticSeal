@@ -73,6 +73,11 @@ SHIPPED = {
         "breaks and restores the one file it is named, and at its start reads "
         "only the copies of ended runs under the git directory it names",
     ),
+    "agentic red": (
+        NO_WALK,
+        "writes the paths it is named as a commit holds them and back, and "
+        "reads git's history and status of those paths alone",
+    ),
     "agentic layout": (NO_WALK, "reads tests/ and the modules its files name"),
     "agentic deferrals": (NO_WALK, "reads the pull request body and round records"),
     "agentic pr-body": (NO_WALK, "reads the one work item it is named and a body file"),

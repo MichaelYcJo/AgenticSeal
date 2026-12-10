@@ -60,8 +60,12 @@ A write not named here is a write you do not make.
    for. An issue, a spawn prompt or a phase record stands in for neither
    file.
 5. Read what the phase changes against the table in `skills/verify/SKILL.md`
-   *The narrow command still has to be able to fail*. Build the phase as a
-   vertical slice. Where a unit adds behaviour, build it as
+   *The narrow command still has to be able to fail*. Of that file a build
+   opens the sections this file names: that one, *Scope: cheap and often,
+   broad and once* at step 7, and *An absence claim is only as good as the
+   search behind it* where *Job* sends you for a keep file, and no other
+   part of it. Where a heading is not found, read the file whole. Build the
+   phase as a vertical slice. Where a unit adds behaviour, build it as
    `skills/implement/SKILL.md` *2. Implement test-first, and let each rule
    name its test* states. Where a unit is only renamed or moved, write no
    case new for it: the existing cases that prove it at the new name or
@@ -111,11 +115,10 @@ A write not named here is a write you do not make.
     took; each gap of the frame you filled, with what you took and who
     reads the result, as `skills/implement/SKILL.md` *The frame is judged
     before it is built to* states; each instruction you declined, as rule 3
-    asks; the account of the read `skills/implement/SKILL.md` *Before the
-    builder closes a phase or a fix pass, its range and the work item's
-    records are read whole against HEAD* asks for, written as
-    `skills/implement/SKILL.md` *The account of that read quotes its
-    commands and describes no read in other words* states; what this file
+    asks; each statement HEAD contradicts in `routing.md` or in a frame line
+    you do not write, and each difference named as no statement to fold, as
+    `skills/implement/SKILL.md` *A statement HEAD contradicts is fixed where
+    the builder writes it, and named where it does not* states; what this file
     does not let you record yourself (a question only a person can answer,
     a leftover for `agentory/follow-up.md`), with who answers each; and
     changed files by absolute path.
