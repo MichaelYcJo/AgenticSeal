@@ -61,3 +61,31 @@ target: 1dabaa760 against e01f5d52e
 confirms: round-1#1
 Verdict: cleared
 ```
+
+## Re-run at `b2dca4c4a`, after the base merge
+
+The audit covers the commits after the block above's `target:`: `55978150b`, which commits this file; `05e662401`, which writes `pr.md` and adds a row to `frame/plan.md` *Judgments of the run*; `160a75147`, which merges `release/next` at `80ff299fa` and so brings in #1939 as #1942; and `b2dca4c4a`, which writes `trail/gate.md`. The base now resolves through `release/next@{upstream}` to `80ff299fa`, which is also the merge base (executed). `trail/gate.md`'s newest block reads `run: 160a75147 against 80ff299fa`. `160a75147` is an ancestor of HEAD, and `git log --ignore-submodules=none --no-merges --name-only 160a75147..HEAD ^80ff299fa` lists only `b2dca4c4a` (`trail/gate.md`), so the broad run stands for HEAD (executed). `pr.md` is the body's first part, which no party clears, and this audit did not read it.
+
+### Claims re-run
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| The merge's resolution changed nothing of its own | `160a75147` | `git show --remerge-diff 160a75147`; `git diff-tree --cc 160a75147` | holds: both print no hunk, so git merged every file by itself (executed) |
+| This item's change stands whole against the new base | the diff | the `+`/`-` lines of `git diff e01f5d52e 9783ef1d2` set against those of `git diff 80ff299fa HEAD`, over the nine paths this item changes outside its records | holds: the two line sets are identical (1,183 diff lines each), and `git diff --name-only 80ff299fa HEAD` lists no other path outside `agentory/threads/` (executed) |
+| This item's changes and #1939's agree in the files both change | `skills/code-review/SKILL.md`, `skills/verify/SKILL.md`, `agents/proofer.md`, `tests/text/test_review_axes.py` | `git diff e01f5d52e 80ff299fa -- <those files and skills/implement/fix-pass.md>` | holds: #1939 changes other paragraphs. It changes `agents/proofer.md` step 6 and its rule on correction rows, *Two stages* on a frame gap in the review skill, and the keep-file paragraph in the verify skill. None of those states what a `What matched:` line holds, what the implementer's-account rule writes, or what a fix pass runs (read) |
+| The shared and changed test files pass after the merge | the three test files of this item | `bin/test tests/text/test_broad_gate_rule.py tests/text/test_review_axes.py tests/docs/test_records.py -q -p no:xdist` at `b2dca4c4a`, in the scratch clone | holds: `56 passed` (executed). The broad run at `160a75147` covers the rest (`trail/gate.md`, read) |
+| `chain_check.py` names only the lapsed inspection | `skills/code-review/scripts/chain_check.py` | `python3 <copy> --baseline 80ff299fa --root <worktree> --inspecting`, with the installed plugin's copy and with the tree's copy | holds: both name only `05e66240` after the inspection's commit and exit 0 (executed) |
+| The new *Judgments of the run* row: "#1925's frame states no file this item changes (its *Overlap with the release*)" | `frame/plan.md`, the last row of *Judgments of the run* | `git show origin/perf/1925-the-inspector-withholds-on-record-sentences:<#1925 item>/frame/plan.md`, *Overlap with the release* | holds: its #1938 row reads `No file`. The row's other premise, that this frame leaves `inspection.md`, `agents/inspector.md` and `skills/code-review/gate-to-pull-request.md` to #1925, matches this plan's *Overlap with the release* row for #1925 (read) |
+
+### The parties
+
+| Party | Says | Agrees with | Disagrees with |
+|---|---|---|---|
+| `frame/plan.md` *Judgments of the run*, the merge-order row | #1939, then this item, then #1925, because #1925 cannot be cleared first | `skills/implement/merge-order.md` *Orchestrator: the order the work items of a release merge in*, both the installed and the tree copy. It has the orchestrator choose the order where the item ordered first cannot be cleared before the other, and write the choice as a row in the plan of the item that merges out of the stated order, which this row is. So *Overlap with the release* still records what the plans stated, and is no disagreement. Round 1's *Not judged* row about the second `## Rule changes` operation gives it to the orchestrator at #1925's merge, and the settle applies that operation after both have merged, so the order moves no reading | none |
+| the design, the build, the last round, the changelog, `routing.md`, `gaps.md` | as the tables above read them | the merge leaves this item's lines as they stood (*Claims re-run*) | none |
+
+```iadd
+target: b2dca4c4a against 80ff299fa
+confirms: round-1#1
+Verdict: cleared
+```
