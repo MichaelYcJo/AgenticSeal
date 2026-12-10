@@ -118,14 +118,16 @@ names, and a choice the frame names nowhere that no other person, program
 or later phase breaks on when it changes, is the builder's: the round
 judges it by the code's quality and the repository's conventions, and no
 finding on it takes a frame sentence as its ground. A choice that one of
-them breaks on, that the frame neither decides nor leaves, and that no fold
-has answered at the round's target is a gap of the frame. The round names
-it as a finding of the kind `frame gap`. Its `location:` names where the
+them breaks on, that the frame neither decides nor leaves, and that no
+correction row has answered at the round's target is a gap of the frame.
+The round names it as a finding of the kind `frame gap`. Its `location:` names where the
 build's choice shows, and its grounds name the choice the build took and
 the reader that breaks. It proposes no frame text: its fenced block
-describes the choice the frame leaves open, since the framer answers a gap
-with a handover, a `chosen` row or a `left to the build` row
-(`skills/implement/fold-and-reframe.md`).
+describes the choice the frame leaves open, since the orchestrator answers
+a gap with a correction row, and a framer, where the gap leaves a design
+choice open, with a handover, a `chosen` row or a `left to the build` row
+(`skills/implement/orchestration.md` *Orchestrator: the order inside a
+ticket*).
 
 **A work item with no frame, or a frame with no such rows, is held to
 what it states.** Where the work item has no `frame/design.md`, the round

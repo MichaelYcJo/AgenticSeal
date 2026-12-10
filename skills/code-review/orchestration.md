@@ -83,18 +83,21 @@ of that cause it writes the row
 `skills/implement/orchestration.md` *The frame is read against the issue
 at the spawn* gives the defect, whatever the finding's `kind:` line reads.
 
-- A `frame gap` finding goes to the framer as a decision, by the fold of
+- A `frame gap` finding goes to the orchestrator's correction row, or to
+  a framer where it leaves a design choice open, as
   `skills/implement/orchestration.md` *Orchestrator: the order inside a
-  ticket*, and never to a fix pass. The orchestrator commits the fold, and
-  the fix pass appends the finding's close block as for a finding located
-  in a frame file: `fixed <the fold commit>`, with a `location:` line
-  naming the frame file the fold changed.
+  ticket* states, and never to a fix pass. The orchestrator commits the
+  row, with the framer's answer where one was sent, and the fix pass
+  appends the finding's close block as for a finding located in a frame
+  file: `fixed <that commit>`, with a `location:` line naming
+  `frame/plan.md`, where the row stands.
 - An `acted-on record` finding, located in a record `agents/proofer.md`
   *A round reads the records a later step acts on, for what their reader
   will do with them* lists, goes to the party that keeps that record, as
   the rest of this bullet names it. A
   sentence of `frame/design.md`, or of `frame/plan.md` outside *Judgments
-  of the run*, goes to the framer's fold, as a round finding that says a
+  of the run*, goes to the orchestrator's correction row, or to a framer
+  where it leaves a design choice open, as a round finding that says a
   frame sentence no longer holds does. A row of `frame/questions.md` goes
   to the party that opened it, or to the party the row names where the
   defect is in its answer. A sentence of `routing.md` or of *Judgments of
@@ -105,9 +108,10 @@ at the spawn* gives the defect, whatever the finding's `kind:` line reads.
   line, as a record written before the field holds, goes where its
   `location:` sends it. One located in a record the bullet above names
   goes as that bullet sends it. One located elsewhere in a frame file
-  goes to the framer's fold, as `skills/implement/orchestration.md`
-  *Orchestrator: the order inside a ticket* sends a round finding located
-  in a frame file. Any other goes to the fix pass, as this section states.
+  goes to the orchestrator's correction row, as
+  `skills/implement/orchestration.md` *Orchestrator: the order inside a
+  ticket* sends a round finding located in a frame file. Any other goes to
+  the fix pass, as this section states.
 
 **A nit obtains no fix pass, no round and no spawn.** A nit is a row of a
 round record's `## Nits`, a difference that stands in the work item's
@@ -119,14 +123,14 @@ and corrects the record the row names before the broad run, in a commit
 that touches the work item's records alone. The row *No fix that no round
 reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party*
 gives such a commit to the inspector, so it owes no round. A nit in a
-frame file the orchestrator corrects itself, on the ground on which it
-folds a statement of what the build changed
+frame file the orchestrator corrects itself by a correction row, as it
+corrects a statement of what the build changed
 (`skills/implement/orchestration.md` *Orchestrator: the order inside a
-ticket*, the paragraph opening **The framer writes a decision's fold**).
-A nit on a handover or a `chosen` row goes to the framer with the round's
-decisions, where the round sends the framer any; where it sends none, the
-orchestrator weighs a fold against the inspector's withholding on that
-row.
+ticket*, the paragraph opening **A decision made after the frame is
+committed**), and the sentence the row corrects gives the inspector no
+`withheld` reason. A nit on a handover or a `chosen` row that leaves a
+design choice open goes to a framer with the round's decisions, by the
+paragraph of the same section that opens **A framer answers a decision**.
 
 **The crafter's fix pass appends one close block to each open finding of
 `trail/rounds/round-N.md`, and it edits nothing else in the record**
@@ -161,11 +165,12 @@ and describes no read in other words* states, each frame or `routing.md`
 statement that read names, and the sample of statements across the tree,
 as contract rule 12 asks of the party that fixes. The
 round that follows reads that account as a claim. Where the hand-back names
-a frame or `routing.md` statement to fold, which the fix pass does not
-edit, the orchestrator folds each file that holds such a statement, read
-whole, as `skills/implement/orchestration.md` *Orchestrator: the order
-inside a ticket* states, in a commit of its own, before it spawns the
-verifying round, so the round and the next crafter read one rule. A
+a frame or `routing.md` statement HEAD contradicts, which the fix pass does
+not edit, the orchestrator reads each file that holds such a statement
+whole, and writes a correction row for each frame statement and repairs
+`routing.md`, as `skills/implement/orchestration.md` *Orchestrator: the
+order inside a ticket* states, in a commit of its own, before it spawns
+the verifying round, so the round and the next crafter read one rule. A
 difference the hand-back names as no statement to fold stays in the close
 block's `answer:`, by the paragraph opening **A name is not folded** of
 `skills/implement/orchestration.md` *Orchestrator: the order inside a
@@ -176,9 +181,9 @@ a commit that already exists, and leaves the round record uncommitted. A
 hand-back that leaves a finding open for the fold, as
 `skills/implement/fix-pass.md` *A fix that needs a unit the frame does not
 name waits for the fold* has it, ends no pass: the orchestrator sends the
-finding to the framer, commits the fold, or its row that records the
-framer's rejection, and resumes the fix pass, or spawns it fresh by the
-threshold above. **On the hand-back that leaves no
+finding to the framer, commits the fold with its correction row, or its
+row that records the framer's rejection, and resumes the fix pass, or
+spawns it fresh by the threshold above. **On the hand-back that leaves no
 finding open for a fold, and at the end of its own pass where it leaves
 none open, the orchestrator commits the round record as the fix pass left
 it, in one commit for the whole pass, before it reads whether a round
