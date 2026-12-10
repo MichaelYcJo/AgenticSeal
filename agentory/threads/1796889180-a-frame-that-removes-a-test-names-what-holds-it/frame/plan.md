@@ -35,3 +35,4 @@ None: the change is one item of the framer's checklist.
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
 | 2026-12-10 | What did the reading of the frame against #1923 propose? 0 proposals; 0 agree, 0 agree with a change, 0 reject | the session drew the frame itself, read against #1923's Asked 1 and 2 and its *Done when* | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
+| 2026-12-10 | Which prefix the pull request's title takes: `fix:`. | The framer's checklist let a frame sort a test as a cut without saying what held its behaviour, and every build given owlery#1044's frame removed the wiring cases; the item closes that gap in the framer's method | `skills/commit-pr-convention/SKILL.md` |
