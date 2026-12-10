@@ -14,7 +14,7 @@ import sys
 
 
 def _lines(path):
-    with open(path, errors="ignore") as handle:
+    with open(path, encoding="utf-8", errors="ignore") as handle:
         yield from handle
 
 

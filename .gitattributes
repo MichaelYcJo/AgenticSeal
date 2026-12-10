@@ -26,6 +26,7 @@
 /tests/ export-ignore
 /evals/ export-ignore
 /agentory/ export-ignore
+/docs/experiments/*/ export-ignore
 /CLAUDE.md export-ignore
 /.github/ export-ignore
 /assets/seals/*.svg export-ignore

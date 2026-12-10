@@ -17,7 +17,7 @@ import re
 
 
 def _lines(path):
-    with open(path, errors="ignore") as handle:
+    with open(path, encoding="utf-8", errors="ignore") as handle:
         yield from handle
 
 
@@ -58,6 +58,7 @@ def kind(name, inp):
             return "typecheck / lint"
         if re.search(r"mutat", c):
             return "mutation"
+        # exempt from root_name: matches the records path inside a transcript's commands, not this repository's root
         if re.search(r"agentory/threads", c):
             return "records"
         if re.search(

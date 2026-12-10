@@ -121,8 +121,9 @@ whole, against the session it replaces.
     judges the issue's scope, preserved behaviour, the tests (a revert
     check and deliberate breakage of the seams) and defects by severity,
     and says which would merge. Its prompt stands on #1922.
-- **Finding kinds.** Every round record ever added on Owlery's `main` and
-  `release/v0.6.0`, read for each finding's `kind:` and `location:`.
+- **Finding kinds.** Every round record ever added on Owlery's `main` and on
+  the release branch of its 0.6.0 release, read on 2026-12-10 for each
+  finding's `kind:` and `location:`.
 - **Restoring.** Nothing to restore. Every run is in a scratch clone.
 
 ## Results

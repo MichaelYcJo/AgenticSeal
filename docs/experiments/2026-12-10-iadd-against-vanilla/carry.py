@@ -19,7 +19,7 @@ import sys
 
 
 def _lines(path):
-    with open(path, errors="ignore") as handle:
+    with open(path, encoding="utf-8", errors="ignore") as handle:
         yield from handle
 
 
@@ -49,6 +49,7 @@ def kind(name, inp):
         c = inp.get("command", "")
         if re.search(r"\bsleep\b|until |while ", c):
             return "wait/poll"
+        # exempt from root_name: matches the records path inside a transcript's commands, not this repository's root
         if re.search(r"agentory/threads", c):
             return "records (bash)"
         if re.search(r"mutat", c):
@@ -197,6 +198,7 @@ def crafters():
     return out
 
 
+# exempt from entry_point: a measurement script a person runs by hand over transcripts, not a shipped entry point
 if __name__ == "__main__":
     top = int(sys.argv[1]) if len(sys.argv) > 1 else 15
     rows = [r for r in (analyse(f) for f in crafters()) if r]

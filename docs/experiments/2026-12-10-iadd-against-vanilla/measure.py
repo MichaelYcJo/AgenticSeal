@@ -10,7 +10,7 @@ import sys
 
 
 def _lines(path):
-    with open(path, errors="ignore") as handle:
+    with open(path, encoding="utf-8", errors="ignore") as handle:
         yield from handle
 
 
@@ -89,7 +89,10 @@ for d in sys.argv[1:]:
     )
     repo = os.path.join(d, "owlery")
     br = subprocess.run(
-        ["git", "-C", repo, "branch", "--show-current"], capture_output=True, text=True
+        ["git", "-C", repo, "branch", "--show-current"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
     ).stdout.strip()
     st = subprocess.run(
         [
@@ -105,6 +108,7 @@ for d in sys.argv[1:]:
         ],
         capture_output=True,
         text=True,
+        encoding="utf-8",
     ).stdout.strip()
     parts = ", ".join(f"{k} {v / 1e6:.2f}M" for k, v in by.most_common())
     print(
