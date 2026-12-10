@@ -566,7 +566,8 @@ class Test_main:
         """Round 1 finding 2 of #1926: an interrupt raised while the paths
         are put back leaves them as the commit holds them. The marker stays,
         the last line says the paths are not back, and the next start
-        refuses with the commands that put them back."""
+        refuses with the commands that put them back, the file the cases
+        left under `pkg` among what they remove."""
         repo, base = world
         real = rc._git
 
@@ -577,7 +578,13 @@ class Test_main:
 
         monkeypatch.setattr(rc, "_git", interrupted)
         code, last, _ = run(
-            capsys, "--from", base, "--tests", cases_line("check_add.py"), "calc.py"
+            capsys,
+            "--from",
+            base,
+            "--tests",
+            cases_line("check_leaves.py"),
+            "calc.py",
+            "pkg",
         )
         monkeypatch.setattr(rc, "_git", real)
         assert code == 2, last
@@ -591,6 +598,7 @@ class Test_main:
         assert code == 2, last
         assert last.startswith("agentic red: refused"), last
         assert any("restore --source=HEAD --worktree" in c for c in commands)
+        assert any("clean" in c and "pkg/left.txt" in c for c in commands), commands
 
     def test_refuses_a_start_after_a_run_that_ended_before_its_restore(
         self, world, capsys
