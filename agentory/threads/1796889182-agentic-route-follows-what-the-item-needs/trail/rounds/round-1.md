@@ -59,6 +59,12 @@ orchestrator judges the plan's phases more than it can hold beside the run,
 rather than by the size of the diff".
 ```
 
+```iadd
+verdict: fixed c8b7db4d1
+answer: The paste-ready text was applied: the **Implementation** bullet now names a plan of more than one phase as "the signal the orchestrator weighs", and the row reads `crafter` "where it judges the phases more than it can hold"; the raise reads "a plan of more than one phase that the orchestrator judges more than it can hold beside the run, as the **Implementation** bullet weighs it". The two cases gained the assertions the finding gives, and `changelog.md` line 3 reads "where the orchestrator judges the plan's phases more than it can hold beside the run". `bin/test tests/behaviour/test_waiver_decided_at_start.py tests/behaviour/test_docs_line_wrap.py -q` gave `104 passed`; `frame/plan.md`'s `chosen` row and S2 already name a weighed signal, so no frame statement changes
+location: `skills/implement/orchestration.md`, `tests/behaviour/test_waiver_decided_at_start.py`, `agentory/threads/1796889182-agentic-route-follows-what-the-item-needs/changelog.md`
+```
+
 ### 2. The paragraph on what no route drops says every work item takes the inspection and the broad run, and predicts when #1922 decides
 
 ```iadd
@@ -147,6 +153,12 @@ frame/plan.md line 37, the end of the row:
 ... who is asked before it runs (`routing.md` *Why this way*) | built `032c4f378` |
 ```
 
+```iadd
+verdict: fixed c8b7db4d1
+answer: The doubled pipe is gone, and the row ends `| built `032c4f378` |` with five cells; `grep -c '|| built'` on the file prints 0
+location: `agentory/threads/1796889182-agentic-route-follows-what-the-item-needs/frame/plan.md`
+```
+
 ### 5. No case holds the Review bullet's sentence that *Why this way* says which reading the item takes
 
 ```iadd
@@ -163,6 +175,12 @@ Why it matters: S4 at `frame/design.md:83` promises "*Why this way* says which o
 # test_the_review_bullet_routes_by_what_the_item_needs, beside the other
 # assertions on `bullet`:
     assert "*Why this way* says which the item takes" in bullet
+```
+
+```iadd
+verdict: fixed c8b7db4d1
+answer: `test_the_review_bullet_routes_by_what_the_item_needs` now asserts "*Why this way* says which the item takes" in the bullet, beside the assertion on "where a change is both"; the module gives `50 passed` at `c8b7db4d1`
+location: `tests/behaviour/test_waiver_decided_at_start.py`
 ```
 
 ## Confirmations
