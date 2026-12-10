@@ -1,0 +1,13 @@
+# Questions for the planner: a crafter given a frame costs 2.3 times a vanilla session given the same frame (#1926)
+
+Judgments the issue left open that the tree and the transcripts answered:
+
+- Which rules produce the crafter's extra calls: `frame/design.md` *The reading of Asked 1*.
+- Whether a command that shows a case red already exists: `frame/design.md` G5.
+- Whether the closing read goes for a fix pass too: `frame/plan.md` *Alternatives considered*, the row on removing it for a fix pass.
+- Whether mutation stays: `frame/plan.md` *Alternatives considered*, the row on keeping it.
+- Which directory holds A1 and which V1: `frame/design.md` G1.
+
+| # | Summary | Question | Who can answer | Options & what each implies | Default until answered | Status |
+|---|---|---|---|---|---|---|
+| Q1 | Where V1's diff and minutes come from for the re-measurement | The issue's figures for V1 stand in its body: 80 calls, 2.12M, USD 6.16 and a diff of +676 −357. V1's transcript, its clone and the prompt it was given are on no issue and not on this machine (`frame/design.md` G1), so no search and no probe here reaches them: #1917's A/B ran on another machine. The blind review needs V1's diff, and the wall-clock comparison needs V1's minutes. Which vanilla result does the changed crafter stand beside? | a person | **the recorded V1**: the owner brings V1's run directory and transcript from the machine that ran it, and the measure and both blind reviews read V1 itself. **a new vanilla run**: the orchestrator runs one plain session on this machine, in a second clone at `2ad9bcba`, with the installed plugin disabled and this prompt, which the framer wrote because V1's is not recorded: "Build phase 1 of work item `1796730553-the-daemons-decisions-are-tested-through-a-running-daemon` in this repository, as its `frame/design.md` and `frame/plan.md` under `agentory/threads/` state it. Write or change the tests the plan names, run the tests that read the changed files until they pass, run the typecheck, and commit. Do it yourself: do not spawn any agent. Report what you changed and whether the tests and the typecheck passed." Its result is reported as V2. The changed crafter's calls, weight and USD are read against V1's recorded figures and against V2's, its minutes and its diff against V2's alone, and the post on #1926 says that V1's own diff was not reviewed | a new vanilla run | open |
