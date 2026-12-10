@@ -86,6 +86,11 @@ The parts of the class the close named do hold. Round 2's worlds A and B, writte
         )
 ```
 
+```iadd
+verdict: deferred #1948
+answer: The finding is the third of the chain round-1#1, round-2#1, round-3#1, which `chain_check.py --worktree` printed at this record, so the fixes stop and a `should` takes an issue (`skills/code-review/orchestration.md` *A chain of findings that reaches its third finding stops the fixes*). #1948 holds it with the probe and asks what `agentic red` reads to judge a path HEAD holds.
+```
+
 ### 2. Where git gives no answer at the put-back and again after it, `agentic red` exits 1, the exit `not red` holds, and prints no `agentic red:` line
 
 ```iadd
@@ -150,6 +155,11 @@ The fix reads the marker's path once, before anything is written, and the arm re
         assert last.startswith("agentic red: could not run"), last
         assert "the paths are not back as HEAD holds them" in last
         assert os.path.exists(marker(repo))
+```
+
+```iadd
+verdict: deferred #1948
+answer: The finding is the third of the chain round-1#2, round-2#2, round-3#2, which `chain_check.py --worktree` printed at this record, so the fixes stop and a `should` takes an issue (`skills/code-review/orchestration.md` *A chain of findings that reaches its third finding stops the fixes*). #1948 holds it with the probe and asks that no path of `main` exit 1 but `not red`.
 ```
 
 ## Confirmations
