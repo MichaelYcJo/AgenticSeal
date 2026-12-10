@@ -219,7 +219,8 @@ orchestrator 는 코어를 읽고, 사람이 정해야 할 것을 묻고, 에이
 
 local 모드에서는 기록을 커밋하지 않으므로 pull request 검사가 읽을 기록이
 없습니다. 그래서 `skills/core/SKILL.md` *Judgment is not licence to skip a
-party* 표의 네 행은 검수자의 1단계(`agents/inspector.md`)와 작업을
+party* 표의 네 행은 `agents/inspector.md` 에서 **Read the gate's record.**
+로 시작하는 검수자의 단계와 작업을
 이끄는 세션이 따르는 지침만이 지키며, 이것이 local 모드의 한계입니다.
 
 local 모드는 이 플러그인의 파일이 트리에 있으면 안 되는 저장소에 맞습니다.
@@ -290,7 +291,7 @@ pull request 의 검사로 돕니다.
 | **crafter** (서브에이전트) | `core`, `agent-contract` | 프레임에 맞춰 단계 하나를 만들거나, 리뷰 회차 하나를 놓고 fix pass 를 한 번 돈다 ([`agents/crafter.md`](agents/crafter.md)) |
 | **proofer** (서브에이전트) | `core`, `agent-contract` | 커밋된 diff 를 리뷰한다. 이슈와 코드에 비추어 먼저 보고 프레임에 비추어 그다음에 보며, 회차마다 회차 기록을 쓴다 ([`agents/proofer.md`](agents/proofer.md)) |
 | **tracer** (서브에이전트) | `core`, `agent-contract` | `agentory/parity.json` 을 선언한 저장소에서, 원본 코드가 하는 일을 판정 없이 좌표가 붙은 사실로 기록한다 ([`agents/tracer.md`](agents/tracer.md)) |
-| **inspector** (서브에이전트, Opus) | `core`, `agent-contract` | broad gate 뒤에 모든 참여자의 기록을 이슈와 트리에 견주어 읽고, 판정인 `inspection.md` 를 쓴다 ([`agents/inspector.md`](agents/inspector.md)) |
+| **inspector** (서브에이전트, Opus) | `core`, `agent-contract` | broad gate 와 함께 돌며 모든 참여자의 기록을 이슈와 트리에 견주어 읽고, 판정 전에 gate 의 기록을 읽은 뒤, 판정인 `inspection.md` 를 쓴다 ([`agents/inspector.md`](agents/inspector.md)) |
 | 스킬 | — | 에이전트가 첫 호출부터 갖는 스킬은 왼쪽 열에 있다. `code-review`, `commit-pr-convention`, `implement`, `legacy-parity`, `settle`, `verify`, `writing-style` 은 작업이 요구할 때 세션이 알아서 로드하고, 에이전트는 각 스킬을 그것을 가리키는 단계에서 연다. 나머지는 사용자가 이름을 불러 실행하며, 아래 *명령* 에 있다 |
 | 코어 | — | `skills/core/SKILL.md` 다. 모든 에이전트가 미리 받고, `agentory/` 루트가 있는 저장소의 세션마다 플러그인의 `SessionStart` 훅이 출력한다. 그래서 사용자의 `CLAUDE.md` 에는 아무것도 쓰지 않는다. 응답 언어는 정하지 않는다 |
 

@@ -405,7 +405,7 @@ def test_a_failed_runs_files_of_one_run_of_two_are_recorded_and_committed():
             os.path.join("skills", "code-review", "gate-to-pull-request.md")
         ).split()
     )
-    start = to_pr.index("**On the broad run's exit 1 spawn nothing.**")
+    start = to_pr.index("**On the broad run's exit 1 spawn nothing more.**")
     exit_1 = to_pr[start : to_pr.index("**Pass the base as a plain branch", start)]
     # The failure form's last line where the failed run wrote the file.
     assert "`skills/verify/scripts/broad_gate.py#LINES_UNCOMMITTED`" in exit_1, (

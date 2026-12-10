@@ -2,7 +2,7 @@
 
 This file is the orchestrator's: the session that spawns the crafter, the
 proofer and the inspector, and that takes the one broad run after the last
-review round and before the inspector's spawn.
+review round, beside the inspector's spawn.
 It holds the two acts of the verify protocol that no agent takes: the broad
 gate, and the measurement of each run posted on its pull request.
 
@@ -34,13 +34,13 @@ for the record does not.
 
 **It belongs to the orchestrator.** No agent runs it:
 `agentic gate --base <base> --record <item>` is the command the orchestrator
-types, with nothing else running, and
+types, with no other run of the suite and no build beside it but the
+inspector, spawned at the same commit;
 `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
-preflight to the open pull request* owns when, before the inspector is
-spawned. The run judges no failure and fixes none; the
-inspector reads its record, and what it inspects after it
-is `docs/forms/the-inspection.md` *The inspection*. `agentic gate --preflight`,
-which the orchestrator runs before the broad run, is not this run: it runs
+preflight to the open pull request* owns when. The run judges no failure
+and fixes none; the inspector reads its record before its verdict, and what
+it inspects is `docs/forms/the-inspection.md` *The inspection*.
+`agentic gate --preflight`, which the orchestrator runs before the broad run, is not this run: it runs
 the gate's record arms, runs no suite, and writes nothing.
 
 **An expensive suite argues for this placement, not against it.** A run that
@@ -154,8 +154,9 @@ is a return. Otherwise, a failed run whose files read only
 narrow scope missed, so it sends nothing back and is no return: the
 orchestrator commits what the run wrote to `trail/gate.md`, as
 `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
-preflight to the open pull request* states, and runs the gate again with
-nothing else running. Where that run
+preflight to the open pull request* states, and runs the gate again as that
+section starts it, with no other run of the suite and no build beside it.
+Where that run
 fails the same way, the suite does not hold on this machine under the
 repository's own command, which is the person's under rule 1 of
 `templates/setup/config.md` *The criterion for choosing a value*, and the

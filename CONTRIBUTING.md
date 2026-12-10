@@ -108,8 +108,8 @@ version. What the whole run costs is a figure with a
 date and a machine, recorded in the work item that measured it, not here.
 
 **A contributor names a module.** The full suite is the orchestrator's, run
-once the build and any review rounds have ended and before the inspector is
-spawned, and contract rule 2 in `skills/agent-contract/SKILL.md` forbids it to every
+once the build and any review rounds have ended, beside the inspector's
+spawn, and contract rule 2 in `skills/agent-contract/SKILL.md` forbids it to every
 agent. A cheap runner
 does not widen that rule. What it makes cheap is `bin/test tests/<file> -q`,
 and that is the form a segment types.

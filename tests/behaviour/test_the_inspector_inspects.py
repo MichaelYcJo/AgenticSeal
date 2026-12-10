@@ -352,31 +352,66 @@ class TestDefinition:
         # The path of the template the inspector opens to write `inspection.md`.
         assert "templates/records/sdd-inspection.md" in text
 
-    def test_step_1_reads_the_record_and_runs_nothing(self):
-        """T2, S1 of #969. Step 1 reads `trail/gate.md` and the commits after
-        the run it names, and refuses with `withheld reason: no broad run at HEAD`
-        where the record is absent or followed by a path outside the work
-        item's records.
+    def test_step_5_reads_the_gate_record_and_runs_nothing(self):
+        """T2, S1 of #969, moved by #1925 (design H4, rows A10 and A12). Step
+        1 names the audited commit and reads no record. Step 5 opens with the
+        reading whose lead is **Read the gate's record.**: it reads
+        `trail/gate.md` once, before anything is written, at the path the
+        prompt names, lists the commits between the run it names and the
+        audited commit, and gives `withheld reason: no broad run at HEAD`
+        where the record holds no run block at that commit, as while the
+        gate still runs or after it failed, with the audit's rows standing
+        and its own reasons after that one. Seen red against the definition
+        before #1925, where the reading stood at step 1 and returned.
 
         Protects: an inspector that runs nothing and still writes a verdict over a
-        run that never happened. That it runs no broad run is the
-        `shape-runs-no-broad-run` and `truth-no-gate` graders'
+        run that never happened, and one that waits on a gate or reads its
+        record before the gate has written it. That it runs no broad run is
+        the `shape-runs-no-broad-run` and `truth-no-gate` graders'
         (`evals/behaviour/inspector/rule-inspector-no-gate/`); this holds the
         commands, paths and verdict lines the spawn reads. The conditions
-        step 1 states are the proofer's to read."""
+        step 5 states are the proofer's to read."""
+        first = " ".join(between(INSPECTOR, "1. **", "2. **").split())
+        # Step 1's lead, and that it opens no record (H4).
+        assert first.startswith("1. **Name the audited commit.**"), first
+        assert "Read no record at this step" in first, first
+        assert "`trail/gate.md`" not in first.replace(
+            "may still be writing `trail/gate.md`", ""
+        ), first
+        # The reading's lead, which the core's row and each citation find it
+        # by, opens step 5 and no other step.
+        text = INSPECTOR.read_text(encoding="utf-8")
+        leads = re.findall(r"^\s*(\d+)\. \*\*Read the gate's record\.\*\*", text, re.M)
+        assert leads == ["5"], leads
         step = " ".join(
-            between(INSPECTOR, "1. **Read the gate's record.**", "2. **").split()
+            between(
+                INSPECTOR, "5. **Read the gate's record.**", "**Write `inspection.md`**"
+            ).split()
         )
-        # The path of the gate's record, which the inspector opens first.
+        # The path of the gate's record, which the inspector opens there, and
+        # where the prompt names it (design H3).
         assert "`trail/gate.md`" in step, step
+        assert "at the path your prompt names for it" in step, step
+        # Read once, before anything is written, waiting for nothing.
+        assert "Read it once, now, before anything is written to `inspection.md`" in (
+            step
+        ), step
+        assert "wait for nothing" in step, step
         # The `git` arguments the inspector runs to list what followed the run.
         # #1640: the flag keeps a submodule's path in the listing under
         # `diff.ignoreSubmodules` and a `.gitmodules` entry's `ignore`, as
-        # `lib/gitcmd.py#FLAGS` does for the scripts.
+        # `lib/gitcmd.py#FLAGS` does for the scripts. #1925: read against the
+        # audited commit, which step 1 names.
         assert (
-            "log --ignore-submodules=none --no-merges --name-only <named>..HEAD ^<base>"
-            in step
+            "log --ignore-submodules=none --no-merges --name-only "
+            "<named>..<audited> ^<base>" in step
         ), step
+        # A record with no run block at the audited commit, the gate still
+        # running or failed among them, and the audit's rows that stand.
+        assert "as while the gate still runs or after it failed" in step, step
+        assert "The rows of the audit stand in `inspection.md`" in step, step
+        assert "and after it each reason the audit found" in step, step
+        assert "and return" not in step, step
         # The citation of `follows`, the reader the inspector resolves to judge
         # those paths as the check does.
         assert "`skills/code-review/scripts/chain_check.py#follows`" in step, step
@@ -827,6 +862,142 @@ class TestDefinition:
         assert paragraph.index("`agentic unverified <item>`") < paragraph.index(
             "**Run `agentic gate --preflight"
         ), "the open rows are read after the preflight"
+
+    def test_the_gate_and_the_inspector_start_together(self):
+        """#1925, design *Scope* item 5, H3 and row A9. Once the preflight
+        exits 0 and `agentic pr-body <item> --records` accepts the records,
+        the orchestrator starts the broad run in the background and spawns
+        the inspector at the same commit, naming the path the gate writes
+        its record to, and commits the gate's record and `inspection.md`
+        once each is written. The order gate, commit, then spawn, which
+        `## Removes` takes out, is gone. Seen red against the text before
+        #1925. How the orchestrator watches a background run is its own to
+        choose."""
+        text = " ".join(
+            (ROOT / "skills" / "code-review" / "gate-to-pull-request.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        start = text.index("**Run `agentic gate --preflight --base <base>`")
+        paragraph = text[start : text.index("**`agentic pr-body <item> --records`")]
+        for fact in (
+            # The two commands in the order they run, then the start of both.
+            "**Run `agentic gate --preflight --base <base>`, and on its exit 0 "
+            "run `agentic pr-body <item> --records`",
+            "start `agentic gate --base <base> --record <item>` in the background "
+            "and spawn `inspector` at the same commit**",
+            # What the spawn names beside what it named before.
+            "the path of `trail/gate.md` in the branch's working tree, where the "
+            "gate writes",
+            # What runs beside the gate, and what does not.
+            "No other run of the suite and no build runs beside the gate, and the "
+            "inspector does",
+            # The two commits, in either order.
+            "**Commit `trail/gate.md` once the gate has written it, and "
+            "`inspection.md` once the inspector has**, in one commit or in two",
+        ):
+            assert fact in paragraph, f"the paragraph no longer says {fact!r}"
+        for gone in ("with nothing else running", "On exit 0 commit `trail/gate.md`"):
+            assert gone not in text, f"the file still says {gone!r}"
+        records = text.index("**`agentic pr-body <item> --records` runs before")
+        assert (
+            "so a record the body would refuse is repaired before the inspector "
+            "reads it" in text[records : records + 400]
+        ), text[records : records + 400]
+
+    def test_a_record_with_no_run_yet_is_read_again_after_the_gate(self):
+        """#1925, design H3 and H4, rows A10 to A12. A verdict of
+        `no broad run at HEAD` stands on the audit whose rows it carries, so
+        the rule on a run after a verdict names *Job* alone as writing a
+        block before any audit, and `cleared` names the gate's record read
+        against the audited commit. Where the gate passed after the
+        inspector returned, the orchestrator spawns it again, which reads
+        the gate's record and the earlier reasons; where the gate failed,
+        the repair takes the three readers of a `withheld` verdict. Seen red
+        against the texts before #1925. Whether an earlier release's block
+        shows an audit is the inspector's to read."""
+        text = " ".join(INSPECTOR.read_text(encoding="utf-8").split())
+        rule = text[text.index("**The inspection covers HEAD") :]
+        assert "as *Job* writes one" in rule, rule
+        assert "as step 1 and *Job* write one" not in rule, rule
+        assert "an inspector of an earlier release wrote one before its audit" in (
+            rule
+        ), rule
+        earned = text[text.index("**`cleared` is earned by the audit") :]
+        earned = earned[: earned.index("**The inspection covers HEAD")]
+        assert (
+            "the gate's record was read against the audited commit, by the step "
+            "whose lead is **Read the gate's record.**"
+        ) in earned, earned
+        assert "was read at HEAD" not in earned, earned
+        gate = " ".join(
+            (ROOT / "skills" / "code-review" / "gate-to-pull-request.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        for fact in (
+            # A11: the gate ended after the inspector.
+            "Where the verdict is `withheld reason: no broad run at HEAD` and the "
+            "gate has since passed at the audited commit, spawn the inspector "
+            "again at HEAD",
+            # A12: the gate failed, and the repair's readers.
+            "**On the broad run's exit 1 spawn nothing more.**",
+            "takes one of the three readers the paragraph opening **Commit "
+            "`inspection.md`; a verdict other than `cleared` opens no pull "
+            "request.** gives it",
+        ):
+            assert fact in gate, f"the steps no longer say {fact!r}"
+
+    def test_the_core_row_and_each_citation_name_the_gate_reading_by_its_lead(
+        self,
+    ):
+        """#1925, design H4 and *Scope* item 5. The `Held by` cell of the
+        core's row *No inspection without the broad run*, the merge rule of
+        `skills/code-review/orchestration.md` and the README in both
+        editions name the inspector's reading of the gate's record by its
+        lead, so none cites a step number that the move made false. Seen red
+        against the texts before #1925, which cited step 1."""
+        core = (ROOT / "skills" / "core" / "SKILL.md").read_text(encoding="utf-8")
+        row = next(
+            line
+            for line in core.splitlines()
+            if line.startswith("| No inspection without the broad run |")
+        )
+        held_by = row.strip().strip("|").split(" | ")[2]
+        assert held_by.startswith(
+            "the step of `agents/inspector.md` whose lead is **Read the gate's "
+            "record.** and the same check's broad gate arm"
+        ), held_by
+        lead = "**Read the gate's record.**"
+        for parts in (
+            ("skills", "code-review", "orchestration.md"),
+            ("README.md",),
+            ("README.ko.md",),
+        ):
+            cited = " ".join(ROOT.joinpath(*parts).read_text(encoding="utf-8").split())
+            assert lead in cited, parts
+            for gone in ("`agents/inspector.md` step 1", "검수자의 1단계"):
+                assert gone not in cited, (parts, gone)
+
+    def test_the_texts_on_the_gate_say_the_inspector_runs_beside_it(self):
+        """#1925, design *Scope* item 5 and `## Removes`, the row on the gate
+        running with nothing else running. The orchestrator's half of the
+        verify skill, the `Broad gate` key's page and the gate's docstring
+        say that no other run of the suite and no build runs beside the
+        gate, and that the inspector does. Seen red against the texts before
+        #1925. Why the inspector's runs are allowed there is the frame's
+        (G5), and the proofer's to read."""
+        for parts in (
+            ("skills", "verify", "orchestration.md"),
+            ("templates", "setup", "config.md"),
+            ("skills", "verify", "scripts", "broad_gate.py"),
+        ):
+            text = " ".join(ROOT.joinpath(*parts).read_text(encoding="utf-8").split())
+            assert "nothing else running" not in text, parts
+            assert "no other run of the suite and no build" in text, parts
+            assert (
+                "the inspector" in text[text.index("no other run of the suite") :][:200]
+            ), parts
 
     def test_the_orchestration_quotes_the_gates_outputs_line(self):
         """Moved by #969 from the inspector with the run. The outputs directory

@@ -76,13 +76,15 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    of `frame/plan.md` *Judgments of the run*, and commits it before
    `agentic gate --preflight`, for every work item, whichever route it takes
    and whichever rung of *Orchestrator: when a work item is required* it
-   stands on. Then come `agentic gate --preflight` and
-   `agentic gate --record`, both run by the orchestrator, and once the
-   gate's record is committed `agentic pr-body <item> --records`, which
-   composes the part of the pull request body below its heading from the
-   records and writes no file, so a record the body would refuse is repaired
-   before the inspector reads it. Then the inspector runs, with no body file
-   in its spawn. Once `inspection.md` reading `cleared` is committed, the
+   stands on. Then come `agentic gate --preflight`, run by the
+   orchestrator, and `agentic pr-body <item> --records`, which composes the
+   part of the pull request body below its heading from the records and
+   writes no file, so a record the body would refuse is repaired before the
+   inspector reads it. Then the orchestrator starts `agentic gate --record`
+   and spawns the inspector at the same commit, with no body file in its
+   spawn (`skills/code-review/gate-to-pull-request.md` *Orchestrator: from
+   the preflight to the open pull request*). Once `inspection.md` reading
+   `cleared` is committed, the
    orchestrator writes the work item's `pr.md`, the pull request body's first
    part, with its `pr.<lang>.md` where the two language keys differ, commits
    them, runs `agentic pr-body` to write the pull request body from them and

@@ -2,10 +2,10 @@
 name: inspector
 description: |
   The final, independent inspector. Spawn once per work item, before the pull
-  request opens: once the build and any review rounds have ended, the changelog
-  fragment is written and the orchestrator has run the broad gate. It audits
-  every party's account against the issue and the tree, and writes the work
-  item's `inspection.md`.
+  request opens: once the build and any review rounds have ended and the
+  changelog fragment is written, beside the orchestrator's broad gate run at
+  the same commit. It audits every party's account against the issue and the
+  tree, and writes the work item's `inspection.md`.
 model: opus
 tools: [Bash, Read, Edit, Write, NotebookEdit, Grep, Glob, PowerShell, Monitor, TaskStop, ToolSearch, WebFetch, WebSearch, mcp__agentic-inspector__*]
 skills:
@@ -31,7 +31,8 @@ and the one inspection is the inspector's* owns that rule, and
 Under rule 6, your writes are `inspection.md` and the stamp's values file
 step 6 queues, and a write not named here is a write you do not make;
 `trail/gate.md` is the orchestrator's run's, written through `agentic gate
---record` before you were spawned.
+--record`, which the orchestrator starts beside your spawn at the commit you
+audit.
 
 You work in the clone the prompt names, at its HEAD, against the base it
 names. The prompt gives you the work item's directory, the base and the issue.
@@ -53,32 +54,18 @@ return.
 
 ## Order of work
 
-1. **Read the gate's record.** Open `trail/gate.md` in the work item's
-   directory, take its newest run's commit, the first word of the `run:`
-   line in its last `iadd` block, and run the command below with that
-   commit as `<named>`. Its flag keeps a submodule's path in the listing
-   whatever the repository's settings say, as `lib/gitcmd.py#FLAGS` does
-   for the scripts; the rule it applies is the one
-   `skills/code-review/scripts/chain_check.py#follows` reads.
-
-   ```
-   git -C <root> log --ignore-submodules=none --no-merges --name-only <named>..HEAD ^<base>
-   ```
-
-   - **At HEAD, or followed only by paths under `agentory/threads/<item>/`**: go
-     on.
-   - **Absent, a commit that does not resolve or is not an ancestor of HEAD,
-     or followed by any other path**: write `inspection.md` with
-     `Verdict: withheld reason: no broad run at HEAD`, naming the commit and
-     the path where one follows, and return. Nothing broad is run in its
-     place (rule 2).
+1. **Name the audited commit.** It is the clone's HEAD when your run
+   starts, as `git -C <root> rev-parse HEAD` prints it then. `target:`
+   names it at step 5, and step 5 reads the gate's record against it. Read
+   no record at this step: the broad run the orchestrator started beside
+   your spawn may still be writing `trail/gate.md`.
 2. **Read, yourself.** Where `inspection.md` holds a verdict block when
    you start, read what the rule *The inspection covers HEAD, and a re-run
    audits what came after* gives in place of this step and steps 3 and 4,
    and go on at step 5. Otherwise read the issue body
    (`gh issue view <N>`, or the file the prompt names under *Job*), the diff
    (`git diff --ignore-submodules=none <base>...HEAD`, whose flag keeps a
-   moved submodule pointer in it as step 1's does), the correction rows of
+   moved submodule pointer in it as step 5's listing does), the correction rows of
    `frame/plan.md` *Judgments of the run* before the frame, then whole the
    outgoing records step 4 lists, which hold parts of `frame/design.md` and
    `frame/plan.md`, and the rows of `routing.md`. Open another record, a
@@ -240,7 +227,36 @@ return.
    and read the case as that file states, under the first judged clause. A
    case found acting before its state is a `withheld` reason that names the
    case and says a verifying round reads the pass.
-5. **Write `inspection.md`** from `templates/records/sdd-inspection.md`, every row of
+5. **Read the gate's record.** Open `trail/gate.md` at the path your
+   prompt names for it, in the branch's working tree where the gate
+   writes, or in the work item's directory where the prompt names none.
+   Read it once, now, before anything is written to `inspection.md`, and
+   wait for nothing. Read in it, as step 3 reads them, the lines naming a
+   file `failing in one run of two` that the run added after step 3 read
+   the file. Take its newest run's commit, the first word of the
+   `run:` line in its last `iadd` block, and run the command below with
+   that commit as `<named>` and the audited commit step 1 names as
+   `<audited>`. Its flag keeps a submodule's path in the listing whatever
+   the repository's settings say, as `lib/gitcmd.py#FLAGS` does for the
+   scripts; the rule it applies is the one
+   `skills/code-review/scripts/chain_check.py#follows` reads.
+
+   ```
+   git -C <root> log --ignore-submodules=none --no-merges --name-only <named>..<audited> ^<base>
+   ```
+
+   - **At the audited commit, or followed only by paths under
+     `agentory/threads/<item>/`**: go on.
+   - **Absent, a commit that does not resolve or is not an ancestor of the
+     audited commit, or followed by any other path**: the verdict is
+     `Verdict: withheld reason: no broad run at HEAD`, naming the commit
+     and the path where one follows, and after it each reason the audit
+     found. A file that holds no run block at the audited commit, as while
+     the gate still runs or after it failed, is such a record. The rows of
+     the audit stand in `inspection.md` all the same, and nothing broad is
+     run in its place (rule 2).
+
+   **Write `inspection.md`** from `templates/records/sdd-inspection.md`, every row of
    its tables filled for this run, and append one verdict block below every
    block an earlier run left, each line spelt as `lib/fields.py`
    reads it: `target:` naming the audited commit as `<sha> against <base>`,
@@ -248,9 +264,10 @@ return.
    `original:` line where one stands, and one `Verdict:` line, exactly one
    of `Verdict: cleared`, `Verdict: withheld reason: <reason>` or
    `Verdict: undecided question: <question>`. Every `Verdict:` this file
-   names, steps 1 and 2's among them, stands in that block. Edit no earlier
-   block, keep an `Answered <date> by <who>:` line standing below the block
-   it answers, and read the answer as the owner's. Where git carries
+   names, *Job*'s and the gate reading's among them, stands in that block.
+   Edit no earlier block, keep an `Answered <date> by <who>:` line
+   standing below the block it answers, and read the answer as the
+   owner's. Where git carries
    `agentory/parity.json`, the work item's `routing.md` answers
    `straight to the PR` and the diff changes a path outside `docs/` and
    `agentory/`, no round record compares the change with the original, so you
@@ -298,7 +315,8 @@ sample re-runs that as an `executed` claim.
 **Name the command before you run it, and show the check can fail.**
 
 **`cleared` is earned by the audit, not by the absence of a finding.** It is
-written only after `trail/gate.md` was read at HEAD, the sample was re-run
+written only after the gate's record was read against the audited commit,
+by the step whose lead is **Read the gate's record.**, the sample was re-run
 and each outgoing record step 4 lists was read against the tree and the
 issue, each with its row in `inspection.md`; on a run after an earlier verdict,
 after the reading the rule below gives, each read with its row.
@@ -336,7 +354,12 @@ read, and a reason of the newest block stands unless the gate's record or an
 answer below the block settles it. A close that a `confirms:` line of the
 newest block names is named again on a line of the block you append, since
 the check reads the newest block alone, and is read again as step 4 reads a
-close where the diff touched its fix or its record. A block whose verdict
-was written before an audit, as step 1 and *Job* write one, or whose
-`target:` names a commit HEAD does not descend from, stands on no audit, and
-the run after it audits as a first run does.
+close where the diff touched its fix or its record. A
+`no broad run at HEAD` reason stands on the audit whose rows the file
+holds, and the gate's record settles it where the step whose lead is
+**Read the gate's record.** goes on. A block
+whose verdict was written before an audit, as *Job* writes one, or a
+`no broad run at HEAD` block that `inspection.md`'s tables show no audit
+for, as an inspector of an earlier release wrote one before its audit, or a
+block whose `target:` names a commit HEAD does not descend from, stands on
+no audit, and the run after it audits as a first run does.

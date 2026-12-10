@@ -610,8 +610,9 @@ another inspector. A commit
 that changes any other path owes the broad run again, after the round that
 the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment
 is not licence to skip a party* gives it.
-`agents/inspector.md` step 1 and the pull request check's broad gate arm read
-the same rule over the branch's own commits
+The step of `agents/inspector.md` whose lead is **Read the gate's record.**
+and the pull request check's broad gate arm read the same rule over the
+branch's own commits
 (`skills/code-review/scripts/chain_check.py#follows`), so neither reads a
 merge, which the paragraphs above on merging the base hold to their own
 rule. What a `Broad gate`

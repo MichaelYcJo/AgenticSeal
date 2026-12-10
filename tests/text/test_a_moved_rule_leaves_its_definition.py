@@ -1047,7 +1047,7 @@ def test_each_reader_of_a_window_case_names_the_file_and_the_condition():
         order[
             order.index(
                 "4. **The outgoing records against the tree and the issue.**"
-            ) : order.index("5. **Write")
+            ) : order.index("5. **Read the gate's record.**")
         ]
     )
     assert f"`{WHEN_A_CASE_ACTS_CITED}`" in step_4, (
