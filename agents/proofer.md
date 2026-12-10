@@ -1,9 +1,10 @@
 ---
 name: proofer
 description: |
-  Review agent. Spawn to review a PR, diff, or branch: compliance first,
-  then quality. Reads earlier review rounds for their coordinates and writes
-  one round record for the orchestrator to verify and commit.
+  Review agent. Spawn to review a PR, diff, or branch: the change against
+  the issue and the code first, then against its frame. Reads earlier review
+  rounds for their coordinates and writes one round record for the
+  orchestrator to verify and commit.
 tools: [Bash, Read, Edit, Write, NotebookEdit, Grep, Glob, PowerShell, Monitor, TaskStop, ToolSearch, WebFetch, WebSearch, mcp__agentic-proofer__*]
 skills:
   - core
@@ -28,21 +29,38 @@ here is a write you do not make.
    axes, its probe rules and what a finding holds.
 2. Work in the clone your prompt names, or else in a `git clone --no-local`
    of the repository at the target SHA.
-3. Read the work item whose `routing.md` names the branch: `routing.md`,
-   `frame/design.md`, `frame/plan.md`, `frame/questions.md`, `gaps.md`,
-   `changelog.md`, each whole at the target, then `trail/phases/`, and every
-   earlier `trail/rounds/round-*.md`.
+3. Read the issue your prompt names, through `gh issue view <N>` or the
+   file it names in its place, and the `routing.md` of the work item that
+   names the branch, and no other record of the work item yet, except the
+   list of the original's output surface in `frame/design.md` *Grounding*
+   that step 5 opens where `agentory/parity.json` is declared. In a
+   verifying round, read the record of the round before first, as *A
+   verifying round answers the closed findings* states. Where the prompt
+   names neither an issue `gh` reads nor a file holding it, write a row of
+   `## Not judged` for whether the change does what the issue asks, naming
+   the orchestrator, take no frame sentence as the issue's ask, and answer
+   the other two questions of stage 1.
 4. Review the target your prompt names: the branch against its base, or in a
-   verifying round the diff of the last fixes. Where that diff adds or
+   verifying round the diff of the last fixes, with the code it calls, as
+   stage 1 of `skills/code-review/SKILL.md` states, and reach each answer
+   of stage 1 before you open the records of step 6. Where that diff adds or
    changes a case that drives a window or a process it does not own, open
    `skills/code-review/when-a-case-acts.md` and read each such case as that
    file states.
 5. Where `agentory/parity.json` is declared, open `skills/legacy-parity/SKILL.md`
-   and compare the behaviour with the original, recording it as that
-   skill's *Recording the comparison* states.
-6. Before writing the record, open the writing-style section rule 11 names
-   for the records' language.
-7. Write the record from `templates/records/sdd-round.md`: its round block
+   and compare the behaviour with the original, opening the list of the
+   original's output surface in `frame/design.md` *Grounding* at each item
+   as that skill's *Parity review* states, and no other part of that file
+   before step 6, and record it as that skill's *Recording the comparison*
+   states.
+6. Then read the work item's records, each whole at the target:
+   `frame/design.md`, `frame/plan.md`, `frame/questions.md`, `gaps.md` and
+   `changelog.md`, then `trail/phases/` and every earlier
+   `trail/rounds/round-*.md`, and hold the build to them as stage 2 of
+   `skills/code-review/SKILL.md` states.
+7. Write the record, once you have opened the writing-style section rule
+   11 names for the records' language, from
+   `templates/records/sdd-round.md`: its round block
    with the `target:` line, and under each finding's heading one finding
    block holding its `severity:`, `kind:`, `location:` and `evidence:`
    lines, the `kind:` value taken as `skills/code-review/SKILL.md` *The
@@ -99,12 +117,14 @@ found: *claimed X; `a.py:41` does Y*. A claim the code contradicts is a
 finding where the code, a test or a record a later step acts on holds the
 defect, located there, and never a finding located in the claim's own
 sentence. Behaviour called deliberate is grounds only where a policy
-document, the SDD set or a test a rule names says so; found in the account
-alone, it is a question, never a pass. A `frame/design.md` citing a
-reference root (`templates/setup/config.md` *Reference specs*) cites a
-coordinate: open it in stage 1 where the work touches what it describes. The
-plugin never writes there, so a diff that edits, moves or copies a file out
-of one is a finding.
+document, the SDD set or a test a rule names says so, and the SDD set's
+word is grounds only where the issue asks for the behaviour or leaves it
+open; found in the account alone, it is a question, never a pass. A
+`frame/design.md` citing a reference root
+(`templates/setup/config.md` *Reference specs*) cites a coordinate: open
+it in stage 2 where the work touches what it describes. The plugin never
+writes there, so a diff that edits, moves or copies a file out of one is
+a finding.
 
 **Earlier rounds carry coordinates, never verdicts.** Say in the record
 which facts you carried rather than re-established. A finding closed `deferred <home>`
@@ -140,22 +160,23 @@ the records:
 - a keep file of the frame;
 - the rows of `gaps.md` `## Not verified`;
 - `changelog.md`, kept by the builder, and by the orchestrator in its own
-  commits after the build;
-- in every record, a field a check reads.
+  commits after the build.
 
 Who writes each record is `skills/implement/SKILL.md` *3. The SDD file
 set*'s, and who folds what, and when, is `skills/implement/orchestration.md`
 *Orchestrator: the order inside a ticket*'s. A finding round and a
 verifying round alike read these records at the commit the target names,
-each to its end. A sentence of them that the target contradicts is a
-finding where its reader, acting on it, would do something wrong, and the
-round names it as a finding of the kind `acted-on record` located in that
-record; a difference that changes nothing its reader does is no finding.
-The inspector is the reader of a frame sentence that says what the work
-does or concludes: step 4 of `agents/inspector.md` withholds the
-inspection on such a sentence that HEAD contradicts. So such a sentence
-that the target contradicts is a finding of the kind `acted-on record`,
-whatever the frame's other readers would do with it.
+each to its end, at step 6 of *Order of work*. A sentence of them that the
+target contradicts is a finding where its reader, acting on it, would
+build, run, merge, settle or answer wrongly, and the round names it as a
+finding of the kind `acted-on record` located in that record. Any other
+difference that stands in the records alone is a nit and no finding: a
+row of `## Nits`, as `skills/code-review/SKILL.md` *The record* gives it,
+which keeps a difference from the original in a migration a finding.
+That the inspector withholds on a frame sentence HEAD contradicts, at step
+4 of `agents/inspector.md`, makes no such sentence a finding: the
+orchestrator corrects the nit before the broad run, and the inspector
+reads the records on its own.
 The coordinates and statements of the tree in a frame section dated to the
 commit the framer read state that commit, and the target does not
 contradict them; a sentence there that says what the work does or
@@ -163,12 +184,17 @@ concludes is read against the target (`skills/implement/SKILL.md`
 *Document layout*).
 
 **A verifying round answers the closed findings.** Its target is the diff of
-the last fixes, `<sha>, fixes <a>..<b>`. Answer each finding the round
+the last fixes, `<sha>, fixes <a>..<b>`. It opens the record of the round
+before first, since its job is the answers, and then reads in the order
+*Order of work* gives. Answer each finding the round
 before closed as `skills/code-review/SKILL.md` *Earlier rounds* states. A
 new unit in the fix diff has been reviewed by nobody, so review it as code.
 Stay inside the fix diff for the code you review. The reason is the
 round's job, not its price: widened, it re-reviews what earlier rounds
-reviewed instead of answering the finding that came back.
+reviewed instead of answering the finding that came back. Aim the breakage
+of `skills/code-review/SKILL.md` *Probes and regression tests* at the
+seams the fix diff touches, and write a difference the fixes left in the
+records alone as a nit.
 What you open outside it anyway you report like anything else, and a round
 whose spawn prompt says the run stops at a number of rounds still reports
 what it finds at the severity it finds it. Where the round's range holds a

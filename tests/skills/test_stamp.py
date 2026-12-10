@@ -2692,12 +2692,16 @@ VARIABLE = "${CLAUDE_PLUGIN_ROOT}"
 
 
 def stop_command():
-    """The `python3` half of the `Stop` command in `hooks/hooks.json`, as
+    """The `python3` half of the stamp's `Stop` command in `hooks/hooks.json`, as
     words: `python3` read as this interpreter, and `${CLAUDE_PLUGIN_ROOT}` as
     this tree. The registration itself is held by
     `tests/behaviour/test_chain_hooks_hardening.py`."""
     with open(ROOT / "hooks" / "hooks.json", encoding="utf-8") as f:
-        (entry,) = json.load(f)["hooks"]["Stop"]
+        (entry,) = [
+            e
+            for e in json.load(f)["hooks"]["Stop"]
+            if "skills/verify/scripts/stamp.py" in e["hooks"][0]["command"]
+        ]
     (hook,) = entry["hooks"]
     words = shlex.split(hook["command"].split(" || ")[0])
     assert words[0] == "python3", words

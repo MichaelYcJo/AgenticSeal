@@ -721,25 +721,124 @@ def test_the_small_changes_default_count_is_one_number_in_three_places():
         assert f"`{glob}`" in key, f"*Small change* lost the default glob {glob}"
 
 
-def test_a_small_change_takes_the_light_route_by_the_review_bullet():
-    """#1704, A2: the Review bullet holds the light route's sentence, with a
-    test the orchestrator can fail, and names that test by its heading. The
-    sentence on a small change leaves the paragraph on work whose done is a
-    person's eye. The condition the bullet held before, which named no test,
-    is held gone by the search of phase 1 of the work item's plan. Shown red
-    with the bullet as it stood before the change. Whether the bullet's
-    other grounds read as D11 states is the proofer's to read."""
+def test_the_review_bullet_routes_by_what_the_item_needs():
+    """#1929 S3 and S4: the Review bullet sends a change `straight to the PR`
+    where the issue fixes it and the two judged clauses of *A small change*
+    hold, never by the counted clause; every other change takes one review,
+    and a refactor of wiring or a change that removes, moves or narrows a
+    test keeps the default of three. The sentence on a small change stays
+    out of the paragraph on work whose done is a person's eye (#1704)."""
     bullet = agentic_bullet(routing.REVIEW)
-    assert (
-        f"`{routing.DIRECT}` where the change is small by *A small change*" in bullet
-    ), "the Review bullet does not send a small change straight to the PR"
-    assert f"`{routing.CHAIN}` otherwise" in bullet, bullet
+    assert f"`{routing.DIRECT}` where the issue fixes the change" in bullet, bullet
+    assert "the first and the second judged clause of *A small change*" in bullet
+    assert "the counted clause is no ground for the route" in bullet
+    assert f"`{routing.CHAIN}` with one review" in bullet
+    assert "its first finding round is where the orchestrator weighs" in bullet
+    assert "The one review caps nothing" in bullet
+    assert "*No fix that no round reads*" in bullet
+    assert "a `must` keeps its fix pass" in bullet
+    assert "A refactor of wiring" in bullet
+    assert "moves, splits or reconnects the calls between modules" in bullet
+    assert "removes, moves or narrows an existing test" in bullet
+    assert f"keeps the default of three and never goes `{routing.DIRECT}`" in bullet
+    assert "where a change is both, the default holds" in bullet
+    assert "*Why this way* says which the item takes" in bullet
+    assert "small by *A small change*" not in bullet
     eye = agentic_paragraph(
         "**Work whose done is a person's eye is not routed through review rounds.**"
     )
     assert "small" not in eye, (
         "the paragraph on work whose done is a person's eye still routes a small change"
     )
+
+
+def test_the_review_chain_leaves_the_counts_of_rounds_to_the_run():
+    """#1929 Scope item 6: the review chain's orchestration names the point
+    of weighing for the default and for one review, and states neither count."""
+    ends = flattened(
+        section(
+            read("skills", "code-review", "orchestration.md"),
+            "## Orchestrator: the run ends with a verifying round",
+        )
+    )
+    assert "by default and for a work item routed for one review" in ends
+    assert "the three finding rounds at which" not in ends
+
+
+def test_the_planning_bullet_gives_a_framer_to_an_open_choice_and_counts_nothing():
+    """#1929 S1: a framer where a design choice is open, with a symptom that
+    names no producer as the example, and no count of documents."""
+    bullet = agentic_bullet(routing.PLANNING)
+    assert "where the issue leaves a design choice open" in bullet
+    assert "more than one approach meets the issue's words" in bullet
+    assert (
+        "a result a person or another program sees, or in the cases that fail" in bullet
+    )
+    assert "reports a symptom and names nothing that produces it" in bullet
+    assert "by naming the place and what stands there after" in bullet
+    assert "A count of the documents that state a rule is no ground" in bullet
+    assert "more than one document" not in bullet
+
+
+def test_the_implementation_bullet_reads_the_phases_and_no_count():
+    """#1929 S2: the session builds unless the orchestrator judges the plan's
+    phases more than it can hold beside the run, a plan of more than one
+    phase being the signal it weighs; a count of lines or files is no ground
+    for a crafter on its own, and *What the answer writes* cites the bullet
+    and states no criterion."""
+    bullet = agentic_bullet(routing.IMPLEMENTATION)
+    assert "a plan of more than one phase" in bullet
+    assert "each built and verified before the next" in bullet
+    assert "A count of lines or files is no ground for `crafter` on its own" in bullet
+    assert "where it judges the phases more than it can hold" in bullet
+    assert "and there the row reads" not in bullet
+    answer = flattened(section(read(*ORCH), "### What the answer writes"))
+    assert "large enough to threaten" not in answer
+    assert (
+        "`crafter` answers by the **Implementation** bullet of *Under agentic*"
+        in answer
+    )
+    assert "is a step to send to `tracer`" in answer
+
+
+def test_a_route_is_raised_to_a_crafter_or_the_full_default():
+    """#1929 S5: the two raises the new criteria need, beside the raises and
+    the sentence that no route is lowered."""
+    raised = agentic_paragraph("**A route is raised when the work outgrows it")
+    assert (
+        "takes `crafter` where the frame, once drawn, holds a plan of more than one phase"
+        in raised
+    )
+    assert "that the orchestrator judges more than it can hold" in raised
+    assert "An item given one review takes the default of three" in raised
+    assert "A route is not lowered" in raised
+
+
+def test_a_small_change_gives_a_route_only_its_two_judged_clauses():
+    """#1929 S6: *A small change* no longer has the orchestrator apply its
+    three clauses to a route."""
+    body = flattened(section(read(*ORCH), SMALL_CHANGE))
+    assert "For a route, the orchestrator applies the three clauses" not in body
+    assert (
+        "reads the two judged clauses for a route, and never the counted clause" in body
+    )
+
+
+def test_under_agentic_names_what_no_route_drops():
+    """#1929 S7: the inspection, the broad run and the records the checks
+    read are named at the pull request, cited to the core, and their
+    decision placed on #1922 with no time named;
+    the sentence on a framer and nothing more is gone."""
+    kept = agentic_paragraph("**No route drops the inspection, the broad run")
+    assert "*Judgment is not licence to skip a party*" in kept
+    assert "`routing.md` among them" in kept
+    assert "taken on its issue #1922" in kept
+    assert "after the benchmark runs again" not in kept
+    assert "its pull request opens only on the broad run" in kept
+    assert "owes the two when its pull request opens" in kept
+    assert "Every work item takes" not in kept
+    assert "no orchestrator decides it for an item" in kept
+    assert "A framer and nothing more" not in section(read(*ORCH), "### Under agentic")
 
 
 def test_direct_has_a_condition_and_weighs_no_signal():
@@ -764,14 +863,6 @@ def test_direct_has_a_condition_and_weighs_no_signal():
         section(read(*ORCH), "## Orchestrator: when a work item is required")
     )
     assert "signal" not in ladder, "the ladder still calls the rung a signal"
-
-
-def test_the_planning_bullet_counts_two_editions_as_one_document():
-    """#1704, A4: a rule stated in one document and in its edition in
-    another language is stated in one document, so it takes no framer on
-    that ground. Shown red with the bullet as it stood before the change."""
-    bullet = agentic_bullet(routing.PLANNING)
-    assert "counting a document kept in two languages as one document" in bullet, bullet
 
 
 CRAFTER = ("agents", "crafter.md")

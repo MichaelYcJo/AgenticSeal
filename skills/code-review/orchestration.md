@@ -78,8 +78,8 @@ last* gives it.
 fix pass.** The orchestrator reads each open finding's `kind:` line, whose
 values `skills/code-review/SKILL.md` *The record* defines, before it
 obtains the fix pass. It also reads each open finding for one cause no
-round can name, since a round reads no issue: a frame that departs from
-the issue. For a finding of that cause it writes the row
+`kind:` value names: a frame that departs from the issue. For a finding
+of that cause it writes the row
 `skills/implement/orchestration.md` *The frame is read against the issue
 at the spawn* gives the defect, whatever the finding's `kind:` line reads.
 
@@ -108,6 +108,25 @@ at the spawn* gives the defect, whatever the finding's `kind:` line reads.
   goes to the framer's fold, as `skills/implement/orchestration.md`
   *Orchestrator: the order inside a ticket* sends a round finding located
   in a frame file. Any other goes to the fix pass, as this section states.
+
+**A nit obtains no fix pass, no round and no spawn.** A nit is a row of a
+round record's `## Nits`, a difference that stands in the work item's
+records alone, as `skills/code-review/SKILL.md` *The record* defines it.
+It holds no finding block, so the check holds nothing open on it, and a
+record that holds nits and no open finding owes the orchestrator no fix
+pass. The orchestrator reads each row once it has committed the record,
+and corrects the record the row names before the broad run, in a commit
+that touches the work item's records alone. The row *No fix that no round
+reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party*
+gives such a commit to the inspector, so it owes no round. A nit in a
+frame file the orchestrator corrects itself, on the ground on which it
+folds a statement of what the build changed
+(`skills/implement/orchestration.md` *Orchestrator: the order inside a
+ticket*, the paragraph opening **The framer writes a decision's fold**).
+A nit on a handover or a `chosen` row goes to the framer with the round's
+decisions, where the round sends the framer any; where it sends none, the
+orchestrator weighs a fold against the inspector's withholding on that
+row.
 
 **The crafter's fix pass appends one close block to each open finding of
 `trail/rounds/round-N.md`, and it edits nothing else in the record**
@@ -172,6 +191,16 @@ the orchestrator spawns at startup, through the `skills:` list in its
 definition, and each agent's own half is in `agents/<name>.md`. So the
 prompt holds what is specific to this round and nothing else.
 
+**Each round's prompt names the issue, in the form `agents/inspector.md`
+*Job* gives.** It names the issue's number where `gh issue view <N>` reads
+it, and otherwise the file `<scratchpad>/<work-item-id>/issue.md` holding
+the issue body, which the orchestrator writes before the spawn where its
+scratchpad does not hold it, as `skills/code-review/gate-to-pull-request.md`
+*Orchestrator: from the preflight to the open pull request* has it written
+for the inspector. The round reads the issue before the frame
+(`agents/proofer.md` *Order of work*), and a prompt that names neither
+leaves the round's first question unanswered.
+
 **That contract binds the orchestrator too**, by the rules step 1 of
 `skills/implement/orchestration.md` *Orchestrator: the order inside a
 ticket* names, which is where the orchestrator opens it. The same step
@@ -227,9 +256,10 @@ pass, and the orchestrator opens
 `skills/code-review/gate-to-pull-request.md`.
 
 **The orchestrator ends the rounds when they stop paying.** Which rounds
-count, the three finding rounds at which the weighing is owed and which are
-no cap, and where the count starts again are `docs/running/the-run.md` *The
-run*'s. At that point, and at any round where a signal below shows, the
+count, the finding round at which the weighing is owed, by default and for a
+work item routed for one review, which is no cap, and where the count starts
+again are `docs/running/the-run.md` *The run*'s. At that point, and at any
+round where a signal below shows, the
 orchestrator weighs what the next round can catch against what it costs:
 
 | | What |

@@ -269,6 +269,15 @@ decided by your fold.
   it, and names no commit. The sentence leaves the work item's own commits
   as they stand: `## Grounding` names the commit the tree was read at, and
   a Status cell names a phase's commit.
+- **A test the work removes, moves or narrows.** Met where the work deletes
+  an existing case, moves it to another file or another level, or narrows
+  what it asserts, and found by reading the tests of each file the work
+  changes, splits or moves. Each such test is a `## Removes` row whose last
+  cell names the behaviour the test held, the wiring between modules and an
+  effect on git or on files among it, and the case that holds that
+  behaviour after the change. A case that holds a function the work
+  extracts does not hold the call that wires it in. Where no case would
+  hold the behaviour, the frame keeps the test and writes no row for it.
 
 **Bound each call, not the reading.** The files your spawn prompt names go
 out in one call whatever their number, as rule 10 says. Each call of the

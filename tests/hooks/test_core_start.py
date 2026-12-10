@@ -24,18 +24,25 @@ TARGET = "hooks/core-start.py"
 VARIABLE = "${CLAUDE_PLUGIN_ROOT}"
 
 
-def command(where=ROOT, event="SessionStart", matcher=None):
+def command(where=ROOT, event="SessionStart", matcher=None, script=None):
     """The `python3` half of the EVENT command in `hooks/hooks.json`, as
     words: `python3` read as this interpreter, and `${CLAUDE_PLUGIN_ROOT}`
     as WHERE. An event that holds more than one entry is read at the entry
     whose `matcher` is MATCHER, as `PreToolUse` holds one for
-    `AskUserQuestion` and one for `Agent`.
-    `tests/hooks/test_ask_under_automation.py` and
-    `tests/hooks/test_spawn_marks_orchestrator.py` run their hooks through
+    `AskUserQuestion` and one for `Agent`, or at the entry whose command
+    names SCRIPT, as `Stop` holds two with no matcher.
+    `tests/hooks/test_ask_under_automation.py`,
+    `tests/hooks/test_spawn_marks_orchestrator.py` and
+    `tests/hooks/test_wait_for_spawned_agents.py` run their hooks through
     it."""
     with open(os.path.join(ROOT, "hooks", "hooks.json"), encoding="utf-8") as f:
         entries = json.load(f)["hooks"][event]
-    (entry,) = [e for e in entries if matcher is None or e.get("matcher") == matcher]
+    (entry,) = [
+        e
+        for e in entries
+        if (matcher is None or e.get("matcher") == matcher)
+        and (script is None or script in e["hooks"][0]["command"])
+    ]
     (hook,) = entry["hooks"]
     first = hook["command"].split(" || ")[0]
     words = shlex.split(first)

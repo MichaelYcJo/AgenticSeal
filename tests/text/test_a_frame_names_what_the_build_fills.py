@@ -147,6 +147,22 @@ def test_another_place_that_states_what_the_work_changes_is_named_or_left():
     assert "the frame cannot name each further place before the build" in item
 
 
+def test_a_test_the_work_takes_out_names_what_holds_its_behaviour_or_stays():
+    """#1923 S1 and S2. A frame that sorted the wiring cases of owlery#1044 as
+    a cut left every build given it without them, and the review chain
+    cleared it; the item has the frame say, for each test the work removes,
+    moves or narrows, what behaviour it held and what holds it after, and
+    keep the test where nothing would."""
+    item = _item("A test the work removes, moves or narrows.")
+    assert "reading the tests of each file the work changes, splits or moves" in item
+    assert "a `## Removes` row" in item
+    assert "the behaviour the test held" in item
+    assert "the wiring between modules and an effect on git or on files" in item
+    assert "the case that holds that behaviour after the change" in item
+    assert "does not hold the call that wires it in" in item
+    assert "the frame keeps the test" in item
+
+
 def test_a_spelling_a_phase_matches_is_a_handover_or_names_its_reader():
     """S3. A later phase's code, cases or text that match an earlier phase's
     spelling stand on it, so it is a handover, or a row that names the later

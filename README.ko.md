@@ -287,7 +287,7 @@ pull request 의 검사로 돕니다.
 |---|---|---|
 | **framer** (서브에이전트) | `core`, `agent-contract` | 아무도 만들기 전에 작업 항목의 설계, 계획, 질문을 쓰고, 코드는 쓰지 않는다 ([`agents/framer.md`](agents/framer.md)) |
 | **crafter** (서브에이전트) | `core`, `agent-contract` | 프레임에 맞춰 단계 하나를 만들거나, 리뷰 회차 하나를 놓고 fix pass 를 한 번 돈다 ([`agents/crafter.md`](agents/crafter.md)) |
-| **proofer** (서브에이전트) | `core`, `agent-contract` | 커밋된 diff 를 리뷰한다. 프레임을 지켰는지를 먼저 보고 품질을 그다음에 보며, 회차마다 회차 기록을 쓴다 ([`agents/proofer.md`](agents/proofer.md)) |
+| **proofer** (서브에이전트) | `core`, `agent-contract` | 커밋된 diff 를 리뷰한다. 이슈와 코드에 비추어 먼저 보고 프레임에 비추어 그다음에 보며, 회차마다 회차 기록을 쓴다 ([`agents/proofer.md`](agents/proofer.md)) |
 | **tracer** (서브에이전트) | `core`, `agent-contract` | `agentory/parity.json` 을 선언한 저장소에서, 원본 코드가 하는 일을 판정 없이 좌표가 붙은 사실로 기록한다 ([`agents/tracer.md`](agents/tracer.md)) |
 | **inspector** (서브에이전트, Opus) | `core`, `agent-contract` | broad gate 뒤에 모든 참여자의 기록을 이슈와 트리에 견주어 읽고, 판정인 `inspection.md` 를 쓴다 ([`agents/inspector.md`](agents/inspector.md)) |
 | 스킬 | — | 에이전트가 첫 호출부터 갖는 스킬은 왼쪽 열에 있다. `code-review`, `commit-pr-convention`, `implement`, `legacy-parity`, `settle`, `verify`, `writing-style` 은 작업이 요구할 때 세션이 알아서 로드하고, 에이전트는 각 스킬을 그것을 가리키는 단계에서 연다. 나머지는 사용자가 이름을 불러 실행하며, 아래 *명령* 에 있다 |
@@ -403,6 +403,15 @@ Claude Code 가 자기 이벤트에 맞춰 돌리는 플러그인의 훅입니�
 - **`Stop`** 은 메인 세션의 턴이 끝날 때마다 `stamp.py --stop` 을
   돌립니다. 세션이 일하는 클론에 쌓인 도장을 하나씩 한 번 그리고, 쌓인 것이
   없으면 아무 말도 하지 않습니다.
+- **`Stop`** 은 메인 세션의 턴이 끝날 때마다
+  `hooks/wait-for-spawned-agents.py` 도 돌립니다. 그 턴의 백그라운드 작업
+  목록과 Claude Code 가 설정하는 `CLAUDE_CODE_SESSION_ATTENDED` 변수를
+  읽습니다. 이 변수가 `0` 이면 `claude -p` 처럼 세션을 지켜보는 사람이 없다는
+  뜻입니다. 그 상태에서 플러그인의 에이전트가 실행 중으로 올라 있고 저장소에
+  `agentory/` 루트가 있으면 턴 종료를 거절합니다. 그래서 세션은 종료하면서
+  에이전트를 잃는 대신 에이전트가 돌려줄 결과를 기다립니다
+  (`docs/running/the-run.md` *The handoff*). 아무것도 쓰지 않고, 사람이 지켜보는
+  세션은 거절하지 않습니다. 다른 곳에서는 아무것도 찍지 않습니다.
 - **`PreToolUse`** 는 `AskUserQuestion` 호출마다 그 앞에서
   `hooks/ask-under-automation.py` 를 돌립니다. 세션이 질문하는 worktree 에
   브랜치가 체크아웃된 작업 항목의 `routing.md` 를 읽습니다. 그 파일의
@@ -437,7 +446,8 @@ Claude Code 가 자기 이벤트에 맞춰 돌리는 플러그인의 훅입니�
 스크립트는 플러그인 자기 디렉터리 아래에 있습니다. 그래서 업데이트하면 훅도
 모두 함께 옮겨 갑니다. 끝의 `exit 0` 때문에 각 명령은 무슨 일이 있어도 0 으로
 끝나고, 턴을 끝내는 훅은 없습니다. `PreToolUse` 훅은 호출 하나를 거절할
-뿐이고, 그 뒤 세션은 이어서 갑니다.
+뿐이고, 그 뒤 세션은 이어서 갑니다. 두 번째 `Stop` 훅은 거절을 찍어서
+지켜보는 사람이 없는 턴을 이어 가게 합니다.
 
 다른 세션이 쓰고 있는 작업 트리의 브랜치를 한 세션이 바꾸는 것은 아무것도
 막지 않습니다. 동시에 도는 세션에는 각자 worktree 를 하나씩 주세요.
