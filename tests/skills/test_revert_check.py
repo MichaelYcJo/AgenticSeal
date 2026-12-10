@@ -14,6 +14,7 @@ not so, and `wait.py` holds a run at the base until the case lets it go.
 import json
 import os
 import pathlib
+import py_compile
 import shlex
 import shutil
 import subprocess
@@ -49,6 +50,14 @@ HEAD = {
     "check_fails.py": "import sys\nsys.exit(1)\n",
     # Loads a module that did not stand at the base.
     "check_new.py": "import sys\nimport new_mod\nsys.exit(0)\n",
+    # At the base it leaves a file under `pkg`, which no restore takes away.
+    "check_leaves.py": (
+        "import sys\n"
+        "if 'a - b' in open('calc.py', encoding='utf-8').read():\n"
+        "    open('pkg/left.txt', 'w', encoding='utf-8').close()\n"
+        "    sys.exit(1)\n"
+        "sys.exit(0)\n"
+    ),
     # At the base it says so in `started`, then waits for `release`, then fails.
     "wait.py": (
         "import os, sys, time\n"
@@ -233,9 +242,68 @@ class Test_planned:
         assert "not an ancestor of HEAD" in str(refused.value)
 
 
+class Test_held:
+    """Each pair reads one worktree; what its git directory holds differs."""
+
+    def test_accepts_a_worktree_no_run_holds(self, world):
+        repo, _ = world
+        assert rc.held(str(repo)) is None
+
+    def test_refuses_a_marker_and_prints_what_puts_its_paths_back(self, world):
+        repo, base = world
+        with open(marker(repo), "w", encoding="utf-8") as handle:
+            json.dump(
+                {
+                    "format": 1,
+                    "pid": 7,
+                    "started": "t",
+                    "commit": base,
+                    "paths": ["calc.py", "old_only.py"],
+                    "restore": ["calc.py"],
+                    "remove": ["old_only.py"],
+                },
+                handle,
+            )
+        refused = rc.held(str(repo))
+        assert "pid 7" in str(refused) and marker(repo) in str(refused)
+        words = [rc.command_words(line) for line in refused.commands]
+        assert [w[3:] for w in words] == [
+            ["restore", "--source=HEAD", "--worktree", "--", "calc.py"],
+            ["clean", "-f", "-x", "--", "old_only.py"],
+        ]
+
+    def test_refuses_a_marker_it_cannot_read_and_names_it(self, world):
+        repo, _ = world
+        with open(marker(repo), "w", encoding="utf-8") as handle:
+            handle.write("{cut")
+        refused = rc.held(str(repo))
+        assert "cannot be read" in str(refused) and marker(repo) in str(refused)
+        assert refused.commands == []
+
+
 class Test_red_run:
     """Each pair runs one plan; the cases' command, or a run that holds the
     work tree, differ."""
+
+    def test_accepts_bytecode_of_heads_source_and_runs_the_commits(self, world):
+        """A `.pyc` the interpreter takes without reading the source, as a
+        same-sized source written inside one second is taken, is removed
+        after the write, so the second run reads the commit's code."""
+        repo, base = world
+        py_compile.compile(
+            str(repo / "calc.py"),
+            doraise=True,
+            invalidation_mode=py_compile.PycInvalidationMode.UNCHECKED_HASH,
+        )
+        plan = rc.planned(str(repo), base, ["calc.py"])
+        verdict, code, _ = rc.red_run(
+            plan,
+            rc.command_words(cases_line("check_add.py")),
+            cwd=str(repo),
+            timeout=60,
+        )
+        assert (verdict, code) == (rc.RED, 1)
+        assert clean(repo)
 
     def test_accepts_a_case_red_without_the_change_and_puts_every_path_back(
         self, world
@@ -408,6 +476,28 @@ class Test_main:
         assert last.startswith("agentic red: timed out"), last
         assert (repo / "calc.py").read_text(encoding="utf-8") == HEAD["calc.py"]
         assert not os.path.exists(marker(repo))
+
+    def test_refuses_a_restore_that_did_not_land_and_keeps_the_marker(
+        self, world, capsys
+    ):
+        """The cases leave a file under a named directory at the commit, so a
+        path still differs from HEAD after the restore: no verdict, and the
+        marker stays for the next start."""
+        repo, base = world
+        code, last, commands = run(
+            capsys,
+            "--from",
+            base,
+            "--tests",
+            cases_line("check_leaves.py"),
+            "calc.py",
+            "pkg",
+        )
+        assert code == 2, last
+        assert last.startswith("agentic red: not restored") and "pkg/left.txt" in last
+        assert any("restore --source=HEAD --worktree" in c for c in commands)
+        assert os.path.exists(marker(repo))
+        assert (repo / "calc.py").read_text(encoding="utf-8") == HEAD["calc.py"]
 
     def test_refuses_a_start_after_a_run_that_ended_before_its_restore(
         self, world, capsys
