@@ -381,9 +381,10 @@ def test_a_frame_gap_goes_to_a_correction_row_and_never_to_a_fix_pass():
         "A round's findings go where their `kind:` line sends them",
     )
     for fact in (
-        "`frame gap`",
-        "the orchestrator's correction row",
-        "a framer where it leaves a design choice open",
+        # The bullet's own words, which name the frame's answer and the fix
+        # pass it never reaches.
+        "A `frame gap` finding goes to the orchestrator's correction row, or "
+        "to a framer where it leaves a design choice open",
         "never to a fix pass",
         "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*",
         "`acted-on record`",
@@ -1144,7 +1145,7 @@ def test_the_orchestrator_corrects_a_nit_with_no_round():
         "before the broad run",
         "*No fix that no round reads*",
         "owes no round",
-        "a correction row",
+        "A nit in a frame file the orchestrator corrects itself by a correction row",
         "**A decision made after the frame is committed stands as a "
         "correction row, and a part of the frame a script reads is rewritten "
         "in place.**",
