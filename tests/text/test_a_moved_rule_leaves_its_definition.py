@@ -463,8 +463,8 @@ def test_whoever_makes_the_fix_pass_makes_the_reading_of_the_range():
         "`target:`",
         # The flag a fix pass writes its range file with (#1787, H1).
         "`--fix-pass`",
-        # The section the orchestrator folds a frame or `routing.md`
-        # statement by, as it folds one a crafter's hand-back names.
+        # The section the orchestrator corrects a frame or `routing.md`
+        # statement by, as it corrects one a crafter's hand-back names.
         "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*",
         # The field the orchestrator writes the read's account into, in
         # place of the crafter's hand-back.

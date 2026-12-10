@@ -53,11 +53,14 @@ here is a write you do not make.
    as that skill's *Parity review* states, and no other part of that file
    before step 6, and record it as that skill's *Recording the comparison*
    states.
-6. Then read the work item's records, each whole at the target:
-   `frame/design.md`, `frame/plan.md`, `frame/questions.md`, `gaps.md` and
-   `changelog.md`, then `trail/phases/` and every earlier
-   `trail/rounds/round-*.md`, and hold the build to them as stage 2 of
-   `skills/code-review/SKILL.md` states.
+6. Then read the work item's records, each whole at the target: the
+   correction rows of `frame/plan.md` *Judgments of the run* first, as
+   the paragraph opening **A correction row is what the frame states.** of
+   `skills/implement/SKILL.md` *Document layout* has a reader of the
+   frame read them, then `frame/design.md`, `frame/plan.md`,
+   `frame/questions.md`, `gaps.md` and `changelog.md`, then
+   `trail/phases/` and every earlier `trail/rounds/round-*.md`, and hold
+   the build to them as stage 2 of `skills/code-review/SKILL.md` states.
 7. Write the record, once you have opened the writing-style section rule
    11 names for the records' language, from
    `templates/records/sdd-round.md`: its round block
@@ -165,7 +168,7 @@ the records:
   commits after the build.
 
 Who writes each record is `skills/implement/SKILL.md` *3. The SDD file
-set*'s, and who folds what, and when, is `skills/implement/orchestration.md`
+set*'s, and who corrects what, and when, is `skills/implement/orchestration.md`
 *Orchestrator: the order inside a ticket*'s. A finding round and a
 verifying round alike read these records at the commit the target names,
 each to its end, at step 6 of *Order of work*. A sentence of them that the
@@ -177,8 +180,17 @@ row of `## Nits`, as `skills/code-review/SKILL.md` *The record* gives it,
 which keeps a difference from the original in a migration a finding.
 That the inspector withholds on a frame sentence HEAD contradicts, at step
 4 of `agents/inspector.md`, makes no such sentence a finding: the
-orchestrator corrects the nit before the broad run, and the inspector
-reads the records on its own.
+orchestrator corrects the nit by a correction row before the broad run,
+and the inspector reads the records on its own.
+The frame is read as its correction rows correct it, by the paragraph
+opening **A correction row is what the frame states.** of
+`skills/implement/SKILL.md` *Document layout*. A sentence a correction row
+corrects gives no finding and no nit, and the round reads the row's
+statement against the target in its place: a build that follows the
+corrected sentence against the row is a finding. A row of *Judgments of
+the run* that says a frame sentence no longer holds and does not open with
+the correction row's words is a finding of the kind `acted-on record`
+located in that row.
 The coordinates and statements of the tree in a frame section dated to the
 commit the framer read state that commit, and the target does not
 contradict them; a sentence there that says what the work does or

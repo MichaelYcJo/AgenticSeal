@@ -75,7 +75,8 @@ return.
 2. **Read, yourself.** Read the issue body
    (`gh issue view <N>`, or the file the prompt names under *Job*), the diff
    (`git diff --ignore-submodules=none <base>...HEAD`, whose flag keeps a
-   moved submodule pointer in it as step 1's does),
+   moved submodule pointer in it as step 1's does), the correction rows of
+   `frame/plan.md` *Judgments of the run* before the frame,
    `frame/design.md`, `frame/plan.md`, `frame/questions.md`, `routing.md`,
    every `trail/phases/phase-N.md`, every `trail/rounds/round-N.md` and
    `changelog.md`. The orchestrator's `pr.md` and `pr.<lang>.md` are written
@@ -101,7 +102,16 @@ return.
    `withheld` reason names the frame's coordinate and the issue's item, and
    says the frame departs from the issue: the orchestrator counts that
    reason as a defect the reading at the spawn missed.
-   The frame is also read against itself. Where `frame/design.md` and
+   The frame is also read against itself, as its correction rows correct
+   it, by the paragraph opening **A correction row is what the frame
+   states.** of `skills/implement/SKILL.md` *Document layout*. A sentence a
+   correction row corrects gives no `withheld` reason anywhere in this
+   step: the row's statement is read against HEAD in its place, and a
+   statement of the row that HEAD contradicts is a `withheld` reason naming
+   the row. A correction row that disagrees with a part of the frame a
+   script reads, which `skills/implement/orchestration.md` *Orchestrator:
+   the order inside a ticket* has the orchestrator rewrite in place, is a
+   `withheld` reason naming both. Where `frame/design.md` and
    `frame/plan.md` state one fact in two places that disagree, or a
    sentence there that says what the work does or concludes is one HEAD
    contradicts, the claim does not hold, and it is a `withheld` reason
