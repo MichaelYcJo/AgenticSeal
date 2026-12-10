@@ -781,9 +781,11 @@ def test_the_planning_bullet_gives_a_framer_to_an_open_choice_and_counts_nothing
 
 
 def test_the_implementation_bullet_reads_the_phases_and_no_count():
-    """#1929 S2: the session builds unless the plan has more than one phase,
-    a count of lines or files is no ground for a crafter on its own, and
-    *What the answer writes* cites the bullet and states no criterion."""
+    """#1929 S2: the session builds unless the orchestrator judges the plan's
+    phases more than it can hold beside the run, a plan of more than one
+    phase being the signal it weighs; a count of lines or files is no ground
+    for a crafter on its own, and *What the answer writes* cites the bullet
+    and states no criterion."""
     bullet = agentic_bullet(routing.IMPLEMENTATION)
     assert "a plan of more than one phase" in bullet
     assert "each built and verified before the next" in bullet
