@@ -285,7 +285,7 @@ cost of inference.
 |---|---|---|
 | **framer** (subagent) | `core`, `agent-contract` | Writes the work item's design, plan and questions before anybody builds, and writes no code ([`agents/framer.md`](agents/framer.md)) |
 | **crafter** (subagent) | `core`, `agent-contract` | Builds one phase against the frame, or runs one fix pass over a review round ([`agents/crafter.md`](agents/crafter.md)) |
-| **proofer** (subagent) | `core`, `agent-contract` | Reviews the committed diff, its compliance with the frame first and its quality second, and writes a round record for each round ([`agents/proofer.md`](agents/proofer.md)) |
+| **proofer** (subagent) | `core`, `agent-contract` | Reviews the committed diff, against the issue and the code first and against the frame second, and writes a round record for each round ([`agents/proofer.md`](agents/proofer.md)) |
 | **tracer** (subagent) | `core`, `agent-contract` | Records what an original codebase does, as facts with coordinates and no verdicts, in a repository that declares `agentory/parity.json` ([`agents/tracer.md`](agents/tracer.md)) |
 | **inspector** (subagent, Opus) | `core`, `agent-contract` | Reads every party's account against the issue and the tree after the broad gate, and writes the verdict, `inspection.md` ([`agents/inspector.md`](agents/inspector.md)) |
 | Skills | — | The skills an agent holds from its first call are in the column to the left. These a session loads on its own when the work calls for them, and an agent opens each at the step that names it: `code-review`, `commit-pr-convention`, `implement`, `legacy-parity`, `settle`, `verify`, `writing-style`. The rest you invoke by name, under *Commands* |
@@ -405,6 +405,16 @@ your settings.**
 - **`Stop`**, at the end of each turn of the main session, runs
   `stamp.py --stop`, which draws each stamp waiting in the clone the
   session works in, once, and says nothing where none waits.
+- **`Stop`**, at the end of each turn of the main session, also runs
+  `hooks/wait-for-spawned-agents.py`. It reads the turn's list of
+  background tasks and the `CLAUDE_CODE_SESSION_ATTENDED` variable Claude
+  Code sets. Where that variable reads `0`, which says nobody attends the
+  session, as under `claude -p`, one of the plugin's agents is listed as
+  running, and the repository holds an `agentory/` root, it refuses the end
+  of the turn, so the session waits for the agent's hand-back instead of
+  exiting and losing the agent (`docs/running/the-run.md` *The handoff*).
+  It writes nothing, and a session a person attends is never refused.
+  Anywhere else it prints nothing.
 - **`PreToolUse`**, before each `AskUserQuestion` call, runs
   `hooks/ask-under-automation.py`. It reads the `routing.md` of the work
   item on the branch the session's own worktree has checked out. Where that
@@ -441,7 +451,8 @@ Each command is `python3 "<script>" || py -3 "<script>" || exit 0`, with
 the script under the plugin's own directory, so an update moves every hook
 with it. The closing `exit 0` makes each command exit 0 whatever happens,
 so no hook ends a turn: the `PreToolUse` hook refuses one call, after which
-the session goes on.
+the session goes on, and the second `Stop` hook keeps an unattended turn
+going through the refusal it prints.
 
 No session stops another from switching the branch of a working tree it is
 using, so give each concurrent session its own worktree.

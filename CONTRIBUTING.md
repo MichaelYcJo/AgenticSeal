@@ -506,7 +506,10 @@ question is not its difficulty, it is when it arrives.
 - **The plugin's hooks write nothing outside the repository.**
   `hooks/hooks.json` registers a `Stop` entry that runs
   `skills/verify/scripts/stamp.py --stop`, which draws the inspector's
-  stamp at the end of the main session's turn, a `SessionStart` entry
+  stamp at the end of the main session's turn, a second `Stop` entry that
+  runs `hooks/wait-for-spawned-agents.py`, which refuses the end of a turn
+  where Claude Code reports nobody attends the session and one of the
+  plugin's agents still runs (#1927), a `SessionStart` entry
   that runs `hooks/core-start.py`, which prints the core into a session
   whose repository holds an `agentory/` root, a `PreToolUse` entry matched
   to `AskUserQuestion` that runs `hooks/ask-under-automation.py`, which
@@ -533,7 +536,9 @@ question is not its difficulty, it is when it arrives.
   non-zero, and the closing `exit 0` makes the command exit 0 whatever
   happens, so no hook returns the exit 2 that keeps a turn going. The
   `PreToolUse` hook refuses a call through the deny it prints, and the
-  session goes on after it. None reaches a
+  session goes on after it; the second `Stop` hook keeps a turn going
+  through the refusal it prints, while its command still exits 0. None
+  reaches a
   network; `README.md` *What runs on your machine* names the commands and
   steps that do, what each reaches, what it sends and when. Anything that
   would send repository contents, paths, or prompts is not on the table.
