@@ -153,12 +153,14 @@ the paragraph opening **A correction row is what the frame states.** of
 `skills/implement/SKILL.md` *Document layout*. In the same commit the
 orchestrator rewrites in place each statement of the decision's fact that
 stands in a part of the frame a script or a human output reads:
-`## Rule changes` and `## Removes` of `frame/design.md`; of
-`frame/plan.md`, a row of *Phases*, whose Status cell stays the builder's,
-and *Operational impact*; a row of `frame/questions.md`; and a keep file,
-whose lines the party `skills/verify/SKILL.md` *An absence claim is only
-as good as the search behind it* names writes. `agentic pr-body`,
-`agentic path` and the settle read those parts and no correction row, so
+`## Rule changes` and `## Removes` of `frame/design.md`, and its pact
+anchor table, which `agentic pact` reads (`docs/layout/the-pact.md` *The
+pact anchor*); of `frame/plan.md`, a row of *Phases*, whose Status cell
+stays the builder's, and *Operational impact*; a row of
+`frame/questions.md`; and a keep file, whose lines the party
+`skills/verify/SKILL.md` *An absence claim is only as good as the search
+behind it* names writes. `agentic pr-body`, `agentic path`, `agentic pact`
+and the settle read those parts and no correction row, so
 each holds the statement itself after a decision, and the decision has its
 correction row too. The orchestrator rewrites no other sentence of the
 frame for a decision. A statement a builder's hand-back names in

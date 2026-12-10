@@ -671,11 +671,14 @@ RULES = {
             "a session that resumes a run reads the frame by its committed "
             "correction rows",
         ),
-        {
-            CRAFTER: CORRECTION_RULE,
-            PROOFER: CORRECTION_RULE,
-            INSPECTOR: CORRECTION_RULE,
-        },
+        # The three readers cite the paragraph by its lead. The case of
+        # each reader's own step holds the citation where that reader acts
+        # on it: `test_the_crafter_reads_the_correction_rows_before_the_frame`,
+        # `test_a_round_reads_the_frame_as_its_correction_rows_correct_it` of
+        # `tests/text/test_review_axes.py`, and
+        # `test_step_4_reads_the_frame_as_its_correction_rows_correct_it` of
+        # `tests/behaviour/test_the_inspector_inspects.py`.
+        {},
     ),
 }
 
@@ -1057,7 +1060,8 @@ def test_a_decision_after_the_frame_stands_as_a_correction_row():
         # the settle reads.
         "`frame/plan.md` *Judgments of the run*",
         # The parts of the frame a decision rewrites in place (H3, A2, A11).
-        "`## Rule changes` and `## Removes` of `frame/design.md`",
+        "`## Rule changes` and `## Removes` of `frame/design.md`, and its pact "
+        "anchor table",
         "a row of *Phases*, whose Status cell stays the builder's",
         "*Operational impact*",
         "a row of `frame/questions.md`",
@@ -1377,10 +1381,11 @@ def test_the_framer_folds_a_decision_it_is_sent():
         # The table the framer writes a rejected decision into.
         "`plan.md`'s *Alternatives considered*",
         # The contract rules the framer resolves for opening what a decision
-        # cites and for reading each file whole.
+        # cites, and, since #1939, for making a list its answer states.
         "contract rule 5",
         "contract rule 12",
-        # The table whose row the framer reads with `plan.md`.
+        # The table whose rows the framer does not write, which the fold
+        # names since #1939 took out its read of the orchestrator's row.
         "*Judgments of the run*",
         # The steps a framer spawned for a fold does not repeat: #1702
         # split the reading into what every work item reads and what is read
@@ -2070,6 +2075,51 @@ def test_a_gap_and_a_handover_the_build_could_not_keep_take_a_correction_row():
     assert not missing, (
         f"a gap or a handover no longer takes a correction row: {missing}"
     )
+
+
+def test_the_row_sent_to_a_framer_becomes_the_correction_row_once_it_agrees():
+    """#1939, design row A3 and H1. The row the orchestrator writes before
+    it sends a decision to a framer and the correction row are one row: once
+    the framer agrees, with a change or without, the row's `Judgment` cell
+    opens with the correction row's words and the decision as it was sent
+    stays in its `Grounds` cell, and a decision the framer rejects leaves a
+    row without that opening. Shown red with each sentence deleted. Whether
+    the paragraphs read that way is the proofer's to read."""
+    order = the_order()
+    lead = (
+        "**The orchestrator writes its row before it sends a decision, and "
+        "commits the fold before the spawn or the resume.**"
+    )
+    assert lead in order, f"the order no longer holds {lead!r}"
+    # The paragraph cites another by its bold lead, so it ends at the lead
+    # of the paragraph after it.
+    row = order[order.index(lead) :]
+    row = row[: row.index("**A decision the framer rejects stands as its judgment")]
+    missing = [
+        f"{where}: {fact!r}"
+        for where, text, fact in (
+            (
+                "the row's life",
+                row,
+                "Once the framer agrees, with a change or without, the "
+                "orchestrator opens the row's `Judgment` cell with the correction "
+                "row's words",
+            ),
+            (
+                "the row's life",
+                row,
+                "keeps the decision as it was sent in the row's `Grounds` cell",
+            ),
+            (
+                "a rejected decision",
+                order,
+                "A rejected decision corrects no frame statement, so its row does "
+                "not open with the correction row's words.",
+            ),
+        )
+        if fact not in text
+    ]
+    assert not missing, f"the row sent to a framer no longer reads: {missing}"
 
 
 def test_the_batch_neither_asks_nor_writes_a_question_that_changes_nothing_built():
