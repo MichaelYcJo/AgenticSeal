@@ -116,7 +116,7 @@ def main():
     if os.environ.get(ATTENDED) != UNATTENDED:
         return
     root = os.environ.get("CLAUDE_PLUGIN_ROOT") or OWN_ROOT
-    kept = running(payload.get("background_tasks") or [], _agents(root))
+    kept = running(payload.get("background_tasks"), _agents(root))
     if not kept:
         return
     cwd = payload.get("cwd")
