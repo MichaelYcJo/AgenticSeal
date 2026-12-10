@@ -130,9 +130,10 @@ ticket*, the paragraph opening **A decision made after the frame is
 committed**). A nit on a handover or a `chosen` row that leaves a
 design choice open goes to a framer with the round's decisions, by the
 paragraph of the same section that opens **A framer answers a decision**.
-No nit gives the inspector a `withheld` reason: it reads no record a nit
-stands in unless step 4 of `agents/inspector.md` lists it, and holds a
-record that step lists to the round's test.
+No nit gives the inspector a `withheld` reason: it reads only the records
+step 4 of `agents/inspector.md` lists, as `agents/proofer.md` *A round
+reads the records a later step acts on, for what their reader will do
+with them* states.
 
 **The crafter's fix pass appends one close block to each open finding of
 `trail/rounds/round-N.md`, and it edits nothing else in the record**
@@ -600,8 +601,8 @@ changes a record other than `trail/gate.md`, `inspection.md`, `pr.md` and
 inspector again and then the body's write
 (`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
 preflight to the open pull request*), and the inspector reads HEAD as
-`agents/inspector.md` *Order of work* states. No run of `agentic pr-body` on a body file comes before that
-inspection. Those files may follow the verdict's
+`agents/inspector.md` *Order of work* states. No run of `agentic pr-body`
+on a body file comes before that inspection. Those files may follow the verdict's
 commit, as the inspection arm reads it
 (`skills/code-review/scripts/chain_check.py#CLOSING_RECORDS` and
 `#CLOSING_PATTERN`), so their commits owe neither another broad run nor

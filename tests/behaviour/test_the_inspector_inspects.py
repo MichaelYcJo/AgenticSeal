@@ -248,8 +248,7 @@ class TestDefinition:
             "A sentence a correction row corrects gives no `withheld` reason "
             "anywhere in this step",
             "the row's statement stands in its place",
-            # The row against a part a script reads, in words the step's
-            # older sentence on two frame statements does not hold.
+            # The row against a part a script reads.
             "A correction row that disagrees with a part of the frame a script reads",
             "in place, is a `withheld` reason naming both",
         ]
@@ -260,8 +259,8 @@ class TestDefinition:
         """#1704, A6 of its work item's design. A fold after a build no
         longer answers a frame statement HEAD contradicts only in a name,
         an argument or a coordinate of the code, so step 4, which withholds
-        over a frame sentence HEAD contradicts, would withhold over each
-        such name nobody folded. The step names that difference as no
+        over a sentence of an outgoing record HEAD contradicts, would
+        withhold over each such name nobody folded in a prose cell of one. The step names that difference as no
         `withheld` reason, by the paragraph that says which statements a
         fold answers. Shown red with the sentence absent. Which statements
         that paragraph excepts is the proofer's to read."""
