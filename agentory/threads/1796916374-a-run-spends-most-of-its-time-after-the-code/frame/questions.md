@@ -3,11 +3,10 @@
 Judgments the issue left open that the tree and the measurement answered:
 
 - Whether writing the records costs more than reading them: `frame/design.md` *The reading of Asked 1*, G3 and G5.
-- Whether a record is committed with the work it records: `frame/plan.md` *Alternatives considered*, the row on adding no rule.
-- Whether a session that builds its own phase writes a phase record: `frame/plan.md` *Alternatives considered*, the row on one rule for every builder.
-- Whether each party reads the frame by section: `frame/plan.md` *Alternatives considered*, the row on reading the frame whole.
 - Whether the gate writes its own record: `frame/design.md` G4.
 - Whether a script lists the correction rows of #1939: `frame/plan.md` *Alternatives considered*, the row on a script that extracts.
+
+Three judgments the issue asks for are measured here and answered by no row below, because the owner decides them at #1941 and neither answer changes what this work builds (`frame/design.md` *Scope* *Out*): whether a record is committed with the work it records, whether a session that builds its own phase writes a phase record, and whether each party reads the frame by section.
 
 | # | Summary | Question | Who can answer | Options & what each implies | Default until answered | Status |
 |---|---|---|---|---|---|---|
