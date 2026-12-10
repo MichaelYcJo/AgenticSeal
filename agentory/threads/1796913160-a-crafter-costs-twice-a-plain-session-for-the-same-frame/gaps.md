@@ -6,9 +6,12 @@
 |---|---|
 | Phase 1's cases on Linux and Windows: every run of this phase was on one macOS machine, and `tests/skills/test_revert_check.py#Test_module`'s run of `bin/agentic red` is skipped on Windows, where its `.cmd` twin is read and not run | the pull request's CI |
 | The suite over the whole tree, the repository-wide lint and the typecheck | the orchestrator, in the broad gate |
+| #1926's first *Done when* item, the reading of *Asked* 1 posted on #1926: `frame/design.md` *The reading of Asked 1* holds it, and no agent posts | the orchestrator, which takes the act and closes this row as `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* states |
+| #1926's third *Done when* item, the re-measurement of the changed crafter: #1940's run applies this work's texts first, from the plugin as merged, and takes it from `frame/design.md` H6; no party of this work item's run takes it | #1940's run, the session that runs #1940 |
 
 ## Not done
 
-- Phase 2 did not re-point lines 48 and 54 of `agentory/follow-up.md`. Both cite by heading a paragraph that phase 2 moved out of `skills/implement/SKILL.md`, so `tests/behaviour/test_a_cited_section_stands_in_its_file.py` fails until they are re-pointed. `agents/crafter.md` names no write to that file, so the repair is the orchestrator's. `trail/phases/phase-2.md` names where each paragraph now stands.
+- Phase 2 did not re-point lines 48 and 54 of `agentory/follow-up.md`, since `agents/crafter.md` names no write to that file. The orchestrator re-pointed both at `2e51ead14` to `skills/implement/fix-pass.md` *The narrow set, then the read of the range*, and `tests/behaviour/test_a_cited_section_stands_in_its_file.py` passes at phase 3's last code commit.
+- Phase 3's search for other places that state the phase boundary set or what a phase record holds was a sample. `trail/phases/phase-3.md` quotes its commands and names each place it printed that the phase changed or left standing.
 - Phase 2's search for other places that state a phase's read of its range was a sample. `trail/phases/phase-2.md` quotes its commands and names each place it printed that the phase changed or left standing.
 - Phase 1's search for other places that state the case-first sequence, or the run by hand that contract rule 15 named, was a sample. `trail/phases/phase-1.md` quotes its command and names each place it printed that the phase changed or left standing. A sentence that states the old sequence in other words is not found by it. The policy root's sentences are the settle's to write, through `frame/design.md` `## Rule changes`.
