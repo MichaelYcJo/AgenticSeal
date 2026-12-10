@@ -161,12 +161,15 @@ class TestDefinition:
         # in place, the release note's fragment and the closing memo's rows.
         opening = "The outgoing records are the records of the work item that"
         assert text.count(opening) == 1, text.count(opening)
-        listed = step[step.index(opening) : step.index(opening) + 700]
+        listed = step[step.index(opening) : step.index(opening) + 900]
         for member in (
             "`## Rule changes`",
             "`## Removes`",
             "*Phases*",
             "*Operational impact*",
+            # Round 1's finding 2: the prefix row, which no round reads.
+            "the row of *Judgments of the run* that grounds the pull request "
+            "title's prefix",
             "`frame/questions.md`",
             "a keep file",
             "`changelog.md`",
@@ -722,13 +725,15 @@ class TestDefinition:
     def test_a_run_after_a_verdict_reads_its_reasons_and_the_diff_since(self):
         """#1925, design *Scope* item 4, H2 and row A7. Where `inspection.md`
         holds a verdict block when the inspector starts, the run reads that
-        block's reasons, the gate's record and the diff from the block's
-        `target:` to HEAD whole, re-runs the claims whose coordinates the
-        diff touched, and opens no other record, in place of #969's reading
-        of the parties again, which `## Removes` takes out. Step 2 sends such
-        a run to the rule, and `cleared` names the reading as the audit
-        that earns it. Seen red against the definition before #1925.
-        Whether a claim's coordinate is one the diff touched is the
+        block's reasons, the gate's record and what changed since the
+        block's `target:`, re-runs the claims whose coordinates the branch's
+        own commits touched, and opens no other record, in place of #969's
+        reading of the parties again, which `## Removes` takes out. Step 2
+        sends such a run to the rule, and `cleared` names the reading as the
+        audit that earns it. Seen red against the definition before #1925.
+        What the run lists since the block is
+        `test_a_run_after_a_verdict_reads_the_branchs_own_commits_and_no_base_commit`'s.
+        Whether a claim's coordinate is one the commits touched is the
         inspector's to judge and the proofer's to read."""
         text = " ".join(INSPECTOR.read_text(encoding="utf-8").split())
         rule = text[text.index("**The inspection covers HEAD") :]
@@ -740,14 +745,12 @@ class TestDefinition:
             # The gate's record, by the lead each citation finds it by
             # (design H4).
             "the step whose lead is **Read the gate's record.**",
-            # The command that lists what changed since the block, with the
-            # flag step 2's diff carries, and where its commit comes from.
-            "`git -C <root> diff --ignore-submodules=none <target>..HEAD` whole",
+            # Where the listing's commit comes from.
             "`<target>` being the commit the newest block's `target:` line names",
             # A commit outside the records is read as a fix no round read.
             "as step 4 reads a close or a fix no round read",
             # The claims re-run, and no other record opened.
-            "re-run the claims whose coordinates it touched",
+            "re-run the claims whose coordinates those commits touched",
             "opens no other record",
         ):
             assert fact in rule, f"the rule no longer says {fact!r}"
@@ -772,9 +775,58 @@ class TestDefinition:
         text = " ".join(INSPECTOR.read_text(encoding="utf-8").split())
         rule = text[text.index("**The inspection covers HEAD") :]
         assert (
-            "each sentence it adds or rewrites in a record step 4 lists against "
-            "HEAD as step 4 reads one"
+            "adds or rewrites in a record step 4 lists against HEAD as step 4 reads one"
         ) in rule, rule
+
+    def test_the_title_prefix_row_is_read_as_a_record_that_leaves(self):
+        """#1925, design H1, round 1's finding 2. The row of *Judgments of
+        the run* that grounds the pull request title's prefix is written
+        after the last round, so no round reads it, and `agentic pr-body`
+        quotes it in the body. Step 4 lists it among the outgoing records,
+        naming the body and not the command, which the definition names
+        nowhere (`test_the_inspector_reads_no_body_and_withholds_on_none`).
+        `skills/commit-pr-convention/SKILL.md` says step 4 is where the
+        inspector reads it. Seen red against the texts as phase 3 left them,
+        where step 4's list left the row out and the convention cited step
+        2."""
+        step = between(INSPECTOR, STEP_4, "5. **")
+        assert "which the pull request body quotes and no round reads" in step, step
+        convention = " ".join(
+            (ROOT / "skills" / "commit-pr-convention" / "SKILL.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        start = convention.index("**The orchestrator states the grounds for a pull")
+        paragraph = convention[start : convention.index("**An issue's title", start)]
+        assert "`agents/inspector.md` step 4 reads that row" in paragraph, paragraph
+        assert "step 2 reads that row" not in paragraph, paragraph
+
+    def test_a_run_after_a_verdict_reads_the_branchs_own_commits_and_no_base_commit(
+        self,
+    ):
+        """#1925, design H2 and row A7, round 1's finding 1. A run after a
+        verdict lists the branch's own commits since the newest block's
+        `target:`, with the base's left out and no merge listed, reads the
+        records through a diff narrowed to the work item's directory, and
+        reads a merge of the base by its resolution alone, so no commit the
+        base brings is read as a fix no round read. Seen red against the
+        rule as phase 2 left it, which read `<target>..HEAD` whole."""
+        text = " ".join(INSPECTOR.read_text(encoding="utf-8").split())
+        rule = text[text.index("**The inspection covers HEAD") :]
+        for fact in (
+            # The listing of the branch's own commits, with the flag step 5's
+            # listing carries, the merges left out and the base excluded.
+            "git -C <root> log --ignore-submodules=none --no-merges "
+            "--name-only <target>..HEAD ^<base>",
+            # The records, read through a diff narrowed to the work item.
+            "git -C <root> diff --ignore-submodules=none <target>..HEAD -- "
+            "agentory/threads/<item>/",
+            # A merge of the base, by its resolution and none of its commits.
+            "Read the resolution of each merge of the base as this rule reads "
+            "it above, and none of the base's commits the merge brings",
+        ):
+            assert fact in rule, f"the rule no longer says {fact!r}"
+        assert "<target>..HEAD` whole" not in rule, rule
 
     def test_a_run_after_a_verdict_names_its_confirms_and_audits_after_none(
         self,
@@ -801,7 +853,8 @@ class TestDefinition:
         step_4 = between(INSPECTOR, STEP_4, "5. **")
         assert (
             "or to name again where the rule *The inspection covers HEAD, and a "
-            "re-run audits what came after* has you read the diff since that block"
+            "re-run audits what came after* has you read the commits since that "
+            "block"
         ) in step_4, step_4
 
     def test_a_repair_small_by_count_goes_to_the_inspector_with_no_round(self):

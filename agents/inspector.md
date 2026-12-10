@@ -92,7 +92,10 @@ return.
    a person outside the run reads after your verdict: of
    `frame/design.md`, `## Rule changes`, `## Removes` and its pact anchor
    table; of `frame/plan.md`, the rows of *Phases* and *Operational
-   impact*; the rows of `frame/questions.md`; a keep file of the frame;
+   impact*, and the row of *Judgments of the run* that grounds the pull
+   request title's prefix, which the pull request body quotes and no
+   round reads; the rows of `frame/questions.md`; a keep file of the
+   frame;
    `changelog.md`, which becomes the release note; and the rows of
    `gaps.md` `## Not verified`, each read for whether it stands open and
    for what closed it. The parts of the frame among them are those
@@ -202,8 +205,8 @@ return.
    earlier run's, and names no finding it confirms, while the block you
    append is the one it reads next, so a close it confirmed is yours to
    read again, or to name again where the rule *The inspection covers
-   HEAD, and a re-run audits what came after* has you read the diff since
-   that block. Read
+   HEAD, and a re-run audits what came after* has you read the commits
+   since that block. Read
    each such close as a verifying round reads one, by
    `skills/code-review/SKILL.md` *Earlier rounds*: its `answer:` is a
    claim against the fix's diff, owing each list
@@ -341,20 +344,29 @@ what changed since it, and opens no other record:
 - the gate's record, by the step whose lead is **Read the gate's record.**,
   and each line of it that names a file `failing in one run of two`, read as
   step 3 reads one;
-- `git -C <root> diff --ignore-submodules=none <target>..HEAD` whole,
-  `<target>` being the commit the newest block's `target:` line names. Of
-  it, read a commit that touches a path outside `agentory/threads/<item>/`
-  as step 4 reads a close or a fix no round read, each sentence it adds or
-  rewrites in a record step 4 lists against HEAD as step 4 reads one, and
-  the resolution of a merge of the base as this rule reads it above; then
-  re-run the claims whose coordinates it touched.
+- the branch's own commits since that block, `<target>` being the commit
+  the newest block's `target:` line names. List them with the first
+  command below, and read each one that touches a path outside
+  `agentory/threads/<item>/` as step 4 reads a close or a fix no round
+  read. Read each sentence that the second command adds or rewrites in a
+  record step 4 lists against HEAD as step 4 reads one.
 
-Where only the closing records follow `<target>`, the diff holds nothing to
-read, and a reason of the newest block stands unless the gate's record or an
-answer below the block settles it. A close that a `confirms:` line of the
-newest block names is named again on a line of the block you append, since
-the check reads the newest block alone, and is read again as step 4 reads a
-close where the diff touched its fix or its record. A
+  ```
+  git -C <root> log --ignore-submodules=none --no-merges --name-only <target>..HEAD ^<base>
+  git -C <root> diff --ignore-submodules=none <target>..HEAD -- agentory/threads/<item>/
+  ```
+
+  Read the resolution of each merge of the base as this rule reads it
+  above, and none of the base's commits the merge brings, since each passed
+  its own inspection. Then re-run the claims whose coordinates those
+  commits touched.
+
+Where only the closing records follow `<target>`, the branch holds nothing
+more to read, and a reason of the newest block stands unless the gate's
+record or an answer below the block settles it. A close that a `confirms:`
+line of the newest block names is named again on a line of the block you
+append, since the check reads the newest block alone, and is read again as
+step 4 reads a close where a listed commit touched its fix or its record. A
 `no broad run at HEAD` reason stands on the audit whose rows the file
 holds, and the gate's record settles it where the step whose lead is
 **Read the gate's record.** goes on. A block
