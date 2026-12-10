@@ -235,7 +235,7 @@ def test_the_review_skill_cites_the_owner_for_when_the_orchestrator_opens_the_ga
     opening = " ".join(
         opening_of(
             read("skills", "code-review", "SKILL.md"),
-            "# code-review, compliance first, then quality",
+            "# code-review, the issue and the code first, then the frame",
         ).split()
     )
     assert (

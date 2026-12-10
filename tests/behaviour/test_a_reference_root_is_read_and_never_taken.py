@@ -141,10 +141,10 @@ def test_every_shipped_command_is_classified():
 # heading in italics.
 POINTER = "`templates/setup/config.md` *Reference specs*"
 READERS = {
-    # The stage `stage 1`, which the proofer resolves to the stage of the
-    # review skill it opens the citation in, and the path `frame/design.md`,
-    # which holds the citation it opens.
-    "agents/proofer.md": ("stage 1", "frame/design.md"),
+    # The stage `stage 2`, which the proofer resolves to the stage of the
+    # review skill that reads the frame, where it opens the citation, and
+    # the path `frame/design.md`, which holds the citation it opens.
+    "agents/proofer.md": ("stage 2", "frame/design.md"),
     # The path `frame/design.md`, where the party cites a reference root it
     # read.
     "skills/settle/SKILL.md": ("frame/design.md",),
