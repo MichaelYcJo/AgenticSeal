@@ -108,6 +108,11 @@ Out:
   section: The round record
   from: A sentence of such a record that restates another such record's fact and has drifted from it is a finding, answered by removing the copy and citing the home, never by correcting the copy;
   to: A sentence of such a record that restates another such record's fact and has drifted from it is a nit, answered by removing the copy and citing the home, never by correcting the copy;
+- change
+  file: docs/forms/the-round-record.md
+  section: The round record
+  from: So is a wrong sentence of a work item's own record that a later step acts on, and a line of any record that a check reads and would refuse; the records a later step acts on
+  to: So is a wrong sentence of a work item's own record that a later step acts on; the records a later step acts on
 - add
   file: docs/forms/the-round-record.md
   section: The round record
@@ -127,9 +132,10 @@ What this work adds is a rule: the breakage of *Scope* item 3. In return it take
 |---|---|---|
 | The rule sentence that makes a frame sentence the target contradicts a finding whatever its other readers would do | `agents/proofer.md` *Rules*, the rule opening **A round reads the records a later step acts on** | A nit (*Scope* item 5). The inspector still reads the sentence at step 4 of its definition. |
 | The member "in every record, a field a check reads" of the round's list of records, and the clause that keeps such a field in a round's read | `agents/proofer.md` *Rules*, the same rule; `skills/code-review/SKILL.md` *Two stages, in order*, the paragraph opening **What a round does not review** | The check that reads the field refuses it (*Scope* item 7). |
-| The rule sentence that makes every difference from a handover or a `chosen` row a finding | `skills/code-review/SKILL.md` *Two stages, in order*, the rule opening **A handover and a fixed decision are held word for word** | Narrowed to a difference that changes behaviour; any other is a nit (*Scope* item 4). |
+| The rule sentence that makes every difference from a handover or a `chosen` row a finding | `skills/code-review/SKILL.md` *Two stages, in order*, the rule opening **A handover and a fixed decision are compared word for word, and a difference is a finding where it changes behaviour** | Narrowed to a difference that changes behaviour; any other is a nit (*Scope* item 4). |
 | The rule sentence that makes a finding of a `gaps.md` row whose act or party differs from the plan's cell | `skills/code-review/SKILL.md` *Two stages, in order*, the rule opening **A promise is read four ways** | A nit (*Scope* item 5). |
 | The rule sentence that makes a finding of a copy that drifted from its home | `docs/forms/the-round-record.md` *The round record* | A nit, by `## Rule changes`. |
+| The clause that makes a `should` of a line of any record that a check reads and would refuse | `docs/forms/the-round-record.md` *The round record*, the rule opening **A finding's `verdict:` decides it, and severity is for people** | The check that reads the line refuses it (*Scope* item 7), by `## Rule changes`. |
 | The clause that says a round reads no issue | `skills/code-review/orchestration.md` *Orchestrator: a phase is a fresh crafter, and a fix pass resumes the implementer* | The round reads the issue (H1). The orchestrator's row for a frame that departs from the issue stays. |
 | The test pins of "a field a check reads" | `tests/text/test_review_axes.py#test_the_proofer_names_each_record_a_later_step_acts_on_and_its_keeper`, `tests/text/test_review_axes.py#test_the_review_skill_says_once_what_a_round_does_not_review` | The member they pin goes (*Scope* item 7). They held that a rule's wording names the member, and no behaviour of a script. |
 | The test pin of `stage 1` for the proofer's sentence on a reference root | `tests/behaviour/test_a_reference_root_is_read_and_never_taken.py#READERS` | Re-pointed to the stage that reads the frame (*Scope* item 9). The case keeps holding that the sentence names a stage and `frame/design.md`. |
