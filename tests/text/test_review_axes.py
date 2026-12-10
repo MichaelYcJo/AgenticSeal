@@ -1035,10 +1035,11 @@ def test_a_migration_opens_the_original_list_in_stage_one():
     the review skill's order names it beside `routing.md`. The nit's bullet
     keeps a difference from the original a finding located in
     `frame/design.md`, with the verdict `skills/legacy-parity/SKILL.md`
-    *Parity review* gives it. Seen red against the definition and the skill
-    before the exception was written (`round-1#3`). What the list holds is
-    the framer's, by `skills/legacy-parity/SKILL.md` *The original's
-    coordinates*."""
+    *Parity review* gives it, and the proofer's rule on the records a later
+    step acts on says the same. Seen red against the definition and the
+    skill before the exception was written (`round-1#3`, `round-2#1`). What
+    the list holds is the framer's, by `skills/legacy-parity/SKILL.md` *The
+    original's coordinates*."""
     said = steps(PROOFER)
     issue = next(s for s in said if "`gh issue view <N>`" in s)
     parity = next(
@@ -1062,6 +1063,9 @@ def test_a_migration_opens_the_original_list_in_stage_one():
         "`skills/legacy-parity/SKILL.md` *Parity review*",
     ):
         assert fact in bullet, f"{REVIEW} *The record* nit bullet lost {fact!r}"
+    assert "a difference from the original in a migration a finding" in led(
+        PROOFER, RECORDS_LEAD
+    ), f"{PROOFER} *{RECORDS_LEAD}* makes a difference from the original a nit"
 
 
 def test_the_round_template_holds_the_nits_section():

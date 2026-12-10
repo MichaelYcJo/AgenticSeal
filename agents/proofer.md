@@ -171,7 +171,8 @@ target contradicts is a finding where its reader, acting on it, would
 build, run, merge, settle or answer wrongly, and the round names it as a
 finding of the kind `acted-on record` located in that record. Any other
 difference that stands in the records alone is a nit and no finding: a
-row of `## Nits`, as `skills/code-review/SKILL.md` *The record* gives it.
+row of `## Nits`, as `skills/code-review/SKILL.md` *The record* gives it,
+which keeps a difference from the original in a migration a finding.
 That the inspector withholds on a frame sentence HEAD contradicts, at step
 4 of `agents/inspector.md`, makes no such sentence a finding: the
 orchestrator corrects the nit before the broad run, and the inspector
