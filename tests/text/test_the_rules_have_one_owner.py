@@ -815,10 +815,10 @@ def test_the_orchestrator_writes_the_body_file_after_the_verdict():
     constant that marks where the copy of the records starts. Each is
     something the orchestrator types or opens, so each is held by its
     spelling; the order and the wording around them are the proofer's to
-    read, but for the order of the run, which the second half holds: after
-    the gate's record is committed, `agentic pr-body <item> --records`, then
-    the inspector with no body file, then, once `inspection.md` reading
-    `cleared` is committed, the body's write."""
+    read, but for the order of the run, which the second half holds:
+    `agentic pr-body <item> --records`, then the broad run and the inspector
+    with no body file, started together (#1925), then, once `inspection.md`
+    reading `cleared` is committed, the body's write."""
     text = flat(*GATE_TO_PR)
     pinned = [
         # The command the orchestrator types to open the pull request from
@@ -836,8 +836,8 @@ def test_the_orchestrator_writes_the_body_file_after_the_verdict():
     ]
     missing = [phrase for phrase in pinned if phrase not in text]
     assert missing == [], missing
-    records = text.index("then run `agentic pr-body <item> --records`, then spawn")
-    spawn = text.index("`inspector` with the base and the work item's directory")
+    records = text.index("and on its exit 0 run `agentic pr-body <item> --records`")
+    spawn = text.index("spawn `inspector` at the same commit**", records)
     written = text.index(
         "**The orchestrator writes the pull request body once `inspection.md` "
         "reading `cleared` is committed"
@@ -1258,10 +1258,11 @@ def test_the_steps_from_the_preflight_on_wait_for_the_runs_on_the_real_path():
     the orchestrator's runs before the preflight. So did each sentence
     that orders a repair a round reads: the repair path, the stated limit's
     summary of it, and the repair after a failing broad run, each of which
-    went from the round to the broad run. Each sentence names the runs
-    before the broad run, and each but the summary, which sums up the
-    repair path below it, cites the order for them. Whether the steps the
-    paragraphs list read with them is the proofer's to read."""
+    went from the round to the broad run. The repair path names the runs
+    before the broad run and cites the order for them, the summary names
+    them, and the repair after a failing broad run takes the repair path
+    by its lead (#1925). Whether the steps the paragraphs list read with
+    them is the proofer's to read."""
     text = flat(*GATE_TO_PR)
     order = (
         "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*"
@@ -1290,33 +1291,19 @@ def test_the_steps_from_the_preflight_on_wait_for_the_runs_on_the_real_path():
         < limit.index("runs on the real path")
         < limit.index("broad run again")
     ), "the stated limit lists the broad run again before the runs on the real path"
-    # The repair after a failing broad run: the runs, taken between the
-    # round's record and the broad gate taken again, and the section that
-    # places them.
-    start = text.index("Review a repair that the row")
+    # The repair after a failing broad run takes the repair path below, by
+    # the lead of the paragraph that holds it (#1925, design row A12), so
+    # the runs that path orders are the ones it takes.
+    start = text.index("**On the broad run's exit 1 spawn nothing more.**")
     failing = text[start : text.index("On the broad run's exit 2", start)]
-    assert "runs on the real path" in failing, (
-        "the repair after a failing broad run no longer takes the runs on the real path"
-    )
-    assert "once that round's record is committed" in failing, (
-        "the repair after a failing broad run no longer waits for its round's record"
-    )
     assert (
-        failing.index("once that round's record is committed")
-        < failing.index("runs on the real path")
-        < failing.index("broad gate again")
-    ), (
-        "the repair after a failing broad run takes the broad gate again before "
-        "the runs on the real path"
-    )
-    assert order in failing, (
-        "the repair after a failing broad run no longer cites the order for the runs"
-    )
+        "the paragraph opening **Commit `inspection.md`; a verdict other than "
+        "`cleared` opens no pull request.** gives it"
+    ) in failing, "the repair after a failing broad run no longer takes the repair path"
     # The repair path, which the inspector's verdict sends a repair to: the
     # runs, taken between the round's record and the broad gate taken
-    # again, and the section that places them. The phrase on the round's
-    # record also stands in the repair after a failing broad run, so the
-    # repair path is found by its own lead first.
+    # again, and the section that places them. The repair path is found by
+    # its own lead first.
     start = text.index("Where the core's row gives it to a round")
     start = text.index("once that round's record is committed", start)
     repair = text[start : text.index("spawn the inspector", start)]
@@ -2504,8 +2491,9 @@ def test_the_order_writes_the_prefix_row_before_the_preflight_and_pr_md_after_th
     orchestrator's runs on the real path and the drain, and before
     `agentic gate --preflight`, for every work item whichever route it takes
     and whichever rung it stands on; where no round runs, the runs come once
-    the build's last phase has closed. Then come the preflight, the record,
-    `agentic pr-body <item> --records`, the inspector with no body file, and,
+    the build's last phase has closed. Then come the preflight,
+    `agentic pr-body <item> --records`, the record and the inspector with no
+    body file, started together (#1925), and,
     once `inspection.md` reading `cleared` is committed, `pr.md`, the run of
     `agentic pr-body` and the open pull request. No sentence gives `pr.md` a
     place before the preflight. Whether the sentences say who writes and who
@@ -2525,7 +2513,10 @@ def test_the_order_writes_the_prefix_row_before_the_preflight_and_pr_md_after_th
         "path and the drain, and before `agentic gate --preflight`"
     )
     records = order.index("`agentic pr-body <item> --records`")
-    inspector = order.index("Then the inspector runs, with no body file in its spawn")
+    inspector = order.index(
+        "starts `agentic gate --record` and spawns the inspector at the same "
+        "commit, with no body file in its spawn"
+    )
     cleared = order.index("Once `inspection.md` reading `cleared` is committed")
     written = order.index("`pr.md`, the pull request body's first part", cleared)
     body = order.index("runs `agentic pr-body` to write the pull request body", written)

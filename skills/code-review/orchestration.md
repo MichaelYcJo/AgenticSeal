@@ -127,10 +127,13 @@ frame file the orchestrator corrects itself by a correction row, as it
 corrects a statement of what the build changed
 (`skills/implement/orchestration.md` *Orchestrator: the order inside a
 ticket*, the paragraph opening **A decision made after the frame is
-committed**), and the sentence the row corrects gives the inspector no
-`withheld` reason. A nit on a handover or a `chosen` row that leaves a
+committed**). A nit on a handover or a `chosen` row that leaves a
 design choice open goes to a framer with the round's decisions, by the
 paragraph of the same section that opens **A framer answers a decision**.
+No nit gives the inspector a `withheld` reason: it reads only the records
+step 4 of `agents/inspector.md` lists, as `agents/proofer.md` *A round
+reads the records a later step acts on, for what their reader will do
+with them* states.
 
 **The crafter's fix pass appends one close block to each open finding of
 `trail/rounds/round-N.md`, and it edits nothing else in the record**
@@ -597,9 +600,9 @@ changes a record other than `trail/gate.md`, `inspection.md`, `pr.md` and
 `pr.<lang>.md` after the inspector has written its verdict, it owes the
 inspector again and then the body's write
 (`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
-preflight to the open pull request*), and the inspector reads every record at
-HEAD. No run of `agentic pr-body` on a body file comes before that
-inspection. Those files may follow the verdict's
+preflight to the open pull request*), and the inspector reads HEAD as
+`agents/inspector.md` *Order of work* states. No run of `agentic pr-body`
+on a body file comes before that inspection. Those files may follow the verdict's
 commit, as the inspection arm reads it
 (`skills/code-review/scripts/chain_check.py#CLOSING_RECORDS` and
 `#CLOSING_PATTERN`), so their commits owe neither another broad run nor
@@ -607,8 +610,9 @@ another inspector. A commit
 that changes any other path owes the broad run again, after the round that
 the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment
 is not licence to skip a party* gives it.
-`agents/inspector.md` step 1 and the pull request check's broad gate arm read
-the same rule over the branch's own commits
+The step of `agents/inspector.md` whose lead is **Read the gate's record.**
+and the pull request check's broad gate arm read the same rule over the
+branch's own commits
 (`skills/code-review/scripts/chain_check.py#follows`), so neither reads a
 merge, which the paragraphs above on merging the base hold to their own
 rule. What a `Broad gate`

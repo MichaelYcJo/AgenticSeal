@@ -21,7 +21,7 @@
 # shell builtin above, not the path.
 #
 # The full suite is the orchestrator's, run once the build and any
-# review rounds have ended and before the inspector is spawned -- skills/agent-contract/SKILL.md
+# review rounds have ended, beside the inspector's spawn -- skills/agent-contract/SKILL.md
 # forbids it to every agent. Name a module to run one.
 # Either form runs in parallel (`-n auto`) unless you pass your own `-n`,
 # `-p no:xdist` or `--pdb`; the runner installs pytest-xdist where the
