@@ -36,6 +36,12 @@ The two searches printed, outside the round records, the skill's two weighed sen
     states no criterion."""
 ```
 
+```iadd
+verdict: fixed 544d675a2
+answer: The docstring of `test_the_implementation_bullet_reads_the_phases_and_no_count` now says the session builds unless the orchestrator judges the plan's phases more than it can hold beside the run, a plan of more than one phase being the signal it weighs; no assertion changed, and the module gives `50 passed`. `git grep -n -F 'unless the plan has more than one phase' -- .` prints only this round's record
+location: `tests/behaviour/test_waiver_decided_at_start.py`
+```
+
 ## Confirmations
 
 ```iadd
