@@ -556,9 +556,8 @@ pull request's check decides nothing on it.
 down.** Finding out what an original does, in a repository that declares
 `agentory/parity.json`, is a step to send to `tracer`, and the orchestrator
 that reads the facts back and writes the code still answers `the session`;
-`crafter` answers where the diff is large enough to threaten what the
-orchestrator still has to hold (`docs/running/the-agent-set.md` *What a spawn
-costs*). `routing.md` ends with `## Why this way`: one or two sentences where
+`crafter` answers by the **Implementation** bullet of *Under agentic* below.
+`routing.md` ends with `## Why this way`: one or two sentences where
 the person chose the rows, and where the orchestrator chose them under
 `agentic`, the grounds *Under agentic* asks for, which the inspector reads
 against the diff (`agents/inspector.md` step 4).
@@ -705,8 +704,9 @@ under every routing answer.
   program reads, such as a message between processes, a stored file or a
   field a check reads.
 
-For a route, the orchestrator applies the three clauses to the diff it
-expects. For the commits after the last round record, `lib/small_change.py`
+The **Review** bullet of *Under agentic* below reads the two judged clauses
+for a route, and never the counted clause. For the commits after the last
+round record, `lib/small_change.py`
 reads the counted clause, and the orchestrator and the inspector judge the
 other two.
 
@@ -727,8 +727,8 @@ a gate, a hook or a check script stops every session that runs it. A
 defect in other source, or in text an agent or a check reads, reaches
 every later run that inherits it rather than showing at once. A change
 that restates a rule other text states needs a reader to find every
-statement of the rule (contract rule 12). A small change among them takes
-the route the Review bullet below gives it.
+statement of the rule (contract rule 12). Each takes the route the
+**Review** bullet below gives it.
 
 **Work whose done is a person's eye is not routed through review rounds.**
 Where what says the work is done is how a design reads, whether copy lands,
@@ -751,21 +751,44 @@ its report names the row that waits on the person's look.
 **Each row is chosen for what the item needs**, in the vocabulary of *What
 the answer writes* above:
 
-- **Planning**: `framer` where the issue leaves a design choice open, or
-  where the work changes a rule that more than one document states,
-  counting a document kept in two languages as one document; `the session`
-  where the issue fixes the change at its coordinate; no row only where the
-  session builds an item that needs no frame. An item `Implementation`
-  `crafter` builds takes `framer` or `the session` by this bullet's own
-  criterion, as the row *`crafter` building with no frame* of the table under
-  **Three combinations do not stand** below says.
-- **Implementation**: by the criterion *What the answer writes* states.
-- **Review**: `straight to the PR` where the change is small by *A small
-  change* above, and `through the review chain` otherwise. Work never
-  headed for a reviewer, which *Orchestrator: how the work is routed*
-  above sends `straight to the PR`, and work whose done is a person's eye,
-  which the paragraph opening **Work whose done is a person's eye is not
-  routed through review rounds** routes, keep their own sentences.
+- **Planning**: `framer` where the issue leaves a design choice open: more
+  than one approach meets the issue's words, and the approaches differ in a
+  result a person or another program sees, or in the cases that fail. An
+  issue that reports a symptom and names nothing that produces it leaves
+  such a choice open. `the session` where the issue fixes the change, by
+  naming the place and what stands there after; no row only where the
+  session builds an item that needs no frame. A count of the documents that
+  state a rule is no ground for `framer`. An item `Implementation` `crafter`
+  builds takes `framer` or `the session` by this bullet's own criterion, as
+  the row *`crafter` building with no frame* of the table under **Three
+  combinations do not stand** below says.
+- **Implementation**: `the session`, unless the build is more than the
+  orchestrator can hold beside the run. The signal of that is a plan of more
+  than one phase, each built and verified before the next, and there the row
+  reads `crafter`, which `docs/running/the-agent-set.md` *What a spawn
+  costs* gives the grounds of. A count of lines or files is no ground for
+  `crafter` on its own: one plain session built each diff of the benchmark's
+  lean side, and a crafter cost 2.3 times a plain session given the same
+  frame (`docs/experiments/2026-12-10-iadd-against-vanilla.md`).
+- **Review**: `straight to the PR` where the issue fixes the change, as the
+  **Planning** bullet says, and the first and the second judged clause of *A
+  small change* above hold of the diff the orchestrator expects; the counted
+  clause is no ground for the route. Every other change takes `through the
+  review chain` with one review: its first finding round is where the
+  orchestrator weighs ending the rounds, which `docs/running/the-run.md`
+  *The run* puts at the third by default. The one review caps nothing: a fix
+  pass keeps the reader the row *No fix that no round reads* of
+  `skills/core/SKILL.md` *Judgment is not licence to skip a party* gives it,
+  and a `must` keeps its fix pass. A refactor of wiring, a change that
+  moves, splits or reconnects the calls between modules and changes no
+  result a person or another program sees, and a change that removes, moves
+  or narrows an existing test, each keeps the default of three and never
+  goes `straight to the PR`; where a change is both, the default holds. *Why
+  this way* says which the item takes. Work never headed for a reviewer,
+  which *Orchestrator: how the work is routed* above sends `straight to the
+  PR`, and work whose done is a person's eye, which the paragraph opening
+  **Work whose done is a person's eye is not routed through review rounds**
+  routes, keep their own sentences.
 - **Automation**: `yes` for every item. A person who wants a run that may
   stop to ask says so at the outset, by leaving box 1 of
   `skills/implement/routing-question.md` *Question 2, the boxes* unchecked
@@ -824,8 +847,14 @@ a rule to split.
 | `crafter` building with no frame | the crafter builds a phase of `frame/plan.md` and fills its Status cell (`agents/crafter.md` *Order of work*), so an issue that fixes the change stands as no frame: the orchestrator draws the frame of `frame/design.md` and `frame/plan.md` itself before the spawn and writes `Planning` `the session`, unless the **Planning** bullet calls for a framer. The plan it draws holds a `## Phases` table with at least one phase row, as `agents/crafter.md` *Order of work* step 4 reads a frame, and the inspector withholds on a crafter's work item that holds no such frame (`agents/inspector.md` step 4) |
 | `framer` recorded where `frame/design.md`'s mark names anyone else | `chain_check.py` refuses it |
 
-A framer and nothing more stands among the rest: `framer` for planning,
-`the session` for the build, and `straight to the PR`.
+**No route drops the inspection, the broad run or the records the checks
+read.** Every work item takes the inspector's cleared inspection, the broad
+run, and the records under `agentory/threads/` that the checks of the
+invariants read, `routing.md` among them, as `skills/core/SKILL.md`
+*Judgment is not licence to skip a party* holds them. Whether a route may
+drop one of them is decided on the plugin's issue #1922, which holds the
+benchmark of 2026-12-10, after the benchmark runs again, and no orchestrator
+decides it for an item.
 
 **Where the choice is written.** For a work item the rows go into
 `routing.md`, whose line reads
@@ -843,8 +872,13 @@ trailer, and the pull request's check prints them rather than refusing
 them (`docs/checks/the-routing-check.md` *At the pull request*). A work
 item routed `straight to the PR` takes the review chain where its diff
 reaches what its grounds did not name, or where its inspector withholds on
-that. Each raise is a row of `frame/plan.md` *Judgments of the run* where a
-plan stands, and otherwise a sentence added under *Why this way*. A route
+that. `Implementation` `the session` takes `crafter` where the frame, once
+drawn, holds a plan of more than one phase, as the **Implementation** bullet
+reads it. An item given one review takes the default of three where its diff
+turns out to refactor wiring or to remove, move or narrow an existing test,
+as the **Review** bullet names them. Each raise is a row of `frame/plan.md`
+*Judgments of the run* where a plan stands, and otherwise a sentence added
+under *Why this way*. A route
 is not lowered when the build turns out smaller, because the orchestrator
 would then waive a reader of a diff it has read itself
 (`skills/core/SKILL.md` *Each agent judges its own target, independently
