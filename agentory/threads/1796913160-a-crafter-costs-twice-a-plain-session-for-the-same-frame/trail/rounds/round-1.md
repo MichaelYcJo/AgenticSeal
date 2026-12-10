@@ -92,6 +92,12 @@ The statements of the refusal list the fix reaches, as the two `git grep` comman
         assert (repo / "old_only.py").read_text(encoding="utf-8") == "MINE = 1\n"
 ```
 
+```iadd
+verdict: fixed 609148b05
+answer: `planned` now refuses at exit 2, before anything is written, each file of `only_at_commit` that stands on disk (`os.path.lexists`) when the run starts, untracked or ignored, the class the finding builds from what produces the defect; an untracked copy was already refused by `_changed`, so the new guard reaches the ignored one, and no `git status --ignored` reading was added, which would refuse a `__pycache__` under a named directory. The fix adds a guard and replaces no mechanism, so no list of what replaced lines handled is owed. `tests/skills/test_revert_check.py::Test_planned::test_refuses_an_ignored_file_the_commit_held_that_stands_on_disk` holds it, shown red against `4750bff9a` by `bin/agentic red --from 4750bff9a --tests "bin/test tests/skills/test_revert_check.py -q -p no:xdist -k test_refuses_an_ignored_file_the_commit_held_that_stands_on_disk" skills/verify/scripts/revert_check.py`, last line `agentic red: red (exit 1 with the paths as 4750bff9a holds them, exit 0 at HEAD 609148b05; ...)`, failing on `DID NOT RAISE Refused`; the mutant `if standing:` to `if False:` was red in an `agentic mutate` batch of 7 mutants, 7 red, 0 SURVIVED. The module docstring's refusal list and the refusal list of `changelog.md`'s `Added` bullet name the new refusal. The evidence line's two `git grep` commands, run again at `6361420ed`, print `frame/design.md:176`, which the orchestrator's `91831da34` rewrote and the builder does not write, `trail/rounds/round-1.md:17` and `:24`, the round's own record, `skills/verify/scripts/revert_check.py:28`, the item before the new one in the docstring's list, and `changelog.md:3`, which holds the new refusal; each stands as it reads.
+location: `agentory/threads/1796913160-a-crafter-costs-twice-a-plain-session-for-the-same-frame/changelog.md`
+```
+
 ### 2. After a run that ends with no verdict, what `agentic red` prints and keeps about the paths can differ from the tree
 
 ```iadd
@@ -171,6 +177,12 @@ class NotRestored(Exception):
 
 The case at `tests/skills/test_revert_check.py:506-526` owes the run of each printed command and a next start that is not refused for `pkg/left.txt`; a new case owes an interrupt inside `_put_back`, such as a `_git` patched to raise `KeyboardInterrupt` at the restore from HEAD, after which the marker still stands.
 
+```iadd
+verdict: fixed 6361420ed
+answer: Both endings fixed in `609148b05`, with the interrupt case widened in `6361420ed`. At `not restored`, `_put_back` adds to the files to remove each `??` entry `git status` lists after the restore, since `planned` refused every untracked file under the paths before the run; `NotRestored` carries that list as `remove`, the printed `git clean -f -x` command names it, and `red_run` rewrites the marker's `remove` with it. At an interrupt, `red_run`'s `except BaseException` arm removes the marker only where `_changed` lists nothing, and otherwise rewrites its `remove` the same way and keeps it; `main`'s interrupted line says the paths are not back and names the marker where it still stands, and says the paths hold what HEAD holds where it does not. No new name was added beyond the `remove` attribute of the existing `NotRestored`. `Test_main::test_refuses_a_restore_that_did_not_land_and_keeps_the_marker` now reads `pkg/left.txt` in the marker, runs each printed command, deletes the marker and gets exit 0 from the next start; `Test_main::test_refuses_an_interrupt_inside_the_restore_and_keeps_the_marker` patches `_git` to raise `KeyboardInterrupt` at the restore from HEAD, and reads the line, the marker, `calc.py` at the base and a refused next start whose commands clean `pkg/left.txt`. Each was shown red against `4750bff9a` by `bin/agentic red --from 4750bff9a --tests "bin/test tests/skills/test_revert_check.py -q -p no:xdist -k <case>" skills/verify/scripts/revert_check.py`, each last line `agentic red: red`, failing on `assert 'pkg/left.txt' in []` and on the interrupted line's old wording. The `agentic mutate` batch over `revert_check.py`, 7 mutants, 7 red, 0 SURVIVED, broke the written list in `_put_back` and in the interrupt arm, the marker rewrite, the marker's removal condition and `kept`. The module docstring's paragraph on the marker and `changelog.md`'s `Added` bullet say the marker stays at both endings and names the files the cases left.
+location: `agentory/threads/1796913160-a-crafter-costs-twice-a-plain-session-for-the-same-frame/changelog.md`
+```
+
 ### 3. No case holds that `agentic range` names, in its summary, a record that is absent on disk under a local root
 
 ```iadd
@@ -186,6 +198,11 @@ Why it matters: the diff removed `Test_main.test_accepts_a_local_root_reading_th
 # tests/skills/test_range_read.py, Test_main.test_accepts_a_local_root_reading_two_records_on_disk,
 # after the assertion on `ABSENT_ON_DISK` at line 766:
         assert RANGE.NOT_PRINTED.format(path=shown("changelog.md"), why="absent") in said
+```
+
+```iadd
+verdict: fixed 609148b05
+answer: `Test_main::test_accepts_a_local_root_reading_two_records_on_disk` now asserts `RANGE.NOT_PRINTED.format(path=shown("changelog.md"), why="absent") in said`, the summary's line, beside the file's `ABSENT_ON_DISK` line. Shown red by the break of the round's probe: `bin/agentic mutate skills/implement/scripts/range_read.py` with `absent.append(shown)` taken out of the local root's arm, `--tests "bin/test tests/skills/test_range_read.py -q -x -p no:xdist -k test_accepts_a_local_root_reading_two_records_on_disk"`, last line `red: the cases failed against the mutation (exit 1)`, failing on the new assertion. No code changed, so no mutant of a fix is owed.
 ```
 
 ## Confirmations
