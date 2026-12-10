@@ -41,7 +41,8 @@ flowchart LR
     proofer -- 지적 --> fix[crafter: fix pass]
     fix --> proofer
     proofer -- 회차 종료 --> gate[broad gate: 전체 스위트를 한 번]
-    gate --> inspector[검수자: 검수]
+    proofer -- 회차 종료 --> inspector[검수자: 검수]
+    gate -. 기록 .-> inspector
     inspector --> pr([Pull request])
 ```
 
@@ -193,9 +194,10 @@ orchestrator 는 코어를 읽고, 사람이 정해야 할 것을 묻고, 에이
 돌렸고 무엇을 돌리지 않았는지 보고합니다. proofer 는 리뷰하는 에이전트입니다.
 커밋된 diff 를 읽고 지적을 회차 기록에 적습니다. crafter 는 fix pass, 곧
 지적을 고치는 회차에서 지적마다 답합니다. 회차가 끝나면 세션이 broad gate 를
-한 번 돌립니다. broad gate 는 전체 스위트, lint, 타입 검사를 한꺼번에 돌리는
-실행입니다. 마지막으로 검수를 맡는 검수자가 모든 참여자의 기록을 이슈와
-트리에 견주어 읽고, 그다음 pull request 가 열립니다.
+한 번 돌리기 시작하고, 그 옆에서 검수자를 띄웁니다. broad gate 는 전체 스위트,
+lint, 타입 검사를 한꺼번에 돌리는 실행입니다. 검수자는 주장을 다시 돌려 보고,
+작업 항목 밖으로 나가는 기록을 이슈와 트리에 견주어 읽고, 판정 직전에 broad
+gate 의 기록을 읽습니다. 그다음 pull request 가 열립니다.
 
 검수자의 판정이 합격(`cleared`)이면 검수자가 도장을 쌓아 두고, 세션의 턴이 끝날
 때 플러그인의 `Stop` 훅이 그 도장을 터미널에 그립니다. 도장에는 커밋,

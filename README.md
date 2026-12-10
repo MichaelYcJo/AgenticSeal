@@ -40,7 +40,8 @@ flowchart LR
     proofer -- findings --> fix[crafter: fix pass]
     fix --> proofer
     proofer -- rounds settle --> gate[broad gate: full suite, once]
-    gate --> inspector[inspector: inspection]
+    proofer -- rounds settle --> inspector[inspector: inspection]
+    gate -. its record .-> inspector
     inspector --> pr([Pull request])
 ```
 
@@ -191,9 +192,10 @@ crafter builds each phase,
 commits it, and hands back what it ran and what it did not. The proofer
 reviews the committed diff and writes its findings into a round record, and
 the crafter answers each finding in a fix pass. Once the rounds settle, the
-session runs the broad gate, the full suite, lint and typecheck, once. The
-inspector then reads every party's account against the issue and the tree, and
-the pull request opens.
+session starts the broad gate, the full suite, lint and typecheck, once, and
+spawns the inspector beside it. The inspector re-runs the claims, reads the
+records that leave the work item against the issue and the tree, and reads the
+gate's record before its verdict; then the pull request opens.
 
 When the inspector's verdict is `cleared`, the inspector queues the stamp, and the
 plugin's `Stop` hook draws it in your terminal at the end of the session's
