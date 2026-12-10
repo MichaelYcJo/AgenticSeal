@@ -67,4 +67,4 @@ The tree as read at `e01f5d52e`.
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-11 | What did the reading of the frame against the issue propose? 6 proposals: 2 agree, 4 agree with a change, 0 reject | The reading read the frame at `f7ef8ccfb`; the framer that framed could not be resumed, so a fresh framer answered in its place and folded the answers at `82e9b275c` | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
