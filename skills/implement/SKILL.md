@@ -2,7 +2,7 @@
 name: implement
 description: |
   Spec-driven implementation methodology: document layout (docs/ + agentory/), policy-first
-  judgment, the test-first cadence, and review incorporation.
+  judgment, how each new case is shown able to fail, and review incorporation.
   Use when: implementing a feature, starting a ticket or deciding how to
   start one, incorporating review feedback, or when a repo needs its document
   layout bootstrapped.
@@ -248,11 +248,19 @@ ticket* states.
 
 ### 2. Implement test-first, and let each rule name its test
 
-**Each scenario that adds behaviour is built the same way: its case first,
-seen red against the tree as it stands, then the code, then the case
-green.** A case asserting that something is not named, counted, read or
-let through that is already green against the tree as it stands takes its
-red from contract rule 15. A rename or a move adds no behaviour, and is
+**Each new case is shown able to fail by a command before the phase or the
+fix pass closes.** A case that holds code which stood before the change is
+shown red by `agentic red --from <the commit before the change> --tests
+"<the case's command>" <path>...`, which writes the paths the change changed
+as that commit holds them, runs the command, puts the paths back from HEAD,
+and ends on a line opening `agentic red: red` where the case failed there. A
+unit the change adds is shown so by `agentic mutate`, as *Mutation-test
+every unit that adds behaviour* below states, since a case of a unit that
+did not stand fails at its import whatever the unit does. Which of the case
+and the code is written first is the builder's. A case asserting that
+something is not named, counted, read or let through, which passes against
+the code before the change, takes its red from contract rule 15. A rename
+or a move adds no behaviour, and is
 proved as `skills/verify/SKILL.md` *The narrow command still has to be
 able to fail* says: by the cases it already has, with no case written
 new. A rule the work
@@ -264,6 +272,7 @@ scenario table. The case is then the record that the rule holds, and CI
 running the suite is the check. A rule no case can hold carries no check
 line, and review reads it. The grammar is `skills/settle/rule-changes.md`
 *A rule has one shape*.
+check: tests/behaviour/test_a_run_of_another_commits_code_writes_nothing_another_worktree_reads.py tests/skills/test_revert_check.py
 
 **A new test starts from its group.** Before writing a case, the builder
 reads the tests of the function it covers and any pair a duplicate check in

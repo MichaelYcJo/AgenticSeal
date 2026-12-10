@@ -3762,6 +3762,7 @@ class Test_main:
             ("settle", "skills/settle/scripts/settle.py"),
             ("cost", "skills/verify/scripts/session_cost.py"),
             ("mutate", "skills/verify/scripts/mutation_check.py"),
+            ("red", "skills/verify/scripts/revert_check.py"),
             ("unverified", "skills/verify/scripts/unverified_check.py"),
             ("deferrals", "skills/verify/scripts/deferral_check.py"),
             ("fold", "skills/settle/scripts/fold_check.py"),

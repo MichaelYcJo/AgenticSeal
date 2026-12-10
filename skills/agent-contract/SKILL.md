@@ -154,9 +154,10 @@ quietly taking it back.
 
 ## 15 A new case is not planted until it has been seen red
 
-Show the case failing, against the old code, run as rule 22 states, or with
-the sentence it pins deleted, before it is committed as a case, and say in
-the hand-back how it was shown. A case that asserts something is not named,
+Show the case failing before it is committed as a case, and say in the
+hand-back how it was shown: against the old code with `agentic red`, against
+a break of a unit the change adds with `agentic mutate`, or with the
+sentence it pins deleted. A case that asserts something is not named,
 counted, read or let through passes against old code that does none of it,
 so it is shown red with only the guard it names removed, and its failing
 line is read for that guard. Where it stays green because a second guard
@@ -260,9 +261,11 @@ the same aim, and so is a named form Claude Code stops reading.
 ## 22 Run another commit's code where no other worktree reads what the run writes
 
 Where you run the code of a commit other than your worktree's HEAD, such as
-a case shown red against the code before a change (rule 15), the run writes
-nothing another worktree of the clone reads: no stash entry, no ref and no
-worktree entry. Two ways keep that.
+a test file run at the base to tell a failure the change made from one the
+base had, the run writes nothing another worktree of the clone reads: no
+stash entry, no ref and no worktree entry. Two ways keep that. A case shown
+red against the code before a change runs through `agentic red` (rule 15),
+which keeps it too.
 
 **In the worktree you work in, while no other party works in it.** Run the
 forms below in order, with `git -C <worktree> status --porcelain` before the

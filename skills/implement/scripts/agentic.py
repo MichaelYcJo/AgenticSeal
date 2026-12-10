@@ -129,6 +129,11 @@ TOOLS = {
         "skills/verify/scripts/mutation_check.py",
         "break one unit, run its cases, and say whether one went red",
     ),
+    "red": (
+        "skills/verify/scripts/revert_check.py",
+        "run a new case with the paths a change changed as the commit before "
+        "it holds them, and say whether it went red",
+    ),
     "unverified": (
         "skills/verify/scripts/unverified_check.py",
         "read what the work items recorded as not verified",

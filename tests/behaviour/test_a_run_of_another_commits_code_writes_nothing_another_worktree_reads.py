@@ -12,7 +12,8 @@ spelling the rule changes is the spelling these cases run. Each case runs them
 with real git in a repository of two linked worktrees, one holding a stash
 entry, and a case shows each failure it names by running the forms with the
 scratch index taken out (S2 to S4 of the work item). The last cases read the
-places that ask for a run of old code and hold that each names rule 22.
+places that ask for a run of old code and hold that each names rule 22, or,
+where the run shows a new case red, `agentic red` (#1926).
 """
 
 import os
@@ -25,9 +26,11 @@ from conftest import posix_row_shell_or_skip, read
 from test_the_agent_contract_holds_the_universal_rules import CONTRACT, bodies
 
 # No TARGET: its cases hold rule 22 across the contract, rule 15, verify's
-# condition 2, the crafter's paragraph and the orchestrator's broad gate.
+# condition 2, the builder's rule of implement's section 2, the crafter's
+# paragraph and the orchestrator's broad gate.
 
 VERIFY = ("skills", "verify", "SKILL.md")
+IMPLEMENT = ("skills", "implement", "SKILL.md")
 VERIFY_ORCHESTRATION = ("skills", "verify", "orchestration.md")
 CRAFTER = ("agents", "crafter.md")
 
@@ -227,17 +230,34 @@ def paragraph(text, opening):
     return " ".join(text[start:].split("\n\n", 1)[0].split())
 
 
-def test_rule_15_names_rule_22_as_how_the_old_code_runs():
+def test_rule_15_names_the_commands_that_show_a_case_red():
+    """#1926: the old code runs through `agentic red`, and a unit the change
+    adds is broken by `agentic mutate`, in place of the run by hand."""
     body = " ".join(bodies(read(*CONTRACT.split(os.sep)))[15].split())
-    # The citation a builder resolves for the way the old code runs.
-    assert "run as rule 22 states" in body
+    assert "against the old code with `agentic red`" in body
+    assert "with `agentic mutate`" in body
+    assert "rule 22" not in body
 
 
-def test_condition_2_of_verify_names_contract_rule_22():
+def test_condition_2_of_verify_names_the_commands_that_show_a_case_red():
     text = read(*VERIFY)
     section = text[text.index("### 2. Able to fail") : text.index("#### An absence")]
-    # The citation a party resolves for the pre-change code of a new test.
-    assert "run as contract rule 22 states" in " ".join(section.split())
+    folded = " ".join(section.split())
+    # The command a party runs for the pre-change code of a new test.
+    assert "shown by `agentic red` as contract rule 15 states" in folded
+    assert "contract rule 22" not in folded
+
+
+def test_the_builders_rule_names_agentic_red_in_place_of_the_case_first_sequence():
+    """#1926: the builder's rule names the command that shows a case red and
+    no longer orders the case before the code."""
+    text = read(*IMPLEMENT)
+    opening = "### 2. Implement test-first, and let each rule name its test"
+    section = " ".join(text[text.index(opening) : text.index("### 3.")].split())
+    assert "shown red by `agentic red --from <the commit before the change>" in section
+    assert "is shown so by `agentic mutate`" in section
+    assert "its case first" not in section
+    assert "Which of the case and the code is written first is the builder's" in section
 
 
 def test_the_crafter_runs_a_new_file_at_the_base_as_rule_22_states():
