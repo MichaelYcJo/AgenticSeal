@@ -10,8 +10,8 @@
 | Phase 2's case on Linux and Windows: every run of this phase was on one macOS machine | the pull request's CI |
 | Phase 3's cases, `tests/docs/test_records.py`, on Linux and Windows: every run of this phase was on one macOS machine | the pull request's CI |
 | Design row A6 and the issue's second *Done when* item: that the settled `docs/layout/the-record-layout.md` names each file of a work item's directory with who reads it in another context and what that reader acts on. The settle of the release that carries this work applies the promise first, through the second operation of `frame/design.md` `## Rule changes`; before the merge, the round reads that operation | the settling session of the release that carries this work, at its settle |
-| Design row A8 and the issue's first *Done when* item: that `frame/design.md` *The reading of Asked 1* stands on #1938. No agent posts, so the plan's *Verified by* cell gives the post to the orchestrator | the orchestrator, which takes the act and closes this row as `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* states |
-| The suite over the whole tree, the repository-wide lint and the typecheck | the orchestrator, in the broad gate |
+| closed Design row A8 and the issue's first *Done when* item: that `frame/design.md` *The reading of Asked 1* stands on #1938. No agent posts, so the plan's *Verified by* cell gives the post to the orchestrator | executed 2026-12-11 by the orchestrator: `gh api repos/MichaelYcJo/AgenticSeal/issues/comments/7591631221` printed the comment on #1938 (issuecomment-7591631221, corrected by issuecomment-7592690734) |
+| closed The suite over the whole tree, the repository-wide lint and the typecheck | executed 2026-12-11 by the orchestrator: `agentic gate --base origin/release/next --record` exit 0, `trail/gate.md` at bba8e8ffb |
 
 ## Not done
 
