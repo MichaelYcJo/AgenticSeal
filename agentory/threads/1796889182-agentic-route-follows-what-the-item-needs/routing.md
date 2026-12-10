@@ -25,3 +25,4 @@ The owner answered question 1 with `agentic` and question 3 with `merge into the
 - **Merge `the orchestrator`**: the owner's answer to question 3.
 - **Destination `open the pull request`**: neither the issue nor the batch asks for the branch back.
 - **Branch**: the pull request lands on the release branch, the default of *Orchestrator: how the work is routed*. The version moves at the release in a pull request of its own, as `docs/releasing/branch-and-release.md` states, so this work item leaves the version alone.
+- **Rounds, by the criteria this work writes**: the change removes an existing case, `## Removes` row 5, so it keeps the default of three finding rounds and not one review.

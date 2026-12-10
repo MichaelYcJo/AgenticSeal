@@ -119,6 +119,12 @@ decision rewrites it" becomes "The sentence names where the decision is
 taken and not when, so the decision leaves it true whichever way it goes".
 ```
 
+```iadd
+verdict: fixed c8b7db4d1
+answer: The paragraph now reads as the finding's fenced block gives it: every work item keeps the records the checks read, its pull request opens only on the broad run and the inspector's cleared inspection, an item answered `stop before the pull request` owes the two when its pull request opens, and the decision is "the plugin's decision, taken on its issue #1922 against the benchmark of 2026-12-10", with no time named. The case asserts the four phrases the finding gives. The frame's statements went to the framer as a decision, and its fold `62121256c` rewrote S7, the *Grounding* row of the core's clause, and the `chosen` row's Approach and Failure scenario cells. `changelog.md` now says the three stay at every pull request (`a later commit of this pass`)
+location: `skills/implement/orchestration.md`, `tests/behaviour/test_waiver_decided_at_start.py`, `agentory/threads/1796889182-agentic-route-follows-what-the-item-needs/frame/design.md`, `agentory/threads/1796889182-agentic-route-follows-what-the-item-needs/frame/plan.md`
+```
+
 ### 3. `## Removes` does not name the case the build removed
 
 ```iadd
@@ -134,6 +140,12 @@ Why it matters: `CONTRIBUTING.md:420-424` says what a work item removes is liste
 frame/design.md ## Removes, a row after row 1:
 
 | The case that pinned the **Planning** bullet's clause counting a document kept in two languages as one document (#1704, A4) | `tests/behaviour/test_waiver_decided_at_start.py#test_the_planning_bullet_counts_two_editions_as_one_document` | It can go with the ground of row 1: once no count of documents is a ground for `framer`, the clause has nothing to count, and `test_the_planning_bullet_gives_a_framer_to_an_open_choice_and_counts_nothing` holds that no count of documents stands in the bullet |
+```
+
+```iadd
+verdict: fixed 62121256c
+answer: The framer's fold added a `## Removes` row for `tests/behaviour/test_waiver_decided_at_start.py#test_the_planning_bullet_counts_two_editions_as_one_document`, at the end of the table so row 3 keeps its number, naming the behaviour it held and that `test_the_planning_bullet_gives_a_framer_to_an_open_choice_and_counts_nothing` holds that no count of documents stands after; *Scope* item 7 now names both cases `## Removes` takes
+location: `agentory/threads/1796889182-agentic-route-follows-what-the-item-needs/frame/design.md`
 ```
 
 ### 4. The `frame/plan.md` *Phases* row has six cells, so `agentic path` reads none of its phases
