@@ -39,3 +39,25 @@ confirms: round-1#1
 confirms: round-1#3
 Verdict: withheld reason: `gaps.md:8` (`## Not verified`, the row of the first *Done when* item, `frame/design.md` row A12) stands open, naming the orchestrator as who must answer. The act it names is taken: #1939 issuecomment-7591319525 holds *The reading of Asked 1*, and `frame/plan.md:73` cites it. Phase 1's *Verified by* cell gives this run to the orchestrator, and the row is neither of the two kinds an open row may be. The orchestrator closes the row in the form `skills/implement/SKILL.md` *The second cell of a closed row names exactly what closed the item* gives, naming the comment and the command that read it. Every other claim, party and close holds
 ```
+
+## Re-inspection at `c9acce293`
+
+The audit re-runs only what a commit since the block above's `target:`, `dba5f18e6`, touched, and reads the parties again. `git log --ignore-submodules=none --no-merges --name-only dba5f18e6..HEAD` lists `bdeb8060f`, which touches `inspection.md`, and `c9acce293`, which touches `gaps.md`. `git diff --quiet dba5f18e6..HEAD -- . ':!agentory/threads/1796915825-the-frame-is-rewritten-after-each-round'` exits 0. So the broad run at `14b4418e2` is still followed only by the work item's records, and every claim re-run above stands, `round-1#1` and `round-1#3` among them.
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| The withheld reason: `gaps.md:8`, the A12 row, is closed in the form *The second cell of a closed row names exactly what closed the item* gives | `gaps.md:8` at `c9acce293` | `git diff dba5f18e6..HEAD -- agentory/threads/<item>/gaps.md`; the comment was read by `gh api repos/MichaelYcJo/AgenticSeal/issues/comments/7591319525` in the run above | holds. The diff was read (`executed`). The comment check is `executed`, from the run above. The row opens with `closed`. Its second cell names the command, a `gh api` read of a comment, which no commit enters, and what that command showed: the comment on #1939 opening `## The reading of Asked 1 (framer, 2026-12-11)`. That is what the command printed in the run above. The cell claims nothing more |
+| The broad-gate row, `gaps.md:10`, is closed | `gaps.md:10` at `c9acce293` | `git show ef48b0846:agentory/threads/<item>/trail/gate.md` | holds. The record was read (`executed`): the record at `ef48b0846`, the commit the cell cites, reads `run: 14b4418e2 against e01f5d52e`. The cell's command and its exit 0 are `read` from the cell, since `trail/gate.md` does not print the command. The cell names the record's commit and not `14b4418e2`, the commit the run ran at, which that record holds. The row holds no promise's run on the real path, so this is no `withheld` reason |
+| No other record states the A12 or broad-gate row as open | the records at `c9acce293` | `git diff dba5f18e6..HEAD -- agentory/threads/<item>/` | holds (`executed`): the two rows of `gaps.md` are the only change, apart from `inspection.md` itself |
+
+| Party | Says | Agrees with | Disagrees with |
+|---|---|---|---|
+| the orchestrator's rows, `gaps.md` `## Not verified` | Row `:7`, A13, stays open for the benchmark of #1940 and the session that runs it. Rows `:8` (A12) and `:10` (the broad gate) are closed. Row `:9` sends Linux and Windows to the pull request's CI | Row `:7` clears as the row of a promise a later act first applies, as read above. Row `:8` agrees with the comment the command read. Row `:10` agrees with `trail/gate.md`. Row `:9` holds no promise's run on the real path | none |
+| the design, the build, the last round, the changelog | as above | as above; no commit since `dba5f18e6` touches them | none |
+
+```iadd
+target: c9acce293 against e01f5d52e
+confirms: round-1#1
+confirms: round-1#3
+Verdict: cleared
+```
