@@ -46,8 +46,8 @@ removing each file the commit held and HEAD does not. The paths are back
 where `git status` of them lists nothing and no file the commit held and
 HEAD does not stands on disk, which is read on disk since `git status`
 lists no ignored file; a path that still differs from HEAD after the
-restore is `not restored`. The cases run with `PYTHONDONTWRITEBYTECODE=1`, and the
-bytecode of each `.py` file the run wrote is removed after each write, as
+restore is `not restored`. The cases run with `PYTHONDONTWRITEBYTECODE=1`,
+and the bytecode of each `.py` file the run wrote is removed after each write, as
 `agentic mutate` does for its target (`mutation_check.py#clear_bytecode_cache`):
 a same-sized source written inside one second reads the other commit's
 `.pyc`. The bound, the process group it ends and the signals that end a run
