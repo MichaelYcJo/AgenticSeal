@@ -926,6 +926,13 @@ class TestDefinition:
         rule = text[text.index("**The inspection covers HEAD") :]
         assert "as *Job* writes one" in rule, rule
         assert "as step 1 and *Job* write one" not in rule, rule
+        # A11: the reason stands on the audit, and the gate's reading
+        # settles it.
+        assert (
+            "A `no broad run at HEAD` reason stands on the audit whose rows the "
+            "file holds, and the gate's record settles it where the step whose "
+            "lead is **Read the gate's record.** goes on"
+        ) in rule, rule
         assert "an inspector of an earlier release wrote one before its audit" in (
             rule
         ), rule
