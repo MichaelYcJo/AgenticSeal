@@ -68,4 +68,6 @@ This plan states no order between #1925 and #1938.
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-11 | What did the reading of the frame against the issue propose? 0 proposals to the framer | The frame meets the issue's *Asked* 1 to 3; its reading of *Asked* 1 is posted on #1939 (issuecomment-7591319525) | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
+| 2026-12-11 | In which order do the release's three items merge? #1939, then #1925, then #1938 | This plan states no order between #1925 and #1938. #1938's frame (`f74974218`) leaves `inspection.md`, `agents/inspector.md` and `skills/code-review/gate-to-pull-request.md` to #1925, so the two overlap little; #1925 cuts the path after a withheld verdict, the larger share of the tail in the ledger on #1922 (issuecomment-7591630473) | `skills/implement/merge-order.md` |
+| 2026-12-11 | Who builds? The session, as routed; no raise to `crafter` | One phase of rule text and cases; a crafter spawn adds its floor and its rules' extra cost (#1926's frame) | `skills/implement/orchestration.md` *Under agentic* |
