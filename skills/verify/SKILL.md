@@ -210,17 +210,21 @@ them measures a tree that is going to change.
 | Each slice | the tests for what the slice just wrote | `executed`, narrow |
 | Phase boundary | the cases the phase's plan row names, each test file the phase changed, each test file that reads a path the phase changed, and the repository's tree-wide test files, with one command for each suite that owns a file of the set: the commands the phase's *Verified by* cell names | `executed`, scoped |
 | Handoff to review | nothing broad | the suite is `unverified`, and says so |
-| Review rounds 1..n | the cases the fixes added or changed and each test file the fixes changed, with one command for each suite that owns a file of the set; each test file that reads a path the fixes changed and the tree-wide test files are the broad run's, in the last row | `executed`, scoped |
+| Review rounds 1..n | the cases the fixes added or changed and each test file the fixes changed, with one command for each suite that owns a file of the set; each test file that reads a path the fixes changed and the tree-wide test files are the broad run's, in the last row, where the `Broad gate` key's command runs their suite, and stay in this set where it does not | `executed`, scoped |
 | **Once the build and any review rounds have ended** | full suite, lint, typecheck, **once**, by the orchestrator | `executed`, broad, once |
 
 The last row is the orchestrator's, and `skills/verify/orchestration.md` *The
 broad gate* holds it, read against the base commit.
 
 **A fix pass runs the files its fixes changed, because the broad run reads
-the rest.** The broad run follows the last fix pass, so a fix pass's run of
-the files that read a changed path or of the tree-wide files measures a
-tree that the broad run measures again. A fix that breaks a test file it
-did not change fails the broad run there, which names the file, and the
+the rest of each suite its command runs.** The broad run follows the last
+fix pass, so a fix pass's run of the files that read a changed path or of
+the tree-wide files measures a tree that the broad run measures again,
+wherever the `Broad gate` key's command runs their suite. A file of a suite
+that command does not run, such as a built-app or end-to-end suite a
+repository keeps out of it, has no later run, so the fix pass runs it under
+its own suite. A fix that breaks a test file of the broad run's suites that
+it did not change fails the broad run there, which names the file, and the
 work returns to the implement and review loop as
 `skills/verify/orchestration.md` *The broad gate* states of a `new` failure.
 

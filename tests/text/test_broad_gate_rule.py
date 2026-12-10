@@ -255,6 +255,25 @@ def test_a_fix_pass_runs_its_own_files_and_leaves_the_rest_to_the_broad_run():
         assert fact in row, f"the *Review rounds 1..n* row lost {fact!r}"
     # The set the row drew from the phase boundary's, tree-wide files and all.
     assert "*Phase boundary* set" not in row, "the row still draws the phase's set"
+    # Round 1 finding 1 of #1938, design G15: the broad run runs the one
+    # command of the `Broad gate` key, which need not run every suite, so a
+    # file of a suite it leaves out stays in the fix pass's set.
+    for fact in (
+        "where the `Broad gate` key's command runs their suite",
+        "stay in this set where it does not",
+    ):
+        assert fact in row, f"the *Review rounds 1..n* row lost {fact!r}"
+    narrowing = next(
+        part
+        for part in (joined(p.split("\n")) for p in scope.split("\n\n"))
+        if part.startswith("**A fix pass runs the files its fixes changed")
+    )
+    for fact in (
+        "wherever the `Broad gate` key's command runs their suite",
+        "A file of a suite that command does not run",
+        "the fix pass runs it under its own suite",
+    ):
+        assert fact in narrowing, f"the paragraph under the table lost {fact!r}"
     tree_wide = next(
         part
         for part in (joined(p.split("\n")) for p in scope.split("\n\n"))
