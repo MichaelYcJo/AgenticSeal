@@ -50,6 +50,8 @@ HEAD = {
     "check_fails.py": "import sys\nsys.exit(1)\n",
     # Loads a module that did not stand at the base.
     "check_new.py": "import sys\nimport new_mod\nsys.exit(0)\n",
+    # Never returns within a bound a case sets.
+    "hang.py": "import time\ntime.sleep(30)\n",
     # At the base it leaves a file under `pkg`, which no restore takes away.
     "check_leaves.py": (
         "import sys\n"
@@ -184,6 +186,8 @@ class Test_planned:
         assert plan.absent == ["new_mod.py"]
         assert plan.at_head == ["calc.py", "pkg", "new_mod.py"]
         assert plan.only_at_commit == ["old_only.py"]
+        # `new_mod.py` and `pkg/added.py`.
+        assert plan.taken_out == 2
 
     def test_accepts_a_path_named_from_a_directory_below_the_top(
         self, world, monkeypatch
@@ -201,8 +205,9 @@ class Test_planned:
             (["new_mod.py"], None, "nothing it was given stood at"),
             (["calc.py"], "no-such-commit", "names no commit"),
             (["../outside.py"], None, "outside the work tree"),
+            (["calc.py", "."], None, "the whole work tree"),
         ],
-        ids=["alike", "none-stood", "no-commit", "outside"],
+        ids=["alike", "none-stood", "no-commit", "outside", "whole-tree"],
     )
     def test_refuses_paths_that_cannot_show_the_change(
         self, world, paths, commit, says
@@ -403,6 +408,7 @@ class Test_main:
         )
         assert code == 0, last
         assert "1 of 2 paths did not stand" in last, last
+        assert "fails at its import whatever the change did" in last, last
         assert (repo / "new_mod.py").read_text(encoding="utf-8") == HEAD["new_mod.py"]
         assert clean(repo)
 
@@ -457,6 +463,26 @@ class Test_main:
         assert code == 2, last
         assert last.startswith("agentic red: refused") and "`&&`" in last, last
         assert clean(repo)
+
+    def test_refuses_a_run_at_head_past_its_timeout_and_writes_nothing(
+        self, world, capsys
+    ):
+        repo, base = world
+        before = tree(repo)
+        code, last, _ = run(
+            capsys,
+            "--from",
+            base,
+            "--tests",
+            cases_line("hang.py"),
+            "--timeout",
+            "1",
+            "calc.py",
+        )
+        assert code == 2, last
+        assert last.startswith("agentic red: timed out"), last
+        assert "this was the run at HEAD. Nothing was written" in last, last
+        assert tree(repo) == before
 
     def test_refuses_a_run_past_its_timeout_and_puts_the_paths_back(
         self, world, capsys
