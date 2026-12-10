@@ -770,7 +770,7 @@ class TestDefinition:
         whose commits after the last round record are small by count, and a
         verifying round for any other, read off the preflight's line in the
         words of `VERIFYING_ROUND`. Seen red against the text before #1925,
-        which sent every repair outside the records to a round. Whether a
+        which named no repair small by count. Whether a
         repair holds the judged clauses is the inspector's to judge."""
         text = " ".join(
             (ROOT / "skills" / "code-review" / "gate-to-pull-request.md")
