@@ -115,8 +115,10 @@ do not work in place.
 **The implementer's account is a claim.** Rule 5 says so of the spawn
 prompt, the commit messages, the pull request body, the phase records,
 `gaps.md` and a comment in the code alike. Read all of it and check each
-claim against the code, and say in the record what was claimed and what you
-found: *claimed X; `a.py:41` does Y*. A claim the code contradicts is a
+claim against the code. Where a claim differs from what you found, say in
+the record what was claimed and what you found: *claimed X; `a.py:41` does
+Y*; a claim that holds takes no line (`skills/code-review/SKILL.md` *The
+record*). A claim the code contradicts is a
 finding where the code, a test or a record a later step acts on holds the
 defect, located there, and never a finding located in the claim's own
 sentence. Behaviour called deliberate is grounds only where a policy
