@@ -422,7 +422,9 @@ def _put_back(plan, cwd):
                 break
             parts.pop()
     _clear(plan, cwd)
-    left = _changed(plan.top, plan.paths, plan.only_at_commit)
+    # Each file of `only_at_commit` was removed above, or its failure is in
+    # `problems`, so `git status` reads the rest.
+    left = _changed(plan.top, plan.paths)
     if left or problems:
         # `planned` refused an untracked file under the paths, so each one
         # `git status` lists now was written during the run.
