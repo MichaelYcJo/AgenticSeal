@@ -5,8 +5,9 @@ have ended.
 Contract rule 2 and `docs/running/the-broad-gate.md` say the full suite,
 the repository-wide lint and the typecheck are one run, taken once the build
 and any review rounds have ended, and contract rule 2 forbids that run to
-every agent. This command is the run, as a thing the orchestrator types once, with nothing else running,
-before it spawns the inspector. Each check's output goes to a file, so the
+every agent. This command is the run, as a thing the orchestrator types once,
+with no other run of the suite and no build beside it, as it spawns the
+inspector at the same commit. Each check's output goes to a file, so the
 hundreds of lines a suite prints stay out of the orchestrator's context, the
 one context a release cannot replace.
 
@@ -20,7 +21,7 @@ What it does, in order, from the repository root:
   2. `chain_check.py --baseline <base> --inspecting`   judged as at a ready
      pull request whatever the pull request's state, which the check does
      not read under the flag, with `trail/gate.md`, which this run is about
-     to write, and `inspection.md`, which the inspector writes after it, printed
+     to write, and `inspection.md`, which the inspector writes beside it, printed
      rather than judged
   3. `agentic.py mode --check`            the `Mode` key and the folder agree
 
@@ -157,8 +158,8 @@ CHAIN = os.path.join(gate_pieces.PLUGIN, *gate_pieces.CHAIN_CHECK.split("/"))
 # --- the command -------------------------------------------------------------
 #
 # The first line of a run's stdout. The verdict word `cleared` is the
-# inspector's, in `inspection.md`, and this run comes before the inspector is spawned
-# and judges nothing, so its heads say what it did: the broad gate passed or
+# inspector's, in `inspection.md`, and this run starts beside the inspector's
+# spawn and judges nothing, so its heads say what it did: the broad gate passed or
 # failed. `{names}` is `stamp.cleared_names`'s `<branch> @ <tree> against
 # <ref> @ <base commit>`. Beside the preflight's heads below, so the two
 # kinds of run are told apart by their first word.

@@ -1765,7 +1765,7 @@ def records(routing, root, item, rel, base, notices=None, owed=None):
     at its line in the words of `CONFIRMATION_OWED`. A `confirms:` line of
     that block that names no finding of the last record reading `fixed
     <commit>` is refused at its line. Those two go to OWED where it is
-    given, since the inspector writes them after the gate's run, and to the
+    given, since the inspector writes them beside the gate's run, and to the
     problems otherwise. The reading runs only where a finding or a commit
     is judged by it, and each member of the key it did not read goes to
     NOTICES at the config.
@@ -2050,9 +2050,9 @@ def broad_gate(root, item, base, notices=None):
             (
                 rel,
                 0,
-                "git carries no gate record: the orchestrator runs "
-                "`agentic gate --base <base> --record <item>` before it spawns "
-                "the inspector, and the run writes it on a green run",
+                "git carries no gate record: the orchestrator starts "
+                "`agentic gate --base <base> --record <item>` beside the "
+                "inspector's spawn, and the run writes it on a green run",
             )
         ]
     runs, problems = blocks_of(rel, text, FIELDS.GATE, notices)
@@ -2134,8 +2134,8 @@ def inspection(root, item, base, notices=None):
                 rel,
                 0,
                 f"{NOT_CLEARED}: git carries no inspection file; the inspector "
-                "writes it from `templates/records/sdd-inspection.md` after the "
-                "orchestrator's broad run",
+                "writes it from `templates/records/sdd-inspection.md`, spawned "
+                "beside the orchestrator's broad run",
             )
         ]
     verdicts, problems = blocks_of(rel, text, FIELDS.INSPECTION, notices)
@@ -2748,7 +2748,7 @@ def _checked(args):
                 return 2
             problems.extend(found)
             if declared["review"] == routing.CHAIN:
-                # What the inspector writes after the gate's run: a notice
+                # What the inspector writes beside the gate's run: a notice
                 # under `--inspecting`, and a problem otherwise.
                 owed = []
                 problems.extend(

@@ -3439,6 +3439,29 @@ def gate_read(monkeypatch, root, text, notices=None):
     return chain.broad_gate(str(root), ITEM, "main", notices)
 
 
+def test_an_absent_gate_record_and_inspection_name_the_tail_as_it_runs(
+    _item_template, monkeypatch
+):
+    """#1925, round 1's finding 3. The broad gate arm and the inspection arm
+    each name an absent record by the order
+    `skills/code-review/gate-to-pull-request.md` gives the tail: the gate
+    started beside the inspector's spawn. Seen red against the messages
+    that put the gate before the spawn."""
+    root, _audited = _item_template
+    [(_p, _n, gate)] = gate_read(monkeypatch, root, None)
+    assert gate == (
+        "git carries no gate record: the orchestrator starts "
+        "`agentic gate --base <base> --record <item>` beside the inspector's "
+        "spawn, and the run writes it on a green run"
+    ), gate
+    [(_p, _n, inspection)] = inspection_read(monkeypatch, root, None)
+    assert inspection == (
+        "the work item is not cleared: git carries no inspection file; the "
+        "inspector writes it from `templates/records/sdd-inspection.md`, "
+        "spawned beside the orchestrator's broad run"
+    ), inspection
+
+
 class Test_blocks_of:
     def test_accepts_a_records_blocks_and_hands_its_notices_over(self):
         text = verdict_block("abc1234") + "\n```Iadd\nx\n```\n"

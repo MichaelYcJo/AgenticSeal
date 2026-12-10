@@ -35,7 +35,7 @@ confirms: round-1#2
 ```
 What holds: <what, at `path:line`, and how this round confirmed it, executed or read>
 
-What matched: <a claim of the frame or the build, or a question of stage 1 the round answered yes, at `path:line`, executed or read>
+What matched: <a question of stage 1 the round answered yes, and what the round ran or read for it, at `path:line`, executed or read>
 
 One subject: `<the path the check's notice names>` <why the file the change grew past the guide still holds one subject, in one sentence>
 

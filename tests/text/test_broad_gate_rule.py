@@ -225,6 +225,67 @@ def test_the_broad_gate_section_times_the_run_for_a_work_item_with_no_round():
     )
 
 
+def test_a_fix_pass_runs_its_own_files_and_leaves_the_rest_to_the_broad_run():
+    """#1938, design *Scope* item 2 and row A4. The *Review rounds 1..n* row
+    gave a fix pass the *Phase boundary* set drawn over the paths the fix
+    changed, so each pass ran the test files that read a changed path and
+    the tree-wide files, and the broad run ran the same files next: on
+    owlery#1130 the pass's runs took 7.2 minutes, and its broad gate ran
+    the same files 35 seconds after the pass's closes (design G2). The row
+    names the cases and test files the fixes changed, and gives the rest to
+    the broad run where the `Broad gate` key's command runs their suite,
+    keeping a file of any other suite in the pass's set (round 1 finding 1,
+    design G15); the paragraph on the tree-wide files no longer runs them
+    at every fix pass."""
+    scope = section(
+        read("skills", "verify", "SKILL.md"),
+        "## Scope: cheap and often, broad and once",
+    )
+    row = next(
+        line for line in scope.splitlines() if line.startswith("| Review rounds 1..n |")
+    )
+    for fact in (
+        # The fix pass's own set, and the commands it runs them under.
+        "the cases the fixes added or changed",
+        "each test file the fixes changed",
+        "one command for each suite that owns a file of the set",
+        # What the row leaves, and the run that reads it.
+        "each test file that reads a path the fixes changed",
+        "the tree-wide test files",
+        "the broad run",
+    ):
+        assert fact in row, f"the *Review rounds 1..n* row lost {fact!r}"
+    # The set the row drew from the phase boundary's, tree-wide files and all.
+    assert "*Phase boundary* set" not in row, "the row still draws the phase's set"
+    # Round 1 finding 1 of #1938, design G15: the broad run runs the one
+    # command of the `Broad gate` key, which need not run every suite, so a
+    # file of a suite it leaves out stays in the fix pass's set.
+    for fact in (
+        "where the `Broad gate` key's command runs their suite",
+        "stay in this set where it does not",
+    ):
+        assert fact in row, f"the *Review rounds 1..n* row lost {fact!r}"
+    narrowing = next(
+        part
+        for part in (joined(p.split("\n")) for p in scope.split("\n\n"))
+        if part.startswith("**A fix pass runs the files its fixes changed")
+    )
+    for fact in (
+        "wherever the `Broad gate` key's command runs their suite",
+        "A file of a suite that command does not run",
+        "the fix pass runs it under its own suite",
+    ):
+        assert fact in narrowing, f"the paragraph under the table lost {fact!r}"
+    tree_wide = next(
+        part
+        for part in (joined(p.split("\n")) for p in scope.split("\n\n"))
+        if part.startswith("**The tree-wide test files are")
+    )
+    assert "every fix pass" not in tree_wide, (
+        "the tree-wide files still run at every fix pass"
+    )
+
+
 def test_the_review_skill_cites_the_owner_for_when_the_orchestrator_opens_the_gate_file():
     """#1710, design *Scope* item 3. The paragraph under the title gave the
     moment the orchestrator opens `skills/code-review/gate-to-pull-request.md`

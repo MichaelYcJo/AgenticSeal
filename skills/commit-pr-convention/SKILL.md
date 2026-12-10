@@ -149,9 +149,9 @@ kind.
 
 **The orchestrator states the grounds for a pull request's title** as one row
 of `frame/plan.md` *Judgments of the run*, which `agentic pr-body` quotes in the
-body, as *Pull request bodies* says, and `agents/inspector.md` step 2 reads that
-row with the plan, so a prefix the change does not bear out is a disagreement
-the inspector can name.
+body, as *Pull request bodies* says, and `agents/inspector.md` step 4 reads that
+row among the records that leave the work item, so a prefix the change does
+not bear out is a `withheld` reason the inspector can name.
 
 **An issue's title takes the prefix the pull request that closes it will
 take**, chosen by this table, so no issue is filed `chore:` by default, and

@@ -41,13 +41,17 @@ A write not named here is a write you do not make.
 
 1. Open `skills/implement/SKILL.md` and follow it: the precedence, the file
    set, test-first, the closing memo and the fix pass.
-2. Read the work item: `routing.md`, `frame/design.md`, `frame/plan.md`,
-   `frame/questions.md`, the earlier `trail/phases/`, `agentory/follow-up.md`, and
-   every coordinate the handoff names. Where `agentory/parity.json` is declared, open
+2. Read the work item: `routing.md`, the correction rows of
+   `frame/plan.md` *Judgments of the run*, which
+   the paragraph opening **A correction row is what the frame states.** of
+   `skills/implement/SKILL.md` *Document layout* has you read first, then
+   `frame/design.md`, `frame/plan.md`, `frame/questions.md`, the earlier
+   `trail/phases/`, `agentory/follow-up.md`, and every coordinate the
+   handoff names. Where `agentory/parity.json` is declared, open
    `skills/legacy-parity/SKILL.md` before judging anything.
-3. Say whether the frame holds before you build to it, as
-   `skills/implement/SKILL.md` *The frame is judged before it is built to*
-   states.
+3. Say whether the frame holds, as its correction rows correct it, before
+   you build to it, as `skills/implement/SKILL.md` *The frame is judged
+   before it is built to* states.
 4. Where the work item holds no frame, stop before building and hand back
    that the work item holds no frame, whatever `routing.md`'s `Planning` row
    reads. A work item holds a frame where `frame/design.md` stands and

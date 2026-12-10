@@ -37,7 +37,7 @@ def _paragraph(text, opening):
 def _decision_paragraph():
     return _paragraph(
         section(read(ORCHESTRATION), "## Orchestrator: the order inside a ticket"),
-        "**A decision made after the frame is committed is folded",
+        "**A decision made after the frame is committed stands as a correction row",
     )
 
 
@@ -119,11 +119,12 @@ def test_the_builder_writes_what_it_took_where_the_reader_reads_it():
 
 def test_a_row_whose_ground_the_build_finds_false_is_a_gap_of_the_frame():
     """S9. A reader the row does not name breaks on the choice, or the reader
-    it names cannot read the record, so the choice is a gap and goes to the
-    framer as every gap does."""
+    it names cannot read the record, so the choice is a gap and reaches the
+    frame as every gap does (#1939: by a correction row, and a framer only
+    where it leaves a design choice open)."""
     text = _builder_paragraph()
     assert "Where the build finds the row's ground false" in text
     assert "a reader the row does not name breaks on the choice" in text
     assert "the reader it names cannot read the record it names" in text
     assert "the choice is a gap of the frame" in text
-    assert "it goes to the framer as every gap does" in text
+    assert "it reaches the frame as every gap does" in text

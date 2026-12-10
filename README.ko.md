@@ -41,7 +41,8 @@ flowchart LR
     proofer -- 지적 --> fix[crafter: fix pass]
     fix --> proofer
     proofer -- 회차 종료 --> gate[broad gate: 전체 스위트를 한 번]
-    gate --> inspector[검수자: 검수]
+    proofer -- 회차 종료 --> inspector[검수자: 검수]
+    gate -. 기록 .-> inspector
     inspector --> pr([Pull request])
 ```
 
@@ -185,16 +186,18 @@ orchestrator 는 코어를 읽고, 사람이 정해야 할 것을 묻고, 에이
 
 그다음 에이전트들이 차례로 일합니다. framer 는 설계를 맡는 에이전트입니다.
 저장소를 읽고 설계(design), 계획(plan), 질문(questions)을 씁니다. 그 뒤에
-내려진 결정, 이를테면 사용자가 한 말이나 프레임을 바꾸는 리뷰 지적은 framer
-에게 돌아가고, framer 는 다음 에이전트가 프레임을 읽기 전에 그 결정을
-프레임에 반영합니다. crafter 는
+내려진 결정, 이를테면 사용자가 한 말이나 프레임을 바꾸는 리뷰 지적은 다음
+에이전트가 프레임을 읽기 전에 계획의 정정 행(correction row)으로 적히고,
+에이전트마다 그 행을 프레임이 말하는 것으로 읽습니다. 결정이 설계의 선택을
+열어 둘 때만 framer 에게 돌아갑니다. crafter 는
 만드는 에이전트입니다. 계획의 단계(phase)마다 만들고 커밋한 뒤, 무엇을
 돌렸고 무엇을 돌리지 않았는지 보고합니다. proofer 는 리뷰하는 에이전트입니다.
 커밋된 diff 를 읽고 지적을 회차 기록에 적습니다. crafter 는 fix pass, 곧
 지적을 고치는 회차에서 지적마다 답합니다. 회차가 끝나면 세션이 broad gate 를
-한 번 돌립니다. broad gate 는 전체 스위트, lint, 타입 검사를 한꺼번에 돌리는
-실행입니다. 마지막으로 검수를 맡는 검수자가 모든 참여자의 기록을 이슈와
-트리에 견주어 읽고, 그다음 pull request 가 열립니다.
+한 번 돌리기 시작하고, 그 옆에서 검수자를 띄웁니다. broad gate 는 전체 스위트,
+lint, 타입 검사를 한꺼번에 돌리는 실행입니다. 검수자는 주장을 다시 돌려 보고,
+작업 항목 밖으로 나가는 기록을 이슈와 트리에 견주어 읽고, 판정 직전에 broad
+gate 의 기록을 읽습니다. 그다음 pull request 가 열립니다.
 
 검수자의 판정이 합격(`cleared`)이면 검수자가 도장을 쌓아 두고, 세션의 턴이 끝날
 때 플러그인의 `Stop` 훅이 그 도장을 터미널에 그립니다. 도장에는 커밋,
@@ -218,7 +221,8 @@ orchestrator 는 코어를 읽고, 사람이 정해야 할 것을 묻고, 에이
 
 local 모드에서는 기록을 커밋하지 않으므로 pull request 검사가 읽을 기록이
 없습니다. 그래서 `skills/core/SKILL.md` *Judgment is not licence to skip a
-party* 표의 네 행은 검수자의 1단계(`agents/inspector.md`)와 작업을
+party* 표의 네 행은 `agents/inspector.md` 에서 **Read the gate's record.**
+로 시작하는 검수자의 단계와 작업을
 이끄는 세션이 따르는 지침만이 지키며, 이것이 local 모드의 한계입니다.
 
 local 모드는 이 플러그인의 파일이 트리에 있으면 안 되는 저장소에 맞습니다.
@@ -289,7 +293,7 @@ pull request 의 검사로 돕니다.
 | **crafter** (서브에이전트) | `core`, `agent-contract` | 프레임에 맞춰 단계 하나를 만들거나, 리뷰 회차 하나를 놓고 fix pass 를 한 번 돈다 ([`agents/crafter.md`](agents/crafter.md)) |
 | **proofer** (서브에이전트) | `core`, `agent-contract` | 커밋된 diff 를 리뷰한다. 이슈와 코드에 비추어 먼저 보고 프레임에 비추어 그다음에 보며, 회차마다 회차 기록을 쓴다 ([`agents/proofer.md`](agents/proofer.md)) |
 | **tracer** (서브에이전트) | `core`, `agent-contract` | `agentory/parity.json` 을 선언한 저장소에서, 원본 코드가 하는 일을 판정 없이 좌표가 붙은 사실로 기록한다 ([`agents/tracer.md`](agents/tracer.md)) |
-| **inspector** (서브에이전트, Opus) | `core`, `agent-contract` | broad gate 뒤에 모든 참여자의 기록을 이슈와 트리에 견주어 읽고, 판정인 `inspection.md` 를 쓴다 ([`agents/inspector.md`](agents/inspector.md)) |
+| **inspector** (서브에이전트, Opus) | `core`, `agent-contract` | broad gate 와 함께 돌며 모든 참여자의 기록을 이슈와 트리에 견주어 읽고, 판정 전에 gate 의 기록을 읽은 뒤, 판정인 `inspection.md` 를 쓴다 ([`agents/inspector.md`](agents/inspector.md)) |
 | 스킬 | — | 에이전트가 첫 호출부터 갖는 스킬은 왼쪽 열에 있다. `code-review`, `commit-pr-convention`, `implement`, `legacy-parity`, `settle`, `verify`, `writing-style` 은 작업이 요구할 때 세션이 알아서 로드하고, 에이전트는 각 스킬을 그것을 가리키는 단계에서 연다. 나머지는 사용자가 이름을 불러 실행하며, 아래 *명령* 에 있다 |
 | 코어 | — | `skills/core/SKILL.md` 다. 모든 에이전트가 미리 받고, `agentory/` 루트가 있는 저장소의 세션마다 플러그인의 `SessionStart` 훅이 출력한다. 그래서 사용자의 `CLAUDE.md` 에는 아무것도 쓰지 않는다. 응답 언어는 정하지 않는다 |
 
