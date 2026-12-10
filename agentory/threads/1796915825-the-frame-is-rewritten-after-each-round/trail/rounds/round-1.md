@@ -40,6 +40,11 @@ and the settle read those parts and no correction row, so
 
 The second snippet goes in the facts of `test_a_decision_after_the_frame_stands_as_a_correction_row`, in place of the fact that names `## Rule changes` and `## Removes`. The line of `changelog.md:3` that lists the parts gains "the pact anchor table of `frame/design.md`" after `## Removes`. The frame's statements of the list are no file the fix pass writes. These are H3, row A2, the `chosen` row at `frame/plan.md:25`, and the `to` at `frame/design.md:171-173`. Each takes the orchestrator's correction, and finding 2's snippet replaces that `to`'s list with a pointer.
 
+```iadd
+verdict: fixed 0493392a2
+answer: The rule's list in `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* now takes the pact anchor table of `frame/design.md`, which `agentic pact` reads, as the paste-ready text gives it, and names `agentic pact` among the readers. The fact of `test_a_decision_after_the_frame_stands_as_a_correction_row` names the table, and `changelog.md` names it in the line that lists the parts and in the first `### Process changes` row. The frame's statements of the list, H3, row A2, the `chosen` row of `frame/plan.md` and the `to` of `## Rule changes`, were the fold's at `a705cfbd5`. Seen red: `agentic mutate` deleted the table from the list and the case went red (4 mutants of the pass, 4 red). The evidence's search, `git grep -n -i -e "keep file" -- skills/implement/orchestration.md skills/implement/fold-and-reframe.md agents agentory/threads/1796915825-the-frame-is-rewritten-after-each-round/frame agentory/threads/1796915825-the-frame-is-rewritten-after-each-round/changelog.md`, run again after the fix, prints: `changelog.md:3`, `frame/design.md:21` and `:122`, `frame/plan.md:25` and `skills/implement/orchestration.md:160`, each of which now names the table; `skills/implement/fold-and-reframe.md:45`, which cites the order's list and names no member but the keep file; and `agents/crafter.md:25`, `agents/framer.md:95`, `agents/proofer.md:163` and `skills/implement/orchestration.md:861`, which state who writes a keep file or which records a round reads, another fact. The search is a sample: a statement of the list under none of its words escapes it. Account of the read: at `0493392a2`, `bin/agentic range agentory/threads/1796915825-the-frame-is-rewritten-after-each-round --from 74c2810e7 --out <scratch>/fix-1/range.txt --fix-pass` printed `wrote: …/range.txt, 788 lines`, `bytes: 106447 in the file, 97557 in its hunks, 8680 in its records`, `bound: 40 lines, printed hunks cut at it: 3`, and named `routing.md`, `frame/design.md`, `frame/plan.md` and `frame/questions.md` as not printed whole; the read reached line 788, the last. It found `gaps.md` stating two things HEAD no longer holds, corrected at `870eda3a2` (`git show 870eda3a2`): the list of A1 to A11's cases lacked the new A3 case, and `## Not done` named the two `docs/` sentences no operation reached, which the fold's operations of `a705cfbd5` now reach. `trail/phases/phase-1.md` states that gap at the commit it closed and stays.
+```
+
 ### 2. Two `## Rule changes` operations paste passages of rule files into `docs/`, and the suite refuses that pair once the settle writes them
 
 ```iadd
@@ -84,6 +89,11 @@ The settle writes each `to` into `docs/` word for word. `tests/text/test_no_pass
     framer's answer is owed, and an `acted-on record` to the keeper of that record
 ```
 
+```iadd
+verdict: fixed a705cfbd5
+answer: The two `to` texts of `## Rule changes` that pasted a rule document's passage are rewritten with the round's replacements in the fold at `a705cfbd5`, by a fresh framer the orchestrator sent this finding with the run's other decisions (`frame/plan.md` *Judgments of the run*, the row opening "How are round 1's findings routed?"). The framer's probe parsed all nine operations with `skills/settle/scripts/rule_changes.py`, applied each to its document, and found no new run of 15 words shared with another rule document in the four documents they change, the two operations the fold added for phase 1's `docs/` sentences among them (`executed`, its hand-back).
+```
+
 ### 3. Rule 41's links test nothing that the three new reader cases do not already test
 
 ```iadd
@@ -110,6 +120,11 @@ Why it matters: rule `41` gives `test_every_link_names_the_owner` a case for eac
         # `tests/behaviour/test_the_inspector_inspects.py`.
         {},
     ),
+```
+
+```iadd
+verdict: fixed 0493392a2
+answer: Rule `41` of `tests/text/test_the_rules_have_one_owner.py` keeps its owner's facts and holds no link, as the record proposes; its comment names the case of each reader's own step that holds the citation where the reader acts on it. The three cases ran green at `0493392a2` in `bin/test tests/text/test_the_rules_have_one_owner.py tests/behaviour/test_docs_line_wrap.py tests/text/test_no_passage_is_pasted_into_a_second_file.py tests/behaviour/test_a_cited_section_stands_in_its_file.py -q`, `214 passed`, with `tests/text/test_review_axes.py` and `tests/behaviour/test_the_inspector_inspects.py` in the run after the closes. The same commit adds the case design row A3 now names, `test_the_row_sent_to_a_framer_becomes_the_correction_row_once_it_agrees`, which reads the paragraph opening **The orchestrator writes its row before it sends a decision** for the row's turn into the correction row and the decision kept in `Grounds`, and the order for a rejected decision's row; each of its three sentences deleted by `agentic mutate` turned it red. The round's nit on `test_the_framer_folds_a_decision_it_is_sent`: its two comments now say what each fact holds, `contract rule 12` for a list the framer's answer states and *Judgments of the run* as the table whose rows the framer does not write.
 ```
 
 ## Confirmations
