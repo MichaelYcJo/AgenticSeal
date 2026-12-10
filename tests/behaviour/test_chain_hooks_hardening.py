@@ -27,13 +27,15 @@ from conftest import ROOT, git_listing, opening, section, shell_probe
 # --- packaging sanity ------------------------------------------------------
 
 # The entries `hooks/hooks.json` registers, each event's matcher (None for
-# an entry with none), and the files `hooks/` holds.
+# an entry with none) and the script its command runs, and the files
+# `hooks/` holds.
 HOOK_ENTRIES = [
-    ("Stop", None),
-    ("SessionStart", "startup|clear|compact"),
-    ("PreToolUse", "AskUserQuestion"),
-    ("PreToolUse", "Agent"),
-    ("PostToolUse", "Edit"),
+    ("Stop", None, "skills/verify/scripts/stamp.py"),
+    ("Stop", None, "hooks/wait-for-spawned-agents.py"),
+    ("SessionStart", "startup|clear|compact", "hooks/core-start.py"),
+    ("PreToolUse", "AskUserQuestion", "hooks/ask-under-automation.py"),
+    ("PreToolUse", "Agent", "hooks/spawn-marks-orchestrator.py"),
+    ("PostToolUse", "Edit", "hooks/edit-leaves-copies.py"),
 ]
 HOOK_FILES = [
     "hooks/ask-under-automation.py",
@@ -41,14 +43,29 @@ HOOK_FILES = [
     "hooks/edit-leaves-copies.py",
     "hooks/hooks.json",
     "hooks/spawn-marks-orchestrator.py",
+    "hooks/wait-for-spawned-agents.py",
 ]
+
+
+def hook_entry(entries, matcher, script):
+    """The one entry of ENTRIES, an event's list, whose `matcher` is MATCHER
+    and whose command names SCRIPT."""
+    (entry,) = [
+        e
+        for e in entries
+        if e.get("matcher") == matcher and script in e["hooks"][0]["command"]
+    ]
+    return entry
+
+
 PLUGIN_ROOT = "${CLAUDE_PLUGIN_ROOT}/"
 
 
 def test_the_plugin_registers_its_hooks_and_writes_none_into_git():
     """#1430 *Scope* items 1 and 4, #1608 S8 and #1612 A12. The plugin ships
     command hooks and no dispatcher: a `Stop` entry with no matcher that
-    runs `stamp.py --stop`, a `SessionStart` entry matched to
+    runs `stamp.py --stop`, a second `Stop` entry with no matcher that runs
+    `hooks/wait-for-spawned-agents.py` (#1927), a `SessionStart` entry matched to
     `startup|clear|compact` that runs `hooks/core-start.py`, a `PreToolUse`
     entry matched to `AskUserQuestion` that runs
     `hooks/ask-under-automation.py`, a `PreToolUse` entry matched to `Agent`
@@ -69,12 +86,14 @@ def test_the_plugin_registers_its_hooks_and_writes_none_into_git():
     directory lists the plugin with its hooks, or lists it on condition
     they go, the removal undoes: `hooks/hooks.json`, `hooks/core-start.py`,
     `hooks/ask-under-automation.py`, `hooks/edit-leaves-copies.py`,
-    `hooks/spawn-marks-orchestrator.py`, `lib/core.py`,
+    `hooks/spawn-marks-orchestrator.py`, `hooks/wait-for-spawned-agents.py`,
+    `lib/core.py`,
     `lib/session_mark.py`, `lib/worktree_runs.py`,
     `lib/routing.py#own_declarations`, `lib/routing.py#orchestrator_lines`,
     `tests/hooks/test_core_start.py`,
     `tests/hooks/test_ask_under_automation.py`,
     `tests/hooks/test_spawn_marks_orchestrator.py`,
+    `tests/hooks/test_wait_for_spawned_agents.py`,
     `tests/lib/test_session_mark.py`, `tests/lib/test_worktree_runs.py`,
     `tests/hooks/test_edit_leaves_copies.py`, `tests/lib/test_core.py`,
     `Test_own_declarations` in `tests/lib/test_routing.py`, this case,
@@ -92,7 +111,7 @@ def test_the_plugin_registers_its_hooks_and_writes_none_into_git():
     with open(os.path.join(ROOT, "hooks", "hooks.json"), encoding="utf-8") as f:
         registered = json.load(f)
     assert list(registered) == ["hooks"], list(registered)
-    assert sorted(registered["hooks"]) == sorted({e for e, _m in HOOK_ENTRIES}), (
+    assert sorted(registered["hooks"]) == sorted({e for e, _m, _s in HOOK_ENTRIES}), (
         registered["hooks"]
     )
     tracked = git_listing(ROOT, "ls-files")
@@ -101,11 +120,11 @@ def test_the_plugin_registers_its_hooks_and_writes_none_into_git():
         for event, entries in registered["hooks"].items()
         for entry in entries
     ]
-    assert sorted(held, key=str) == sorted(HOOK_ENTRIES, key=str), held
-    for event, matcher in HOOK_ENTRIES:
-        (entry,) = [
-            e for e in registered["hooks"][event] if e.get("matcher") == matcher
-        ]
+    assert sorted(held, key=str) == sorted(
+        [(e, m) for e, m, _s in HOOK_ENTRIES], key=str
+    ), held
+    for event, matcher, named in HOOK_ENTRIES:
+        entry = hook_entry(registered["hooks"][event], matcher, named)
         assert sorted(entry) == sorted(["hooks"] + (["matcher"] if matcher else []))
         (hook,) = entry["hooks"]
         assert hook["type"] == "command", (event, hook)
@@ -118,16 +137,19 @@ def test_the_plugin_registers_its_hooks_and_writes_none_into_git():
         assert first[1:] == second[2:], halves
         script = first[1]
         assert script.startswith(PLUGIN_ROOT), (event, script)
-        assert script[len(PLUGIN_ROOT) :] in tracked, (event, script)
+        assert script[len(PLUGIN_ROOT) :] == named, (event, script)
+        assert named in tracked, (event, script)
     assert sorted(p for p in tracked if p.startswith("hooks/")) == HOOK_FILES
     assert os.path.isfile(os.path.join(ROOT, "lib", "optin.py"))
 
 
 @pytest.mark.parametrize(
-    "event,matcher", HOOK_ENTRIES, ids=[f"{e}-{m}" for e, m in HOOK_ENTRIES]
+    "event,matcher,named",
+    HOOK_ENTRIES,
+    ids=[f"{e}-{m}-{os.path.basename(s)}" for e, m, s in HOOK_ENTRIES],
 )
 def test_each_hook_command_exits_0_where_its_script_cannot_be_opened(
-    event, matcher, tmp_path
+    event, matcher, named, tmp_path
 ):
     """Round 2 of #1430, finding 1. A `python3` handed a file it cannot open
     exits 2, the `py -3` half then hands the same file to a `py` where one
@@ -140,11 +162,7 @@ def test_each_hook_command_exits_0_where_its_script_cannot_be_opened(
     if why:
         pytest.skip(f"sh: {why}")
     with open(os.path.join(ROOT, "hooks", "hooks.json"), encoding="utf-8") as f:
-        ((hook,),) = [
-            e["hooks"]
-            for e in json.load(f)["hooks"][event]
-            if e.get("matcher") == matcher
-        ]
+        (hook,) = hook_entry(json.load(f)["hooks"][event], matcher, named)["hooks"]
     py = tmp_path / "py"
     py.write_text("#!/bin/sh\nexit 2\n", encoding="utf-8")
     py.chmod(0o755)

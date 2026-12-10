@@ -8,6 +8,14 @@
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/verify/scripts/stamp.py\" --stop || py -3 \"${CLAUDE_PLUGIN_ROOT}/skills/verify/scripts/stamp.py\" --stop || exit 0"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/wait-for-spawned-agents.py\" || py -3 \"${CLAUDE_PLUGIN_ROOT}/hooks/wait-for-spawned-agents.py\" || exit 0"
+          }
+        ]
       }
     ],
     "SessionStart": [

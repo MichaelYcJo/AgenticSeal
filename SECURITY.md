@@ -21,7 +21,10 @@ a reader should keep separate:
   (`agentic fold`, `agentic unverified`, `agentic pact` and the rest), which read a
   repository's records and the files those records name.
 - **The plugin's hooks** — the scripts that run without anybody
-  asking: the stamp's `Stop` hook at the end of each turn, the
+  asking: the stamp's `Stop` hook at the end of each turn, a second `Stop`
+  hook, which reads the turn's background tasks and refuses the end of a
+  turn only where Claude Code reports nobody attends the session and one of
+  the plugin's agents runs, and writes nothing, the
   `SessionStart` hook, which prints the core at a session's start where its
   repository holds an `agentory/` root, the `PreToolUse` hook, which reads
   the work item checked out in the worktree a call is made from, and for a

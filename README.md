@@ -405,6 +405,16 @@ your settings.**
 - **`Stop`**, at the end of each turn of the main session, runs
   `stamp.py --stop`, which draws each stamp waiting in the clone the
   session works in, once, and says nothing where none waits.
+- **`Stop`**, at the end of each turn of the main session, also runs
+  `hooks/wait-for-spawned-agents.py`. It reads the turn's list of
+  background tasks and the `CLAUDE_CODE_SESSION_ATTENDED` variable Claude
+  Code sets. Where that variable reads `0`, which says nobody attends the
+  session, as under `claude -p`, one of the plugin's agents is listed as
+  running, and the repository holds an `agentory/` root, it refuses the end
+  of the turn, so the session waits for the agent's hand-back instead of
+  exiting and losing the agent (`docs/running/the-run.md` *The handoff*).
+  It writes nothing, and a session a person attends is never refused.
+  Anywhere else it prints nothing.
 - **`PreToolUse`**, before each `AskUserQuestion` call, runs
   `hooks/ask-under-automation.py`. It reads the `routing.md` of the work
   item on the branch the session's own worktree has checked out. Where that
@@ -441,7 +451,8 @@ Each command is `python3 "<script>" || py -3 "<script>" || exit 0`, with
 the script under the plugin's own directory, so an update moves every hook
 with it. The closing `exit 0` makes each command exit 0 whatever happens,
 so no hook ends a turn: the `PreToolUse` hook refuses one call, after which
-the session goes on.
+the session goes on, and the second `Stop` hook keeps an unattended turn
+going through the refusal it prints.
 
 No session stops another from switching the branch of a working tree it is
 using, so give each concurrent session its own worktree.
