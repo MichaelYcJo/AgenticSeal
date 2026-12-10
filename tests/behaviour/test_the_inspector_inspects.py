@@ -31,6 +31,9 @@ ROOT = pathlib.Path(conftest.ROOT)
 READER = ROOT / "lib" / "lines.py"
 INSPECTOR = ROOT / "agents" / "inspector.md"
 DOCUMENT = ROOT / "docs" / "forms" / "the-inspection.md"
+# The lead of step 4 of the inspector's *Order of work*, by which the cases
+# find the step (#1925, design H1).
+STEP_4 = "4. **The outgoing records against the tree and the issue.**"
 
 
 def between(path, start, end):
@@ -84,8 +87,8 @@ class TestTemplate:
         assert hits == [], hits
 
     def test_the_template_carries_the_tables_sections_and_verdict_block(self):
-        """#1198, *Scope* item 3: the claims and the parties stand under the
-        two headings the document cites, and the template's one verdict block
+        """#1198, *Scope* item 3: the claims and the records read stand under
+        the two headings, and the template's one verdict block
         holds `target:`, the `original:` line, the `confirms:` line (#1725)
         and `Verdict:`, in that order.
         The columns of the tables for people are the proofer's to read. The
@@ -106,11 +109,12 @@ class TestTemplate:
             fields.INSPECTOR_VERDICT,
         ]
         assert raw[opener + 5] == fields.FENCE
-        # The two headings `docs/forms/the-inspection.md` *It checks a claim
-        # against the fact, and the parties against each other.* cites,
-        # which the inspector writes each act's row under.
+        # The two headings the inspector writes each act's row under: the
+        # claims of step 3, and the outgoing records of step 4 in place of
+        # the table of the parties (#1925, design H1 and A4).
         assert reader.sections(lines, "## Claims re-run")
-        assert reader.sections(lines, "## The parties")
+        assert reader.sections(lines, "## The outgoing records")
+        assert not reader.sections(lines, "## The parties")
 
 
 # --- every committed inspection ---------------------------------------------------
@@ -135,44 +139,115 @@ def test_every_committed_inspection_in_blocks_reads_whole():
 
 
 class TestDefinition:
-    def test_step_4_reads_the_frame_against_itself(self):
-        """#1702, design *Scope* item 6. Two statements of one fact in the
-        frame that disagree, or a frame sentence of what the work does that
-        HEAD contradicts, is a claim that does not hold, and the inspector
-        withholds over it in step 4. Which sentences it judges, and that
-        *Never* keeps it from judging how a frame is written, are the
-        proofer's to read."""
-        step = between(INSPECTOR, "4. **The parties against each other.**", "5. **")
-        # The two frame files whose statements the inspector compares with
-        # each other.
-        assert "`frame/design.md` and `frame/plan.md`" in step, step
-        # The section the inspector resolves for how a frame section dated
-        # to the framer's commit reads, so a statement the build moved is
-        # no disagreement.
-        assert ("`skills/implement/SKILL.md` *Document layout*") in step, step
+    def test_step_4_compares_only_the_outgoing_records(self):
+        """#1925, design *Scope* item 1, H1 and rows A1, A2 and A4. Step 4
+        compares with HEAD and the issue only the records a script, the
+        settle or a person outside the run reads after the verdict, lists
+        them once, and holds a sentence of one to the proofer's test, which
+        it cites by its heading. Every other record sentence is a claim
+        that tells the inspector what to re-run, and it compares none of
+        them. In place of #1702's reading of the frame against itself,
+        which `## Removes` takes out. Seen red against the definition
+        before #1925. Whether a sentence's reader would act wrongly is the
+        inspector's to judge and the proofer's to read."""
+        text = " ".join(INSPECTOR.read_text(encoding="utf-8").split())
+        # The step's lead, by which each case and each citation finds it,
+        # stands once.
+        assert text.count(STEP_4) == 1, text.count(STEP_4)
+        step = between(INSPECTOR, STEP_4, "5. **")
+        # The list of the outgoing records, its opening and each member a
+        # later reader reads after the verdict: the parts of the frame
+        # `skills/implement/orchestration.md` has the orchestrator rewrite
+        # in place, the release note's fragment and the closing memo's rows.
+        opening = "The outgoing records are the records of the work item that"
+        assert text.count(opening) == 1, text.count(opening)
+        listed = step[step.index(opening) : step.index(opening) + 700]
+        for member in (
+            "`## Rule changes`",
+            "`## Removes`",
+            "*Phases*",
+            "*Operational impact*",
+            "`frame/questions.md`",
+            "a keep file",
+            "`changelog.md`",
+            "`gaps.md` `## Not verified`",
+        ):
+            assert member in listed, f"the list lost {member!r}: {listed}"
+        for fact in (
+            # The test a sentence of the list is held to, by the heading of
+            # the proofer's rule that states it.
+            "would settle, merge, publish, run or answer wrongly",
+            "`agents/proofer.md` *A round reads the records a later step acts "
+            "on, for what their reader will do with them*",
+            # The verdict word `lib/fields.py` reads.
+            "is a `withheld` reason",
+            # Every other sentence is a claim to re-run, compared with
+            # nothing.
+            "is a claim that tells you what to re-run at step 3",
+            "Compare none of them with another or with HEAD",
+        ):
+            assert fact in step, f"step 4 no longer says {fact!r}"
+
+    def test_step_4_reads_the_routes_rows_against_the_diff(self):
+        """#1925, design *Scope* item 1 and row A3. A route the diff has
+        outgrown still withholds, read from the `Review` and
+        `Implementation` rows of `routing.md` against the diff, and the
+        grounds of *Why this way* are read for what the route covers and
+        never for a count HEAD contradicts. Seen red against the definition
+        before #1925, which read the grounds as an account like every
+        other. Whether a diff outgrew its route is the inspector's to judge
+        and the proofer's to read."""
+        step = between(INSPECTOR, STEP_4, "5. **")
+        for fact in (
+            # The rows the route is read from, as `lib/routing.py#parse`
+            # reads them.
+            "the `Review` and `Implementation` rows of `routing.md` against the diff",
+            # The paragraph the inspector resolves for when a route is
+            # outgrown.
+            "the paragraph opening **A route is raised when the work outgrows "
+            "it** of `skills/implement/orchestration.md` *Under agentic*",
+            # The verdict word `lib/fields.py` reads, beside what it names.
+            "is a `withheld` reason naming the row and what the diff changed",
+            # The grounds' count gives no reason.
+            "over a diff the route still fits, gives no reason",
+        ):
+            assert fact in step, f"step 4 no longer says {fact!r}"
+
+    def test_step_2_reads_the_outgoing_records_whole_and_others_for_claims(self):
+        """#1925, design *Scope* item 1. Step 2 opens the issue, the diff and
+        the records step 4 lists whole, and opens another record for the
+        claims step 3 samples and the closes step 4 confirms. Seen red
+        against the definition before #1925, which read every record whole.
+        Which record holds a claim is the inspector's to judge."""
+        step = " ".join(between(INSPECTOR, "2. **Read, yourself.**", "3. **").split())
+        for fact in (
+            "whole the outgoing records step 4 lists",
+            "for the claims step 3 samples and the closes step 4 confirms",
+        ):
+            assert fact in step, f"step 2 no longer says {fact!r}"
 
     def test_step_4_reads_the_frame_as_its_correction_rows_correct_it(self):
         """#1939, design row A7 and H4. Step 2 reads the correction rows
-        before the frame, and step 4 reads the frame against itself as its
-        correction rows correct it: a sentence a row corrects gives no
-        `withheld` reason, the row's statement is read against HEAD in its
-        place, and a row that disagrees with a part of the frame a script
-        reads is a `withheld` reason naming both. Shown red against the
-        definition before #1939. How the step words it is the proofer's to
-        read."""
+        before the frame, and step 4 reads the frame as its correction rows
+        correct it: a sentence a row corrects gives no `withheld` reason, the
+        row's statement stands in its place, and a row that disagrees with a
+        part of the frame a script reads is a `withheld` reason naming both.
+        Shown red against the definition before #1939. #1925, design H1: the
+        step no longer reads the row's statement against HEAD, since no
+        correction row is an outgoing record, and the case pins what stays.
+        How the step words it is the proofer's to read."""
         two = between(INSPECTOR, "2. **Read, yourself.**", "3. **")
         rows = "the correction rows of `frame/plan.md` *Judgments of the run*"
         assert rows in two, two
         assert two.index(rows) < two.index("`frame/design.md`"), two
-        step = between(INSPECTOR, "4. **The parties against each other.**", "5. **")
+        step = between(INSPECTOR, STEP_4, "5. **")
         pinned = [
             # The paragraph the inspector resolves for how a row is read.
             "the paragraph opening **A correction row is what the frame "
             "states.** of `skills/implement/SKILL.md` *Document layout*",
             "A sentence a correction row corrects gives no `withheld` reason "
             "anywhere in this step",
-            "read against HEAD in its place",
-            "a `withheld` reason naming the row",
+            "the row's statement stands in its place",
             # The row against a part a script reads, in words the step's
             # older sentence on two frame statements does not hold.
             "A correction row that disagrees with a part of the frame a script reads",
@@ -190,7 +265,7 @@ class TestDefinition:
         `withheld` reason, by the paragraph that says which statements a
         fold answers. Shown red with the sentence absent. Which statements
         that paragraph excepts is the proofer's to read."""
-        step = between(INSPECTOR, "4. **The parties against each other.**", "5. **")
+        step = between(INSPECTOR, STEP_4, "5. **")
         pinned = [
             # The paragraph the inspector resolves for which statements a
             # fold answers, which states the difference whole.
@@ -213,7 +288,7 @@ class TestDefinition:
         frame's coordinate and the issue's item, and says so. Seen red
         with the sentence absent. How the step words it is the proofer's
         to read."""
-        step = between(INSPECTOR, "4. **The parties against each other.**", "5. **")
+        step = between(INSPECTOR, STEP_4, "5. **")
         pinned = [
             # The verdict word `lib/fields.py` reads, whose reason carries
             # the cause.
@@ -232,7 +307,7 @@ class TestDefinition:
         `withheld` reason, except a row that names a person and the row of
         a promise that a later act first applies (#1830). Which row names
         a person is the proofer's to read."""
-        step = between(INSPECTOR, "4. **The parties against each other.**", "5. **")
+        step = between(INSPECTOR, STEP_4, "5. **")
         # The file and heading of the rows the inspector reads.
         assert "`gaps.md` `## Not verified`" in step, step
         # The file that holds a run no party's machine can take as a
@@ -247,7 +322,7 @@ class TestDefinition:
         names (design H1) and the row's act and party (H2), read for what
         they mean. Whether a cell and a row mean the same act is the
         inspector's and the proofer's to read, and no script reads it."""
-        step = between(INSPECTOR, "4. **The parties against each other.**", "5. **")
+        step = between(INSPECTOR, STEP_4, "5. **")
         for fact in (
             # The kind, in the words the framer's paragraph and the row use.
             "a later act first applies",

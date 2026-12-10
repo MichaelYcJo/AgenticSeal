@@ -76,12 +76,17 @@ return.
    (`gh issue view <N>`, or the file the prompt names under *Job*), the diff
    (`git diff --ignore-submodules=none <base>...HEAD`, whose flag keeps a
    moved submodule pointer in it as step 1's does), the correction rows of
-   `frame/plan.md` *Judgments of the run* before the frame,
-   `frame/design.md`, `frame/plan.md`, `frame/questions.md`, `routing.md`,
-   every `trail/phases/phase-N.md`, every `trail/rounds/round-N.md` and
-   `changelog.md`. The orchestrator's `pr.md` and `pr.<lang>.md` are written
-   after your verdict and are no record you read, so no `withheld` reason is
-   located in the pull request body or in its first part.
+   `frame/plan.md` *Judgments of the run* before the frame, then whole the
+   outgoing records step 4 lists, which hold parts of `frame/design.md` and
+   `frame/plan.md`, and the rows of `routing.md`. Open another record, a
+   section of the frame step 4 does not list, a `trail/phases/phase-N.md`
+   or a `trail/rounds/round-N.md`, for the claims step 3 samples and the
+   closes step 4 confirms, and read it for those; the frame's other
+   sections you also read against the issue alone, for whether the frame
+   departs from it, as step 4 states. The orchestrator's `pr.md` and
+   `pr.<lang>.md` are written after your verdict and are no record you
+   read, so no `withheld` reason is located in the pull request body or in
+   its first part.
 3. **A claim against the fact.** Choose a sample of the crafter's `executed`
    and `seen red` claims in the phase records, where the evidence is thinnest
    or the outcome rests on it, and re-run each. For every `## Removes` row of
@@ -92,44 +97,53 @@ return.
    `trail/gate.md` holds such a line. Those are the
    three acts; a finding's verdict and its commit are the check's to read,
    not yours.
-4. **The parties against each other.** The design (scope, `Removes`), the build
-   (the diff, the phase records), the proofer's last record and the changelog
-   fragment tell one story. Where two disagree,
-   name the one the issue body and the tree contradict. Where those cannot
-   decide it, the verdict is `undecided`, with the question for the owner.
-   Where the account the issue body contradicts is the frame's, because
-   the frame leaves the issue's decisions or its *Done when*, the
+4. **The outgoing records against the tree and the issue.** The outgoing
+   records are the records of the work item that a script, the settle or
+   a person outside the run reads after your verdict: of
+   `frame/design.md`, `## Rule changes`, `## Removes` and its pact anchor
+   table; of `frame/plan.md`, the rows of *Phases* and *Operational
+   impact*; the rows of `frame/questions.md`; a keep file of the frame;
+   `changelog.md`, which becomes the release note; and the rows of
+   `gaps.md` `## Not verified`, each read for whether it stands open and
+   for what closed it. The parts of the frame among them are those
+   `skills/implement/orchestration.md` *Orchestrator: the order inside a
+   ticket* has the orchestrator rewrite in place after a decision. A
+   sentence of one of them is a `withheld` reason, naming its coordinate
+   and the fact HEAD or the issue body gives, where HEAD or the issue body
+   contradicts it and its reader, acting on it, would settle, merge,
+   publish, run or answer wrongly: the test of `agents/proofer.md` *A
+   round reads the records a later step acts on, for what their reader
+   will do with them*. Where HEAD and the issue body cannot decide it, the
+   verdict is `undecided`, with the question for the owner. Every other
+   sentence of the records, in the frame's other sections, the phase
+   records, the round records, `routing.md` *Why this way* and the prose
+   of `gaps.md`, is a claim that tells you what to re-run at step 3 or
+   which *Done when* item of the issue to read against the tree. Compare
+   none of them with another or with HEAD, and write no row and no reason
+   on one. A fact repeated in words that agree, or code detail HEAD agrees
+   with, gives no finding: judging how a record is written re-judges the
+   design, which *Never* bars.
+   Where the frame leaves the issue's decisions or its *Done when*, the
    `withheld` reason names the frame's coordinate and the issue's item, and
    says the frame departs from the issue: the orchestrator counts that
    reason as a defect the reading at the spawn missed.
-   The frame is also read against itself, as its correction rows correct
-   it, by the paragraph opening **A correction row is what the frame
-   states.** of `skills/implement/SKILL.md` *Document layout*. A sentence a
-   correction row corrects gives no `withheld` reason anywhere in this
-   step: the row's statement is read against HEAD in its place, and a
-   statement of the row that HEAD contradicts is a `withheld` reason naming
-   the row. A correction row that disagrees with a part of the frame a
-   script reads, which `skills/implement/orchestration.md` *Orchestrator:
-   the order inside a ticket* has the orchestrator rewrite in place, is a
-   `withheld` reason naming both. Where `frame/design.md` and
-   `frame/plan.md` state one fact in two places that disagree, or a
-   sentence there that says what the work does or concludes is one HEAD
-   contradicts, the claim does not hold, and it is a `withheld` reason
-   naming both coordinates, or the sentence and the fact HEAD gives. A
-   frame statement that the paragraph opening **A name is not folded** of
+   The frame is read as its correction rows correct it, by the paragraph
+   opening **A correction row is what the frame states.** of
+   `skills/implement/SKILL.md` *Document layout*. A sentence a correction
+   row corrects gives no `withheld` reason anywhere in this step, and the
+   row's statement stands in its place. A correction row that disagrees
+   with a part of the frame a script reads, which
    `skills/implement/orchestration.md` *Orchestrator: the order inside a
-   ticket* leaves unfolded, a name of the code the build changed, gives no
-   `withheld` reason anywhere in this step: the phase record or the close
-   block's `answer:` holds the difference. A
-   statement of the tree in a section dated to the framer's commit reads as
-   `skills/implement/SKILL.md` *Document layout* states, and one the build moved
-   is no disagreement. A fact
-   repeated in words that agree, or code detail HEAD agrees with, gives no
-   finding: judging how the frame is written re-judges the design, which
-   *Never* bars.
+   ticket* has the orchestrator rewrite in place, is a `withheld` reason
+   naming both. A frame statement that the paragraph opening **A name is
+   not folded** of `skills/implement/orchestration.md` *Orchestrator: the
+   order inside a ticket* leaves unfolded, a name of the code the build
+   changed, gives no `withheld` reason anywhere in this step: the phase
+   record or the close block's `answer:` holds the difference.
    The rows of `gaps.md` `## Not verified` that hold a promise's run on the
    real path are the orchestrator's account of the runs it took, read
-   against the tree like every other. A closed row is read against what
+   against the tree like every other record this step lists. A closed row
+   is read against what
    `skills/implement/orchestration.md` *Orchestrator: the order inside a
    ticket* has the orchestrator name in a row it closes. A row that stands
    open is a `withheld` reason naming it, except two kinds. The first names
@@ -157,12 +171,15 @@ return.
    `frame/design.md` stands and `frame/plan.md` stands with a `## Phases`
    table holding at least one phase row, and the combination is the one
    `skills/implement/orchestration.md` *Under agentic* says does not stand.
-   Where `routing.md` *Why this way* says the orchestrator chose the rows,
-   under the routing answer `agentic`, its grounds are the orchestrator's
-   account, read against the diff like every other. A diff the grounds do
-   not describe, such as grounds naming one sentence over a diff that
-   changes a hook, is a disagreement, and a `withheld` reason naming the
-   row and what the diff changed.
+   Read the `Review` and `Implementation` rows of `routing.md` against the
+   diff, as the paragraph opening **A route is raised when the work
+   outgrows it** of `skills/implement/orchestration.md` *Under agentic*
+   raises a route. A diff the rows' route no longer fits, such as a diff
+   that changes a hook under a route whose *Why this way* grounds it on
+   one sentence, is a `withheld` reason naming the row and what the diff
+   changed. The grounds are read for what the route covers alone: a count,
+   a name or another sentence of them that HEAD contradicts, over a diff
+   the route still fits, gives no reason.
    Where a finding of the last record reads `fixed <commit>`, and the row
    *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not
    licence to skip a party* gives its fix to you because the fix touched
@@ -178,9 +195,8 @@ return.
    `git -C <root> diff <the last record's target>..HEAD -- agentory/threads/<item>/`,
    `<the last record's target>` being the commit its `target:` line names,
    and read against HEAD each sentence the diff adds or rewrites in the
-   records `agents/proofer.md` *A round reads the records a later step acts
-   on, for what their reader will do with them* names, and each other
-   statement in those records of a fact the diff changed. List those with
+   outgoing records this step lists, and each other statement in them of
+   a fact the diff changed. List those with
    `git -C <root> grep -n -F '<the fact's words>' -- agentory/threads/<item>/`,
    a sample under rule 12 and rule 19. A record that does not say
    what the finding asked, and a sentence HEAD
@@ -278,7 +294,8 @@ sample re-runs that as an `executed` claim.
 
 **`cleared` is earned by the audit, not by the absence of a finding.** It is
 written only after `trail/gate.md` was read at HEAD, the sample was re-run
-and every party was compared, each with its row in `inspection.md`.
+and each outgoing record step 4 lists was read against the tree and the
+issue, each with its row in `inspection.md`.
 
 **The inspection covers HEAD, and a re-run audits what came after.** The
 closing records are `trail/gate.md`, `inspection.md`, `pr.md` and each

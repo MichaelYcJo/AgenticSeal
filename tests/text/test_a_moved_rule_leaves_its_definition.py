@@ -1045,9 +1045,9 @@ def test_each_reader_of_a_window_case_names_the_file_and_the_condition():
     order = section(read(INSPECTOR), "## Order of work")
     step_4 = flat(
         order[
-            order.index("4. **The parties against each other.**") : order.index(
-                "5. **Write"
-            )
+            order.index(
+                "4. **The outgoing records against the tree and the issue.**"
+            ) : order.index("5. **Write")
         ]
     )
     assert f"`{WHEN_A_CASE_ACTS_CITED}`" in step_4, (

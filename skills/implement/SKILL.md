@@ -436,9 +436,10 @@ the records the builder writes, and names `routing.md`, `frame/design.md`,
 builder reads each of those by the hunks its range holds in it, and the
 set a fix pass reads whole is its hunks and those two records. A statement
 of `routing.md` or of a frame file that stands farther from every hunk
-than the bound is read whole after the pass: by the round that follows it
-(`agents/proofer.md` *Order of work*), or by the inspector where no round
-follows it (`agents/inspector.md` *Order of work*). A coordinate or a
+than the bound is read whole after the pass by the round that follows it
+(`agents/proofer.md` *Order of work*). Where no round follows it, the
+inspector reads against HEAD only the parts of those files that step 4
+of `agents/inspector.md` *Order of work* lists. A coordinate or a
 statement of the tree in a frame section dated to the commit the framer
 read states that commit, not the present, and a sentence there that says
 what the work does or concludes states the present (*Document layout*

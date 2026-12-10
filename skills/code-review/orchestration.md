@@ -127,10 +127,12 @@ frame file the orchestrator corrects itself by a correction row, as it
 corrects a statement of what the build changed
 (`skills/implement/orchestration.md` *Orchestrator: the order inside a
 ticket*, the paragraph opening **A decision made after the frame is
-committed**), and the sentence the row corrects gives the inspector no
-`withheld` reason. A nit on a handover or a `chosen` row that leaves a
+committed**). A nit on a handover or a `chosen` row that leaves a
 design choice open goes to a framer with the round's decisions, by the
 paragraph of the same section that opens **A framer answers a decision**.
+No nit gives the inspector a `withheld` reason: it reads no record a nit
+stands in unless step 4 of `agents/inspector.md` lists it, and holds a
+record that step lists to the round's test.
 
 **The crafter's fix pass appends one close block to each open finding of
 `trail/rounds/round-N.md`, and it edits nothing else in the record**
@@ -597,8 +599,8 @@ changes a record other than `trail/gate.md`, `inspection.md`, `pr.md` and
 `pr.<lang>.md` after the inspector has written its verdict, it owes the
 inspector again and then the body's write
 (`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
-preflight to the open pull request*), and the inspector reads every record at
-HEAD. No run of `agentic pr-body` on a body file comes before that
+preflight to the open pull request*), and the inspector reads HEAD as
+`agents/inspector.md` *Order of work* states. No run of `agentic pr-body` on a body file comes before that
 inspection. Those files may follow the verdict's
 commit, as the inspection arm reads it
 (`skills/code-review/scripts/chain_check.py#CLOSING_RECORDS` and

@@ -434,8 +434,7 @@ round writes, are among what stays English.
   from its home and a `gaps.md` row whose act or party differs from the
   plan's cell among them; a sentence of a record that the target differs
   from where no reader acting on it would build, run, merge, settle or
-  answer wrongly, the inspector's withholding on the sentence being no such
-  act; and a difference between the build and the frame that changes no
+  answer wrongly; and a difference between the build and the frame that changes no
   behaviour (*Two stages, in order*), except logic the diff put outside
   the module the frame gave its subject, which stays a finding by
   `agents/proofer.md` *A round reads where the diff put each subject the

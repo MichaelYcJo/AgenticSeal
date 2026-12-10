@@ -1156,6 +1156,23 @@ def test_the_orchestrator_corrects_a_nit_with_no_round():
         assert fact in rule, f"{ORCH} *{NIT_LEAD}* lost {fact!r}"
 
 
+def test_a_nit_gives_the_inspector_no_reason_because_it_reads_only_its_list():
+    """#1925, design *Scope* item 1 and H1: the proofer's rule on the
+    records a later step acts on and the orchestrator's nit rule each say
+    that the inspector reads no record a nit stands in unless step 4 of its
+    definition lists it, in place of the proofer's sentence that the
+    inspector withholds on a frame sentence a round writes as a nit, which
+    `## Removes` takes out. Seen red against both files before #1925. How
+    each words it is the proofer's to read."""
+    said = "reads no record a nit stands in unless step 4 of `agents/inspector.md`"
+    assert said in led(PROOFER, RECORDS_LEAD), (
+        f"{PROOFER} *{RECORDS_LEAD}* does not say what the inspector reads"
+    )
+    assert said in led(ORCH, NIT_LEAD), (
+        f"{ORCH} *{NIT_LEAD}* does not say what the inspector reads"
+    )
+
+
 def test_each_round_is_handed_the_issue():
     """#1924, H1 and *Scope* item 6: each round's prompt names the issue in
     the inspector's form, its number where `gh` reads it and otherwise the
