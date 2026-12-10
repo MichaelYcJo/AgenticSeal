@@ -770,13 +770,28 @@ class TestDefinition:
         """#1925, design H2 and row A8. A repair that adds or rewrites a
         sentence of a record step 4 lists is read against HEAD by the run
         after the verdict, so a sentence its reader would act on wrongly
-        withholds there. Seen red against the definition before #1925.
+        withholds there. The sentences come from the second command of the
+        rule's block, the diff narrowed to the work item's directory, which
+        stands after the listing of the branch's own commits. Seen red
+        against the definition before #1925, and, after round 2's finding 1,
+        against the sentence that read no sentence of the first command.
         Whether HEAD contradicts the sentence is the inspector's to judge."""
         text = " ".join(INSPECTOR.read_text(encoding="utf-8").split())
         rule = text[text.index("**The inspection covers HEAD") :]
         assert (
-            "adds or rewrites in a record step 4 lists against HEAD as step 4 reads one"
+            "Read each sentence that the second command adds or rewrites in a "
+            "record step 4 lists against HEAD as step 4 reads one"
         ) in rule, rule
+        # The second command is the diff narrowed to the work item.
+        listing = rule.index(
+            "git -C <root> log --ignore-submodules=none --no-merges --name-only "
+            "<target>..HEAD ^<base>"
+        )
+        narrowed = rule.index(
+            "git -C <root> diff --ignore-submodules=none <target>..HEAD -- "
+            "agentory/threads/<item>/"
+        )
+        assert listing < narrowed, "the narrowed diff is no longer the second command"
 
     def test_the_title_prefix_row_is_read_as_a_record_that_leaves(self):
         """#1925, design H1, round 1's finding 2. The row of *Judgments of
