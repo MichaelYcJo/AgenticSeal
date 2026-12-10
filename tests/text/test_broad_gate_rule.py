@@ -231,9 +231,10 @@ def test_a_fix_pass_runs_its_own_files_and_leaves_the_rest_to_the_broad_run():
     changed, so each pass ran the test files that read a changed path and
     the tree-wide files, and the broad run ran the same files next: on
     owlery#1130 the pass's runs took 7.2 minutes, and its broad gate ran
-    the same files 35 seconds after the pass's closes (design G2). The row names the cases and test files the fixes changed, and
-    gives the rest to the broad run; the paragraph on the tree-wide files
-    no longer runs them at every fix pass."""
+    the same files 35 seconds after the pass's closes (design G2). The row
+    names the cases and test files the fixes changed, and gives the rest to
+    the broad run; the paragraph on the tree-wide files no longer runs them
+    at every fix pass."""
     scope = section(
         read("skills", "verify", "SKILL.md"),
         "## Scope: cheap and often, broad and once",
