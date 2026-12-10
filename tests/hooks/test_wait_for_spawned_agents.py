@@ -16,6 +16,7 @@ import subprocess
 import pytest
 from conftest import ROOT, census_case, git_repo, mark_root
 from test_core_start import command
+from test_spawn_marks_orchestrator import opted_in
 
 TARGET = "hooks/wait-for-spawned-agents.py"
 
@@ -69,13 +70,6 @@ def run(body, attended="0", argv=None):
     )
     assert (r.returncode, r.stderr) == (0, ""), (r.returncode, r.stderr)
     return r.stdout
-
-
-def opted_in(where):
-    """A repository at WHERE whose `agentory/` root is marked."""
-    repo = git_repo(where)
-    mark_root(repo / "agentory")
-    return repo
 
 
 def refusal(out):
@@ -247,7 +241,7 @@ def test_a_script_that_raises_exits_0_and_prints_nothing(tmp_path):
     repo = opted_in(tmp_path / "repo")
     alone = tmp_path / "plugin" / "hooks"
     alone.mkdir(parents=True)
-    shutil.copy(os.path.join(ROOT, TARGET), alone / SCRIPT)
+    shutil.copy(os.path.join(ROOT, *TARGET.split("/")), alone / SCRIPT)
     shutil.copytree(os.path.join(ROOT, "agents"), tmp_path / "plugin" / "agents")
     argv = command(tmp_path / "plugin", EVENT, script=SCRIPT)
     assert run(stopped(repo), argv=argv) == ""
