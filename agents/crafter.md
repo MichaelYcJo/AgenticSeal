@@ -111,11 +111,10 @@ A write not named here is a write you do not make.
     took; each gap of the frame you filled, with what you took and who
     reads the result, as `skills/implement/SKILL.md` *The frame is judged
     before it is built to* states; each instruction you declined, as rule 3
-    asks; the account of the read `skills/implement/SKILL.md` *Before the
-    builder closes a phase or a fix pass, its range and the work item's
-    records are read whole against HEAD* asks for, written as
-    `skills/implement/SKILL.md` *The account of that read quotes its
-    commands and describes no read in other words* states; what this file
+    asks; each statement HEAD contradicts in `routing.md` or in a frame line
+    you do not write, and each difference named as no statement to fold, as
+    `skills/implement/SKILL.md` *A statement HEAD contradicts is fixed where
+    the builder writes it, and named where it does not* states; what this file
     does not let you record yourself (a question only a person can answer,
     a leftover for `agentory/follow-up.md`), with who answers each; and
     changed files by absolute path.

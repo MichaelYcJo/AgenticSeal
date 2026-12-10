@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
 """agentic range: the read a builder makes of its range and of the work item's
-records before it closes a phase or a fix pass, printed into one file.
+records before it closes a fix pass, printed into one file.
 
-  agentic range <item> --from <commit> --out <file> [--fix-pass]
+  agentic range <item> --from <commit> --out <file>
 
 `<item>` is the work item's directory, `--from` the commit the range starts
 after, and `--out` the file the command writes, replacing what it held.
-`--fix-pass` takes no value: it is the read of a fix pass, and changes only
-which records print whole (below).
 
 The file opens with the line `RANGE_LINE`, both commits as full hashes, and
 the line `BOUND_LINE`, which names the bound below. Then comes each path
@@ -60,12 +58,11 @@ and a function-name pattern the plugin shipped would be a list of
 spellings for each language.
 
 Then come the work item's records that state the present, `RECORDS`, in
-that order. Without `--fix-pass`, the read of a phase, each prints whole as
-HEAD holds it under a line naming its path (`RECORD`). With it, only
-`FIX_PASS` print whole, and each other record is named on a line of its own
-as not printed whole (`BY_HUNKS`): a hunk the range holds in it still prints
-above, with the other paths. A record to print whole that HEAD does not
-hold is named as absent (`ABSENT`). No line is shortened or wrapped, and no
+that order. `WHOLE`, the two the builder writes, each print whole as HEAD
+holds it under a line naming its path (`RECORD`), and each other record is
+named on a line of its own as not printed whole (`BY_HUNKS`): a hunk the
+range holds in it still prints above, with the other paths. A record to
+print whole that HEAD does not hold is named as absent (`ABSENT`). No line is shortened or wrapped, and no
 record is cut at the bound.
 
 To standard output it prints the range, the file's path with the number of
@@ -159,10 +156,10 @@ RECORDS = (
     optin.CHANGELOG,
 )
 
-# The records a fix pass's read prints whole: the two the builder writes. The
-# other records of `RECORDS` are read whole after the pass, by the round that
+# The records the read prints whole: the two the builder writes. The other
+# records of `RECORDS` are read whole after the pass, by the round that
 # follows it or, where no round follows it, by the inspector.
-FIX_PASS = (optin.GAPS, optin.CHANGELOG)
+WHOLE = (optin.GAPS, optin.CHANGELOG)
 
 # The paths printed a paragraph at a time, with no unit `git diff -W` gives.
 PROSE = ".md"
@@ -205,14 +202,14 @@ RECORD = "==> {path}: whole at HEAD <=="
 ABSENT = "==> {path}: not at HEAD <=="
 ON_DISK = "==> {path}: whole on disk, since the root is local <=="
 ABSENT_ON_DISK = "==> {path}: not on disk, since the root is local <=="
-BY_HUNKS = "==> {path}: not printed whole, since --fix-pass prints it by its hunks <=="
+BY_HUNKS = "==> {path}: not printed whole, since the read prints it by its hunks <=="
 
 SUMMARY = "agentic range: {start}..{head}"
 WROTE = "wrote: {out}, {lines} lines"
 SIZE = "bytes: {total} in the file, {hunks} in its hunks, {records} in its records"
 CUT_COUNT = "bound: {bound} lines, printed hunks cut at it: {cut}"
 NOT_PRINTED = "not printed: {path}, {why}"
-NOT_WHOLE = "not printed whole: {path}, since --fix-pass prints it by its hunks"
+NOT_WHOLE = "not printed whole: {path}, since the read prints it by its hunks"
 NOT_READ = "not read: {path} has an uncommitted change, which the file does not hold"
 
 
@@ -471,17 +468,17 @@ def _own_lines(root, start, head, path):
     return [found.group(0) if (found := HUNK.match(line)) else line for line in printed]
 
 
-def _records(root, head, item, rel, whole=RECORDS):
+def _records(root, head, item, rel):
     """`(lines, absent, by_hunks)`: the lines that print each of the work
-    item's records in WHOLE whole and name each other one as not printed
-    whole, the path of each record in WHOLE not there, and the path of each
-    record not in WHOLE."""
+    item's records in `WHOLE` whole and name each other one as not printed
+    whole, the path of each record in `WHOLE` not there, and the path of
+    each record not in `WHOLE`."""
     lines, absent, by_hunks = [], [], []
     if rel is None:
         for name in RECORDS:
             path = os.path.join(item, *name.split("/"))
             shown = gitcmd.git_path(os.path.relpath(path, root))
-            if name not in whole:
+            if name not in WHOLE:
                 lines.append(BY_HUNKS.format(path=shown))
                 by_hunks.append(shown)
                 continue
@@ -499,7 +496,7 @@ def _records(root, head, item, rel, whole=RECORDS):
         _fields(_git(root, "ls-tree", "-r", "-z", "--name-only", head, "--", *paths))
     )
     for name, path in zip(RECORDS, paths, strict=True):
-        if name not in whole:
+        if name not in WHOLE:
             lines.append(BY_HUNKS.format(path=path))
             by_hunks.append(path)
             continue
@@ -526,14 +523,13 @@ def _text(lines):
     return "".join(line + "\n" for line in lines)
 
 
-def _read(item, start, cwd, fix_pass=False):
+def _read(item, start, cwd):
     """`(parts, summary)`: the file's text as its three parts, the two lines
     that open it, its hunks and its records, and the summary's lines but the
     two `WROTE` and `SIZE` give, which `main` prints second and third once
     the file is written, for the range from START to HEAD and the work item
-    ITEM, read from CWD, the records `FIX_PASS` alone whole where FIX_PASS
-    holds. `Refused` or `lib/gitcmd.py#Failed` where no file can be
-    written.
+    ITEM, read from CWD. `Refused` or `lib/gitcmd.py#Failed` where no file
+    can be written.
 
     The git that answers is asked its version before any other command,
     since `_commit` passes `rev-parse` an option `lib/gitcmd.py#OLDEST`
@@ -568,8 +564,7 @@ def _read(item, start, cwd, fix_pass=False):
             printed, cut = _prose(root, start, head, path, unit=not prose)
             lines += [(PROSE_HEAD if prose else WHOLE_HEAD).format(path=path), *printed]
             cuts += cut
-    whole = FIX_PASS if fix_pass else RECORDS
-    records, absent, by_hunks = _records(root, head, full, rel, whole)
+    records, absent, by_hunks = _records(root, head, full, rel)
     summary += [NOT_PRINTED.format(path=path, why="absent") for path in absent]
     summary += [NOT_WHOLE.format(path=path) for path in by_hunks]
     summary += [NOT_READ.format(path=path) for path in _uncommitted(root)]
@@ -585,8 +580,8 @@ def main(argv=None):
         prog="agentic range",
         description="Print into one file every hunk of a range with its "
         f"paragraph and its unit, up to {BOUND} lines on either side of the "
-        "hunk's own lines, then the work item's records that state the "
-        "present, whole, or with --fix-pass gaps.md and changelog.md alone.",
+        "hunk's own lines, then gaps.md and changelog.md whole, and "
+        "routing.md and the frame files by their hunks alone.",
     )
     parser.add_argument("item", help="the work item's directory")
     parser.add_argument(
@@ -599,15 +594,9 @@ def main(argv=None):
     parser.add_argument(
         "--out", required=True, metavar="FILE", help="the file to write, replaced"
     )
-    parser.add_argument(
-        "--fix-pass",
-        action="store_true",
-        help="the read of a fix pass: print gaps.md and changelog.md whole, and "
-        "routing.md and the frame files by their hunks alone",
-    )
     args = parser.parse_args(argv)
     try:
-        parts, summary = _read(args.item, args.start, os.getcwd(), args.fix_pass)
+        parts, summary = _read(args.item, args.start, os.getcwd())
     except Refused as refused:
         print(f"agentic range: {refused}", file=sys.stderr)
         return 2

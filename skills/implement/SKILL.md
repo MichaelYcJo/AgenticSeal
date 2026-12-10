@@ -421,80 +421,33 @@ crafter hands it back, as `agents/crafter.md` *A stop at three failed fixes
 is handed back* states, and the orchestrator that builds weighs it before
 any further fix.
 
-**Before the builder closes a phase or a fix pass, its range and the work
-item's records are read whole against HEAD.** After its last commit the
-builder runs `agentic range <item> --from <commit> --out <file>` for a
-phase, and `agentic range <item> --from <commit> --out <file> --fix-pass`
-for a fix pass. `<item>` is
-the work item's directory, `--from` names the commit the range starts
-after, HEAD as the phase began or the commit
+**A statement HEAD contradicts is fixed where the builder writes it, and
+named where it does not.** A phase closes with no read of its range: the
+round that follows reads the phase's diff and the work item's records in
+its own context. The read of a range is a fix pass's, as
 `skills/implement/fix-pass.md` *The narrow set, then the read of the range*
-names for a pass, and `<file>` stands under the builder's scratch directory
-(contract rule 17). The builder reads `<file>` to its last line. It holds
-every hunk of the range with the paragraph and the unit around it, up to
-the bound the file's second line names: a line of the paragraph or unit,
-a case's name, docstring or comment among them, prints only where it
-stands no further than that bound from the hunk's own lines. A hunk the
-bound cut says so on its header line. A keep file's hunk prints alone at
-its own lines. After the hunks, a phase's file holds each file of
-`agentory/threads/<work-item-id>/` that states the present, whole: `routing.md`,
-`frame/design.md`, `frame/plan.md`, `frame/questions.md`, `gaps.md` and
-`changelog.md`. A fix pass's file holds `gaps.md` and `changelog.md` whole,
-the records the builder writes, and names `routing.md`, `frame/design.md`,
-`frame/plan.md` and `frame/questions.md` each as not printed whole, so the
-builder reads each of those by the hunks its range holds in it, and the
-set a fix pass reads whole is its hunks and those two records. A statement
-of `routing.md` or of a frame file that stands farther from every hunk
-than the bound is read whole after the pass by the round that follows it
-(`agents/proofer.md` *Order of work*). Where no round follows it, the
-inspector reads against HEAD only the parts of those files that step 4
-of `agents/inspector.md` *Order of work* lists. A coordinate or a
-statement of the tree in a frame section dated to the commit the framer
-read states that commit, not the present, and a sentence there that says
-what the work does or concludes states the present (*Document layout*
-above). The builder fixes in its range every statement HEAD contradicts in a
-file it writes: the code and tests of the work, `gaps.md`, `changelog.md`, the
-phase record and the phase's Status cell in `frame/plan.md`. A statement HEAD
-contradicts in `routing.md`, or in a frame line the builder does not write,
-the crafter names in its hand-back with its coordinate and the fact HEAD
-gives, and the orchestrator repairs `routing.md`, or writes a correction
-row for the frame line, in a commit of its own, or sends it to a framer
-where it leaves a design choice open, as
-`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*
-states; the orchestrator that builds does the same itself. Where the paragraph
-opening **A name is not folded** of `skills/implement/orchestration.md`
-*Orchestrator: the order inside a ticket* gives a contradicted frame statement
-no correction, the builder writes the difference as a departure in
-`trail/phases/phase-N.md`'s `## What this phase found`, or in a fix pass in
-the `answer:` of the close block of the finding whose fix made it, and the
-crafter's hand-back names it as no statement to fold. That set, a phase's or a
-fix pass's, is closed, and reading it whole is contract rule 12's second
-method, so none of it is handed on as a sample. The lines the bound kept out
-of a hunk are not in that set: the builder opens the path at HEAD for them
-only where it cannot tell without them what a printed statement says or which
-unit it belongs to. Then the builder finds the other places across the tree
-that state each rule its range reworded or removed, by `git grep` on its words
-and by its `check:` target, and corrects each or says in the account why it
-stands; that list is a sample, and the account calls it one and says where the
-part it did not reach stands. What the builder did not finish goes to
-`gaps.md` `## Not done` with why. Neither that nor the part a sample did not
-reach is the proofer's share.
-
-**The account of that read quotes its commands and describes no read in
-other words.** It names the commit the read ran at, which is HEAD after
-the builder's last build or fix commit. It quotes, as typed, the
-`agentic range` line with the lines the command printed, and beside them
-states the line of the file the read reached. A read that stopped short
-of the file's last line names the lines of the file it did not read, and
-what it read in their place, quoting each command of that read as typed.
-The account also quotes each command that printed a correction's hunk
-after the commit that made the correction, and each `git grep` of the
-sample. Then it gives each statement the read leaves standing, with why,
-and where the part the sample did not reach stands.
-The crafter writes the account in its hand-back. The orchestrator writes it
-in `trail/phases/phase-N.md` `## What this phase found` for a phase, which
-it commits last, and for a fix pass where `skills/implement/fix-pass.md`
-*The narrow set, then the read of the range* puts it.
+states. Where the build or that read shows the builder a statement HEAD
+contradicts, the builder fixes it where it stands in a file the builder
+writes: the code and tests of the work, `gaps.md`, `changelog.md`, the
+phase record and the phase's Status cell in `frame/plan.md`. A statement
+HEAD contradicts in `routing.md`, or in a frame line the builder does not
+write, the crafter names in its hand-back with its coordinate and the fact
+HEAD gives, and the orchestrator repairs `routing.md`, or writes a
+correction row for the frame line, in a commit of its own, or sends it to
+a framer where it leaves a design choice open, as
+`skills/implement/orchestration.md` *Orchestrator: the order inside a
+ticket* states; the orchestrator that builds does the same itself. A
+coordinate or a statement of the tree in a frame section dated to the
+commit the framer read states that commit, not the present, and a sentence
+there that says what the work does or concludes states the present
+(*Document layout* above). Where the paragraph opening **A name is not
+folded** of `skills/implement/orchestration.md` *Orchestrator: the order
+inside a ticket* gives a contradicted frame statement no correction, the
+builder writes the difference as a departure in `trail/phases/phase-N.md`'s
+`## What this phase found`, or in a fix pass in the `answer:` of the close
+block of the finding whose fix made it, and the crafter's hand-back names
+it as no statement to fold.
+check: tests/text/test_a_moved_rule_leaves_its_definition.py
 
 ### 3. The SDD file set
 

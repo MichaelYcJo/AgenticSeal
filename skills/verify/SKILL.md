@@ -130,7 +130,7 @@ from the frame: the builder names it in the phase record, and the
 orchestrator corrects the frame for it as `skills/implement/orchestration.md`
 *Orchestrator: the order inside a ticket* states. The phase record names
 each line the phase added, changed or removed in a keep file, with its kind, and the round reads each against
-the reasons `frame/design.md` gives. The builder's range file prints the
+the reasons `frame/design.md` gives. A fix pass's range file prints the
 lines a range changes in a keep file, and no more.
 
 An absence that no search shown to find a known case has demonstrated is
