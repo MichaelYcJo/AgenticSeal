@@ -7,6 +7,7 @@ Judgments the issue left open that the tree or a probe answered, each with the p
 - What moves to a script: `frame/design.md` *The reading of Asked 1*, G7 and G9.
 - What a small repair after a withheld verdict owes: `frame/design.md` G1.
 - Whether a second inspection reads only the withheld reasons: `frame/plan.md` *Alternatives considered*, the row on H2.
+- Which record differences withhold: `frame/design.md` *The reading of Asked 1* and H1, and `frame/plan.md` *Alternatives considered*, the row on H1.
 - Whether the inspector's runs collide with the suite's files: `frame/design.md` G5.
 
 | # | Summary | Question | Who can answer | Options & what each implies | Default until answered | Status |
