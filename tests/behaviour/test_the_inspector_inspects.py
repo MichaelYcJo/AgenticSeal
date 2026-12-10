@@ -678,6 +678,149 @@ class TestDefinition:
         assert "owes a new audit" in rule, rule
         assert "except a commit that touches only the closing records" in rule, rule
 
+    def test_a_run_after_a_verdict_reads_its_reasons_and_the_diff_since(self):
+        """#1925, design *Scope* item 4, H2 and row A7. Where `inspection.md`
+        holds a verdict block when the inspector starts, the run reads that
+        block's reasons, the gate's record and the diff from the block's
+        `target:` to HEAD whole, re-runs the claims whose coordinates the
+        diff touched, and opens no other record, in place of #969's reading
+        of the parties again, which `## Removes` takes out. Step 2 sends such
+        a run to the rule, and `cleared` names the reading as the audit
+        that earns it. Seen red against the definition before #1925.
+        Whether a claim's coordinate is one the diff touched is the
+        inspector's to judge and the proofer's to read."""
+        text = " ".join(INSPECTOR.read_text(encoding="utf-8").split())
+        rule = text[text.index("**The inspection covers HEAD") :]
+        for fact in (
+            # The condition the inspector reads in `inspection.md`.
+            "Where `inspection.md` holds a verdict block when you start",
+            # The reasons of the newest block, read against HEAD.
+            "each reason of the newest verdict block",
+            # The gate's record, by the lead each citation finds it by
+            # (design H4).
+            "the step whose lead is **Read the gate's record.**",
+            # The command that lists what changed since the block, with the
+            # flag step 2's diff carries, and where its commit comes from.
+            "`git -C <root> diff --ignore-submodules=none <target>..HEAD` whole",
+            "`<target>` being the commit the newest block's `target:` line names",
+            # A commit outside the records is read as a fix no round read.
+            "as step 4 reads a close or a fix no round read",
+            # The claims re-run, and no other record opened.
+            "re-run the claims whose coordinates it touched",
+            "opens no other record",
+        ):
+            assert fact in rule, f"the rule no longer says {fact!r}"
+        assert "reads the parties again" not in rule, rule
+        step_2 = between(INSPECTOR, "2. **Read, yourself.**", "3. **")
+        assert (
+            "*The inspection covers HEAD, and a re-run audits what came after* "
+            "gives in place of this step and steps 3 and 4"
+        ) in step_2, step_2
+        earned = text[text.index("**`cleared` is earned by the audit") :]
+        earned = earned[: earned.index("**The inspection covers HEAD")]
+        assert "on a run after an earlier verdict, after the reading" in earned, earned
+
+    def test_a_run_after_a_verdict_reads_what_the_repair_wrote_in_the_records(
+        self,
+    ):
+        """#1925, design H2 and row A8. A repair that adds or rewrites a
+        sentence of a record step 4 lists is read against HEAD by the run
+        after the verdict, so a sentence its reader would act on wrongly
+        withholds there. Seen red against the definition before #1925.
+        Whether HEAD contradicts the sentence is the inspector's to judge."""
+        text = " ".join(INSPECTOR.read_text(encoding="utf-8").split())
+        rule = text[text.index("**The inspection covers HEAD") :]
+        assert (
+            "each sentence it adds or rewrites in a record step 4 lists against "
+            "HEAD as step 4 reads one"
+        ) in rule, rule
+
+    def test_a_run_after_a_verdict_names_its_confirms_and_audits_after_none(
+        self,
+    ):
+        """#1925, design H2, a gap of the frame the build filled. The check
+        reads the newest verdict block alone, so a run after a verdict names
+        again each close the earlier block confirmed. Where only the closing
+        records follow that block, a reason stands unless the gate's record
+        or an answer settles it. A block written before any audit, or naming
+        a commit HEAD does not descend from, stands on no audit, and the run
+        after it audits whole. Seen red against the definition before #1925.
+        Which block stands on an audit is the inspector's to read."""
+        text = " ".join(INSPECTOR.read_text(encoding="utf-8").split())
+        rule = text[text.index("**The inspection covers HEAD") :]
+        for fact in (
+            "is named again on a line of the block you append",
+            "Where only the closing records follow `<target>`",
+            "unless the gate's record or an answer below the block settles it",
+            "stands on no audit, and the run after it audits as a first run does",
+        ):
+            assert fact in rule, f"the rule no longer says {fact!r}"
+
+    def test_a_repair_small_by_count_goes_to_the_inspector_with_no_round(self):
+        """#1925, design *Scope* item 3 and row A6. The paragraph that takes a
+        `withheld` verdict names the three readers the core's row gives a
+        repair: the inspector for a repair to the records alone and for one
+        whose commits after the last round record are small by count, and a
+        verifying round for any other, read off the preflight's line in the
+        words of `VERIFYING_ROUND`. Seen red against the text before #1925,
+        which sent every repair outside the records to a round. Whether a
+        repair holds the judged clauses is the inspector's to judge."""
+        text = " ".join(
+            (ROOT / "skills" / "code-review" / "gate-to-pull-request.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        start = text.index(
+            "**Commit `inspection.md`; a verdict other than `cleared` opens no pull"
+        )
+        paragraph = text[start : text.index("`undecided` is a question", start)]
+        for fact in (
+            # The row that gives each repair its reader.
+            "the row *No fix that no round reads* of `skills/core/SKILL.md` "
+            "*Judgment is not licence to skip a party* gives the repair one of "
+            "three readers",
+            # The case the paragraph left out, and the test it is read by.
+            "small by count by `skills/implement/orchestration.md` *A small change*",
+            "the inspector's next run, which reads it in place of a round",
+            # The command whose line tells the two apart, and the constant
+            # that holds its words.
+            "`agentic gate --preflight --base <base>`",
+            "`skills/code-review/scripts/chain_check.py#VERIFYING_ROUND`",
+            # The round the other case owes.
+            "it is a fix nobody reviewed",
+        ):
+            assert fact in paragraph, f"the paragraph no longer says {fact!r}"
+
+    def test_the_tail_reads_the_open_rows_before_the_preflight(self):
+        """#1925, design *Scope* item 6 and row A13. Before the preflight the
+        orchestrator runs `agentic unverified` over the work item, takes and
+        closes each row it prints whose run is its own, and leaves every
+        other row as it stands: the command decides nothing, and whether an
+        open row may stand stays the inspector's at step 4. Seen red
+        against the text before #1925. Which row's run is the
+        orchestrator's is its judgment, and the proofer's to read."""
+        text = " ".join(
+            (ROOT / "skills" / "code-review" / "gate-to-pull-request.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        start = text.index("**`trail/gate.md` and `inspection.md` are read at the")
+        paragraph = text[start : text.index("**`agentic pr-body <item> --records`")]
+        for fact in (
+            # The command, over the work item's directory.
+            "`agentic unverified <item>`",
+            # Where the orchestrator's own runs are taken and closed.
+            "`skills/implement/orchestration.md` *Orchestrator: the order inside "
+            "a ticket*",
+            # What the command does not decide, and whose judgment that is.
+            "The command decides nothing",
+            "step 4 of `agents/inspector.md`",
+        ):
+            assert fact in paragraph, f"the paragraph no longer says {fact!r}"
+        assert paragraph.index("`agentic unverified <item>`") < paragraph.index(
+            "**Run `agentic gate --preflight"
+        ), "the open rows are read after the preflight"
+
     def test_the_orchestration_quotes_the_gates_outputs_line(self):
         """Moved by #969 from the inspector with the run. The outputs directory
         is a line a reader learns from nowhere else, and the orchestrator who

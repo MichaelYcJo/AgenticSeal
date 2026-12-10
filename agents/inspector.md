@@ -72,7 +72,10 @@ return.
      `Verdict: withheld reason: no broad run at HEAD`, naming the commit and
      the path where one follows, and return. Nothing broad is run in its
      place (rule 2).
-2. **Read, yourself.** Read the issue body
+2. **Read, yourself.** Where `inspection.md` holds a verdict block when
+   you start, read what the rule *The inspection covers HEAD, and a re-run
+   audits what came after* gives in place of this step and steps 3 and 4,
+   and go on at step 5. Otherwise read the issue body
    (`gh issue view <N>`, or the file the prompt names under *Job*), the diff
    (`git diff --ignore-submodules=none <base>...HEAD`, whose flag keeps a
    moved submodule pointer in it as step 1's does), the correction rows of
@@ -211,7 +214,9 @@ return.
    block already in `inspection.md` names. The check reads that block, an
    earlier run's, and names no finding it confirms, while the block you
    append is the one it reads next, so a close it confirmed is yours to
-   read again. Read
+   read again, or to name again where the rule *The inspection covers
+   HEAD, and a re-run audits what came after* has you read the diff since
+   that block. Read
    each such close as a verifying round reads one, by
    `skills/code-review/SKILL.md` *Earlier rounds*: its `answer:` is a
    claim against the fix's diff, owing each list
@@ -295,7 +300,8 @@ sample re-runs that as an `executed` claim.
 **`cleared` is earned by the audit, not by the absence of a finding.** It is
 written only after `trail/gate.md` was read at HEAD, the sample was re-run
 and each outgoing record step 4 lists was read against the tree and the
-issue, each with its row in `inspection.md`.
+issue, each with its row in `inspection.md`; on a run after an earlier verdict,
+after the reading the rule below gives, each read with its row.
 
 **The inspection covers HEAD, and a re-run audits what came after.** The
 closing records are `trail/gate.md`, `inspection.md`, `pr.md` and each
@@ -306,7 +312,31 @@ audit (`docs/forms/the-inspection.md` *The inspection*), except a commit
 that touches only the closing records. So does a merge of the base whose
 resolution changed a path other than the closing records, as
 `skills/code-review/orchestration.md` *Orchestrator: the pull request opens
-once the work item is cleared* reads it. Where an earlier
-`inspection.md` stands, the new audit re-runs only the claims whose
-coordinates a commit since its newest verdict block's `target:` touched,
-and reads the parties again.
+once the work item is cleared* reads it. Where `inspection.md` holds a
+verdict block when you start, the new audit reads that block's reasons and
+what changed since it, and opens no other record:
+
+- each reason of the newest verdict block, or its question with the
+  `Answered <date> by <who>:` line below it, read against HEAD with each
+  other statement of the same fact in the records step 4 lists, a claim it
+  names re-run as step 3 re-runs one;
+- the gate's record, by the step whose lead is **Read the gate's record.**,
+  and each line of it that names a file `failing in one run of two`, read as
+  step 3 reads one;
+- `git -C <root> diff --ignore-submodules=none <target>..HEAD` whole,
+  `<target>` being the commit the newest block's `target:` line names. Of
+  it, read a commit that touches a path outside `agentory/threads/<item>/`
+  as step 4 reads a close or a fix no round read, each sentence it adds or
+  rewrites in a record step 4 lists against HEAD as step 4 reads one, and
+  the resolution of a merge of the base as this rule reads it above; then
+  re-run the claims whose coordinates it touched.
+
+Where only the closing records follow `<target>`, the diff holds nothing to
+read, and a reason of the newest block stands unless the gate's record or an
+answer below the block settles it. A close that a `confirms:` line of the
+newest block names is named again on a line of the block you append, since
+the check reads the newest block alone, and is read again as step 4 reads a
+close where the diff touched its fix or its record. A block whose verdict
+was written before an audit, as step 1 and *Job* write one, or whose
+`target:` names a commit HEAD does not descend from, stands on no audit, and
+the run after it audits as a first run does.

@@ -113,6 +113,15 @@ taken, the work item's `changelog.md` states what the work item ships, and
 every row
 `skills/implement/orchestration.md` *Orchestrator: drain the rows before
 the broad run, and keep the records* names has reached its destination.
+Then it runs `agentic unverified <item>`, `<item>` being the work item's
+directory, and reads the exit code directly; on 1 it repairs the section
+the output names and commits it. Each row the command prints as open whose
+`Who must answer` cell names the orchestrator is a run it takes and closes
+before the preflight, as `skills/implement/orchestration.md` *Orchestrator:
+the order inside a ticket* states for a run on the real path, and every
+other row stays as it stands. The command decides nothing: whether a row
+may stand open is the inspector's judgment, at step 4 of
+`agents/inspector.md`.
 The party that builds the work item writes that fragment: the crafter, or
 the orchestrator where `routing.md` answers `Implementation` with `the
 session` (`docs/layout/the-record-layout.md` *A change writes fragments,
@@ -230,10 +239,11 @@ a fact a reader learns from nowhere else, and no record holds it, so
 `pr.md`, which quotes records alone, cannot quote it.
 
 **Commit `inspection.md`; a verdict other than `cleared` opens no pull
-request.** `withheld` names the claim and the coordinate. Where the row *No
+request.** `withheld` names the claim and the coordinate, and the row *No
 fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence
-to skip a party* gives the repair to the inspector, as it does a repair to a
-phase record or the changelog fragment, make it as
+to skip a party* gives the repair one of three readers. A repair to the work
+item's records alone, as a repair to a phase record or the changelog
+fragment is, goes to the inspector: make it as
 `skills/implement/orchestration.md` *A commit that changes a statement
 reaches every statement of the fact* states for a change of the
 orchestrator's own to the records, commit what it changed in the records, run
@@ -243,17 +253,28 @@ is `cleared`, as the stated limit above says. No verdict is located in `pr.md`
 or `pr.<lang>.md`, which the inspector does not read. Whether the broad run is owed
 again for that commit is `skills/code-review/orchestration.md`
 *Orchestrator: the pull request opens once the work item is cleared*'s.
-Where the core's row gives it to a round it is a fix nobody reviewed: commit
-it, spawn
+A repair outside the records goes to the inspector as well where the commits
+after the last round record, the repair's among them, are small by count by
+`skills/implement/orchestration.md` *A small change*, and to a round where
+they are not. Commit it and run `agentic gate --preflight --base <base>`,
+which reads the count: where a line names the last round record in the
+words of `skills/code-review/scripts/chain_check.py#VERIFYING_ROUND`, the
+core's row gives the repair to a round, and otherwise to the inspector's
+next run, which reads it in place of a round as step 4 of
+`agents/inspector.md` reads a fix no round read.
+Where the core's row gives it to a round it is a fix nobody reviewed: spawn
 a verifying round on its diff, and once that round's record is committed take
 the runs on the real path that `skills/implement/orchestration.md`
 *Orchestrator: the order inside a ticket* places before the preflight, since
 the pass that made the fix can hand one back `unverified`, then run the broad
 gate again, commit its record, run `agentic pr-body <item> --records`,
-and spawn the inspector. The orchestrator's broad run
-asks the records arm after its suite, and that arm refuses a commit outside
-the work item after the last round's `target:` commit, so a run taken
-straight after the fix returns the same refusal. `undecided` is a question
+and spawn the inspector. Where it gives it to the inspector, take the same
+runs, the broad gate again, its record, `agentic pr-body <item> --records`
+and the spawn, with no round. The orchestrator's broad run asks the records
+arm after its suite, and where the commits are not small by count that arm
+refuses each commit outside the work item after the last round's `target:`
+commit, so a run taken straight after such a fix returns the same refusal.
+`undecided` is a question
 for the owner, put after the run rather than during it; write the answer
 below the newest verdict block as `Answered <date> by <who>: <answer>`,
 commit, and spawn the inspector again.
