@@ -126,9 +126,10 @@ commit, into each keep file of its own phase or a later one that holds the
 line by the statement of what a keep file holds, above. A kept line the
 tree no longer holds leaves those keep files the same way.
 A line of no kept kind goes into no keep file. A new kind is a departure
-from the frame: the builder names it in the phase record, and the framer
-folds it. The phase record names each line the phase added, changed or
-removed in a keep file, with its kind, and the round reads each against
+from the frame: the builder names it in the phase record, and the
+orchestrator corrects the frame for it as `skills/implement/orchestration.md`
+*Orchestrator: the order inside a ticket* states. The phase record names
+each line the phase added, changed or removed in a keep file, with its kind, and the round reads each against
 the reasons `frame/design.md` gives. The builder's range file prints the
 lines a range changes in a keep file, and no more.
 
@@ -211,11 +212,23 @@ them measures a tree that is going to change.
 | Each slice | the tests for what the slice just wrote | `executed`, narrow |
 | Phase boundary | the cases the phase's plan row names, each test file the phase changed, each test file that reads a path the phase changed, and the repository's tree-wide test files, with one command for each suite that owns a file of the set: the commands the phase's *Verified by* cell names | `executed`, scoped |
 | Handoff to review | nothing broad | the suite is `unverified`, and says so |
-| Review rounds 1..n | the *Phase boundary* set, drawn over the paths the fix changed | `executed`, scoped |
+| Review rounds 1..n | the cases the fixes added or changed and each test file the fixes changed, with one command for each suite that owns a file of the set; each test file that reads a path the fixes changed and the tree-wide test files are the broad run's, in the last row, where the `Broad gate` key's command runs their suite, and stay in this set where it does not | `executed`, scoped |
 | **Once the build and any review rounds have ended** | full suite, lint, typecheck, **once**, by the orchestrator | `executed`, broad, once |
 
 The last row is the orchestrator's, and `skills/verify/orchestration.md` *The
 broad gate* holds it, read against the base commit.
+
+**A fix pass runs the files its fixes changed, because the broad run reads
+the rest of each suite its command runs.** The broad run follows the last
+fix pass, so a fix pass's run of the files that read a changed path or of
+the tree-wide files measures a tree that the broad run measures again,
+wherever the `Broad gate` key's command runs their suite. A file of a suite
+that command does not run, such as a built-app or end-to-end suite a
+repository keeps out of it, has no later run, so the fix pass runs it under
+its own suite. A fix that breaks a test file of the broad run's suites that
+it did not change fails the broad run there, which names the file, and the
+work returns to the implement and review loop as
+`skills/verify/orchestration.md` *The broad gate* states of a `new` failure.
 
 **A test file reads a path when its cases open it, import it or load it,
 directly or through another test file.** A file that writes the path's name
@@ -228,7 +241,7 @@ and that file is one of the tree-wide test files.
 
 **The tree-wide test files are the ones the repository's contribution guide
 names as reading its whole tree**, so a rule the tree is held to runs at
-every phase boundary and every fix pass, whatever path the change touched.
+every phase boundary and in the broad run, whatever path the change touched.
 Where the guide names none, they are the test files that glob the
 directory holding a changed path.
 

@@ -463,8 +463,8 @@ def test_whoever_makes_the_fix_pass_makes_the_reading_of_the_range():
         "`target:`",
         # The flag a fix pass writes its range file with (#1787, H1).
         "`--fix-pass`",
-        # The section the orchestrator folds a frame or `routing.md`
-        # statement by, as it folds one a crafter's hand-back names.
+        # The section the orchestrator corrects a frame or `routing.md`
+        # statement by, as it corrects one a crafter's hand-back names.
         "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*",
         # The field the orchestrator writes the read's account into, in
         # place of the crafter's hand-back.
@@ -1045,9 +1045,9 @@ def test_each_reader_of_a_window_case_names_the_file_and_the_condition():
     order = section(read(INSPECTOR), "## Order of work")
     step_4 = flat(
         order[
-            order.index("4. **The parties against each other.**") : order.index(
-                "5. **Write"
-            )
+            order.index(
+                "4. **The outgoing records against the tree and the issue.**"
+            ) : order.index("5. **Read the gate's record.**")
         ]
     )
     assert f"`{WHEN_A_CASE_ACTS_CITED}`" in step_4, (

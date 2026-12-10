@@ -242,8 +242,9 @@ the inspector is spawned.
 
 **An absent key is a refusal, not a default.** `agentic gate` names this key
 and exits 2 with nothing run. It is a refusal rather than a prompt because
-the orchestrator runs the command unattended, with nothing else running, and
-asks nobody anything: a refusal that names whose the key is and where it is
+the orchestrator runs the command unattended, with no other run of the suite
+and no build beside it, the inspector it spawns at the same commit aside,
+and asks nobody anything: a refusal that names whose the key is and where it is
 answered reaches that person through whoever read it, where a question stops
 a session that may have nobody at the keyboard. It does **not** name a
 command to write, because the party reading it is the one party that may not

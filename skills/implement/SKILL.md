@@ -103,11 +103,33 @@ the head of `frame/design.md` *Grounding* and `frame/plan.md` *Technical
 context*, so each coordinate and present-tense statement of the tree there
 is a claim about that commit, which the build was bound to move and HEAD
 does not contradict. A sentence there that says what the work does or
-concludes is no claim about that commit: a fold rewrites it with a
-decision's fact, and otherwise folds it as the paragraph opening **The
-framer writes a decision's fold** of `skills/implement/orchestration.md`
-*Orchestrator: the order inside a ticket* states, and a reader holds it
-against HEAD.
+concludes is no claim about that commit: a correction row corrects it, as
+the next paragraph states, and a reader holds it against HEAD.
+
+**A correction row is what the frame states.** A correction row is a row
+of `frame/plan.md` *Judgments of the run* whose `Judgment` cell opens with
+`Which frame statement this corrects:`, which the orchestrator writes for
+a decision made after the frame is committed, in the form
+`skills/implement/orchestration.md` *Orchestrator: the order inside a
+ticket* gives it. Each reader of the frame, the builder, the proofer, the
+inspector, a framer spawned later and the settling session among them,
+reads the correction rows of `frame/plan.md` *Judgments of the run* before
+the frame's other sections. Where a correction row and a sentence of
+`frame/design.md` or `frame/plan.md` disagree, the row is the frame's
+statement, whether or not the row names that sentence. Of two correction
+rows on one statement, the lower in the table is the statement. The
+sentence a correction row corrects is no statement of the frame, so
+nobody builds to it, finds on it or withholds on it. A correction row is
+read against HEAD as a frame sentence that says what the work does is
+read. A row of *Judgments of the run* that does not open with those words
+corrects nothing, even where it says a frame sentence no longer holds:
+each reader holds the frame's sentence, and a round names the row as
+`agents/proofer.md` *A round reads the records a later step acts on, for
+what their reader will do with them* states. A plan whose *Judgments of
+the run* holds no correction row is read as its sections state. A
+decision reaches a later reader through its committed correction row and
+through no prompt, hand-back or memory of the run, so a session that
+resumes a run reads the frame by its committed correction rows.
 
 **A record names a commit, a pull request or a workflow's run only after a
 command read it.** The command runs in the session that writes the record: a
@@ -179,9 +201,10 @@ orchestrator writes it as a row of `frame/questions.md`.
   `skills/implement/framing.md` *Order of work* has the framer place it. A
   builder that meets such an item the frame does not hold builds nothing
   for it and names it, the crafter in its hand-back, and the item reaches
-  the framer as a scope beyond the plan's row, a decision
+  the frame as a scope beyond the plan's row, a decision the orchestrator
+  writes as a correction row and into the phase's row of *Phases*, as
   `skills/implement/orchestration.md` *Orchestrator: the order inside a
-  ticket* sends to the framer. In a work item with no frame, the
+  ticket* states. In a work item with no frame, the
   orchestrator that builds it includes the item. The orchestrator deletes
   the row of an item the work delivered, in a commit made before the round
   that reads it, as `skills/implement/orchestration.md` *Orchestrator: drain
@@ -222,7 +245,7 @@ reads it, and in a fix pass where the sentences below give a gap a fix
 pass fills. Where the build finds the row's ground false, because a
 reader the row does not name breaks on the choice or the reader it names
 cannot read the record it names, the choice is a gap of the frame, filled
-and named as the sentences below state, and it goes to the framer as every
+and named as the sentences below state, and it reaches the frame as every
 gap does. A choice the frame names nowhere is the builder's too where no
 other person, no other program and no later phase breaks when it changes,
 which is the guide's question. A choice one of them breaks on, and that
@@ -241,8 +264,9 @@ gap whose fill needs a unit the frame does not name waits instead, as
 `skills/implement/fix-pass.md` *A fix that needs a unit the frame does not
 name waits for the fold* states. The crafter's hand-back names each gap it
 filled and each choice it took from a `left to the build` row, and the
-orchestrator sends each gap, and each `chosen` row or handover the build
-could not keep, to the framer as a decision, as
+orchestrator writes each gap, and each `chosen` row or handover the build
+could not keep, as a decision's correction row, and sends it to a framer
+where it leaves a design choice open, as
 `skills/implement/orchestration.md` *Orchestrator: the order inside a
 ticket* states.
 
@@ -421,9 +445,10 @@ the records the builder writes, and names `routing.md`, `frame/design.md`,
 builder reads each of those by the hunks its range holds in it, and the
 set a fix pass reads whole is its hunks and those two records. A statement
 of `routing.md` or of a frame file that stands farther from every hunk
-than the bound is read whole after the pass: by the round that follows it
-(`agents/proofer.md` *Order of work*), or by the inspector where no round
-follows it (`agents/inspector.md` *Order of work*). A coordinate or a
+than the bound is read whole after the pass by the round that follows it
+(`agents/proofer.md` *Order of work*). Where no round follows it, the
+inspector reads against HEAD only the parts of those files that step 4
+of `agents/inspector.md` *Order of work* lists. A coordinate or a
 statement of the tree in a frame section dated to the commit the framer
 read states that commit, not the present, and a sentence there that says
 what the work does or concludes states the present (*Document layout*
@@ -432,13 +457,14 @@ file it writes: the code and tests of the work, `gaps.md`, `changelog.md`, the
 phase record and the phase's Status cell in `frame/plan.md`. A statement HEAD
 contradicts in `routing.md`, or in a frame line the builder does not write,
 the crafter names in its hand-back with its coordinate and the fact HEAD
-gives, and the orchestrator folds it in a commit of its own, or sends it to
-the framer where it is a handover or a `chosen` row, as
+gives, and the orchestrator repairs `routing.md`, or writes a correction
+row for the frame line, in a commit of its own, or sends it to a framer
+where it leaves a design choice open, as
 `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*
 states; the orchestrator that builds does the same itself. Where the paragraph
 opening **A name is not folded** of `skills/implement/orchestration.md`
 *Orchestrator: the order inside a ticket* gives a contradicted frame statement
-no fold, the builder writes the difference as a departure in
+no correction, the builder writes the difference as a departure in
 `trail/phases/phase-N.md`'s `## What this phase found`, or in a fix pass in
 the `answer:` of the close block of the finding whose fix made it, and the
 crafter's hand-back names it as no statement to fold. That set, a phase's or a
@@ -535,9 +561,10 @@ each `seen red` and mutation claim, every departure from the frame, a
 removal the frame did not name among them (`docs/running/the-agent-set.md`
 *What each party writes, and when*), and anything the next phase needs.
 What the phase was asked is the plan's Delivers cell, and a scope a spawn
-gives beyond it is a decision the framer folds into the plan before the
-spawn (`skills/implement/orchestration.md` *Orchestrator: the order inside
-a ticket*), so the record copies neither. A discovery reaches the next phase
+gives beyond it is a decision the orchestrator writes as a correction row
+and into the phase's row of *Phases* before the spawn
+(`skills/implement/orchestration.md` *Orchestrator: the order inside a
+ticket*), so the record copies neither. A discovery reaches the next phase
 only through that section or through the orchestrator retyping it into the
 next spawn prompt, and the second goes missing without a trace when the
 orchestrator does not.

@@ -108,8 +108,8 @@ version. What the whole run costs is a figure with a
 date and a machine, recorded in the work item that measured it, not here.
 
 **A contributor names a module.** The full suite is the orchestrator's, run
-once the build and any review rounds have ended and before the inspector is
-spawned, and contract rule 2 in `skills/agent-contract/SKILL.md` forbids it to every
+once the build and any review rounds have ended, beside the inspector's
+spawn, and contract rule 2 in `skills/agent-contract/SKILL.md` forbids it to every
 agent. A cheap runner
 does not widen that rule. What it makes cheap is `bin/test tests/<file> -q`,
 and that is the form a segment types.
@@ -308,7 +308,7 @@ reads that line. Such a file stands in `tests/behaviour/` or in
 `tests/text/`, which together hold every file that declares none.
 The files that declare no `TARGET`, wherever they stand, are this
 repository's tree-wide files, which `skills/verify/SKILL.md` *Scope: cheap
-and often, broad and once* runs at every phase boundary and every fix pass.
+and often, broad and once* runs at every phase boundary and in the broad run.
 
 **A module's old cases get one verdict each when the module is rebuilt.**
 The contributor rebuilding a module reads its functions first and lists the

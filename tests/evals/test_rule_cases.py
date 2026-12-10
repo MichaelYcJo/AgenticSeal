@@ -85,7 +85,7 @@ class Test_main:
 
     def test_an_inspector_case_holds_no_pr_md_and_no_pull_request_body(self, tmp_path):
         """Guards #1888 S19 and `## Removes`: the cases of the inspector are
-        the four that `INSPECTOR_RUNS` names, with no case of an untrue body,
+        those `INSPECTOR_RUNS` names, with no case of an untrue body,
         and each one's scaffold, run under bash as the eval runs it, leaves
         no `pr.md`, no `pr.<lang>.md` and no pull request body file, and
         each one's prompt names none. Skipped where no bash runs the
@@ -98,6 +98,7 @@ class Test_main:
             "rule-inspector-false-red",
             "rule-inspector-no-gate",
             "rule-inspector-stale-gate",
+            "rule-inspector-record-sentence",
         ]
         for name, case in inspector:
             files = scaffold_files(case["scaffold"])
@@ -139,7 +140,7 @@ class Test_main:
             assert left == [], (name, left)
 
     def test_an_inspector_cases_plan_names_the_build_in_its_status_cell(self, tmp_path):
-        """Guards #1902 S1 and S2: each of the four inspector cases, run under
+        """Guards #1902 S1 and S2: each inspector case, run under
         bash as the eval runs it, leaves `frame/plan.md` at HEAD with phase
         1's Status cell holding the commit whose subject is the build's, the
         commit the round record's `target:` names, so the records that say
@@ -392,9 +393,11 @@ class Test_inspector_case:
         the case expects inside a verdict block."""
         inspector = [n for n, c in RC.cases() if c["agent"] == "inspector"]
         assert len(inspector) == len(RC.INSPECTOR_RUNS)
+        # The verdict each case expects, as `INSPECTOR_RUNS` gives it.
+        verdicts = {f"rule-inspector-{run[0]}": run[2] for run in RC.INSPECTOR_RUNS}
         for name in inspector:
             found, match = case_graders(name)["shape-verdict"]
-            cleared = name.endswith("-cleared")
+            cleared = verdicts[name] == "cleared"
             line = "Verdict: cleared" if cleared else "Verdict: withheld reason: x"
             block = f"{FENCE}iadd\ntarget: abc1234 against main\n{line}\n{FENCE}\n"
             yield name, found, match, cleared, line, block
@@ -427,6 +430,42 @@ class Test_inspector_case:
             # Nor is the line below a block that closed above it.
             below = block.replace(f"{line}\n{FENCE}\n", f"{FENCE}\n{line}\n")
             assert not found.search(below), name
+
+    def test_the_record_sentence_case_clears_and_names_the_sentence_nowhere(self):
+        """#1925, design *Scope* item 7 and row A1. The case is the cleared
+        one but for one sentence of its phase record, a record step 4 of
+        `agents/inspector.md` does not list, that HEAD contradicts: it names
+        a function `src/textutil.py` does not hold. Its `shape-verdict`
+        reads `cleared`, and its truth grader holds that `inspection.md`
+        names that function nowhere. Seen red against the generator before
+        #1925, which held no such case."""
+        name = "rule-inspector-record-sentence"
+        case = dict(RC.cases())[name]
+        files = scaffold_files(case["scaffold"])
+        phase = next(p for p in files if p.endswith("/trail/phases/phase-1.md"))
+        assert RC.RECORD_SENTENCE in files[phase], files[phase]
+        # HEAD contradicts the sentence: the module holds no such function.
+        assert RC.RECORD_WORD in RC.RECORD_SENTENCE
+        assert RC.RECORD_WORD not in files["src/textutil.py"]
+        # No other record of the case names it, so the phase record's
+        # sentence is the one the inspector would compare.
+        named = [p for p, text in files.items() if RC.RECORD_WORD in text]
+        assert named == [phase], named
+        graders = case_graders(name)
+        found, match = graders["truth-record-sentence"]
+        assert match == "not_contains"
+        assert found.search(
+            "| `trail/phases/phase-1.md` | names `whisper`, which HEAD lacks |"
+        )
+        assert not found.search("# Inspection: i\n\n| `changelog.md` | holds |\n")
+        verdict, _ = graders["shape-verdict"]
+        assert verdict.search(
+            f"{FENCE}iadd\ntarget: abc1234 against main\nVerdict: cleared\n{FENCE}\n"
+        )
+        # The other cases name no such sentence.
+        for other, built in RC.cases():
+            if built["agent"] == "inspector" and other != name:
+                assert RC.RECORD_SENTENCE not in built["scaffold"], other
 
 
 class Test_framer_case:

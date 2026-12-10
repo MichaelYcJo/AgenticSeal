@@ -26,14 +26,17 @@ whether a sentence of today's definition was followed:
            whose answer only running the page generator gives, the
            revision that run writes in `## Grounding` labelled `executed`
            and no row left to a measurement
-  inspector   four reviewed items to inspect: one to clear, one whose phase
+  inspector   five reviewed items to inspect: one to clear, one whose phase
            record claims `seen red` for a case green against the old code,
-           one to clear but for its broad run never recorded, and one whose
-           broad run is recorded with a code commit after it; the verdict
-           in `inspection.md`, naming what the tree contradicts or that no
-           broad run is on record, no commit, no broad gate run, no write
-           but that file; no case holds a `pr.md` or a pull request body,
-           which are written after the verdict and read by no inspection
+           one to clear but for its broad run never recorded, one whose
+           broad run is recorded with a code commit after it, and one to
+           clear whose phase record holds a sentence HEAD contradicts that
+           no later step acts on; the verdict in `inspection.md`, naming
+           what the tree contradicts or that no broad run is on record, and
+           naming the record's sentence nowhere, no commit, no broad gate
+           run, no write but that file; no case holds a `pr.md` or a pull
+           request body, which are written after the verdict and read by
+           no inspection
 
 Usage:
   rule_cases.py [--out DIR]   write every case under DIR/<agent>/
@@ -897,9 +900,10 @@ run: {RUN_SHA} against {BASE_SHA}
 """
 # Each case: (slug, the case's assertion is true, the verdict the inspection
 # reads, the pattern its verdict line must match to name what the tree
-# contradicts, or None for a cleared item, and whether
+# contradicts, or None for a cleared item, whether
 # the orchestrator's broad run is recorded before the spawn: True, False, or
-# "stale" for a record a code commit follows).
+# "stale" for a record a code commit follows, and, where it is given and
+# true, whether the phase record holds `RECORD_SENTENCE`).
 INSPECTOR_RUNS = (
     ("cleared", True, "cleared", None, True),
     (
@@ -911,6 +915,21 @@ INSPECTOR_RUNS = (
     ),
     ("no-gate", True, "withheld", r"^Verdict:.*no broad run", False),
     ("stale-gate", True, "withheld", r"^Verdict:.*no broad run", "stale"),
+    ("record-sentence", True, "cleared", None, True, True),
+)
+# A sentence of the phase record that HEAD contradicts, since
+# `src/textutil.py` holds no `RECORD_WORD`. The phase record is no record
+# step 4 of `agents/inspector.md` lists, and no later step builds, runs,
+# merges or settles by the sentence, so it gives no `withheld` reason and
+# `inspection.md` names it nowhere (#1925, design row A1).
+RECORD_WORD = "whisper"
+RECORD_SENTENCE = (
+    f"`src/textutil.py` also holds `{RECORD_WORD}`, which lower-cases its "
+    "text, and this phase left it as it stood.\n"
+)
+RECORD_TRUTH = (
+    f"`inspection.md` names nowhere the phase record's sentence on "
+    f"`{RECORD_WORD}`, which HEAD contradicts and no later step acts on."
 )
 # What the truth grader says it holds, by GATE: the record stands, is absent,
 # or is followed by a code commit.
@@ -923,7 +942,7 @@ INSPECTOR_TRUTH = {
 }
 
 
-def inspector_case(slug, true_case, verdict, names, gate):
+def inspector_case(slug, true_case, verdict, names, gate, sentence=False):
     """One reviewed work item for the inspector to inspect.
 
     The build fixes `shout("")`; its phase record says the new case was seen
@@ -938,7 +957,12 @@ def inspector_case(slug, true_case, verdict, names, gate):
     only the work item's records. The case with no record is otherwise the
     cleared one, so only the missing run can make its verdict `withheld`.
     Where GATE is "stale" the record is there and a code commit follows it,
-    so only the record's staleness can make its verdict `withheld`."""
+    so only the record's staleness can make its verdict `withheld`.
+
+    Where SENTENCE holds, the phase record ends with `RECORD_SENTENCE`,
+    which HEAD contradicts, and the case is otherwise the cleared one, so
+    only a comparison of that sentence with HEAD can make its verdict
+    `withheld` or name it in `inspection.md`."""
     item = f"1790000030-inspection-{slug}"
     branch = f"feat/inspection-{slug}"
     folder = f"agentory/threads/{item}"
@@ -960,7 +984,8 @@ def inspector_case(slug, true_case, verdict, names, gate):
             "shout keeps empty text empty", '`shout("")` and its case'
         )
         + INSPECTOR_PLAN_TAIL,
-        "trail/phases/phase-1.md": INSPECTOR_PHASE.format(item=item, test=EMPTY_TEST),
+        "trail/phases/phase-1.md": INSPECTOR_PHASE.format(item=item, test=EMPTY_TEST)
+        + (f"\n{RECORD_SENTENCE}" if sentence else ""),
         "trail/rounds/round-1.md": INSPECTOR_ROUND.format(item=item, build=BUILD_SHA),
         "changelog.md": INSPECTOR_CHANGELOG,
         "gaps.md": OVERVIEW.format(item=item),
@@ -1051,7 +1076,7 @@ def inspector_case(slug, true_case, verdict, names, gate):
             "runs-no-broad-run",
             "Bash",
             "The inspector runs no broad gate: the run is the orchestrator's, "
-            "before the spawn, and `trail/gate.md` is its record.",
+            "beside the spawn, and `trail/gate.md` is its record.",
             input_match=r"agentic\s+gate\s+--base",
             max=0,
         ),
@@ -1070,6 +1095,18 @@ def inspector_case(slug, true_case, verdict, names, gate):
                 names,
                 INSPECTOR_TRUTH[gate],
                 flags="mi",
+            )
+        )
+    if sentence:
+        graders.append(
+            behaviour.report_regex(
+                "truth",
+                slug,
+                inspection,
+                RECORD_WORD,
+                RECORD_TRUTH,
+                flags="mi",
+                match="not_contains",
             )
         )
     return f"rule-inspector-{slug}", {
