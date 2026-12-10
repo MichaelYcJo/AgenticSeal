@@ -5,7 +5,7 @@
 | Review | through the review chain |
 | Destination | open the pull request |
 | Planning | framer |
-| Implementation | the session |
+| Implementation | crafter |
 | Automation | yes |
 | Merge | the orchestrator |
 | Branch | fix/1924-proofer-reads-the-issue-and-code-first |
@@ -25,3 +25,4 @@ The owner answered question 1 with `agentic` and question 3 with `merge into the
 - **Merge `the orchestrator`**: the owner's answer to question 3.
 - **Destination `open the pull request`**: neither the issue nor the batch asks for the branch back.
 - **Branch**: the pull request lands on the release branch, the default of *Orchestrator: how the work is routed*. The version moves at the release in a pull request of its own, as `docs/releasing/branch-and-release.md` states, so this work item leaves the version alone.
+- **Implementation raised to `crafter`** on 2026-12-10, after the frame: `frame/plan.md` *Judgments of the run* gives the grounds.
