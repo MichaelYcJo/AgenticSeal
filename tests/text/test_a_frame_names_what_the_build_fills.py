@@ -293,9 +293,12 @@ def test_the_rule_names_where_a_row_that_names_a_reader_points():
         "on the first ground of the guide of `agents/framer.md` *A frame states "
         "the plan and leaves the code to the build*, or on its second" in rule
     )
+    # #1939: a gap is decided by the orchestrator's correction row, and by a
+    # framer's fold only where it leaves a design choice open.
     assert (
-        "A gap of a kind not listed here is still filled by the builder and decided by your fold"
-        in rule
+        "A gap of a kind not listed here is still filled by the builder and "
+        "decided by the orchestrator's correction row, or by your fold where it "
+        "leaves a design choice open" in rule
     )
     assert (
         "or on its second for a fact that a later phase or a party of the run stands on and that the frame cannot state before the build"

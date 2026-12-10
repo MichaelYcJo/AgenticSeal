@@ -40,9 +40,9 @@ such as the inputs a handover handles or the places a rule applies, make
 it by a method of contract rule 12. Then rewrite in place each statement
 your answer changes in the parts of the frame a script or a human output
 reads, which the paragraph opening **A decision made after the frame is
-committed stands as a correction row, and a part of the frame a script
-reads is rewritten in place.** of `skills/implement/orchestration.md`
-*Orchestrator: the order inside a ticket* lists, and write a keep file's
+committed** of
+`skills/implement/orchestration.md` *Orchestrator: the order inside a
+ticket* lists, and write a keep file's
 lines from its commands' output, as `skills/verify/SKILL.md` *An absence
 claim is only as good as the search behind it* states. You rewrite no other
 sentence of the frame: the orchestrator's correction row is the frame's

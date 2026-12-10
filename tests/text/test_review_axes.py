@@ -1146,12 +1146,12 @@ def test_the_orchestrator_corrects_a_nit_with_no_round():
         "*No fix that no round reads*",
         "owes no round",
         "A nit in a frame file the orchestrator corrects itself by a correction row",
-        "**A decision made after the frame is committed stands as a "
-        "correction row, and a part of the frame a script reads is rewritten "
-        "in place.**",
+        # The opening words of the two paragraphs the rule cites, short
+        # enough that no run of a lead's words stands in two rule files.
+        "the paragraph opening **A decision made after the frame is committed**",
         "a handover or a `chosen` row",
         "goes to a framer",
-        "**A framer answers a decision only where it leaves a design choice open.**",
+        "the paragraph of the same section that opens **A framer answers a decision**",
     ):
         assert fact in rule, f"{ORCH} *{NIT_LEAD}* lost {fact!r}"
 

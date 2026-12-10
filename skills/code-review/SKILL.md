@@ -119,8 +119,8 @@ or later phase breaks on when it changes, is the builder's: the round
 judges it by the code's quality and the repository's conventions, and no
 finding on it takes a frame sentence as its ground. A choice that one of
 them breaks on, that the frame neither decides nor leaves, and that no
-correction row has answered at the round's target is a gap of the frame. The round names
-it as a finding of the kind `frame gap`. Its `location:` names where the
+correction row has answered at the round's target is a gap of the frame.
+The round names it as a finding of the kind `frame gap`. Its `location:` names where the
 build's choice shows, and its grounds name the choice the build took and
 the reader that breaks. It proposes no frame text: its fenced block
 describes the choice the frame leaves open, since the orchestrator answers

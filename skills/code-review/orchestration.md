@@ -127,12 +127,10 @@ frame file the orchestrator corrects itself by a correction row, as it
 corrects a statement of what the build changed
 (`skills/implement/orchestration.md` *Orchestrator: the order inside a
 ticket*, the paragraph opening **A decision made after the frame is
-committed stands as a correction row, and a part of the frame a script
-reads is rewritten in place.**), and the sentence the row corrects gives
-the inspector no `withheld` reason. A nit on a handover or a `chosen` row
-that leaves a design choice open goes to a framer with the round's
-decisions, by the paragraph opening **A framer answers a decision only
-where it leaves a design choice open.** of the same section.
+committed**), and the sentence the row corrects gives the inspector no
+`withheld` reason. A nit on a handover or a `chosen` row that leaves a
+design choice open goes to a framer with the round's decisions, by the
+paragraph of the same section that opens **A framer answers a decision**.
 
 **The crafter's fix pass appends one close block to each open finding of
 `trail/rounds/round-N.md`, and it edits nothing else in the record**

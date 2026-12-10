@@ -127,8 +127,8 @@ tree no longer holds leaves those keep files the same way.
 A line of no kept kind goes into no keep file. A new kind is a departure
 from the frame: the builder names it in the phase record, and the
 orchestrator corrects the frame for it as `skills/implement/orchestration.md`
-*Orchestrator: the order inside a ticket* states. The phase record names each line the phase added, changed or
-removed in a keep file, with its kind, and the round reads each against
+*Orchestrator: the order inside a ticket* states. The phase record names
+each line the phase added, changed or removed in a keep file, with its kind, and the round reads each against
 the reasons `frame/design.md` gives. The builder's range file prints the
 lines a range changes in a keep file, and no more.
 

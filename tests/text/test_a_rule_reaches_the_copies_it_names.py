@@ -116,10 +116,11 @@ def test_a_framers_answer_writes_its_rows_and_the_parts_a_script_reads():
         "as rows you add",
         "a `chosen` row beside the `rejected` rows",
         "a handover where your answer leaves one",
-        "the paragraph opening **A decision made after the frame is committed "
-        "stands as a correction row, and a part of the frame a script reads "
-        "is rewritten in place.** of `skills/implement/orchestration.md` "
-        "*Orchestrator: the order inside a ticket*",
+        # The lead's first clause, which cites the paragraph without
+        # copying a run of the lead's words into a second file.
+        "the paragraph opening **A decision made after the frame is "
+        "committed** of `skills/implement/orchestration.md` *Orchestrator: the "
+        "order inside a ticket*",
         "You rewrite no other sentence of the frame",
         "name in your hand-back each frame statement your answer corrects",
         "which the orchestrator's correction row then names",
