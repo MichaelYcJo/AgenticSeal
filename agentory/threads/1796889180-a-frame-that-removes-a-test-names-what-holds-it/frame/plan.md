@@ -20,7 +20,7 @@ No choice is left to the build.
 
 | Phase | Stands on | Delivers | Verified by | Status |
 |---|---|---|---|---|
-| 1 | nothing | A framer's checklist asks, for each test the work removes, moves or narrows, what behaviour it held and what holds it after, and keeps the test where nothing would. *Scope* items 1 and 2 | `bin/test tests/text/test_a_frame_names_what_the_build_fills.py -q`, the case seen red before the item is written. The *Done when* run on owlery#1044 part 1 is given to the stage-3 re-measurement of #1922, a later act the owner starts once asked (`routing.md` *Why this way*); the owner answers it, as a row of `gaps.md` `## Not verified` | |
+| 1 | nothing | A framer's checklist asks, for each test the work removes, moves or narrows, what behaviour it held and what holds it after, and keeps the test where nothing would. *Scope* items 1 and 2 | `bin/test tests/text/test_a_frame_names_what_the_build_fills.py -q`, the case seen red before the item is written. The *Done when* run on owlery#1044 part 1 is given to the stage-3 re-measurement of #1922, a later act the owner starts once asked (`routing.md` *Why this way*); the owner answers it, as a row of `gaps.md` `## Not verified` | built `1c8f0ed10` |
 
 ## Overlap with the release
 
