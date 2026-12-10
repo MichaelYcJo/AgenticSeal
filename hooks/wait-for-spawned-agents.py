@@ -82,9 +82,9 @@ def _agents(root):
 
 def running(tasks, names):
     """The entries of TASKS that are agents of the plugin, one of NAMES,
-    still running; [] where TASKS is not a list."""
-    if not isinstance(tasks, list):
-        return []
+    still running. TASKS that is not a list keeps none: a mapping iterates
+    its keys, which are no entries, and anything else raises, which the
+    `__main__` block turns into exit 0."""
     kept = []
     for task in tasks:
         if not isinstance(task, dict):
@@ -116,7 +116,7 @@ def main():
     if os.environ.get(ATTENDED) != UNATTENDED:
         return
     root = os.environ.get("CLAUDE_PLUGIN_ROOT") or OWN_ROOT
-    kept = running(payload.get("background_tasks"), _agents(root))
+    kept = running(payload.get("background_tasks") or [], _agents(root))
     if not kept:
         return
     cwd = payload.get("cwd")

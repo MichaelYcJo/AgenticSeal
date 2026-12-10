@@ -123,6 +123,7 @@ def test_an_attended_session_is_never_held(tmp_path, attended):
         [agent(kind="agentic:")],
         [agent(status="completed")],
         [agent(status="killed")],
+        [{**agent(), "type": "shell"}],
     ],
     ids=[
         "empty",
@@ -134,6 +135,7 @@ def test_an_attended_session_is_never_held(tmp_path, attended):
         "bare-prefix",
         "completed",
         "killed",
+        "not-a-subagent",
     ],
 )
 def test_no_running_agent_of_the_plugin_holds_nothing(tmp_path, tasks):
@@ -178,6 +180,14 @@ def test_a_root_under_the_common_git_directory_holds_the_turn(tmp_path):
     repo = git_repo(tmp_path / "repo")
     mark_root(repo / ".git" / "agentory")
     assert refusal(run(stopped(repo)))
+
+
+def test_an_entry_it_cannot_read_leaves_the_running_agent_held(tmp_path):
+    """S1 beside S7. An entry of another shape is passed over, and the
+    running agent beside it still holds the turn."""
+    repo = opted_in(tmp_path / "repo")
+    reason = refusal(run(stopped(repo, ["agentic:framer", 7, agent(ident="a3")])))
+    assert "a3" in reason
 
 
 def test_a_repeated_stop_is_refused_again(tmp_path):
