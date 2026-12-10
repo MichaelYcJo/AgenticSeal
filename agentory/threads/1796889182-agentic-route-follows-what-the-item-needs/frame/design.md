@@ -1,0 +1,115 @@
+# Design: under agentic the route follows what the item needs (#1929)
+
+## Grounding
+
+The tree as read at `57317c77f`.
+
+| Policy clause | What it fixes for this work |
+|---|---|
+| `skills/core/SKILL.md` *Judgment is not licence to skip a party* | The inspection, the broad run and the records the table's checks read are held on every route. This work changes no row of that table and no check that holds one (*Scope*, *Out*), and states them where the orchestrator routes (*Scope* item 4) |
+| `skills/core/SKILL.md` *A rule is guidance for a judgment, not a sequence to execute* | Each criterion is written as what the orchestrator weighs and the signal it reads, and none as a step to run |
+| `skills/implement/orchestration.md` *Orchestrator: when a work item is required*, the paragraph opening "The ladder counts neither files nor lines" | A route is written before the first edit, and a count of files or lines is known only after it. The criteria of *Scope* items 1 to 3 hold no count of files, lines or documents |
+| `skills/implement/SKILL.md` *Document layout* | `docs/` is the policy root and this work's subject is a skill's text, so the two policy documents change through `## Rule changes` and the skills' text changes in the diff |
+| `docs/running/the-run.md` *The run*, the paragraph opening **The orchestrator ends the rounds when they stop paying** | The three finding rounds are the point where the orchestrator weighs, and are no cap. S4 moves that point for one kind of item and caps nothing (`## Rule changes`) |
+| `docs/running/the-agent-set.md` *What a spawn costs*, the paragraph opening **`Implementation` is answered by whether the work is finding out or writing down** | It holds the grounds of the `crafter` criterion and says its threshold is a number nobody has. S2 replaces that threshold with a signal the orchestrator reads (`## Rule changes`) |
+| `CONTRIBUTING.md` *What a change to a gate must carry* | It covers a change under `lib/` or `.github/workflows/` and a change that adds a mechanism. This work changes neither directory and adds no mechanism, and `## Removes` names what goes |
+
+**G1. What produces the symptom is the three criteria the issue asks to change.** `read`, `skills/implement/orchestration.md` *Under agentic* and *A small change*. The **Planning** bullet gives `framer` to a rule that more than one document states, whatever the issue leaves open. The **Implementation** bullet cites *What the answer writes*, whose sentence gives `crafter` to a diff "large enough to threaten what the orchestrator still has to hold", a threshold the policy calls a number nobody has. The **Review** bullet gives `straight to the PR` only to a change small by *A small change*, whose counted clause allows one file or none outside the tests. The producer is what the issue asks to change, so the frame changes it as the issue asks.
+
+**G2. The measurement.** `read`, `docs/experiments/2026-12-10-iadd-against-vanilla.md`. On owlery#1130 the process cost USD 34.84, one plain session 2.06 and the lean side 7.58. The lean side is a design, a build, one review against the issue and the code, and a fix pass, each a plain session. One plain session built each of the lean side's diffs, 4 files +231 −8 and 8 files +612 −190. A crafter cost 2.3 times a plain session given the same frame, for a diff of the same size. The framer decided both outcomes, once for the better and once for the worse, and the proofer and the inspector changed neither, because they check the build against the frame. `executed`, `gh issue view 1929 --json body,comments`: the issue quotes the grounds of owlery#1130's `routing.md` for its three rows.
+
+**G3. The routes of #1927's and #1923's work items.** `read`, `agentory/threads/1796882739-headless-run-stops-after-first-spawn/routing.md` and `frame/plan.md` *Judgments of the run*: a framer, the session's build and the review chain, with one round whose one finding stood in a frame sentence. `executed` on 2026-12-10, `git diff --stat` of #1923's branch against the release branch, and `read`, its `routing.md`: the session's frame and build, routed `straight to the PR`, with nine added lines in one file outside its tests and its records.
+
+**G4. The readers of *A small change* that stand on the commits after the last round record.** `executed`, `git grep -n -e 'A small change' -e 'small by count' -- . ':!agentory/threads'` at `57317c77f`. Outside `skills/implement/orchestration.md` it prints lines of `lib/small_change.py`, `lib/config.py`, `skills/code-review/scripts/chain_check.py`, `agents/inspector.md`, `skills/code-review/when-a-case-acts.md`, `skills/config/SKILL.md`, `skills/core/SKILL.md`, `templates/setup/config.md`, `docs/checks/the-pull-request-check.md`, `docs/running/the-agent-set.md`, `README.md`, and cases under `tests/behaviour/`, `tests/lib/` and `tests/skills/`. `read`: `skills/code-review/orchestration.md` *Orchestrator: the run ends with a verifying round* cites the two judged clauses across a line break, which the search does not print, so the search is a sample. Each place cites the heading, the counted clause or the two judged clauses for the commits after the last round record, and none for a route. Each holds as it stands, because S6 keeps the heading, the three clauses and their leads.
+
+**G5. The other places that state a criterion of the route.** `executed` at `57317c77f`, one `git grep -n` over the tree outside `agentory/threads` and `docs/experiments` for each of these phrases: `design choice`, `more than one document`, `large enough to`, `three clauses`, `small by \*A small change\*`, `route the Review bullet`, `A framer and nothing more`, `takes the review chain where`, `three finding rounds`, `by the criterion`. The search is a sample (contract rule 12). The places it prints, and what the frame does with each:
+
+| Place | What the frame does |
+|---|---|
+| `skills/implement/orchestration.md` *Under agentic*, *A small change* and *What the answer writes* | *Scope* items 1 to 5 |
+| `skills/code-review/orchestration.md` *Orchestrator: the run ends with a verifying round*, the sentence that names the three finding rounds as where the weighing is owed | *Scope* item 6 |
+| `docs/running/the-run.md` *The run*, the paragraph opening **The orchestrator ends the rounds when they stop paying** | `## Rule changes` |
+| `docs/running/the-run.md` *The run*, the paragraph opening **A run ends with a verifying round** | Holds as it stands: it says which rounds count toward the default's three, and S4 counts its one round the same way |
+| `docs/running/the-agent-set.md` *What a spawn costs* | `## Rule changes` |
+| `tests/behaviour/test_waiver_decided_at_start.py`, the case that pins the Review bullet's sentence on a small change | `## Removes` and *Scope* item 7 |
+| `tests/behaviour/test_chain_hooks_hardening.py`, the case that pins "three finding rounds by default" in `docs/running/the-run.md` | Holds as it stands: the `to` of `## Rule changes` keeps those words |
+| `CONTRIBUTING.md`, "a neutral design choice" | Holds as it stands: it speaks of a question put to a person, not of a route |
+
+**G6. No other text states the criteria to a person.** `read`, `skills/implement/routing-question.md` *Question 1, the mode*, the row of `agentic`, and `README.md`: each says that the orchestrator chooses each item's route and states no criterion of it, so neither changes.
+
+**G7. The inspector reads the grounds of a route against the diff, whatever the criterion.** `read`, `agents/inspector.md` step 4, the sentences opening "Where `routing.md` *Why this way* says the orchestrator chose the rows". A diff the grounds do not describe is a `withheld` reason there. So the inspector holds S3 and S4 against the diff with no change to its definition.
+
+**G8. The bullets are cited by their bold leads.** `executed`, `git grep -n -e 'Planning bullet' -e 'Review bullet' -e '\*\*Planning\*\* bullet' -- . ':!agentory/threads'` at `57317c77f`: `skills/implement/orchestration.md` and `tests/behaviour/test_waiver_decided_at_start.py` cite the **Planning** and **Review** bullets by lead, and that file's helper reads a bullet of *Under agentic* by the lead `- **<row>**:`. *Scope* item 1 keeps the leads.
+
+**G9. What the checks of the whole tree hold this work's commit to.** `read`, `tests/text/test_no_passage_is_pasted_into_a_second_file.py`: no passage of one document under `docs/`, `skills/`, `agents/` or `templates/` stands in a second, and `skills/code-review/scripts/chain_check.py` reads a design's `to` the same way. So each `to` of `## Rule changes` cites the skill's bullet and copies none of its sentences. `read`, `tests/behaviour/test_docs_line_wrap.py`: `skills/implement/orchestration.md` and `skills/code-review/orchestration.md` are held to 88 display columns. `executed`, `wc -c` at `57317c77f`: `docs/running/the-run.md` is 15,471 bytes and `docs/running/the-agent-set.md` 21,860, against the 50,000 bytes that `Document token ceiling` of `agentory/config.json` allows a policy document, so the settle's two changes pass no limit.
+
+**G10. The unsettled designs change neither sentence that `## Rule changes` quotes.** `executed`, the `## Rule changes` of each `agentory/threads/*/frame/design.md` at `57317c77f`: one adds to `docs/running/the-agent-set.md` *What a spawn costs* and one adds to `docs/running/the-run.md` *The handoff*. Neither quotes a `from` below.
+
+**G11. Where the owner placed the benchmark's second run and the decision on the invariants.** `executed`, `gh issue view 1922 --json body,comments` on 2026-12-10, the comment *The plan after the benchmark*: the re-measurement is the plan's stage 3, run on the release branch after #1924, #1923 and #1929, and the structural decision on the core's invariants is its stage 4, whose scope stage 3 decides. `read`, `routing.md` *Why this way*: the *Done when* item that runs the benchmark again is taken by that re-measurement, with the owner as its answerer.
+
+**G12. Nothing in the tree measures the route an orchestrator picks.** `executed`, `ls evals/behaviour` at `57317c77f`: it holds cases for the crafter, the framer, the inspector and the proofer, and none that starts an orchestrator. A run that shows the route picked on owlery#1130 starts a whole headless session and is the re-measurement of G11.
+
+## Scope
+
+**In.**
+
+1. `skills/implement/orchestration.md` *Under agentic*: the **Planning**, **Implementation** and **Review** bullets are rewritten to S1 to S4. Each keeps its bold lead (G8).
+2. The same subsection, the paragraph opening **A route is raised when the work outgrows it, and never lowered**: it gains the two raises of S5.
+3. The same subsection, the paragraph that opens with `direct`: its sentence that sends a small change to the route the Review bullet gives no longer names a small change, since the bullet no longer routes by one.
+4. The same subsection states what no route drops, S7.
+5. `skills/implement/orchestration.md` *A small change*: the route leaves the subsection, S6. `skills/implement/orchestration.md` *What the answer writes*, the paragraph opening **`Implementation` is answered by whether the work is finding out or writing down**: its sentence on when `crafter` answers becomes a citation of the **Implementation** bullet, S2.
+6. `skills/code-review/orchestration.md` *Orchestrator: the run ends with a verifying round*: the sentence that names the three finding rounds as where the weighing is owed also covers the item S4 gives one review, by citing `docs/running/the-run.md` *The run* for both and stating neither count itself.
+7. Text cases that read `skills/implement/orchestration.md` in the tree and pin S1 to S7, and the case `## Removes` names rewritten to S3.
+8. The two operations of `## Rule changes`.
+
+**Out.**
+
+- **The core's invariants and the checks that hold them.** `skills/core/SKILL.md`, `skills/code-review/scripts/chain_check.py`, `lib/small_change.py`, the `Small change` key and `agents/inspector.md` do not change. The issue's Asked 2 and the owner's comment on it keep the inspector, the records and the broad run, and G11 says where their decision is taken.
+- **The vocabulary of `routing.md`.** No row and no answer is added, so no reader of the file changes (`frame/plan.md` *Alternatives considered*).
+- **The routes under `complete` and `manual`.** A person chooses those rows. The issue asks for the criteria the orchestrator reads under `agentic`.
+- **What the proofer reads in a round.** #1924 owns it. This work says when a round is spawned and how many are the default, and nothing of what a round does (`frame/plan.md` *Overlap with the release*).
+- **The benchmark's second run, and Asked 3's "after".** The issue's second *Done when* item and the measured half of Asked 3 are the re-measurement of #1922's benchmark, which `routing.md` *Why this way* gives to that later act with the owner as its answerer (G11). Asked 3's "before" is recorded: the issue's body holds owlery#1130's route, and G2's record holds the costs. No eval case of the orchestrator's route is added, since the re-measurement is that run (G12).
+- **A work item whose `routing.md` is already written.** A route is raised and never lowered, so no item routed under the old criteria is routed again.
+
+## User scenarios & acceptance *(mandatory)*
+
+Each row is a result the orchestrator reads in `skills/implement/orchestration.md` when it routes an item under `agentic`. A case of *Scope* item 7 holds the words that carry each result, and the round reads whether the text means what the row says.
+
+| Scenario | Given / When / Then | Verifiable how |
+|---|---|---|
+| S1. Planning follows whether a design choice is open | Given an issue under `agentic`. The **Planning** bullet gives `framer` where the issue leaves a design choice open. A choice is open where more than one approach meets the issue's words and the approaches differ in a result a person or another program sees, or in the cases that fail. An issue that reports a symptom and names nothing that produces it is the bullet's example of an open choice. The bullet gives `the session` where the issue fixes the change, by naming the place and what stands there after. It names no count of the documents that state a rule. Its sentences on an item that needs no frame and on a crafter's item stay | a case of *Scope* item 7 |
+| S2. Implementation is the session's build unless the plan's phases say otherwise | Given an issue under `agentic`. The `Implementation` row reads `the session` unless a signal the text names holds. The signal for `crafter` is a build of more than one phase of the plan, where each phase is built and verified before the next. The text says that a count of lines or files is no ground for `crafter` on its own. The criterion for `crafter` stands in the **Implementation** bullet, and the paragraph of *What the answer writes* cites the bullet and states no criterion for `crafter` itself. The sentence that sends finding out to `tracer` stays | a case of *Scope* item 7 |
+| S3. Review goes `straight to the PR` by what the item needs | Given an issue under `agentic`. The **Review** bullet gives `straight to the PR` where three things hold of the diff the orchestrator expects: the issue fixes the change, in the words of S1; the first judged clause of *A small change* holds; and its second judged clause holds. The bullet applies no counted clause. A change S4 names as taking the full default never takes `straight to the PR`. The bullet's sentences on work never headed for a reviewer and on work whose done is a person's eye stay | a case of *Scope* item 7 |
+| S4. Every other change takes one review, and a wiring refactor or a removed test takes the full default | Given a change S3 does not send `straight to the PR`. The row reads `through the review chain`. The item takes one review: the point at which the orchestrator weighs ending the rounds is its first finding round, in place of the third that `docs/running/the-run.md` *The run* gives by default. Where the change is a refactor of wiring, or removes, moves or narrows an existing test, the item keeps that default of three. A refactor of wiring is a change that moves, splits or reconnects the calls between modules and changes no result a person or another program sees. Where a change is both, as a change the issue fixes that also removes a test, the full default holds. *Why this way* says which of the two the item takes. The one review caps nothing: a fix pass keeps the reader that the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party* gives it, and a `must` keeps its fix pass | a case of *Scope* item 7 |
+| S5. A route is raised to the heavier reading, never lowered | Given a work item under way. `Implementation` `the session` is raised to `crafter` where the frame, once drawn, holds the signal of S2. An item given one review takes the full default where its diff turns out to be a refactor of wiring or to remove, move or narrow an existing test. Each raise is written where the paragraph already has a raise written. The paragraph's present raises and its sentence that no route is lowered stay | a case of *Scope* item 7 |
+| S6. *A small change* is the test of the commits after the last round record | Given the subsection. Its heading, its three clauses and their bold leads stand as G4's readers cite them. Its closing paragraph no longer has the orchestrator apply the three clauses to a route. It says that the **Review** bullet of *Under agentic* reads the two judged clauses for a route and never the counted clause | the cases of `tests/behaviour/test_waiver_decided_at_start.py` and `tests/behaviour/test_the_inspector_inspects.py` that read the subsection and its citations stay green unchanged, and a case of *Scope* item 7 holds the new closing sentence |
+| S7. The text says what no route drops, and where that is decided | Given *Under agentic*. It names the three things no route of a work item drops: the inspector's cleared inspection, the broad run, and the work item's records that the checks of the invariants read, `routing.md` among them. It cites `skills/core/SKILL.md` *Judgment is not licence to skip a party* as what holds them, and states no invariant again. It says that whether a route may drop one of them is decided on #1922, the issue that holds the benchmark, after the benchmark is run again, and that no orchestrator decides it for an item. The table's row on a pull request that opens without the broad run or a cleared inspection stays | a case of *Scope* item 7 |
+| S8. A route written under the old criteria stands | Given a work item whose `routing.md` was committed before this work merges. Nothing in the new text has an orchestrator write its rows again, and the sentence that no route is lowered covers it | the round reads the text for a sentence that re-routes a routed item |
+
+## Data & interfaces
+
+The work has no handover. It adds no row, answer, field or format, the plan has one phase, and the programs that read `routing.md` and *A small change* read what they read before (G4, *Scope*, *Out*).
+
+## Rule changes
+
+- change
+  file: docs/running/the-run.md
+  section: The run
+  from: **The orchestrator ends the rounds when they stop paying, and a run has three finding rounds by default, counted from the last design change, as the point where it weighs that rather than spawning the next round by habit.**
+  to: **The orchestrator ends the rounds when they stop paying, and a run has three finding rounds by default, counted from the last design change, as the point where it weighs that rather than spawning the next round by habit.** A work item that the orchestrator routed under `agentic` for one review has one finding round as that point, counted the same way, and the **Review** bullet of `skills/implement/orchestration.md` *Under agentic* says which items those are. The lean side of the benchmark of 2026-12-10 reached its result with one review and a fix pass (`docs/experiments/2026-12-10-iadd-against-vanilla.md`, #1929).
+- change
+  file: docs/running/the-agent-set.md
+  section: What a spawn costs
+  from: the row reads `crafter` where the diff is large enough to crowd out what the orchestrator must keep in hand. That threshold is a number nobody has; the axis is replaceability and not cost, because the orchestrator is the one participant a release cannot replace mid-run.
+  to: the row reads `crafter` where the build is more than the orchestrator can hold beside the run, a judgment the **Implementation** bullet of `skills/implement/orchestration.md` *Under agentic* has it read off the phases of the plan and never off a count of lines or files alone. A crafter cost 2.3 times a plain session given the same frame, for a diff of the same size, as measured on 2026-12-10 (`docs/experiments/2026-12-10-iadd-against-vanilla.md`, #1929). The axis is replaceability, because the orchestrator is the one participant a release cannot replace mid-run.
+
+## Removes
+
+| Removes | Coordinate | Where it lands, or why it can go |
+|---|---|---|
+| The ground that gives `framer` to a rule more than one document states | `skills/implement/orchestration.md` *Under agentic*, the **Planning** bullet | It can go: it counts documents and says nothing of whether a choice is open. It named a need, that a reader find every statement of the rule, which contract rule 19 asks of each change whoever frames it. This work item's `routing.md` and #1924's, read on its branch on 2026-12-10, each give it beside an open design choice, so in neither did it send to a framer an item the other ground would not have sent |
+| The sentence that has the orchestrator apply the three clauses of the test to a route | `skills/implement/orchestration.md` *A small change* | The **Review** bullet of *Under agentic* owns the route's criterion, S3. The counted clause sent owlery#1130 through the review chain for changing more than one file (G2), and it stays for the commits after the last round record |
+| The sentence opening "A framer and nothing more stands among the rest" | `skills/implement/orchestration.md` *Under agentic* | It can go: S3 gives `straight to the PR` only where the issue fixes the change, and S1 gives such an issue no framer, so the criteria no longer choose that combination. No check refuses it, and the table of combinations that do not stand is unchanged |
+| The assertions that the Review bullet sends a change small by *A small change* `straight to the PR` and every other change through the chain | `tests/behaviour/test_waiver_decided_at_start.py#test_a_small_change_takes_the_light_route_by_the_review_bullet` | The behaviour they held is that the bullet names a test the orchestrator can fail for the light route. The case of *Scope* item 7 for S3 holds it after the change. The case's assertion that the paragraph on work whose done is a person's eye routes no small change stays |
+
+Framed 2026-12-10 by framer, before the build.
