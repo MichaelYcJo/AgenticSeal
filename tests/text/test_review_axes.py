@@ -896,9 +896,11 @@ def test_a_round_that_cannot_read_the_issue_says_so():
 def test_an_answer_of_stage_one_leaves_a_trace():
     """#1924, S3 and *Scope* item 8: a no to a question of stage 1 is a
     finding, and a yes is one `What matched:` line under `## Confirmations`
-    naming the question and what the round ran or read; the template's
-    `What matched:` line admits such an answer. Seen red against the skill
-    and the template before the line was widened."""
+    naming the question and what the round ran or read. Since #1938, A1 and
+    H1, the template's `What matched:` line admits such an answer and no
+    claim of the frame or the build. Seen red against the skill and the
+    template before the line was widened, and against the template before
+    #1938 narrowed it."""
     first, _ = stages()
     for fact in ("is a finding", "`What matched:`", "`## Confirmations`"):
         assert fact in first, f"{REVIEW} stage 1 lost {fact!r}"
@@ -908,6 +910,30 @@ def test_an_answer_of_stage_one_leaves_a_trace():
         if line.startswith("What matched: ")
     )
     assert "stage 1" in line, f"{ROUND_TEMPLATE} `What matched:` admits no stage 1"
+    assert "claim" not in line, f"{ROUND_TEMPLATE} `What matched:` admits a claim"
+
+
+def test_a_claim_found_to_hold_takes_no_line():
+    """#1938, A2 and *Scope* item 1: the review skill's *The record* gives a
+    claim of the frame, of the build or of a record that the round found to
+    hold no line of `## Confirmations`, and the proofer's rule on the
+    implementer's account has the round write what was claimed and what it
+    found where the two differ, and still check each claim. Seen red against
+    the skill and the definition before the rule was narrowed. Which line a
+    stage 1 answer takes is the case above's."""
+    record = prose(REVIEW, "## The record")
+    assert (
+        "A claim of the frame, of the build or of a record that the round "
+        "found to hold takes no line"
+    ) in record, f"{REVIEW} *The record* gives a claim that holds a line"
+    account = led(PROOFER, "The implementer's account is a claim.")
+    for fact in (
+        "check each claim against the code",
+        "Where a claim differs from what you found",
+        "*claimed X; `a.py:41` does Y*",
+        "a claim that holds takes no line",
+    ):
+        assert fact in account, f"{PROOFER} account rule lost {fact!r}"
 
 
 def test_a_round_breaks_the_seams_the_diff_touches():

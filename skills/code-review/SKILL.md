@@ -423,10 +423,18 @@ round writes, are among what stays English.
   `reopens:` stands.
 - What this round confirmed holds is a confirmation block under
   `## Confirmations`, its `confirms:` line followed by the prose that says
-  what holds, and what matched with nothing earlier to name, a yes to a
-  question of stage 1 among it, stands there as prose alone, a
-  `What matched:` line. What it could not judge is a row of `## Not judged`
-  naming who answers it; neither is a finding.
+  what holds. What it could not judge is a row of `## Not judged` naming
+  who answers it; neither is a finding. Beside the blocks,
+  `## Confirmations` holds prose alone: a yes to a question of stage 1 is
+  one `What matched:` line, the yes of a diff that touches no seam among
+  them (*Probes and regression tests*), an item of the original's surface
+  that a round in a migration walked is the line
+  `skills/legacy-parity/SKILL.md` *Parity review* gives it, and a file the
+  change grew past the guide that holds one subject is the `One subject:`
+  line `skills/code-review/file-length.md` gives it. A claim of the frame,
+  of the build or of a record that the round found to hold takes no line:
+  the round's findings, its nits and the rows of its `## Not judged` and
+  `## Probes` are its account of stage 2.
 - A nit is a difference that stands in the work item's records alone, and
   it is no finding: two of its records that disagree, a copy that drifted
   from its home and a `gaps.md` row whose act or party differs from the
