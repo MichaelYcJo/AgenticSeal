@@ -964,12 +964,15 @@ class TestDefinition:
     def test_the_core_row_and_each_citation_name_the_gate_reading_by_its_lead(
         self,
     ):
-        """#1925, design H4 and *Scope* item 5. The `Held by` cell of the
-        core's row *No inspection without the broad run*, the merge rule of
+        """#1925, design H4 and *Scope* item 5. The merge rule of
         `skills/code-review/orchestration.md` and the README in both
         editions name the inspector's reading of the gate's record by its
-        lead, so none cites a step number that the move made false. Seen red
-        against the texts before #1925, which cited step 1."""
+        lead, so none cites a step number that the move made false. The
+        `Held by` cell of the core's row *No inspection without the broad
+        run* names step 5, the step that lead opens: the lead does not fit
+        under the cap `lib/core.py#CAP` puts on the core's hook output,
+        which `tests/lib/test_core.py` holds. Seen red against the texts
+        before #1925, which cited step 1."""
         core = (ROOT / "skills" / "core" / "SKILL.md").read_text(encoding="utf-8")
         row = next(
             line
@@ -978,10 +981,13 @@ class TestDefinition:
         )
         held_by = row.strip().strip("|").split(" | ")[2]
         assert held_by.startswith(
-            "the step of `agents/inspector.md` whose lead is **Read the gate's "
-            "record.** and the same check's broad gate arm"
+            "`agents/inspector.md` step 5 and the same check's broad gate arm"
         ), held_by
         lead = "**Read the gate's record.**"
+        steps = section(INSPECTOR.read_text(encoding="utf-8"), "## Order of work")
+        assert re.search(r"^5\. \*\*Read the gate's record\.\*\*", steps, re.M), (
+            "the step the core's row names no longer opens with the reading"
+        )
         for parts in (
             ("skills", "code-review", "orchestration.md"),
             ("README.md",),
