@@ -465,7 +465,7 @@ Three parts the issue asks for are not built by this work and are not dropped by
   file: docs/forms/the-round-record.md
   section: The round record
   from: A claim of the frame or the build that matched, with no earlier finding to name, is prose under `## Confirmations` and holds no block.
-  to: A question of stage 1 that the round answered yes is one `What matched:` line under `## Confirmations` and holds no block, the yes of a diff that touches no seam among them. An item of the original's surface that a round in a migration walked is the line `skills/legacy-parity/SKILL.md` *Parity review* gives it, and a file the change grew past the guide that holds one subject is the `One subject:` line `skills/code-review/file-length.md` gives it. A claim of the frame, of the build or of a record that the round found to hold takes no line.
+  to: Under `## Confirmations` a round records only what a later reader acts on: each yes it gave a stage-1 question, the lines a migration's walk and a one-subject file take, as `skills/code-review/SKILL.md` *The record* lists them. A claim it checked and found to hold, whether the frame's, the build's or a record's, leaves no line.
 - add
   file: docs/layout/the-record-layout.md
   section: agentory/threads/<work-item-id>/
