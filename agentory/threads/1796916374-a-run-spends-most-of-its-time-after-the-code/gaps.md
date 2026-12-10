@@ -6,6 +6,8 @@
 |---|---|
 | Phase 1 on the real path: that a round run by the changed proofer writes a `What matched:` line for each answer of stage 1 alone, and no line for a claim of the frame, the build or a record that it found to hold. #1940's re-run of owlery#1130 on the release branch applies the promise first, since a proofer spawned in this repository runs the installed release's definition. Before the merge, `tests/text/test_review_axes.py#test_an_answer_of_stage_one_leaves_a_trace` and `#test_a_claim_found_to_hold_takes_no_line` hold the texts | the session that runs #1940, at its re-run of owlery#1130 |
 | Phase 1's cases on Linux and Windows: every run of this phase was on one macOS machine | the pull request's CI |
+| Phase 2 on the real path, design row A9 and the issue's third *Done when* item: that a run whose fix passes take the narrowed set reaches `cleared` in clearly less time than owlery#1130's 64 minutes, with no rise in what blind reviewers find. #1940's benchmark applies the promise first, since a fix pass in this repository runs the installed release's skills. Before the merge, `tests/text/test_broad_gate_rule.py#test_a_fix_pass_runs_its_own_files_and_leaves_the_rest_to_the_broad_run` holds the row and the paragraph in the tree | the session that runs #1940, at its benchmark |
+| Phase 2's case on Linux and Windows: every run of this phase was on one macOS machine | the pull request's CI |
 | The suite over the whole tree, the repository-wide lint and the typecheck | the orchestrator, in the broad gate |
 
 ## Not done
