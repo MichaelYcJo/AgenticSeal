@@ -95,7 +95,10 @@ def test_an_unattended_session_is_held_while_an_agent_of_the_plugin_runs(tmp_pat
         assert named in reason, (named, reason)
     assert "a9" not in reason and "Look around" not in reason
     assert "docs/running/the-run.md" in reason
-    assert "foreground" in reason
+    # The wait is short, so a hand-back is taken soon after it arrives: the
+    # real path of 2026-12-10 spent 540 seconds in one wait on a 155-second
+    # agent under a reason that set no length.
+    assert "foreground" in reason and "a minute at most" in reason
 
 
 @pytest.mark.parametrize("attended", [None, "1", "", "true"])
