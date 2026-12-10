@@ -744,8 +744,10 @@ class TestDefinition:
         records follow that block, a reason stands unless the gate's record
         or an answer settles it. A block written before any audit, or naming
         a commit HEAD does not descend from, stands on no audit, and the run
-        after it audits whole. Seen red against the definition before #1925.
-        Which block stands on an audit is the inspector's to read."""
+        after it audits whole. Step 4, which reads a confirmed close again on
+        a first run, sends such a run to the rule. Seen red against the
+        definition before #1925. Which block stands on an audit is the
+        inspector's to read."""
         text = " ".join(INSPECTOR.read_text(encoding="utf-8").split())
         rule = text[text.index("**The inspection covers HEAD") :]
         for fact in (
@@ -755,6 +757,11 @@ class TestDefinition:
             "stands on no audit, and the run after it audits as a first run does",
         ):
             assert fact in rule, f"the rule no longer says {fact!r}"
+        step_4 = between(INSPECTOR, STEP_4, "5. **")
+        assert (
+            "or to name again where the rule *The inspection covers HEAD, and a "
+            "re-run audits what came after* has you read the diff since that block"
+        ) in step_4, step_4
 
     def test_a_repair_small_by_count_goes_to_the_inspector_with_no_round(self):
         """#1925, design *Scope* item 3 and row A6. The paragraph that takes a
