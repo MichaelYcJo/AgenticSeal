@@ -35,3 +35,29 @@ target: 9783ef1d2 against e01f5d52e
 confirms: round-1#1
 Verdict: withheld reason: the gaps.md row for design row A8 and the issue's first Done when item (gaps.md:13), whose run the plan's Verified by cell gives to the orchestrator, stands open although the orchestrator posted the reading (issuecomment-7591631221, corrected by issuecomment-7592690734, frame/plan.md:70); the orchestrator closes it in the form skills/implement/SKILL.md section 4 gives, naming the comments
 ```
+
+## Re-run at `1dabaa760`
+
+The audit covers the commits after the block above's `target:`: `c7ca7b67e`, which commits this file, and `1dabaa760`, which changes `gaps.md` alone. `git log --ignore-submodules=none --no-merges --name-only 2d43f82cd..HEAD ^e01f5d52e` lists only paths under this work item's directory, so the broad run at `2d43f82cd` still stands for HEAD (executed). `release/next@{upstream}` still resolves to `e01f5d52e` (executed). No commit since `9783ef1d2` touches a coordinate of a claim re-run above, so those rows stand as they read. That includes the close of round-1#1, which the block below confirms again.
+
+### Claims re-run
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| The A8 row is closed with what closed it | `gaps.md:13` at `1dabaa760` | `git diff 9783ef1d2..HEAD`, and the earlier `gh api repos/MichaelYcJo/AgenticSeal/issues/comments/7591631221` and `gh api repos/MichaelYcJo/AgenticSeal/issues/1938/comments` | holds: the row opens with `closed`. Its second cell names the command, the date, the party and both comments, and both comments stand on #1938 as the run above printed them (executed) |
+| The broad-gate row is closed with what closed it | `gaps.md:14` at `1dabaa760` | `git diff 9783ef1d2..HEAD`; `cat trail/gate.md` | holds: the row opens with `closed`. Its second cell names `agentic gate ... --record` and `trail/gate.md` at `bba8e8ffb`, which holds `run: 2d43f82cd against e01f5d52e` (executed) |
+| No other row of `gaps.md` changed | `gaps.md` | `git diff 9783ef1d2..HEAD -- <item>/gaps.md` | holds: the diff changes lines 13 and 14 alone (executed) |
+| `chain_check.py` names only the stale inspection and the withheld verdict | `skills/code-review/scripts/chain_check.py` | `python3 skills/code-review/scripts/chain_check.py --baseline e01f5d52e --root <worktree> --inspecting`, the installed plugin's copy | holds: it names `1dabaa76` as a commit after the inspection and the newest verdict as `withheld`, both answered by this block, and exits 0 (executed) |
+
+### The parties
+
+| Party | Says | Agrees with | Disagrees with |
+|---|---|---|---|
+| `gaps.md` `## Not verified` | A6 and A9 open, each naming its later act and party. The phase 1 row and the CI rows open. A8 and the broad gate closed | A8: the posted comments. The broad gate: `trail/gate.md`. A6 and A9: the cells of phases 3 and 2, as the parties table above reads them | none |
+| the design, the build, the last round, the changelog, `routing.md` | as the parties table above reads them | no commit since `9783ef1d2` touches them | none |
+
+```iadd
+target: 1dabaa760 against e01f5d52e
+confirms: round-1#1
+Verdict: cleared
+```
