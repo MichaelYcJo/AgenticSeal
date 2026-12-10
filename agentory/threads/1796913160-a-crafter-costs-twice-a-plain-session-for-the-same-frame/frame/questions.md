@@ -7,6 +7,10 @@ Judgments the issue left open that the tree and the transcripts answered:
 - Whether the closing read goes for a fix pass too: `frame/plan.md` *Alternatives considered*, the row on removing it for a fix pass.
 - Whether mutation stays: `frame/plan.md` *Alternatives considered*, the row on keeping it.
 - Which directory holds A1 and which V1: `frame/design.md` G1.
+- Whether a crafter's records are committed with the work they record: `frame/design.md` G10.
+- Whether the crafter reads only the sections of the frame it acts on: `frame/design.md` G11.
+- Whether the crafter reads a *Judgments of the run* row as a correction: `frame/plan.md` *Alternatives considered*, the row that leaves it on #1939.
+- What the wide set of a phase boundary caught: `frame/design.md` G12.
 
 | # | Summary | Question | Who can answer | Options & what each implies | Default until answered | Status |
 |---|---|---|---|---|---|---|
