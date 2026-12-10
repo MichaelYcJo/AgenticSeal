@@ -742,6 +742,7 @@ def test_the_review_bullet_routes_by_what_the_item_needs():
     assert "removes, moves or narrows an existing test" in bullet
     assert f"keeps the default of three and never goes `{routing.DIRECT}`" in bullet
     assert "where a change is both, the default holds" in bullet
+    assert "*Why this way* says which the item takes" in bullet
     assert "small by *A small change*" not in bullet
     eye = agentic_paragraph(
         "**Work whose done is a person's eye is not routed through review rounds.**"
@@ -787,6 +788,8 @@ def test_the_implementation_bullet_reads_the_phases_and_no_count():
     assert "a plan of more than one phase" in bullet
     assert "each built and verified before the next" in bullet
     assert "A count of lines or files is no ground for `crafter` on its own" in bullet
+    assert "where it judges the phases more than it can hold" in bullet
+    assert "and there the row reads" not in bullet
     answer = flattened(section(read(*ORCH), "### What the answer writes"))
     assert "large enough to threaten" not in answer
     assert (
@@ -804,6 +807,7 @@ def test_a_route_is_raised_to_a_crafter_or_the_full_default():
         "takes `crafter` where the frame, once drawn, holds a plan of more than one phase"
         in raised
     )
+    assert "that the orchestrator judges more than it can hold" in raised
     assert "An item given one review takes the default of three" in raised
     assert "A route is not lowered" in raised
 
@@ -820,12 +824,17 @@ def test_a_small_change_gives_a_route_only_its_two_judged_clauses():
 
 def test_under_agentic_names_what_no_route_drops():
     """#1929 S7: the inspection, the broad run and the records the checks
-    read are named, cited to the core, and their decision placed on #1922;
+    read are named at the pull request, cited to the core, and their
+    decision placed on #1922 with no time named;
     the sentence on a framer and nothing more is gone."""
     kept = agentic_paragraph("**No route drops the inspection, the broad run")
     assert "*Judgment is not licence to skip a party*" in kept
     assert "`routing.md` among them" in kept
-    assert "decided on the plugin's issue #1922" in kept
+    assert "taken on its issue #1922" in kept
+    assert "after the benchmark runs again" not in kept
+    assert "its pull request opens only on the broad run" in kept
+    assert "owes the two when its pull request opens" in kept
+    assert "Every work item takes" not in kept
     assert "no orchestrator decides it for an item" in kept
     assert "A framer and nothing more" not in section(read(*ORCH), "### Under agentic")
 

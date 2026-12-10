@@ -763,8 +763,9 @@ the answer writes* above:
   the row *`crafter` building with no frame* of the table under **Three
   combinations do not stand** below says.
 - **Implementation**: `the session`, unless the build is more than the
-  orchestrator can hold beside the run. The signal of that is a plan of more
-  than one phase, each built and verified before the next, and there the row
+  orchestrator can hold beside the run. The signal the orchestrator weighs
+  for that is a plan of more than one phase, each built and verified before
+  the next, and where it judges the phases more than it can hold, the row
   reads `crafter`, which `docs/running/the-agent-set.md` *What a spawn
   costs* gives the grounds of. A count of lines or files is no ground for
   `crafter` on its own: one plain session built each diff of the benchmark's
@@ -848,13 +849,14 @@ a rule to split.
 | `framer` recorded where `frame/design.md`'s mark names anyone else | `chain_check.py` refuses it |
 
 **No route drops the inspection, the broad run or the records the checks
-read.** Every work item takes the inspector's cleared inspection, the broad
-run, and the records under `agentory/threads/` that the checks of the
-invariants read, `routing.md` among them, as `skills/core/SKILL.md`
-*Judgment is not licence to skip a party* holds them. Whether a route may
-drop one of them is decided on the plugin's issue #1922, which holds the
-benchmark of 2026-12-10, after the benchmark runs again, and no orchestrator
-decides it for an item.
+read.** Every work item keeps the records under `agentory/threads/` that the
+checks of the invariants read, `routing.md` among them, and its pull request
+opens only on the broad run and the inspector's cleared inspection, as
+`skills/core/SKILL.md` *Judgment is not licence to skip a party* holds them.
+An item answered `stop before the pull request` owes the two when its pull
+request opens. Whether a route may drop one of them is the plugin's
+decision, taken on its issue #1922 against the benchmark of 2026-12-10, and
+no orchestrator decides it for an item.
 
 **Where the choice is written.** For a work item the rows go into
 `routing.md`, whose line reads
@@ -873,8 +875,9 @@ them (`docs/checks/the-routing-check.md` *At the pull request*). A work
 item routed `straight to the PR` takes the review chain where its diff
 reaches what its grounds did not name, or where its inspector withholds on
 that. `Implementation` `the session` takes `crafter` where the frame, once
-drawn, holds a plan of more than one phase, as the **Implementation** bullet
-reads it. An item given one review takes the default of three where its diff
+drawn, holds a plan of more than one phase that the orchestrator judges more
+than it can hold beside the run, as the **Implementation** bullet weighs it.
+An item given one review takes the default of three where its diff
 turns out to refactor wiring or to remove, move or narrow an existing test,
 as the **Review** bullet names them. Each raise is a row of `frame/plan.md`
 *Judgments of the run* where a plan stands, and otherwise a sentence added
