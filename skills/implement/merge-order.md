@@ -7,8 +7,8 @@ holds the rest: the branch a pull request lands on, and the version move
 that the first pull request into the release branch carries where the
 repository names the version when it cuts that branch.
 `skills/implement/orchestration.md` *Orchestrator: the order inside a
-ticket* says where the framer writes the move for the crafter that builds
-it.
+ticket* says where the orchestrator writes the move for the crafter that
+builds it.
 
 ## Orchestrator: the order the work items of a release merge in
 

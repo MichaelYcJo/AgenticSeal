@@ -247,7 +247,7 @@ def led(rel, lead):
 def test_the_proofer_names_each_record_a_later_step_acts_on_and_its_keeper():
     """#1703, S6 and H2: the proofer's rule names the records a later step
     acts on, beyond the issue's four, and cites the two sections that own
-    who writes each record and who folds it. A record the list drops is
+    who writes each record and who corrects it. A record the list drops is
     one no round reads, so its wrong sentence reaches the release note, the
     policy root or the pull request unread. Since #1924 the list no longer
     names a field a check reads, which the check refuses. Whether the list
@@ -273,13 +273,44 @@ def test_the_proofer_names_each_record_a_later_step_acts_on_and_its_keeper():
         "`gaps.md` `## Not verified`",
         "`changelog.md`",
         # The two owners the rule cites, which the reader opens for who
-        # writes and who folds.
+        # writes and who corrects.
         "`skills/implement/SKILL.md` *3. The SDD file set*",
         "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*",
         # The kind the round gives a finding located in such a record.
         "`acted-on record`",
     ):
         assert record in rule, f"{PROOFER} *{RECORDS_LEAD}* lost {record!r}"
+
+
+CORRECTION_RULE = (
+    "the paragraph opening **A correction row is what the frame states.** of "
+    "`skills/implement/SKILL.md` *Document layout*"
+)
+
+
+def test_a_round_reads_the_frame_as_its_correction_rows_correct_it():
+    """#1939, design rows A6 and A10 and *Scope* item 5. A round reads the
+    correction rows before the frame and cites the paragraph that says how
+    they are read: a sentence a row corrects gives no finding and no nit,
+    a build that follows it against the row is a finding, and a row that
+    corrects the frame without the opening is an `acted-on record` finding
+    located in that row. The orchestrator corrects a nit by a correction
+    row. Shown red against the definition before #1939. Whether the round
+    reads a row as its reader would is the proofer's to read."""
+    six = step(PROOFER, 6)
+    rows = "the correction rows of `frame/plan.md` *Judgments of the run*"
+    assert rows in six, six
+    assert six.index(rows) < six.index("`frame/design.md`"), six
+    rule = led(PROOFER, RECORDS_LEAD)
+    for fact in (
+        CORRECTION_RULE,
+        "gives no finding and no nit",
+        "a build that follows the corrected sentence against the row is a finding",
+        "does not open with the correction row's words",
+        "a finding of the kind `acted-on record` located in that row",
+        "the orchestrator corrects the nit by a correction row",
+    ):
+        assert fact in rule, f"{PROOFER} *{RECORDS_LEAD}* lost {fact!r}"
 
 
 def test_the_review_skill_names_the_six_kinds_as_the_reader_spells_them():
@@ -337,19 +368,22 @@ def test_the_review_skill_says_once_what_a_round_does_not_review():
         assert fact in rule, f"{REVIEW} *What a round does not review* lost {fact!r}"
 
 
-def test_a_frame_gap_goes_to_the_framer_and_never_to_a_fix_pass():
+def test_a_frame_gap_goes_to_a_correction_row_and_never_to_a_fix_pass():
     """#1703, S6 and *Scope* item 10, the issue's second *Done when* item's
-    last clause: the orchestrator sends a `frame gap` finding to the
-    framer's fold, never to a fix pass, and an `acted-on record` finding to
-    the party the proofer's rule names. How each is closed is the
-    proofer's to read."""
+    last clause: the orchestrator sends a `frame gap` finding to the frame,
+    never to a fix pass, and an `acted-on record` finding to the party the
+    proofer's rule names. #1939, design *Scope* item 7: the frame's answer
+    is the orchestrator's correction row, and a framer's where the gap
+    leaves a design choice open. Shown red against the section before
+    #1939. How each is closed is the proofer's to read."""
     rule = led(
         "skills/code-review/orchestration.md",
         "A round's findings go where their `kind:` line sends them",
     )
     for fact in (
         "`frame gap`",
-        "the framer",
+        "the orchestrator's correction row",
+        "a framer where it leaves a design choice open",
         "never to a fix pass",
         "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*",
         "`acted-on record`",
@@ -1090,8 +1124,11 @@ def test_the_orchestrator_corrects_a_nit_with_no_round():
     to the inspector, folds a nit in a frame file itself as it folds what
     the build changed, and sends one on a handover or a `chosen` row to the
     framer with the round's decisions. Seen red against the file before the
-    rule was written. How the orchestrator weighs a nit is the proofer's to
-    read."""
+    rule was written. #1939, design *Scope* item 7: a nit in a frame file
+    takes the orchestrator's correction row, and one that leaves a design
+    choice open goes to a framer by the paragraph that sends a decision
+    there; seen red against the paragraph before #1939. How the
+    orchestrator weighs a nit is the proofer's to read."""
     assert f"**{NIT_LEAD}**" in " ".join(
         section(
             read(ORCH),
@@ -1107,9 +1144,13 @@ def test_the_orchestrator_corrects_a_nit_with_no_round():
         "before the broad run",
         "*No fix that no round reads*",
         "owes no round",
-        "**The framer writes a decision's fold**",
+        "a correction row",
+        "**A decision made after the frame is committed stands as a "
+        "correction row, and a part of the frame a script reads is rewritten "
+        "in place.**",
         "a handover or a `chosen` row",
-        "goes to the framer",
+        "goes to a framer",
+        "**A framer answers a decision only where it leaves a design choice open.**",
     ):
         assert fact in rule, f"{ORCH} *{NIT_LEAD}* lost {fact!r}"
 

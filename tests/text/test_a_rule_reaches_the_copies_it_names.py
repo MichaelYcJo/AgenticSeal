@@ -101,42 +101,30 @@ def test_the_merge_order_and_a_result_that_waits_on_it_are_states_outside_the_br
     assert "what another work item has branched, framed or been ordered to do" in third
 
 
-def test_a_fold_searches_the_names_and_words_before_it_reads_the_frame_whole():
-    """S5. The fold's first rule has the framer list the fact's names and
-    words, run rule 19's search over the work item's directory with
-    `grep -rn -i` and one `-e` each, rewrite what the search prints and what
-    its read finds under none of the names and words it listed, and quote
-    the search in its hand-back."""
+def test_a_framers_answer_writes_its_rows_and_the_parts_a_script_reads():
+    """#1939, design row A3 and *Scope* item 2. A framer sent a decision
+    that leaves a design choice open writes its answer as rows it adds and
+    rewrites the parts of the frame a script reads that its answer changes,
+    citing the paragraph that lists them, and no other sentence; its
+    hand-back names the frame statements its answer corrects, which the
+    orchestrator's correction row names. The search of the work item's
+    directory and the read of the orchestrator's row against the frame the
+    fold leaves, which #1718 added, are gone with the rewrite of every
+    sentence. Shown red against the fold file before #1939."""
     rule = _fold_rule()
-    assert (
-        "list each name and word the fact of each decision carries, as "
-        "contract rule 19 names them, and run its search for them over the "
-        "work item's directory, `agentory/threads/<work-item-id>/`, with "
-        "`grep -rn -i` and one `-e` for each" in rule
-    )
-    assert (
-        "each the search prints, and each that your read of `frame/design.md`, "
-        "`frame/plan.md` and `frame/questions.md` whole, the second method of "
-        "contract rule 12, finds stating the fact under none of the names and "
-        "words it listed" in rule
-    )
-    assert "Your hand-back quotes the search as you ran it" in rule
-
-
-def test_a_fold_reads_the_orchestrators_row_against_the_frame_it_leaves():
-    """S6. One sentence has the framer read the *Judgments of the run* row
-    against the frame as the fold leaves it and name each statement it
-    contradicts in a file it does not write; the two sentences it replaces
-    are gone."""
-    rule = _fold_rule()
-    assert (
-        "against the frame as your fold leaves it, and name in your hand-back "
-        "each statement the fold contradicts that you do not write, a "
-        "*Judgments of the run* row, `routing.md`, `gaps.md` and `changelog.md` "
-        "among them, with the fact the frame now states" in rule
-    )
-    assert "name any defect in it" not in rule
-    assert "contradicts in a file you do not write" not in rule
+    for said in (
+        "as rows you add",
+        "a `chosen` row beside the `rejected` rows",
+        "a handover where your answer leaves one",
+        "the paragraph opening **A decision made after the frame is committed "
+        "stands as a correction row, and a part of the frame a script reads "
+        "is rewritten in place.** of `skills/implement/orchestration.md` "
+        "*Orchestrator: the order inside a ticket*",
+        "You rewrite no other sentence of the frame",
+        "name in your hand-back each frame statement your answer corrects",
+        "which the orchestrator's correction row then names",
+    ):
+        assert said in rule, f"the fold no longer says {said!r}"
 
 
 def test_a_phase_record_states_its_commit_and_a_fix_leaves_it():

@@ -183,8 +183,10 @@ during the run is taken up then, not saved for the pull request.
 
 Then the parties work in turn. The framer reads the repository and writes
 the design, the plan and the questions. A decision made after that, such as
-your remark or a review finding that changes the frame, goes back to the
-framer, which folds it into the frame before the next agent reads it. The
+your remark or a review finding that changes the frame, is written as a
+correction row of the plan before the next agent reads it, and each agent
+reads that row as what the frame states. It goes back to the framer only
+where it leaves a design choice open. The
 crafter builds each phase,
 commits it, and hands back what it ran and what it did not. The proofer
 reviews the committed diff and writes its findings into a round record, and

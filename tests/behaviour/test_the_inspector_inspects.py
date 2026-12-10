@@ -151,6 +151,33 @@ class TestDefinition:
         # no disagreement.
         assert ("`skills/implement/SKILL.md` *Document layout*") in step, step
 
+    def test_step_4_reads_the_frame_as_its_correction_rows_correct_it(self):
+        """#1939, design row A7 and H4. Step 2 reads the correction rows
+        before the frame, and step 4 reads the frame against itself as its
+        correction rows correct it: a sentence a row corrects gives no
+        `withheld` reason, the row's statement is read against HEAD in its
+        place, and a row that disagrees with a part of the frame a script
+        reads is a `withheld` reason naming both. Shown red against the
+        definition before #1939. How the step words it is the proofer's to
+        read."""
+        two = between(INSPECTOR, "2. **Read, yourself.**", "3. **")
+        rows = "the correction rows of `frame/plan.md` *Judgments of the run*"
+        assert rows in two, two
+        assert two.index(rows) < two.index("`frame/design.md`"), two
+        step = between(INSPECTOR, "4. **The parties against each other.**", "5. **")
+        pinned = [
+            # The paragraph the inspector resolves for how a row is read.
+            "the paragraph opening **A correction row is what the frame "
+            "states.** of `skills/implement/SKILL.md` *Document layout*",
+            "A sentence a correction row corrects gives no `withheld` reason "
+            "anywhere in this step",
+            "read against HEAD in its place",
+            "a `withheld` reason naming the row",
+            "a `withheld` reason naming both",
+        ]
+        missing = [phrase for phrase in pinned if phrase not in step]
+        assert missing == [], missing
+
     def test_step_4_gives_no_reason_for_a_name_no_fold_answers(self):
         """#1704, A6 of its work item's design. A fold after a build no
         longer answers a frame statement HEAD contradicts only in a name,

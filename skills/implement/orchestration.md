@@ -2,7 +2,7 @@
 
 This file is the orchestrator's: the session that starts a work item, asks
 the person what only the person can answer, and spawns the agents. It holds
-the order of the parties, the fold of a decision made after the frame, the
+the order of the parties, the correction row of a decision made after the frame, the
 one batch of questions asked before the first edit, the rows of the routing
 declaration, the route chosen under `agentic`, the ladder that says whether
 a work item has a frame, the drain before the broad run, and where a
@@ -36,8 +36,8 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    commits rewrite no commit of the branch and its pushes are never forced,
    as `skills/implement/SKILL.md` *A work item's branch is never rewritten,
    and a correction is a new commit* states. The text
-   the orchestrator's commits write, its record edits, its folds of what a
-   crafter names, `pr.md`, the rows of *Judgments of the run* and a merge's
+   the orchestrator's commits write, its record edits, its correction rows
+   of what a crafter names, `pr.md`, the rows of *Judgments of the run* and a merge's
    resolution among them, follows contract rule 19. By contract rule 4 and
    contract rule 5, a fact that text states of a commit, a pull request or
    a workflow's run is one that a command the orchestrator ran read, as
@@ -114,63 +114,99 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    The release workflow closes the issue a `Closes #N` names when the
    release reaches `main`.
 
-**A decision made after the frame is committed is folded, in place, into
-`frame/design.md` or `plan.md` before the next crafter spawns or is
-resumed.** A crafter reads the frame and not the issue's comments, so the
-decision has to stand in the frame. A decision is anything that changes
-what the frame says the work is or why: a round finding whose route
-changes the frame, a round finding whose fix needs a unit the frame does
-not name (`skills/implement/fix-pass.md` *A fix that needs a unit the
-frame does not name waits for the fold*), a round finding located in a
-frame file, a gap of the frame a builder filled, a handover or a `chosen`
-row the build could not keep as stated (each as
-`skills/implement/SKILL.md` *The frame is judged before it is built to*
-has the builder name it), an owner's remark, an issue comment, a
-prevention home, a scope a spawn gives beyond a plan row, or the version
-move. These are examples of the rule, not a closed list. A choice a
-builder took under a `left to the build` row of the frame, and an answer a
-builder gave a question that a row of `frame/questions.md` gives to `the
-work`, is no decision: the orchestrator sends nothing to the framer for
-it, and no sentence of the frame is rewritten for it. The builder's
-record of what it took is the phase record, as `skills/implement/SKILL.md`
-*The frame is judged before it is built to* states, and a row whose
-ground the build found false is a gap, which is a decision. The orchestrator
-sends a finding whose fix needs such a unit to the framer with the round's
-other decisions, before the fix pass, where its paste-ready fix or its
-grounds show the unit, and when the fix pass's hand-back names it
-otherwise.
+**A decision made after the frame is committed stands as a correction row,
+and a part of the frame a script reads is rewritten in place.** A crafter
+reads the frame and not the issue's comments, so the decision has to stand
+where the frame is read. A decision is anything that changes what the frame
+says the work is or why: a round finding whose route changes the frame, a
+round finding whose fix needs a unit the frame does not name
+(`skills/implement/fix-pass.md` *A fix that needs a unit the frame does not
+name waits for the fold*), a round finding located in a frame file, a frame
+statement a builder's hand-back names as one HEAD contradicts, a gap of the
+frame a builder filled, a handover or a `chosen` row the build could not
+keep as stated (each as `skills/implement/SKILL.md` *The frame is judged
+before it is built to* has the builder name it), an owner's remark, an
+issue comment, a prevention home, a scope a spawn gives beyond a plan row,
+or the version move. These are examples of the rule, not a closed list. A
+choice a builder took under a `left to the build` row of the frame, and an
+answer a builder gave a question that a row of `frame/questions.md` gives
+to `the work`, is no decision: the orchestrator sends nothing to the framer
+for it, writes no correction row for it, and no sentence of the frame is
+rewritten for it. The builder's record of what it took is the phase record,
+as `skills/implement/SKILL.md` *The frame is judged before it is built to*
+states, and a row whose ground the build found false is a gap, which is a
+decision.
 
-**The framer writes a decision's fold, because the framer judges what the
-work should be.** `skills/implement/fold-and-reframe.md` states the fold,
-and `skills/core/SKILL.md` *Each agent judges its own target, independently
-of the others* the reason. A statement the framer's hand-back names in
-`routing.md` or `pr.md` is the orchestrator's to repair. A statement a
-crafter's hand-back names in a frame file or `routing.md` records what the
-build changed rather than what the work is, so the orchestrator folds it in
-a commit of its own and spawns no framer, except a handover or a `chosen`
-row. A later phase or another reader stands on a handover or a `chosen`
-row, and removing or narrowing it leaves that reader a gap, so the
-orchestrator sends it to the framer as a decision, and the framer's fold
-rewrites it (`skills/implement/fold-and-reframe.md`). A gap of the frame a
-builder filled is no frame sentence to remove or narrow: it reaches the
-framer as a decision too, and the framer's fold answers it with a row the
-frame did not hold, as the same file states. Outside a gap, a handover and
-a `chosen` row, a fold whose source is what a fix or a build changed
-removes the frame sentence HEAD contradicts, where the next paragraph gives
-it a fold, or narrows it to what HEAD still holds, and writes no new
-account of what was built, since the code, its docstring, the phase record
-and the finding's close block hold that.
-That fold is the orchestrator's, of a statement a crafter's hand-back
-names, and the framer's, of a round finding that says a frame sentence no
-longer holds. A statement found in a file the crafter writes, `gaps.md`
-or `changelog.md`, goes to a fix pass before the orchestrator spawns the
-next round or phase. That fix pass is the
+The orchestrator writes each decision as one correction row of
+`frame/plan.md` *Judgments of the run*: a row whose `Judgment` cell opens
+with the words `Which frame statement this corrects:`, spelt so. After the
+colon the cell names each frame statement the orchestrator saw that the row
+corrects, each as the backticked file, the heading in italics and the item,
+the row or the handover by its number or its opening words. It then states
+what holds in their place, whole, so that a reader builds from the cell and
+opens no old sentence; where a framer added a `chosen` row or a handover
+that states it, the cell cites that row in place of the statement. A row
+for a statement the frame did not hold, such as a gap a builder filled,
+names the section a frame states it in. The `Grounds` and `Judged against`
+cells are as in every row. How each reader of the frame reads the row is
+the paragraph opening **A correction row is what the frame states.** of
+`skills/implement/SKILL.md` *Document layout*. In the same commit the
+orchestrator rewrites in place each statement of the decision's fact that
+stands in a part of the frame a script or a human output reads:
+`## Rule changes` and `## Removes` of `frame/design.md`; of
+`frame/plan.md`, a row of *Phases*, whose Status cell stays the builder's,
+and *Operational impact*; a row of `frame/questions.md`; and a keep file,
+whose lines the party `skills/verify/SKILL.md` *An absence claim is only
+as good as the search behind it* names writes. `agentic pr-body`,
+`agentic path` and the settle read those parts and no correction row, so
+each holds the statement itself after a decision, and the decision has its
+correction row too. The orchestrator rewrites no other sentence of the
+frame for a decision. A statement a builder's hand-back names in
+`routing.md` is the orchestrator's to repair. It commits the rows, the
+rewrites and the repairs before the spawn or the resume that reads them,
+and the prompt of that spawn or resume names, as coordinates, the
+correction rows committed since the frame's commit. A decision that
+changes what a later phase builds rewrites that phase's row of *Phases*
+where its cells change, so the phase's spawn reads the rewritten row and
+its prompt names the correction row.
+
+**A framer answers a decision only where it leaves a design choice open.**
+The orchestrator sends a decision to a fresh framer where more than one
+answer meets the words of the finding, the hand-back or the owner, and the
+answers differ in a result a person or another program sees, in the cases
+that fail, or in what a phase not yet built builds: the test *Under
+agentic* below gives the `Planning` row, read for one decision. It also
+sends a round finding whose fix needs a unit the frame does not name, as
+`skills/implement/fix-pass.md` *A fix that needs a unit the frame does not
+name waits for the fold* states, with the round's other decisions, before
+the fix pass, where its paste-ready fix or its grounds show the unit, and
+when the fix pass's hand-back names it otherwise. Every other decision is
+the orchestrator's correction row alone, a decision the owner made among
+them. The version move and a prevention home are the orchestrator's
+decisions, because another rule gives each to the orchestrator to decide:
+the move by *Orchestrator: how the work is routed*, and the home by the
+paragraph opening *A problem that recurs within a run gets a prevention
+home at once*. Where a crafter builds the work item that carries the move
+and its `frame/plan.md` *Operational impact* does not name it, the
+orchestrator rewrites that section with the move, beside its correction
+row, before it spawns the last phase, because the crafter reads its version
+write there. `skills/implement/fold-and-reframe.md` states what a framer
+sent a decision writes, and `skills/core/SKILL.md` *Each agent judges its
+own target, independently of the others* the reason the open choice is the
+framer's: the framer judges what the work should be. Once the framer has
+answered, the orchestrator's correction row names the frame statements the
+framer's hand-back names as corrected by its answer, and cites the
+`chosen` row or the handover the framer added in place of stating it
+again. A statement the framer's hand-back names in `routing.md` or `pr.md`
+is the orchestrator's to repair. A statement found in a file the crafter
+writes, `gaps.md` or `changelog.md`, goes to a fix pass before the
+orchestrator spawns the next round or phase. That fix pass is the
 implementer's, and `skills/code-review/orchestration.md` *Orchestrator: a
 phase is a fresh crafter, and a fix pass resumes the implementer* defines
 the implementer.
 
-**A name is not folded.** A fold after a build or a fix answers what a
-later reader stands on, and no name of the code. It answers a frame
+**A name is not folded.** A correction after a build or a fix answers what
+a later reader stands on, and no name of the code. It answers a frame
 statement HEAD contradicts only where the build changed a promise, a row
 of *User scenarios & acceptance*; the scope, an item of *Scope*, a row of
 `## Removes`, an operation of `## Rule changes`, or a cell of *Phases* or
@@ -180,57 +216,49 @@ statement the build contradicts only in the name of a unit of code, an
 argument of one, a coordinate or a count of what the build produced, such
 as the lines a file came out at or the cases a test file holds, is not
 folded, inside one of those
-sentences too. The exception is a coordinate a later step reads by its
-value: the `file:`, `section:` and `from:` of a `## Rule changes`
-operation, the coordinate of a `## Removes` row, and a command of a
-*Verified by* cell. A frame leaves such names to the build
+sentences too: it takes no correction row and no rewrite. The exception is
+a coordinate a later step reads by its value: the `file:`, `section:` and
+`from:` of a `## Rule changes` operation, the coordinate of a `## Removes`
+row, and a command of a *Verified by* cell. A frame leaves such names to the build
 (`agents/framer.md` *A frame states the plan and leaves the code to the
 build*), so no later reader acts on the frame's wording of one: the code
 and the builder's record of the difference hold it. The builder writes
 that record as `skills/implement/SKILL.md` *Before the builder closes a
 phase or a fix pass, its range and the work item's records are read whole
 against HEAD* states, and the crafter's hand-back names the difference as
-no statement to fold. Who folds each other statement, and how, are the
-paragraph above and the one below.
+no statement to fold. Who corrects each other statement, and how, are the
+two paragraphs above.
 
-**One fold reaches every statement of the fact it changes.** Before the
-next crafter spawns or is resumed to read the decisions, the orchestrator
-sends every decision then pending to the framer in one message, each with its
-grounds and the coordinates it stands on: the finding, the comment or the
-owner's words.
-The fact a decision changes often stands in sections the decision does not
-name, such as *Scope*, *Removes*, *Alternatives considered*, *Judgments of
-the run*, *Grounding* and *Technical context*, so the message names the
-fact and says that its coordinates are the statements the orchestrator has
-seen, not the whole list. The statements a crafter's hand-back names are
-its reading of a file it does not write, so the orchestrator reads each
-file that holds one whole against HEAD, not only the named line, and
-folds each statement HEAD contradicts that the paragraph above gives a
-fold, or sends it to the framer where it is a handover or a `chosen` row.
-In a section the frame dates to the commit it read, a statement of the
-tree is not folded, and a sentence
-that says what the work does or concludes is rewritten with a decision's
-fact, and is otherwise folded as the paragraph opening **The framer writes
-a decision's fold** states; a section that states the tree with no date
-gets the date and keeps its text (`skills/implement/SKILL.md` *Document
-layout*). Before the orchestrator commits a
+**A commit that changes a statement reaches every statement of the fact.**
+The statements a crafter's hand-back names are its reading of a file it
+does not write, so the orchestrator reads each file that holds one whole
+against HEAD, not only the named line, and writes a correction row for each
+statement HEAD contradicts that the paragraph above gives a correction, or
+sends it to a framer where it leaves a design choice open. In a section the
+frame dates to the commit it read, a statement of the tree takes no
+correction row, and a sentence that says what the work does or concludes
+takes one like any other sentence; a section that states the tree with no
+date gets the date and keeps its text (`skills/implement/SKILL.md`
+*Document layout*). Before the orchestrator commits a
 change of its own to a statement the work item's records hold, it searches
 the work item's directory for every other statement of the fact the
 commit changes, by each name and word the fact carries, with
 `grep -rn -i -e <word> agentory/threads/<work-item-id>/` and one
 `-e <word>` for each of them. The search binds each such commit, whatever
-names the statement. A fold of a statement a crafter's hand-back names, a
-narrowing among them, and a repair that a framer's hand-back, a round's
-finding or the inspector's verdict names are examples of such a commit,
-not a closed list. A commit that only adds a row or a record changes no
-statement and takes no search. Contract rule 19 asks for each correction
+names the statement. A rewrite of a part of the frame a script reads for a
+decision, and a repair that a framer's hand-back, a round's finding or the
+inspector's verdict names, are examples of such a commit, not a closed
+list. A commit that only adds a row or a record changes no statement and
+takes no search. A commit that adds correction rows alone is such a
+commit. Contract rule 19 asks for each correction
 in the commit that makes the change, so the search comes before that
 commit. The orchestrator corrects in that commit each place the search
 prints that states the fact and that it may change itself: a place in a
 record it keeps, and a place the text that gives it the commit lets it
-change. That text is the paragraph opening **The framer writes a
-decision's fold** for a fold, and for a repair or another commit of its
-own the file that gives it that commit. Each other such place goes to the
+change. That text is the paragraph opening **A decision made after the
+frame is committed stands as a correction row** for the rewrite of a part
+a script reads, and for a repair or another commit of its own the file
+that gives it that commit. Each other such place goes to the
 party that keeps its record, and the bullet opening "An `acted-on record`
 finding" of `skills/code-review/orchestration.md` *A round's findings go
 where their `kind:` line sends them, before the fix pass* names who keeps
@@ -246,12 +274,14 @@ no place under `trail/` or in `inspection.md` that the commit leaves,
 since such a place records what a party read or did. A search on words is
 a sample, so after the commit the orchestrator reads that commit and each
 file of the work item's directory that states the present whole against
-HEAD, the second method of contract rule 12; a decision's fold is read by
-the framer that writes it.
+HEAD, the second method of contract rule 12; the rows and the rewrites a
+framer's answer writes are read by the framer that writes them.
 
 **A fold is a fresh framer's, whether or not the session that framed still
-exists.** The orchestrator spawns a fresh framer for each fold and resumes
-none. The spawn prompt hands the framer the decisions and the commit at
+exists.** A fold is the answer of a framer that the paragraph opening **A
+framer answers a decision only where it leaves a design choice open.**
+sends a decision. The orchestrator spawns a fresh framer for each fold and
+resumes none. The spawn prompt hands the framer the decisions and the commit at
 which the frame was last written, and names
 `skills/implement/fold-and-reframe.md` for the framer to open before it
 answers. A resumed framer carries the context its framing left into every
@@ -268,20 +298,20 @@ is read against the issue at the spawn* is no fold, and stays one message
 to the framer that framed.
 
 **The orchestrator writes its row before it sends a decision, and commits
-the fold before the spawn or the resume.** Until a decision is folded, the
-orchestrator keeps one line of its own in `plan.md` naming the comments to
-fold, below the title, and deletes that line in the commit that folds
-them. Before it sends, the orchestrator writes each decision, its grounds
-and the document it judged against as one row of `frame/plan.md`
-*Judgments of the run* and leaves the row uncommitted, so the framer reads
-the row when it reads
-`plan.md` whole: the rewritten sentence keeps no reason for itself, and the
-settle reads the row. A row of *Judgments of the run*, this one or any
-other the orchestrator writes, names any commit only as a coordinate, names
-each commit, pull request and workflow's run only after the orchestrator
-read that one by command, as `skills/implement/SKILL.md` *A record names a
-commit, a pull request or a workflow's run only after a command read it*
-states, and gives no inventory of a change, whether a commit holds the change or the
+the fold before the spawn or the resume.** Until a decision stands as a
+committed row, the orchestrator keeps one line of its own in `plan.md`
+naming the comments to take up, below the title, and deletes that line in
+the commit that writes their rows. Before it sends a decision to a framer,
+the orchestrator writes the decision, its grounds and the document it
+judged against as one row of `frame/plan.md` *Judgments of the run* and
+leaves the row uncommitted, so the framer reads the row when it reads
+`plan.md` whole, and the settle reads the row. A row of *Judgments of the
+run*, this one or any other the orchestrator writes, names any commit only
+as a coordinate, names each commit, pull request and workflow's run only
+after the orchestrator read that one by command, as
+`skills/implement/SKILL.md` *A record names a commit, a pull request or a
+workflow's run only after a command read it* states, and gives no
+inventory of a change, whether a commit holds the change or the
 change is still to come, as a fold's is when its row is written: no number
 of lines, sentences or items, no list of what the change rewrote or will
 rewrite, and no word for the kind of change a fold made or will make.
@@ -293,30 +323,25 @@ A row whose judgment is about a change, such as a regression's route
 the fix with the frame*) or why the title takes its prefix, states as its
 grounds what the change means against the document it judges against, and
 no inventory of it. The row for a fold states the decision as it was sent.
-After the fold the orchestrator changes it only where the framer's hand-back, a
-round's finding or the inspector's verdict names a defect in it, which it
-corrects, or where the framer rejects the decision, as the next paragraph
-states. It then commits the frame files the framer
-changed and its own rows in one commit, before the spawn or the resume
-that reads them.
+Once the framer agrees, with a change or without, the orchestrator opens
+the row's `Judgment` cell with the correction row's words, as the
+paragraph opening **A framer answers a decision only where it leaves a
+design choice open.** states, and keeps the decision as it was sent in the
+row's `Grounds` cell. Otherwise the orchestrator changes the row only where
+the framer's hand-back, a round's finding or the inspector's verdict names
+a defect in it, which it corrects, or where the framer rejects the
+decision, as the next paragraph states. It then commits the frame files the
+framer changed and its own rows in one commit, before the spawn or the
+resume that reads them.
 
 **A decision the framer rejects stands as its judgment, as a proposal left
 after the exchange of *The frame is read against the issue at the spawn*
 does.** The orchestrator rewrites its row of *Judgments of the run* to
 record the rejection and what the decision's source takes instead, a
 finding's route or the next spawn's scope, and quotes the framer's
-*Alternatives considered* row in the work item's `pr.md`. The framer folds
-the version move and a prevention home as each was made, as it folds a
-decision the owner made, because another rule gives each to the
-orchestrator to decide: the move by *Orchestrator: how the work is routed*,
-and the home by the paragraph opening *A problem that recurs within a run
-gets a prevention home at once*. Where the framer judges that one of them
-conflicts with the tree, its hand-back names the conflict
-(`skills/implement/fold-and-reframe.md`). Where a crafter
-builds the work item that carries the move and its `frame/plan.md`
-*Operational impact* does not name it, the framer folds the move into that
-section before the orchestrator spawns the last phase, because the crafter
-reads its version write there.
+*Alternatives considered* row in the work item's `pr.md`. A rejected
+decision corrects no frame statement, so its row does not open with the
+correction row's words.
 
 **Before the frame is committed, the orchestrator folds a decision into the
 issue body instead, in place.** The comment that carried it records why. A
@@ -338,9 +363,10 @@ work over deletes it once it has read it.
 the same problem appears a second time in one run, the orchestrator gives it
 a home before the next spawn or resume: a mechanism that stops it, or a
 rule written into the file the recurring act is read from. The work item
-in progress builds that home. The home is a decision, so the framer folds
-it into that work item's frame as the paragraph opening *A decision made
-after the frame is committed is folded* states, and the orchestrator
+in progress builds that home. The home is a decision, so the orchestrator
+writes it into that work item's frame as the paragraph opening *A decision
+made after the frame is committed stands as a correction row* states, and
+the orchestrator
 records the home in a comment on the issue of the work item in progress.
 
 ### The frame is read against the issue at the spawn
@@ -414,10 +440,9 @@ whether the frame reached the build departing from the issue and answers
 yes, naming the finding as `round-<N>#<n>` or the inspection by its
 `target:` commit. Its `Grounds` cell names the frame's coordinate and the
 decision or the *Done when* item of the issue it departs from. Where such
-a defect is also a decision the orchestrator sends to the framer, its row
-for that fold holds the cause and both coordinates, and no second row is
-written. The run's table carries the counts of these rows and of the
-readings' rows
+a defect is also a decision, its correction row holds the cause and both
+coordinates, and no second row is written. The run's table carries the
+counts of these rows and of the readings' rows
 (`skills/verify/orchestration.md` *Measure the run, and feed the flow
 log*), and the settle weighs the reading at the spawn against what it cost
 and what it missed under the core's mechanism rule.
@@ -734,11 +759,12 @@ statement of the rule (contract rule 12). Each takes the route the
 Where what says the work is done is how a design reads, whether copy lands,
 or whether a tone sounds natural, no round converges on it: the direction
 comes when the person looks at the result, and a decision sent through a
-record, a fold, a build and a round turns one line of copy into several
-round trips. Such work takes `direct` where a wrong result is redone in a
-minute, and the person's look is the step that ends it. Where the item
-needs a work item because it also changes behaviour or data, the run takes
-the taste on a default written as one row of `frame/questions.md`, and the
+record, a correction of the frame, a build and a round turns one line of
+copy into several round trips. Such work takes `direct` where a wrong
+result is redone in a minute, and the person's look is the step that ends
+it. Where the item needs a work item because it also changes behaviour or
+data, the run takes the taste on a default written as one row of
+`frame/questions.md`, and the
 person's look at the pull request decides it, not a round. A person who
 wants that look in the middle of the run leaves box 1 of the routing
 question unchecked under `manual`. The look comes before the merge: where
@@ -896,8 +922,8 @@ the batch asked before the first edit** states. The orchestrator writes
 each such answer as a row of `frame/plan.md` *Judgments of the run*, with
 its grounds, beside the row of `frame/questions.md` that paragraph has it
 write and `agentic pr-body` quotes. Its report to the person names each
-answer and how to reverse it. An answer the person gives later is folded
-as that paragraph states. What only a person can give stops the one work
+answer and how to reverse it. An answer the person gives later is taken
+up as that paragraph states. What only a person can give stops the one work
 item it belongs to, and no other: an act that leaves the machine and a
 refused merge (`docs/running/the-run.md` *The run*), a refusal about the
 `Broad gate` key and an `undecided` verdict
