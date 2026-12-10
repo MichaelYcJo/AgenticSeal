@@ -260,7 +260,8 @@ class TestDefinition:
         longer answers a frame statement HEAD contradicts only in a name,
         an argument or a coordinate of the code, so step 4, which withholds
         over a sentence of an outgoing record HEAD contradicts, would
-        withhold over each such name nobody folded in a prose cell of one. The step names that difference as no
+        withhold over each such name nobody folded in a prose cell of one.
+        The step names that difference as no
         `withheld` reason, by the paragraph that says which statements a
         fold answers. Shown red with the sentence absent. Which statements
         that paragraph excepts is the proofer's to read."""
