@@ -732,7 +732,8 @@ class Test_main:
     ):
         """Design A5 of #1787: under a root in the git directory, where HEAD
         holds no record, the command reads `gaps.md` on disk and prints it
-        whole, names `changelog.md` as not on disk, and names `routing.md`,
+        whole, names `changelog.md` as not on disk, in the file and in the
+        summary (round 1 finding 3 of #1926), and names `routing.md`,
         which stands on disk, as not printed whole, its text in the file
         nowhere. A record whose lines end in CRLF on disk, as a text-mode
         write leaves them on Windows, prints each line ended by LF alone, as
@@ -764,6 +765,10 @@ class Test_main:
         memo = RANGE.ON_DISK.format(path=shown("gaps.md"))
         assert memo + "\n# Closing memo, local\nSecond line.\n" in text
         assert RANGE.ABSENT_ON_DISK.format(path=shown("changelog.md")) in text
+        # The summary the builder reads first names the absent record too.
+        assert (
+            RANGE.NOT_PRINTED.format(path=shown("changelog.md"), why="absent") in said
+        )
         assert "Routing, local" not in text
         assert RANGE.BY_HUNKS.format(path=shown("routing.md")) in text
         assert RANGE.NOT_WHOLE.format(path=shown("routing.md")) in said.splitlines()

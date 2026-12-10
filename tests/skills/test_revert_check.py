@@ -234,6 +234,26 @@ class Test_planned:
             rc.planned(str(repo), base, ["pkg"])
         assert "pkg/draft.py" in str(refused.value)
 
+    def test_refuses_an_ignored_file_the_commit_held_that_stands_on_disk(self, world):
+        """Round 1 finding 1 of #1926. `old_only.py` stood at the base and
+        HEAD neither tracks it nor shows it, since it is ignored, so the
+        write from the base would put the base's bytes over the copy on disk
+        and the put-back would remove it. `git status` lists no ignored
+        file, so the uncommitted change's refusal does not see it; an
+        untracked copy is that refusal's, in the case above."""
+        repo, base = world
+        (repo / ".gitignore").write_text(
+            HEAD[".gitignore"] + "old_only.py\n", encoding="utf-8"
+        )
+        git(repo, "add", ".gitignore")
+        git(repo, "commit", "-qm", "ignore old_only.py")
+        (repo / "old_only.py").write_text("MINE = 1\n", encoding="utf-8")
+        with pytest.raises(rc.Refused) as refused:
+            rc.planned(str(repo), base, ["calc.py", "old_only.py"])
+        assert "stands on disk" in str(refused.value)
+        assert "old_only.py" in str(refused.value)
+        assert (repo / "old_only.py").read_text(encoding="utf-8") == "MINE = 1\n"
+
     def test_refuses_a_commit_that_is_no_ancestor_of_head(self, world):
         repo, base = world
         git(repo, "checkout", "-q", "-b", "side", base)
@@ -508,7 +528,10 @@ class Test_main:
     ):
         """The cases leave a file under a named directory at the commit, so a
         path still differs from HEAD after the restore: no verdict, and the
-        marker stays for the next start."""
+        marker stays for the next start. The printed commands and the
+        marker's name the file the run wrote, so running the commands and
+        deleting the marker leave a start that is not refused (round 1
+        finding 2 of #1926)."""
         repo, base = world
         code, last, commands = run(
             capsys,
@@ -524,6 +547,50 @@ class Test_main:
         assert any("restore --source=HEAD --worktree" in c for c in commands)
         assert os.path.exists(marker(repo))
         assert (repo / "calc.py").read_text(encoding="utf-8") == HEAD["calc.py"]
+        with open(marker(repo), encoding="utf-8") as handle:
+            assert "pkg/left.txt" in json.load(handle)["remove"]
+        for command in commands:
+            subprocess.run(
+                rc.command_words(command.strip()), check=True, capture_output=True
+            )
+        os.remove(marker(repo))
+        assert clean(repo)
+        code, last, _ = run(
+            capsys, "--from", base, "--tests", cases_line("check_add.py"), "calc.py"
+        )
+        assert code == 0, last
+
+    def test_refuses_an_interrupt_inside_the_restore_and_keeps_the_marker(
+        self, world, capsys, monkeypatch
+    ):
+        """Round 1 finding 2 of #1926: an interrupt raised while the paths
+        are put back leaves them as the commit holds them. The marker stays,
+        the last line says the paths are not back, and the next start
+        refuses with the commands that put them back."""
+        repo, base = world
+        real = rc._git
+
+        def interrupted(top, *args):
+            if "--source=HEAD" in args:
+                raise KeyboardInterrupt
+            return real(top, *args)
+
+        monkeypatch.setattr(rc, "_git", interrupted)
+        code, last, _ = run(
+            capsys, "--from", base, "--tests", cases_line("check_add.py"), "calc.py"
+        )
+        monkeypatch.setattr(rc, "_git", real)
+        assert code == 2, last
+        assert last.startswith("agentic red: interrupted"), last
+        assert "the paths are not back as HEAD holds them" in last
+        assert os.path.exists(marker(repo))
+        assert (repo / "calc.py").read_text(encoding="utf-8") == BASE["calc.py"]
+        code, last, commands = run(
+            capsys, "--from", base, "--tests", cases_line("check_add.py"), "calc.py"
+        )
+        assert code == 2, last
+        assert last.startswith("agentic red: refused"), last
+        assert any("restore --source=HEAD --worktree" in c for c in commands)
 
     def test_refuses_a_start_after_a_run_that_ended_before_its_restore(
         self, world, capsys

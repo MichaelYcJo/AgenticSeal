@@ -27,6 +27,9 @@ written it refuses, at exit 2:
   a path outside the worktree, or one an uncommitted change touches, an
     untracked file under a named directory among it, since the restore
     writes HEAD's bytes over it
+  a file the commit holds and HEAD does not that stands on disk, untracked
+    or ignored, since the run writes the commit's bytes over it and then
+    removes it, and `git status` lists no ignored file
   a path the commit and HEAD hold alike, which can show nothing of the change
   a set of paths none of which stood at the commit: every case would fail at
     its import whatever the change did
@@ -71,10 +74,14 @@ rev-parse --absolute-git-dir` prints: each linked worktree has its own. It
 writes no index entry, no stash entry, no ref and no worktree entry, so no
 other worktree of the clone reads what it wrote. The marker is created
 before the first run and removed once the paths are back; it names the
-paths, the commit and the files the commit held that HEAD lacks. A run that
-ends with no handler running, `SIGKILL` among the ends, leaves it, and so
-does a restore that did not land. The next start finds it, writes nothing,
-and prints the commands that put those paths back; whether a run still holds
+paths, the commit and the files to remove: those the commit held that HEAD
+lacks, and, once a restore did not land, each untracked file the cases left
+under the paths, since one was refused at the start and each standing after
+was written during the run. A run that ends with no handler running,
+`SIGKILL` among the ends, leaves it, and so do a restore that did not land
+and an interrupt that leaves a path differing from HEAD; the last line of
+each of those two says so. The next start finds it, writes nothing, and
+prints the commands that put those paths back; whether a run still holds
 them is the reader's to say, since a run in progress leaves the same marker.
 
 **What it does not do.** The git the cases call still reads HEAD and the
@@ -131,11 +138,13 @@ class Refused(Exception):
 
 class NotRestored(Exception):
     """A path still differs from HEAD after the restore. `commands` put it
-    back."""
+    back, and `remove` is what the marker names to remove for the next
+    start."""
 
-    def __init__(self, why, commands):
+    def __init__(self, why, commands, remove=()):
         super().__init__(why)
         self.commands = list(commands)
+        self.remove = list(remove)
 
 
 class Plan:
@@ -242,6 +251,21 @@ def planned(cwd, commit, paths):
             f"would fail at its import whatever the change did; a unit the "
             f"change adds is shown red by `agentic mutate`"
         )
+    only_at_commit = sorted(set(at_commit) - set(at_head_files))
+    # The write from the commit puts its bytes at each of these, and the
+    # put-back removes them. One that stands on disk now is untracked or
+    # ignored, since HEAD does not track it, and `git status` above lists no
+    # ignored file: no commit holds its bytes.
+    standing = [
+        rel for rel in only_at_commit if os.path.lexists(gitcmd.under_root(top, rel))
+    ]
+    if standing:
+        raise Refused(
+            "a file the commit holds and HEAD does not stands on disk, untracked "
+            "or ignored, and the run would write the commit's bytes over it and "
+            "then remove it: " + "; ".join(standing) + ". Move it out of the "
+            "work tree first"
+        )
     return Plan(
         top=top,
         paths=named,
@@ -249,7 +273,7 @@ def planned(cwd, commit, paths):
         head=head,
         absent=absent,
         at_head=[rel for rel in named if _files(top, head, [rel])],
-        only_at_commit=sorted(set(at_commit) - set(at_head_files)),
+        only_at_commit=only_at_commit,
         taken_out=len(set(at_head_files) - set(at_commit)),
         files=sorted(set(at_commit) | set(at_head_files)),
     )
@@ -362,11 +386,16 @@ def _put_back(plan, cwd):
     _clear(plan, cwd)
     left = _changed(plan.top, plan.paths)
     if left or problems:
+        # `planned` refused an untracked file under the paths, so each one
+        # `git status` lists now was written during the run.
+        written = [entry[3:] for entry in left if entry.startswith("?? ")]
+        remove = sorted(set(plan.only_at_commit) | set(written))
         raise NotRestored(
             "a path still differs from HEAD after the restore ("
             + "; ".join(left + problems)
             + ")",
-            _commands(plan.top, plan.at_head, plan.only_at_commit),
+            _commands(plan.top, plan.at_head, remove),
+            remove,
         )
 
 
@@ -396,11 +425,24 @@ def red_run(plan, command, *, cwd, timeout):
         json.dump(meta, stream)
     try:
         result = _runs(plan, command, cwd, timeout)
-    except NotRestored:
-        # The marker stays: it is what names the paths to the next start.
+    except NotRestored as exc:
+        # The marker stays: it is what names the paths to the next start,
+        # with each file the run wrote among those to remove.
+        meta["remove"] = exc.remove
+        with open(marker, "w", encoding="utf-8") as stream:
+            json.dump(meta, stream)
         raise
     except BaseException:
-        os.remove(marker)
+        # An interrupt inside the restore can leave the paths as the commit
+        # holds them, so the marker goes only where they are back.
+        left = _changed(plan.top, plan.paths)
+        if not left:
+            os.remove(marker)
+        else:
+            written = [entry[3:] for entry in left if entry.startswith("?? ")]
+            meta["remove"] = sorted(set(plan.only_at_commit) | set(written))
+            with open(marker, "w", encoding="utf-8") as stream:
+                json.dump(meta, stream)
         raise
     os.remove(marker)
     return result
@@ -553,9 +595,16 @@ def main(argv=None) -> int:
         return 2
     except KeyboardInterrupt as exc:
         by = f" ({exc.name})" if isinstance(exc, mutation_check.Signalled) else ""
+        kept = plan is not None and os.path.exists(_marker_path(plan.top))
+        where = (
+            f"the paths are not back as HEAD holds them; the next start prints "
+            f"the commands that put them back, then delete {_marker_path(plan.top)}"
+            if kept
+            else "the paths hold what HEAD holds"
+        )
         _say(
             f"{LEAD}{INTERRUPTED}: no verdict{by}. What the run started was ended, "
-            f"and the paths hold what HEAD holds."
+            f"and {where}."
         )
         return 2
     except (Exception, gitcmd.Failed) as exc:
