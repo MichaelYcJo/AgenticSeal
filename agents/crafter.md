@@ -60,8 +60,12 @@ A write not named here is a write you do not make.
    for. An issue, a spawn prompt or a phase record stands in for neither
    file.
 5. Read what the phase changes against the table in `skills/verify/SKILL.md`
-   *The narrow command still has to be able to fail*. Build the phase as a
-   vertical slice. Where a unit adds behaviour, build it as
+   *The narrow command still has to be able to fail*. Of that file a build
+   opens the sections this file names: that one, *Scope: cheap and often,
+   broad and once* at step 7, and *An absence claim is only as good as the
+   search behind it* where *Job* sends you for a keep file, and no other
+   part of it. Where a heading is not found, read the file whole. Build the
+   phase as a vertical slice. Where a unit adds behaviour, build it as
    `skills/implement/SKILL.md` *2. Implement test-first, and let each rule
    name its test* states. Where a unit is only renamed or moved, write no
    case new for it: the existing cases that prove it at the new name or

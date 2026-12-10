@@ -2,4 +2,4 @@
 
 ## What this phase found
 
-<what building this phase taught that `plan.md`'s Delivers and Status cells do not capture, each departure from the frame among it, and each decision with its grounds and the document it was judged against>
+<what a reader in another context acts on that `plan.md`'s cells do not hold, as `skills/implement/SKILL.md` *3. The SDD file set* lists it: each departure from the frame, each gap filled and each choice taken from a `left to the build` row, what the next phase needs, each `seen red` and mutation claim as the command typed and the last line it printed, and each decision with its grounds and the document it was judged against; one sentence where the phase found none of these>

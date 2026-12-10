@@ -19,6 +19,8 @@ moved rule being pasted back, and
 `tests/text/test_no_passage_is_pasted_into_a_second_file.py` refuses it now.
 """
 
+import re
+
 from conftest import flat, read, section
 from conftest import opening as opening_of
 
@@ -268,7 +270,7 @@ def test_a_fix_pass_runs_its_own_files_and_leaves_the_rest_to_the_broad_run():
     narrowing = next(
         part
         for part in (joined(p.split("\n")) for p in scope.split("\n\n"))
-        if part.startswith("**A fix pass runs the files its fixes changed")
+        if part.startswith(NARROWING)
     )
     for fact in (
         "wherever the `Broad gate` key's command runs their suite",
@@ -284,6 +286,104 @@ def test_a_fix_pass_runs_its_own_files_and_leaves_the_rest_to_the_broad_run():
     assert "every fix pass" not in tree_wide, (
         "the tree-wide files still run at every fix pass"
     )
+
+
+# The lead of the paragraph under the scope table that gives the plan's last
+# phase and a fix pass their own files (#1938, then #1926's *Scope* item 3).
+NARROWING = "**The plan's last phase and a fix pass run the files they changed"
+
+
+def test_the_last_phase_runs_its_own_files_and_a_suite_is_waited_on_once():
+    """#1926, design *Scope* item 3 and rows A9 and A10, as the correction
+    row of 2026-12-11 on the suites the `Broad gate` command runs gives the
+    set. The wide set at each phase boundary cost 5% to 20% of a run, and 20
+    of one crafter's calls polled a suite in the background (design *The
+    reading of Asked 1*). The *Phase boundary* row keeps the wide set for a
+    phase a later phase builds on, gives the plan's last phase its own
+    files, and leaves the rest to the broad run only where the `Broad gate`
+    key's command runs their suite. The section states the one call and the
+    one wait for a suite."""
+    scope = section(
+        read("skills", "verify", "SKILL.md"),
+        "## Scope: cheap and often, broad and once",
+    )
+    row = next(
+        line for line in scope.splitlines() if line.startswith("| Phase boundary |")
+    )
+    earlier, last = row.split("for the plan's last phase", 1)
+    for fact in (
+        # The wide set, for a phase whose tree the next builder starts on.
+        "for a phase a later phase of the plan builds on",
+        "each test file that reads a path the phase changed",
+        "the repository's tree-wide test files",
+    ):
+        assert fact in earlier, f"the *Phase boundary* row lost {fact!r}"
+    for fact in (
+        # The last phase's own set, and what it leaves to the broad run.
+        "its only phase among them",
+        "the cases its plan row names and each test file the phase changed",
+        "each test file that reads a path the phase changed",
+        "the tree-wide test files are the broad run's",
+        "where the `Broad gate` key's command runs their suite",
+        "stay in this set where it does not",
+        # The commands both sets run under.
+        "one command for each suite that owns a file of the set",
+        "*Verified by* cell",
+    ):
+        assert fact in last, f"the last phase's set lost {fact!r}"
+    paragraphs = [joined(p.split("\n")) for p in scope.split("\n\n")]
+    narrowing = next(part for part in paragraphs if part.startswith(NARROWING))
+    for fact in (
+        "the last phase or the fix pass runs it under its own suite",
+        "A phase a later phase builds on keeps the wide set",
+    ):
+        assert fact in narrowing, f"the paragraph under the table lost {fact!r}"
+    tree_wide = next(
+        part for part in paragraphs if part.startswith("**The tree-wide test files are")
+    )
+    assert "every phase boundary" not in tree_wide, (
+        "the tree-wide files still run at every phase boundary"
+    )
+    wait = next(
+        part
+        for part in paragraphs
+        if part.startswith("**A suite's command runs to its exit code in one call")
+    )
+    for fact in (
+        "with its output in a file under its scratch directory",
+        "starts in the background",
+        "one command that ends when the run ends",
+        "No call polls a run",
+    ):
+        assert fact in wait, f"the one wait for a suite lost {fact!r}"
+
+
+def test_the_crafter_opens_the_sections_of_the_verify_skill_it_names():
+    """#1926, design *Scope* item 5 and row A12. A crafter printed the 21.6 kB
+    file whole where its steps act on two sections. Each section of
+    `skills/verify/SKILL.md` the crafter's definition names is a heading of
+    that file, and the definition says a build opens no other part of it."""
+    crafter = read("agents", "crafter.md")
+    verify = read("skills", "verify", "SKILL.md")
+    headings = {
+        line.lstrip("#").strip() for line in verify.splitlines() if line.startswith("#")
+    }
+    named = re.findall(r"`skills/verify/SKILL\.md`\s+\*([^*]+)\*", crafter)
+    named = {" ".join(name.split()) for name in named}
+    for name in (
+        "The narrow command still has to be able to fail",
+        "Scope: cheap and often, broad and once",
+        "An absence claim is only as good as the search behind it",
+    ):
+        assert name in named, f"the crafter's definition no longer names *{name}*"
+    for name in named:
+        assert name in headings, f"*{name}* is no heading of `skills/verify/SKILL.md`"
+    step = joined(crafter.split("\n"))
+    for fact in (
+        "and no other part of it",
+        "Where a heading is not found, read the file whole.",
+    ):
+        assert fact in step, f"the crafter's definition lost {fact!r}"
 
 
 def test_the_review_skill_cites_the_owner_for_when_the_orchestrator_opens_the_gate_file():

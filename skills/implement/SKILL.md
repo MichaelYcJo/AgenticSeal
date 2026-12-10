@@ -508,11 +508,27 @@ Reading `plan.md` and spawning the build is the approval, and no line
 records it: the phase's Status cell is the trace that the build happened.
 
 **`trail/phases/phase-N.md` holds one section, `## What this phase found`:
-what building the phase taught that `plan.md`'s cells do not.** That is a
-decision settled while writing the code, a constraint found only by trying,
-each `seen red` and mutation claim, every departure from the frame, a
-removal the frame did not name among them (`docs/running/the-agent-set.md`
-*What each party writes, and when*), and anything the next phase needs.
+what a reader in another context acts on that `plan.md`'s cells do not
+hold.** It holds each departure from the frame, a removal the frame did not
+name among them (`docs/running/the-agent-set.md` *What each party writes,
+and when*), each gap of the frame filled and each choice taken from a
+`left to the build` row, for the framer and the round; a decision settled
+while writing the code or a constraint found only by trying that the next
+phase needs, for the next phase's builder and for a builder that resumes
+the work after a usage limit or a crash; each `seen red` and mutation
+claim, for the inspector; and the suite commands and the census that steps
+5 and 7 of `agents/crafter.md` *Order of work* send there. A `seen red` or
+a mutation claim is two lines in a fenced block: the command as typed,
+then the last line it printed. The words `seen red` stay in the sentence
+that introduces the block. The record holds no account of what the diff
+shows, and no sentence about what a run showed beside the run's own line.
+Each decision it holds keeps its grounds and the document it was judged
+against. A phase that found none of these writes one sentence that says
+so, and the file is still written, since
+`skills/code-review/scripts/run_path.py` and the inspector read a phase
+with no record as a step that left none. A builder that resumes reads the
+Status cells of *Phases* for the phases that closed, the record of each
+closed phase, and the commits of the phase that has not closed.
 What the phase was asked is the plan's Delivers cell, and a scope a spawn
 gives beyond it is a decision the orchestrator writes as a correction row
 and into the phase's row of *Phases* before the spawn

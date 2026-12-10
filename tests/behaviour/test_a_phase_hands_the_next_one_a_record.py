@@ -278,6 +278,42 @@ def test_the_skill_names_the_records_one_section():
     )
 
 
+def test_the_record_holds_what_another_context_acts_on_and_quotes_a_commands_line():
+    """#1926, design *Scope* item 4, row A11 and handover H3. The records
+    cost 6% to 8% of a run, and #1922 found the inspector withholding on a
+    record's sentence about a mutation run. The paragraph on the record says
+    what a reader in another context acts on, names each reader, quotes a
+    `seen red` or a mutation claim as the command and its last line, and
+    names the builder that resumes as a reader of what the next phase
+    needs."""
+    skill = section(read(IMPLEMENT_SKILL), "### 3. The SDD file set")
+    paragraph = next(
+        " ".join(part.split())
+        for part in skill.split("\n\n")
+        if part.startswith("**`trail/phases/phase-N.md` holds one section")
+    )
+    for fact in (
+        "what a reader in another context acts on",
+        # Each kind of content and its reader.
+        "for the framer and the round",
+        "for the next phase's builder and for a builder that resumes",
+        "for the inspector",
+        # H3: the command and the line it printed, and the words that stay.
+        "the command as typed, then the last line it printed",
+        "The words `seen red` stay in the sentence that introduces the block",
+        # What it holds no more.
+        "no account of what the diff shows",
+        "no sentence about what a run showed beside the run's own line",
+        # A phase that found none of these still writes the file.
+        "one sentence that says so",
+        "`skills/code-review/scripts/run_path.py`",
+        # The resuming builder's reading.
+        "the Status cells of *Phases*",
+        "the commits of the phase that has not closed",
+    ):
+        assert fact in paragraph, f"the paragraph on the phase record lost {fact!r}"
+
+
 # --- phase 2: carrier consistency ---------------------------------------------
 #
 # The files that point at the record from prose have to name its path the
