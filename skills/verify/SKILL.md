@@ -219,9 +219,9 @@ broad gate* holds it, read against the base commit.
 **A fix pass runs the files its fixes changed, because the broad run reads
 the rest.** The broad run follows the last fix pass, so a fix pass's run of
 the files that read a changed path or of the tree-wide files measures a
-tree that the broad run measures again. A fix
-that breaks a test file it did not change fails the broad run there, which
-names the file, and the work returns to the implement and review loop as
+tree that the broad run measures again. A fix that breaks a test file it
+did not change fails the broad run there, which names the file, and the
+work returns to the implement and review loop as
 `skills/verify/orchestration.md` *The broad gate* states of a `new` failure.
 
 **A test file reads a path when its cases open it, import it or load it,
