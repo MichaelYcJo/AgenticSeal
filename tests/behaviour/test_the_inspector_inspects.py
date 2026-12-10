@@ -173,7 +173,10 @@ class TestDefinition:
             "anywhere in this step",
             "read against HEAD in its place",
             "a `withheld` reason naming the row",
-            "a `withheld` reason naming both",
+            # The row against a part a script reads, in words the step's
+            # older sentence on two frame statements does not hold.
+            "A correction row that disagrees with a part of the frame a script reads",
+            "in place, is a `withheld` reason naming both",
         ]
         missing = [phrase for phrase in pinned if phrase not in step]
         assert missing == [], missing
