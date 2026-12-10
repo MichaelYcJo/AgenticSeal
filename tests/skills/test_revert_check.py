@@ -234,6 +234,29 @@ class Test_planned:
             rc.planned(str(repo), base, ["pkg"])
         assert "pkg/draft.py" in str(refused.value)
 
+    @pytest.mark.parametrize(
+        "head_path", ["old_only.py/keep.py", "Old_Only.py"], ids=["dir", "case"]
+    )
+    def test_refuses_a_file_the_commit_held_where_head_tracks_its_name(
+        self, world, head_path
+    ):
+        """Round 2 finding 1 of #1926: HEAD tracks a directory at
+        `old_only.py`, or `Old_Only.py`, which a file system that folds case
+        reads as `old_only.py`. What stands there is HEAD's and no file the
+        person keeps, so the refusal says so and asks for no move."""
+        repo, base = world
+        write(repo, {head_path: "K = 1\n"})
+        git(repo, "add", "-A")
+        git(repo, "commit", "-qm", "HEAD tracks old_only.py's name")
+        with pytest.raises(rc.Refused) as refused:
+            rc.planned(str(repo), base, ["calc.py", "old_only.py"])
+        assert "HEAD tracks a directory, or a file whose name differs in case" in str(
+            refused.value
+        )
+        assert "old_only.py" in str(refused.value)
+        assert "Move it out" not in str(refused.value)
+        assert clean(repo)
+
     def test_refuses_an_ignored_file_the_commit_held_that_stands_on_disk(self, world):
         """Round 1 finding 1 of #1926. `old_only.py` stood at the base and
         HEAD neither tracks it nor shows it, since it is ignored, so the
@@ -599,6 +622,105 @@ class Test_main:
         assert last.startswith("agentic red: refused"), last
         assert any("restore --source=HEAD --worktree" in c for c in commands)
         assert any("clean" in c and "pkg/left.txt" in c for c in commands), commands
+
+    def test_accepts_an_interrupt_before_the_write_and_removes_the_marker(
+        self, world, capsys, monkeypatch
+    ):
+        """Round 2 finding 2 of #1926: an interrupt at the write from the
+        commit, before it wrote anything. The paths are as HEAD holds them,
+        so the marker goes and the line says so."""
+        repo, base = world
+        real = rc._git
+
+        def interrupted(top, *args):
+            if f"--source={base}" in args:
+                raise KeyboardInterrupt
+            return real(top, *args)
+
+        monkeypatch.setattr(rc, "_git", interrupted)
+        code, last, _ = run(
+            capsys,
+            "--from",
+            base,
+            "--tests",
+            cases_line("check_add.py"),
+            "calc.py",
+            "old_only.py",
+        )
+        monkeypatch.setattr(rc, "_git", real)
+        assert code == 2, last
+        assert last.startswith("agentic red: interrupted"), last
+        assert "the paths hold what HEAD holds" in last
+        assert not os.path.exists(marker(repo))
+        assert clean(repo)
+
+    def test_refuses_an_interrupt_at_an_ignored_files_removal_and_keeps_the_marker(
+        self, world, capsys, monkeypatch
+    ):
+        """Round 2 finding 2 of #1926: `old_only.py` stood at the base and
+        HEAD ignores it, so `git status` does not list the copy the write
+        put there. An interrupt at its removal keeps the marker, which the
+        next start reads to remove it."""
+        repo, base = world
+        (repo / ".gitignore").write_text(
+            HEAD[".gitignore"] + "old_only.py\n", encoding="utf-8"
+        )
+        git(repo, "add", ".gitignore")
+        git(repo, "commit", "-qm", "ignore old_only.py")
+        real = os.remove
+
+        def interrupted(path, *args, **kwargs):
+            if str(path).endswith("old_only.py"):
+                raise KeyboardInterrupt
+            return real(path, *args, **kwargs)
+
+        monkeypatch.setattr(rc.os, "remove", interrupted)
+        code, last, _ = run(
+            capsys,
+            "--from",
+            base,
+            "--tests",
+            cases_line("check_add.py"),
+            "calc.py",
+            "old_only.py",
+        )
+        monkeypatch.setattr(rc.os, "remove", real)
+        assert code == 2, last
+        assert last.startswith("agentic red: interrupted"), last
+        assert "the paths are not back as HEAD holds them" in last
+        assert os.path.exists(marker(repo))
+        assert (repo / "old_only.py").read_text(encoding="utf-8") == BASE["old_only.py"]
+        code, last, commands = run(
+            capsys, "--from", base, "--tests", cases_line("check_add.py"), "calc.py"
+        )
+        assert last.startswith("agentic red: refused"), last
+        assert any("clean" in c and "old_only.py" in c for c in commands), commands
+
+    def test_refuses_an_error_inside_the_restore_and_says_the_marker_stands(
+        self, world, capsys, monkeypatch
+    ):
+        """Round 2 finding 2 of #1926: an error other than an interrupt
+        leaves the restore from HEAD with `calc.py` as the base holds it.
+        The marker stays, and the `could not run` line says the paths are
+        not back."""
+        repo, base = world
+        real = rc._git
+
+        def failing(top, *args):
+            if "--source=HEAD" in args:
+                raise RuntimeError("the restore failed")
+            return real(top, *args)
+
+        monkeypatch.setattr(rc, "_git", failing)
+        code, last, _ = run(
+            capsys, "--from", base, "--tests", cases_line("check_add.py"), "calc.py"
+        )
+        monkeypatch.setattr(rc, "_git", real)
+        assert code == 2, last
+        assert last.startswith("agentic red: could not run"), last
+        assert "the paths are not back as HEAD holds them" in last
+        assert os.path.exists(marker(repo))
+        assert (repo / "calc.py").read_text(encoding="utf-8") == BASE["calc.py"]
 
     def test_refuses_a_start_after_a_run_that_ended_before_its_restore(
         self, world, capsys
