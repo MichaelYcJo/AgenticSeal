@@ -64,8 +64,9 @@ REASON = (
     "after the last turn ends, then exits. These agents of the plugin still "
     "run: {agents}. Do not end the turn yet: wait inside it with one short "
     "foreground command, a minute at most, then try to end the turn "
-    "again; each agent's hand-back reaches you between calls, and this hook lets the end through once none of them runs. Stop an "
-    "agent whose transcript has not moved for 30 minutes, as "
+    "again; each agent's hand-back reaches you between calls, and this "
+    "hook lets the end through once none of them runs. Stop an agent "
+    "whose transcript has not moved for 30 minutes, as "
     "docs/running/the-run.md *The handoff* says."
 )
 
