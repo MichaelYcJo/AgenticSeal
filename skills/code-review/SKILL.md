@@ -34,7 +34,10 @@ A round reaches its view of the code before it reads the framer's account
 of it, as `skills/core/SKILL.md` *Each agent judges its own target,
 independently of the others* asks. So it reads the work item's records
 after the issue and the code, `routing.md` excepted, which names the
-branch, and `agents/proofer.md` *Order of work* gives the steps.
+branch, and, where `agentory/parity.json` is declared, the list of the
+original's output surface in `frame/design.md` *Grounding*, which holds
+the original's coordinates and no verdict of the framer's.
+`agents/proofer.md` *Order of work* gives the steps.
 
 1. **The change against the issue and the code.** The round reads the
    issue its prompt names, the diff and the code the diff calls, and
@@ -67,9 +70,13 @@ branch, and `agents/proofer.md` *Order of work* gives the steps.
    such as an output, a message, a failure or an effect on files or on
    git, or what the reader a handover names reads there. A difference that
    changes none of it is a nit, located at the frame's sentence (*The
-   record*). A stage 1 finding a run showed stands whatever the frame says,
-   and where the frame told the build to do what the finding names, its
-   grounds name the frame's coordinate.
+   record*). Logic the diff put outside the module the frame gave its
+   subject stays a finding whatever behaviour it changes, by
+   `agents/proofer.md` *A round reads where the diff put each subject the
+   frame placed*, since that logic stands in the code and a nit would
+   correct the frame and leave it there. A stage 1 finding a run showed
+   stands whatever the frame says, and where the frame told the build to
+   do what the finding names, its grounds name the frame's coordinate.
 check: tests/text/test_review_axes.py
 
 **A promise is read four ways.** A promise is a *Scope* item or a row of
@@ -99,8 +106,10 @@ difference is a finding where it changes behaviour.** A handover is an
 is a `chosen` row of `frame/plan.md` *Alternatives considered*. Another
 party, another program or a later phase stands on each, so the round
 compares the build with each word for word. A difference is a finding
-where it changes behaviour, as stage 2 above defines it, and a nit
-otherwise.
+where it changes behaviour, as stage 2 above defines it, or where it puts
+a subject's logic outside the module the frame gave it, by
+`agents/proofer.md` *A round reads where the diff put each subject the
+frame placed*, and a nit otherwise.
 
 **A choice the frame leaves is judged as code.** The round reads the
 frame's silence as the builder does, by `skills/implement/SKILL.md` *The
@@ -425,9 +434,16 @@ round writes, are among what stays English.
   from where no reader acting on it would build, run, merge, settle or
   answer wrongly, the inspector's withholding on the sentence being no such
   act; and a difference between the build and the frame that changes no
-  behaviour (*Two stages, in order*). A nit is one row of the table under
-  `## Nits`, which stands between `## Confirmations` and `## Not judged`,
-  and whose header is `| What differs | Location |`. Its `Location` cell
+  behaviour (*Two stages, in order*), except logic the diff put outside
+  the module the frame gave its subject, which stays a finding by
+  `agents/proofer.md` *A round reads where the diff put each subject the
+  frame placed*. A difference from the original in a migration is no nit
+  either: an item the original sends that the list of `frame/design.md`
+  *Grounding* lacks stays a finding located in `frame/design.md`, with the
+  verdict `skills/legacy-parity/SKILL.md` *Parity review* gives it. A nit
+  is one row of the table under `## Nits`, which stands between
+  `## Confirmations` and `## Not judged`, and whose header is
+  `| What differs | Location |`. Its `Location` cell
   names the record's path in backticks, then its heading in italics or
   `:<line>`. A nit holds no `iadd` block, no severity and no close block,
   so it holds no round open, and the orchestrator corrects it. A record

@@ -31,7 +31,9 @@ here is a write you do not make.
    of the repository at the target SHA.
 3. Read the issue your prompt names, through `gh issue view <N>` or the
    file it names in its place, and the `routing.md` of the work item that
-   names the branch, and no other record of the work item yet. In a
+   names the branch, and no other record of the work item yet, except the
+   list of the original's output surface in `frame/design.md` *Grounding*
+   that step 5 opens where `agentory/parity.json` is declared. In a
    verifying round, read the record of the round before first, as *A
    verifying round answers the closed findings* states. Where the prompt
    names neither an issue `gh` reads nor a file holding it, write a row of
@@ -46,8 +48,11 @@ here is a write you do not make.
    `skills/code-review/when-a-case-acts.md` and read each such case as that
    file states.
 5. Where `agentory/parity.json` is declared, open `skills/legacy-parity/SKILL.md`
-   and compare the behaviour with the original, recording it as that
-   skill's *Recording the comparison* states.
+   and compare the behaviour with the original, opening the list of the
+   original's output surface in `frame/design.md` *Grounding* at each item
+   as that skill's *Parity review* states, and no other part of that file
+   before step 6, and record it as that skill's *Recording the comparison*
+   states.
 6. Then read the work item's records, each whole at the target:
    `frame/design.md`, `frame/plan.md`, `frame/questions.md`, `gaps.md` and
    `changelog.md`, then `trail/phases/` and every earlier

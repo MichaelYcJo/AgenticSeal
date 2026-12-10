@@ -769,6 +769,16 @@ HANDOVER_LEAD = (
 # H2's form of a nit: its section and the header of its table.
 NITS = "## Nits"
 NITS_HEADER = "| What differs | Location |"
+# The proofer's placement rule, which `frame/questions.md` Q1 keeps a
+# finding, and the citation of it the review skill writes where a departure
+# from the frame that changes no behaviour is otherwise a nit.
+PLACEMENT_LEAD = "A round reads where the diff put each subject the frame placed."
+PLACEMENT = f"`{PROOFER}` *{PLACEMENT_LEAD[:-1]}*"
+# S12: the one part of `frame/design.md` a round opens in stage 1, where
+# `agentory/parity.json` is declared.
+ORIGINAL_LIST = (
+    "the list of the original's output surface in `frame/design.md` *Grounding*"
+)
 
 
 def steps(rel):
@@ -794,13 +804,22 @@ def stages():
     return " ".join(body[one:two].split()), " ".join(body[two:end].split())
 
 
+def nit_bullet():
+    """The bullet of the review skill's `## The record` that opens with "A
+    nit is ", folded onto one line."""
+    record = section(read(REVIEW), "## The record")
+    bullet = record.split("\n- A nit is ", 1)[1]
+    return " ".join(bullet.split("\n- ", 1)[0].split())
+
+
 def test_a_round_reads_the_issue_and_the_code_before_the_records():
     """#1924, S1, *Scope* items 1 and 2, and H4: the proofer's step that
     reads the issue stands before the step that reviews the target, and
     both before the one step that opens the frame, the phase records,
     `gaps.md`, `changelog.md` and the earlier round records, which no
     earlier step names. `routing.md` is read with the issue, since it
-    names the branch. The review skill's stage 1 is the change against the
+    names the branch, and of `frame/design.md` an earlier step names only
+    the list S12 opens. The review skill's stage 1 is the change against the
     issue and the code, asks the three questions of the issue's Asked 1,
     and holds the policy documents and the original in a migration, the
     label `skills/legacy-parity/SKILL.md` *Parity review* cites; stage 2
@@ -814,9 +833,19 @@ def test_a_round_reads_the_issue_and_the_code_before_the_records():
         for i, s in enumerate(said)
         if s.split(" ", 1)[1].startswith("Review the target")
     )
-    records = next(i for i, s in enumerate(said) if "`frame/design.md`" in s)
+    records = next(i for i, s in enumerate(said) if "`frame/plan.md`" in s)
     assert issue < review < records, (issue, review, records)
     assert "`routing.md`" in said[issue], f"{PROOFER} reads no `routing.md` first"
+    # `frame/design.md` stands earlier only with the list of S12.
+    early = [
+        n + 1
+        for n, s in enumerate(said[:records])
+        if "`frame/design.md`" in s.replace(ORIGINAL_LIST, "")
+    ]
+    assert early == [], f"{PROOFER} steps {early} open `frame/design.md` before stage 2"
+    assert "`frame/design.md`" in said[records], (
+        f"{PROOFER} step {records + 1} lost `frame/design.md`"
+    )
     for record in (
         "`frame/plan.md`",
         "`frame/questions.md`",
@@ -921,9 +950,14 @@ def test_a_departure_from_the_frame_is_a_finding_only_where_it_changes_behaviour
     whatever the frame says. The handover rule is narrowed to it, a
     `gaps.md` row whose act or party differs from the plan's cell is a nit,
     and the proofer lets the frame call a behaviour deliberate only where
-    the issue asks for it or leaves it open. Seen red against the skill and
-    the definition before the rules were narrowed. Whether a difference
-    changes behaviour is the proofer's to judge."""
+    the issue asks for it or leaves it open. The one departure kept a
+    finding whatever it changes, logic the diff put outside the module the
+    frame gave its subject (`frame/questions.md` Q1), is named in stage 2,
+    in the handover rule and in the nit's bullet, each citing the proofer's
+    placement rule, which stands. Seen red against the skill and the
+    definition before the rules were narrowed, and against the skill before
+    the exception was written (`round-1#2`). Whether a difference changes
+    behaviour is the proofer's to judge."""
     _, second = stages()
     for fact in (
         "a finding only where it changes behaviour",
@@ -935,6 +969,18 @@ def test_a_departure_from_the_frame_is_a_finding_only_where_it_changes_behaviour
     handover = led(REVIEW, HANDOVER_LEAD)
     for fact in ("as stage 2 above defines it", "a nit otherwise"):
         assert fact in handover, f"{REVIEW} *{HANDOVER_LEAD}* lost {fact!r}"
+    assert f"**{PLACEMENT_LEAD}**" in led(PROOFER, PLACEMENT_LEAD), (
+        f"{PROOFER} lost *{PLACEMENT_LEAD}*"
+    )
+    for where, text in (
+        ("stage 2", second),
+        (f"*{HANDOVER_LEAD}*", handover),
+        ("*The record* nit bullet", nit_bullet()),
+    ):
+        assert PLACEMENT in text, f"{REVIEW} {where} makes a misplaced subject a nit"
+    assert "stays a finding whatever behaviour it changes" in second, (
+        f"{REVIEW} stage 2 does not keep the placement a finding"
+    )
     assert "differs from the cell's is a nit" in led(
         REVIEW, "A promise is read four ways."
     ), f"{REVIEW} *A promise is read four ways* makes such a row a finding"
@@ -966,9 +1012,7 @@ def test_a_difference_in_the_records_alone_is_a_nit():
         f"`{NITS}`",
     ):
         assert fact in rule, f"{PROOFER} *{RECORDS_LEAD}* lost {fact!r}"
-    record = section(read(REVIEW), "## The record")
-    bullet = record.split("\n- A nit is ", 1)[1]
-    bullet = " ".join(bullet.split("\n- ", 1)[0].split())
+    bullet = nit_bullet()
     for fact in (
         "stands in the work item's records alone",
         "no finding",
@@ -977,6 +1021,45 @@ def test_a_difference_in_the_records_alone_is_a_nit():
         "between `## Confirmations` and `## Not judged`",
         "no `iadd` block",
         "holds no nit",
+    ):
+        assert fact in bullet, f"{REVIEW} *The record* nit bullet lost {fact!r}"
+
+
+def test_a_migration_opens_the_original_list_in_stage_one():
+    """#1924, S12, *Scope* items 1 and 5, and H4: where
+    `agentory/parity.json` is declared, a round opens the list of the
+    original's output surface in `frame/design.md` *Grounding* in stage 1,
+    the one part of the frame it opens before stage 1 is answered. The
+    proofer's step that reads the issue excepts the list beside
+    `routing.md`, the step that compares with the original opens it, and
+    the review skill's order names it beside `routing.md`. The nit's bullet
+    keeps a difference from the original a finding located in
+    `frame/design.md`, with the verdict `skills/legacy-parity/SKILL.md`
+    *Parity review* gives it. Seen red against the definition and the skill
+    before the exception was written (`round-1#3`). What the list holds is
+    the framer's, by `skills/legacy-parity/SKILL.md` *The original's
+    coordinates*."""
+    said = steps(PROOFER)
+    issue = next(s for s in said if "`gh issue view <N>`" in s)
+    parity = next(
+        s
+        for s in said
+        if s.split(" ", 1)[1].startswith("Where `agentory/parity.json` is declared")
+    )
+    for where, text in (("the step that reads the issue", issue), ("step 5", parity)):
+        assert ORIGINAL_LIST in text, f"{PROOFER} {where} does not name the list"
+    assert "`agentory/parity.json`" in issue, (
+        f"{PROOFER} opens the list where no migration is declared"
+    )
+    body = section(read(REVIEW), "## Two stages, in order")
+    order = " ".join(body[: body.index("\n1. **")].split())
+    for fact in ("`routing.md` excepted", "`agentory/parity.json`", ORIGINAL_LIST):
+        assert fact in order, f"{REVIEW} *Two stages, in order* lost {fact!r}"
+    bullet = nit_bullet()
+    for fact in (
+        "A difference from the original in a migration is no nit",
+        "located in `frame/design.md`",
+        "`skills/legacy-parity/SKILL.md` *Parity review*",
     ):
         assert fact in bullet, f"{REVIEW} *The record* nit bullet lost {fact!r}"
 
