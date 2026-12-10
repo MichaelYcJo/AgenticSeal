@@ -84,7 +84,11 @@ and writes nothing:
   tree, or the words saying its heading is not there, and lists each
   operation with its design's coordinate and whether its `from` and its `to`
   are found in the section now. Two designs whose commits no ancestry orders
-  are marked `unordered`, for the settling session to order by content.
+  are marked `unordered`, for the settling session to order by content. Two
+  designs of the group with an operation each whose `from`s quote one text
+  of the working tree's document are named on a `same text:` line, the
+  earlier first, with the line where that text begins, which step 4 of the
+  procedure reads.
 - **The designs to read whole**: one whose `## Rule changes` does not parse,
   with the reader's reason, one with no such section, and one in which the
   reader names a line it did not read, a heading near `## Rule changes`
@@ -229,6 +233,11 @@ does not parse, an unordered pair and an open row are all shown.
    An earlier
    operation the latest one restates is superseded: it is settled with its
    group and not applied, and where the draft wrote it, it is taken out.
+   A later operation named on a `same text:` line of the dry run restates
+   nothing of the earlier one the line names, because both framers quoted
+   the section before either was settled. The section keeps what each
+   `to` adds, and where the two cannot both stand, the code decides
+   between them, as it decides where the code has moved past a decision.
    The rest of the document stays as it was, and no marker is written.
 5. Read each design listed to read whole, and write any rule it states the
    same way. Then read *The judgments* and *The judgments earlier settles

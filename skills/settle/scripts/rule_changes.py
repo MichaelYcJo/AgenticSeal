@@ -13,7 +13,9 @@ check line inside a `to` at its line. `order` reads merge
 order from git, `merge_order` reads it in local mode from the merge commits
 `settle` hands it, `group` joins the released designs whose operations name one
 place into one group, `unordered` names the pairs inside a group that no
-ancestry orders, and `section_lines` finds a section's lines in a document.
+ancestry orders, `same_text` names the pairs of work items inside a group
+whose `from`s quote one text of the working tree's document, and
+`section_lines` finds a section's lines in a document.
 `pending` reads the designs not yet settled, and `removed_by` says which of
 their `remove` items with no `from` takes a line's section out, for the two
 readers that excuse such a line: `skills/settle/scripts/rules.py` and
@@ -40,6 +42,7 @@ policy documents. Where an operation's `file` stands in the policy root is
 """
 
 import ast
+import bisect
 import collections
 import glob
 import os
@@ -772,4 +775,64 @@ def unordered(root, commits):
                 ca == cb or _ancestor(root, ca, cb) or _ancestor(root, cb, ca)
             ):
                 out.append((a, b))
+    return out
+
+
+def _matches(text, op):
+    """`[(start, end, line)]` for each match of OP's `from`, by `pattern`, in
+    the lines OP's place spans in TEXT (`section_lines`): its characters'
+    offsets in TEXT and the line, counted from 1, where it begins. [] where
+    the document or the place is not there."""
+    span, _ = section_lines(text, op.section)
+    if not span:
+        return []
+    lines = blocks().gfm_lines(text, keepends=True)
+    starts = [0]
+    for line in lines:
+        starts.append(starts[-1] + len(line))
+    offset = starts[span[0] - 1]
+    region = "".join(lines[span[0] - 1 : span[1]])
+    return [
+        (
+            offset + m.start(),
+            offset + m.end(),
+            bisect.bisect_right(starts, offset + m.start()),
+        )
+        for m in pattern(op.old).finditer(region)
+    ]
+
+
+def same_text(ops, read):
+    """`[(a, b, file, line)]` for OPS, one group's `[(id, Op)]` in merge
+    order: each two work items, A the earlier and B the later, with an
+    operation each whose `from`s match text of the document FILE that both
+    share, LINE being the line, counted from 1, where that shared text
+    begins. READ(path) is the document as the working tree holds it, or None.
+
+    A `from` is found by `pattern` in the lines its place spans, the lines
+    the dry run's `from found` reads, and each of its occurrences counts;
+    two matches share text where they share one character of the document,
+    so two that only touch share none. An operation with no `from`, one
+    whose `from` is not found, and one whose document or place is not there
+    take part in no pair. Two operations of one work item are not compared.
+    Two operations whose matches share text at more than one place are
+    given at the first, and two work items are given once at one line."""
+    found = [
+        (work_item, o.file, _matches(read(o.file), o)) for work_item, o in ops if o.old
+    ]
+    out = []
+    for n, (a, file, hits) in enumerate(found):
+        for b, other, theirs in found[n + 1 :]:
+            if a == b or file != other:
+                continue
+            shared = [
+                max((s, ls), (t, lt))
+                for s, e, ls in hits
+                for t, f, lt in theirs
+                if s < f and t < e
+            ]
+            if shared:
+                pair = (a, b, file, min(shared)[1])
+                if pair not in out:
+                    out.append(pair)
     return out

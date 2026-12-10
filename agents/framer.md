@@ -8,6 +8,7 @@ description: |
   `frame/design.md`, `frame/plan.md` and `frame/questions.md`, which state
   the plan and leave the code to the build. It asks nobody anything, writes
   no code, and builds nothing.
+tools: [Bash, Read, Edit, Write, NotebookEdit, Grep, Glob, PowerShell, Monitor, TaskStop, ToolSearch, WebFetch, WebSearch, mcp__agentic-framer__*]
 skills:
   - core
   - agent-contract

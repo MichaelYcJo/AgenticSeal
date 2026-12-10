@@ -23,7 +23,10 @@ and writes nothing outside the policy root.
   and the reason. The reason is one of these: the document or the heading is
   not there, the heading is there twice, the `from` is not in its section
   exactly once, or an `add` with no `section` names a document that exists.
-  The operations after one not placed are written all the same. The last two
+  The operations after one not placed are written all the same. Then the
+  dry run's `same text:` lines, read from the working tree before the draft
+  wrote: each names two designs with an operation each whose `from`s quote
+  one text, and the line where that text begins. The last two
   lines count the operations placed of all of them, and send the settling
   session to step 4. It exits 0 whatever it placed, since an operation not
   placed is no verdict.
@@ -42,7 +45,10 @@ judges the rest.** The draft answers where the grammar places each
 operation, and whether its heading and its `from` stand there once. Every
 question of meaning stays the settling session's, as step 4 states: which
 operation is a group's latest decision, and what an earlier one it restates
-leaves standing; whether a section the draft wrote reads as one rule, or
+leaves standing; how a section keeps what each `to` of a pair named on a
+`same text:` line adds, where the draft wrote the later `to` over the
+earlier one's or did not place it; whether a section the draft wrote reads
+as one rule, or
 holds a check line with the old paragraph still running on below it; whether
 a sentence still names what another design removed; how each operation not
 placed is written; and whether the code has moved past the decision. A

@@ -52,7 +52,11 @@ each group is listed in merge order: the commits that add each design
 carries its design's coordinate and two facts read from the working tree:
 whether its `from` is found in the section, and whether its `to` is. Two designs
 in one group whose commits no ancestry orders are marked unordered for
-the settling session to order by content. A design whose section does not parse,
+the settling session to order by content. Two designs in one group with an
+operation each whose `from`s quote one text of the working tree's document
+(`rule_changes.py#same_text`) are named on a `same text:` line, the earlier
+first, with the line where that text begins, so the settling session keeps
+what each `to` adds. A design whose section does not parse,
 that has none, or in which the reader names a line it did not read, is
 listed to read whole. Every open `## Not verified` row of
 every released record is listed with the backticked paths it names and
@@ -123,10 +127,12 @@ superseded operation is applied like any other. An operation `apply_op`
 does not place is printed with its kind, its work item, its design's
 coordinate and the reason, and the rest go on. It writes each document it
 changed once, with its line ends, creates the one an `add` with no section
-names and deletes the one a `remove` empties, and prints how many operations
-it placed of how many and the sentence that sends the settling session to
-the procedure's step 4. A second run applies every operation again to what
-the first left: that is a limit the skill states, not a guard.
+names and deletes the one a `remove` empties, and prints the dry run's
+`same text:` lines, how many operations it placed of how many and the
+sentence that sends the settling session to the procedure's step 4. The
+`same text:` lines are read from the working tree before the draft writes.
+A second run applies every operation again to what the first left: that is
+a limit the skill states, not a guard.
 
 **`--apply` removes, and only that.** It removes every released work item
 directory whose record holds no open row in the working tree, unless its
@@ -894,6 +900,13 @@ UNORDERED_LOCAL = (
     "unordered: {a} and {b}: no ancestry orders their pull requests' merge "
     "commits,\n        so order them by content"
 )
+# The line `skills/settle/SKILL.md` step 4 reads by its opening `same text:`,
+# printed by the dry run under its group and by `--draft` before its count.
+SAME_TEXT = (
+    "same text: {a} and {b}: both `from`s quote the text at {where},\n"
+    "        so the later restates nothing of the earlier: keep what each "
+    "`to` adds"
+)
 WHOLE_HEADING = (
     "to read whole: released designs no group holds, for the settling session "
     "to read\nand write any rule they state the same way:"
@@ -1503,7 +1516,9 @@ def timeline(root, ref, ids, reader, records, specs, merged=None):
     a design, so it is read from its directory under RECORDS, and the merge
     order is the merge commits MERGED names, `{id: (number, merge commit)}`
     (`rule_changes.py#merge_order`). A design with operations joins the groups
-    `rule_changes.py#group` forms in merge order, and `specs` lists those
+    `rule_changes.py#group` forms in merge order, each group carrying its
+    `unordered` pairs and its `same` ones (`rule_changes.py#same_text`), and
+    `specs` lists those
     designs in that order with their operations, for `--draft`; one whose
     section does not
     parse, that has none, or that holds a line the reader names as not read
@@ -1553,6 +1568,7 @@ def timeline(root, ref, ids, reader, records, specs, merged=None):
                 ],
                 "ops": [(i, o, facts(root, o, rules)) for i, o in ops],
                 "unordered": rules.unordered(root, [(i, commits[i]) for i in members]),
+                "same": rules.same_text(ops, lambda rel: read_text(root, rel)),
             }
         )
     return {
@@ -1583,6 +1599,16 @@ def op_line(work_item_id, op, found, specs):
         or "the whole section"
     )
     return f"{op.kind}  {work_item_id}  {where}  {said}"
+
+
+def same_text_lines(g):
+    """The `same text:` lines of one group G of `timeline`: one for each two
+    work items `rule_changes.py#same_text` gives, the earlier first, with the
+    line where the text both `from`s quote begins."""
+    return [
+        SAME_TEXT.format(a=a, b=b, where=f"{file}:{line}")
+        for a, b, file, line in g["same"]
+    ]
 
 
 # --- the dry run -----------------------------------------------------------
@@ -1901,6 +1927,8 @@ def report(found, ref, out):
                 write(f"    {k}. {op_line(work_item_id, op, said, specs)}\n")
             for a, b in g["unordered"]:
                 write(f"    {unordered.format(a=a, b=b)}\n")
+            for line in same_text_lines(g):
+                write(f"    {line}\n")
     if t["whole"]:
         write(f"\n{WHOLE_HEADING}\n")
         for work_item_id, line, why in t["whole"]:
@@ -2006,7 +2034,9 @@ def draft(found, root, out):
     names is created, the policy root with it where it is absent, and one a
     `remove` empties is deleted. Each operation not placed is
     printed with its reason, the rest go on, and nothing decides which
-    operation is the latest: the exit code is 0 whatever was placed."""
+    operation is the latest: the exit code is 0 whatever was placed. The
+    groups' `same text:` lines, read before anything was written, are printed
+    before the count."""
     rules = sibling.load(RULES)
     texts, placed, total = {}, 0, 0
     for work_item_id, ops in found["timeline"]["specs"]:
@@ -2021,6 +2051,9 @@ def draft(found, root, out):
                 continue
             texts[op.file] = text
             placed += 1
+    for g in found["timeline"]["groups"]:
+        for line in same_text_lines(g):
+            out.write(f"{line}\n")
     for rel, text in texts.items():
         path = gitcmd.under_root(root, rel)
         if text is None:

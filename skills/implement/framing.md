@@ -180,6 +180,14 @@ that takes that act. The frame holds it as no row of
 it before the pull request. The builder writes its row from the cell, and
 the inspector clears past that row where the cell and the row name the
 same act and party.
+The work item's own pull request is not a later act, and no run is taken
+on it before the verdict: it opens only after the inspector clears the
+work. A run of a command against an open pull request, where what it shows
+does not depend on this work's own, is the orchestrator's on another open
+pull request of the repository. A run the harness makes of what the work
+adds, such as its firing of a hook, is not a later act either: a session
+started on the branch's tree takes it before the pull request, so the cell
+gives it to the orchestrator.
 
 **Each fact of the checklist is stated, or left to the build in so many words.**
 The facts below are the kinds of gap that builders filled most often. A fact
