@@ -45,4 +45,4 @@ The release's other open items are #1924, #1923 and #1929, each read with `gh is
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-10 | What did the reading of the frame against #1927 propose? 0 proposals; 0 agree, 0 agree with a change, 0 reject | the frame at `538c5e544` against #1927's Asked 1 and 2 and its *Done when*, whose measurement `routing.md` *Why this way* gives to the re-measurement of #1922 | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
