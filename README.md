@@ -40,7 +40,8 @@ flowchart LR
     proofer -- findings --> fix[crafter: fix pass]
     fix --> proofer
     proofer -- rounds settle --> gate[broad gate: full suite, once]
-    gate --> inspector[inspector: inspection]
+    proofer -- rounds settle --> inspector[inspector: inspection]
+    gate -. its record .-> inspector
     inspector --> pr([Pull request])
 ```
 
@@ -183,15 +184,18 @@ during the run is taken up then, not saved for the pull request.
 
 Then the parties work in turn. The framer reads the repository and writes
 the design, the plan and the questions. A decision made after that, such as
-your remark or a review finding that changes the frame, goes back to the
-framer, which folds it into the frame before the next agent reads it. The
+your remark or a review finding that changes the frame, is written as a
+correction row of the plan before the next agent reads it, and each agent
+reads that row as what the frame states. It goes back to the framer only
+where it leaves a design choice open. The
 crafter builds each phase,
 commits it, and hands back what it ran and what it did not. The proofer
 reviews the committed diff and writes its findings into a round record, and
 the crafter answers each finding in a fix pass. Once the rounds settle, the
-session runs the broad gate, the full suite, lint and typecheck, once. The
-inspector then reads every party's account against the issue and the tree, and
-the pull request opens.
+session starts the broad gate, the full suite, lint and typecheck, once, and
+spawns the inspector beside it. The inspector re-runs the claims, reads the
+records that leave the work item against the issue and the tree, and reads the
+gate's record before its verdict; then the pull request opens.
 
 When the inspector's verdict is `cleared`, the inspector queues the stamp, and the
 plugin's `Stop` hook draws it in your terminal at the end of the session's
@@ -215,7 +219,8 @@ The first-setup question on where the records live has three answers:
 | local | `$(git rev-parse --git-common-dir)/agentory/`, under the git directory | CI, and every other machine and re-clone, which starts empty |
 
 In local mode no pull-request check reads the records, so
-`agents/inspector.md` step 1 and the orchestrator's guidance alone hold the
+the step of `agents/inspector.md` whose lead is **Read the gate's record.**
+and the orchestrator's guidance alone hold the
 four rows of `skills/core/SKILL.md` *Judgment is not licence to skip a
 party*, and that is a limit.
 
@@ -287,7 +292,7 @@ cost of inference.
 | **crafter** (subagent) | `core`, `agent-contract` | Builds one phase against the frame, or runs one fix pass over a review round ([`agents/crafter.md`](agents/crafter.md)) |
 | **proofer** (subagent) | `core`, `agent-contract` | Reviews the committed diff, against the issue and the code first and against the frame second, and writes a round record for each round ([`agents/proofer.md`](agents/proofer.md)) |
 | **tracer** (subagent) | `core`, `agent-contract` | Records what an original codebase does, as facts with coordinates and no verdicts, in a repository that declares `agentory/parity.json` ([`agents/tracer.md`](agents/tracer.md)) |
-| **inspector** (subagent, Opus) | `core`, `agent-contract` | Reads every party's account against the issue and the tree after the broad gate, and writes the verdict, `inspection.md` ([`agents/inspector.md`](agents/inspector.md)) |
+| **inspector** (subagent, Opus) | `core`, `agent-contract` | Reads every party's account against the issue and the tree beside the broad gate, and the gate's record before its verdict, and writes the verdict, `inspection.md` ([`agents/inspector.md`](agents/inspector.md)) |
 | Skills | — | The skills an agent holds from its first call are in the column to the left. These a session loads on its own when the work calls for them, and an agent opens each at the step that names it: `code-review`, `commit-pr-convention`, `implement`, `legacy-parity`, `settle`, `verify`, `writing-style`. The rest you invoke by name, under *Commands* |
 | Core | — | `skills/core/SKILL.md`. Every agent preloads it, and the plugin's `SessionStart` hook prints it into each session in a repository with an `agentory/` root, so nothing is written into your `CLAUDE.md`. It sets no response language |
 

@@ -219,10 +219,11 @@ the range that starts after the commit the round record's `target:` line
 names, or after the
 commit the `target:` line of the newest `inspection.md` block names where
 the pass makes the repair an inspector's `withheld` verdict asks for.** The
-orchestrator's pass folds a statement HEAD contradicts in `routing.md`,
-and in a frame file each one the paragraph opening **A name is not
-folded** of `skills/implement/orchestration.md` *Orchestrator: the order
-inside a ticket* has it fold, in a commit of its own before it appends the
+orchestrator's pass repairs a statement HEAD contradicts in `routing.md`,
+and writes a correction row for each frame statement HEAD contradicts that
+the paragraph opening **A name is not folded** of
+`skills/implement/orchestration.md` *Orchestrator: the order inside a
+ticket* gives a correction, in a commit of its own before it appends the
 close blocks, as that section states. The orchestrator writes the account
 `skills/implement/SKILL.md` *The account of that read quotes its commands
 and describes no read in other words* asks for into the `answer:` of the
@@ -270,8 +271,8 @@ stays as it reads, and the `answer:` of the close block of the finding
 whose fix made it false names that sentence and what HEAD holds. A
 sentence that was false of its own commit is no such sentence, and a
 repair may correct it, as `skills/implement/orchestration.md`, the
-paragraph opening **One fold reaches every statement of the fact it
-changes**, has the orchestrator's repair do.
+paragraph opening **A commit that changes a statement reaches every
+statement of the fact**, has the orchestrator's repair do.
 Last, after its last fix commit and its corrections, the fix pass runs
 `agentic close` over the closes block of every finding it answered, and
 commits none of the blocks it placed: the orchestrator commits the round

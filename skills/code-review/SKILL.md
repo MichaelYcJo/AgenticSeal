@@ -118,14 +118,16 @@ names, and a choice the frame names nowhere that no other person, program
 or later phase breaks on when it changes, is the builder's: the round
 judges it by the code's quality and the repository's conventions, and no
 finding on it takes a frame sentence as its ground. A choice that one of
-them breaks on, that the frame neither decides nor leaves, and that no fold
-has answered at the round's target is a gap of the frame. The round names
-it as a finding of the kind `frame gap`. Its `location:` names where the
+them breaks on, that the frame neither decides nor leaves, and that no
+correction row has answered at the round's target is a gap of the frame.
+The round names it as a finding of the kind `frame gap`. Its `location:` names where the
 build's choice shows, and its grounds name the choice the build took and
 the reader that breaks. It proposes no frame text: its fenced block
-describes the choice the frame leaves open, since the framer answers a gap
-with a handover, a `chosen` row or a `left to the build` row
-(`skills/implement/fold-and-reframe.md`).
+describes the choice the frame leaves open, since the orchestrator answers
+a gap with a correction row, and a framer, where the gap leaves a design
+choice open, with a handover, a `chosen` row or a `left to the build` row
+(`skills/implement/orchestration.md` *Orchestrator: the order inside a
+ticket*).
 
 **A work item with no frame, or a frame with no such rows, is held to
 what it states.** Where the work item has no `frame/design.md`, the round
@@ -423,17 +425,24 @@ round writes, are among what stays English.
   `reopens:` stands.
 - What this round confirmed holds is a confirmation block under
   `## Confirmations`, its `confirms:` line followed by the prose that says
-  what holds, and what matched with nothing earlier to name, a yes to a
-  question of stage 1 among it, stands there as prose alone, a
-  `What matched:` line. What it could not judge is a row of `## Not judged`
-  naming who answers it; neither is a finding.
+  what holds. What it could not judge is a row of `## Not judged` naming
+  who answers it; neither is a finding. Beside the blocks,
+  `## Confirmations` holds prose alone: a yes to a question of stage 1 is
+  one `What matched:` line, the yes of a diff that touches no seam among
+  them (*Probes and regression tests*), an item of the original's surface
+  that a round in a migration walked is the line
+  `skills/legacy-parity/SKILL.md` *Parity review* gives it, and a file the
+  change grew past the guide that holds one subject is the `One subject:`
+  line `skills/code-review/file-length.md` gives it. A claim of the frame,
+  of the build or of a record that the round found to hold takes no line:
+  the round's findings, its nits and the rows of its `## Not judged` and
+  `## Probes` are its account of stage 2.
 - A nit is a difference that stands in the work item's records alone, and
   it is no finding: two of its records that disagree, a copy that drifted
   from its home and a `gaps.md` row whose act or party differs from the
   plan's cell among them; a sentence of a record that the target differs
   from where no reader acting on it would build, run, merge, settle or
-  answer wrongly, the inspector's withholding on the sentence being no such
-  act; and a difference between the build and the frame that changes no
+  answer wrongly; and a difference between the build and the frame that changes no
   behaviour (*Two stages, in order*), except logic the diff put outside
   the module the frame gave its subject, which stays a finding by
   `agents/proofer.md` *A round reads where the diff put each subject the

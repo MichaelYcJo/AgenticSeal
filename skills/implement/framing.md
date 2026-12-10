@@ -202,7 +202,8 @@ for a fact the work does not meet, so a reader finds no row to mistake for a
 forgotten one. A row that names a reader also names the record that reader
 reads, the one the guide of `agents/framer.md` *A frame states the plan and
 leaves the code to the build* gives. A gap of a kind not listed here is still filled by the builder and
-decided by your fold.
+decided by the orchestrator's correction row, or by your fold where it
+leaves a design choice open.
 
 - **A list the frame states, and the member it does not name.** Met where
   the frame states a rule, a result or a placement by a list: the cases of

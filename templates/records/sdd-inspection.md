@@ -6,11 +6,11 @@
 |---|---|---|---|
 | <what was claimed> | <`path:line` of the claim> | <the command re-run> | <holds, or does not hold: what came back> |
 
-## The parties
+## The outgoing records
 
-| Party | Says | Agrees with | Disagrees with |
+| Record | What its reader acts on | Read against | Result |
 |---|---|---|---|
-| <one of: the design, the build, the last round, the changelog> | <what it says the work is> | <the parties and facts it agrees with> | <none, or what contradicts it> |
+| <one of the records `agents/inspector.md` step 4 lists, by its coordinate> | <what a script, the settle or a person reads in it after the verdict> | <the fact of HEAD or the issue it was read against> | <holds, or does not hold: what contradicts it> |
 
 ```iadd
 target: <the commit audited, `<sha> against <base>`, each one word>
