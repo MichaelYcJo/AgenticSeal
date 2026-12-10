@@ -20,7 +20,7 @@ The owner answered question 1 with `agentic` and question 3 with `merge into the
 - **Implementation `the session`**: the change is text the parties read and the cases that pin it; the orchestrator builds it where the frame's phases fit beside the run, and raises the route to `crafter` where the plan's phases are more than it can hold.
 - **Review `through the review chain`**: the change rewrites how every later run folds and how three parties read the frame, across more than one file, so it is not small by `skills/implement/orchestration.md` *A small change*. Where the frame removes, moves or narrows an existing test, the item keeps the default of three finding rounds; otherwise it takes one review.
 - **The measurement of *Done when***: the blind re-run runs in #1940, by the owner's decision of 2026-12-11. The reading of *Asked* 1, the folds of released work items, is this item's own.
-- **Merge order**: #1938 starts after this item merges into the release branch. The work item of #1926, framed and partly built before the swap, waits on its own branch for this milestone.
+- **Merge order**: #1938 and #1925 are framed and built beside this item, and the three merge in the order *Judgments of the run* records. The work item of #1926, framed and partly built before the swap, waits on its own branch for this milestone.
 - **Automation `yes`**: under `agentic` the orchestrator writes `yes` for every item.
 - **Merge `the orchestrator`**: the owner's answer to question 3.
 - **Destination `open the pull request`**: neither the issue nor the batch asks for the branch back.
