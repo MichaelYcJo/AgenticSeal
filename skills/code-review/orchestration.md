@@ -536,7 +536,10 @@ merge whose command names nothing at the check, or only closing records,
 brings the base's commits, each inspected in its own pull request, and
 git's own merge of them, and those readers read the work item as cleared
 after it. The
-orchestrator spawns the inspector where one is owed, and then runs
+orchestrator spawns the inspector where one is owed, naming the issue body
+file `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
+preflight to the open pull request* gives where `gh` cannot read the issue,
+and then runs
 `agentic pr-body` on the body file, after the verifying round's record is
 committed where one is owed, and after the
 broad run's record is committed or, where the stand-in is taken, once its

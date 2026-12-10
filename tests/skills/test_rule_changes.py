@@ -552,6 +552,124 @@ class Test_group:
         ], groups
 
 
+# A section whose first sentence is wrapped over two lines, and which holds
+# `old sentence.` twice.
+WRAPPED = """\
+# A policy
+
+## S
+
+First line of a
+wrapped sentence here. old sentence. Then
+old sentence. And again.
+"""
+
+# `DOC` with a table row of two cells, and two texts that touch, in its
+# section `U`.
+CELLS = DOC + "\n| left cell | right cell |\n\ncheck: a.py,b.py\n"
+
+
+class Test_same_text:
+    @pytest.mark.parametrize(
+        "text, earlier, later, line",
+        [
+            (DOC, ("S", "Before. old sentence."), ("S", "old sentence. After."), 5),
+            (WRAPPED, ("S", "First line of a wrapped"), ("S", "wrapped sentence"), 6),
+            (DOC, ("S", "Child text."), ("S child", "Child text."), 9),
+        ],
+        ids=["one line", "the later match begins a line down", "a sub-section"],
+    )
+    def test_accepts_two_work_items_whose_froms_quote_one_text(
+        self, text, earlier, later, line
+    ):
+        """#1916, design *Scope* item 1. Two operations of two work items
+        whose `from`s match text of the document that both share are named,
+        the earlier work item first, with the line where the shared text
+        begins, read across the places of one group. Seen red with the
+        reading absent, then with its offset of a place's lines left out."""
+        ops = [
+            ("a", one_op("change", earlier[0], earlier[1], "x.")),
+            ("b", one_op("change", later[0], later[1], "y.")),
+        ]
+        found = rules.same_text(ops, {"docs/a.md": text}.get)
+        assert found == [("a", "b", "docs/a.md", line)], found
+
+    @pytest.mark.parametrize(
+        "ops",
+        [
+            [("a", "S", "Before."), ("b", "S", "After.")],
+            [("a", "U", "left cell"), ("b", "U", "right cell")],
+            [("a", "U", "check: a.py,"), ("b", "U", "b.py")],
+            [("a", "S", "Before. old sentence."), ("a", "S", "old sentence.")],
+            [("a", "S", None), ("b", "S", "old sentence.")],
+            [("a", "S", "words not there."), ("b", "S", "old sentence.")],
+            [("a", "Nowhere", "old sentence."), ("b", "S", "old sentence.")],
+        ],
+        ids=[
+            "two sentences of one line",
+            "two cells of one row",
+            "two texts that touch",
+            "one work item",
+            "no from",
+            "a from not found",
+            "a place not there",
+        ],
+    )
+    def test_refuses_a_pair_where_no_character_of_the_document_is_shared(self, ops):
+        """#1916, design *User scenarios* rows *One line, no shared text*,
+        *One design's two operations* and *An operation with no `from`, or
+        one not found*. An operation with no `from` is a `remove` of its
+        whole section here. Two texts that touch, the one ending where the
+        other begins, share no character."""
+        built = [
+            (i, one_op("remove", s) if old is None else one_op("change", s, old, "x."))
+            for i, s, old in ops
+        ]
+        assert rules.same_text(built, {"docs/a.md": CELLS}.get) == []
+
+    def test_refuses_a_pair_in_a_document_not_in_the_tree(self):
+        ops = [
+            ("a", one_op("change", "S", "old sentence.", "x.")),
+            ("b", one_op("change", "S", "old sentence.", "y.")),
+        ]
+        assert rules.same_text(ops, {}.get) == []
+
+    def test_accepts_any_occurrence_of_a_from_the_section_holds_twice(self):
+        """#1916, design *User scenarios* row *A `from` the section holds
+        twice*: the earlier `from` stands twice, and only its second
+        occurrence shares text with the later one. Seen red with the first
+        occurrence alone read."""
+        ops = [
+            ("a", one_op("change", "S", "old sentence.", "x.")),
+            ("b", one_op("change", "S", "old sentence. And again.", "y.")),
+        ]
+        found = rules.same_text(ops, {"docs/a.md": WRAPPED}.get)
+        assert found == [("a", "b", "docs/a.md", 7)], found
+        # Where both `from`s stand at both places, the first place is given.
+        ops[1] = ("b", one_op("change", "S", "old sentence.", "y."))
+        found = rules.same_text(ops, {"docs/a.md": WRAPPED}.get)
+        assert found == [("a", "b", "docs/a.md", 6)], found
+
+    def test_refuses_a_pair_across_two_documents(self):
+        """Two documents that hold one text are two texts."""
+        ops = [
+            ("a", one_op("change", "S", "old sentence.", "x.")),
+            ("b", one_op("change", "S", "old sentence.", "y.", file="docs/b.md")),
+        ]
+        assert rules.same_text(ops, {"docs/a.md": DOC, "docs/b.md": DOC}.get) == []
+
+    def test_accepts_two_work_items_once_at_one_line(self):
+        """Two operations of one design that each share text with one of
+        another design at one line give the two work items once."""
+        ops = [
+            ("a", one_op("change", "S", "Before. old sentence.", "x.")),
+            ("a", one_op("change", "S", "old sentence. After.", "y.")),
+            ("b", one_op("change", "S", "old sentence.", "z.")),
+        ]
+        found = rules.same_text(ops, {"docs/a.md": DOC}.get)
+        assert found == [("a", "b", "docs/a.md", 5)], found
+
+
 class Test_pattern:
     def test_accepts_a_rewrapped_text_and_reads_non_ascii_as_itself(self):
         """The dry run says whether a `from` or a `to` is in its section, and

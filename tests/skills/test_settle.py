@@ -2430,6 +2430,82 @@ class Test_report:
         said = settle.UNORDERED_LOCAL.format(a="1700000001-a", b="1700000002-b")
         assert f"    {said}" in group_text(text), text
 
+    # --- two designs whose `from`s quote one text (#1916) ---------------------
+
+    def test_a_later_from_that_quotes_the_earlier_to_names_no_same_text(self, drawn):
+        """#1916, design *User scenarios* row *A later design that restates
+        the earlier one*: the later `from` quotes the earlier `to`, which the
+        working tree does not hold, so no `same text:` line is printed and
+        the group lists both operations as it did before. Seen red with an
+        operation whose `from` is not found read as matching its whole
+        place."""
+        item(
+            drawn, "1700000001-a", op("change", "S", "old sentence.", "old one. More.")
+        )
+        item(drawn, "1700000002-b", op("change", "S", "old one. More.", "z."))
+        code, text = at(drawn, "main")
+        assert code == 0, text
+        assert "same text:" not in text, text
+        group = group_text(text)
+        assert "1700000001-a  agentory/threads/1700000001-a/frame/design.md" in group
+        assert group.endswith("from not found, to not found"), group
+
+    def test_an_unordered_pair_that_quotes_one_text_prints_both_lines(
+        self, drawn, monkeypatch
+    ):
+        """#1916, design *User scenarios* row *An unordered pair*: the group
+        prints its `unordered:` line and the `same text:` line, which names
+        the two in the order the group lists them."""
+        item(drawn, "1700000001-a", op("change", "S", "old sentence.", "x."))
+        item(drawn, "1700000002-b", op("change", "S", "Before. old sentence.", "y."))
+        monkeypatch.setattr(
+            settle.sibling.load(settle.RULES),
+            "order",
+            lambda r, f, ids, s: [(i, None) for i in ids],
+        )
+        code, text = at(drawn, "main")
+        assert code == 0, text
+        group = group_text(text)
+        unordered = settle.UNORDERED.format(a="1700000001-a", b="1700000002-b")
+        same = settle.SAME_TEXT.format(
+            a="1700000001-a", b="1700000002-b", where="docs/a.md:5"
+        )
+        assert f"    {unordered}\n    {same}" in group, group
+
+    def test_local_mode_names_two_designs_that_quote_one_text(
+        self, local_repo, capfd, monkeypatch
+    ):
+        """#1916, design *User scenarios* row *Local mode*: the designs under
+        the git directory are grouped the same way, and the dry run and the
+        draft print the same `same text:` line. The draft's line stands
+        after the line of the operation it did not place, since the earlier
+        `to` took the later `from`'s text, and before its last two lines."""
+        local_item(
+            local_repo,
+            "1700000001-a",
+            "feat/1-a",
+            op("change", "S", "old sentence.", "x."),
+        )
+        local_item(
+            local_repo,
+            "1700000002-b",
+            "feat/2-b",
+            op("change", "S", "old sentence. After.", "y."),
+        )
+        answered(monkeypatch, local_repo)
+        same = settle.SAME_TEXT.format(
+            a="1700000001-a", b="1700000002-b", where="docs/a.md:5"
+        )
+        code, text = at(local_repo, "main")
+        assert code == 0, text
+        assert group_text(text).endswith(f"\n    {same}"), text
+        code, text = dry_run(local_repo, capfd, "--draft")
+        assert code == 0, text
+        assert text.startswith("not placed  change  1700000002-b  "), text
+        assert text.endswith(
+            f"\n{same}\nplaced 1 of 2 operations in docs/\n{settle.DRAFTED}"
+        ), text
+
     def test_a_commit_that_adds_no_work_item_is_listed_after_the_newest_removing_commit(
         self, shared_repo, monkeypatch
     ):
@@ -4540,6 +4616,39 @@ class Test_main:
         )
         assert (
             sorted(p for p in (local_repo / ".git" / "agentory").rglob("*")) == records
+        )
+
+    def test_two_designs_whose_froms_quote_one_text_are_named_and_both_drafted(
+        self, shared_repo, capfd
+    ):
+        """#1916, design *User scenarios* row *The issue's case*, over a real
+        history with every reader real. Two designs change the line
+        `check: a.py`, each adding a path to it. The dry run's group names
+        the two on one `same text:` line after its operations; the draft
+        prints that line before its last two lines and still writes both
+        `to`s, the later over the earlier one's; both exit 0. Seen red with
+        the line printed by neither."""
+        rules_doc = "# Rules\n\n## The rule\n\nA rule.\ncheck: a.py\n"
+        write(shared_repo, "docs/rules.md", rules_doc)
+        earlier, later = "1700000001-earlier", "1700000002-later"
+        for name, path in ((earlier, "b.py"), (later, "c.py")):
+            changed = op(
+                "change", "The rule", "check: a.py", f"check: a.py {path}",
+                file="docs/rules.md",
+            )  # fmt: skip
+            item(shared_repo, name, changed)
+            commit_everything(shared_repo, name)
+        same = settle.SAME_TEXT.format(a=earlier, b=later, where="docs/rules.md:6")
+        code, text = dry_run(shared_repo, capfd)
+        assert code == 0, text
+        assert group_text(text).endswith(f"from found, to not found\n    {same}"), text
+        code, text = dry_run(shared_repo, capfd, "--draft")
+        assert code == 0, text
+        assert text == (
+            f"{same}\nplaced 2 of 2 operations in docs/\n{settle.DRAFTED}"
+        ), text
+        assert (shared_repo / "docs" / "rules.md").read_text(encoding="utf-8") == (
+            rules_doc.replace("check: a.py", "check: a.py c.py b.py")
         )
 
 
