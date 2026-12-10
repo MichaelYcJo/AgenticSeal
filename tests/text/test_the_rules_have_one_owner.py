@@ -1258,10 +1258,11 @@ def test_the_steps_from_the_preflight_on_wait_for_the_runs_on_the_real_path():
     the orchestrator's runs before the preflight. So did each sentence
     that orders a repair a round reads: the repair path, the stated limit's
     summary of it, and the repair after a failing broad run, each of which
-    went from the round to the broad run. Each sentence names the runs
-    before the broad run, and each but the summary, which sums up the
-    repair path below it, cites the order for them. Whether the steps the
-    paragraphs list read with them is the proofer's to read."""
+    went from the round to the broad run. The repair path names the runs
+    before the broad run and cites the order for them, the summary names
+    them, and the repair after a failing broad run takes the repair path
+    by its lead (#1925). Whether the steps the paragraphs list read with
+    them is the proofer's to read."""
     text = flat(*GATE_TO_PR)
     order = (
         "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*"

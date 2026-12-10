@@ -40,8 +40,9 @@ inspector, spawned at the same commit;
 preflight to the open pull request* owns when. The run judges no failure
 and fixes none; the inspector reads its record before its verdict, and what
 it inspects is `docs/forms/the-inspection.md` *The inspection*.
-`agentic gate --preflight`, which the orchestrator runs before the broad run, is not this run: it runs
-the gate's record arms, runs no suite, and writes nothing.
+`agentic gate --preflight`, which the orchestrator runs before the broad
+run, is not this run: it runs the gate's record arms, runs no suite, and
+writes nothing.
 
 **An expensive suite argues for this placement, not against it.** A run that
 takes fifteen minutes is a finding about the run and deserves its own ticket.

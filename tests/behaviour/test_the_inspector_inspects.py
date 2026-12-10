@@ -424,8 +424,8 @@ class TestDefinition:
         # The verdict line `lib/fields.py` parses, as the inspector writes it.
         assert "`Verdict: withheld reason: no broad run at HEAD`" in step, step
         # Round 2 of #969, finding 1: the base arrives as a plain branch name,
-        # a local ref, and a worktree with only `origin/<base>` gives step 1's
-        # `^<base>` exit 128. It is resolved once, as the gate resolves it, and
+        # a local ref, and a worktree with only `origin/<base>` gives the gate
+        # reading's `^<base>` exit 128. It is resolved once, as the gate resolves it, and
         # every `<base>` after it is that ref's commit. Round 3, findings 1
         # and 2: the at-base clone carries no remote-tracking ref, so the
         # ref names nothing there; and a base resolving to nothing is the
@@ -449,7 +449,7 @@ class TestDefinition:
 
     def test_step_2_reads_the_diff_with_submodules_shown(self):
         """S1 of #1648. Step 2's diff, the one the inspector audits, carries
-        the flag step 1's listing carries.
+        the flag step 5's listing of the gate's record carries.
 
         Protects: an inspector that audits a pull request's diff and never sees
         that it moves a submodule's pointer, where `diff.ignoreSubmodules` or a
