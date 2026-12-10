@@ -234,9 +234,9 @@ request.** `withheld` names the claim and the coordinate. Where the row *No
 fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence
 to skip a party* gives the repair to the inspector, as it does a repair to a
 phase record or the changelog fragment, make it as
-`skills/implement/orchestration.md` *One fold reaches every statement of
-the fact it changes* states for a change of the orchestrator's own to the
-records, commit what it changed in the records, run
+`skills/implement/orchestration.md` *A commit that changes a statement
+reaches every statement of the fact* states for a change of the
+orchestrator's own to the records, commit what it changed in the records, run
 `agentic pr-body <item> --records`, and spawn the inspector again at the new
 HEAD, giving a repaired body to a pull request already open once the verdict
 is `cleared`, as the stated limit above says. No verdict is located in `pr.md`

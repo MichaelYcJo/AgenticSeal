@@ -132,10 +132,15 @@ RULE_SENTENCES = {
         "The work keeps to the symptom only where the person's answer to that row "
         "takes the narrowing"
     ),
-    "S9 the answer is a fold and no reframe": (
-        "It reaches you as a fold of a decision the owner made "
-        "(`skills/implement/fold-and-reframe.md` *You have two routes back: a "
-        "decision's fold, and the review chain's regression.*) and is no reframe"
+    # #1939: the owner's answer is the orchestrator's correction row, and a
+    # fold only where it leaves a design choice open.
+    "S9 the answer is a correction row and no reframe": (
+        "It reaches the frame as the orchestrator's correction row of a "
+        "decision the owner made (`skills/implement/orchestration.md` "
+        "*Orchestrator: the order inside a ticket*), and as a fold only where "
+        "it leaves a design choice open (`skills/implement/fold-and-reframe.md` "
+        "*You have two routes back: a decision's fold, and the review chain's "
+        "regression.*), and it is no reframe"
     ),
     "S10 a fold or a routed regression is bound": (
         "This rule binds a framer spawned for a fold or a routed `regression:` "
