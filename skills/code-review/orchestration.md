@@ -256,9 +256,10 @@ pass, and the orchestrator opens
 `skills/code-review/gate-to-pull-request.md`.
 
 **The orchestrator ends the rounds when they stop paying.** Which rounds
-count, the three finding rounds at which the weighing is owed and which are
-no cap, and where the count starts again are `docs/running/the-run.md` *The
-run*'s. At that point, and at any round where a signal below shows, the
+count, the finding round at which the weighing is owed, by default and for a
+work item routed for one review, which is no cap, and where the count starts
+again are `docs/running/the-run.md` *The run*'s. At that point, and at any
+round where a signal below shows, the
 orchestrator weighs what the next round can catch against what it costs:
 
 | | What |
