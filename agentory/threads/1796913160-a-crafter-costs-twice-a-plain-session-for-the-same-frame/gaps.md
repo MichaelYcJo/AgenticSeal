@@ -6,7 +6,7 @@
 |---|---|
 | Phase 1's cases on Linux and Windows: every run of this phase was on one macOS machine, and `tests/skills/test_revert_check.py#Test_module`'s run of `bin/agentic red` is skipped on Windows, where its `.cmd` twin is read and not run | the pull request's CI |
 | The suite over the whole tree, the repository-wide lint and the typecheck | the orchestrator, in the broad gate |
-| closed #1926's first *Done when* item, the reading of *Asked* 1 posted on #1926: `frame/design.md` *The reading of Asked 1* holds it, and no agent posts | `gh issue comment 1926 --body-file <the section's lines 34 to 74 at f1f5be8e6, under a heading naming the section and its commit>` posted the reading as issuecomment-7599069079 |
+| closed `#1926`'s first *Done when* item, the reading of *Asked* 1 posted on #1926: `frame/design.md` *The reading of Asked 1* holds it, and no agent posts | `gh issue comment 1926 --body-file <the section's lines 34 to 74 at f1f5be8e6, under a heading naming the section and its commit>` posted the reading as issuecomment-7599069079 |
 | #1926's third *Done when* item, the re-measurement of the changed crafter: #1940's run applies this work's texts first, from the plugin as merged, and takes it from `frame/design.md` H6; no party of this work item's run takes it | #1940's run, the session that runs #1940 |
 
 ## Not done

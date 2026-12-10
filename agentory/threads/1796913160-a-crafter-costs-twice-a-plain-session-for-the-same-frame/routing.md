@@ -26,4 +26,4 @@ The owner answered question 1 with `agentic` and question 3 with `merge into the
 - **Merge `the orchestrator`**: the owner's answer to question 3.
 - **Destination `open the pull request`**: neither the issue nor the batch asks for the branch back.
 - **Branch**: the pull request lands on the release branch, the default of *Orchestrator: how the work is routed*. The version moves at the release in a pull request of its own, as `docs/releasing/branch-and-release.md` states, so this work item leaves the version alone.
-- **The batch of `release: 0.58.0`** (2026-12-11, a new session on the installed 0.57.0): the routing answers above carry, and the owner closed #1941, the parts of #1938 its frame left out, on the measurement, so `release: 0.58.0` holds this item alone.
+- **The batch of `release: 0.58.0`** (2026-12-11, a new session on the installed 0.57.0): the routing answers above carry, and the owner closed `#1941`, the parts of #1938 its frame left out, on the measurement, so `release: 0.58.0` holds this item alone.
