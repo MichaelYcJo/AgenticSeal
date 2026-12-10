@@ -204,6 +204,9 @@ README_FACTS = (
     # The `Agent` hook (#1905) and the directory its marks stand in.
     "`hooks/spawn-marks-orchestrator.py`",
     "`<git-common-dir>/agentic-session-marks/`",
+    # The second `Stop` hook (#1927) and the variable it reads.
+    "`hooks/wait-for-spawned-agents.py`",
+    "`CLAUDE_CODE_SESSION_ATTENDED`",
 )
 
 
