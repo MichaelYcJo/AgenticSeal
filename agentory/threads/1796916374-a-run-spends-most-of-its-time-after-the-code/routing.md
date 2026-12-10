@@ -5,7 +5,7 @@
 | Review | through the review chain |
 | Destination | open the pull request |
 | Planning | framer |
-| Implementation | the session |
+| Implementation | crafter (raised 2026-12-11 from the session) |
 | Automation | yes |
 | Merge | the orchestrator |
 | Branch | perf/1938-a-run-spends-most-of-its-time-after-the-code |
