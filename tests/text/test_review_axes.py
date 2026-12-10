@@ -764,7 +764,10 @@ SEAMS_LEAD = "A round breaks the seams the diff touches."
 ISSUE_LEAD = "Each round's prompt names the issue"
 NIT_LEAD = "A nit obtains no fix pass, no round and no spawn."
 VERIFYING_LEAD = "A verifying round answers the closed findings."
-HANDOVER_LEAD = "A handover and a fixed decision are compared word for word"
+HANDOVER_LEAD = (
+    "A handover and a fixed decision are compared word for word, and a "
+    "difference is a finding where it changes behaviour."
+)
 # H2's form of a nit: its section and the header of its table.
 NITS = "## Nits"
 NITS_HEADER = "| What differs | Location |"
@@ -932,7 +935,7 @@ def test_a_departure_from_the_frame_is_a_finding_only_where_it_changes_behaviour
     ):
         assert fact in second, f"{REVIEW} stage 2 lost {fact!r}"
     handover = led(REVIEW, HANDOVER_LEAD)
-    for fact in ("where it changes behaviour", "a nit otherwise"):
+    for fact in ("as stage 2 above defines it", "a nit otherwise"):
         assert fact in handover, f"{REVIEW} *{HANDOVER_LEAD}* lost {fact!r}"
     assert "differs from the cell's is a nit" in led(
         REVIEW, "A promise is read four ways."
