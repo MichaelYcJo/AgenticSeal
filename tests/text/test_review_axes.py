@@ -10,7 +10,10 @@ unit an earlier finding named, and the orchestrator's reading of that line
 as a signal. Since #1727 it holds where a round reads the placement of a
 subject the frame placed, how it weighs the lines the pull request check
 prints for the `File length` key, and the round template's `One subject:`
-line.
+line. Since #1924 it holds the order of a round's read, the issue and the
+code before the frame, the breakage of the seams the diff touches, the nit a
+difference that stands in the records alone is, and the orchestrator's
+handing of the issue to each round and correction of a nit.
 
 The comparison axes themselves are the proofer's to walk and to read: a
 table of them pinned by its row labels turned red at a rewording and said
@@ -246,8 +249,9 @@ def test_the_proofer_names_each_record_a_later_step_acts_on_and_its_keeper():
     acts on, beyond the issue's four, and cites the two sections that own
     who writes each record and who folds it. A record the list drops is
     one no round reads, so its wrong sentence reaches the release note, the
-    policy root or the pull request unread. Whether the list reads as the
-    rule needs is the proofer's to read."""
+    policy root or the pull request unread. Since #1924 the list no longer
+    names a field a check reads, which the check refuses. Whether the list
+    reads as the rule needs is the proofer's to read."""
     rule = led(PROOFER, RECORDS_LEAD)
     for record in (
         # The records' paths and the sections a later step acts on, each as
@@ -268,7 +272,6 @@ def test_the_proofer_names_each_record_a_later_step_acts_on_and_its_keeper():
         "keep file",
         "`gaps.md` `## Not verified`",
         "`changelog.md`",
-        "a field a check reads",
         # The two owners the rule cites, which the reader opens for who
         # writes and who folds.
         "`skills/implement/SKILL.md` *3. The SDD file set*",
@@ -320,14 +323,15 @@ def test_the_review_skill_reads_a_promise_four_ways():
 def test_the_review_skill_says_once_what_a_round_does_not_review():
     """#1703, S6 and *Scope* item 7: a round reviews neither code outside
     the handovers and the fixed decisions against a frame sentence word for
-    word, nor the wording of a record no later step acts on, and a field a
-    check reads stays in its read. The paragraph cites the proofer's rule
-    for which records a later step acts on. Its words are the proofer's to
-    read."""
+    word, nor the wording of a record no later step acts on. The paragraph
+    cites the proofer's rule for which records a later step acts on. Since
+    #1924, *Scope* item 7, a field a check reads exactly is the check's to
+    refuse and leaves the round's read, so the paragraph says the round
+    does not read a record for it. Its words are the proofer's to read."""
     rule = led(REVIEW, "What a round does not review.")
     for fact in (
         "no later step acts on",
-        "a field a check reads",
+        "a round does not read a record for it",
         f"`{PROOFER}` *{RECORDS_LEAD[:-1]}*",
     ):
         assert fact in rule, f"{REVIEW} *What a round does not review* lost {fact!r}"
@@ -355,13 +359,13 @@ def test_a_frame_gap_goes_to_the_framer_and_never_to_a_fix_pass():
 
 
 def test_the_orchestrator_reads_each_finding_for_a_frame_departing_from_the_issue():
-    """#1723, A9 of its work item's design. A round reads no issue, so a
-    round's record cannot say that a defect it found was a frame departing
-    from the issue. The orchestrator holds the issue and reads each finding
-    before it sends the finding on, so it reads each for that cause and
-    writes the row the reading's section gives such a defect. Seen red
-    against the paragraph before the sentence. How the paragraph words it
-    is the proofer's to read."""
+    """#1723, A9 of its work item's design. No `kind:` value of a round's
+    finding says that the defect was a frame departing from the issue. The
+    orchestrator holds the issue and reads each finding before it sends the
+    finding on, so it reads each for that cause and writes the row the
+    reading's section gives such a defect. Seen red against the paragraph
+    before the sentence. How the paragraph words it is the proofer's to
+    read."""
     rule = led(
         "skills/code-review/orchestration.md",
         "A round's findings go where their `kind:` line sends them",
@@ -746,3 +750,395 @@ def test_the_round_template_shows_the_one_subject_line():
         f"{ROUND_TEMPLATE} *Confirmations* shows no `One subject:` line "
         "outside its blocks"
     )
+
+
+# --- #1924: the issue and the code before the frame, the seams, the nit -------
+
+# The lead of the review skill's rule that breaks the seams the diff touches,
+# under `## Probes and regression tests`.
+SEAMS_LEAD = "A round breaks the seams the diff touches."
+# The leads of the orchestrator's two rules: the issue each round's prompt
+# names, and what it does with a nit.
+ISSUE_LEAD = "Each round's prompt names the issue"
+NIT_LEAD = "A nit obtains no fix pass, no round and no spawn."
+VERIFYING_LEAD = "A verifying round answers the closed findings."
+HANDOVER_LEAD = (
+    "A handover and a fixed decision are compared word for word, and a "
+    "difference is a finding where it changes behaviour."
+)
+# H2's form of a nit: its section and the header of its table.
+NITS = "## Nits"
+NITS_HEADER = "| What differs | Location |"
+# The proofer's placement rule, which `frame/questions.md` Q1 keeps a
+# finding, and the citation of it the review skill writes where a departure
+# from the frame that changes no behaviour is otherwise a nit.
+PLACEMENT_LEAD = "A round reads where the diff put each subject the frame placed."
+PLACEMENT = f"`{PROOFER}` *{PLACEMENT_LEAD[:-1]}*"
+# S12: the one part of `frame/design.md` a round opens in stage 1, where
+# `agentory/parity.json` is declared.
+ORIGINAL_LIST = (
+    "the list of the original's output surface in `frame/design.md` *Grounding*"
+)
+
+
+def steps(rel):
+    """Each numbered step of REL's `## Order of work`, folded onto one line,
+    in order."""
+    lines = section(read(rel), "## Order of work").split("\n")
+    starts = [i for i, line in enumerate(lines) if re.match(r"\d+\. ", line)]
+    ends = [*starts[1:], len(lines)]
+    return [
+        " ".join(" ".join(lines[a:b]).split())
+        for a, b in zip(starts, ends, strict=True)
+    ]
+
+
+def stages():
+    """The two numbered stages of the review skill's `## Two stages, in
+    order`, each folded onto one line with the lines under it up to the
+    next stage or the first bold lead."""
+    body = section(read(REVIEW), "## Two stages, in order")
+    one = body.index("\n1. **")
+    two = body.index("\n2. **")
+    end = body.index("\n**", two)
+    return " ".join(body[one:two].split()), " ".join(body[two:end].split())
+
+
+def nit_bullet():
+    """The bullet of the review skill's `## The record` that opens with "A
+    nit is ", folded onto one line."""
+    record = section(read(REVIEW), "## The record")
+    bullet = record.split("\n- A nit is ", 1)[1]
+    return " ".join(bullet.split("\n- ", 1)[0].split())
+
+
+def test_a_round_reads_the_issue_and_the_code_before_the_records():
+    """#1924, S1, *Scope* items 1 and 2, and H4: the proofer's step that
+    reads the issue stands before the step that reviews the target, and
+    both before the one step that opens the frame, the phase records,
+    `gaps.md`, `changelog.md` and the earlier round records, which no
+    earlier step names. `routing.md` is read with the issue, since it
+    names the branch, and of `frame/design.md` an earlier step names only
+    the list S12 opens. The review skill's stage 1 is the change against the
+    issue and the code, asks the three questions of the issue's Asked 1,
+    and holds the policy documents and the original in a migration, the
+    label `skills/legacy-parity/SKILL.md` *Parity review* cites; stage 2
+    reads the frame only after it. Seen red against the definition and the
+    skill before the order was turned. How each step words it is the
+    proofer's to read."""
+    said = steps(PROOFER)
+    issue = next(i for i, s in enumerate(said) if "`gh issue view <N>`" in s)
+    review = next(
+        i
+        for i, s in enumerate(said)
+        if s.split(" ", 1)[1].startswith("Review the target")
+    )
+    records = next(i for i, s in enumerate(said) if "`frame/plan.md`" in s)
+    assert issue < review < records, (issue, review, records)
+    assert "`routing.md`" in said[issue], f"{PROOFER} reads no `routing.md` first"
+    # `frame/design.md` stands earlier only with the list of S12.
+    early = [
+        n + 1
+        for n, s in enumerate(said[:records])
+        if "`frame/design.md`" in s.replace(ORIGINAL_LIST, "")
+    ]
+    assert early == [], f"{PROOFER} steps {early} open `frame/design.md` before stage 2"
+    assert "`frame/design.md`" in said[records], (
+        f"{PROOFER} step {records + 1} lost `frame/design.md`"
+    )
+    for record in (
+        "`frame/plan.md`",
+        "`frame/questions.md`",
+        "`gaps.md`",
+        "`changelog.md`",
+        "`trail/phases/`",
+        "`trail/rounds/round-*.md`",
+    ):
+        assert record in said[records], f"{PROOFER} step {records + 1} lost {record}"
+        early = [n + 1 for n, s in enumerate(said[:records]) if record in s]
+        assert early == [], f"{PROOFER} steps {early} open {record} before stage 2"
+    first, second = stages()
+    for fact in (
+        "the issue",
+        # The three questions of Asked 1, what a person gets after the merge.
+        "whether the change does what the issue asks",
+        "whether what worked before still works",
+        "whether the behaviour is unchanged",
+        "whether the tests protect the change",
+        # What does not come from the frame, H4's label among it.
+        "the policy documents",
+        "`skills/legacy-parity/SKILL.md` *Parity review*",
+        "the defects the plan did not foresee",
+        "untouched files",
+    ):
+        assert fact in first, f"{REVIEW} stage 1 lost {fact!r}"
+    assert "only after stage 1" in second, f"{REVIEW} stage 2 is not after stage 1"
+    assert "the frame's promises" in second, f"{REVIEW} stage 2 reads no frame"
+
+
+def test_a_round_that_cannot_read_the_issue_says_so():
+    """#1924, S2 and H1: where the prompt names neither an issue `gh` reads
+    nor a file holding it, the round writes a row of `## Not judged` for
+    the first question naming the orchestrator, takes no frame sentence as
+    the issue's ask, and answers the other two. Seen red against the
+    definition before the step was written. How the step words it is the
+    proofer's to read."""
+    said = next(s for s in steps(PROOFER) if "`gh issue view <N>`" in s)
+    for fact in (
+        "`## Not judged`",
+        "naming the orchestrator",
+        "no frame sentence",
+        "the other two questions",
+    ):
+        assert fact in said, f"{PROOFER} step that reads the issue lost {fact!r}"
+
+
+def test_an_answer_of_stage_one_leaves_a_trace():
+    """#1924, S3 and *Scope* item 8: a no to a question of stage 1 is a
+    finding, and a yes is one `What matched:` line under `## Confirmations`
+    naming the question and what the round ran or read; the template's
+    `What matched:` line admits such an answer. Seen red against the skill
+    and the template before the line was widened."""
+    first, _ = stages()
+    for fact in ("is a finding", "`What matched:`", "`## Confirmations`"):
+        assert fact in first, f"{REVIEW} stage 1 lost {fact!r}"
+    line = next(
+        line
+        for line in read(ROUND_TEMPLATE).split("\n")
+        if line.startswith("What matched: ")
+    )
+    assert "stage 1" in line, f"{ROUND_TEMPLATE} `What matched:` admits no stage 1"
+
+
+def test_a_round_breaks_the_seams_the_diff_touches():
+    """#1924, S4, S5 and S6, *Scope* item 3: under *Probes and regression
+    tests* a round lists from the diff each call that wires in a unit the
+    diff split out and each behaviour whose case the diff removes, moves or
+    narrows, breaks each one at a time and runs the narrow tests; a break
+    no test fails on is a finding located at the wiring and the file the
+    missing case belongs in, and each break is a row of `## Probes`. It
+    breaks no logic of a unit the diff adds and reads the build's mutation
+    claim as a claim, and a diff with no such seam owes no break and says
+    so in one `What matched:` line. Seen red against the skill before the
+    rule was written. Whether a call is such a seam is the proofer's to
+    judge."""
+    assert f"**{SEAMS_LEAD}**" in " ".join(
+        section(read(REVIEW), "## Probes and regression tests").split()
+    ), f"{REVIEW} *Probes and regression tests* lost {SEAMS_LEAD!r}"
+    rule = led(REVIEW, SEAMS_LEAD)
+    for fact in (
+        "from the diff, and not from the frame",
+        "splits",
+        "removes, moves or narrows",
+        "one at a time",
+        "the narrow tests",
+        "the file the missing case belongs in",
+        "`## Probes`",
+        "breaks no logic of a unit the diff adds",
+        "as a claim",
+        "owes no break",
+        "`What matched:`",
+    ):
+        assert fact in rule, f"{REVIEW} *{SEAMS_LEAD}* lost {fact!r}"
+
+
+def test_a_departure_from_the_frame_is_a_finding_only_where_it_changes_behaviour():
+    """#1924, S7 and *Scope* item 4: stage 2 makes a difference between the
+    build and the frame a finding only where it changes what a person or
+    another program gets, or what a handover's reader reads, and a nit at
+    the frame's sentence otherwise; a stage 1 finding a run showed stands
+    whatever the frame says. The handover rule is narrowed to it, a
+    `gaps.md` row whose act or party differs from the plan's cell is a nit,
+    and the proofer lets the frame call a behaviour deliberate only where
+    the issue asks for it or leaves it open. The one departure kept a
+    finding whatever it changes, logic the diff put outside the module the
+    frame gave its subject (`frame/questions.md` Q1), is named in stage 2,
+    in the handover rule and in the nit's bullet, each citing the proofer's
+    placement rule, which stands. Seen red against the skill and the
+    definition before the rules were narrowed, and against the skill before
+    the exception was written (`round-1#2`). Whether a difference changes
+    behaviour is the proofer's to judge."""
+    _, second = stages()
+    for fact in (
+        "a finding only where it changes behaviour",
+        "what a person or another program gets",
+        "a nit, located at the frame's sentence",
+        "A stage 1 finding a run showed stands whatever the frame says",
+    ):
+        assert fact in second, f"{REVIEW} stage 2 lost {fact!r}"
+    handover = led(REVIEW, HANDOVER_LEAD)
+    for fact in ("as stage 2 above defines it", "a nit otherwise"):
+        assert fact in handover, f"{REVIEW} *{HANDOVER_LEAD}* lost {fact!r}"
+    assert f"**{PLACEMENT_LEAD}**" in led(PROOFER, PLACEMENT_LEAD), (
+        f"{PROOFER} lost *{PLACEMENT_LEAD}*"
+    )
+    for where, text in (
+        ("stage 2", second),
+        (f"*{HANDOVER_LEAD}*", handover),
+        ("*The record* nit bullet", nit_bullet()),
+    ):
+        assert PLACEMENT in text, f"{REVIEW} {where} makes a misplaced subject a nit"
+    assert "stays a finding whatever behaviour it changes" in second, (
+        f"{REVIEW} stage 2 does not keep the placement a finding"
+    )
+    assert "differs from the cell's is a nit" in led(
+        REVIEW, "A promise is read four ways."
+    ), f"{REVIEW} *A promise is read four ways* makes such a row a finding"
+    account = led(PROOFER, "The implementer's account is a claim.")
+    assert "where the issue asks for the behaviour or leaves it open" in account, (
+        f"{PROOFER} lets the frame call any behaviour deliberate"
+    )
+
+
+def test_a_difference_in_the_records_alone_is_a_nit():
+    """#1924, S8, S11, H2 and *Scope* items 5 and 7: the proofer's rule on
+    the records a later step acts on keeps a finding of the kind `acted-on
+    record` for a sentence whose reader would act wrongly, and makes any
+    other difference that stands in the records alone a nit. The skill's
+    *The record* gives a nit its form, a row of `## Nits` with H2's header,
+    holding no block, and says a record with no such section holds none.
+    The sentences the frame's `## Removes` takes out, the list's member "a
+    field a check reads" and the frame sentence that was a finding whatever
+    its other readers would do, are not pinned absent: no rule of these
+    texts forbids them, so such a pin goes by
+    `docs/running/what-a-script-gates.md` *The checks*. Seen red against
+    the definition and the skill before the nit was written. What a nit
+    names is the proofer's to judge."""
+    rule = led(PROOFER, RECORDS_LEAD)
+    for fact in (
+        "build, run, merge, settle or answer wrongly",
+        "`acted-on record`",
+        "a nit",
+        f"`{NITS}`",
+    ):
+        assert fact in rule, f"{PROOFER} *{RECORDS_LEAD}* lost {fact!r}"
+    bullet = nit_bullet()
+    for fact in (
+        "stands in the work item's records alone",
+        "no finding",
+        f"`{NITS}`",
+        f"`{NITS_HEADER}`",
+        "between `## Confirmations` and `## Not judged`",
+        "no `iadd` block",
+        "holds no nit",
+    ):
+        assert fact in bullet, f"{REVIEW} *The record* nit bullet lost {fact!r}"
+
+
+def test_a_migration_opens_the_original_list_in_stage_one():
+    """#1924, S12, *Scope* items 1 and 5, and H4: where
+    `agentory/parity.json` is declared, a round opens the list of the
+    original's output surface in `frame/design.md` *Grounding* in stage 1,
+    the one part of the frame it opens before stage 1 is answered. The
+    proofer's step that reads the issue excepts the list beside
+    `routing.md`, the step that compares with the original opens it, and
+    the review skill's order names it beside `routing.md`. The nit's bullet
+    keeps a difference from the original a finding located in
+    `frame/design.md`, with the verdict `skills/legacy-parity/SKILL.md`
+    *Parity review* gives it, and the proofer's rule on the records a later
+    step acts on says the same. Seen red against the definition and the
+    skill before the exception was written (`round-1#3`, `round-2#1`). What
+    the list holds is the framer's, by `skills/legacy-parity/SKILL.md` *The
+    original's coordinates*."""
+    said = steps(PROOFER)
+    issue = next(s for s in said if "`gh issue view <N>`" in s)
+    parity = next(
+        s
+        for s in said
+        if s.split(" ", 1)[1].startswith("Where `agentory/parity.json` is declared")
+    )
+    for where, text in (("the step that reads the issue", issue), ("step 5", parity)):
+        assert ORIGINAL_LIST in text, f"{PROOFER} {where} does not name the list"
+    assert "`agentory/parity.json`" in issue, (
+        f"{PROOFER} opens the list where no migration is declared"
+    )
+    body = section(read(REVIEW), "## Two stages, in order")
+    order = " ".join(body[: body.index("\n1. **")].split())
+    for fact in ("`routing.md` excepted", "`agentory/parity.json`", ORIGINAL_LIST):
+        assert fact in order, f"{REVIEW} *Two stages, in order* lost {fact!r}"
+    bullet = nit_bullet()
+    for fact in (
+        "A difference from the original in a migration is no nit",
+        "located in `frame/design.md`",
+        "`skills/legacy-parity/SKILL.md` *Parity review*",
+    ):
+        assert fact in bullet, f"{REVIEW} *The record* nit bullet lost {fact!r}"
+    assert "a difference from the original in a migration a finding" in led(
+        PROOFER, RECORDS_LEAD
+    ), f"{PROOFER} *{RECORDS_LEAD}* makes a difference from the original a nit"
+
+
+def test_the_round_template_holds_the_nits_section():
+    """#1924, H2 and *Scope* item 8: the round template places `## Nits`
+    between `## Confirmations` and `## Not judged`, and holds its table's
+    header with no row. Seen red against the template before the section
+    was added."""
+    text = read(ROUND_TEMPLATE)
+    headings = [line for line in text.split("\n") if line.startswith("## ")]
+    at = headings.index(NITS)
+    assert headings[at - 1 : at + 2] == ["## Confirmations", NITS, "## Not judged"], (
+        headings
+    )
+    rows = [line for line in section(text, NITS).split("\n") if line.startswith("|")]
+    assert rows == [NITS_HEADER, "|---|---|"], rows
+
+
+def test_the_orchestrator_corrects_a_nit_with_no_round():
+    """#1924, S9 and *Scope* item 6: the orchestrator obtains no fix pass and
+    spawns no round for a nit, corrects it before the broad run in a commit
+    that touches the work item's records alone, which the core's row gives
+    to the inspector, folds a nit in a frame file itself as it folds what
+    the build changed, and sends one on a handover or a `chosen` row to the
+    framer with the round's decisions. Seen red against the file before the
+    rule was written. How the orchestrator weighs a nit is the proofer's to
+    read."""
+    assert f"**{NIT_LEAD}**" in " ".join(
+        section(
+            read(ORCH),
+            "## Orchestrator: a phase is a fresh crafter, and a fix pass resumes "
+            "the implementer",
+        ).split()
+    ), f"{ORCH} lost {NIT_LEAD!r} from its section"
+    rule = led(ORCH, NIT_LEAD)
+    for fact in (
+        f"`{NITS}`",
+        "owes the orchestrator no fix pass",
+        "touches the work item's records alone",
+        "before the broad run",
+        "*No fix that no round reads*",
+        "owes no round",
+        "**The framer writes a decision's fold**",
+        "a handover or a `chosen` row",
+        "goes to the framer",
+    ):
+        assert fact in rule, f"{ORCH} *{NIT_LEAD}* lost {fact!r}"
+
+
+def test_each_round_is_handed_the_issue():
+    """#1924, H1 and *Scope* item 6: each round's prompt names the issue in
+    the inspector's form, its number where `gh` reads it and otherwise the
+    issue file the orchestrator writes. Seen red against the file before
+    the rule was written."""
+    rule = led(ORCH, ISSUE_LEAD)
+    for fact in (
+        "`agents/inspector.md` *Job*",
+        "`gh issue view <N>`",
+        "`<scratchpad>/<work-item-id>/issue.md`",
+    ):
+        assert fact in rule, f"{ORCH} *{ISSUE_LEAD}* lost {fact!r}"
+
+
+def test_a_verifying_round_reads_the_record_before_first():
+    """#1924, S10: a verifying round opens the record of the round before
+    first, since its job is the answers, stays inside the fix diff, aims its
+    breakage at the seams the fix diff touches, and writes a records-only
+    difference the fixes left as a nit. Seen red against the definition
+    before the rule was widened."""
+    rule = led(PROOFER, VERIFYING_LEAD)
+    for fact in (
+        "the record of the round before first",
+        "Stay inside the fix diff",
+        "the seams the fix diff touches",
+        "as a nit",
+    ):
+        assert fact in rule, f"{PROOFER} *{VERIFYING_LEAD}* lost {fact!r}"
