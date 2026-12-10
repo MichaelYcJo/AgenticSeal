@@ -102,7 +102,9 @@ def write(repo, files):
     for name, text in files.items():
         path = repo / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8")
+        # LF on every platform: a text-mode write on Windows would commit
+        # CRLF, and the cases compare the work tree's bytes.
+        path.write_text(text, encoding="utf-8", newline="\n")
 
 
 @pytest.fixture(scope="module")
@@ -220,7 +222,7 @@ class Test_planned:
     def test_refuses_a_path_with_an_uncommitted_change(self, world):
         repo, base = world
         (repo / "calc.py").write_text(
-            "def add(a, b):\n    return b + a\n", encoding="utf-8"
+            "def add(a, b):\n    return b + a\n", encoding="utf-8", newline="\n"
         )
         with pytest.raises(rc.Refused) as refused:
             rc.planned(str(repo), base, ["calc.py"])
@@ -229,7 +231,9 @@ class Test_planned:
 
     def test_refuses_an_untracked_file_under_a_named_directory(self, world):
         repo, base = world
-        (repo / "pkg" / "draft.py").write_text("D = 1\n", encoding="utf-8")
+        (repo / "pkg" / "draft.py").write_text(
+            "D = 1\n", encoding="utf-8", newline="\n"
+        )
         with pytest.raises(rc.Refused) as refused:
             rc.planned(str(repo), base, ["pkg"])
         assert "pkg/draft.py" in str(refused.value)
@@ -266,11 +270,11 @@ class Test_planned:
         untracked copy is that refusal's, in the case above."""
         repo, base = world
         (repo / ".gitignore").write_text(
-            HEAD[".gitignore"] + "old_only.py\n", encoding="utf-8"
+            HEAD[".gitignore"] + "old_only.py\n", encoding="utf-8", newline="\n"
         )
         git(repo, "add", ".gitignore")
         git(repo, "commit", "-qm", "ignore old_only.py")
-        (repo / "old_only.py").write_text("MINE = 1\n", encoding="utf-8")
+        (repo / "old_only.py").write_text("MINE = 1\n", encoding="utf-8", newline="\n")
         with pytest.raises(rc.Refused) as refused:
             rc.planned(str(repo), base, ["calc.py", "old_only.py"])
         assert "stands on disk" in str(refused.value)
@@ -280,7 +284,7 @@ class Test_planned:
     def test_refuses_a_commit_that_is_no_ancestor_of_head(self, world):
         repo, base = world
         git(repo, "checkout", "-q", "-b", "side", base)
-        (repo / "side.py").write_text("S = 1\n", encoding="utf-8")
+        (repo / "side.py").write_text("S = 1\n", encoding="utf-8", newline="\n")
         git(repo, "add", "-A")
         git(repo, "commit", "-qm", "side")
         side = out(repo, "rev-parse", "HEAD").strip()
@@ -482,7 +486,7 @@ class Test_main:
     def test_refuses_an_uncommitted_path_and_leaves_it_as_it_stood(self, world, capsys):
         repo, base = world
         draft = "def add(a, b):\n    return b + a\n"
-        (repo / "calc.py").write_text(draft, encoding="utf-8")
+        (repo / "calc.py").write_text(draft, encoding="utf-8", newline="\n")
         code, last, _ = run(
             capsys, "--from", base, "--tests", cases_line("check_add.py"), "calc.py"
         )
@@ -663,7 +667,7 @@ class Test_main:
         next start reads to remove it."""
         repo, base = world
         (repo / ".gitignore").write_text(
-            HEAD[".gitignore"] + "old_only.py\n", encoding="utf-8"
+            HEAD[".gitignore"] + "old_only.py\n", encoding="utf-8", newline="\n"
         )
         git(repo, "add", ".gitignore")
         git(repo, "commit", "-qm", "ignore old_only.py")
@@ -826,7 +830,7 @@ class Test_main:
             str(tmp_path / "other"),
             "main",
         )
-        (repo / "other.py").write_text("X = 2\n", encoding="utf-8")
+        (repo / "other.py").write_text("X = 2\n", encoding="utf-8", newline="\n")
         git(repo, "stash", "push", "-q", "-m", "draft")
 
         def shared():
