@@ -225,6 +225,45 @@ def test_the_broad_gate_section_times_the_run_for_a_work_item_with_no_round():
     )
 
 
+def test_a_fix_pass_runs_its_own_files_and_leaves_the_rest_to_the_broad_run():
+    """#1938, design *Scope* item 2 and row A4. The *Review rounds 1..n* row
+    gave a fix pass the *Phase boundary* set drawn over the paths the fix
+    changed, so each pass ran the test files that read a changed path and
+    the tree-wide files, and the broad run ran the same files next: 7.2
+    minutes of owlery#1130's run, 35 seconds before its broad gate (design
+    G2). The row names the cases and test files the fixes changed, and
+    gives the rest to the broad run; the paragraph on the tree-wide files
+    no longer runs them at every fix pass."""
+    scope = section(
+        read("skills", "verify", "SKILL.md"),
+        "## Scope: cheap and often, broad and once",
+    )
+    row = next(
+        line for line in scope.splitlines() if line.startswith("| Review rounds 1..n |")
+    )
+    for fact in (
+        # The fix pass's own set, and the commands it runs them under.
+        "the cases the fixes added or changed",
+        "each test file the fixes changed",
+        "one command for each suite that owns a file of the set",
+        # What the row leaves, and the run that reads it.
+        "each test file that reads a path the fixes changed",
+        "the tree-wide test files",
+        "the broad run",
+    ):
+        assert fact in row, f"the *Review rounds 1..n* row lost {fact!r}"
+    # The set the row drew from the phase boundary's, tree-wide files and all.
+    assert "*Phase boundary* set" not in row, "the row still draws the phase's set"
+    tree_wide = next(
+        part
+        for part in (joined(p.split("\n")) for p in scope.split("\n\n"))
+        if part.startswith("**The tree-wide test files are")
+    )
+    assert "every fix pass" not in tree_wide, (
+        "the tree-wide files still run at every fix pass"
+    )
+
+
 def test_the_review_skill_cites_the_owner_for_when_the_orchestrator_opens_the_gate_file():
     """#1710, design *Scope* item 3. The paragraph under the title gave the
     moment the orchestrator opens `skills/code-review/gate-to-pull-request.md`
