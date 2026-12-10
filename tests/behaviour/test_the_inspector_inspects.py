@@ -397,6 +397,12 @@ class TestDefinition:
             step
         ), step
         assert "wait for nothing" in step, step
+        # The lines step 3 reads that a run ending after step 3 wrote, a gap
+        # of the frame the build filled.
+        assert (
+            "the lines naming a file `failing in one run of two` that the run "
+            "added after step 3 read the file"
+        ) in step, step
         # The `git` arguments the inspector runs to list what followed the run.
         # #1640: the flag keeps a submodule's path in the listing under
         # `diff.ignoreSubmodules` and a `.gitmodules` entry's `ignore`, as
