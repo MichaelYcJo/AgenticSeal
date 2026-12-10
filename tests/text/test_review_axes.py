@@ -250,10 +250,8 @@ def test_the_proofer_names_each_record_a_later_step_acts_on_and_its_keeper():
     who writes each record and who folds it. A record the list drops is
     one no round reads, so its wrong sentence reaches the release note, the
     policy root or the pull request unread. Since #1924 the list no longer
-    names a field a check reads, which the check refuses, and
-    `test_a_difference_in_the_records_alone_is_a_nit` holds that it is
-    gone. Whether the list reads as the rule needs is the proofer's to
-    read."""
+    names a field a check reads, which the check refuses. Whether the list
+    reads as the rule needs is the proofer's to read."""
     rule = led(PROOFER, RECORDS_LEAD)
     for record in (
         # The records' paths and the sections a later step acts on, each as
@@ -949,15 +947,17 @@ def test_a_departure_from_the_frame_is_a_finding_only_where_it_changes_behaviour
 def test_a_difference_in_the_records_alone_is_a_nit():
     """#1924, S8, S11, H2 and *Scope* items 5 and 7: the proofer's rule on
     the records a later step acts on keeps a finding of the kind `acted-on
-    record` for a sentence whose reader would act wrongly, makes any other
-    difference that stands in the records alone a nit, and no longer lists a
-    field a check reads, nor makes a frame sentence a finding whatever its
-    other readers would do. The skill's *The record* gives a nit its form,
-    a row of `## Nits` with H2's header, holding no block, and says a
-    record with no such section holds none. Seen red against the
-    definition and the skill before the nit was written, and with the
-    removed sentences put back. What a nit names is the proofer's to
-    judge."""
+    record` for a sentence whose reader would act wrongly, and makes any
+    other difference that stands in the records alone a nit. The skill's
+    *The record* gives a nit its form, a row of `## Nits` with H2's header,
+    holding no block, and says a record with no such section holds none.
+    The sentences the frame's `## Removes` takes out, the list's member "a
+    field a check reads" and the frame sentence that was a finding whatever
+    its other readers would do, are not pinned absent: no rule of these
+    texts forbids them, so such a pin goes by
+    `docs/running/what-a-script-gates.md` *The checks*. Seen red against
+    the definition and the skill before the nit was written. What a nit
+    names is the proofer's to judge."""
     rule = led(PROOFER, RECORDS_LEAD)
     for fact in (
         "build, run, merge, settle or answer wrongly",
@@ -966,11 +966,6 @@ def test_a_difference_in_the_records_alone_is_a_nit():
         f"`{NITS}`",
     ):
         assert fact in rule, f"{PROOFER} *{RECORDS_LEAD}* lost {fact!r}"
-    for gone in (
-        "a field a check reads",
-        "whatever the frame's other readers would do with it",
-    ):
-        assert gone not in rule, f"{PROOFER} *{RECORDS_LEAD}* still says {gone!r}"
     record = section(read(REVIEW), "## The record")
     bullet = record.split("\n- A nit is ", 1)[1]
     bullet = " ".join(bullet.split("\n- ", 1)[0].split())
@@ -984,9 +979,6 @@ def test_a_difference_in_the_records_alone_is_a_nit():
         "holds no nit",
     ):
         assert fact in bullet, f"{REVIEW} *The record* nit bullet lost {fact!r}"
-    assert "a field a check reads stays" not in " ".join(read(REVIEW).split()), (
-        f"{REVIEW} still keeps a field a check reads in a round's read"
-    )
 
 
 def test_the_round_template_holds_the_nits_section():
@@ -1038,9 +1030,8 @@ def test_the_orchestrator_corrects_a_nit_with_no_round():
 def test_each_round_is_handed_the_issue():
     """#1924, H1 and *Scope* item 6: each round's prompt names the issue in
     the inspector's form, its number where `gh` reads it and otherwise the
-    issue file the orchestrator writes, and the clause that a round reads
-    no issue is gone. Seen red against the file before the rule was
-    written, and with the clause put back."""
+    issue file the orchestrator writes. Seen red against the file before
+    the rule was written."""
     rule = led(ORCH, ISSUE_LEAD)
     for fact in (
         "`agents/inspector.md` *Job*",
@@ -1048,9 +1039,6 @@ def test_each_round_is_handed_the_issue():
         "`<scratchpad>/<work-item-id>/issue.md`",
     ):
         assert fact in rule, f"{ORCH} *{ISSUE_LEAD}* lost {fact!r}"
-    assert "reads no issue" not in " ".join(read(ORCH).split()), (
-        f"{ORCH} still says a round reads no issue"
-    )
 
 
 def test_a_verifying_round_reads_the_record_before_first():
