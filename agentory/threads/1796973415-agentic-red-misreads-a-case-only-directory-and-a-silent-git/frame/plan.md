@@ -45,3 +45,5 @@ No migration, environment variable or dependency is added. Two behaviours a pers
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-12-11 | What did the reading of the frame against the issue propose? 1 proposal: 0 agree, 1 agree with a change, 0 reject | The reading read the frame at `b895bfa90`; the framer folded its answer, scenario S11 and its cell of *Phases* row 1, at `695e86f95` | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
+| 2026-12-11 | Does the item keep one review? No: it takes the default of three finding rounds, since the frame narrows an existing test, the `case` parameter of `test_refuses_a_file_the_commit_held_where_head_tracks_its_name` (`frame/design.md` *Removes*) | `routing.md` *Why this way*, the **Review** row, names this condition | `skills/implement/orchestration.md` *Under agentic*, the **Review** bullet |
