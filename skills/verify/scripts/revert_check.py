@@ -27,12 +27,19 @@ written it refuses, at exit 2:
   a path outside the worktree, or one an uncommitted change touches, an
     untracked file under a named directory among it, since the restore
     writes HEAD's bytes over it
-  a file the commit holds where HEAD tracks a directory, or a file whose
-    name differs in case alone, since a file system that folds case reads
-    the two as one and the put-back would remove HEAD's
-  a file the commit holds and HEAD does not that stands on disk, untracked
-    or ignored, since the run writes the commit's bytes over it and then
-    removes it, and `git status` lists no ignored file
+  a file the commit holds and HEAD does not whose write would replace an
+    entry of HEAD's, a file HEAD tracks or a directory holding one: the
+    entry is the one answering to the file's name, or the first part of its
+    path that stands on disk as no directory, a link among them; it is told
+    from HEAD's entries by the device and inode the file system gives it,
+    never by spelling, since only the file system knows which names it
+    reads as one, by case, by Unicode normalization or otherwise; the run
+    goes on only where nothing stands in the way, so the write and the
+    put-back's removal pass through real directories alone
+  a file the commit holds and HEAD does not whose write would replace
+    anything else on disk, untracked or ignored, since the run writes over
+    it and then removes it, and `git status` lists no ignored file; or a
+    name the file system gives no answer for
   a path the commit and HEAD hold alike, which can show nothing of the change
   a set of paths none of which stood at the commit: every case would fail at
     its import whatever the change did
@@ -63,6 +70,14 @@ The last line opens `agentic red: ` and says, with its exit code:
                             failing at HEAD, a run past its bound, a command
                             that could not start, an interrupt, a restore that
                             did not land, or anything else that went wrong
+
+Past argparse's own endings, each of those other words is said on a last
+line of this command's, an error of any type among them, one raised while
+another ending's line is said included. Every value such a line names, the
+marker's path and the short hashes, is read before anything is written, so
+once the run has written, git is asked nothing but the write, the put-back
+and whether the paths are back: an error that is git's own still ends on
+its line.
 
 After `red` or `not red`, the line holds the second run's exit code, the
 short hashes of the commit and of HEAD, the count of the named paths that did
@@ -106,6 +121,7 @@ import datetime
 import json
 import os
 import shlex
+import stat
 import sys
 import time
 
@@ -209,9 +225,57 @@ def _short(top, rev):
     return _git(top, "rev-parse", "--short", rev).stdout.strip()
 
 
+def _identity(path):
+    """The device and inode of what answers to PATH on disk, a link itself
+    and not what it points to; `None` where nothing does. `OSError` where
+    the file system gives no other answer for the name."""
+    try:
+        found = os.lstat(path)
+    except FileNotFoundError:
+        return None
+    return found.st_dev, found.st_ino
+
+
+def _in_the_way(top, rel):
+    """`(entry, identity)` for the one entry on disk the write of REL would
+    replace: the first part of REL's path, from the top down, that stands as
+    no directory, or REL itself; `None` where nothing stands in its way.
+    `OSError` where the file system gives no other answer."""
+    parts = rel.split("/")
+    for depth in range(1, len(parts) + 1):
+        entry = "/".join(parts[:depth])
+        try:
+            found = os.lstat(gitcmd.under_root(top, entry))
+        except FileNotFoundError:
+            return None
+        if depth == len(parts) or not stat.S_ISDIR(found.st_mode):
+            return entry, (found.st_dev, found.st_ino)
+    return None
+
+
+def _identities(top, names):
+    """The identity of each of NAMES, HEAD's files, and of each directory
+    holding one, that stands on disk under TOP."""
+    entries = set()
+    for rel in names:
+        parts = rel.split("/")
+        entries.update("/".join(parts[:depth]) for depth in range(1, len(parts) + 1))
+    held = set()
+    for rel in entries:
+        try:
+            found = _identity(gitcmd.under_root(top, rel))
+        except OSError:
+            continue
+        if found is not None:
+            held.add(found)
+    return held
+
+
 def planned(cwd, commit, paths):
     """The `Plan` for PATHS, named from CWD, at COMMIT; `Refused` for
-    anything that keeps the run from showing the change. Reads git alone."""
+    anything that keeps the run from showing the change. Reads git, and asks
+    the disk what answers to the names of HEAD's entries and of each file the
+    commit holds and HEAD does not; writes nothing."""
     done = gitcmd.git(cwd, "rev-parse", "--show-toplevel")
     if done.returncode:
         raise Refused(f"{cwd} is in no git work tree: {done.stderr.strip()}")
@@ -267,50 +331,60 @@ def planned(cwd, commit, paths):
             f"change adds is shown red by `agentic mutate`"
         )
     only_at_commit = sorted(set(at_commit) - set(at_head_files))
-    # HEAD tracks a directory at the path, or a file whose name differs from
-    # it in case alone, which a file system that folds case reads as one
-    # name: what stands there is HEAD's, and the put-back would remove it.
-    # The fold is compared on every file system, so the refusal does not
-    # turn on which one the worktree sits on.
-    head_all = _files(top, head, ["."])
-    shadowed = [
-        rel
-        for rel in only_at_commit
-        if any(
-            name.startswith(rel + "/")
-            or (name != rel and name.casefold() == rel.casefold())
-            for name in head_all
-        )
-    ]
+    at_head = [rel for rel in named if _files(top, head, [rel])]
+    # The write from the commit replaces the one entry that stands in the way
+    # of each of these, and the put-back removes each of these by its name.
+    # Which names the file system reads as one, by case, by Unicode
+    # normalization or otherwise, only the file system knows, so the entry is
+    # asked of it and compared with HEAD's entries by identity, never by
+    # spelling. The run goes on only where nothing is in the way, so the write
+    # and the removal pass through real directories alone. An entry of HEAD's
+    # in the way is refused wherever it stands, since whether the put-back
+    # would leave it standing turns on links and spellings no list closes.
+    # Anything else is untracked or ignored, since HEAD tracks nothing there
+    # and `git status` above lists no ignored file: no commit holds its bytes.
+    heads = _identities(top, _files(top, head, ["."]))
+    shadowed, standing = [], []
+    for rel in only_at_commit:
+        try:
+            found = _in_the_way(top, rel)
+        except OSError as exc:
+            raise Refused(
+                f"the file system gives no answer for {rel}, a file the commit "
+                f"holds and HEAD does not ({type(exc).__name__}: {exc}), so the "
+                f"run cannot tell what the commit's file would be written over"
+            ) from None
+        if found is None:
+            continue
+        where, identity = found
+        said = rel if where == rel else f"{rel} (at {where})"
+        (shadowed if identity in heads else standing).append(said)
     if shadowed:
         raise Refused(
-            "HEAD tracks a directory, or a file whose name differs in case "
-            "alone, where the commit holds the file "
+            "what stands on disk where the commit's file would be written is "
+            "HEAD's own, a file HEAD tracks or a directory holding one, which "
+            "the write would replace and the put-back remove: "
             + "; ".join(shadowed)
-            + ", so the run cannot write the commit's file there and put "
-            "HEAD's back; nothing in the work tree needs to move"
+            + ". Nothing in the work tree needs to move"
         )
-    # The write from the commit puts its bytes at each of these, and the
-    # put-back removes them. One that stands on disk now is untracked or
-    # ignored, since HEAD tracks nothing at its name, and `git status` above
-    # lists no ignored file: no commit holds its bytes.
-    standing = [
-        rel for rel in only_at_commit if os.path.lexists(gitcmd.under_root(top, rel))
-    ]
     if standing:
         raise Refused(
-            "a file the commit holds and HEAD does not stands on disk, untracked "
-            "or ignored, and the run would write the commit's bytes over it and "
-            "then remove it: " + "; ".join(standing) + ". Move it out of the "
-            "work tree first"
+            "a file the commit holds and HEAD does not would be written where "
+            "something stands on disk, untracked or ignored, and the run would "
+            "write over it and then remove it: "
+            + "; ".join(standing)
+            + ". Move it out of the work tree first"
         )
     return Plan(
         top=top,
+        marker=_marker_path(top),
+        short_commit=_short(top, full),
+        short_head=_short(top, head),
         paths=named,
         commit=full,
         head=head,
         absent=absent,
-        at_head=[rel for rel in named if _files(top, head, [rel])],
+        at_head=at_head,
         only_at_commit=only_at_commit,
         taken_out=len(set(at_head_files) - set(at_commit)),
         files=sorted(set(at_commit) | set(at_head_files)),
@@ -447,7 +521,7 @@ def red_run(plan, command, *, cwd, timeout):
 
     `Refused` where a marker stands, before anything runs; `NotRestored`
     where the restore did not land, which replaces whatever the run said."""
-    marker = _marker_path(plan.top)
+    marker = plan.marker
     meta = {
         "format": FORMAT,
         "pid": os.getpid(),
@@ -528,7 +602,7 @@ def _runs(plan, command, cwd, timeout):
 
 
 def _verdict_line(plan, verdict, code, seconds):
-    commit, head = _short(plan.top, plan.commit), _short(plan.top, plan.head)
+    commit, head = plan.short_commit, plan.short_head
     line = (
         f"{LEAD}{verdict} (exit {code} with the paths as {commit} holds them, "
         f"exit 0 at HEAD {head}; {len(plan.absent)} of {len(plan.paths)} paths "
@@ -591,25 +665,70 @@ def main(argv=None) -> int:
         parser.error(
             "--timeout takes a non-negative number of seconds, and 0 removes the bound"
         )
-    command = command_words(args.tests)
-    if not command:
-        parser.error("--tests names no command")
-    operators = mutation_check.shell_operators(args.tests)
-    if operators:
-        named = ", ".join(
-            f"`{op}`".replace("\n", "\\n") for op in dict.fromkeys(operators)
-        )
+    # Past argparse's own endings, every ending but `red` and `not red` is
+    # exit 2 under a last line of this command's, whatever type the error
+    # that ends the work is, one raised while another ending's line is said
+    # among them: an error that left `main` would end the process at exit 1,
+    # `not red`'s, or at its own code.
+    held_by = []
+    try:
+        return _measured(args, held_by)
+    except BaseException as exc:
+        try:
+            _say_ended(exc, held_by)
+        except BaseException:
+            pass
+        return 2
+
+
+def _say_ended(exc, held_by):
+    """The last line of an interrupt or of any other error that ended the
+    work. HELD_BY holds the marker's path once it was read, before anything
+    was written, so the line asks git nothing: the error may be git's own."""
+    # `red_run` keeps its marker where the paths are not back.
+    kept = bool(held_by) and os.path.exists(held_by[0])
+    where = (
+        f"the paths are not back as HEAD holds them; the next start prints "
+        f"the commands that put them back, then delete {held_by[0]}"
+        if kept
+        else "the paths hold what HEAD holds"
+    )
+    if isinstance(exc, KeyboardInterrupt):
+        by = f" ({exc.name})" if isinstance(exc, mutation_check.Signalled) else ""
         _say(
-            f"{LEAD}{REFUSED}: --tests holds {named} outside quotes, and --tests "
-            f"runs with no shell, so the first program would get it as an "
-            f"argument. Pass one command. Nothing was written."
+            f"{LEAD}{INTERRUPTED}: no verdict{by}. What the run started was "
+            f"ended, and {where}."
         )
+    else:
+        _say(
+            f"{LEAD}{COULD_NOT_RUN}: {type(exc).__name__}: {exc}. No verdict, "
+            f"and {where}."
+        )
+
+
+def _measured(args, held_by):
+    """`main`'s work past argparse: the exit code of a refusal, a verdict or
+    a run that measured nothing, each with its last line said. Any other
+    ending is raised for `main` to say."""
+    command = command_words(args.tests)
+    operators = mutation_check.shell_operators(args.tests)
+    if not command or operators:
+        why = (
+            "--tests names no command"
+            if not command
+            else "--tests holds "
+            + ", ".join(
+                f"`{op}`".replace("\n", "\\n") for op in dict.fromkeys(operators)
+            )
+            + " outside quotes, and --tests runs with no shell, so the first "
+            "program would get it as an argument. Pass one command"
+        )
+        _say(f"{LEAD}{REFUSED}: {why}. Nothing was written.")
         return 2
 
     cwd = os.getcwd()
     started = time.monotonic()
     handlers = mutation_check._end_on_signals()
-    plan = None
     try:
         done = gitcmd.git(cwd, "rev-parse", "--show-toplevel")
         if done.returncode == 0:
@@ -617,6 +736,7 @@ def main(argv=None) -> int:
             if refusal:
                 raise refusal
         plan = planned(cwd, args.commit, args.paths)
+        held_by.append(plan.marker)
         verdict, code, output = red_run(
             plan, command, cwd=cwd, timeout=args.timeout or None
         )
@@ -630,29 +750,8 @@ def main(argv=None) -> int:
             _say(f"  {line}")
         _say(
             f"{LEAD}{NOT_RESTORED}: {exc}. The commands above put the paths back "
-            f"from HEAD; then delete {_marker_path(plan.top)}."
+            f"from HEAD; then delete {plan.marker}."
         )
-        return 2
-    except (KeyboardInterrupt, Exception, gitcmd.Failed) as exc:
-        # `red_run` keeps its marker where the paths are not back.
-        kept = plan is not None and os.path.exists(_marker_path(plan.top))
-        where = (
-            f"the paths are not back as HEAD holds them; the next start prints "
-            f"the commands that put them back, then delete {_marker_path(plan.top)}"
-            if kept
-            else "the paths hold what HEAD holds"
-        )
-        if isinstance(exc, KeyboardInterrupt):
-            by = f" ({exc.name})" if isinstance(exc, mutation_check.Signalled) else ""
-            _say(
-                f"{LEAD}{INTERRUPTED}: no verdict{by}. What the run started was "
-                f"ended, and {where}."
-            )
-        else:
-            _say(
-                f"{LEAD}{COULD_NOT_RUN}: {type(exc).__name__}: {exc}. No verdict, "
-                f"and {where}."
-            )
         return 2
     finally:
         mutation_check._restore_handlers(handlers)
