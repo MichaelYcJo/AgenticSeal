@@ -53,6 +53,11 @@ The search above printed the clause at `revert_check.py:366` alone among the cod
         assert "the run writes over no entry of HEAD's" in last, last
 ```
 
+```iadd
+verdict: deferred #1952
+answer: This is the third finding of the chain round-1#1, round-2#1, round-3#1, so the fixes stopped with no weighing (`skills/code-review/orchestration.md` *A chain of findings that reaches its third finding stops the fixes*; the stop row of `frame/plan.md` *Judgments of the run*, `228dfe2ae`). #1952, labelled `from-review` and `chain: capped`, owns the refusal's reason and its pin, and its body cites this record for the paste-ready message and case.
+```
+
 ### 2. No case holds the refusal of a name the file system gives no answer for, on the walk the fix pass made the one gate before any removal
 
 ```iadd
@@ -97,6 +102,11 @@ The case below joins *Test_planned*. It passed at the target, and it failed agai
         )
         assert "PermissionError" in str(refused.value)
         assert clean(repo)
+```
+
+```iadd
+verdict: deferred #1952
+answer: This is the third finding of the chain round-1#1, round-2#1, round-3#2, so the fixes stopped with no weighing, by the same stop row (`228dfe2ae`). #1952 owns the case for the refusal of a name the file system gives no answer for, with the mutation of `_in_the_way`'s `except FileNotFoundError:` as its red.
 ```
 
 ## Confirmations
