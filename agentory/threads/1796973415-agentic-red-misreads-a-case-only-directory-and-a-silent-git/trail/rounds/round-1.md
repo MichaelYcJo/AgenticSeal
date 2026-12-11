@@ -56,6 +56,12 @@ Whatever is chosen also reaches the module docstring's refusal list
 `to` of `## Rule changes`, and one case in *Test_planned* for each answer.
 ```
 
+```iadd
+verdict: fixed 8b8506a42
+answer: The framer answered the open choice with one rule. Its fold rewrote `## Rule changes` and *Operational impact* at `bfac50995`, and the orchestrator's correction row in `frame/plan.md` *Judgments of the run* states the rule at `8b8506a42`. `agentic red` finds the one entry the write would replace: the name, or the first directory on its path that stands on disk as no directory. The run goes on only where the put-back leaves HEAD's tree standing, that is, where nothing is there or where HEAD's entry stands above the name under a named path. Any other HEAD entry is refused as HEAD's own, and anything else is refused with a request to move it. `NotADirectoryError` no longer reaches the `gives no answer` refusal. The code is `be124eaef` (`revert_check.py#_in_the_way`, `#planned`, the docstring's refusal list), with the changelog bullet. The cases `test_accepts_heads_file_in_the_way_under_a_named_path`, `test_refuses_heads_file_in_the_way_outside_every_named_path` and `test_refuses_an_ignored_file_in_the_way_of_the_commits_directory` hold scenarios (a), (b) and (c). Each was shown red by `bin/agentic red --from 8b8506a42 --tests "bin/test tests/skills/test_revert_check.py -q -p no:xdist -k <case>" skills/verify/scripts/revert_check.py`, last line `agentic red: red (exit 1 with the paths as 8b8506a42 holds them, exit 0 at HEAD be124eaef; ...)`. Each failed on the old `the file system gives no answer for ... (NotADirectoryError ...)` refusal. A link HEAD tracks on the path falls under the same rule and was not probed.
+location: `agentory/threads/1796973415-agentic-red-misreads-a-case-only-directory-and-a-silent-git/frame/plan.md`
+```
+
 ### 2. No case holds the new last line for a `--tests` that names no command
 
 ```iadd
@@ -84,6 +90,11 @@ The case below passes at the target. `agentic red` showed it red at `b1d05ded7`,
         assert not os.path.exists(marker(repo))
 ```
 
+```iadd
+verdict: fixed 3a9e5195b
+answer: The round's case was taken as written: `Test_main::test_refuses_a_tests_line_that_names_no_command_at_exit_2`. It was shown red by `bin/agentic red --from b1d05ded7 --tests "bin/test tests/skills/test_revert_check.py -q -p no:xdist -k test_refuses_a_tests_line_that_names_no_command_at_exit_2" skills/verify/scripts/revert_check.py`, last line `agentic red: red (exit 1 with the paths as b1d05ded7 holds them, exit 0 at HEAD 3a9e5195b; ...)`. The evidence's `grep -n 'names no command' tests/skills/test_revert_check.py`, run again, prints lines 717 and 724 of that case.
+```
+
 ### 3. `planned`'s docstring says it reads git alone, and it now reads the disk for every entry of HEAD
 
 ```iadd
@@ -100,6 +111,11 @@ Why it matters: the change made `planned` call `os.lstat` on each of HEAD's file
     anything that keeps the run from showing the change. Reads git, and asks
     the disk what answers to the names of HEAD's entries and of each file the
     commit holds and HEAD does not; writes nothing."""
+```
+
+```iadd
+verdict: fixed 3a9e5195b
+answer: `planned`'s docstring now says it reads git and asks the disk what answers to the names of HEAD's entries and of each file the commit holds and HEAD does not, and writes nothing. That is the round's sentence. The evidence's `git grep -n -F 'Reads git alone' -- skills lib docs agents`, run again at `be124eaef`, prints nothing.
 ```
 
 ## Confirmations
