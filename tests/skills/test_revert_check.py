@@ -370,6 +370,7 @@ class Test_planned:
         assert code == 2, last
         assert last.startswith("agentic red: refused"), last
         assert "is HEAD's own" in last and "(at pkg/util)" in last, last
+        assert "the run writes over no entry of HEAD's" in last, last
         assert "Move it out" not in last, last
         assert out(repo, "status", "--porcelain", "--ignored") == ""
         assert (repo / "pkg" / "util").read_text(encoding="utf-8") == "U = 1\n"
@@ -472,6 +473,30 @@ class Test_planned:
         assert "build/x.py (at build)" in str(refused.value)
         assert "Move it out" in str(refused.value)
         assert (repo / "build").read_text(encoding="utf-8") == "MINE = 1\n"
+
+    def test_refuses_a_name_the_file_system_gives_no_answer_for(
+        self, world, monkeypatch
+    ):
+        """#1952, round 3 finding 2 of #1948: an error other than an absent
+        entry, met on the walk to a file the commit holds and HEAD does not,
+        refuses naming the file and the error, and nothing is written. The
+        error is raised by `os.lstat` through the module's `os`, for the
+        commit's name alone."""
+        repo, base = world
+        real = os.lstat
+
+        def lstat(path, *args, **kwargs):
+            if os.path.basename(path) == "old_only.py":
+                raise PermissionError(13, "Permission denied", path)
+            return real(path, *args, **kwargs)
+
+        monkeypatch.setattr(rc.os, "lstat", lstat)
+        with pytest.raises(rc.Refused) as refused:
+            rc.planned(str(repo), base, ["calc.py", "old_only.py"])
+        monkeypatch.undo()
+        assert "the file system gives no answer for old_only.py" in str(refused.value)
+        assert "PermissionError" in str(refused.value)
+        assert clean(repo)
 
     @pytest.mark.parametrize(
         ("theirs", "head_name"),
