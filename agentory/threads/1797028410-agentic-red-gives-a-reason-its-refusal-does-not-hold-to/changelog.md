@@ -1,0 +1,3 @@
+### Fixed
+
+- **`agentic red`'s refusal of HEAD's entry in the way gives a reason it holds to (#1952).** Where HEAD's file, link or directory stands where a file the commit holds would be written, `agentic red` refuses before any write. The refusal used to say the put-back would remove HEAD's entry, but the put-back writes HEAD's file back, or removes what a link points at and leaves the link. It now says the run writes over no entry of HEAD's, and a case pins the clause. A new case also holds the refusal of a name the file system gives no answer for, which no case held before: widening that walk's `except` to every `OSError` passed the whole module.
