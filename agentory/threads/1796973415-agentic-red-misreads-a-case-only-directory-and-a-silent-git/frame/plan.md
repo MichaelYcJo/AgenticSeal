@@ -46,10 +46,10 @@ No migration, environment variable or dependency is added. These behaviours a pe
 - An error that ended `agentic red` at exit 1, with no line of its own, now ends at exit 2 under `agentic red: could not run`.
 - A `--tests` that names no command now ends on stdout under `agentic red: refused`, where argparse ended it on stderr. The exit stays 2.
 - A file the commit holds and HEAD does not whose name the file system gives no answer for is refused at exit 2, naming the file and the error.
-- Where a directory on the path of a file the commit holds stands on disk as a file HEAD tracks outside every named path, the run is refused at exit 2 as HEAD's entry. Before, it ran to a verdict and left that file deleted.
+- Where a directory on the path of a file the commit holds stands on disk as a file or a link HEAD tracks, the run is refused at exit 2 as HEAD's entry, wherever it stands and whatever the named paths are. Before, a file HEAD tracks there ran to a verdict: under a named path with that file written back, and outside every named path with that file left deleted.
 - Where it stands as an ignored or untracked file, the run is refused at exit 2 with a request to move that file out. Before, the run removed it.
 
-Platforms the build cannot run: Windows (`frame/questions.md` Q1), and Linux, which the pull request's CI legs run. The change puts no question in front of a person.
+Platforms the build cannot run: Windows (`frame/questions.md` Q1), and Linux (`frame/questions.md` Q2), each read from the pull request's CI legs as its row's default. The change puts no question in front of a person.
 
 ## Judgments of the run
 
