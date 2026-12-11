@@ -21,7 +21,7 @@ No choice is left to the build.
 
 | Phase | Stands on | Delivers | Verified by | Status |
 |---|---|---|---|---|
-| 1 | nothing | The refusal of HEAD's entry gives a reason it holds to, with its pin; a case holds the refusal of a name the file system gives no answer for. *Scope* items 1 to 3 | `bin/test tests/skills/test_revert_check.py -q -p no:xdist`; the pin seen red with `agentic red` against the old reason; the new case seen red with `agentic mutate` against the mutation of `frame/design.md` G2 | open |
+| 1 | nothing | The refusal of HEAD's entry gives a reason it holds to, with its pin; a case holds the refusal of a name the file system gives no answer for. *Scope* items 1 to 3 | `bin/test tests/skills/test_revert_check.py -q -p no:xdist`; the pin seen red with `agentic red` against the old reason; the new case seen red with `agentic mutate` against the mutation of `frame/design.md` G2 | built `59f6a112b` |
 
 ## Overlap with the release
 
