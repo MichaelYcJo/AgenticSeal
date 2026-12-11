@@ -227,9 +227,9 @@ row, and a command of a *Verified by* cell. A frame leaves such names to the bui
 (`agents/framer.md` *A frame states the plan and leaves the code to the
 build*), so no later reader acts on the frame's wording of one: the code
 and the builder's record of the difference hold it. The builder writes
-that record as `skills/implement/SKILL.md` *Before the builder closes a
-phase or a fix pass, its range and the work item's records are read whole
-against HEAD* states, and the crafter's hand-back names the difference as
+that record as `skills/implement/SKILL.md` *A statement HEAD contradicts is
+fixed where the builder writes it, and named where it does not* states, and
+the crafter's hand-back names the difference as
 no statement to fold. Who corrects each other statement, and how, are the
 two paragraphs above.
 
