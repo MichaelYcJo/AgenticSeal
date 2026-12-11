@@ -75,8 +75,11 @@ SHIPPED = {
     ),
     "agentic red": (
         NO_WALK,
-        "writes the paths it is named as a commit holds them and back, and "
-        "reads git's history and status of those paths alone",
+        "writes the paths it is named as a commit holds them and back, reads "
+        "git's history and status of those paths, and asks the disk what "
+        "answers to the names of HEAD's files, of the directories holding "
+        "them, and of each file the commit holds and HEAD does not, listing "
+        "no directory",
     ),
     "agentic layout": (NO_WALK, "reads tests/ and the modules its files name"),
     "agentic deferrals": (NO_WALK, "reads the pull request body and round records"),
