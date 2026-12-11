@@ -308,7 +308,8 @@ reads that line. Such a file stands in `tests/behaviour/` or in
 `tests/text/`, which together hold every file that declares none.
 The files that declare no `TARGET`, wherever they stand, are this
 repository's tree-wide files, which `skills/verify/SKILL.md` *Scope: cheap
-and often, broad and once* runs at every phase boundary and in the broad run.
+and often, broad and once* runs in the broad run and at each phase boundary
+its *Phase boundary* row gives them to.
 
 **A module's old cases get one verdict each when the module is rebuilt.**
 The contributor rebuilding a module reads its functions first and lists the

@@ -167,6 +167,10 @@ LISTS_A_FIXTURE = {
     # run, to see whether the forms moved that worktree's own index; it opens
     # no listed path.
     "tests/behaviour/test_a_run_of_another_commits_code_writes_nothing_another_worktree_reads.py#staged": 1,
+    # #1926's case of `agentic red` reads `ls-files --stage` of the
+    # repository it built, before and after each run, to see whether the run
+    # moved its index; it opens no listed path.
+    "tests/skills/test_revert_check.py#shared": 1,
 }
 
 # Spelled as a map of call counts rather than as "one each" so a further call

@@ -10,10 +10,11 @@ description: |
 
 # The Inspection Test
 
-The crafter opens parts of this file at steps 5 and 7 of `agents/crafter.md`
-*Order of work*: the table under *The narrow command still has to be able to
-fail*, and the *Phase boundary* row of *Scope: cheap and often, broad and
-once*. `agents/crafter.md` *Job* also sends the crafter to *An absence claim
+The crafter opens two sections of this file at steps 5 and 7 of
+`agents/crafter.md` *Order of work*: *The narrow command still has to be
+able to fail*, for its table, and *Scope: cheap and often, broad and once*,
+for its *Phase boundary* row and the paragraphs under the table.
+`agents/crafter.md` *Job* also sends the crafter to *An absence claim
 is only as good as the search behind it* for the lines of a keep file a phase
 adds, changes or removes. The framer is sent to the same section for a keep
 file, and to *Scope: cheap and often, broad and once* for a phase's suites.
@@ -46,10 +47,11 @@ verification, and the run only executes it.
 
 Show the check CAN go red. For a bug fix: the reproduction failed before the
 change (or fails when the change is reverted). For a new test: it was
-observed failing against the pre-change code, run as contract rule 22
-states, except that a new test asserting that something is not named,
-counted, read or let through, where it passes there, is shown red the way
-contract rule 15 states. A check that has never been seen red is a
+observed failing against the pre-change code, shown by `agentic red` as
+contract rule 15 states, or against a break of a unit the change adds,
+shown by `agentic mutate`, except that a new test asserting that something
+is not named, counted, read or let through, where it passes against the
+pre-change code, is shown red the way contract rule 15 states. A check that has never been seen red is a
 counterfeit mark. This is the condition generic gates skip, and the one
 that catches assertion-free tests, mocked-away behavior, and wrong-file test
 runs.
@@ -129,7 +131,7 @@ from the frame: the builder names it in the phase record, and the
 orchestrator corrects the frame for it as `skills/implement/orchestration.md`
 *Orchestrator: the order inside a ticket* states. The phase record names
 each line the phase added, changed or removed in a keep file, with its kind, and the round reads each against
-the reasons `frame/design.md` gives. The builder's range file prints the
+the reasons `frame/design.md` gives. A fix pass's range file prints the
 lines a range changes in a keep file, and no more.
 
 An absence that no search shown to find a known case has demonstrated is
@@ -209,7 +211,7 @@ them measures a tree that is going to change.
 | When | What runs | Label |
 |---|---|---|
 | Each slice | the tests for what the slice just wrote | `executed`, narrow |
-| Phase boundary | the cases the phase's plan row names, each test file the phase changed, each test file that reads a path the phase changed, and the repository's tree-wide test files, with one command for each suite that owns a file of the set: the commands the phase's *Verified by* cell names | `executed`, scoped |
+| Phase boundary | for a phase a later phase of the plan builds on: the cases the phase's plan row names, each test file the phase changed, each test file that reads a path the phase changed, and the repository's tree-wide test files; for the plan's last phase, its only phase among them: the cases its plan row names and each test file the phase changed, and each test file that reads a path the phase changed and the tree-wide test files are the broad run's, in the last row, where the `Broad gate` key's command runs their suite, and stay in this set where it does not; for either, one command for each suite that owns a file of the set: the commands the phase's *Verified by* cell names | `executed`, scoped |
 | Handoff to review | nothing broad | the suite is `unverified`, and says so |
 | Review rounds 1..n | the cases the fixes added or changed and each test file the fixes changed, with one command for each suite that owns a file of the set; each test file that reads a path the fixes changed and the tree-wide test files are the broad run's, in the last row, where the `Broad gate` key's command runs their suite, and stay in this set where it does not | `executed`, scoped |
 | **Once the build and any review rounds have ended** | full suite, lint, typecheck, **once**, by the orchestrator | `executed`, broad, once |
@@ -217,17 +219,31 @@ them measures a tree that is going to change.
 The last row is the orchestrator's, and `skills/verify/orchestration.md` *The
 broad gate* holds it, read against the base commit.
 
-**A fix pass runs the files its fixes changed, because the broad run reads
-the rest of each suite its command runs.** The broad run follows the last
-fix pass, so a fix pass's run of the files that read a changed path or of
-the tree-wide files measures a tree that the broad run measures again,
-wherever the `Broad gate` key's command runs their suite. A file of a suite
-that command does not run, such as a built-app or end-to-end suite a
-repository keeps out of it, has no later run, so the fix pass runs it under
-its own suite. A fix that breaks a test file of the broad run's suites that
-it did not change fails the broad run there, which names the file, and the
-work returns to the implement and review loop as
-`skills/verify/orchestration.md` *The broad gate* states of a `new` failure.
+**The plan's last phase and a fix pass run the files they changed, because
+the broad run reads the rest of each suite its command runs.** The broad
+run follows the last phase and the last fix pass, so their run of the files
+that read a changed path or of the tree-wide files measures a tree that the
+broad run measures again, wherever the `Broad gate` key's command runs
+their suite. A file of a suite that command does not run, such as a
+built-app or end-to-end suite a repository keeps out of it, has no later
+run, so the last phase or the fix pass runs it under its own suite. A
+change that breaks a test file of the broad run's suites that it did not
+change fails the broad run there, which names the file, and the work
+returns to the implement and review loop as
+`skills/verify/orchestration.md` *The broad gate* states of a `new`
+failure. A phase a later phase builds on keeps the wide set, since the
+next phase's builder starts on its tree before any broad run reads it.
+
+**A suite's command runs to its exit code in one call.** The party running
+a set types each suite's command in one call that ends when the command
+does, with its output in a file under its scratch directory (contract rule
+17), reads the exit code as contract rule 1 states, and opens the file for
+its failing lines where the code is not 0. A suite that runs longer than
+the harness lets one call run starts in the background, and the party
+waits on it with one command that ends when the run ends. No call polls a
+run or reads its output before it ends: each such call pays the party's
+whole context again, and in the first crafter phase #1926 read, 20 calls
+started, polled or read a run in the background.
 
 **A test file reads a path when its cases open it, import it or load it,
 directly or through another test file.** A file that writes the path's name
@@ -239,8 +255,9 @@ by their path, so only a file that walks the records directory reads them,
 and that file is one of the tree-wide test files.
 
 **The tree-wide test files are the ones the repository's contribution guide
-names as reading its whole tree**, so a rule the tree is held to runs at
-every phase boundary and in the broad run, whatever path the change touched.
+names as reading its whole tree**, so a rule the tree is held to runs in
+the broad run, and at each phase boundary the *Phase boundary* row gives
+them to, whatever path the change touched.
 Where the guide names none, they are the test files that glob the
 directory holding a changed path.
 

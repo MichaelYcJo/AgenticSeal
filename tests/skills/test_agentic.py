@@ -3762,6 +3762,7 @@ class Test_main:
             ("settle", "skills/settle/scripts/settle.py"),
             ("cost", "skills/verify/scripts/session_cost.py"),
             ("mutate", "skills/verify/scripts/mutation_check.py"),
+            ("red", "skills/verify/scripts/revert_check.py"),
             ("unverified", "skills/verify/scripts/unverified_check.py"),
             ("deferrals", "skills/verify/scripts/deferral_check.py"),
             ("fold", "skills/settle/scripts/fold_check.py"),
@@ -3857,17 +3858,19 @@ class Test_main:
     def test_the_range_line_names_the_records_a_fix_pass_prints_whole(
         self, capsys, tmp_path
     ):
-        """#1787: `agentic range --fix-pass` prints whole only the records a
-        fix pass writes, so the line `agentic --help` prints for `range`
-        says the records print whole in a phase's read alone (contract
-        rule 14)."""
+        """#1787: `agentic range` prints whole only the records a fix pass
+        writes. Since #1926 a phase makes no read of its range and the
+        command prints that one form, so the line `agentic --help` prints for
+        `range` names the fix pass and no flag (contract rule 14)."""
         with pytest.raises(SystemExit):
             AGENTIC.main(["--help"], cwd=str(tmp_path))
         shown = " ".join(capsys.readouterr().out.split())
         assert (
-            "and a work item's records whole, or with --fix-pass those a fix "
-            "pass writes" in shown
+            "print a fix pass's range, its hunks with their paragraphs and units "
+            "up to a bound, and the work item's records the fix pass writes whole"
+            in shown
         )
+        assert "--fix-pass" not in shown
 
 
 test_census = census_case(TARGET)
