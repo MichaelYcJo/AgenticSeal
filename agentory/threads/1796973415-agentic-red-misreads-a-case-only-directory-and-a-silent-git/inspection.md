@@ -46,3 +46,28 @@ The audited commit is `129f8436c`. The base `release/next` resolves through `rel
 target: 129f8436c against 0a2788790
 Verdict: withheld reason: `frame/plan.md` *Operational impact*, its sixth item, still reads that a file HEAD tracks in the way of a commit's file is refused "outside every named path", while the correction row of *Judgments of the run* that the orchestrator committed at `5b0e6fa18` names that item as a statement it corrects and states that HEAD's entry is refused "wherever it stands and whatever the named paths are", at the cost of scenario (a)'s run. The orchestrator wrote the row without rewriting the item in place, which `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* asks of a part of the frame `agentic pr-body` and the settle read. HEAD holds the row's statement: `skills/verify/scripts/revert_check.py#planned` refuses a HEAD file in the way under a named path, as `test_refuses_heads_file_in_the_way_under_a_named_path` holds, where the base ran that world to a verdict. The section the pull request body copies for whoever decides the merge omits that change.
 ```
+
+## Run at `c12658c2a`
+
+This run reads the newest block's reason, the gate's record and the branch's commits after `129f8436c`, as `agents/inspector.md` *The inspection covers HEAD, and a re-run audits what came after* states, and opens no other record. `git log --no-merges --name-only 129f8436c..HEAD ^0a2788790` lists `be4f1fee3` (`trail/gate.md`), `7f462e910` (`inspection.md`) and `c12658c2a` (`frame/plan.md`), each under the work item's directory, and no merge. No code, case or document outside the records changed (`git diff --quiet 129f8436c c12658c2a -- skills tests lib`, exit 0), so no claim of the first run's table is re-run for a touched coordinate. The base still resolves to `0a2788790`.
+
+### Claims re-run
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| The rewritten sixth item's "Before": at the base, a file HEAD tracks in the way ran to a verdict, written back under a named path and left deleted outside every named path, and a link was already refused | `frame/plan.md` *Operational impact*, sixth item, at `c12658c2a`; the orchestrator's spawn message | a probe `test_tmp_before.py` under the inspector's scratch directory, run once, with the base's `revert_check.py` restored in the clone and then HEAD's: HEAD tracks the file `pkg/util` or a link `pkg/util` to `../real`, the base tracks `pkg/util/__init__.py`, named `calc.py pkg` or `calc.py pkg/util/__init__.py` | holds. Base, file, named `pkg`: `agentic red: red` at exit 0, empty status. Base, file, named `pkg/util/__init__.py`: `agentic red: red` at exit 0, status ` D pkg/util`. Base, link, named `pkg`: refused at exit 2 asking for a move, the link standing. HEAD refused all three at exit 2 as HEAD's entry, `(at pkg/util)`, each with an empty status and the link and `real/__init__.py` standing. Executed |
+| `trail/gate.md` names a broad run at a commit that only the work item's records follow | `trail/gate.md`, committed at `be4f1fee3` | read it once, then `git log --ignore-submodules=none --no-merges --name-only 129f8436c..c12658c2a ^0a2788790` | holds: its last block reads `run: 129f8436c against 0a2788790`, an ancestor of HEAD, and the listing names paths under `agentory/threads/1796973415-agentic-red-misreads-a-case-only-directory-and-a-silent-git/` alone. No line names a file `failing in one run of two`. Executed |
+| Closes owed to the inspector | the branch | `python3 skills/code-review/scripts/chain_check.py --baseline 0a2788790 --root <root> --inspecting` | holds: it names no finding in the words of `CONFIRMATION_OWED`, and exits 0. The newest block holds no `confirms:` line. Executed |
+
+### The outgoing records
+
+| Record | What its reader acts on | Read against | Result |
+|---|---|---|---|
+| `frame/plan.md` *Operational impact*, the sixth item, the newest block's reason | `agentic pr-body` copies it whole for whoever decides the merge, and the settle reads it | the correction row committed at `5b0e6fa18`, and HEAD's `revert_check.py#planned` through the probe above | holds: it now reads that a file or a link HEAD tracks in the way is refused at exit 2 as HEAD's entry, "wherever it stands and whatever the named paths are", which is the row's statement and what HEAD does. Its "Before" matches the base's three runs above. The reason of the newest block is settled |
+| The other statements of the same fact in the records the definition's step 4 lists | the release note's reader and the settle | the rewritten item, and HEAD | holds: `changelog.md` says the refusal of HEAD's entry holds "wherever it stands" and that the run used to delete such a file outside every named path; the correction row and `## Rule changes` `to` refuse HEAD's entry with no reading of the named paths. `git grep -n "outside every named path"` in the work item's directory prints the rewritten item, the changelog, the two correction rows and round records, none of which states the old scope as what holds now. Executed and read |
+| `frame/plan.md` *Operational impact*, the line on platforms, rewritten at `c12658c2a` | the merger and the settle | `frame/questions.md` Q1 and Q2 | holds: Q1 names Windows and Q2 names Linux, and each row's default reads the pull request's CI legs: Q1's failure on a Windows leg comes back as a finding, and Q2's default has the orchestrator read the Linux legs |
+
+```iadd
+target: c12658c2a against 0a2788790
+Verdict: cleared
+```
