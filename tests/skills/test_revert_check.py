@@ -311,7 +311,7 @@ class Test_planned:
         with pytest.raises(rc.Refused) as refused:
             rc.planned(str(repo), base, ["calc.py", "old_only.py"])
         assert "is HEAD's own" in str(refused.value)
-        assert "nothing in the work tree needs to move" in str(refused.value)
+        assert "Nothing in the work tree needs to move" in str(refused.value)
         assert "old_only.py" in str(refused.value)
         assert "Move it out" not in str(refused.value)
         assert clean(repo)
@@ -345,6 +345,67 @@ class Test_planned:
         assert "is HEAD's own" in str(refused.value)
         assert "Move it out" not in str(refused.value)
         assert clean(repo)
+
+    @staticmethod
+    def head_file_where_the_commit_held_a_directory(repo):
+        """The commit tracks `pkg/util/__init__.py`, and HEAD the file
+        `pkg/util` in its place; the commit's hash."""
+        return two_commits(
+            repo,
+            {"pkg/util/__init__.py": "I = 1\n"},
+            {"pkg/util": "U = 1\n"},
+            ["pkg/util/__init__.py"],
+        )
+
+    def test_accepts_heads_file_in_the_way_under_a_named_path(self, world, capsys):
+        """Round 1 finding 1 of #1948, scenario (a): HEAD's file `pkg/util`
+        stands where the commit's file needs a directory, under the named
+        `pkg`. The restore from HEAD writes it back and the removal of
+        `pkg/util/__init__.py` cannot reach it, so the run measures and
+        leaves HEAD's tree standing."""
+        repo, _ = world
+        first = self.head_file_where_the_commit_held_a_directory(repo)
+        code, last, _ = run(
+            capsys, "--from", first, "--tests", cases_line("check_any.py"), "pkg"
+        )
+        assert code == 1, last
+        assert last.startswith("agentic red: not red "), last
+        assert out(repo, "status", "--porcelain", "--ignored") == ""
+        assert (repo / "pkg" / "util").read_text(encoding="utf-8") == "U = 1\n"
+
+    def test_refuses_heads_file_in_the_way_outside_every_named_path(self, world):
+        """Round 1 finding 1 of #1948, scenario (b): the same world named by
+        `pkg/util/__init__.py` alone. The restore from HEAD writes back no
+        `pkg/util`, so the run would leave HEAD's file removed; the refusal
+        names it as HEAD's own and asks for no move."""
+        repo, _ = world
+        first = self.head_file_where_the_commit_held_a_directory(repo)
+        with pytest.raises(rc.Refused) as refused:
+            rc.planned(str(repo), first, ["pkg/util/__init__.py"])
+        assert "is HEAD's own" in str(refused.value)
+        assert "pkg/util/__init__.py (at pkg/util)" in str(refused.value)
+        assert "Move it out" not in str(refused.value)
+        assert (repo / "pkg" / "util").read_text(encoding="utf-8") == "U = 1\n"
+        assert clean(repo)
+
+    def test_refuses_an_ignored_file_in_the_way_of_the_commits_directory(self, world):
+        """Round 1 finding 1 of #1948, scenario (c): an ignored file `build`
+        stands where the commit's `build/x.py` needs a directory. The write
+        would replace it and the put-back remove it, so the refusal asks for
+        the move, and `build` keeps its bytes."""
+        repo, _ = world
+        first = two_commits(repo, {"build/x.py": "X = 1\n"}, {}, ["build/x.py"])
+        (repo / ".gitignore").write_text(
+            HEAD[".gitignore"] + "build\n", encoding="utf-8", newline="\n"
+        )
+        git(repo, "add", ".gitignore")
+        git(repo, "commit", "-qm", "ignore build")
+        (repo / "build").write_text("MINE = 1\n", encoding="utf-8", newline="\n")
+        with pytest.raises(rc.Refused) as refused:
+            rc.planned(str(repo), first, ["build"])
+        assert "build/x.py (at build)" in str(refused.value)
+        assert "Move it out" in str(refused.value)
+        assert (repo / "build").read_text(encoding="utf-8") == "MINE = 1\n"
 
     @pytest.mark.parametrize(
         ("theirs", "head_name"),
