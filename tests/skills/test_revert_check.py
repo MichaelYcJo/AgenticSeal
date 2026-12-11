@@ -429,7 +429,8 @@ class Test_planned:
         blob = out(repo, "hash-object", "-w", "pkg/util").strip()
         git(repo, "update-index", "--add", "--cacheinfo", f"100644,{blob},PKG/util")
         git(repo, "commit", "-qm", "HEAD tracks PKG/util")
-        assert "PKG/util" in out(repo, "ls-files").split("\n")
+        # HEAD holds the name in this spelling, or `cat-file` exits non-zero.
+        git(repo, "cat-file", "-e", "HEAD:PKG/util")
         assert out(repo, "status", "--porcelain", "--ignored") == ""
         code, last, _ = run(
             capsys, "--from", first, "--tests", cases_line("check_any.py"), "pkg"
