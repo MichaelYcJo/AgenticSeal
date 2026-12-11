@@ -652,6 +652,19 @@ class Test_main:
         assert last.startswith("agentic red: refused") and "`&&`" in last, last
         assert clean(repo)
 
+    def test_refuses_a_tests_line_that_names_no_command_at_exit_2(self, world, capsys):
+        """#1948 phase 1's departure: `--tests` that names no command ends at
+        exit 2 under `agentic red: refused` on stdout, and writes nothing."""
+        repo, base = world
+        before = tree(repo)
+        code, last, _ = run(capsys, "--from", base, "--tests", "", "calc.py")
+        assert code == 2, last
+        assert last == (
+            "agentic red: refused: --tests names no command. Nothing was written."
+        ), last
+        assert tree(repo) == before
+        assert not os.path.exists(marker(repo))
+
     def test_refuses_a_run_at_head_past_its_timeout_and_writes_nothing(
         self, world, capsys
     ):

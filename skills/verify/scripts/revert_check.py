@@ -252,7 +252,9 @@ def _identities(top, names):
 
 def planned(cwd, commit, paths):
     """The `Plan` for PATHS, named from CWD, at COMMIT; `Refused` for
-    anything that keeps the run from showing the change. Reads git alone."""
+    anything that keeps the run from showing the change. Reads git, and asks
+    the disk what answers to the names of HEAD's entries and of each file the
+    commit holds and HEAD does not; writes nothing."""
     done = gitcmd.git(cwd, "rev-parse", "--show-toplevel")
     if done.returncode:
         raise Refused(f"{cwd} is in no git work tree: {done.stderr.strip()}")
