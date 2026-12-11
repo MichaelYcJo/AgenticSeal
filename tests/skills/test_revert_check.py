@@ -357,21 +357,86 @@ class Test_planned:
             ["pkg/util/__init__.py"],
         )
 
-    def test_accepts_heads_file_in_the_way_under_a_named_path(self, world, capsys):
-        """Round 1 finding 1 of #1948, scenario (a): HEAD's file `pkg/util`
-        stands where the commit's file needs a directory, under the named
-        `pkg`. The restore from HEAD writes it back and the removal of
-        `pkg/util/__init__.py` cannot reach it, so the run measures and
-        leaves HEAD's tree standing."""
+    def test_refuses_heads_file_in_the_way_under_a_named_path(self, world, capsys):
+        """Round 2 of #1948, scenario (a): HEAD's file `pkg/util` stands where
+        the commit's file needs a directory, under the named `pkg`. An entry
+        of HEAD's in the way is refused wherever it stands, and nothing is
+        written."""
         repo, _ = world
         first = self.head_file_where_the_commit_held_a_directory(repo)
         code, last, _ = run(
             capsys, "--from", first, "--tests", cases_line("check_any.py"), "pkg"
         )
-        assert code == 1, last
-        assert last.startswith("agentic red: not red "), last
+        assert code == 2, last
+        assert last.startswith("agentic red: refused"), last
+        assert "is HEAD's own" in last and "(at pkg/util)" in last, last
+        assert "Move it out" not in last, last
         assert out(repo, "status", "--porcelain", "--ignored") == ""
         assert (repo / "pkg" / "util").read_text(encoding="utf-8") == "U = 1\n"
+
+    @pytest.mark.skipif(
+        os.name == "nt", reason="a symbolic link needs a privilege Windows withholds"
+    )
+    @pytest.mark.parametrize("ignored", [False, True], ids=["tracked", "ignored"])
+    def test_refuses_heads_link_in_the_way_and_keeps_what_it_points_at(
+        self, world, capsys, ignored
+    ):
+        """Round 2 finding 1 of #1948, scenario (d): HEAD tracks `pkg/util`
+        as a link to `../real`, where the commit held `pkg/util/__init__.py`.
+        The link is HEAD's entry in the way, so the run is refused and the
+        removal never passes through it to `real/__init__.py`."""
+        repo, _ = world
+        first = two_commits(
+            repo, {"pkg/util/__init__.py": "I = 1\n"}, {}, ["pkg/util/__init__.py"]
+        )
+        if ignored:
+            (repo / ".gitignore").write_text(
+                HEAD[".gitignore"] + "real/\n", encoding="utf-8", newline="\n"
+            )
+        write(repo, {"real/__init__.py": "MINE = 1\n"})
+        os.symlink(os.path.join("..", "real"), repo / "pkg" / "util")
+        git(repo, "add", "-A")
+        git(repo, "commit", "-qm", "HEAD links pkg/util to real")
+        code, last, _ = run(
+            capsys, "--from", first, "--tests", cases_line("check_any.py"), "pkg"
+        )
+        assert code == 2, last
+        assert "is HEAD's own" in last and "(at pkg/util)" in last, last
+        assert (repo / "real" / "__init__.py").read_text(encoding="utf-8") == (
+            "MINE = 1\n"
+        )
+        assert out(repo, "status", "--porcelain") == ""
+
+    def test_refuses_heads_file_in_the_way_spelled_unlike_the_named_path(
+        self, world, capsys
+    ):
+        """Round 2 finding 2 of #1948, scenario (e): on a file system that
+        folds case, HEAD tracks `PKG/util` and `pkg/two.py`, and the commit
+        held `pkg/util/__init__.py`. HEAD's `PKG/util` is in the way, and
+        it is refused whatever the named path's spelling."""
+        repo, _ = world
+        if not folds_case(repo.parent):
+            pytest.skip("this file system tells `PKG` from `pkg`")
+        first = two_commits(
+            repo,
+            {"pkg/util/__init__.py": "I = 1\n"},
+            {"pkg/two.py": "T = 1\n"},
+            ["pkg/util/__init__.py"],
+        )
+        # `git add` spells a new name as the directory on disk already does,
+        # so HEAD's `PKG/util` goes into the index by its own spelling.
+        write(repo, {"pkg/util": "U = 1\n"})
+        blob = out(repo, "hash-object", "-w", "pkg/util").strip()
+        git(repo, "update-index", "--add", "--cacheinfo", f"100644,{blob},PKG/util")
+        git(repo, "commit", "-qm", "HEAD tracks PKG/util")
+        assert "PKG/util" in out(repo, "ls-files").split("\n")
+        assert out(repo, "status", "--porcelain", "--ignored") == ""
+        code, last, _ = run(
+            capsys, "--from", first, "--tests", cases_line("check_any.py"), "pkg"
+        )
+        assert code == 2, last
+        assert "is HEAD's own" in last, last
+        assert out(repo, "status", "--porcelain", "--ignored") == ""
 
     def test_refuses_heads_file_in_the_way_outside_every_named_path(self, world):
         """Round 1 finding 1 of #1948, scenario (b): the same world named by

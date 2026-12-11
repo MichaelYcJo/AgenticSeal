@@ -28,15 +28,14 @@ written it refuses, at exit 2:
     untracked file under a named directory among it, since the restore
     writes HEAD's bytes over it
   a file the commit holds and HEAD does not whose write would replace an
-    entry of HEAD's, a file HEAD tracks or a directory holding one, that the
-    put-back would leave removed: the entry is the one answering to the
-    file's name, or the first directory of its path that stands on disk as
-    no directory; it is told from HEAD's entries by the device and inode the
-    file system gives it, never by spelling, since only the file system
-    knows which names it reads as one, by case, by Unicode normalization or
-    otherwise; the put-back writes HEAD's entries under the named paths back
-    before it removes the commit's files by name, so only HEAD's entry above
-    the name under a named path is left standing, and the run goes on there
+    entry of HEAD's, a file HEAD tracks or a directory holding one: the
+    entry is the one answering to the file's name, or the first part of its
+    path that stands on disk as no directory, a link among them; it is told
+    from HEAD's entries by the device and inode the file system gives it,
+    never by spelling, since only the file system knows which names it
+    reads as one, by case, by Unicode normalization or otherwise; the run
+    goes on only where nothing stands in the way, so the write and the
+    put-back's removal pass through real directories alone
   a file the commit holds and HEAD does not whose write would replace
     anything else on disk, untracked or ignored, since the run writes over
     it and then removes it, and `git status` lists no ignored file; or a
@@ -254,11 +253,6 @@ def _in_the_way(top, rel):
     return None
 
 
-def _under(rel, path):
-    """Whether REL is PATH or stands under it, both as git spells them."""
-    return rel == path or rel.startswith(path + "/")
-
-
 def _identities(top, names):
     """The identity of each of NAMES, HEAD's files, and of each directory
     holding one, that stands on disk under TOP."""
@@ -339,17 +333,16 @@ def planned(cwd, commit, paths):
     only_at_commit = sorted(set(at_commit) - set(at_head_files))
     at_head = [rel for rel in named if _files(top, head, [rel])]
     # The write from the commit replaces the one entry that stands in the way
-    # of each of these, and the put-back first writes HEAD's entries under the
-    # named paths back, then removes each of these by its name. Which names
-    # the file system reads as one, by case, by Unicode normalization or
-    # otherwise, only the file system knows, so the entry is asked of it and
-    # compared with HEAD's entries by identity, never by spelling. The run
-    # goes on only where that order leaves HEAD's tree standing: where nothing
-    # is in the way, or where HEAD's entry stands above the name under a named
-    # path, which the restore writes back and the removal cannot reach. Any
-    # other entry of HEAD's would be left removed. Anything else is untracked
-    # or ignored, since HEAD tracks nothing there and `git status` above lists
-    # no ignored file: no commit holds its bytes.
+    # of each of these, and the put-back removes each of these by its name.
+    # Which names the file system reads as one, by case, by Unicode
+    # normalization or otherwise, only the file system knows, so the entry is
+    # asked of it and compared with HEAD's entries by identity, never by
+    # spelling. The run goes on only where nothing is in the way, so the write
+    # and the removal pass through real directories alone. An entry of HEAD's
+    # in the way is refused wherever it stands, since whether the put-back
+    # would leave it standing turns on links and spellings no list closes.
+    # Anything else is untracked or ignored, since HEAD tracks nothing there
+    # and `git status` above lists no ignored file: no commit holds its bytes.
     heads = _identities(top, _files(top, head, ["."]))
     shadowed, standing = [], []
     for rel in only_at_commit:
@@ -365,15 +358,12 @@ def planned(cwd, commit, paths):
             continue
         where, identity = found
         said = rel if where == rel else f"{rel} (at {where})"
-        if identity not in heads:
-            standing.append(said)
-        elif where == rel or not any(_under(where, path) for path in at_head):
-            shadowed.append(said)
+        (shadowed if identity in heads else standing).append(said)
     if shadowed:
         raise Refused(
             "what stands on disk where the commit's file would be written is "
             "HEAD's own, a file HEAD tracks or a directory holding one, which "
-            "the run would leave removed: "
+            "the write would replace and the put-back remove: "
             + "; ".join(shadowed)
             + ". Nothing in the work tree needs to move"
         )
