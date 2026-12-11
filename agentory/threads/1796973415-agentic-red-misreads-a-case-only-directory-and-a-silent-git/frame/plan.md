@@ -39,7 +39,17 @@ Neither the spawn nor #1948 names another work item of the release, so no row is
 
 ## Operational impact
 
-No migration, environment variable or dependency is added. Two behaviours a person sees change. On a file system that tells two spellings apart, as Linux's usually does, `agentic red` now runs over a file the commit holds whose name HEAD holds in another spelling, where it refused before (`frame/design.md` G4). On one that reads them as one, as macOS's and Windows's do by default, its refusal of such a name says that nothing needs to move. Platforms the build cannot run: Windows (`frame/questions.md` Q1), and Linux, which the pull request's CI legs run. The change puts no question in front of a person.
+No migration, environment variable or dependency is added. These behaviours a person sees change:
+
+- On a file system that tells two spellings apart, as Linux's usually does, `agentic red` now runs over a file the commit holds whose name HEAD holds in another spelling, where it refused before (`frame/design.md` G4).
+- On a file system that reads two spellings as one, as macOS's and Windows's do by default, the refusal of such a name says that what stands there is HEAD's and that nothing needs to move, where it asked the person to move HEAD's entry out of the work tree.
+- An error that ended `agentic red` at exit 1, with no line of its own, now ends at exit 2 under `agentic red: could not run`.
+- A `--tests` that names no command now ends on stdout under `agentic red: refused`, where argparse ended it on stderr. The exit stays 2.
+- A file the commit holds and HEAD does not whose name the file system gives no answer for is refused at exit 2, naming the file and the error.
+- Where a directory on the path of a file the commit holds stands on disk as a file HEAD tracks outside every named path, the run is refused at exit 2 as HEAD's entry. Before, it ran to a verdict and left that file deleted.
+- Where it stands as an ignored or untracked file, the run is refused at exit 2 with a request to move that file out. Before, the run removed it.
+
+Platforms the build cannot run: Windows (`frame/questions.md` Q1), and Linux, which the pull request's CI legs run. The change puts no question in front of a person.
 
 ## Judgments of the run
 
