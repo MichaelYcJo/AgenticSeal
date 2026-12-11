@@ -170,6 +170,44 @@ def marker(repo):
     return os.path.join(out(repo, "rev-parse", "--absolute-git-dir").strip(), rc.MARKER)
 
 
+# One name in its two Unicode spellings: composed (NFC) and decomposed (NFD).
+NFC, NFD = "é", "é"
+
+
+def reads_as_one(where, written, asked):
+    """Whether the file system under WHERE answers to ASKED for a file
+    written as WRITTEN: whether it reads the two names as one."""
+    probe = pathlib.Path(where) / f"probe_{written}"
+    probe.write_text("", encoding="utf-8")
+    try:
+        return os.path.lexists(pathlib.Path(where) / f"probe_{asked}")
+    finally:
+        probe.unlink()
+
+
+def folds_case(where):
+    return reads_as_one(where, "Fold", "fold")
+
+
+def folds_spelling(where):
+    return reads_as_one(where, NFC, NFD)
+
+
+def two_commits(repo, before, after, removed, *config):
+    """BEFORE's files committed on HEAD, then REMOVED taken out and AFTER's
+    files committed; the first commit's hash. CONFIG goes before each git
+    command, as `-c` pairs."""
+    write(repo, before)
+    git(repo, *config, "add", "-A")
+    git(repo, *config, "commit", "-qm", "before")
+    first = out(repo, "rev-parse", "HEAD").strip()
+    git(repo, *config, "rm", "-q", *removed)
+    write(repo, after)
+    git(repo, *config, "add", "-A")
+    git(repo, *config, "commit", "-qm", "after")
+    return first
+
+
 class Test_planned:
     """Each pair reads one repository; the paths and the commit they are
     named with differ."""
@@ -242,22 +280,228 @@ class Test_planned:
         "head_path", ["old_only.py/keep.py", "Old_Only.py"], ids=["dir", "case"]
     )
     def test_refuses_a_file_the_commit_held_where_head_tracks_its_name(
-        self, world, head_path
+        self, world, head_path, capsys
     ):
-        """Round 2 finding 1 of #1926: HEAD tracks a directory at
-        `old_only.py`, or `Old_Only.py`, which a file system that folds case
-        reads as `old_only.py`. What stands there is HEAD's and no file the
-        person keeps, so the refusal says so and asks for no move."""
+        """Round 2 finding 1 of #1926, #1948 S4 and S5: HEAD tracks a
+        directory at `old_only.py`, or `Old_Only.py`. What answers to
+        `old_only.py` on disk is HEAD's own on every file system for the
+        directory, and for `Old_Only.py` where the file system folds case:
+        the refusal says so and asks for no move. Where it tells the two
+        apart, the run measures and puts both names back as HEAD holds
+        them."""
         repo, base = world
         write(repo, {head_path: "K = 1\n"})
         git(repo, "add", "-A")
         git(repo, "commit", "-qm", "HEAD tracks old_only.py's name")
+        if head_path == "Old_Only.py" and not folds_case(repo.parent):
+            code, last, _ = run(
+                capsys,
+                "--from",
+                base,
+                "--tests",
+                cases_line("check_add.py"),
+                "calc.py",
+                "old_only.py",
+            )
+            assert code == 0, last
+            assert (repo / "Old_Only.py").read_text(encoding="utf-8") == "K = 1\n"
+            assert not os.path.lexists(repo / "old_only.py")
+            assert clean(repo)
+            return
         with pytest.raises(rc.Refused) as refused:
             rc.planned(str(repo), base, ["calc.py", "old_only.py"])
-        assert "HEAD tracks a directory, or a file whose name differs in case" in str(
-            refused.value
-        )
+        assert "is HEAD's own" in str(refused.value)
+        assert "Nothing in the work tree needs to move" in str(refused.value)
         assert "old_only.py" in str(refused.value)
+        assert "Move it out" not in str(refused.value)
+        assert clean(repo)
+
+    def test_refuses_a_file_the_commit_held_where_heads_directory_answers_to_it(
+        self, world, capsys
+    ):
+        """#1948 edge 1, S1 and S2: the commit tracks the file `pkg/Util` and
+        HEAD tracks `pkg/util/__init__.py`. Where the file system folds case,
+        what answers to `pkg/Util` is HEAD's directory, and the refusal asks
+        for no move; where it tells the two apart, the run measures and
+        leaves the status empty."""
+        repo, _ = world
+        first = two_commits(
+            repo,
+            {"pkg/Util": "U = 1\n"},
+            {"pkg/util/__init__.py": "I = 1\n"},
+            ["pkg/Util"],
+        )
+        if not folds_case(repo.parent):
+            code, last, _ = run(
+                capsys, "--from", first, "--tests", cases_line("check_any.py"), "pkg"
+            )
+            assert code in (0, 1), last
+            assert last.startswith("agentic red: "), last
+            assert out(repo, "status", "--porcelain", "--ignored") == ""
+            return
+        with pytest.raises(rc.Refused) as refused:
+            rc.planned(str(repo), first, ["pkg"])
+        assert "pkg/Util" in str(refused.value)
+        assert "is HEAD's own" in str(refused.value)
+        assert "Move it out" not in str(refused.value)
+        assert clean(repo)
+
+    @staticmethod
+    def head_file_where_the_commit_held_a_directory(repo):
+        """The commit tracks `pkg/util/__init__.py`, and HEAD the file
+        `pkg/util` in its place; the commit's hash."""
+        return two_commits(
+            repo,
+            {"pkg/util/__init__.py": "I = 1\n"},
+            {"pkg/util": "U = 1\n"},
+            ["pkg/util/__init__.py"],
+        )
+
+    def test_refuses_heads_file_in_the_way_under_a_named_path(self, world, capsys):
+        """Round 2 of #1948, scenario (a): HEAD's file `pkg/util` stands where
+        the commit's file needs a directory, under the named `pkg`. An entry
+        of HEAD's in the way is refused wherever it stands, and nothing is
+        written."""
+        repo, _ = world
+        first = self.head_file_where_the_commit_held_a_directory(repo)
+        code, last, _ = run(
+            capsys, "--from", first, "--tests", cases_line("check_any.py"), "pkg"
+        )
+        assert code == 2, last
+        assert last.startswith("agentic red: refused"), last
+        assert "is HEAD's own" in last and "(at pkg/util)" in last, last
+        assert "Move it out" not in last, last
+        assert out(repo, "status", "--porcelain", "--ignored") == ""
+        assert (repo / "pkg" / "util").read_text(encoding="utf-8") == "U = 1\n"
+
+    @pytest.mark.skipif(
+        os.name == "nt", reason="a symbolic link needs a privilege Windows withholds"
+    )
+    @pytest.mark.parametrize("ignored", [False, True], ids=["tracked", "ignored"])
+    def test_refuses_heads_link_in_the_way_and_keeps_what_it_points_at(
+        self, world, capsys, ignored
+    ):
+        """Round 2 finding 1 of #1948, scenario (d): HEAD tracks `pkg/util`
+        as a link to `../real`, where the commit held `pkg/util/__init__.py`.
+        The link is HEAD's entry in the way, so the run is refused and the
+        removal never passes through it to `real/__init__.py`."""
+        repo, _ = world
+        first = two_commits(
+            repo, {"pkg/util/__init__.py": "I = 1\n"}, {}, ["pkg/util/__init__.py"]
+        )
+        if ignored:
+            (repo / ".gitignore").write_text(
+                HEAD[".gitignore"] + "real/\n", encoding="utf-8", newline="\n"
+            )
+        write(repo, {"real/__init__.py": "MINE = 1\n"})
+        os.symlink(os.path.join("..", "real"), repo / "pkg" / "util")
+        git(repo, "add", "-A")
+        git(repo, "commit", "-qm", "HEAD links pkg/util to real")
+        code, last, _ = run(
+            capsys, "--from", first, "--tests", cases_line("check_any.py"), "pkg"
+        )
+        assert code == 2, last
+        assert "is HEAD's own" in last and "(at pkg/util)" in last, last
+        assert (repo / "real" / "__init__.py").read_text(encoding="utf-8") == (
+            "MINE = 1\n"
+        )
+        assert out(repo, "status", "--porcelain") == ""
+
+    def test_refuses_heads_file_in_the_way_spelled_unlike_the_named_path(
+        self, world, capsys
+    ):
+        """Round 2 finding 2 of #1948, scenario (e): on a file system that
+        folds case, HEAD tracks `PKG/util` and `pkg/two.py`, and the commit
+        held `pkg/util/__init__.py`. HEAD's `PKG/util` is in the way, and
+        it is refused whatever the named path's spelling."""
+        repo, _ = world
+        if not folds_case(repo.parent):
+            pytest.skip("this file system tells `PKG` from `pkg`")
+        first = two_commits(
+            repo,
+            {"pkg/util/__init__.py": "I = 1\n"},
+            {"pkg/two.py": "T = 1\n"},
+            ["pkg/util/__init__.py"],
+        )
+        # `git add` spells a new name as the directory on disk already does,
+        # so HEAD's `PKG/util` goes into the index by its own spelling.
+        write(repo, {"pkg/util": "U = 1\n"})
+        blob = out(repo, "hash-object", "-w", "pkg/util").strip()
+        git(repo, "update-index", "--add", "--cacheinfo", f"100644,{blob},PKG/util")
+        git(repo, "commit", "-qm", "HEAD tracks PKG/util")
+        # HEAD holds the name in this spelling, or `cat-file` exits non-zero.
+        git(repo, "cat-file", "-e", "HEAD:PKG/util")
+        assert out(repo, "status", "--porcelain", "--ignored") == ""
+        code, last, _ = run(
+            capsys, "--from", first, "--tests", cases_line("check_any.py"), "pkg"
+        )
+        assert code == 2, last
+        assert "is HEAD's own" in last, last
+        assert out(repo, "status", "--porcelain", "--ignored") == ""
+
+    def test_refuses_heads_file_in_the_way_outside_every_named_path(self, world):
+        """Round 1 finding 1 of #1948, scenario (b): the same world named by
+        `pkg/util/__init__.py` alone. The restore from HEAD writes back no
+        `pkg/util`, so the run would leave HEAD's file removed; the refusal
+        names it as HEAD's own and asks for no move."""
+        repo, _ = world
+        first = self.head_file_where_the_commit_held_a_directory(repo)
+        with pytest.raises(rc.Refused) as refused:
+            rc.planned(str(repo), first, ["pkg/util/__init__.py"])
+        assert "is HEAD's own" in str(refused.value)
+        assert "pkg/util/__init__.py (at pkg/util)" in str(refused.value)
+        assert "Move it out" not in str(refused.value)
+        assert (repo / "pkg" / "util").read_text(encoding="utf-8") == "U = 1\n"
+        assert clean(repo)
+
+    def test_refuses_an_ignored_file_in_the_way_of_the_commits_directory(self, world):
+        """Round 1 finding 1 of #1948, scenario (c): an ignored file `build`
+        stands where the commit's `build/x.py` needs a directory. The write
+        would replace it and the put-back remove it, so the refusal asks for
+        the move, and `build` keeps its bytes."""
+        repo, _ = world
+        first = two_commits(repo, {"build/x.py": "X = 1\n"}, {}, ["build/x.py"])
+        (repo / ".gitignore").write_text(
+            HEAD[".gitignore"] + "build\n", encoding="utf-8", newline="\n"
+        )
+        git(repo, "add", ".gitignore")
+        git(repo, "commit", "-qm", "ignore build")
+        (repo / "build").write_text("MINE = 1\n", encoding="utf-8", newline="\n")
+        with pytest.raises(rc.Refused) as refused:
+            rc.planned(str(repo), first, ["build"])
+        assert "build/x.py (at build)" in str(refused.value)
+        assert "Move it out" in str(refused.value)
+        assert (repo / "build").read_text(encoding="utf-8") == "MINE = 1\n"
+
+    @pytest.mark.parametrize(
+        ("theirs", "head_name"),
+        [
+            (f"pkg/{NFD}.py", f"pkg/{NFC}.py"),
+            (f"pkg/{NFD}", f"pkg/{NFC}/__init__.py"),
+        ],
+        ids=["file", "dir"],
+    )
+    def test_refuses_a_file_the_commit_held_where_head_holds_it_spelled_otherwise(
+        self, world, theirs, head_name
+    ):
+        """#1948 S3: the commit tracks `pkg/é.py`, or `pkg/é`, spelled in
+        NFD, and HEAD tracks the name spelled in NFC. A file system that
+        reads the two spellings as one answers to the commit's name with
+        HEAD's entry, and the refusal asks for no move."""
+        repo, _ = world
+        if not folds_spelling(repo.parent):
+            pytest.skip("this file system tells the two Unicode spellings apart")
+        first = two_commits(
+            repo,
+            {theirs: "N = 1\n"},
+            {head_name: "C = 1\n"},
+            [theirs],
+            "-c",
+            "core.precomposeunicode=false",
+        )
+        with pytest.raises(rc.Refused) as refused:
+            rc.planned(str(repo), first, ["pkg"])
+        assert "is HEAD's own" in str(refused.value)
         assert "Move it out" not in str(refused.value)
         assert clean(repo)
 
@@ -280,6 +524,30 @@ class Test_planned:
         assert "stands on disk" in str(refused.value)
         assert "old_only.py" in str(refused.value)
         assert (repo / "old_only.py").read_text(encoding="utf-8") == "MINE = 1\n"
+
+    def test_refuses_an_ignored_file_that_answers_to_the_commits_name_in_another_case(
+        self, world
+    ):
+        """#1948 S6: an ignored `OLD_ONLY.py` that is no entry of HEAD's.
+        Where the file system folds case it answers to `old_only.py`, so the
+        refusal asks for the move and the file keeps its bytes; where it
+        does not, nothing answers and the run may go on."""
+        repo, base = world
+        (repo / ".gitignore").write_text(
+            HEAD[".gitignore"] + "OLD_ONLY.py\n", encoding="utf-8", newline="\n"
+        )
+        git(repo, "add", ".gitignore")
+        git(repo, "commit", "-qm", "ignore OLD_ONLY.py")
+        (repo / "OLD_ONLY.py").write_text("MINE = 1\n", encoding="utf-8", newline="\n")
+        if not folds_case(repo.parent):
+            plan = rc.planned(str(repo), base, ["calc.py", "old_only.py"])
+            assert plan.only_at_commit == ["old_only.py"]
+        else:
+            with pytest.raises(rc.Refused) as refused:
+                rc.planned(str(repo), base, ["calc.py", "old_only.py"])
+            assert "stands on disk" in str(refused.value)
+            assert "Move it out" in str(refused.value)
+        assert (repo / "OLD_ONLY.py").read_text(encoding="utf-8") == "MINE = 1\n"
 
     def test_refuses_a_commit_that_is_no_ancestor_of_head(self, world):
         repo, base = world
@@ -510,6 +778,19 @@ class Test_main:
         assert code == 2, last
         assert last.startswith("agentic red: refused") and "`&&`" in last, last
         assert clean(repo)
+
+    def test_refuses_a_tests_line_that_names_no_command_at_exit_2(self, world, capsys):
+        """#1948 phase 1's departure: `--tests` that names no command ends at
+        exit 2 under `agentic red: refused` on stdout, and writes nothing."""
+        repo, base = world
+        before = tree(repo)
+        code, last, _ = run(capsys, "--from", base, "--tests", "", "calc.py")
+        assert code == 2, last
+        assert last == (
+            "agentic red: refused: --tests names no command. Nothing was written."
+        ), last
+        assert tree(repo) == before
+        assert not os.path.exists(marker(repo))
 
     def test_refuses_a_run_at_head_past_its_timeout_and_writes_nothing(
         self, world, capsys
@@ -854,6 +1135,120 @@ class Test_main:
             )
             assert shared() == before, script
         assert clean(repo)
+
+    @staticmethod
+    def git_dies(monkeypatch, after):
+        """Every git `agentic red` asks gives no answer once AFTER, a list,
+        holds anything, as where git leaves PATH."""
+        real = rc.gitcmd.git
+
+        def git(root, *args, **kwargs):
+            if after:
+                raise rc.gitcmd.Unrun(
+                    ["git", *args], "`git` could not be run: `git` is not on PATH"
+                )
+            return real(root, *args, **kwargs)
+
+        monkeypatch.setattr(rc.gitcmd, "git", git)
+
+    def test_refuses_at_exit_2_where_git_stops_answering_after_the_run_at_head(
+        self, world, capsys, monkeypatch
+    ):
+        """#1948 edge 2, S7: git stops answering after the run at HEAD, so
+        the write, the put-back and every later git command give no answer.
+        The last line is `could not run`, says the paths are not back and
+        names the marker, which stands; the exit is 2 and never 1."""
+        repo, base = world
+        path = marker(repo)
+        ran = []
+        real = rc.mutation_check.run_cases
+
+        def cases(*args, **kwargs):
+            done = real(*args, **kwargs)
+            ran.append(done)
+            return done
+
+        monkeypatch.setattr(rc.mutation_check, "run_cases", cases)
+        self.git_dies(monkeypatch, ran)
+        code, last, _ = run(
+            capsys, "--from", base, "--tests", cases_line("check_add.py"), "calc.py"
+        )
+        monkeypatch.undo()
+        assert code == 2, last
+        assert last.startswith("agentic red: could not run"), last
+        assert "the paths are not back as HEAD holds them" in last, last
+        assert path in last, last
+        assert os.path.exists(path)
+
+    def test_refuses_an_unclosed_quote_in_tests_at_exit_2(self, world, capsys):
+        """#1948 S8: `--tests` that cannot be split into words ends at exit 2
+        under a line of the command's, and writes nothing."""
+        repo, base = world
+        before = tree(repo)
+        code, last, _ = run(
+            capsys, "--from", base, "--tests", f'{sys.executable} "unclosed', "calc.py"
+        )
+        assert code == 2, last
+        assert last.startswith("agentic red: could not run"), last
+        assert tree(repo) == before
+        assert not os.path.exists(marker(repo))
+
+    def test_accepts_a_verdict_whole_where_git_stops_answering_after_the_put_back(
+        self, world, capsys, monkeypatch
+    ):
+        """#1948 S9: the values the verdict line names were read before the
+        write, so a git that stops answering once the paths are back keeps
+        neither the line nor the verdict's exit from the reader."""
+        repo, base = world
+        short = out(repo, "rev-parse", "--short", base).strip()
+        back = []
+        real = rc._put_back
+
+        def put_back(plan, cwd):
+            real(plan, cwd)
+            back.append(True)
+
+        monkeypatch.setattr(rc, "_put_back", put_back)
+        self.git_dies(monkeypatch, back)
+        code, last, _ = run(
+            capsys, "--from", base, "--tests", cases_line("check_add.py"), "calc.py"
+        )
+        monkeypatch.undo()
+        assert code == 0, last
+        assert last.startswith("agentic red: red ") and short in last, last
+        assert clean(repo)
+
+    class Boom(Exception):
+        """An error of a type no arm of `main` names."""
+
+    @pytest.mark.parametrize(
+        "error", [SystemExit(3), Boom("boom")], ids=["system-exit", "exception"]
+    )
+    @pytest.mark.parametrize(
+        "where", ["planned", "_verdict_line"], ids=["before-write", "after-write"]
+    )
+    def test_refuses_any_other_error_at_exit_2_under_its_own_line(
+        self, world, capsys, monkeypatch, error, where
+    ):
+        """#1948 S11 and *Done when* 2: an error of a type no arm names,
+        raised in the work of `main` before the first write or after the
+        put-back, while the verdict's line is said, ends at exit 2 under
+        `could not run`. No path but `not red` exits 1."""
+        repo, base = world
+
+        def raises(*args, **kwargs):
+            raise error
+
+        monkeypatch.setattr(rc, where, raises)
+        code, last, _ = run(
+            capsys, "--from", base, "--tests", cases_line("check_add.py"), "calc.py"
+        )
+        monkeypatch.undo()
+        assert code == 2, last
+        assert last.startswith("agentic red: could not run"), last
+        assert "the paths hold what HEAD holds" in last, last
+        assert clean(repo)
+        assert not os.path.exists(marker(repo))
 
 
 class Test_module:
