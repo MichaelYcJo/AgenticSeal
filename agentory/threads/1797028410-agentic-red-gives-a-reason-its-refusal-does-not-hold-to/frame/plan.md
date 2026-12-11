@@ -36,3 +36,4 @@ Read 2026-12-12: the release holds no other work item.
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
 | 2026-12-12 | What did the reading of the frame against #1952 propose? 0 proposals; 0 agree, 0 agree with a change, 0 reject | the session drew the frame itself, read against #1952's *What is wrong* and *Done when* and #1948's round 3 record | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
+| 2026-12-12 | Which prefix the pull request's title takes: `fix:`. | The refusal of HEAD's entry gave a reason the code does not hold to, a defect in a line a person reads; the new case adds a test of behaviour already there and changes none | `skills/commit-pr-convention/SKILL.md` |
