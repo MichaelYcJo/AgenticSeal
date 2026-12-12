@@ -21,6 +21,7 @@ from conftest import (
     load_module,
     mark_root,
     section,
+    symlink_or_skip,
     write,
 )
 
@@ -3968,6 +3969,8 @@ class Test_leaks:
         (item / "screenshots").mkdir()
         (item / "screenshots" / "a.png").write_bytes(b"\xff\xfe" + HOME_DIR.encode())
         write(item, "frame/keep-1.txt", LEAK)
+        write(tmp_path, "outside.txt", LEAK)
+        symlink_or_skip(tmp_path / "outside.txt", item / "linked.md")
         causes, note = PR._leaks(str(item), str(tmp_path))
         assert [c[:2] for c in causes] == [("frame/keep-1.txt", 1)], causes
         assert note is None
