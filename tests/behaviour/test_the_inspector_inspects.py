@@ -879,7 +879,9 @@ class TestDefinition:
         block, and the run audits as a first run does: steps 2 to 4 whole,
         step 4's check among them, and no commit the round read
         judged as a fix no round read. The same where that command exits
-        non-zero. The sentence that opens the rule's list names the
+        non-zero, and where the records root stands under the common git
+        directory, as in local mode, since the listing shows no round record
+        there (round-1#1). The sentence that opens the rule's list names the
         exception. Seen red against the definition at `5f6a980a7`. Whether a
         commit touched a round record is the inspector's to read in the
         listing."""
@@ -894,6 +896,9 @@ class TestDefinition:
             "It runs steps 2 to 4 whole, the check step 4 runs among them",
             # The failure case of the listing.
             "The same holds where that command exits non-zero",
+            # A root no commit holds, where the listing shows no round record.
+            "The same holds where the records root stands under the common git "
+            "directory, as in local mode",
             # The consequence for the closes and the commits the round read.
             "judges no commit that round read as a fix no round read",
             "none for a finding of an earlier record",

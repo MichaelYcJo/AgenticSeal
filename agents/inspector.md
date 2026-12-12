@@ -381,6 +381,8 @@ after a block where a commit the first command lists touches a path under
 changed after the block. It runs steps 2 to 4 whole, the check step 4 runs
 among them, so it reads the round's record and its closes as a first run
 reads them and judges no commit that round read as a fix no round read.
-The same holds where that command exits non-zero. Such a run carries a
-`confirms:` line only as step 4 carries one, and none for a finding of an
-earlier record, which the check refuses.
+The same holds where that command exits non-zero. The same holds where the
+records root stands under the common git directory, as in local mode, since no
+commit holds a round record there and the listing cannot show one. Such a run
+carries a `confirms:` line only as step 4 carries one, and none for a finding
+of an earlier record, which the check refuses.
