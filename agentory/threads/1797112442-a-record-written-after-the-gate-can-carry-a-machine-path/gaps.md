@@ -6,7 +6,7 @@
 |---|---|
 | The suite over the whole tree, the repository-wide lint and the format check | the orchestrator, in the broad gate |
 | The Linux and Windows spellings of the home directory: the Windows cases of `tests/lib/test_machine_paths.py` read `ntpath` on this machine, and a run on a Windows runner reads `USERPROFILE` and git's own spelling of a worktree's path | the pull request's checks of `.github/workflows/test.yml`, read by the orchestrator through `agentic pr-wait` |
-| Phase 2 of `frame/plan.md`: the rule of `skills/agent-contract/SKILL.md` rule 6 that has an agent write `<root>`, and the rows of *User scenarios & acceptance* that name the proofer's reading of it | the crafter of phase 2, then the proofer in the round |
+| Whether an agent that quotes a command it ran writes `<root>` in place of the repository's path: the rule stands in `skills/agent-contract/SKILL.md` rule 6, and no case reads it, as the row *The rule at the producer* of `frame/design.md` *User scenarios & acceptance* has it | the proofer, reading rule 6 in the round |
 
 ## Not done
 
