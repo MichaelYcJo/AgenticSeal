@@ -378,9 +378,9 @@ block whose `target:` names a commit HEAD does not descend from, stands on
 no audit, and the run after it audits as a first run does. So does the run
 after a block where a commit the first command lists touches a path under
 `agentory/threads/<item>/trail/rounds/`, since a round record was written or
-changed after the block. It runs steps 2 to 4 whole, step 4's
-`chain_check.py --inspecting` among them, so it reads the round's record and
-its closes as a first run reads them and judges no commit that round read as
-a fix no round read. The same holds where that command exits non-zero. Such a
-run carries a `confirms:` line only as step 4 carries one, and none for a
-finding of an earlier record, which the check refuses.
+changed after the block. It runs steps 2 to 4 whole, the check step 4 runs
+among them, so it reads the round's record and its closes as a first run
+reads them and judges no commit that round read as a fix no round read.
+The same holds where that command exits non-zero. Such a run carries a
+`confirms:` line only as step 4 carries one, and none for a finding of an
+earlier record, which the check refuses.

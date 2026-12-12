@@ -877,7 +877,7 @@ class TestDefinition:
         commit the rule's first command lists touches a path under
         `trail/rounds/`, a round record was written or changed after the newest
         block, and the run audits as a first run does: steps 2 to 4 whole,
-        `chain_check.py --inspecting` among them, and no commit the round read
+        step 4's check among them, and no commit the round read
         judged as a fix no round read. The same where that command exits
         non-zero. The sentence that opens the rule's list names the
         exception. Seen red against the definition at `5f6a980a7`. Whether a
@@ -891,8 +891,7 @@ class TestDefinition:
             "`agentory/threads/<item>/trail/rounds/`",
             # What it means, and what the run then does.
             "a round record was written or changed after the block",
-            "It runs steps 2 to 4 whole, step 4's `chain_check.py --inspecting` "
-            "among them",
+            "It runs steps 2 to 4 whole, the check step 4 runs among them",
             # The failure case of the listing.
             "The same holds where that command exits non-zero",
             # The consequence for the closes and the commits the round read.
