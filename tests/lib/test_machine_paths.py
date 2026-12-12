@@ -97,6 +97,22 @@ class Test_names:
         ):
             assert named(line), line
 
+    def test_refuses_a_worktree_path_that_ends_a_longer_path(self):
+        """A worktree at `/app` is not named by `src/app/`, `./app`, `~/app`
+        or a URL whose path holds `/app/`, and is named where a separator, a
+        space, a backtick or the line's start stands before it."""
+        named_ = [(MP.TREE, MP.home("/app", posixpath))]
+        for line in (
+            "src/app/page.tsx",
+            "see ./app/x",
+            "~/app/x",
+            "https://github.com/o/app/pull/1",
+            "x_app/y /app2",
+        ):
+            assert MP.named_in(line, named_) == [], line
+        for line in ("/app/x", "cd /app && ls", "`/app`", "file:///app/x"):
+            assert MP.named_in(line, named_) == [(1, [MP.TREE])], line
+
 
 class Test_worktrees:
     def test_accepts_each_worktree_of_the_repository_and_no_other_path(self, tmp_path):

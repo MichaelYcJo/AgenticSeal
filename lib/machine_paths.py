@@ -22,11 +22,15 @@ A path is read in the spelling it is given, without a trailing separator, and
 also with each `\\` written `/`, so a Windows path is named in either of the
 spellings a person types it in.
 
-**A line names a path where it holds the path's text and the character after
-it is not a letter, a digit, `_` or `-`**, so the home directory
-`/Users/x/home` is named by `/Users/x/home/repo`, by `/Users/x/home.` and by
-`/Users/x/home` at the line's end, and not by `/Users/x/homer/` or
-`/Users/x/home-old`.
+**A line names a path where it holds the path's text, the character before it
+is not a letter, a digit, `_`, `-`, `.` or `~`, and the character after it is
+not a letter, a digit, `_` or `-`**, so the home directory `/Users/x/home` is
+named by `/Users/x/home/repo`, by `/Users/x/home.` and by `/Users/x/home` at
+the line's end, and not by `/Users/x/homer/` or `/Users/x/home-old`. A
+worktree at `/app` is named by `/app/x`, `cd /app` and `file:///app/x`, and
+not by `src/app/page.tsx`, `./app/x`, `~/app/x` or a URL whose path holds
+`/app/`, since a path that ends a longer one or a relative one is no path of
+this machine.
 
 **No pattern is read.** A path under another login's home directory, on any
 platform, names nothing here: a script blocks only on a fact it reads
@@ -149,15 +153,19 @@ def _word(char):
 
 
 def names(line, spelling):
-    """Whether LINE holds SPELLING and the character after it is not one
-    `_word` reads, or the line ends there."""
+    """Whether LINE holds SPELLING where the line starts there or the
+    character before it is not one `_word` reads, nor `.` nor `~`, and the
+    line ends after it or the character after it is not one `_word` reads. A
+    separator before it does not stop it, so `file:///Users/x/home` names
+    `/Users/x/home`."""
     start = 0
     while True:
         at = line.find(spelling, start)
         if at < 0:
             return False
         end = at + len(spelling)
-        if end == len(line) or not _word(line[end]):
+        before = at == 0 or not (_word(line[at - 1]) or line[at - 1] in ".~")
+        if before and (end == len(line) or not _word(line[end])):
             return True
         start = at + 1
 
