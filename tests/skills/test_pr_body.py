@@ -3755,7 +3755,7 @@ def at_home(monkeypatch, path=HOME_DIR):
     monkeypatch.setenv("USERPROFILE", path)
 
 
-class Test_leaks:
+class Test__leaks:
     """#1960. `--records` and the write form refuse a line of a file under the
     work item's directory that names this machine's home directory or the
     path of a worktree of the repository, and `--check` reads neither."""

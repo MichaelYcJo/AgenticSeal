@@ -26,7 +26,7 @@ def named(line, expanded=HOME, path=posixpath):
 
 
 class Test_home:
-    def test_reads_the_home_directory_the_platform_gives(self):
+    def test_accepts_the_home_directory_the_platform_gives(self):
         """The spelling `expanduser` returns is read, with no trailing
         separator, and a platform's own expansion is the default."""
         assert MP.home(HOME) == [HOME]
@@ -40,7 +40,7 @@ class Test_home:
         assert named("see C:\\Users\\x\\home\\repo", WIN, ntpath)
         assert named("see C:/Users/x/home/repo", WIN, ntpath)
 
-    def test_does_not_read_what_is_no_home_directory(self):
+    def test_refuses_what_is_no_home_directory(self):
         """No absolute path, the `~` that `expanduser` gives back where it
         finds none, an empty value and the filesystem's root, a Windows
         drive's among them, are not read: the root is the start of every
@@ -60,18 +60,26 @@ class Test_home:
 
 
 class Test_names:
-    def test_a_neighbour_of_the_home_directory_is_not_named(self):
+    def test_refuses_a_neighbour_of_the_home_directory_and_another_machines_path(
+        self,
+    ):
         """A path whose next character continues a name is another path:
-        `/Users/x/homer/` and `/Users/x/home-old` and `/Users/x/home_2`."""
+        `/Users/x/homer/`, `/Users/x/home-old` and `/Users/x/home_2`. A path
+        under another login's home directory, on any platform, is read by no
+        pattern, nor is the temporary directory."""
         for line in (
             "in /Users/x/homer/repo",
             "in /Users/x/home-old/repo",
             "in /Users/x/home_2",
             "in /Users/x/home9",
+            "/Users/x/other/repo",
+            "/home/someone/repo",
+            "C:\\Users\\someone\\repo",
+            "/tmp/scratch/probe",
         ):
             assert not named(line), line
 
-    def test_the_home_directory_is_named_where_a_separator_or_the_end_follows(
+    def test_accepts_the_home_directory_where_a_separator_or_the_end_follows(
         self,
     ):
         """`/Users/x/home` at the line's end, before `.`, `/`, a space, a
@@ -89,20 +97,9 @@ class Test_names:
         ):
             assert named(line), line
 
-    def test_another_machines_path_is_named_by_nothing(self):
-        """A path under another login's home directory, on any platform, is
-        read by no pattern."""
-        for line in (
-            "/Users/x/other/repo",
-            "/home/someone/repo",
-            "C:\\Users\\someone\\repo",
-            "/tmp/scratch/probe",
-        ):
-            assert not named(line), line
-
 
 class Test_worktrees:
-    def test_lists_each_worktree_of_the_repository_and_no_other_path(self, tmp_path):
+    def test_accepts_each_worktree_of_the_repository_and_no_other_path(self, tmp_path):
         """The main worktree and a linked one outside any home directory, a
         detached one among them, are each listed by the path git prints, in
         both spellings where a `\\` stands in it."""
@@ -118,7 +115,7 @@ class Test_worktrees:
             assert any(path in each for each in found), (path, found)
         assert not any(str(tmp_path / "elsewhere") in each for each in found)
 
-    def test_lists_none_where_git_does_not_answer(self, tmp_path):
+    def test_refuses_where_git_does_not_answer(self, tmp_path):
         """A directory no repository holds lists no worktree: the answer is
         no list, and no refusal."""
         assert MP.worktrees(str(tmp_path / "not-a-directory")) == []
@@ -126,15 +123,21 @@ class Test_worktrees:
 
 
 class Test_readings:
-    def test_names_what_it_did_not_read(self, tmp_path):
-        """A home directory that is no absolute path and a worktree listing
-        git does not give are each a sentence of NOTES, and the other
-        reading stands."""
+    def test_accepts_the_home_directory_and_each_worktree(self, tmp_path):
+        """Where the home directory and the repository's worktrees are read,
+        NAMED holds the home directory first and the one worktree, and no
+        sentence of NOTES stands."""
         repo = git_repo(tmp_path / "repo")
         named_, notes = MP.readings(str(repo), HOME)
         assert notes == []
         assert named_[0] == (MP.HOME, [HOME])
         assert [kind for kind, _ in named_[1:]] == [MP.TREE]
+
+    def test_refuses_a_home_directory_and_a_listing_it_does_not_read(self, tmp_path):
+        """A home directory that is no absolute path and a worktree listing
+        git does not give are each a sentence of NOTES, and the other
+        reading stands."""
+        repo = git_repo(tmp_path / "repo")
         named_, notes = MP.readings(str(repo), "/")
         assert notes == [MP.HOME_UNREAD]
         assert [kind for kind, _ in named_] == [MP.TREE]
@@ -147,7 +150,7 @@ class Test_readings:
 
 
 class Test_named_in:
-    def test_numbers_each_line_naming_a_path_and_says_which_kinds(self):
+    def test_accepts_each_line_naming_a_path_and_says_which_kinds(self):
         """The first line is 1, a line naming both the home directory and a
         worktree's path says both, home first, and a line that names neither
         is not listed."""
@@ -166,7 +169,13 @@ class Test_named_in:
             (2, [MP.TREE]),
             (4, [MP.HOME, MP.TREE]),
         ]
+
+    def test_refuses_a_text_that_names_none(self):
+        """A text with no line naming a path, an empty one among them, lists
+        no line."""
+        named_ = [(MP.HOME, ["/Users/x/home"])]
         assert MP.named_in("", named_) == []
+        assert MP.named_in("a\n/Users/x/homer\n", named_) == []
 
     def test_says_a_kind_once_where_two_paths_of_it_are_named(self):
         """A line naming two worktrees names the kind once, so a refusal
