@@ -153,7 +153,9 @@ def test_a_later_run_reads_the_rows_before_its_batch():
         text,
         (
             "reads each row still under the records root before it puts its batch",
-            f"opens with `{OPENING}`",
+            "for the row the paragraph opening **The correction is kept with "
+            "one row and no question.** gives: its `Judgment` cell opens with "
+            f"`{OPENING}`",
             "`grep -n -F` over the files of the resolved root, and not over "
             "git's tracked files, which hold no row of a root kept in local "
             "mode",
