@@ -56,3 +56,4 @@ Read on 2026-12-13 from the issues #1954, #1869 and #1870, whose frames were not
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-12-13 | What did the reading of the frame against #1960 propose? 0 proposals: 0 agree, 0 agree with a change, 0 reject. | The reading read the frame at `657869907` against #1960's body, its *Done when* and its *Left to the frame*. The first *Done when* line is met by the refusal of `agentic pr-body --records` and the write form before the pull request opens (*Scope* item 2), and the second by the case of the row *The leak of #1957*, seen red with a record naming `/Users/x/home/repo`. Both choices the issue left are taken with grounds (*Alternatives considered*). The handoff sentence `## Removes` names is pinned by no case: `grep` for its words across `tests/` printed only the census's own files. | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
