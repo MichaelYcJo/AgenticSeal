@@ -18,7 +18,10 @@ opens that one at its first step and never opens this one.
 and the run goes on.** A finding the orchestrator relays to a person is a
 line of its report and no question. `skills/implement/orchestration.md`
 *Under agentic* states what the orchestrator writes for each answer it gives
-and what it does with what only a person can give.
+and what it does with what only a person can give. Each report to the
+person that this file names, a finding relayed among them, is worded as
+`skills/implement/orchestration.md` *Orchestrator: what the person is told
+during a run* states.
 
 Every `##` heading here opens with `Orchestrator:`.
 
