@@ -72,3 +72,4 @@ script reads the form it adds.
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-12-13 | What did the reading of the frame against #1869 propose? 0 proposals: 0 agree, 0 agree with a change, 0 reject. | The reading read the frame at `df6002ba7` against #1869's body, its *Asked* and its *Done when*. The home is one text the orchestrator works from (*Scope* item 1), the other texts cite it (*Scope* items 3 and 4), `agentic path` was weighed (*Alternatives considered*), and the second *Done when* line's report after a withheld inspection is held by H2 part 7 and the run of *Phases* row 1. Row Q1 of `frame/questions.md` waits on the person's look, so the merge of this item is left to the person while it stays open, as *Under agentic* states. | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
