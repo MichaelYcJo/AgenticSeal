@@ -72,6 +72,11 @@ The docstring paragraph at `lib/machine_paths.py:25-29` gets the same edge: "**A
             assert MP.named_in(line, named_) == [(1, [MP.TREE])], line
 ```
 
+```iadd
+verdict: fixed f707b34c0
+answer: Built to the correction row of `frame/plan.md` *Judgments of the run* on *Scope* item 1, not to the paste-ready fix's text: `names` in `lib/machine_paths.py` now also checks the character before a spelling, a word character, `.` or `~` there leaving it unnamed, and the module docstring states the same edge. The fix writes the check into the body of `names` and adds no `_tail` helper, since a helper is a unit neither the frame nor the correction row names. The replaced lines decided one thing, whether a spelling stands in a line as a path, and the fix keeps every input they decided by the after-edge, held by the cases of `Test_names` that passed before (`test_refuses_a_neighbour_of_the_home_directory_and_another_machines_path`, `test_accepts_the_home_directory_where_a_separator_or_the_end_follows`); it drops only the input the finding names, a spelling that is the tail of a longer path or follows `.` or `~`. The new case `Test_names.test_refuses_a_worktree_path_that_ends_a_longer_path` was seen red with `agentic red --from 959db5577` over `lib/machine_paths.py` (`1 failed`, then `agentic red: red`). `agentic mutate lib/machine_paths.py` ran five mutants of the before-edge, the edge removed, `.` dropped, `~` dropped, `_word` narrowed to `isalpha` and the line-start test inverted: the narrowing to `isalpha` first SURVIVED, and the case then gained `api/v2/app/x a-/app/y b_/app/z`, a digit, a dash and an underscore before the path, after which the four remaining runs gave `4 mutants, 4 red, 0 SURVIVED`. The rule holds for the home directory too, since `names` reads each spelling alike. Other statements of the rule: `git grep -n -i "character after\|next character\|after it is not"` printed the docstring and the case docstring of `tests/lib/test_machine_paths.py:66`, which says "next character" of the after-edge alone and stays true; the frame's sentence on item 1 is the correction row's to supersede. The line of `agentory/threads/1797112442-a-record-written-after-the-gate-can-carry-a-machine-path/changelog.md` gains the edge, and the sample of that search did not cover texts that state the edge in other words. A Windows spelling such as `C:/Users/x/home` stands after a space or a quote and is named, and one preceded by a letter, as `xC:/Users`, is not.
+```
+
 ### 2. On Windows under Python 3.13 or later, the `Test__leaks` cases that expect a refusal of the home directory fail, because their fixture home has no drive
 
 ```iadd
@@ -92,6 +97,11 @@ HOME_DIR = "C:/Users/x/home" if os.name == "nt" else "/Users/x/home"
 ```
 
 `LEAK`, `at_home` and the assertions read `HOME_DIR`, so they follow it. The literal `/Users/x/other` and `/Users/x/homer` lines of `test_accepts_another_machines_path_and_a_neighbour` stay as they are, since they must be refused by neither form on either platform.
+
+```iadd
+verdict: fixed dd7a35dff
+answer: Fixed the fixture, as the finding asks and applied as written: `HOME_DIR` in `tests/skills/test_pr_body.py` is `C:/Users/x/home` where `os.name == "nt"` and `/Users/x/home` elsewhere, and `LEAK`, `at_home` and each assertion read it. The literal `/Users/x/other` and `/Users/x/homer` lines stay. This case change is not shown red as contract rule 15 asks: the failure it removes needs a Windows runner under Python 3.13 or later, and this machine runs macOS, so no run here reaches it (unverified). What was run: `uv run --no-project -q --python 3.13 python -c "import ntpath; print(ntpath.isabs('C:/Users/x/home'), ntpath.isabs('/Users/x/home'))"` printed `True False` (executed), which is the premise of the fix, and `bin/test tests/skills/test_pr_body.py` passes on this machine (read as no Windows result). Who answers the Windows run: the orchestrator, reading the pull request's checks of `.github/workflows/test.yml` through `agentic pr-wait`, which pin Python 3.12 and so would pass either fixture.
+```
 
 ### 3. The *Local mode* promise that both forms read the worktrees of the clone the working directory stands in is held by no case
 
@@ -125,6 +135,11 @@ Add to the end of that case, after the rewrite that repairs the home directory's
 ```
 
 It is seen red with the mutant of the `evidence:` line.
+
+```iadd
+verdict: fixed dd7a35dff
+answer: Added the round's case under its own name, `Test__leaks.test_reads_the_worktrees_of_the_working_directorys_clone_in_local_mode`, in `tests/skills/test_pr_body.py`: a separate case in place of an appended tail to the earlier one, since the earlier case's name and docstring state the repair of an older record. It writes `git -C <the clone's real path> log` as line 3 of `inspection.md` of a work item under the common git directory and runs both forms from the clone's working directory, each exit 1 with the worktree refusal at `inspection.md:3`, the path printed by neither, and no body file. Seen red by the round's mutant: `bin/agentic mutate skills/code-review/scripts/pr_body.py --replace '    named, notes = MACHINE.readings(root)' '    named, notes = MACHINE.readings(OPTIN.repo_root(os.path.abspath(item)))' --tests "bin/test tests/skills/test_pr_body.py -q -p no:xdist -x -k Test__leaks"` printed `FAILED ...test_reads_the_worktrees_of_the_working_directorys_clone_in_local_mode` and `1 failed, 19 passed`, where the round found `SURVIVED` with 22 passed. No other mutant of the fix survived, and no case of the class changed.
+```
 
 ## Confirmations
 
