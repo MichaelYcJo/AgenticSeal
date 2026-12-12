@@ -362,8 +362,8 @@ def planned(cwd, commit, paths):
     if shadowed:
         raise Refused(
             "what stands on disk where the commit's file would be written is "
-            "HEAD's own, a file HEAD tracks or a directory holding one, which "
-            "the write would replace and the put-back remove: "
+            "HEAD's own, a file HEAD tracks or a directory holding one, and the "
+            "run writes over no entry of HEAD's: "
             + "; ".join(shadowed)
             + ". Nothing in the work tree needs to move"
         )
