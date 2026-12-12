@@ -6,10 +6,11 @@ the order of the parties, the correction row of a decision made after the frame,
 one batch of questions asked before the first edit, the rows of the routing
 declaration, the route chosen under `agentic`, the ladder that says whether
 a work item has a frame, the drain before the broad run, what the person is
-told during a run, and where a decision or a lesson is written. Where no `agentory/` whose `README.md` opens
-with the marker stands at any of the places the opening paragraph of
-`skills/core/SKILL.md` names, which `agentic mode` answers by exiting 1, the
-orchestrator reads `skills/implement/bootstrap.md` first.
+told during a run, and where a decision or a lesson is written. Where no
+`agentory/` whose `README.md` opens with the marker stands at any of the
+places the opening paragraph of `skills/core/SKILL.md` names, which
+`agentic mode` answers by exiting 1, the orchestrator reads
+`skills/implement/bootstrap.md` first.
 
 `skills/implement/SKILL.md` is the other half, and the orchestrator reads
 both. The crafter opens that one at its first step and never this one,
@@ -1063,10 +1064,16 @@ name. These words stand until the person gives others.
 | phase N of M | building, part N of M |
 | round N | review N |
 | the fix after round N | fixing what review N found |
+| the orchestrator's runs on the real path | trying the change as it will be used |
+| the fix a failing run on the real path causes | fixing what that try found |
+| the drain of the rows, the preflight and the body's dry run before the inspection | getting ready for the final check |
 | the broad run | the full test run |
+| the repair after the broad run failed | fixing what the full test run found |
 | the inspection | the final check |
+| the repair after the inspection held the work back or could not decide | fixing what the final check found |
 | `pr.md`, the body and the pull request's opening | opening the pull request |
 | the wait on the pull request's checks | the pull request's checks |
+| the repair after a check of the pull request failed | fixing what the pull request's checks found |
 | a merge of the base into the branch | bringing in the release branch's newer changes |
 | the merge | merging into the release branch |
 
@@ -1110,8 +1117,8 @@ waiting when the merge is. The text gets that case added, and the final check
 runs again after it.
 
 #1869, reports to the person use plain words: last ended, the final check,
-which held the work back; in progress, the repair it asked for; waiting on
-you, nothing.
+which held the work back; in progress, fixing what the final check found;
+waiting on you, nothing.
 ```
 
 A report in a language other than English says in that language what the

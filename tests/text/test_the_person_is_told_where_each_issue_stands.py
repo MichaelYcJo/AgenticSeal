@@ -49,6 +49,12 @@ STEP_WORDS = [
     "the pull request's checks",
     "bringing in the release branch's newer changes",
     "merging into the release branch",
+    "trying the change as it will be used",
+    "fixing what that try found",
+    "getting ready for the final check",
+    "fixing what the full test run found",
+    "fixing what the final check found",
+    "fixing what the pull request's checks found",
 ]
 
 # The words a report leaves out, as the home spells each in its paragraph.
@@ -79,12 +85,24 @@ LEFT_OUT_AS_SPELT = [
 # number, a field, a verdict, severity or close word, a check, a name of the
 # plugin's for a record or an act, and an agent's name.
 LEAKS = [
-    r"\.md\b",
-    r"\b[A-Z]\d+\b",
+    # a record's file name or path
+    r"\.(?:md|json|py|txt|toml|ya?ml)\b",
+    r"\b(?:skills|agentory|docs|templates|tests|agents|hooks|lib)/",
+    # a record's field, cell or section name
     r"\bverdict\b",
     r"\btarget:",
     r"\bstatus\b",
     r"\bjudgments of the run\b",
+    r"\bwho must answer\b",
+    r"\bverified by\b",
+    r"\bnot (?:verified|done)\b",
+    r"\bwhat this phase found\b",
+    r"\balternatives considered\b",
+    # a record's row, item or finding number
+    r"\b[A-Z]\d+\b",
+    r"\bfindings?\b",
+    r"\b(?:row|item) #?\d",
+    # a verdict, severity or close word
     r"\bcleared\b",
     r"\bwithheld\b",
     r"\bundecided\b",
@@ -92,13 +110,35 @@ LEAKS = [
     r"\bshould\b",
     r"\bfixed\b",
     r"\bdeferred\b",
+    r"\brejected\b",
+    r"\bunverified\b",
+    r"\bnits?\b",
+    # a check, its arm or its script
     r"\bchain_check",
     r"\brecords arm\b",
+    r"\bgate\b",
+    r"\bpreflight\b",
+    r"\bdry run\b",
+    r"\bscript\b",
+    r"\bcensus\b",
+    # the plugin's names for its records' kinds and acts
     r"\bfolds?\b",
+    r"\breframe",
     r"\bclose blocks?\b",
     r"\bcorrection rows?\b",
     r"\brun on the real path\b",
-    r"\b(?:framer|crafter|proofer|inspector|orchestrator)\b",
+    r"\bround\b",
+    r"\bphase\b",
+    r"\binspection\b",
+    r"\bbroad run\b",
+    r"\bframe\b",
+    r"\bhandover\b",
+    r"\bsettle\b",
+    r"\bclosing memo\b",
+    r"\bdrain\b",
+    r"\bkeep file\b",
+    # an agent's name
+    r"\b(?:framer|crafter|proofer|inspector|orchestrator|builder)\b",
 ]
 
 
@@ -245,6 +285,9 @@ def test_the_example_holds_none_of_the_words_the_home_leaves_out():
     body = home()
     shown = example(body)
     assert "final check held the work back" in shown
+    # Its step in progress is a row of the table, the repair after the
+    # final check.
+    assert "fixing what the final check found" in shown
     assert not leaks(shown), leaks(shown)
     # The example ends on a status line, after the report, of the form the
     # home states.
@@ -253,39 +296,104 @@ def test_the_example_holds_none_of_the_words_the_home_leaves_out():
     assert "waiting on you" in status, status
 
 
-# One sentence for each pattern of LEAKS, so a pattern dropped or broken
-# leaves its sentence unrefused.
-BAD = [
-    "See inspection.md for it.",
-    "Row Q1 is open.",
-    "The verdict is in.",
-    "The record's target: line moved.",
-    "The Status cell is empty.",
-    "A row of Judgments of the run says so.",
-    "It is cleared.",
-    "It was withheld.",
-    "It is undecided.",
-    "It must hold.",
-    "It should hold.",
-    "It is fixed.",
-    "It is deferred.",
-    "chain_check refused it.",
-    "The records arm refused it.",
-    "A fold took it in.",
-    "A close block answers it.",
-    "A correction row says so.",
-    "A run on the real path found it.",
-    "The crafter built it.",
-]
+# One sentence for each pattern of LEAKS, by the kind of word the home leaves
+# out, so a pattern dropped or broken leaves its sentence unrefused. Each kind
+# is an open set of words, so the patterns reach the kind by the words the
+# home and its table name and are a sample of it.
+BAD = {
+    "a file name or path": [
+        "See inspection.md for it.",
+        "See the config.json key.",
+        "See check.py for it.",
+        "See skills/verify for it.",
+    ],
+    "a field, cell or section name": [
+        "The verdict is in.",
+        "The record's target: line moved.",
+        "The Status cell is empty.",
+        "A row of Judgments of the run says so.",
+        "The Who must answer cell names you.",
+        "The Verified by cell names it.",
+        "Not verified lists it.",
+        "What this phase found lists it.",
+        "Alternatives considered lists it.",
+    ],
+    "a row, item or finding number": [
+        "Row Q1 is open.",
+        "The first finding names it.",
+        "Item 3 names it.",
+    ],
+    "a verdict, severity or close word": [
+        "It is cleared.",
+        "It was withheld.",
+        "It is undecided.",
+        "It must hold.",
+        "It should hold.",
+        "It is fixed.",
+        "It is deferred.",
+        "It was rejected.",
+        "It is unverified.",
+        "That is a nit.",
+    ],
+    "a check, its arm or its script": [
+        "chain_check refused it.",
+        "The records arm refused it.",
+        "The gate refused it.",
+        "The preflight refused it.",
+        "The dry run refused it.",
+        "The script refused it.",
+        "The census refused it.",
+    ],
+    "the plugin's names for its records' kinds and acts": [
+        "A fold took it in.",
+        "The plan was reframed.",
+        "A close block answers it.",
+        "A correction row says so.",
+        "A run on the real path found it.",
+        "Round 2 found it.",
+        "Phase 1 built it.",
+        "The inspection held it back.",
+        "The broad run failed.",
+        "The frame says so.",
+        "The handover differs.",
+        "The settle removes it.",
+        "The closing memo lists it.",
+        "The drain wrote it.",
+        "The keep file lists it.",
+    ],
+    "an agent's name": [
+        "The crafter built it.",
+        "The inspector read it.",
+        "The builder wrote it.",
+    ],
+}
+BAD_SENTENCES = [b for kind in BAD.values() for b in kind]
+
+
+@pytest.mark.parametrize("sentence", BAD_SENTENCES)
+def test_a_sentence_with_a_word_left_out_is_refused(sentence):
+    """The check that reads the example refuses each kind of word it is
+    written against, so a clean example is no pass of an empty list."""
+    assert leaks(sentence), sentence
 
 
 @pytest.mark.parametrize("pattern", LEAKS)
-def test_each_pattern_of_the_words_left_out_refuses_a_sentence(pattern):
-    """The check that reads the example refuses each kind of word it is
-    written against, so a clean example is no pass of an empty list."""
-    refused = [b for b in BAD if re.search(pattern, b, flags=re.I)]
-    assert refused, pattern
-    assert all(leaks(b) for b in refused)
+def test_each_pattern_of_the_words_left_out_has_a_sentence(pattern):
+    """A pattern no sentence reaches could be broken with nothing noticing."""
+    assert any(re.search(pattern, b, flags=re.I) for b in BAD_SENTENCES), pattern
+
+
+def test_the_words_of_the_table_pass_the_check():
+    """The words the home gives each step are no word it leaves out."""
+    rows = [
+        [c.strip() for c in line.strip().strip("|").split("|")]
+        for line in home().splitlines()
+        if line.startswith("|") and not line.startswith("|---")
+    ]
+    words = [row[1] for row in rows[1:]]
+    assert len(words) >= len(STEP_WORDS)
+    for word in words:
+        assert not leaks(word), (word, leaks(word))
 
 
 @pytest.mark.parametrize(("path", "title"), CITING)
