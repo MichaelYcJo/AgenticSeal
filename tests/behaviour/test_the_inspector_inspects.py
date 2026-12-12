@@ -872,6 +872,38 @@ class TestDefinition:
             "block"
         ) in step_4, step_4
 
+    def test_a_run_after_a_round_read_repair_audits_as_a_first_run_does(self):
+        """#1954, design *Scope* item 2, H1 and rows A1, A2 and A4. Where a
+        commit the rule's first command lists touches a path under
+        `trail/rounds/`, a round record was written or changed after the newest
+        block, and the run audits as a first run does: steps 2 to 4 whole,
+        `chain_check.py --inspecting` among them, and no commit the round read
+        judged as a fix no round read. The same where that command exits
+        non-zero. The sentence that opens the rule's list names the
+        exception. Seen red against the definition at `5f6a980a7`. Whether a
+        commit touched a round record is the inspector's to read in the
+        listing."""
+        text = " ".join(INSPECTOR.read_text(encoding="utf-8").split())
+        rule = text[text.index("**The inspection covers HEAD") :]
+        for fact in (
+            # The condition, read in the listing the rule already runs.
+            "a commit the first command lists touches a path under "
+            "`agentory/threads/<item>/trail/rounds/`",
+            # What it means, and what the run then does.
+            "a round record was written or changed after the block",
+            "It runs steps 2 to 4 whole, step 4's `chain_check.py --inspecting` "
+            "among them",
+            # The failure case of the listing.
+            "The same holds where that command exits non-zero",
+            # The consequence for the closes and the commits the round read.
+            "judges no commit that round read as a fix no round read",
+            "none for a finding of an earlier record",
+            # The opening sentence names the exception.
+            "opens no other record, except where the closing paragraph below "
+            "has the run audit as a first run does",
+        ):
+            assert fact in rule, f"the rule no longer says {fact!r}"
+
     def test_a_repair_small_by_count_goes_to_the_inspector_with_no_round(self):
         """#1925, design *Scope* item 3 and row A6. The paragraph that takes a
         `withheld` verdict names the three readers the core's row gives a
