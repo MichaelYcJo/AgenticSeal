@@ -19,6 +19,17 @@ MP = load_lib_module("machine_paths.py", "agentic_machine_paths")
 HOME = "/Users/x/home"
 WIN = "C:\\Users\\x\\home"
 
+# The home directory a case hands `readings` and `home` under the platform's own
+# path module, and the spellings that module reads it in. A path with no drive
+# is relative to `ntpath` from Python 3.13 on and reads in two spellings before
+# it, so Windows has a drive.
+if os.name == "nt":
+    PLATFORM_HOME = "C:/Users/x/home"
+    PLATFORM_SPELLINGS = ["C:/Users/x/home", "C:\\Users\\x\\home"]
+else:
+    PLATFORM_HOME = HOME
+    PLATFORM_SPELLINGS = [HOME]
+
 
 def named(line, expanded=HOME, path=posixpath):
     """Whether LINE names the home directory EXPANDED, read as PATH reads it."""
@@ -29,8 +40,9 @@ class Test_home:
     def test_accepts_the_home_directory_the_platform_gives(self):
         """The spelling `expanduser` returns is read, with no trailing
         separator, and a platform's own expansion is the default."""
-        assert MP.home(HOME) == [HOME]
-        assert MP.home(HOME + "/") == [HOME]
+        assert MP.home(HOME, posixpath) == [HOME]
+        assert MP.home(HOME + "/", posixpath) == [HOME]
+        assert MP.home(PLATFORM_HOME) == PLATFORM_SPELLINGS
         assert MP.home() == MP.home(os.path.expanduser("~"))
 
     def test_reads_a_windows_path_in_both_spellings(self):
@@ -145,9 +157,9 @@ class Test_readings:
         NAMED holds the home directory first and the one worktree, and no
         sentence of NOTES stands."""
         repo = git_repo(tmp_path / "repo")
-        named_, notes = MP.readings(str(repo), HOME)
+        named_, notes = MP.readings(str(repo), PLATFORM_HOME)
         assert notes == []
-        assert named_[0] == (MP.HOME, [HOME])
+        assert named_[0] == (MP.HOME, PLATFORM_SPELLINGS)
         assert [kind for kind, _ in named_[1:]] == [MP.TREE]
 
     def test_refuses_a_home_directory_and_a_listing_it_does_not_read(self, tmp_path):
@@ -158,9 +170,9 @@ class Test_readings:
         named_, notes = MP.readings(str(repo), "/")
         assert notes == [MP.HOME_UNREAD]
         assert [kind for kind, _ in named_] == [MP.TREE]
-        named_, notes = MP.readings("", HOME)
+        named_, notes = MP.readings("", PLATFORM_HOME)
         assert notes == [MP.TREES_UNREAD]
-        assert named_ == [(MP.HOME, [HOME])]
+        assert named_ == [(MP.HOME, PLATFORM_SPELLINGS)]
         named_, notes = MP.readings("", "~")
         assert notes == [MP.HOME_UNREAD, MP.TREES_UNREAD]
         assert named_ == []
