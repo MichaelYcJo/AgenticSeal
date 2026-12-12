@@ -253,20 +253,39 @@ def test_the_example_holds_none_of_the_words_the_home_leaves_out():
     assert "waiting on you" in status, status
 
 
-@pytest.mark.parametrize(
-    "bad",
-    [
-        "The inspector returned withheld.",
-        "See inspection.md for the verdict.",
-        "Row Q1 is open.",
-        "The orchestrator wrote a correction row.",
-        "It should be fixed.",
-    ],
-)
-def test_a_report_with_a_repository_word_is_refused(bad):
+# One sentence for each pattern of LEAKS, so a pattern dropped or broken
+# leaves its sentence unrefused.
+BAD = [
+    "See inspection.md for it.",
+    "Row Q1 is open.",
+    "The verdict is in.",
+    "The record's target: line moved.",
+    "The Status cell is empty.",
+    "A row of Judgments of the run says so.",
+    "It is cleared.",
+    "It was withheld.",
+    "It is undecided.",
+    "It must hold.",
+    "It should hold.",
+    "It is fixed.",
+    "It is deferred.",
+    "chain_check refused it.",
+    "The records arm refused it.",
+    "A fold took it in.",
+    "A close block answers it.",
+    "A correction row says so.",
+    "A run on the real path found it.",
+    "The crafter built it.",
+]
+
+
+@pytest.mark.parametrize("pattern", LEAKS)
+def test_each_pattern_of_the_words_left_out_refuses_a_sentence(pattern):
     """The check that reads the example refuses each kind of word it is
     written against, so a clean example is no pass of an empty list."""
-    assert leaks(bad), bad
+    refused = [b for b in BAD if re.search(pattern, b, flags=re.I)]
+    assert refused, pattern
+    assert all(leaks(b) for b in refused)
 
 
 @pytest.mark.parametrize(("path", "title"), CITING)
