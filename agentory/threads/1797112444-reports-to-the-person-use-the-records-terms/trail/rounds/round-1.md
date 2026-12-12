@@ -41,6 +41,12 @@ The home's example takes its in-progress words from whatever this choice
 gives, in place of "the repair it asked for".
 ```
 
+```iadd
+verdict: fixed 24c149300
+answer: Built to the correction row of H2 part 3 at 1c67e68c5, which is the frame's statement. The table of the home holds the six rows the row gives, in its words: the orchestrator's runs on the real path (trying the change as it will be used), the fix a failing one causes (fixing what that try found), the drain, preflight and dry run before the final check (getting ready for the final check), and the repair after the full test run, the final check and the pull request's checks (fixing what each found). The example's step in progress is now "fixing what the final check found", a row of the table. Six cases of STEP_WORDS pin the new words, the example case pins that its step in progress is a table row, and test_the_words_of_the_table_pass_the_check reads every word of the table against the left-out patterns. Seen red with agentic red --from 61e1b49e2 over skills/implement/orchestration.md: 9 failed there, the six new words, the example, the table-words case and the wrap case among them. A gap filled: the home's paragraph says a report gives a step no other name and stands as written, since the row closes the table. Phase 1's record says the words are the default of the person's question in the sentence it states; the home still cites no row, so no sentence of it is made false.
+location: `agentory/threads/1797112444-reports-to-the-person-use-the-records-terms/frame/plan.md`, `skills/implement/orchestration.md:1060`
+```
+
 ### 2. The file's opening paragraph now holds a 108-column line, and the wrap case fails on it
 
 ```iadd
@@ -62,6 +68,11 @@ told during a run, and where a decision or a lesson is written. Where no
 places the opening paragraph of `skills/core/SKILL.md` names, which
 `agentic mode` answers by exiting 1, the orchestrator reads
 `skills/implement/bootstrap.md` first.
+```
+
+```iadd
+verdict: fixed 24c149300
+answer: The opening paragraph of skills/implement/orchestration.md is rewrapped at lines 8 to 12, inside 88 columns, and each inline code span stays on one line. bin/test tests/behaviour/test_docs_line_wrap.py -q passes at 24c149300 and is now in the narrow set with tests/text, the cited-section case and the census case; it passes there. It was red at 61e1b49e2 in the agentic red run over the file (the wrap case among the 9 failures). The phase record's sentence that tests/text was the set stays as the phase wrote it, a claim about that commit.
 ```
 
 ### 3. The case that holds the example free of the words left out refuses only the examples the paragraph names, and lets through the plugin's own names for the steps the table renames
@@ -102,6 +113,11 @@ Each kind left out is an open set of words, so any list of patterns stays a samp
     "The settle removes it.",
     "The closing memo lists it.",
     "The handover differs.",
+```
+
+```iadd
+verdict: fixed 24c149300
+answer: The class is each kind H2 part 4 lists, and the rule the fix holds is that a report names none of the repository's words of a kind, read from the home's own paragraph and its table. LEAKS is now a pattern or more for each of the seven kinds: file name or path (the extensions md, json, py, txt, toml, yml and the repository's top directories), field, cell or section name, row, item or finding number, verdict, severity or close word, check, arm or script, the plugin's names for records and acts (round, phase, inspection, broad run, frame, reframe, handover, settle, closing memo, drain, keep file among them, which are the left column of the table) and an agent's name (builder added). BAD is now a dict by kind, one sentence for each pattern; test_a_sentence_with_a_word_left_out_is_refused is parametrized over the sentences, so a pattern dropped or broken leaves its sentence red, and test_each_pattern_of_the_words_left_out_has_a_sentence refuses a pattern no sentence reaches. test_the_words_of_the_table_pass_the_check keeps the table's own words passing. Mutation at 24c149300: 6 mutants (inspection, round, the json extension, finding, fold, and builder dropped from the agent names), 6 red, 0 SURVIVED. What the list still does not reach: it is a sample of an open set, since a kind is words nobody has listed (a record or script name not spelled in the home, such as a new plugin command or a new section name), so it refuses a word only where a pattern names it. The home's example and the run on the real path, which gaps.md leaves with the orchestrator, are what read a word no pattern names. Not reached by pattern on purpose: check and report are ordinary words and step words (the final check), and part N of M carries a number the table gives.
 ```
 
 ## Confirmations
