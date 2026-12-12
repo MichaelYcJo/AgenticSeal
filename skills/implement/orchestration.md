@@ -1115,8 +1115,10 @@ it, and the row stays.
 
 **Two parties read the row.** The orchestrator of every later run reads each
 row still under the records root before it puts its batch: it searches
-`frame/plan.md` under the root's `threads/` for the row the paragraph above
-gives, which opens with `Which correction the person gave holds for the next run:`, with
+`frame/plan.md` under the root's `threads/` for the row the paragraph opening
+**The correction is kept with one row and no question.** gives: its
+`Judgment` cell opens with
+`Which correction the person gave holds for the next run:`. It searches with
 `grep -n -F` over the files of the resolved root, and not over git's tracked
 files, which hold no row of a root kept in local mode. Where the root is
 committed and the release branch holds commits the checkout does not, it also
