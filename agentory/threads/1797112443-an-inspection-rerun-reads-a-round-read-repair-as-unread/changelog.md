@@ -6,4 +6,4 @@
 
 | Date | Change | Why | Source |
 |---|---|---|---|
-| 2026-12-13 | The inspector's rule for a run after a verdict has the run audit as a first run does where a round record was written or changed after the newest block | A repair a verifying round read was withheld as a fix no round read, and a `confirms:` line of an earlier record was refused by the check | https://github.com/MichaelYcJo/AgenticSeal/issues/1954 |
+| 2026-12-13 | The inspector's rule for a run after a verdict has the run audit as a first run does where a round record was written or changed after the newest block, or where the records root is uncommitted | A repair a verifying round read was withheld as a fix no round read, and a `confirms:` line of an earlier record was refused by the check | https://github.com/MichaelYcJo/AgenticSeal/issues/1954 |
