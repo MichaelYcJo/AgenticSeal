@@ -108,6 +108,7 @@ class Test_names:
             "~/app/x",
             "https://github.com/o/app/pull/1",
             "x_app/y /app2",
+            "api/v2/app/x a-/app/y b_/app/z",
         ):
             assert MP.named_in(line, named_) == [], line
         for line in ("/app/x", "cd /app && ls", "`/app`", "file:///app/x"):
