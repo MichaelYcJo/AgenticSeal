@@ -1051,18 +1051,22 @@ repository.
 again, and that holds whoever runs it, is kept.** The act is one the
 orchestrator or an agent takes, such as the checkout a wait on a pull
 request's checks runs from. Three corrections are not kept by this paragraph.
-A correction of what the work item in progress builds or states is a decision
-of *Orchestrator: the order inside a ticket*. A correction the person's words
-keep to this run is acted on in this run and written nowhere. A correction
-that holds for this person and not for another who runs the plugin, such as
-how often the orchestrator reports, is the person's way of being worked with,
-and local memory may hold it. Where the person's words say which of these a
-correction is, they decide it, and a correction the person says holds beyond
+A correction of what the work item in progress builds or states, where no later
+run takes the corrected act again, is a decision of *Orchestrator: the order
+inside a ticket*, and no row keeps it. A correction of how a record that every
+work item holds is written, such as a line `pr.md` owes for each `a person` row
+of `frame/questions.md`, corrects an act a later run takes again: the work item
+records it as that decision, and a row keeps it as well. A correction the
+person's words keep to this run is acted on in this run and written nowhere.
+A correction that holds for this person and not for another who runs the plugin,
+such as how often the orchestrator reports, is the person's way of being worked
+with, and local memory may hold it. Where the person's words say which of these
+a correction is, they decide it, and a correction the person says holds beyond
 this run is kept whatever the orchestrator would have judged. Otherwise the
-orchestrator judges it. How the person words a correction does not move it
-into local memory: a correction of an act a later run takes again is no
-"how the person wants to be worked with", whether the person puts it as a
-wish or as an order.
+orchestrator judges it. How the person words a correction does not move it into
+local memory: a correction of an act a later run takes again is no "how the
+person wants to be worked with", whether the person puts it as a wish or as an
+order.
 
 **The correction is kept with one row and no question.** The orchestrator
 acts on the correction in this run, writes one row of `frame/plan.md`
@@ -1070,7 +1074,8 @@ acts on the correction in this run, writes one row of `frame/plan.md`
 nothing, in a run of any `Automation` answer. The row's `Judgment` cell
 opens with `Which correction the person gave holds for the next run:`, spelt
 so, and states after it, whole, what a later run does in place of what this
-run did, naming the act, because the settle's dry run prints this cell alone.
+run did, naming the act, because the settle's dry run prints this cell as the
+row's own line and its `Grounds` cell on a line below it.
 Its `Grounds` cell gives the person's words, quoted where they are short,
 and says whether those words said the correction holds beyond this run or the
 orchestrator judged so. Its `Judged against` cell names the section the
@@ -1113,7 +1118,12 @@ row still under the records root before it puts its batch: it searches
 `frame/plan.md` under the root's `threads/` for a row whose `Judgment` cell
 opens with `Which correction the person gave holds for the next run:`, with
 `grep -n -F` over the files of the resolved root, and not over git's tracked
-files, which hold no row of a root kept in local mode. It acts on each row it
+files, which hold no row of a root kept in local mode. Where the root is
+committed and the release branch holds commits the checkout does not, it also
+runs `git grep -n -F` for the same opening over that branch's tree, `<the
+release branch> -- '<the root>/threads/*/frame/plan.md'`, since a row merged
+into the release branch reaches the default branch only with the release. It
+acts on each row it
 finds as the section its `Judged against` cell names would state once
 corrected. Where that section as it stands already states the correction or
 has changed past it, the section holds. A run that finds no row, or no

@@ -76,8 +76,11 @@ def test_three_corrections_are_not_kept():
     _holds(
         text,
         (
-            "A correction of what the work item in progress builds or states "
-            "is a decision of *Orchestrator: the order inside a ticket*",
+            "A correction of what the work item in progress builds or states, "
+            "where no later run takes the corrected act again, is a decision of "
+            "*Orchestrator: the order inside a ticket*",
+            "corrects an act a later run takes again: the work item records it "
+            "as that decision, and a row keeps it as well",
             "A correction the person's words keep to this run is acted on in "
             "this run and written nowhere",
             "that holds for this person and not for another who runs the plugin",
@@ -99,7 +102,8 @@ def test_the_row_is_written_once_and_the_person_is_asked_nothing():
         (
             "asks the person nothing, in a run of any `Automation` answer",
             f"opens with `{OPENING}`, spelt so",
-            "naming the act, because the settle's dry run prints this cell alone",
+            "naming the act, because the settle's dry run prints this cell as "
+            "the row's own line and its `Grounds` cell on a line below it",
             "Its `Grounds` cell gives the person's words",
             "Its `Judged against` cell names the section the corrected act is "
             "read from",
@@ -153,6 +157,8 @@ def test_a_later_run_reads_the_rows_before_its_batch():
             "`grep -n -F` over the files of the resolved root, and not over "
             "git's tracked files, which hold no row of a root kept in local "
             "mode",
+            "it also runs `git grep -n -F` for the same opening over that "
+            "branch's tree",
             "as the section its `Judged against` cell names would state once corrected",
             "already states the correction or has changed past it, the section holds",
             "finds no row, or no `threads/` directory, reads that as no kept "
