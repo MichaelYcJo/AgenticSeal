@@ -3744,8 +3744,11 @@ class Test_main:
 
 
 # #1960: the home directory the cases below stand in for, which stands for
-# `/Users/` followed by a login name, and a record's line naming it.
-HOME_DIR = "/Users/x/home"
+# `/Users/` followed by a login name, and a record's line naming it. On Windows
+# it is spelt with a drive, since `ntpath.isabs` reads a path with no drive as
+# relative from Python 3.13 on, and `expanduser("~")` there gives `USERPROFILE`
+# as it stands.
+HOME_DIR = "C:/Users/x/home" if os.name == "nt" else "/Users/x/home"
 LEAK = f"git -C {HOME_DIR}/repo status\n"
 
 
@@ -3922,6 +3925,37 @@ class Test__leaks:
         )
         write(item, "inspection.md", "# I\n\ngit -C <root>/repo status\n")
         assert PR.main([str(item), "--records"]) == 0
+
+    def test_reads_the_worktrees_of_the_working_directorys_clone_in_local_mode(
+        self, repo, tmp_path, monkeypatch, capsys
+    ):
+        """The row *Local mode*: a work item under the common git directory
+        has both forms read the worktrees of the clone the working directory
+        stands in, so a line naming the clone's path is refused by each, and
+        the path is printed by neither."""
+        at_home(monkeypatch)
+        home = mark_root(repo / ".git" / "agentory")
+        write(home, "config.json", config_json(*LANGUAGES))
+        item = home / "threads" / NAME
+        for rel, text in RECORDS.items():
+            write(item, rel, text)
+        (item / "pr.md").write_bytes(OWN.encode("utf-8"))
+        shown = os.path.realpath(str(repo))
+        write(item, "inspection.md", f"# I\n\ngit -C {shown} log\n")
+        monkeypatch.chdir(repo)
+        for argv in (
+            [str(item), "--records"],
+            [str(item), "--body", str(tmp_path / "b.md")],
+        ):
+            capsys.readouterr()
+            assert PR.main(argv) == 1
+            out = capsys.readouterr().out
+            assert (
+                "inspection.md:3: names the path of a worktree of this repository"
+                in out
+            ), out
+            assert shown not in out, out
+        assert not (tmp_path / "b.md").exists()
 
     def test_names_a_home_directory_it_does_not_read_and_reads_the_worktrees(
         self, tmp_path, monkeypatch, capsys
