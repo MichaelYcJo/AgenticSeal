@@ -21,6 +21,7 @@ from conftest import (
     load_module,
     mark_root,
     section,
+    symlink_or_skip,
     write,
 )
 
@@ -3740,6 +3741,273 @@ class Test_main:
         body = tmp_path / "pr-body.md"
         assert PR.main([str(tmp_path / "absent"), "--body", str(body)]) == 2
         assert not body.exists()
+
+
+# #1960: the home directory the cases below stand in for, which stands for
+# `/Users/` followed by a login name, and a record's line naming it. On Windows
+# it is spelt with a drive, since `ntpath.isabs` reads a path with no drive as
+# relative from Python 3.13 on, and `expanduser("~")` there gives `USERPROFILE`
+# as it stands.
+HOME_DIR = "C:/Users/x/home" if os.name == "nt" else "/Users/x/home"
+LEAK = f"git -C {HOME_DIR}/repo status\n"
+
+
+def at_home(monkeypatch, path=HOME_DIR):
+    """The home directory every platform's `expanduser("~")` reads, PATH."""
+    monkeypatch.setenv("HOME", path)
+    monkeypatch.setenv("USERPROFILE", path)
+
+
+class Test__leaks:
+    """#1960. `--records` and the write form refuse a line of a file under the
+    work item's directory that names this machine's home directory or the
+    path of a worktree of the repository, and `--check` reads neither."""
+
+    @pytest.mark.parametrize("form", ["write", "records"])
+    @pytest.mark.parametrize(
+        "rel",
+        [
+            "inspection.md",
+            "trail/phases/phase-1.md",
+            "trail/rounds/round-2.md",
+            "trail/gate.md",
+            "routing.md",
+            "frame/keep-1.txt",
+            "pr.md",
+        ],
+    )
+    def test_refuses_the_line_naming_the_home_directory(
+        self, tmp_path, monkeypatch, capsys, form, rel
+    ):
+        """The leak of #1957, and the rows *A record written before the gate*
+        and *The refusal names no path*. A record of the work item, the
+        closing ones and the orchestrator's `pr.md` among them, whose line 3
+        names the home directory is refused by both forms at that line, the
+        line holds a reason and no path, and the write form writes no body
+        file. Seen red with `agentic red` against the code before the
+        reading."""
+        at_home(monkeypatch)
+        records, own = {**RECORDS}, OWN
+        if rel == "pr.md":
+            own = OWN + LEAK
+            at = len(own.splitlines())
+        else:
+            text = records.get(rel, f"# {rel}\n\n")
+            records[rel] = text + LEAK
+            at = len(records[rel].splitlines())
+        item = item_of(tmp_path, records, own=own)
+        body = tmp_path / "pr-body.md"
+        argv = [str(item), "--records"]
+        if form == "write":
+            argv = [str(item), "--body", str(body)]
+        capsys.readouterr()
+        assert PR.main(argv) == 1
+        out = capsys.readouterr().out
+        assert out.startswith(
+            f"refused: agentory/threads/{NAME}/{rel}:{at}: names this machine's "
+            "home directory; "
+        ), out
+        assert HOME_DIR not in out and str(tmp_path) not in out, out
+        assert not body.exists()
+
+    def test_refuses_the_path_of_a_worktree_outside_the_home_directory(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """The row *A worktree outside the home directory*. The path of the
+        repository's worktree, which stands in the test's temporary directory
+        and not under the home directory, and the path of a linked one are
+        each refused by both forms, and the line says a worktree and prints
+        neither path."""
+        at_home(monkeypatch)
+        item = item_of(tmp_path / "main", RECORDS)
+        main = tmp_path / "main"
+        git_in(main, "config", "user.email", "t@t.example")
+        git_in(main, "config", "user.name", "t")
+        git_in(main, "add", "-A")
+        git_in(main, "commit", "-qm", "the records")
+        linked = tmp_path / "linked"
+        git_in(main, "worktree", "add", "-q", "-b", "other", str(linked))
+        for tree in (main, linked):
+            shown = os.path.realpath(str(tree))
+            write(item, "inspection.md", f"# Inspection\n\ngit -C {shown} log\n")
+            for argv in (
+                [str(item), "--records"],
+                [str(item), "--body", str(tmp_path / "b.md")],
+            ):
+                capsys.readouterr()
+                assert PR.main(argv) == 1
+                out = capsys.readouterr().out
+                assert out.startswith(
+                    f"refused: agentory/threads/{NAME}/inspection.md:3: names "
+                    "the path of a worktree of this repository; "
+                ), out
+                assert str(tmp_path) not in out, out
+        assert not (tmp_path / "b.md").exists()
+
+    def test_says_a_line_naming_both_and_joins_the_other_refusals(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """A line that names the home directory and a worktree says both,
+        and the refusal stands beside the refusal of a record the writer
+        refuses for another cause, the other first, in the write form."""
+        at_home(monkeypatch)
+        main = tmp_path / "main"
+        shown = os.path.realpath(str(main))
+        records = {k: v for k, v in RECORDS.items() if k != "frame/plan.md"}
+        item = item_of(main, records)
+        write(item, "inspection.md", f"# I\n\ncp {shown}/f {HOME_DIR}/f\n")
+        capsys.readouterr()
+        assert PR.main([str(item), "--body", str(tmp_path / "b.md")]) == 1
+        lines = capsys.readouterr().out.splitlines()
+        assert len(lines) == 2, lines
+        assert lines[0].startswith("refused: agentory/threads/"), lines
+        assert "frame/plan.md" in lines[0], lines
+        assert lines[1].startswith(
+            f"refused: agentory/threads/{NAME}/inspection.md:3: names this "
+            "machine's home directory and the path of a worktree of this "
+            "repository; "
+        ), lines
+
+    def test_accepts_another_machines_path_and_a_neighbour(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """The rows *Another machine's path* and *A neighbour of the home
+        directory*, through the command: `/Users/x/other/`, `/home/someone/`
+        and `/Users/x/homer/` are refused by neither form."""
+        at_home(monkeypatch)
+        item = item_of(tmp_path, RECORDS)
+        write(
+            item,
+            "inspection.md",
+            "# I\n\n/Users/x/other/f /home/someone/f /Users/x/homer/f\n",
+        )
+        capsys.readouterr()
+        assert PR.main([str(item), "--records"]) == 0
+        assert PR.main([str(item), "--body", str(tmp_path / "b.md")]) == 0
+
+    def test_does_not_read_the_body_check(self, tmp_path, monkeypatch, capsys):
+        """The row *The body check and the pull request*: a body written
+        where no record named the home directory is matched by `--check`
+        after a record names it, and the check says nothing of it."""
+        item = item_of(tmp_path, RECORDS)
+        body = tmp_path / "pr-body.md"
+        at_home(monkeypatch, "/Users/x/other")
+        assert PR.main([str(item), "--body", str(body)]) == 0
+        write(item, "inspection.md", f"# I\n\n{LEAK}")
+        at_home(monkeypatch)
+        capsys.readouterr()
+        assert PR.main([str(item), "--records"]) == 1
+        capsys.readouterr()
+        assert PR.main([str(item), "--body", str(body), "--check"]) == 0
+        assert capsys.readouterr().out.startswith("matches: ")
+
+    def test_refuses_a_record_an_earlier_release_committed_and_a_rewrite_repairs(
+        self, repo, tmp_path, monkeypatch, capsys
+    ):
+        """The row *A record committed by an older build*, and *Local mode*.
+        A work item under the common git directory whose record was
+        committed earlier with a line naming the home directory is refused at
+        its next run, from the working directory's checkout, and a rewrite of
+        that line repairs it."""
+        at_home(monkeypatch)
+        home = mark_root(repo / ".git" / "agentory")
+        write(home, "config.json", config_json(*LANGUAGES))
+        item = home / "threads" / NAME
+        for rel, text in RECORDS.items():
+            write(item, rel, text)
+        (item / "pr.md").write_bytes(OWN.encode("utf-8"))
+        write(item, "inspection.md", f"# I\n\n{LEAK}")
+        monkeypatch.chdir(repo)
+        capsys.readouterr()
+        assert PR.main([str(item), "--records"]) == 1
+        assert "inspection.md:3: names this machine's home directory" in (
+            capsys.readouterr().out
+        )
+        write(item, "inspection.md", "# I\n\ngit -C <root>/repo status\n")
+        assert PR.main([str(item), "--records"]) == 0
+
+    def test_reads_the_worktrees_of_the_working_directorys_clone_in_local_mode(
+        self, repo, tmp_path, monkeypatch, capsys
+    ):
+        """The row *Local mode*: a work item under the common git directory
+        has both forms read the worktrees of the clone the working directory
+        stands in, so a line naming the clone's path is refused by each, and
+        the path is printed by neither."""
+        at_home(monkeypatch)
+        home = mark_root(repo / ".git" / "agentory")
+        write(home, "config.json", config_json(*LANGUAGES))
+        item = home / "threads" / NAME
+        for rel, text in RECORDS.items():
+            write(item, rel, text)
+        (item / "pr.md").write_bytes(OWN.encode("utf-8"))
+        shown = os.path.realpath(str(repo))
+        write(item, "inspection.md", f"# I\n\ngit -C {shown} log\n")
+        monkeypatch.chdir(repo)
+        for argv in (
+            [str(item), "--records"],
+            [str(item), "--body", str(tmp_path / "b.md")],
+        ):
+            capsys.readouterr()
+            assert PR.main(argv) == 1
+            out = capsys.readouterr().out
+            assert (
+                "inspection.md:3: names the path of a worktree of this repository"
+                in out
+            ), out
+            assert shown not in out, out
+        assert not (tmp_path / "b.md").exists()
+
+    def test_names_a_home_directory_it_does_not_read_and_reads_the_worktrees(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """The row *A home directory that is not read*: where the home
+        directory is the filesystem's root, a line naming `/Users/x/home` is
+        not refused, the line opening `agentic pr-body:` names the home
+        directory as not read, the exit code is the one the other readings
+        give, and a line naming a worktree is still refused."""
+        at_home(monkeypatch, "/")
+        item = item_of(tmp_path, RECORDS)
+        write(item, "inspection.md", f"# I\n\n{LEAK}")
+        capsys.readouterr()
+        assert PR.main([str(item), "--records"]) == 0
+        out = capsys.readouterr().out
+        assert out.startswith(f"agentic pr-body: {PR.MACHINE.HOME_UNREAD}\n"), out
+        assert PR.main([str(item), "--body", str(tmp_path / "b.md")]) == 0
+        assert capsys.readouterr().out.startswith(
+            f"agentic pr-body: {PR.MACHINE.HOME_UNREAD}\nwrote: "
+        )
+        write(item, "inspection.md", f"# I\n\ncd {os.path.realpath(tmp_path)}\n")
+        assert PR.main([str(item), "--records"]) == 1
+
+    def test_names_a_worktree_listing_git_does_not_give_and_reads_the_home(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """The row *No worktree listed*: where git lists no worktree, the
+        line opening `agentic pr-body:` says so, the exit code is the one the
+        other readings give, and the home directory is still read."""
+        at_home(monkeypatch)
+        monkeypatch.setattr(PR.MACHINE, "worktrees", lambda cwd, path=None: [])
+        item = item_of(tmp_path, RECORDS)
+        capsys.readouterr()
+        assert PR.main([str(item), "--records"]) == 0
+        out = capsys.readouterr().out
+        assert out.startswith(f"agentic pr-body: {PR.MACHINE.TREES_UNREAD}\n"), out
+        write(item, "inspection.md", f"# I\n\n{LEAK}")
+        assert PR.main([str(item), "--records"]) == 1
+
+    def test_reads_only_the_text_it_can_read(self, tmp_path, monkeypatch):
+        """A file that is not UTF-8 text and a link are not read, and a file
+        in a directory below the work item's is."""
+        at_home(monkeypatch)
+        item = item_of(tmp_path, RECORDS)
+        (item / "screenshots").mkdir()
+        (item / "screenshots" / "a.png").write_bytes(b"\xff\xfe" + HOME_DIR.encode())
+        write(item, "frame/keep-1.txt", LEAK)
+        write(tmp_path, "outside.txt", LEAK)
+        symlink_or_skip(tmp_path / "outside.txt", item / "linked.md")
+        causes, note = PR._leaks(str(item), str(tmp_path))
+        assert [c[:2] for c in causes] == [("frame/keep-1.txt", 1)], causes
+        assert note is None
 
 
 test_census = census_case(TARGET)
