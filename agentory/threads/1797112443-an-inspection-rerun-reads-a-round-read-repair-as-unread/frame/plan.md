@@ -45,3 +45,4 @@ Read 2026-12-13: the issues of #1960, #1869 and #1870. None of their frames is c
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-12-13 | What did the reading of the frame against #1954 propose? 0 proposals: 0 agree, 0 agree with a change, 0 reject. | The reading read the frame at `a094c0532` against #1954's body and *Done when*: the chosen first answer, a run that audits as a first run does, meets the *Done when*'s first answer, and *Scope* item 2 is the case of the inspector's text it asks. No *Done when* item names an instance, a figure or a form the frame does not hold. | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
