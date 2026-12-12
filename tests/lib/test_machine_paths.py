@@ -168,5 +168,11 @@ class Test_named_in:
         ]
         assert MP.named_in("", named_) == []
 
+    def test_says_a_kind_once_where_two_paths_of_it_are_named(self):
+        """A line naming two worktrees names the kind once, so a refusal
+        built from the kinds says the worktree once."""
+        named_ = [(MP.TREE, ["/srv/a"]), (MP.TREE, ["/srv/b"])]
+        assert MP.named_in("cp /srv/a/f /srv/b/f", named_) == [(1, [MP.TREE])]
+
 
 test_census = census_case(TARGET)
