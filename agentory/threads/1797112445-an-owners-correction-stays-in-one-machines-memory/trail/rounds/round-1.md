@@ -42,6 +42,11 @@ row's own line and its `Grounds` cell on a line below it.
             "the row's own line and its `Grounds` cell on a line below it",
 ```
 
+```iadd
+verdict: fixed 4cb0eee49
+answer: The section's sentence now says the dry run prints the row's `Judgment` cell as the row's own line and its `Grounds` cell on a line below it, and the case pins that clause; the paste-ready fix applied as written. Read against the first correction row of `frame/plan.md` *Judgments of the run*, which holds the same statement. The case `test_the_row_is_written_once_and_the_person_is_asked_nothing` was shown red by `agentic red --from 3bb6b1f87` on this clause, with the other two changed cases. Rerun after the last fix commit, `git grep -n -F 'prints this cell alone' HEAD -- .` still prints `frame/design.md:103` (H1), a frame line the first correction row corrects and the fix pass does not edit, `frame/plan.md:60`, the correction row quoting it, `trail/phases/phase-1.md:7`, which states what phase 1 found at its commit and stays as it reads (HEAD's section says the row's own line and a `grounds:` line below, as that record's own departure paragraph found), and this round record. `git grep -n -F 'Judgment` cell alone' HEAD -- .` is the sample's second search and prints the frame places the orchestrator's row corrects.
+```
+
 ### 2. The exclusion for "what the work item in progress builds or states" also covers the issue's own second example, so an orchestrator can apply it and keep nothing
 
 ```iadd
@@ -76,6 +81,11 @@ records it as that decision, and the row keeps it as well.
             "as that decision, and the row keeps it as well",
 ```
 
+```iadd
+verdict: fixed 4cb0eee49
+answer: The exclusion now reads "where no later run takes the corrected act again" and says that a correction of how a record every work item holds is written, such as the line `pr.md` owes for each `a person` row of `frame/questions.md`, is recorded as the work item's decision and kept by a row as well; the paste-ready fix applied as written, which is the second correction row's statement. The case pins both sentences and was shown red by `agentic red --from 3bb6b1f87` on `test_three_corrections_are_not_kept`. `changelog.md` says the same. The sentence "Three corrections are not kept by this paragraph" stands: the first of the three is now the narrowed one. `git grep -n -F 'builds or states' HEAD -- .` prints the section, the case, `frame/design.md:59` and `:87` which the second correction row corrects, and the plan's rows.
+```
+
 ### 3. A later run's search reads only its own checkout's root, so a row merged into the release branch is not found by a run whose checkout stands on the default branch until the release merges
 
 ```iadd
@@ -108,6 +118,11 @@ release.
             "branch's tree",
 ```
 
+```iadd
+verdict: fixed 4cb0eee49
+answer: The section's search now adds, where the root is committed and the release branch holds commits the checkout does not, a `git grep -n -F` of the same opening over that branch's tree, with the placeholders `<the release branch>` and `<the root>`, and says a row merged into the release branch reaches the default branch only with the release. The paste-ready fix applied in the correction row's words: it names no branch and no commit, so it states no value outside the branch. The case `test_a_later_run_reads_the_rows_before_its_batch` pins it and was shown red by `agentic red --from 3bb6b1f87`. Local mode keeps the search over the files alone, as G12 states. `git grep -n -F 'over the files of the resolved root' HEAD -- .` prints the section, the case, `trail/phases/phase-1.md:11`, which records what phase 1 built and stays as it reads, and this record; A16 and S13 are the third correction row's to correct. The wrap check, `tests/behaviour/test_docs_line_wrap.py`, passes on the section's file.
+```
+
 ### 4. The design's `to` for `docs/running/the-run.md` repeats the rule that `skills/settle/SKILL.md` step 5 keeps
 
 ```iadd
@@ -136,6 +151,12 @@ The settle writes each `to` of `## Rule changes` into the file it names. So afte
   section: Settle what earlier releases left behind
   from: **Before `agentic settle --apply`, the settling session reads the dry run's *The judgments* and *The judgments earlier settles removed*, and rewrites a section where the same kind of judgment came back, within this release or over several, or cost rounds each time it was made.**
   to: **Before `agentic settle --apply`, the settling session reads the dry run's *The judgments* and *The judgments earlier settles removed*, and rewrites a section where the same kind of judgment came back, within this release or over several, or cost rounds each time it was made.** A row that keeps a correction the person gave is written as `skills/settle/SKILL.md` *The settling session's procedure* step 5 states.
+```
+
+```iadd
+verdict: fixed ab5b43ecb
+answer: The orchestrator rewrote both `to` values in place in `ab5b43ecb` so each cites `skills/settle/SKILL.md` *The settling session's procedure* step 5 and states no second copy of it; this pass made no edit for the finding.
+location: `agentory/threads/1797112445-an-owners-correction-stays-in-one-machines-memory/frame/design.md`
 ```
 
 ## Confirmations
