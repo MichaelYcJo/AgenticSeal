@@ -66,7 +66,15 @@ withheld from every agent: post nothing, push nothing, open no pull request,
 and spawn no agent. A commit you do make, a probe's included, writes the
 repository's absolute path after `git -C` in a command of its own, as
 `skills/implement/SKILL.md` *A commit names its repository in the command
-that makes it* states. A commit you make on the work item's branch is a new
+that makes it* states. A record you write names no absolute path of this
+machine, and a command the record quotes as typed or as it ran is no
+exception: the repository's path is written `<root>` there, and any other
+such path, a scratch directory's among them, is written as a placeholder
+whose meaning the record states, or as a path from the repository's root.
+`agentic pr-body` refuses a record of the work item that names this
+machine's home directory or the path of a worktree of the repository, and
+it reads no other path, so the rule covers what the refusal does not. A
+commit you make on the work item's branch is a new
 commit and rewrites none of the branch, as `skills/implement/SKILL.md` *A
 work item's branch is never rewritten, and a correction is a new commit*
 states. Your final output is the
