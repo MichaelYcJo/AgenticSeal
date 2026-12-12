@@ -335,7 +335,8 @@ resolution changed a path other than the closing records, as
 `skills/code-review/orchestration.md` *Orchestrator: the pull request opens
 once the work item is cleared* reads it. Where `inspection.md` holds a
 verdict block when you start, the new audit reads that block's reasons and
-what changed since it, and opens no other record:
+what changed since it, and opens no other record, except where the closing
+paragraph below has the run audit as a first run does:
 
 - each reason of the newest verdict block, or its question with the
   `Answered <date> by <who>:` line below it, read against HEAD with each
@@ -374,4 +375,14 @@ whose verdict was written before an audit, as *Job* writes one, or a
 `no broad run at HEAD` block that `inspection.md`'s tables show no audit
 for, as an inspector of an earlier release wrote one before its audit, or a
 block whose `target:` names a commit HEAD does not descend from, stands on
-no audit, and the run after it audits as a first run does.
+no audit, and the run after it audits as a first run does. So does the run
+after a block where a commit the first command lists touches a path under
+`agentory/threads/<item>/trail/rounds/`, since a round record was written or
+changed after the block. It runs steps 2 to 4 whole, the check step 4 runs
+among them, so it reads the round's record and its closes as a first run
+reads them and judges no commit that round read as a fix no round read.
+The same holds where that command exits non-zero. The same holds where the
+records root stands under the common git directory, as in local mode, since no
+commit holds a round record there and the listing cannot show one. Such a run
+carries a `confirms:` line only as step 4 carries one, and none for a finding
+of an earlier record, which the check refuses.
