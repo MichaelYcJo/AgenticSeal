@@ -113,12 +113,12 @@ The tree as read at `58e36cabc`.
   file: docs/running/the-run.md
   section: The run
   from: The settling session rewrites the section where one kind of judgment keeps costing rounds, in one release or across several, and deciding that two rows are one kind is its own judgment.
-  to: The settling session rewrites the section where one kind of judgment keeps costing rounds, in one release or across several, and deciding that two rows are one kind is its own judgment. A row that keeps a correction the person gave is written into the section its `Judged against` cell names in the first settle that reads it, though no other row is of its kind, unless that section already states it or the code has moved past it (`skills/settle/SKILL.md` *The settling session's procedure*).
+  to: The settling session rewrites the section where one kind of judgment keeps costing rounds, in one release or across several, and deciding that two rows are one kind is its own judgment. A row that keeps a correction the person gave is written as `skills/settle/SKILL.md` *The settling session's procedure* step 5 states.
 - change
   file: docs/releasing/release-checklist.md
   section: Settle what earlier releases left behind
   from: **Before `agentic settle --apply`, the settling session reads the dry run's *The judgments* and *The judgments earlier settles removed*, and rewrites a section where the same kind of judgment came back, within this release or over several, or cost rounds each time it was made.**
-  to: **Before `agentic settle --apply`, the settling session reads the dry run's *The judgments* and *The judgments earlier settles removed*, and rewrites a section where the same kind of judgment came back, within this release or over several, or cost rounds each time it was made.** It also writes each row that keeps a correction the person gave into the section that row's `Judged against` cell names, though the row stands alone, unless that section already states it or the code has moved past it.
+  to: **Before `agentic settle --apply`, the settling session reads the dry run's *The judgments* and *The judgments earlier settles removed*, and rewrites a section where the same kind of judgment came back, within this release or over several, or cost rounds each time it was made.** A row that keeps a correction the person gave is written as `skills/settle/SKILL.md` *The settling session's procedure* step 5 states.
 
 ## Removes
 
