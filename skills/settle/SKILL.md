@@ -248,7 +248,15 @@ does not parse, an unordered pair and an open row are all shown.
    document, and is written down with both*). Whether an earlier row is one
    kind with a current row is the settling session's judgment, read from
    what each row says and not from its cell's spelling: the dry run groups
-   by the cell as written and decides no kind. *The judgments earlier
+   by the cell as written and decides no kind. A row whose `Judgment` cell
+   opens with `Which correction the person gave holds for the next run:` keeps
+   a correction the person gave, and is written into the section its `Judged
+   against` cell names in the first settle that reads it, though no other row
+   is of its kind (`skills/implement/orchestration.md` *Orchestrator: where a
+   decision or a lesson is written*). Where that section already states the
+   correction, or the code has moved past it, the settling session writes
+   nothing into the section and names the row in step 11 with that reason.
+   *The judgments earlier
    settles removed* holds the plans the two newest removing commits
    deleted. Where a kind the settling session reads may have come before
    them, run `agentic settle --all-earlier` and
@@ -330,8 +338,9 @@ does not parse, an unordered pair and an open row are all shown.
     operation the draft did not place with how it was written, the rows
     by kind with what closed each, the defaults it took, the answers for
     the checks that read the corpus, each kind of judgment that recurred
-    across releases with the releases it recurred in, and how it was
-    checked. It names each
+    across releases with the releases it recurred in, each row that keeps a
+    correction the person gave with what the settle did with it, and how it
+    was checked. It names each
     directory `--apply` kept for its note, with the tag, the pull request
     and where its fragment can be read, as its `kept` line gives them, so
     the owner can repair that note before a later `--apply` removes the
