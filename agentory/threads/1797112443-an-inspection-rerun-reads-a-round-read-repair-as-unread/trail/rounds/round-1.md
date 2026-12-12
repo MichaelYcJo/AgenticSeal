@@ -48,6 +48,7 @@ first run does too. A run with no round record since the block reads as it did.
 ```iadd
 verdict: fixed f16a30062
 answer: Applied the paste-ready fix as written after reading it against H1 and the correction row ef7b8076d. It names no count and no universal, and the sentence holds in either records root. agents/inspector.md gains "The same holds where the records root stands under the common git directory, as in local mode, since no commit holds a round record there and the listing cannot show one", and the case gains that fact and its docstring names round-1#1. The changelog fragment gains the local-mode sentence, and a later commit adds it to the process row. The fix adds a sentence to a body and replaces no mechanism, and needs no unit. Shown red with agentic red --from a64f600d4 on agents/inspector.md, failing on the new local-mode fact. After the commit, bin/test tests/text tests/behaviour -q gave 1228 passed, 23 skipped. The sample git grep -n -F 'trail/rounds/' over agents/inspector.md, the test file and the work item still prints the rule at line 380 and the case, which state the shared-mode condition and stand beside the local-mode clause, round-1.md and the frame lines the correction row of ef7b8076d states. The range read is agentic range from a64f600d4, read to its last line; the sample of other statements is not whole. No gap of the frame was filled.
+location: `agentory/threads/1797112443-an-inspection-rerun-reads-a-round-read-repair-as-unread/changelog.md`
 ```
 
 ## Confirmations
