@@ -56,4 +56,4 @@ Read on 2026-12-13 with `gh issue view <N>` for #1869, #1960 and #1954, whose br
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-13 | What did the reading of the frame against #1870 propose? 1 proposal: 0 agree, 1 agree with a change, 0 reject. | The reading read the frame the framer first handed back against #1870's *Asked* and *Done when*, and proposed that a run read the unsettled kept corrections at its start, since the settle alone leaves every run before it unread: `git tag --contains 29025d4f6`, the newest settle on `main`, lists six releases after it. The framer agreed with a change, reading the records root's files in place of `git grep`, and amending the batch section's sources of a rule; the frame as committed at `02dd3d1fa` holds the answer (*Alternatives considered*, rows A16 to A18). | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
