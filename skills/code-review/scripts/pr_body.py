@@ -7,13 +7,14 @@ the part its other records hold, copied from them.
   agentic pr-body <item> --body <file> --check   say whether it is still theirs
   agentic pr-body <item> --records               say whether the records compose
 
-**`--records` writes nothing and reads no `pr.md`, `pr.<lang>.md` or
-inspection mark.** It composes the part below the line `HEADING` holds from
-the records, as the write form does, and checks the two language keys, so
-the orchestrator learns before it spawns the inspector, which reads no body,
-whether a record would make the body refuse. It exits 0 where nothing is
-refused, 1 with one `refused:` line for each cause in the write form's spelling, and 2 where
-`--body` or `--check` stands beside it. It measures the body against
+**`--records` writes nothing and reads no `pr.<lang>.md` or inspection mark
+for the body, and reads `pr.md` and each other file of the work item for this
+machine's paths and for nothing else.** It composes the part below the line
+`HEADING` holds from the records, as the write form does, and checks the two
+language keys, so the orchestrator learns before it spawns the inspector,
+which reads no body, whether a record would make the body refuse. It exits 0
+where nothing is refused, 1 with one `refused:` line for each cause in the
+write form's spelling, and 2 where `--body` or `--check` stands beside it. It measures the body against
 `LIMIT` with no first part and no `--base`: a body it passed can still be
 refused for its length at the write, which a shorter `pr.md` repairs.
 
@@ -41,6 +42,22 @@ own line of `FIXED`. So is a table of `frame/questions.md` that holds no
 row, in the table's place, and a `frame/questions.md` that holds no table
 line, after its copy, each as `lib/questions.py` reads the file, the one
 reader `agentic path` draws the questions by.
+
+**A line that names this machine's path is refused** by `--records` and the
+write form, at the line, whichever file under the work item's directory holds
+it: `inspection.md`, `pr.md`, each `pr.<lang>.md`, `routing.md` and a keep
+file among them, and not only the records the body copies. The paths are two,
+the home directory as `os.path.expanduser("~")` gives it and the path of each
+worktree of the repository as git lists them, each read exactly by
+`lib/machine_paths.py`, which states the reading. The refusal says which of
+the two the line names and prints neither path, and the write form writes no
+body file. `--check` and the pull request's check, which read the body by
+`compared`, read no machine path: their runner is not the machine that wrote
+the records. A home directory that is no absolute path or is the filesystem's
+root, and a worktree listing git does not give, are named on the line opening
+`agentic pr-body:` as not read, and change no exit code. A file that is not
+UTF-8 text is not read, and a path of the temporary directory or of another
+login's home directory is named by nothing.
 
 **A row of `frame/questions.md` is refused**, whether or not the work item
 holds a round record, at the row's line: where it holds no `Summary` cell or
@@ -271,7 +288,8 @@ of the files the keys ask for, in their order, and the part below it what
 the records and git's listing of the screenshots give; 1 refused and nothing
 written, each cause on a line that opens with `refused:` naming the body file by its name, or a record, the
 work item's directory or `config.json` by its path under the `agentory/`
-root, and the line; 2 the
+root, and the line, a file of the work item's directory that names a path of
+this machine among the records; 2 the
 arguments are unusable,
 `<item>` is not a directory, or a module this loads will not load.
 """
@@ -329,7 +347,9 @@ except ImportError:
 # a copied line, `lib/questions.py`, the one reader of which lines of
 # `frame/questions.md` are table lines and which of its tables hold no row,
 # `lib/body_quotes.py`, which reads the rows the quotes' section quotes,
-# and `lib/screenshots.py`, whose `links` writes the screenshots' links. An
+# `lib/screenshots.py`, whose `links` writes the screenshots' links, and
+# `lib/machine_paths.py`, which says which paths are this machine's and which
+# lines of a record name one. An
 # absent file is `lib/sibling.py#load`'s sentence and exit 2. As a command,
 # a module that raises while it loads ends the run at exit 2; imported, the
 # error is raised to the importer.
@@ -342,6 +362,7 @@ try:
     QUESTIONS_READER = sibling.load("lib/questions.py")
     BODY_QUOTES = sibling.load("lib/body_quotes.py")
     SHOTS = sibling.load("lib/screenshots.py")
+    MACHINE = sibling.load("lib/machine_paths.py")
     RUN_PATH = sibling.load("skills/code-review/scripts/run_path.py")
 except (OSError, SyntaxError, ImportError, ValueError) as _exc:
     if __name__ != "__main__":
@@ -411,6 +432,12 @@ NO_SOURCE = "names `{path}`, which is not a file of the work item's directory"
 NOT_HELD = (
     "quotes words `{path}` does not hold, with runs of whitespace collapsed; "
     "the orchestrator rewrites the quote from the record as it stands"
+)
+# A line that names a path of this machine, as `_leaks` refuses it; the path
+# itself is never printed, since a `refused:` line can be copied into a record.
+NAMES_A_PATH = (
+    "names {what}; rewrite the line with a placeholder such as `<root>`, or "
+    "with a path from the repository's root"
 )
 UNREAD_QUOTES = (
     f"not read as a quote: {{lines}} of `{OWN_PART}`, which {{hold}} "
@@ -1870,6 +1897,41 @@ def _place(where, line, item, body, home):
     return f"{path}:{line}" if line else path
 
 
+def _files(item):
+    """The path of each regular file under the work item's directory ITEM,
+    below it, `/`-joined and in order, tracked by git or not; a link is left
+    out."""
+    found = []
+    for top, _dirs, names in os.walk(item):
+        for name in names:
+            path = os.path.join(top, name)
+            if os.path.isfile(path) and not os.path.islink(path):
+                found.append(posixpath.join(*os.path.relpath(path, item).split(os.sep)))
+    return sorted(found)
+
+
+def _leaks(item, root):
+    """`(causes, note)` for the work item's directory ITEM in the repository at
+    ROOT: one `(rel, line, why)` for each line of each file under ITEM that
+    names this machine's home directory or the path of a worktree of the
+    repository, as `lib/machine_paths.py` reads them, `why` naming which and
+    never the path, and the one sentence `agentic pr-body` prints about what
+    that reading did not read, or None. A file that is not UTF-8 text is not
+    read. Nothing here raises."""
+    named, notes = MACHINE.readings(root)
+    causes = []
+    for rel in _files(item):
+        try:
+            with open(os.path.join(item, *rel.split("/")), encoding="utf-8") as f:
+                text = f.read()
+        except (OSError, UnicodeDecodeError):
+            continue
+        for number, kinds in MACHINE.named_in(text, named):
+            what = " and ".join(MACHINE.NAMES[kind] for kind in kinds)
+            causes.append((rel, number, NAMES_A_PATH.format(what=what)))
+    return causes, "; ".join(notes) or None
+
+
 def _records(item, name, root, home):
     """The run of `--records` for the work item's directory ITEM, called NAME,
     in the repository at ROOT: the two language keys and the part below
@@ -1878,6 +1940,8 @@ def _records(item, name, root, home):
     `refused:` line for each cause, in the spelling the write form gives."""
     _values, causes = _languages(root)
     links, why = SHOTS.links(item, root)
+    leaks, unread = _leaks(item, root)
+    why = "; ".join(said for said in (why, unread) if said) or None
     texts, headings = {}, []
     try:
         texts = read_item(item)
@@ -1887,6 +1951,7 @@ def _records(item, name, root, home):
         _below, headings = _folded(top, sections, opener, (), texts, _room(None), links)
     except Refused as refused:
         causes += refused.causes
+    causes += [cause for cause in leaks if cause not in causes]
     for where, line, cause in causes:
         print(f"refused: {_place(where, line, item, '', home)}: {cause}")
     if causes:
@@ -1970,6 +2035,8 @@ def main(argv=None):
         )
         return 0
     mark, links, note = _leads(args.item, root, base=base)
+    leaks, unread = _leaks(args.item, root)
+    note = "; ".join(said for said in (note, unread) if said) or None
     try:
         texts = read_item(args.item)
         top, sections, opener = _unfolded(
@@ -1979,6 +2046,8 @@ def main(argv=None):
         below, headings = _folded(
             top, sections, opener, parts, texts, _room(mark), links
         )
+        if leaks:
+            raise Refused(leaks)
         try:
             with open(args.body, "w", encoding="utf-8", newline="") as handle:
                 handle.write(
@@ -1990,7 +2059,8 @@ def main(argv=None):
         except OSError as exc:
             raise Refused([(None, 0, f"cannot be written ({exc})")]) from None
     except Refused as refused:
-        for where, line, why in refused.causes:
+        causes = refused.causes + [c for c in leaks if c not in refused.causes]
+        for where, line, why in causes:
             print(f"refused: {_place(where, line, args.item, args.body, home)}: {why}")
         return 1
     note = _noted(note, headings, parts, texts)

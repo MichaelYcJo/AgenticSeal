@@ -11,7 +11,10 @@ meets, the hand-back's labels, the scope rule and the counterfeits. The
 orchestrator reads both. An agent is sent to a section of that one, or
 cites one, as its opening names them, and no agent opens this one, because
 contract rule 2 gives the broad gate to the orchestrator and contract rule
-6 withholds posting from every agent.
+6 withholds posting from every agent. Each report to the person that this
+file has the orchestrator write, one after a failed broad run among them, is
+worded as `skills/implement/orchestration.md` *Orchestrator: what the person
+is told during a run* states.
 
 ## The broad gate
 
