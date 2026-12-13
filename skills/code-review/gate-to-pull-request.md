@@ -5,7 +5,9 @@ This file is the orchestrator's, opened at the step
 *Orchestrator: the pull request opens once the work item is cleared* states when
 the pull request opens and what the body's first part holds. This file
 holds the steps that get it there and the repairs an open pull request
-takes.
+takes. What this file has the orchestrator tell the person, a refused merge
+and a failed check among it, is worded as `skills/implement/orchestration.md`
+*Orchestrator: what the person is told during a run* states.
 
 ## Orchestrator: from the preflight to the open pull request
 
