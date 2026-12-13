@@ -5,7 +5,9 @@ This file is the orchestrator's, opened at the step
 *Orchestrator: the pull request opens once the work item is cleared* states when
 the pull request opens and what the body's first part holds. This file
 holds the steps that get it there and the repairs an open pull request
-takes.
+takes. What this file has the orchestrator tell the person, a refused merge
+and a failed check among it, is worded as `skills/implement/orchestration.md`
+*Orchestrator: what the person is told during a run* states.
 
 ## Orchestrator: from the preflight to the open pull request
 
@@ -167,15 +169,19 @@ inspection covers HEAD, and a re-run audits what came after* states.
 start, so a record the body would refuse is repaired before the inspector
 reads it.** It composes the
 part of the body below the line `skills/code-review/scripts/pr_body.py#HEADING`
-holds, the quotes' section among it, writes no file and reads no `pr.md`, so
-no first part is owed yet. It reads `trail/gate.md` as it stands before the
-gate writes, and the body written after the verdict reads the run block the
-gate added. On exit 1 its `refused:` lines name a record's file
-and line, a language key `config.json` lacks, or the work item's directory:
-repair that record or write that key, commit it, and run the command again
-before the gate and the spawn, so that the repair is read by the inspector and lapses no
-verdict. Where a repair follows a `cleared` verdict, it lapses that verdict
-and owes the inspector again, which is the cost this run is placed to avoid.
+holds, the quotes' section among it, writes no file and composes no first
+part, so none is owed yet, and it reads `pr.md` for this machine's paths and
+for nothing else. It refuses the line of any file of the work item's directory
+that names this machine's home directory or a worktree's path, so a record
+that quotes a command as typed is repaired as any other refused record is. It
+reads `trail/gate.md` as it stands before the gate writes, and the body written
+after the verdict reads the run block the gate added. On exit 1 its `refused:`
+lines name a record's file and line, a language key `config.json` lacks, or the
+work item's directory: repair that record or write that key, commit it, and run
+the command again before the gate and the spawn, so that the repair is read by
+the inspector and lapses no verdict. Where a repair follows a `cleared`
+verdict, it lapses that verdict and owes the inspector again, which is the cost
+this run is placed to avoid.
 
 **The orchestrator writes the pull request body once `inspection.md` reading
 `cleared` is committed, as a report of the result, which no round and no

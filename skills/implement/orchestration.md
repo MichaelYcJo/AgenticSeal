@@ -5,11 +5,12 @@ the person what only the person can answer, and spawns the agents. It holds
 the order of the parties, the correction row of a decision made after the frame, the
 one batch of questions asked before the first edit, the rows of the routing
 declaration, the route chosen under `agentic`, the ladder that says whether
-a work item has a frame, the drain before the broad run, and where a
-decision or a lesson is written. Where no `agentory/` whose `README.md` opens
-with the marker stands at any of the places the opening paragraph of
-`skills/core/SKILL.md` names, which `agentic mode` answers by exiting 1, the
-orchestrator reads `skills/implement/bootstrap.md` first.
+a work item has a frame, the drain before the broad run, what the person is
+told during a run, and where a decision or a lesson is written. Where no
+`agentory/` whose `README.md` opens with the marker stands at any of the
+places the opening paragraph of `skills/core/SKILL.md` names, which
+`agentic mode` answers by exiting 1, the orchestrator reads
+`skills/implement/bootstrap.md` first.
 
 `skills/implement/SKILL.md` is the other half, and the orchestrator reads
 both. The crafter opens that one at its first step and never this one,
@@ -526,14 +527,18 @@ Two things sharpen the list:
   wait.
 
 **A rule that restricts what agents may do in a run comes only from the
-person's answer in this run's batch or from a policy document.** The
+person's answer in this run's batch, from a policy document, or from a row of
+a kept correction that the orchestrator read at this run's start.** The
 orchestrator writes such a rule under `## Why this way` in the work item's
-`routing.md`, with its source: the batch question and its answer, or the
-document's path and section. A spawn prompt carries such a rule only as that
-`routing.md` states it. A rule a person gave for an earlier run bound that
-run alone, and the orchestrator does not carry it into this one. A rule with
-no source in this run turns a step an agent could take into a question only
-the person can lift, and under `Automation` `yes` nobody is there to lift it.
+`routing.md`, with its source: the batch question and its answer, the
+document's path and section, or the row's coordinate, which *Orchestrator:
+where a decision or a lesson is written* gives. A spawn prompt carries such a
+rule only as that `routing.md` states it. A rule a person gave for an earlier
+run alone bound that run alone, and the orchestrator does not carry it into
+this one; a correction the person gave for the runs after is a row of that
+kind, and it is carried. A rule with no source in this run turns a step an
+agent could take into a question only the person can lift, and under
+`Automation` `yes` nobody is there to lift it.
 
 **Once the batch is answered, the session runs to the pull request, through
 every work item the request names.** What surfaces after it is written down
@@ -1027,12 +1032,108 @@ Each finding that moves out reads `deferred <home>` in its round record. The
 records themselves stay through the merge, and leave with their work item's
 directory at the settle after its release.
 
+## Orchestrator: what the person is told during a run
+
+**Every reply of a run ends with one status line for each issue of the
+request.** The rule starts with the person's answer to the batch and holds
+for an issue until it has ended: its pull request has merged, the issue has
+been handed over to the person, or the run has stopped. It holds under
+`agentic` and under `manual` alike. A reply that carries news of one issue
+still ends with the lines of all of them, since the person pieces the run
+together from the last reply and not from the records.
+
+**A status line holds four things, in this order:** the issue's number and a
+few words of what it asks; the step that ended last; the step in progress,
+or that none is; and what waits on the person, or that nothing does. The
+orchestrator reads where each work item stands as the paragraph of
+*Orchestrator: the order inside a ticket* opening **Where a work item stands
+is read from `plan.md`'s Status column, `gaps.md` and the phase records.**
+states, beside the spawns it has running and what it was refused, since a
+refused merge leaves no record. A session that takes a run over, after a
+usage limit or on another machine, reads its lines from where each work item
+stands and not from a memory of the run. What waits on the person is what
+the paragraph of *Under agentic* opening **After the batch, no question for
+the person holds an `agentic` run.** lists, cited here and not listed again.
+Each row of `frame/questions.md` the run went on by default is said as a
+choice the person can still overturn.
+
+**The words for the steps** are these, and a report gives a step no other
+name. These words stand until the person gives others.
+
+| Step | The words |
+|---|---|
+| the routing batch | deciding how the issue is run |
+| the frame | planning |
+| a fold or a reframe of the frame | revising the plan |
+| phase N of M | building, part N of M |
+| round N | review N |
+| the fix after round N | fixing what review N found |
+| the orchestrator's runs on the real path | trying the change as it will be used |
+| the fix a failing run on the real path causes | fixing what that try found |
+| the drain of the rows, the preflight and the body's dry run before the inspection | getting ready for the final check |
+| the broad run | the full test run |
+| the repair after the broad run failed | fixing what the full test run found |
+| the inspection | the final check |
+| the repair after the inspection held the work back or could not decide | fixing what the final check found |
+| `pr.md`, the body and the pull request's opening | opening the pull request |
+| the wait on the pull request's checks | the pull request's checks |
+| the repair after a check of the pull request failed | fixing what the pull request's checks found |
+| a merge of the base into the branch | bringing in the release branch's newer changes |
+| the merge | merging into the release branch |
+
+**The words a report leaves out** are the repository's own, which
+`skills/writing-style/outside-the-review.md` *사용자와의 대화에만 해당하는 것*
+rules out of every answer to the user and which this paragraph applies to a
+run. They are a record's file name or path; a record's field, cell or
+section name, such as `Verdict`, `target:`, `Status` or *Judgments of the
+run*; a record's row, item or finding number, such as `Q1`, `H2` or a
+round's finding; a verdict, severity or close word, such as `cleared`,
+`withheld`, `undecided`, `must`, `should`, `fixed` or `deferred`; a check,
+its arm or its script, such as `chain_check.py` or the records arm; the
+plugin's names for its records' kinds and acts, such as a fold, a close
+block, a correction row or a run on the real path; and an agent's name.
+What stays in a report is a command the person types, a pull request's or
+an issue's number or link, and a quote of the paragraph below on a quoted
+line.
+
+**A step that failed is said once for the step, in one or two sentences,
+and never once for each finding.** The steps are a review that found
+something to fix, a full test run that failed, a final check that held the
+work back or could not decide, a pull request check that failed, and a merge
+that was refused. The first sentence says what failed, in terms of what the
+change does or gets wrong, as the record's reason states it. The second says
+what comes next and who takes it, the person among them where it waits on
+the person.
+
+**A quoted line follows one plain sentence.** Where another text has the
+report quote a command's line as printed, or name files, the sentence before
+the quote says what the line means, and the quote stands outside the status
+lines, which hold none.
+
+**The example** is one report after a final check that held the work back,
+with the status line it ends on. It holds none of the words the paragraph
+on the words left out lists.
+
+```
+The final check held the work back on #1869. The new text says nothing of a
+merge that was refused, so a reply after one would tell you that nothing is
+waiting when the merge is. The text gets that case added, and the final check
+runs again after it.
+
+#1869, reports to the person use plain words: last ended, the final check,
+which held the work back; in progress, fixing what the final check found;
+waiting on you, nothing.
+```
+
+A report in a language other than English says in that language what the
+words of the table say.
+
 ## Orchestrator: where a decision or a lesson is written
 
-**The orchestrator writes each decision and each lesson of a run into the
-repository, never into a session's local memory.** The harness keeps that
-memory on one machine, outside the repository, so a rule kept there is
-unknown to a run on any other machine and to anyone who reads the
+**The orchestrator writes each decision, each lesson and each correction of a
+run into the repository, never into a session's local memory.** The harness
+keeps that memory on one machine, outside the repository, so a rule kept there
+is unknown to a run on any other machine and to anyone who reads the
 repository.
 
 | What the orchestrator has | Where the orchestrator writes it |
@@ -1040,7 +1141,102 @@ repository.
 | a decision about the work item in progress or a file it changes, with its grounds | the work item's records, as `skills/core/SKILL.md` *A judgment stands on a source document, and is written down with both* states |
 | a lesson about how an act is done | the file the act is read from, through the work item in progress where that work item changes the file: a skill or an agent definition edited in place, or a policy document, edited in place where the work item's subject is the policy root and through its `## Rule changes` otherwise (`skills/implement/SKILL.md` *Document layout*) |
 | a lesson or a decision whose home no work item in progress changes | an issue that names the home, in the tracker of the repository that holds the home. Where the home is a file the plugin ships and the run is in another repository, the orchestrator names the lesson and the file in its report to the person, who can take it to the tracker the plugin's `.claude-plugin/plugin.json` names under `repository`; it edits no installed copy, which stays on one machine and is replaced at the next update |
+| a correction the person gives of an act a later run takes again, as the paragraph opening **A correction the person gives** below states | one row of `frame/plan.md` *Judgments of the run*, in the form that paragraph gives |
 | a reading of what a run cost | the place `skills/verify/orchestration.md` *Measure the run, and feed the flow log* names for that reading |
+
+**A correction the person gives during a run of an act that a later run takes
+again, and that holds whoever runs it, is kept.** The act is one the
+orchestrator or an agent takes, such as the checkout a wait on a pull
+request's checks runs from. Three corrections are not kept by this paragraph.
+A correction of what the work item in progress builds or states, where no later
+run takes the corrected act again, is a decision of *Orchestrator: the order
+inside a ticket*, and no row keeps it. A correction of how a record that every
+work item holds is written, such as a line `pr.md` owes for each `a person` row
+of `frame/questions.md`, corrects an act a later run takes again: the work item
+records it as that decision, and a row keeps it as well. A correction the
+person's words keep to this run is acted on in this run and written nowhere.
+A correction that holds for this person and not for another who runs the plugin,
+such as how often the orchestrator reports, is the person's way of being worked
+with, and local memory may hold it. Where the person's words say which of these
+a correction is, they decide it, and a correction the person says holds beyond
+this run is kept whatever the orchestrator would have judged. Otherwise the
+orchestrator judges it. How the person words a correction does not move it into
+local memory: a correction of an act a later run takes again is no "how the
+person wants to be worked with", whether the person puts it as a wish or as an
+order.
+
+**The correction is kept with one row and no question.** The orchestrator
+acts on the correction in this run, writes one row of `frame/plan.md`
+*Judgments of the run* of one work item of the run, and asks the person
+nothing, in a run of any `Automation` answer. The row's `Judgment` cell
+opens with `Which correction the person gave holds for the next run:`, spelt
+so, and states after it, whole, what a later run does in place of what this
+run did, naming the act, because the settle's dry run prints this cell as the
+row's own line and its `Grounds` cell on a line below it.
+Its `Grounds` cell gives the person's words, quoted where they are short,
+and says whether those words said the correction holds beyond this run or the
+orchestrator judged so. Its `Judged against` cell names the section the
+corrected act is read from, as its backticked path and its heading in
+italics, which is the group the dry run prints the row under. The row stands
+in a work item whose inspection is not cleared at HEAD, because a commit that
+adds a row to a plan after the verdict is no commit a ready pull request
+allows (`skills/core/SKILL.md` *Judgment is not licence to skip a party*).
+With several work items in progress the row stands in the one whose step the
+person corrected, or, where the correction names no item's step, in one item
+in progress, never a copy in two. The orchestrator commits the row before its
+next spawn or resume of that work item and before it spawns the inspector.
+Its reply to the person says in plain words that the correction is kept for
+the runs after this one and where, and that the person can say it was meant
+for this run alone.
+
+**The person's answer to that reply is taken up when it comes.** Where the
+person says the correction was for this run alone, the orchestrator removes
+the row in a new commit if the work item's inspection is not cleared at HEAD.
+Where it is cleared, the orchestrator changes no record, and its report to
+the person names the row, for the owner to strike at the settle's pull
+request.
+
+**Where no row can be written, the correction takes the table's third
+row.** Where every work item of the run is cleared and none is left to start,
+the correction is an issue in the tracker of the repository that holds the
+file the act is read from, and no row is written. Where the run is in a
+repository other than the plugin's and the act is read from a file the plugin
+ships, the orchestrator names the correction and the file in its report to
+the person, as the third row states, and writes no row, because no settle of
+that repository writes the plugin's file. Where the work item in progress
+already changes the file the act is read from, the table's second row still
+has that work item edit the file in place, and the row is written as well. A
+slip that comes back in the same run takes the home the paragraph opening
+**A problem that recurs within a run gets a prevention home at once** gives
+it, and the row stays.
+
+**Two parties read the row.** The orchestrator of every later run reads each
+row still under the records root before it puts its batch: it searches
+`frame/plan.md` under the root's `threads/` for the row the paragraph opening
+**The correction is kept with one row and no question.** gives: its
+`Judgment` cell opens with
+`Which correction the person gave holds for the next run:`. It searches with
+`grep -n -F` over the files of the resolved root, and not over git's tracked
+files, which hold no row of a root kept in local mode. Where the root is
+committed and the release branch holds commits the checkout does not, it also
+runs `git grep -n -F` for the same opening over that branch's tree, `<the
+release branch> -- '<the root>/threads/*/frame/plan.md'`, since a row merged
+into the release branch reaches the default branch only with the release. It
+acts on each row it
+finds as the section its `Judged against` cell names would state once
+corrected. Where that section as it stands already states the correction or
+has changed past it, the section holds. A run that finds no row, or no
+`threads/` directory, reads that as no kept correction, and so does a run
+that reads a plan written before this paragraph. A row that corrects an act
+an agent takes is written as a rule under `## Why this way` of the
+`routing.md` of each work item it applies to, with the row's coordinate as its
+source, as *Orchestrator: what needs a person is asked in one batch, before
+the first edit* states, so that a spawn prompt carries it. A session that
+resumes a run reads the rows committed before it stopped. The settling
+session reads the row through the dry run of `agentic settle` and writes it
+into the section its `Judged against` cell names, as
+`skills/settle/SKILL.md` *The settling session's procedure* states, after
+which the settle removes the row with its work item's directory.
 
 **A lesson seen once is given a home or judged not worth one.** The
 orchestrator weighs it under `skills/core/SKILL.md` *The rule a mechanism is
@@ -1050,6 +1246,6 @@ in one run takes the home the paragraph opening **A problem that recurs
 within a run gets a prevention home at once** gives it.
 
 Local memory holds what belongs to one machine, such as how that machine
-stays awake or where its harness keeps the installed plugin, and how the
-person wants to be worked with. A rule in it that another session has to
-follow is a lesson with no home yet.
+stays awake or where its harness keeps the installed plugin, and what holds
+for this person alone. A rule in it that another session has to follow is a
+lesson, or a correction, with no home yet.
