@@ -80,9 +80,10 @@ here is a write you do not make.
    prints at a line of a work item's `frame/design.md` naming a test pin or
    a copy is yours to weigh. A named pin that holds a rule's wording, by
    `docs/running/what-a-script-gates.md` *The checks*, is a finding, and so is a
-   `to` that repeats a passage another file keeps after the settle. A named
-   pin of a fact a reader acts on is no finding, since the settle repoints
-   it. A finding you take from such a notice quotes the notice. Those
+   `to` that repeats a passage another file keeps once the operation is
+   written. A named pin of a fact a reader acts on is a finding too: the
+   build writes the operation in its own pull request and repoints the pin
+   there. A finding you take from such a notice quotes the notice. Those
    quotes in the round records are the record `skills/core/SKILL.md` *The
    rule a mechanism is kept against* weighs the notices by, counted with
    `git grep -F` on a notice's words. The lines that run prints for the

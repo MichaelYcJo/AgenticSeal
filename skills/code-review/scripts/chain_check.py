@@ -1510,11 +1510,12 @@ def _read_tree(rules, root):
     return {"literals": literals, "unread": unread, "documents": documents}
 
 
-def _section_text(rules, root, op):
+def _section_text(rules, root, op, fork=None):
     """`(text, None)` for the section OP takes out, as its document in the
-    working tree at ROOT holds it (`rule_changes.py#section_lines`), or
-    `(None, why)` where the document cannot be opened or decoded, or the
-    section is not there once."""
+    working tree at ROOT holds it (`rule_changes.py#section_lines`), or,
+    where the build has taken it out there, as FORK, the merge base, holds
+    it; `(None, why)` where neither holds it once or the document cannot be
+    opened or decoded."""
     try:
         with open(os.path.join(root, *op.file.split("/")), encoding="utf-8") as f:
             text = f.read()
@@ -1523,12 +1524,18 @@ def _section_text(rules, root, op):
     except (OSError, UnicodeDecodeError) as exc:
         return None, type(exc).__name__
     span, why = rules.section_lines(text, op.section)
+    if span is None and fork:
+        # `git` answers None for a path FORK does not hold.
+        before = git(root, "show", f"{fork}:{op.file}")
+        span_before, _ = rules.section_lines(before, op.section)
+        if span_before:
+            text, span = before, span_before
     if span is None:
         return None, why
     return "\n".join(BLOCKS.gfm_lines(text)[span[0] - 1 : span[1]]), None
 
 
-def pins_and_copies_in(root, rel, ops, sources):
+def pins_and_copies_in(root, rel, ops, sources, fork=None):
     """[(path, line, notice)] for OPS, a design's operations at REL, refusing
     nothing: each test literal an operation takes out of the policy root and
     its `to` does not hold (`rule_changes.py#pins`), at the first line of its
@@ -1544,8 +1551,9 @@ def pins_and_copies_in(root, rel, ops, sources):
     other `add`'s `to` added (`rule_changes.py#copies`), so a passage the
     design moves is no copy, one a `change` keeps in its `to` still is, and
     one two `add`s put into two documents is one in each. A section a
-    `remove` with no
-    `from` cannot read is named as not read at the operation's line."""
+    `remove` with no `from` takes out is read from the working tree, and from
+    FORK, the merge base, where the build has already taken it out there; one
+    it cannot read in either is named as not read at the operation's line."""
     if not ops:
         return []
     rules = rule_changes_reader()
@@ -1559,7 +1567,7 @@ def pins_and_copies_in(root, rel, ops, sources):
         if op.old is not None:
             taken, at = op.old, op.lines["from"][0][0]
         elif op.kind == "remove":
-            taken, why = _section_text(rules, root, op)
+            taken, why = _section_text(rules, root, op, fork)
             at = op.line
             if taken is None:
                 said = SECTION_UNREAD.format(file=op.file, section=op.section, why=why)
@@ -1604,7 +1612,7 @@ def policy_root(root):
     return config.policy_root(OPTIN.home_at(root, OPTIN.git_common_dir(root)))
 
 
-def rule_changes_read(root, item, notices=None, sources=None):
+def rule_changes_read(root, item, notices=None, sources=None, fork=None):
     """[(path, line, problem)] for the work item's `frame/design.md` whose
     `## Rule changes` section `rule_changes.parse`, the one reader `settle`
     groups by, refuses, or, where it parses, for each check line inside an
@@ -1632,13 +1640,17 @@ def rule_changes_read(root, item, notices=None, sources=None):
     if notices is not None:
         notices.extend(
             pins_and_copies_in(
-                root, rel, parsed.ops or [], {} if sources is None else sources
+                root,
+                rel,
+                parsed.ops or [],
+                {} if sources is None else sources,
+                fork,
             )
         )
     return found
 
 
-def rule_changes_of(root, items, notices=None, sources=None):
+def rule_changes_of(root, items, notices=None, sources=None, fork=None):
     """[(path, line, problem)] from `rule_changes_read` over every work item
     directory of ITEMS, its notices going to NOTICES and what it reads of the
     tree to SOURCES, or None where a reader would not load or could not
@@ -1648,7 +1660,7 @@ def rule_changes_of(root, items, notices=None, sources=None):
     found = []
     try:
         for item in items:
-            found.extend(rule_changes_read(root, item, notices, sources))
+            found.extend(rule_changes_read(root, item, notices, sources, fork))
     except GITCMD.Failed:
         raise
     except (OSError, SyntaxError, ImportError, SystemExit) as exc:
@@ -2743,7 +2755,7 @@ def _checked(args):
                 continue
             bodied.append(item)
             problems.extend((rel, 0, p) for p in frame(routing, root, item, declared))
-            found = rule_changes_of(root, [item], notices, sources)
+            found = rule_changes_of(root, [item], notices, sources, fork)
             if found is None:
                 return 2
             problems.extend(found)
@@ -2776,7 +2788,7 @@ def _checked(args):
             notices.extend((p, n, f"{BODY_INSPECTING_SAYS}: {m}") for p, n, m in found)
         else:
             problems.extend(found)
-        found = rule_changes_of(root, edited, notices, sources)
+        found = rule_changes_of(root, edited, notices, sources, fork)
         if found is None:
             return 2
         problems.extend(found)

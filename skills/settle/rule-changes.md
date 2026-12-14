@@ -145,8 +145,10 @@ request, `chain-check` asks the same reader for each check line inside an
 `add` or `change` `to` of a design, and refuses a line that reader refuses
 at that line of the design. A refused
 line inside a section that a
-pending `remove` with no `from` takes out at the settle is printed as
-excused, with the work item that removes it, and is no refusal. A pending
+pending `remove` with no `from` takes out is printed as excused, with the
+work item that removes it, and is no refusal: that work item's build
+removes the section in its own pull request, and the settle removes it
+where no build wrote the `remove`. A pending
 `change`, or a `remove` with a `from`, excuses nothing, and where the `agentory/`
 root is local no line is excused. Whether
 a target really enforces its rule, whether a rule with no check line has a

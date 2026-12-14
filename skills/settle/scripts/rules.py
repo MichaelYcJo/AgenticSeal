@@ -41,13 +41,13 @@ rule, and a rule written with no `check:` line is read by review alone.
 
 `agentic rules --check` excuses one shape of a pending rule change: a refused
 line inside a section that an unsettled design's `remove` with no `from`
-takes out at the settle is printed as `agentic rules: excused: path:line:
-heading: why; <work item> removes this section at the settle`, and is no
-refusal. The designs are read through
+takes out is printed as `agentic rules: excused: path:line: heading: why;
+<work item> removes this section, by its build or, where no build wrote the
+remove, at the settle`, and is no refusal. The designs are read through
 `skills/settle/scripts/rule_changes.py#pending`, under `<root>/agentory/threads/`,
 the root taken under its own name (`records_root`).
 A pending `change`, or a `remove` with a `from`, whose `from` holds the line
-excuses nothing, so the test the line names stays until the settle. In local
+excuses nothing, so the line is refused until its operation is written. In local
 mode the designs sit under the common git directory, which a CI checkout does
 not hold, so no line is excused there.
 
@@ -369,8 +369,9 @@ def refused_lines(root, text):
 def unresolved(root):
     """`(failures, excused, unread, files, lines)`: each refusal in the rule
     files at `root`, as `path:line: heading: why`; each refusal of a line
-    inside a section a pending `remove` takes out at the settle, the same
-    with `; <work item> removes this section at the settle` after it; each
+    inside a section a pending `remove` takes out, the same with `; <work
+    item> removes this section, by its build or, where no build wrote the
+    remove, at the settle` after it; each
     line that opens like a check line and is not one, the same
     (`unread_lines`); and how many rule files and check lines were read.
     Only that one shape of a pending rule change is excused; the module
@@ -391,7 +392,10 @@ def unresolved(root):
             failure = f"{path}:{number}: {heading}: {problem}"
             item = changes.removed_by(items, path, text, number)
             if item:
-                excused.append(f"{failure}; {item} removes this section at the settle")
+                excused.append(
+                    f"{failure}; {item} removes this section, by its build or, "
+                    "where no build wrote the remove, at the settle"
+                )
             else:
                 found.append(failure)
     return found, excused, unread, len(files), read

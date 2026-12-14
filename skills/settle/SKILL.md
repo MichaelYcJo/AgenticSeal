@@ -237,13 +237,12 @@ does not parse, an unordered pair and an open row are all shown.
    into the section in its own pull request, so the section is read before
    it is written: where it states the group's latest decision as the code
    bears it out, leave it as it stands; where an operation was not written,
-   as in a design built before builds wrote them, or the code has moved past
-   the decision, write the section as the latest decision states it, in the
-   settling session's own words; where the code has moved past that
-   decision, write what the code does. A short `to` can stand in its
-   section as words another sentence also holds, and then an `already
-   written` line hides an operation no build wrote: read that line's section
-   for the rule and not for the words.
+   as in a design built before builds wrote them, write the section as the
+   latest decision states it, in the settling session's own words; where
+   the code has moved past that decision, write what the code does. A short
+   `to` can stand in its section as words another sentence also holds, and
+   then an `already written` line hides an operation no build wrote: read
+   that line's section for the rule and not for the words.
    An earlier
    operation the latest one restates is superseded: it is settled with its
    group and not applied, and where the draft wrote it, it is taken out.

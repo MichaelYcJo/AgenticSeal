@@ -227,6 +227,7 @@ def test_the_build_writes_its_operations_into_the_policy_root():
         "its build writes each operation into the policy root in the work "
         "item's own pull request, each `to` as the design states it",
         "The build is not finished while an operation's `to` does not stand there",
+        "nor while the text or the section a `remove` takes out still stands there",
         "a round reads an operation the diff does not hold as a departure "
         "from the frame",
         "the one that merges later merges the release branch and keeps in the "
@@ -268,6 +269,25 @@ def test_step_4_reads_each_section_before_it_writes_it():
         "each one it printed on an `already written` line is read",
     ):
         assert sentence in step, sentence
+    # Round 1 of #1970, finding 4: the code having moved past a decision is the
+    # one case with its own instruction, so the first clause leaves it out.
+    assert "or the code has moved past the decision, write the section" not in step
+    assert "where the code has moved past that decision, write what the code does" in (
+        step
+    )
     # The opening paragraph's account of who writes an operation first.
     opening = flat(text.split("## When it runs")[0])
     assert "The work item's build writes each operation into the policy root" in opening
+
+
+def test_the_proofer_weighs_a_named_pin_of_a_fact_as_the_builds():
+    """Round 1 of #1970, finding 3. The proofer's definition says the build
+    writes the operation in its own pull request and repoints a named pin of
+    a fact there, so such a pin is a finding, and it no longer says the settle
+    repoints it. Seen red against the definition before the fix pass."""
+    text = flat(skill(os.path.join(ROOT, "agents", "proofer.md")))
+    assert (
+        "is a finding too: the build writes the operation in its own pull request"
+        in (text)
+    )
+    assert "since the settle repoints it" not in text

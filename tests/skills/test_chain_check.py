@@ -2722,6 +2722,36 @@ class Test_pins_and_copies_in:
             [(f"{ITEM}/frame/design.md", number, pin_said())],
         )
 
+    def test_names_a_pin_in_a_section_the_build_already_took_out(
+        self, branch, monkeypatch
+    ):
+        """Round 1 of #1970, finding 2: the build writes a `remove` with no
+        `from` into the policy document, so the working tree no longer holds
+        the section. The merge base does, and the literal standing there is
+        named at the operation's line, with no `not read` notice. Seen red
+        against the reading of the working tree alone."""
+        root, _code = branch
+        write(root, "tests/test_pinning.py", PINNING)
+        write(
+            root,
+            "docs/policy.md",
+            f"# Policy\n\n## A section\n\nWhere {OLD_RULE}, it\nstands.\n\n"
+            "## Another\n\nOther words.\n",
+        )
+        fork = commit(root, "the fork")
+        write(root, "docs/policy.md", "# Policy\n\n## Another\n\nOther words.\n")
+        text = spec_with("- remove\n  file: docs/policy.md\n  section: A section\n")
+        write(root, f"{ITEM}/frame/design.md", text)
+        git(root, "add", "-A")
+        monkeypatch.setattr(chain, "WORKTREE", True)
+        notices = []
+        found = chain.rule_changes_read(str(root), ITEM, notices, None, fork)
+        number = line_at(text, "- remove")
+        assert (found, notices) == (
+            [],
+            [(f"{ITEM}/frame/design.md", number, pin_said())],
+        )
+
     def test_names_a_copy_at_the_tos_line_and_no_run_of_fourteen(
         self, branch, monkeypatch
     ):

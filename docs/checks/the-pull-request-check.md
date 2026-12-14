@@ -215,17 +215,18 @@ names the test pins and the copies the operation will make, each as a notice at 
 operation's line in the design, and refuses nothing for them.** A pin is a string
 constant of at least four words in a Python file under `tests/`, read through `ast` with
 its docstrings left out, that a `from` holds, or the section a `remove` with no `from`
-takes out, and that the `to` does not hold. A copy is a run of 15 words a `to` shares
-with another rule document, read as
-`tests/text/test_no_passage_is_pasted_into_a_second_file.py` reads one, through
-`skills/settle/scripts/passages.py`. The build writes a design's operations into the
-policy root in the work item's own pull request, so a pin and a copy meet the suite
-there. A narrow run reads the files of the slice it touched, so without the notice a pin
-in a file outside that slice meets the suite first at the broad run, after the rounds.
-The proofer weighs each notice at review. A pin of a rule's wording and a copy another
-file keeps once the operation is written are findings, and the build repoints a pin of a
-fact. A source the reading cannot read, a test file, a rule document, a section a
-`remove` names or a file listing, is named as not read. A pin the reader cannot list,
+takes out, and that the `to` does not hold. The section a `remove` takes out is read
+from the working tree, and from the merge base with the base branch where the build has
+already taken it out there. A copy is a run of 15 words a `to` shares with another rule
+document, read as `tests/text/test_no_passage_is_pasted_into_a_second_file.py` reads
+one, through `skills/settle/scripts/passages.py`. The build writes a design's operations
+into the policy root in the work item's own pull request, so a pin and a copy meet the
+suite there. A narrow run reads the files of the slice it touched, so without the notice
+a pin in a file outside that slice meets the suite first at the broad run, after the
+rounds. The proofer weighs each notice at review. A pin of a rule's wording and a copy
+another file keeps once the operation is written are findings, and the build repoints a
+pin of a fact. A source the reading cannot read, a test file, a rule document, a section
+a `remove` names or a file listing, is named as not read. A pin the reader cannot list,
 such as a literal built at run time, meets the suite at the work item's broad run.
 check: a-rule-change-names-the-pins-and-copies-it-breaks
 
