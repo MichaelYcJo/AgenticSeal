@@ -172,9 +172,8 @@ runs only after the pull request merges, so no party of the run can take
 it before the pull request opens. The settle after the release that
 carries the work is one. For such a promise the cell names three things:
 the reading that holds the rule before the merge, which is a case that
-reads the rule's file in the tree, or, where the rule stands only as an
-operation of the design's `## Rule changes`, the round that reads that
-operation; the later act that first applies the promise; and the party
+reads the rule's file in the tree, the build having written the rule into
+that file; the later act that first applies the promise; and the party
 that takes that act. The frame holds it as no row of
 `frame/questions.md`, since no person's answer and no measurement closes
 it before the pull request. The builder writes its row from the cell, and
@@ -265,7 +264,7 @@ leaves a design choice open.
   frame was read. Name it only where a `main` or release ref holds it,
   which `git for-each-ref --format='%(refname)' --contains <commit>` shows
   by the refs it lists; the command only reads, so you run it before you
-  commit the frame. Where no such ref holds it, the frame states what its
+  hand the frame back. Where no such ref holds it, the frame states what its
   reader needs, with the date of the read, or cites the issue that holds
   it, and names no commit. The sentence leaves the work item's own commits
   as they stand: `## Grounding` names the commit the tree was read at, and

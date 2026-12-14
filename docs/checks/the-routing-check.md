@@ -12,9 +12,11 @@ framework and lefthook live, and a line or an entry in their committed
 configuration reaches every teammate. A check at git's level reaches people
 who do not use this plugin, with an experience they did not ask for. The
 declaration is written before the first edit because the orchestrator
-writes and commits `routing.md` before it edits anything else
-(`skills/implement/orchestration.md` *Orchestrator: the order inside a
-ticket*), and no check stands between a session and its first edit.
+writes `routing.md` before it edits anything else and commits it in
+the work item's first commit (`skills/implement/orchestration.md`
+*Orchestrator: the order inside a ticket*, the paragraph opening **The
+orchestrator commits its records at the points**). No check stands
+between a session and its first edit.
 check: tests/behaviour/test_chain_hooks_hardening.py
 
 **A session that declares nothing is not caught, in shared mode as in

@@ -237,29 +237,33 @@ judge is a row of `## Not judged`, never a silent pass.
 | | What | Handling |
 |---|---|---|
 | Probe | a temporary test that settles what reading cannot | the proofer writes it, named `test_tmp_*`, and runs it once; contract rule 7 says where it is deleted and where it stays; what it settled goes into the record's `## Probes` |
-| Regression test | a test that should exist and does not, judged by `skills/verify/SKILL.md` *The narrow command still has to be able to fail*: a rename or a move owes no case written new and no mutation run, so neither is missing from one | the proofer does not write it: it is a `should` finding whose `location:` names the file it belongs in |
+| Regression test | a test that should exist and does not, judged by `skills/verify/SKILL.md` *The narrow command still has to be able to fail*: a rename or a move that touches no seam that section's seams row names owes no case written new and no mutation run, so neither is missing from one | the proofer does not write it: it is a `should` finding whose `location:` names the file it belongs in |
 
 Batch the probe cases into one file and run it once. Never probe what
 reading answers: a schema constraint, an enum or a default settles whether
 a state can exist.
 
 **A round breaks the seams the diff touches.** It lists them from the
-diff, and not from the frame: each call that wires in a unit the diff
-moves out of a module it splits, and each behaviour a case held that the
-diff removes, moves or narrows. It breaks each seam one at a time in its
-clone, with `agentic mutate` or with an edit through the `Edit` tool that
-it restores after the run, and runs the narrow tests of the modules on
-both sides of the seam against the break. A break no test fails on is the
-*Regression test* row's finding: its `location:` names the wiring or the
-behaviour, and the file the missing case belongs in. Each break is a row
-of `## Probes` that names the command and the case that failed, or that
-none did. The round breaks no logic of a unit the diff adds, which the
-build's own mutation run covers (`skills/implement/SKILL.md` *2.
-Implement test-first, and let each rule name its test*), and reads the
+diff, and not from the frame or from the build's record, by the row of
+`skills/verify/SKILL.md` *The narrow command still has to be able to fail*
+that names them. It breaks each seam whose break no claim of the build holds,
+one at a time in its clone, with `agentic mutate` or with an edit through the
+`Edit` tool that it restores after the run, and runs the narrow tests of the
+modules on both sides of the seam against the break. A build's claim stands in
+the phase record, or in a fix pass's close block. The round reads a seam's
+break that a claim holds in stage 2 as a claim, as it reads the build's
+mutation claim for a unit the diff adds, and runs the break again where
+reading cannot settle it: where the replaced text is not the seam, or where
+the tests command does not run the modules on both sides. A break no test
+fails on is the *Regression test* row's finding: its `location:` names the
+wiring or the behaviour, and the file the missing case belongs in. Each break
+the round runs is a row of `## Probes` that names the command and the case
+that failed, or that none did. The round breaks no logic of a unit the diff
+adds, which the build's own mutation run covers (`skills/implement/SKILL.md`
+*2. Implement test-first, and let each rule name its test*), and reads the
 build's mutation claim for that unit in stage 2 as a claim. A diff that
-splits no module and removes, moves or narrows no test owes no break, and
-one `What matched:` line says it touches no such seam. A verifying round
-lists the seams from the fix diff.
+touches no such seam owes no break, and one `What matched:` line says so. A
+verifying round lists the seams from the fix diff.
 check: tests/text/test_review_axes.py
 
 A fixture chain is `&&`, never `|`: a pipe feeds one command's output to the

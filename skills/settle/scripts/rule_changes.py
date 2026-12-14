@@ -625,7 +625,8 @@ def pending(home, policy_root):
 def removed_by(items, rel, text, line):
     """The work item directory of the first of ITEMS, as `pending` gives
     them, that is a `remove` with no `from` whose section of REL holds LINE,
-    REL's text being TEXT; or None. That section leaves at the settle. An
+    REL's text being TEXT; or None. That section leaves with the operation: its
+    build writes it, or the settle does where no build wrote it. An
     item whose `from` holds the line is not read here."""
     for o, item in items:
         if o.file != rel or o.kind != "remove" or o.old is not None:

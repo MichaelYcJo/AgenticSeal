@@ -17,6 +17,7 @@ has been seen to go wrong:
 So this is the loop as one command:
 
     agentic mutate <file> --replace OLD NEW --tests "<command>" [--timeout S]
+                   [--out DIR]
 
 It refuses a replacement that does not land exactly once, before anything is
 run. For a file whose name ends in `.py` it then compiles the mutant with the
@@ -45,7 +46,8 @@ command's own output. The bound applies to each of the two runs.
   refused          exit 2   nothing was written: OLD does not land once, a
                             .py mutant does not compile, --tests holds a
                             shell's operator, the copy of the original cannot
-                            be written, or a start refused a left copy
+                            be written, a start refused a left copy, or --out
+                            names a directory the call cannot use
   not restored     exit 2   the restore did not land, so the file may hold
                             the break or what the cases wrote; the original's
                             bytes stand in the run's copy, which is kept, and
@@ -69,7 +71,8 @@ then runs once against the file as it is, and each mutant is written alone,
 run once and restored, in the order given. One line is printed per pair,
 `mutant <n>: <verdict>`, with its seconds; a red adds the cases' exit code,
 `mutant <n>: red (exit <N>, <s>s)`, which the command decides nothing from,
-and a run with no verdict adds its detail and its output beneath. A
+and a run with no verdict adds its detail and its output beneath; the output
+of a red or a surviving mutant stands in the file `--out` keeps. A
 last line counts the verdicts. The exit is 1 where any mutant survived, 2
 where none did and a run measured nothing, and 0 where every mutant is red.
 A run with no verdict does not stop the batch, but `no baseline`, `not
@@ -122,6 +125,12 @@ restored before anything is printed. Windows has no `SIGHUP`, and a
 `SIGTERM` there is raised only from inside the process, so there a run ended
 by anything but Ctrl-C is restored by the next start.
 
+**`--out DIR` keeps each mutant's output.** The call writes one file for
+each mutant whose run ended, `DIR/mutant-<n>.txt`, holding the line printed
+for the mutant and then the run's whole output, and prints what it prints
+without the option. `skills/verify/scripts/mutation_output.py` states the
+form and what a directory it refuses is.
+
 The only thing it reads from git is where the git directory is, to place the
 copy. It writes the copy there and nothing else to git, and to the work tree
 it writes the file it is named and, at its start, a file an ended run left
@@ -166,6 +175,7 @@ sys.path.insert(
 import sibling
 
 mutation_copy = sibling.load("skills/verify/scripts/mutation_copy.py")
+mutation_output = sibling.load("skills/verify/scripts/mutation_output.py")
 
 # Seconds the command is waited for: about twice the slowest legitimate
 # mutated run the flow logs record (158 s), and a sixth of the hang that cost
@@ -552,7 +562,8 @@ def mutation_run(
     timeout: float | None = DEFAULT_TIMEOUT,
 ):
     """Run the cases against the file as it is, then write one mutation, run
-    them again, and restore. `(verdict, detail, output)`.
+    them again, and restore. `(verdict, detail, output, ran)`, `ran` being
+    whether the mutant's run ended: False where the baseline measured nothing.
 
     `Refused` before any run, a `.py` mutant that does not compile among it;
     `NO_BASELINE` when the cases fail before the write; `NotRestored` when
@@ -578,7 +589,7 @@ def mutation_run(
         try:
             refusal = _baseline(command, cwd=cwd, env=env, timeout=timeout)
             if refusal:
-                return refusal
+                return (*refusal, False)
             with open(path, "wb") as f:
                 f.write(after.encode("utf-8"))
             # Again after the write: the baseline's cases may have written the
@@ -589,7 +600,7 @@ def mutation_run(
             )
             if uncompiled and verdict in EXIT:
                 detail = f"{detail}; {uncompiled}"
-            return verdict, detail, output
+            return verdict, detail, output, True
         finally:
             _put_back(path, copy, cwd)
     finally:
@@ -860,6 +871,17 @@ def main(argv=None) -> int:
         ),
     )
     parser.add_argument("--cwd", default=None, help="working directory for --tests")
+    parser.add_argument(
+        "--out",
+        default=None,
+        metavar="DIR",
+        help=(
+            "a directory for each mutant's output: mutant-<n>.txt holds the "
+            "line printed for the mutant, then the cases' whole output. A "
+            "directory that already holds such a file is refused, so name one "
+            "of this call's own. The call prints what it prints without it"
+        ),
+    )
     args = parser.parse_args(argv)
     if args.timeout < 0:
         parser.error(
@@ -883,6 +905,19 @@ def main(argv=None) -> int:
             flush=True,
         )
         return 2
+
+    # Before the start, which can write the target from a copy an ended run
+    # left: a refusal here leaves the target as it stood.
+    if args.out is not None:
+        try:
+            mutation_output.prepare(args.out)
+        except mutation_output.Unusable as exc:
+            print(
+                f"{REFUSED}: {exc} Nothing was written to {args.path} and the "
+                "cases did not run.",
+                flush=True,
+            )
+            return 2
 
     # A start decides the copies ended runs left before it reads its own
     # target, so a mutant left on disk is never held as the original.
@@ -918,12 +953,12 @@ def main(argv=None) -> int:
                 timeout=args.timeout or None,
             )
             try:
-                return _report_batch(results, started)
+                return _report_batch(results, started, args.out)
             finally:
                 # Closed here and not left to the garbage collector, so the
                 # copy is released before anything more is printed.
                 results.close()
-        verdict, detail, output = mutation_run(
+        verdict, detail, output, ran = mutation_run(
             args.path,
             args.replace[0][0],
             args.replace[0][1],
@@ -971,7 +1006,19 @@ def main(argv=None) -> int:
         return 2
     finally:
         _restore_handlers(handlers)
-    print(_line(verdict, detail, time.monotonic() - started), flush=True)
+    line = _line(verdict, detail, time.monotonic() - started)
+    if args.out is not None and ran:
+        try:
+            mutation_output.write(args.out, 1, line, output)
+        except OSError as exc:
+            # The target was restored when `mutation_run` returned. Left to
+            # Python, the error exits 1, which is SURVIVED's code.
+            print(
+                f"{COULD_NOT_RUN}: {type(exc).__name__}: {exc}. No verdict.",
+                flush=True,
+            )
+            return 2
+    print(line, flush=True)
     if output.strip():
         print(output.rstrip("\n"), flush=True)
     return EXIT.get(verdict, 2)
@@ -984,12 +1031,15 @@ def _line(verdict: str, detail: str, seconds: float, lead: str = "") -> str:
     return f"{lead}{verdict}{joint}{detail} ({seconds:.1f}s)"
 
 
-def _report_batch(results, started: float) -> int:
+def _report_batch(results, started: float, out: str | None = None) -> int:
     """Print a batch as it runs, one line per mutant, and return its exit.
 
     A red or a SURVIVED is one line, because thirty of them with the cases'
     output each would bury the one that matters; a run that measured nothing
-    says why and shows its output."""
+    says why and shows its output. Where `out` names a directory, each
+    mutant's file is written as its result arrives, before its line is
+    printed, so an end that cuts the batch leaves the files of the runs that
+    had ended."""
     first = next(results)
     if first[0] != BASELINE:
         verdict, detail, output, seconds = first
@@ -1006,13 +1056,15 @@ def _report_batch(results, started: float) -> int:
             # The cases' exit code, printed and never decided on: under
             # pytest a 2 is a collection error, and a 1 is a failing case or
             # an import error raised inside one.
-            print(f"{lead}{verdict} ({_exit_of(detail)}, {seconds:.1f}s)", flush=True)
-            continue
-        if verdict == SURVIVED:
-            print(f"{lead}{verdict} ({seconds:.1f}s)", flush=True)
-            continue
-        print(_line(verdict, detail, seconds, lead), flush=True)
-        if output.strip():
+            line = f"{lead}{verdict} ({_exit_of(detail)}, {seconds:.1f}s)"
+        elif verdict == SURVIVED:
+            line = f"{lead}{verdict} ({seconds:.1f}s)"
+        else:
+            line = _line(verdict, detail, seconds, lead)
+        if out is not None:
+            mutation_output.write(out, number, line, output)
+        print(line, flush=True)
+        if verdict not in (RED, SURVIVED) and output.strip():
             print(output.rstrip("\n"), flush=True)
     red, survived = verdicts.count(RED), verdicts.count(SURVIVED)
     print(
