@@ -68,3 +68,26 @@ This is a re-run after the block above, whose `target:` is `ef463ac2b`. `git -C 
 target: 4563f527e against c2520eb8d
 Verdict: cleared
 ```
+
+## Re-run at `6d977c136`
+
+This is a re-run after the block above, whose `target:` is `4563f527e`. `git -C <root> log --ignore-submodules=none --no-merges --name-only 4563f527e..HEAD ^c2520eb8d` lists two commits (exit 0) and no merge. `000e4f6b1` adds the block above to `inspection.md`, a closing record. `6d977c136` changes `gaps.md` alone. Neither touches a path outside the work item's directory or under its `trail/rounds/`. The block above holds no reason and confirms no close, so the run reads what changed since it.
+
+### Claims re-run
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| The only change is the scratchpad path in the quoted prompt, now `<scratch>` | `gaps.md:8` at `6d977c136` (orchestrator) | `git -C <root> diff --word-diff=porcelain 4563f527e..HEAD -- agentory/threads/` | holds: in `gaps.md`, one word changes, the scratchpad path of `issue-1044.md` to `<scratch>/e2e/issue-1044.md`. The rest of the diff is the block above. `executed` |
+| The quote is still the prompt S6 ran with, now as its committed file spells it | `gaps.md:8` | the quoted text compared, as one string, with `git show 48461159a:docs/experiments/2026-12-10-iadd-against-vanilla/prompt-crA2.txt` | holds: the two are equal. The run's copy differs only in the path that `<scratch>` stands for. `executed` |
+
+### The outgoing records
+
+| Record | What its reader acts on | Read against | Result |
+|---|---|---|---|
+| `gaps.md:8`, S6, closed | a person and the settle: what closed the promise | the rows above; `grep -rn "/private/\|/Users/"` over the work item's directory | holds: the row states the run as the earlier blocks read it, and the grep prints nothing (exit 1). `executed` |
+| The gate's record | the chain check's broad gate arm | `trail/gate.md`; the listing above | holds: the last `iadd` block reads `run: ef463ac2b against c2520eb8d`, only paths under the work item's directory follow it, and the file holds no `failing in one run of two` line. `executed` |
+
+```iadd
+target: 6d977c136 against c2520eb8d
+Verdict: cleared
+```
