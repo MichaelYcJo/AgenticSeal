@@ -33,6 +33,12 @@ Why it matters: the proofer reads this row whenever it judges whether a test is 
 | Regression test | a test that should exist and does not, judged by `skills/verify/SKILL.md` *The narrow command still has to be able to fail*: a rename or a move that touches no seam that section's seams row names owes no case written new and no mutation run, so neither is missing from one | the proofer does not write it: it is a `should` finding whose `location:` names the file it belongs in |
 ```
 
+```iadd
+verdict: fixed 56c95e6aa
+answer: The *Regression test* row of `skills/code-review/SKILL.md` now reads "a rename or a move that touches no seam that section's seams row names owes no case written new and no mutation run", so it says what the *Names or places only* row says. The class is each statement that a rename or a move owes no run, listed by `git grep -n -i -E "no mutation run|owes? no (case|run|mutation)"` over `agents`, `skills`, `docs`, `templates` and `evals` after the fix commit, a sample as contract rule 12 calls it; the part it did not reach is a statement of the fact in words that command does not match, and the read of the range below is the closed set. It prints `skills/code-review/SKILL.md:240` (fixed), `skills/implement/SKILL.md:400` and `skills/verify/SKILL.md:314`, each of which says "where the move touches no seam". The case `test_the_reviews_regression_test_row_owes_a_move_no_run_only_where_it_touches_no_seam` in the new test file holds the row. It was shown red with only that clause cut by `agentic mutate skills/code-review/SKILL.md --replace "that touches no seam that section's seams row names owes" "owes" --tests "bin/test tests/text/test_a_builder_breaks_the_seams_its_change_touches.py -q -p no:xdist -x"`, whose first line read `red: the cases failed against the mutation (exit 1) (0.4s)`. The read of the range ran at HEAD after the last fix commit, `agentic range agentory/threads/1797253037-the-crafter-drops-effect-assertions-and-polls-its-run --from a3016514f --out <scratch>/fix-1/range.txt`, which printed 444 lines; I read its hunks and its whole `gaps.md` and `changelog.md`, and it names the four frame files as printed by their hunks. A hunk of the fold's frame files that I did not write was read as the frame's. The statements it showed HEAD contradicts in my records were the S6 row of `gaps.md` and the fourth *Changed* bullet and the *Process changes* row of `changelog.md`, fixed under finding 2's close. The suite is `unverified` for the broad run, the orchestrator's.
+location: `tests/text/test_a_builder_breaks_the_seams_its_change_touches.py`
+```
+
 ### 2. The one wait on a background run cannot wait out a run longer than one call, and at the call's bound the harness backgrounds the wait instead of ending it
 
 ```iadd
@@ -70,6 +76,11 @@ before its last act. No call waits on a run while another call waits on it.
 
 Precondition of the snippet: a POSIX shell, as contract rule 21 asks, and the PID read with `kill -0 <pid>`, which needs no process listing. The pin at `tests/text/test_broad_gate_rule.py:359` then reads "No call waits on a run while another call waits on it" in place of "No second call waits on the same run". The frame's reading **The wait** reads "Two calls wait on one run at the same time".
 
+```iadd
+verdict: fixed 56c95e6aa
+answer: The wait paragraph of `skills/verify/SKILL.md` *Scope: cheap and often, broad and once* is rewritten to the fold's `chosen` row opening "A run in the background records its PID as its first act", and not to the round's paste-ready fix: the fold reads the PID inside the loop, so the call ends at the kill and not at the bound, which the fold's G12 probed. The run's start command records its PID first and writes its exit code last, the call's command ends at the exit-code file, the PID's end or a bound below the 600,000 ms of one call (the example is `i=0; until [ -f <exit file> ] || ! kill -0 "$(cat <pid file>)" 2>/dev/null || [ "$i" -ge 540 ]; do sleep 5; i=$((i+5)); done`, a POSIX form as contract rule 21 asks), the call's timeout stands above the bound, and the sentence that the party sets the call's timeout as the bound is gone. The value 540, the interval and the form are the `left to the build` row's, taken here, and the proofer reads them. `tests/text/test_broad_gate_rule.py#test_the_last_phase_runs_its_own_files_and_a_suite_is_waited_on_once` holds each fact. It was shown red one fact at a time with one `agentic mutate skills/verify/SKILL.md` call of 14 `--replace` pairs and `--tests "bin/test tests/text/test_broad_gate_rule.py -q -p no:xdist -x -k waited_on_once"`, whose last line read `agentic mutate: 14 mutants, 13 red, 1 SURVIVED, 0 with no verdict (5.5s)`. The survivor put "sets that call's timeout" back and slipped past the case because the pin spelled it with a lower-case "the party" in front. I changed the pin to "sets that call's timeout" (commit `65defd0cf`) and ran the mutant again, `agentic mutate skills/verify/SKILL.md --replace "The party waits with a" "The party sets that call's timeout and waits with a" --tests "bin/test tests/text/test_broad_gate_rule.py -q -p no:xdist -x -k waited_on_once"`, whose first line read `red: the cases failed against the mutation (exit 1) (0.5s)`. The records the fold left stale are corrected in the same fix: the S6 row of `gaps.md` now reads "no two calls wait on one run at the same time, no wait waits on a line of a run's output, and no call reads a run's output before the run has ended", and the fourth *Changed* bullet and the *Process changes* row of `changelog.md` state the bounded wait. The evidence command, run again at HEAD (`git grep -n -i -E 'second call|one foreground call|more than one call waits|two calls wait|bound is the call' HEAD -- skills tests agentory/threads/1797253037-the-crafter-drops-effect-assertions-and-polls-its-run`), still prints these places: the frame's `design.md` lines 31, 81, 82, 105, 106 and 116, `plan.md` lines 31, 37 and 79, which the correction row of `frame/plan.md` *Judgments of the run* corrects and the fold left as history; `gaps.md` line 8, whose new wording says "two calls wait on one run at the same time"; `tests/text/test_broad_gate_rule.py:370`, which holds "No second call waits on the same run" as a sentence the paragraph no longer states; the round's own record; and second-call sentences of other rules in `skills/implement/SKILL.md` and `skills/implement/routing-question.md`, which concern other facts. Phase 1's record states, in its third choice, that the paragraph holds "the one foreground wait" and that the party sets the call's timeout to the bound it chose; that sentence stands as written of its own commit and is false of HEAD, which this answer names. The broad run is `unverified`, the orchestrator's. The wait's behaviour at a call's timeout under `claude -p` stays a row of the round's `## Not judged`, answered by the orchestrator at S6.
+```
+
 ### 3. The rewritten wait paragraph no longer forbids reading a run's output before it ends, and `## Removes` says the exit-code wait replaces that ban
 
 ```iadd
@@ -89,6 +100,11 @@ context again.
 
 The sentence goes at the end of the paragraph. Where finding 2's snippet is not taken, it follows "No second call waits on the same run." in place of its first clause. The fix pass also owes a pin of "no call reads the run's output before the file stands" in `tests/text/test_broad_gate_rule.py#test_the_last_phase_runs_its_own_files_and_a_suite_is_waited_on_once`, shown red with only that sentence removed. The `## Removes` row's last cell then says that the read ban stays.
 
+```iadd
+verdict: fixed 56c95e6aa
+answer: The wait paragraph keeps the ban on reading a run's output before the run has ended: "No call reads the run's output before the run has ended, as its file or its PID's absence shows: each such call pays the party's whole context again", and says the party opens the output after that. The fold's `chosen` row and the rewritten `## Removes` rows state that the clause stays. The case holds it as the fact "No call reads the run's output before the run has ended". The mutant that put "A call may read the" in its place went red in the batch of finding 2's close, and the paragraph's last sentence has the party open the output after the run for its failing lines or for why it died. The evidence command `git grep -n -i -F 'reads its output before' HEAD -- . ':!agentory'` printed nothing at the target and prints nothing now, since the clause is worded "No call reads the run's output", and the paragraph wraps that line, so the command finds no clause by its words and the case reads it folded onto one line.
+```
+
 ### 4. *Operational impact* states no failure direction, prompt budget or untested platform for a change that narrows what a review round runs
 
 ```iadd
@@ -106,6 +122,12 @@ Why it matters: the round's findings gate a pull request, so the round's seam ru
 - **Prompt budget.** The change puts no question to a person.
 - **Platforms.** The wait on a run's exit-code file is written for a POSIX shell, and the build's machine is macOS. Windows was not run.
 - **What it removes.** `frame/design.md` `## Removes`.
+```
+
+```iadd
+verdict: fixed a72236e97
+answer: The fold's commit rewrote *Operational impact* of `frame/plan.md` in place into the form the finding's paste-ready fix has, with the failure direction (the round allows more, and the inspector is the next reader), what the builder blocks, the prompt budget, what a gate reads, the platforms probed and not probed, and what the work removes. This pass made no change to it. The text is the framer's, and the commit is read by command: `git log` shows `a72236e97` on the branch, and `git merge-base --is-ancestor a72236e97 HEAD` exits 0.
+location: `agentory/threads/1797253037-the-crafter-drops-effect-assertions-and-polls-its-run/frame/plan.md`
 ```
 
 ## Confirmations
