@@ -112,8 +112,9 @@ come before it:
   without the break, so the break was never written), `timed out`, `could not
   start`, `could not run`, `refused` (nothing was written to any file: `<old>`
   does not land once, a `.py` mutant does not compile, `--tests` holds a
-  shell's operator, the copy cannot be written, or a start refused a left
-  copy, which the line names), `not restored` (the restore did not land, so
+  shell's operator, the copy cannot be written, a start refused a left
+  copy, which the line names, or `--out` names a directory the call cannot
+  use), `not restored` (the restore did not land, so
   the file may hold the break or what the cases wrote; the copy is kept, the
   line names it, and the original's bytes follow its first line; a start's
   `not restored:` line says this of the file it wrote, and the start still

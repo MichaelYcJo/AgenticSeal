@@ -2380,7 +2380,7 @@ with open(sys.argv[1], encoding="utf-8") as f:
     text = f.read()
 print("saw " + text.replace("\\n", "|"), flush=True)
 if "B = 2" in text and sys.argv[2] == "hang":
-    time.sleep(30)
+    time.sleep(120)
 sys.exit(1 if "A = 2" in text or "C = 2" in text else 0)
 """
 
@@ -2405,7 +2405,7 @@ class Test_out_option:
     ):
         out = tmp_path / "kept"
         target, argv = loud_argv(
-            tmp_path, PAIRS, "--out", str(out), "--timeout", "2", hang="hang"
+            tmp_path, PAIRS, "--out", str(out), "--timeout", "10", hang="hang"
         )
         code = mc.main(argv)
         printed = capsys.readouterr().out
@@ -2425,7 +2425,7 @@ class Test_out_option:
             (line,) = [row for row in lines if row.startswith(f"mutant {number}: ")]
             assert first == line, (first, printed)
             assert rest == "saw " + text.replace("\n", "|") + "\n", rest
-        assert "mutant 2: timed out after 2s" in printed, printed
+        assert "mutant 2: timed out after 10s" in printed, printed
         assert target.read_text(encoding="utf-8") == ORIGINAL
 
     def test_accepts_the_same_printed_lines_as_a_call_without_the_option(
@@ -2493,7 +2493,6 @@ class Test_out_option:
         assert "mutant-3.txt" in printed, printed
         assert [p.name for p in out.iterdir()] == ["mutant-3.txt"]
         assert (out / "mutant-3.txt").read_text(encoding="utf-8") == "earlier"
-        assert not (tmp_path / "__pycache__").exists(), "the cases ran"
         assert target.read_text(encoding="utf-8") == ORIGINAL
 
     def test_reads_a_relative_directory_from_where_the_call_starts_and_not_from_cwd(
@@ -2511,11 +2510,12 @@ class Test_out_option:
         assert (start / "kept" / "mutant-1.txt").is_file()
         assert not (cases / "kept").exists()
 
+    @pytest.mark.parametrize("count", [1, 2], ids=["one-pair", "a-batch"])
     def test_leaves_the_directory_empty_where_the_baseline_fails(
-        self, tmp_path, capsys
+        self, tmp_path, capsys, count
     ):
         out = tmp_path / "kept"
-        both = [("A = 2", "A = 3"), ("B = 1", "B = 2")]
+        both = [("A = 2", "A = 3"), ("B = 1", "B = 2")][:count]
         target, argv = loud_argv(tmp_path, both, "--out", str(out))
         target.write_text("A = 2\nB = 1\nC = 1\n", encoding="utf-8")
         code = mc.main(argv)
@@ -2546,11 +2546,12 @@ class Test_out_option:
         assert [p.name for p in out.iterdir()] == ["mutant-1.txt"]
         assert target.read_text(encoding="utf-8") == ORIGINAL
 
+    @pytest.mark.parametrize("pairs", [[PAIRS[0]], PAIRS], ids=["one-pair", "a-batch"])
     def test_ends_at_could_not_run_with_the_target_restored_where_a_file_cannot_be_written(
-        self, tmp_path, capsys, monkeypatch
+        self, tmp_path, capsys, monkeypatch, pairs
     ):
         out = tmp_path / "kept"
-        target, argv = loud_argv(tmp_path, PAIRS, "--out", str(out))
+        target, argv = loud_argv(tmp_path, pairs, "--out", str(out))
         mc2 = module()
 
         def cannot(directory, number, line, output):

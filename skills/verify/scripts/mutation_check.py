@@ -562,7 +562,8 @@ def mutation_run(
     timeout: float | None = DEFAULT_TIMEOUT,
 ):
     """Run the cases against the file as it is, then write one mutation, run
-    them again, and restore. `(verdict, detail, output)`.
+    them again, and restore. `(verdict, detail, output, ran)`, `ran` being
+    whether the mutant's run ended: False where the baseline measured nothing.
 
     `Refused` before any run, a `.py` mutant that does not compile among it;
     `NO_BASELINE` when the cases fail before the write; `NotRestored` when
@@ -588,7 +589,7 @@ def mutation_run(
         try:
             refusal = _baseline(command, cwd=cwd, env=env, timeout=timeout)
             if refusal:
-                return refusal
+                return (*refusal, False)
             with open(path, "wb") as f:
                 f.write(after.encode("utf-8"))
             # Again after the write: the baseline's cases may have written the
@@ -599,7 +600,7 @@ def mutation_run(
             )
             if uncompiled and verdict in EXIT:
                 detail = f"{detail}; {uncompiled}"
-            return verdict, detail, output
+            return verdict, detail, output, True
         finally:
             _put_back(path, copy, cwd)
     finally:
@@ -957,7 +958,7 @@ def main(argv=None) -> int:
                 # Closed here and not left to the garbage collector, so the
                 # copy is released before anything more is printed.
                 results.close()
-        verdict, detail, output = mutation_run(
+        verdict, detail, output, ran = mutation_run(
             args.path,
             args.replace[0][0],
             args.replace[0][1],
@@ -1006,8 +1007,17 @@ def main(argv=None) -> int:
     finally:
         _restore_handlers(handlers)
     line = _line(verdict, detail, time.monotonic() - started)
-    if args.out is not None:
-        mutation_output.write(args.out, 1, line, output)
+    if args.out is not None and ran:
+        try:
+            mutation_output.write(args.out, 1, line, output)
+        except OSError as exc:
+            # The target was restored when `mutation_run` returned. Left to
+            # Python, the error exits 1, which is SURVIVED's code.
+            print(
+                f"{COULD_NOT_RUN}: {type(exc).__name__}: {exc}. No verdict.",
+                flush=True,
+            )
+            return 2
     print(line, flush=True)
     if output.strip():
         print(output.rstrip("\n"), flush=True)
