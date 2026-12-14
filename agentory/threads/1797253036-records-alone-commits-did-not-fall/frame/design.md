@@ -138,17 +138,16 @@ Reading the files whole found sentences the search did not print. They are `skil
     ticket*), and no check stands between a session and its first edit.
   to: The
     declaration is written before the first edit because the orchestrator
-    writes `routing.md` before it edits anything else, and commits it in
-    the work item's first commit, as the paragraph opening **The
-    orchestrator commits its records at the points where a committed tree
-    is read** of `skills/implement/orchestration.md` *Orchestrator: the
-    order inside a ticket* states. No check stands between a session and
-    its first edit.
+    writes `routing.md` before it edits anything else and commits it in
+    the work item's first commit (`skills/implement/orchestration.md`
+    *Orchestrator: the order inside a ticket*, the paragraph opening **The
+    orchestrator commits its records at the points**). No check stands
+    between a session and its first edit.
 - change
   file: docs/forms/the-round-record.md
   section: The round record
   from: commits it, once for the whole pass, before it reads whether a round follows the pass, as `skills/code-review/orchestration.md` *Orchestrator: the run ends with a verifying round* states, since that round can read only what a commit holds.
-  to: commits it, once for the whole pass, with the other records of the point that follows the pass, as the paragraph opening **The orchestrator commits its records at the points where a committed tree is read** of `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* states: before a verifying round's spawn, since that round can read only what a commit holds, and otherwise in the commit before the preflight.
+  to: commits it, once for the whole pass, at the point that follows the pass, which the paragraph opening **The orchestrator commits its records at the points** of `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* names: before a verifying round's spawn, since that round can read only what a commit holds, and otherwise in the commit before the preflight.
 
 ## Removes
 
@@ -157,7 +156,7 @@ Reading the files whole found sentences the search did not print. They are `skil
 | The order that commits `routing.md` alone before anything else | `skills/implement/orchestration.md` *What the answer writes*, "then commits it" | H1: `routing.md` rides in the work item's first commit. It caught nothing: no reader reads it at a commit before that (G6). It cost one commit a run (G1 row a) |
 | The order that commits a reading's row on its own before the build | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn*, the paragraph opening **Each reading leaves one row**, "commits it before the first crafter spawn" | H1 and row A3. No script reads the row (that paragraph), and it cost one commit a run (G1 row c) |
 | The commit of a round's record before its fix pass, and the sentence that keeps the pass's round record alone in its commit | `skills/code-review/orchestration.md` *Orchestrator: the run ends with a verifying round*, "Once the orchestrator has committed a round's record, and before it obtains that round's fix pass"; *Orchestrator: a phase is a fresh crafter, and a fix pass resumes the implementer*, "That commit holds `trail/rounds/round-N.md` alone." | H1 and row A4. The read is taken on the working tree (G4), and no check reads which commit carries the record (G7). It cost one or two commits a round (G1 rows f and h) |
-| "In a commit of its own" for a correction or a repair that a builder's hand-back names | `skills/implement/SKILL.md` *2. Implement test-first, and let each rule name its test*; `skills/implement/fix-pass.md` *The narrow set, then the read of the range*; `skills/code-review/orchestration.md` *Orchestrator: a phase is a fresh crafter, and a fix pass resumes the implementer* | H1: the commit before the spawn that reads it, or before the close that names it (rows A4 and A8) |
+| "In a commit of its own" for a correction or a repair that a builder's hand-back names | `skills/implement/SKILL.md` *2. Implement test-first, and let each rule name its test*; `skills/implement/fix-pass.md` *The narrow set, then the read of the range*; `skills/code-review/orchestration.md` *Orchestrator: a phase is a fresh crafter, and a fix pass resumes the implementer* | H1: the commit before the spawn that reads it, or before the close that names it (rows A4 and A8). It caught nothing: the spawn and the close still read the correction committed. It cost a commit apart from the other records of the same point (G1 rows e and g) |
 | The choice of two commits for the gate's record and the inspection | `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the preflight to the open pull request*, "in one commit or in two" | Row A6. The second commit caught nothing, and it cost one commit on owlery#1130 (G1 row j) |
 | The order that runs `agentic gate --preflight` before `agentic pr-body --records` | `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*, step 2; `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the preflight to the open pull request*, the paragraph opening **Run `agentic gate --preflight`** | Row A5. The preflight still reads the committed records before the gate. A record `agentic pr-body` refuses is repaired before the one commit, where it cost a commit of its own on owlery#1044 (G1 row i, G5) |
 
