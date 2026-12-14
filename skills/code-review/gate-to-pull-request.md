@@ -118,10 +118,13 @@ every row
 the broad run, and keep the records* names has reached its destination.
 Then it runs `agentic unverified <item>`, `<item>` being the work item's
 directory, and reads the exit code directly; on 1 it repairs the section
-the output names and commits it. Each row the command prints as open whose
-`Who must answer` cell names the orchestrator is a run it takes and closes
-before the preflight, as `skills/implement/orchestration.md` *Orchestrator:
-the order inside a ticket* states for a run on the real path, and every
+the output names, and the repair waits uncommitted for the one commit of the
+paragraph opening **Run `agentic pr-body <item> --records` on the working
+tree** below, since the command reads the files and not HEAD. Each row the
+command prints as open whose `Who must answer` cell names the orchestrator is
+a run it takes and closes before the preflight, as
+`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*
+states for a run on the real path, and every
 other row stays as it stands. The command decides nothing: whether a row
 may stand open is the inspector's judgment, at step 4 of
 `agents/inspector.md`.
@@ -269,9 +272,10 @@ item's records alone, as a repair to a phase record or the changelog
 fragment is, goes to the inspector: make it as
 `skills/implement/orchestration.md` *A commit that changes a statement
 reaches every statement of the fact* states for a change of the
-orchestrator's own to the records, commit what it changed in the records, run
-`agentic pr-body <item> --records`, and spawn the inspector again at the new
-HEAD, giving a repaired body to a pull request already open once the verdict
+orchestrator's own to the records, run `agentic pr-body <item> --records` on
+the working tree and repair what it refuses, commit what it changed in the
+records in one commit, and spawn the inspector again at the new HEAD, giving
+a repaired body to a pull request already open once the verdict
 is `cleared`, as the stated limit above says. No verdict is located in `pr.md`
 or `pr.<lang>.md`, which the inspector does not read. Whether the broad run is owed
 again for that commit is `skills/code-review/orchestration.md`

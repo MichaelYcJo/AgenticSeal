@@ -109,8 +109,9 @@ def test_the_row_is_written_once_and_the_person_is_asked_nothing():
             "read from",
             "in a work item whose inspection is not cleared at HEAD",
             "never a copy in two",
-            "before its next spawn or resume of that work item and before it "
-            "spawns the inspector",
+            "at the next point, which the paragraph opening **The orchestrator "
+            "commits its records at the points** of *Orchestrator: the order "
+            "inside a ticket* names, and before it spawns the inspector",
             "says in plain words that the correction is kept for the runs "
             "after this one and where, and that the person can say it was "
             "meant for this run alone",

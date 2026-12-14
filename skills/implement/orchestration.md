@@ -1238,8 +1238,10 @@ adds a row to a plan after the verdict is no commit a ready pull request
 allows (`skills/core/SKILL.md` *Judgment is not licence to skip a party*).
 With several work items in progress the row stands in the one whose step the
 person corrected, or, where the correction names no item's step, in one item
-in progress, never a copy in two. The orchestrator commits the row before its
-next spawn or resume of that work item and before it spawns the inspector.
+in progress, never a copy in two. The orchestrator commits the row at the next
+point, which the paragraph opening **The orchestrator commits its records at
+the points** of *Orchestrator: the order inside a ticket* names, and before
+it spawns the inspector.
 Its reply to the person says in plain words that the correction is kept for
 the runs after this one and where, and that the person can say it was meant
 for this run alone.

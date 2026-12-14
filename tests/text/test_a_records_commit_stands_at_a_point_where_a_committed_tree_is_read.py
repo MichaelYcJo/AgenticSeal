@@ -217,6 +217,20 @@ def test_the_records_check_runs_on_the_working_tree_before_the_one_commit():
         ),
     )
     assert "in one commit or in two" not in gate
+    # Round 1 finding 1: the `agentic unverified` repair waits for the one commit.
+    assert "the output names and commits it" not in gate
+    assert (
+        "the repair waits uncommitted for the one commit of the paragraph "
+        "opening **Run `agentic pr-body <item> --records` on the working tree**"
+    ) in gate
+    # Round 1 finding 2: the repair after a `withheld` verdict runs the records
+    # check before its one commit.
+    assert (
+        "run `agentic pr-body <item> --records` on the working tree and repair "
+        "what it refuses, commit what it changed in the records in one commit, "
+        "and spawn the inspector again"
+    ) in gate
+    assert "commit what it changed in the records, run" not in gate
     assert (
         "**Run `agentic gate --preflight --base <base>`, and on its exit 0" not in gate
     )
@@ -255,3 +269,20 @@ def test_a_phase_commits_its_records_in_one_commit_and_the_framer_commits_nothin
     framing = flattened(read(FRAMING))
     assert "you run it before you hand the frame back" in framing
     assert "you run it before you commit the frame" not in framing
+
+
+def test_a_persons_correction_row_waits_for_the_next_point():
+    """Round 1 finding 2. A framer's spawn is no point, so the row of a
+    correction the person gave is committed at the next point and before the
+    inspector's spawn, not before each spawn or resume."""
+    home = flattened(
+        section(
+            read(ORCHESTRATION),
+            "## Orchestrator: where a decision or a lesson is written",
+        )
+    )
+    assert (
+        "The orchestrator commits the row at the next point, which the " + CITATION
+    ) in home
+    assert "and before it spawns the inspector" in home
+    assert "commits the row before its next spawn or resume" not in home
