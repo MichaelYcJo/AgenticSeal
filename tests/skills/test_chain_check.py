@@ -2443,7 +2443,7 @@ class Test_rule_changes_read:
 # `chain.CHECK_LINE_SAYS` meets a case.
 CHECK_LINE_SAYS = (
     "`skills/settle/scripts/rules.py`, the reader `agentic rules --check` uses, "
-    "refuses this check line, which the settle writes into `{file}` as it "
+    "refuses this check line, which the build writes into `{file}` as it "
     "stands: {why}"
 )
 COMMA = "check: f.txt, f.txt"
@@ -2546,7 +2546,7 @@ class Test_check_lines_in:
         assert (found, notices) == ([], [(f"{ITEM}/frame/design.md", number, notice)])
 
     def test_reads_the_to_of_an_add_as_of_a_change(self, _branch_template, monkeypatch):
-        """S1 for an `add`: the settle writes an `add`'s `to` into the policy
+        """S1 for an `add`: the build writes an `add`'s `to` into the policy
         root as it writes a `change`'s, so the comma line is refused at its
         line. Seen red under the mutation that reads a `change` alone."""
         root, _code = _branch_template
@@ -2560,7 +2560,7 @@ class Test_check_lines_in:
 
     def test_reads_no_check_line_in_a_from(self, _branch_template, monkeypatch):
         """S5: the comma line in a `change`'s `from` and in a `remove`'s
-        `from` passes and is not named, since the settle writes neither into
+        `from` passes and is not named, since nothing writes either into
         the policy root. Seen red under the mutation that reads every field."""
         root, _code = _branch_template
         removed = (

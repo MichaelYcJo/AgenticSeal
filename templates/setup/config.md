@@ -648,7 +648,7 @@ plugin sets no value; these keys are where a repository states its own.
 | Key | Value | Absent |
 |---|---|---|
 | `Document token ceiling` | a positive whole number of estimated tokens, written as a string. A document of the policy root or of one of its groups past it is reported as one to split | no length is checked |
-| `Policy root` | the repository-relative directory of the ratified policy documents, which the settle writes and every reader of them reads | `docs` |
+| `Policy root` | the repository-relative directory of the ratified policy documents, which a work item's build and the settle write and every reader of them reads | `docs` |
 
 **The estimate is a document's UTF-8 bytes halved, rounded up.** Measured
 English ran 2.85 bytes a token and mixed Korean 2.15, so halving

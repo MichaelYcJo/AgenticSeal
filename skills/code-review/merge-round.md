@@ -28,6 +28,6 @@ that it contradicts where the sentence's reader would then do something
 wrong, is a finding located in the file that holds it, the file of this
 work item's diff for a unit and the file of its records for a sentence,
 and never in the merged-in text, which the finding names on
-`evidence:`. No part of this read is left to the settle, which writes
-only the sections the released designs' `## Rule changes` name
+`evidence:`. No part of this read is left to the settle, which reads and
+writes only the sections the released designs' `## Rule changes` name
 (`skills/settle/rule-changes.md` *Rule changes*).

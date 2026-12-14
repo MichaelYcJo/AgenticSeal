@@ -1357,7 +1357,7 @@ RULE_CHANGES_UNREAD = "not read: {why}"
 # A check line inside an `add` or `change` `to` that `rules.py` refuses.
 CHECK_LINE_SAYS = (
     "`skills/settle/scripts/rules.py`, the reader `agentic rules --check` uses, "
-    "refuses this check line, which the settle writes into `{file}` as it "
+    "refuses this check line, which the build writes into `{file}` as it "
     "stands: {why}"
 )
 # A string constant of a test that an operation takes out of the policy root
@@ -1387,7 +1387,7 @@ LISTING_UNREAD = (
     "git could not list the tracked files `{pathspec}` matches, so none of them "
     "is read for a {what}"
 )
-# The operations whose `to` the settle writes into the policy root.
+# The operations whose `to` the build writes into the policy root.
 WRITES_A_TO = ("add", "change")
 
 
@@ -1417,8 +1417,8 @@ def check_lines_in(root, rel, ops, notices=None):
     `add` or `change` of OPS, a design's operations at REL, that
     `rules.py#refused_lines` refuses, at its line in the design (`Op.lines`),
     its targets resolved in the tree at ROOT. Each line of such a `to` that
-    `rules.py#unread_lines` names goes to NOTICES. A `from` is not read: the
-    settle writes none into the policy root. Unreadable where `rules.py`
+    `rules.py#unread_lines` names goes to NOTICES. A `from` is not read:
+    nothing writes one into the policy root. Unreadable where `rules.py`
     will not load or cannot read the tree."""
     found = []
     for op in ops:
@@ -1478,7 +1478,7 @@ def _read_tree(rules, root):
     for each listing git could not make and, at line 0, for each such test
     or document that could not be opened, decoded or parsed. A file git
     lists and the tree has deleted is skipped: it is no file of the tree the
-    settle writes into. A limit, not read for: a tracked path whose name is
+    build or the settle writes into. A limit, not read for: a tracked path whose name is
     not UTF-8 reaches here with U+FFFD in place of its bytes, since `git()`
     decodes with `errors="replace"`, so it does not open and is skipped as
     deleted, unnamed; a rule document or a test with such a name is a shape
@@ -1568,7 +1568,7 @@ def pins_and_copies_in(root, rel, ops, sources):
             taken, at = None, op.line
         taking.append((op, taken, at))
         if taken:
-            # What the settle leaves in OP's file: a `change` puts its `to`
+            # What OP leaves in its file: a `change` puts its `to`
             # where its `from` stood, and a `remove` puts nothing there.
             gone.setdefault(op.file, []).append((taken, op.new))
         elif op.kind == "add" and op.new:

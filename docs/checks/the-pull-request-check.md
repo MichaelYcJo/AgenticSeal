@@ -198,37 +198,35 @@ nothing. Where git cannot say whether HEAD has the entry, the
 declarations stay judged.
 check: nothing-declared-nothing-owed
 
-**Each check line inside an `add` or `change` `to` of a design whose
-`## Rule changes` the check parses is read by `skills/settle/scripts/rules.py`,
-the reader `agentic rules --check` uses, and a line that reader refuses is a
-refusal at its line in the design, carrying the reader's reason.** The
-settle writes each `to` into the policy root as it stands. Where that
-root is `docs`, `agentic rules --check` first reads the line there, and a
-line refused there has no pull request left to fix it in. A line that
-opens like a check line and is not one is named at its line as not read
-and refuses nothing. A `from` is read for no check line,
-since the settle writes none into the policy root.
+**Each check line inside an `add` or `change` `to` of a design whose `## Rule changes`
+the check parses is read by `skills/settle/scripts/rules.py`, the reader `agentic rules
+--check` uses, and a line that reader refuses is a refusal at its line in the design,
+carrying the reader's reason.** The build writes each `to` into the policy root as it
+stands, where `agentic rules --check` reads the line. The check reads the line in the
+design, so a line that reader refuses is refused at the operation that states it, and
+its correction is the frame's and not a second edit of the policy root. A line that
+opens like a check line and is not one is named at its line as not read and refuses
+nothing. A `from` is read for no check line, since nothing writes a `from` into the
+policy root.
 check: a-check-line-in-a-to-is-read-at-the-pull-request
 
-**For each operation of a design whose `## Rule changes` the check
-parses, the check names the test pins and the copies the settle will
-make, each as a notice at the operation's line in the design, and
-refuses nothing for them.** A pin is a string constant of at least four
-words in a Python file under `tests/`, read through `ast` with its
-docstrings left out, that a `from` holds, or the section a `remove`
-with no `from` takes out, and that the `to` does not hold. A copy is a
-run of 15 words a `to` shares with another rule document, read as
-`tests/text/test_no_passage_is_pasted_into_a_second_file.py` reads one,
-through `skills/settle/scripts/passages.py`. A design's operations
-reach the policy root only at the settle, so without the notice a pin
-and a copy meet the suite first there, after the pull request that
-could answer them has merged. The proofer weighs each notice at review.
-A pin of a rule's wording and a copy another file keeps after the
-settle are findings, and the settle repoints a pin of a fact. A
-source the reading cannot read, a test file, a rule document, a
-section a `remove` names or a file listing, is named as not read. A pin
-the reader cannot list, such as a literal built at run time, meets the
-suite at the settle's broad run.
+**For each operation of a design whose `## Rule changes` the check parses, the check
+names the test pins and the copies the operation will make, each as a notice at the
+operation's line in the design, and refuses nothing for them.** A pin is a string
+constant of at least four words in a Python file under `tests/`, read through `ast` with
+its docstrings left out, that a `from` holds, or the section a `remove` with no `from`
+takes out, and that the `to` does not hold. A copy is a run of 15 words a `to` shares
+with another rule document, read as
+`tests/text/test_no_passage_is_pasted_into_a_second_file.py` reads one, through
+`skills/settle/scripts/passages.py`. The build writes a design's operations into the
+policy root in the work item's own pull request, so a pin and a copy meet the suite
+there. A narrow run reads the files of the slice it touched, so without the notice a pin
+in a file outside that slice meets the suite first at the broad run, after the rounds.
+The proofer weighs each notice at review. A pin of a rule's wording and a copy another
+file keeps once the operation is written are findings, and the build repoints a pin of a
+fact. A source the reading cannot read, a test file, a rule document, a section a
+`remove` names or a file listing, is named as not read. A pin the reader cannot list,
+such as a literal built at run time, meets the suite at the work item's broad run.
 check: a-rule-change-names-the-pins-and-copies-it-breaks
 
 **Where the run's event payload holds the pull request's body, a ready

@@ -4,8 +4,9 @@ description: |
   Settle the released work items: show the rule changes their `frame/design.md`
   files state, grouped by the section each names and in merge order, write
   each section of the policy documents (`docs/` unless `Policy root` names
-  another) as its group's latest decision, checked against the code, decide
-  every open row of their records, then remove their directories.
+  another) against its group's operations and the code, write each section
+  that does not state the group's latest decision, decide every open row of
+  their records, then remove their directories.
   Use when: preparing a release and the work items have accumulated; a
   session asks what `agentory/threads/` is still holding, or runs `agentic settle`.
 ---
@@ -14,8 +15,10 @@ description: |
 
 Where its subject is the code, a work item's design states the rules the
 work changes in its `## Rule changes` section, and the section is reviewed
-with the design. A work item whose subject is the policy root edits the root
-in its own pull request (`skills/implement/SKILL.md` *Document layout*). The
+with the design. The work item's build writes each operation into the policy
+root in its own pull request, as a work item whose subject is the policy
+root edits the root there (`skills/implement/SKILL.md` *Document layout*), so
+the settle meets a section that already holds each `to` a build wrote. The
 section's grammar, the shape of a rule and the index are
 `skills/settle/rule-changes.md`, which the design's author opens to write
 the section and the settling session opens before step 4 of the procedure.
@@ -23,10 +26,11 @@ Released
 designs pile up into a timeline: a later design may restate what an earlier
 one decided, and the code may have moved past both. **The designs say what
 was decided and in what order,
-the code says what holds now, and the settling session writes each section as
-the latest decision the code bears out. The script reads and removes, and
-with `--draft` writes the released operations literally into the policy root
-as a starting text; it judges nothing.**
+the code says what holds now, and the settling session reads each section
+against them and writes it as the latest decision the code bears out where
+it does not state that decision. The script reads and removes, and with
+`--draft` writes the released operations the policy root does not hold yet
+literally into it as a starting text; it judges nothing.**
 
 The settling session is the session the owner runs the settle in. **It puts
 the person at most two questions, both before its first edit, and none after
@@ -44,9 +48,10 @@ agentic settle                  the dry run: each group of released designs that
 agentic settle --from DIR       the dry run, and every document of DIR, a
                              directory a person names, with the commits that
                              added and last changed each; repeatable
-agentic settle --draft          write every released operation into the policy
-                             root in merge order, and name each one not
-                             placed; it decides nothing
+agentic settle --draft          write every released operation the policy root
+                             does not hold yet in merge order, name each
+                             add and change already written, and name each
+                             one not placed; it decides nothing
 agentic settle --all-earlier    the dry run, with the judgments of the plans
                              every earlier settle removed, not only those of
                              the two newest removing commits
@@ -221,15 +226,24 @@ does not parse, an unordered pair and an open row are all shown.
    and commit what it wrote as one commit before any other edit, so the
    pull request shows the literal pass and the settling session's judgment
    as two diffs. The draft decides nothing: every section it wrote is read
-   below against the code like a section the settling session wrote, and
-   each operation it printed as not placed is written by hand. Then, for
-   each group, read every operation in merge order, the section as it
-   stands, and the code the rule names, its `check:` targets first. Each
-   row the person's answer left marked `promote` joins the group of the
-   place it names, as `skills/settle/named-directories.md` *Directories a
-   person names* says. Write the section
-   as the latest decision states it, in the settling session's own words.
-   Where the code has moved past that decision, write what the code does.
+   below against the code like a section the settling session wrote, each
+   operation it printed as not placed is written by hand, and each one it
+   printed on an `already written` line is read as the sentence below says.
+   Then, for each group, read every operation in merge order, the section
+   as it stands, and the code the rule names, its `check:` targets first.
+   Each row the person's answer left marked `promote` joins the group of
+   the place it names, as `skills/settle/named-directories.md` *Directories
+   a person names* says. A work item's build writes its design's operations
+   into the section in its own pull request, so the section is read before
+   it is written: where it states the group's latest decision as the code
+   bears it out, leave it as it stands; where an operation was not written,
+   as in a design built before builds wrote them, or the code has moved past
+   the decision, write the section as the latest decision states it, in the
+   settling session's own words; where the code has moved past that
+   decision, write what the code does. A short `to` can stand in its
+   section as words another sentence also holds, and then an `already
+   written` line hides an operation no build wrote: read that line's section
+   for the rule and not for the words.
    An earlier
    operation the latest one restates is superseded: it is settled with its
    group and not applied, and where the draft wrote it, it is taken out.
@@ -316,7 +330,8 @@ does not parse, an unordered pair and an open row are all shown.
 8. Run each rule's `check:` targets over what the settling session wrote,
    and change what a failure shows still standing on the old fact. Then run
    the dry run again: a `to` not found is where the settling session
-   reworded, which the body explains. The step is done when every `check:`
+   reworded, or where a later work item's build wrote over what the `to`
+   added, which the body explains. The step is done when every `check:`
    target passes. It does not look for the other checks that read what the
    settling session wrote, such as a line-length check, a pin on a sentence
    it rewrote, or a check that reads the

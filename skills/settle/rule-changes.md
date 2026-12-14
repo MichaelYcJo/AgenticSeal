@@ -9,7 +9,8 @@ and the index each `file:` is picked from.
 ## Rule changes
 
 A work item whose subject is the code states the rules it changes in its
-design's `## Rule changes` section, one item per operation; which work item
+design's `## Rule changes` section, one item per operation, and its build
+writes each into the policy root in its own pull request; which work item
 edits the policy root directly instead is `skills/implement/SKILL.md`
 *Document layout*'s. The operation's line
 comes first, then one field per line, indented two spaces:
@@ -42,8 +43,12 @@ comes first, then one field per line, indented two spaces:
   collapsed; every other character, emoji included, is matched as itself.
   A framer who changes text that another pending design's `from` also
   quotes, and who means to replace what that design's `to` writes, quotes
-  that `to` as the `from`. Otherwise the settle names the two operations on
-  a `same text:` line and keeps what each `to` adds.
+  that `to` as the `from`; where that design's build has written its `to`
+  into the policy root, the `to` is the text the framer reads there.
+  Otherwise the settle names the two operations on a `same text:` line and
+  keeps what each `to` adds, as the build of the later design does where it
+  merges the release branch (`skills/implement/SKILL.md` *Document
+  layout*).
 - A value continues on the lines below it indented four spaces, and lands
   with that indent removed. A code span closes on the line that opens it: a
   line that begins inside a span an earlier line opened is refused at its
@@ -78,12 +83,13 @@ request*).
 
 **An operation on a document whose row in the index (*The index* below)
 names a `.ko.md` edition carries one on that edition, in the same design.**
-The settling session writes only the sections its groups name, so an edition
-that no operation names keeps its old text, and after the settle the two
-editions state different rules. The design's framer writes the edition's
-operation with the edition's own heading as its `section` and the edition's
-own text as its `from`, and with a `to` that says in Korean what the English
-`to` says; a check line stays English in both. Where the settling session
+A build writes only the operations its design states, and the settling
+session only the sections its groups name, so an edition that no operation
+names keeps its old text, and after the merge the two editions state
+different rules. The design's framer writes the edition's operation with the
+edition's own heading as its `section` and the edition's own text as its
+`from`, and with a `to` that says in Korean what the English `to` says; a
+check line stays English in both. Where the settling session
 meets a group on one edition and none on the other, it writes the other
 edition's section to the same decision in step 4 of `skills/settle/SKILL.md`
 *The settling session's procedure*. Whether the two `to` values say the same
