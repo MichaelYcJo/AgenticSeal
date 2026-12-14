@@ -9,15 +9,14 @@ and what a repository's config key decides.
 
 ## The root and its lifetimes
 
-**One root the plugin owns holds everything the plugin keeps, sorted by how
-long each file lives.** "Owns" means the plugin creates, moves and removes it
-and its checkers define the formats, the way `.github/` is GitHub's. Three
-lifetimes, each with one home: a session's state sits beside the root under
-the common git directory and is never committed; a work item's directory,
-`agentory/threads/<id>/`, lives until the settle writes its design's sections
-and removes it; everything else under `agentory/`, with `docs/`, is permanent.
-The layout, file by file, is `docs/layout/the-record-layout.md` *agentory/* and
-*agentory/threads/<work-item-id>/*.
+**One root the plugin owns holds everything the plugin keeps, sorted by how long each
+file lives.** "Owns" means the plugin creates, moves and removes it and its checkers
+define the formats, the way `.github/` is GitHub's. Three lifetimes, each with one home:
+a session's state sits beside the root under the common git directory and is never
+committed; a work item's directory, `agentory/threads/<id>/`, lives until the settle
+after its release removes it; everything else under `agentory/`, with `docs/`, is
+permanent. The layout, file by file, is `docs/layout/the-record-layout.md` *agentory/*
+and *agentory/threads/<work-item-id>/*.
 
 **The plugin writes only to its own root.** A `specs/` directory anywhere
 else is the project's own, read as history and never taken

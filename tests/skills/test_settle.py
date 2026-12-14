@@ -2503,7 +2503,8 @@ class Test_report:
         assert code == 0, text
         assert text.startswith("not placed  change  1700000002-b  "), text
         assert text.endswith(
-            f"\n{same}\nplaced 1 of 2 operations in docs/\n{settle.DRAFTED}"
+            f"\n{same}\nplaced 1 of 2 operations in docs/, 0 already written\n"
+            f"{settle.DRAFTED}"
         ), text
 
     def test_a_commit_that_adds_no_work_item_is_listed_after_the_newest_removing_commit(
@@ -4528,7 +4529,7 @@ class Test_main:
             "not placed  change  1700000005-c  "
             f"agentory/threads/1700000005-c/frame/design.md:{line}  "
             "the `from` text is not in section `T` of docs/a.md\n"
-            "placed 4 of 5 operations in docs/\n"
+            "placed 4 of 5 operations in docs/, 0 already written\n"
             f"{settle.DRAFTED}"
         ), text
         assert (shared_repo / "docs" / "a.md").read_text(encoding="utf-8") == (
@@ -4565,7 +4566,7 @@ class Test_main:
         answered(monkeypatch, shared_repo)
         code, text = dry_run(shared_repo, capfd, "--draft")
         assert code == 0, text
-        assert text.startswith("placed 3 of 3 operations in docs/\n"), text
+        assert text.startswith("placed 3 of 3 operations in docs/, 0 already"), text
         assert (shared_repo / "docs" / "new.md").read_bytes() == b"# New\n"
         assert (shared_repo / "docs" / "b.md").read_bytes() == b"## Two\r\n"
         assert not (shared_repo / "docs" / "c.md").exists()
@@ -4581,6 +4582,195 @@ class Test_main:
         code, text = dry_run(shared_repo, capfd, "--draft")
         assert code == 0, text
         assert (shared_repo / "docs" / "new.md").read_bytes() == b"# New\n"
+
+    # --- `--draft` and an operation the policy root already holds (#1970) -----
+
+    def written(self, work_item_id, kind, line):
+        """H1's line for the operation of WORK_ITEM_ID's design at LINE."""
+        return (
+            f"already written  {kind}  {work_item_id}  "
+            f"agentory/threads/{work_item_id}/frame/design.md:{line}\n"
+        )
+
+    def test_draft_leaves_an_add_and_a_change_the_root_holds_and_names_each(
+        self, shared_repo, capfd
+    ):
+        """#1970, rows A7 and A11, handover H1. An `add` whose `to` stands in
+        its section and a `change` whose `to` stands in its section are not
+        written again: each is named on a line of its own, the count gives
+        the two as a number of their own, and `docs/a.md` is what it was.
+        The `to` found is the dry run's `to found`. Seen red against the
+        draft before this change, which wrote both a second time."""
+        stood = DOC.replace("old sentence.", "new sentence.").replace(
+            "Last.\n", "Last.\n\nRule.\n"
+        )
+        write(shared_repo, "docs/a.md", stood)
+        added = op("add", "U", new="Rule.")
+        changed = op("change", "S", "old sentence.", "new sentence.")
+        item(shared_repo, "1700000001-a", added + "\n" + changed)
+        commit_everything(shared_repo, "a")
+        code, text = dry_run(shared_repo, capfd)
+        assert code == 0, text
+        assert text.count("to found") == 2, text
+        code, text = dry_run(shared_repo, capfd, "--draft")
+        assert code == 0, text
+        first, second = (line_of(spec(added + "\n" + changed), f"- {k}") for k in (
+            "add", "change"
+        ))  # fmt: skip
+        assert text == (
+            self.written("1700000001-a", "add", first)
+            + self.written("1700000001-a", "change", second)
+            + "placed 0 of 2 operations in docs/, 2 already written\n"
+            + settle.DRAFTED
+        ), text
+        assert (shared_repo / "docs" / "a.md").read_text(encoding="utf-8") == stood
+        assert git(shared_repo, "status", "--porcelain").stdout == ""
+
+    def test_draft_takes_a_change_whose_to_holds_its_from_as_written(
+        self, shared_repo, capfd
+    ):
+        """#1970, row A8. The `to` opens with its own `from` and adds a
+        sentence after it, so after the change both are found. The draft
+        names it written and does not add the sentence a second time. Seen
+        red with the branch that names an operation written taken out, which
+        wrote the sentence twice."""
+        changed = op("change", "S", "old sentence.", "old sentence. And more.")
+        stood = DOC.replace("old sentence.", "old sentence. And more.")
+        write(shared_repo, "docs/a.md", stood)
+        item(shared_repo, "1700000001-a", changed)
+        commit_everything(shared_repo, "a")
+        code, text = dry_run(shared_repo, capfd, "--draft")
+        assert code == 0, text
+        assert text.startswith("already written  change  1700000001-a  "), text
+        assert (shared_repo / "docs" / "a.md").read_text(encoding="utf-8") == stood
+
+    def test_draft_judges_a_to_over_the_text_the_earlier_operations_left(
+        self, shared_repo, capfd
+    ):
+        """#1970, row A7's "as the operations before it left it". The root
+        holds neither `to`. The second `to` is a sentence of the first's, so
+        it stands in the section once the first is written: the first is
+        written, and the second is named written on the same run, the
+        short-`to` case row D8 of the frame names, which the line
+        `already written` puts in front of the settling session. Read over
+        the working tree the second would be written too. Seen red with the
+        reading taken over the working tree, which wrote `Again.` a second
+        time."""
+        first = op("add", "U", new="Rule. Again.")
+        second = op("add", "U", new="Again.")
+        item(shared_repo, "1700000001-a", first + "\n" + second)
+        commit_everything(shared_repo, "a")
+        code, text = dry_run(shared_repo, capfd, "--draft")
+        assert code == 0, text
+        later = line_of(spec(first + "\n" + second), "  to: Again.") - 3
+        assert text == (
+            self.written("1700000001-a", "add", later)
+            + "placed 1 of 2 operations in docs/, 1 already written\n"
+            + settle.DRAFTED
+        ), text
+        doc = (shared_repo / "docs" / "a.md").read_text(encoding="utf-8")
+        assert doc == DOC.replace("Last.\n", "Last.\n\nRule. Again.\n")
+
+    def test_a_second_draft_writes_no_add_and_no_change_the_first_left_standing(
+        self, shared_repo, capfd
+    ):
+        """#1970, row A11. Two designs: the first `change`s a sentence and
+        `add`s a rule, the second `change`s the rule's text. The first run
+        places all three. The second run names the `change` of the sentence
+        and the second design's `change`, and writes the `add` again, since
+        a later operation of the first run rewrote its `to`, as
+        `skills/settle/draft.md` says. The document after the second run
+        holds the rule's last text once."""
+        item(
+            shared_repo,
+            "1700000001-a",
+            op("change", "S", "old sentence.", "new sentence.")
+            + "\n"
+            + op("add", "U", new="Rule."),
+        )
+        commit_everything(shared_repo, "a")
+        item(shared_repo, "1700000002-b", op("change", "U", "Rule.", "Rule, final."))
+        commit_everything(shared_repo, "b")
+        code, text = dry_run(shared_repo, capfd, "--draft")
+        assert code == 0, text
+        assert "placed 3 of 3 operations in docs/, 0 already written" in text, text
+        after = (shared_repo / "docs" / "a.md").read_text(encoding="utf-8")
+        assert after == DOC.replace("old sentence.", "new sentence.").replace(
+            "Last.\n", "Last.\n\nRule, final.\n"
+        )
+        code, again = dry_run(shared_repo, capfd, "--draft")
+        assert code == 0, again
+        assert "already written  change  1700000001-a  " in again, again
+        assert "already written  change  1700000002-b  " in again, again
+        assert "already written  add" not in again, again
+        assert "placed 1 of 3 operations in docs/, 2 already written" in again, again
+        assert (shared_repo / "docs" / "a.md").read_text(encoding="utf-8") == (
+            after + "\nRule.\n"
+        )
+
+    def test_draft_still_names_a_place_that_is_not_there_whatever_the_to_holds(
+        self, shared_repo, capfd
+    ):
+        """#1970, rows A9 and A10. A `remove` whose `from` is gone, an `add`
+        to a heading that is not there, an `add` to a heading that stands
+        twice and an `add` with no `section` over a document that exists but
+        lacks the `to` are `not placed` with their reasons, as before. An
+        `add` with no `section` whose document holds the `to` anywhere is
+        named written, and a document that is not there is created. Seen red
+        with the `to` read over the whole document for a named section."""
+        write(shared_repo, "docs/b.md", "## Twice\n\nRule.\n\n## Twice\n\nRule.\n")
+        write(shared_repo, "docs/c.md", "# C\n\nHolds the line.\n")
+        item(
+            shared_repo,
+            "1700000001-a",
+            "\n".join(
+                [
+                    op("remove", "S", "words long gone."),
+                    op("add", "Missing", new="Rule."),
+                    op("add", "Twice", new="Rule.", file="docs/b.md"),
+                    op("add", new="Holds the line.", file="docs/c.md"),
+                    op("add", new="Another line.", file="docs/c.md"),
+                    op("add", new="# Created", file="docs/d.md"),
+                ]
+            ),
+        )
+        commit_everything(shared_repo, "a")
+        code, text = dry_run(shared_repo, capfd, "--draft")
+        assert code == 0, text
+        lines = text.splitlines()
+        kinds = ["  ".join(i.split("  ")[:2]) for i in lines[:5]]
+        assert kinds == [
+            "not placed  remove",
+            "not placed  add",
+            "not placed  add",
+            "already written  add",
+            "not placed  add",
+        ], text
+        assert "the `from` text is not in section `S`" in lines[0], text
+        assert "no heading `Missing`" in lines[1], text
+        assert "heading `Twice` appears 2 times" in lines[2], text
+        assert "exists, and an add with no section creates one" in lines[4], text
+        assert lines[5].startswith("placed 1 of 6 operations in docs/, 1 already"), text
+        assert (shared_repo / "docs" / "d.md").read_bytes() == b"# Created\n"
+        assert (shared_repo / "docs" / "c.md").read_text(encoding="utf-8") == (
+            "# C\n\nHolds the line.\n"
+        )
+
+    def test_the_drafts_guide_says_what_it_does_with_each_kind(self):
+        """#1970, rows A9 and A11. The guide the settling session opens before
+        `--draft` names the line for an operation already written, says a
+        `remove` whose text is gone is `not placed` because the script
+        cannot tell it from one another change reworded, and that a second
+        run writes again only an `add` a later operation rewrote."""
+        with open(
+            os.path.join(ROOT, "skills", "settle", "draft.md"), encoding="utf-8"
+        ) as f:
+            guide = flat(f.read())
+        assert "`already written`" in guide
+        assert "cannot tell a `remove` a build wrote from one" in guide
+        assert "reworded" in guide
+        assert "writes every operation again" not in guide
+        assert "No guard stops that" not in guide
 
     @pytest.mark.parametrize(
         "other", [["--apply"], ["--from", "adr"]], ids=["apply", "from"]
@@ -4610,7 +4800,7 @@ class Test_main:
         records = sorted(p for p in (local_repo / ".git" / "agentory").rglob("*"))
         code, text = dry_run(local_repo, capfd, "--draft")
         assert code == 0, text
-        assert text.startswith("placed 1 of 1 operation in docs/\n"), text
+        assert text.startswith("placed 1 of 1 operation in docs/, 0 already"), text
         assert (local_repo / "docs" / "a.md").read_text(encoding="utf-8") == (
             DOC.replace("Last.\n", "Last.\n\nRule.\n")
         )
@@ -4645,7 +4835,8 @@ class Test_main:
         code, text = dry_run(shared_repo, capfd, "--draft")
         assert code == 0, text
         assert text == (
-            f"{same}\nplaced 2 of 2 operations in docs/\n{settle.DRAFTED}"
+            f"{same}\nplaced 2 of 2 operations in docs/, 0 already written\n"
+            f"{settle.DRAFTED}"
         ), text
         assert (shared_repo / "docs" / "rules.md").read_text(encoding="utf-8") == (
             rules_doc.replace("check: a.py", "check: a.py c.py b.py")
@@ -4865,7 +5056,7 @@ class Test_module:
         their presence."""
         # The headings the dry run prints, which the settling session reads
         # for what it decides under each.
-        assert "writes each section as its group's latest decision" in flat(
+        assert "writes it where it does not state the group's latest decision" in flat(
             settle.GROUPS_HEADING
         )
         assert "order them by content" in flat(settle.UNORDERED)
