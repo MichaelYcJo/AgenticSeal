@@ -80,5 +80,7 @@ def test_the_proofer_writes_a_failing_case_the_broad_run_will_name():
     """A7: a case that fails at the target and that no probe or break reaches
     is the broad run's to name."""
     rules = flat(*PROOFER)
-    assert "Where no run of the round shows it, the broad run fails and names its file" in rules
-
+    assert (
+        "Where no run of the round shows it, the broad run fails and names its file"
+        in rules
+    )
