@@ -53,10 +53,16 @@ does not read `no`, the orchestrator looks for its answer in the tree and
 in the work item's `frame/questions.md` first. Where neither answers it,
 the orchestrator proceeds on the default the question states, and where
 the decision is costly to undo, on the choice easiest to undo. It writes that default as one row of `frame/questions.md` whose `Who can answer` cell reads `a person`, and `agentic pr-body` quotes that row in the pull request body, above the changelog, where the owner can overturn it. An act the next paragraph withholds from the run is left for
-the person the same way, and is not asked. A question or a remark the
-owner raises during the run is taken up when it arrives: it stands as a correction row of `frame/plan.md` *Judgments of the run*,
-or it goes into the code, and it is never deferred to
-the pull request body. The plugin's `PreToolUse` hook on `AskUserQuestion`
+the person the same way, and is not asked. A question or a remark the owner
+raises during the run is taken up when it arrives: it stands as a
+correction row of `frame/plan.md` *Judgments of the run*, or it goes into
+the code, and it is never deferred to the pull request body. A remark that
+corrects an act a later run takes again is also kept for the runs after
+this one, in the record `skills/implement/orchestration.md` *Orchestrator:
+where a decision or a lesson is written* names, which the orchestrator of
+each later run reads before its batch until the settle writes it into the
+section it corrects, and the person is asked no question to keep it. The
+plugin's `PreToolUse` hook on `AskUserQuestion`
 refuses a call on either of the readings below, unless each question of the
 call holds, in its text, the marker `hooks/ask-under-automation.py#MARKER`
 holds, followed on the same line by why the question goes to a person, such
@@ -142,7 +148,10 @@ it. Nothing refuses a merge typed outside the command, such as a bare
 `gh pr merge`, and this paragraph is what holds it. Where the command
 refuses, the orchestrator merges nothing by other means, writes no record
 for the refusal, since a record after the inspector's verdict would owe the
-inspector again, and names the refusal in its report, worded as `skills/implement/orchestration.md` *Orchestrator: what the person is told during a run* states; the merge is then the person's, as it is without the delegation.
+inspector again, and names the refusal in its report, worded as
+`skills/implement/orchestration.md` *Orchestrator: what the person is told
+during a run* states; the merge is then the person's, as it is without the
+delegation.
 check: tests/skills/test_pr_merge.py
 
 **The orchestrator's judgments of a run are rows of `frame/plan.md` *Judgments of the run*, each with its grounds and the document it stands on.** The decisions this section leaves to the orchestrator, to go on past the third round or to stop, a regression's route, a leftover's home, and a correction of the frame after the frame was committed, are judgments and not sequences, and `skills/core/SKILL.md` *A judgment stands on a source document, and is written down with both* asks that each be written where the next session reads it. The settle's dry run prints the judgment rows of the released work items and, beside them, rows earlier settles removed, which the history still holds, as far back as `skills/settle/SKILL.md` *What the dry run shows* states. The settling session rewrites the section where one kind of judgment keeps costing rounds, in one release or across several, and deciding that two rows are one kind is its own judgment. A row that keeps a correction the person gave is written as `skills/settle/SKILL.md` *The settling session's procedure* step 5 states. The framer's judgments stand in its *Alternatives considered* and the proofer's in its findings, and neither is copied here.

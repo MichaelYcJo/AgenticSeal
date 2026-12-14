@@ -10,10 +10,11 @@ allowed to say.
 ## One act, one owner, and the owner is the orchestrator
 
 **A prohibition needs a holder, and the holder is the orchestrator.** No
-agent runs the broad gate. The orchestrator runs `agentic gate --base <base>
---record <item>` at the place `skills/implement/orchestration.md`
-*Orchestrator: the order inside a ticket* gives it, with no other run of the suite and no build beside it,
-and spawns the inspector at the same commit, which reads that record before its verdict
+agent runs the broad gate. The orchestrator runs
+`agentic gate --base <base> --record <item>` at the place
+`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*
+gives it, with no other run of the suite and no build beside it, and spawns
+the inspector at the same commit, which reads that record before its verdict
 and runs nothing broad. A run inside an agent would be a second run of a
 suite the orchestrator takes once, and a prohibition with no holder is one
 every reader reasons past.

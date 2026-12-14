@@ -71,13 +71,13 @@ what it finds is settled with the framer in one exchange, the framer's judgment 
 after it.** The framer judges what the work should be and the orchestrator holds the
 issue, so a frame weaker than the issue asks is found by the party that holds the issue
 and decided by the party that drew the frame, and the orchestrator edits no frame file
-in that exchange. A decision made later in the run stands as a
-correction row that the orchestrator writes. A framer answers it first only where
-its words admit more than one design, or where a fix needs a unit that no frame
-sentence names, so a choice of what the work is stays the framer's. One exchange
-bounds the reading before the first build spawn, so neither a loop nor the
-orchestrator overriding the framer can start. Each reading leaves one row of `frame/plan.md` *Judgments of the run*, a reading
-that proposed nothing among them, and the run's table, posted on the work item's pull
+in that exchange. A decision made later in the run stands as a correction row that the
+orchestrator writes. A framer answers it first only where its words admit more than one
+design, or where a fix needs a unit that no frame sentence names, so a choice of what
+the work is stays the framer's. One exchange bounds the reading before the first build
+spawn, so neither a loop nor the orchestrator overriding the framer can start. Each
+reading leaves one row of `frame/plan.md` *Judgments of the run*, a reading that
+proposed nothing among them, and the run's table, posted on the work item's pull
 request, carries the counts of those rows beside the count of the defects found later
 whose cause is the frame departing from the issue, so the settle can weigh the reading
 against what it cost and what it missed. It is guidance and no check reads it. The
@@ -216,9 +216,9 @@ Delivers cell holds what the phase was asked and whose Status cell carries the c
 scope a spawn gives beyond the plan's row reaches the plan as a correction row of
 *Judgments of the run* and in the phase's row of *Phases*, before that spawn
 (`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*), and is
-never a section of the record. What a work item removes is named
-once, in the frame's `## Removes` (`templates/records/sdd-design.md`), which the review
-reads against the diff. A work item removing nothing writes there the no-change block of
+never a section of the record. What a work item removes is named once, in the frame's
+`## Removes` (`templates/records/sdd-design.md`), which the review reads against the
+diff. A work item removing nothing writes there the no-change block of
 `skills/settle/rule-changes.md` *Rule changes*. A removal the frame did not name, like
 every departure from the frame, is written in the phase record that made it.
 check: tests/behaviour/test_a_phase_hands_the_next_one_a_record.py
@@ -253,11 +253,11 @@ stands on, and the orchestrator's go to `frame/plan.md` *Judgments of the run*.*
 framer's stand in `frame/design.md` *Grounding* and `frame/plan.md` *Alternatives
 considered*; the crafter's in the phase record's *What this phase found*, each decision
 with its grounds and the document; the proofer's as a finding's grounds and `evidence:`
-line; the inspector's in `inspection.md` *The outgoing records*. The orchestrator has no record
-of its own, and a judgment it makes in the run, to go on or stop, to route a regression,
-to file a leftover, to correct the frame after it is committed, would reach the next session only
-through a spawn prompt or memory, so it writes each as one row of the plan's table,
-which the settle reads (`docs/running/the-run.md` *The run*).
+line; the inspector's in `inspection.md` *The outgoing records*. The orchestrator has no
+record of its own, and a judgment it makes in the run, to go on or stop, to route a
+regression, to file a leftover, to correct the frame after it is committed, would reach
+the next session only through a spawn prompt or memory, so it writes each as one row of
+the plan's table, which the settle reads (`docs/running/the-run.md` *The run*).
 
 **A decision made after the frame is committed stands as a correction row of
 `frame/plan.md` *Judgments of the run*, which each reader of the frame reads as
@@ -308,7 +308,17 @@ sentence outside the parts of the frame a script reads, and its hand-back
 names the frame statements its answer corrects, which the orchestrator's
 correction row then names (`skills/implement/fold-and-reframe.md`, #1939).
 
-**A round reads the change against the issue and the code before it opens the work item's frame, and it aims its breakage at the seams the diff touches.** In the measurement of 2026-12-10 (`docs/experiments/2026-12-10-iadd-against-vanilla.md`), a round that held a build to its frame cleared a build that had removed the cases of a module's wiring, because the frame had sorted those cases as cut, and a reviewer given the issue and the code alone found the gap (#1924). The order of the reading is `agents/proofer.md` *Order of work*'s, and what each stage asks, which seams a round breaks and when a departure from the frame is a finding are `skills/code-review/SKILL.md` *Two stages, in order* and *Probes and regression tests*.
+**A round reads the change against the issue and the code before it
+opens the work item's frame, and it aims its breakage at the seams the
+diff touches.** In the measurement of 2026-12-10
+(`docs/experiments/2026-12-10-iadd-against-vanilla.md`), a round that
+held a build to its frame cleared a build that had removed the cases of
+a module's wiring, because the frame had sorted those cases as cut, and
+a reviewer given the issue and the code alone found the gap (#1924). The
+order of the reading is `agents/proofer.md` *Order of work*'s, and what
+each stage asks, which seams a round breaks and when a departure from
+the frame is a finding are `skills/code-review/SKILL.md` *Two stages, in
+order* and *Probes and regression tests*.
 check: tests/text/test_review_axes.py
 
 ## What a spawn costs
@@ -332,8 +342,15 @@ the axis of replaceability.** Finding out what an original did, in a repository 
 declares `agentory/parity.json`, goes to `tracer`: a large input and a small output is
 what a subagent boundary is for, and since the orchestrator then takes those facts and
 writes the code itself, the row reads `the session`. Writing down stays with the
-orchestrator, because a delegate re-buys the context the orchestrator holds; the row reads `crafter` where the build is more than the orchestrator can hold beside the run, a judgment the **Implementation** bullet of `skills/implement/orchestration.md` *Under agentic* has it read off the phases of the plan and never off a count of lines or files alone. A crafter cost 2.3 times a plain session given the same frame, for a diff of the same size, as measured on 2026-12-10 (`docs/experiments/2026-12-10-iadd-against-vanilla.md`, #1929). The axis is replaceability, because the orchestrator is the one participant a release cannot replace mid-run.
-The row is deleted only for a work item that has no answer to give.
+orchestrator, because a delegate re-buys the context the orchestrator holds; the row
+reads `crafter` where the build is more than the orchestrator can hold beside the run, a
+judgment the **Implementation** bullet of `skills/implement/orchestration.md` *Under
+agentic* has it read off the phases of the plan and never off a count of lines or files
+alone. A crafter cost 2.3 times a plain session given the same frame, for a diff of the
+same size, as measured on 2026-12-10
+(`docs/experiments/2026-12-10-iadd-against-vanilla.md`, #1929). The axis is
+replaceability, because the orchestrator is the one participant a release cannot replace
+mid-run. The row is deleted only for a work item that has no answer to give.
 
 **What a spawn holds of the session's tools is what its definition's
 `tools:` list names.** An agent whose definition names no list inherits
