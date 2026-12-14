@@ -186,7 +186,14 @@ does not depend on this work's own, is the orchestrator's on another open
 pull request of the repository. A run the harness makes of what the work
 adds, such as its firing of a hook, is not a later act either: a session
 started on the branch's tree takes it before the pull request, so the cell
-gives it to the orchestrator.
+gives it to the orchestrator. Nor is the first run of a party under the
+release that carries the work, where the promise is what that party does
+under a text the work changes: a session whose plugin directory is a clone
+of the branch spawns that party before the pull request, as the
+orchestrators of #1918 and #1970 did once an inspection withheld on such a
+row, so the cell gives that run to the orchestrator too. A later act is a
+run no such session can make, such as the settle after the release, or a
+measurement the owner gave to the release's items together.
 
 **Each fact of the checklist is stated, or left to the build in so many words.**
 The facts below are the kinds of gap that builders filled most often. A fact
