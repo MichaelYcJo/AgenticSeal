@@ -126,9 +126,12 @@ def test_the_person_answers_the_reply_and_where_no_row_can_be_written():
         home,
         (
             "Where the person says the correction was for this run alone, the "
-            "orchestrator removes the row in a new commit if the work item's "
-            "inspection is not cleared at HEAD. Where it is cleared, the "
-            "orchestrator changes no record",
+            "orchestrator removes the row if the work item's inspection is not "
+            "cleared at HEAD, and the removal reaches the branch at the next "
+            "point, which the paragraph opening **The orchestrator commits its "
+            "records at the points** of *Orchestrator: the order inside a "
+            "ticket* names. Where it is cleared, the orchestrator changes no "
+            "record",
             "Where every work item of the run is cleared and none is left to "
             "start, the correction is an issue in the tracker",
             "writes no row, because no settle of that repository writes the "

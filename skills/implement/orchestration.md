@@ -1277,8 +1277,11 @@ for this run alone.
 
 **The person's answer to that reply is taken up when it comes.** Where the
 person says the correction was for this run alone, the orchestrator removes
-the row in a new commit if the work item's inspection is not cleared at HEAD.
-Where it is cleared, the orchestrator changes no record, and its report to
+the row if the work item's inspection is not cleared at HEAD, and the removal
+reaches the branch at the next point, which the paragraph opening **The
+orchestrator commits its records at the points** of *Orchestrator: the order
+inside a ticket* names. Where it is cleared, the orchestrator changes no
+record, and its report to
 the person names the row, for the owner to strike at the settle's pull
 request.
 

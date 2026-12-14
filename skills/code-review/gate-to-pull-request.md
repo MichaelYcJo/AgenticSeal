@@ -290,12 +290,14 @@ core's row gives the repair to a round, and otherwise to the inspector's
 next run, which reads it in place of a round as step 4 of
 `agents/inspector.md` reads a fix no round read.
 Where the core's row gives it to a round it is a fix nobody reviewed: spawn
-a verifying round on its diff, and once that round's record is committed take
+a verifying round on its diff, and once that round leaves no finding open take
 the runs on the real path that `skills/implement/orchestration.md`
 *Orchestrator: the order inside a ticket* places before the preflight, since
 the pass that made the fix can hand one back `unverified`, then run
-`agentic pr-body <item> --records`, start the broad gate again and spawn the
-inspector beside it at the same commit, as above. Where it gives it to the
+`agentic pr-body <item> --records`, commit every record written since the last
+point, the round's record among them, in one commit, run the preflight at that
+commit, and on its exit 0 start the broad gate again and spawn the inspector
+beside it at the same commit, as above. Where it gives it to the
 inspector, take the same runs, `agentic pr-body <item> --records`, the broad
 gate again and the spawn beside it, with no round. The orchestrator's broad
 run asks the records arm after its suite, and where the commits are not

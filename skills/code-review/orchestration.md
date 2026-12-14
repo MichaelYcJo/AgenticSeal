@@ -297,8 +297,11 @@ row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not
 licence to skip a party* gives the pass to the inspector. When the
 orchestrator stops, every finding still open takes a home: the orchestrator
 appends its close block, its `verdict:` reading `deferred <home>` and its
-`answer:` saying why the run stopped there, and commits the close blocks of
-that step together.
+`answer:` saying why the run stopped there, and the close blocks of that
+step reach the branch together at the next point, the commit before the
+preflight, as the paragraph opening **The orchestrator commits its records at
+the points** of `skills/implement/orchestration.md` *Orchestrator: the order
+inside a ticket* states.
 
 **A row that judges the run excessive binds every row after it.** Its
 grounds name what the next round could catch and what it would cost. From
@@ -438,7 +441,7 @@ The framer's route:
 
 | Step | What |
 |---|---|
-| The record | the orchestrator appends a close block to every open finding, its `verdict:` reading `deferred the frame` and its `answer:` naming the regression that sent the work item back, and commits every such block in one commit |
+| The record | the orchestrator appends a close block to every open finding, its `verdict:` reading `deferred the frame` and its `answer:` naming the regression that sent the work item back, and every such block waits uncommitted for the commit before the redesign's `crafter` spawn, the next point (the paragraph opening **The orchestrator commits its records at the points**) |
 | The framer | spawned again with the run's round records as its input; they are in the tree, so the prompt names them and carries nothing else. It rewrites `plan.md` (new phase rows; a closed phase keeps its commit) and `frame/design.md` where the scope moves, and adds the `Reframed` line under the `Framed` line, spelt as `docs/running/the-run.md` *The run* spells it. Where `routing.md` answers `Automation` with `yes`, the spawn asks nobody |
 | The redesign | the orchestrator approves it when it spawns `crafter` for it; the spawn is the approval. It is then built and reviewed, and its first finding round starts the count again |
 

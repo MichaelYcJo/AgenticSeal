@@ -231,6 +231,13 @@ def test_the_records_check_runs_on_the_working_tree_before_the_one_commit():
         "and spawn the inspector again"
     ) in gate
     assert "commit what it changed in the records, run" not in gate
+    # Round 2 finding 2: the verifying round's record rides in the one commit
+    # before the preflight on the repair path.
+    assert "once that round's record is committed" not in gate
+    assert (
+        "commit every record written since the last point, the round's record "
+        "among them, in one commit, run the preflight at that commit"
+    ) in gate
     assert (
         "**Run `agentic gate --preflight --base <base>`, and on its exit 0" not in gate
     )
@@ -286,3 +293,29 @@ def test_a_persons_correction_row_waits_for_the_next_point():
     ) in home
     assert "and before it spawns the inspector" in home
     assert "commits the row before its next spawn or resume" not in home
+
+
+def test_the_orchestrators_own_closes_wait_for_the_next_point():
+    """Round 2 finding 3. The close blocks of a stop and of the framer's route
+    reach the branch at the next point, not at their own step, and a person's
+    answer that removes a kept row reaches it the same way."""
+    review = flattened(read(REVIEW))
+    assert "commits the close blocks of that step together" not in review
+    assert "and commits every such block in one commit" not in review
+    assert (
+        "the close blocks of that step reach the branch together at the next point"
+    ) in review
+    assert (
+        "every such block waits uncommitted for the commit before the redesign's "
+        "`crafter` spawn"
+    ) in review
+    home = flattened(
+        section(
+            read(ORCHESTRATION),
+            "## Orchestrator: where a decision or a lesson is written",
+        )
+    )
+    assert "removes the row in a new commit" not in home
+    assert (
+        "and the removal reaches the branch at the next point, which the " + CITATION
+    ) in home
