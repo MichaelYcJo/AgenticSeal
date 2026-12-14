@@ -40,6 +40,11 @@ tree nor the merge base with the base branch holds its document and its
 heading once. A design's operation that takes a
 ```
 
+```iadd
+verdict: fixed 3ff4b636b
+answer: Applied the paste-ready fix to the module docstring of `skills/code-review/scripts/chain_check.py`: the list of what the pin and copy reading could not read now ends with the section a `remove` with no `from` takes out where neither the working tree nor the merge base holds its document and its heading once. The search run again after the fix, `git grep -n -i "working tree lacks\|lacks its document\|section the working tree" -- skills docs agents lib`, prints no line, and the case at `tests/skills/test_chain_check.py` that passes no merge base states its own account, which stays true. The search is a sample, since a statement in other words escapes it; the other statements of where a `remove` section is read are the docstrings of `_section_text` and `pins_and_copies_in` and `docs/checks/the-pull-request-check.md`, which the round-1 fix wrote. No assertion changed, so nothing is shown red; the docstring is no code.
+```
+
 ### 2. The unit case added for round 1's finding 2 covers nothing the case through `main` does not already cover
 
 ```iadd
@@ -60,6 +65,11 @@ The fix pass removes the first case, or says in its close why it keeps it.
 tests/skills/test_chain_check.py: delete `test_names_a_pin_in_a_section_the_build_already_took_out`,
 lines 2725-2753, whole. `test_the_check_reads_the_merge_base_for_a_section_the_build_took_out`
 stays as it stands.
+```
+
+```iadd
+verdict: fixed 3ff4b636b
+answer: Removed `test_names_a_pin_in_a_section_the_build_already_took_out`, as the round says. `agentic mutate` over `chain_check.py` with the seven merge-base mutants of the round-1 close (`if span is None and fork:` and `if span_before:` as `if False:`, the `git show` as `None`, and `fork` dropped at `pins_and_copies_in`, `rule_changes_read`, `rule_changes_of` of the judged items and `rule_changes_of` of the edited designs), run against `test_the_check_reads_the_merge_base_for_a_section_the_build_took_out` alone, printed 7 mutants, 7 red, 0 SURVIVED. The changelog fragment of this work item now states the `remove` done-when, the second nit, and the correction row at `e1323dd30` holds the operation for the sentence of `docs/checks/the-pull-request-check.md`. I wrote the changelog sentence to the `skills/implement/SKILL.md` *Document layout* row, in `changelog.md`.
 ```
 
 ## Confirmations
