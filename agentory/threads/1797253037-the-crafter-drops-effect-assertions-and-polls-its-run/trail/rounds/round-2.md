@@ -41,6 +41,11 @@ The fix adds the example to the facts the case holds. The case joins the paragra
         "The call's timeout stands above that bound",
 ```
 
+```iadd
+verdict: fixed 12b595954
+answer: The case `tests/text/test_broad_gate_rule.py#test_the_last_phase_runs_its_own_files_and_a_suite_is_waited_on_once` now holds the example wait command whole, in the snippet's form, as one fact matched across the paragraph's line breaks. Each break was shown red alone with one `agentic mutate skills/verify/SKILL.md` call of three `--replace` pairs and `--tests "bin/test tests/text/test_broad_gate_rule.py -q -p no:xdist -x -k waited_on_once"`: the `|| ! kill -0` check removed, the `|| [ "$i" -ge 540 ]` bound removed, and the file check removed. The last line it printed was `agentic mutate: 3 mutants, 3 red, 0 SURVIVED, 0 with no verdict (0.7s)`, and the two mutants that survived the round's run are among them, each failing on the example's fact since no other fact of the case names the example. The case's docstring said it holds "the one call and the one wait for a suite", which the paragraph no longer states, so I rewrote it to say the case holds the one call for a suite and, for a run in the background, a wait bounded inside its command whose example it holds whole; the name stands. The class is each place that states the example: `git grep -n -F 'sleep 5; i=$((i+5))' HEAD -- skills tests` prints the paragraph and the case, and both now carry the same form. A later change to the bound's value or the interval edits the paragraph and the pin in one commit.
+```
+
 ## Confirmations
 
 ```iadd
