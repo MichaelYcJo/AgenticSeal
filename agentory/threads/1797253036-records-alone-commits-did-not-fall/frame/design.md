@@ -148,6 +148,11 @@ Reading the files whole found sentences the search did not print. They are `skil
   section: The round record
   from: commits it, once for the whole pass, before it reads whether a round follows the pass, as `skills/code-review/orchestration.md` *Orchestrator: the run ends with a verifying round* states, since that round can read only what a commit holds.
   to: commits it, once for the whole pass, at the point that follows the pass, which the paragraph opening **The orchestrator commits its records at the points** of `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* names: before a verifying round's spawn, since that round can read only what a commit holds, and otherwise in the commit before the preflight.
+- change
+  file: docs/forms/the-round-record.md
+  section: The round record
+  from: and the orchestrator writes and commits the close block of every finding it closes at that step together.
+  to: and the orchestrator writes the close block of every finding it closes at that step, and those blocks reach the branch together at the next point.
 
 ## Removes
 
@@ -159,5 +164,8 @@ Reading the files whole found sentences the search did not print. They are `skil
 | "In a commit of its own" for a correction or a repair that a builder's hand-back names | `skills/implement/SKILL.md` *2. Implement test-first, and let each rule name its test*; `skills/implement/fix-pass.md` *The narrow set, then the read of the range*; `skills/code-review/orchestration.md` *Orchestrator: a phase is a fresh crafter, and a fix pass resumes the implementer* | H1: the commit before the spawn that reads it, or before the close that names it (rows A4 and A8). It caught nothing: the spawn and the close still read the correction committed. It cost a commit apart from the other records of the same point (G1 rows e and g) |
 | The choice of two commits for the gate's record and the inspection | `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the preflight to the open pull request*, "in one commit or in two" | Row A6. The second commit caught nothing, and it cost one commit on owlery#1130 (G1 row j) |
 | The order that runs `agentic gate --preflight` before `agentic pr-body --records` | `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*, step 2; `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the preflight to the open pull request*, the paragraph opening **Run `agentic gate --preflight`** | Row A5. The preflight still reads the committed records before the gate. A record `agentic pr-body` refuses is repaired before the one commit, where it cost a commit of its own on owlery#1044 (G1 row i, G5) |
+| The commit of the `agentic unverified` repair at its own step | `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the preflight to the open pull request*, "on 1 it repairs the section the output names and commits it" | Row A5: the repair waits for the one commit before the preflight. It caught nothing: `agentic unverified` reads the files and not HEAD. It cost a commit of records alone before that one (round 1 finding 1) |
+| The commit before `agentic pr-body --records` on the repair after a `withheld` verdict | the same section, the paragraph opening **Commit `inspection.md`; a verdict other than `cleared` opens no pull request.**, "commit what it changed in the records, run `agentic pr-body <item> --records`" | Row A5: the check runs on the working tree first and the repair is one commit. It caught nothing the check did not, and it cost a second commit where the check refused a record (round 1 finding 2) |
+| The commit of a person's correction row before each spawn or resume | `skills/implement/orchestration.md` *Orchestrator: where a decision or a lesson is written*, "commits the row before its next spawn or resume of that work item" | H1: the row rides in the next point's commit. It caught nothing: a framer reads the row uncommitted. It cost a commit of its own where the next spawn was a framer's (round 1 finding 2) |
 
 Framed 2026-12-14 by framer, before the build.
