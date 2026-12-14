@@ -2067,9 +2067,7 @@ def draft(found, root, out):
             if op.file not in texts:
                 texts[op.file] = read_text(root, op.file)
             where = f"{found['threads']}/{work_item_id}/{DESIGN}:{op.line}"
-            if op.kind != "remove" and dict(reading(texts[op.file], op, rules)).get(
-                "to"
-            ):
+            if dict(reading(texts[op.file], op, rules)).get("to"):
                 out.write(f"already written  {op.kind}  {work_item_id}  {where}\n")
                 written += 1
                 continue

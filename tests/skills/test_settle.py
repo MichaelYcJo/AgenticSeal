@@ -4632,8 +4632,8 @@ class Test_main:
         """#1970, row A8. The `to` opens with its own `from` and adds a
         sentence after it, so after the change both are found. The draft
         names it written and does not add the sentence a second time. Seen
-        red with only the `to` test taken out, so that the `from`, found, is
-        what places it."""
+        red with the branch that names an operation written taken out, which
+        wrote the sentence twice."""
         changed = op("change", "S", "old sentence.", "old sentence. And more.")
         stood = DOC.replace("old sentence.", "old sentence. And more.")
         write(shared_repo, "docs/a.md", stood)
@@ -4648,30 +4648,28 @@ class Test_main:
         self, shared_repo, capfd
     ):
         """#1970, row A7's "as the operations before it left it". The root
-        holds neither `to`, and the second `to` is the first's text with a
-        word added; the first is written, and the second, whose `to` the
-        root does not hold either, is written over it. Nothing is named
-        written. The second run names both: the first `to` stands inside
-        the second's text, the short-`to` case row D8 of the frame names,
-        which the line `already written` puts in front of the settling
-        session."""
-        first = op("add", "U", new="Rule.")
-        second = op("change", "U", "Rule.", "Rule. Again.")
+        holds neither `to`. The second `to` is a sentence of the first's, so
+        it stands in the section once the first is written: the first is
+        written, and the second is named written on the same run, the
+        short-`to` case row D8 of the frame names, which the line
+        `already written` puts in front of the settling session. Read over
+        the working tree the second would be written too. Seen red with the
+        reading taken over the working tree, which wrote `Again.` a second
+        time."""
+        first = op("add", "U", new="Rule. Again.")
+        second = op("add", "U", new="Again.")
         item(shared_repo, "1700000001-a", first + "\n" + second)
         commit_everything(shared_repo, "a")
         code, text = dry_run(shared_repo, capfd, "--draft")
         assert code == 0, text
+        later = line_of(spec(first + "\n" + second), "  to: Again.") - 3
         assert text == (
-            "placed 2 of 2 operations in docs/, 0 already written\n" + settle.DRAFTED
+            self.written("1700000001-a", "add", later)
+            + "placed 1 of 2 operations in docs/, 1 already written\n"
+            + settle.DRAFTED
         ), text
         doc = (shared_repo / "docs" / "a.md").read_text(encoding="utf-8")
         assert doc == DOC.replace("Last.\n", "Last.\n\nRule. Again.\n")
-        code, again = dry_run(shared_repo, capfd, "--draft")
-        assert code == 0, again
-        assert again.startswith("already written  add  1700000001-a  "), again
-        assert "already written  change  1700000001-a  " in again, again
-        assert "placed 0 of 2 operations in docs/, 2 already written" in again, again
-        assert (shared_repo / "docs" / "a.md").read_text(encoding="utf-8") == doc
 
     def test_a_second_draft_writes_no_add_and_no_change_the_first_left_standing(
         self, shared_repo, capfd
