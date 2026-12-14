@@ -60,6 +60,11 @@ row" becomes "other rows that name a removal keep it, and the no-change block
 or a table holding only a row that names no removal writes no row".
 ```
 
+```iadd
+verdict: fixed dc366677a
+answer: The paragraph now says that the no-change block, and a table holding only a row naming no removal such as one whose first cell reads `nothing`, raise nothing and write no row, and that a reading of a section that names a removal leaves the one row. The case asserts the three new phrases, and each was shown red by `agentic mutate` over `skills/implement/orchestration.md` (3 mutants, 3 red, 0 SURVIVED). The changelog line now says the same. The evidence searches were run again after the fix commit: `git grep -n -F 'The reading leaves one row' -- skills tests` prints nothing; the `no-change block` search prints the case's assertion at line 835 and the changelog line 3, both now stating the table form, and the paragraph's own line is wrapped across two lines so the search does not match it; the `first cell reads nothing` search prints the paragraph, the case's assertion, the frame's G4 and S4 and this record, which state the same fact. No other place states the unconditional row.
+```
+
 ## Confirmations
 
 What matched: the change does what #1969 asks. For an item whose *Why this way* gives one review or `straight to the PR`, the paragraph at `skills/implement/orchestration.md:928-950` has the orchestrator read `## Removes` before the first round. A row that removes, moves or narrows an existing test raises the route to the default of three. Any other row keeps the route and leaves a row of *Judgments of the run* saying why. The case `test_a_route_of_fewer_rounds_is_read_against_the_removes_before_a_round` holds it. The reading is reached at the step where owlery#1133 missed it, through the citation at `skills/implement/orchestration.md:400-403` (read).
