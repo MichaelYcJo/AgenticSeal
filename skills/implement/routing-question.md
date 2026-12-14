@@ -44,9 +44,9 @@ edit, and the order does not change when a framer runs:
 
 ```
 the orchestrator : ask question 1, with question 3 where it is put; the boxes only under manual
-the orchestrator : write and commit routing.md
+the orchestrator : write routing.md
 the framer       : read, judge, write design, plan and questions
-the orchestrator : read plan.md against the issue, settle it with the framer, spawn the build
+the orchestrator : read plan.md against the issue, settle it with the framer, commit routing.md with the frame, spawn the build
 ```
 
 `agents/framer.md`'s rule *You ask nobody anything* is the other half of this,

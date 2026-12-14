@@ -118,10 +118,13 @@ every row
 the broad run, and keep the records* names has reached its destination.
 Then it runs `agentic unverified <item>`, `<item>` being the work item's
 directory, and reads the exit code directly; on 1 it repairs the section
-the output names and commits it. Each row the command prints as open whose
-`Who must answer` cell names the orchestrator is a run it takes and closes
-before the preflight, as `skills/implement/orchestration.md` *Orchestrator:
-the order inside a ticket* states for a run on the real path, and every
+the output names, and the repair waits uncommitted for the one commit of the
+paragraph opening **Run `agentic pr-body <item> --records` on the working
+tree** below, since the command reads the files and not HEAD. Each row the
+command prints as open whose `Who must answer` cell names the orchestrator is
+a run it takes and closes before the preflight, as
+`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*
+states for a run on the real path, and every
 other row stays as it stands. The command decides nothing: whether a row
 may stand open is the inspector's judgment, at step 4 of
 `agents/inspector.md`.
@@ -130,13 +133,14 @@ the orchestrator where `routing.md` answers `Implementation` with `the
 session` (`docs/layout/the-record-layout.md` *A change writes fragments,
 never a shared file*). The preflight and the broad run are the
 orchestrator's, and no agent takes either.
-**Run `agentic gate --preflight --base <base>`, and on its exit 0 run
-`agentic pr-body <item> --records`; once it accepts the records, start
-`agentic gate --base <base> --record <item>` in the background and spawn
-`inspector` at the same commit**, the audited commit, with the base, the
-work item's directory, the issue and the path of `trail/gate.md` in the
-branch's working tree, where the gate writes, and with no pull request
-body. No other run of the suite and no build runs beside the gate, and the
+**Run `agentic pr-body <item> --records` on the working tree and repair each
+record it refuses, commit every record written since the last point in one
+commit, run `agentic gate --preflight --base <base>` at that commit, and on its
+exit 0 start `agentic gate --base <base> --record <item>` in the background
+and spawn `inspector` at the same commit**, the audited commit, with the base,
+the work item's directory, the issue and the path of `trail/gate.md` in the
+branch's working tree, where the gate writes, and with no pull request body.
+No other run of the suite and no build runs beside the gate, and the
 inspector does. The gate takes the one broad pass now that the build and
 any review rounds have ended and, on a green run, appends its run block to
 `trail/gate.md`. `skills/verify/orchestration.md` *The broad gate* says
@@ -159,15 +163,15 @@ its verdict, waiting for nothing, and writes `inspection.md`
 and a record with no run block at the audited commit, as while the gate
 still runs, comes back `Verdict: withheld reason: no broad run at HEAD`.
 **Commit `trail/gate.md` once the gate has written it, and `inspection.md`
-once the inspector has**, in one commit or in two. Where the verdict is
+once the inspector has**, in one commit. Where the verdict is
 `withheld reason: no broad run at HEAD` and the gate has since passed at the
 audited commit, spawn the inspector again at HEAD, which reads the gate's
 record and the earlier verdict's reasons as `agents/inspector.md` *The
 inspection covers HEAD, and a re-run audits what came after* states.
 
-**`agentic pr-body <item> --records` runs before the gate and the inspector
-start, so a record the body would refuse is repaired before the inspector
-reads it.** It composes the
+**`agentic pr-body <item> --records` runs before the preflight's commit and
+before the gate and the inspector start, so a record the body would refuse is
+repaired inside that commit, before the inspector reads it.** It composes the
 part of the body below the line `skills/code-review/scripts/pr_body.py#HEADING`
 holds, the quotes' section among it, writes no file and composes no first
 part, so none is owed yet, and it reads `pr.md` for this machine's paths and
@@ -177,9 +181,9 @@ that quotes a command as typed is repaired as any other refused record is. It
 reads `trail/gate.md` as it stands before the gate writes, and the body written
 after the verdict reads the run block the gate added. On exit 1 its `refused:`
 lines name a record's file and line, a language key `config.json` lacks, or the
-work item's directory: repair that record or write that key, commit it, and run
-the command again before the gate and the spawn, so that the repair is read by
-the inspector and lapses no verdict. Where a repair follows a `cleared`
+work item's directory: repair that record or write that key and run
+the command again before the commit and the preflight, so that the repair is
+read by the inspector and lapses no verdict. Where a repair follows a `cleared`
 verdict, it lapses that verdict and owes the inspector again, which is the cost
 this run is placed to avoid.
 
@@ -268,9 +272,10 @@ item's records alone, as a repair to a phase record or the changelog
 fragment is, goes to the inspector: make it as
 `skills/implement/orchestration.md` *A commit that changes a statement
 reaches every statement of the fact* states for a change of the
-orchestrator's own to the records, commit what it changed in the records, run
-`agentic pr-body <item> --records`, and spawn the inspector again at the new
-HEAD, giving a repaired body to a pull request already open once the verdict
+orchestrator's own to the records, run `agentic pr-body <item> --records` on
+the working tree and repair what it refuses, commit what it changed in the
+records in one commit, and spawn the inspector again at the new HEAD, giving
+a repaired body to a pull request already open once the verdict
 is `cleared`, as the stated limit above says. No verdict is located in `pr.md`
 or `pr.<lang>.md`, which the inspector does not read. Whether the broad run is owed
 again for that commit is `skills/code-review/orchestration.md`
@@ -285,12 +290,14 @@ core's row gives the repair to a round, and otherwise to the inspector's
 next run, which reads it in place of a round as step 4 of
 `agents/inspector.md` reads a fix no round read.
 Where the core's row gives it to a round it is a fix nobody reviewed: spawn
-a verifying round on its diff, and once that round's record is committed take
+a verifying round on its diff, and once that round leaves no finding open take
 the runs on the real path that `skills/implement/orchestration.md`
 *Orchestrator: the order inside a ticket* places before the preflight, since
 the pass that made the fix can hand one back `unverified`, then run
-`agentic pr-body <item> --records`, start the broad gate again and spawn the
-inspector beside it at the same commit, as above. Where it gives it to the
+`agentic pr-body <item> --records`, commit every record written since the last
+point, the round's record among them, in one commit, run the preflight at that
+commit, and on its exit 0 start the broad gate again and spawn the inspector
+beside it at the same commit, as above. Where it gives it to the
 inspector, take the same runs, `agentic pr-body <item> --records`, the broad
 gate again and the spawn beside it, with no round. The orchestrator's broad
 run asks the records arm after its suite, and where the commits are not

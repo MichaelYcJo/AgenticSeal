@@ -241,7 +241,7 @@ orchestrator's pass repairs a statement HEAD contradicts in `routing.md`,
 and writes a correction row for each frame statement HEAD contradicts that
 the paragraph opening **A name is not folded** of
 `skills/implement/orchestration.md` *Orchestrator: the order inside a
-ticket* gives a correction, in a commit of its own before it appends the
+ticket* gives a correction, committed before it appends the
 close blocks, as that section states. The hunks and those two records are
 a closed set, and reading it whole is contract rule 12's second method, so
 none of it is handed on as a sample. The lines the bound kept out of a hunk
@@ -315,7 +315,9 @@ statement of the fact**, has the orchestrator's repair do.
 Last, after its last fix commit and its corrections, the fix pass runs
 `agentic close` over the closes block of every finding it answered, and
 commits none of the blocks it placed: the orchestrator commits the round
-record as the pass left it.
+record as the pass left it, at the next point of the paragraph opening **The
+orchestrator commits its records at the points** of
+`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*.
 check: tests/text/test_a_moved_rule_leaves_its_definition.py
 
 ## The changelog fragment comes along

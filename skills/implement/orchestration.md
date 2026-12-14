@@ -73,15 +73,19 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    the route is raised as *Orchestrator: how the work is routed* below
    states; the run is taken again after the fix and before the preflight.
    The orchestrator then drains the rows (*Orchestrator: drain the rows
-   before the broad run, and keep the records* below), writes the prefix row
-   of `frame/plan.md` *Judgments of the run*, and commits it before
-   `agentic gate --preflight`, for every work item, whichever route it takes
-   and whichever rung of *Orchestrator: when a work item is required* it
-   stands on. Then come `agentic gate --preflight`, run by the
-   orchestrator, and `agentic pr-body <item> --records`, which composes the
-   part of the pull request body below its heading from the records and
-   writes no file, so a record the body would refuse is repaired before the
-   inspector reads it. Then the orchestrator starts `agentic gate --record`
+   before the broad run, and keep the records* below), and writes the prefix
+   row of `frame/plan.md` *Judgments of the run*, for every work item,
+   whichever route it takes and whichever rung of *Orchestrator: when a work
+   item is required* it stands on. It then runs `agentic pr-body <item>
+   --records`, which composes the part of the pull request body below its
+   heading from the working tree's records and writes no file, and repairs
+   each record it refuses. It commits every record written since the last
+   point in one commit, as the paragraph opening **The orchestrator commits
+   its records at the points** below states, and runs
+   `agentic gate --preflight` at that commit, so a record the body would
+   refuse is repaired before the inspector reads it, and a record the
+   preflight refuses is repaired in a commit of its own. Then the
+   orchestrator starts `agentic gate --record`
    and spawns the inspector at the same commit, with no body file in its
    spawn (`skills/code-review/gate-to-pull-request.md` *Orchestrator: from
    the preflight to the open pull request*). Once `inspection.md` reading
@@ -116,6 +120,50 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    finishes an issue split into work items does (*Under agentic* below).
    The release workflow closes the issue a `Closes #N` names when the
    release reaches `main`.
+
+**The orchestrator commits its records at the points where a committed tree is
+read, in one commit at each point.** A record the orchestrator writes between
+two points waits uncommitted in the worktree, and no step of this section or
+of the files it cites commits a record at that step alone. A point is where a
+reader reads the tree a commit holds, and the points are these:
+
+- The work item's first commit, which other files call the routing commit.
+  `routing.md` rides in it with the frame the framer handed back, where a
+  framer draws one, and the framer commits nothing; where no framer draws a
+  frame, `routing.md` rides in the work item's first commit, whatever that
+  commit holds. The row of *The frame is read against the issue at the spawn*
+  rides there too where the reading proposed nothing. Where it proposed
+  something, the frame's commit comes first and the fold with the row rides in
+  one commit before the build.
+- A spawn of a crafter or a proofer, and a resume of one. The correction
+  rows, the rewrites and the repairs written since the last point are
+  committed first, in one commit, since the party reads the commits. A
+  framer's spawn is no point: a fold's framer reads the rows uncommitted.
+- A record that names a commit follows that commit. A correction that a
+  close block names `fixed` is committed before that close is appended. The
+  record of a round whose fix pass follows waits uncommitted while the pass
+  appends its closes, and reaches the branch once with them: in the commit
+  before a verifying round's spawn, or, where no round follows the pass, in
+  the commit before the preflight. The read of whether a round follows the
+  pass takes the working tree (`skills/code-review/orchestration.md`
+  *Orchestrator: the run ends with a verifying round*).
+- A script that reads HEAD: the commit before `agentic gate --preflight`
+  holds every record written since the last point, and the gate's record
+  with `inspection.md` reach the branch in one commit before the push, as
+  `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
+  preflight to the open pull request* states. A failing run's lines in
+  `trail/gate.md` are committed alone before anything else.
+- The end of a run, and a hand-over to another session or machine: what
+  stands uncommitted is committed. A run that stops between two points leaves
+  its records in the worktree, and a session that resumes there commits them
+  at its next point.
+
+The builder's phase is one commit of records after its runs
+(`skills/implement/SKILL.md` *3. The SDD file set*). Where two work items of
+one run reach a point, each one's records reach the branch in a commit of its
+own with its own trailer. The points are guidance for a judgment: where a
+reader reads a committed tree at a place not listed here, the orchestrator
+commits the records it reads first, and where no reader does, it commits none.
 
 **A decision made after the frame is committed stands as a correction row,
 and a part of the frame a script reads is rewritten in place.** A crafter
@@ -425,8 +473,12 @@ and not its answer (#1888).
 **Each reading leaves one row of `frame/plan.md` *Judgments of the run*, a
 reading that proposed nothing among them.** The orchestrator writes the row
 once the framer has answered, or at once where the reading proposes
-nothing, and commits it before the first crafter spawn, or before its own
-first edit of the build where it builds itself. The row's `Judgment` cell
+nothing, and commits it as the paragraph opening **The orchestrator commits
+its records at the points** of *Orchestrator: the order inside a ticket*
+states: in the frame's commit where the reading proposed nothing, and with
+the fold in one commit before the first crafter spawn, or before its own
+first edit of the build where it builds itself, where it proposed something.
+The row's `Judgment` cell
 asks what the reading proposed and answers with four numbers, each written
 also where it is 0: the proposals, then how many the framer answered with
 each of agree, agree with a change and reject. Its `Grounds` cell names
@@ -640,18 +692,21 @@ where no frame is called for or chosen and the session builds the item.
 
 **The orchestrator writes the answer down before the first edit**, in
 `agentory/threads/<work-item-id>/routing.md`, from
-`templates/records/sdd-routing.md`, and commits it, because the check happens
+`templates/records/sdd-routing.md`, and commits it in the work item's first
+commit, because the check happens
 at the pull request and CI sees only what is in the tree. Below the SDD ladder
 this may be the only file a work item gets. No check refuses an earlier edit,
 and the pull request's check judges the declared work item: a session that
 declares nothing is not caught, as `docs/checks/the-routing-check.md` *A
 session that declares nothing is not caught* states.
 
-**The orchestrator writes the file with the `Write` tool, then commits it.**
-The commit goes as every commit does: each work item's `routing.md` in a
-command of its own, the worktree's path written out after `git -C`, never a
-loop over a variable naming it (`skills/implement/SKILL.md` *A commit names
-its repository in the command that makes it*).
+**The orchestrator writes the file with the `Write` tool, and commits it in
+the work item's first commit.** The paragraph opening **The orchestrator
+commits its records at the points** of *Orchestrator: the order inside a
+ticket* gives that commit. It goes as every commit does: the worktree's path
+written out after `git -C`, never a loop over a variable naming it
+(`skills/implement/SKILL.md` *A commit names its repository in the command
+that makes it*), and each work item's records in a commit of its own.
 
 **What each combination of `Review` and `Destination` checks, and where**,
 is `docs/running/the-review-and-parity-arms.md` *The declaration, and where the
@@ -1212,16 +1267,21 @@ adds a row to a plan after the verdict is no commit a ready pull request
 allows (`skills/core/SKILL.md` *Judgment is not licence to skip a party*).
 With several work items in progress the row stands in the one whose step the
 person corrected, or, where the correction names no item's step, in one item
-in progress, never a copy in two. The orchestrator commits the row before its
-next spawn or resume of that work item and before it spawns the inspector.
+in progress, never a copy in two. The orchestrator commits the row at the next
+point, which the paragraph opening **The orchestrator commits its records at
+the points** of *Orchestrator: the order inside a ticket* names, and before
+it spawns the inspector.
 Its reply to the person says in plain words that the correction is kept for
 the runs after this one and where, and that the person can say it was meant
 for this run alone.
 
 **The person's answer to that reply is taken up when it comes.** Where the
 person says the correction was for this run alone, the orchestrator removes
-the row in a new commit if the work item's inspection is not cleared at HEAD.
-Where it is cleared, the orchestrator changes no record, and its report to
+the row if the work item's inspection is not cleared at HEAD, and the removal
+reaches the branch at the next point, which the paragraph opening **The
+orchestrator commits its records at the points** of *Orchestrator: the order
+inside a ticket* names. Where it is cleared, the orchestrator changes no
+record, and its report to
 the person names the row, for the owner to strike at the settle's pull
 request.
 
