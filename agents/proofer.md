@@ -254,7 +254,14 @@ rule 22 copies no dependency directory into the clone, make a `uv` venv
 inside the clone, since `pytest` is not installed for the system interpreter.
 A claim of absence, such as nothing in the suite catching this, is a probe:
 run it over the module that should catch it, report it as a probe, never as a
-proof, and name it on the finding's `evidence: executed` line.
+proof, and name it on the finding's `evidence: executed` line. A round takes no
+run whose only question is whether the build's cases pass at the round's
+target: the builder ran them at that code, and the broad run runs them at the
+audited commit. Its runs are its probes, its breaks, and the re-run of an
+earlier finding's `evidence: executed` line. A case that fails at the target
+and that a probe's or a break's run shows failing where the probe or the break
+does not reach it is a finding. Where no run of the round shows it, the broad
+run fails and names its file.
 
 **A probe runs in the clone, and its files are edits.** A probe follows the
 probe rules of `skills/code-review/SKILL.md` and rule 7, and it runs in the
