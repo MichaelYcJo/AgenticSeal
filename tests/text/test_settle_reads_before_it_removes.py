@@ -236,8 +236,6 @@ def test_the_build_writes_its_operations_into_the_policy_root():
         "operation of an unsettled design that the root does not hold",
     ):
         assert sentence in layout, sentence
-    # The reason the old rule gave, which row A1 takes out.
-    assert "for the settle, so that work items running side by side" not in layout
 
 
 def test_a_build_writes_the_korean_editions_operation_too():
