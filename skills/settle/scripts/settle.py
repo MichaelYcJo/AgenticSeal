@@ -16,9 +16,11 @@
   settle --from DIR            the dry run, and every document of DIR, a
                                 directory a person names, with the commits
                                 that added and last changed each; repeatable
-  settle --draft                write every released operation into the
-                                policy root in merge order, and name each one
-                                not placed; it decides nothing
+  settle --draft                write every released operation the policy root
+                                does not hold into the policy root in merge
+                                order, name each `add` and `change` it
+                                already holds, and name each one not placed;
+                                it decides nothing
   settle --all-earlier          the dry run, with the judgments of the plans
                                 every earlier settle removed, not only those
                                 of the two newest removing commits
@@ -36,9 +38,10 @@ the merge commit whatever the merge method was; it is asked once per branch,
 and only in local mode.
 
 **The designs say what was decided and in what order, the code says what holds
-now, and the settling session writes each section as the latest decision the
-code bears out. The script reads and removes, and with `--draft` writes the
-released operations literally into the policy root; it judges nothing.**
+now, and the settling session reads each section against them and writes it
+where it does not state the latest decision the code bears out. The script reads
+and removes, and with `--draft` writes the released operations the policy root
+does not hold literally into the policy root; it judges nothing.**
 `skills/settle/SKILL.md` is the settling session's procedure.
 
 **The dry run is the timeline.** Each released design's `## Rule changes` is
@@ -123,16 +126,21 @@ nothing.** It reads what the dry run reads, and applies each
 operation of each design the dry run groups, in merge order and in the order
 its design writes them, through `rule_changes.py#apply_op` to the policy
 root in the working tree, each over the text the earlier ones left. A
-superseded operation is applied like any other. An operation `apply_op`
+superseded operation is applied like any other. An `add` or a `change`
+whose `to` its section already holds, by the reading the dry run prints as
+`to found`, taken over that text, is not applied: it is printed as
+`already written`, with its kind, its work item and its design's coordinate,
+and the text stays as it was. An operation `apply_op`
 does not place is printed with its kind, its work item, its design's
 coordinate and the reason, and the rest go on. It writes each document it
 changed once, with its line ends, creates the one an `add` with no section
 names and deletes the one a `remove` empties, and prints the dry run's
-`same text:` lines, how many operations it placed of how many and the
-sentence that sends the settling session to the procedure's step 4. The
-`same text:` lines are read from the working tree before the draft writes.
-A second run applies every operation again to what the first left: that is
-a limit the skill states, not a guard.
+`same text:` lines, how many operations it placed of how many and how many
+were already written, and the sentence that sends the settling session to the
+procedure's step 4. The `same text:` lines are read from the working tree
+before the draft writes. A second run writes again an `add` whose `to` a later
+operation of the first run rewrote, and names as not placed each `remove` the
+first run took out: that is a limit the skill states, not a guard.
 
 **`--apply` removes, and only that.** It removes every released work item
 directory whose record holds no open row in the working tree, unless its
@@ -888,9 +896,10 @@ UNMERGED_HEADING = "unreleased in local mode and untouched, each with why:"
 # The dry run's headings, each pinned by `tests/skills/test_settle.py`.
 GROUPS_HEADING = (
     "groups: the released designs whose rule changes name one section, in merge "
-    "order.\nThe settling session writes each section as its group's latest "
-    "decision, checked\nagainst the code (`skills/settle/SKILL.md`); `from` and "
-    "`to` say whether that text\nis in the section now:"
+    "order.\nThe settling session reads each section against its group and the "
+    "code, and writes it\nwhere it does not state the group's latest decision "
+    "(`skills/settle/SKILL.md`);\n`from` and `to` say whether that text is in "
+    "the section now:"
 )
 UNORDERED = (
     "unordered: {a} and {b}: no ancestry orders the commits that add their "
@@ -1075,9 +1084,10 @@ EARLIER_WITH_DRAFT = (
 )
 # `--draft`'s last line, after its count.
 DRAFTED = (
-    "This draft decides nothing. Read every section it wrote against the code, "
-    "and write each\noperation it did not place by hand, as step 4 of "
-    "`skills/settle/SKILL.md`\n*The settling session's procedure* says.\n"
+    "This draft decides nothing. Read every section it wrote, and every section "
+    "of an operation\nit named already written, against the code, and write each "
+    "operation it did not place by\nhand, as step 4 of `skills/settle/SKILL.md` "
+    "*The settling session's procedure* says.\n"
 )
 
 
@@ -1493,7 +1503,15 @@ def facts(root, op, rules):
     """`[(field, found)]` for one operation, read from the working tree:
     whether its `from` and its `to` are in the lines its place spans. Where
     the place is not there, neither is."""
-    text = read_text(root, op.file)
+    return reading(read_text(root, op.file), op, rules)
+
+
+def reading(text, op, rules):
+    """`[(field, found)]` as `facts` gives it, over TEXT, the document OP
+    names as the caller holds it, None where it is not there. The dry run
+    reads it from the working tree and `--draft` from the text the
+    operations before OP left, so the two answer one question of one
+    reading."""
     span, _ = rules.section_lines(text, op.section)
     region = ""
     if span:
@@ -2029,24 +2047,34 @@ def draft(found, root, out):
     """Write every operation of every design the dry run groups into the
     policy root, in merge order and in the order its design writes them,
     each through `rule_changes.py#apply_op` over the text the earlier ones
-    left. Each document an operation names is read once and written once at
-    the end, with its line ends as they are; one an `add` with no section
-    names is created, the policy root with it where it is absent, and one a
-    `remove` empties is deleted. Each operation not placed is
-    printed with its reason, the rest go on, and nothing decides which
+    left, except an `add` or a `change` whose `to` its section already
+    holds, by the reading the dry run prints as `to found` (`reading`) over
+    that text: it is printed as `already written` with its kind, its work
+    item and its design's coordinate, and not applied, so the text is as it
+    would be without it. Each document an operation names is read once and
+    written once at the end, with its line ends as they are; one an `add`
+    with no section names is created, the policy root with it where it is
+    absent, and one a `remove` empties is deleted. Each operation not placed
+    is printed with its reason, the rest go on, and nothing decides which
     operation is the latest: the exit code is 0 whatever was placed. The
     groups' `same text:` lines, read before anything was written, are printed
     before the count."""
     rules = sibling.load(RULES)
-    texts, placed, total = {}, 0, 0
+    texts, placed, written, total = {}, 0, 0, 0
     for work_item_id, ops in found["timeline"]["specs"]:
         for op in ops:
             total += 1
             if op.file not in texts:
                 texts[op.file] = read_text(root, op.file)
+            where = f"{found['threads']}/{work_item_id}/{DESIGN}:{op.line}"
+            if op.kind != "remove" and dict(reading(texts[op.file], op, rules)).get(
+                "to"
+            ):
+                out.write(f"already written  {op.kind}  {work_item_id}  {where}\n")
+                written += 1
+                continue
             text, why = rules.apply_op(texts[op.file], op)
             if why:
-                where = f"{found['threads']}/{work_item_id}/{DESIGN}:{op.line}"
                 out.write(f"not placed  {op.kind}  {work_item_id}  {where}  {why}\n")
                 continue
             texts[op.file] = text
@@ -2064,7 +2092,10 @@ def draft(found, root, out):
         with open(path, "w", encoding="utf-8", newline="") as f:
             f.write(text)
     policy = policy_root(root)
-    out.write(f"placed {placed} of {console.plural(total, 'operation')} in {policy}/\n")
+    out.write(
+        f"placed {placed} of {console.plural(total, 'operation')} in {policy}/, "
+        f"{written} already written\n"
+    )
     out.write(DRAFTED)
     return 0
 
@@ -2219,9 +2250,10 @@ def main(argv=None):
     ap.add_argument(
         "--draft",
         action="store_true",
-        help="write every operation of the released designs into the policy "
-        "root as it stands, in merge order, and name each one not placed with "
-        "the reason; it decides nothing. Refused beside --apply and --from",
+        help="write every operation of the released designs that the policy "
+        "root does not hold into it as it stands, in merge order, name each add "
+        "and change it already holds, and name each one not placed with the "
+        "reason; it decides nothing. Refused beside --apply and --from",
     )
     ap.add_argument(
         "--all-earlier",
