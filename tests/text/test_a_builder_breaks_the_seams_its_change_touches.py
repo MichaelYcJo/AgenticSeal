@@ -117,3 +117,17 @@ def test_a_rename_with_repointed_cases_touches_no_seam():
         "A case only re-pointed to the new name or path, with its assertions "
         "unchanged, touches no seam."
     ) in renamed
+
+
+def test_the_reviews_regression_test_row_owes_a_move_no_run_only_where_it_touches_no_seam():
+    """#1926, round 1 finding 1: the proofer reads this row to judge whether a
+    test is missing, so it says what the *Names or places only* row says."""
+    row = next(
+        flat(r)
+        for r in read("skills", "code-review", "SKILL.md").splitlines()
+        if r.startswith("| Regression test")
+    )
+    assert (
+        "a rename or a move that touches no seam that section's seams row names "
+        "owes no case written new and no mutation run"
+    ) in row

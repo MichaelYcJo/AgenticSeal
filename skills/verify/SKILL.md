@@ -241,13 +241,21 @@ does, with its output in a file under its scratch directory (contract rule
 its failing lines where the code is not 0. A run that lasts longer than the
 harness lets one call run goes in the background, and the party may start any
 other run there to work while it runs: a suite, a timing script and a probe
-are examples. The command that starts a run in the background
-writes its exit code to a file under the scratch directory as its last act.
-The party waits for that file with one foreground call, and never for a line
-of the run's output, which a run that dies first never prints. No second call
-waits on the same run. A foreground call runs at most 600,000 ms, so the party
-sets that call's timeout to the bound it chose for the run, and a run killed
-before its last act leaves no file and ends the call at that bound.
+are examples. The command that starts a run in the background records the
+run's PID in a file under the scratch directory as its first act, and writes
+the run's exit code to a file under it as its last act. The party waits with a
+foreground call whose command ends at the first of three: the exit-code file
+stands, the run's PID is gone, or a bound the command holds, below the 600,000
+ms that one call may run, such as `i=0; until [ -f <exit file> ] || ! kill -0
+"$(cat <pid file>)" 2>/dev/null || [ "$i" -ge 540 ]; do sleep 5; i=$((i+5));
+done`. The call's timeout stands above that bound. Where the call ends with no
+file and the PID standing, the party takes the next such call. Where it ends
+with no file and the PID gone, the run was killed before its last act. No call
+waits on a run while another call waits on it, and no wait waits on a line of
+the run's output, which a run that dies first never prints. No call reads the
+run's output before the run has ended, as its file or its PID's absence shows:
+each such call pays the party's whole context again. The party opens the
+output after that, for its failing lines or for why the run died.
 
 **A test file reads a path when its cases open it, import it or load it,
 directly or through another test file.** A file that writes the path's name

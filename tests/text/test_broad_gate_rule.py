@@ -353,13 +353,25 @@ def test_the_last_phase_runs_its_own_files_and_a_suite_is_waited_on_once():
         "with its output in a file under its scratch directory",
         "goes in the background",
         "a suite, a timing script and a probe are examples",
-        "writes its exit code to a file under the scratch directory as its last act",
-        "waits for that file with one foreground call",
-        "never for a line of the run's output",
-        "No second call waits on the same run",
+        "records the run's PID in a file under the scratch directory as its first act",
+        "writes the run's exit code to a file under it as its last act",
+        "the exit-code file stands, the run's PID is gone, or a bound the command holds",
+        "below the 600,000 ms that one call may run",
+        "The call's timeout stands above that bound",
+        "the party takes the next such call",
+        "the run was killed before its last act",
+        "No call waits on a run while another call waits on it",
+        "no wait waits on a line of the run's output",
+        "No call reads the run's output before the run has ended",
     ):
-        assert fact in wait, f"the one wait for a run lost {fact!r}"
-    assert "No call polls a run" not in wait, "the sentence with two readings stands"
+        assert fact in wait, f"the wait for a run lost {fact!r}"
+    for gone in (
+        "No call polls a run",
+        "No second call waits on the same run",
+        "the party sets that call's timeout",
+        "ends the call at that bound",
+    ):
+        assert gone not in wait, f"the wait paragraph still states {gone!r}"
 
 
 def test_the_crafter_opens_the_sections_of_the_verify_skill_it_names():
