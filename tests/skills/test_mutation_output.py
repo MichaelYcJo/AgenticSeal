@@ -105,7 +105,7 @@ class Test_write:
             "line\n✓ café\r\nnext\n".encode()
         )
 
-    def test_raises_the_error_of_a_file_it_cannot_write(self, tmp_path):
+    def test_refuses_a_file_it_cannot_write(self, tmp_path):
         with pytest.raises(OSError):
             mod.write(str(tmp_path / "absent"), 1, "line", "out")
 

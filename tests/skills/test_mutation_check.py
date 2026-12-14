@@ -2370,35 +2370,7 @@ class Test_main:
         assert copies_of(repo) == []
         assert target.read_bytes() == b"VALUE = 1\nOTHER = 1\n"
 
-
-# The stand-in for cases that print what they saw, so a mutant's output has
-# text to keep. It flushes before it hangs, so a timed-out run's output stands
-# in the file the run's output is read from.
-LOUD = """\
-import sys, time
-with open(sys.argv[1], encoding="utf-8") as f:
-    text = f.read()
-print("saw " + text.replace("\\n", "|"), flush=True)
-if "B = 2" in text and sys.argv[2] == "hang":
-    time.sleep(120)
-sys.exit(1 if "A = 2" in text or "C = 2" in text else 0)
-"""
-
-
-def loud_argv(tmp_path, pairs, *rest, hang="no"):
-    """The argv of a call whose cases print what they saw of the target."""
-    target = tmp_path / "target.py"
-    target.write_text(ORIGINAL, encoding="utf-8")
-    command = cases_command(probe(tmp_path, LOUD, "loud.py"), target, hang)
-    return target, [str(target), *replaces(pairs), "--tests", command, *rest]
-
-
-def without_seconds(text):
-    return re.sub(r"\d+\.\ds", "Ns", text)
-
-
-class Test_out_option:
-    """`--out <directory>` keeps each mutant's output (#1968, H1)."""
+    # --- `--out <directory>` keeps each mutant's output (#1968, H1)
 
     def test_accepts_a_batch_and_writes_the_line_then_the_output_of_each_mutant(
         self, tmp_path, capsys
@@ -2563,6 +2535,32 @@ class Test_out_option:
         assert code == 2, printed
         assert "could not run: OSError: disk full" in printed, printed
         assert target.read_text(encoding="utf-8") == ORIGINAL
+
+
+# The stand-in for cases that print what they saw, so a mutant's output has
+# text to keep. It flushes before it hangs, so a timed-out run's output stands
+# in the file the run's output is read from.
+LOUD = """\
+import sys, time
+with open(sys.argv[1], encoding="utf-8") as f:
+    text = f.read()
+print("saw " + text.replace("\\n", "|"), flush=True)
+if "B = 2" in text and sys.argv[2] == "hang":
+    time.sleep(120)
+sys.exit(1 if "A = 2" in text or "C = 2" in text else 0)
+"""
+
+
+def loud_argv(tmp_path, pairs, *rest, hang="no"):
+    """The argv of a call whose cases print what they saw of the target."""
+    target = tmp_path / "target.py"
+    target.write_text(ORIGINAL, encoding="utf-8")
+    command = cases_command(probe(tmp_path, LOUD, "loud.py"), target, hang)
+    return target, [str(target), *replaces(pairs), "--tests", command, *rest]
+
+
+def without_seconds(text):
+    return re.sub(r"\d+\.\ds", "Ns", text)
 
 
 class Test_module:
