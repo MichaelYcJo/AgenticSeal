@@ -301,8 +301,9 @@ def test_the_last_phase_runs_its_own_files_and_a_suite_is_waited_on_once():
     reading of Asked 1*). The *Phase boundary* row keeps the wide set for a
     phase a later phase builds on, gives the plan's last phase its own
     files, and leaves the rest to the broad run only where the `Broad gate`
-    key's command runs their suite. The section states the one call and the
-    one wait for a suite."""
+    key's command runs their suite. The section states the one call for a
+    suite and, for a run in the background, a wait bounded inside its command
+    (#1926, round 1 finding 2), whose example the case holds whole."""
     scope = section(
         read("skills", "verify", "SKILL.md"),
         "## Scope: cheap and often, broad and once",
@@ -357,6 +358,9 @@ def test_the_last_phase_runs_its_own_files_and_a_suite_is_waited_on_once():
         "writes the run's exit code to a file under it as its last act",
         "the exit-code file stands, the run's PID is gone, or a bound the command holds",
         "below the 600,000 ms that one call may run",
+        # The example a party copies ends at each of the three.
+        'until [ -f <exit file> ] || ! kill -0 "$(cat <pid file>)" 2>/dev/null '
+        '|| [ "$i" -ge 540 ]; do sleep 5; i=$((i+5)); done',
         "The call's timeout stands above that bound",
         "the party takes the next such call",
         "the run was killed before its last act",
