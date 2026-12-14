@@ -71,6 +71,11 @@ tests/skills/test_rules.py:617-620, the expected line:
 "the settle where no build wrote the remove\n"
 ```
 
+```iadd
+verdict: fixed 235777b3a
+answer: Read the paste-ready fix against the code and applied it in my own wording where it spoke of a build that left its remove unwritten: the excuse line of `rules.py` now reads `removes this section, by its build or, where no build wrote the remove, at the settle`, in the message, the module docstring, the `unresolved` docstring and the case that pins it (`tests/skills/test_rules.py`, seen red against the old `rules.py` with `agentic red`, and the mutant that changes the message's `by its build` is red); the `removed_by` docstring, `skills/settle/rule-changes.md` and the pending-`change` sentence of the `rules.py` docstring say the same, and `skills/implement/SKILL.md` *Document layout* adds that the build is not finished while the text or the section a `remove` takes out still stands there, pinned by `test_the_build_writes_its_operations_into_the_policy_root` (seen red against the old row). The readers of pending designs, listed by the finding's `git grep` run again at HEAD, are `rules.py` lines 388 and 393 (fixed), the definition in `rule_changes.py` (docstring fixed), the `excuser` and the pending read of `tests/behaviour/test_a_cited_section_stands_in_its_file.py` and `tests/behaviour/test_waiver_decided_at_start.py`, `tests/behaviour/test_this_repository_passes_its_own_checks.py`, and `settle.py#removed_by` and `tests/skills/test_stamp.py#pending`, which read removed plans and the stamp and not designs. Judgment on the `excuser` class: it is left as it is. It prints no reason, so it tells no one a wrong reason, and a guard that fails where a pending operation is unwritten is the check D6 of `frame/plan.md` rejects for every operation's `to`; the round and the inspector read the diff against the operations (row A1), which is what holds a build that left its own operation unwritten, judged against `frame/plan.md` *Alternatives considered* D6 and `skills/core/SKILL.md` *The first value*.
+```
+
 ### 2. The notice of pins names no pin in a section that a built `remove` took out, and names that section as not read instead
 
 ```iadd
@@ -115,6 +120,12 @@ def _section_text(rules, root, op, fork=None):
 
 `pins_and_copies_in`, `rule_changes_read` and `rule_changes_of` each take `fork` and pass it on, and `main` passes `merge_base(root, args.baseline)` at its two calls (`chain_check.py:2746`, `:2779`). The case goes in `tests/skills/test_chain_check.py` `Test_pins_and_copies_in`. It is the probe's tree, with the section committed at the fork and removed after it, and it asserts the pin notice at the operation's line. It is seen red against the code as it stands. The sentence of `frame/plan.md` row D9 is a nit below.
 
+```iadd
+verdict: fixed 701839c21
+answer: Applied as the correction row at `84d43e565` and the paste-ready fix give it: `_section_text` reads the section from the working tree and, where the build already took it out there, from the merge base, `pins_and_copies_in`, `rule_changes_read` and `rule_changes_of` take `fork`, and `main` passes `fork` at its two calls (the judged items and the edited designs). No unit is added: `fork` is a parameter of existing functions, and `main` already held `fork`. The sentence of `docs/checks/the-pull-request-check.md` on what a pin is now says where the section is read, and the changelog fragment names the fix. Cases in `tests/skills/test_chain_check.py`, `Test_pins_and_copies_in`: `test_names_a_pin_in_a_section_the_build_already_took_out` through `rule_changes_read`, and `test_the_check_reads_the_merge_base_for_a_section_the_build_took_out` through `main` for the judged item and for an edited design. Seen red with `agentic red --from ebdbc9432` over `chain_check.py` (both cases fail against the old code). `agentic mutate` over `chain_check.py` made 7 mutants and 7 were red: `if span is None and fork:` and `if span_before:` replaced by `if False:`, the `git show` of the fork replaced by `None`, `fork` dropped from `pins_and_copies_in`'s call, from `rule_changes_read`'s call, and from each of `main`'s two calls; the first batch left the second call of `main` surviving, and the case through an edited design closed it. The frame row of the nit stands as the correction row, so I changed no frame line.
+location: `docs/checks/the-pull-request-check.md`
+```
+
 ### 3. The proofer's definition says a named pin of a fact is no finding because the settle repoints it, which the policy now gives to the build
 
 ```iadd
@@ -142,6 +153,12 @@ agents/proofer.md, step 7, lines 80-85:
    there. A finding you take from such a notice quotes the notice. Those
 ```
 
+```iadd
+verdict: fixed 235777b3a
+answer: Applied as the paste-ready fix gives it to `agents/proofer.md` step 7: a copy is a finding once the operation is written, and a named pin of a fact is a finding too, the build repointing it in its own pull request. `test_the_proofer_weighs_a_named_pin_of_a_fact_as_the_builds` in `tests/text/test_settle_reads_before_it_removes.py` pins both sentences, seen red against the old definition with `agentic red --from ebdbc9432` over `agents/proofer.md` and the two other texts of that run. Run again after the last fix commit, `git grep -n -F "settle repoints"` prints the quoted `from` of operation `frame/design.md:190`, the round record, and the case's own absence assertion, and `git grep -n -i -E "repoint|after the settle"` outside `agentory/threads`, `tests` and `docs/experiments` prints `agents/proofer.md:85`, `docs/checks/the-pull-request-check.md:227` and three lines about the settle's removal of a directory (`docs/checks/the-unverified-record.md:9`, `docs/forms/the-inspection.md:122`, `skills/verify/scripts/unverified_check.py:219`), which stand because they name another act. The sentence of `trail/phases/phase-2.md` that says the search for row D12 found no place beyond *Scope* items 1 to 4 was false of its own commit, since this sentence of the proofer's stood outside it; I leave the record as it is and name it for the orchestrator's repair.
+location: `tests/text/test_settle_reads_before_it_removes.py`
+```
+
 ### 4. Step 4 of the settle gives two contrary instructions for a section where the code has moved past the latest decision
 
 ```iadd
@@ -164,6 +181,12 @@ skills/settle/SKILL.md, step 4, lines 236-243:
    as in a design built before builds wrote them, write the section as the
    latest decision states it, in the settling session's own words; where
    the code has moved past that decision, write what the code does. A short
+```
+
+```iadd
+verdict: fixed 235777b3a
+answer: Applied as the paste-ready fix gives it to step 4 of `skills/settle/SKILL.md`: the first clause now covers the operation not written, and the code having moved past the decision has its one instruction, `write what the code does`. `test_step_4_reads_each_section_before_it_writes_it` pins the removal of the contrary clause and keeps the sentence, seen red against the old step with `agentic red --from ebdbc9432` and failing on that assertion's own line. `git grep -n -F "write what the code does" -- tests skills docs` prints `skills/settle/SKILL.md:242` and the pin. Read of the range, after the last fix commit `f4012a0f3`: `bin/agentic range agentory/threads/1797253035-policy-documents-state-the-old-rule-until-the-settle --from ebdbc9432 --out <scratch>/range.txt` printed `wrote: <scratch>/range.txt, 1148 lines`, five hunks cut at the bound, and the four frame records not printed whole; I read the file to its last line, the hunks and `gaps.md` and `changelog.md` whole. The read shows no statement HEAD contradicts in a file I write: the changelog fragment and the closing memo hold at HEAD. The other places that state each reworded rule, a sample by `git grep -F` on `removes this section`, `settle repoints`, `write what the code does` and `.pending(|removed_by`, are listed in the answers above, and the part the sample did not reach is the spellings those words do not carry. Not finished: the `trail/phases/phase-2.md` sentence named under finding 3.
+location: `tests/text/test_settle_reads_before_it_removes.py`
 ```
 
 ## Confirmations
