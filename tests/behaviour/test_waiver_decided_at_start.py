@@ -832,7 +832,9 @@ def test_a_route_of_fewer_rounds_is_read_against_the_removes_before_a_round():
         in raised
     )
     assert "removes, moves or narrows an existing test raises the route" in raised
-    assert "the no-change block raises nothing and writes no row" in raised
+    assert "The no-change block, and a table that holds" in raised
+    assert "first cell reads `nothing`, raise nothing and write no row" in raised
+    assert "A reading of a section that names a removal leaves one row" in raised
     assert "A frame with no `## Removes` section is a gap of the frame" in raised
     assert "answers raised to the default of three, or kept" in raised
     assert "says why those rows remove, move or narrow no existing test" in raised

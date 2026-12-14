@@ -926,28 +926,30 @@ would then waive a reader of a diff it has read itself
 of the others*).
 
 An item whose *Why this way* gives it fewer rounds than the default of three,
-one review or `straight to the PR`, has its route read against `frame/design.md`
-`## Removes` before its first round, and the fact it reads is in the frame
-before the build. The orchestrator reads the section as it stands: at the
-reading of *The frame is read against the issue at the spawn* where a framer
-drew the frame, and before its own first edit of the build where it drew the
-frame itself. Where a decision rewrites `## Removes` in place, the reading
-is taken again before the next round, and a run that reaches a round with no
-reading takes it before that round or before it ends the rounds. A row that
-removes, moves or narrows an existing test raises the route to the review
-chain with the default of three; a row that removes something else, such as a
-rule sentence or a copy, keeps it, and the no-change block raises nothing and
-writes no row. A frame with no `## Removes` section is a gap of the frame, as
-`skills/implement/SKILL.md` *The frame is judged before it is built to*
-defines one, filled before the build, and the reading is taken once the
-section stands. The reading leaves one row of `frame/plan.md` *Judgments of
+one review or `straight to the PR`, has its route read against
+`frame/design.md` `## Removes` before its first round, and the fact it reads
+is in the frame before the build. The orchestrator reads the section as it
+stands: at the reading of *The frame is read against the issue at the spawn*
+where a framer drew the frame, and before its own first edit of the build
+where it drew the frame itself. Where a decision rewrites `## Removes` in
+place, the reading is taken again before the next round, and a run that
+reaches a round with no reading takes it before that round or before it ends
+the rounds. A row that removes, moves or narrows an existing test raises the
+route to the review chain with the default of three; a row that removes
+something else, such as a rule sentence or a copy, keeps it. The no-change
+block, and a table that holds only a row naming no removal, such as one whose
+first cell reads `nothing`, raise nothing and write no row. A frame with no
+`## Removes` section is a gap of the frame, as `skills/implement/SKILL.md`
+*The frame is judged before it is built to* defines one, filled before the
+build, and the reading is taken once the section stands. A reading of a
+section that names a removal leaves one row of `frame/plan.md` *Judgments of
 the run*, the raise's row and no second one: its `Judgment` cell asks whether
 the route is raised against `## Removes` and answers raised to the default of
 three, or kept; its `Grounds` cell names each `## Removes` row the answer
 stands on by its first cell, and where the route is kept says why those rows
 remove, move or narrow no existing test; its `Judged against` cell names the
-paragraph of *Under agentic* opening **A route is raised when the work outgrows
-it**.
+paragraph of *Under agentic* opening **A route is raised when the work
+outgrows it**.
 
 **After the batch, no question for the person holds an `agentic` run.** A
 question that arises is answered by its row's default in
