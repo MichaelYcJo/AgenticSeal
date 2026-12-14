@@ -3,8 +3,10 @@
 This directory exists for AI sessions to hand work to each other. It is one
 root laid out by lifetime: the rows that outlive a work item at the top, and
 each work item whole under `agentory/threads/<work-item-id>/`, where it stays until
-its release is settled. The settle writes into `docs/` each section the
-released designs' `## Rule changes` name, as their latest decision, and
+its release is settled. A work item's build writes the operations of its
+design's `## Rule changes` into `docs/` in its own pull request. The settle
+reads each section the released designs name against the code, writes it
+where it does not state their latest decision, and
 `agentic settle --apply` removes each released directory whole whose record holds no
 open row, whether or not it wrote a `frame/design.md`, and keeps one whose
 version's published note, built from the fragments, does not carry its entry. A settle is not a work item and

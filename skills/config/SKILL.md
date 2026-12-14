@@ -42,7 +42,7 @@ present hides exactly those.
 | `Mode` | *the folder decides* | which of the two places the root should live at |
 | `Broad gate` | *none: `agentic gate` refuses without it* | the one shell command line `agentic gate` runs once the build and any review rounds have ended: the full suite, the repository-wide lint, the typecheck |
 | `Document token ceiling` | *not declared: no length is checked* | the estimated tokens past which `agentic fold` reports a document of the policy root or of one of its groups as one to split |
-| `Policy root` | `docs` | the directory of the ratified policy documents, which the settle writes |
+| `Policy root` | `docs` | the directory of the ratified policy documents; a work item's build and the settle write them |
 | `Reference specs` | *every directory named `specs` outside the root* | the directories this repository kept its own specifications in, which the plugin reads as history and never takes |
 | `Pact` | *none: no pact is held elsewhere* | the origin remote URL of the repository holding a pact this repository signs, several separated by `;` |
 | `Pact signers` | *none: in a repository holding `agentory/pact.md`, `agentic pact` refuses the pact without it* | in the pact's repository, the origin remote URL of every other signer, separated by `;` |

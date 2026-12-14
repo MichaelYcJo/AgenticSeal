@@ -616,7 +616,8 @@ class Test_main:
         assert code == 0, out
         assert (
             "agentic rules: excused: docs/a.md:6: The heading: tests/test_gone.py does "
-            "not exist; agentory/threads/1-a/ removes this section at the settle\n"
+            "not exist; agentory/threads/1-a/ removes this section, by its build or, "
+            "where no build wrote the remove, at the settle\n"
         ) in out, out
         assert (
             "agentic rules: 1 excused in 1 check lines of 1 rule files, and every other "
