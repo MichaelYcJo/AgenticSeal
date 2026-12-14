@@ -14,4 +14,4 @@
 
 ## Not done
 
-Nothing the phase could have taken was left. The keep file of the phase: the design keeps no line, so none stands. `docs/running/what-a-script-gates.md` is not written here, since the work item's subject is the code and `frame/design.md` `## Rule changes` states the operation for the settle.
+Nothing the phase could have taken was left. The keep file of the phase: the design keeps no line, so none stands. `docs/running/what-a-script-gates.md` is not written here, since this design was built before #1970's rule, which gives the settle an operation no build wrote (`frame/plan.md` *Judgments of the run*, the row of the merge of the release branch), and `frame/design.md` `## Rule changes` states the operation for the settle.
