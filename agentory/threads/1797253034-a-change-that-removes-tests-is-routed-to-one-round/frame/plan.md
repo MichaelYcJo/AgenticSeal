@@ -60,3 +60,4 @@ The work changes the text of a skill and adds a case. It adds no dependency, no 
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-12-14 | What did the reading of the frame against #1969 propose? 0 proposals: 0 agree, 0 agree with a change, 0 reject. | The reading read the frame at `9dfd51296` against #1969's body and its *Done when*: a work item whose `frame/design.md` `## Removes` holds a row is routed to the default of three rounds before its first round, or the orchestrator records why not in a row of *Judgments of the run*, and a case holds it. *Scope* item 1 reads `## Removes` before the first round and raises the route on a row that removes, moves or narrows an existing test, H1 writes the row that keeps it otherwise, and *Scope* item 3's case reads the tree. | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
