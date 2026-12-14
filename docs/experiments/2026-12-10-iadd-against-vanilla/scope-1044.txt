@@ -1,0 +1,1 @@
+Do only the first part of the split the issue asks for: the route's decisions, split from their effects, so that a test calls them without a running daemon, with the daemon's cases of the route keeping only what needs a running daemon. The issue's other decisions are later work.

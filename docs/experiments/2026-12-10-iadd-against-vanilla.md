@@ -99,7 +99,7 @@ whole, against the session it replaces.
     typechecks and commits (`prompt-vanilla*.txt`).
   - *IADD*: `--plugin-dir` set to a clone of `release/next` at
     `8ef23ec1d`. The orchestrator works under `agentic` to the inspector's
-    verdict, with no pull request (`prompt-iadd.txt`).
+    verdict, with no pull request (`prompt-iadd-1130.txt`).
   - For owlery#1044 the IADD side is the original run of 2026-12-08, the
     eight sub-agents of session `6191ef1e` that worked item `1796730553`,
     under that day's plugin. Its orchestrator ran a whole milestone, so its
