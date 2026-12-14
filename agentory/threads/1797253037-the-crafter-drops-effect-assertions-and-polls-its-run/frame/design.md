@@ -52,6 +52,22 @@ The runs were the timing that the Owlery frame's H2 asks for, each test file alo
 - The same wait over a like run, killed with `kill -KILL` four seconds after the wait began, returned at the kill with no file and the PID gone. The harness reported the run's exit as 137.
 - The harness refused no foreground call that ran `sleep` inside its loop.
 
+**G13. Where S6's crafter spent its weight and its minutes beside A2's, by step (executed, on 2026-12-14, by the framer of the fold that answers the reading of S6 and S6a; `<scratch-3>` is that framer's scratch folder, `<S6-transcript>` the transcript of S6's crafter, and `<S6>` the clone it built in, at `dd50b668`).** `docs/experiments/2026-12-10-iadd-against-vanilla/crafter_measure.py` over both runs gave 4.71M in 129 calls and 3.20M in 101, the figures `gaps.md` holds. `<scratch-3>/steps.py` weighs each call of `<S6-transcript>` and `<A2-transcript>` as that script weighs it, and sums the calls of each step. A step's minutes run from its first call to the next step's first call. Each run is cut at its first write of the new module, its first commit, its first `agentic mutate` run, its first break of a seam, its first run of the phase boundary set and its first write of the phase record.
+
+| Step | S6 | A2 |
+|---|---|---|
+| Reading | 0.74M, 4.8 minutes | 0.86M, 6.2 minutes |
+| The build, to the first commit | 1.55M, 9.5 minutes | 1.31M, 11.3 minutes, 4.7 of them one wait on the base's timing |
+| Breaks of the new module's logic | 0.29M, 2.6 minutes | 0.42M, 3.3 minutes |
+| Breaks of the seams, the cases kept for them and the runs at the base | 0.79M, 10.8 minutes | none |
+| The phase boundary set and the timing | 0.75M, 8.1 minutes | 0.26M, 4.0 minutes |
+| The records | 0.58M, 3.8 minutes | 0.35M, 2.2 minutes |
+
+- The seams' step broke 20 calls of `daemon-route.ts` in one `agentic mutate` run of 310.8 s, and 7 survived. Three of them the cases at the base held, and `e2b8e9cb` kept their parts, which the next run showed red. Three more, the close handed to the turn, why nothing runs and the add to the held set, the crafter broke at the base in two more runs. Those runs, a first try git refused, and the commit that took back a wait kept for one of the three weigh 0.33M and took 2.7 minutes. The three breaks survived at the base too, and the crafter kept no case for them, since "the change narrowed nothing of theirs" (read: `<S6>`'s `trail/phases/phase-1.md`). Its record gives no account of the seventh, the clock handed to the message's decision (read: a `grep` of the same record).
+- While writing the phase record, the crafter found that a cut case had held the rewrite to a route left to the orchestrator, and `977e29c3` added a case for it: 0.19M and 0.5 minutes of the records' step.
+- The boundary step ran the 107 files outside the `app` layer that `node apps/desktop/scripts/tests-reading.mjs` lists for the phase's paths, with `word-tries.test.ts`, then the 44 files of `app` with `pnpm run test:app`, whose run took 207.6 s. Owlery's frame names that listing in its *Verified by* cell. A2 ran ten files of it (read: both transcripts). Owlery's broad gate runs every test file at a work item's first gate (read: the head comment of `<S6>`'s `scripts/gate.mjs`).
+- `gaps.md` counts 19 `agentic mutate` calls at 0.75M. The script finds 10 calls that run the command and 16 that name it, the 16 at 0.74M and 9.0 minutes of tool time.
+
 ## Scope
 
 In:
