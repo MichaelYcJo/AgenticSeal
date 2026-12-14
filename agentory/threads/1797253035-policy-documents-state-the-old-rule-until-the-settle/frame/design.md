@@ -182,6 +182,11 @@ Out of scope:
 - change
   file: docs/checks/the-pull-request-check.md
   section: What the check reads at the pull request
+  from: A pin is a string constant of at least four words in a Python file under `tests/`, read through `ast` with its docstrings left out, that a `from` holds, or the section a `remove` with no `from` takes out, and that the `to` does not hold.
+  to: A pin is a string constant of at least four words in a Python file under `tests/`, read through `ast` with its docstrings left out, that a `from` holds, or the section a `remove` with no `from` takes out, and that the `to` does not hold. The section a `remove` takes out is read from the working tree, and from the merge base with the base branch where the build has already taken it out there.
+- change
+  file: docs/checks/the-pull-request-check.md
+  section: What the check reads at the pull request
   from: A design's operations reach the policy root only at the settle, so without the notice a pin and a copy meet the suite first there, after the pull request that could answer them has merged.
   to: The build writes a design's operations into the policy root in the work item's own pull request, so a pin and a copy meet the suite there. A narrow run reads the files of the slice it touched, so without the notice a pin in a file outside that slice meets the suite first at the broad run, after the rounds.
 - change
