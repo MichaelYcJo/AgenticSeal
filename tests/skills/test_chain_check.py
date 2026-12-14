@@ -2443,7 +2443,7 @@ class Test_rule_changes_read:
 # `chain.CHECK_LINE_SAYS` meets a case.
 CHECK_LINE_SAYS = (
     "`skills/settle/scripts/rules.py`, the reader `agentic rules --check` uses, "
-    "refuses this check line, which the settle writes into `{file}` as it "
+    "refuses this check line, which the build writes into `{file}` as it "
     "stands: {why}"
 )
 COMMA = "check: f.txt, f.txt"
@@ -2546,7 +2546,7 @@ class Test_check_lines_in:
         assert (found, notices) == ([], [(f"{ITEM}/frame/design.md", number, notice)])
 
     def test_reads_the_to_of_an_add_as_of_a_change(self, _branch_template, monkeypatch):
-        """S1 for an `add`: the settle writes an `add`'s `to` into the policy
+        """S1 for an `add`: the build writes an `add`'s `to` into the policy
         root as it writes a `change`'s, so the comma line is refused at its
         line. Seen red under the mutation that reads a `change` alone."""
         root, _code = _branch_template
@@ -2560,7 +2560,7 @@ class Test_check_lines_in:
 
     def test_reads_no_check_line_in_a_from(self, _branch_template, monkeypatch):
         """S5: the comma line in a `change`'s `from` and in a `remove`'s
-        `from` passes and is not named, since the settle writes neither into
+        `from` passes and is not named, since nothing writes either into
         the policy root. Seen red under the mutation that reads every field."""
         root, _code = _branch_template
         removed = (
@@ -2721,6 +2721,40 @@ class Test_pins_and_copies_in:
             [],
             [(f"{ITEM}/frame/design.md", number, pin_said())],
         )
+
+    @pytest.mark.parametrize("which", [ITEM, MERGED_ITEM], ids=["judged", "edited"])
+    def test_the_check_reads_the_merge_base_for_a_section_the_build_took_out(
+        self, branch, ready, capsys, monkeypatch, which
+    ):
+        """Round 1 of #1970, finding 2, through `main`: the policy document
+        holds the section on `main` and the branch, which merged `main`, took
+        it out, so the notice is read from the merge base `main` computes.
+        Seen red under the mutation that leaves the merge base out of the
+        call. The design is the judged work item's, or another work item's
+        that the branch edits."""
+        root, _code = branch
+        git(root, "checkout", "-q", "main")
+        write(root, "tests/test_pinning.py", PINNING)
+        write(
+            root,
+            "docs/policy.md",
+            f"# Policy\n\n## A section\n\nWhere {OLD_RULE}, it\nstands.\n\n"
+            "## Another\n\nOther words.\n",
+        )
+        commit(root, "the policy on main")
+        git(root, "checkout", "-q", "feature/x")
+        git(root, "merge", "-q", "--no-edit", "main")
+        write(root, "docs/policy.md", "# Policy\n\n## Another\n\nOther words.\n")
+        text = spec_with("- remove\n  file: docs/policy.md\n  section: A section\n")
+        write(root, f"{which}/frame/design.md", text)
+        commit(root, "the spec")
+        answered(monkeypatch)
+        number = line_at(text, "- remove")
+        code, out = check(root, capsys)
+        assert code == 0, out
+        assert spec_lines(out, which) == [
+            f"{which}/frame/design.md:{number}  {pin_said()}"
+        ]
 
     def test_names_a_copy_at_the_tos_line_and_no_run_of_fourteen(
         self, branch, monkeypatch
