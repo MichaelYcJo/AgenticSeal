@@ -41,6 +41,11 @@ command prints as open whose
     assert "the repair waits uncommitted for the one commit of the paragraph opening" in gate
 ```
 
+```iadd
+verdict: fixed 1b228dcdd
+answer: Applied the paste-ready sentence in `skills/code-review/gate-to-pull-request.md`, rewrapped; the `agentic unverified` repair now waits uncommitted for the one commit of the records-check paragraph. The case pins it in `test_the_records_check_runs_on_the_working_tree_before_the_one_commit`; with "the output names and commits it" put back, `agentic mutate` ended red. Reran the finding's `git grep -n -i -P` at HEAD (a sample, by wording); the lines that still order a commit stand for these reasons. `skills/code-review/orchestration.md:107` commits a repair before a fix pass, a crafter spawn and so a point. Its `:192`, `:300` and `:537` are the fold's commit before the resumed pass, the close blocks of a stop that go to the gate, and the gate's own record. `skills/code-review/gate-to-pull-request.md:216` repairs a record the body refused after the verdict, closing records that owe no inspector. `skills/implement/orchestration.md:218`, `:353` and `:386` commit rows and folds before the spawn or resume of a crafter or a proofer that reads them, and `:473`, `:692` and `:700` cite the points paragraph. `skills/implement/SKILL.md:554` says a phase's records stand in no commit of their own. `skills/implement/multi-repository.md:19` and `skills/legacy-parity/SKILL.md:41` commit files outside the records, and `templates/setup/config.md:765` is setup.
+```
+
 ### 2. Two more sentences order a commit of records at a step that is not one of the points
 
 ```iadd
@@ -76,6 +81,11 @@ latest in the commit before the preflight.
 
 The fix pass runs `tests/text/test_no_passage_is_pasted_into_a_second_file.py` after the second edit, since the citation also stands in other files.
 
+```iadd
+verdict: fixed 1b228dcdd
+answer: Both sentences rewritten. The repair after a `withheld` verdict runs `agentic pr-body <item> --records` on the working tree first and commits once, in `skills/code-review/gate-to-pull-request.md`. A person's correction row is committed at the next point and before the inspector's spawn, citing the points paragraph by its prefix, in `skills/implement/orchestration.md` *Orchestrator: where a decision or a lesson is written*, since a framer's spawn is no point. The wording differs from the paste-ready fix, which said "at the latest in the commit before the preflight": the row can be written after the preflight, and the old sentence's "before it spawns the inspector" had to stay. Cases: the first sentence in the gate case, the second in new `test_a_persons_correction_row_waits_for_the_next_point`; `agentic mutate` of each old order put back ended red. `tests/text/test_a_correction_the_person_gives_is_kept_in_the_repository.py` quoted the old second sentence and now quotes the new one. `tests/text/test_no_passage_is_pasted_into_a_second_file.py` ran after the edit and failed once on a 17-word run shared with `skills/implement/fix-pass.md`; the sentence was reworded and the check passes.
+```
+
 ### 3. The two `## Rule changes` texts repeat each other, and the copy check refuses them once the settle writes them
 
 ```iadd
@@ -110,6 +120,11 @@ A `## Rule changes` text is rewritten in place, with a correction row for H1, as
 
 The correction row for H1 says that each other place cites the paragraph as "the paragraph opening **The orchestrator commits its records at the points**", the prefix the skill files already use.
 
+```iadd
+verdict: fixed 468447c05
+answer: Met by the orchestrator's rewrite of both `## Rule changes` `to` texts in `frame/design.md` and its correction row for H1, as the coordinator's message names; this pass changed no line of them. The tree's own citations already use the prefix.
+```
+
 ### 4. A row of `## Removes` names where the removed rule lands and not what it caught against what it cost
 
 ```iadd
@@ -123,6 +138,11 @@ Why it matters: `agentic pr-body` copies `## Removes` into the pull request body
 
 ```markdown
 | "In a commit of its own" for a correction or a repair that a builder's hand-back names | `skills/implement/SKILL.md` *2. Implement test-first, and let each rule name its test*; `skills/implement/fix-pass.md` *The narrow set, then the read of the range*; `skills/code-review/orchestration.md` *Orchestrator: a phase is a fresh crafter, and a fix pass resumes the implementer* | H1: the commit before the spawn that reads it, or before the close that names it (rows A4 and A8). It caught nothing: the spawn and the close still read the correction committed. It cost a commit apart from the other records of the same point (G1 rows e and g) |
+```
+
+```iadd
+verdict: fixed 468447c05
+answer: Met by the orchestrator's rewrite of the `## Removes` row on "In a commit of its own" in `frame/design.md`, which now says what it caught and cost; this pass changed no line of it.
 ```
 
 ## Confirmations
