@@ -130,13 +130,14 @@ the orchestrator where `routing.md` answers `Implementation` with `the
 session` (`docs/layout/the-record-layout.md` *A change writes fragments,
 never a shared file*). The preflight and the broad run are the
 orchestrator's, and no agent takes either.
-**Run `agentic gate --preflight --base <base>`, and on its exit 0 run
-`agentic pr-body <item> --records`; once it accepts the records, start
-`agentic gate --base <base> --record <item>` in the background and spawn
-`inspector` at the same commit**, the audited commit, with the base, the
-work item's directory, the issue and the path of `trail/gate.md` in the
-branch's working tree, where the gate writes, and with no pull request
-body. No other run of the suite and no build runs beside the gate, and the
+**Run `agentic pr-body <item> --records` on the working tree and repair each
+record it refuses, commit every record written since the last point in one
+commit, run `agentic gate --preflight --base <base>` at that commit, and on its
+exit 0 start `agentic gate --base <base> --record <item>` in the background
+and spawn `inspector` at the same commit**, the audited commit, with the base,
+the work item's directory, the issue and the path of `trail/gate.md` in the
+branch's working tree, where the gate writes, and with no pull request body.
+No other run of the suite and no build runs beside the gate, and the
 inspector does. The gate takes the one broad pass now that the build and
 any review rounds have ended and, on a green run, appends its run block to
 `trail/gate.md`. `skills/verify/orchestration.md` *The broad gate* says
@@ -159,15 +160,15 @@ its verdict, waiting for nothing, and writes `inspection.md`
 and a record with no run block at the audited commit, as while the gate
 still runs, comes back `Verdict: withheld reason: no broad run at HEAD`.
 **Commit `trail/gate.md` once the gate has written it, and `inspection.md`
-once the inspector has**, in one commit or in two. Where the verdict is
+once the inspector has**, in one commit. Where the verdict is
 `withheld reason: no broad run at HEAD` and the gate has since passed at the
 audited commit, spawn the inspector again at HEAD, which reads the gate's
 record and the earlier verdict's reasons as `agents/inspector.md` *The
 inspection covers HEAD, and a re-run audits what came after* states.
 
-**`agentic pr-body <item> --records` runs before the gate and the inspector
-start, so a record the body would refuse is repaired before the inspector
-reads it.** It composes the
+**`agentic pr-body <item> --records` runs before the preflight's commit and
+before the gate and the inspector start, so a record the body would refuse is
+repaired inside that commit, before the inspector reads it.** It composes the
 part of the body below the line `skills/code-review/scripts/pr_body.py#HEADING`
 holds, the quotes' section among it, writes no file and composes no first
 part, so none is owed yet, and it reads `pr.md` for this machine's paths and
@@ -177,9 +178,9 @@ that quotes a command as typed is repaired as any other refused record is. It
 reads `trail/gate.md` as it stands before the gate writes, and the body written
 after the verdict reads the run block the gate added. On exit 1 its `refused:`
 lines name a record's file and line, a language key `config.json` lacks, or the
-work item's directory: repair that record or write that key, commit it, and run
-the command again before the gate and the spawn, so that the repair is read by
-the inspector and lapses no verdict. Where a repair follows a `cleared`
+work item's directory: repair that record or write that key and run
+the command again before the commit and the preflight, so that the repair is
+read by the inspector and lapses no verdict. Where a repair follows a `cleared`
 verdict, it lapses that verdict and owes the inspector again, which is the cost
 this run is placed to avoid.
 

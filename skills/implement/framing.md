@@ -265,7 +265,7 @@ leaves a design choice open.
   frame was read. Name it only where a `main` or release ref holds it,
   which `git for-each-ref --format='%(refname)' --contains <commit>` shows
   by the refs it lists; the command only reads, so you run it before you
-  commit the frame. Where no such ref holds it, the frame states what its
+  hand the frame back. Where no such ref holds it, the frame states what its
   reader needs, with the date of the read, or cites the issue that holds
   it, and names no commit. The sentence leaves the work item's own commits
   as they stand: `## Grounding` names the commit the tree was read at, and

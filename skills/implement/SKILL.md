@@ -433,7 +433,8 @@ phase record and the phase's Status cell in `frame/plan.md`. A statement
 HEAD contradicts in `routing.md`, or in a frame line the builder does not
 write, the crafter names in its hand-back with its coordinate and the fact
 HEAD gives, and the orchestrator repairs `routing.md`, or writes a
-correction row for the frame line, in a commit of its own, or sends it to
+correction row for the frame line, committed at the next point where a committed
+tree is read, or sends it to
 a framer where it leaves a design choice open, as
 `skills/implement/orchestration.md` *Orchestrator: the order inside a
 ticket* states; the orchestrator that builds does the same itself. A
@@ -546,6 +547,15 @@ item handed to issue #N. The party that builds a phase fills its cell as the
 phase closes, not at the end, with the commit or the `deferred #N` above and
 neither a tick nor the word `done`: a commit and an issue each name
 something someone can open, and a tick and that word name nothing.
+
+**A phase's records reach the branch in one commit, after the phase's runs.**
+The commit holds the Status cell, the phase record, and `gaps.md` and
+`changelog.md` as the phase leaves them, and no record of the phase stands in a
+commit of its own. The cell names the last commit that holds the phase's code
+or tests, since no commit names itself. The orchestrator's commits of its
+records follow the paragraph opening **The orchestrator commits its records at
+the points** of `skills/implement/orchestration.md` *Orchestrator: the order
+inside a ticket*.
 
 **`frame/design.md` ends with its frame's mark**, `Framed <date> by <who>, before the
 build.`, where `<who>` is the `Planning` row's answer in `routing.md`,
