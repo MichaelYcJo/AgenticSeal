@@ -159,10 +159,10 @@ under a header outside the normalisation, such as `| Pact | Clause | Hashes |`,
 and a row no anchor table holds are neither graded nor refused, and the
 signer's `READ` line does not count them. Whether such a line was meant as an
 anchor is a judgment of meaning, and a grammar written to make it finds a new
-shape at every reading. So the proofer makes it, at stage 1 of the signer's
-own review. It reads the work item's `frame/design.md` against the shape
+shape at every reading. So the proofer makes it, where the signer's own review
+reads the frame. It reads the work item's `frame/design.md` against the shape
 `agentic pact` reads and the signer's `Pact` key, and a line meant as an anchor
 that `agentic pact` does not read is a finding. A signer whose work item goes
-straight to the pull request has no proofer, and there the `READ` line's
-count is the only sign.
+straight to the pull request has no proofer, and there the `READ` line's count
+is the only sign.
 check: tests/skills/test_pact_check.py skills/code-review/SKILL.md

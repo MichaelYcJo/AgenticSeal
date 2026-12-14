@@ -64,19 +64,23 @@ before builds wrote them, is the settling session's to write. The designs whose 
 changes name one section, or a section holding it, are one group, and merge order sorts
 it, so a group is that rule's history. Within a group the latest design that states a
 rule decides it, and an earlier operation it restates is superseded: it is settled with
-the group and not applied. Where the code has moved past the latest decision, the code
-is the later fact and the section states what the code does. Where the section does not
-state that decision, the settling session writes it; an operation's `from` locates the
-text its design's framer read, and a `from` that no longer matches is history, not a
-refusal: the build that wrote the operation took it out. The rest of the document stays
-as it was, and no marker is written. `settle` groups the designs, shows each group's
-history and removes the directories. Run with `--draft`, it first writes every released
-operation the policy root does not hold yet into the policy root in merge order, a
-superseded one among them, where the operation's design places it, names each `add` and
-`change` whose `to` the root already holds, and names each one it could not place with
-the reason. The draft decides nothing: the settling session reads every section it wrote
-against the code, as it reads a section it wrote itself, and takes out what the latest
-decision does not keep.
+the group and not applied. A later operation whose `from` quotes text that an earlier
+operation of another work item also quotes restates nothing of it, because both framers
+read the section before either was settled. `settle` names the two on a `same text:`
+line, in its dry run and in its draft, and the section keeps what each `to` adds, the
+code deciding where the two cannot both stand. Where the code has moved past the latest
+decision, the code is the later fact and the section states what the code does. Where
+the section does not state that decision, the settling session writes it; an operation's
+`from` locates the text its design's framer read, and a `from` that no longer matches is
+history, not a refusal: the build that wrote the operation took it out. The rest of the
+document stays as it was, and no marker is written. `settle` groups the designs, shows
+each group's history and removes the directories. Run with `--draft`, it first writes
+every released operation the policy root does not hold yet into the policy root in merge
+order, a superseded one among them, where the operation's design places it, names each
+`add` and `change` whose `to` the root already holds, and names each one it could not
+place with the reason. The draft decides nothing: the settling session reads every
+section it wrote against the code, as it reads a section it wrote itself, and takes out
+what the latest decision does not keep.
 check: tests/skills/test_rule_changes.py tests/skills/test_settle.py
 
 **A settle is not a work item.** It opens no directory under `agentory/threads/`.

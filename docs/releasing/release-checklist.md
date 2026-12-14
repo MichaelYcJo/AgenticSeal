@@ -119,10 +119,12 @@ restores every deleted file that differs between the two branches, saying nothin
 about it. A
 comparison with another ref runs in a `git worktree` of that ref.
 
-**Before `agentic settle --apply`, the settling session reads the dry run's
-*The judgments* and *The judgments earlier settles removed*, and
+**Before `agentic settle --apply`, the settling session reads the dry
+run's *The judgments* and *The judgments earlier settles removed*, and
 rewrites a section where the same kind of judgment came back, within
 this release or over several, or cost rounds each time it was made.**
+Step 5 of `skills/settle/SKILL.md` *The settling session's procedure*
+says where a kept correction of the person's goes.
 *The judgments* holds the orchestrators' rows from every released
 `frame/plan.md`. *The judgments earlier settles removed* holds the rows
 of the plans the two newest removing commits deleted, read from the

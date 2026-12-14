@@ -109,8 +109,10 @@ lands on not answered rather than on an answer nobody gave. An absent
 where the question was not put. An absent `Merge` row means the same, and
 `agentic pr-merge` then merges nothing, so each merge stays the person's.
 Under `stop before the pull request` nothing runs at the end, the
-orchestrator says so in the hand-back, and the broad run's record is owed
-when a pull request opens.
+orchestrator says so in its report to the person, worded as
+`skills/implement/orchestration.md` *Orchestrator: what the person is told
+during a run* states, and the broad run's record is owed when a pull request
+opens.
 check: tests/lib/test_routing.py tests/behaviour/test_waiver_decided_at_start.py
 
 ### Parity arm

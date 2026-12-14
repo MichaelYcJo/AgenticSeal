@@ -101,7 +101,9 @@ holds the work item's stamp, and its repair draws nothing.
 check: refused-cleared-leaves-a-record
 
 **The stamp's `Stop` hook is the plugin's, and it follows every update.**
-`hooks/hooks.json` registers one `Stop` entry with no matcher, whose command is
+`hooks/hooks.json` registers the stamp's `Stop` entry first in its `Stop`
+array, with no matcher, beside the entry of `hooks/wait-for-spawned-agents.py`
+(`docs/running/the-run.md` *The handoff*), and the stamp's command is
 `python3 "${CLAUDE_PLUGIN_ROOT}/skills/verify/scripts/stamp.py" --stop || py -3 "${CLAUDE_PLUGIN_ROOT}/skills/verify/scripts/stamp.py" --stop || exit 0`.
 The harness substitutes `${CLAUDE_PLUGIN_ROOT}` with the root of the copy it
 loaded, so an update moves the command with it and nothing is written into
