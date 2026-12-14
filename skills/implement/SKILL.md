@@ -398,10 +398,10 @@ file in one call.** The builder breaks one unit at a time, runs the cases
 that cover it, and watches one go red; a unit that stays green while broken
 has nothing behind it. A unit only renamed or moved adds nothing to break,
 and owes no run where the move touches no seam (`skills/verify/SKILL.md` *The
-narrow command still has to be able to fail*). The mutants of one file whose cases one `--tests` command
-runs go in one `agentic mutate` call, one `--replace` pair each, with `-x` in
-`--tests`; a second call is for another file or for cases another command
-runs.
+narrow command still has to be able to fail*). The mutants of one file whose
+cases one `--tests` command runs go in one `agentic mutate` call, one
+`--replace` pair each, with `-x` in `--tests`; a second call is for another
+file or for cases another command runs.
 
 ```
 agentic mutate <file> --replace "<old 1>" "<new 1>" --replace "<old 2>" "<new 2>" --tests "<the runner> <module> -x -k <cases>"

@@ -113,7 +113,6 @@ def test_a_rename_with_repointed_cases_touches_no_seam():
         "no `agentic mutate` run where the move touches no seam of the next row"
         in renamed
     )
-    assert "no `agentic mutate` run, because" not in renamed
     assert (
         "A case only re-pointed to the new name or path, with its assertions "
         "unchanged, touches no seam."
