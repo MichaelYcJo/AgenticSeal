@@ -157,8 +157,9 @@ the rule-changes arm reads, a heading near `## Rule changes` among them
 (`check_lines_in`), and for what the pin and copy reading could not read:
 a listing git could not make, a test file under `tests/` it could not
 open, decode or parse, a rule document it could not open or decode, and
-the section a `remove` with no `from` takes out where the working tree
-lacks its document or its heading. A design's operation that takes a
+the section a `remove` with no `from` takes out where neither the working
+tree nor the merge base with the base branch holds its document and its
+heading once. A design's operation that takes a
 test's string constant of four words or more out of the policy root, and
 an `add` or `change` `to` that shares a run of 15 words with another rule
 document as the design's `add`, `change` and `remove` operations all leave
