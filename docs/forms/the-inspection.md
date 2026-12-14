@@ -6,14 +6,13 @@ check read it.
 ## The inspection
 
 **The inspector is the final, independent party to judge the work**, and what it verifies
-against is `agents/inspector.md` *Job*'s. It runs after the changelog fragment is written and the orchestrator's broad run has written `trail/gate.md`, on both routing answers, and before the pull request body is written; it reads that
-record and runs nothing broad, and its order of work is
+against is `agents/inspector.md` *Job*'s. It is spawned once the changelog fragment is written, beside the orchestrator's broad run, on both routing answers, and before the pull request body is written; before its verdict it reads the record that run writes to `trail/gate.md`, it runs nothing broad, and its order of work is
 `agents/inspector.md`'s.
 
-**It checks a claim against the fact, and the parties against each other.**
+**It checks a claim against the fact, and the records that leave the work item against the tree and the issue.**
 The acts are `agents/inspector.md` step 3's and step 4's, and this section
 names none of them, so the list has one home. Each act is one row of
-`## Claims re-run` or `## The parties` in `inspection.md`. It does not
+`## Claims re-run` or `## The outgoing records` in `inspection.md`. It does not
 re-judge the design or the code's quality.
 check: tests/behaviour/test_the_inspector_inspects.py
 
@@ -180,6 +179,9 @@ inspection carry their own number and no number of the drawing, so a step
 that the body numbers is the step `agentic path` gives that number, and a
 reader moves between the two by it (#1847).
 check: tests/skills/test_run_path.py tests/skills/test_pr_body.py
+
+**The inspector compares with the tree and the issue only the records that leave the work item, and an inspection after an earlier verdict reads that verdict's reasons and what changed since.** Those records are the ones step 4 of `agents/inspector.md` lists: the parts of the frame a script or a human output reads, `changelog.md` and the rows of `gaps.md` `## Not verified`. Every other record sentence is a claim that tells the inspector what to re-run, and it compares none of them with another or with HEAD. Over two repositories' history to 2026-12-10, 166 of 246 withheld verdicts named a difference in the records that no change outside them followed, and 27 named a defect outside the records that no round had found, each found by a re-run, by the issue's *Done when* or by a run's result (#1925).
+check: tests/behaviour/test_the_inspector_inspects.py
 
 ## The three states
 

@@ -62,9 +62,7 @@ layout*), so a section the settle meets holds each `to` a build wrote, and the s
 session confirms it against the code. An operation no build wrote, as in a design built
 before builds wrote them, is the settling session's to write. The designs whose rule
 changes name one section, or a section holding it, are one group, and merge order sorts
-it, so a group is that rule's history. Within a group the latest design that states a
-rule decides it, and an earlier operation it restates is superseded: it is settled with
-the group and not applied. Where the code has moved past the latest decision, the code
+it, so a group is that rule's history. Within a group the latest design that states a rule decides it, and an earlier operation it restates is superseded: it is settled with the group and not applied. A later operation whose `from` quotes text that an earlier operation of another work item also quotes restates nothing of it, because both framers read the section before either was settled. `settle` names the two on a `same text:` line, in its dry run and in its draft, and the section keeps what each `to` adds, the code deciding where the two cannot both stand. Where the code has moved past the latest decision, the code
 is the later fact and the section states what the code does. Where the section does not
 state that decision, the settling session writes it; an operation's `from` locates the
 text its design's framer read, and a `from` that no longer matches is history, not a
