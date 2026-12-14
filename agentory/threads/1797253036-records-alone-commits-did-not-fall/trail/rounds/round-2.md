@@ -67,6 +67,11 @@ The orchestrator's row at `frame/plan.md:68`, rewritten in place, and one correc
 | 2026-12-15 | Which frame statement this corrects: `frame/design.md` *Data & interfaces* H1, its `Read by` cell's "the settling session, which writes the `to` of both operations of `## Rule changes`", and `frame/plan.md` *Overlap with the release*, the #1970 row's "Merges first" cell, "this work", and its grounds, "Merged before #1970, this work's operations reach `docs/` at the settle under the rule in force". What holds in their place: the merge `9e10231c1` brought #1970's rule into this branch before this work merged, and this work item's build writes both `to` texts into `docs/` in its own pull request, as the `docs/` row of `skills/implement/SKILL.md` *Document layout* states. | `trail/rounds/round-2.md` finding 1, at target `9e10231c1` | `skills/implement/SKILL.md` *Document layout*, the `docs/` row; `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*, the paragraph opening **A decision made after the frame is committed stands as a correction row** |
 ```
 
+```iadd
+verdict: fixed 09a2cb3dc
+answer: The three `to` texts of `frame/design.md` `## Rule changes` are written into `docs/checks/the-routing-check.md` and `docs/forms/the-round-record.md` (twice) in `09a2cb3dc`, and the `gaps.md` `## Not done` bullet says so. Shown written: `bin/agentic settle --released-at HEAD` at the branch's HEAD prints `from not found, to found` for each of this design's three operations (`frame/design.md:131`, `:146` and `:151`). The frame side (the row at `frame/plan.md`, the correction row for H1 and the *Overlap* row) is the orchestrator's at `2397e0bfc`. The case `test_the_policy_documents_state_the_points_this_build_writes` pins the three sentences; `agentic mutate` of each (the first clause of the routing check, and both round-record sentences) ended red.
+```
+
 ### 2. On the repair path after a `withheld` verdict, a verifying round's record is still committed before the runs on the real path, apart from the one commit before the preflight
 
 ```iadd
@@ -104,6 +109,11 @@ inspector beside it at the same commit, as above.
 # test_the_records_check_runs_on_the_working_tree_before_the_one_commit:
     assert "once that round's record is committed" not in gate
     assert "the round's record among them, in one commit" in gate
+```
+
+```iadd
+verdict: fixed 09a2cb3dc
+answer: Applied the paste-ready sentence in `skills/code-review/gate-to-pull-request.md`: after the verifying round leaves no finding open, the runs on the real path, then `agentic pr-body --records`, then one commit holding every record written since the last point with the round's record among them, then the preflight at that commit. The case at `tests/text/test_the_rules_have_one_owner.py` now anchors on "once that round leaves no finding open", and `test_the_records_check_runs_on_the_working_tree_before_the_one_commit` pins both the new sentence and the absence of "once that round's record is committed"; both mutants ended red. Removed sentence for `## Removes`: "once that round's record is committed take the runs on the real path", `skills/code-review/gate-to-pull-request.md`, the paragraph opening **Commit `inspection.md`; a verdict other than `cleared` opens no pull request.**. Round 1's sweep missed this step because its pattern had no passive "is committed take"; the class is still a sample.
 ```
 
 ### 3. Four more sentences order a commit of records at a step that is no point: three in the skills and one in the round record's form
@@ -180,6 +190,11 @@ def test_the_orchestrators_own_closes_wait_for_the_next_point():
     ) in review
 ```
 
+```iadd
+verdict: fixed 09a2cb3dc
+answer: The three skill sentences and the form's sentence are rewritten, each citing the points paragraph by its prefix: `skills/implement/orchestration.md` *Orchestrator: where a decision or a lesson is written* (removal of a kept row reaches the branch at the next point); `skills/code-review/orchestration.md` the stop's close blocks (reach the branch together at the next point, the commit before the preflight) and the framer's route row *The record* (every such block waits uncommitted for the commit before the redesign's `crafter` spawn); and `docs/forms/the-round-record.md` through the third operation of `## Rule changes`, written into `docs/`. The case `test_a_correction_the_person_gives_is_kept_in_the_repository.py` quotes the new removal sentence, and `test_the_orchestrators_own_closes_wait_for_the_next_point` pins the other two; the mutants of each old order ended red. Sentences taken out, for `## Removes`: "the orchestrator removes the row in a new commit if the work item's inspection is not cleared at HEAD" (`skills/implement/orchestration.md`, the paragraph opening **The person's answer to that reply is taken up when it comes.**); "commits the close blocks of that step together" (`skills/code-review/orchestration.md`, the paragraph opening **A chain of findings that reaches its third finding stops the fixes**, the stop's step); "commits every such block in one commit" (`skills/code-review/orchestration.md`, *The framer's route*, row *The record*); "writes and commits the close block of every finding it closes at that step together" (`docs/forms/the-round-record.md`, the paragraph opening **Each finding's close block has one writer**). The earlier `## Removes` rows of round 1's fix are the orchestrator's, as finding 4 says. The searches of the finding are a sample; a sentence that orders a commit without the word "commit" escapes them.
+```
+
 ### 4. `## Removes` names none of the three commit orders the fix pass removed
 
 ```iadd
@@ -201,6 +216,11 @@ The table holds a row, with what it caught and what it cost, for each order the 
 | The commit of the `agentic unverified` repair at its own step | `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the preflight to the open pull request*, "on 1 it repairs the section the output names and commits it" | Row A5: the repair waits for the one commit before the preflight. It caught nothing: `agentic unverified` reads the files and not HEAD. It cost a commit of records alone before that one (round 1 finding 1) |
 | The commit before `agentic pr-body --records` on the repair after a `withheld` verdict | the same section, the paragraph opening **Commit `inspection.md`; a verdict other than `cleared` opens no pull request.**, "commit what it changed in the records, run `agentic pr-body <item> --records`" | Row A5: the check runs on the working tree first and the repair is one commit. It caught nothing the check did not, and it cost a second commit where the check refused a record (round 1 finding 2) |
 | The commit of a person's correction row before each spawn or resume | `skills/implement/orchestration.md` *Orchestrator: where a decision or a lesson is written*, "commits the row before its next spawn or resume of that work item" | H1: the row rides in the next point's commit. It caught nothing: a framer reads the row uncommitted. It cost a commit of its own where the next spawn was a framer's (round 1 finding 2) |
+```
+
+```iadd
+verdict: fixed 2397e0bfc
+answer: Met by the orchestrator's three `## Removes` rows in `frame/design.md` at `2397e0bfc`; this pass changed no line of the frame. The sentences findings 2 and 3 take out are named in their closes for the rows they owe.
 ```
 
 ## Confirmations

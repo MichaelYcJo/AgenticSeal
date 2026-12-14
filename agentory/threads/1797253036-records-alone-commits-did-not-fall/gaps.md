@@ -11,6 +11,6 @@
 
 ## Not done
 
-- `docs/checks/the-routing-check.md` and `docs/forms/the-round-record.md` are unchanged: the frame's `## Rule changes` gives their two sentences to the settle (`frame/design.md` *Rule changes*).
+- Closed: `docs/checks/the-routing-check.md` and `docs/forms/the-round-record.md` hold the three `to` texts of `frame/design.md` `## Rule changes`, written by this work item's build as the `docs/` row of `skills/implement/SKILL.md` *Document layout* states.
 - The search for other places that state when a record is committed was a sample (`trail/phases/phase-1.md` names its method). A sentence that states a commit's place in words the search did not meet is not found by it. The part it did not reach stands in the files `frame/design.md` G10 reads whole and this phase read whole where its diff touched them; `skills/implement/bootstrap.md` and `docs/layout/one-root-by-lifetime.md` keep the phrase "the routing commit", which H1 now names as the first commit.
 - `agentic path`, `agentic pr-body` and `chain_check.py` were not run over a record committed under the old rules (`frame/design.md` row A10). The frame's G7 reads that none of them reads which commit carries a record, and the phase changes none of them.
