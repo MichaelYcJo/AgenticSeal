@@ -398,15 +398,15 @@ it runs; a `not restored` or a refusal names the copy to restore from.
 file in one call.** The builder breaks one unit at a time, runs the cases
 that cover it, and watches one go red; a unit that stays green while broken
 has nothing behind it. A unit only renamed or moved adds nothing to break,
-and owes no run (`skills/verify/SKILL.md` *The narrow command still has to be
-able to fail*). The mutants of one file whose cases one `--tests` command
-runs go in one `agentic mutate` call, one `--replace` pair each, with `-x` in
-`--tests`; a second call is for another file or for cases another command
-runs. A batch prints one line for each mutant, so a builder that needs the
-case that noticed a mutant, or its failing line, passes `--out <directory>` in
-that call, a directory of its own for the call under its scratch directory,
-and opens the mutant's file there, `<directory>/mutant-<n>.txt`. It runs no
-mutant again alone to read its output.
+and owes no run where the move touches no seam (`skills/verify/SKILL.md` *The
+narrow command still has to be able to fail*). The mutants of one file whose
+cases one `--tests` command runs go in one `agentic mutate` call, one
+`--replace` pair each, with `-x` in `--tests`; a second call is for another
+file or for cases another command runs. A batch prints one line for each
+mutant, so a builder that needs the case that noticed a mutant, or its failing
+line, passes `--out <directory>` in that call, a directory of its own for the
+call under its scratch directory, and opens the mutant's file there,
+`<directory>/mutant-<n>.txt`. It runs no mutant again alone to read its output.
 
 ```
 agentic mutate <file> --replace "<old 1>" "<new 1>" --replace "<old 2>" "<new 2>" --tests "<the runner> <module> -x -k <cases>" --out "<scratch>/mutants-<file>"
@@ -417,6 +417,25 @@ timed-out run is a result to report. Where the runner starts pytest-xdist
 workers by default, the builder adds `-p no:xdist` for a handful of cases.
 `skills/verify/agentic-mutate.md` carries the verdicts and their exit codes.
 check: tests/behaviour/test_a_builder_batches_the_mutants_of_one_file.py tests/text/test_a_builder_reads_a_mutants_output_from_its_file.py
+
+**Break each seam the change touches, and keep a case that fails on the
+break.** After its commit the builder lists the seams its diff touches by the
+row of `skills/verify/SKILL.md` *The narrow command still has to be able to
+fail* that names them, and breaks each one with `agentic mutate`, the breaks
+of one file in one call as the paragraph above states. The run is under the
+narrow tests of the modules on both sides of the seam. Where no case fails on
+a break, the builder keeps the case or the assertion that held the seam, or
+writes a case, shown red against that break, that fails on it. Where a row of
+`frame/design.md` `## Removes`, or a sort the frame gave, had the builder
+remove that case, keeping it is a departure from the frame, written as *The
+frame is judged before it is built to* above states for a statement the build
+cannot keep. Each break is a mutation claim, in the form of *3. The SDD file
+set* below. The sentence that introduces its fenced block names each seam the
+run broke: a case by its test file and the opening words of its title, a call
+by its `path#unit`. Where a break survived, that sentence names the case the
+builder kept or wrote and the line of the run that shows it red after. A fix
+pass writes the claim in the `answer:` of its close block.
+check: tests/text/test_a_builder_breaks_the_seams_its_change_touches.py
 
 **Three failed fixes stop the work.** After three failed fixes of one bug
 the builder makes no fourth. The question it holds then, the architecture

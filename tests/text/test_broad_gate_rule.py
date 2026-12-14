@@ -301,8 +301,9 @@ def test_the_last_phase_runs_its_own_files_and_a_suite_is_waited_on_once():
     reading of Asked 1*). The *Phase boundary* row keeps the wide set for a
     phase a later phase builds on, gives the plan's last phase its own
     files, and leaves the rest to the broad run only where the `Broad gate`
-    key's command runs their suite. The section states the one call and the
-    one wait for a suite."""
+    key's command runs their suite. The section states the one call for a
+    suite and, for a run in the background, a wait bounded inside its command
+    (#1926, round 1 finding 2), whose example the case holds whole."""
     scope = section(
         read("skills", "verify", "SKILL.md"),
         "## Scope: cheap and often, broad and once",
@@ -351,11 +352,30 @@ def test_the_last_phase_runs_its_own_files_and_a_suite_is_waited_on_once():
     )
     for fact in (
         "with its output in a file under its scratch directory",
-        "starts in the background",
-        "one command that ends when the run ends",
-        "No call polls a run",
+        "goes in the background",
+        "a suite, a timing script and a probe are examples",
+        "records the run's PID in a file under the scratch directory as its first act",
+        "writes the run's exit code to a file under it as its last act",
+        "the exit-code file stands, the run's PID is gone, or a bound the command holds",
+        "below the 600,000 ms that one call may run",
+        # The example a party copies ends at each of the three.
+        'until [ -f <exit file> ] || ! kill -0 "$(cat <pid file>)" 2>/dev/null '
+        '|| [ "$i" -ge 540 ]; do sleep 5; i=$((i+5)); done',
+        "The call's timeout stands above that bound",
+        "the party takes the next such call",
+        "the run was killed before its last act",
+        "No call waits on a run while another call waits on it",
+        "no wait waits on a line of the run's output",
+        "No call reads the run's output before the run has ended",
     ):
-        assert fact in wait, f"the one wait for a suite lost {fact!r}"
+        assert fact in wait, f"the wait for a run lost {fact!r}"
+    for gone in (
+        "No call polls a run",
+        "No second call waits on the same run",
+        "sets that call's timeout",
+        "ends the call at that bound",
+    ):
+        assert gone not in wait, f"the wait paragraph still states {gone!r}"
 
 
 def test_the_crafter_opens_the_sections_of_the_verify_skill_it_names():
