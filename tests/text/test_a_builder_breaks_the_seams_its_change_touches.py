@@ -47,7 +47,9 @@ def seam_row():
 
 
 def names_or_places_row():
-    rows = [r for r in read(*VERIFY).splitlines() if r.startswith("| Names or places only")]
+    rows = [
+        r for r in read(*VERIFY).splitlines() if r.startswith("| Names or places only")
+    ]
     return flat(rows[0])
 
 
