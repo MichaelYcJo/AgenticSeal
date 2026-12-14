@@ -43,3 +43,28 @@ The audited commit is `ef463ac2b`, the clone's HEAD when this run started. The b
 target: ef463ac2b against c2520eb8d
 Verdict: withheld reason: frame/plan.md:53 (Phases row 1, Verified by cell, the orchestrator's frame row) gives S6's run "with the prompt of agentory/threads/1796913160-a-crafter-costs-twice-a-plain-session-for-the-same-frame/frame/design.md The run of the re-measurement, the item The prompt", and gaps.md:8 (S6's closed row, the orchestrator's) says the run took "the orchestrator prompt of docs/experiments/2026-12-10-iadd-against-vanilla/prompt-crA2.txt". That is a different prompt (it reads the issue from a scratch file, spawns one crafter and stops before any round), no correction row of Judgments of the run names the change, and the Verified by cell, a command a later step reads by its value, was not rewritten. The path gaps.md:8 names stands neither at HEAD nor at the base c2520eb8d (git cat-file -e exits 128 at each); it stands at 48461159a on #1940's branch, which HEAD does not hold. A reader who runs S6 again, or who compares the first measured run after the release (gaps.md:11 and :13) with S6's figures, would take the prompt the Phases cell names, which is not the one S6 ran with or the one A2's 3.20M was measured under, and would not find the named prompt in the tree. The orchestrator writes a correction row and rewrites the cell in place, and names in gaps.md:8 a prompt a reader can open from this branch. The substance of S6 holds: two of the three breaks, re-run here at dd50b668, fail the cases the row names.
 ```
+
+## Re-run at `4563f527e`
+
+This is a re-run after the block above, whose `target:` is `ef463ac2b`. `git -C <root> log --ignore-submodules=none --no-merges --name-only ef463ac2b..HEAD ^c2520eb8d` lists two commits (exit 0) and no merge. `6ced5eea4` adds `inspection.md` and `trail/gate.md`, which are closing records. `4563f527e` changes `frame/plan.md` and `gaps.md`. Neither commit touches a path outside `agentory/threads/1797253037-the-crafter-drops-effect-assertions-and-polls-its-run/` or under its `trail/rounds/`, so the run reads the block's reason and what changed since, as `agents/inspector.md` *The inspection covers HEAD, and a re-run audits what came after* states. The block above confirms no close, so this block owes no `confirms:` line.
+
+### Claims re-run
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| `gaps.md:8` quotes the prompt S6 ran with, whole | `gaps.md:8` at `4563f527e` (orchestrator) | the quoted text compared, as one string, with the prompt file in the session's scratchpad that the S6 run read, `<scratchpad>/e2e/prompt-crA2.txt` | holds: the two are equal. The committed copy at `48461159a` has `<scratch>` where the run's copy has the scratchpad's path, and is otherwise the same. `executed` |
+| A2, which S6a reads beside, ran under the same prompt | the correction row at `frame/plan.md:91` | `git show origin/docs/1940-iadd-after-the-record-and-party-changes:docs/experiments/2026-12-10-iadd-against-vanilla/chain.sh` | holds: line 7 runs `PROMPT=crA2 "$E/run.sh" crA2 iadd`. `read` |
+| The prompt's file stands on #1940's branch at `48461159a`, in pull request #1967, which this branch does not hold | the correction row at `frame/plan.md:91`; `gaps.md:8` | `gh pr view 1967 --json number,headRefName,headRefOid,state`; `git merge-base --is-ancestor 48461159a origin/docs/1940-iadd-after-the-record-and-party-changes`; `git merge-base --is-ancestor 48461159a HEAD` (block above) | holds: #1967's head is `docs/1940-iadd-after-the-record-and-party-changes` at `48461159a`, and it is open. The first ancestor check exits 0, and the check against HEAD exits 1. `executed` |
+
+### The outgoing records
+
+| Record | What its reader acts on | Read against | Result |
+|---|---|---|---|
+| The reason of the block above: `frame/plan.md:53` (*Phases* row 1, *Verified by*) against `gaps.md:8` | a person who runs S6 again or compares a later measured run with it | `git -C <root> diff ef463ac2b..HEAD -- agentory/threads/1797253037-the-crafter-drops-effect-assertions-and-polls-its-run/`; the rows above | holds: the cell now gives S6 "the orchestrator prompt #1940's crafter measure gave A2, which `gaps.md`'s closed S6 row quotes whole", and `gaps.md:8` quotes that prompt in place of the path. The correction row at `frame/plan.md:91` names the corrected cell, what holds in its place, and where the file stands. The reason is settled. `executed` |
+| Every other statement of the prompt in the records step 4 lists | the same | `git grep -n -i -e "prompt-crA2" -e "The run of the re-measurement" -e "**The prompt**" -e "prompt" -- <item> ':!<item>/trail' ':!<item>/inspection.md'` (a sample, contract rule 12) | holds: the search prints the corrected cell, the correction row and `gaps.md:8`. The other three hits concern other facts: `frame/plan.md:73` (the prompt budget), `frame/plan.md:84` (round 1's finding 4) and `frame/questions.md:11` (the reviewers' prompt). `executed` |
+| The gate's record | the chain check's broad gate arm | `trail/gate.md`, committed at `6ced5eea4`; the listing above | holds: the last `iadd` block still reads `run: ef463ac2b against c2520eb8d`, and only paths under the work item's directory follow it. The file holds no `failing in one run of two` line. `executed` |
+
+```iadd
+target: 4563f527e against c2520eb8d
+Verdict: cleared
+```
