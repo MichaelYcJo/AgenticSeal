@@ -319,3 +319,29 @@ def test_the_orchestrators_own_closes_wait_for_the_next_point():
     assert (
         "and the removal reaches the branch at the next point, which the " + CITATION
     ) in home
+
+
+def test_the_policy_documents_state_the_points_this_build_writes():
+    """Round 2 finding 1. The design's operations are written into `docs/` by
+    the build: the routing check says `routing.md` is committed in the work
+    item's first commit, and the round record's form says where a pass's record
+    and the orchestrator's own closes reach the branch."""
+    check = flattened(
+        read("docs", "checks", "the-routing-check.md"),
+    )
+    assert (
+        "writes `routing.md` before it edits anything else and commits it in the "
+        "work item's first commit"
+    ) in check
+    assert "writes and commits `routing.md` before it edits" not in check
+    form = flattened(read("docs", "forms", "the-round-record.md"))
+    assert (
+        "commits it, once for the whole pass, at the point that follows the pass, "
+        "which the " + CITATION
+    ) in form
+    assert "before it reads whether a round follows the pass" not in form
+    assert (
+        "the orchestrator writes the close block of every finding it closes at "
+        "that step, and those blocks reach the branch together at the next point"
+    ) in form
+    assert "writes and commits the close block of every finding" not in form
