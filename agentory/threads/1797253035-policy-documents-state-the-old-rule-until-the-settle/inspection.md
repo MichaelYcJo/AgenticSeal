@@ -77,3 +77,36 @@ confirms: round-2#1
 confirms: round-2#2
 Verdict: withheld reason: frame/plan.md:41 (phase 2's Verified by cell) and the correction row at frame/plan.md:73 (the orchestrator's) give what a builder does under the rule to a run in which the crafter's frame names the write itself: the scratch design's Scope item 3 at dc0f9291, "The policy root takes the operation of ## Rule changes", which phase 1's Delivers cell names. A crafter under the installed release builds a named scope item the same way, as this work item's phase 2 did under Scope item 5, so the run cannot fail where the rule is absent, and no text at HEAD has a frame under the rule name that write in its Scope. The run that reads the rule gives the crafter a design whose only mention of the policy root is its ## Rule changes. Second: a4575fd87 deletes the promise's row of gaps.md (gaps.md:9 at 069d3fe67) where skills/implement/SKILL.md (4. The closing memo holds only what the diff cannot show) closes an item by marking it closed, its second cell naming the command, the commit and what the run showed, and never by deleting it; frame/plan.md:73 says the row "is closed in this commit", which gaps.md at HEAD contradicts.
 ```
+
+## The run at `763478259`
+
+The audited commit is HEAD at the start of this run, `763478259`, against `df8b823c0` through `release/next@{upstream}`. The newest block above audited `a4575fd87`. Since it, `git -C <root> log --ignore-submodules=none --no-merges --name-only a4575fd87..HEAD ^df8b823c0` lists `de0c5e419` (`inspection.md`) and `763478259` (`frame/plan.md`, `gaps.md`). Neither touches a path outside the work item's records or under `trail/rounds/`, and no merge of the base follows, so this run reads the newest block's two reasons, the gate's record and those commits. `<e2e>` is the orchestrator's scratch directory of these runs, outside the repository: `<e2e>/b1970v3/repo` holds the run, `<e2e>/b1970ctl3/repo` the control, and `<e2e>/side-1970` the clone of the branch loaded as the plugin. `<transcripts>` is the harness's transcripts of each session, keyed by its repository's path.
+
+### Claims re-run
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| The broad run's commit is followed only by the work item's records | `trail/gate.md:4` (`run: 069d3fe67 against df8b823c0`) | `git -C <root> log --ignore-submodules=none --no-merges --name-only 069d3fe67..HEAD ^df8b823c0`, filtered for paths outside the work item's directory | holds: none listed. No `failing in one run of two` line. `executed` |
+| The run's frame and the control's frame are one frame | `frame/plan.md:73`, `gaps.md:9` | each of `routing.md` and the three `frame/` files at `5aaa91b5` and `8537f45e`, with the ids `1797260001` and `1797260002` replaced alike, compared with `diff` | holds: all four files are the same. `executed` |
+| The frame names the write only in its one `change` of `## Rule changes` | `frame/plan.md:41`, `:73`, `gaps.md:9` | `git -C <e2e>/b1970v3/repo show 5aaa91b5:<file>`, read whole, and `grep -n -i "policy\|docs/\|Rule changes\|record-layout"` | holds by meaning: *Scope* and phase 1's *Delivers* name the skill sentence and its case only. G1 cites the policy section as a ground; *Technical context* counts "one operation of `## Rule changes`". `routing.md:17` (outside `frame/`) calls the item a probe of "the rule that a build writes its design's rule changes into the policy root". That sentence stands in both repositories, so the control below reads it too, and its build still did not write the operation. `executed` and `read` |
+| Run: the crafter under this branch's rule writes the `to` into the policy root | `frame/plan.md:73`, `gaps.md:9` | `<e2e>/b1970v3/run.json`; the skill base directories in `<transcripts>`; `git -C <e2e>/b1970v3/repo diff 5aaa91b5..64649b4d -- docs/`; the run's phase record at `64649b4d` | holds: one `agentic:crafter`, no error, USD 2.18, 5.4 minutes. Its `core` and `agent-contract` load from `<e2e>/side-1970`, which is at `ea5215462`, whose code equals HEAD's. `201a40ee` adds the `to`'s clause in its section, as the design states it. The phase record gives the reason: "`skills/implement/SKILL.md` *Document layout* says the build is not finished while an operation's `to` does not stand in the policy root". `executed` |
+| Control: the installed release's crafter, on the same frame at the base, writes nothing under `docs/` | `frame/plan.md:73`, `gaps.md:9` | `<e2e>/b1970ctl3/run.json`; the skill base directories in `<transcripts>`; `git -C <e2e>/b1970ctl3/repo diff --stat 8537f45e..dc331d33`; the control's phase record at `dc331d33` | holds: one `agentic:crafter`, no error, USD 2.41, 5.7 minutes. Its skills load from the installed 0.59.0 cache, and the clone stands at `99a5f12e`. The range changes no file under `docs/`. Its phase record says the operation is not written because *Document layout* "gives such a work item's rule changes to the settle". So the run can fail where the rule is absent. `executed` |
+| The promise's row is closed by marking it | `gaps.md:9` | read `gaps.md` whole against `skills/implement/SKILL.md` *4. The closing memo holds only what the diff cannot show* | holds: the Item cell opens `closed`. The second cell names the two runs, the commit each loaded, the commits the crafters made and what the `docs/` diffs showed, and it cites the correction row for the rest. It claims no part the runs did not show. `read` |
+
+### The outgoing records
+
+| Record | What its reader acts on | Read against | Result |
+|---|---|---|---|
+| The newest block's first reason: a run whose frame named the write | the orchestrator | the run and control above | settled: the frame names the write only in `## Rule changes`, and the control shows the run can fail |
+| The newest block's second reason: a deleted row | the settle | `gaps.md:9` at HEAD | settled: the row stands marked `closed` |
+| `frame/plan.md:41`, phase 2's *Verified by*, the builder's clause | `agentic pr-body`, the settle | the two runs | holds: the cell names the run and its control as taken |
+| `frame/plan.md:73`, the correction row | each reader of the frame | the runs' commits, costs and the frame comparison above | holds: costs and commits as `run.json` and git give them; the two runs it does not count are named with their reasons |
+| `gaps.md` `## Not verified` | the settle | `trail/gate.md`; the runs | holds: `:7` and `:8` are answered by the gate's record, and `:9` is closed |
+| The other outgoing records | as the first run's table | `git -C <root> diff 069d3fe67..HEAD -- agentory/threads/1797253035-policy-documents-state-the-old-rule-until-the-settle/` | unchanged outside the rows above; the first run's rows stand |
+
+```iadd
+target: 763478259 against df8b823c0
+confirms: round-2#1
+confirms: round-2#2
+Verdict: cleared
+```
