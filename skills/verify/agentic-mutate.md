@@ -112,8 +112,9 @@ come before it:
   without the break, so the break was never written), `timed out`, `could not
   start`, `could not run`, `refused` (nothing was written to any file: `<old>`
   does not land once, a `.py` mutant does not compile, `--tests` holds a
-  shell's operator, the copy cannot be written, or a start refused a left
-  copy, which the line names), `not restored` (the restore did not land, so
+  shell's operator, the copy cannot be written, a start refused a left
+  copy, which the line names, or `--out` names a directory the call cannot
+  use), `not restored` (the restore did not land, so
   the file may hold the break or what the cases wrote; the copy is kept, the
   line names it, and the original's bytes follow its first line; a start's
   `not restored:` line says this of the file it wrote, and the start still
@@ -138,6 +139,25 @@ inside one. The call exits 1 where any mutant survived, 2 where none did
 and a run measured nothing, and 0 where every mutant is red. Put `-x` in `--tests`, so
 each mutant's run stops at the first case that notices it; the command does
 not stop the cases itself.
+
+**`--out <directory>` keeps each mutant's output, so no mutant runs a second
+time to be read.** The lines above hold no output of a red or a surviving
+mutant. A party that needs the case that noticed a mutant, or its failing
+line, passes `--out` in the batch call, with a directory of its own for that
+call under its scratch directory, and opens `<directory>/mutant-<n>.txt`,
+`<n>` the pair's place counted from 1. The file's first line is the line the
+call printed for the mutant, and the cases' whole output follows it. Every
+mutant whose run ended has one, a timed-out run's among them, and the
+baseline has none. The call prints what it prints without the option, and
+one pair writes `mutant-1.txt`. A relative directory is read from where the
+call starts, not from `--cwd`. The call makes the directory where it is
+absent, and is `refused`, exit 2, before the baseline runs, where the path
+stands as something other than a directory, where the directory cannot be
+made or written, and where it already holds a file named `mutant-<n>.txt`,
+since the earlier call's file of a higher number would read as this one's. A
+file that cannot be written once the batch runs ends the call at `could not
+run`, with the target restored. A batch cut by an interrupt, a `no baseline`
+or a `not restored` leaves the files of the mutants whose runs had ended.
 
 **The cases inherit `PYTHONDONTWRITEBYTECODE=1`.** A case that needs a
 `.pyc` to exist, such as one that plants a cache to show it is removed, has

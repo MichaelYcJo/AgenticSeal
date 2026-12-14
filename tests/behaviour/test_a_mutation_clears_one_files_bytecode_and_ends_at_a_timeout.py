@@ -111,7 +111,7 @@ def test_the_default_bound_is_the_one_both_documents_state(tmp_path, monkeypatch
 
     def records(path, old, new, command, *, cwd, timeout):
         seen["timeout"] = timeout
-        return mc.RED, "recorded", ""
+        return mc.RED, "recorded", "", True
 
     monkeypatch.setattr(mc, "mutation_run", records)
     target = tmp_path / "target.py"

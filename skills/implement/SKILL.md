@@ -401,17 +401,21 @@ and owes no run (`skills/verify/SKILL.md` *The narrow command still has to be
 able to fail*). The mutants of one file whose cases one `--tests` command
 runs go in one `agentic mutate` call, one `--replace` pair each, with `-x` in
 `--tests`; a second call is for another file or for cases another command
-runs.
+runs. A batch prints one line for each mutant, so a builder that needs the
+case that noticed a mutant, or its failing line, passes `--out <directory>` in
+that call, a directory of its own for the call under its scratch directory,
+and opens the mutant's file there, `<directory>/mutant-<n>.txt`. It runs no
+mutant again alone to read its output.
 
 ```
-agentic mutate <file> --replace "<old 1>" "<new 1>" --replace "<old 2>" "<new 2>" --tests "<the runner> <module> -x -k <cases>"
+agentic mutate <file> --replace "<old 1>" "<new 1>" --replace "<old 2>" "<new 2>" --tests "<the runner> <module> -x -k <cases>" --out "<scratch>/mutants-<file>"
 ```
 
 Each run is bounded at 300 s unless `--timeout` says otherwise, and a
 timed-out run is a result to report. Where the runner starts pytest-xdist
 workers by default, the builder adds `-p no:xdist` for a handful of cases.
 `skills/verify/agentic-mutate.md` carries the verdicts and their exit codes.
-check: tests/behaviour/test_a_builder_batches_the_mutants_of_one_file.py
+check: tests/behaviour/test_a_builder_batches_the_mutants_of_one_file.py tests/text/test_a_builder_reads_a_mutants_output_from_its_file.py
 
 **Three failed fixes stop the work.** After three failed fixes of one bug
 the builder makes no fourth. The question it holds then, the architecture
