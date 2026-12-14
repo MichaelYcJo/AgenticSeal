@@ -368,7 +368,7 @@ def test_the_last_phase_runs_its_own_files_and_a_suite_is_waited_on_once():
     for gone in (
         "No call polls a run",
         "No second call waits on the same run",
-        "the party sets that call's timeout",
+        "sets that call's timeout",
         "ends the call at that bound",
     ):
         assert gone not in wait, f"the wait paragraph still states {gone!r}"
