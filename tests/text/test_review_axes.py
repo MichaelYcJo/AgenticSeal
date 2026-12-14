@@ -982,15 +982,20 @@ def test_a_round_breaks_the_seams_the_diff_touches():
     claim as a claim, and a diff with no such seam owes no break and says
     so in one `What matched:` line. Seen red against the skill before the
     rule was written. Whether a call is such a seam is the proofer's to
-    judge."""
+    judge. #1926: the list of the seams is the verify skill's row, and the
+    round breaks only the seams no claim of the build's holds."""
     assert f"**{SEAMS_LEAD}**" in " ".join(
         section(read(REVIEW), "## Probes and regression tests").split()
     ), f"{REVIEW} *Probes and regression tests* lost {SEAMS_LEAD!r}"
     rule = led(REVIEW, SEAMS_LEAD)
     for fact in (
-        "from the diff, and not from the frame",
-        "splits",
-        "removes, moves or narrows",
+        "from the diff, and not from the frame or from the build's record",
+        "`skills/verify/SKILL.md` *The narrow command still has to be able to fail*",
+        "whose break no claim of the build holds",
+        "as a claim, as it reads the build's mutation claim for a unit the diff adds",
+        "runs the break again where reading cannot settle it",
+        "where the replaced text is not the seam",
+        "where the tests command does not run the modules on both sides",
         "one at a time",
         "the narrow tests",
         "the file the missing case belongs in",
@@ -1001,6 +1006,8 @@ def test_a_round_breaks_the_seams_the_diff_touches():
         "`What matched:`",
     ):
         assert fact in rule, f"{REVIEW} *{SEAMS_LEAD}* lost {fact!r}"
+    # The list of the seams stands in the verify skill's row, not here (#1926).
+    assert "wires in" not in rule, f"{REVIEW} *{SEAMS_LEAD}* restates the seams' list"
 
 
 def test_a_departure_from_the_frame_is_a_finding_only_where_it_changes_behaviour():

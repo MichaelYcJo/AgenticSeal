@@ -238,12 +238,24 @@ next phase's builder starts on its tree before any broad run reads it.
 a set types each suite's command in one call that ends when the command
 does, with its output in a file under its scratch directory (contract rule
 17), reads the exit code as contract rule 1 states, and opens the file for
-its failing lines where the code is not 0. A suite that runs longer than
-the harness lets one call run starts in the background, and the party
-waits on it with one command that ends when the run ends. No call polls a
-run or reads its output before it ends: each such call pays the party's
-whole context again, and in the first crafter phase #1926 read, 20 calls
-started, polled or read a run in the background.
+its failing lines where the code is not 0. A run that lasts longer than the
+harness lets one call run goes in the background, and the party may start any
+other run there to work while it runs: a suite, a timing script and a probe
+are examples. The command that starts a run in the background records the
+run's PID in a file under the scratch directory as its first act, and writes
+the run's exit code to a file under it as its last act. The party waits with a
+foreground call whose command ends at the first of three: the exit-code file
+stands, the run's PID is gone, or a bound the command holds, below the 600,000
+ms that one call may run, such as `i=0; until [ -f <exit file> ] || ! kill -0
+"$(cat <pid file>)" 2>/dev/null || [ "$i" -ge 540 ]; do sleep 5; i=$((i+5));
+done`. The call's timeout stands above that bound. Where the call ends with no
+file and the PID standing, the party takes the next such call. Where it ends
+with no file and the PID gone, the run was killed before its last act. No call
+waits on a run while another call waits on it, and no wait waits on a line of
+the run's output, which a run that dies first never prints. No call reads the
+run's output before the run has ended, as its file or its PID's absence shows:
+each such call pays the party's whole context again. The party opens the
+output after that, for its failing lines or for why the run died.
 
 **A test file reads a path when its cases open it, import it or load it,
 directly or through another test file.** A file that writes the path's name
@@ -299,7 +311,8 @@ command from:
 | Prose only: docs, comments, docstrings | Whatever actually parses those files. Often nothing does, and then there is no proof to earn here. |
 | A comment or docstring inside source | That the module still imports. |
 | Logic | The tests covering that file. |
-| Names or places only: a unit, file or directory renamed or moved, with its body, signature and output unchanged | Every file that named the old name or path. The existing cases, run at the new name or path, prove it, with a census showing the old spelling is gone from the files no case imports: an entry in the census of old spellings where the repository keeps one, and otherwise the frame's commands for the old spelling printing nothing, the commands of *An absence claim is only as good as the search behind it* where the design keeps a line, each command named in the phase record. It owes no case written new and no `agentic mutate` run, because it adds no behaviour. A unit whose body, signature or output changes beside its name is the *Logic* row. |
+| Names or places only: a unit, file or directory renamed or moved, with its body, signature and output unchanged | Every file that named the old name or path. The existing cases, run at the new name or path, prove it, with a census showing the old spelling is gone from the files no case imports: an entry in the census of old spellings where the repository keeps one, and otherwise the frame's commands for the old spelling printing nothing, the commands of *An absence claim is only as good as the search behind it* where the design keeps a line, each command named in the phase record. It owes no case written new, and no `agentic mutate` run where the move touches no seam of the next row, because it adds no behaviour. A case only re-pointed to the new name or path, with its assertions unchanged, touches no seam. A unit whose body, signature or output changes beside its name is the *Logic* row. |
+| A seam the change touches: a call that wires in a unit the change moves out of a module it splits, or a behaviour a case held that the change removes, moves or narrows | A break of the seam that a case left after the change fails: the call taken out or turned into a failed try, or the removed assertion made false. A call a split wires in is held by the cases of the modules on both sides of it, and a case that holds only the extracted unit does not hold the call. A break that no case fails on leaves the seam unheld, and the case or the assertion that held it stays, or a case that fails on the break is written, whether or not a case at the base failed on the same break. No party breaks a seam at the base to decide whether a case is owed. |
 | A merge, or a dependency bump | The broad gate's checks over the merged tree. What breaks is outside what was edited, so a scope drawn around the edit cannot see it. For a merge of the base into a work item's branch, `skills/code-review/orchestration.md` *Orchestrator: the pull request opens once the work item is cleared* says which run takes those checks: the broad run again, or the pull request's checks at HEAD in its place. |
 
 check: evals/behaviour/crafter/rule-crafter-rename/
