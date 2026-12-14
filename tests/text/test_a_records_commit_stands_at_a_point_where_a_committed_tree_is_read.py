@@ -82,6 +82,7 @@ def test_the_orchestrator_commits_at_the_points_where_a_committed_tree_is_read()
             # A8: a spawn or a resume of a crafter or a proofer, and no
             # framer's spawn.
             "A spawn of a crafter or a proofer, and a resume of one",
+            "are committed first, in one commit, since the party reads the commits",
             "A framer's spawn is no point",
             # A4: a record that names a commit follows it, a round record
             # waits for its pass.
@@ -129,7 +130,8 @@ def test_each_step_that_ordered_a_commit_cites_the_paragraph():
             "for every work item",
             "It then runs `agentic pr-body <item> --records`",
             "repairs each record it refuses",
-            "It commits every record written since the last point in one commit",
+            "It commits every record written since the last point in one commit, "
+            "as the " + CITATION + " below states",
             CITATION,
             "runs `agentic gate --preflight` at that commit",
         ),
