@@ -814,6 +814,37 @@ def test_a_route_is_raised_to_a_crafter_or_the_full_default():
     assert "A route is not lowered" in raised
 
 
+def test_a_route_of_fewer_rounds_is_read_against_the_removes_before_a_round():
+    """#1969 S1 to S9, S11: the raise paragraph reads `## Removes` against a
+    route of fewer than three rounds before the first round, and *The frame is
+    read against the issue at the spawn* cites it. Shown red with the reading
+    taken out of the paragraph, and again with the citation taken out."""
+    raised = agentic_paragraph("An item whose *Why this way* gives it fewer rounds")
+    assert "one review or `straight to the PR`" in raised
+    assert "`frame/design.md` `## Removes` before its first round" in raised
+    assert (
+        "before its own first edit of the build where it drew the frame itself"
+        in raised
+    )
+    assert "the reading is taken again before the next round" in raised
+    assert (
+        "a run that reaches a round with no reading takes it before that round"
+        in raised
+    )
+    assert "removes, moves or narrows an existing test raises the route" in raised
+    assert "the no-change block raises nothing and writes no row" in raised
+    assert "A frame with no `## Removes` section is a gap of the frame" in raised
+    assert "answers raised to the default of three, or kept" in raised
+    assert "says why those rows remove, move or narrow no existing test" in raised
+    spawn = flattened(
+        section(read(*ORCH), "### The frame is read against the issue at the spawn")
+    )
+    assert (
+        "reads the route against `## Removes` as the paragraph of *Under agentic* "
+        "opening **A route is raised when the work outgrows it** states" in spawn
+    )
+
+
 def test_a_small_change_gives_a_route_only_its_two_judged_clauses():
     """#1929 S6: *A small change* no longer has the orchestrator apply its
     three clauses to a route."""
