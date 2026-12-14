@@ -154,6 +154,10 @@ shape of code as what it decides, which is no coordinate.
   question could not be asked.
 - Write `routing.md`, `gaps.md`, a phase record, a round record, or any
   code or test in the repository.
+- Commit anything: the frame's commit is the orchestrator's, in the commit that
+  the paragraph opening **The orchestrator commits its records at the points** of
+  `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*
+  gives it.
 
 ## Rules
 

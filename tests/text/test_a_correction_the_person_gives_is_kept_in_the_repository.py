@@ -109,8 +109,9 @@ def test_the_row_is_written_once_and_the_person_is_asked_nothing():
             "read from",
             "in a work item whose inspection is not cleared at HEAD",
             "never a copy in two",
-            "before its next spawn or resume of that work item and before it "
-            "spawns the inspector",
+            "at the next point, which the paragraph opening **The orchestrator "
+            "commits its records at the points** of *Orchestrator: the order "
+            "inside a ticket* names, and before it spawns the inspector",
             "says in plain words that the correction is kept for the runs "
             "after this one and where, and that the person can say it was "
             "meant for this run alone",
@@ -125,9 +126,12 @@ def test_the_person_answers_the_reply_and_where_no_row_can_be_written():
         home,
         (
             "Where the person says the correction was for this run alone, the "
-            "orchestrator removes the row in a new commit if the work item's "
-            "inspection is not cleared at HEAD. Where it is cleared, the "
-            "orchestrator changes no record",
+            "orchestrator removes the row if the work item's inspection is not "
+            "cleared at HEAD, and the removal reaches the branch at the next "
+            "point, which the paragraph opening **The orchestrator commits its "
+            "records at the points** of *Orchestrator: the order inside a "
+            "ticket* names. Where it is cleared, the orchestrator changes no "
+            "record",
             "Where every work item of the run is cleared and none is left to "
             "start, the correction is an issue in the tracker",
             "writes no row, because no settle of that repository writes the "

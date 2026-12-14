@@ -836,7 +836,7 @@ def test_the_orchestrator_writes_the_body_file_after_the_verdict():
     ]
     missing = [phrase for phrase in pinned if phrase not in text]
     assert missing == [], missing
-    records = text.index("and on its exit 0 run `agentic pr-body <item> --records`")
+    records = text.index("**Run `agentic pr-body <item> --records` on the working tree")
     spawn = text.index("spawn `inspector` at the same commit**", records)
     written = text.index(
         "**The orchestrator writes the pull request body once `inspection.md` "
@@ -1305,7 +1305,7 @@ def test_the_steps_from_the_preflight_on_wait_for_the_runs_on_the_real_path():
     # again, and the section that places them. The repair path is found by
     # its own lead first.
     start = text.index("Where the core's row gives it to a round")
-    start = text.index("once that round's record is committed", start)
+    start = text.index("once that round leaves no finding open", start)
     repair = text[start : text.index("spawn the inspector", start)]
     assert "runs on the real path" in repair, (
         "the repair a round reads no longer takes the runs on the real path"
@@ -2491,8 +2491,9 @@ def test_the_order_writes_the_prefix_row_before_the_preflight_and_pr_md_after_th
     orchestrator's runs on the real path and the drain, and before
     `agentic gate --preflight`, for every work item whichever route it takes
     and whichever rung it stands on; where no round runs, the runs come once
-    the build's last phase has closed. Then come the preflight,
-    `agentic pr-body <item> --records`, the record and the inspector with no
+    the build's last phase has closed. Then come `agentic pr-body <item>
+    --records` on the working tree, the commit of the records, the preflight
+    at that commit (#1938), the record and the inspector with no
     body file, started together (#1925), and,
     once `inspection.md` reading `cleared` is committed, `pr.md`, the run of
     `agentic pr-body` and the open pull request. No sentence gives `pr.md` a
@@ -2521,9 +2522,10 @@ def test_the_order_writes_the_prefix_row_before_the_preflight_and_pr_md_after_th
     written = order.index("`pr.md`, the pull request body's first part", cleared)
     body = order.index("runs `agentic pr-body` to write the pull request body", written)
     opens = order.index("the pull request opens", body)
-    assert preflight < records < inspector < cleared < written < body < opens, (
-        "the order no longer runs the records' check, then the inspector, then "
-        "writes `pr.md` and the body once the inspection is cleared"
+    assert records < preflight < inspector < cleared < written < body < opens, (
+        "the order no longer runs the records' check, then the preflight, then "
+        "the inspector, then writes `pr.md` and the body once the inspection is "
+        "cleared"
     )
     assert "`pr.md`" not in order[:cleared].split("The orchestrator then drains")[1], (
         "the order still gives `pr.md` a place before the verdict"

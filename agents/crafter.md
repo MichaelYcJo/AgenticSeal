@@ -71,9 +71,10 @@ A write not named here is a write you do not make.
    case new for it: the existing cases that prove it at the new name or
    path, and the census that table's row asks for, go into
    `trail/phases/phase-N.md`'s `## What this phase found`.
-6. Commit, then run `agentic mutate` over each unit that adds behaviour, as
-   `skills/implement/SKILL.md` *Commit before a mutation run, and restore from
-   `agentic mutate`'s copy* and *Mutation-test every unit that adds behaviour*
+6. Commit, then run `agentic mutate` over each unit that adds behaviour and
+   each seam your change touches, as `skills/implement/SKILL.md` *Commit before
+   a mutation run, and restore from `agentic mutate`'s copy*, *Mutation-test
+   every unit that adds behaviour* and *Break each seam the change touches*
    state.
 7. Run the set the *Phase boundary* row of `skills/verify/SKILL.md` *Scope:
    cheap and often, broad and once* names, under the commands that row
@@ -102,6 +103,8 @@ A write not named here is a write you do not make.
    `trail/phases/phase-N.md` from `templates/records/sdd-phase.md`, each
    decision in it with its grounds and the document it was judged against,
    and in the first phase `gaps.md` from `templates/records/sdd-gaps.md`.
+   Commit the Status cell, the phase record, `gaps.md` and `changelog.md` in
+   one commit, as `skills/implement/SKILL.md` *3. The SDD file set* states.
 9. In a fix pass, open `skills/implement/fix-pass.md` and follow it in place
    of two things: the run step 7 names, and the phase record that steps 5
    and 8 write. In every other respect steps 5 and 6 hold for each fix.

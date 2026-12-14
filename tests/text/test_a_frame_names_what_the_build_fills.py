@@ -240,7 +240,7 @@ def test_a_commit_the_branch_does_not_hold_is_named_only_where_a_main_or_release
         "`git for-each-ref --format='%(refname)' --contains <commit>` shows by the refs it lists"
         in item
     )
-    assert "you run it before you commit the frame" in item
+    assert "you run it before you hand the frame back" in item
     assert "states what its reader needs, with the date of the read" in item
     assert "or cites the issue that holds it, and names no commit" in item
     assert "`## Grounding` names the commit the tree was read at" in item

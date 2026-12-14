@@ -121,9 +121,10 @@ round record's `## Nits`, a difference that stands in the work item's
 records alone, as `skills/code-review/SKILL.md` *The record* defines it.
 It holds no finding block, so the check holds nothing open on it, and a
 record that holds nits and no open finding owes the orchestrator no fix
-pass. The orchestrator reads each row once it has committed the record,
-and corrects the record the row names before the broad run, in a commit
-that touches the work item's records alone. The row *No fix that no round
+pass. The orchestrator reads each row once the round has written the record,
+and corrects the record the row names before the broad run, in the commit
+of the next point, which touches the work item's records alone. The row *No fix
+that no round
 reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party*
 gives such a commit to the inspector, so it owes no round. A nit in a
 frame file the orchestrator corrects itself by a correction row, as it
@@ -175,8 +176,9 @@ a frame or `routing.md` statement HEAD contradicts, which the fix pass does
 not edit, the orchestrator reads each file that holds such a statement
 whole, and writes a correction row for each frame statement and repairs
 `routing.md`, as `skills/implement/orchestration.md` *Orchestrator: the
-order inside a ticket* states, in a commit of its own, before it spawns
-the verifying round, so the round and the next crafter read one rule. A
+order inside a ticket* states, committed before it spawns
+the verifying round, and before the close that names it `fixed` where one does,
+so the round and the next crafter read one rule. A
 difference the hand-back names as no statement to fold stays in the close
 block's `answer:`, by the paragraph opening **A name is not folded** of
 `skills/implement/orchestration.md` *Orchestrator: the order inside a
@@ -191,10 +193,13 @@ finding to the framer, commits the fold with its correction row, or its
 row that records the framer's rejection, and resumes the fix pass, or
 spawns it fresh by the threshold above. **On the hand-back that leaves no
 finding open for a fold, and at the end of its own pass where it leaves
-none open, the orchestrator commits the round record as the fix pass left
-it, in one commit for the whole pass, before it reads whether a round
-follows the pass, and changes none of its lines.** That commit holds
-`trail/rounds/round-N.md` alone.
+none open, the orchestrator reads whether a round
+follows the pass on the working tree, and changes none of the round record's
+lines.** The record as the pass left it reaches the branch once for the whole
+pass, in the commit of the next point, as the paragraph opening **The
+orchestrator commits its records at the points** of
+`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*
+states.
 
 **The orchestrator types only the half of a spawn prompt that changes
 between rounds.** `skills/agent-contract/SKILL.md` reaches every agent
@@ -238,11 +243,12 @@ So a run ends with a **verifying round**, and three things define it.
 | Job | the answers, not new findings. The round answers each finding the previous round closed `fixed <commit>` or `rejected`, as `skills/code-review/SKILL.md` *Earlier rounds* states |
 
 **Whether a round follows a fix pass is read off the chain check, not
-judged by eye.** Once it has committed the pass's round record, the
+judged by eye.** Once the pass has left the round record, the
 orchestrator runs the read the proofer runs before it hands back,
 `python3 skills/code-review/scripts/chain_check.py --baseline <base>
 --root <the branch worktree> --worktree`. Where its output names that
-record with the words `skills/code-review/scripts/chain_check.py#VERIFYING_ROUND`
+record with the words
+`skills/code-review/scripts/chain_check.py#VERIFYING_ROUND`
 holds, "a verifying round is owed", a round reads the pass, and the
 orchestrator spawns it, since the run does not end on a fix that the row
 *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not
@@ -291,8 +297,11 @@ row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not
 licence to skip a party* gives the pass to the inspector. When the
 orchestrator stops, every finding still open takes a home: the orchestrator
 appends its close block, its `verdict:` reading `deferred <home>` and its
-`answer:` saying why the run stopped there, and commits the close blocks of
-that step together.
+`answer:` saying why the run stopped there, and the close blocks of that
+step reach the branch together at the next point, the commit before the
+preflight, as the paragraph opening **The orchestrator commits its records at
+the points** of `skills/implement/orchestration.md` *Orchestrator: the order
+inside a ticket* states.
 
 **A row that judges the run excessive binds every row after it.** Its
 grounds name what the next round could catch and what it would cost. From
@@ -332,7 +341,7 @@ nothing. The length of a chain is a fact of those lines, so the read the
 paragraph opening **Whether a round follows a fix pass is read off the chain
 check, not judged by eye** has the orchestrator run, `chain_check.py` with
 `--worktree`, prints it (`lib/finding_chain.py#notices`). Once the
-orchestrator has committed a round's record, and before it obtains that
+orchestrator has the round's record, and before it obtains that
 round's fix pass, it runs that read and looks in its output for the words
 `lib/finding_chain.py#REACHED` holds, "a chain of findings joined by
 reopens: or recurs: lines has reached its third finding", at that record.
@@ -432,7 +441,7 @@ The framer's route:
 
 | Step | What |
 |---|---|
-| The record | the orchestrator appends a close block to every open finding, its `verdict:` reading `deferred the frame` and its `answer:` naming the regression that sent the work item back, and commits every such block in one commit |
+| The record | the orchestrator appends a close block to every open finding, its `verdict:` reading `deferred the frame` and its `answer:` naming the regression that sent the work item back, and every such block waits uncommitted for the commit before the redesign's `crafter` spawn, the next point (the paragraph opening **The orchestrator commits its records at the points**) |
 | The framer | spawned again with the run's round records as its input; they are in the tree, so the prompt names them and carries nothing else. It rewrites `plan.md` (new phase rows; a closed phase keeps its commit) and `frame/design.md` where the scope moves, and adds the `Reframed` line under the `Framed` line, spelt as `docs/running/the-run.md` *The run* spells it. Where `routing.md` answers `Automation` with `yes`, the spawn asks nobody |
 | The redesign | the orchestrator approves it when it spawns `crafter` for it; the spawn is the approval. It is then built and reviewed, and its first finding round starts the count again |
 

@@ -80,9 +80,10 @@ here is a write you do not make.
    prints at a line of a work item's `frame/design.md` naming a test pin or
    a copy is yours to weigh. A named pin that holds a rule's wording, by
    `docs/running/what-a-script-gates.md` *The checks*, is a finding, and so is a
-   `to` that repeats a passage another file keeps after the settle. A named
-   pin of a fact a reader acts on is no finding, since the settle repoints
-   it. A finding you take from such a notice quotes the notice. Those
+   `to` that repeats a passage another file keeps once the operation is
+   written. A named pin of a fact a reader acts on is a finding too: the
+   build writes the operation in its own pull request and repoints the pin
+   there. A finding you take from such a notice quotes the notice. Those
    quotes in the round records are the record `skills/core/SKILL.md` *The
    rule a mechanism is kept against* weighs the notices by, counted with
    `git grep -F` on a notice's words. The lines that run prints for the
@@ -253,7 +254,14 @@ rule 22 copies no dependency directory into the clone, make a `uv` venv
 inside the clone, since `pytest` is not installed for the system interpreter.
 A claim of absence, such as nothing in the suite catching this, is a probe:
 run it over the module that should catch it, report it as a probe, never as a
-proof, and name it on the finding's `evidence: executed` line.
+proof, and name it on the finding's `evidence: executed` line. A round takes no
+run whose only question is whether the build's cases pass at the round's
+target: the builder ran them at that code, and the broad run runs them at the
+audited commit. Its runs are its probes, its breaks, and the re-run of an
+earlier finding's `evidence: executed` line. A case that fails at the target
+and that a probe's or a break's run shows failing where the probe or the break
+does not reach it is a finding. Where no run of the round shows it, the broad
+run fails and names its file.
 
 **A probe runs in the clone, and its files are edits.** A probe follows the
 probe rules of `skills/code-review/SKILL.md` and rule 7, and it runs in the

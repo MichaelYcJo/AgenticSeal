@@ -206,3 +206,88 @@ def test_step_4_keeps_what_each_to_of_a_same_text_pair_adds():
     assert "restates nothing of the earlier one" in step, step
     assert "keeps what each `to` adds" in step, step
     assert "where the two cannot both stand, the code decides" in step, step
+
+
+IMPLEMENT = os.path.join(ROOT, "skills", "implement", "SKILL.md")
+RULE_CHANGES = os.path.join(ROOT, "skills", "settle", "rule-changes.md")
+
+
+def test_the_build_writes_its_operations_into_the_policy_root():
+    """#1970, rows A1 to A3. The `docs/` row of *Document layout* says that the
+    build of a work item whose subject is the code writes each operation of
+    its design into the policy root in its own pull request, that the build
+    is not finished while a `to` does not stand there, that a round reads an
+    operation the diff does not hold as a departure from the frame, what two
+    work items open at one time do, and that the policy in force is the root
+    as the tree holds it with each operation the root does not hold. Seen red
+    against the row before #1970, which kept each operation for the settle."""
+    layout = flat(section(skill(IMPLEMENT), "## Document layout"))
+    # The sentences of rows A1 to A3, each the rule a builder acts on.
+    for sentence in (
+        "its build writes each operation into the policy root in the work "
+        "item's own pull request, each `to` as the design states it",
+        "The build is not finished while an operation's `to` does not stand there",
+        "nor while the text or the section a `remove` takes out still stands there",
+        "a round reads an operation the diff does not hold as a departure "
+        "from the frame",
+        "the one that merges later merges the release branch and keeps in the "
+        "section what each `to` adds",
+        "the two meet in their plans' *Overlap with the release*",
+        "The policy in force is the policy root as the tree holds it, with each "
+        "operation of an unsettled design that the root does not hold",
+    ):
+        assert sentence in layout, sentence
+
+
+def test_a_build_writes_the_korean_editions_operation_too():
+    """#1970, row A4. `rule-changes.md` says a build writes only the operations
+    its design states, which is why an operation on a document with a `.ko.md`
+    edition carries one on that edition. Seen red against the paragraph before
+    #1970, which said the settling session writes only the sections its
+    groups name."""
+    rules = flat(section(skill(RULE_CHANGES), "## Rule changes"))
+    # The reason the paragraph gives for the edition's own operation.
+    assert "A build writes only the operations its design states" in rules
+    assert "its build writes each into the policy root in its own pull request" in rules
+
+
+def test_step_4_reads_each_section_before_it_writes_it():
+    """#1970, rows A5 and A6. Step 4 of the settling session's procedure has the
+    session leave a section that states the group's latest decision as the
+    code bears it out, write one where an operation was not written, names the
+    draft's line `already written` as a line to read, and the skill's opening
+    says who wrote the operation. Seen red against step 4 before #1970, which
+    had the session write each section."""
+    text = skill()
+    step = flat(section(text, "## The settling session's procedure"))
+    step = step.split(" 4. ")[1].split(" 5. ")[0]
+    # The sentences of rows A5 and A6.
+    for sentence in (
+        "so the section is read before it is written",
+        "leave it as it stands",
+        "as in a design built before builds wrote them",
+        "each one it printed on an `already written` line is read",
+    ):
+        assert sentence in step, sentence
+    # Round 1 of #1970, finding 4: the code having moved past a decision is the
+    # one case with its own instruction, so the first clause leaves it out.
+    assert "or the code has moved past the decision, write the section" not in step
+    assert "where the code has moved past that decision, write what the code does" in (
+        step
+    )
+    # The opening paragraph's account of who writes an operation first.
+    opening = flat(text.split("## When it runs")[0])
+    assert "The work item's build writes each operation into the policy root" in opening
+
+
+def test_the_proofer_weighs_a_named_pin_of_a_fact_as_the_builds():
+    """Round 1 of #1970, finding 3. The proofer's definition says the build
+    writes the operation in its own pull request and repoints a named pin of
+    a fact there, so such a pin is a finding, and it no longer says the settle
+    repoints it. Seen red against the definition before the fix pass."""
+    text = flat(skill(os.path.join(ROOT, "agents", "proofer.md")))
+    assert (
+        "is a finding too: the build writes the operation in its own pull request"
+        in (text)
+    )
+    assert "since the settle repoints it" not in text

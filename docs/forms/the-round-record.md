@@ -111,10 +111,10 @@ check: tests/skills/test_chain_check.py
 its fix commits and the corrections its sweep made, because a `fixed`
 verdict names a commit that is already there, and it commits neither. The
 orchestrator takes the round record from the hand-back as it stands and
-commits it, once for the whole pass, before it reads whether a round follows the pass, as `skills/code-review/orchestration.md` *Orchestrator: the run ends with a verifying round* states, since that round can read only what a commit holds. It edits no line in that commit, and a close it doubts goes into that round's spawn prompt, or into the inspector's where no round follows the pass. A finding closed
+commits it, once for the whole pass, at the point that follows the pass, which the paragraph opening **The orchestrator commits its records at the points** of `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* names: before a verifying round's spawn, since that round can read only what a commit holds, and otherwise in the commit before the preflight. It edits no line in that commit, and a close it doubts goes into that round's spawn prompt, or into the inspector's where no round follows the pass. A finding closed
 with no fix pass, such as `deferred the frame` on the framer's route or a
 `deferred <home>` the orchestrator files at the cap, has the orchestrator
-as its writer, and the orchestrator writes and commits the close block of every finding it closes at that step together. A second hand on a close block gives a reader nothing: made before the orchestrator's commit it leaves no trace
+as its writer, and the orchestrator writes the close block of every finding it closes at that step, and those blocks reach the branch together at the next point. A second hand on a close block gives a reader nothing: made before the orchestrator's commit it leaves no trace
 in the history, and made after it the round pays one more record commit.
 check: tests/text/test_the_rules_have_one_owner.py
 

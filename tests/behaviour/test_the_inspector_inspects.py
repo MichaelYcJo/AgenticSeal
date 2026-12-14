@@ -970,7 +970,7 @@ class TestDefinition:
         ):
             assert fact in paragraph, f"the paragraph no longer says {fact!r}"
         assert paragraph.index("`agentic unverified <item>`") < paragraph.index(
-            "**Run `agentic gate --preflight"
+            "**Run `agentic pr-body <item> --records` on the working tree"
         ), "the open rows are read after the preflight"
 
     def test_the_gate_and_the_inspector_start_together(self):
@@ -988,13 +988,20 @@ class TestDefinition:
             .read_text(encoding="utf-8")
             .split()
         )
-        start = text.index("**Run `agentic gate --preflight --base <base>`")
-        paragraph = text[start : text.index("**`agentic pr-body <item> --records`")]
+        start = text.index(
+            "**Run `agentic pr-body <item> --records` on the working tree"
+        )
+        paragraph = text[
+            start : text.index("**`agentic pr-body <item> --records` runs")
+        ]
         for fact in (
-            # The two commands in the order they run, then the start of both.
-            "**Run `agentic gate --preflight --base <base>`, and on its exit 0 "
-            "run `agentic pr-body <item> --records`",
-            "start `agentic gate --base <base> --record <item>` in the background "
+            # #1938: the records check on the working tree, the one commit,
+            # then the preflight, and then the start of both.
+            "**Run `agentic pr-body <item> --records` on the working tree and "
+            "repair each record it refuses, commit every record written since "
+            "the last point in one commit, run `agentic gate --preflight "
+            "--base <base>` at that commit, and on its exit 0 start",
+            "`agentic gate --base <base> --record <item>` in the background "
             "and spawn `inspector` at the same commit**",
             # What the spawn names beside what it named before.
             "the path of `trail/gate.md` in the branch's working tree, where the "
@@ -1004,15 +1011,15 @@ class TestDefinition:
             "inspector does",
             # The two commits, in either order.
             "**Commit `trail/gate.md` once the gate has written it, and "
-            "`inspection.md` once the inspector has**, in one commit or in two",
+            "`inspection.md` once the inspector has**, in one commit.",
         ):
             assert fact in paragraph, f"the paragraph no longer says {fact!r}"
         for gone in ("with nothing else running", "On exit 0 commit `trail/gate.md`"):
             assert gone not in text, f"the file still says {gone!r}"
         records = text.index("**`agentic pr-body <item> --records` runs before")
         assert (
-            "so a record the body would refuse is repaired before the inspector "
-            "reads it" in text[records : records + 400]
+            "so a record the body would refuse is repaired inside that commit, "
+            "before the inspector reads it" in text[records : records + 400]
         ), text[records : records + 400]
 
     def test_a_record_with_no_run_yet_is_read_again_after_the_gate(self):

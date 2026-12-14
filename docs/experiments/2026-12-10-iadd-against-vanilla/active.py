@@ -1,7 +1,8 @@
 """active.py <label>=<transcript> ...: where each transcript's wall time went.
 model  : from a tool result or prompt to the next assistant message (the model thinking and writing)
 tests  : tool calls running tests or the typecheck, use to result (includes waiting for the machine's slots)
-waits  : tool calls that poll or sleep, use to result
+waits  : tool calls that poll or sleep, and each spawn of a sub-agent, use to result;
+         a sub-agent's own time is read from its own transcript
 tools  : every other tool call, use to result
 Parallel tool calls in one message are counted by their longest."""
 
@@ -43,7 +44,7 @@ def kind(name, inp):
             c,
         ):
             return "tests"
-    if name in ("Monitor", "TaskStop"):
+    if name in ("Monitor", "TaskStop", "Agent", "Task"):
         return "waits"
     return "tools"
 

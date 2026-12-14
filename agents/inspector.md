@@ -79,7 +79,20 @@ return.
    its first part.
 3. **A claim against the fact.** Choose a sample of the crafter's `executed`
    and `seen red` claims in the phase records, where the evidence is thinnest
-   or the outcome rests on it, and re-run each. For every `## Removes` row of
+   or the outcome rests on it, and re-run each, the claims below excepted.
+   The sample holds the `seen red` claims, the mutation claims, and each
+   `executed` claim no broad run holds: a claim in a suite the `Broad gate`
+   key's command does not run, a claim that is no test run, such as a
+   search, and every claim of a repository whose `agentory/config.json`
+   holds no `Broad gate` key. Re-run no `executed` claim that named test
+   files or cases pass at the audited commit where the `Broad gate` key's
+   command runs their suite: step 5's reading of `trail/gate.md` answers
+   it, and its row of `## Claims re-run` names the broad run of
+   `trail/gate.md` at the audited commit as what answered it. Where step 5
+   finds no broad run at the audited commit, the row says no broad run
+   answered it and the inspector runs nothing in its place. Where
+   `trail/gate.md` names such a claim's file `failing in one run of two`,
+   the row cites `skills/verify/one-run-of-two.md`. For every `## Removes` row of
    `frame/design.md` and every removal the changelog names, confirm nothing of it
    stands in the tree. Read each line of `trail/gate.md` that names a
    file `failing in one run of two`, at any place in the file, as
@@ -312,8 +325,8 @@ shown red with its named guard alone removed (rule 15). Such a case is
 run again in that clone, with HEAD's code restored and that guard alone
 removed, and its failing line is read for that guard. A unit the phase
 record says was only renamed or moved claims no `seen red`: its claim is
-that the existing cases the record names for it pass at HEAD, and the
-sample re-runs that as an `executed` claim.
+that the existing cases the record names for it pass at HEAD, answered as
+step 3 answers an `executed` claim that test files pass.
 
 **Name the command before you run it, and show the check can fail.**
 
