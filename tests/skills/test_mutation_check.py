@@ -2371,6 +2371,199 @@ class Test_main:
         assert target.read_bytes() == b"VALUE = 1\nOTHER = 1\n"
 
 
+# The stand-in for cases that print what they saw, so a mutant's output has
+# text to keep. It flushes before it hangs, so a timed-out run's output stands
+# in the file the run's output is read from.
+LOUD = """\
+import sys, time
+with open(sys.argv[1], encoding="utf-8") as f:
+    text = f.read()
+print("saw " + text.replace("\\n", "|"), flush=True)
+if "B = 2" in text and sys.argv[2] == "hang":
+    time.sleep(30)
+sys.exit(1 if "A = 2" in text or "C = 2" in text else 0)
+"""
+
+
+def loud_argv(tmp_path, pairs, *rest, hang="no"):
+    """The argv of a call whose cases print what they saw of the target."""
+    target = tmp_path / "target.py"
+    target.write_text(ORIGINAL, encoding="utf-8")
+    command = cases_command(probe(tmp_path, LOUD, "loud.py"), target, hang)
+    return target, [str(target), *replaces(pairs), "--tests", command, *rest]
+
+
+def without_seconds(text):
+    return re.sub(r"\d+\.\ds", "Ns", text)
+
+
+class Test_out_option:
+    """`--out <directory>` keeps each mutant's output (#1968, H1)."""
+
+    def test_accepts_a_batch_and_writes_the_line_then_the_output_of_each_mutant(
+        self, tmp_path, capsys
+    ):
+        out = tmp_path / "kept"
+        target, argv = loud_argv(
+            tmp_path, PAIRS, "--out", str(out), "--timeout", "2", hang="hang"
+        )
+        code = mc.main(argv)
+        printed = capsys.readouterr().out
+        assert code == 2, printed
+        assert sorted(p.name for p in out.iterdir()) == [
+            "mutant-1.txt",
+            "mutant-2.txt",
+            "mutant-3.txt",
+        ], "the baseline has no file, and each mutant whose run ended has one"
+        lines = printed.splitlines()
+        for number, text in enumerate([mutant_of(*pair) for pair in PAIRS], 1):
+            first, _, rest = (
+                (out / f"mutant-{number}.txt")
+                .read_text(encoding="utf-8")
+                .partition("\n")
+            )
+            (line,) = [row for row in lines if row.startswith(f"mutant {number}: ")]
+            assert first == line, (first, printed)
+            assert rest == "saw " + text.replace("\n", "|") + "\n", rest
+        assert "mutant 2: timed out after 2s" in printed, printed
+        assert target.read_text(encoding="utf-8") == ORIGINAL
+
+    def test_accepts_the_same_printed_lines_as_a_call_without_the_option(
+        self, tmp_path, capsys
+    ):
+        _target, argv = loud_argv(tmp_path, PAIRS)
+        assert mc.main(argv) == 1
+        plain = capsys.readouterr().out
+        _target, argv = loud_argv(tmp_path, PAIRS, "--out", str(tmp_path / "kept"))
+        assert mc.main(argv) == 1
+        kept = capsys.readouterr().out
+        assert without_seconds(kept) == without_seconds(plain)
+        assert "saw " not in kept, "a red or surviving mutant's output was printed"
+
+    def test_writes_no_file_without_the_option(self, tmp_path, capsys):
+        _target, argv = loud_argv(tmp_path, PAIRS)
+        mc.main(argv)
+        capsys.readouterr()
+        assert not [p for p in tmp_path.rglob("*") if p.name.startswith("mutant-")]
+
+    def test_accepts_one_pair_and_writes_mutant_1_with_the_line_a_single_run_prints(
+        self, tmp_path, capsys
+    ):
+        out = tmp_path / "kept"
+        _target, argv = loud_argv(tmp_path, [PAIRS[0]], "--out", str(out))
+        code = mc.main(argv)
+        printed = capsys.readouterr().out
+        assert code == 0, printed
+        assert [p.name for p in out.iterdir()] == ["mutant-1.txt"]
+        first, _, rest = (
+            (out / "mutant-1.txt").read_text(encoding="utf-8").partition("\n")
+        )
+        assert first == printed.splitlines()[0], (first, printed)
+        assert first.startswith("red: "), first
+        assert rest == "saw " + mutant_of(*PAIRS[0]).replace("\n", "|") + "\n", rest
+
+    @pytest.mark.parametrize("pairs", [[PAIRS[0]], PAIRS], ids=["one-pair", "a-batch"])
+    def test_refuses_a_path_that_is_a_file_before_the_baseline_runs(
+        self, tmp_path, capsys, pairs
+    ):
+        blocker = tmp_path / "kept"
+        blocker.write_text("a file", encoding="utf-8")
+        target, argv = loud_argv(tmp_path, pairs, "--out", str(blocker))
+        code = mc.main(argv)
+        printed = capsys.readouterr().out
+        assert code == 2, printed
+        assert printed.startswith("refused: --out "), printed
+        assert "Nothing was written to" in printed, printed
+        assert "mutant" not in printed.replace("mutant-", ""), printed
+        assert blocker.read_text(encoding="utf-8") == "a file"
+        assert target.read_text(encoding="utf-8") == ORIGINAL
+
+    @pytest.mark.parametrize("pairs", [[PAIRS[0]], PAIRS], ids=["one-pair", "a-batch"])
+    def test_refuses_a_directory_that_holds_an_earlier_calls_file_before_the_baseline_runs(
+        self, tmp_path, capsys, pairs
+    ):
+        out = tmp_path / "kept"
+        out.mkdir()
+        (out / "mutant-3.txt").write_text("earlier", encoding="utf-8")
+        target, argv = loud_argv(tmp_path, pairs, "--out", str(out))
+        code = mc.main(argv)
+        printed = capsys.readouterr().out
+        assert code == 2, printed
+        assert printed.startswith("refused: --out "), printed
+        assert "mutant-3.txt" in printed, printed
+        assert [p.name for p in out.iterdir()] == ["mutant-3.txt"]
+        assert (out / "mutant-3.txt").read_text(encoding="utf-8") == "earlier"
+        assert not (tmp_path / "__pycache__").exists(), "the cases ran"
+        assert target.read_text(encoding="utf-8") == ORIGINAL
+
+    def test_reads_a_relative_directory_from_where_the_call_starts_and_not_from_cwd(
+        self, tmp_path, capsys, monkeypatch
+    ):
+        start = tmp_path / "start"
+        start.mkdir()
+        cases = tmp_path / "cases"
+        cases.mkdir()
+        monkeypatch.chdir(start)
+        _target, argv = loud_argv(
+            tmp_path, [PAIRS[0]], "--out", "kept", "--cwd", str(cases)
+        )
+        assert mc.main(argv) == 0, capsys.readouterr().out
+        assert (start / "kept" / "mutant-1.txt").is_file()
+        assert not (cases / "kept").exists()
+
+    def test_leaves_the_directory_empty_where_the_baseline_fails(
+        self, tmp_path, capsys
+    ):
+        out = tmp_path / "kept"
+        both = [("A = 2", "A = 3"), ("B = 1", "B = 2")]
+        target, argv = loud_argv(tmp_path, both, "--out", str(out))
+        target.write_text("A = 2\nB = 1\nC = 1\n", encoding="utf-8")
+        code = mc.main(argv)
+        printed = capsys.readouterr().out
+        assert code == 2 and printed.startswith("no baseline"), printed
+        assert list(out.iterdir()) == []
+
+    def test_leaves_the_files_of_the_runs_that_ended_where_an_interrupt_ends_the_batch(
+        self, tmp_path, capsys, monkeypatch
+    ):
+        out = tmp_path / "kept"
+        target, argv = loud_argv(tmp_path, PAIRS, "--out", str(out))
+        mc2 = module()
+        waits = []
+        real = mc2._wait
+
+        def interrupts_the_second_mutant(proc, timeout):
+            waits.append(proc)
+            if len(waits) == 3:
+                proc.wait()
+                raise KeyboardInterrupt
+            return real(proc, timeout)
+
+        monkeypatch.setattr(mc2, "_wait", interrupts_the_second_mutant)
+        code = mc2.main(argv)
+        printed = capsys.readouterr().out
+        assert code == 2 and "interrupted" in printed, printed
+        assert [p.name for p in out.iterdir()] == ["mutant-1.txt"]
+        assert target.read_text(encoding="utf-8") == ORIGINAL
+
+    def test_ends_at_could_not_run_with_the_target_restored_where_a_file_cannot_be_written(
+        self, tmp_path, capsys, monkeypatch
+    ):
+        out = tmp_path / "kept"
+        target, argv = loud_argv(tmp_path, PAIRS, "--out", str(out))
+        mc2 = module()
+
+        def cannot(directory, number, line, output):
+            raise OSError("disk full")
+
+        monkeypatch.setattr(mc2.mutation_output, "write", cannot)
+        code = mc2.main(argv)
+        printed = capsys.readouterr().out
+        assert code == 2, printed
+        assert "could not run: OSError: disk full" in printed, printed
+        assert target.read_text(encoding="utf-8") == ORIGINAL
+
+
 class Test_module:
     @pytest.mark.skipif(
         os.name == "nt", reason="the POSIX wrapper; its .cmd twin is read, not run"
