@@ -96,6 +96,8 @@ def test_the_seams_have_one_list_in_a_row_of_the_verify_skill():
         "A break of the seam that a case left after the change fails",
         "a case that holds only the extracted unit does not hold the call",
         "leaves the seam unheld",
+        "whether or not a case at the base failed on the same break",
+        "No party breaks a seam at the base to decide whether a case is owed.",
     ):
         assert fact in row, f"the seams' row lost {fact!r}"
     for rel in (IMPLEMENT, CRAFTER):
