@@ -351,11 +351,15 @@ def test_the_last_phase_runs_its_own_files_and_a_suite_is_waited_on_once():
     )
     for fact in (
         "with its output in a file under its scratch directory",
-        "starts in the background",
-        "one command that ends when the run ends",
-        "No call polls a run",
+        "goes in the background",
+        "a suite, a timing script and a probe are examples",
+        "writes its exit code to a file under the scratch directory as its last act",
+        "waits for that file with one foreground call",
+        "never for a line of the run's output",
+        "No second call waits on the same run",
     ):
-        assert fact in wait, f"the one wait for a suite lost {fact!r}"
+        assert fact in wait, f"the one wait for a run lost {fact!r}"
+    assert "No call polls a run" not in wait, "the sentence with two readings stands"
 
 
 def test_the_crafter_opens_the_sections_of_the_verify_skill_it_names():
