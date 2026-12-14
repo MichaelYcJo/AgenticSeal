@@ -42,3 +42,23 @@ This run was spawned from the installed plugin's definition, the last release's,
 target: 412c653bf against df8b823c0
 Verdict: cleared
 ```
+
+## Re-run at `7b9095d40`
+
+This run audits what came after the block above, whose `target:` names `412c653bf`. Two commits follow it. `6bcf351cc` commits this file and `trail/gate.md`, which are closing records. `7b9095d40` changes `frame/plan.md` alone. No merge of the base follows the block. No commit touches `trail/rounds/`, so this run reads what changed and not the whole work again.
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| The base still resolves to the commit the block above names | `routing.md`, `Branch` row | `git -C <root> rev-parse --verify --quiet 'release/next@{upstream}'` | holds: `df8b823c0`. `executed` |
+| The branch's own commits since the block | the branch | `git -C <root> log --ignore-submodules=none --no-merges --name-only 412c653bf..HEAD ^df8b823c0` and `git -C <root> diff --ignore-submodules=none 412c653bf..HEAD -- agentory/threads/1797253033-each-run-spends-most-of-its-time-repeating-test-runs/` | holds: `6bcf351cc` (`inspection.md` and `trail/gate.md`) and `7b9095d40` (`frame/plan.md`). Every path is under this work item's directory, and `7b9095d40` rewrites only the prefix row of *Judgments of the run*. No coordinate of a claim re-run above is touched, so those rows stand. `executed` |
+| The gate's record names a broad run at the audited commit, followed only by this work item's records | `trail/gate.md`, read once in the worktree, with the same bytes git holds (`git -C <root> diff --quiet HEAD -- <item>/trail/gate.md` exits 0) | `git -C <root> log --ignore-submodules=none --no-merges --name-only 412c653bf..7b9095d40 ^df8b823c0` and `git -C <root> merge-base --is-ancestor 412c653bf HEAD` | holds: the last block reads `run: 412c653bf against df8b823c0`. That commit is an ancestor of HEAD (exit 0), and the two commits after it list no path outside this work item's directory. The record names no file `failing in one run of two`. `executed` |
+| The check at the new HEAD | the branch | `python3 skills/code-review/scripts/chain_check.py --baseline df8b823c0 --root <root> --inspecting`, the installed plugin's copy | holds: exit 0. It names the inspection as lapsed by `7b9095d4`, which this block answers. It names no close owed, so no `confirms:` line is carried. `executed` |
+
+| Record | What its reader acts on | Read against | Result |
+|---|---|---|---|
+| `frame/plan.md` *Judgments of the run*, the prefix row, now `feat:` (`frame/plan.md:72`) | the pull request title, which the body quotes | `skills/commit-pr-convention/SKILL.md` at HEAD, the prefix table and the paragraph opening **Where a change does more than one of these**, and the diff | holds: the change does two kinds of thing. The proofer and the inspector take fewer runs, which is `perf:`. `agentic mutate` gains `--out` with a refusal it states (`mutation_output.prepare`, `mutation_check.py` `main`), which the table's `feat:` row names. So the highest kind is `feat:`, and the changelog publishes the option under `### Added`. `git grep -n -F 'perf:' -- <item>/` prints no other record that states the prefix, apart from this file's earlier row, which records that run's reading |
+
+```iadd
+target: 7b9095d40 against df8b823c0
+Verdict: cleared
+```
