@@ -51,6 +51,12 @@ One correction row for the nits, appended to `frame/plan.md` *Judgments of the r
 | 2026-12-15 | Which frame statement this corrects: `frame/design.md` *Scope* item 6, "the two policy sentences"; `frame/plan.md` *Overlap with the release*, the #1970 row's "holds two operations"; and the correction row of 2026-12-15 on H1, its quote of H1's `Read by` cell and its "both `to` texts". What holds in their place: `## Rule changes` holds three operations, one in `docs/checks/the-routing-check.md` and two in `docs/forms/the-round-record.md`, and this work item's build writes all three into `docs/` in its own pull request. H1's `Read by` cell reads "the settling session, which writes the `to` of both operations of `## Rule changes` citing those words". | `trail/rounds/round-3.md` finding 1 and its nits, at target `76fe049f0` | `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*, the paragraph opening **A decision made after the frame is committed stands as a correction row** |
 ```
 
+```iadd
+verdict: fixed 36c36b2d5
+answer: Met by the orchestrator's commit `36c36b2d5`, which rewrote Q1's option in `frame/questions.md` in place so it says three policy sentences change in this pull request and no longer says two change at the settle, and added a correction row for round 3's nits in `frame/plan.md`. This pass built nothing.
+location: `agentory/threads/1797253036-records-alone-commits-did-not-fall/frame/questions.md`
+```
+
 ## Confirmations
 
 ```iadd
