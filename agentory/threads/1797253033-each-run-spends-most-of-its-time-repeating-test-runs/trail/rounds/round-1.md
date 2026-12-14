@@ -46,6 +46,11 @@ The case at `tests/skills/test_mutation_check.py:2549` takes both shapes of the 
         target, argv = loud_argv(tmp_path, pairs, "--out", str(out))
 ```
 
+```iadd
+verdict: fixed 4d5c43807
+answer: The one-pair write of mutant-1.txt in `main` now sits in a `try` that ends an OSError at `could not run`, exit 2, as the batch does; the target was already restored when `mutation_run` returned. The round's own fix was applied as written. The case `test_ends_at_could_not_run_with_the_target_restored_where_a_file_cannot_be_written` takes `one-pair` and `a-batch`; `agentic red --from 1ce3069dd` over `skills/verify/scripts/mutation_check.py` failed its one-pair id with `OSError: disk full` and the batch id passed, and a mutant that turns the `except OSError` into `except ZeroDivisionError` stays red under `agentic mutate` (3 mutants, 3 red, none SURVIVED). The stand-in of `mutation_run` in `tests/behaviour/test_a_mutation_clears_one_files_bytecode_and_ends_at_a_timeout.py` returned three values and failed on the fourth, so it returns four, in commit 6c312120a.
+```
+
 ### 2. With one `--replace` pair, a baseline that measured nothing still writes `mutant-1.txt`, holding the baseline's output
 
 ```iadd
@@ -78,6 +83,11 @@ Why it matters: H1 says that the call writes one file for each mutant whose run 
 
 Finding 1's `try` goes around that write as well. The docstring of `mutation_run`, which names `(verdict, detail, output)`, names the fourth value. The case at `tests/skills/test_mutation_check.py:2514` takes `ids=["one-pair", "a-batch"]` as finding 1's case does, with the cases failing against the file as it is.
 
+```iadd
+verdict: fixed 4d5c43807
+answer: `mutation_run` returns `ran`, False for each refusal `_baseline` gives (no baseline, timed out, could not start, could not run) and True once the mutant's run ended, and `main` writes mutant-1.txt only where `ran` holds; the docstring names the value. The class is that one return, held by one case on the baseline's output, since every refusal takes the same path. `test_leaves_the_directory_empty_where_the_baseline_fails` takes `one-pair` and `a-batch`; `agentic red --from 1ce3069dd` failed the one-pair id and passed the batch id, and a mutant that returns `True` where the baseline measured nothing, and one that drops `and ran`, are red under `agentic mutate` (3 mutants, 3 red, none SURVIVED). The one caller of `mutation_run` in the tree is `main`; the only other reader, the stand-in named under finding 1, is updated.
+```
+
 ### 3. The new batch case bounds every run it reads at two seconds, so a slow runner fails it on the speed of Python's start-up
 
 ```iadd
@@ -103,6 +113,11 @@ if "B = 2" in text and sys.argv[2] == "hang":
         assert "mutant 2: timed out after 10s" in printed, printed
 ```
 
+```iadd
+verdict: fixed 4d5c43807
+answer: The stand-in cases hang for 120 s and the batch case bounds each run at 10 s, with its assertion on `timed out after 10s`, as the round's paste-ready fix reads, so the baseline and mutants 1 and 3 have a deadline above the harness's own start-up. The case is not red against the old code: it changes a bound, and no input the old code mishandles reaches it, so no `agentic red` claim is made for it. The two-second bounds at the older `batch_run(..., timeout=2)` and `main_of` cases stand outside this diff and the pass did not change them; they are a leftover for `agentory/follow-up.md`, which a fix pass does not write, and the orchestrator writes the row. The assertion on `tmp_path/__pycache__` that the round's Confirmations names as pinning nothing is removed in the same commit.
+```
+
 ### 4. `skills/verify/agentic-mutate.md` lists what `refused` means without the `--out` refusal
 
 ```iadd
@@ -120,6 +135,11 @@ Why it matters: the verdict bullets of `skills/verify/agentic-mutate.md` say wha
   shell's operator, the copy cannot be written, a start refused a left
   copy, which the line names, or `--out` names a directory the call cannot
   use), `not restored` (the restore did not land, so
+```
+
+```iadd
+verdict: fixed 4d5c43807
+answer: The `refused` bullet of `skills/verify/agentic-mutate.md` lists the `--out` directory the call cannot use as its sixth cause, in the round's words. The new case `test_the_list_of_what_refused_means_names_the_out_refusal` fails against the file as the commit before the fix holds it (`agentic red --from 1ce3069dd ... skills/verify/agentic-mutate.md`: red, exit 0 at HEAD ed477ab9d). `git grep -n -e 'mutation_run' -e 'refused a left copy' -- . ':!agentory/threads'` after the last fix printed the docstring list of `mutation_check.py:49`, already rewritten, and the case's own sentence; it is a sample on those words, and `docs/running/what-a-script-gates.md` stays with the settle through `frame/design.md` `## Rule changes`, whose operation already holds the clause. The nit on `gaps.md:8` is corrected in the same commit: its row now names row A13 and the texts, and the real-path run of rows A8 to A11 as phase 2's. The read of the range: at HEAD 6c312120a, `bin/agentic range agentory/threads/1797253033-each-run-spends-most-of-its-time-repeating-test-runs --from d27d8c24b --out <scratch>/range2.txt` printed 648 lines, and every hunk and `gaps.md` and `changelog.md` whole were read to the last line; the bound cut one hunk of `main`, whose paragraph was opened at HEAD. It left no statement HEAD contradicts in a file the pass writes. No test, mutation run or suite beyond the narrow set ran broad: the suite, lint and typecheck are the orchestrator's.
 ```
 
 ## Confirmations
