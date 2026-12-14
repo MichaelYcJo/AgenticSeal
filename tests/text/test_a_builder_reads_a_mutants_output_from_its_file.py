@@ -40,3 +40,11 @@ def test_the_commands_document_states_the_file_and_what_it_refuses():
     assert "The file's first line is the line the call printed for the mutant" in text
     assert "is `refused`, exit 2, before the baseline runs" in text
     assert "already holds a file named `mutant-<n>.txt`" in text
+
+
+def test_the_list_of_what_refused_means_names_the_out_refusal():
+    text = flat(*MUTATE)
+    assert (
+        "a start refused a left copy, which the line names, or `--out` names a "
+        "directory the call cannot use), `not restored`"
+    ) in text
