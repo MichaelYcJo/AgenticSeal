@@ -1690,7 +1690,7 @@ class Test_main:
                 ("VALUE = 2" in target.read_text(encoding="utf-8"))
                 == (hangs == "the mutated run")
             ),
-            ready=pid_file.exists,
+            ready=lambda: read_pid(pid_file) is not None,
         )
         started = time.monotonic()
         try:
@@ -1748,7 +1748,7 @@ class Test_main:
             monkeypatch,
             mc,
             hangs=lambda: "VALUE = 2" in target.read_text(encoding="utf-8"),
-            ready=pid_file.exists,
+            ready=lambda: read_pid(pid_file) is not None,
         )
         started = time.monotonic()
         try:
