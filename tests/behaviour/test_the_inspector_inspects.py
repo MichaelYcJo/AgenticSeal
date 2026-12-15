@@ -359,11 +359,18 @@ class TestDefinition:
             # The gate the row's Item cell gives, and to whom.
             "the broad gate of contract rule 2",
             "to the orchestrator's broad run",
+            # A cell naming the orchestrator alone, as contract rule 2 has
+            # the builder name it, gives the row to the broad run.
+            "the orchestrator named alone among them",
             # What answers it, and that step 4 withholds nothing on it.
             "Step 5's reading of `trail/gate.md` answers it",
             "It gives no `withheld` reason here",
             # The verdict where no run stands, with no reason of the row's.
             "`no broad run at HEAD` is the verdict and the row adds no reason",
+            # What is not the row, and a row that joins it with another item.
+            "does not run are not this row",
+            "that item is read as a row of its own would be",
+            "the part of the broad gate the build ran is this row's content",
         ):
             assert fact in step, f"step 4 no longer says {fact!r}"
         tail = " ".join(

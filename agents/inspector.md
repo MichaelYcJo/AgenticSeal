@@ -170,15 +170,19 @@ return.
    `Item` cell gives the broad gate of contract rule 2 over the tree, whole
    or in part (the full suite, the repository-wide lint, the typecheck),
    and its `Who must answer` cell gives it to the orchestrator's broad
-   run, in any words. Step 5's reading of `trail/gate.md` answers it, and
+   run, in any words, the orchestrator named alone among them, as
+   contract rule 2 has the builder name it. Step 5's reading of
+   `trail/gate.md` answers it, and
    no party closes it before this step: the run starts after the preflight,
    beside this spawn. It gives no `withheld` reason here, and where step 5
    finds no broad run at the audited commit, that step's `no broad run at
    HEAD` is the verdict and the row adds no reason. Read what the cells
    mean, never their spelling. A platform the broad run's machine lacks and
    the files of a suite the `Broad gate` key's command does not run are not
-   this row, and the content of a row that joins it with other content
-   beyond it is read as a row of its own.
+   this row. Where a row joins this row's content with another item not
+   verified, such as one of those two, that item is read as a row of its
+   own would be, and the rest of the row gives no reason. What the row
+   says of the part of the broad gate the build ran is this row's content.
    Where `routing.md`'s `Implementation` row reads `crafter`, every phase of
    `frame/plan.md` whose Status cell holds a commit has its
    `trail/phases/phase-N.md`, and a declared party that left no record is a
