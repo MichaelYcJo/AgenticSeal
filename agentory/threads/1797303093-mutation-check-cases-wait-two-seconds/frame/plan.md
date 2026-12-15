@@ -1,0 +1,47 @@
+# Implementation Plan: 1797303093-mutation-check-cases-wait-two-seconds
+
+## Technical context
+
+The tree as read at `ead72190`.
+
+- `tests/skills/test_mutation_check.py` and `tests/skills/test_revert_check.py`, the two files the work changes. The cases in scope are those `frame/design.md` *Scope* item 1 names from G6 and G9. That a case can replace the module's wait on the module object it calls is G4, and where such a replacement reaches, in both files, is G5.
+- `skills/verify/scripts/mutation_check.py`, the module whose wait the cases replace, and `skills/verify/scripts/revert_check.py`, which runs its cases through that module. The work changes neither. That one bound covers every run of a call is G2 for `agentic mutate` and G9 for `agentic red`.
+- `.github/workflows/test.yml`, whose legs' budgets are the only bound the harness sets (G1), and whose Windows legs run the cases of G8.
+
+## Alternatives considered
+
+| Approach | Failure scenario | Verdict |
+|---|---|---|
+| Each case in scope replaces the module's wait for its own duration, on the module object it calls, with a wait that records the bound the module handed it and then calls the module's own wait. A run the case needs to end is handed on with no bound. The one run the case needs timed out is handed on with the bound the module handed, once that run has reached the state the case reads of it, and until then it is awaited on that state or on its end, whichever comes first | A replacement that handed the hanging run a bound of its own, and not the one the module handed it, would pass where the module drops the bound: `frame/design.md` S3 holds that against it. A run that ends before it reaches its state is returned at its end, so the wait never outlasts the fixture's hang (G4) | chosen: it answers the issue's question with "no limit" for every run a case needs to end, and with the bound for the run it needs timed out, so no case gives up before the harness's bound (G1). It adds no wall time: the hanging run waits the same bound as before, counted from its state. Every run still goes through the module's own wait and its own end of a run, so what the cases hold of the module stays real (G4), and *Scope* item 3 keeps what the bound held for a run that ends |
+| Raise the bound of each case in scope to a span a slow runner does not reach, such as the 10 s #1968 gave the `--out` case, with the fixture's hang lengthened to stay above it | Each variant of a case in scope that holds a timed-out run then waits that span on every run of the suite, against a Linux leg's budget of 5 minutes. The bound stays a span shorter than the harness's bound, so a runner slow enough still fails the case for its speed, which the issue's first *Done when* item refuses | rejected: it keeps the defect's form at a larger margin and pays for it in the suite's time |
+| The replacement raises the timeout itself for the run that hangs, and never calls the module's own wait with a bound | A module that dropped the bound from its wait, or ended the run wrongly at the bound, would pass every case, since no case would run the module's wait and end at a bound | rejected: the cases would hold a stand-in for the module's bound and not the bound |
+| Add a per-case bound to the harness, such as a `pytest-timeout` dependency, and remove the cases' own bound | The cases hold a timed-out run, so they need a bound that ends one run of a call. A harness bound ends the whole case instead. It also adds a test dependency for the whole suite, which `tests/requirements.txt` keeps to what the suite reads | rejected: it removes what the cases hold and adds a mechanism the issue does not ask for |
+| Change the module so that a call's bound counts from a state the cases report, or applies to the mutants and not the baseline | The module's bound is right for a person's run (`frame/design.md` G2), and the defect stands in the cases' argument. A bound that skips the baseline would leave the baseline's hang unbounded, which the case that holds a run past the bound timed out holds against in its variant where the baseline hangs | rejected: it changes the product to fit the cases |
+| The replacement's wait is defined once in `tests/skills/test_mutation_check.py`, and `tests/skills/test_revert_check.py` imports it by its name (`frame/design.md` *Scope* item 2) | A test file that later drives either command under a bound has to import it from there too, and an import of that file runs its module-level loading of `skills/verify/scripts/mutation_check.py` | chosen: the wait replaces a function of `skills/verify/scripts/mutation_check.py`, which is the subject of `tests/skills/test_mutation_check.py`, and `CONTRIBUTING.md` *The test layout* places a helper two test files use in `tests/conftest.py` or in one of the two |
+| The replacement's wait is defined in `tests/conftest.py` | `tests/conftest.py` answers for what every test file shares, such as the repository's root and the loaders, and would gain a unit about one module's wait that two files call | rejected: the file of the module the wait replaces a function of answers for that subject |
+| The replacement's wait stands in a module of its own under `tests/` | A module under `tests/` takes a test file of its own by `CONTRIBUTING.md` *The test layout*, for a helper two test files call | rejected: that policy section places a helper two test files use in `tests/conftest.py` or one of the two, and names no module of its own |
+| Each of the two test files keeps a replacement of its own | The two copies state one judgment, which run the bound reaches, and a later fix to one leaves the other standing | rejected: a fact has one source (`skills/core/SKILL.md` *The rule a mechanism is kept against*) |
+| How each case tells the run it needs timed out from the others, and the state it waits on for that run: a log line, a written file, a child's process id, or a marker a fixture gains | | left to the build: no other person, program or later phase reads it. The case reads the state its own fixture writes |
+| The bound each case in scope gives, and how long each fixture hangs, provided the bound stays below the hang | | left to the build: no other person, program or later phase reads it. An assertion on the bound's number follows the bound (`frame/design.md` *Scope* item 4) |
+| How phase 1's run lowers each case's bound below its runs' time, and which pairs its `agentic mutate` run takes | | left to the build: the inspector stands on the commands and the last lines they printed, and reads them in `trail/phases/phase-1.md` under `## What this phase found` |
+
+## Phases
+
+| Phase | Stands on | Delivers | Verified by | Status |
+|---|---|---|---|---|
+| 1 | nothing | The `agentic mutate` and `agentic red` cases that bounded every run at one or two seconds now await each run they need to end, and bound only the run they need timed out, once it has reached its state. `frame/design.md` *Scope* items 1 to 4 | The pytest suite: `bin/test tests/skills/test_mutation_check.py tests/skills/test_revert_check.py -q`, and `bin/test tests/text tests/behaviour -q` for the tree-wide files `CONTRIBUTING.md` *What a contribution is asked for* names; the broad gate is the orchestrator's. The issue's first *Done when* item: the cases in scope run against the real module with each case's bound lowered below the time its runs take. They fail so at `ead72190`, and they pass so after the change (S1). The issue's second *Done when* item: `agentic mutate skills/verify/scripts/mutation_check.py`, with pairs that break the timed-out arm, the batch's going on after a timed-out run, the restore, and the bound handed to the wait, and `--tests` the cases of `tests/skills/test_mutation_check.py` in scope; and `agentic mutate skills/verify/scripts/revert_check.py`, with pairs that break its timed-out arm for the run at the commit, the put-back after it, and the bound handed to its runs, and `--tests` the case of `tests/skills/test_revert_check.py` in scope. Each runs at `ead72190` and after the change, and each pair red at `ead72190` is red after (S2, S3) | |
+
+## Overlap with the release
+
+Read on 2026-12-15: the issues of #1979, #1980, #1981, #1982, #1983, #1985, #1986 and #1987, and the uncommitted `frame/design.md` of each in its worktree. None changes `tests/skills/test_mutation_check.py`, `tests/skills/test_revert_check.py`, `skills/verify/scripts/mutation_check.py` or `skills/verify/scripts/revert_check.py`, and none adds a check that reads them, so none meets this work.
+
+## Operational impact
+
+None. The work changes cases of two test files, and adds no dependency, no variable and no migration.
+
+## Judgments of the run
+
+| Date | Judgment | Grounds | Judged against |
+|---|---|---|---|
+| 2026-12-15 | What did the reading of the frame against #1978 propose? 1 proposal; 0 agree, 1 agree with a change, 0 reject. | The frame as the framer handed it back on 2026-12-15; the framer folded its answer before the frame's first commit, so frame and fold ride in one commit with this row. The proposal: take the `agentic red` cases of `tests/skills/test_revert_check.py` that design G9 found with a bound of 1 s and 2 s into *Scope* by contract rule 12, and list the class across `tests/` by a method. The framer took the 2-s case, stated in *Scope* Out why the 1-s case is not of the class, and rewrote G9 as the list built from the callers of the module's run. | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
+| | | | |
