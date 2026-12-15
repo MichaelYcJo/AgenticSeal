@@ -33,6 +33,9 @@ The tree as read at `ead72190`.
 | G12 | The pull request's checks are read by `agentic pr-wait`, and `agentic pr-merge` reads them again and refuses where one failed. So a case that also fails the pull request's CI already keeps the orchestrator from merging, with no question put to a person. | read: `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the preflight to the open pull request*, the table of exits and the paragraph on `agentic pr-merge`. |
 | G13 | The inspector already reads a file under the orchestrator's scratch directory that its spawn names, the issue body. | read: `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the preflight to the open pull request*; `agents/inspector.md` *Job*. |
 | G14 | The operations of `## Rule changes` parse with no refusal and no line named as not read, and each is placed in its document as the tree holds it, so each `from` stands once in its section. | executed: `python3 <scratch>/test_tmp_rule_changes_2.py <clone> <root>/agentory/threads/1797303088-a-base-failing-case-leaves-no-broad-run/frame/design.md`, a probe that hands the section to `skills/settle/scripts/rule_changes.py` in `<clone>` and places each operation in a copy of its document in memory. `<root>` is the repository's top. |
+| G15 | Read at `f94faaf3`. The gate's recorder writes a node id on each `test` line and on each line of a failed collection. The reader of the record keeps, of a failed line, the file alone, and the comparison at the base gives a file `failing on base too` wherever the base's record holds a failing line of that file. So a case that fails only at `HEAD` reads as the base's wherever the base fails another case of its file, which round 1's probe showed (`trail/rounds/round-1.md`, finding 1). | read: `skills/verify/scripts/pytest_record/agentic_pytest_record.py`, the docstring's list of what it writes and the two hooks that write a report; `skills/verify/scripts/gate_record.py`, the reader of one record; `skills/verify/scripts/gate_compare.py`, the reading of the base's record for one file. |
+| G16 | At `f94faaf3`, one case that fails at `HEAD` and at the base has one node id in the records of the two runs at `HEAD` and in the record of the run in the gate's scratch worktree at the base, whose rootdir is another directory. So a node id compared inside one file tells whether the base fails the same case. | executed: `<clone2>/.venv/bin/python -m pytest -p no:cacheprovider -p no:xdist -q tests/skills/test_tmp_framer2.py` in `<clone2>`, a `git clone --no-local` of the branch at `f94faaf3` in the scratch directory of the fold, with the worktree's `.venv` copied in. The probe ran the gate over the fixture repository with the base `red-base`, and printed `'tests/test_two.py::test_two'` for each of the three records and a rootdir of the base's session that is not the repository. |
+| G17 | Read at `f94faaf3`. `trail/gate.md` is a closing record, which may follow the commit the verdict names, and a merge after the verdict whose resolution changed nothing the inspector read owes no inspector. `agentic pr-body` names the files of the newest run block, whichever block the inspector read. So a block appended after the verdict can name a file that no inspector read by `skills/verify/failing-on-base.md`. | read: `skills/code-review/scripts/chain_check.py`, the list of the closing records; `skills/code-review/orchestration.md` *Orchestrator: the pull request opens once the work item is cleared*, the paragraph opening **A merge after the inspector's verdict**; `skills/code-review/scripts/pr_body.py`, the section naming the files failing at the base. |
 
 ## Scope
 
@@ -49,6 +52,8 @@ In:
 9. **The orchestrator's half of the gate.** `skills/verify/orchestration.md` *The broad gate*: the bullet on `failing on base too`, the bullet on `new?` and *Three returns and stop* state S16 and S17, and no longer send a run whose failures are the base's to a second run and then to the person.
 10. **The steps to the pull request.** `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the preflight to the open pull request* states what the orchestrator does at the gate's exit 1 where the files read `new?` (S16), that the inspector is spawned again where the gate has since recorded a run at the audited commit, and what it does where the pull request's check fails only in a file the record names (S18). It cites the sentences that start the gate and the inspector and restates none of them.
 11. **The policy documents**, by the operations of `## Rule changes`.
+12. **The comparison by case (round 1, finding 1).** `skills/verify/scripts/gate_compare.py` gives a file the word `failing on base too` only as S21 states, from the failing cases that `skills/verify/scripts/gate_record.py` reads off the recorder's lines, and `skills/verify/scripts/gate_report.py` names the cases of S21 in the report. `skills/verify/scripts/gate_on_base.py` keeps its judgment, which reads the word. The inputs the comparison handles are the kinds of failed line the recorder writes and the states of the base's record: a `test` line whose outcome is failed, in whichever phase of the test; a line of a failed collection; a failed line with no node id; and a base's record that left something out. The texts that state how the word is read are rewritten in the same fix. `git grep -n -F 'failing on base too' f94faaf3 -- docs skills agents templates` lists them: `templates/setup/config.md` *What the gate reads when a test fails*, `skills/verify/orchestration.md` *The broad gate*, the docstrings of `skills/verify/scripts/gate_compare.py` and `skills/verify/scripts/gate_on_base.py`, and `docs/running/the-broad-gate.md`, which `## Rule changes` rewrites. `agents/crafter.md` stands, since what a crafter does at the word does not change. The command finds the word and not a sentence that states the reading in other words, which the row of `frame/plan.md` *Alternatives considered* opening "Each further place" leaves to the build.
+13. **A run block after the verdict (round 1, finding 5).** `skills/code-review/orchestration.md` *Orchestrator: the pull request opens once the work item is cleared* states S23 beside its rule on a merge after the inspector's verdict, and the sentence of `skills/code-review/scripts/pr_body.py` that opens the body's naming states no party's read of the files (S23).
 
 Out:
 
@@ -86,6 +91,10 @@ Out:
 | S18 the pull request's CI | Given the pull request is open and `agentic pr-wait` exits 1 naming a check that failed only in a file the newest run block names. Then the orchestrator repairs nothing, says so in its report with the file and the check, does not treat the pull request as checked, and leaves it open for the person. It asks the person nothing during the run. Where the pull request's checks pass, the pull request is merged as `routing.md` routes it. | a case that reads `skills/code-review/gate-to-pull-request.md` in the tree |
 | S19 the invariant row | The row of *Scope* item 8 stands in `skills/core/SKILL.md` in that spelling, its `Held by` cell unchanged, and the core's whole output stays under its cap (G9). | `tests/lib/test_core.py`, and a case that reads the row in the tree |
 | S20 an older build, and an older record | Given a reader of an earlier release meets a block that holds either line. Then it refuses the block at that line (G7), and the pull request's workflow runs its checks from the release the block's `plugin:` line names. Given a record written before this work. Then every reader reads it as before, since neither line is required. | a case of `lib/fields.py`; G7 for the earlier release |
+| S21 a case the base does not fail, in a file it fails | Given the record of the gate's run at the base holds a case of a file failing, and a run of the command at `HEAD`, the first or the second, failed in that file a case that record does not hold failing: a case the branch broke, a case it added, or a collection of the file that fails only at `HEAD`. Then the file does not read `failing on base too`. It reads the word that the table of `templates/setup/config.md` *What the gate reads when a test fails* gives a file the base's record holds with nothing of it failed: `new`, or the `new?` word that names a count where that record left something out. The report names each such case with its file. On `new` the run exits 1 and appends no run block (S3), and on `new?` the file is read as S4 and S5 read one. A case is a node id the gate's recorder wrote, compared inside the file its line names, whichever phase of the test failed. A failed line with no node id is a case the base's record does not hold. Where each case the runs at `HEAD` failed in the file is one the base's record holds failing, the file reads `failing on base too` and S1 holds as written. | a case of the gate over the base `red-base` with a failing case added to the file the base fails, seen red against `f94faaf3`; cases of the comparison for a failed collection, for a line with no node id and for a base's record that left something out |
+| S22 what else the command failed in, under either line | Given a block that holds either line. Then the inspector reads the `Broad gate` key for a part after the test runner as S15 states, whichever line the block holds. Where the key runs a script of the repository, the inspector reads the order of the script's parts the same way, and a part the script runs after its tests is a `withheld` reason naming the part. Given an `on-base-by-hand:` line, and the output of H5 shows no failure of a file the line names. Then that file is a `withheld` reason naming it, since the output shows the command's failure as no named file's. | a case that reads `skills/verify/failing-on-base.md` in the tree, seen red with each sentence it pins deleted |
+| S23 a run block after the verdict | Given the inspector wrote `Verdict: cleared`, and a later run of the gate appends a run block that names, on either line, a file that the block the inspector read does not name. Then the inspector is owed again. The orchestrator spawns it as the rule on a merge after the inspector's verdict spawns one that is owed, and its step 5 reads the newest block. A later block whose lines name no file beyond those of the block the inspector read owes no inspector. The sentence that opens the body's naming (S11) says which block the lines come from and states no party's read of the files. | a case that reads `skills/code-review/orchestration.md` in the tree; a case of `agentic pr-body` over the sentence |
+| S24 a case the base does not hold | Given the inspector runs a file at the base's code and at the audited commit (S12, S13). Then a case that fails at the audited commit and does not fail at the base, a case the base does not hold among them, is a `withheld` reason naming the file and the case. | a case that reads `skills/verify/failing-on-base.md` in the tree, with the pin of the earlier wording replaced in the same commit |
 
 ## Data & interfaces
 
@@ -119,7 +128,12 @@ Out:
     `failing on base too` from the record of the gate's own run at the base,
     or is one the orchestrator named with `--on-base-by-hand` after it ran
     the file at the base's code itself, and each other file the first run
-    failed reads `failing in one run of two`. A command whose run left no
+    failed reads `failing in one run of two`. A file reads
+    `failing on base too` only where the base's record holds failing each
+    case a run at `HEAD` failed in it, a case being a node id the gate's
+    recorder wrote, compared inside the file. So a case the branch broke
+    or added in a file the base already fails keeps the file from that
+    word, and the gate's report names the case. A command whose run left no
     record is recorded only over the files named by hand. The run block
     names the files the base's record holds failing on an `on-base:` line
     and the files named by hand on an `on-base-by-hand:` line, so a reader
@@ -129,7 +143,7 @@ Out:
     pull request body. A file that reads `new`, a file that reads `new?`
     and is not named, another arm that fails and a session that stopped
     part-way each fail the run and append no run block.
-    check: tests/skills/test_broad_gate.py tests/skills/test_gate_file.py
+    check: tests/skills/test_broad_gate.py tests/skills/test_gate_file.py tests/skills/test_gate_compare.py
 - change
   file: docs/checks/the-pull-request-check.md
   section: What the check reads at the pull request
@@ -174,10 +188,25 @@ Out:
     `agentic pr-body` composes the naming from the block's `on-base:` and
     `on-base-by-hand:` lines and says of each line what named its files, the
     record of the gate's run at the base or the orchestrator's own run. The
-    inspector cleared the work over those failures, so whoever decides the
-    merge meets them before the fold, and `pr.md` holds none of it. A block
-    with neither line adds nothing to the body.
+    run the work item is cleared on failed in those files, so whoever
+    decides the merge meets them before the fold, and `pr.md` holds none of
+    it. A block with neither line adds nothing to the body.
     check: tests/skills/test_pr_body.py
+- add
+  file: docs/forms/the-inspection.md
+  section: The inspection
+  to: **A run block the gate appends after the verdict owes the inspector
+    again where it names, on its `on-base:` or its `on-base-by-hand:` line,
+    a file that the block the inspector read does not name.**
+    `trail/gate.md` may follow the commit the verdict names, since a block
+    that records a run that passed holds nothing for the inspector to read.
+    A block that names a file the run failed in does: the inspector's
+    reading of that file (`skills/verify/failing-on-base.md`) is part of
+    what it clears. No script holds this rule. The orchestrator reads the
+    two blocks and spawns the inspector, whose step 5 reads the newest
+    block. A later block whose lines name no file beyond those of the block
+    the inspector read owes no inspector.
+    check: tests/text/test_a_run_that_failed_only_at_the_base_is_read.py
 - change
   file: docs/running/what-a-script-gates.md
   section: The checks
@@ -186,7 +215,7 @@ Out:
 
 ## Removes
 
-The work adds a mechanism: two lines of the run block, a flag of the gate and a reading of the inspector's. What goes in return is the rule of the first row. Its record holds no catch, and it cost two of the three runs of #1968's re-run their pull request (G4).
+The work adds a mechanism: two lines of the run block, a flag of the gate and a reading of the inspector's. What goes in return is the rule of the first row. Its record holds no catch, and it cost two of the three runs of #1968's re-run their pull request (G4). The comparison by case (*Scope* item 12) and the rule on a run block after the verdict (*Scope* item 13) are parts of that mechanism, and nothing more goes in return for them: each narrows what the removals of the rows below let through.
 
 | Removes | Coordinate | Where it lands, or why it can go |
 |---|---|---|

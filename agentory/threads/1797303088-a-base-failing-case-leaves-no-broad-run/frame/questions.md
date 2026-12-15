@@ -6,6 +6,7 @@ The issue asked three questions, and the tree answered each. Each line points at
 - Whether the inspector reads that record as a run it can clear over, and which row of the core the reading meets: `frame/design.md` G9, and `frame/plan.md` *Alternatives considered*, the rows on what else the command failed in and on the row's second cell.
 - Whether such a case fails the pull request's CI, and whether the person is asked before the merge: `frame/design.md` G12, and `frame/plan.md` *Alternatives considered*, the row on the pull request's CI.
 - Who wrote the prose lines of `trail/gate.md` in the two runs the issue cites: `frame/design.md` G5.
+- Whether the record and the body name a failing case or its file, where the issue's *Done when* says "names those cases": `frame/design.md` G15 and G16, and `frame/plan.md` *Alternatives considered*, the rows on comparing cases inside a file and on the lines naming files.
 
 | # | Summary | Question | Who can answer | Options & what each implies | Default until answered | Status |
 |---|---|---|---|---|---|---|
