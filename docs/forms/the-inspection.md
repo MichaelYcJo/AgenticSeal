@@ -194,6 +194,9 @@ that the body numbers is the step `agentic path` gives that number, and a
 reader moves between the two by it (#1847).
 check: tests/skills/test_run_path.py tests/skills/test_pr_body.py
 
+**Where a work item's frame says the work changes a flow a user follows, its body draws that flow, as the builder drew it from the code after the last round and as the inspector read it against the tree and the issue.** The frame says so in `frame/design.md` `## User flow`, and a design without that section owes no drawing. The builder writes `user-flow.md` at the work item's top, from `templates/records/sdd-user-flow.md`, once no round follows and before the inspector runs. A reviewer then reads what the merged work gives a user from a drawing, where before the diff was the only source. The builder draws it and the inspector checks it, so the party that checks drew nothing (`docs/running/the-agent-set.md` *What each party writes, and when*). `agentic pr-body` copies every line of the file after its title into a section of its own, after the path's drawing and before the fold, outside every fold and never folded, and refuses a line of it where it refuses a line copied from any record. A work item with no such file has no such section. The drawing is Mermaid source, which GitHub draws from the body's text, so the body's comparison reads it line by line and no image stands beside the records (#1872).
+check: tests/skills/test_pr_body.py
+
 **The inspector compares with the tree and the issue only the records that leave
 the work item, and an inspection after an earlier verdict reads that verdict's
 reasons and what changed since.** Those records are the ones step 4 of

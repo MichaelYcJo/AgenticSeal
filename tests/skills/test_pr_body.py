@@ -2195,6 +2195,18 @@ class Test_inspection_mark:
         assert said.startswith("`.claude-plugin/plugin.json` is not read ("), said
 
 
+def filled_flow():
+    """`templates/records/sdd-user-flow.md` as the tree holds it, with its
+    placeholders filled."""
+    path = os.path.join(ROOT, "templates", "records", "sdd-user-flow.md")
+    with open(path, encoding="utf-8") as handle:
+        text = handle.read()
+    text = text.replace("<work item>", "a-body")
+    return text.replace(
+        "<a step the user takes or a result the user sees>", "A reviewer reads it"
+    )
+
+
 class Test_main:
     def test_a_script_copied_alone_exits_2_and_names_what_it_misses(self, tmp_path):
         """S4 of #1482. A copy of this script taken without its siblings
@@ -3809,6 +3821,70 @@ class Test_main:
         body = tmp_path / "pr-body.md"
         assert PR.main([str(tmp_path / "absent"), "--body", str(body)]) == 2
         assert not body.exists()
+
+    def test_accepts_every_line_after_the_title_in_a_section_of_its_own(
+        self, tmp_path, capsys
+    ):
+        """S6: the body of a work item whose `user-flow.md` is the template,
+        filled, holds the heading, the fixed line naming the file, and each
+        line of the file after its title, after the path's section and
+        before the fold; the title is no line of it; `--check` of the body
+        exits 0 and refuses a changed line of the section, naming it. Seen
+        red with the section's `_flow` returning no block."""
+        flow = filled_flow()
+        item = item_of(tmp_path, {**RECORDS, "user-flow.md": flow})
+        body = tmp_path / "pr-body.md"
+        assert PR.main([str(item), "--body", str(body)]) == 0
+        text = body.read_text(encoding="utf-8")
+        after = flow.split("\n", 1)[1].strip("\n")
+        section = f"{PR.FLOW_HEADING}\n\n{PR.FLOW_FROM}\n\n{after}\n\n"
+        assert section in text
+        assert text.index(PR.PATH_HEADING) < text.index(section)
+        assert text.index(section) < text.index("<details>\n<summary>Copied")
+        assert flow.split("\n", 1)[0] not in text
+        capsys.readouterr()
+        assert PR.main([str(item), "--body", str(body), "--check"]) == 0
+        body.write_text(text.replace("A reviewer reads it", "A person"), "utf-8")
+        capsys.readouterr()
+        assert PR.main([str(item), "--body", str(body), "--check"]) == 1
+        assert "user-flow.md:5" in capsys.readouterr().out
+
+    def test_accepts_a_work_item_with_no_flow_as_a_body_with_no_section(self, tmp_path):
+        """S6: with no `user-flow.md` the body holds neither the heading nor
+        a line naming the file's absence."""
+        item = item_of(tmp_path, RECORDS)
+        body = tmp_path / "pr-body.md"
+        assert PR.main([str(item), "--body", str(body)]) == 0
+        text = body.read_text(encoding="utf-8")
+        assert PR.FLOW_HEADING not in text and "user-flow.md" not in text
+
+    @pytest.mark.parametrize(
+        "line, cause",
+        [
+            ("```mermaid\nflowchart TD\n", UNCLOSED),
+            ("Closes #5\n", "closing keyword"),
+            (PR.HEADING + "\n", "the line the body's two parts split at"),
+        ],
+        ids=["an unclosed fence", "a closing keyword", "the heading line"],
+    )
+    def test_refuses_a_line_that_would_break_the_body_at_its_line_of_the_file(
+        self, tmp_path, capsys, line, cause
+    ):
+        """S7: a copied line that opens a fence no line closes, holds an
+        issue-closing keyword outside a fence, or equals the body's fixed
+        heading line is refused at its line of `user-flow.md` by the write
+        form and by `--records`, and the write form writes no body file.
+        Seen red with the section's lines given no source."""
+        flow = filled_flow() + "\n" + line
+        item = item_of(tmp_path, {**RECORDS, "user-flow.md": flow})
+        at = flow.count("\n", 0, flow.rindex(line.splitlines()[0])) + 1
+        body = tmp_path / "pr-body.md"
+        assert PR.main([str(item), "--body", str(body)]) == 1
+        out = capsys.readouterr().out
+        assert f"user-flow.md:{at}: " in out and cause in out, out
+        assert not body.exists()
+        assert PR.main([str(item), "--records"]) == 1
+        assert f"user-flow.md:{at}: " in capsys.readouterr().out
 
 
 # #1960: the home directory the cases below stand in for, which stands for
