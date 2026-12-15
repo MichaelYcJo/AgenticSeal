@@ -705,6 +705,8 @@ class Test_gate:
         out = capsys.readouterr().out
         assert out.startswith("BROAD GATE PASSED   "), out
         assert f"  tests/test_once.py  {gate.gate_compare.ONE_OF_TWO}\n" in out
+        # The suite row counts the second run, whose one file failed.
+        assert "suite   + 1 failed . 2 passed\n" in out, out
         text, blocks = self.recorded_block(repo)
         (run,) = blocks
         assert run.fields[chain.FIELDS.ON_BASE].value == "`tests/test_two.py`"
