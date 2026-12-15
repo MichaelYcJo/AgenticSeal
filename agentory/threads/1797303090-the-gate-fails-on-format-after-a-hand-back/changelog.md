@@ -1,0 +1,9 @@
+### Added
+
+- **A builder runs the repository's `Fast checks` over the tree at each hand-back, so the broad gate no longer fails on format or layout after one (#1981).** On #1968 and #1926 the broad run failed on a `ruff format` line and on a test class naming no unit, each in a file the build's own commit changed, and each cost a fix pass and a second broad run. No builder's text named a run over the tree before the hand-back. A repository now names the checks of its broad command that read the whole tree in seconds in the optional key `Fast checks` of `agentory/config.json`, which `templates/setup/config.md` *Fast checks* states and `/agentic:config` shows. The crafter, and the orchestrator when it builds, runs the key's command once before the commit that closes a phase and before a fix pass hands back. A failure in a path the branch changed is repaired in a new commit and the command runs again; a failure elsewhere is named in the hand-back. The broad run still runs its whole command. This repository's value runs `ruff check`, `ruff format --check`, `agentic layout --check tests` and `agentic rules --check`, in 2 seconds on the measuring machine. A repository that declares no key, and a build of an earlier release, run nothing over the tree at the hand-back, as before.
+
+### Process changes
+
+| Date | Change | Why | Source |
+|---|---|---|---|
+| 2026-12-15 | `agents/crafter.md` *Order of work* step 7 and `skills/implement/fix-pass.md` *The narrow set, then the read of the range* name the run of the `Fast checks` key's command at each hand-back; `skills/agent-contract/SKILL.md` rule 2 leaves that command out of the broad gate | the per-commit rule on lint and format, read once at step 1, did not act on #1968 and #1926, and no later step of the crafter's order named a run over the tree | https://github.com/MichaelYcJo/AgenticSeal/issues/1981 |
