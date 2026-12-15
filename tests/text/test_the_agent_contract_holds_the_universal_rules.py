@@ -33,7 +33,7 @@ clone the worktree's dependencies: the copy, the check that the files they
 are installed from do not differ at the commit, the list of the ignored
 directories, the check of what a directory names, and the two installs that
 name the copy's interpreter, with the spellings it never types (#1868,
-#1883), and rule 23's three tools that open a file outside the three
+#1883), and rule 23's tool that opens a file outside the three
 directories and the redirect that keeps a long output in the scratch
 directory (#1982). Each of rule 22's forms stands whole on one line of its body, since
 an agent copies a line into a shell and a form wrapped across two lines runs
@@ -115,9 +115,9 @@ FACTS = {
         ),
     ),
     23: (
-        "the tools that open a file outside the worktree, the clone and the "
+        "the tool that opens a file outside the worktree, the clone and the "
         "scratch directory, and the redirect that keeps a long output there",
-        ("`Read`, `Grep` or `Glob`", '`cmd >"<scratch>/out.txt" 2>&1; echo $?`'),
+        ("the `Read` tool", '`cmd >"<scratch>/out.txt" 2>&1; echo $?`'),
     ),
 }
 

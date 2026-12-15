@@ -376,9 +376,13 @@ no working directory, so a read of that file is such a read.
   scratch directory** (rule 17), by `cat`, `sed`, `head`, `tail`, `grep`, `wc`
   or a redirect from it. These name the rule, not a list of it. Running a
   program, the plugin's scripts among them, is not such a read.
-- **A file outside the three is opened with the `Read`, `Grep` or `Glob`
-  tool**, the plugin's own files and the records root in the git common
-  directory among them. `Read` pages a large file by offset and limit.
+- **A file outside the three is opened with the `Read` tool**, the plugin's
+  own files and the records root in the git common directory among them.
+  `Read` pages a large file by offset and limit. Where your tools hold
+  `Grep` or `Glob`, they search such a file too. Where they hold neither, as
+  under a harness that runs its search inside the shell tool, a search
+  outside the three is a `Read` of the file, and no shell `grep`, `find` or
+  `rg` names its path.
 - **A command whose output may pass what the harness shows inline writes it
   to a file of your scratch directory**, in the form rule 1 gives for its exit
   code, `cmd >"<scratch>/out.txt" 2>&1; echo $?`, and you read that file by
