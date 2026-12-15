@@ -24,7 +24,7 @@ its own rule's rewording, so a rule reworded to the same meaning stays
 green. A sentence deleted from inside a rule that keeps its heading is left
 to review.
 
-Three facts are pinned, because a reader depends on their characters: rule
+Four facts are pinned, because a reader depends on their characters: rule
 1's two command forms, which an agent copies into a shell, rule 21's
 command forms, two that Claude Code's parser reads and one it cannot, which
 an agent copies into a shell, and rule 22's command forms that run
@@ -33,7 +33,9 @@ clone the worktree's dependencies: the copy, the check that the files they
 are installed from do not differ at the commit, the list of the ignored
 directories, the check of what a directory names, and the two installs that
 name the copy's interpreter, with the spellings it never types (#1868,
-#1883). Each of rule 22's forms stands whole on one line of its body, since
+#1883), and rule 23's three tools that open a file outside the three
+directories and the redirect that keeps a long output in the scratch
+directory (#1982). Each of rule 22's forms stands whole on one line of its body, since
 an agent copies a line into a shell and a form wrapped across two lines runs
 as two commands. Each is scoped to its section's BODY, not the
 file and not the heading: a fact that moves to another section breaks the
@@ -111,6 +113,11 @@ FACTS = {
             "`git stash`",
             "`git worktree add`",
         ),
+    ),
+    23: (
+        "the tools that open a file outside the worktree, the clone and the "
+        "scratch directory, and the redirect that keeps a long output there",
+        ("`Read`, `Grep` or `Glob`", '`cmd >"<scratch>/out.txt" 2>&1; echo $?`'),
     ),
 }
 

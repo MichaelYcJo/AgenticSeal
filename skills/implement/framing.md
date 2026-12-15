@@ -290,8 +290,10 @@ leaves a design choice open.
 out in one call whatever their number, as rule 10 says. Each call of the
 reading after that holds about six reads or ranges, never the whole reading
 list of steps 2 and 3 at once; six is a default and not a measured limit. A
-large file is read by range: `Read` pages it, `sed -n '<a>,<b>p'` is the
-shell form, and a `wc -l` goes out beside the other reads.
+large file is read by range: `Read` pages it. Inside the worktree, the clone
+or the scratch directory `sed -n '<a>,<b>p'` is the shell form, and a `wc -l`
+goes out beside the other reads. A file outside them, the plugin's own among
+them, is paged with `Read` only, as contract rule 23 states.
 
 **An orchestrator's reading of the frame is answered in one exchange.**
 Before the first build spawn the orchestrator may send you its reading of

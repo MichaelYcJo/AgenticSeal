@@ -23,6 +23,23 @@ because the failure is a habit.** The right form has to be as easy to copy
 as the wrong one.
 check: tests/text/test_the_agent_contract_holds_the_universal_rules.py
 
+**An agent's shell commands read inside its worktree, its clone and its
+scratch directory, and no tool opens a file the harness saved a tool's result
+to.** A shell command that reads a path outside the session's working
+directories can wait for a person's approval, and a background agent's prompt
+waits in the main session, where under automation nobody answers it. In
+`release: 0.60.0`, #1938's round 2 proofer read with `sed -n` a file the
+harness had saved its own earlier output to, in the session's directory under
+the user's application data, and made no progress for 85 minutes. The round
+spawned again to read only through its clone and the worktree finished in 11
+(#1982). The harness saves a result longer than it shows inline to the
+session's directory, which is no working directory. So an output that may be
+long goes into the scratch directory by the command's own redirect, and a
+saved one is made again that way. A file outside the three, the plugin's own
+among them, is opened with the `Read`, `Grep` or `Glob` tool. The rule stands
+in contract rule 23, which every agent receives.
+check: tests/text/test_the_agent_contract_holds_the_universal_rules.py
+
 **The contract's rule numbers are stable.** A prompt saying *contract rule 3
 is narrowed this round*, and a round record compared with another months
 later, hold only while the number still means what it meant. So a rule
