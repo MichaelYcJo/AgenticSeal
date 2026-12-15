@@ -8,4 +8,8 @@ The issue left these judgments open, and the tree and the run data answered each
 - What the inspector does where no gate runs beside its spawn: `frame/design.md` G6 and S5.
 - How the inspector's wait stands under #1982's contract rule 23: `frame/design.md` G11 and *Scope* item 2; `frame/plan.md` *Alternatives considered*, the rows on the `Read` tool, the inspector's scratch directory and a wider rule 23.
 
-The frame leaves no question open.
+One question is open, a person's:
+
+| # | Summary | Question | Who can answer | Options & what each implies | Default until answered | Status |
+|---|---|---|---|---|---|---|
+| Q1 | Whether the inspector's wait holds in a session whose shell is PowerShell on Windows | The inspector waits on the gate's PID with `kill -0`, the POSIX shell form of `skills/verify/SKILL.md` (`frame/plan.md` *Operational impact*). No machine of this run has Windows, so no run showed the wait in a session whose shell is PowerShell. Does a Windows user's session hold it? | a person | **It holds**: nothing changes. **It does not**: the inspector on such a session reads at once, as where no PID is named, and may withhold for a gate still running, the cost #1983 removes on POSIX; a later issue gives the wait a PowerShell form. | **It holds** on POSIX, and on Windows the inspector's read stands as before this work | open |
