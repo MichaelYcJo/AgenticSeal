@@ -62,7 +62,9 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    on the real path: each run a phase's *Verified by* cell gives it, as
    `skills/implement/framing.md` *A phase is verified by its suites, and
    each promise by a run on the real path* states, and each run a phase or a fix pass
-   handed back `unverified`. A promise whose cell gives its run to a later
+   handed back `unverified`, the broad gate of contract rule 2 excepted: its
+   row stays open through the inspection (`agents/inspector.md` *Order of
+   work*, step 4). A promise whose cell gives its run to a later
    act has no run here: the orchestrator closes none of its row, which
    stays open naming the act and the party the cell names, as
    `skills/code-review/SKILL.md` *A promise is read four ways* states. A fix that a
