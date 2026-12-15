@@ -20,7 +20,7 @@ No choice is left to the build.
 
 | Phase | Stands on | Delivers | Verified by | Status |
 |---|---|---|---|---|
-| 1 | nothing | The sentence about a second run in the config template points to the paragraph that stands above it, by that paragraph's opening words. Scope items 1 and 2. | the repository's `Fast checks` command from `agentory/config.json`; `uv run --no-project tests/run_tests.py -q tests/behaviour/test_docs_line_wrap.py tests/text/test_a_run_that_failed_only_at_the_base_is_read.py`; for S1, the build reads `templates/setup/config.md` *What the gate reads when a test fails* at HEAD and quotes the pointer and the first line of the paragraph it names in `trail/phases/phase-1.md` | |
+| 1 | nothing | The sentence about a second run in the config template points to the paragraph that stands above it, by that paragraph's opening words. Scope items 1 and 2. | the repository's `Fast checks` command from `agentory/config.json`; `uv run --no-project tests/run_tests.py -q tests/behaviour/test_docs_line_wrap.py tests/text/test_a_run_that_failed_only_at_the_base_is_read.py`; for S1, the build reads `templates/setup/config.md` *What the gate reads when a test fails* at HEAD and quotes the pointer and the first line of the paragraph it names in `trail/phases/phase-1.md` | b0875abc |
 
 ## Overlap with the release
 
