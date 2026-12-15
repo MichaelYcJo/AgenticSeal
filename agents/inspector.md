@@ -146,15 +146,24 @@ return.
    order inside a ticket* leaves unfolded, a name of the code the build
    changed, gives no `withheld` reason anywhere in this step: the phase
    record or the close block's `answer:` holds the difference.
-   The rows of `gaps.md` `## Not verified` that hold a promise's run on the
-   real path are the orchestrator's account of the runs it took, read
-   against the tree like every other record this step lists. A closed row
+   The rows of `gaps.md` `## Not verified` are the orchestrator's account
+   of the runs it took and of what stays open, read against the tree like
+   every other record this step lists. A closed row
    is read against what
    `skills/implement/orchestration.md` *Orchestrator: the order inside a
    ticket* has the orchestrator name in a row it closes. A row that stands
-   open is a `withheld` reason naming it, except three kinds. The first names
-   a person for a run whose platform the orchestrator's machine lacks too,
-   which `frame/questions.md` holds as that person's row. The second is the
+   open, whether or not it holds a promise's run on the real path, is a
+   `withheld` reason naming it, except four kinds: a row of none of them
+   holds a run or an item that a party of the run could have taken and
+   nobody took, or names an answerer that cannot take it. The first names
+   a person for an item that a row of `frame/questions.md` holds as that
+   person's, its `Who can answer` cell reading `a person`: a run on a
+   platform no machine of the run has, or a question whose default the build
+   took. The person answers after the pull request opens, where the pull
+   request body quotes the row, so no party of the run closes it before
+   this step. A row that names a person for whom no such row of
+   `frame/questions.md` stands is a `withheld` reason naming it. The
+   second is the
    row of a promise that a later act first applies, an act that runs only
    after the pull request merges, such as the settle of the release that
    carries the work: no party closes it before the pull request, and the
@@ -183,6 +192,35 @@ return.
    verified, such as one of those two, that item is read as a row of its
    own would be, and the rest of the row gives no reason. What the row
    says of the part of the broad gate the build ran is this row's content.
+   The fourth is the pull request's checks row. Its `Item` cell gives the
+   run of test cases on a platform the broad run's machine lacks, the
+   work's cases or the suite, and holds no promise's run on the real path.
+   Its `Who must answer` cell gives that run to the checks of the work
+   item's own pull request, in any words, `agentic pr-wait` among them. A
+   workflow of the repository at HEAD runs those cases on that platform on
+   that pull request's event, which you read in the workflow files for the
+   trigger and the platforms, as `skills/verify/SKILL.md` *The answerer has
+   to exist* reads an answerer. Read what the cells mean, never their
+   spelling. Its answer is `agentic pr-wait <N>`'s reading of those checks
+   once the pull request opens, and a failing check takes the repair path of
+   `skills/code-review/gate-to-pull-request.md`, which ends with the
+   inspector again. The row stays open through the inspection, the pull
+   request and the merge, and gives no `withheld` reason here. The
+   orchestrator takes no run for it before the preflight, and commits
+   nothing to it after the verdict. Where the work's risk was
+   platform-specific, a dispatched run of `skills/code-review/orchestration.md`
+   *Orchestrator: the pull request opens once the work item is cleared*
+   that ran those cases closes the row before the broad run, and the row is
+   read as a closed row. A row that gives such a run to the pull request's
+   checks where only a later pull request runs its platform, or where no
+   workflow at HEAD runs those cases on the work item's own pull request,
+   is not this row, and is a `withheld` reason naming the row and the
+   platform that no check of the pull request runs. A promise's run given
+   to the pull request's checks is not this row: it stays a person's row
+   of `frame/questions.md`, as `skills/implement/orchestration.md` *The
+   frame is read against the issue at the spawn* makes it. A platform given
+   to the broad run is not this row either. Where a row joins this row's
+   content with another item, each item is read under its own kind.
    Where `routing.md`'s `Implementation` row reads `crafter`, every phase of
    `frame/plan.md` whose Status cell holds a commit has its
    `trail/phases/phase-N.md`, and a declared party that left no record is a

@@ -64,7 +64,12 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    each promise by a run on the real path* states, and each run a phase or a fix pass
    handed back `unverified`, the broad gate of contract rule 2 excepted: its
    row stays open through the inspection (`agents/inspector.md` *Order of
-   work*, step 4). A promise whose cell gives its run to a later
+   work*, step 4), and so does a run on a platform this machine lacks that
+   the checks of the work item's own pull request take, which `agentic
+   pr-wait` reads once the pull request opens, unless a dispatched run of
+   `skills/code-review/orchestration.md` before the broad run answered it
+   and closed its row. A promise whose cell gives
+   its run to a later
    act has no run here: the orchestrator closes none of its row, which
    stays open naming the act and the party the cell names, as
    `skills/code-review/SKILL.md` *A promise is read four ways* states. A fix that a
@@ -105,10 +110,14 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    the diff cannot show* gives, its second cell naming what
    `skills/implement/SKILL.md` *The second cell of a closed row names exactly
    what closed the item* states; until the row is closed, a claim of the
-   promise stays `unverified`. A run that needs a platform the orchestrator's machine
-   lacks too is a person's: the frame holds it as a row of
-   `frame/questions.md` that a person answers, and its `gaps.md` row names
-   that person. Once the pull request is open,
+   promise stays `unverified`. A promise's run on the real path that needs a
+   platform the orchestrator's machine lacks too is a person's: the frame
+   holds it as a row of `frame/questions.md` that a person answers, and its
+   `gaps.md` row names that person. A run of the work's cases or of the
+   suite on such a platform, which holds no promise's run, is no person's
+   row where the checks of the work item's own pull request take it: it is
+   the pull request's checks row of `agents/inspector.md` step 4. Once the
+   pull request is open,
    the orchestrator removes the work item's scratch directory,
    `<scratchpad>/<work-item-id>/`, in one `rm -rf` whose path is written
    out in full, with no variable in it, and removes nothing else of the
@@ -466,11 +475,14 @@ framer. The spawn is the approval (`skills/implement/SKILL.md` *3. The SDD
 file set*), and a default the build goes on is recorded by its row of
 `frame/questions.md` and by no other line. A proposal that changes which
 party answers a run keeps the rule of step 2 of *Orchestrator: the order
-inside a ticket*: a run that needs a platform the orchestrator's machine
-lacks too, a pull request's own check on its merge ref among them, stays a
-row of `frame/questions.md` that a person answers, and the orchestrator's
-reading of that check once the pull request is open is the row's default
-and not its answer (#1888).
+inside a ticket*: a promise's run on the real path that needs a platform
+the orchestrator's machine lacks too, a pull request's own check on its
+merge ref among them, stays a row of `frame/questions.md` that a person
+answers, and the orchestrator's reading of that check once the pull
+request is open is the row's default and not its answer (#1888). A run of
+test cases that holds no promise's run, given to those checks, is no such
+row: `agents/inspector.md` step 4 reads it as the pull request's checks
+row.
 
 **Each reading leaves one row of `frame/plan.md` *Judgments of the run*, a
 reading that proposed nothing among them.** The orchestrator writes the row
