@@ -129,8 +129,8 @@ and the run then merges a pull request into it only through
 `agentic pr-merge`: a work item's only where its `routing.md` reads
 `Merge` `the orchestrator` and no row of `frame/questions.md` waits on
 the person's look at the result (`skills/implement/orchestration.md`
-*Under agentic*), and the one that moves the release's version alone
-only where each work item the release brought reads so.** The person delegates it by their answer to
+*Under agentic*). It merges the one that moves the release's version
+alone only where each work item the release brought reads so.** The person delegates it by their answer to
 question 3 of `skills/implement/routing-question.md`, for the one request
 that batch belongs to. A merge writes the release branch and not a pull
 request's record, so the rule above on writes to the repository's own
