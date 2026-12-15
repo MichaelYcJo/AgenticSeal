@@ -908,8 +908,8 @@ class Test_module:
         neither of those exits 2 with no flag at all, in the loader's
         sentence naming the first it loads, `lib/blocks.py`.
         Every run loads `lib/core.py` first, so this copy carries it,
-        `lib/optin.py`, the one module it loads, and `lib/gitcmd.py`, which
-        `lib/optin.py` starts git through. The meter loads `lib/console.py`
+        `lib/optin.py` and `lib/owl_chain.py`, the two modules it loads, and
+        `lib/gitcmd.py`, which `lib/optin.py` starts git through. The meter loads `lib/console.py`
         at import since #1575, for its `__main__` block's `to_utf8`, so the
         copy carries it too."""
         alone = tmp_path / "alone"
@@ -919,6 +919,7 @@ class Test_module:
             "lib/console.py",
             "lib/core.py",
             "lib/optin.py",
+            "lib/owl_chain.py",
             "lib/gitcmd.py",
         ):
             copy = alone.joinpath(*rel.split("/"))
