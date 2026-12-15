@@ -363,13 +363,16 @@ class TestDefinition:
         prompt names, lists the commits between the run it names and the
         audited commit, and gives `withheld reason: no broad run at HEAD`
         where the record holds no run block at that commit, as while the
-        gate still runs or after it failed, with the audit's rows standing
-        and its own reasons after that one. Seen red against the definition
-        before #1925, where the reading stood at step 1 and returned.
+        gate failed or was stopped, with the audit's rows standing and its
+        own reasons after that one. Seen red against the definition before
+        #1925, where the reading stood at step 1 and returned. #1983: where
+        the prompt names the gate's PID, the inspector first waits for that
+        process to end, on the PID alone, and where it names none it reads at
+        once.
 
         Protects: an inspector that runs nothing and still writes a verdict over a
-        run that never happened, and one that waits on a gate or reads its
-        record before the gate has written it. That it runs no broad run is
+        run that never happened, and one that reads the gate's record while
+        the run still goes, or that opens a file of the gate's run other than `trail/gate.md`. That it runs no broad run is
         the `shape-runs-no-broad-run` and `truth-no-gate` graders'
         (`evals/behaviour/inspector/rule-inspector-no-gate/`); this holds the
         commands, paths and verdict lines the spawn reads. The conditions
@@ -395,11 +398,32 @@ class TestDefinition:
         # where the prompt names it (design H3).
         assert "`trail/gate.md`" in step, step
         assert "at the path your prompt names for it" in step, step
-        # Read once, before anything is written, waiting for nothing.
-        assert "Read it once, now, before anything is written to `inspection.md`" in (
-            step
-        ), step
-        assert "wait for nothing" in step, step
+        # Read once, after the wait and before anything is written (#1983).
+        assert (
+            "Read it once, after that wait and before anything is written to "
+            "`inspection.md`"
+        ) in step, step
+        assert "for nothing" not in step, step
+        # #1983: the wait on the PID the prompt names, in foreground calls
+        # that end on `kill -0` failing or at a bound, whose home is the
+        # paragraph of `skills/verify/SKILL.md` the step cites, with one
+        # departure: the PID alone, a number and no path, no file opened.
+        for fact in (
+            "Where your prompt names the gate's PID, wait for the run to end "
+            "before you open the record.",
+            "foreground shell calls that each end once `kill -0 <PID>` fails or at "
+            "a bound below 600,000 ms, and take another while the PID stands",
+            "`skills/verify/SKILL.md` *Scope: cheap and often, broad and once* "
+            "opening **A suite's command runs to its exit code in one call.**",
+            "Wait on the PID alone: the call names it as a number and no path, "
+            "and of the gate's run you open `trail/gate.md` alone, by any tool.",
+            "Where your prompt names no PID, no gate runs beside your spawn, and "
+            "you read at once.",
+        ):
+            assert fact in step, f"step 5 no longer says {fact!r}"
+        assert step.index("wait for the run to end") < step.index(
+            "Open `trail/gate.md`"
+        ), "the wait comes before the record is opened"
         # The lines step 3 reads that a run ending after step 3 wrote, a gap
         # of the frame the build filled.
         assert (
@@ -415,9 +439,12 @@ class TestDefinition:
             "log --ignore-submodules=none --no-merges --name-only "
             "<named>..<audited> ^<base>" in step
         ), step
-        # A record with no run block at the audited commit, the gate still
-        # running or failed among them, and the audit's rows that stand.
-        assert "as while the gate still runs or after it failed" in step, step
+        # A record with no run block at the audited commit, a run that failed
+        # or was stopped and a prompt with no PID among them, and the audit's
+        # rows that stand.
+        assert "as after a run that failed or was stopped" in step, step
+        assert "or where your prompt named no PID" in step, step
+        assert "the gate still runs" not in step, step
         assert "The rows of the audit stand in `inspection.md`" in step, step
         assert "and after it each reason the audit found" in step, step
         assert "and return" not in step, step
@@ -981,8 +1008,11 @@ class TestDefinition:
         its record to, and commits the gate's record and `inspection.md`
         once each is written. The order gate, commit, then spawn, which
         `## Removes` takes out, is gone. Seen red against the text before
-        #1925. How the orchestrator watches a background run is its own to
-        choose."""
+        #1925. #1983: the command that starts the gate writes its PID and its
+        exit code to two files under the work item's scratch directory,
+        removing an earlier run's exit file first, and the spawn goes out
+        once the PID file stands and names the PID it holds, as a number and
+        no path."""
         text = " ".join(
             (ROOT / "skills" / "code-review" / "gate-to-pull-request.md")
             .read_text(encoding="utf-8")
@@ -1012,8 +1042,31 @@ class TestDefinition:
             # The two commits, in either order.
             "**Commit `trail/gate.md` once the gate has written it, and "
             "`inspection.md` once the inspector has**, in one commit.",
+            # #1983, H1 and S6, S8: the files, under the work item's own
+            # scratch directory, and the earlier run's exit file removed
+            # before the run.
+            "Send its output to `<scratchpad>/<work-item-id>/gate.log`",
+            "removes a `gate.exit` an earlier run of the work item left there",
+            "writes to `gate.pid` beside the log the PID of a process that stays "
+            "alive until the exit code is written",
+            "writes the gate's exit code, a decimal number alone, to `gate.exit`",
+            "rm -f <dir>/gate.exit;",
+            # #1983, H2 and S7: the spawn once the PID file stands, with the
+            # PID as a number and no path.
+            "Spawn the inspector once `gate.pid` stands, and name in its prompt "
+            "the PID the file holds, as a number, and no path of `gate.pid`, "
+            "`gate.exit` or `gate.log`.",
+            "read the whole log and the exit code from `gate.exit` directly",
+            # #1983, S5: a spawn no gate runs beside names no PID.
+            "A spawn that no gate runs beside, as after a merge of the base, after "
+            "an `Answered` line or after a run that ended, names no PID, and the "
+            "inspector reads the record at once.",
+            "waits for the gate's run to end on the PID its prompt names, reads "
+            "the gate's record once, before its verdict",
         ):
             assert fact in paragraph, f"the paragraph no longer says {fact!r}"
+        assert "for nothing" not in paragraph, paragraph
+        assert "as while the gate still runs" not in paragraph, paragraph
         for gone in ("with nothing else running", "On exit 0 commit `trail/gate.md`"):
             assert gone not in text, f"the file still says {gone!r}"
         records = text.index("**`agentic pr-body <item> --records` runs before")

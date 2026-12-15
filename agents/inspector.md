@@ -243,11 +243,20 @@ return.
    and read the case as that file states, under the first judged clause. A
    case found acting before its state is a `withheld` reason that names the
    case and says a verifying round reads the pass.
-5. **Read the gate's record.** Open `trail/gate.md` at the path your
+5. **Read the gate's record.** Where your prompt names the gate's PID,
+   wait for the run to end before you open the record. Take foreground
+   shell calls that each end once `kill -0 <PID>` fails or at a bound below
+   600,000 ms, and take another while the PID stands, as the paragraph of
+   `skills/verify/SKILL.md` *Scope: cheap and often, broad and once*
+   opening **A suite's command runs to its exit code in one call.** gives
+   the bound and the next call. Wait on the PID alone: the call names it as
+   a number and no path, and of the gate's run you open `trail/gate.md`
+   alone, by any tool. Where your prompt names no PID, no gate runs beside
+   your spawn, and you read at once. Open `trail/gate.md` at the path your
    prompt names for it, in the branch's working tree where the gate
    writes, or in the work item's directory where the prompt names none.
-   Read it once, now, before anything is written to `inspection.md`, and
-   wait for nothing. Read in it, as step 3 reads them, the lines naming a
+   Read it once, after that wait and before anything is written to
+   `inspection.md`. Read in it, as step 3 reads them, the lines naming a
    file `failing in one run of two` that the run added after step 3 read
    the file. Take its newest run's commit, the first word of the
    `run:` line in its last `iadd` block, and run the command below with
@@ -267,8 +276,9 @@ return.
      audited commit, or followed by any other path**: the verdict is
      `Verdict: withheld reason: no broad run at HEAD`, naming the commit
      and the path where one follows, and after it each reason the audit
-     found. A file that holds no run block at the audited commit, as while
-     the gate still runs or after it failed, is such a record. The rows of
+     found. A file that holds no run block at the audited commit, as after
+     a run that failed or was stopped, or where your prompt named no PID, is
+     such a record. The rows of
      the audit stand in `inspection.md` all the same, and nothing broad is
      run in its place (rule 2).
 

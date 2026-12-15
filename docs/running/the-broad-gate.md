@@ -14,10 +14,10 @@ agent runs the broad gate. The orchestrator runs
 `agentic gate --base <base> --record <item>` at the place
 `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*
 gives it, with no other run of the suite and no build beside it, and spawns
-the inspector at the same commit, which reads that record before its verdict
-and runs nothing broad. A run inside an agent would be a second run of a
-suite the orchestrator takes once, and a prohibition with no holder is one
-every reader reasons past.
+the inspector at the same commit, which waits for the run to end, reads that record
+before its verdict and runs nothing broad. A run inside an agent would be a second run
+of a suite the orchestrator takes once, and a prohibition with no holder is one every
+reader reasons past.
 
 The run judges nothing. `agentic gate` runs the repository's broad command,
 reports what the commands said, and writes the work item's `trail/gate.md`;
