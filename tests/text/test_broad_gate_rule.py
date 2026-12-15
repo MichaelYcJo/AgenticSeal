@@ -489,3 +489,58 @@ def test_the_drain_cites_the_owner_for_when_a_row_moves_out():
     assert "where rounds run" in doable, (
         "the doable row owes a verifying round where no round runs"
     )
+
+
+def test_the_builder_runs_the_fast_checks_key_at_each_hand_back():
+    """#1981, *Scope* items 4 and 6 and rows A1 to A5 and A8 of its design. A
+    format and a layout failure of the builder's own change reached the broad
+    run, since no builder's text named a run over the tree before the
+    hand-back. The paragraph of `skills/verify/SKILL.md` states where the run
+    comes, which failure the builder repairs and which it names, and what a
+    command that did not start is; the crafter's step 7 and the fix pass
+    name the run where it comes, and the broad gate's document says the run
+    is no part of the gate. Whether the sentences read as H3 states it is the
+    proofer's to read."""
+    verify = flat("skills", "verify", "SKILL.md")
+    for fact in (
+        "once over the tree at each hand-back",
+        "after the phase's other runs and before the commit that closes the phase",
+        "after the narrow set and before the hand-back",
+        # The repair the builder makes, and the failure it only names.
+        "On a failure in a path the work item's branch changed since it was cut",
+        "with the repository's formatter for a format failure and by hand for a test class the layout check refuses",
+        "moving its cases where the repository's contribution guide puts them",
+        "runs the test files the repair changed under their suite, and runs the command again until it exits 0",
+        # A chained value stops at its first failing check; the rest run on their own.
+        "runs none after the first that fails, so the builder then runs, each on its own, every check the value chains after the failing one",
+        "names each of those runs with its command and exit code in its hand-back",
+        "names the path and the failing check in its hand-back",
+        # A command that did not start is no result of the code.
+        "such as 127, is not the code's result",
+        "names the run `unverified` with the orchestrator as its answerer",
+        "keeps the suite `unverified` (contract rule 2)",
+    ):
+        assert fact in verify, f"*Scope* of the verify skill no longer states {fact!r}"
+    crafter = flat("agents", "crafter.md")
+    assert (
+        "before the commit that closes the phase, run the `Fast checks` key's command once over the tree"
+        in crafter
+    ), "step 7 of the crafter's definition no longer names the run"
+    fix = flat("skills", "implement", "fix-pass.md")
+    assert (
+        "After the narrow set and before it hands back, the fix pass runs the `Fast checks` key's command"
+        in fix
+    ), "the fix pass no longer names the run"
+    gate = flat("docs", "running", "the-broad-gate.md")
+    for fact in (
+        "The command the `Fast checks` key names is no part of the broad gate",
+        "The broad run still runs its own whole command",
+    ):
+        assert fact in gate, f"the broad gate's document no longer states {fact!r}"
+    contract = flat("skills", "agent-contract", "SKILL.md")
+    assert (
+        "is no part of that act, even where it holds the repository-wide lint"
+        in contract
+    ), (
+        "contract rule 2 no longer leaves the `Fast checks` command out of the broad gate"
+    )

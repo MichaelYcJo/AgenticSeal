@@ -380,7 +380,9 @@ check: tests/behaviour/test_a_work_items_branch_is_never_rewritten.py
 
 **Before each commit, lint, format and typecheck the files it changes**,
 with the tools the repository configures; the repository-wide run of each
-is the broad gate's (contract rule 2). Nothing runs them when a file is
+is the broad gate's (contract rule 2), except the run over the tree at each
+hand-back that the `Fast checks` key's command makes, as `skills/verify/SKILL.md`
+*Scope: cheap and often, broad and once* states. Nothing runs them when a file is
 saved, so the party that commits runs them. The project's own package
 manager wins; where it names none, Python runs through `uv` and Node.js
 through `pnpm`.
@@ -645,8 +647,11 @@ An unmarked row counts open, so the silent direction is "still open", except
 for an open item whose own text begins with the word `closed`, which reads as
 closed and which only a reader catches: word such an item to open with
 another word. A bare `closed` with nothing after it is refused the same way a
-ticked checkbox is. No check at the pull request refuses a deleted row, or a
-deleted file: the proofer reads the closing memo's diff, where a row that left
+ticked checkbox is. A row whose first word looks like the word `closed` and
+is not it, as `closed:` and `Closed` are, counts open, and `agentic
+unverified` and `agentic settle` name it with the spelling that closes a row.
+No check at the pull request refuses a deleted row, or a deleted file: the
+proofer reads the closing memo's diff, where a row that left
 without the word `closed` shows, and so does a memo that left whole. That
 reading is what keeps "I verified it" and "I tidied it away" from being the
 same edit.

@@ -463,6 +463,57 @@ class Test_main:
         out = capsys.readouterr().out
         assert "2 open" in out and "open: 0" not in out
 
+    def test_names_an_open_row_whose_first_word_looks_like_closed(
+        self, tmp_path, capsys
+    ):
+        """S1 and S2 of #1987: `closed:` stays open with a line beneath it
+        giving the spelling that closes a row, and the rows that close print
+        none. The counts and the exit code are as before."""
+        memo_at(
+            tmp_path,
+            "## Not verified\n\n| Item | Who must answer |\n|---|---|\n"
+            "| closed: foo | a maintainer |\n"
+            "| closed G4: foo | seen |\n"
+            "| closed foo | seen |\n",
+        )
+        assert run([str(tmp_path)]) == 0
+        out = capsys.readouterr().out
+        assert "1 open · 2 closed" in out, out
+        assert (
+            "      open  closed: foo  —  a maintainer\n"
+            "          `closed:` is not the word that closes a row, so the row "
+            "counts open; to close it, open the Item cell with `closed`, lower "
+            "case, then a space and the item\n"
+        ) in out, out
+        assert out.count("is not the word that closes a row") == 1, out
+
+    def test_refuses_to_name_another_cell_or_another_section(self, tmp_path, capsys):
+        """S8 of #1987: a `closed:` line under `## Not done`, and a second
+        cell that opens with `closed:`, on an open row and on a closed row,
+        are not named; only the first word of the Item cell is read."""
+        memo_at(
+            tmp_path,
+            "## Not done\n\nclosed: a line here\n\n"
+            "## Not verified\n\n| Item | Who must answer |\n|---|---|\n"
+            "| a gate nobody ran | closed: by nobody |\n"
+            "| closed a thing | closed: by a run |\n",
+        )
+        assert run([str(tmp_path)]) == 0
+        out = capsys.readouterr().out
+        assert "1 open · 1 closed" in out, out
+        assert "is not the word that closes a row" not in out, out
+
+    def test_refuses_to_name_a_row_of_a_record_it_cannot_read(self, tmp_path, capsys):
+        """S5: a refused memo prints no open row, so no line beneath one."""
+        memo_at(
+            tmp_path,
+            "## Not verified\n\n| Item | Who must answer |\n|---|---|\n"
+            "| closed: foo | a maintainer |\n"
+            "| an item | an answerer | a third cell |\n",
+        )
+        assert run([str(tmp_path)]) == 1
+        assert "is not the word that closes a row" not in capsys.readouterr().out
+
     def test_accepts_every_item_closed_as_open_0(self, tmp_path, capsys):
         memo_at(tmp_path, "## Not verified\n\n- nothing\n  why: all executed.\n")
         assert run([str(tmp_path)]) == 0
