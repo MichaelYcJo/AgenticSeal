@@ -232,16 +232,22 @@ Drawn by `agentic path` from the work item's records and git's history of its `f
 <summary>The path the work item took, as a flowchart, and what each step did.</summary>
 
 ```mermaid
-flowchart TD
-    n1["1 frame"]
-    n2["2 phase 1"]
-    n3["3 phase 2"]
-    n4["4 round 1"]
-    d4{"findings?"}
-    n5["5 fix 1"]
-    n6["6 round 2"]
-    d6{"findings?"}
-    e6(["end"])
+flowchart LR
+    subgraph lane_person["The person and the orchestrator"]
+    end
+    subgraph lane_build["The parties that build"]
+        n1["1 frame"]
+        n2["2 phase 1"]
+        n3["3 phase 2"]
+        n5["5 fix 1"]
+    end
+    subgraph lane_check["The parties that check"]
+        n4["4 round 1"]
+        d4{"findings?"}
+        n6["6 round 2"]
+        d6{"findings?"}
+        e6(["end"])
+    end
     n1 --> n2
     n2 --> n3
     n3 --> n4
@@ -250,6 +256,10 @@ flowchart TD
     n5 --> n6
     n6 --> d6
     d6 -->|"no"| e6
+    classDef refusal fill:#fdd,stroke:#a33
+    class d4 refusal
+    classDef pass fill:#dfd,stroke:#383
+    class d6 pass
 ```
 
 - 1 frame
@@ -3182,7 +3192,7 @@ class Test_main:
         assert capsys.readouterr().out == (
             f"refused: pr-body.md:{5 + SHIFT}: reads ``, then `<details>`, then "
             f"`{summary}`, which the records do not give\n"
-            f"refused: pr-body.md:{78 + SHIFT}: lacks ``, a fixed line, then `<details>`, a "
+            f"refused: pr-body.md:{88 + SHIFT}: lacks ``, a fixed line, then `<details>`, a "
             f"fixed line, then `{summary}`, a fixed line\n"
         )
         assert body.read_bytes() == (OWN + stale).encode("utf-8")

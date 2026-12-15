@@ -114,9 +114,15 @@ holds a round record, a section `PATH_HEADING` opens after the screenshots'
 section and before the fold, with the line `PATH_FROM` and a `<details>` of
 its own: `PATH_SUMMARY` followed by a blank line, the Mermaid flowchart
 `run_path.py#section` draws, a blank line, the list under it, and
-`</details>`. The flowchart holds the steps `agentic path` draws that have
-ended but the runs of the gate and the inspections, in the order and with
-the numbers `agentic path` gives them, each node its label alone, among them
+`</details>`. The flowchart is drawn in lanes (#1872): one `flowchart LR`
+block of three `subgraph` blocks, the person and the orchestrator, the
+parties that build and the parties that check, each step's node in the lane
+of its kind, then the edges and the classes of the decisions, as
+`run_path.py`'s docstring states, so a line of it differs from a body of an
+earlier release and `--check` names that line. It holds the steps `agentic
+path` draws that have ended but the runs of the gate and the inspections, in
+the order and with the numbers `agentic path` gives them, each node its label
+alone, among them
 each question, judgment and change of the frame at the step the work item's
 history places it, an open question too, and neither the step in progress
 nor the rows `agentic path` lists at no step, with an answer that leads to a

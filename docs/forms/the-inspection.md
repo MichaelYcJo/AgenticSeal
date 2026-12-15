@@ -139,8 +139,17 @@ each question of `frame/questions.md` with its answer, each commit after
 the first that changed `frame/design.md`, each judgment of the run, each
 phase, each round with the decision whether it found anything, and each
 fix, with one edge back for each `regression:`, `reopens:` and `recurs:`
-line. The flowchart holds each step's number and kind, the answers of the
-decisions and the edges back, and the list under it, in the same block
+line. The flowchart draws the steps in three lanes, time running left to
+right: the person and the orchestrator (the routing, each question and each
+judgment), the parties that build (the frame, each change of the frame, each
+phase and each fix), and the parties that check (each round with its
+decision). A reader sees that the parties that check built nothing, and that
+a round's findings go to the lane that fixed them. Each lane is a Mermaid
+`subgraph`, so GitHub draws the lanes from the body's text, the body's
+comparison reads them line by line, and the plugin needs no renderer and
+keeps no image beside the records (#1872). The flowchart holds each step's
+number and kind, the answers of the decisions, coloured for a pass or a
+refusal, and the edges back, and the list under it, in the same block
 and keyed by the same numbers, holds one short line for each step, taken
 from a short form the record's writer wrote and never from text a script
 cut: a question's `Summary` cell and the option its `Status` cell names in
@@ -177,8 +186,9 @@ folds last, after every other section a fold shortens, because it is what
 a reader reads the run by on the page, and its list is one short line for
 each step (#1852, #1873). A work item with no round record has no such
 section. A person follows a run that is still going with `agentic path`, which draws the
-same flow and the same list, and adds each run of the gate, each
-inspection and the step that has no record yet. A run of the gate and an
+same flow and the same list, and adds each run of the gate and each
+inspection, in the lane of the parties that check, and the step that has no
+record yet. A run of the gate and an
 inspection carry their own number and no number of the drawing, so a step
 that the body numbers is the step `agentic path` gives that number, and a
 reader moves between the two by it (#1847).
