@@ -14,10 +14,10 @@ agent runs the broad gate. The orchestrator runs
 `agentic gate --base <base> --record <item>` at the place
 `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*
 gives it, with no other run of the suite and no build beside it, and spawns
-the inspector at the same commit, which reads that record before its verdict
-and runs nothing broad. A run inside an agent would be a second run of a
-suite the orchestrator takes once, and a prohibition with no holder is one
-every reader reasons past.
+the inspector at the same commit, which waits for the run to end, reads that record
+before its verdict and runs nothing broad. A run inside an agent would be a second run
+of a suite the orchestrator takes once, and a prohibition with no holder is one every
+reader reasons past.
 
 The run judges nothing. `agentic gate` runs the repository's broad command,
 reports what the commands said, and writes the work item's `trail/gate.md`;
@@ -35,6 +35,20 @@ and the stamp is queued from that verdict by the inspector, in either mode
 (`docs/checks/the-stamp.md` *The stamp*), so a green suite is never read as
 a cleared work item.
 check: tests/skills/test_broad_gate.py tests/skills/test_gate_report.py
+
+**The command the `Fast checks` key names is no part of the broad
+gate, and the builder runs it at each hand-back.** A repository names
+in that key the checks of its broad command that read the whole tree
+in seconds, such as its formatter's and its linter's. A failure there
+that the broad run shows first costs a fix pass and a second broad run.
+The builder that made it repairs it in seconds. So the builder runs the
+key's command over the tree before a phase's closing commit and before
+a fix pass hands back, as `skills/verify/SKILL.md` *Scope: cheap and
+often, broad and once* states. The broad run still runs its own whole
+command, whatever that run showed, since a later commit or a merge of
+the base can change what it reads. `templates/setup/config.md` *Fast
+checks* gives the key's form.
+check: tests/text/test_broad_gate_rule.py
 
 Where a rule every agent is bound by lives, and where one agent's own rule
 lives, is `docs/running/the-agent-set.md` *One contract every agent receives, and

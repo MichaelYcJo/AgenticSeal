@@ -72,6 +72,14 @@ the person. A pull request that still waits on a person's look at the
 result is merged by no command: `skills/implement/orchestration.md`
 *Under agentic* leaves its merge to the person.
 
+**Where every work item the release brought reads `Merge` `the
+orchestrator`, the orchestrator runs `agentic pr-merge <N>` for the pull
+request that moves the version alone**, from a checkout of that pull
+request's branch, after `agentic pr-wait <N>` exits 0. No inspector reads
+it, and the command reads its checks, its one changed file and the
+release's `Merge` rows instead of an inspection. At exit 1 or 2 the
+orchestrator takes what the paragraph above gives a refusal.
+
 **The stated limit: a defect that only one platform shows, in work nobody
 expected to be platform-specific, is found when the pull request opens,
 after the inspector.** It is the limit of the run on the other platforms
@@ -147,8 +155,18 @@ failures are all in files the base fails too, appends its run block to
 `trail/gate.md`. `skills/verify/orchestration.md` *The broad gate* says
 what the run covers and what each word beside a failing file means. Send
 its output to `<scratchpad>/<work-item-id>/gate.log`, making the directory
-first, and once it ends read the whole log and the exit code directly.
-Where
+first. The command that starts the run first removes a `gate.exit` an earlier
+run of the work item left there, then writes to `gate.pid` beside the log the
+PID of a process that stays alive until the exit code is written, and as its
+last act writes the gate's exit code, a decimal number alone, to `gate.exit`.
+With `<dir>` for `<scratchpad>/<work-item-id>`, `rm -f <dir>/gate.exit;
+(agentic gate --base <base> --record <item> >"<dir>/gate.log" 2>&1; echo $?
+>"<dir>/gate.exit") & echo $! >"<dir>/gate.pid"` is such a command. Spawn
+the inspector once `gate.pid` stands, and name in its prompt the PID the
+file holds, as a number, and no path of `gate.pid`, `gate.exit` or
+`gate.log`. Once the run ends,
+as `gate.exit` or the PID's absence shows, read the whole log and the exit code
+from `gate.exit` directly. Where
 `gh` cannot read the issue, in the cases `agents/inspector.md` *Job* names,
 name `<scratchpad>/<work-item-id>/issue.md` in every spawn of the inspector
 the run makes: this one, each one again that this section gives, and the one
@@ -158,11 +176,14 @@ Before each such spawn, write the issue body there, as the session read it,
 where the scratchpad of the session that spawns does not hold the file, as
 before the first spawn and in a later session that resumes the run. Where
 `gh` reads the issue, write no file and name none. The inspector audits the
-work against the issue and the tree, reads the gate's record once, before
-its verdict, waiting for nothing, and writes `inspection.md`
-(`docs/forms/the-inspection.md` *The inspection*); it runs nothing broad,
-and a record with no run block at the audited commit, as while the gate
-still runs, comes back `Verdict: withheld reason: no broad run at HEAD`.
+work against the issue and the tree, waits for the gate's run to end on the
+PID its prompt names, reads the gate's record once, before its verdict, and
+writes `inspection.md` (`docs/forms/the-inspection.md` *The inspection*); it
+runs nothing broad, and a record with no run block at the audited commit,
+as after a failed or stopped run, comes back
+`Verdict: withheld reason: no broad run at HEAD`. A spawn that no gate runs
+beside, as after a merge of the base, after an `Answered` line or after a run
+that ended, names no PID, and the inspector reads the record at once.
 **Commit `trail/gate.md` once the gate has written it, and `inspection.md`
 once the inspector has**, in one commit. Where the verdict is
 `withheld reason: no broad run at HEAD` and the gate has since recorded a run
