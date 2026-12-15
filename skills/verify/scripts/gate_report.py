@@ -400,6 +400,34 @@ def once_rows(files):
     ]
 
 
+# The headings over the files a run recorded with an `on-base:` or an
+# `on-base-by-hand:` line names (`gate_on_base.py`), one row each in the
+# failure form's row shape.
+ON_BASE_HEADING = (
+    "failing test files the base fails too, by the record of the gate's own "
+    "run at the base:"
+)
+BY_HAND_HEADING = (
+    "failing test files named by hand, which no run of the gate measured at the base:"
+)
+
+
+def recorded_rows(on_base, by_hand):
+    """The two headings and one row per file of each of ON_BASE and BY_HAND,
+    each list after a blank line; nothing for an empty list. A row is
+    `  <path>  ON_BASE`, or `  <path>  named by hand` for BY_HAND."""
+    out = []
+    if on_base:
+        out += [
+            "",
+            ON_BASE_HEADING,
+            *(f"  {path}  {gate_compare.ON_BASE}" for path in on_base),
+        ]
+    if by_hand:
+        out += ["", BY_HAND_HEADING, *(f"  {path}  named by hand" for path in by_hand)]
+    return out
+
+
 # The line under the listing where the record at `HEAD` counted tests or
 # collections it wrote as no line, formatted with the count.
 UNPLACED = (

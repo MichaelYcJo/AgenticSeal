@@ -120,6 +120,25 @@ class Test_once_rows:
         assert gate.once_rows([]) == []
 
 
+class Test_recorded_rows:
+    def test_accepts_a_heading_and_a_row_for_each_file_of_each_list(self):
+        """#1985, S1 and S5: the files the base's record holds failing and the
+        files named by hand, each under its own heading after a blank line."""
+        assert gate.recorded_rows(["a.py"], ["b c.py"]) == [
+            "",
+            gate.ON_BASE_HEADING,
+            f"  a.py  {gate_compare.ON_BASE}",
+            "",
+            gate.BY_HAND_HEADING,
+            "  b c.py  named by hand",
+        ]
+
+    def test_refuses_to_print_a_heading_over_no_file(self):
+        assert gate.recorded_rows([], []) == []
+        assert gate.recorded_rows(["a.py"], []) == gate.recorded_rows(["a.py"], [])[:3]
+        assert gate.BY_HAND_HEADING not in gate.recorded_rows(["a.py"], [])
+
+
 class Test_grew_lines:
     def test_accepts_one_line_per_grown_file_with_its_count_and_the_guide(self):
         """A5 of #1727: one report line per grown file, in the reading's

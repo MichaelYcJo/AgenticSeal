@@ -91,6 +91,7 @@ PARTS = (
     "check",
     "record",
     "compare",
+    "on_base",
     "file",
     "report",
 )
@@ -280,12 +281,13 @@ def args_for(repo, keep, *extra):
     return ["--base", "base", "--root", str(repo), "--keep-output", str(keep), *extra]
 
 
-def namespace(repo, keep, base="base", record=None, preflight=False):
+def namespace(repo, keep, base="base", record=None, preflight=False, by_hand=None):
     return argparse.Namespace(
         root=str(repo),
         base=base,
         record=record,
         preflight=preflight,
+        on_base_by_hand=by_hand,
         keep_output=str(keep),
         shape=True,
     )
@@ -629,8 +631,11 @@ class Test_gate:
         """S1 and S2 of #1301. A test fails, and a part of the row after
         pytest turns the row's exit into 0. The `end` line still reads exit 1,
         so the suite fails, its failing file is compared at the base, and no
-        `trail/gate.md` is written. The base is `red-base`, which fails the
-        file too, so the line carries the word the base's own run gave. The
+        `trail/gate.md` is written. The base is `base`, which passes the
+        file, so the line carries `new`, which fails the run (S3 of #1985; a
+        base that fails the file too is recorded, which
+        `test_accepts_a_red_session_behind_an_exit_of_0_where_the_base_fails_the_file_too`
+        holds). The
         acts inside pytest that end a red session at 0, a late hook, an early
         one and `pytest_unconfigure`, are
         `tests/skills/test_gate_record.py`'s
@@ -639,17 +644,242 @@ class Test_gate:
         failing_here(repo)
         write(repo, "agentory/config.json", config_of(ROW_OR_INTERPRETER))
         keep = tmp_path / "out"
-        ran = namespace(repo, keep, base="red-base", record=str(repo / ITEM))
+        ran = namespace(repo, keep, base="base", record=str(repo / ITEM))
         assert gate.gate(ran) == 1
         out = capsys.readouterr().out
         assert out.startswith("BROAD GATE FAILED   feature @ "), out
         assert re.search(r"^  suite +exit 0$", out, re.M), out
         assert f"  {NOT_PASSED_AT_EXIT_0}\n" in out
-        assert "  tests/test_two.py  failing on base too\n" in out
+        assert "  tests/test_two.py  new\n" in out
         assert "1 failed, 1 passed" in out
         assert gate.gate_report.UNENDED_HERE.format(count=1) not in out
         assert not (repo / ITEM / "trail" / "gate.md").exists()
         assert (keep / "suite-at-base.txt").is_file()
+
+    def recorded_block(self, repo):
+        """The last run block of the work item's `trail/gate.md` and its
+        reading, which refuses nothing."""
+        text = (repo / ITEM / "trail" / "gate.md").read_text(encoding="utf-8")
+        found = chain.FIELDS.read(text, chain.FIELDS.GATE)
+        assert found.refusals == [], text
+        return text, found.blocks
+
+    def test_accepts_a_red_session_behind_an_exit_of_0_where_the_base_fails_the_file_too(
+        self, repo, tmp_path, monkeypatch, capsys
+    ):
+        """S1 of #1985, over the case #1301 first held red: a test fails, a
+        part of the row after pytest turns its exit into 0, and the base
+        fails the file too. The run is recorded: exit 0, the passing form's
+        head, a row for the file with the base's word, and an `on-base:` line.
+        Seen red against the gate before #1985, which exited 1 and appended
+        no block over the same run."""
+        suite_alone(monkeypatch)
+        failing_here(repo)
+        write(repo, "agentory/config.json", config_of(ROW_OR_INTERPRETER))
+        keep = tmp_path / "out"
+        ran = namespace(repo, keep, base="red-base", record=str(repo / ITEM))
+        assert gate.gate(ran) == 0
+        out = capsys.readouterr().out
+        assert out.startswith("BROAD GATE PASSED   feature @ "), out
+        assert gate.gate_report.ON_BASE_HEADING in out
+        assert "  tests/test_two.py  failing on base too\n" in out
+        assert (keep / "suite-at-base.txt").is_file()
+        text, blocks = self.recorded_block(repo)
+        (run,) = blocks
+        assert run.fields[chain.FIELDS.ON_BASE].value == "`tests/test_two.py`"
+        assert chain.FIELDS.ON_BASE_BY_HAND not in run.fields
+        assert "`tests/test_two.py` failing in one run of two" not in text
+
+    def test_accepts_a_file_the_base_fails_beside_one_of_one_run_of_two(
+        self, repo, tmp_path, monkeypatch, capsys
+    ):
+        """S2 of #1985: the first run also failed a file the second run's
+        record holds passing. The run is recorded as in S1, and the file's
+        line stands below the block."""
+        suite_alone(monkeypatch)
+        failing_here(repo)
+        fails_on_runs(repo, tmp_path / "count", once=(1,))
+        keep = tmp_path / "out"
+        ran = namespace(repo, keep, base="red-base", record=str(repo / ITEM))
+        assert gate.gate(ran) == 0
+        out = capsys.readouterr().out
+        assert out.startswith("BROAD GATE PASSED   "), out
+        assert f"  tests/test_once.py  {gate.gate_compare.ONE_OF_TWO}\n" in out
+        text, blocks = self.recorded_block(repo)
+        (run,) = blocks
+        assert run.fields[chain.FIELDS.ON_BASE].value == "`tests/test_two.py`"
+        assert text.endswith("`tests/test_once.py` failing in one run of two\n"), text
+
+    def test_refuses_a_file_the_branch_broke_whatever_is_named_by_hand(
+        self, repo, tmp_path, monkeypatch, capsys
+    ):
+        """S3 of #1985: the base passes the file, so it reads `new`; naming
+        it changes nothing, and no block is appended."""
+        suite_alone(monkeypatch)
+        failing_here(repo)
+        by_hand = ["tests/test_two.py"]
+        ran = namespace(
+            repo, tmp_path / "out", record=str(repo / ITEM), by_hand=by_hand
+        )
+        assert gate.gate(ran) == 1
+        out = capsys.readouterr().out
+        assert out.startswith("BROAD GATE FAILED   "), out
+        assert "  tests/test_two.py  new\n" in out
+        assert not (repo / ITEM / "trail" / "gate.md").exists()
+
+    def test_refuses_a_file_nothing_measured_until_it_is_named_by_hand(
+        self, repo, tmp_path, monkeypatch, capsys
+    ):
+        """S4 and S5 of #1985: the base fails another file and never collects
+        this one, so it reads `new?`. Unnamed, the run fails and appends no
+        block. Named, the run is recorded with an `on-base-by-hand:` line and
+        no `on-base:` line."""
+        suite_alone(monkeypatch)
+        failing_here(repo)
+        record = str(repo / ITEM)
+        keep = tmp_path / "out"
+        assert (
+            gate.gate(namespace(repo, keep, base="red-elsewhere", record=record)) == 1
+        )
+        out = capsys.readouterr().out
+        assert out.startswith("BROAD GATE FAILED   "), out
+        assert not (repo / ITEM / "trail" / "gate.md").exists()
+        ran = namespace(
+            repo,
+            tmp_path / "out2",
+            base="red-elsewhere",
+            record=record,
+            by_hand=["tests/test_two.py"],
+        )
+        assert gate.gate(ran) == 0
+        out = capsys.readouterr().out
+        assert out.startswith("BROAD GATE PASSED   "), out
+        assert gate.gate_report.BY_HAND_HEADING in out
+        assert "  tests/test_two.py  named by hand\n" in out
+        _text, blocks = self.recorded_block(repo)
+        (run,) = blocks
+        assert run.fields[chain.FIELDS.ON_BASE_BY_HAND].value == "`tests/test_two.py`"
+        assert chain.FIELDS.ON_BASE not in run.fields
+
+    def test_accepts_both_lines_where_the_base_fails_one_file_and_one_is_named(
+        self, repo, tmp_path, monkeypatch, capsys
+    ):
+        """S5 of #1985: one file the base's record holds failing and one named
+        by hand, each on its own line, in the one block."""
+        suite_alone(monkeypatch)
+        failing_here(repo)
+        write(
+            repo, "tests/test_three.py", FAILING_TEST.replace("test_two", "test_three")
+        )
+        ran = namespace(
+            repo,
+            tmp_path / "out",
+            base="red-base",
+            record=str(repo / ITEM),
+            by_hand=["tests/test_three.py", "tests/test_one.py"],
+        )
+        assert gate.gate(ran) == 0
+        _text, blocks = self.recorded_block(repo)
+        (run,) = blocks
+        assert run.fields[chain.FIELDS.ON_BASE].value == "`tests/test_two.py`"
+        # S7: `test_one.py` passes here, so naming it adds nothing.
+        assert run.fields[chain.FIELDS.ON_BASE_BY_HAND].value == "`tests/test_three.py`"
+
+    def test_accepts_a_command_that_starts_no_pytest_only_over_the_files_named(
+        self, repo, tmp_path, monkeypatch, capsys
+    ):
+        """S6 of #1985: the command fails, leaves no record and prints a
+        `FAILED` line, so no file is measured and no base is run. Unnamed the
+        run exits 1; with the file named by hand it exits 0 and the block holds
+        an `on-base-by-hand:` line alone."""
+        suite_alone(monkeypatch)
+        probe = (
+            f'{sys.executable} -c "import sys; '
+            "print('FAILED tests/x.py::t - boom'); sys.exit(1)\""
+        )
+        write(repo, "agentory/config.json", config_of(probe))
+        record = str(repo / ITEM)
+        keep = tmp_path / "out"
+        assert gate.gate(namespace(repo, keep, record=record)) == 1
+        capsys.readouterr()
+        assert not (repo / ITEM / "trail" / "gate.md").exists()
+        ran = namespace(repo, tmp_path / "out2", record=record, by_hand=["tests/x.py"])
+        assert gate.gate(ran) == 0
+        assert capsys.readouterr().out.startswith("BROAD GATE PASSED   ")
+        assert not (tmp_path / "out2" / "suite-at-base.txt").exists()
+        _text, blocks = self.recorded_block(repo)
+        (run,) = blocks
+        assert run.fields[chain.FIELDS.ON_BASE_BY_HAND].value == "`tests/x.py`"
+        assert chain.FIELDS.ON_BASE not in run.fields
+
+    def test_refuses_a_failure_the_command_did_not_name_a_file_for(
+        self, repo, tmp_path, monkeypatch, capsys
+    ):
+        """S6 of #1985: a `FAILED` line names a file the hand did not, so the
+        run is not recorded though another file is named."""
+        suite_alone(monkeypatch)
+        probe = (
+            f'{sys.executable} -c "import sys; '
+            "print('FAILED tests/x.py::t - boom'); sys.exit(1)\""
+        )
+        write(repo, "agentory/config.json", config_of(probe))
+        ran = namespace(
+            repo, tmp_path / "out", record=str(repo / ITEM), by_hand=["tests/y.py"]
+        )
+        assert gate.gate(ran) == 1
+        assert not (repo / ITEM / "trail" / "gate.md").exists()
+
+    def test_leaves_a_run_that_passed_with_neither_line_whatever_is_named(
+        self, repo, tmp_path, monkeypatch, capsys
+    ):
+        """S7 of #1985: a passing command's block holds neither line."""
+        suite_alone(monkeypatch)
+        ran = namespace(
+            repo, tmp_path / "out", record=str(repo / ITEM), by_hand=["tests/x.py"]
+        )
+        assert gate.gate(ran) == 0
+        _text, blocks = self.recorded_block(repo)
+        (run,) = blocks
+        assert chain.FIELDS.ON_BASE not in run.fields
+        assert chain.FIELDS.ON_BASE_BY_HAND not in run.fields
+
+    def test_refuses_a_run_where_another_arm_fails_though_the_base_fails_the_file(
+        self, repo, tmp_path, monkeypatch, capsys
+    ):
+        """S8 of #1985: the chain arm fails beside a file the base fails too.
+        The run fails and appends no block."""
+        real = gate.gate_check.run
+
+        def run(name, command, root, keep, shell=False, env=None):
+            if name == gate.gate_check.CHAIN_NAME:
+                return gate.gate_check.Check(
+                    name, 1, "x\n", os.path.join(keep, f"{name}.txt")
+                )
+            return real(name, command, root, keep, shell=shell, env=env)
+
+        monkeypatch.setattr(gate.gate_check, "run", run)
+        failing_here(repo)
+        ran = namespace(
+            repo, tmp_path / "out", base="red-base", record=str(repo / ITEM)
+        )
+        assert gate.gate(ran) == 1
+        assert not (repo / ITEM / "trail" / "gate.md").exists()
+
+    def test_refuses_a_preflight_beside_a_file_named_by_hand(
+        self, repo, tmp_path, capsys
+    ):
+        """S10 of #1985: a preflight runs no command, so no file can fail in
+        it. The gate refuses with exit 2 in `main`, nothing run."""
+        argv = [
+            *args_for(repo, tmp_path / "out", "--preflight"),
+            "--on-base-by-hand",
+            "a.py",
+        ]
+        assert gate.main(argv) == 2
+        captured = capsys.readouterr()
+        assert gate.PREFLIGHT_BY_HAND in captured.err
+        assert captured.out == ""
+        assert not (tmp_path / "out").exists()
 
     def test_accepts_a_preflight_that_runs_no_row_and_writes_nothing(
         self, repo, tmp_path, capsys

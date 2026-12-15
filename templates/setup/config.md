@@ -423,12 +423,13 @@ second run is the whole command and never one file, because a file that passes a
 still fail under the order, the shared state or the load the whole command brings. The
 suite passes where the second run passes by its exit and its record and holds passing
 every file the first run failed; otherwise it fails, whatever word each file reads.
-Under `--record`, a run that fails appends no run block to `trail/gate.md`, and appends
-at the end of the file one line for each file it read `failing in one run of two`,
-naming the failed run's tree and base, for the inspector to read against the diff. A
-command that keeps state in the working tree from one run to the next, as a pytest cache
-read by `--lf` or `--ff` does, has its second run read that state as any later run of it
-would, which is the command's own composition and the repository's claim.
+Under `--record`, a run that fails, except the one described below, appends no run block
+to `trail/gate.md`, and appends at the end of the file one line for each file it read
+`failing in one run of two`, naming the failed run's tree and base, for the inspector to
+read against the diff. A command that keeps state in the working tree from one run
+to the next, as a pytest cache read by `--lf` or `--ff` does, has its second run read
+that state as any later run of it would, which is the command's own composition and
+the repository's claim.
 
 **Then, for the files both runs failed or that the other run cannot show passing, and
 only for them, the command runs once more, unchanged, at the base** (nothing appended,
@@ -460,6 +461,25 @@ ran at `HEAD` left a record, for any of those causes, the files come from its `F
 lines, each file reads `new?` with the reason, and neither the second run nor the base
 is run; where one runner loaded it and another did not, the other's failures stay in
 `suite.txt` and out of the list.
+
+**A run that failed only in files that fail at the base is recorded, and passes the
+gate's exit.** The suite is the only check that failed, the second run counts no session
+that stopped part-way, no report left out of every list at a non-zero exit and no line
+that did not parse, each file that run failed reads `failing on base too` or reads
+`new?` and is named with `--on-base-by-hand`, and each other file the first run failed
+reads `failing in one run of two`. The run then exits 0 under the passing form's head
+and appends a run block whose `on-base:` line names each file the record of the gate's
+own run at the base holds failing and whose `on-base-by-hand:` line names each file
+named by hand, the inspector reading both. A file that reads `new`, a file that reads
+`new?` and is not named, and another check that failed leave the run failed with no
+block. A file's path that holds a backtick or a line break fails the run, since the line
+would leave it out. The caller names a file only after it ran the file at the base's
+code itself and saw it fail there, and where the command's run at `HEAD` left no record,
+as for a command that starts no pytest, only the files named by hand are recorded. **A
+part of the command after the runner is shown by no run while a file fails at the
+base**: the failing suite keeps it from running, or its exit hides the part's own, so
+the inspector reads such a part as unshown and the person who writes the key puts the
+runner last.
 
 **The cost is up to two more runs of the whole command, and only when the suite fails**,
 whatever the number of failing files: the second run at `HEAD`, and the run at the base

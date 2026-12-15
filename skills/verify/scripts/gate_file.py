@@ -1,24 +1,32 @@
 #!/usr/bin/env python3
 """Writing `trail/gate.md`, the run's one record: `write_gate_file` appends a
-run block after a run that passed, `write_failed_lines` appends the lines a
-run that failed leaves, and `once_line` and `failed_line` are the lines of a
+run block after a run that passed or that failed only in files that fail at
+the base, `write_failed_lines` appends the lines any other run that failed
+leaves, and `once_line` and `failed_line` are the lines of a
 file read `failing in one run of two`.
 
 `--record <item>` writes `<item>/trail/gate.md`, on either routing answer.
 On success it appends one `iadd` block holding `run: <tree> against <base
 commit>`, and after it, where the run read a file grown past the guide,
 `grew: past <guide>: ` with each such file's path and count (`grew_value`),
-and last `plugin: <version>`, the release whose gate took the run, where the
+then the two lines of a run that failed only at the base, and last
+`plugin: <version>`, the release whose gate took the run, where the
 copy that ran is not the gated tree's own and its manifest names one
 (`lib/fields.py#PLUGIN`, `gate_copy.release`), below the blocks of earlier
 runs, assembled and read by `lib/fields.py`, and appends nothing where the
-last block names the same commit against the same base and the same release,
-or none, as the block would (`write_gate_file`). Where the run passed
+last block names the same commit against the same base, the same files on
+the two lines and the same release, or none, as the block would
+(`write_gate_file`). Where the run passed
 on the command's second run at `HEAD`, one line follows the block for each
 file the first run failed, its path in backticks and the word `failing in
 one run of two` (`once_line`), outside every block, so no script reads it as
 a field. It is the run's one record; `chain_check.py` reads its last block at
-the pull request. A run that fails appends no run block. Where it read a
+the pull request. A run that failed only in the files `gate_on_base.py` reads
+appends a run block too: an `on-base:` line names each file the record of the
+gate's own run at the base holds failing, and an `on-base-by-hand:` line each
+file the caller named after its own run at the base
+(`lib/fields.py#ON_BASE`, `#ON_BASE_BY_HAND`). Every other run that fails
+appends no run block. Where it read a
 file `failing in one run of two`, from either run at `HEAD`, it appends at
 the end of the file, which it makes under the same heading where none
 stands, one line for each such file: `once_line`'s, then `, in a failed run
@@ -104,7 +112,7 @@ def write_failed_lines(item, tree, base, files):
     each path of FILES, the files a run that failed read `ONE_OF_TWO`, and
     return its path; None, with nothing written, where FILES is empty. No
     run block is appended: the pull request check takes the last block for
-    the newest run that passed. The lines stand outside every block, so no
+    the newest run recorded. The lines stand outside every block, so no
     reader takes them for a field. Raises `Refused`, and writes nothing,
     where the file cannot be read or written, or where the file as it will
     stand is one the reader refuses at a line."""
@@ -127,18 +135,29 @@ def write_failed_lines(item, tree, base, files):
     return path
 
 
-def write_gate_file(item, tree, base, grew=None, once=(), plugin=None):
+def files_value(paths):
+    """The value of an `on-base:` or an `on-base-by-hand:` line for PATHS,
+    each in backticks and joined by `, `; None where PATHS is empty."""
+    return ", ".join(f"`{path}`" for path in paths) or None
+
+
+def write_gate_file(
+    item, tree, base, grew=None, once=(), plugin=None, on_base=(), by_hand=()
+):
     """Append to `<item>/trail/gate.md` one run block, `run: <tree> against
     <base>`, with `grew: <GREW>` after it where GREW, `grew_value`'s, names
-    a file, and `plugin: <PLUGIN>` last where PLUGIN, a release's version,
+    a file, then `on-base: ` with the paths of ON_BASE and `on-base-by-hand:
+    ` with those of BY_HAND where either is not empty (`files_value`), and
+    `plugin: <PLUGIN>` last where PLUGIN, a release's version,
     `gate_copy.release`'s, is given, below the text already there, a work
     item's heading opening a file that was not, and return its path.
     Directly below the block, one
     `once_line` for each path of ONCE, the files the run's first run at
     `HEAD` failed where its second passed; the lines stand outside every
     block, so no reader takes them for a field. Nothing is appended where the
-    last block the file holds names the same run and the same release, or
-    none where PLUGIN is None, so one run holds one `grew:` line; where the
+    last block the file holds names the same run, the same files on those two
+    lines and the same release, or none where PLUGIN is None, so one run
+    holds one `grew:` line; where the
     two blocks differ in their `plugin:` line the block is appended below,
     since a plugin updated between two runs at one commit leaves the record
     naming a release that no longer composes. Raises `Refused`, and
@@ -151,6 +170,8 @@ def write_gate_file(item, tree, base, grew=None, once=(), plugin=None):
     value = f"{tree} against {base}"
     pairs = [(fields.RUN, value)]
     pairs += [(fields.GREW, grew)] if grew else []
+    pairs += [(fields.ON_BASE, files_value(on_base))] if on_base else []
+    pairs += [(fields.ON_BASE_BY_HAND, files_value(by_hand))] if by_hand else []
     pairs += [(fields.PLUGIN, plugin)] if plugin else []
     try:
         block = fields.assemble(pairs, fields.GATE)
@@ -159,11 +180,17 @@ def write_gate_file(item, tree, base, grew=None, once=(), plugin=None):
             f"agentic gate: {path} was not written: {exc}"
         ) from exc
     runs = fields.read(held, fields.GATE).blocks
-    named = runs[-1].fields.get(fields.PLUGIN) if runs else None
+    last = runs[-1].fields if runs else {}
+
+    def held_value(key):
+        return last[key].value if key in last else None
+
     same = (
         bool(runs)
-        and runs[-1].fields[fields.RUN].value == value
-        and (named.value if named else None) == (plugin or None)
+        and last[fields.RUN].value == value
+        and held_value(fields.PLUGIN) == (plugin or None)
+        and held_value(fields.ON_BASE) == files_value(on_base)
+        and held_value(fields.ON_BASE_BY_HAND) == files_value(by_hand)
     )
     lines = "".join(once_line(path) + "\n" for path in once)
     text = held if same else held.rstrip("\n") + "\n\n" + block + lines
