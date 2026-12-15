@@ -418,7 +418,10 @@ class TestDefinition:
             "`agentic pr-wait <N>`'s reading of those checks",
             "and gives no `withheld` reason here",
             "commits nothing to it after the verdict",
-            "or that no workflow at HEAD runs on the work item's own pull request",
+            "or where no workflow at HEAD runs those cases on the work item's own pull request, is not this row",
+            "a dispatched run of `skills/code-review/orchestration.md`",
+            "closes the row before the broad run, and the row is read as a closed row",
+            "The orchestrator takes no run for it before the preflight",
             "A promise's run given to the pull request's checks is not this row",
             "A platform given to the broad run is not this row either",
             "each item is read under its own kind",
@@ -447,6 +450,21 @@ class TestDefinition:
             in clause
         ), clause
         assert "`agentic pr-wait` reads once the pull request opens" in clause, clause
+        assert (
+            "unless a dispatched run of `skills/code-review/orchestration.md` before the broad run answered it"
+            in clause
+        ), clause
+        assert (
+            "unless the dispatched run of `skills/code-review/orchestration.md` before the broad run answered it"
+            in sentence
+        ), sentence
+        # The two sentences that make a platform's run a person's row read a
+        # promise's run on the real path only.
+        for said in (
+            "A promise's run on the real path that needs a platform the orchestrator's machine lacks too is a person's",
+            "a promise's run on the real path that needs a platform the orchestrator's machine lacks too, a pull request's own check on its merge ref among them",
+        ):
+            assert said in order, f"the order no longer says {said!r}"
 
     def test_the_inspector_runs_on_opus_with_the_core_and_the_contract(self):
         head = INSPECTOR.read_text(encoding="utf-8").split("---")[1]

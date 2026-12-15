@@ -206,10 +206,15 @@ return.
    `skills/code-review/gate-to-pull-request.md`, which ends with the
    inspector again. The row stays open through the inspection, the pull
    request and the merge, and gives no `withheld` reason here. The
-   orchestrator neither takes nor closes it before the preflight, and
-   commits nothing to it after the verdict. A row whose platform only a
-   later pull request runs, or that no workflow at HEAD runs on the work
-   item's own pull request, is a `withheld` reason naming the row and the
+   orchestrator takes no run for it before the preflight, and commits
+   nothing to it after the verdict. Where the work's risk was
+   platform-specific, a dispatched run of `skills/code-review/orchestration.md`
+   *Orchestrator: the pull request opens once the work item is cleared*
+   that ran those cases closes the row before the broad run, and the row is
+   read as a closed row. A row that gives such a run to the pull request's
+   checks where only a later pull request runs its platform, or where no
+   workflow at HEAD runs those cases on the work item's own pull request,
+   is not this row, and is a `withheld` reason naming the row and the
    platform that no check of the pull request runs. A promise's run given
    to the pull request's checks is not this row: it stays a person's row
    of `frame/questions.md`, as `skills/implement/orchestration.md` *The

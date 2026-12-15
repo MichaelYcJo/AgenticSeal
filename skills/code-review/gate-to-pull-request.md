@@ -138,7 +138,9 @@ preflight, so that row stays open through the inspection, and
 `agents/inspector.md` step 4 reads it. The pull request's checks row, which
 gives a platform's cases to the checks of this work item's own pull
 request, stays open through the inspection and the pull request, and
-`agentic pr-wait` reads its answer once the pull request opens. Every
+`agentic pr-wait` reads its answer once the pull request opens, unless
+the dispatched run of `skills/code-review/orchestration.md` before the
+broad run answered it and closed its row. Every
 other row stays as it stands. The command decides nothing: whether a row
 may stand open is the inspector's judgment, at step 4 of
 `agents/inspector.md`.
