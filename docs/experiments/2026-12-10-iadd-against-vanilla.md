@@ -12,9 +12,10 @@
 > and a person copies the folder outside every scratchpad before a run. The
 > runs this record and
 > `2026-12-14-iadd-after-the-record-and-party-changes.md` report were
-> started without either, from a folder inside the starting session's
-> scratchpad, so two runs of one frame met in one scratch leaf. The *Method*
-> below stays as measured.
+> started without either. A run started from a folder inside the starting
+> session's scratchpad took that scratchpad, so two runs of one frame
+> started there met in one scratch leaf. The *Method* below stays as
+> measured.
 
 Measured 2026-12-10 on Claude Code 2.1.335 with `claude-opus-5-5`, on two
 issues of the Owlery repository, for #1922. The orchestrator of #1917 made

@@ -342,11 +342,14 @@ class Test_refusal:
         with open(pad.path("issue.md"), "w", encoding="utf-8") as handle:
             handle.write("an issue")
         pad.start("lean.sh", "a", pad.path("issue.md"), "")
+        for step in ("design", "build", "review", "fix"):
+            assert REFUSAL in read(os.path.join(run, step + ".err"))
         with open(os.path.join(run, "run.json"), "w", encoding="utf-8") as handle:
             handle.write('{"session_id": "s-first"}')
         with open(os.path.join(run, "base"), "w", encoding="utf-8") as handle:
             handle.write("HEAD")
         pad.start("resume.sh", "a")
+        assert REFUSAL in read(os.path.join(run, "run.err"))
         assert pad.starts() == []
         assert not os.path.exists(os.path.join(run, "tmp"))
 
