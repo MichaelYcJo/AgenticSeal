@@ -18,7 +18,7 @@ source, and an agent reads the source.
 
 | File | The question it answers |
 |---|---|
-| `docs/method/iadd.md` | how this plugin holds IADD, where IADD is defined, the principles the plugin stands on and the source of each, the names of its three layers and of its parts, and which document owns the form of each record of a work item |
+| `docs/method/iadd.md` | how this plugin holds IADD, and where the specification that defines IADD stands; the document's own sections list what else it holds |
 
 ## docs/forms/
 
