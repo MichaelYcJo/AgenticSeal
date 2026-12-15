@@ -1665,6 +1665,64 @@ def shots_section(links):
     ]
 
 
+class Test__at_base:
+    ONE = "```iadd\nrun: 3333333 against 4444444\n"
+    CLOSE = "```\n"
+
+    def gate(self, *lines):
+        return f"# gate\n\n{self.ONE}" + "".join(f"{x}\n" for x in lines) + self.CLOSE
+
+    def test_accepts_the_two_lines_copied_outside_the_fold_with_what_named_them(self):
+        """S11 of #1985: the newest run block holds both lines, so the body names
+        each file outside every fold, copies each line from the record, and says
+        what named the files of each. Seen red against a body that composes no
+        such section."""
+        text = self.gate("on-base: `a.py`, `b c.py`", "on-base-by-hand: `d.py`")
+        lines = compose(NAME, {**RECORDS, "trail/gate.md": text}).split("\n")
+        section = lines[lines.index(PR.AT_BASE) :]
+        assert section[:9] == [
+            PR.AT_BASE,
+            "",
+            PR.FROM_AT_BASE.format(path="trail/gate.md"),
+            "",
+            PR.AT_BASE_SAYS,
+            "",
+            "on-base: `a.py`, `b c.py`",
+            "",
+            "on-base-by-hand: `d.py`",
+        ]
+        assert lines.index(PR.AT_BASE) < lines.index(PR.FOLD)
+        assert lines.index("## What changed") < lines.index(PR.AT_BASE)
+        assert unsourced("\n".join(lines), {**RECORDS, "trail/gate.md": text}) == []
+
+    def test_states_no_partys_read_of_the_files_in_its_opening_sentence(self):
+        """S23 of #1985, round 1's finding 5: a block appended after the
+        verdict may hold files no inspector read, so the sentence says which
+        block the lines come from and nothing of who read them. Seen red against
+        the sentence that said the inspector read the work over them."""
+        said = PR.FROM_AT_BASE.format(path="trail/gate.md")
+        assert "inspector" not in said and "cleared" not in said
+        assert "newest run block of `trail/gate.md`" in said
+
+    def test_refuses_a_section_where_no_line_names_a_file(self):
+        """S11 of #1985: a run block with neither line, an absent record and a
+        record with no run block add nothing to the body."""
+        for texts in (
+            RECORDS,
+            {k: v for k, v in RECORDS.items() if k != "trail/gate.md"},
+            {**RECORDS, "trail/gate.md": "# a gate record\n"},
+        ):
+            assert PR.AT_BASE not in compose(NAME, texts).split("\n")
+
+    def test_reads_the_newest_block_alone(self):
+        """S11 of #1985: an earlier block's line names nothing once a later
+        block holds none."""
+        text = self.gate("on-base: `a.py`") + self.ONE + self.CLOSE
+        assert PR.AT_BASE not in compose(
+            NAME, {**RECORDS, "trail/gate.md": text}
+        ).split("\n")
+
+
 class Test_module:
     """#1730. The screenshots' section: after `## Operational impact`, above
     the fold, never folded, and counted in the body's length."""

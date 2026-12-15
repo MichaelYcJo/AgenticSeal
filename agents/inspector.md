@@ -271,14 +271,18 @@ return.
    ```
 
    - **At the audited commit, or followed only by paths under
-     `agentory/threads/<item>/`**: go on.
+     `agentory/threads/<item>/`**: go on. Where that last block holds an
+     `on-base:` or an `on-base-by-hand:` line, the run failed only in the
+     files they name: open `skills/verify/failing-on-base.md` and read it as
+     that file states, and open it for no other record.
    - **Absent, a commit that does not resolve or is not an ancestor of the
      audited commit, or followed by any other path**: the verdict is
      `Verdict: withheld reason: no broad run at HEAD`, naming the commit
      and the path where one follows, and after it each reason the audit
      found. A file that holds no run block at the audited commit, as after
-     a run that failed or was stopped, or where your prompt named no PID, is
-     such a record. The rows of
+     a run that failed and was recorded over no file the base fails, after a
+     run that was stopped, or where your prompt named no PID, is such a
+     record. The rows of
      the audit stand in `inspection.md` all the same, and nothing broad is
      run in its place (rule 2).
 
