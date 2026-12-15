@@ -19,7 +19,8 @@ is told during a run* states.
 ## The broad gate
 
 **It fires once the build and any review rounds have ended, never before
-that.** Nothing broad runs at the handoff to review; the hand-back carries the suite as
+that.** At the handoff to review the one run over the tree is the `Fast checks` key's
+command, which is no part of this gate; nothing else broad runs, and the hand-back carries the suite as
 `unverified`, and that label is what keeps the narrow scope honest.
 `skills/verify/SKILL.md` *Scope: cheap and often, broad and once* holds the
 reason: a run taken before the rounds is spent by the first finding. Findings

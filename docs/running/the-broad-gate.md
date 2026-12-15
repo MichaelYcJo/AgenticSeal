@@ -36,6 +36,20 @@ and the stamp is queued from that verdict by the inspector, in either mode
 a cleared work item.
 check: tests/skills/test_broad_gate.py tests/skills/test_gate_report.py
 
+**The command the `Fast checks` key names is no part of the broad
+gate, and the builder runs it at each hand-back.** A repository names
+in that key the checks of its broad command that read the whole tree
+in seconds, such as its formatter's and its linter's. A failure there
+that the broad run shows first costs a fix pass and a second broad run.
+The builder that made it repairs it in seconds. So the builder runs the
+key's command over the tree before a phase's closing commit and before
+a fix pass hands back, as `skills/verify/SKILL.md` *Scope: cheap and
+often, broad and once* states. The broad run still runs its own whole
+command, whatever that run showed, since a later commit or a merge of
+the base can change what it reads. `templates/setup/config.md` *Fast
+checks* gives the key's form.
+check: tests/text/test_broad_gate_rule.py
+
 Where a rule every agent is bound by lives, and where one agent's own rule
 lives, is `docs/running/the-agent-set.md` *One contract every agent receives, and
 one definition each*. How an agent's handover labels the suite it did not run is

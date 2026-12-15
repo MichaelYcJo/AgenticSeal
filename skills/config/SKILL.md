@@ -41,6 +41,7 @@ present hides exactly those.
 | `Record language` | *none, as the paragraph below the table says* | the prose of the work-item records `templates/setup/config.md` *Record language* lists |
 | `Mode` | *the folder decides* | which of the two places the root should live at |
 | `Broad gate` | *none: `agentic gate` refuses without it* | the one shell command line `agentic gate` runs once the build and any review rounds have ended: the full suite, the repository-wide lint, the typecheck |
+| `Fast checks` | *not declared: a builder runs nothing over the tree at its hand-back* | the one shell command line a builder runs over the tree before a phase's closing commit and before a fix pass hands back: the checks of the broad command that read the whole tree in seconds, as `"uvx ruff check . && uvx ruff format --check ."` |
 | `Document token ceiling` | *not declared: no length is checked* | the estimated tokens past which `agentic fold` reports a document of the policy root or of one of its groups as one to split |
 | `Policy root` | `docs` | the directory of the ratified policy documents; a work item's build and the settle write them |
 | `Reference specs` | *every directory named `specs` outside the root* | the directories this repository kept its own specifications in, which the plugin reads as history and never takes |
@@ -142,6 +143,12 @@ pins. No key records that; the file is the record.
   pull request's check then reads no last pass as small by count and says
   why at the refusal it gives such a pass, so read the value back against
   that section after the edit.
+- **`Fast checks`** is only a key too, and its value is a string. Edit or
+  add it in place, and point at
+  `$CLAUDE_PLUGIN_ROOT/templates/setup/config.md` *Fast checks* for what it
+  accepts and what an absent one means, rather than restating it. Which of
+  the repository's checks end in seconds is the person's to say, so ask
+  rather than proposing one, and refuse a command that fixes the tree.
 - **`Rerun wait`** is only a key too. Edit or add it in place, and point at
   `$CLAUDE_PLUGIN_ROOT/templates/setup/config.md` *Rerun wait* for what it
   accepts and what an absent one means, rather than restating it. The
