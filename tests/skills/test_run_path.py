@@ -2603,6 +2603,24 @@ class Test_flow:
         assert PATH.main([item]) == 0
 
 
+def lanes_of(lines):
+    """`(titles, held, after)` the Mermaid block LINES draws in lanes: the
+    lanes' titles in the order they are declared; for each, the keywords of
+    the steps and the decisions and `end` nodes inside it, keyed by the
+    lane's title; and the lines after the last lane."""
+    titles, held, at, last = [], {}, None, 0
+    for number, line in enumerate(lines):
+        if found := re.fullmatch(r'    subgraph \w+\["(.*)"\]', line):
+            at = found[1]
+            titles.append(at)
+            held[at] = []
+        elif line == "    end":
+            at, last = None, number
+        elif at is not None:
+            held[at].append(line.strip())
+    return titles, held, lines[last + 1 :]
+
+
 class Test_draw:
     def test_accepts_both_forms_as_one_flow_with_one_content(self, repo):
         """S13: the same numbered steps in the same order, the same lines in
@@ -2749,29 +2767,6 @@ class Test_draw:
         item = build(repo, phases=[1], rounds={1: round_record(findings=[{}])})
         for form in (False, True):
             assert "\n".join(drawn(item, form)).isascii()
-
-
-def lanes_of(lines):
-    """`(titles, held, after)` the Mermaid block LINES draws in lanes: the
-    lanes' titles in the order they are declared; for each, the keywords of
-    the steps and the decisions and `end` nodes inside it, keyed by the
-    lane's title; and the lines after the last lane."""
-    titles, held, at, last = [], {}, None, 0
-    for number, line in enumerate(lines):
-        if found := re.fullmatch(r'    subgraph \w+\["(.*)"\]', line):
-            at = found[1]
-            titles.append(at)
-            held[at] = []
-        elif line == "    end":
-            at, last = None, number
-        elif at is not None:
-            held[at].append(line.strip())
-    return titles, held, lines[last + 1 :]
-
-
-class Test_lanes:
-    """#1872, H1: the Mermaid form draws each step in the lane of the party
-    that took it."""
 
     PERSON = "The person and the orchestrator"
     BUILD = "The parties that build"
