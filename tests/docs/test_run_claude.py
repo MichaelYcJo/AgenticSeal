@@ -16,12 +16,16 @@ each takes the folder it stands in as `E`.
   S5  a `claude` that exits non-zero gives the script its exit status
   S6  a run directory with no `tmp` gets one, and no file an earlier session
       left moves
+  S9  a folder under a directory named `scratchpad`, reached by its own path
+      or through a symbolic link, is refused before any session starts
+  S10 a folder under a directory whose name only holds the word is not
 """
 
 import os
 import shutil
 import stat
 import subprocess
+import tempfile
 
 import pytest
 from conftest import ROOT, census_case, read
@@ -61,9 +65,9 @@ exit "${STUB_EXIT-0}"
 class World:
     """The folder `E` of a case, with the stand-in `claude` first on `PATH`."""
 
-    def __init__(self, base):
+    def __init__(self, base, under=""):
         self.base = str(base)
-        self.folder = os.path.join(self.base, "E")
+        self.folder = os.path.join(self.base, under, "E")
         self.log = os.path.join(self.base, "stub.log")
         os.makedirs(self.folder)
         for name in SCRIPTS:
@@ -103,12 +107,13 @@ class World:
         )
         return run
 
-    def start(self, script, *args, **env):
-        """The script run from `E`'s parent, as a person types it."""
+    def start(self, script, *args, via=None, **env):
+        """The script run from `E`'s parent, as a person types it, through
+        the folder's path or through `via`, a path that names the folder."""
         environment = dict(self.env, **env)
         return subprocess.run(
-            ["bash", self.path(script), *args],
-            cwd=self.base,
+            ["bash", os.path.join(via or self.folder, script), *args],
+            cwd=os.path.dirname(self.folder),
             env=environment,
             capture_output=True,
             encoding="utf-8",
@@ -139,9 +144,25 @@ class World:
         return calls
 
 
+def _outside_every_scratchpad(path, request):
+    """`path`, or where a component of it is named `scratchpad`, as the
+    environment's temp directory is in a session, a directory made outside."""
+    if "scratchpad" not in os.path.realpath(path).split(os.sep):
+        return str(path)
+    made = tempfile.mkdtemp(dir="/tmp")
+    request.addfinalizer(lambda: shutil.rmtree(made, ignore_errors=True))
+    return made
+
+
 @pytest.fixture
-def world(tmp_path):
-    return World(tmp_path)
+def world(tmp_path, request):
+    return World(_outside_every_scratchpad(tmp_path, request))
+
+
+@pytest.fixture
+def pad(tmp_path, request):
+    """A world whose folder stands under a directory named `scratchpad`."""
+    return World(_outside_every_scratchpad(tmp_path, request), under="scratchpad")
 
 
 class Test_run_claude_sh:
@@ -286,6 +307,95 @@ class Test_module:
             "claude-opus-5-5",
         ]
         assert "review cr 1 exit 0" in done.stdout
+
+
+REFUSAL = "refusing to start a session in"
+
+
+class Test_refusal:
+    """S9 and S10: H3 of the frame, the refusal of `run-claude.sh`."""
+
+    def test_refuses_a_run_directory_in_a_scratchpad_and_makes_nothing(self, pad):
+        run = os.path.join(pad.folder, "a")
+        os.makedirs(run)
+        done = pad.start("run-claude.sh", run, "-p", "x")
+        assert done.returncode == 2
+        assert REFUSAL in done.stderr
+        assert os.path.realpath(os.path.dirname(pad.folder)) in done.stderr
+        assert pad.starts() == []
+        assert not os.path.exists(os.path.join(run, "tmp"))
+
+    def test_refuses_run_sh_writes_exit_2_and_leaves_no_run_json_content(self, pad):
+        pad.run_dir("a")
+        with open(pad.path("prompt-t.txt"), "w", encoding="utf-8") as handle:
+            handle.write("do it")
+        done = pad.start("run.sh", "a", "vanilla", PROMPT="t")
+        assert done.returncode == 0, done.stderr
+        assert read(pad.path("a", "exit")).strip() == "exit 2"
+        assert REFUSAL in read(pad.path("a", "run.err"))
+        assert read(pad.path("a", "run.json")) == ""
+        assert not os.path.exists(pad.path("a", "tmp"))
+        assert pad.starts() == []
+
+    def test_refuses_each_step_of_lean_sh_and_each_turn_of_resume_sh(self, pad):
+        run = pad.run_dir("a")
+        with open(pad.path("issue.md"), "w", encoding="utf-8") as handle:
+            handle.write("an issue")
+        pad.start("lean.sh", "a", pad.path("issue.md"), "")
+        with open(os.path.join(run, "run.json"), "w", encoding="utf-8") as handle:
+            handle.write('{"session_id": "s-first"}')
+        with open(os.path.join(run, "base"), "w", encoding="utf-8") as handle:
+            handle.write("HEAD")
+        pad.start("resume.sh", "a")
+        assert pad.starts() == []
+        assert not os.path.exists(os.path.join(run, "tmp"))
+
+    def test_refuses_the_reviewer_of_review_sh(self, pad):
+        blind = pad.path("blind-cr-1")
+        os.makedirs(blind)
+        done = pad.start("review.sh", "cr", "2", "1")
+        assert REFUSAL in read(os.path.join(blind, "review.err"))
+        assert "review cr 1 exit 2" in done.stdout
+        assert pad.starts() == []
+        assert not os.path.exists(os.path.join(blind, "tmp"))
+
+    def test_refuses_a_folder_reached_through_a_link_into_a_scratchpad(self, pad):
+        pad.run_dir("a")
+        with open(pad.path("prompt-t.txt"), "w", encoding="utf-8") as handle:
+            handle.write("do it")
+        link = os.path.join(pad.base, "link")
+        os.symlink(pad.folder, link)
+        pad.start("run.sh", "a", "vanilla", via=link, PROMPT="t")
+        assert read(pad.path("a", "exit")).strip() == "exit 2"
+        assert pad.starts() == []
+
+    def test_refuses_a_folder_reached_through_a_link_that_lies_in_a_scratchpad(
+        self, world
+    ):
+        world.run_dir("a")
+        with open(world.path("prompt-t.txt"), "w", encoding="utf-8") as handle:
+            handle.write("do it")
+        inside = os.path.join(world.base, "scratchpad")
+        os.makedirs(inside)
+        link = os.path.join(inside, "link")
+        os.symlink(world.folder, link)
+        world.start("run.sh", "a", "vanilla", via=link, PROMPT="t")
+        assert read(world.path("a", "exit")).strip() == "exit 2"
+        assert world.starts() == []
+
+    @pytest.mark.parametrize("name", ["scratchpads", "my-scratchpad", "scratchpad.d"])
+    def test_starts_a_session_in_a_folder_whose_directory_only_holds_the_word(
+        self, tmp_path, request, name
+    ):
+        world = World(_outside_every_scratchpad(tmp_path, request), under=name)
+        world.run_dir("a")
+        with open(world.path("prompt-t.txt"), "w", encoding="utf-8") as handle:
+            handle.write("do it")
+        done = world.start("run.sh", "a", "vanilla", PROMPT="t")
+        assert done.returncode == 0, done.stderr
+        assert read(world.path("a", "exit")).strip() == "exit 0"
+        (call,) = world.starts()
+        assert call["root"] == os.path.join(os.path.realpath(world.path("a")), "tmp")
 
 
 test_census = census_case(TARGET)
