@@ -86,7 +86,10 @@ A write not named here is a write you do not make.
    platform the build's machine lacks, is not yours to take, and nor is a
    run the cell gives to a later act (`skills/implement/framing.md` *A
    phase is verified by its suites, and each promise by a run on the real
-   path*). A run the cell gives you that you cannot take is not one you
+   path*). After those runs, and before the commit that closes the phase,
+   run the `Fast checks` key's command once over the tree and act on its
+   result, as `skills/verify/SKILL.md` *Scope: cheap and often, broad and
+   once* states. A run the cell gives you that you cannot take is not one you
    excuse. The promise of each goes back `unverified`, in a row of
    `gaps.md` `## Not verified` whose `Who must answer` cell names who
    takes the run. Where a row of `frame/questions.md` names a person for
