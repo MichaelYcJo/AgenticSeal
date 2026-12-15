@@ -92,6 +92,32 @@ def mutant_of(old, new):
     return ORIGINAL.replace(old, new)
 
 
+def bound_only(monkeypatch, under, hangs, ready):
+    """Hand the bound to the one run a case needs timed out, and to no other.
+
+    Replaces `under._wait` for the case. Each run that ends of itself is
+    awaited on its end, so a slow interpreter start-up never reads as a run
+    with no verdict. The run that `hangs()` names is awaited until `ready()`
+    says it reached the state the case reads of it, or until it ends, and
+    only then under the bound the module handed, through the module's own
+    wait, so the bound is still the module's. Returns the list of bounds the
+    module handed, one per run, for a case to hold that each run was handed
+    the call's bound."""
+    real = under._wait
+    handed = []
+
+    def wait(proc, timeout):
+        handed.append(timeout)
+        if not hangs():
+            return real(proc, None)
+        while proc.poll() is None and not ready():
+            time.sleep(0.01)
+        return real(proc, timeout)
+
+    monkeypatch.setattr(under, "_wait", wait)
+    return handed
+
+
 class Test_batch_run:
     def test_accepts_each_pair_alone_after_one_baseline(self, tmp_path):
         target, log, command = world(tmp_path)
@@ -110,12 +136,21 @@ class Test_batch_run:
         assert target.read_text(encoding="utf-8") == ORIGINAL
         assert not list((tmp_path / "__pycache__").glob("target.*.pyc"))
 
-    def test_accepts_a_run_with_no_verdict_and_goes_on_to_the_next_pair(self, tmp_path):
+    def test_accepts_a_run_with_no_verdict_and_goes_on_to_the_next_pair(
+        self, tmp_path, monkeypatch
+    ):
         target, log, command = world(tmp_path, hang="B = 2")
+        handed = bound_only(
+            monkeypatch,
+            mc,
+            hangs=lambda: "B = 2" in target.read_text(encoding="utf-8"),
+            ready=lambda: log.exists() and "B = 2" in log.read_text(encoding="utf-8"),
+        )
         results = list(
             mc.batch_run(str(target), PAIRS, command, cwd=str(tmp_path), timeout=2)
         )
         assert [r[0] for r in results] == [mc.BASELINE, mc.RED, mc.TIMED_OUT, mc.RED]
+        assert handed == [2] * 4, "a run was not handed the call's bound"
         assert seen(log)[-1][0] == mutant_of(*PAIRS[2])
         assert target.read_text(encoding="utf-8") == ORIGINAL
 
@@ -157,12 +192,21 @@ def replaces(pairs):
     return [word for old, new in pairs for word in ("--replace", old, new)]
 
 
-def main_of(tmp_path, capsys, pairs, **kind):
+def main_of(tmp_path, capsys, monkeypatch, pairs, **kind):
+    """`mc.main` over the stand-in. The last of the five it returns is the list
+    of bounds the module handed its runs, one per run."""
     target, log, command = world(tmp_path, **kind)
+    hang = kind.get("hang")
+    handed = bound_only(
+        monkeypatch,
+        mc,
+        hangs=lambda: bool(hang) and hang in target.read_text(encoding="utf-8"),
+        ready=lambda: log.exists() and hang in log.read_text(encoding="utf-8"),
+    )
     argv = [str(target), *replaces(pairs), "--tests", shlex.join(command)]
     argv += ["--cwd", str(tmp_path), "--timeout", "2"]
     code = mc.main(argv)
-    return code, capsys.readouterr().out, log, target
+    return code, capsys.readouterr().out, log, target, handed
 
 
 SECONDS = r" \(\d+\.\ds\)$"
@@ -176,9 +220,10 @@ def module():
     return load_module(ROOT / TARGET, "agentic_mutation_check")
 
 
-def run(argv, capsys):
-    """`main(argv)` in-process: the exit code and everything it printed."""
-    code = module().main([str(a) for a in argv])
+def run(argv, capsys, under=None):
+    """`main(argv)` in-process: the exit code and everything it printed. A case
+    that replaces the module's wait hands the module it replaced it on."""
+    code = (under or module()).main([str(a) for a in argv])
     out = capsys.readouterr()
     return code, out.out + out.err
 
@@ -554,9 +599,11 @@ def wait_for(path, seconds=20):
 
 
 class Test_main:
-    def test_accepts_a_batch_whose_every_mutant_is_red(self, tmp_path, capsys):
+    def test_accepts_a_batch_whose_every_mutant_is_red(
+        self, tmp_path, capsys, monkeypatch
+    ):
         pairs = [PAIRS[0], PAIRS[2]]
-        code, out, log, target = main_of(tmp_path, capsys, pairs)
+        code, out, log, target, handed = main_of(tmp_path, capsys, monkeypatch, pairs)
         lines = out.splitlines()
         assert code == 0, out
         assert re.match(
@@ -573,6 +620,7 @@ class Test_main:
         ), out
         assert len(lines) == 4, out
         assert len(seen(log)) == 3
+        assert handed == [2.0] * 3, "a run was not handed the call's bound"
         assert target.read_text(encoding="utf-8") == ORIGINAL
 
     @pytest.mark.parametrize(
@@ -585,9 +633,11 @@ class Test_main:
         ids=["a-survivor", "a-survivor-and-no-verdict", "no-verdict-alone"],
     )
     def test_refuses_a_batch_with_a_survivor_or_a_run_with_no_verdict(
-        self, tmp_path, capsys, kind, verdicts, exit_code
+        self, tmp_path, capsys, monkeypatch, kind, verdicts, exit_code
     ):
-        code, out, log, target = main_of(tmp_path, capsys, PAIRS, **kind)
+        code, out, log, target, handed = main_of(
+            tmp_path, capsys, monkeypatch, PAIRS, **kind
+        )
         printed = re.findall(r"^mutant (\d+): (red|SURVIVED|timed out)", out, re.M)
         assert printed == [(str(n), v) for n, v in enumerate(verdicts, 1)], out
         assert code == exit_code, out
@@ -596,6 +646,7 @@ class Test_main:
             "3 mutants, {} red, {} SURVIVED, {} with no verdict".format(*counts) in out
         ), out
         assert len(seen(log)) == 4, "the baseline or a mutant did not run once"
+        assert handed == [2.0] * 4, "a run was not handed the call's bound"
         assert target.read_text(encoding="utf-8") == ORIGINAL
         # Only a red line carries the cases' exit code (#898).
         for line in re.findall(r"^mutant \d+: SURVIVED.*$", out, re.M):
@@ -617,20 +668,26 @@ class Test_main:
         assert len(seen(log)) == len(pairs) + 1, out
         assert target.read_text(encoding="utf-8") == ORIGINAL
 
-    def test_refuses_a_pair_that_cannot_land_and_runs_nothing(self, tmp_path, capsys):
+    def test_refuses_a_pair_that_cannot_land_and_runs_nothing(
+        self, tmp_path, capsys, monkeypatch
+    ):
         pairs = [PAIRS[0], ("D = 1", "D = 2")]
-        code, out, log, target = main_of(tmp_path, capsys, pairs)
+        code, out, log, target, handed = main_of(tmp_path, capsys, monkeypatch, pairs)
         assert code == 2, out
         assert out.startswith("refused: pair 2: OLD occurs 0 times"), out
         assert seen(log) == []
+        assert handed == [], "a run was awaited before the refusal"
         assert target.read_text(encoding="utf-8") == ORIGINAL
 
-    def test_refuses_a_batch_whose_baseline_fails(self, tmp_path, capsys):
-        code, out, log, target = main_of(tmp_path, capsys, PAIRS, red="A = 1")
+    def test_refuses_a_batch_whose_baseline_fails(self, tmp_path, capsys, monkeypatch):
+        code, out, log, target, handed = main_of(
+            tmp_path, capsys, monkeypatch, PAIRS, red="A = 1"
+        )
         assert code == 2, out
         assert out.startswith("no baseline: the cases fail against the file"), out
         assert "mutant 1" not in out, out
         assert len(seen(log)) == 1
+        assert handed == [2.0], "the baseline was not handed the call's bound"
         assert target.read_text(encoding="utf-8") == ORIGINAL
 
     # --- S1 · the mutated file's bytecode is gone for every tag -------------
@@ -1601,7 +1658,7 @@ class Test_main:
         ids=["mutated", "baseline"],
     )
     def test_a_run_past_the_bound_is_timed_out_and_leaves_nothing_it_started(
-        self, tmp_path, capsys, hangs
+        self, tmp_path, capsys, monkeypatch, hangs
     ):
         """#577: a mutated run hung for 32 minutes. #313 measured why a bound in
         the loop is not enough by itself: `subprocess.run`'s timeout ends the
@@ -1625,6 +1682,16 @@ class Test_main:
         original = b"VALUE = 1\n"
         target.write_bytes(original)
         pid_file = tmp_path / "child.pid"
+        under = module()
+        handed = bound_only(
+            monkeypatch,
+            under,
+            hangs=lambda: (
+                ("VALUE = 2" in target.read_text(encoding="utf-8"))
+                == (hangs == "the mutated run")
+            ),
+            ready=lambda: read_pid(pid_file) is not None,
+        )
         started = time.monotonic()
         try:
             code, out = run(
@@ -1639,6 +1706,7 @@ class Test_main:
                     "1",
                 ],
                 capsys,
+                under,
             )
             elapsed = time.monotonic() - started
             pid = read_pid(pid_file)
@@ -1651,6 +1719,9 @@ class Test_main:
             end_if_alive(read_pid(pid_file))
         assert code == 2, out
         assert out.startswith("timed out after 1s"), out
+        assert handed == [1.0] * (1 if hangs == "the baseline" else 2), (
+            "a run was not handed the call's bound"
+        )
         assert elapsed < 15, f"the bound of 1s took {elapsed:.1f}s to end {hangs}"
         assert target.read_bytes() == original
         assert not list(tmp_path.glob("__pycache__/under_test.*.pyc"))
@@ -1662,7 +1733,7 @@ class Test_main:
 
     @pytest.mark.skipif(os.name == "nt", reason="the process-group bound is POSIX's")
     def test_a_process_outside_the_group_does_not_hold_the_verdict_back(
-        self, tmp_path, capsys
+        self, tmp_path, capsys, monkeypatch
     ):
         """A process that started a session of its own is outside the group, so
         the kill does not reach it, and it holds the cases' output for as long as
@@ -1673,6 +1744,12 @@ class Test_main:
         target = tmp_path / "under_test.py"
         target.write_bytes(b"VALUE = 1\n")
         pid_file = tmp_path / "child.pid"
+        handed = bound_only(
+            monkeypatch,
+            mc,
+            hangs=lambda: "VALUE = 2" in target.read_text(encoding="utf-8"),
+            ready=lambda: read_pid(pid_file) is not None,
+        )
         started = time.monotonic()
         try:
             code = mc.main(
@@ -1695,6 +1772,7 @@ class Test_main:
             f"collecting the output waited {elapsed:.1f}s on the escaped child"
         )
         assert code == 2 and out.startswith("timed out after 1s"), out
+        assert handed == [1.0] * 2, "a run was not handed the call's bound"
         # The verdict `agentic mutate` prints, which names the escape as the
         # bound's limit for the crafter reading it.
         assert "session of its own" in out, out
@@ -1834,6 +1912,14 @@ class Test_main:
                 raise KeyboardInterrupt
 
             monkeypatch.setattr(mc, "_wait", interrupted)
+        handed = None
+        if end == "hang":
+            handed = bound_only(
+                monkeypatch,
+                mc,
+                hangs=lambda: True,
+                ready=lambda: log.exists() and "wrote" in log.read_text("utf-8"),
+            )
         both = [("VALUE = 1", "VALUE = 2"), ("OTHER = 1", "OTHER = 2")]
         argv = [
             str(target),
@@ -1851,6 +1937,8 @@ class Test_main:
         )
         assert code == 2, out
         assert out.startswith(verdict), out
+        if handed is not None:
+            assert handed == [1.0], "the baseline was not handed the call's bound"
         if pairs > 1:
             assert "mutant " not in out, out
         if end == "interrupt":
@@ -1931,7 +2019,7 @@ class Test_main:
         ],
     )
     def test_every_verdict_removes_the_copy_and_leaves_the_original(
-        self, tmp_path, capsys, kind, verdict, code
+        self, tmp_path, capsys, monkeypatch, kind, verdict, code
     ):
         original = b"VALUE = 1\n"
         repo, target = repo_with(tmp_path)
@@ -1939,7 +2027,12 @@ class Test_main:
             "red": FAILS_ON_THE_MUTANT,
             "survives": PASSES,
             "fails": FAILS,
-            "hangs": "import sys, time\nif 'VALUE = 2' in open(sys.argv[1]).read():\n    time.sleep(30)\n",
+            "hangs": (
+                "import sys, time\n"
+                "if 'VALUE = 2' in open(sys.argv[1]).read():\n"
+                "    open(sys.argv[2], 'w').close()\n"
+                "    time.sleep(30)\n"
+            ),
             "missing": PASSES,
         }[kind]
         if kind == "missing":
@@ -1948,9 +2041,24 @@ class Test_main:
             command = red_on(tmp_path, target, "VALUE = 2")
         else:
             command = cases_command(probe(tmp_path, body), target)
-        extra = ["--timeout", "1"] if kind == "hangs" else []
-        code_got, out = run(self.mutate_argv(target, *extra, command=command), capsys)
+        extra, under, handed = [], None, None
+        if kind == "hangs":
+            reached = tmp_path / "reached"
+            command = cases_command(probe(tmp_path, body), target, reached)
+            extra = ["--timeout", "1"]
+            under = module()
+            handed = bound_only(
+                monkeypatch,
+                under,
+                hangs=lambda: "VALUE = 2" in target.read_text(encoding="utf-8"),
+                ready=reached.exists,
+            )
+        code_got, out = run(
+            self.mutate_argv(target, *extra, command=command), capsys, under
+        )
         assert code_got == code and out.startswith(verdict), out
+        if handed is not None:
+            assert handed == [1.0] * 2, "a run was not handed the call's bound"
         assert target.read_bytes() == original
         assert copies_of(repo) == [], f"a copy stands after `{verdict}`"
 

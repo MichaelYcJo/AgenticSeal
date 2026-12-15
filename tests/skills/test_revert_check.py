@@ -24,6 +24,7 @@ import time
 import conftest
 import pytest
 from conftest import census_case, load_module
+from test_mutation_check import bound_only
 
 TARGET = "skills/verify/scripts/revert_check.py"
 
@@ -838,9 +839,15 @@ class Test_main:
         assert tree(repo) == before
 
     def test_refuses_a_run_past_its_timeout_and_puts_the_paths_back(
-        self, world, capsys
+        self, world, capsys, monkeypatch
     ):
         repo, base = world
+        handed = bound_only(
+            monkeypatch,
+            rc.mutation_check,
+            hangs=lambda: "a - b" in (repo / "calc.py").read_text(encoding="utf-8"),
+            ready=(repo / "started").exists,
+        )
         code, last, _ = run(
             capsys,
             "--from",
@@ -853,6 +860,7 @@ class Test_main:
         )
         assert code == 2, last
         assert last.startswith("agentic red: timed out"), last
+        assert handed == [2.0] * 2, "a run was not handed the call's bound"
         assert (repo / "calc.py").read_text(encoding="utf-8") == HEAD["calc.py"]
         assert not os.path.exists(marker(repo))
 
