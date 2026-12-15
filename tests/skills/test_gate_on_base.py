@@ -93,6 +93,19 @@ class Test_judge:
         found = judged(verdicts, again_failing=["a.py"], named=["a.py", "o.py"])
         assert found == gate.Recorded(["a.py"], [], ["o.py"])
 
+    @pytest.mark.parametrize(
+        "word", [compare.NEW, compare.ON_BASE, NEW_Q], ids=["new", "base", "new?"]
+    )
+    def test_refuses_a_file_only_the_first_run_failed_that_reads_no_one_of_two(
+        self, word
+    ):
+        """The first run failed a file the second run's record cannot show
+        passing, so the base read it. Each other file the first run failed
+        reads `failing in one run of two` and no other word. Seen red with the
+        word left unread."""
+        verdicts = {"a.py": compare.ON_BASE, "f.py": word}
+        assert judged(verdicts, again_failing=["a.py"], named=["f.py"]) is None
+
     def test_refuses_a_file_only_the_second_run_failed(self):
         """The file the second run failed reads `failing in one run of two`
         where the first run holds it passing: it is no file of either line."""
