@@ -1,0 +1,9 @@
+### Fixed
+
+- **`agentic pr-merge` merges the pull request that moves the version alone, where every work item the release brought delegated its merge (#1986).** In `release: 0.60.0` the command refused the version's pull request with `no routing.md names the branch checked out here, so no work item delegated the merge`, and the orchestrator merged it with a bare `gh pr merge`, outside every read. Where no `routing.md` names the branch checked out, the command now reads that GitHub lists exactly one changed file and that it lies outside the records root, and that each `routing.md` git carries at HEAD and not at the merge base of HEAD and `origin/<default>` reads `Merge` `the orchestrator`, with one at least; each that does not is named by its path. An `origin/<default>` git cannot resolve is exit 2. Its checks, base, head and base's tip are read as for a work item's pull request, and no inspection is. `skills/implement/routing-question.md` question 3's first answer names that pull request, `docs/running/the-run.md`, `docs/releasing/branch-and-release.md` and `docs/running/what-a-script-gates.md` state it, and `skills/code-review/gate-to-pull-request.md` and `skills/implement/merge-order.md` have the orchestrator merge it after every work item through the command. A session whose plugin release does not carry this refuses that pull request as before.
+
+### Process changes
+
+| Date | Change | Why | Source |
+|---|---|---|---|
+| 2026-12-15 | `skills/implement/routing-question.md` question 3's first answer also delegates the merge of the pull request that moves the release's version alone; `skills/code-review/gate-to-pull-request.md` and `skills/implement/merge-order.md` have the orchestrator merge it last through `agentic pr-merge` | the version's pull request carries no work item, so the command refused it and the merge went through a bare `gh pr merge` outside every read | https://github.com/MichaelYcJo/AgenticSeal/issues/1986 |
