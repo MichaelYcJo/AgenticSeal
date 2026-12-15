@@ -48,13 +48,14 @@ Read on 2026-12-15: the files each item touches as the spawn prompt gives them, 
 
 ## Operational impact
 
-No deployer is affected: the work changes the measurement scripts under `docs/experiments/` alone. A person who measures with them finds each session's own files under `<run directory>/tmp` from now on, and its agents' scratch files there too where the run that answers `frame/questions.md` Q2 shows them there. Removing a run directory removes them. The scripts refuse to start a session from a folder inside a directory named `scratchpad` (H3), so a person who copied the folder into a Claude Code session's scratchpad copies it outside every scratchpad.
+No deployer is affected: the work changes the measurement scripts under `docs/experiments/` alone. A person who measures with them finds each session's own files under `<run directory>/tmp` from now on, and its agents' scratch files there too, as the run that answered `frame/questions.md` Q2 showed. Removing a run directory removes them. The scripts refuse to start a session from a folder inside a directory named `scratchpad` (H3), so a person who copied the folder into a Claude Code session's scratchpad copies it outside every scratchpad.
 
 What `CONTRIBUTING.md` *What a change to a gate must carry* asks of the refusal:
 
 - **Failure direction.** The refusal blocks more. A wrong refusal, of a folder under a directory named `scratchpad` for another reason, costs the person a move of the folder. A wrong pass, under a Claude Code version that names its scratchpad by another word, lets two runs share one scratchpad again with no sign.
 - **Prompt budget.** None: the refusal asks no person anything, and writes one line and exits.
 - **Platforms.** The scripts are bash, and their cases skip on Windows as phase 1's cases do.
+- **What it reads.** The absolute path of the directory `run-claude.sh` is started from, once as the shell names it (`pwd`) and once with every symbolic link resolved (`pwd -P`), each component against the exact name `scratchpad` (`frame/design.md` H3); nothing else.
 - **What it removes.** `frame/design.md` `## Removes`.
 
 ## Judgments of the run
