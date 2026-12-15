@@ -235,17 +235,17 @@ failure. A phase a later phase builds on keeps the wide set, since the
 next phase's builder starts on its tree before any broad run reads it.
 
 **A plan row that names a class of test files gives the last phase the
-files it names by name, and no more of the class than the row above
-keeps.** A plan row names a class by a command that lists the files that
+files it names by name, and no more of the class than the *Phase boundary*
+row keeps.** A plan row names a class by a command that lists the files that
 read given paths, or in words. For the plan's last phase, the cases of the
-set are the cases and files the row names by name, and the files the phase
-changed. A member of the class is in the set only where the row above keeps
-it there: a member that reads a path the phase changed, or a tree-wide test
-file, goes to the broad run where the `Broad gate` key's command runs its
-suite, and stays in the set where it does not. A file the row names by name
-stays in the set whether or not it reads a changed path. A phase a later
-phase builds on keeps the class, since its set already holds each file that
-reads a changed path.
+set are the cases and files the plan row names by name, and the files the
+phase changed. A member of the class is in the set only where the *Phase
+boundary* row keeps it there: a member that reads a path the phase changed,
+or a tree-wide test file, goes to the broad run where the `Broad gate` key's
+command runs its suite, and stays in the set where it does not. A file the
+plan row names by name stays in the set whether or not it reads a changed
+path. A phase a later phase builds on keeps the class, since its set already
+holds each file that reads a changed path.
 
 **A suite's command runs to its exit code in one call.** The party running
 a set types each suite's command in one call that ends when the command
