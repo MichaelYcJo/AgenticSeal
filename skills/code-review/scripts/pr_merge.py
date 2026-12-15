@@ -106,13 +106,19 @@ Why each read is there:
   delegated it. The person's answer for it is the answer given for the
   release's work items, which each `routing.md` the release brought
   records. Every one is asked, so a person who kept any merge of the
-  release keeps this one. The one-file bound keeps the grant to the
-  version move and not to code taken `direct`, and its records-root clause
-  keeps the one file from being a `Merge` row the delegation read takes. The
-  bound is the shape and not a version number: the release check reads the
-  number at the pull request into the default branch, which stays the
-  person's. The declarations are read at HEAD, where read 3 has the head
-  hold the base's tip, so every declaration of the base is among them.
+  release keeps this one. The one-file bound keeps the grant from a pull
+  request of more than one file, such as the settle's, and its
+  records-root clause keeps the one file from being a `Merge` row the
+  delegation read takes. A change of one file outside the records root
+  that no work item carries passes the bound whatever it changes, a change
+  taken `direct` among them: whether such a pull request is the version
+  move is the orchestrator's judgment (`docs/running/what-a-script-gates.md`
+  *The checks*). The bound is the shape and not a version number: the
+  release check reads the number at the pull request into the default
+  branch, which stays the person's. The declarations are read at HEAD
+  before the checks, and read 8 then refuses a head that does not hold the
+  base's tip, so no merge is made unless every declaration of the base was
+  among them.
 - **The inspection is the inspection arm's own reading.** It is read
   against `origin/<base>`, the base the orchestrator's procedure fetches
   before its wait, so a merge of the base that brought only the base's
@@ -304,8 +310,9 @@ def _bound(number):
     paths = _files(number)
     if len(paths) != 1:
         return [
-            f"the pull request changes {len(paths)} files, not one, so it is no "
-            "version move alone, and no work item delegated its merge"
+            "no routing.md names the branch checked out here, and the pull "
+            f"request changes {len(paths)} files, not one, so it is no version "
+            "move alone, and no delegation of its merge was read"
         ]
     if paths[0].split("/")[0] == ROUTING.optin.HOME:
         return [

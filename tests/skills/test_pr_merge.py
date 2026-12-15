@@ -573,9 +573,9 @@ class Test_reads:
     ):
         """S5, the case this one narrows: the checked-out branch is the
         pull request's head branch, no `routing.md` names it, and GitHub
-        lists two files. The branch is then the version's pull request by
-        no bound, and nothing merges it. The refusal that said no
-        declaration names the branch is gone."""
+        lists two files. Nothing merges it, and the refusal names the
+        missing declaration beside the count, so the orchestrator reads that
+        the repair may be to check out the work item's branch."""
         sha = delegated(tmp_path, monkeypatch)
         git(".", "switch", "-q", "-c", "feature/y")
         view = {
@@ -589,8 +589,9 @@ class Test_reads:
         assert MERGE.reads(12, sha) == (
             BASE,
             [
-                "the pull request changes 2 files, not one, so it is no version "
-                "move alone, and no work item delegated its merge"
+                "no routing.md names the branch checked out here, and the pull "
+                "request changes 2 files, not one, so it is no version move "
+                "alone, and no delegation of its merge was read"
             ],
         )
         assert "wait" not in hub.verbs()
@@ -880,13 +881,15 @@ class Test_the_version_pull_request:
         [
             (
                 [],
-                "the pull request changes 0 files, not one, so it is no version "
-                "move alone, and no work item delegated its merge",
+                "no routing.md names the branch checked out here, and the pull "
+                "request changes 0 files, not one, so it is no version move "
+                "alone, and no delegation of its merge was read",
             ),
             (
                 [{"path": VERSION_FILE}, {"path": "uv.lock"}],
-                "the pull request changes 2 files, not one, so it is no version "
-                "move alone, and no work item delegated its merge",
+                "no routing.md names the branch checked out here, and the pull "
+                "request changes 2 files, not one, so it is no version move "
+                "alone, and no delegation of its merge was read",
             ),
             (
                 [{"path": brought(0)}],
