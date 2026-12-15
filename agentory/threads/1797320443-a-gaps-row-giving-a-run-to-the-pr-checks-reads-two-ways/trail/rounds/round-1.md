@@ -64,7 +64,7 @@ for said in (
 ```
 
 ```iadd
-verdict: fixed bd71a7c
+verdict: fixed 2d6a73d
 answer: Applied the paste-ready fix with a rewrap: step 2 of `skills/implement/orchestration.md` and its sentence in *The frame is read against the issue at the spawn* now read a promise's run on the real path as a person's row, and say a run of test cases that holds no promise's run, given to the pull request's checks, is the checks row of `agents/inspector.md` step 4. The case pins both sentences in `order`, each seen red alone with that sentence replaced. The `git grep` of the finding printed the same lines after the fix, and each stands: `agents/crafter.md:86`, `skills/implement/SKILL.md:496`, `skills/implement/framing.md:163`, `templates/records/sdd-plan.md:19` and `skills/code-review/orchestration.md:660` name a promise's run or a platform a dispatched run reached none of, and `agents/inspector.md:161` is the first kind, a promise's run; `agents/inspector.md:189` and `:196` and `tests/text/test_the_rules_have_one_owner.py:2210` (a docstring) state the broad run's machine and the person's run without the word promise, and read the same. The grep is a sample under contract rules 12 and 19.
 ```
 
@@ -99,7 +99,7 @@ pull request runs.
 ```
 
 ```iadd
-verdict: fixed bd71a7c
+verdict: fixed 2d6a73d
 answer: Applied the paste-ready fix: `agents/inspector.md` step 4 now says a row that gives such a run to the pull request's checks where only a later pull request runs its platform, or where no workflow at HEAD runs those cases on the work item's own pull request, is not this row and is a `withheld` reason; the sentence no longer reaches a person's row. The case fact at `tests/behaviour/test_the_inspector_inspects.py` reads "or where no workflow at HEAD runs those cases on the work item's own pull request, is not this row" and was seen red with that sentence replaced. `git grep -n -e "later pull request runs"` prints `agents/inspector.md:215` alone, the repaired sentence.
 ```
 
@@ -148,7 +148,7 @@ assert "unless a dispatched run of `skills/code-review/orchestration.md` before 
 ```
 
 ```iadd
-verdict: fixed bd71a7c
+verdict: fixed 2d6a73d
 answer: Applied the paste-ready fix to the three texts that state the absolute, per the correction row of `frame/plan.md` *Judgments of the run* for H3's sentence: `agents/inspector.md` step 4 says the orchestrator takes no run for the row before the preflight and that a dispatched run of `skills/code-review/orchestration.md` that ran those cases closes the row before the broad run, read as a closed row; step 2 of `skills/implement/orchestration.md` and the gate sentence of `skills/code-review/gate-to-pull-request.md` carry "unless a dispatched run ... answered it and closed its row". The case pins the step 4 facts, the clause of step 2 and the gate sentence, each seen red alone with its sentence replaced (`agentic red --from 33ce4341` over the three texts exits red as a whole). `git grep -n -e "neither takes nor closes" -e "so does a run on a platform"` prints `skills/implement/orchestration.md:67` alone, which now carries the exception. The first draft of the fix kept the rewrapped lines under 88 columns after `test_docs_line_wrap.py` failed on one; the changelog fragment names the dispatched run and the promise's person row.
 ```
 
