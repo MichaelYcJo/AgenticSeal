@@ -378,6 +378,36 @@ def test_the_last_phase_runs_its_own_files_and_a_suite_is_waited_on_once():
         assert gone not in wait, f"the wait paragraph still states {gone!r}"
 
 
+def test_a_class_the_plan_row_names_gives_the_last_phase_the_files_the_row_keeps():
+    """#1979, design *Scope* item 1 and rows 1 to 4. Two crafters read one
+    last phase's set two ways where the plan row named the files that read
+    the changed paths as a class: one ran the class, the other left it to
+    the broad run. The section gives the one reading: the files the plan row names
+    by name and the files the phase changed are the set, a member of the
+    class is in it only where the *Phase boundary* row keeps it there, and a
+    phase a later phase builds on keeps the class."""
+    scope = section(
+        read("skills", "verify", "SKILL.md"),
+        "## Scope: cheap and often, broad and once",
+    )
+    paragraphs = [joined(p.split("\n")) for p in scope.split("\n\n")]
+    named = next(
+        part
+        for part in paragraphs
+        if part.startswith("**A plan row that names a class of test files")
+    )
+    for fact in (
+        "the cases of the set are the cases and files the plan row names by name",
+        "the files the phase changed",
+        "A member of the class is in the set only where the *Phase boundary* row keeps it there",
+        "goes to the broad run where the `Broad gate` key's command runs its suite",
+        "stays in the set where it does not",
+        "A file the plan row names by name stays in the set whether or not it reads a changed path",
+        "A phase a later phase builds on keeps the class",
+    ):
+        assert fact in named, f"the class paragraph lost {fact!r}"
+
+
 def test_the_crafter_opens_the_sections_of_the_verify_skill_it_names():
     """#1926, design *Scope* item 5 and row A12. A crafter printed the 21.6 kB
     file whole where its steps act on two sections. Each section of
