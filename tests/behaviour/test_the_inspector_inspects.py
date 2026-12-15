@@ -403,7 +403,7 @@ class TestDefinition:
             "Read it once, after that wait and before anything is written to "
             "`inspection.md`"
         ) in step, step
-        assert "wait for nothing" not in step, step
+        assert "for nothing" not in step, step
         # #1983: the wait on the PID the prompt names, in foreground calls
         # that end on `kill -0` failing or at a bound, whose home is the
         # paragraph of `skills/verify/SKILL.md` the step cites, with one
@@ -1064,7 +1064,7 @@ class TestDefinition:
             "the gate's record once, before its verdict",
         ):
             assert fact in paragraph, f"the paragraph no longer says {fact!r}"
-        assert "waiting for nothing" not in paragraph, paragraph
+        assert "for nothing" not in paragraph, paragraph
         assert "as while the gate still runs" not in paragraph, paragraph
         for gone in ("with nothing else running", "On exit 0 commit `trail/gate.md`"):
             assert gone not in text, f"the file still says {gone!r}"
