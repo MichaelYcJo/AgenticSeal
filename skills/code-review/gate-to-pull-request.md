@@ -132,7 +132,9 @@ tree** below, since the command reads the files and not HEAD. Each row the
 command prints as open whose `Who must answer` cell names the orchestrator is
 a run it takes and closes before the preflight, as
 `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*
-states for a run on the real path, and every
+states for a run on the real path, except the broad run's row: the broad
+gate of contract rule 2 runs after the preflight, so that row stays open
+through the inspection, and `agents/inspector.md` step 4 reads it. Every
 other row stays as it stands. The command decides nothing: whether a row
 may stand open is the inspector's judgment, at step 4 of
 `agents/inspector.md`.
