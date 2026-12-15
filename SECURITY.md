@@ -27,7 +27,7 @@ a reader should keep separate:
   the plugin's agents runs, and writes nothing, the
   `SessionStart` hook, which prints the core at a session's start where its
   repository holds an `agentory/` root and its environment holds no
-  `OWLERY_CHAIN`, the one variable of the environment it reads, the
+  `OWLERY_CHAIN`, a variable of the environment it reads for that, the
   `PreToolUse` hook, which reads the work item checked out in the worktree a
   call is made from, and for a session that has spawned one of the plugin's
   agents the work items of the clone's other worktrees, and their

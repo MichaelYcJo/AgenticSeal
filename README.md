@@ -411,8 +411,7 @@ your settings.**
   naming where work starts. Anywhere else it prints nothing, and so it does
   in a session whose environment holds a non-empty `OWLERY_CHAIN`, the
   variable Owlery's desktop app sets in a pane that carries its Owl Chain
-  (#1691); the hook reads that one variable and nothing else of the
-  environment.
+  (#1691).
 - **`Stop`**, at the end of each turn of the main session, runs
   `stamp.py --stop`, which draws each stamp waiting in the clone the
   session works in, once, and says nothing where none waits.
