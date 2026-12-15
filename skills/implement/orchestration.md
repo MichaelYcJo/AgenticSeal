@@ -64,7 +64,10 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    each promise by a run on the real path* states, and each run a phase or a fix pass
    handed back `unverified`, the broad gate of contract rule 2 excepted: its
    row stays open through the inspection (`agents/inspector.md` *Order of
-   work*, step 4). A promise whose cell gives its run to a later
+   work*, step 4), and so does a run on a platform this machine lacks that
+   the checks of the work item's own pull request take, which `agentic
+   pr-wait` reads once the pull request opens. A promise whose cell gives
+   its run to a later
    act has no run here: the orchestrator closes none of its row, which
    stays open naming the act and the party the cell names, as
    `skills/code-review/SKILL.md` *A promise is read four ways* states. A fix that a
