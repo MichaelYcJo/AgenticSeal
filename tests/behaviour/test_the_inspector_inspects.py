@@ -369,6 +369,7 @@ class TestDefinition:
             "`no broad run at HEAD` is the verdict and the row adds no reason",
             # What is not the row, and a row that joins it with another item.
             "does not run are not this row",
+            "joins this row's content with another item not verified",
             "that item is read as a row of its own would be",
             "the part of the broad gate the build ran is this row's content",
         ):
