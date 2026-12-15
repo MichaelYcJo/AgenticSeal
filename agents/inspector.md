@@ -251,8 +251,8 @@ return.
    opening **A suite's command runs to its exit code in one call.** gives
    the bound and the next call. Wait on the PID alone: the call names it as
    a number and no path, and of the gate's run you open `trail/gate.md`
-   alone, by any tool. Where your prompt names no PID, no gate runs beside your spawn, and
-   you read at once. Open `trail/gate.md` at the path your
+   alone, by any tool. Where your prompt names no PID, no gate runs beside
+   your spawn, and you read at once. Open `trail/gate.md` at the path your
    prompt names for it, in the branch's working tree where the gate
    writes, or in the work item's directory where the prompt names none.
    Read it once, after that wait and before anything is written to
