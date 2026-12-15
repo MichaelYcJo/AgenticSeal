@@ -723,8 +723,8 @@ class Test_gate:
     def test_refuses_a_case_only_the_first_run_failed_in_a_file_the_base_fails(
         self, repo, tmp_path, monkeypatch, capsys
     ):
-        """S21 of #1985: each run at `HEAD` counts. A case that fails in the
-        first run alone, inside a file the base fails, is compared with the
+        """S21 of #1985: each run at `HEAD` counts. A case that fails in one
+        run alone, inside a file the base fails, is compared with the
         base's record and found not held there, so the run fails where the
         same case in a file of its own would read `failing in one run of two`."""
         suite_alone(monkeypatch)
@@ -735,7 +735,10 @@ class Test_gate:
             "tests/test_two.py",
             FAILING_TEST + "\n\nimport pathlib\n\n\ndef test_flaky():\n"
             f"    n = int(pathlib.Path({str(counter)!r}).read_text())\n"
-            "    assert n != 1\n",
+            "    assert n != 1\n"
+            "\n\ndef test_late():\n"
+            f"    n = int(pathlib.Path({str(counter)!r}).read_text())\n"
+            "    assert n != 2\n",
         )
         ran = namespace(
             repo, tmp_path / "out", base="red-base", record=str(repo / ITEM)
@@ -744,6 +747,7 @@ class Test_gate:
         out = capsys.readouterr().out
         assert "  tests/test_two.py  new\n" in out, out
         assert "tests/test_two.py::test_flaky" in out, out
+        assert "tests/test_two.py::test_late" in out, out
         assert not (repo / ITEM / "trail" / "gate.md").exists()
 
     def test_accepts_a_file_the_base_fails_beside_one_of_one_run_of_two(
