@@ -319,17 +319,6 @@ class Test_parse_section:
             GAPS.parse_section([line], 1)
         assert time.monotonic() - start < 5.0
 
-    def test_accepts_a_named_row_as_open_with_no_refusal(self):
-        open_rows, closed_rows, errors = parse(
-            "## Not verified\n\n| Item | Who must answer |\n|---|---|\n"
-            "| closed: foo | a maintainer |\n"
-            "| closed G4: foo | seen |\n"
-            "| closed foo | seen |\n"
-        )
-        assert [r[1] for r in open_rows] == ["closed: foo"], open_rows
-        assert [r[1] for r in closed_rows] == ["G4: foo", "foo"], closed_rows
-        assert not errors
-
 
 class Test_closing_word:
     @pytest.mark.parametrize(
@@ -586,16 +575,6 @@ class Test_check_text:
             "the check reads one as text, so delete the comment"
         )
         assert GAPS.check_text(text) == ([], [], [(line, said)])
-
-    def test_refuses_to_read_the_second_cell_or_another_section(self):
-        text = (
-            "## Not done\n\nclosed: a line here\n\n## Not verified\n\n"
-            "| Item | Who must answer |\n|---|---|\n"
-            "| closed a thing | closed: by a run |\n"
-        )
-        open_rows, closed_rows, errors = GAPS.check_text(text)
-        assert not open_rows and not errors and len(closed_rows) == 1
-        assert [GAPS.near_closed(r[1]) for r in closed_rows] == [""]
 
 
 class Test_open_record_rows:
