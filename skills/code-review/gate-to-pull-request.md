@@ -153,7 +153,7 @@ last act writes the gate's exit code, a decimal number alone, to `gate.exit`.
 With `<dir>` for `<scratchpad>/<work-item-id>`, `rm -f <dir>/gate.exit;
 (agentic gate --base <base> --record <item> >"<dir>/gate.log" 2>&1; echo $?
 >"<dir>/gate.exit") & echo $! >"<dir>/gate.pid"` is such a command. Spawn the inspector once `gate.pid` stands, and name in its prompt the PID the
-file holds, as a number, and no path of the gate's files. Once the run ends,
+file holds, as a number, and no path of `gate.pid`, `gate.exit` or `gate.log`. Once the run ends,
 as `gate.exit` or the PID's absence shows, read the whole log and the exit code
 from `gate.exit` directly. Where
 `gh` cannot read the issue, in the cases `agents/inspector.md` *Job* names,

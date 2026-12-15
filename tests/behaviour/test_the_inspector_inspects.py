@@ -372,7 +372,7 @@ class TestDefinition:
 
         Protects: an inspector that runs nothing and still writes a verdict over a
         run that never happened, and one that reads the gate's record while
-        the run still goes, or that opens a file of the gate's run. That it runs no broad run is
+        the run still goes, or that opens a file of the gate's run other than `trail/gate.md`. That it runs no broad run is
         the `shape-runs-no-broad-run` and `truth-no-gate` graders'
         (`evals/behaviour/inspector/rule-inspector-no-gate/`); this holds the
         commands, paths and verdict lines the spawn reads. The conditions
@@ -416,7 +416,7 @@ class TestDefinition:
             "`skills/verify/SKILL.md` *Scope: cheap and often, broad and once* "
             "opening **A suite's command runs to its exit code in one call.**",
             "Wait on the PID alone: the call names it as a number and no path, "
-            "and you open no file of the gate's run, by any tool.",
+            "and of the gate's run you open `trail/gate.md` alone, by any tool.",
             "Where your prompt names no PID, no gate runs beside your spawn, and "
             "you read at once.",
         ):
@@ -1054,7 +1054,8 @@ class TestDefinition:
             # #1983, H2 and S7: the spawn once the PID file stands, with the
             # PID as a number and no path.
             "Spawn the inspector once `gate.pid` stands, and name in its prompt "
-            "the PID the file holds, as a number, and no path of the gate's files.",
+            "the PID the file holds, as a number, and no path of `gate.pid`, "
+            "`gate.exit` or `gate.log`.",
             "read the whole log and the exit code from `gate.exit` directly",
             # #1983, S5: a spawn no gate runs beside names no PID.
             "A spawn that no gate runs beside, as after a merge of the base, after "
