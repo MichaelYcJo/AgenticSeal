@@ -46,7 +46,7 @@ reads the pull request's state alone, waits on nothing, and exits 0, 4 or
 | Exit | When | What the orchestrator does |
 |---|---|---|
 | 0 | every check on HEAD passed or was skipped; under `--once`, the pull request is open | treats the pull request as checked at HEAD, except after a merge whose broad run the pull request's checks stood in for, where it first takes the conditions `skills/code-review/orchestration.md` *Orchestrator: the pull request opens once the work item is cleared* gives that stand-in; under `--once`, pushes |
-| 1 | a check on HEAD failed or was cancelled, and the output names each such check | reads the named checks' logs and repairs the work; for a check whose line says that no runner took its job, which names no defect of the work, reads no log, runs the wait once more, and at a second exit 1 that names the same check says so in its report and does not treat the pull request as checked |
+| 1 | a check on HEAD failed or was cancelled, and the output names each such check | reads the named checks' logs and repairs the work, except where the check failed only in a test file the newest run block of `trail/gate.md` names on its `on-base:` or `on-base-by-hand:` line, where it repairs nothing, says in its report the file and the check, does not treat the pull request as checked, asks the person nothing and leaves the pull request open for the person; for a check whose line says that no runner took its job, which names no defect of the work, reads no log, runs the wait once more, and at a second exit 1 that names the same check says so in its report and does not treat the pull request as checked |
 | 2 | the command could not ask `gh` or `git`, or could not read the answer, and the output names the command and what it printed | reads the output, and takes nothing about the pull request as known |
 | 3 | within the limit on the start, the pull request's head never became HEAD, GitHub never said whether the pull request is mergeable, or no check of a `pull_request` run was listed on HEAD; or, after the start, the head left HEAD. The output names the one cause that held and the commits it concerns | says in its report the cause the output names about those commits, waits no longer, and does not treat the pull request as checked |
 | 4 | `state` is `MERGED` | pushes nothing more to the branch, and puts the repair on a new branch cut from the base, which holds the work |
@@ -71,6 +71,14 @@ its report what the output names, and leaves the pull request open for
 the person. A pull request that still waits on a person's look at the
 result is merged by no command: `skills/implement/orchestration.md`
 *Under agentic* leaves its merge to the person.
+
+**Where every work item the release brought reads `Merge` `the
+orchestrator`, the orchestrator runs `agentic pr-merge <N>` for the pull
+request that moves the version alone**, from a checkout of that pull
+request's branch, after `agentic pr-wait <N>` exits 0. No inspector reads
+it, and the command reads its checks, its one changed file and the
+release's `Merge` rows instead of an inspection. At exit 1 or 2 the
+orchestrator takes what the paragraph above gives a refusal.
 
 **The stated limit: a defect that only one platform shows, in work nobody
 expected to be platform-specific, is found when the pull request opens,
@@ -142,12 +150,23 @@ the work item's directory, the issue and the path of `trail/gate.md` in the
 branch's working tree, where the gate writes, and with no pull request body.
 No other run of the suite and no build runs beside the gate, and the
 inspector does. The gate takes the one broad pass now that the build and
-any review rounds have ended and, on a green run, appends its run block to
+any review rounds have ended and, on a run that passed or on one whose
+failures are all in files the base fails too, appends its run block to
 `trail/gate.md`. `skills/verify/orchestration.md` *The broad gate* says
 what the run covers and what each word beside a failing file means. Send
 its output to `<scratchpad>/<work-item-id>/gate.log`, making the directory
-first, and once it ends read the whole log and the exit code directly.
-Where
+first. The command that starts the run first removes a `gate.exit` an earlier
+run of the work item left there, then writes to `gate.pid` beside the log the
+PID of a process that stays alive until the exit code is written, and as its
+last act writes the gate's exit code, a decimal number alone, to `gate.exit`.
+With `<dir>` for `<scratchpad>/<work-item-id>`, `rm -f <dir>/gate.exit;
+(agentic gate --base <base> --record <item> >"<dir>/gate.log" 2>&1; echo $?
+>"<dir>/gate.exit") & echo $! >"<dir>/gate.pid"` is such a command. Spawn
+the inspector once `gate.pid` stands, and name in its prompt the PID the
+file holds, as a number, and no path of `gate.pid`, `gate.exit` or
+`gate.log`. Once the run ends,
+as `gate.exit` or the PID's absence shows, read the whole log and the exit code
+from `gate.exit` directly. Where
 `gh` cannot read the issue, in the cases `agents/inspector.md` *Job* names,
 name `<scratchpad>/<work-item-id>/issue.md` in every spawn of the inspector
 the run makes: this one, each one again that this section gives, and the one
@@ -157,15 +176,19 @@ Before each such spawn, write the issue body there, as the session read it,
 where the scratchpad of the session that spawns does not hold the file, as
 before the first spawn and in a later session that resumes the run. Where
 `gh` reads the issue, write no file and name none. The inspector audits the
-work against the issue and the tree, reads the gate's record once, before
-its verdict, waiting for nothing, and writes `inspection.md`
-(`docs/forms/the-inspection.md` *The inspection*); it runs nothing broad,
-and a record with no run block at the audited commit, as while the gate
-still runs, comes back `Verdict: withheld reason: no broad run at HEAD`.
+work against the issue and the tree, waits for the gate's run to end on the
+PID its prompt names, reads the gate's record once, before its verdict, and
+writes `inspection.md` (`docs/forms/the-inspection.md` *The inspection*); it
+runs nothing broad, and a record with no run block at the audited commit,
+as after a failed or stopped run, comes back
+`Verdict: withheld reason: no broad run at HEAD`. A spawn that no gate runs
+beside, as after a merge of the base, after an `Answered` line or after a run
+that ended, names no PID, and the inspector reads the record at once.
 **Commit `trail/gate.md` once the gate has written it, and `inspection.md`
 once the inspector has**, in one commit. Where the verdict is
-`withheld reason: no broad run at HEAD` and the gate has since passed at the
-audited commit, spawn the inspector again at HEAD, which reads the gate's
+`withheld reason: no broad run at HEAD` and the gate has since recorded a run
+at the audited commit, passed or failed only in files that fail at the base,
+spawn the inspector again at HEAD, which reads the gate's
 record and the earlier verdict's reasons as `agents/inspector.md` *The
 inspection covers HEAD, and a re-run audits what came after* states.
 
@@ -230,10 +253,17 @@ repair left them.
 `skills/commit-pr-convention/SKILL.md` *Pull request bodies* says which
 language each part is in.
 
-**On the broad run's exit 1 spawn nothing more.** The inspector spawned
-beside it reads no run block at the audited commit, so its verdict is
+**On the broad run's exit 1 spawn nothing more.** The inspector
+spawned beside it reads no run block at the audited commit, so its verdict is
 `withheld reason: no broad run at HEAD` and no pull request opens: commit
-its `inspection.md` once it returns. Where the failure form ends
+its `inspection.md` once it returns. Where a failing file reads `new?`,
+or the command left no record,
+`skills/verify/orchestration.md` *The broad gate* says what the orchestrator
+runs and writes, and then it runs the gate again with
+`--on-base-by-hand <path>` for each file and `--keep-output` with a directory
+under `<scratchpad>/<work-item-id>/`, and starts and spawns as the paragraph
+opening **Run `agentic pr-body <item> --records` on the working tree** states,
+naming that directory in the inspector's spawn. Where the failure form ends
 with the line `skills/verify/scripts/broad_gate.py#LINES_UNCOMMITTED`
 gives, the run wrote a line into `trail/gate.md` for each file it read
 `failing in one run of two` and appended no run block: commit that file

@@ -6,15 +6,18 @@ check read it.
 ## The inspection
 
 **The inspector is the final, independent party to judge the work**, and what it verifies
-against is `agents/inspector.md` *Job*'s. It runs after the changelog fragment is written and the orchestrator's broad run has written `trail/gate.md`, on both routing answers, and before the pull request body is written; it reads that
-record and runs nothing broad, and its order of work is
+against is `agents/inspector.md` *Job*'s. It is spawned once the changelog fragment is
+written, beside the orchestrator's broad run, on both routing answers, and before the pull
+request body is written; before its verdict it waits for that run to end and reads the
+record the run writes to `trail/gate.md`, it runs nothing broad, and its order of work is
 `agents/inspector.md`'s.
 
-**It checks a claim against the fact, and the parties against each other.**
-The acts are `agents/inspector.md` step 3's and step 4's, and this section
-names none of them, so the list has one home. Each act is one row of
-`## Claims re-run` or `## The parties` in `inspection.md`. It does not
-re-judge the design or the code's quality.
+**It checks a claim against the fact, and the records that leave the work
+item against the tree and the issue.** The acts are `agents/inspector.md`
+step 3's and step 4's, and this section names none of them, so the list has
+one home. Each act is one row of `## Claims re-run` or
+`## The outgoing records` in `inspection.md`. It does not re-judge the
+design or the code's quality.
 check: tests/behaviour/test_the_inspector_inspects.py
 
 **The pull request body is a report of the result, written once the inspector has cleared the work, and no inspection reads it: it opens with the orchestrator's part, the work item's `pr.md`, and the records' copy follows it, the sections a reader must meet before the fold first and the rest in one fold.** `agentic pr-body` writes above the line
@@ -47,8 +50,8 @@ squash commit keeps the blocks' tags as text. Before it spawns the inspector, th
 check: tests/skills/test_pr_body.py tests/behaviour/test_the_inspector_inspects.py
 
 **Its verdict is `inspection.md`, from `templates/records/sdd-inspection.md`**:
-the claims re-run and the parties compared, in tables for people, and one
-`iadd` block per run of the inspector, appended below the blocks of
+the claims re-run and the outgoing records compared, in tables for people,
+and one `iadd` block per run of the inspector, appended below the blocks of
 earlier runs and never edited after its run. A verdict block holds
 `target: <sha> against <base>`, each one word, the `original:` line where
 `docs/checks/the-pull-request-check.md` *What the check reads at the pull
@@ -180,6 +183,41 @@ inspection carry their own number and no number of the drawing, so a step
 that the body numbers is the step `agentic path` gives that number, and a
 reader moves between the two by it (#1847).
 check: tests/skills/test_run_path.py tests/skills/test_pr_body.py
+
+**The inspector compares with the tree and the issue only the records that leave
+the work item, and an inspection after an earlier verdict reads that verdict's
+reasons and what changed since.** Those records are the ones step 4 of
+`agents/inspector.md` lists: the parts of the frame a script or a human output
+reads, `changelog.md` and the rows of `gaps.md` `## Not verified`. Every other
+record sentence is a claim that tells the inspector what to re-run, and it
+compares none of them with another or with HEAD. Over two repositories' history
+to 2026-12-10, 166 of 246 withheld verdicts named a difference in the records
+that no change outside them followed, and 27 named a defect outside the records
+that no round had found, each found by a re-run, by the issue's *Done when* or
+by a run's result (#1925).
+check: tests/behaviour/test_the_inspector_inspects.py
+
+**The body names, outside every fold, each test file the newest run block of
+`trail/gate.md` names as failing at the base's code.** `agentic pr-body`
+composes the naming from the block's `on-base:` and `on-base-by-hand:` lines
+and says of each line what named its files, the record of the gate's run at
+the base or the orchestrator's own run. The run the work item is cleared on
+failed in those files, so whoever decides the merge meets them before the
+fold, and `pr.md` holds none of it. A block with neither line adds nothing to
+the body.
+check: tests/skills/test_pr_body.py
+
+**A run block the gate appends after the verdict owes the inspector again where
+it names, on its `on-base:` or its `on-base-by-hand:` line, a file that the
+block the inspector read does not name.** `trail/gate.md` may follow the commit
+the verdict names, since a block that records a run that passed holds nothing
+for the inspector to read. A block that names a file the run failed in does:
+the inspector's reading of that file (`skills/verify/failing-on-base.md`) is
+part of what it clears. No script holds this rule. The orchestrator reads the
+two blocks and spawns the inspector, whose step 5 reads the newest block. A
+later block whose lines name no file beyond those of the block the inspector
+read owes no inspector.
+check: tests/text/test_a_run_that_failed_only_at_the_base_is_read.py
 
 ## The three states
 

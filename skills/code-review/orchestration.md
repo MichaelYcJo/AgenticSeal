@@ -585,7 +585,12 @@ nothing, and `agentic pr-merge` refuses at the pull request's checks. A
 merge whose command names nothing at the check, or only closing records,
 brings the base's commits, each inspected in its own pull request, and
 git's own merge of them, and those readers read the work item as cleared
-after it. The
+after it. A
+broad run after the verdict, a merged base that fails a file being the likely
+cause, owes the inspector again as `docs/forms/the-inspection.md` *The
+inspection* states: the orchestrator compares the files its report names with
+those of the block the inspector read, and spawns the inspector as for a merge
+that owes one. The
 orchestrator spawns the inspector where one is owed, naming the issue body
 file `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
 preflight to the open pull request* gives where `gh` cannot read the issue,
@@ -709,7 +714,10 @@ after those two sections and above the fold. `pr.md`
 quotes no sentence of `changelog.md`, because `agentic pr-body` writes the
 fragment whole under the line `skills/code-review/scripts/pr_body.py#HEADING`
 holds, above the fold, so the reader meets it there and a fix to a changelog
-sentence touches no `pr.md`. A quote is one line in one spelling,
+sentence touches no `pr.md`. Nor does `pr.md` name the test files the newest
+run block of `trail/gate.md` names on its `on-base:` and `on-base-by-hand:`
+lines: `agentic pr-body` composes that naming, above the fold, after the
+changelog's section. A quote is one line in one spelling,
 ``- "<the sentence>" (`<path>` <coordinate>)``, where `<path>` is the
 record's path under the work item's directory and `<coordinate>` the
 heading, row, finding or line that holds the sentence, and `agentic pr-body`

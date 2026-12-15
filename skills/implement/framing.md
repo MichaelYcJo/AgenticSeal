@@ -186,7 +186,14 @@ does not depend on this work's own, is the orchestrator's on another open
 pull request of the repository. A run the harness makes of what the work
 adds, such as its firing of a hook, is not a later act either: a session
 started on the branch's tree takes it before the pull request, so the cell
-gives it to the orchestrator.
+gives it to the orchestrator. Nor is the first run of a party under the
+release that carries the work, where the promise is what that party does
+under a text the work changes: a session whose plugin directory is a clone
+of the branch spawns that party before the pull request, as the
+orchestrators of #1918 and #1970 did once an inspection withheld on such a
+row, so the cell gives that run to the orchestrator too. A later act is a
+run no such session can make, such as the settle after the release, or a
+measurement the owner gave to the release's items together.
 
 **Each fact of the checklist is stated, or left to the build in so many words.**
 The facts below are the kinds of gap that builders filled most often. A fact
@@ -283,8 +290,10 @@ leaves a design choice open.
 out in one call whatever their number, as rule 10 says. Each call of the
 reading after that holds about six reads or ranges, never the whole reading
 list of steps 2 and 3 at once; six is a default and not a measured limit. A
-large file is read by range: `Read` pages it, `sed -n '<a>,<b>p'` is the
-shell form, and a `wc -l` goes out beside the other reads.
+large file is read by range: `Read` pages it. Inside the worktree, the clone
+or the scratch directory `sed -n '<a>,<b>p'` is the shell form, and a `wc -l`
+goes out beside the other reads. A file outside them, the plugin's own among
+them, is paged with `Read` only, as contract rule 23 states.
 
 **An orchestrator's reading of the frame is answered in one exchange.**
 Before the first build spawn the orchestrator may send you its reading of

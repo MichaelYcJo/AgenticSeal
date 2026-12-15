@@ -6,7 +6,7 @@ The proofer writes this record, the crafter closes its findings, and
 ## The round record
 
 **A round is one file the proofer writes.** `agentory/threads/<id>/trail/rounds/round-N.md`,
-from `templates/records/sdd-round.md`, in the branch worktree under review: an `iadd` block holding its `target:` line, then `## Findings` with one `### <n>. <symptom>` section per finding, `## Confirmations` where the round confirmed something, `## Not judged` and `## Probes`. A finding holds one `iadd` block of its fields, why it matters with its grounds, the paste-ready fix in a fenced block, and, once it is closed, its close block. The record is written in words, and no
+from `templates/records/sdd-round.md`, in the branch worktree under review: an `iadd` block holding its `target:` line, then `## Findings` with one `### <n>. <symptom>` section per finding, `## Confirmations` where the round confirmed something, `## Nits`, `## Not judged` and `## Probes`. A finding holds one `iadd` block of its fields, why it matters with its grounds, the paste-ready fix in a fenced block, and, once it is closed, its close block. The record is written in words, and no
 emoji stands anywhere in it. No report file stands beside it and nothing
 generates, copies or derives any part of it.
 check: tests/skills/test_chain_check.py tests/text/test_the_record_is_written_in_words.py
@@ -19,15 +19,14 @@ check: tests/skills/test_chain_check.py
 it. What this round confirmed holds is a `confirms:` entry of
 `## Confirmations`, and what it could not judge a row of `## Not judged`
 with who answers it; neither is a finding. A wrong sentence an agent reads
-and acts on is `should`. So is a wrong sentence of a work item's own record
-that a later step acts on, and a line of any record that a check reads and
-would refuse; the records a later step acts on are the list of
-`agents/proofer.md` *Rules*, in the rule that opens **A round reads the
-records a later step acts on**. A sentence of such a record that restates
-another such record's fact and has drifted from it is a finding, answered
-by removing the copy and citing the home, never by correcting the copy;
-one that has not drifted is no finding, since no template holds a place
-for a copy (`docs/layout/the-record-layout.md`
+and acts on is `should`. So is a wrong sentence of a work item's own
+record that a later step acts on; the records a later step acts on are the
+list of `agents/proofer.md` *Rules*, in the rule that opens **A round
+reads the records a later step acts on**. A sentence of such a record that
+restates another such record's fact and has drifted from it is a nit,
+answered by removing the copy and citing the home, never by correcting the
+copy; one that has not drifted is no finding, since no template holds a
+place for a copy (`docs/layout/the-record-layout.md`
 *agentory/threads/<work-item-id>/*). A sentence of a record no later step
 acts on is no finding where its only defect is that its wording differs
 from the code, and a sentence in any record that merely reads badly is not
@@ -84,8 +83,12 @@ close does not hold and no fix pass's commit made the defect;
 `regression:` on a new finding where a fix pass's own commit introduced
 it. A fourth line, `recurs:`, answers no close (below). A `reopens:` line
 names a finding, since a fix pass no finding named closed nothing to
-reopen. A claim of the frame or the build that matched, with no earlier
-finding to name, is prose under `## Confirmations` and holds no block.
+reopen. Beside its `confirms:` blocks, a round records under
+`## Confirmations` only what a later reader acts on: each yes it gave a
+stage-1 question, the lines a migration's walk and a one-subject file
+take, as `skills/code-review/SKILL.md` *The record* lists them. A claim it
+checked and found to hold, whether the frame's, the build's or a record's,
+leaves no line.
 Every finding of round N at `fixed <commit>` or `rejected` is named by a
 `confirms:`, a `reopens:` or a `regression:` line of round N+1, and one
 left unnamed is refused at its own heading in round N's record; a
@@ -125,15 +128,15 @@ script decides on it.** Its value is one of `promise not shown`,
 `skills/code-review/SKILL.md` *The record* says how a finding takes one.
 The proofer writes the line on each finding. The orchestrator sends each
 open finding where its kind sends it before the fix pass, a `frame gap`
-to the framer's fold and an `acted-on record` to the keeper of that record
+to the frame, which the orchestrator answers with a correction row unless a
+framer's answer is owed, and an `acted-on record` to the keeper of that record
 (`skills/code-review/orchestration.md`, the rule that opens **A round's
 findings go where their `kind:` line sends them**), and counts each work
 item's findings by kind in the run's table (`skills/verify/orchestration.md`
 *Measure the run, and feed the flow log*), so a rise in handover mismatches
 and frame gaps shows a frame that left too much to the build. The reader
-refuses a value outside the six and a second `kind:` line, and reads a
-finding block without the line, since a record written before the field
-holds none.
+refuses a value outside the six and a second `kind:` line, and reads a finding
+block without the line, since a record written before the field holds none.
 check: tests/lib/test_fields.py tests/skills/test_chain_check.py
 
 **A finding's `recurs:` line says its unit was named before, and the fix
@@ -169,3 +172,15 @@ a repository that runs the chain, a replaced reading dropped two cases the
 old one caught, a case of a race's fix never opened the race, and a
 surviving mutant was handed on as a follow-up, and the round after found
 each as a new defect (#1721). No script reads the list.
+
+**A nit is a row of `## Nits`, and it is no finding.**
+`skills/code-review/SKILL.md` *The record* gives the class of differences
+a nit names and the form of its row. It holds no `iadd` block, so no check
+reads it and it takes no close block, and it holds no round open:
+`skills/code-review/orchestration.md` gives its correction to the
+orchestrator, in a commit the inspector reads in place of a round. In the
+round records of a repository that runs the chain, read on 2026-12-10, 37%
+of the findings stood in records alone, and five of the six `must`
+findings stood in code (#1924). A field a check reads exactly in a record
+is that check's to refuse, and no round reads a record for it.
+check: tests/text/test_review_axes.py

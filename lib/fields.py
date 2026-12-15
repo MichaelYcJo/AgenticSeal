@@ -95,6 +95,8 @@ INSPECTOR_VERDICT = "Verdict:"
 RUN = "run:"
 GREW = "grew:"
 PLUGIN = "plugin:"
+ON_BASE = "on-base:"
+ON_BASE_BY_HAND = "on-base-by-hand:"
 
 # The inspector's three verdict words.
 CLEARED = "cleared"
@@ -288,6 +290,17 @@ VERDICT_BLOCK = Kind(
 # writes it and `agentic pr-body` copies the block whole. A path holds no
 # backtick, so each entry ends at its closing backtick.
 #
+# A run block's `on-base:` and `on-base-by-hand:` lines each name test files
+# the run failed, and a block that holds either records a run that failed
+# only in the files they name; a block that holds neither records a run that
+# passed. `on-base:` names the files the record of the gate's own run at the
+# base holds failing, `on-base-by-hand:` the files the orchestrator named
+# after its own run at the base. Each value is one or more paths in backticks
+# joined by `, `, spelt from the repository's top with `/`, and each line may
+# be left out. No script decides on the files: `agentic gate --record`
+# writes the lines, `agentic pr-body` names the files in the body, and the
+# inspector reads them.
+#
 # A run block's `plugin:` line names the release of the plugin whose gate took
 # the run: three whole numbers joined by `.`, each `0` or a run of digits that
 # does not open with `0`, the tag `v<version>`'s name without its `v`. It is
@@ -299,6 +312,11 @@ VERDICT_BLOCK = Kind(
 RELEASE_NUMBER = r"(?:0|[1-9][0-9]*)"
 RELEASE = rf"{RELEASE_NUMBER}\.{RELEASE_NUMBER}\.{RELEASE_NUMBER}"
 GREW_ENTRY = r"`[^`\r\n]+` [1-9][0-9]*"
+FILE_ENTRY = r"`[^`\r\n]+`"
+FILES_SAY = (
+    "it is one or more paths joined by `, `, each in backticks and spelt from "
+    "the repository's top with `/`"
+)
 RUN_BLOCK = Kind(
     "run",
     {
@@ -313,6 +331,10 @@ RUN_BLOCK = Kind(
             "it is `past <guide>: ` then one or more entries joined by `, `, "
             "each a path in backticks, a space and its line count, the guide "
             "and each count a whole number in digits",
+        ),
+        ON_BASE: Spec(rf"{FILE_ENTRY}(?:, {FILE_ENTRY})*", AT_MOST_ONE, FILES_SAY),
+        ON_BASE_BY_HAND: Spec(
+            rf"{FILE_ENTRY}(?:, {FILE_ENTRY})*", AT_MOST_ONE, FILES_SAY
         ),
         PLUGIN: Spec(
             rf"(?P<version>{RELEASE})",

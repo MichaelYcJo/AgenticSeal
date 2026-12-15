@@ -212,6 +212,10 @@ open row of the promise stands: an open row already stands for the run,
 and a row closed before the fix does not, since it records a run over the
 path as it stood before.
 
+After the narrow set and before it hands back, the fix pass runs the `Fast
+checks` key's command once over the tree and acts on its result, as
+`skills/verify/SKILL.md` *Scope: cheap and often, broad and once* states.
+
 **Then the builder reads its range, and the records it writes, whole
 against HEAD.** After its last commit it runs
 `agentic range <item> --from <commit> --out <file>`. `<item>` is the work

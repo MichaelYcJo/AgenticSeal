@@ -91,20 +91,27 @@ licence to skip a party* cites. A last record whose findings all read
 check: last-record-at-head
 
 **The broad run has one home, `trail/gate.md`, on either routing answer.**
-`agentic gate --record <item>` appends there, on a green run, below the
-block of every earlier run, an `iadd` block holding
-`run: <tree> against <base>`; then, where the run read a file the change grew past the
+`agentic gate --record <item>` appends there, on a run that passed and on
+a run that failed only in test files that fail at the base's code, below
+the block of every earlier run, an `iadd` block holding
+`run: <tree> against <base>`; then, on the second kind of run, an
+`on-base:` line naming each such file the record of the gate's own run
+at the base holds failing, and an `on-base-by-hand:` line naming each
+such file the orchestrator named after its own run at the base, each
+path in backticks; then, where the run read a file the change grew past the
 `File length` key's `guide`, one `grew:` line naming the guide and each such file
 with its line count; and last, where the copy of the plugin that ran is not
 the gated tree's own and its manifest names a release, `plugin: <version>`,
 the release whose gate took the run. It appends nothing where the last
-block names the same run and the same release, so a plugin updated between
-two runs at one commit leaves a block naming the release that composes
-now. Where the run passed on the command's second run at `HEAD`, the gate
-also appends one line directly below that block for each file the first
+block names the same run, the same files on those two lines and the same
+release, so a plugin updated between two runs at one commit leaves a block
+naming the release that composes now. The check reads the shape of an
+`on-base:` and an `on-base-by-hand:` line and decides nothing on the
+files they name, which the inspector reads. Where the run passed on the
+command's second run at `HEAD`, the gate also appends one line directly below that block for each file the first
 run failed, which names the file in backticks and the word
-`failing in one run of two`. A run that fails appends no block, and appends at the end of
-the file one such line for each file it read `failing in one run of two`,
+`failing in one run of two`. Every other run that fails appends no block, and
+appends at the end of the file one such line for each file it read `failing in one run of two`,
 which also names the failed run's tree and base. Those lines stand outside
 every block, so the check reads them as prose and decides nothing on them,
 and a file that holds such lines and no run block is refused as one with

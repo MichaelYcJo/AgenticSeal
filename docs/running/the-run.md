@@ -8,7 +8,7 @@ each agent; an agent opens the section its definition cites.
 **A run ends with a verifying round.** It is spawned after the last fixes are committed, and a fix pass is followed by none where its reader is the inspector, by the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party*. It answers every finding the round before closed, on the lines `skills/code-review/SKILL.md` *Earlier rounds* defines. A round opening nothing that needs a fix does not count toward the three finding rounds, which mark where the orchestrator weighs a loop that is not converging and are no cap: such a round is the loop having converged.
 check: run-ends-with-verifying-round
 
-**The orchestrator ends the rounds when they stop paying, and a run has three finding rounds by default, counted from the last design change, as the point where it weighs that rather than spawning the next round by habit.** A design change is a reframe, or a new phase the owner approved in `frame/plan.md`, so the first finding round that reviews new work starts the count again at one, whatever the record's number. The signals the orchestrator weighs at that point, and the routes of a regression, are `skills/code-review/orchestration.md` *Orchestrator: the run ends with a verifying round*'s. A regression's fix pass is followed by one verifying round whatever the count, unless the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party* gives the pass to the inspector. Every such decision, past the third round or at it, is a row of `frame/plan.md` *Judgments of the run* naming the counts weighed and this section; the proofer writes no line for it. When the orchestrator stops, every finding still open takes a home from the table below and reads `deferred <home>`. These decisions are the orchestrator's, and the orchestrator asks no person to make them.
+**The orchestrator ends the rounds when they stop paying, and a run has three finding rounds by default, counted from the last design change, as the point where it weighs that rather than spawning the next round by habit.** A work item that the orchestrator routed under `agentic` for one review has one finding round as that point, counted the same way, and the **Review** bullet of `skills/implement/orchestration.md` *Under agentic* says which items those are. The lean side of the benchmark of 2026-12-10 reached its result with one review and a fix pass (`docs/experiments/2026-12-10-iadd-against-vanilla.md`, #1929). A design change is a reframe, or a new phase the owner approved in `frame/plan.md`, so the first finding round that reviews new work starts the count again at one, whatever the record's number. The signals the orchestrator weighs at that point, and the routes of a regression, are `skills/code-review/orchestration.md` *Orchestrator: the run ends with a verifying round*'s. A regression's fix pass is followed by one verifying round whatever the count, unless the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party* gives the pass to the inspector. Every such decision, past the third round or at it, is a row of `frame/plan.md` *Judgments of the run* naming the counts weighed and this section; the proofer writes no line for it. When the orchestrator stops, every finding still open takes a home from the table below and reads `deferred <home>`. These decisions are the orchestrator's, and the orchestrator asks no person to make them.
 check: tests/behaviour/test_chain_hooks_hardening.py
 
 **A regression is routed by comparing the fix with the frame.** A
@@ -53,10 +53,16 @@ does not read `no`, the orchestrator looks for its answer in the tree and
 in the work item's `frame/questions.md` first. Where neither answers it,
 the orchestrator proceeds on the default the question states, and where
 the decision is costly to undo, on the choice easiest to undo. It writes that default as one row of `frame/questions.md` whose `Who can answer` cell reads `a person`, and `agentic pr-body` quotes that row in the pull request body, above the changelog, where the owner can overturn it. An act the next paragraph withholds from the run is left for
-the person the same way, and is not asked. A question or a remark the
-owner raises during the run is taken up when it arrives: the framer folds
-it into the frame, or it goes into the code, and it is never deferred to
-the pull request body. The plugin's `PreToolUse` hook on `AskUserQuestion`
+the person the same way, and is not asked. A question or a remark the owner
+raises during the run is taken up when it arrives: it stands as a
+correction row of `frame/plan.md` *Judgments of the run*, or it goes into
+the code, and it is never deferred to the pull request body. A remark that
+corrects an act a later run takes again is also kept for the runs after
+this one, in the record `skills/implement/orchestration.md` *Orchestrator:
+where a decision or a lesson is written* names, which the orchestrator of
+each later run reads before its batch until the settle writes it into the
+section it corrects, and the person is asked no question to keep it. The
+plugin's `PreToolUse` hook on `AskUserQuestion`
 refuses a call on either of the readings below, unless each question of the
 call holds, in its text, the marker `hooks/ask-under-automation.py#MARKER`
 holds, followed on the same line by why the question goes to a person, such
@@ -119,11 +125,12 @@ never committed, written into a record, `pr.md` or a commit message, or
 sent.
 
 **A person may delegate at the outset the merge into the release branch,
-and the run then merges a work item's pull request only through
-`agentic pr-merge`, and only where the work item's `routing.md` reads
+and the run then merges a pull request into it only through
+`agentic pr-merge`: a work item's only where its `routing.md` reads
 `Merge` `the orchestrator` and no row of `frame/questions.md` waits on
 the person's look at the result (`skills/implement/orchestration.md`
-*Under agentic*).** The person delegates it by their answer to
+*Under agentic*). It merges the one that moves the release's version
+alone only where each work item the release brought reads so.** The person delegates it by their answer to
 question 3 of `skills/implement/routing-question.md`, for the one request
 that batch belongs to. A merge writes the release branch and not a pull
 request's record, so the rule above on writes to the repository's own
@@ -132,7 +139,15 @@ allows it. The command reads the `Merge` row as git carries it at the
 pull request's head, and merges only where every check on that head
 passed or was skipped, where the work item's `inspection.md` reads
 `cleared` at that head, and where the base's tip is in that head; it
-squashes, pinned to the head it read, and deletes no branch. The merge
+squashes, pinned to the head it read, and deletes no branch. The pull
+request that moves the version carries no work item, so no inspection
+and no `routing.md` of its own are read. In their place the command
+reads that the pull request changes one file, outside the records
+root, and that each `routing.md` that git carries at its head and not
+at the merge base of its head and the default branch reads `Merge`
+`the orchestrator`, with one such `routing.md` at least. Those are the
+work items the release brought, and the person's answer for them is
+the grant. The merge
 into the default branch is a release and stays the person's: the command
 reads the repository's default branch and refuses a pull request whose
 base it is, and reads the pull request's base again after the checks and
@@ -142,11 +157,13 @@ it. Nothing refuses a merge typed outside the command, such as a bare
 `gh pr merge`, and this paragraph is what holds it. Where the command
 refuses, the orchestrator merges nothing by other means, writes no record
 for the refusal, since a record after the inspector's verdict would owe the
-inspector again, and names the refusal in its report; the merge is then
-the person's, as it is without the delegation.
+inspector again, and names the refusal in its report, worded as
+`skills/implement/orchestration.md` *Orchestrator: what the person is told
+during a run* states; the merge is then the person's, as it is without the
+delegation.
 check: tests/skills/test_pr_merge.py
 
-**The orchestrator's judgments of a run are rows of `frame/plan.md` *Judgments of the run*, each with its grounds and the document it stands on.** The decisions this section leaves to the orchestrator, to go on past the third round or to stop, a regression's route, a leftover's home, and a decision folded into the frame after the frame was committed, are judgments and not sequences, and `skills/core/SKILL.md` *A judgment stands on a source document, and is written down with both* asks that each be written where the next session reads it. The settle's dry run prints the judgment rows of the released work items and, beside them, rows earlier settles removed, which the history still holds, as far back as `skills/settle/SKILL.md` *What the dry run shows* states. The settling session rewrites the section where one kind of judgment keeps costing rounds, in one release or across several, and deciding that two rows are one kind is its own judgment. The framer's judgments stand in its *Alternatives considered* and the proofer's in its findings, and neither is copied here.
+**The orchestrator's judgments of a run are rows of `frame/plan.md` *Judgments of the run*, each with its grounds and the document it stands on.** The decisions this section leaves to the orchestrator, to go on past the third round or to stop, a regression's route, a leftover's home, and a correction of the frame after the frame was committed, are judgments and not sequences, and `skills/core/SKILL.md` *A judgment stands on a source document, and is written down with both* asks that each be written where the next session reads it. The settle's dry run prints the judgment rows of the released work items and, beside them, rows earlier settles removed, which the history still holds, as far back as `skills/settle/SKILL.md` *What the dry run shows* states. The settling session rewrites the section where one kind of judgment keeps costing rounds, in one release or across several, and deciding that two rows are one kind is its own judgment. A row that keeps a correction the person gave is written as `skills/settle/SKILL.md` *The settling session's procedure* step 5 states. The framer's judgments stand in its *Alternatives considered* and the proofer's in its findings, and neither is copied here.
 
 **The orchestrator's rows of *Judgments of the run* are text, and no script reads them.** What a row states of a change is `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*'s, in the paragraph opening **The orchestrator writes its row before it sends a decision**. A check of the records arm, an `agentic` subcommand, a hook and an agent field were weighed for these rows and set aside (#1639): the false rows that release 0.39.2's rounds and its inspector named restated what a fold commit changed or judged what a sentence meant, a script reads neither exactly, and a row that holds no inventory of a change has none to get wrong.
 
@@ -158,8 +175,11 @@ nothing, the test whose assertion constrains the wording — or is labelled
 `executed`, `read` or `unverified`. An aggregate is not a coordinate
 (`skills/agent-contract/SKILL.md` rule 5). A claim that flips on
 where it is measured says where; a command with two forms names the one it
-means and what the other is for; a runner the repository ships is named, not typed into every prompt, and the form handed over is the narrow one. A prompt that hands an agent a path outside the repository, such as the worktree it works in, says in the same prompt not to write that path into any record: an agent copies a prompt's paths into the records it writes, where `CONTRIBUTING.md` *House rules* forbids a real path and the `real_identifiers` census in `tests/censuses.py` refuses it.
+means and what the other is for; a runner the repository ships is named, not typed into every prompt, and the form handed over is the narrow one.
 check: tests/text/test_the_handoff_before_round_one.py
 
 **While an agent runs, the orchestrator reads the age of its transcript at least every 30 minutes, and `frame/plan.md`'s Status column says which phase it has reached.** The implementer fills the Status column with the commit that closed each phase, so the orchestrator opens it rather than asking. A phase can run for an hour, so the stall signal is the time since the agent's transcript last changed, read through the link that the harness's task output is, with `stat -L`, because the link's own time is the moment it was made. Where the transcript has not moved for 30 minutes, the orchestrator reads the agent's slowest calls with `agentic cost` on that transcript and the processes the agent started, and then decides whether to stop it. A completion notice is never waited on alone: an agent can end without one. An unattended run keeps its machine awake for its whole length, and a spawn prompt asks for a probe that may run past a minute as a background command, never as a foreground `&` followed by `wait`. After the run, `skills/verify/scripts/session_cost.py` reads the transcript.
 check: tests/text/test_the_handoff_before_round_one.py
+
+**Where nobody attends the session, the orchestrator ends no turn while one of the plugin's agents it spawned runs, and waits for the agent's hand-back inside its turn.** Claude Code's print mode, `claude -p`, waits ten minutes after a turn ends for the background agents still running, then stops them and exits, as measured on Claude Code 2.1.340 on 2026-12-10, so an orchestrator that ends its turn after a spawn loses the agent and the run with it (#1927). The orchestrator waits with one foreground command of a minute at most and then tries again to end its turn, since the agent's hand-back reaches it only between its calls. It reads the age of the agent's transcript as the paragraph above says, and stops an agent whose transcript has not moved for 30 minutes; once no agent of the plugin runs, the turn may end. The plugin's `Stop` hook, `hooks/wait-for-spawned-agents.py`, refuses the end of a turn where Claude Code reports through `CLAUDE_CODE_SESSION_ATTENDED` that nobody attends the session and the harness lists one of the plugin's agents as running, in a repository that holds a records root. An attended session is refused nothing, since the person there reads the hand-back when it arrives. `docs/running/what-a-script-gates.md` *The checks* states what the hook reads.
+check: tests/hooks/test_wait_for_spawned_agents.py

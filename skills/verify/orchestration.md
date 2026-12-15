@@ -19,7 +19,8 @@ is told during a run* states.
 ## The broad gate
 
 **It fires once the build and any review rounds have ended, never before
-that.** Nothing broad runs at the handoff to review; the hand-back carries the suite as
+that.** At the handoff to review the one run over the tree is the `Fast checks` key's
+command, which is no part of this gate; nothing else broad runs, and the hand-back carries the suite as
 `unverified`, and that label is what keeps the narrow scope honest.
 `skills/verify/SKILL.md` *Scope: cheap and often, broad and once* holds the
 reason: a run taken before the rounds is spent by the first finding. Findings
@@ -80,12 +81,24 @@ each run and each word. A file run at the base by hand runs as
 contract rule 22 states.
 
 - **`failing on base too`** (`skills/verify/scripts/gate_compare.py#ON_BASE`):
-  not this work's finding. The orchestrator names the failure and gives it
-  the home `docs/running/the-run.md` *The run* gives a leftover finding,
-  and the failure does not block.
+  not this work's finding: the base's record holds failing every case a run at
+  `HEAD` failed in the file (`templates/setup/config.md` *What the gate reads
+  when a test fails* says how a case is named), so a case the branch added
+  or broke in a file the base fails keeps the file from this word. Where each
+  failing file of the run reads this or `failing in one run of two`, or is one
+  the orchestrator named by hand, the
+  gate records the run: it exits 0 and appends a run block with an `on-base:`
+  line, and with an `on-base-by-hand:` line for the files named by hand. The
+  orchestrator commits the record as after a run that passed, gives each such
+  file's failure the home `docs/running/the-run.md` *The run* gives a leftover
+  finding, and names the files in its report to the person. The run is no
+  return and asks for no second run of the gate.
 - **`new`** (`skills/verify/scripts/gate_compare.py#NEW`): both runs at `HEAD`
   failed it and the base did not, so this work broke it, the failures that
-  show only under the whole run's order or load among them. The
+  show only under the whole run's order or load among them. A file the base
+  fails reads `new` too where a run at `HEAD` failed in it a case the base's
+  record does not hold failing, a case with no node id among them, and the
+  report names each such case. The
   orchestrator returns the work to the implement and review loop.
   `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
   preflight to the open pull request* says what follows the repair's round
@@ -97,9 +110,9 @@ contract rule 22 states.
   The word alone is no return to the implement and review loop. On every
   run that reads such a file, passing or failing, the gate names it in its
   report, and under `--record` writes a line for it into `trail/gate.md`:
-  below the run block on a run that passed
+  below the run block on a run that passed or that the gate recorded
   (`skills/verify/scripts/gate_file.py#once_line`), and at the end of the
-  file, naming the run, on a run that failed, which appends no run block
+  file, naming the run, on any other run that failed, which appends no run block
   (`skills/verify/scripts/gate_file.py#failed_line`).
   The inspector reads each such line against the diff
   (`skills/verify/one-run-of-two.md`), and the orchestrator
@@ -136,7 +149,23 @@ contract rule 22 states.
   line of the record that did not parse; the failure form counts both too.
   `templates/setup/config.md` *What the gate reads when a test fails* says
   which commands the gate cannot measure and how a command earns the
-  measured word.
+  measured word. The gate exits 1 and appends no run block over such a file
+  until it is named. The orchestrator then runs each failing file at the base's
+  code and at `HEAD` as contract rule 22 states. A file that passes at the
+  base is `new`, and the work returns to the implement and review loop. Where
+  each case that fails in the file at `HEAD` fails at the base's code too, the
+  orchestrator writes one row of
+  `frame/plan.md` *Judgments of the run* for each: the `Judgment` cell names
+  the question, which home the failure of that file at the base takes, and its
+  answer, and the `Grounds` cell holds the command it ran at the base's code
+  and the last line it printed, then the same for the run at `HEAD`. It
+  commits the records and runs the gate again with
+  `--on-base-by-hand <path>` for each such file and `--keep-output` naming a
+  directory under `<scratchpad>/<work-item-id>/`, where the command's output at
+  `HEAD` is the file `suite.txt`, and it names that directory in the
+  inspector's spawn. The inspector runs each file again
+  (`skills/verify/failing-on-base.md`). A later run of the gate in the same
+  work item names the same files again.
 
 Without the comparison, every failure that was already there is triage the
 author cannot act on and is not allowed to fix.
@@ -153,8 +182,10 @@ run's exit on the line `skills/verify/scripts/gate_report.py#AGAIN_LINE`
 gives. Where that run failed on a part of the command that no file's word
 covers, such as a lint or a type check after the tests, the run is read as
 a failing check that names no file, and a failure the branch brought there
-is a return. Otherwise, a failed run whose files read only
-`failing in one run of two` or `failing on base too` shows no breakage the
+is a return. A run the gate recorded over files that read
+`failing on base too` exited 0 and is no failed run. Otherwise, a failed run
+whose files read only `failing in one run of two` or `failing on base too`
+shows no breakage the
 narrow scope missed, so it sends nothing back and is no return: the
 orchestrator commits what the run wrote to `trail/gate.md`, as
 `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
