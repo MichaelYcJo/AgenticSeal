@@ -127,7 +127,11 @@ AUTOMATION_ANSWERS = (AUTOMATION_YES, AUTOMATION_NO)
 # which takes the work item checked out where it runs from
 # `own_declarations` and reads its `routing.md` as git carries it at HEAD.
 # It merges only where that row reads `the orchestrator`, and never into
-# the repository's default branch, whatever the row reads.
+# the repository's default branch, whatever the row reads. Where no
+# declaration names the branch checked out, it reads the `routing.md` files
+# the release brought, those git carries at HEAD and not at the merge base
+# with the default branch, and the pull request that moves the version alone
+# merges only where each reads `the orchestrator`.
 MERGE = "Merge"
 MERGE_ORCHESTRATOR = "the orchestrator"
 MERGE_PERSON = "the person"

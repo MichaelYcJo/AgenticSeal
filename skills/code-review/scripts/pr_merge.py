@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""agentic pr-merge: merge a cleared pull request into the release branch,
-where the person delegated that merge at the outset, and never into the
-repository's default branch.
+"""agentic pr-merge: merge a cleared pull request, or the pull request that
+moves the version alone, into the release branch, where the person delegated
+that merge at the outset, and never into the repository's default branch.
 
   agentic pr-merge <N>    merge pull request N, squashed and pinned to HEAD
 
 The orchestrator runs it from a checkout of the work item's branch, at the
 point where it would otherwise hand the pull request over: after
 `agentic pr-wait <N>` exits 0, where the work item's `routing.md` reads
-`Merge` `the orchestrator`. A merge typed outside it, such as a bare
+`Merge` `the orchestrator`. For the pull request that moves the version
+alone, which carries no work item, it runs from a checkout of that pull
+request's branch, where every work item the release brought delegated its
+merge (read 5 below). A merge typed outside it, such as a bare
 `gh pr merge`, is refused by nothing here.
 
 Exit codes:
@@ -37,9 +40,12 @@ What it reads, in this order:
   5. `lib/routing.py#own_declarations` gives one declaration, and that
      `routing.md`, as git carries it at HEAD, is a declaration whose
      `Branch` is `headRefName` and whose `Merge` row reads `the
-     orchestrator`
+     orchestrator`. Where it gives none, read 5 is the release's
+     delegation below, in place of reads 5 and 6; where it gives two, the
+     command refuses
   6. `chain_check.py#inspection` names no problem for that work item at
-     HEAD, read against `origin/<base>`
+     HEAD, read against `origin/<base>`. Not read for a pull request no
+     work item carries
   7. `pr_wait.py#wait(<N>, HEAD, <Rerun wait>)` returns `PASSED`, the
      seconds read through `pr_wait.py#rerun_seconds` before read 1: a
      `Rerun wait` or a `config.json` that will not read is exit 2 with
@@ -49,6 +55,20 @@ What it reads, in this order:
      `ahead` or `identical`
   9. `gh pr view <N> --json baseRefName` once more: the base is still the
      one read 1 read, which read 2 compared with the default branch
+
+The release's delegation, for a pull request that carries no work item, is
+read where read 4 holds, after reads 2 to 4, and each refusal among them is
+named:
+
+  - **the bound:** `gh pr view <N> --json files` lists exactly one file, and
+    its path lies outside the records root
+  - **the declarations:** the `routing.md` files under the records root that
+    git carries at HEAD and does not carry at the merge base of HEAD and
+    `origin/<default>`, `<default>` being the branch read 2 names; there is
+    at least one, each parses as a declaration at HEAD, and each one's
+    `Merge` row reads `the orchestrator` in its one spelling. Each that does
+    not is named by its path. An `origin/<default>` git cannot resolve and a
+    merge base git does not find are exit 2: fetch the default branch
 
 Reads 2 to 4 are each made and each refusal among them named, and reads 5
 and 6 too where read 4 holds, since at a local root git carries neither
@@ -80,6 +100,19 @@ Why each read is there:
   neither answer are refused; the last is named as not read, with the
   value it holds, from `lib/routing.py#table_rows`, since `parse` reads it
   as unanswered.
+- **A pull request no work item carries is the version's, by its bound.**
+  The version move changes one version line and carries no `routing.md`,
+  so no inspector reads it and its own declaration cannot say the person
+  delegated it. The person's answer for it is the answer given for the
+  release's work items, which each `routing.md` the release brought
+  records. Every one is asked, so a person who kept any merge of the
+  release keeps this one. The one-file bound keeps the grant to the
+  version move and not to code taken `direct`, and its records-root clause
+  keeps the one file from being a `Merge` row the delegation read takes. The
+  bound is the shape and not a version number: the release check reads the
+  number at the pull request into the default branch, which stays the
+  person's. The declarations are read at HEAD, where read 3 has the head
+  hold the base's tip, so every declaration of the base is among them.
 - **The inspection is the inspection arm's own reading.** It is read
   against `origin/<base>`, the base the orchestrator's procedure fetches
   before its wait, so a merge of the base that brought only the base's
@@ -251,16 +284,98 @@ def _merge_row(rel, text, said):
     )
 
 
-def _delegation(cwd, branch):
-    """Read 5: (the work item's directory from the top of the worktree CWD
-    stands in, `/`-joined, or None; the refusals). BRANCH is the pull
-    request's head branch."""
-    found = ROUTING.own_declarations(cwd)
-    if not found:
-        return None, [
-            "no routing.md names the branch checked out here, so no work item "
-            "delegated the merge"
+def _files(number):
+    """The paths of the files GitHub lists for the pull request, as `gh`
+    names them; `Unanswered` where it names no list of paths."""
+    answer = _json("pr", "view", str(number), "--json", "files")
+    files = answer.get("files")
+    paths = [f.get("path") if isinstance(f, dict) else None for f in files or ()]
+    if not isinstance(files, list) or not all(isinstance(p, str) and p for p in paths):
+        raise Unanswered(
+            "could not read the answer: `gh pr view` answered no list of files "
+            "with a path each"
+        )
+    return paths
+
+
+def _bound(number):
+    """The version move's bound: [] where GitHub lists exactly one changed
+    file and it lies outside the records root, else the refusal."""
+    paths = _files(number)
+    if len(paths) != 1:
+        return [
+            f"the pull request changes {len(paths)} files, not one, so it is no "
+            "version move alone, and no work item delegated its merge"
         ]
+    if paths[0].split("/")[0] == ROUTING.optin.HOME:
+        return [
+            f"the one file the pull request changes, `{paths[0]}`, lies under the "
+            "records root, where a `Merge` row the delegation read takes could "
+            "be written, so no work item delegated its merge"
+        ]
+    return []
+
+
+def _declared(top, ref):
+    """The `routing.md` paths, `/`-joined from the top, that git carries at
+    REF under the records root, one per work item."""
+    where = f"{ROUTING.optin.HOME}/{ROUTING.optin.WORK_ITEMS}"
+    out = CHAIN.git(top, "ls-tree", "-r", "-z", "--name-only", ref, "--", where + "/")
+    if out is None:
+        raise Unanswered(f"could not ask: `git ls-tree` of {ref} exited non-zero")
+    return {
+        path
+        for path in out.split("\0")
+        if path.split("/")[-1:] == [ROUTING.FILENAME]
+        and len(path.split("/")) == len(where.split("/")) + 2
+    }
+
+
+def _release_delegation(top, default):
+    """The release's delegation, for a pull request no work item carries:
+    the refusals, each declaration the release brought named by its path.
+    DEFAULT is the repository's default branch."""
+    ref = f"origin/{default}"
+    if not CHAIN.resolves(top, ref):
+        raise Unanswered(
+            f"could not read: `{ref}` names no commit in this checkout, so the "
+            "release's declarations cannot be told from the default branch's; "
+            "fetch the default branch"
+        )
+    fork = CHAIN.merge_base(top, ref)
+    if not fork:
+        raise Unanswered(
+            f"could not read: HEAD and `{ref}` have no merge base, so the "
+            "release's declarations cannot be told from the default branch's; "
+            "fetch the default branch"
+        )
+    brought = sorted(_declared(top, "HEAD") - _declared(top, fork))
+    if not brought:
+        return [
+            "no routing.md is carried here that the default branch's merge base "
+            "does not carry, so no work item of the release delegated the merge"
+        ]
+    refused = []
+    for rel in brought:
+        text = CHAIN.read_record(top, rel)
+        said = ROUTING.parse(text) if text is not None else None
+        if said is None:
+            refused.append(
+                f"not read: `{rel}` holds no declaration as HEAD carries it, "
+                f"{NOT_DELEGATED}"
+            )
+            continue
+        why = _merge_row(rel, text, said)
+        if why:
+            refused.append(why)
+    return refused
+
+
+def _delegation(cwd, found, branch):
+    """Read 5: (the work item's directory from the top of the worktree CWD
+    stands in, `/`-joined, or None; the refusals). FOUND is the one or more
+    declarations `own_declarations` gave, BRANCH the pull request's head
+    branch."""
     top = ROUTING.optin.toplevel(cwd)
     if len(found) > 1:
         named = ", ".join(
@@ -352,7 +467,8 @@ def reads(number, sha):
     if pr["state"] != "OPEN":
         return base, [f"the pull request is {pr['state'].lower()}, not open"]
     refused = []
-    if base == _default_branch():
+    default = _default_branch()
+    if base == default:
         refused.append(
             f"the base `{base}` is the repository's default branch: a merge into "
             "it is a release, and the person's"
@@ -371,10 +487,15 @@ def reads(number, sha):
             "work item, so no declaration or inspection git carries can be read"
         )
     else:
-        item, delegation = _delegation(cwd, pr["headRefName"])
-        refused.extend(delegation)
-        if item:
-            refused.extend(_inspection(top, item, base))
+        found = ROUTING.own_declarations(cwd)
+        if found:
+            item, delegation = _delegation(cwd, found, pr["headRefName"])
+            refused.extend(delegation)
+            if item:
+                refused.extend(_inspection(top, item, base))
+        else:
+            refused.extend(_bound(number))
+            refused.extend(_release_delegation(top, default))
     if refused:
         return base, refused
     refused = _checks(number, sha, rerun)
@@ -435,9 +556,10 @@ def _number(text):
 def main(argv=None):
     parser = argparse.ArgumentParser(
         prog="agentic pr-merge",
-        description="Merge a cleared pull request into the release branch, where "
-        "the person delegated that merge, squashed and pinned to HEAD, and never "
-        "into the default branch: 0 merged, 1 a read did not hold, 2 could not ask.",
+        description="Merge a cleared pull request, or the pull request that moves "
+        "the version alone, into the release branch, where the person delegated "
+        "that merge, squashed and pinned to HEAD, and never into the default "
+        "branch: 0 merged, 1 a read did not hold, 2 could not ask.",
     )
     parser.add_argument("number", type=_number, help="the pull request's number")
     args = parser.parse_args(argv)

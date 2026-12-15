@@ -177,8 +177,9 @@ TOOLS = {
     ),
     "pr-merge": (
         "skills/code-review/scripts/pr_merge.py",
-        "merge a cleared pull request into the release branch where the person "
-        "delegated it, never into the default branch",
+        "merge a cleared pull request, or the pull request that moves the version "
+        "alone, into the release branch where the person delegated it, never "
+        "into the default branch",
     ),
     "path": (
         "skills/code-review/scripts/run_path.py",

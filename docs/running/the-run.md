@@ -125,11 +125,12 @@ never committed, written into a record, `pr.md` or a commit message, or
 sent.
 
 **A person may delegate at the outset the merge into the release branch,
-and the run then merges a work item's pull request only through
-`agentic pr-merge`, and only where the work item's `routing.md` reads
+and the run then merges a pull request into it only through
+`agentic pr-merge`: a work item's only where its `routing.md` reads
 `Merge` `the orchestrator` and no row of `frame/questions.md` waits on
 the person's look at the result (`skills/implement/orchestration.md`
-*Under agentic*).** The person delegates it by their answer to
+*Under agentic*), and the one that moves the release's version alone
+only where each work item the release brought reads so.** The person delegates it by their answer to
 question 3 of `skills/implement/routing-question.md`, for the one request
 that batch belongs to. A merge writes the release branch and not a pull
 request's record, so the rule above on writes to the repository's own
@@ -138,7 +139,15 @@ allows it. The command reads the `Merge` row as git carries it at the
 pull request's head, and merges only where every check on that head
 passed or was skipped, where the work item's `inspection.md` reads
 `cleared` at that head, and where the base's tip is in that head; it
-squashes, pinned to the head it read, and deletes no branch. The merge
+squashes, pinned to the head it read, and deletes no branch. The pull
+request that moves the version carries no work item, so no inspection
+and no `routing.md` of its own are read. In their place the command
+reads that the pull request changes one file, outside the records
+root, and that each `routing.md` that git carries at its head and not
+at the merge base of its head and the default branch reads `Merge`
+`the orchestrator`, with one such `routing.md` at least. Those are the
+work items the release brought, and the person's answer for them is
+the grant. The merge
 into the default branch is a release and stays the person's: the command
 reads the repository's default branch and refuses a pull request whose
 base it is, and reads the pull request's base again after the checks and
