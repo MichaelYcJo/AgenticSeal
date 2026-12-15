@@ -537,7 +537,8 @@ pull request 의 글을 올립니다. 그 일을 하려고 있는 단계입니�
   리뷰만 지킵니다 (`skills/settle/rule-changes.md` *A rule has one shape*).
 - **`agentic pr-merge` 밖에서 친 머지를 막는 것은 없습니다.** 이 명령은
   `main` 으로 가는 pull request, 검사나 검수가 맞지 않는 pull request, 사용자가
-  맡기지 않은 pull request 를 거절합니다. 하지만 세션이 `gh pr merge` 를 직접
+  맡기지 않은 pull request 를 거절합니다. 버전만 옮기는 pull request 는 검사와
+  릴리스의 위임을 읽고 검수는 읽지 않습니다. 세션이 `gh pr merge` 를 직접
   치면 그것을 지키는 것은
   [`docs/running/the-run.md`](docs/running/the-run.md) *The run* 의 규칙뿐입니다.
 - **broad gate 를 한 번만 돌린다는 것은 에이전트가 따르는 규칙이지, 막는

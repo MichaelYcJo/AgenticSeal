@@ -43,4 +43,7 @@ and whose rounds still read it, and where no such item is, the chosen
 item takes the move and the verifying round it owes. Where no work item
 of the release carries the move, the items merge in the order their plans
 state, and items that no plan orders against each other merge as each is
-cleared.
+cleared. The pull request that moves the version alone merges after every
+work item of the release, through `agentic pr-merge` where the reads of
+`skills/code-review/scripts/pr_merge.py` hold for it, and by the person
+otherwise.
