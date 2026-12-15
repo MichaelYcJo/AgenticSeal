@@ -48,3 +48,4 @@ On 2026-12-15, `git diff --stat` from `16eade50` to #1999's branch (`docs/1999-a
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
 | 2026-12-15 | What did the reading of the frame against the issue propose? 0 proposals; 0 agree, 0 agree with a change, 0 reject. | The frame as the framer handed it back, uncommitted on `16eade50`: *Scope* items 1 to 4 and H1 give step 4 one reading for the row #2000 names and a case of `tests/behaviour` pins it, the issue's *Done when*. | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
+| 2026-12-15 | Which prefix the pull request's title takes: `fix:`. | Two inspectors read one kind of `gaps.md` row two ways under `agents/inspector.md` step 4, so the same record could withhold or clear; the step now gives that row one reading. | `skills/commit-pr-convention/SKILL.md` *Commit messages* |
