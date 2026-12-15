@@ -56,7 +56,7 @@ In scope, numbered for `frame/plan.md` *Phases*:
 
 Out of scope:
 
-- **A pull request no work item carries that is not the version move**, such as a change the orchestrator takes `direct` for. The bound of H1 refuses it, and its merge stays the person's. The issue's *Done when* names the version's pull request alone, and question 3's grant names nothing wider (H2).
+- **A pull request no work item carries that is not the version move**, such as a change the orchestrator takes `direct` for. The bound of H1 refuses it where it changes more than one file or a file under the records root, and its merge stays the person's. A one-file change outside the records root passes the bound, and the rule of `docs/running/the-run.md` *The run*, which delegates the version's pull request alone, with the orchestrator's judgment of what the pull request is, keeps the command off it (`frame/plan.md` *Operational impact*). The issue's *Done when* names the version's pull request alone, and question 3's grant names nothing wider (H2).
 - **The settle's pull request**, which moves the version where the release settles. It changes more than one file, so H1 refuses it and the person merges it, as today.
 - **The version move riding in a work item's pull request**, and a work item made for the version move. `frame/plan.md` *Alternatives considered* rejects both.
 - **The number the version moves to.** The `hygiene` workflow reads it at the release pull request into the default branch (`docs/releasing/branch-and-release.md` *Cutting a release*), which the person merges. H1 reads no version.
@@ -169,7 +169,7 @@ Out of scope:
 
 | Removes | Coordinate | Where it lands, or why it can go |
 |---|---|---|
-| The refusal of a branch no declaration names, `no routing.md names the branch checked out here, so no work item delegated the merge` | `skills/code-review/scripts/pr_merge.py#_delegation` | Such a branch now takes the reads of H1, and their refusals (S2 to S7) say why a merge was not delegated. Two declarations naming the branch keep their refusal |
+| The refusal of a branch no declaration names as a refusal of its own, `no routing.md names the branch checked out here, so no work item delegated the merge` | `skills/code-review/scripts/pr_merge.py#_delegation` | Such a branch now takes the reads of H1, and their refusals (S2 to S7) say why a merge was not delegated. The bound's refusal of more than one file opens with the same diagnosis, `no routing.md names the branch checked out here`, beside the count, so a work item's pull request read from a detached checkout or another branch still names the missing declaration. Two declarations naming the branch keep their refusal |
 | The case that pins that refusal, narrowed | `tests/skills/test_pr_merge.py#Test_reads.test_refuses_a_branch_no_declaration_names` | It held that a pull request whose branch no declaration names is merged by nothing. After the change, the cases of S2 to S7 hold that such a pull request is merged by nothing wherever the bound or the release's delegation fails, the case of S1 holds where it is merged, and the cases of S10 hold that a branch one declaration names still takes reads 5 and 6 |
 
 The work widens a gate, so `CONTRIBUTING.md` *What a change to a gate must carry* asks what it takes out. What it takes out is the orchestrator's merge with `gh pr merge` outside every read, which is no mechanism of the tree (G7). Nothing else can go: reads 1 to 4 and 7 to 9 are what H1 stands on, and read 5 and read 6 still hold every work item's pull request (S10).
