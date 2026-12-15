@@ -57,7 +57,10 @@ second run at `HEAD` passes by its exit and its record, and holds passing
 every file the first run failed: then the passing form's suite counts are
 the second run's, and both forms name each such file under `ONCE_HEADING`,
 one row each with `failing in one run of two` (`once_rows`). A run
-that fails prints `BROAD GATE FAILED` with the same names and the failing
+that failed only in test files that fail at the base's code, over the files
+`gate_on_base.py` reads, is recorded: it exits 0 and prints the passing form
+with a row for each such file (`recorded_rows`), and the run block names them.
+Any other run that fails prints `BROAD GATE FAILED` with the same names and the failing
 checks with their first lines (`failed_form`). No run writes a values file
 or a drawing.
 
@@ -80,23 +83,25 @@ seconds rather than after a whole suite. It writes no file, adds no
 worktree, and prints no line beginning `BROAD GATE`: its stdout opens
 `PREFLIGHT PASSED` or `PREFLIGHT FAILED`, the failing arms under the second
 in the failure form's own words.
-`--record` beside it is refused, because a preflight writes nothing. It is
+`--record` beside it is refused, because a preflight writes nothing, and so is
+`--on-base-by-hand`, because a preflight runs no command. It is
 not the broad gate and replaces no part of the orchestrator's broad run.
 
 Usage:
   agentic gate --base <ref> [--root DIR] [--record <item>] [--shape]
-            [--keep-output DIR]
+            [--keep-output DIR] [--on-base-by-hand PATH]...
   agentic gate --preflight --base <ref> [--root DIR] [--keep-output DIR]
 
-Exit codes: 0 passed · 1 failed · 2 refused — no key, no repository, a
-base that does not resolve, a copy of the plugin that lacks a module it
+Exit codes: 0 passed, or recorded over files that fail at the base · 1 failed ·
+2 refused — no key, no repository, a base that does not resolve, a copy of the plugin that lacks a module it
 loads, a `trail/gate.md` that could not be written, or a git command that
 did not start or did not finish within `lib/gitcmd.py#TIMEOUT`, whose one
 line, `agentic gate: ` and the command, is the refusal; nothing ran on 2
 except where the refusal names what ran, or where git stopped answering
 after the checks ran.
 Under `--preflight`: 0 every record arm passed · 1 an arm failed · 2
-refused, with nothing run, `--record` given among the refusals.
+refused, with nothing run, `--record` and `--on-base-by-hand` given among the
+refusals.
 """
 
 import argparse
@@ -143,6 +148,7 @@ gate_key = sibling.load("skills/verify/scripts/gate_key.py")
 gate_check = sibling.load("skills/verify/scripts/gate_check.py")
 gate_record = sibling.load("skills/verify/scripts/gate_record.py")
 gate_compare = sibling.load("skills/verify/scripts/gate_compare.py")
+gate_on_base = sibling.load("skills/verify/scripts/gate_on_base.py")
 gate_file = sibling.load("skills/verify/scripts/gate_file.py")
 gate_report = sibling.load("skills/verify/scripts/gate_report.py")
 
@@ -221,6 +227,11 @@ PREFLIGHT_TAIL = (
 # key was read — every refusal about it still applies — and not handed to a
 # shell.
 ROW_NOT_RUN = " — read, and not run: this is a preflight"
+PREFLIGHT_BY_HAND = (
+    "agentic gate: --preflight and --on-base-by-hand were both given, and a "
+    "preflight runs no command, so no file can fail in it — nothing ran. Drop "
+    "`--on-base-by-hand`"
+)
 PREFLIGHT_RECORD = (
     "agentic gate: --preflight and --record were both given, and a preflight "
     "writes nothing — nothing ran. `trail/gate.md` is written by a full run: "
@@ -299,6 +310,9 @@ def gate(args, ascii_marks=False):
     # on a detached HEAD, and where git did not answer for the branch, reads
     # as *leave the branch out*.
     branch = sibling.load(gate_pieces.ROUTING).current_branch(root) or None
+    named = list(getattr(args, "on_base_by_hand", None) or [])
+    if named and args.preflight:
+        raise gate_pieces.Refused(PREFLIGHT_BY_HAND)
     item = None
     if args.record:
         if args.preflight:
@@ -407,6 +421,8 @@ def gate(args, ascii_marks=False):
     grew = gate_report.grew_lines(reading)
 
     failures = []
+    suite_verdicts = None
+    unheld = {}
     for name, check in checks.items():
         # A check fails on its exit, and the suite fails as well where its
         # record here counts a session that did not pass, whatever the
@@ -438,9 +454,16 @@ def gate(args, ascii_marks=False):
             if head.sessions:
                 if again is not None:
                     sent = [path for path, word in words.items() if word is None]
+                    # Each case either run at `HEAD` failed in a file, which
+                    # the base's record is asked to hold failing too.
+                    cases = {
+                        path: head.failing_cases.get(path, set())
+                        | again[1].failing_cases.get(path, set())
+                        for path in sent
+                    }
                     at_base = (
                         gate_compare.compare_at_base(
-                            root, base.commit, command, sent, keep
+                            root, base.commit, command, sent, keep, cases, unheld
                         )
                         if sent
                         else {}
@@ -454,21 +477,42 @@ def gate(args, ascii_marks=False):
                     f: gate_compare.NO_RECORD_AT_HEAD
                     for f in gate_compare.failing_files(check.text)
                 }
+        if name == gate_check.SUITE:
+            suite_verdicts = verdicts
         failures.append(
             (
                 name,
                 gate_report.failure_lines(
-                    check, verdicts, record, again if name == gate_check.SUITE else None
+                    check,
+                    verdicts,
+                    record,
+                    again if name == gate_check.SUITE else None,
+                    unheld if name == gate_check.SUITE else None,
                 ),
             )
         )
     # The files a suite that passed on its second run names in either form.
     once = list(head.failing) if passed_again else []
+    # A run that failed only in files that fail at the base's code is
+    # recorded as one that passed, with its files on the lines of its block
+    # (`gate_on_base.py`).
+    recorded = None
+    if failures and head is not None:
+        recorded = gate_on_base.judge(
+            [name for name, _ in failures],
+            gate_check.SUITE,
+            head,
+            again,
+            suite_verdicts,
+            named,
+        )
+        if recorded is not None:
+            once = recorded.once
     sys.stderr.write(f"agentic gate: outputs kept under {keep}\n")
-    if failures:
-        # A run that failed appends no run block, and records each file it
-        # read `ONE_OF_TWO`, from either run here, for the inspector to read
-        # against the diff. A preflight never gets here with `item`.
+    if failures and recorded is None:
+        # A run that failed and `gate_on_base.judge` did not record appends no
+        # run block, and records each file it read `ONE_OF_TWO`, from either
+        # run here, for the inspector to read against the diff. A preflight never gets here with `item`.
         written = None
         if item is not None:
             written = gate_file.write_failed_lines(
@@ -509,6 +553,8 @@ def gate(args, ascii_marks=False):
             gate_file.grew_value(reading),
             once=once,
             plugin=gate_copy.release(root),
+            on_base=recorded.on_base if recorded else (),
+            by_hand=recorded.by_hand if recorded else (),
         )
     # The suite's counts are the run that passed: the second, where the
     # first failed.
@@ -519,7 +565,7 @@ def gate(args, ascii_marks=False):
         item,
         gate_copy.gate_copy(root, installed=getattr(args, "invoked_as", None)),
         branch=branch,
-        run=again[1] if passed_again else head,
+        run=again[1] if again is not None and (passed_again or recorded) else head,
     )
     # One form on every stream: the head, the panel's rows as text,
     # and — the file being in the working tree while CI reads HEAD —
@@ -531,6 +577,8 @@ def gate(args, ascii_marks=False):
     )
     lines = [GATE_PASSED.format(names=names)]
     lines += report_lines(rows, ascii_marks=args.shape or ascii_marks)
+    if recorded:
+        lines += gate_report.recorded_rows(recorded.on_base, recorded.by_hand)
     lines += gate_report.once_rows(once)
     lines += ["", *grew] if grew else []
     uncommitted = uncommitted_line(root, written)
@@ -613,6 +661,16 @@ def main(argv=None, console_wants_ascii=False):
         default=None,
         metavar="DIR",
         help="where each check's output is kept (default: a temp dir)",
+    )
+    parser.add_argument(
+        "--on-base-by-hand",
+        action="append",
+        default=None,
+        metavar="PATH",
+        help="a test file the caller ran at the base's code and saw fail "
+        "there, spelt from the repository's top with `/`; given once for each "
+        "file, and recorded on the run block's `on-base-by-hand:` line where "
+        "the run failed only in files that fail at the base",
     )
     parser.add_argument(
         "--preflight",

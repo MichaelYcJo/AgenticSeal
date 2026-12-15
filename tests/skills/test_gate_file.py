@@ -237,6 +237,70 @@ class Test_write_gate_file:
         with pytest.raises(gate.gate_pieces.Refused, match="could not be read"):
             gate.write_gate_file(str(tmp_path), "aaa1111", "bbb2222")
 
+    def test_accepts_the_two_lines_between_the_run_and_the_plugin_line(self, tmp_path):
+        """#1985, S1, S5 and H1: a run that failed only at the base appends
+        its block with an `on-base:` line and an `on-base-by-hand:` line, the
+        reader refuses nothing and hands back each file, and a run with
+        neither writes the block as before."""
+        path = gate.write_gate_file(
+            str(tmp_path),
+            "aaa1111",
+            "bbb2222",
+            plugin="1.2.3",
+            on_base=["a.py", "b c.py"],
+            by_hand=["d.py"],
+        )
+        text = pathlib.Path(path).read_text(encoding="utf-8")
+        assert text.endswith(
+            "```iadd\nrun: aaa1111 against bbb2222\n"
+            "on-base: `a.py`, `b c.py`\non-base-by-hand: `d.py`\n"
+            "plugin: 1.2.3\n```\n"
+        ), text
+        found = chain.FIELDS.read(text, chain.FIELDS.GATE)
+        assert found.refusals == []
+        (run,) = found.blocks
+        assert run.fields[chain.FIELDS.ON_BASE].value == "`a.py`, `b c.py`"
+        assert run.fields[chain.FIELDS.ON_BASE_BY_HAND].value == "`d.py`"
+
+    def test_accepts_a_new_block_where_only_the_files_differ(self, tmp_path):
+        """#1985, S10: the last block names the same run and release, and
+        differs in either line, so a block is appended; where it names the
+        same files nothing is. Seen red with the lines left out of the
+        comparison."""
+        item = str(tmp_path)
+        gate.write_gate_file(item, "aaa1111", "bbb2222", on_base=["a.py"])
+        path = gate.write_gate_file(item, "aaa1111", "bbb2222", on_base=["a.py"])
+
+        def count():
+            text = pathlib.Path(path).read_text(encoding="utf-8")
+            return len(chain.FIELDS.read(text, chain.FIELDS.GATE).blocks)
+
+        assert count() == 1
+        gate.write_gate_file(
+            item, "aaa1111", "bbb2222", on_base=["a.py"], by_hand=["b.py"]
+        )
+        assert count() == 2
+        gate.write_gate_file(
+            item, "aaa1111", "bbb2222", on_base=["c.py"], by_hand=["b.py"]
+        )
+        assert count() == 3
+        gate.write_gate_file(item, "aaa1111", "bbb2222")
+        assert count() == 4
+
+    def test_refuses_a_path_the_reader_refuses(self, tmp_path):
+        with pytest.raises(gate.gate_pieces.Refused, match="was not written"):
+            gate.write_gate_file(
+                str(tmp_path), "aaa1111", "bbb2222", on_base=["a`b.py"]
+            )
+
+
+class Test_files_value:
+    def test_accepts_each_path_in_backticks_joined_by_a_comma_and_a_space(self):
+        assert gate.files_value(["a.py", "b c.py"]) == "`a.py`, `b c.py`"
+
+    def test_refuses_a_value_for_no_file(self):
+        assert gate.files_value([]) is None
+
 
 class Test_write_failed_lines:
     def test_accepts_a_line_per_file_at_the_files_end_and_no_run_block(self, tmp_path):

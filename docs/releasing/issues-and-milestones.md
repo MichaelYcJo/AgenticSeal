@@ -322,8 +322,8 @@ check: tests/lib/test_closing.py tests/github/test_issue_claims_check.py
 Corrections, measurements and improvements land as comments, and the body is
 what answers *what does this ticket now ask for*.
 
-How a decision is folded into the body, and into the frame once the item is
-framed, is `skills/implement/orchestration.md` *Orchestrator: the order
+How a decision is folded into the body, and how it stands in the frame once the
+item is framed, is `skills/implement/orchestration.md` *Orchestrator: the order
 inside a ticket*.
 
 An issue that is a **log rather than a ticket**, the open `flow-baseline`

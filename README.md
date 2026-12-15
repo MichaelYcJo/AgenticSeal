@@ -546,8 +546,9 @@ after `!` in a session, or ask the session to run it.
   none does (`skills/settle/rule-changes.md` *A rule has one shape*).
 - **Nothing refuses a merge typed outside `agentic pr-merge`.** The command
   refuses a pull request into `main`, one whose checks or inspection do not
-  hold, and one you did not delegate, but a session that types
-  `gh pr merge` itself is held by the rule in
+  hold, and one you did not delegate. For the pull request that moves the
+  version alone it reads the checks and the release's delegation and no
+  inspection. A session that types `gh pr merge` itself is held by the rule in
   [`docs/running/the-run.md`](docs/running/the-run.md) *The run* alone.
 - **"Broad and once" is a rule the agents follow, not a gate.** Nothing stops
   a session from running the full suite mid-round. `trail/gate.md` makes a

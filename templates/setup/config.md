@@ -423,12 +423,13 @@ second run is the whole command and never one file, because a file that passes a
 still fail under the order, the shared state or the load the whole command brings. The
 suite passes where the second run passes by its exit and its record and holds passing
 every file the first run failed; otherwise it fails, whatever word each file reads.
-Under `--record`, a run that fails appends no run block to `trail/gate.md`, and appends
-at the end of the file one line for each file it read `failing in one run of two`,
-naming the failed run's tree and base, for the inspector to read against the diff. A
-command that keeps state in the working tree from one run to the next, as a pytest cache
-read by `--lf` or `--ff` does, has its second run read that state as any later run of it
-would, which is the command's own composition and the repository's claim.
+Under `--record`, a run that fails, except the one described below, appends no run block
+to `trail/gate.md`, and appends at the end of the file one line for each file it read
+`failing in one run of two`, naming the failed run's tree and base, for the inspector to
+read against the diff. A command that keeps state in the working tree from one run
+to the next, as a pytest cache read by `--lf` or `--ff` does, has its second run read
+that state as any later run of it would, which is the command's own composition and
+the repository's claim.
 
 **Then, for the files both runs failed or that the other run cannot show passing, and
 only for them, the command runs once more, unchanged, at the base** (nothing appended,
@@ -437,29 +438,50 @@ afterwards, kept as `suite-at-base.txt`, and each file reads one row of a table:
 no pytest at the base left a record (the command ended before it started one, none
 loaded the recorder, or the one that did could not write its record and warned in
 `suite-at-base.txt`), `new?`; where the base's record holds a failing test or a failed
-collection of the file, `failing on base too`; where it holds the file and nothing of it
-failed, `new`; where it does not hold the file and the command exited 0, `new`, because
-the command ran to its end and never collected the file; and where it does not hold the
-file and the command exited otherwise, `new?` naming the exit, because the run may have
-ended before reaching it; so a file the branch added reads `new?` wherever the base's
-command already fails. Either `new` reads `new?` naming the count instead where a
-session of the base that ended non-zero left any test or collection out of every list,
-because one of them may be the file's failure: a test whose xdist worker died in its
-setup, before any report of it reached the controller, is one. A session that exited 0
-failed nothing, so what it left out cannot be. One over-strictness is named rather than
-closed: a red session whose left-out reports all passed, such as a passing item a
-conftest parents to the session, still turns `new` into `new?`. Either `new` reads
-`new?` naming the count, too, where a session of the base stopped part-way, so the
-file's tests there may not have finished: it wrote no `end` line to its record, because
-its process died, as plain pytest does on a test that calls `os._exit` or segfaults, or
-its recorder stopped writing, a disk that filled among the causes; or its `end` line
-says pytest stopped it (an interrupt, `pytest.exit()` whatever code it chose, `-x` or
-`--maxfail`, a plugin's stop) or shows an exit other than 0, 1 and 5. Where a red
-session also left reports out, that count is the one named. Where no pytest the command
-ran at `HEAD` left a record, for any of those causes, the files come from its `FAILED`
-lines, each file reads `new?` with the reason, and neither the second run nor the base
-is run; where one runner loaded it and another did not, the other's failures stay in
-`suite.txt` and out of the list.
+collection of the file, and each case, by the part of its node id after the file, that
+either run at `HEAD` failed in the file is held failing there, `failing on base too`;
+where it holds the file and nothing of it failed, or fails other cases of it and not one
+of those, `new`, and the report names each such case; where it does not hold the file
+and the command exited 0, `new`, because the command ran to its end and never collected
+the file; and where it does not hold the file and the command exited otherwise, `new?`
+naming the exit, because the run may have ended before reaching it; so a file the branch
+added reads `new?` wherever the base's command already fails. Either `new` reads `new?`
+naming the count instead where a session of the base that ended non-zero left any test
+or collection out of every list, because one of them may be the file's failure: a test
+whose xdist worker died in its setup, before any report of it reached the controller, is
+one. A session that exited 0 failed nothing, so what it left out cannot be. One
+over-strictness is named rather than closed: a red session whose left-out reports all
+passed, such as a passing item a conftest parents to the session, still turns `new` into
+`new?`. Either `new` reads `new?` naming the count, too, where a session of the base
+stopped part-way, so the file's tests there may not have finished: it wrote no `end`
+line to its record, because its process died, as plain pytest does on a test that calls
+`os._exit` or segfaults, or its recorder stopped writing, a disk that filled among the
+causes; or its `end` line says pytest stopped it (an interrupt, `pytest.exit()` whatever
+code it chose, `-x` or `--maxfail`, a plugin's stop) or shows an exit other than 0, 1
+and 5. Where a red session also left reports out, that count is the one named. Where no
+pytest the command ran at `HEAD` left a record, for any of those causes, the files come
+from its `FAILED` lines, each file reads `new?` with the reason, and neither the second
+run nor the base is run; where one runner loaded it and another did not, the other's
+failures stay in `suite.txt` and out of the list.
+
+**A run that failed only in files that fail at the base is recorded, and passes the
+gate's exit.** The suite is the only check that failed, the second run counts no session
+that stopped part-way, no report left out of every list at a non-zero exit and no line
+that did not parse, each file that run failed reads `failing on base too` or reads
+`new?` and is named with `--on-base-by-hand`, and every file only the first run failed
+reads `failing in one run of two`. The run then exits 0 under the passing form's head
+and appends a run block whose `on-base:` line names each file the record of the gate's
+own run at the base holds failing and whose `on-base-by-hand:` line names each file
+named by hand, the inspector reading both. A file that reads `new`, a file that reads
+`new?` and is not named, and another check that failed leave the run failed with no
+block. A file's path that holds a backtick or a line break fails the run, since the line
+would leave it out. The caller names a file only after it ran the file at the base's
+code itself and saw it fail there, and where the command's run at `HEAD` left no record,
+as for a command that starts no pytest, only the files named by hand are recorded. **A
+part of the command after the runner is shown by no run while a file fails at the
+base**: the failing suite keeps it from running, or its exit hides the part's own, so
+the inspector reads such a part as unshown and the person who writes the key puts the
+runner last.
 
 **The cost is up to two more runs of the whole command, and only when the suite fails**,
 whatever the number of failing files: the second run at `HEAD`, and the run at the base
@@ -508,19 +530,66 @@ that exit is the one pytest's run loop gave, which pytest hands every
 exit into 0 does not change it. Such an act is a hook that sets the session's exit
 status, a later `pytest_sessionfinish` hook that raises `pytest.exit()`, a
 `pytest_unconfigure` hook that ends the process, or a part of the command after pytest,
-such as `; true` or a pipe. In either case, unless the second run at `HEAD` passes as
-above, the failure form says so, and no run block is appended to `trail/gate.md`. One
-stop is out of the record's reach. A stop raised before the recorder writes a session's
-first line, such as a `pytest.exit()` in a conftest's `pytest_configure`, leaves no
-record of that session, so the gate reads the run as though that session never started:
-it judges the run on the command's exit and on the records the command's other sessions
-left, where there are any.
+such as `; true` or a pipe. In either case the failure form says so and no run block is
+appended to `trail/gate.md`, except in two cases. The first is a second run at `HEAD`
+that passes as above. The second is a second run that counts no session stopped part-way
+and fails only in files the base fails too, or files named by hand, which the paragraph
+below on a recorded run states. A second run that counts a stopped session fails the
+run. One stop is out of the record's reach. A stop raised before the recorder writes a
+session's first line, such as a `pytest.exit()` in a conftest's `pytest_configure`,
+leaves no record of that session, so the gate reads the run as though that session never
+started: it judges the run on the command's exit and on the records the command's other
+sessions left, where there are any.
 
 The path travels as a report attribute of the recorder's own, so a plugin that writes
 reports whole, pytest-reportlog's `--report-log` among them, writes it into the
 command's own log while the gate measures the command. One limit is named rather than
 closed: a test written to append to the record file the recorder is writing, or to write
 a record of its own with the gate's key, can put a line into a keyed record
+
+## Fast checks
+
+The checks of a repository's broad command that read the whole tree in
+seconds, which the builder runs once at each hand-back, so a failure of
+format, lint or layout that its own change made is repaired before the broad
+run shows it. A repository that names none writes no key, and its builders
+run nothing over the tree at the hand-back, as they never did.
+
+```json
+"Fast checks": "uvx ruff check . && uvx ruff format --check . && bin/agentic layout --check tests && bin/agentic rules --check"
+```
+
+Its value is a JSON string holding one shell command line. The builder runs
+the value as written, from the repository's top level, with its `Bash` tool.
+The command passes at exit 0 and fails at any other code. An absent key, an
+empty value and an absent `config.json` declare nothing, so the builder runs
+nothing over the tree.
+
+**The criterion for a value is the one *The criterion for choosing a value*
+gives the `Broad gate` key's, and a value must also end in seconds.** A
+command that fixes the tree, a formatter in write mode or a `--fix` flag
+among them, is no value: it exits 0 whatever it changed, and the builder
+would commit what nobody read. A check that is red for reasons unrelated to
+any branch does not belong either. A value runs in every builder's worktree
+of the clone at once, so it writes only into directories that worktree
+ignores, such as a tool's cache. Name the checks of the `Broad gate` key
+that read the whole tree in seconds, and leave the test suites to that key:
+the *Phase boundary* row of `skills/verify/SKILL.md` *Scope: cheap and
+often, broad and once* gives the tree-wide test files to the broad run. A
+check that reads a record a phase writes at its close, such as `gaps.md`,
+fails the first phase's run, which comes before that record stands, so it
+is no value.
+
+**What the builder does with the result is `skills/verify/SKILL.md` *Scope:
+cheap and often, broad and once*'s.** `agentic gate` and every other script
+read no `Fast checks` key, and what the broad run runs after the hand-back is
+`docs/running/the-broad-gate.md` *One act, one owner, and the owner is the
+orchestrator*'s.
+
+**A key that will not read declares nothing.** A value that is no string, a
+key written twice and a `config.json` that does not parse are not read, and
+the builder names the key as not read in its hand-back. A build released
+before this key reads a `config.json` that holds it as one that does not.
 
 ## Reference specs
 

@@ -2034,7 +2034,8 @@ def originals_of(routing, root, home, paths, items, direct=()):
 NO_RUN_BLOCK = (
     "no run block: since #1198 the run stands in an `iadd` block holding "
     "`run: <tree> against <base commit>`, which `agentic gate --base <base> "
-    "--record <item>` appends below the text already there on a green run"
+    "--record <item>` appends below the text already there on a run that "
+    "passed and on a run that failed only in test files that fail at the base"
 )
 
 
@@ -2065,7 +2066,8 @@ def broad_gate(root, item, base, notices=None):
                 0,
                 "git carries no gate record: the orchestrator starts "
                 "`agentic gate --base <base> --record <item>` beside the "
-                "inspector's spawn, and the run writes it on a green run",
+                "inspector's spawn, and the run writes it on a run that passed and on "
+                "a run that failed only in test files that fail at the base",
             )
         ]
     runs, problems = blocks_of(rel, text, FIELDS.GATE, notices)

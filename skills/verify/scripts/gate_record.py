@@ -97,8 +97,16 @@ class RunRecord:
 
     `sessions` is how many pytest sessions claimed the key. `failing` holds
     every file with a failing test, in any phase, or a failed collection, in
-    the order the records first name it; `collected` every file any line
-    names. A file is its path made relative to the run's worktree and
+    the order the records first name it; `failing_cases` maps each such
+    file to the set of case names of its failed lines, in any phase of the
+    test and for a failed collection: the part of the line's node id after its
+    first `::`, `""` for a collection of the file itself, and `None` for a
+    failed line with no node id. The part before it is the file as pytest names
+    it from its rootdir, which differs between the worktree at `HEAD` and the
+    base's scratch worktree where a configuration file stands above one of
+    them or the branch adds one, so the file is placed by its `path` and the
+    case by what follows. `collected` every file any line names. A file is its
+    path made relative to the run's worktree and
     spelled with `/`, or its absolute path where it lies outside the
     worktree. `unread` counts the lines of the keyed files that did not
     parse as an object, which the recorder never writes; another
@@ -128,6 +136,7 @@ class RunRecord:
         "collected",
         "counts",
         "failing",
+        "failing_cases",
         "sessions",
         "unended",
         "unpassed",
@@ -140,6 +149,7 @@ class RunRecord:
         self.sessions, self.unread, self.unplaced = 0, 0, 0
         self.unplaced_red, self.unended, self.unpassed = 0, 0, 0
         self.failing, self.collected, self.counts = {}, set(), {}
+        self.failing_cases = {}
 
 
 def record_path(path, worktree):
@@ -317,6 +327,19 @@ def read_record(directory, key, worktree):
             record.collected.add(named)
             if value.get("outcome") == "failed":
                 record.failing.setdefault(named, None)
+                # The case's name inside its file: the node id's part after its
+                # first `::`, or "" for a failed collection of the file itself.
+                # The part before it is the file as pytest names it from its
+                # rootdir, which differs between two worktrees where a
+                # configuration file stands above one or the branch adds one.
+                # None where the line has no node id: a case the comparison
+                # with the base cannot place.
+                nodeid = value.get("nodeid")
+                record.failing_cases.setdefault(named, set()).add(
+                    nodeid.partition("::")[2]
+                    if isinstance(nodeid, str) and nodeid
+                    else None
+                )
             category = None
             if value.get("kind") == "test":
                 category = value.get("category")

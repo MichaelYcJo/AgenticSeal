@@ -23,6 +23,16 @@ because the failure is a habit.** The right form has to be as easy to copy
 as the wrong one.
 check: tests/text/test_the_agent_contract_holds_the_universal_rules.py
 
+**Contract rule 23 keeps an agent's shell commands off a path a person must
+approve, because a background agent's approval is asked where nobody looks.**
+In `release: 0.60.0`, #1938's round 2 proofer read with `sed -n` a file the
+harness had saved its own earlier output to, in the session's directory under
+the user's application data, and made no progress for 85 minutes. The round
+spawned again to read only through its clone and the worktree finished in 11
+(#1982). What the rule bars and what it sends the agent to instead stand in
+contract rule 23 alone.
+check: tests/text/test_the_agent_contract_holds_the_universal_rules.py
+
 **The contract's rule numbers are stable.** A prompt saying *contract rule 3
 is narrowed this round*, and a round record compared with another months
 later, hold only while the number still means what it meant. So a rule
@@ -71,13 +81,13 @@ what it finds is settled with the framer in one exchange, the framer's judgment 
 after it.** The framer judges what the work should be and the orchestrator holds the
 issue, so a frame weaker than the issue asks is found by the party that holds the issue
 and decided by the party that drew the frame, and the orchestrator edits no frame file
-in that exchange. A decision made later in the run is folded by the framer too, so each
-sentence of the frame that says what the work is or why is the framer's; the
-orchestrator folds only the statements a crafter's hand-back names as contradicted by
-HEAD in a promise, in the scope or in a coordinate a later step reads by its value.
-One exchange bounds it, so neither a loop nor the orchestrator overriding the framer can
-start. Each reading leaves one row of `frame/plan.md` *Judgments of the run*, a reading
-that proposed nothing among them, and the run's table, posted on the work item's pull
+in that exchange. A decision made later in the run stands as a correction row that the
+orchestrator writes. A framer answers it first only where its words admit more than one
+design, or where a fix needs a unit that no frame sentence names, so a choice of what
+the work is stays the framer's. One exchange bounds the reading before the first build
+spawn, so neither a loop nor the orchestrator overriding the framer can start. Each
+reading leaves one row of `frame/plan.md` *Judgments of the run*, a reading that
+proposed nothing among them, and the run's table, posted on the work item's pull
 request, carries the counts of those rows beside the count of the defects found later
 whose cause is the frame departing from the issue, so the settle can weigh the reading
 against what it cost and what it missed. It is guidance and no check reads it. The
@@ -213,11 +223,12 @@ check: tests/behaviour/test_the_inspector_inspects.py
 reaches the next phase only if somebody retypes it into the next spawn prompt. So a
 phase writes what building it found that the next phase needs, beside the plan whose
 Delivers cell holds what the phase was asked and whose Status cell carries the commit. A
-scope a spawn gives beyond the plan's row reaches the plan through the framer's fold,
-before that spawn (`skills/implement/orchestration.md` *Orchestrator: the order inside a
-ticket*), and is never a section of the record. What a work item removes is named
-once, in the frame's `## Removes` (`templates/records/sdd-design.md`), which the review
-reads against the diff. A work item removing nothing writes there the no-change block of
+scope a spawn gives beyond the plan's row reaches the plan as a correction row of
+*Judgments of the run* and in the phase's row of *Phases*, before that spawn
+(`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*), and is
+never a section of the record. What a work item removes is named once, in the frame's
+`## Removes` (`templates/records/sdd-design.md`), which the review reads against the
+diff. A work item removing nothing writes there the no-change block of
 `skills/settle/rule-changes.md` *Rule changes*. A removal the frame did not name, like
 every departure from the frame, is written in the phase record that made it.
 check: tests/behaviour/test_a_phase_hands_the_next_one_a_record.py
@@ -252,30 +263,30 @@ stands on, and the orchestrator's go to `frame/plan.md` *Judgments of the run*.*
 framer's stand in `frame/design.md` *Grounding* and `frame/plan.md` *Alternatives
 considered*; the crafter's in the phase record's *What this phase found*, each decision
 with its grounds and the document; the proofer's as a finding's grounds and `evidence:`
-line; the inspector's in `inspection.md` *The parties*. The orchestrator has no record
-of its own, and a judgment it makes in the run, to go on or stop, to route a regression,
-to file a leftover, to fold a decision into the frame, would reach the next session only
-through a spawn prompt or memory, so it writes each as one row of the plan's table,
-which the settle reads (`docs/running/the-run.md` *The run*).
+line; the inspector's in `inspection.md` *The outgoing records*. The orchestrator has no
+record of its own, and a judgment it makes in the run, to go on or stop, to route a
+regression, to file a leftover, to correct the frame after it is committed, would reach
+the next session only through a spawn prompt or memory, so it writes each as one row of
+the plan's table, which the settle reads (`docs/running/the-run.md` *The run*).
 
-**A fix that needs a unit the frame does not name waits for the framer's fold,
-which designs the unit before the fix pass builds it, and every other fold
-after a fix or a build, except the fold of a gap of the frame and the fold of
-a handover or a `chosen` row the build could not keep, only removes or narrows
-what HEAD contradicts, and no fold answers a statement the build contradicts
-only in a name, an argument or a coordinate of the code.** Such a difference
-stays in the phase record's line on the departure, or in a close block's
-`answer:` after a fix pass: the code and that line hold it, and no later
-reader acts on the frame's wording of it. A fold after a build answers a
-changed promise, a changed scope, or a coordinate a later step reads by its
-value. The framer judges what the work should be, so it designs the unit,
-and the crafter builds it to that design. For the same reason the framer's
-fold decides a gap of the frame that a builder filled, and rewrites a
-handover or a `chosen` row the build could not keep, since a later phase or
-another reader stands on each. What a unit is, the fix pass's stop and its
-reason are `skills/implement/fix-pass.md` *A fix that needs a unit the
-frame does not name waits for the fold*. The order and the narrowing are
-`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*.
+**A decision made after the frame is committed stands as a correction row of
+`frame/plan.md` *Judgments of the run*, which each reader of the frame reads as
+what the frame states, and only a part of the frame a script or a human output
+reads is rewritten in place.** Those parts are listed where the row's form is.
+A rewrite of every sentence that stated the fact took a framer spawn of three
+to six minutes after each round, and seven of the eighteen folds read for #1939
+changed no part a script reads. The orchestrator writes the row. The framer
+judges what the work should be, so a decision whose words admit more than one
+design reaches it, and so does a unit a fix needs that no frame sentence names;
+its answer stands as the rows it adds. No row answers a statement the build
+contradicts only in a name, an argument or a coordinate of the code: the
+phase record's line on the departure, or a close block's `answer:` after a
+fix pass, holds it. The row's form, what sends a decision to a framer and the
+order are `skills/implement/orchestration.md` *Orchestrator: the order inside
+a ticket*, how a row is read is `skills/implement/SKILL.md` *Document layout*,
+and what a unit is, the fix pass's stop and its reason are
+`skills/implement/fix-pass.md` *A fix that needs a unit the frame does not
+name waits for the fold*.
 check: tests/text/test_the_rules_have_one_owner.py
 
 **A round's findings on a work item's records are bounded to the
@@ -298,16 +309,27 @@ chain check's `--worktree` run, as `skills/code-review/orchestration.md`
 check: tests/behaviour/test_the_inspector_inspects.py
 
 **A phase record states what its phase found at the commit that closed
-it, and a fold reads the orchestrator's rows against the frame it
-leaves.** A fix that makes a sentence of a phase record false of HEAD
+it.** A fix that makes a sentence of a phase record false of HEAD
 leaves the sentence, and the close block's `answer:` names it and what
 HEAD holds, so no record of a moment is half rewritten to the present;
 what a repair may still correct is `skills/implement/fix-pass.md` *The
-close blocks, last*'s. A framer's fold searches the work item's records
-for each name and word of the fact it changes before it reads the frame
-whole, and its hand-back names each statement the fold contradicts that
-the framer does not write, a *Judgments of the run* row among them
-(`skills/implement/fold-and-reframe.md`, #1718).
+close blocks, last*'s. A framer that answers a decision rewrites no
+sentence outside the parts of the frame a script reads, and its hand-back
+names the frame statements its answer corrects, which the orchestrator's
+correction row then names (`skills/implement/fold-and-reframe.md`, #1939).
+
+**A round reads the change against the issue and the code before it
+opens the work item's frame, and it aims its breakage at the seams the
+diff touches.** In the measurement of 2026-12-10
+(`docs/experiments/2026-12-10-iadd-against-vanilla.md`), a round that
+held a build to its frame cleared a build that had removed the cases of
+a module's wiring, because the frame had sorted those cases as cut, and
+a reviewer given the issue and the code alone found the gap (#1924). The
+order of the reading is `agents/proofer.md` *Order of work*'s, and what
+each stage asks, which seams a round breaks and when a departure from
+the frame is a finding are `skills/code-review/SKILL.md` *Two stages, in
+order* and *Probes and regression tests*.
+check: tests/text/test_review_axes.py
 
 ## What a spawn costs
 
@@ -331,7 +353,27 @@ declares `agentory/parity.json`, goes to `tracer`: a large input and a small out
 what a subagent boundary is for, and since the orchestrator then takes those facts and
 writes the code itself, the row reads `the session`. Writing down stays with the
 orchestrator, because a delegate re-buys the context the orchestrator holds; the row
-reads `crafter` where the diff is large enough to crowd out what the orchestrator must
-keep in hand. That threshold is a number nobody has; the axis is replaceability and not
-cost, because the orchestrator is the one participant a release cannot replace mid-run.
-The row is deleted only for a work item that has no answer to give.
+reads `crafter` where the build is more than the orchestrator can hold beside the run, a
+judgment the **Implementation** bullet of `skills/implement/orchestration.md` *Under
+agentic* has it read off the phases of the plan and never off a count of lines or files
+alone. A crafter cost 2.3 times a plain session given the same frame, for a diff of the
+same size, as measured on 2026-12-10
+(`docs/experiments/2026-12-10-iadd-against-vanilla.md`, #1929). The axis is
+replaceability, because the orchestrator is the one participant a release cannot replace
+mid-run. The row is deleted only for a work item that has no answer to give.
+
+**What a spawn holds of the session's tools is what its definition's
+`tools:` list names.** An agent whose definition names no list inherits
+every tool of the session, so each MCP server a user connects adds its
+tool names to every call of every agent, though no agent called one in
+the runs #1918 read. Each definition names the built-in tools the
+agents call and the shell and search tools a platform gives in their
+place, `ToolSearch` so that the tools a call rarely needs
+stay deferred, and one entry of its own, `mcp__agentic-<name>__*`,
+`<name>` the definition's `name:`. A repository opens one MCP server to
+one agent by naming the server `agentic-<name>` in its MCP
+configuration, and no other agent holds that server's tools. No list
+names `Agent`, which contract rule 6 withholds, or `Skill`, whose
+listing every spawn would pay for while a definition opens each skill
+by its path.
+check: tests/text/test_every_agent_reads_the_contract.py

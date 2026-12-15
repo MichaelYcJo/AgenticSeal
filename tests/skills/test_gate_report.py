@@ -120,6 +120,25 @@ class Test_once_rows:
         assert gate.once_rows([]) == []
 
 
+class Test_recorded_rows:
+    def test_accepts_a_heading_and_a_row_for_each_file_of_each_list(self):
+        """#1985, S1 and S5: the files the base's record holds failing and the
+        files named by hand, each under its own heading after a blank line."""
+        assert gate.recorded_rows(["a.py"], ["b c.py"]) == [
+            "",
+            gate.ON_BASE_HEADING,
+            f"  a.py  {gate_compare.ON_BASE}",
+            "",
+            gate.BY_HAND_HEADING,
+            "  b c.py  named by hand",
+        ]
+
+    def test_refuses_to_print_a_heading_over_no_file(self):
+        assert gate.recorded_rows([], []) == []
+        assert gate.recorded_rows(["a.py"], []) == gate.recorded_rows(["a.py"], [])[:3]
+        assert gate.BY_HAND_HEADING not in gate.recorded_rows(["a.py"], [])
+
+
 class Test_grew_lines:
     def test_accepts_one_line_per_grown_file_with_its_count_and_the_guide(self):
         """A5 of #1727: one report line per grown file, in the reading's
@@ -347,6 +366,24 @@ class Test_failure_lines:
         if name == "suite" and not said:
             assert gate.suite_counts(record) in lines, lines
         assert not hasattr(gate, "NO_SUMMARY")
+
+    def test_names_each_case_of_a_file_the_base_does_not_fail(self):
+        """S21 of #1985: under the files' rows, a line for each case a run at
+        `HEAD` failed that the base's record does not hold failing, in the
+        order given. Seen red with the lines left out."""
+        check = gate.gate_check.Check(gate.gate_check.SUITE, 1, "", "/k/suite.txt")
+        lines = gate.failure_lines(
+            check,
+            {"t/a.py": gate.gate_compare.NEW},
+            a_counted_record(failed=1),
+            None,
+            {"t/a.py": ["t/a.py::x", "t/a.py::y[1]"]},
+        )
+        at = lines.index("  t/a.py  new")
+        assert lines[at + 1 : at + 3] == [
+            gate.NOT_AT_BASE.format(path="t/a.py", case="t/a.py::x"),
+            gate.NOT_AT_BASE.format(path="t/a.py", case="t/a.py::y[1]"),
+        ]
 
     def test_accepts_a_failing_suite_compared_at_the_base_with_its_counts(self):
         check = gate.gate_check.Check(

@@ -355,6 +355,78 @@ class Test_read:
         found = fields.read(text, fields.GATE)
         assert (found.blocks, found.refusals) == ([], [(line_of(text, line), said)])
 
+    @pytest.mark.parametrize("key", [fields.ON_BASE, fields.ON_BASE_BY_HAND], ids=str)
+    @pytest.mark.parametrize(
+        "value",
+        ["`tests/a.py`", "`tests/a.py`, `tests/b c.py`", "`a, b.py`"],
+        ids=["one file", "two files, a path with a space", "a path with a comma"],
+    )
+    def test_accepts_a_line_naming_files_the_base_fails(self, key, value):
+        """#1985, H1: a run block holds an `on-base:` and an
+        `on-base-by-hand:` line, each one or more backticked paths joined by
+        `, `, and the reader refuses nothing for either and hands back each at
+        its line. Seen red against the reader before #1985, which refused
+        either line as no field of a run block."""
+        text = block(f"run: {SHA} against {BASE}", f"{key} {value}")
+        found = fields.read(text, fields.GATE)
+        assert (found.refusals, found.notices) == ([], []), text
+        (read,) = found.blocks
+        said = read.fields[key]
+        assert (said.value, said.line) == (value, line_of(text, f"{key} {value}"))
+
+    @pytest.mark.parametrize("key", [fields.ON_BASE, fields.ON_BASE_BY_HAND], ids=str)
+    @pytest.mark.parametrize(
+        "value",
+        [
+            "",
+            "tests/a.py",
+            "`tests/a.py`,",
+            "`tests/a.py`; `b.py`",
+            "`` ",
+            "`a.py` `b.py`",
+        ],
+        ids=[
+            "no value",
+            "a path with no backticks",
+            "a trailing separator",
+            "another separator",
+            "an empty path",
+            "no separator",
+        ],
+    )
+    def test_refuses_a_files_value_outside_its_shape_with_the_shape(self, key, value):
+        """#1985, H1: a value that does not read whole as one or more
+        backticked paths is refused at its line with the shape, and the block
+        is not read. Seen red with the key's shape turned to any text."""
+        line = f"{key} {value}".rstrip() if value else key
+        text = block(f"run: {SHA} against {BASE}", line)
+        says = fields.RUN_BLOCK.keys[key].says
+        said = fields.SHAPE.format(line=line, key=key, says=says)
+        found = fields.read(text, fields.GATE)
+        assert (found.blocks, found.refusals) == ([], [(line_of(text, line), said)])
+
+    def test_refuses_a_second_line_of_either_kind(self):
+        """#1985, H1: a run block holds each of the two lines at most once."""
+        for key in (fields.ON_BASE, fields.ON_BASE_BY_HAND):
+            first, second = f"{key} `a.py`", f"{key} `b.py`"
+            text = block(f"run: {SHA} against {BASE}", first, second)
+            said = fields.TWICE.format(key=key, kind="run")
+            found = fields.read(text, fields.GATE)
+            assert found.refusals == [(line_of(text, second), said)]
+
+    def test_accepts_the_two_files_lines_beside_grew_and_plugin(self):
+        """#1985, H1: the lines stand among the block's others, and a block
+        holding neither is read as before."""
+        text = block(
+            f"run: {SHA} against {BASE}",
+            "grew: past 3: `a.py` 4",
+            "on-base: `b.py`",
+            "on-base-by-hand: `c.py`",
+            "plugin: 1.2.3",
+        )
+        found = fields.read(text, fields.GATE)
+        assert (found.refusals, len(found.blocks)) == ([], 1)
+
     @pytest.mark.parametrize("value", ["0.0.0", "1.2.3", "0.49.0", "10.20.30"], ids=str)
     def test_accepts_a_plugin_line_naming_a_release(self, value):
         """#1584, H1: a run block holds one `plugin: <version>` line, the

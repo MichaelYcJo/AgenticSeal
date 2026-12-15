@@ -3486,7 +3486,8 @@ def test_an_absent_gate_record_and_inspection_name_the_tail_as_it_runs(
     assert gate == (
         "git carries no gate record: the orchestrator starts "
         "`agentic gate --base <base> --record <item>` beside the inspector's "
-        "spawn, and the run writes it on a green run"
+        "spawn, and the run writes it on a run that passed and on a run that "
+        "failed only in test files that fail at the base"
     ), gate
     [(_p, _n, inspection)] = inspection_read(monkeypatch, root, None)
     assert inspection == (
