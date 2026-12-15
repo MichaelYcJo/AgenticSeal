@@ -187,6 +187,28 @@ def test_the_gate_compares_cases_inside_a_file_in_each_text_that_states_the_word
     )
 
 
+def test_the_key_template_states_the_exception_to_the_red_session_rule():
+    """Round 1's inspection of #1985. Where a session at `HEAD` is red behind an
+    exit of 0 or stopped part-way, the template says the run appends no block
+    except where the second run passes or stops nothing and fails only in files
+    the base fails or named by hand, and a second run with a stopped session
+    still fails the run. Seen red with the unconditional sentence put back."""
+    config = flattened(read(os.path.join(ROOT, "templates", "setup", "config.md")))
+    assert (
+        "In either case the failure form says so and no run block is appended to "
+        "`trail/gate.md`, except in two cases"
+    ) in config
+    assert (
+        "counts no session stopped part-way and fails only in files the base fails too, or files named by hand"
+        in config
+    )
+    assert "A second run that counts a stopped session fails the run" in config
+    assert (
+        "unless the second run at `HEAD` passes as above, the failure form says so, "
+        "and no run block is appended"
+    ) not in config
+
+
 def test_the_core_row_asks_for_a_recorded_run_and_not_a_passed_command():
     """S19. The row's second cell reads `recorded at HEAD`; its held-by cell
     is as it was."""
