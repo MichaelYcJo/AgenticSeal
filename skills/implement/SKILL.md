@@ -380,7 +380,9 @@ check: tests/behaviour/test_a_work_items_branch_is_never_rewritten.py
 
 **Before each commit, lint, format and typecheck the files it changes**,
 with the tools the repository configures; the repository-wide run of each
-is the broad gate's (contract rule 2). Nothing runs them when a file is
+is the broad gate's (contract rule 2), except the run over the tree at each
+hand-back that the `Fast checks` key's command makes, as `skills/verify/SKILL.md`
+*Scope: cheap and often, broad and once* states. Nothing runs them when a file is
 saved, so the party that commits runs them. The project's own package
 manager wins; where it names none, Python runs through `uv` and Node.js
 through `pnpm`.

@@ -23,7 +23,10 @@ the pipe's status and is always 0.
 Run the tests for the slice you touched while you work. The broad gate, which
 is the full suite, the repository-wide lint and the typecheck, is one act,
 taken once the build and any review rounds have ended, and no agent runs any
-of the three. Hand over
+of the three. The command of the repository's `Fast checks` key is no part of
+that act, even where it holds the repository-wide lint: the builder runs it at
+each hand-back, as `skills/verify/SKILL.md` *Scope: cheap and often, broad and
+once* states. Hand over
 with the suite labelled `unverified` and the orchestrator named as its answerer: a
 suite that is not mentioned reads as a suite that passed.
 

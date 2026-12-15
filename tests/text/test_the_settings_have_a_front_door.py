@@ -30,6 +30,8 @@ ROWS = (
     "Record language",
     "Mode",
     "Broad gate",
+    # The checks a builder runs over the tree at each hand-back (#1981).
+    "Fast checks",
     # The fold's values, read by `agentic fold` (#566, #953).
     "Document token ceiling",
     "Policy root",
@@ -117,6 +119,34 @@ def test_the_rerun_wait_key_is_stated_where_a_person_and_the_orchestrator_read_i
     gate = flat("skills", "code-review", "gate-to-pull-request.md")
     assert "`Rerun wait`" in gate, "the orchestrator's step does not name the key"
     assert "no runner took its job" in gate, "the exit 1 row says nothing of the line"
+
+
+def test_the_fast_checks_key_is_stated_where_a_builder_and_a_person_read_it():
+    """#1981, *Scope* items 1 and 2 of its design: the template's *Fast
+    checks* section states the key's grammar, that a command which fixes the
+    tree is no value, what an absent key and a key that will not read mean,
+    and what an earlier build does; the skill's row names its default.
+    Whether the sentences read as H1 states it is the proofer's to read."""
+    text = read(*TEMPLATE)
+    body = " ".join(section(text, "## Fast checks").split())
+    for fact in (
+        "a JSON string holding one shell command line",
+        "from the repository's top level",
+        "passes at exit 0 and fails at any other code",
+        # The value that fixes the tree, which exits 0 whatever it changed.
+        "A command that fixes the tree",
+        "is no value",
+        "an absent `config.json` declare nothing",
+        "a key written twice",
+        "names the key as not read in its hand-back",
+        "The broad run still runs the `Broad gate` key's whole command",
+        "A build released before this key reads a `config.json` that holds it as one that does not",
+    ):
+        assert fact in body, f"*Fast checks* no longer states {fact!r}"
+    skill = flat(*SKILL)
+    assert "a builder runs nothing over the tree at its hand-back" in skill, (
+        "the skill's row for `Fast checks` names no default"
+    )
 
 
 @pytest.mark.parametrize("row", ROWS)

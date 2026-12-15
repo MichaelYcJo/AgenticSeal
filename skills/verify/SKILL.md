@@ -212,12 +212,35 @@ them measures a tree that is going to change.
 |---|---|---|
 | Each slice | the tests for what the slice just wrote | `executed`, narrow |
 | Phase boundary | for a phase a later phase of the plan builds on: the cases the phase's plan row names, each test file the phase changed, each test file that reads a path the phase changed, and the repository's tree-wide test files; for the plan's last phase, its only phase among them: the cases its plan row names and each test file the phase changed, and each test file that reads a path the phase changed and the tree-wide test files are the broad run's, in the last row, where the `Broad gate` key's command runs their suite, and stay in this set where it does not; for either, one command for each suite that owns a file of the set: the commands the phase's *Verified by* cell names | `executed`, scoped |
-| Handoff to review | nothing broad | the suite is `unverified`, and says so |
+| Handoff to review | the command of the `Fast checks` key, once, over the tree, where the repository declares one, and nothing else broad | that run `executed`; the suite is `unverified`, and says so |
 | Review rounds 1..n | the cases the fixes added or changed and each test file the fixes changed, with one command for each suite that owns a file of the set; each test file that reads a path the fixes changed and the tree-wide test files are the broad run's, in the last row, where the `Broad gate` key's command runs their suite, and stay in this set where it does not | `executed`, scoped |
 | **Once the build and any review rounds have ended** | full suite, lint, typecheck, **once**, by the orchestrator | `executed`, broad, once |
 
 The last row is the orchestrator's, and `skills/verify/orchestration.md` *The
 broad gate* holds it, read against the base commit.
+
+**The builder runs the `Fast checks` key's command once over the tree at
+each hand-back.** `templates/setup/config.md` *Fast checks* gives the key: the
+checks of the broad command that read the whole tree in seconds, which no
+agent's other run reaches before the hand-back. The run comes after the
+phase's other runs and before the commit that closes the phase, and in a
+fix pass after the narrow set and before the hand-back. It covers every phase
+and every fix pass, since the builder cannot know which hand-back is the
+last. On a failure in a path the work item's branch changed since it was cut,
+the builder repairs the path with the repository's own tool, commits the
+repair as a new commit, and runs the command again until it exits 0. A
+failure in any other path, such as one a merge of the base brought, the
+builder repairs nowhere: it names the path and the failing check in its
+hand-back, and the orchestrator decides. A command that exits with a code
+that says a tool was not found, such as 127, is not the code's result: the
+builder names the run `unverified` with the orchestrator as its answerer, and
+quotes the line that said what was missing. The hand-back names the run
+`executed` with the command and its exit code, names a key that will not read
+as not read, and keeps the suite `unverified` (contract rule 2). Where the
+repository declares no key, the builder runs nothing here. The broad run
+still runs the `Broad gate` key's whole command, since a commit after the
+last hand-back, such as a merge of the base, changes what it reads.
+check: tests/text/test_broad_gate_rule.py
 
 **The plan's last phase and a fix pass run the files they changed, because
 the broad run reads the rest of each suite its command runs.** The broad
