@@ -49,3 +49,36 @@ First run of the inspector on this work item, at `077a710e` against `9d07cc0f`, 
 target: 077a710e against 9d07cc0f
 Verdict: cleared
 ```
+
+## Second run, at `1bc419ac` against `a64479f1`
+
+The verdict above lapsed. After it, the branch merged `origin/release/next` at `5daee92a`, and the merge's resolution changed `docs/running/what-a-script-gates.md`. The base now resolves through `release/next@{upstream}` to `a64479f1`. `git -C <root> log --ignore-submodules=none --no-merges --name-only 077a710e..HEAD ^a64479f1` lists `1b8e5465` (`inspection.md`, `pr.md`, `trail/gate.md`), `716e44a7` (`frame/plan.md`, `trail/rounds/round-4.md`) and `1bc419ac` (`trail/gate.md`). `716e44a7` writes a round record, so this run audits as a first run does. The last record, `trail/rounds/round-4.md`, targets `5daee92a` and holds no finding. Its one nit was corrected at `716e44a7`. After its target, only `716e44a7` and `1bc419ac` follow, and both touch only the records. `python3 skills/code-review/scripts/chain_check.py --baseline a64479f1 --root <root> --inspecting` exited 0. It named no finding owing confirmation, and it named only the lapse of the block above. `<scratch>` below is this run's scratch directory.
+
+### Claims re-run
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| The merge kept this item's three rows and the base's two rows of *The checks*, and the resolution left no conflict marker | `5daee92a`'s commit body; `trail/rounds/round-4.md` | `git -C <root> show --remerge-diff --format= 5daee92a`; `grep -c` on the conflict markers in the file at HEAD | holds: the rows for `ruff`, `agentic rules --check` and `agentic layout --check` are this branch's, and the rows for `agentic unverified` and `agentic settle` are the base's. The file holds 0 markers. Executed |
+| Outside the records, the merged tree's diff against the base is the diff the first run audited | `trail/rounds/round-4.md`, first *What matched* | the added and removed lines of `git diff 9d07cc0f...077a710e` and of `git diff a64479f1...HEAD`, each outside `agentory/threads`, compared with `diff` | holds: no difference. Executed |
+| Seen red: the new cases and the front door's `Fast checks` row fail against the code before the change | `trail/phases/phase-1.md`, *Seen red* | in `<scratch>/at-base`, a `git clone --no-local` of `<root>` at `1bc419ac` with `agents docs skills templates agentory/config.json` restored from `a64479f1`: `uv run --no-project tests/run_tests.py tests/text/test_broad_gate_rule.py tests/text/test_the_settings_have_a_front_door.py -q -k "fast_checks or Fast"` | holds: exit 1, 3 failed. With HEAD's code restored, the same command gave 3 passed. Executed |
+| Mutation: the repair sentence's two pins and the template's no-reader pin each fail when their sentence goes | `trail/rounds/round-1.md` findings 1 and 3, `trail/rounds/round-2.md` finding 1, their closes | `<scratch>/test_tmp_mutate.py` over the clone at HEAD's code | holds: each of the three breaks fails its case at the named pin, and the clone's `git status --porcelain` prints nothing after. Executed |
+| Each `to` of `## Rule changes` stands at HEAD and each `from` is gone | `frame/design.md` `## Rule changes` | `<scratch>/test_tmp_rc.py` in the clone at HEAD | holds for all four operations. Executed |
+| `## Removes`: both removals stay gone after the merge | `frame/design.md` `## Removes` | read `skills/implement/SKILL.md:381-385`; `grep -n "agentic layout --check" docs/running/what-a-script-gates.md` | holds: the clause excepts the `Fast checks` run, and line 102 no longer names the crafter. Executed |
+| No script reads the `Fast checks` key | `frame/design.md` G6 | `git grep -n "Fast checks" -- lib hooks bin 'skills/*/scripts' .github`, at HEAD | holds: printed nothing, exit 1. Executed |
+| The narrow set, `tests/text` and `tests/behaviour`, and real path (a) pass at the merged tree | `trail/phases/phase-1.md` | none run by the inspector | answered by the broad run of `trail/gate.md` at `716e44a7`. Read |
+| #1987 and #1982 have landed in the base | `frame/plan.md` *Judgments of the run*, the merge-order row | `git log --oneline --first-parent ead72190..a64479f1`; `gh pr view 1988` and `gh pr view 1989` | holds: `9d07cc0f` (#1988, "Closes #1987") and `a64479f1` (#1989, "Closes #1982") stand in the base. Executed |
+| One run of two | `trail/gate.md` | read once | the record names no file `failing in one run of two`. Read |
+
+### The outgoing records
+
+| Record | What its reader acts on | Read against | Result |
+|---|---|---|---|
+| `frame/plan.md` *Judgments of the run*, the prefix row `perf:`, as `716e44a7` rewrote its Grounds | the pull request's title, quoted in the body | `git diff --stat ead72190 077a710e -- . ':!agentory/threads'` | holds: 13 files, the ones the cell lists |
+| `frame/design.md`, `frame/questions.md`, `changelog.md`, `routing.md`, `gaps.md`, and the *Phases* and *Operational impact* rows of `frame/plan.md` | as the first run lists | `git diff 077a710e..HEAD` over the work item's directory, which changes none of them; and the merged tree | holds: each stands as the first run read it, and the merge changed no line of this item's code they describe. The base's contract rule 23 governs an agent's reads and leaves the builder's run of the key untouched, as round 4 read it |
+| The frame against issue #1981 | the orchestrator | the issue's *Asked* 1 and *Done when* | holds: unchanged since the first run, and it does not depart from the issue |
+| `trail/gate.md` | this verdict | `git -C <root> log --ignore-submodules=none --no-merges --name-only 716e44a7..1bc419ac ^a64479f1` | holds: its last block reads `run: 716e44a7 against a64479f1`, an ancestor of the audited commit, followed only by `1bc419ac`, which touches `trail/gate.md` alone |
+
+```iadd
+target: 1bc419ac against a64479f1
+Verdict: cleared
+```
