@@ -43,6 +43,11 @@ Why it matters: S9 of `frame/design.md` promises that, for each of `run.sh`, a s
 
 The snippet needs no precondition beyond the case's own: `lean.sh` writes no `run.err`, so the line found there after `resume.sh` is a turn's. Each new assertion is shown red by the break of its redirection that `## Probes` names.
 
+```iadd
+verdict: fixed 2dffb7c2
+answer: Applied the paste-ready case as written, in `tests/docs/test_run_claude.py`'s `test_refuses_each_step_of_lean_sh_and_each_turn_of_resume_sh`, after reading it against `lean.sh:22` and `resume.sh:11`: it asserts the line in each of `design.err`, `build.err`, `review.err` and `fix.err`, and in `run.err` after `resume.sh`. Shown red by `agentic mutate` with `--tests "uv run --no-project tests/run_tests.py -q tests/docs/test_run_claude.py -x -p no:xdist"`, one call for each script. `lean.sh` with `2> "$R/$1.err"` taken out: 1 failed, 13 passed, FileNotFoundError on `design.err`. `resume.sh` with `2>> "$R/run.err"` taken out: 1 failed, 13 passed, FileNotFoundError on `run.err`. No mutant survived. The pass replaced no mechanism and adds no unit.
+```
+
 ### 2. The dated note says every run of both records started inside a scratchpad, which the frame's own grounding contradicts
 
 ```iadd
@@ -73,6 +78,11 @@ The searches list the statements of the fact: the note's line 15, and *Scope* it
 > session's scratchpad took that scratchpad, so two runs of one frame
 > started there met in one scratch leaf. The *Method* below stays as
 > measured.
+```
+
+```iadd
+verdict: fixed 2dffb7c2
+answer: Applied the paste-ready text of the note in `docs/experiments/2026-12-10-iadd-against-vanilla.md`, read against `frame/design.md` G1 to G3 and *Scope* item 5: the sentence is again a condition, a run started from a folder inside the starting session's scratchpad took that scratchpad. The read of the note whole found no other statement of the fact in it. `git grep -n -F "started without" -- docs agentory/threads/1797303094-two-harness-runs-share-a-scratch-leaf` and `git grep -n -F "inside the starting session's" -- docs agentory/threads/1797303094-two-harness-runs-share-a-scratch-leaf`, run at 2dffb7c2, still print the places below, each left with its reason. The note's line 15 is the fixed text. `frame/design.md` *Scope* item 3 (line 42) is the sentence a correction row of `frame/plan.md` *Judgments of the run* corrects, so nobody builds to it. `frame/design.md` S3 and `frame/plan.md` *Technical context* describe a folder copied inside the orchestrator's own scratchpad, G1's condition, and hold. The changelog's first sentence is G1's two runs and holds. `trail/rounds/round-2.md` quotes the old text as the finding. Both searches are samples on words; the note was read whole for the rest. Read at 2dffb7c2 per the paragraph on records HEAD contradicts: `changelog.md` said Q2's run on the real path was open, and now says it showed the agents' scratch under the run's `tmp/` (`frame/questions.md` Q2, answered at 1163f45b), fixed in the same commit. `trail/phases/phase-2.md` says a row for phase 2's run stands open for the orchestrator; that was true at the Status cell's commit, the orchestrator closed the row at 1163f45b, and the sentence stays as it reads. `gaps.md` is the orchestrator's closed row and needs nothing from this pass. Ran `agentic range ... --from 67a4ede6 --out <scratch>/range.txt` and read the hunks and the two whole records; the file's 292 lines were read as printed except the middle of the test file's hunks, whose cases the commit's own diff shows.
 ```
 
 ## Confirmations
