@@ -116,7 +116,8 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    `gaps.md` row names that person. A run of the work's cases or of the
    suite on such a platform, which holds no promise's run, is no person's
    row where the checks of the work item's own pull request take it: it is
-   the pull request's checks row of `agents/inspector.md` step 4. Once the pull request is open,
+   the pull request's checks row of `agents/inspector.md` step 4. Once the
+   pull request is open,
    the orchestrator removes the work item's scratch directory,
    `<scratchpad>/<work-item-id>/`, in one `rm -rf` whose path is written
    out in full, with no variable in it, and removes nothing else of the
