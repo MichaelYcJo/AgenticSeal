@@ -534,7 +534,8 @@ such as `; true` or a pipe. In either case the failure form says so and no run b
 appended to `trail/gate.md`, except in two cases. The first is a second run at `HEAD`
 that passes as above. The second is a second run that counts no session stopped part-way
 and fails only in files the base fails too, or files named by hand, which the paragraph
-below on a recorded run states. A second run that counts a stopped session fails the
+above opening **A run that failed only in files that fail at the base is
+recorded** states. A second run that counts a stopped session fails the
 run. One stop is out of the record's reach. A stop raised before the recorder writes a
 session's first line, such as a `pytest.exit()` in a conftest's `pytest_configure`,
 leaves no record of that session, so the gate reads the run as though that session never

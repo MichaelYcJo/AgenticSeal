@@ -1,0 +1,3 @@
+### Fixed
+
+- **The config template's sentence on a second run that counts no stopped session names the paragraph that holds its rule, and it stands above the sentence (#1999).** The sentence in `templates/setup/config.md` *What the gate reads when a test fails* ended "which the paragraph below on a recorded run states", and the paragraph stands above it, so a reader looked below for a paragraph that was not there. It now reads "the paragraph above opening **A run that failed only in files that fail at the base is recorded** states", the paragraph's own opening words, which stay true if either paragraph moves. The other pointers by direction in the file were read and point the right way.
