@@ -17,7 +17,10 @@ Exactly one section is read, headed exactly `HEADING`, and it holds a
 Item cell opens with the word `closed`, and the second cell says what closed
 it. Anything unmarked counts open, so the silent direction is "still open",
 except for an open item whose own text begins with the word `closed`, which
-reads as closed and which only a reader catches.
+reads as closed and which only a reader catches. A row whose first word
+looks like `closed` and is not it, `closed:` or `Closed`, stays open, and
+`near_closed` names it, so each command that prints an open row says why it
+is still open and which spelling closes it.
 
 Deliberately a text scan of markdown, not a parser library: its lines are
 `lib/lines.py`'s, a row's cells `lib/tables.py#table_cells`', its items
@@ -57,6 +60,9 @@ FOUND_PROSE = (
     "`## Not done`; this section is read by a machine"
 )
 PLACEHOLDER = re.compile(r"^<[^>]*>$")
+# The first word of a row that looks like `CLOSED` and is not it, matched at
+# its start: the word, in any case, then no letter, digit or underscore.
+NEAR_CLOSED = re.compile(CLOSED + r"(?!\w)", re.IGNORECASE)
 
 
 class _LooseHeading:
@@ -186,6 +192,35 @@ def closing_word(cell):
     word = parts[0] if parts else ""
     rest = parts[1].strip() if len(parts) > 1 else ""
     return word, rest
+
+
+def near_closed(cell):
+    """The first word of an Item cell that looks like `CLOSED` and is not it,
+    as the cell holds it, or "" where the word is another.
+
+    It looks like it where, in any case, it is `closed` alone or `closed`
+    followed by a character that is no letter, digit or underscore, as
+    `closed:`, `closed.` and `Closed` are. The row stays an open row; this
+    only names it. The word is read as `closing_word` reads it, after
+    `visible`, so a character before `closed` leaves the cell unnamed."""
+    word, _ = closing_word(visible(cell))
+    if word != CLOSED and NEAR_CLOSED.match(word):
+        return word
+    return ""
+
+
+def near_closed_line(cell):
+    """The line that names an open row `near_closed` names, or "" for a row
+    it does not name. Each command prints it beneath the row's own line, so
+    one wording reaches every reader."""
+    word = near_closed(cell)
+    if not word:
+        return ""
+    return (
+        f"`{word}` is not the word that closes a row, so the row counts open; "
+        f"to close it, open the Item cell with `{CLOSED}`, lower case, then a "
+        "space and the item"
+    )
 
 
 def check_file(path):

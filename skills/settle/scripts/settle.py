@@ -1959,11 +1959,15 @@ def report(found, ref, out):
         write("\nno `frame/design.md`, so no rule stated:\n")
         write("".join(f"    {i}\n" for i in t["spec_less"]))
     if rows:
+        reader = sibling.load(READER)
         write(f"\n{ROWS_HEADING}\n")
         for work_item_id, held in found["rows"]:
             write(f"    {work_item_id}\n")
             for name, item, paths in held:
                 write(f"        open in {name}: {item}\n")
+                named = reader.near_closed_line(item)
+                if named:
+                    write(f"            {named}\n")
                 for path, present in paths:
                     there = "in the tree" if present else "not in the tree"
                     write(f"            `{path}` {there}\n")
@@ -2178,6 +2182,9 @@ def apply(found, root, out):
             )
             for name, item in rows:
                 out.write(f"    open in {name}: {item}\n")
+                named = reader.near_closed_line(item)
+                if named:
+                    out.write(f"        {named}\n")
             out.write("".join(unread))
             continue
         keeps, line = noted.get(work_item_id, (False, None))
