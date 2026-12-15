@@ -202,8 +202,11 @@ one space, does not hold the quote read the same way. A line that holds
 `" (` before a backtick outside the form is named, on the line opening
 `agentic pr-body:`, as a line not read, and decides nothing.
 
-Below the line `HEADING` holds, the quotes' section and then the changelog
-fragment stand first, whole and outside any fold, so the pull request's
+Below the line `HEADING` holds, the quotes' section, then the changelog
+fragment and then, where the newest run block of the gate record holds an
+`on-base:` or an `on-base-by-hand:` line, the section `AT_BASE`, which copies
+those lines and says what named the files each holds (`_at_base`), stand
+first, whole and outside any fold, so the pull request's
 reader meets them before the fold, the two frame sections and the screenshots' section follow
 it outside the fold, the path's section after them, and the rest of the copy
 stands in one `<details>` fold,
@@ -233,7 +236,7 @@ the path's section last, until the body fits, the two frame sections among
 them. A folded section keeps its heading, and a line of `FIXED`, `FOLDED`,
 stands in place of its text for each record `SECTIONS` names for it, a
 directory named once. The quotes' section, the changelog's section and the
-screenshots' never fold.
+screenshots' never fold, nor does the section `AT_BASE`.
 The body is measured with room for the inspection mark's line whether or not the
 mark is written, so a run while the work item is cleared folds what a run
 after its inspection lapsed folds. Both forms name the folded sections on one line opening
@@ -491,6 +494,16 @@ REMOVED = "## What the work removes"
 BUILT = "## How it was built"
 REVIEWED = "## Review rounds"
 BROAD = "## Broad gate"
+AT_BASE = "## Failing at the base"
+FROM_AT_BASE = (
+    "From the newest run block of `{path}`, whose lines name test files the run "
+    "failed in and the inspector read the work over."
+)
+AT_BASE_SAYS = (
+    "The `on-base:` line names files the record of the gate's own run at the "
+    "base holds failing; the `on-base-by-hand:` line names files the "
+    "orchestrator named after its own run at the base."
+)
 ASKED = "## Questions"
 FROM = "From `{path}`."
 FROM_PHASES = "From `{path}`, its *" + PHASES.lstrip("# ") + "* section."
@@ -674,6 +687,9 @@ FIXED = (
     BUILT,
     REVIEWED,
     BROAD,
+    AT_BASE,
+    FROM_AT_BASE,
+    AT_BASE_SAYS,
     NOT_VERIFIED,
     NOT_DONE,
     ASKED,
@@ -1227,6 +1243,34 @@ def _gate(texts):
     ]
 
 
+def _at_base(texts):
+    """The section naming the files the newest run block of the gate record
+    names as failing at the base's code: `AT_BASE`, `FROM_AT_BASE`,
+    `AT_BASE_SAYS` and the block's `on-base:` and `on-base-by-hand:` lines,
+    each copied from the record. Empty where the record is absent or refused
+    (`_gate` says so), holds no run block, or its newest block holds neither
+    line."""
+    if GATE not in texts:
+        return []
+    fields = CHAIN.FIELDS
+    found = fields.read(texts[GATE], fields.GATE)
+    if found.refusals or not found.blocks:
+        return []
+    last = found.blocks[-1].fields
+    named = [
+        last[key] for key in (fields.ON_BASE, fields.ON_BASE_BY_HAND) if key in last
+    ]
+    if not named:
+        return []
+    raw = BLOCKS.gfm_lines(texts[GATE])
+    return [
+        _fixed(AT_BASE),
+        _fixed(FROM_AT_BASE.format(path=GATE)),
+        _fixed(AT_BASE_SAYS),
+        *(_copied(GATE, raw, field.line - 1, field.line) for field in named),
+    ]
+
+
 def _gaps(texts, heading, missing):
     if GAPS not in texts:
         return [_fixed(heading), _fixed(ABSENT.format(path=GAPS))]
@@ -1464,7 +1508,7 @@ def _unfolded(name, texts, mark=None, home=OPTIN.HOME, drawing=()):
     top = [("", None)]
     if mark:
         top += [(mark, None), ("", None)]
-    top += _laid(_quoted(texts)) + _laid(_changed(texts))
+    top += _laid(_quoted(texts)) + _laid(_changed(texts)) + _laid(_at_base(texts))
     opener = [(FOLD, None), (SUMMARY.format(home=home, name=name), None), ("", None)]
     copied = top + [
         pair for _heading, whole, _folded, _out in sections for pair in whole
