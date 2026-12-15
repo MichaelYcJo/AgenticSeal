@@ -38,7 +38,11 @@ so the two can differ. The `release` ruleset takes no direct push and has no byp
 actor, so the move is a pull request: the settle's, where the release
 settles, and otherwise one the orchestrator opens that moves the
 version alone, titled `chore:`, whose commit carries
-`IADD-Routing: no work item`. A work item's pull request leaves the
+`IADD-Routing: no work item`. Where each work item of the release reads
+`Merge` `the orchestrator`, the orchestrator merges that pull request
+through `agentic pr-merge`, which reads its base, its head and its
+checks, and otherwise the owner merges it (`docs/running/the-run.md`
+*The run*). A work item's pull request leaves the
 version alone. Nobody installs from `release/next`, because the
 marketplace clone tracks `main`. What holds a release whose last pull
 request did not move it is

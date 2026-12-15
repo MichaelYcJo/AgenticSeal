@@ -44,6 +44,9 @@ OTHER = "c" * 40
 # What `gh pr view <N> --json state,baseRefName,headRefName,headRefOid`,
 # the wait's `gh pr view` and read 9's ask for, told apart by their fields.
 OWN_VIEW = "state,baseRefName,headRefName,headRefOid"
+FILES_VIEW = "files"
+VERSION_BRANCH = "chore/version-0.60.1"
+VERSION_FILE = ".claude-plugin/plugin.json"
 WAIT_VIEW = "state,mergeable,headRefOid,statusCheckRollup"
 BASE_VIEW = "baseRefName"
 
@@ -55,6 +58,7 @@ def verb(args):
             OWN_VIEW: "view",
             WAIT_VIEW: "wait",
             BASE_VIEW: "base",
+            FILES_VIEW: "files",
             "state": "state",
         }[args[-1]]
     if args[0] == "api" and "/actions/jobs/" in args[1]:
@@ -129,6 +133,7 @@ def answers(sha, **changed):
         "runs": [[{"status": "completed", "workflowName": "tests"}]],
         "compare": [{"status": "ahead"}],
         "base": [{"baseRefName": BASE}],
+        "files": [{"files": [{"path": VERSION_FILE}]}],
         "merge": [""],
         "state": [{"state": "MERGED"}],
     }
@@ -203,6 +208,58 @@ def delegated(
         sha = commit_everything(repo, "a fix after the inspection")
     monkeypatch.chdir(repo)
     return sha
+
+
+def released(
+    tmp_path,
+    monkeypatch,
+    merges=("the orchestrator", "the orchestrator"),
+    files=None,
+    local=False,
+):
+    """A repository whose checked-out branch, `VERSION_BRANCH`, is named by no
+    `routing.md`, and whose head carries one declaration for each of MERGES
+    (each of them `Merge` the value, or no row where None) that the default
+    branch's merge base does not carry, beside an earlier release's
+    declaration, `Merge` `the person`, that it does carry. The version file is
+    the last commit's. The base and the default branch stand at the first
+    commit, as `origin/<branch>`, and FILES is written beside the version
+    file; HEAD."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    git(repo, "init", "-q", "-b", DEFAULT)
+    git(repo, "config", "user.email", "t@t")
+    git(repo, "config", "user.name", "t")
+    home = local_home(repo) if local else mark_root(repo / "agentory")
+    write(
+        home / "threads" / "1770000000-earlier",
+        "routing.md",
+        routing_text("the person"),
+    )
+    write(repo, "f.txt", "one\n")
+    commit_everything(repo, "the base")
+    for branch in (BASE, DEFAULT):
+        git(repo, "update-ref", f"refs/remotes/origin/{branch}", "HEAD")
+    git(repo, "switch", "-q", "-c", VERSION_BRANCH)
+    for number, merge in enumerate(merges):
+        write(
+            home / "threads" / f"178000000{number}-brought",
+            "routing.md",
+            routing_text(merge).replace(BRANCH, f"feature/{number}"),
+        )
+    write(repo, "g.txt", "the release's work\n")
+    commit_everything(repo, "the release's work items")
+    for path in files or ():
+        write(repo, path, "x\n")
+    write(repo, VERSION_FILE, '{"version": "0.60.1"}\n')
+    sha = commit_everything(repo, "the version moves")
+    monkeypatch.chdir(repo)
+    return sha
+
+
+def brought(number):
+    """The path of the declaration `released` writes as its NUMBERth."""
+    return f"agentory/threads/178000000{number}-brought/routing.md"
 
 
 class Test_reads:
@@ -511,9 +568,14 @@ class Test_reads:
         ]
         assert "wait" not in hub.verbs()
 
-    def test_refuses_a_branch_no_declaration_names(self, tmp_path, monkeypatch):
-        """D4 read 5: the checked-out branch is the pull request's head
-        branch, and no `routing.md` names it."""
+    def test_refuses_a_branch_no_declaration_names_where_the_bound_fails(
+        self, tmp_path, monkeypatch
+    ):
+        """S5, the case this one narrows: the checked-out branch is the
+        pull request's head branch, no `routing.md` names it, and GitHub
+        lists two files. Nothing merges it, and the refusal names the
+        missing declaration beside the count, so the orchestrator reads that
+        the repair may be to check out the work item's branch."""
         sha = delegated(tmp_path, monkeypatch)
         git(".", "switch", "-q", "-c", "feature/y")
         view = {
@@ -522,14 +584,17 @@ class Test_reads:
             "headRefName": "feature/y",
             "headRefOid": sha,
         }
-        serve(monkeypatch, answers(sha, view=[view]))
+        files = {"files": [{"path": "a.py"}, {"path": "b.py"}]}
+        hub = serve(monkeypatch, answers(sha, view=[view], files=[files]))
         assert MERGE.reads(12, sha) == (
             BASE,
             [
-                "no routing.md names the branch checked out here, so no work "
-                "item delegated the merge"
+                "no routing.md names the branch checked out here, and the pull "
+                "request changes 2 files, not one, so it is no version move "
+                "alone, and no delegation of its merge was read"
             ],
         )
+        assert "wait" not in hub.verbs()
 
     def test_refuses_a_declaration_for_another_branch_than_the_head(
         self, tmp_path, monkeypatch
@@ -715,6 +780,234 @@ class Test_reads:
             MERGE.reads(12, sha)
         assert raised.value.what.startswith("could not read: `Rerun wait` is '5m'")
         assert hub.calls == []
+
+    def serve_version(self, monkeypatch, sha, **changed):
+        view = {
+            "state": "OPEN",
+            "baseRefName": BASE,
+            "headRefName": VERSION_BRANCH,
+            "headRefOid": sha,
+        }
+        return serve(monkeypatch, answers(sha, view=[view], **changed))
+
+    def test_accepts_the_version_move_where_every_declaration_delegated(
+        self, tmp_path, monkeypatch
+    ):
+        """S1 and S10's other side: one file outside the records root, every
+        declaration the release brought reading `the orchestrator`, and the
+        earlier release's `the person`, which the merge base carries, read by
+        nothing. Reads 7 to 9 follow, and no inspection is read."""
+        sha = released(tmp_path, monkeypatch)
+        hub = self.serve_version(monkeypatch, sha)
+        assert MERGE.reads(12, sha) == (BASE, [])
+        assert hub.verbs() == [
+            "view",
+            "repo",
+            "files",
+            "wait",
+            "checks",
+            "runs",
+            "checks",
+            "compare",
+            "base",
+        ]
+        assert hub.calls[2] == ("pr", "view", "12", "--json", "files")
+
+    def test_refuses_each_declaration_that_did_not_delegate(
+        self, tmp_path, monkeypatch
+    ):
+        """S2: `the person`, no row, a row written twice and another value,
+        each named by its path with what its row reads, and the checks not
+        waited on."""
+        sha = released(
+            tmp_path,
+            monkeypatch,
+            merges=["the person", None, ["the orchestrator"] * 2, "yes"],
+        )
+        hub = self.serve_version(monkeypatch, sha)
+        said = (
+            f"`{brought(0)}` reads `Merge` `the person`, {MERGE.NOT_DELEGATED}",
+            f"`{brought(1)}` holds no `Merge` row, {MERGE.NOT_DELEGATED}",
+            f"`{brought(2)}` holds the `Merge` row twice, and a row written twice "
+            f"has no value, {MERGE.NOT_DELEGATED}",
+            f"not read: `{brought(3)}` reads `Merge` `yes`, which is neither "
+            f"`the orchestrator` nor `the person`, {MERGE.NOT_DELEGATED}",
+        )
+        assert MERGE.reads(12, sha) == (BASE, list(said))
+        assert "wait" not in hub.verbs()
+
+    def test_refuses_where_the_release_brought_no_declaration(
+        self, tmp_path, monkeypatch
+    ):
+        """S3: the head carries no declaration the merge base does not."""
+        sha = released(tmp_path, monkeypatch, merges=())
+        hub = self.serve_version(monkeypatch, sha)
+        assert MERGE.reads(12, sha) == (
+            BASE,
+            [
+                "no routing.md is carried here that the default branch's merge "
+                "base does not carry, so no work item of the release delegated "
+                "the merge"
+            ],
+        )
+        assert "wait" not in hub.verbs()
+
+    def test_names_a_declaration_that_will_not_parse_as_not_read(
+        self, tmp_path, monkeypatch
+    ):
+        """S4: a `routing.md` that parses as no declaration is named by its
+        path, and is not counted a delegation."""
+        sha = released(tmp_path, monkeypatch)
+        path = tmp_path / "repo" / brought(1)
+        write(path.parent, "routing.md", "nothing a declaration holds\n")
+        sha = commit_everything(tmp_path / "repo", "an unreadable declaration")
+        hub = self.serve_version(monkeypatch, sha)
+        assert MERGE.reads(12, sha) == (
+            BASE,
+            [
+                f"not read: `{brought(1)}` holds no declaration as HEAD carries "
+                f"it, {MERGE.NOT_DELEGATED}"
+            ],
+        )
+        assert "wait" not in hub.verbs()
+
+    @pytest.mark.parametrize(
+        "files, said",
+        [
+            (
+                [],
+                "no routing.md names the branch checked out here, and the pull "
+                "request changes 0 files, not one, so it is no version move "
+                "alone, and no delegation of its merge was read",
+            ),
+            (
+                [{"path": VERSION_FILE}, {"path": "uv.lock"}],
+                "no routing.md names the branch checked out here, and the pull "
+                "request changes 2 files, not one, so it is no version move "
+                "alone, and no delegation of its merge was read",
+            ),
+            (
+                [{"path": brought(0)}],
+                f"the one file the pull request changes, `{brought(0)}`, lies "
+                "under the records root, where a `Merge` row the delegation read "
+                "takes could be written, so no work item delegated its merge",
+            ),
+        ],
+        ids=["none", "two", "under the records root"],
+    )
+    def test_refuses_a_pull_request_the_bound_does_not_hold(
+        self, tmp_path, monkeypatch, files, said
+    ):
+        """S5 and S6: no file, more than one, and the one file under the
+        records root; the release's delegation holds, so the bound alone
+        refuses."""
+        sha = released(tmp_path, monkeypatch)
+        hub = self.serve_version(monkeypatch, sha, files=[{"files": files}])
+        assert MERGE.reads(12, sha) == (BASE, [said])
+        assert "wait" not in hub.verbs()
+
+    def test_could_not_ask_where_the_default_branch_is_not_fetched(
+        self, tmp_path, monkeypatch
+    ):
+        """S7: `origin/<default>` names no commit here."""
+        sha = released(tmp_path, monkeypatch)
+        git(".", "update-ref", "-d", f"refs/remotes/origin/{DEFAULT}")
+        hub = self.serve_version(monkeypatch, sha)
+        with pytest.raises(MERGE.Unanswered) as raised:
+            MERGE.reads(12, sha)
+        assert f"`origin/{DEFAULT}` names no commit in this checkout" in str(
+            raised.value.lines()
+        )
+        assert "fetch the default branch" in " ".join(raised.value.lines())
+        assert "merge" not in hub.verbs()
+
+    def test_could_not_ask_where_the_head_and_the_default_branch_share_no_commit(
+        self, tmp_path, monkeypatch
+    ):
+        """S7: unrelated histories give no merge base."""
+        sha = released(tmp_path, monkeypatch)
+        git(".", "switch", "-q", "--orphan", "other")
+        write(".", "o.txt", "o\n")
+        commit_everything(".", "an unrelated root")
+        other = git(".", "rev-parse", "HEAD").stdout.strip()
+        git(".", "update-ref", f"refs/remotes/origin/{DEFAULT}", other)
+        git(".", "checkout", "-q", sha)
+        self.serve_version(monkeypatch, sha)
+        with pytest.raises(MERGE.Unanswered) as raised:
+            MERGE.reads(12, sha)
+        assert "have no merge base" in " ".join(raised.value.lines())
+
+    def test_could_not_ask_where_gh_names_no_file_list(self, tmp_path, monkeypatch):
+        """H1: an answer without a list of paths is exit 2."""
+        sha = released(tmp_path, monkeypatch)
+        self.serve_version(monkeypatch, sha, files=[{"files": [{"name": "x"}]}])
+        with pytest.raises(MERGE.Unanswered) as raised:
+            MERGE.reads(12, sha)
+        assert "answered no list of files with a path each" in " ".join(
+            raised.value.lines()
+        )
+
+    def test_names_each_refusal_together_and_waits_on_nothing(
+        self, tmp_path, monkeypatch
+    ):
+        """S9: the base is the default branch, the head is not this
+        checkout's, the bound fails and a declaration did not delegate; each
+        is named on its own, in the order of the reads, and the checks are not
+        waited on."""
+        sha = released(tmp_path, monkeypatch, merges=["the person"])
+        view = {
+            "state": "OPEN",
+            "baseRefName": DEFAULT,
+            "headRefName": VERSION_BRANCH,
+            "headRefOid": OTHER,
+        }
+        hub = serve(
+            monkeypatch,
+            answers(sha, view=[view], files=[{"files": []}]),
+        )
+        _base, refused = MERGE.reads(12, sha)
+        assert [line.split(":")[0].split(" ")[0] for line in refused] == [
+            "the",
+            "this",
+            "no",
+            f"`{brought(0)}`",
+        ], refused
+        assert "wait" not in hub.verbs()
+
+    def test_reads_a_local_root_as_before_and_no_release_delegation(
+        self, tmp_path, monkeypatch
+    ):
+        """S8: at a local root the command refuses as it does for a work item's
+        pull request, and asks GitHub for no file."""
+        sha = released(tmp_path, monkeypatch, local=True)
+        hub = self.serve_version(monkeypatch, sha)
+        _base, refused = MERGE.reads(12, sha)
+        assert refused == [
+            "the records root is local, where the pull request's check judges "
+            "no work item, so no declaration or inspection git carries can be "
+            "read"
+        ]
+        assert "files" not in hub.verbs()
+
+    def test_reads_a_work_items_branch_as_it_did(self, tmp_path, monkeypatch):
+        """S10: a branch one `routing.md` names takes reads 5 and 6 and asks
+        for no file list."""
+        sha = delegated(tmp_path, monkeypatch)
+        hub = serve(monkeypatch, answers(sha))
+        assert MERGE.reads(12, sha) == (BASE, [])
+        assert "files" not in hub.verbs()
+
+    def test_merges_the_version_move_through_main(self, tmp_path, monkeypatch, capsys):
+        """S1 end to end: every read holds, the merge is made, and the one
+        line names the pull request, the commit and the outcome."""
+        sha = released(tmp_path, monkeypatch)
+        hub = self.serve_version(monkeypatch, sha)
+        assert MERGE.main(["12"]) == 0
+        assert capsys.readouterr().out == (
+            f"agentic pr-merge: pull request #12 at {sha}: merged into `{BASE}`, "
+            "squashed\n"
+        )
+        assert hub.verbs().count("merge") == 1
 
 
 class Test_merge:
