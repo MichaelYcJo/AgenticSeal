@@ -170,14 +170,14 @@ def test_the_gate_compares_cases_inside_a_file_in_each_text_that_states_the_word
     broad = flattened(read(os.path.join(ROOT, "docs", "running", "the-broad-gate.md")))
     config = flattened(read(os.path.join(ROOT, "templates", "setup", "config.md")))
     assert (
-        "a case being a node id the gate's recorder wrote, compared inside the file"
-        in broad
+        "a case being the part of a node id the gate's recorder wrote that follows its file, "
+        "compared inside the file the record places by its path" in broad
     )
     assert (
         "keeps the file from that word, and the gate's report names the case" in broad
     )
     assert (
-        "each case, by node id, that either run at `HEAD` failed in the file is held failing there"
+        "each case, by the part of its node id after the file, that either run at `HEAD` failed in the file is held failing there"
         in config
     )
     assert "the report names each such case" in config

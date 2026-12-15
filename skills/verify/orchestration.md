@@ -80,9 +80,9 @@ each run and each word. A file run at the base by hand runs as
 contract rule 22 states.
 
 - **`failing on base too`** (`skills/verify/scripts/gate_compare.py#ON_BASE`):
-  not this work's finding: the base's record holds failing each case, by the
-  part of its node id after the file, that either run at `HEAD` failed in the
-  file, so a case the branch added
+  not this work's finding: the base's record holds failing every case a run at
+  `HEAD` failed in the file (`templates/setup/config.md` *What the gate reads
+  when a test fails* says how a case is named), so a case the branch added
   or broke in a file the base fails keeps the file from this word. Where each
   failing file of the run reads this or `failing in one run of two`, or is one
   the orchestrator named by hand, the

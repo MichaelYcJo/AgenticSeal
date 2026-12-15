@@ -318,9 +318,7 @@ def compare_at_base(root, base, command, files, keep, cases=None, unheld=None):
                 if words[f] != ON_BASE:
                     base_holds = record.failing_cases.get(f, set())
                     unheld[f] = sorted(
-                        NO_NODE_ID
-                        if case is None
-                        else (f"{f}::{case}" if case else f)
+                        NO_NODE_ID if case is None else (f"{f}::{case}" if case else f)
                         for case in held
                         if case is None or case not in base_holds
                     )
