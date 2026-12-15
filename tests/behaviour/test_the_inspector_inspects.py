@@ -416,7 +416,7 @@ class TestDefinition:
             "gives that run to the checks of the work item's own pull request",
             "A workflow of the repository at HEAD runs those cases on that platform",
             "`agentic pr-wait <N>`'s reading of those checks",
-            "gives no `withheld` reason here",
+            "and gives no `withheld` reason here",
             "commits nothing to it after the verdict",
             "or that no workflow at HEAD runs on the work item's own pull request",
             "A promise's run given to the pull request's checks is not this row",
