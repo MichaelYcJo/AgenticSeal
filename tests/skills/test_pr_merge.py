@@ -974,7 +974,7 @@ class Test_the_version_pull_request:
         assert [line.split(":")[0].split(" ")[0] for line in refused] == [
             "the",
             "this",
-            "the",
+            "no",
             f"`{brought(0)}`",
         ], refused
         assert "wait" not in hub.verbs()
