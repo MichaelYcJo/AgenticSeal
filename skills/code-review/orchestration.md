@@ -709,7 +709,10 @@ after those two sections and above the fold. `pr.md`
 quotes no sentence of `changelog.md`, because `agentic pr-body` writes the
 fragment whole under the line `skills/code-review/scripts/pr_body.py#HEADING`
 holds, above the fold, so the reader meets it there and a fix to a changelog
-sentence touches no `pr.md`. A quote is one line in one spelling,
+sentence touches no `pr.md`. Nor does `pr.md` name the test files the newest
+run block of `trail/gate.md` names on its `on-base:` and `on-base-by-hand:`
+lines: `agentic pr-body` composes that naming, above the fold, after the
+changelog's section. A quote is one line in one spelling,
 ``- "<the sentence>" (`<path>` <coordinate>)``, where `<path>` is the
 record's path under the work item's directory and `<coordinate>` the
 heading, row, finding or line that holds the sentence, and `agentic pr-body`

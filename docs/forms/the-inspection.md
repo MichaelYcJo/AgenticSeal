@@ -197,6 +197,15 @@ that no round had found, each found by a re-run, by the issue's *Done when* or
 by a run's result (#1925).
 check: tests/behaviour/test_the_inspector_inspects.py
 
+**The body names, outside every fold, each test file the newest run block of
+`trail/gate.md` names as failing at the base's code.** `agentic pr-body`
+composes the naming from the block's `on-base:` and `on-base-by-hand:` lines
+and says of each line what named its files, the record of the gate's run at
+the base or the orchestrator's own run. The inspector cleared the work over
+those failures, so whoever decides the merge meets them before the fold, and
+`pr.md` holds none of it. A block with neither line adds nothing to the body.
+check: tests/skills/test_pr_body.py
+
 ## The three states
 
 **A work item's inspection is in one of three states, read from the
