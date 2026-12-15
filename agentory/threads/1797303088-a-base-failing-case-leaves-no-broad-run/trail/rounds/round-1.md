@@ -50,6 +50,12 @@ The fix covers the gate and the body. The frame's *Out* item "Naming the failing
 
 Precondition: node IDs are relative to pytest's rootdir. The base's scratch worktree has the same layout as the repository, so the same ID names the same case at both commits. A `None` ID (a report without one) cannot match, so its file fails the run. Since the gate then holds the case IDs, the `on-base:` line, the report rows and the body can name the cases as the *Done when* asks. The fix pass also rewrites every statement of "the gate's unit stays the test file", which includes `docs/running/the-broad-gate.md` *What the gate runs* and `templates/setup/config.md`.
 
+```iadd
+verdict: fixed 215fd55d
+answer: The gate compares cases inside a file. `gate_record.py` keeps each failed line's node id, `gate_compare.base_word` reads a file as `failing on base too` only where the base's record holds failing each case either run at `HEAD` failed in it, `compare_at_base` names the unheld cases, and `gate_report.py` prints them. The probe's shape is `test_broad_gate.py`'s `test_refuses_a_case_the_branch_added_to_a_file_the_base_fails`, seen red against `f94faaf3` with `agentic red` (5 failed there); the texts of *Scope* item 12 are rewritten.
+location: `skills/verify/scripts/gate_compare.py`, `skills/verify/scripts/gate_record.py`, `skills/verify/scripts/gate_report.py`, `skills/verify/scripts/broad_gate.py`
+```
+
 ### 2. The inspector withholds only over a case that "passes at the base", so a failing case the base does not have is let through
 
 ```iadd
@@ -71,6 +77,12 @@ them, is a `withheld` reason that names the file and the case.
 ```
 
 The pin at `tests/text/test_a_run_that_failed_only_at_the_base_is_read.py:39` changes in the same commit to `"fails at the audited commit and does not fail at the base"`.
+
+```iadd
+verdict: fixed 215fd55d
+answer: Both places of `skills/verify/failing-on-base.md` read "does not fail at the base, a case the base does not hold among them"; `test_each_rerun_withholds_over_a_case_the_base_does_not_fail` pins the clause twice and the old wording absent, and was seen red with the wording put back in one place.
+location: `skills/verify/failing-on-base.md`, `tests/text/test_a_run_that_failed_only_at_the_base_is_read.py`
+```
 
 ### 3. The inspector reads the command for a part after the runner only under an `on-base:` line, so the issue's own kind of run, a block with only `on-base-by-hand:`, owes nothing
 
@@ -100,6 +112,12 @@ the script, so the runner comes last (`templates/setup/config.md` *What the
 gate reads when a test fails*). A key whose runner is last owes nothing here.
 ```
 
+```iadd
+verdict: fixed 215fd55d
+answer: The reading of a part after the runner opens "Where the block holds either line", reads the order inside a script the key runs, and the third step of the by-hand reading withholds over a named file the kept output shows no failure of; each sentence is pinned and was deleted in turn with `agentic mutate`.
+location: `skills/verify/failing-on-base.md`, `tests/text/test_a_run_that_failed_only_at_the_base_is_read.py`
+```
+
 ### 4. *Three returns and stop* tells the orchestrator that a failed run over `failing on base too` files was recorded, which leaves the failed runs the gate does not record with no next act
 
 ```iadd
@@ -121,6 +139,12 @@ shows no breakage the
 ```
 
 The pin at `tests/text/test_a_run_that_failed_only_at_the_base_is_read.py:94` changes in the same commit to the new first sentence.
+
+```iadd
+verdict: fixed 215fd55d
+answer: *Three returns and stop* says a run the gate recorded over `failing on base too` files exited 0 and is no failed run, and a failed run whose files read only `failing in one run of two` or `failing on base too` shows no breakage; the pin is rewritten.
+location: `skills/verify/orchestration.md`, `tests/text/test_a_run_that_failed_only_at_the_base_is_read.py`
+```
 
 ### 5. A broad run after a merge past the verdict can append `on-base:` files that no inspector reads, under a body sentence saying the inspector read them
 
@@ -146,6 +170,12 @@ inspector. Readers that break today: the person reading `## Failing at the
 base`, and the reading of S12, which no party takes for such a block.
 ```
 
+```iadd
+verdict: fixed 215fd55d
+answer: `skills/code-review/orchestration.md` owes the inspector again to a run block after the verdict that names a new file, citing `docs/forms/the-inspection.md`, which holds the rule as a second operation; `pr_body.py#FROM_AT_BASE` states no party's read of the files, and the other operation's sentence now reads "The run the work item is cleared on failed in those files".
+location: `skills/code-review/orchestration.md`, `docs/forms/the-inspection.md`, `skills/code-review/scripts/pr_body.py`
+```
+
 ### 6. The last phase closed without `changelog.md`, so the body and the release note carry no entry for the fix
 
 ```iadd
@@ -163,6 +193,12 @@ The location names `gaps.md` because the file that needs fixing does not exist y
 ### Fixed
 
 - **A broad run that failed only in test files the base fails too is recorded, so the inspector can clear it (#1985).** `agentic gate` used to exit 1 and append no run block whenever the suite failed, even where each failing file failed at the base as well, so the inspector withheld `no broad run at HEAD` over a failure no commit of the work could repair. The gate now exits 0 and appends a run block where each file the command's second run at `HEAD` failed reads `failing on base too` from its own run at the base (an `on-base:` line), or was named with the new `--on-base-by-hand <path>` after the orchestrator ran it at the base (an `on-base-by-hand:` line). The inspector reads both lines through `skills/verify/failing-on-base.md`, `agentic pr-body` names the files above the fold, and the core's row *No inspection without the broad run* now reads "recorded at HEAD".
+```
+
+```iadd
+verdict: fixed 215fd55d
+answer: `changelog.md` is added with a `### Fixed` entry that says the gate compares cases inside a file, and the `### Process changes` row the changed files of the way of working ask for.
+location: `agentory/threads/1797303088-a-base-failing-case-leaves-no-broad-run/changelog.md`
 ```
 
 ## Confirmations
