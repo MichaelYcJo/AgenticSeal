@@ -953,8 +953,9 @@ class Test_compose:
     def test_never_folds_the_flow_where_the_body_passes_the_limit(self):
         """S6 of #1872. A body past the limit folds the sections a fold
         shortens and leaves the flow's section whole, after the path's
-        section. Seen red with the section's folded form holding its heading
-        alone."""
+        section: its folded form is its whole form, so no fold shortens it
+        however long the body is. Seen red with the section's folded form
+        holding its heading alone."""
         flow = '# User flow: x\n\n```mermaid\nflowchart TD\n    a["A"]\n```\n'
         texts = {**RECORDS, "gaps.md": long_gaps(700), "user-flow.md": flow}
         text = compose(NAME, texts)
@@ -962,6 +963,9 @@ class Test_compose:
         assert '```mermaid\nflowchart TD\n    a["A"]\n```\n' in text
         assert text.index(PR.PATH_HEADING) < text.index(PR.FLOW_HEADING)
         assert text.index(PR.FLOW_HEADING) < text.index("<details>\n<summary>Copied")
+        _top, sections, _opener = PR._unfolded(NAME, texts, drawing=DRAWING)
+        (held,) = [each for each in sections if each[0] == PR.FLOW_HEADING]
+        assert held[1] == held[2]
 
     def test_quotes_no_row_a_measurement_or_the_work_answers(self):
         """S3 of #1888. A row whose `Who can answer` cell reads `a measurement`
