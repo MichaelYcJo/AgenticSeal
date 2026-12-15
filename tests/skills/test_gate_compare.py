@@ -269,6 +269,32 @@ class Test_compare_at_base:
         assert words == {"tests/test_two.py": gate.ON_BASE}
         assert unheld == {}
 
+    def test_names_a_failed_line_with_no_node_id_even_where_the_base_holds_one(
+        self, repo, tmp_path, monkeypatch
+    ):
+        """S21 of #1985: a case with no node id is one the base's record does
+        not hold, whether or not that record holds a line of its own with
+        none. Seen red with the name left to the base's set."""
+        held = a_record(
+            sessions=1,
+            collected={"f.py"},
+            failing={"f.py": None},
+            failing_cases={"f.py": {None, "f.py::a"}},
+        )
+        monkeypatch.setattr(gate.gate_record, "read_record", lambda *a: held)
+        unheld = {}
+        words = gate.compare_at_base(
+            str(repo),
+            "base",
+            SUITE_ROW,
+            ["f.py"],
+            str(tmp_path),
+            {"f.py": {None, "f.py::a"}},
+            unheld,
+        )
+        assert words == {"f.py": gate.NEW}
+        assert unheld == {"f.py": [gate.NO_NODE_ID]}
+
     def test_refuses_to_compare_at_a_base_that_cannot_be_checked_out(
         self, repo, tmp_path
     ):

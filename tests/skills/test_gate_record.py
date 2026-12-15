@@ -245,6 +245,8 @@ class Test_read_record:
         two = dict(a_test("/w/t/a.py", "failed", "failed"), nodeid="t/a.py::u[x, y]")
         three = dict(a_test("/w/t/a.py", "failed", "failed"), nodeid="t/a.py::u[x, y]")
         bare = {k: v for k, v in two.items() if k != "nodeid"}
+        empty = dict(two, nodeid="")
+        odd = dict(two, nodeid=5)
         passed = dict(a_test("/w/t/a.py"), nodeid="t/a.py::p")
         collect = {
             "kind": "collect",
@@ -260,6 +262,8 @@ class Test_read_record:
             two,
             three,
             bare,
+            empty,
+            odd,
             passed,
             collect,
             end(1),
