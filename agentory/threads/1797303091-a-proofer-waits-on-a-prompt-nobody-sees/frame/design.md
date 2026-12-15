@@ -93,22 +93,15 @@ Out of scope:
 - add
   file: docs/running/the-agent-set.md
   section: One contract every agent receives, and one definition each
-  to: **An agent's shell commands read inside its worktree, its clone and
-    its scratch directory, and no tool opens a file the harness saved a
-    tool's result to.** A shell command that reads a path outside the
-    session's working directories can wait for a person's approval, and a
-    background agent's prompt waits in the main session, where under
-    automation nobody answers it. In `release: 0.60.0`, #1938's round 2
-    proofer read with `sed -n` a file the harness had saved its own earlier
-    output to, in the session's directory under the user's application
-    data, and made no progress for 85 minutes. The round spawned again to
-    read only through its clone and the worktree finished in 11 (#1982).
-    The harness saves a result longer than it shows inline to the session's
-    directory, which is no working directory. So an output that may be long
-    goes into the scratch directory by the command's own redirect, and a
-    saved one is made again that way. A file outside the three, the
-    plugin's own among them, is opened with the `Read`, `Grep` or `Glob`
-    tool. The rule stands in contract rule 23, which every agent receives.
+  to: **Contract rule 23 keeps an agent's shell commands off a path a
+    person must approve, because a background agent's approval is asked
+    where nobody looks.** In `release: 0.60.0`, #1938's round 2 proofer
+    read with `sed -n` a file the harness had saved its own earlier output
+    to, in the session's directory under the user's application data, and
+    made no progress for 85 minutes. The round spawned again to read only
+    through its clone and the worktree finished in 11 (#1982). What the
+    rule bars and what it sends the agent to instead stand in contract
+    rule 23 alone.
     check: tests/text/test_the_agent_contract_holds_the_universal_rules.py
 
 ## Removes
