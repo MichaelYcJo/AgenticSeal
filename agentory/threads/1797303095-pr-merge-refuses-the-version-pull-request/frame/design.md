@@ -104,8 +104,8 @@ Out of scope:
     `agentic pr-merge`: a work item's only where its `routing.md` reads
     `Merge` `the orchestrator` and no row of `frame/questions.md` waits on
     the person's look at the result (`skills/implement/orchestration.md`
-    *Under agentic*), and the one that moves the release's version alone
-    only where each work item the release brought reads so.**
+    *Under agentic*). It merges the one that moves the release's version
+    alone only where each work item the release brought reads so.**
 - change
   file: docs/running/the-run.md
   section: The run
