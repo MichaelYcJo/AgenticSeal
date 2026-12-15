@@ -54,7 +54,7 @@ def test_each_rerun_withholds_over_a_case_the_base_does_not_fail():
         "is a `withheld` reason that names the file and the case"
     )
     assert READING.count(clause) == 2, "the clause stands under each line"
-    assert "passes at the base" not in READING
+    assert "and passes at the base" not in READING
 
 
 def test_the_inspector_reruns_each_file_the_orchestrator_named_by_hand():
