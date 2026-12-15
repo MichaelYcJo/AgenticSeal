@@ -338,6 +338,69 @@ class Test_closing_word:
         assert GAPS.closing_word("") == ("", "")
 
 
+class Test_near_closed:
+    @pytest.mark.parametrize(
+        "cell",
+        [
+            "closed: foo",
+            "closed. foo",
+            "Closed bar",
+            "CLOSED: baz",
+            "closed-loop on Windows",
+        ],
+        ids=["colon", "full stop", "capital", "upper case", "hyphen"],
+    )
+    def test_accepts_a_first_word_that_looks_like_closed(self, cell):
+        assert GAPS.near_closed(cell) == cell.split()[0]
+
+    @pytest.mark.parametrize(
+        "cell",
+        [
+            "closed foo",
+            "closedness of the set",
+            "enclosed in a box",
+            "closed_x foo",
+            "**closed** foo",
+            f"{CHECK_MARK} closed foo",
+            f"{CHECK_MARK}closed foo",
+            "a gate nobody ran",
+            "",
+        ],
+        ids=[
+            "the word",
+            "a letter after",
+            "a letter before",
+            "an underscore after",
+            "bold",
+            "emoji, a space",
+            "emoji, no space",
+            "no closed in it",
+            "empty",
+        ],
+    )
+    def test_refuses_to_name_any_other_first_word(self, cell):
+        assert GAPS.near_closed(cell) == ""
+
+    def test_refuses_to_name_a_row_by_a_word_after_the_first(self):
+        assert GAPS.near_closed("a gate closed: nobody ran it") == ""
+
+    def test_reads_the_word_after_visible_as_closing_word_does(self):
+        assert GAPS.near_closed(f"{ZERO_WIDTH_SPACE}closed: foo") == "closed:"
+
+
+class Test_near_closed_line:
+    def test_accepts_a_named_row_with_the_spelling_that_closes_it(self):
+        assert GAPS.near_closed_line("closed: foo") == (
+            "`closed:` is not the word that closes a row, so the row counts "
+            "open; to close it, open the Item cell with `closed`, lower case, "
+            "then a space and the item"
+        )
+
+    def test_refuses_a_line_for_a_row_that_is_not_named(self):
+        assert GAPS.near_closed_line("closed foo") == ""
+        assert GAPS.near_closed_line("a gate nobody ran") == ""
+
+
 class Test_check_file:
     def test_accepts_an_overview_on_disk(self, tmp_path):
         open_rows, closed_rows, errors = GAPS.check_file(memo_at(tmp_path, CANONICAL))

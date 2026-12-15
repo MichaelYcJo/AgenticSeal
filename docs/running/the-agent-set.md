@@ -23,6 +23,16 @@ because the failure is a habit.** The right form has to be as easy to copy
 as the wrong one.
 check: tests/text/test_the_agent_contract_holds_the_universal_rules.py
 
+**Contract rule 23 keeps an agent's shell commands off a path a person must
+approve, because a background agent's approval is asked where nobody looks.**
+In `release: 0.60.0`, #1938's round 2 proofer read with `sed -n` a file the
+harness had saved its own earlier output to, in the session's directory under
+the user's application data, and made no progress for 85 minutes. The round
+spawned again to read only through its clone and the worktree finished in 11
+(#1982). What the rule bars and what it sends the agent to instead stand in
+contract rule 23 alone.
+check: tests/text/test_the_agent_contract_holds_the_universal_rules.py
+
 **The contract's rule numbers are stable.** A prompt saying *contract rule 3
 is narrowed this round*, and a round record compared with another months
 later, hold only while the number still means what it meant. So a rule
