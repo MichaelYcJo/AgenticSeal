@@ -152,7 +152,7 @@ return.
    is read against what
    `skills/implement/orchestration.md` *Orchestrator: the order inside a
    ticket* has the orchestrator name in a row it closes. A row that stands
-   open is a `withheld` reason naming it, except two kinds. The first names
+   open is a `withheld` reason naming it, except three kinds. The first names
    a person for a run whose platform the orchestrator's machine lacks too,
    which `frame/questions.md` holds as that person's row. The second is the
    row of a promise that a later act first applies, an act that runs only
@@ -166,7 +166,19 @@ return.
    cell and the row mean, never their spelling. A row whose cell gives the
    promise's run to the build or the orchestrator, or names another act or
    party, or whose act a party could take before the pull request, is a
-   `withheld` reason naming the row.
+   `withheld` reason naming the row. The third is the broad run's row: its
+   `Item` cell gives the broad gate of contract rule 2 over the tree, whole
+   or in part (the full suite, the repository-wide lint, the typecheck),
+   and its `Who must answer` cell gives it to the orchestrator's broad
+   run, in any words. Step 5's reading of `trail/gate.md` answers it, and
+   no party closes it before this step: the run starts after the preflight,
+   beside this spawn. It gives no `withheld` reason here, and where step 5
+   finds no broad run at the audited commit, that step's `no broad run at
+   HEAD` is the verdict and the row adds no reason. Read what the cells
+   mean, never their spelling. A platform the broad run's machine lacks and
+   the files of a suite the `Broad gate` key's command does not run are not
+   this row, and the content of a row that joins it with other content
+   beyond it is read as a row of its own.
    Where `routing.md`'s `Implementation` row reads `crafter`, every phase of
    `frame/plan.md` whose Status cell holds a commit has its
    `trail/phases/phase-N.md`, and a declared party that left no record is a

@@ -307,14 +307,16 @@ class TestDefinition:
         orchestrator's run on the real path left no record the inspector
         read, so an inspector could not see that the run was taken. Step 4
         reads the promise's row of the closing memo, and an open row is a
-        `withheld` reason, except a row that names a person and the row of
-        a promise that a later act first applies (#1830). Which row names
-        a person is the proofer's to read."""
+        `withheld` reason, except a row that names a person, the row of
+        a promise that a later act first applies (#1830) and the broad
+        run's row (#2000). Which row names a person is the proofer's to
+        read."""
         step = between(INSPECTOR, STEP_4, "5. **")
         # The file and heading of the rows the inspector reads.
         assert "`gaps.md` `## Not verified`" in step, step
         # The file that holds a run no party's machine can take as a
-        # person's row, whose open row is no `withheld` reason.
+        # person's row, one of the three kinds of open row (with a later
+        # act's row and the broad run's row) that is no `withheld` reason.
         assert "`frame/questions.md`" in step, step
 
     def test_step_4_clears_an_open_row_of_a_promise_a_later_act_first_applies(self):
@@ -339,6 +341,49 @@ class TestDefinition:
             "never their spelling",
         ):
             assert fact in step, f"step 4 no longer says {fact!r}"
+
+    def test_an_open_row_giving_the_broad_gate_to_the_broad_run_has_one_reading(self):
+        """#2000, design *Scope* items 1 to 4 and H1. An open `gaps.md` row
+        that gives the suite, the lint or the typecheck to the orchestrator's
+        broad run was read as a `withheld` reason by one inspector and as
+        answered by `trail/gate.md` by another. Step 4 names the row among
+        the open rows that give no reason and says step 5's reading of the
+        gate record answers it; the orchestrator's two texts leave it open
+        through the inspection rather than close it before the preflight.
+        Whether the words admit one reading is the proofer's to read."""
+        step = between(INSPECTOR, STEP_4, "5. **")
+        for fact in (
+            # The row's kind, beside the two the step already names.
+            "except three kinds",
+            "The third is the broad run's row",
+            # The gate the row's Item cell gives, and to whom.
+            "the broad gate of contract rule 2",
+            "to the orchestrator's broad run",
+            # What answers it, and that step 4 withholds nothing on it.
+            "Step 5's reading of `trail/gate.md` answers it",
+            "It gives no `withheld` reason here",
+            # The verdict where no run stands, with no reason of the row's.
+            "`no broad run at HEAD` is the verdict and the row adds no reason",
+        ):
+            assert fact in step, f"step 4 no longer says {fact!r}"
+        tail = " ".join(
+            (ROOT / "skills" / "code-review" / "gate-to-pull-request.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        start = tail.index("Each row the command prints as open")
+        sentence = tail[start : tail.index("The command decides nothing", start)]
+        assert "except the broad run's row" in sentence, sentence
+        assert "stays open through the inspection" in sentence, sentence
+        order = " ".join(
+            (ROOT / "skills" / "implement" / "orchestration.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        start = order.index("each run a phase or a fix pass handed back `unverified`")
+        clause = order[start : order.index("A promise whose cell gives", start)]
+        assert "the broad gate of contract rule 2 excepted" in clause, clause
+        assert "stays open through the inspection" in clause, clause
 
     def test_the_inspector_runs_on_opus_with_the_core_and_the_contract(self):
         head = INSPECTOR.read_text(encoding="utf-8").split("---")[1]
