@@ -538,8 +538,8 @@ Its value is a JSON string holding one shell command line. The builder runs
 the value as written, from the repository's top level, with its `Bash` tool.
 Where a value chains its checks with `&&` and one fails on a path the work
 item's branch did not change, the shell runs none after it, so the builder
-runs each of the rest on its own. The command passes at exit 0 and fails at any other code. An absent key, an
-empty value and an absent `config.json` declare nothing, so the builder runs
+runs each of the rest on its own. The command passes at exit 0 and fails at
+any other code. An absent key, an empty value and an absent `config.json` declare nothing, so the builder runs
 nothing over the tree.
 
 **The criterion for a value is the one *The criterion for choosing a value*
