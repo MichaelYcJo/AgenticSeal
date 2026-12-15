@@ -51,7 +51,7 @@ The fix covers the gate and the body. The frame's *Out* item "Naming the failing
 Precondition: node IDs are relative to pytest's rootdir. The base's scratch worktree has the same layout as the repository, so the same ID names the same case at both commits. A `None` ID (a report without one) cannot match, so its file fails the run. Since the gate then holds the case IDs, the `on-base:` line, the report rows and the body can name the cases as the *Done when* asks. The fix pass also rewrites every statement of "the gate's unit stays the test file", which includes `docs/running/the-broad-gate.md` *What the gate runs* and `templates/setup/config.md`.
 
 ```iadd
-verdict: fixed 215fd55d
+verdict: fixed 574d1a33
 answer: The gate compares cases inside a file. `gate_record.py` keeps each failed line's node id, `gate_compare.base_word` reads a file as `failing on base too` only where the base's record holds failing each case either run at `HEAD` failed in it, `compare_at_base` names the unheld cases, and `gate_report.py` prints them. The probe's shape is `test_broad_gate.py`'s `test_refuses_a_case_the_branch_added_to_a_file_the_base_fails`, seen red against `f94faaf3` with `agentic red` (5 failed there); the texts of *Scope* item 12 are rewritten.
 location: `skills/verify/scripts/gate_compare.py`, `skills/verify/scripts/gate_record.py`, `skills/verify/scripts/gate_report.py`, `skills/verify/scripts/broad_gate.py`
 ```
@@ -171,7 +171,7 @@ base`, and the reading of S12, which no party takes for such a block.
 ```
 
 ```iadd
-verdict: fixed 215fd55d
+verdict: fixed 574d1a33
 answer: `skills/code-review/orchestration.md` owes the inspector again to a run block after the verdict that names a new file, citing `docs/forms/the-inspection.md`, which holds the rule as a second operation; `pr_body.py#FROM_AT_BASE` states no party's read of the files, and the other operation's sentence now reads "The run the work item is cleared on failed in those files".
 location: `skills/code-review/orchestration.md`, `docs/forms/the-inspection.md`, `skills/code-review/scripts/pr_body.py`
 ```
@@ -196,7 +196,7 @@ The location names `gaps.md` because the file that needs fixing does not exist y
 ```
 
 ```iadd
-verdict: fixed 215fd55d
+verdict: fixed 574d1a33
 answer: `changelog.md` is added with a `### Fixed` entry that says the gate compares cases inside a file, and the `### Process changes` row the changed files of the way of working ask for.
 location: `agentory/threads/1797303088-a-base-failing-case-leaves-no-broad-run/changelog.md`
 ```

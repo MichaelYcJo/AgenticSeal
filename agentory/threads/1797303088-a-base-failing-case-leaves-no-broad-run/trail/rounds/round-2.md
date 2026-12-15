@@ -75,6 +75,12 @@ The cases whose node IDs change are in `tests/skills/test_gate_record.py` (`test
                     )
 ```
 
+```iadd
+verdict: fixed 1b3f5801
+answer: `gate_record.read_record` keeps, inside the file its `path` places, the part of each node id after its first `::` (`""` for a collection of the file, `None` for a line with no node id), and `compare_at_base` names an unheld case as `<file>::<case>` or the file alone. Every text that said the gate compares by node id is rewritten (`gate_compare.py` and `gate_record.py` docstrings, `skills/verify/orchestration.md`, `templates/setup/config.md`, `docs/running/the-broad-gate.md`, the `to` of that operation in `frame/design.md`, `changelog.md`), found by a search on "node id" run again over the tree and a read of its output. The proofer's two layouts are the `above` and `added` cases of `test_accepts_a_case_the_base_fails_where_pytests_rootdir_moves`, seen red with `agentic red --from 574d1a33` (4 failed there, with the reader's and the collection's cases). The S21 nit is answered by `test_compares_a_failed_collection_of_the_file_as_a_case` and `test_names_a_failed_collection_by_its_file_alone`.
+location: `skills/verify/scripts/gate_record.py`, `skills/verify/scripts/gate_compare.py`, `tests/skills/test_gate_record.py`, `tests/skills/test_gate_compare.py`, `tests/skills/test_broad_gate.py`
+```
+
 ### 2. `## Removes` and *Scope* item 9 say a failed run over `failing on base too` files no longer goes to a second run and then to the person, and `skills/verify/orchestration.md` keeps that rule for the failed runs the gate does not record
 
 ```iadd
@@ -96,6 +102,12 @@ At the target, *Three returns and stop* reads (`skills/verify/orchestration.md:1
 ```
 
 *Scope* item 9, its last clause: "and no longer send a run the gate records over files whose failures are the base's to a second run and then to the person".
+
+```iadd
+verdict: deferred a correction row of `frame/plan.md` *Judgments of the run*, written by the orchestrator
+answer: *Three returns and stop* in `skills/verify/orchestration.md` already says what the finding asks of the document: a failed run whose files read only `failing in one run of two` or `failing on base too` shows no breakage, and a run the gate recorded exited 0. What stands wrong is the frame's `## Removes` row 1 and the last clause of *Scope* item 9 in `frame/design.md`, and the finding's fix is a change to those frame statements. This pass makes no edit for it.
+location: `agentory/threads/1797303088-a-base-failing-case-leaves-no-broad-run/frame/design.md`
+```
 
 ## Confirmations
 
