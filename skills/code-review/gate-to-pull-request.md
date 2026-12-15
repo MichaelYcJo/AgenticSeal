@@ -169,7 +169,7 @@ work against the issue and the tree, waits for the gate's run to end on the
 PID its prompt names, reads the gate's record once, before its verdict, and
 writes `inspection.md` (`docs/forms/the-inspection.md` *The inspection*); it
 runs nothing broad, and a record with no run block at the audited commit,
-as after a run that failed or was stopped, comes back
+as after a failed or stopped run, comes back
 `Verdict: withheld reason: no broad run at HEAD`. A spawn that no gate runs
 beside, as after a merge of the base, after an `Answered` line or after a run
 that ended, names no PID, and the inspector reads the record at once.
