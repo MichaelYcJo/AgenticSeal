@@ -25,6 +25,11 @@ A row or a closing memo deleted rather than closed is read by nobody here:
 the proofer reads it in the closing memo's diff (`skills/implement/SKILL.md`
 *4. The closing memo*).
 
+A row whose first word looks like `closed` and is not it, `closed:` or
+`Closed`, counts open, and a line beneath its `open` line names the word and
+the spelling that closes a row (`lib/gaps.py#near_closed_line`); no count and
+no exit code changes for it.
+
 The reader is `lib/gaps.py`, which states how a row closes and which
 `agentic settle` reads a memo through as well; this command walks a tree for every `gaps.md`, reads each through it,
 and prints what it found. Deliberately a text scan of markdown, not a parser
@@ -267,6 +272,9 @@ def main(argv=None):
             print(f"  {rel}  {len(open_rows)} open · {len(closed_rows)} closed")
             for _, item, who in open_rows:
                 print(f"      open  {item}  —  {who}")
+                named = GAPS.near_closed_line(item)
+                if named:
+                    print(f"          {named}")
 
     if not files:
         if all(settled_root(p) for p in args.path):

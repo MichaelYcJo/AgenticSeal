@@ -1209,6 +1209,24 @@ class Test_report:
         ), text
         assert "1 open row in 1 record\n" in text, text
 
+    def test_a_row_whose_first_word_looks_like_closed_is_named_beneath_its_line(
+        self, tree_copy
+    ):
+        """S6 of #1987, the dry run: the open row of a `closed:` item carries
+        the line that gives the spelling that closes a row."""
+        moment(
+            tree_copy,
+            overview=OVERVIEW_OPEN.replace("a claim nobody ran", "closed: a claim"),
+        )
+        code, text = run(tree_copy)
+        assert code == 0, text
+        assert (
+            "        open in gaps.md: closed: a claim\n"
+            "            `closed:` is not the word that closes a row, so the row "
+            "counts open; to close it, open the Item cell with `closed`, lower "
+            "case, then a space and the item\n"
+        ) in text, text
+
     def test_the_report_lists_what_an_apply_would_remove(self, answered_tree):
         """D1's table: the command reports by itself the paths outside
         `agentory/threads/` that cite into what `--apply` would remove, and the
@@ -2797,6 +2815,26 @@ class Test_apply:
             "    no note read: HEAD holds no `changelog.md` in its directory\n"
             "    closed in gaps.md: a claim\n"
             "        what closed it: run on 2026-01-01\n"
+        ) in text, text
+
+    def test_apply_names_a_row_whose_first_word_looks_like_closed_and_keeps_it(
+        self, drawn
+    ):
+        """S6 of #1987, `--apply`: the directory is kept as for any open row,
+        and the line stands beneath the row's."""
+        item(drawn, "1700000001-a", op("add", "S", new="Rule."))
+        overview = specs_dir(drawn, "1700000001-a") / "gaps.md"
+        overview.write_text(
+            OPEN.replace("a claim nobody ran", "closed: a claim"), encoding="utf-8"
+        )
+        code, text = at(drawn, "main", "--apply")
+        assert code == 1, text
+        assert specs_dir(drawn, "1700000001-a").exists(), text
+        assert (
+            "    open in gaps.md: closed: a claim\n"
+            "        `closed:` is not the word that closes a row, so the row "
+            "counts open; to close it, open the Item cell with `closed`, lower "
+            "case, then a space and the item\n"
         ) in text, text
 
     def test_an_open_row_keeps_its_directory_and_a_closure_on_disk_lets_it_go(
