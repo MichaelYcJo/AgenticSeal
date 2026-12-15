@@ -55,6 +55,11 @@ class Test_failing_files:
         assert gate.failing_files("PASSED tests/a.py::t\nERROR tests/b.py\n") == []
 
 
+# The base's record of a file `f.py` that failed there, for the cases that give
+# `base_word` the cases a run at `HEAD` failed (S21 of #1985).
+BY_CASE = {"sessions": 1, "collected": {"f.py"}, "failing": {"f.py": None}}
+
+
 class Test_base_word:
     def test_accepts_a_file_the_base_fails_or_passes(self):
         record = a_record(
@@ -85,12 +90,8 @@ class Test_base_word:
             count=count
         )
 
-    BY_CASE = dict(sessions=1, collected={"f.py"}, failing={"f.py": None})
-
     def test_accepts_a_file_whose_every_case_the_base_fails(self):
-        record = a_record(
-            failing_cases={"f.py": {"f.py::a", "f.py::b"}}, **self.BY_CASE
-        )
+        record = a_record(failing_cases={"f.py": {"f.py::a", "f.py::b"}}, **BY_CASE)
         assert gate.base_word(record, 1, "f.py", {"f.py::a"}) == gate.ON_BASE
         assert gate.base_word(record, 1, "f.py", {"f.py::a", "f.py::b"}) == gate.ON_BASE
 
@@ -98,11 +99,11 @@ class Test_base_word:
         """The base fails `a` and not `c`, so the file reads as one the base
         failed nothing of. Seen red with the comparison taken out, where the
         word stays `failing on base too`."""
-        record = a_record(failing_cases={"f.py": {"f.py::a"}}, **self.BY_CASE)
+        record = a_record(failing_cases={"f.py": {"f.py::a"}}, **BY_CASE)
         assert gate.base_word(record, 1, "f.py", {"f.py::a", "f.py::c"}) == gate.NEW
 
     def test_refuses_a_case_with_no_node_id(self):
-        record = a_record(failing_cases={"f.py": {"f.py::a", None}}, **self.BY_CASE)
+        record = a_record(failing_cases={"f.py": {"f.py::a", None}}, **BY_CASE)
         assert gate.base_word(record, 1, "f.py", {None}) == gate.NEW
 
     def test_reads_a_base_that_left_something_out_as_unmeasured(self):
@@ -110,13 +111,13 @@ class Test_base_word:
         report out of every list, so one of them may be the case: the word is
         the one that names the count."""
         record = a_record(
-            failing_cases={"f.py": {"f.py::a"}}, unplaced_red=2, **self.BY_CASE
+            failing_cases={"f.py": {"f.py::a"}}, unplaced_red=2, **BY_CASE
         )
         word = gate.base_word(record, 1, "f.py", {"f.py::c"})
         assert word == gate.UNPLACED_AT_BASE.format(count=2)
 
     def test_compares_the_file_alone_where_no_cases_are_given(self):
-        record = a_record(failing_cases={"f.py": {"f.py::a"}}, **self.BY_CASE)
+        record = a_record(failing_cases={"f.py": {"f.py::a"}}, **BY_CASE)
         assert gate.base_word(record, 1, "f.py") == gate.ON_BASE
 
 
