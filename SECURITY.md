@@ -26,11 +26,13 @@ a reader should keep separate:
   turn only where Claude Code reports nobody attends the session and one of
   the plugin's agents runs, and writes nothing, the
   `SessionStart` hook, which prints the core at a session's start where its
-  repository holds an `agentory/` root, the `PreToolUse` hook, which reads
-  the work item checked out in the worktree a call is made from, and for a
-  session that has spawned one of the plugin's agents the work items of the
-  clone's other worktrees, and their `inspection.md` with the commits after
-  the one it clears, before each `AskUserQuestion` call and may refuse that
+  repository holds an `agentory/` root and its environment holds no
+  `OWLERY_CHAIN`, the one variable of the environment it reads, the
+  `PreToolUse` hook, which reads the work item checked out in the worktree a
+  call is made from, and for a session that has spawned one of the plugin's
+  agents the work items of the clone's other worktrees, and their
+  `inspection.md` with the commits after the one it clears, before each
+  `AskUserQuestion` call and may refuse that
   call, a second `PreToolUse` hook, which writes an empty file naming the
   session under the common git directory when the session spawns one of
   the plugin's agents and refuses nothing, and the `PostToolUse`

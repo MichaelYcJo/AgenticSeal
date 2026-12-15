@@ -124,7 +124,9 @@ each piece of work. Answering the routing question is your consent to the
 agents the run spawns and the tokens they spend. In a repository with a
 `agentory/` root, the plugin's `SessionStart` hook prints the core into every
 session, with a line naming where a request to change code and a request to
-review each start. A plain request to change code reaches `implement`, which
+review each start. A session in an Owlery pane that carries its Owl Chain
+receives no core from the hook, since Owlery's own text names that session's
+first step (#1691). A plain request to change code reaches `implement`, which
 sends the session to `skills/implement/orchestration.md`, and a request to
 review reaches `code-review`. A session that opened neither
 `skills/implement/orchestration.md` nor `code-review` declares nothing and
@@ -294,7 +296,7 @@ cost of inference.
 | **tracer** (subagent) | `core`, `agent-contract` | Records what an original codebase does, as facts with coordinates and no verdicts, in a repository that declares `agentory/parity.json` ([`agents/tracer.md`](agents/tracer.md)) |
 | **inspector** (subagent, Opus) | `core`, `agent-contract` | Reads every party's account against the issue and the tree beside the broad gate, and the gate's record before its verdict, and writes the verdict, `inspection.md` ([`agents/inspector.md`](agents/inspector.md)) |
 | Skills | — | The skills an agent holds from its first call are in the column to the left. These a session loads on its own when the work calls for them, and an agent opens each at the step that names it: `code-review`, `commit-pr-convention`, `implement`, `legacy-parity`, `settle`, `verify`, `writing-style`. The rest you invoke by name, under *Commands* |
-| Core | — | `skills/core/SKILL.md`. Every agent preloads it, and the plugin's `SessionStart` hook prints it into each session in a repository with an `agentory/` root, so nothing is written into your `CLAUDE.md`. It sets no response language |
+| Core | — | `skills/core/SKILL.md`. Every agent preloads it, and the plugin's `SessionStart` hook prints it into each session in a repository with an `agentory/` root, except one whose environment holds Owlery's `OWLERY_CHAIN`, so nothing is written into your `CLAUDE.md`. It sets no response language |
 
 ### What an agent holds
 
@@ -406,7 +408,11 @@ your settings.**
   naming where work starts. Where the plugin's root is long enough that the
   output would pass the harness's limit on a hook's output, it prints one
   line naming the core's file for the session to open, above the same line
-  naming where work starts. Anywhere else it prints nothing.
+  naming where work starts. Anywhere else it prints nothing, and so it does
+  in a session whose environment holds a non-empty `OWLERY_CHAIN`, the
+  variable Owlery's desktop app sets in a pane that carries its Owl Chain
+  (#1691); the hook reads that one variable and nothing else of the
+  environment.
 - **`Stop`**, at the end of each turn of the main session, runs
   `stamp.py --stop`, which draws each stamp waiting in the clone the
   session works in, once, and says nothing where none waits.
