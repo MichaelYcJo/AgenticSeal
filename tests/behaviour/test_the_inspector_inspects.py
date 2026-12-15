@@ -417,7 +417,16 @@ class TestDefinition:
         ), step
         # A record with no run block at the audited commit, the gate still
         # running or failed among them, and the audit's rows that stand.
-        assert "as while the gate still runs or after it failed" in step, step
+        assert (
+            "as while the gate still runs or after a run that failed and was "
+            "recorded over no file the base fails"
+        ) in step, step
+        # #1985, S12 and S14: a last block that holds either line of a run
+        # that failed only at the base is read through the supporting file,
+        # and a record with no run block at the audited commit keeps its
+        # verdict.
+        assert "`on-base:` or an `on-base-by-hand:` line" in step, step
+        assert "`skills/verify/failing-on-base.md`" in step, step
         assert "The rows of the audit stand in `inspection.md`" in step, step
         assert "and after it each reason the audit found" in step, step
         assert "and return" not in step, step
@@ -1062,7 +1071,8 @@ class TestDefinition:
         for fact in (
             # A11: the gate ended after the inspector.
             "Where the verdict is `withheld reason: no broad run at HEAD` and the "
-            "gate has since passed at the audited commit, spawn the inspector "
+            "gate has since recorded a run at the audited commit, passed or failed "
+            "only in files that fail at the base, spawn the inspector "
             "again at HEAD",
             # A12: the gate failed, and the repair's readers.
             "**On the broad run's exit 1 spawn nothing more.**",
