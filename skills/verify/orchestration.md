@@ -102,9 +102,9 @@ contract rule 22 states.
   The word alone is no return to the implement and review loop. On every
   run that reads such a file, passing or failing, the gate names it in its
   report, and under `--record` writes a line for it into `trail/gate.md`:
-  below the run block on a run that passed
+  below the run block on a run that passed or that the gate recorded
   (`skills/verify/scripts/gate_file.py#once_line`), and at the end of the
-  file, naming the run, on a run that failed, which appends no run block
+  file, naming the run, on any other run that failed, which appends no run block
   (`skills/verify/scripts/gate_file.py#failed_line`).
   The inspector reads each such line against the diff
   (`skills/verify/one-run-of-two.md`), and the orchestrator

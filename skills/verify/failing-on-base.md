@@ -29,11 +29,11 @@ the case. Where the diff reaches neither, the line is no reason to withhold.
 No record of the gate shows such a file failing at the base: the orchestrator
 ran it and named it. Do not take its word. For each file:
 
-1. Open the row of `frame/plan.md` *Judgments of the run* that names the file.
-   Its `Grounds` cell holds the command the orchestrator ran at the base's
-   code and the last line it printed, then the same for the run at `HEAD`. A
-   file with no such row, or a row with no command, is a `withheld` reason
-   that names the file and what is missing.
+1. Open the row of `frame/plan.md` *Judgments of the run* that names the file,
+   in the form `skills/verify/orchestration.md` *The broad gate* gives it, and
+   take the command its `Grounds` cell holds. A file with no such row, or a
+   row with no command, is a `withheld` reason that names the file and what is
+   missing.
 2. Run that command at the base's code and at the audited commit, as contract
    rule 22 states. A file that passes at the base, or a case that fails at the
    audited commit and passes at the base, is a `withheld` reason that names the
