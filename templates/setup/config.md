@@ -438,31 +438,31 @@ afterwards, kept as `suite-at-base.txt`, and each file reads one row of a table:
 no pytest at the base left a record (the command ended before it started one, none
 loaded the recorder, or the one that did could not write its record and warned in
 `suite-at-base.txt`), `new?`; where the base's record holds a failing test or a failed
-collection of the file, and each case, by node id, that either run at `HEAD` failed in
-the file is held failing there, `failing on base too`; where it holds the file and
-nothing of it failed, or fails other cases of it and not one of those, `new`, and the
-report names each such case; where it does not hold the file and the command exited 0,
-`new`, because the command ran to its end and never collected the file; and where it
-does not hold the file and the command exited otherwise, `new?` naming the exit, because
-the run may have ended before reaching it; so a file the branch added reads `new?`
-wherever the base's command already fails. Either `new` reads `new?` naming the count
-instead where a session of the base that ended non-zero left any test or collection out
-of every list, because one of them may be the file's failure: a test whose xdist worker
-died in its setup, before any report of it reached the controller, is one. A session
-that exited 0 failed nothing, so what it left out cannot be. One over-strictness is
-named rather than closed: a red session whose left-out reports all passed, such as a
-passing item a conftest parents to the session, still turns `new` into `new?`. Either
-`new` reads `new?` naming the count, too, where a session of the base stopped part-way,
-so the file's tests there may not have finished: it wrote no `end` line to its record,
-because its process died, as plain pytest does on a test that calls `os._exit` or
-segfaults, or its recorder stopped writing, a disk that filled among the causes; or its
-`end` line says pytest stopped it (an interrupt, `pytest.exit()` whatever code it chose,
-`-x` or `--maxfail`, a plugin's stop) or shows an exit other than 0, 1 and 5. Where a
-red session also left reports out, that count is the one named. Where no pytest the
-command ran at `HEAD` left a record, for any of those causes, the files come from its
-`FAILED` lines, each file reads `new?` with the reason, and neither the second run nor
-the base is run; where one runner loaded it and another did not, the other's failures
-stay in `suite.txt` and out of the list.
+collection of the file, and each case, by the part of its node id after the file, that
+either run at `HEAD` failed in the file is held failing there, `failing on base too`;
+where it holds the file and nothing of it failed, or fails other cases of it and not one
+of those, `new`, and the report names each such case; where it does not hold the file
+and the command exited 0, `new`, because the command ran to its end and never collected
+the file; and where it does not hold the file and the command exited otherwise, `new?`
+naming the exit, because the run may have ended before reaching it; so a file the branch
+added reads `new?` wherever the base's command already fails. Either `new` reads `new?`
+naming the count instead where a session of the base that ended non-zero left any test
+or collection out of every list, because one of them may be the file's failure: a test
+whose xdist worker died in its setup, before any report of it reached the controller, is
+one. A session that exited 0 failed nothing, so what it left out cannot be. One
+over-strictness is named rather than closed: a red session whose left-out reports all
+passed, such as a passing item a conftest parents to the session, still turns `new` into
+`new?`. Either `new` reads `new?` naming the count, too, where a session of the base
+stopped part-way, so the file's tests there may not have finished: it wrote no `end`
+line to its record, because its process died, as plain pytest does on a test that calls
+`os._exit` or segfaults, or its recorder stopped writing, a disk that filled among the
+causes; or its `end` line says pytest stopped it (an interrupt, `pytest.exit()` whatever
+code it chose, `-x` or `--maxfail`, a plugin's stop) or shows an exit other than 0, 1
+and 5. Where a red session also left reports out, that count is the one named. Where no
+pytest the command ran at `HEAD` left a record, for any of those causes, the files come
+from its `FAILED` lines, each file reads `new?` with the reason, and neither the second
+run nor the base is run; where one runner loaded it and another did not, the other's
+failures stay in `suite.txt` and out of the list.
 
 **A run that failed only in files that fail at the base is recorded, and passes the
 gate's exit.** The suite is the only check that failed, the second run counts no session

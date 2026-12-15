@@ -720,6 +720,33 @@ class Test_gate:
         assert "tests/test_two.py::test_two\n" not in out
         assert not (repo / ITEM / "trail" / "gate.md").exists()
 
+    @pytest.mark.parametrize("layout", ["above", "added"], ids=str)
+    def test_accepts_a_case_the_base_fails_where_pytests_rootdir_moves(
+        self, repo, tmp_path, monkeypatch, capsys, layout
+    ):
+        """S21 of #1985, round 2's finding 1. The base `red-base` fails
+        `tests/test_two.py::test_two`, and the branch keeps that case as it is.
+        A `pytest.ini` above the worktree, or a `tests/pytest.ini` the branch
+        adds, moves pytest's rootdir at `HEAD` and not in the gate's scratch
+        worktree at the base, so a whole node id names the case two ways. The
+        case is still the base's: the run is recorded with ``on-base:``. Seen
+        red against the gate that compared whole node ids, which read the file
+        `new` and exited 1."""
+        suite_alone(monkeypatch)
+        failing_here(repo)
+        if layout == "above":
+            write(repo.parent, "pytest.ini", "[pytest]\n")
+        else:
+            write(repo, "tests/pytest.ini", "[pytest]\n")
+        ran = namespace(
+            repo, tmp_path / "out", base="red-base", record=str(repo / ITEM)
+        )
+        assert gate.gate(ran) == 0, capsys.readouterr().out
+        assert capsys.readouterr().out.startswith("BROAD GATE PASSED   ")
+        _text, blocks = self.recorded_block(repo)
+        (run,) = blocks
+        assert run.fields[chain.FIELDS.ON_BASE].value == "`tests/test_two.py`"
+
     def test_refuses_a_case_only_the_first_run_failed_in_a_file_the_base_fails(
         self, repo, tmp_path, monkeypatch, capsys
     ):

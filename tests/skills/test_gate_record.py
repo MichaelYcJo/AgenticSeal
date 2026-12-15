@@ -236,14 +236,18 @@ class Test_read_record:
         assert record.counts == {"passed": 1}
 
     def test_accepts_the_node_ids_of_each_files_failed_lines(self, tmp_path):
-        """S21 of #1985: `failing_cases` maps each failing file to the node ids
-        of its failed lines, whichever phase of the test failed, a failed
-        collection among them, and to `None` for a failed line with no node
-        id; a passing line adds none. Seen red with the set left out of the
-        reader."""
+        """S21 of #1985: `failing_cases` maps each failing file to the part after
+        the first `::` of the node ids of its failed lines, whichever phase of
+        the test failed, so a case reads the same under a rootdir that spells
+        its file another way; a failed collection reads `""`, and a failed line
+        with no node id `None`; a passing line adds none. Seen red with the
+        whole node id kept."""
         one = a_test("/w/t/a.py", "failed", "failed", when="setup")
         two = dict(a_test("/w/t/a.py", "failed", "failed"), nodeid="t/a.py::u[x, y]")
-        three = dict(a_test("/w/t/a.py", "failed", "failed"), nodeid="t/a.py::u[x, y]")
+        # The same case under another rootdir's spelling of its file, and a
+        # case in a class.
+        three = dict(a_test("/w/t/a.py", "failed", "failed"), nodeid="a.py::u[x, y]")
+        nested = dict(a_test("/w/t/a.py", "failed", "failed"), nodeid="t/a.py::K::m")
         bare = {k: v for k, v in two.items() if k != "nodeid"}
         empty = dict(two, nodeid="")
         odd = dict(two, nodeid=5)
@@ -261,6 +265,7 @@ class Test_read_record:
             one,
             two,
             three,
+            nested,
             bare,
             empty,
             odd,
@@ -270,8 +275,8 @@ class Test_read_record:
         )
         record = gate.read_record(str(tmp_path), "k", "/w")
         assert record.failing_cases == {
-            "t/a.py": {"/w/t/a.py::t", "t/a.py::u[x, y]", None},
-            "t/c.py": {"t/c.py"},
+            "t/a.py": {"t", "u[x, y]", "K::m", None},
+            "t/c.py": {""},
         }
         assert list(record.failing) == ["t/a.py", "t/c.py"]
 

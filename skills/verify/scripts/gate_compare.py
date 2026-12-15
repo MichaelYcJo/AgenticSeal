@@ -16,8 +16,8 @@ worktree at `<base>`, run the command there once, unchanged, with the
 recorder loaded again, remove the worktree, and label each file `new`,
 `failing on base too`, or `new?` with the reason no run measured it, from the
 base's own record. A file reads `failing on base too` only where that record
-holds failing each case, by node id, that either run at `HEAD` failed in the
-file (`base_word`); a case it does not hold reads the file as one the base
+holds failing each case, by the part of its node id after the file, that either
+run at `HEAD` failed in the file (`base_word`); a case it does not hold reads the file as one the base
 failed nothing of, and the report names the case (`compare_at_base`). It decides nothing about any of the words: they go in the
 report and the reader acts.
 """
@@ -174,10 +174,13 @@ def base_word(record, code, path, cases=None):
     run that wrote it — the five rows of `compare_at_base`'s table, and
     `new` given only where the record left nothing out.
 
-    CASES is the set of node ids a run at `HEAD` failed in `path`, or None to
+    CASES is the set of case names (`RunRecord.failing_cases`) a run at `HEAD`
+    failed in `path`, or None to
     compare the file alone. Given it, the file reads `failing on base too`
     only where the base's record holds failing each of them, a case with no
-    node id among those it does not hold. Otherwise the base fails other
+    node id among those it does not hold. The names are compared inside the
+    file `path` places, never as whole node ids, which hold the file as each
+    run's rootdir names it. Otherwise the base fails other
     cases of the file and not these, so the file reads as one the base's
     record holds with nothing of it failed: `new`, or the word that names a
     count where that record left something out."""
@@ -232,11 +235,12 @@ def compare_at_base(root, base, command, files, keep, cases=None, unheld=None):
 
     `files` are the failing files of the command's runs at `HEAD` that
     `words_of_two_runs` sends to the base, as `read_record` names them
-    against `root`. CASES is `{file: set of node ids}` of the cases either run
+    against `root`. CASES is `{file: set of case names}` of the cases either run
     at `HEAD` failed in each file, which `base_word` compares inside the file
     with the cases the base's record holds failing; given UNHELD, a dict, the
-    call fills it with `{file: sorted node ids}` of the cases of a file the
-    base fails that its record does not hold failing. A scratch worktree is added at
+    call fills it with `{file: sorted names}` of the cases of a file the base
+    fails that its record does not hold failing, each as `<file>::<case>`, or the
+    file alone for a collection of it. A scratch worktree is added at
     `base`, the command runs there **once, unchanged** — nothing appended, no
     prefix cut — handed `recording_env` with a key of its own, its output
     kept as `suite-at-base.txt` and its record under `records/`, and the
@@ -314,7 +318,9 @@ def compare_at_base(root, base, command, files, keep, cases=None, unheld=None):
                 if words[f] != ON_BASE:
                     base_holds = record.failing_cases.get(f, set())
                     unheld[f] = sorted(
-                        NO_NODE_ID if case is None else case
+                        NO_NODE_ID
+                        if case is None
+                        else (f"{f}::{case}" if case else f)
                         for case in held
                         if case is None or case not in base_holds
                     )

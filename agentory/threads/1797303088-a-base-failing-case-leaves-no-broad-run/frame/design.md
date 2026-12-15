@@ -130,8 +130,9 @@ Out:
     the file at the base's code itself, and each other file the first run
     failed reads `failing in one run of two`. A file reads
     `failing on base too` only where the base's record holds failing each
-    case a run at `HEAD` failed in it, a case being a node id the gate's
-    recorder wrote, compared inside the file. So a case the branch broke
+    case a run at `HEAD` failed in it, a case being the part of a node id
+    the gate's recorder wrote that follows its file, compared inside the file
+    the record places by its path. So a case the branch broke
     or added in a file the base already fails keeps the file from that
     word, and the gate's report names the case. A command whose run left no
     record is recorded only over the files named by hand. The run block

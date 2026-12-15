@@ -91,33 +91,42 @@ class Test_base_word:
         )
 
     def test_accepts_a_file_whose_every_case_the_base_fails(self):
-        record = a_record(failing_cases={"f.py": {"f.py::a", "f.py::b"}}, **BY_CASE)
-        assert gate.base_word(record, 1, "f.py", {"f.py::a"}) == gate.ON_BASE
-        assert gate.base_word(record, 1, "f.py", {"f.py::a", "f.py::b"}) == gate.ON_BASE
+        record = a_record(failing_cases={"f.py": {"a", "b"}}, **BY_CASE)
+        assert gate.base_word(record, 1, "f.py", {"a"}) == gate.ON_BASE
+        assert gate.base_word(record, 1, "f.py", {"a", "b"}) == gate.ON_BASE
 
     def test_refuses_a_file_where_a_case_is_one_the_base_does_not_fail(self):
         """The base fails `a` and not `c`, so the file reads as one the base
         failed nothing of. Seen red with the comparison taken out, where the
         word stays `failing on base too`."""
-        record = a_record(failing_cases={"f.py": {"f.py::a"}}, **BY_CASE)
-        assert gate.base_word(record, 1, "f.py", {"f.py::a", "f.py::c"}) == gate.NEW
+        record = a_record(failing_cases={"f.py": {"a"}}, **BY_CASE)
+        assert gate.base_word(record, 1, "f.py", {"a", "c"}) == gate.NEW
 
     def test_refuses_a_case_with_no_node_id(self):
-        record = a_record(failing_cases={"f.py": {"f.py::a", None}}, **BY_CASE)
+        record = a_record(failing_cases={"f.py": {"a", None}}, **BY_CASE)
         assert gate.base_word(record, 1, "f.py", {None}) == gate.NEW
+
+    def test_compares_a_failed_collection_of_the_file_as_a_case(self):
+        """S21 of #1985: a failed collection of the file reads `""` as its case
+        name. The base holding it failing is the base failing that collection;
+        a base that fails other cases of the file and not its collection reads
+        the file `new`. Seen red with the empty name taken for no case."""
+        held = a_record(failing_cases={"f.py": {""}}, **BY_CASE)
+        assert gate.base_word(held, 1, "f.py", {""}) == gate.ON_BASE
+        other = a_record(failing_cases={"f.py": {"a"}}, **BY_CASE)
+        assert gate.base_word(other, 1, "f.py", {""}) == gate.NEW
+        assert gate.base_word(held, 1, "f.py", {"a"}) == gate.NEW
 
     def test_reads_a_base_that_left_something_out_as_unmeasured(self):
         """The file's other cases failed at the base and the record left a
         report out of every list, so one of them may be the case: the word is
         the one that names the count."""
-        record = a_record(
-            failing_cases={"f.py": {"f.py::a"}}, unplaced_red=2, **BY_CASE
-        )
-        word = gate.base_word(record, 1, "f.py", {"f.py::c"})
+        record = a_record(failing_cases={"f.py": {"a"}}, unplaced_red=2, **BY_CASE)
+        word = gate.base_word(record, 1, "f.py", {"c"})
         assert word == gate.UNPLACED_AT_BASE.format(count=2)
 
     def test_compares_the_file_alone_where_no_cases_are_given(self):
-        record = a_record(failing_cases={"f.py": {"f.py::a"}}, **BY_CASE)
+        record = a_record(failing_cases={"f.py": {"a"}}, **BY_CASE)
         assert gate.base_word(record, 1, "f.py") == gate.ON_BASE
 
 
@@ -246,12 +255,7 @@ class Test_compare_at_base:
             SUITE_ROW,
             ["tests/test_two.py"],
             str(tmp_path),
-            {
-                "tests/test_two.py": {
-                    "tests/test_two.py::test_two",
-                    "tests/test_two.py::x",
-                }
-            },
+            {"tests/test_two.py": {"test_two", "x"}},
             unheld,
         )
         assert words == {"tests/test_two.py": gate.NEW}
@@ -263,7 +267,7 @@ class Test_compare_at_base:
             SUITE_ROW,
             ["tests/test_two.py"],
             str(tmp_path / "again"),
-            {"tests/test_two.py": {"tests/test_two.py::test_two"}},
+            {"tests/test_two.py": {"test_two"}},
             unheld,
         )
         assert words == {"tests/test_two.py": gate.ON_BASE}
@@ -279,7 +283,7 @@ class Test_compare_at_base:
             sessions=1,
             collected={"f.py"},
             failing={"f.py": None},
-            failing_cases={"f.py": {None, "f.py::a"}},
+            failing_cases={"f.py": {None, "a"}},
         )
         monkeypatch.setattr(gate.gate_record, "read_record", lambda *a: held)
         unheld = {}
@@ -289,11 +293,36 @@ class Test_compare_at_base:
             SUITE_ROW,
             ["f.py"],
             str(tmp_path),
-            {"f.py": {None, "f.py::a"}},
+            {"f.py": {None, "a"}},
             unheld,
         )
         assert words == {"f.py": gate.NEW}
         assert unheld == {"f.py": [gate.NO_NODE_ID]}
+
+    def test_names_a_failed_collection_by_its_file_alone(
+        self, repo, tmp_path, monkeypatch
+    ):
+        """S21 of #1985, the nit of round 2: a collection of the file the base
+        does not fail is named by the file, and a case by `<file>::<case>`."""
+        held = a_record(
+            sessions=1,
+            collected={"f.py"},
+            failing={"f.py": None},
+            failing_cases={"f.py": {"a"}},
+        )
+        monkeypatch.setattr(gate.gate_record, "read_record", lambda *a: held)
+        unheld = {}
+        words = gate.compare_at_base(
+            str(repo),
+            "base",
+            SUITE_ROW,
+            ["f.py"],
+            str(tmp_path),
+            {"f.py": {"", "a", "K::m"}},
+            unheld,
+        )
+        assert words == {"f.py": gate.NEW}
+        assert unheld == {"f.py": ["f.py", "f.py::K::m"]}
 
     def test_refuses_to_compare_at_a_base_that_cannot_be_checked_out(
         self, repo, tmp_path
