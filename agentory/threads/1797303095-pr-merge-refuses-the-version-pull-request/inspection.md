@@ -41,3 +41,40 @@ The audited commit is `b7cb786c`, the worktree's HEAD when the run started. The 
 target: b7cb786c3cfffda34970be7ebe6eeec10460e13a against 9d07cc0fd584062e19e220934422666d1ee538c9
 Verdict: withheld reason: no broad run at HEAD: `agentory/threads/1797303095-pr-merge-refuses-the-version-pull-request/trail/gate.md` did not exist when step 5 read it, so it named no run at the audited commit `b7cb786c`; the audit found no other reason, and every row above stands
 ```
+
+## Re-run at `a17ae3df`
+
+The audited commit is `a17ae3df`, the worktree's HEAD when this run started. The base `release/next` now resolves through `release/next@{upstream}` to `a64479f1`. The newest block above stands on the audit of its rows, so this run reads that block's reason and what came after its target `b7cb786c`, as the rule *The inspection covers HEAD, and a re-run audits what came after* gives. `git -C <root> log --ignore-submodules=none --no-merges --name-only b7cb786c..HEAD ^a64479f1` lists four commits:
+- `334b9317`, which changes `frame/design.md` and `frame/plan.md`;
+- `a1b002e6`, which changes `inspection.md`;
+- `45c77416`, which changes `docs/running/the-run.md`;
+- `a17ae3df`, which changes `trail/gate.md`.
+
+None touches `trail/rounds/`, and the command exits 0. `40f8bad4` merges `a64479f1`. `<clone>` here is `<scratch>/at-head`, a `git clone --no-local` of `<root>` at `a17ae3df` with its own `.venv`, where `<scratch>` is this run's scratch directory.
+
+### Claims re-run
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| The newest block's reason, `no broad run at HEAD` | the block above | read of `trail/gate.md` at step 5, then `git -C <root> log --ignore-submodules=none --no-merges --name-only 40f8bad4..a17ae3df ^a64479f1` | settled. The record's last block reads `run: 40f8bad4 against a64479f1`. `40f8bad4` resolves and is an ancestor of `a17ae3df`. The listing names one commit after it, `a17ae3df`, which changes only `agentory/threads/1797303095-pr-merge-refuses-the-version-pull-request/trail/gate.md`. The record names no file `failing in one run of two`. `executed` |
+| The narrow sets and ruff claims of the phase and the rounds, which the block above left unanswered | `trail/phases/phase-1.md:18`; `trail/rounds/round-2.md:60` | none run here | answered by the broad run of `trail/gate.md` at `40f8bad4`, whose `Broad gate` command runs ruff and the whole suite. Only the work item's records follow that commit. `executed` by that run |
+| The merge of the base `40f8bad4` changed no path in its resolution | the coordinator's account; `agents/inspector.md` rule *The inspection covers HEAD* | `git -C <root> show --remerge-diff --format=%h 40f8bad4` | holds: it prints the commit and no diff. The base's commits it brings are not read here. `executed` |
+| `45c77416`, a fix no round read, under the first judged clause of `skills/implement/orchestration.md` *A small change*: a case fails with the change taken out | `45c77416`; `frame/plan.md:69` | in `<clone>`, `git show 45c77416 -- docs/running/the-run.md \| git apply -R`, then `bin/test tests/text/test_no_passage_is_pasted_into_a_second_file.py -q -p no:xdist`; then `git checkout -- docs/running/the-run.md` and the same command | holds. With the change taken out the run exits 1: `test_no_pair_of_rule_documents_shares_a_run` fails on `docs/running/the-run.md and skills/implement/routing-question.md share 1 runs of 15 words`, the run `row of frame/questions.md waits on the person's look at the result ( section-citation ), and`. At `a17ae3df` it exits 0 with 5 passed. `executed` |
+| `45c77416` under the second judged clause: the change alters no format another program reads | `45c77416` | read of `git show 45c77416` | holds: it rewrites one sentence of the bold rule in `docs/running/the-run.md` *The run* and changes no field, message or stored file. `read` |
+| `45c77416` against the issue and the corrected frame | `frame/design.md:102-108`; `frame/plan.md:69` | read of the diff against the operation's `to` | holds. The sentence it writes, `It merges the one that moves the release's version alone only where each work item the release brought reads so.`, is the corrected `to`. It states the same grant as before, and the issue's *Done when* is unaffected. `read` |
+| Each `## Rule changes` operation stands in `docs/` after `45c77416` and the merge of the base | `frame/design.md:91-166` | the Python read of the first run, re-run at `a17ae3df` | holds: each of the seven `to` stands. Where a `from` still stands, it is the prefix the `to` extends, as before. `executed` |
+| The chain check names nothing owed but this inspection | `agents/inspector.md` step 4 | `python3 skills/code-review/scripts/chain_check.py --baseline a64479f1 --root <root> --inspecting` | holds: exit 0. It names only `inspection.md`, which is behind HEAD and not cleared, and no line in the words of `CONFIRMATION_OWED`. The notice at `frame/design.md:102` that both rounds weighed no longer prints. `executed` |
+
+### The outgoing records
+
+| Record | What its reader acts on | Read against | Result |
+|---|---|---|---|
+| `frame/design.md` `## Rule changes`, the first operation on `docs/running/the-run.md` (`:102-108`) | the settle | `docs/running/the-run.md` *The run* at `a17ae3df` | holds: the rewritten `to` stands in the document |
+| `frame/plan.md` *Judgments of the run*, the correction row (`:69`) | the frame as later readers take it | `frame/design.md:102-108` and `docs/running/the-run.md` at `a17ae3df`; the case above | holds. The operation is rewritten in place to the row's statement, so the row and the part the settle reads agree. The failure the row cites is reproduced by the row above |
+| `gaps.md:8`, the broad run | the orchestrator | `trail/gate.md` | answered by the run at `40f8bad4`, which only the work item's records follow |
+| `changelog.md` | the release note | `docs/running/the-run.md` at `a17ae3df` | holds: its sentence that `docs/running/the-run.md` states the version's pull request stays true after `45c77416` |
+
+```iadd
+target: a17ae3df7b6228b849291dc6ec9fbc5072ce2cb2 against a64479f1b714d2437211c0655d3a3aec4f3ad755
+Verdict: cleared
+```
