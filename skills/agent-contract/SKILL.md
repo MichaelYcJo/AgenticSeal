@@ -366,3 +366,30 @@ push that saves nothing leaves the next pop to apply and drop another
 worktree's entry. Never `git worktree add`, whose entry every worktree
 lists and which holds no installed dependency. Never a branch or a tag made
 for the run, whose one namespace every worktree reads.
+
+## 23 Keep shell reads inside your three directories, and open no saved result
+
+A shell command that reads a path outside the session's working directories
+can wait for a person's approval, and a background agent's prompt waits in
+the main session, where under automation nobody answers it. The harness saves
+a result longer than it shows inline to its own session directory, which is
+no working directory, so a read of that file is such a read.
+
+- **A shell command reads no file outside your worktree, your clone and your
+  scratch directory** (rule 17), by `cat`, `sed`, `head`, `tail`, `grep`, `wc`
+  or a redirect from it. These name the rule, not a list of it. Running a
+  program, the plugin's scripts among them, is not such a read.
+- **A file outside the three is opened with the `Read` tool**, the plugin's
+  own files and the records root in the git common directory among them.
+  `Read` pages a large file by offset and limit. Where your tools hold
+  `Grep` or `Glob`, they search such a file too. Where they hold neither, as
+  under a harness that runs its search inside the shell tool, a search
+  outside the three is a `Read` of the file, and no shell `grep`, `find` or
+  `rg` names its path.
+- **A command whose output may pass what the harness shows inline writes it
+  to a file of your scratch directory**, in the form rule 1 gives for its exit
+  code, `cmd >"<scratch>/out.txt" 2>&1; echo $?`, and you read that file by
+  range.
+- **No tool opens a file the harness saved a result to**, the path a result
+  names beside its preview. Make the call again with its output in your
+  scratch directory, or narrowed so it fits inline.
