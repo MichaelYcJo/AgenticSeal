@@ -227,19 +227,24 @@ phase's other runs and before the commit that closes the phase, and in a
 fix pass after the narrow set and before the hand-back. It covers every phase
 and every fix pass, since the builder cannot know which hand-back is the
 last. On a failure in a path the work item's branch changed since it was cut,
-the builder repairs the path with the repository's own tool, commits the
-repair as a new commit, and runs the command again until it exits 0. A
+the builder repairs the path, with the repository's formatter for a format
+failure and by hand for a test class the layout check refuses, moving its
+cases as `CONTRIBUTING.md` *The test layout* asks. It commits the repair as a
+new commit, runs the test files the repair changed under their suite, and runs
+the command again until it exits 0. A
 failure in any other path, such as one a merge of the base brought, the
 builder repairs nowhere: it names the path and the failing check in its
-hand-back, and the orchestrator decides. A command that exits with a code
+hand-back, and the orchestrator decides. A value that chains its checks with
+`&&` runs none after the first that fails, so the builder then runs, each on
+its own, every check the value chains after the failing one, acts on each as
+this paragraph states, and names each of those runs with its command and exit
+code in its hand-back. A command that exits with a code
 that says a tool was not found, such as 127, is not the code's result: the
 builder names the run `unverified` with the orchestrator as its answerer, and
 quotes the line that said what was missing. The hand-back names the run
 `executed` with the command and its exit code, names a key that will not read
 as not read, and keeps the suite `unverified` (contract rule 2). Where the
-repository declares no key, the builder runs nothing here. The broad run
-still runs the `Broad gate` key's whole command, since a commit after the
-last hand-back, such as a merge of the base, changes what it reads.
+repository declares no key, the builder runs nothing here.
 check: tests/text/test_broad_gate_rule.py
 
 **The plan's last phase and a fix pass run the files they changed, because

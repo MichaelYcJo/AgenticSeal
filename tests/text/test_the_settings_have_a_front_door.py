@@ -139,7 +139,8 @@ def test_the_fast_checks_key_is_stated_where_a_builder_and_a_person_read_it():
         "an absent `config.json` declare nothing",
         "a key written twice",
         "names the key as not read in its hand-back",
-        "The broad run still runs the `Broad gate` key's whole command",
+        "every other script read no `Fast checks` key",
+        "the shell runs none after it, so the builder runs each of the rest on its own",
         "A build released before this key reads a `config.json` that holds it as one that does not",
     ):
         assert fact in body, f"*Fast checks* no longer states {fact!r}"

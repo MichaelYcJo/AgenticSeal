@@ -536,7 +536,9 @@ run nothing over the tree at the hand-back, as they never did.
 
 Its value is a JSON string holding one shell command line. The builder runs
 the value as written, from the repository's top level, with its `Bash` tool.
-The command passes at exit 0 and fails at any other code. An absent key, an
+Where a value chains its checks with `&&` and one fails on a path the work
+item's branch did not change, the shell runs none after it, so the builder
+runs each of the rest on its own. The command passes at exit 0 and fails at any other code. An absent key, an
 empty value and an absent `config.json` declare nothing, so the builder runs
 nothing over the tree.
 
@@ -556,9 +558,10 @@ fails the first phase's run, which comes before that record stands, so it
 is no value.
 
 **What the builder does with the result is `skills/verify/SKILL.md` *Scope:
-cheap and often, broad and once*'s.** The broad run still runs the `Broad
-gate` key's whole command, whatever this value showed, and `agentic gate`
-and every other script read no `Fast checks` key.
+cheap and often, broad and once*'s.** `agentic gate` and every other script
+read no `Fast checks` key, and what the broad run runs after the hand-back is
+`docs/running/the-broad-gate.md` *One act, one owner, and the owner is the
+orchestrator*'s.
 
 **A key that will not read declares nothing.** A value that is no string, a
 key written twice and a `config.json` that does not parse are not read, and

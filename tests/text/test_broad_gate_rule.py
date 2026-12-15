@@ -478,13 +478,17 @@ def test_the_builder_runs_the_fast_checks_key_at_each_hand_back():
         "after the narrow set and before the hand-back",
         # The repair the builder makes, and the failure it only names.
         "On a failure in a path the work item's branch changed since it was cut",
-        "commits the repair as a new commit, and runs the command again until it exits 0",
+        "with the repository's formatter for a format failure and by hand for a test class the layout check refuses",
+        "moving its cases as `CONTRIBUTING.md` *The test layout* asks",
+        "runs the test files the repair changed under their suite, and runs the command again until it exits 0",
+        # A chained value stops at its first failing check; the rest run on their own.
+        "runs none after the first that fails, so the builder then runs, each on its own, every check the value chains after the failing one",
+        "names each of those runs with its command and exit code in its hand-back",
         "names the path and the failing check in its hand-back",
         # A command that did not start is no result of the code.
         "such as 127, is not the code's result",
         "names the run `unverified` with the orchestrator as its answerer",
         "keeps the suite `unverified` (contract rule 2)",
-        "The broad run still runs the `Broad gate` key's whole command",
     ):
         assert fact in verify, f"*Scope* of the verify skill no longer states {fact!r}"
     crafter = flat("agents", "crafter.md")
