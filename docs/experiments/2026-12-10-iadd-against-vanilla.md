@@ -1,5 +1,16 @@
 # Does the IADD process make the code that merges better than one vanilla session, at what it costs?
 
+> **Note, 2026-12-15 (#1980).** From this date the folder's scripts
+> (`run.sh`, `lean.sh`, `resume.sh` and `review.sh`) start each Claude Code
+> session through `run-claude.sh`, which sets `CLAUDE_CODE_TMPDIR` to the
+> `tmp` directory inside the run's own directory, so the scratch files of
+> one run stand apart from every other run's. The runs this record and
+> `2026-12-14-iadd-after-the-record-and-party-changes.md` report were
+> started without it, so each session took the scratchpad Claude Code
+> chose: a session started from a folder inside another session's
+> scratchpad shared that scratchpad, and two runs of one frame met in one
+> scratch leaf. The *Method* below stays as measured.
+
 Measured 2026-12-10 on Claude Code 2.1.335 with `claude-opus-5-5`, on two
 issues of the Owlery repository, for #1922. The orchestrator of #1917 made
 the runs and wrote this record from their transcripts and the blind
