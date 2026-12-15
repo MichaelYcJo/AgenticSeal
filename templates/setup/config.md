@@ -466,7 +466,7 @@ is run; where one runner loaded it and another did not, the other's failures sta
 gate's exit.** The suite is the only check that failed, the second run counts no session
 that stopped part-way, no report left out of every list at a non-zero exit and no line
 that did not parse, each file that run failed reads `failing on base too` or reads
-`new?` and is named with `--on-base-by-hand`, and each other file the first run failed
+`new?` and is named with `--on-base-by-hand`, and every file only the first run failed
 reads `failing in one run of two`. The run then exits 0 under the passing form's head
 and appends a run block whose `on-base:` line names each file the record of the gate's
 own run at the base holds failing and whose `on-base-by-hand:` line names each file
