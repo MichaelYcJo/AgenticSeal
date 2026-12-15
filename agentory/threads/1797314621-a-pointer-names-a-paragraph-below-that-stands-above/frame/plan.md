@@ -34,3 +34,4 @@ None. This pull request does not carry the release's version move.
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-12-15 | Which prefix the pull request's title takes: `docs:`. | The change corrects where one sentence of `templates/setup/config.md` points, and no behaviour, check or rule changes. | `skills/commit-pr-convention/SKILL.md` *Commit messages* |
