@@ -1680,7 +1680,7 @@ class Test__at_base:
         text = self.gate("on-base: `a.py`, `b c.py`", "on-base-by-hand: `d.py`")
         lines = compose(NAME, {**RECORDS, "trail/gate.md": text}).split("\n")
         section = lines[lines.index(PR.AT_BASE) :]
-        assert section[:7] == [
+        assert section[:9] == [
             PR.AT_BASE,
             "",
             PR.FROM_AT_BASE.format(path="trail/gate.md"),
@@ -1688,10 +1688,11 @@ class Test__at_base:
             PR.AT_BASE_SAYS,
             "",
             "on-base: `a.py`, `b c.py`",
+            "",
+            "on-base-by-hand: `d.py`",
         ]
         assert lines.index(PR.AT_BASE) < lines.index(PR.FOLD)
         assert lines.index("## What changed") < lines.index(PR.AT_BASE)
-        assert "on-base-by-hand: `d.py`" in section
         assert unsourced("\n".join(lines), {**RECORDS, "trail/gate.md": text}) == []
 
     def test_refuses_a_section_where_no_line_names_a_file(self):
