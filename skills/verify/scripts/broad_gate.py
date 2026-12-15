@@ -422,6 +422,7 @@ def gate(args, ascii_marks=False):
 
     failures = []
     suite_verdicts = None
+    unheld = {}
     for name, check in checks.items():
         # A check fails on its exit, and the suite fails as well where its
         # record here counts a session that did not pass, whatever the
@@ -453,9 +454,16 @@ def gate(args, ascii_marks=False):
             if head.sessions:
                 if again is not None:
                     sent = [path for path, word in words.items() if word is None]
+                    # Each case either run at `HEAD` failed in a file, which
+                    # the base's record is asked to hold failing too.
+                    cases = {
+                        path: head.failing_cases.get(path, set())
+                        | again[1].failing_cases.get(path, set())
+                        for path in sent
+                    }
                     at_base = (
                         gate_compare.compare_at_base(
-                            root, base.commit, command, sent, keep
+                            root, base.commit, command, sent, keep, cases, unheld
                         )
                         if sent
                         else {}
@@ -475,7 +483,11 @@ def gate(args, ascii_marks=False):
             (
                 name,
                 gate_report.failure_lines(
-                    check, verdicts, record, again if name == gate_check.SUITE else None
+                    check,
+                    verdicts,
+                    record,
+                    again if name == gate_check.SUITE else None,
+                    unheld if name == gate_check.SUITE else None,
                 ),
             )
         )

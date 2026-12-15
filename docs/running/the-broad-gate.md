@@ -150,25 +150,27 @@ command, which word each file reads, when the suite passes on that run,
 what a failed run records, and what the runs cost.
 check: tests/skills/test_broad_gate.py tests/skills/test_gate_compare.py
 
-**A run that failed only in test files that fail at the base's code is
-recorded, and its run block names each such file.** A file that fails at the
-base cannot pass at any commit of the work item, so a gate that records no
-run over it leaves a repository with one such file unable to clear an
-inspection. The gate records the run and exits 0 where each file the
-command's second run at `HEAD` failed reads `failing on base too` from the
-record of the gate's own run at the base, or is one the orchestrator named
-with `--on-base-by-hand` after it ran the file at the base's code itself, and
-each other file the first run failed reads `failing in one run of two`. A
-command whose run left no record is recorded only over the files named by
-hand. The run block names the files the base's record holds failing on an
-`on-base:` line and the files named by hand on an `on-base-by-hand:` line, so
-a reader tells what a record showed from what a party claimed. The gate
-judges neither line. The inspector reads both before its verdict, at step 5
-of `agents/inspector.md`, and `agentic pr-body` names the files in the pull
-request body. A file that reads `new`, a file that reads `new?` and is not
-named, another arm that fails and a session that stopped part-way each fail
-the run and append no run block.
-check: tests/skills/test_broad_gate.py tests/skills/test_gate_file.py
+**A run that failed only in test files that fail at the base's code is recorded, and its
+run block names each such file.** A file that fails at the base cannot pass at any
+commit of the work item, so a gate that records no run over it leaves a repository with
+one such file unable to clear an inspection. The gate records the run and exits 0 where
+each file the command's second run at `HEAD` failed reads `failing on base too` from the
+record of the gate's own run at the base, or is one the orchestrator named with
+`--on-base-by-hand` after it ran the file at the base's code itself, and each other file
+the first run failed reads `failing in one run of two`. A file reads `failing on base
+too` only where the base's record holds failing each case a run at `HEAD` failed in it,
+a case being a node id the gate's recorder wrote, compared inside the file. So a case
+the branch broke or added in a file the base already fails keeps the file from that
+word, and the gate's report names the case. A command whose run left no record is
+recorded only over the files named by hand. The run block names the files the base's
+record holds failing on an `on-base:` line and the files named by hand on an
+`on-base-by-hand:` line, so a reader tells what a record showed from what a party
+claimed. The gate judges neither line. The inspector reads both before its verdict, at
+step 5 of `agents/inspector.md`, and `agentic pr-body` names the files in the pull
+request body. A file that reads `new`, a file that reads `new?` and is not named,
+another arm that fails and a session that stopped part-way each fail the run and append
+no run block.
+check: tests/skills/test_broad_gate.py tests/skills/test_gate_file.py tests/skills/test_gate_compare.py
 
 ## What the runner owes the person who typed it
 

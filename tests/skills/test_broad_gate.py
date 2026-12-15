@@ -690,6 +690,62 @@ class Test_gate:
         assert chain.FIELDS.ON_BASE_BY_HAND not in run.fields
         assert "`tests/test_two.py` failing in one run of two" not in text
 
+    def test_refuses_a_case_the_branch_added_to_a_file_the_base_fails(
+        self, repo, tmp_path, monkeypatch, capsys
+    ):
+        """S21 of #1985, round 1's finding 1. The base `red-base` fails
+        `tests/test_two.py::test_two`, and the branch adds a failing case to
+        the same file. The file reads `new`, the run exits 1 with no run
+        block, and the report names the case. Seen red against the gate that
+        compared files alone, which exited 0 and wrote ``on-base: `tests/test_two.py` ``."""
+        suite_alone(monkeypatch)
+        write(
+            repo,
+            "tests/test_two.py",
+            FAILING_TEST + "\n\ndef test_branch_broke():\n    assert False\n",
+        )
+        ran = namespace(
+            repo, tmp_path / "out", base="red-base", record=str(repo / ITEM)
+        )
+        assert gate.gate(ran) == 1
+        out = capsys.readouterr().out
+        assert out.startswith("BROAD GATE FAILED   "), out
+        assert "  tests/test_two.py  new\n" in out
+        assert (
+            gate.gate_report.NOT_AT_BASE.format(
+                path="tests/test_two.py", case="tests/test_two.py::test_branch_broke"
+            )
+            in out
+        ), out
+        assert "tests/test_two.py::test_two\n" not in out
+        assert not (repo / ITEM / "trail" / "gate.md").exists()
+
+    def test_refuses_a_case_only_the_first_run_failed_in_a_file_the_base_fails(
+        self, repo, tmp_path, monkeypatch, capsys
+    ):
+        """S21 of #1985: each run at `HEAD` counts. A case that fails in the
+        first run alone, inside a file the base fails, is compared with the
+        base's record and found not held there, so the run fails where the
+        same case in a file of its own would read `failing in one run of two`."""
+        suite_alone(monkeypatch)
+        counter = tmp_path / "count"
+        fails_on_runs(repo, counter)
+        write(
+            repo,
+            "tests/test_two.py",
+            FAILING_TEST + "\n\nimport pathlib\n\n\ndef test_flaky():\n"
+            f"    n = int(pathlib.Path({str(counter)!r}).read_text())\n"
+            "    assert n != 1\n",
+        )
+        ran = namespace(
+            repo, tmp_path / "out", base="red-base", record=str(repo / ITEM)
+        )
+        assert gate.gate(ran) == 1
+        out = capsys.readouterr().out
+        assert "  tests/test_two.py  new\n" in out, out
+        assert "tests/test_two.py::test_flaky" in out, out
+        assert not (repo / ITEM / "trail" / "gate.md").exists()
+
     def test_accepts_a_file_the_base_fails_beside_one_of_one_run_of_two(
         self, repo, tmp_path, monkeypatch, capsys
     ):

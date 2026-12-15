@@ -273,7 +273,7 @@ def panel(
     return [None if row is None else (row[0], fit(row[1])) for row in rows]
 
 
-def failure_lines(check, verdicts=None, record=None, again=None):
+def failure_lines(check, verdicts=None, record=None, again=None, unheld=None):
     """What the failure form quotes for one check: its first lines, the
     failing files with their word where there are any, the exit code,
     and the file holding the rest. `record` is the `RunRecord` of the
@@ -281,7 +281,10 @@ def failure_lines(check, verdicts=None, record=None, again=None):
     check. `again` is the `(Check, RunRecord)` of the command's second run
     at `HEAD` where the gate took one, and the form ends with `AGAIN_LINE`:
     that run's exit, its counts where `suite_counts` gives them, and the
-    file holding its output.
+    file holding its output. UNHELD is `{file: [case]}` from
+    `gate_compare.compare_at_base`: each case a run at `HEAD` failed in a file
+    the base fails, which the base's record does not hold failing, as a line
+    under the files' rows (`NOT_AT_BASE`).
 
     **Where the record at `HEAD` left tests or collections out, it says how
     many.** `record.unplaced` is the count of
@@ -337,6 +340,8 @@ def failure_lines(check, verdicts=None, record=None, again=None):
         else:
             lines.append(COMPARED_AT_BASE)
         lines.extend(f"  {f}  {word}" for f, word in verdicts.items())
+        for path, cases in (unheld or {}).items():
+            lines.extend(NOT_AT_BASE.format(path=path, case=case) for case in cases)
     if record is not None and record.unplaced:
         lines.append(UNPLACED.format(count=record.unplaced))
     if record is not None and record.unended:
@@ -375,6 +380,11 @@ NAMED_BY_FAILED_LINES = (
 BASE_NOT_CHECKED_OUT = (
     "failing test files, not compared: the base could not be checked out:"
 )
+# One line for each case a run at `HEAD` failed in a file the base fails, which
+# the base's record does not hold failing (`gate_compare.compare_at_base`),
+# formatted with the file and the case.
+NOT_AT_BASE = "  {path}: the base's record does not hold this case failing: {case}"
+
 # The last line of a failing suite where the gate ran the command a second
 # time at `HEAD`, formatted with that run's exit, `, <counts>` or nothing,
 # and the file its output is kept in.

@@ -1695,6 +1695,15 @@ class Test__at_base:
         assert lines.index("## What changed") < lines.index(PR.AT_BASE)
         assert unsourced("\n".join(lines), {**RECORDS, "trail/gate.md": text}) == []
 
+    def test_states_no_partys_read_of_the_files_in_its_opening_sentence(self):
+        """S23 of #1985, round 1's finding 5: a block appended after the
+        verdict may hold files no inspector read, so the sentence says which
+        block the lines come from and nothing of who read them. Seen red against
+        the sentence that said the inspector read the work over them."""
+        said = PR.FROM_AT_BASE.format(path="trail/gate.md")
+        assert "inspector" not in said and "cleared" not in said
+        assert "newest run block of `trail/gate.md`" in said
+
     def test_refuses_a_section_where_no_line_names_a_file(self):
         """S11 of #1985: a run block with neither line, an absent record and a
         record with no run block add nothing to the body."""

@@ -367,6 +367,24 @@ class Test_failure_lines:
             assert gate.suite_counts(record) in lines, lines
         assert not hasattr(gate, "NO_SUMMARY")
 
+    def test_names_each_case_of_a_file_the_base_does_not_fail(self):
+        """S21 of #1985: under the files' rows, a line for each case a run at
+        `HEAD` failed that the base's record does not hold failing, in the
+        order given. Seen red with the lines left out."""
+        check = gate.gate_check.Check(gate.gate_check.SUITE, 1, "", "/k/suite.txt")
+        lines = gate.failure_lines(
+            check,
+            {"t/a.py": gate.gate_compare.NEW},
+            a_counted_record(failed=1),
+            None,
+            {"t/a.py": ["t/a.py::x", "t/a.py::y[1]"]},
+        )
+        at = lines.index("  t/a.py  new")
+        assert lines[at + 1 : at + 3] == [
+            gate.NOT_AT_BASE.format(path="t/a.py", case="t/a.py::x"),
+            gate.NOT_AT_BASE.format(path="t/a.py", case="t/a.py::y[1]"),
+        ]
+
     def test_accepts_a_failing_suite_compared_at_the_base_with_its_counts(self):
         check = gate.gate_check.Check(
             gate.gate_check.SUITE, 1, "first\nsecond\n", "/k/suite.txt"

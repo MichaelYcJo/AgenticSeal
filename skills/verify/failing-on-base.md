@@ -21,8 +21,9 @@ command at the base, so the file is not shown passing at any commit of this
 work. For each file, read whether the diff changes the file or the code its
 tests exercise. Where it does, run the file at the base's code and at the
 audited commit, as contract rule 22 states. A case that fails at the audited
-commit and passes at the base is a `withheld` reason that names the file and
-the case. Where the diff reaches neither, the line is no reason to withhold.
+commit and does not fail at the base, a case the base does not hold among
+them, is a `withheld` reason that names the file and the case. Where the diff
+reaches neither, the line is no reason to withhold.
 
 ## An `on-base-by-hand:` line names files an agent ran at the base
 
@@ -36,13 +37,14 @@ ran it and named it. Do not take its word. For each file:
    missing.
 2. Run that command at the base's code and at the audited commit, as contract
    rule 22 states. A file that passes at the base, or a case that fails at the
-   audited commit and passes at the base, is a `withheld` reason that names the
-   file and the case.
+   audited commit and does not fail at the base, a case the base does not hold
+   among them, is a `withheld` reason that names the file and the case.
 3. Read the command's output at the audited commit, the file `suite.txt` in the
    directory your spawn names for it. A failure there outside the files the
-   block names is a `withheld` reason that names it. A spawn that names no
-   directory, or a directory with no `suite.txt`, is a `withheld` reason that
-   names what is missing. The directory lies under the orchestrator's scratch
+   block names is a `withheld` reason that names it, and so is a file the line
+   names that the output shows no failure of, since the command failed under
+   no named file's name. A spawn that names no directory, or a directory with
+   no `suite.txt`, is a `withheld` reason that names what is missing. The directory lies under the orchestrator's scratch
    directory, which your spawn names, and you read no other path outside the
    repository.
 
@@ -51,10 +53,13 @@ but your own runs and this reading stands behind the line.
 
 ## A part of the command after the runner was shown by no run
 
-Where the block holds an `on-base:` line, read the `Broad gate` key of
+Where the block holds either line, read the `Broad gate` key of
 `agentory/config.json`. A part that stands after the test runner, as `&&`, `;`
 or `||` joins it, did not run, or its exit was hidden, in a run whose suite
-failed, so no run showed that part passing. A part so placed is a `withheld`
-reason that names the part. The person reorders the key so the runner comes
-last (`templates/setup/config.md` *What the gate reads when a test fails*). A
-key whose runner is last owes nothing here.
+failed, so no run showed that part passing. Where the key runs a script of the
+repository, read the order of the script's parts the same way, and a part the
+script runs after its tests is read as a part of the key is. A part so placed
+is a `withheld` reason that names the part. The person reorders the key, or the
+script, so the runner comes last (`templates/setup/config.md` *What the gate
+reads when a test fails*). A key whose runner is last, and whose script runs
+nothing after its tests, owes nothing here.

@@ -497,7 +497,7 @@ BROAD = "## Broad gate"
 AT_BASE = "## Failing at the base"
 FROM_AT_BASE = (
     "From the newest run block of `{path}`, whose lines name test files the run "
-    "failed in and the inspector read the work over."
+    "failed in."
 )
 AT_BASE_SAYS = (
     "The `on-base:` line names files the record of the gate's own run at the "

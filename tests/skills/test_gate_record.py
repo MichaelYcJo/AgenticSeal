@@ -235,6 +235,42 @@ class Test_read_record:
         assert (record.sessions, record.unpassed, record.unended) == (1, 0, 0)
         assert record.counts == {"passed": 1}
 
+    def test_accepts_the_node_ids_of_each_files_failed_lines(self, tmp_path):
+        """S21 of #1985: `failing_cases` maps each failing file to the node ids
+        of its failed lines, whichever phase of the test failed, a failed
+        collection among them, and to `None` for a failed line with no node
+        id; a passing line adds none. Seen red with the set left out of the
+        reader."""
+        one = a_test("/w/t/a.py", "failed", "failed", when="setup")
+        two = dict(a_test("/w/t/a.py", "failed", "failed"), nodeid="t/a.py::u[x, y]")
+        three = dict(a_test("/w/t/a.py", "failed", "failed"), nodeid="t/a.py::u[x, y]")
+        bare = {k: v for k, v in two.items() if k != "nodeid"}
+        passed = dict(a_test("/w/t/a.py"), nodeid="t/a.py::p")
+        collect = {
+            "kind": "collect",
+            "nodeid": "t/c.py",
+            "outcome": "failed",
+            "path": "/w/t/c.py",
+        }
+        jsonl(
+            tmp_path,
+            "a.jsonl",
+            session("k"),
+            one,
+            two,
+            three,
+            bare,
+            passed,
+            collect,
+            end(1),
+        )
+        record = gate.read_record(str(tmp_path), "k", "/w")
+        assert record.failing_cases == {
+            "t/a.py": {"/w/t/a.py::t", "t/a.py::u[x, y]", None},
+            "t/c.py": {"t/c.py"},
+        }
+        assert list(record.failing) == ["t/a.py", "t/c.py"]
+
     def test_accepts_its_keys_files_in_the_order_they_were_written(self, tmp_path):
         # Written b, c, a, last modified c, a, b, and named a, b, c: the order
         # read is the third, whatever the directory lists first.

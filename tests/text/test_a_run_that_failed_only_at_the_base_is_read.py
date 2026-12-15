@@ -36,7 +36,9 @@ def test_the_inspector_reads_an_on_base_line_against_the_diff_and_a_run_at_the_b
         "`on-base:` line names files the gate's own run at the base failed",
         "read whether the diff changes the file or the code its tests exercise",
         "run the file at the base's code and at the audited commit, as contract rule 22 states",
-        "fails at the audited commit and passes at the base is a `withheld` reason",
+        "fails at the audited commit and does not fail at the base, a case the base "
+        "does not hold among them, is a `withheld` reason that names the file and "
+        "the case",
         "Where the diff reaches neither, the line is no reason to withhold",
     ):
         assert fact in READING, f"failing-on-base.md no longer says: {fact}"
@@ -51,6 +53,9 @@ def test_the_inspector_reruns_each_file_the_orchestrator_named_by_hand():
         "Run that command at the base's code and at the audited commit",
         "the file `suite.txt` in the directory your spawn names",
         "A failure there outside the files the block names is a `withheld` reason",
+        "a case that fails at the audited commit and does not fail at the base, a "
+        "case the base does not hold among them, is a `withheld` reason",
+        "a file the line names that the output shows no failure of",
         "a `withheld` reason that names what is missing",
     ):
         assert fact in READING, f"failing-on-base.md no longer says: {fact}"
@@ -59,9 +64,13 @@ def test_the_inspector_reruns_each_file_the_orchestrator_named_by_hand():
 def test_the_inspector_reads_a_part_of_the_command_after_the_runner_as_unshown():
     """S15. A part after the runner was shown by no run where the suite
     failed, and the person reorders the key."""
+    assert "Where the block holds either line, read the `Broad gate` key" in READING
     assert "A part that stands after the test runner" in READING
     assert "so no run showed that part passing" in READING
-    assert "The person reorders the key so the runner comes last" in READING
+    assert "Where the key runs a script of the repository, read the order" in READING
+    assert "The person reorders the key, or the script, so the runner comes last" in (
+        READING
+    )
 
 
 def test_step_5_opens_the_supporting_file_for_either_line_and_for_no_other_record():
@@ -91,7 +100,12 @@ def test_the_orchestrators_half_of_the_gate_records_the_base_failure_and_runs_ne
         "`--on-base-by-hand <path>` for each such file",
         "the file `suite.txt`",
         "A later run of the gate in the same work item names the same files again",
-        "A run over files that read `failing on base too` is one the gate recorded, so it is no return either",
+        "A run the gate recorded over files that read `failing on base too` exited 0 "
+        "and is no failed run",
+        "a failed run whose files read only `failing in one run of two` or "
+        "`failing on base too` shows no breakage",
+        "so a case the branch added or broke in a file the base fails keeps the file "
+        "from this word",
     ):
         assert fact in GATE_TEXT, f"*The broad gate* no longer says: {fact}"
     assert "so it sends nothing back" in GATE_TEXT
@@ -111,6 +125,53 @@ def test_the_steps_to_the_pull_request_leave_a_ci_failure_in_a_named_file_to_the
         "does not treat the pull request as checked, asks the person nothing and leaves the pull request open for the person",
     ):
         assert fact in STEPS, f"the steps no longer say: {fact}"
+
+
+def test_a_run_block_after_the_verdict_owes_the_inspector_where_it_names_a_new_file():
+    """S23, round 1's finding 5. The inspection form states the rule and the
+    orchestration of the pull request cites it; the body's opening sentence
+    states no party's read of the files. Seen red with each sentence out."""
+    form = flattened(read(os.path.join(ROOT, "docs", "forms", "the-inspection.md")))
+    orchestration = flattened(
+        read(os.path.join(ROOT, "skills", "code-review", "orchestration.md"))
+    )
+    for fact in (
+        "A run block the gate appends after the verdict owes the inspector again where "
+        "it names, on its `on-base:` or its `on-base-by-hand:` line, a file that the "
+        "block the inspector read does not name",
+        "A later block whose lines name no file beyond those of the block the "
+        "inspector read owes no inspector",
+    ):
+        assert fact in form, f"the inspection form no longer says: {fact}"
+    assert (
+        "owes the inspector again as `docs/forms/the-inspection.md` *The inspection* states"
+        in (orchestration)
+    )
+
+
+def test_the_gate_compares_cases_inside_a_file_in_each_text_that_states_the_word():
+    """S21, round 1's finding 1. The broad gate's policy document, the key's
+    template and the orchestrator's half each state that `failing on base too`
+    needs the base's record to hold failing each case a run at `HEAD` failed in
+    the file."""
+    broad = flattened(read(os.path.join(ROOT, "docs", "running", "the-broad-gate.md")))
+    config = flattened(read(os.path.join(ROOT, "templates", "setup", "config.md")))
+    assert (
+        "a case being a node id the gate's recorder wrote, compared inside the file"
+        in broad
+    )
+    assert (
+        "keeps the file from that word, and the gate's report names the case" in broad
+    )
+    assert (
+        "each case, by node id, that either run at `HEAD` failed in the file is held failing there"
+        in config
+    )
+    assert "the report names each such case" in config
+    assert (
+        "A file the base fails reads `new` too where a run at `HEAD` failed in it a case"
+        in GATE_TEXT
+    )
 
 
 def test_the_core_row_asks_for_a_recorded_run_and_not_a_passed_command():

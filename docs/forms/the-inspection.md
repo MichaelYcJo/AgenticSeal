@@ -201,10 +201,23 @@ check: tests/behaviour/test_the_inspector_inspects.py
 `trail/gate.md` names as failing at the base's code.** `agentic pr-body`
 composes the naming from the block's `on-base:` and `on-base-by-hand:` lines
 and says of each line what named its files, the record of the gate's run at
-the base or the orchestrator's own run. The inspector cleared the work over
-those failures, so whoever decides the merge meets them before the fold, and
-`pr.md` holds none of it. A block with neither line adds nothing to the body.
+the base or the orchestrator's own run. The run the work item is cleared on
+failed in those files, so whoever decides the merge meets them before the
+fold, and `pr.md` holds none of it. A block with neither line adds nothing to
+the body.
 check: tests/skills/test_pr_body.py
+
+**A run block the gate appends after the verdict owes the inspector again where
+it names, on its `on-base:` or its `on-base-by-hand:` line, a file that the
+block the inspector read does not name.** `trail/gate.md` may follow the commit
+the verdict names, since a block that records a run that passed holds nothing
+for the inspector to read. A block that names a file the run failed in does:
+the inspector's reading of that file (`skills/verify/failing-on-base.md`) is
+part of what it clears. No script holds this rule. The orchestrator reads the
+two blocks and spawns the inspector, whose step 5 reads the newest block. A
+later block whose lines name no file beyond those of the block the inspector
+read owes no inspector.
+check: tests/text/test_a_run_that_failed_only_at_the_base_is_read.py
 
 ## The three states
 

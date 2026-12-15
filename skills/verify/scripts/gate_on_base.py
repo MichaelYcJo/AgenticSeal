@@ -15,8 +15,9 @@ clear an inspection. The gate records the run where
     session that stopped part-way, no report left out of every list at a
     non-zero exit and no line that did not parse;
   - each file that second run failed reads `failing on base too`, from the
-    record of the gate's own run at the base, or reads `new?` and is named by
-    hand;
+    record of the gate's own run at the base, which holds failing each case a
+    run at `HEAD` failed in the file (`gate_compare.base_word`), or reads
+    `new?` and is named by hand;
   - each other file the first run failed reads `failing in one run of two`.
 
 Where the command's run at `HEAD` left no record, the files are those of the
