@@ -479,7 +479,7 @@ def test_the_builder_runs_the_fast_checks_key_at_each_hand_back():
         # The repair the builder makes, and the failure it only names.
         "On a failure in a path the work item's branch changed since it was cut",
         "with the repository's formatter for a format failure and by hand for a test class the layout check refuses",
-        "moving its cases as `CONTRIBUTING.md` *The test layout* asks",
+        "moving its cases where the repository's contribution guide puts them",
         "runs the test files the repair changed under their suite, and runs the command again until it exits 0",
         # A chained value stops at its first failing check; the rest run on their own.
         "runs none after the first that fails, so the builder then runs, each on its own, every check the value chains after the failing one",

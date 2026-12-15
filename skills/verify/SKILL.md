@@ -229,9 +229,9 @@ and every fix pass, since the builder cannot know which hand-back is the
 last. On a failure in a path the work item's branch changed since it was cut,
 the builder repairs the path, with the repository's formatter for a format
 failure and by hand for a test class the layout check refuses, moving its
-cases as `CONTRIBUTING.md` *The test layout* asks. It commits the repair as a
-new commit, runs the test files the repair changed under their suite, and runs
-the command again until it exits 0. A
+cases where the repository's contribution guide puts them. It commits the
+repair as a new commit, runs the test files the repair changed under their
+suite, and runs the command again until it exits 0. A
 failure in any other path, such as one a merge of the base brought, the
 builder repairs nowhere: it names the path and the failing check in its
 hand-back, and the orchestrator decides. A value that chains its checks with
