@@ -72,6 +72,14 @@ the person. A pull request that still waits on a person's look at the
 result is merged by no command: `skills/implement/orchestration.md`
 *Under agentic* leaves its merge to the person.
 
+**Where every work item the release brought reads `Merge` `the
+orchestrator`, the orchestrator runs `agentic pr-merge <N>` for the pull
+request that moves the version alone**, from a checkout of that pull
+request's branch, after `agentic pr-wait <N>` exits 0. No inspector reads
+it, and the command reads its checks, its one changed file and the
+release's `Merge` rows instead of an inspection. At exit 1 or 2 the
+orchestrator takes what the paragraph above gives a refusal.
+
 **The stated limit: a defect that only one platform shows, in work nobody
 expected to be platform-specific, is found when the pull request opens,
 after the inspector.** It is the limit of the run on the other platforms

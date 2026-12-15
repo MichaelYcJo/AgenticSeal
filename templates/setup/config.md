@@ -522,6 +522,50 @@ command's own log while the gate measures the command. One limit is named rather
 closed: a test written to append to the record file the recorder is writing, or to write
 a record of its own with the gate's key, can put a line into a keyed record
 
+## Fast checks
+
+The checks of a repository's broad command that read the whole tree in
+seconds, which the builder runs once at each hand-back, so a failure of
+format, lint or layout that its own change made is repaired before the broad
+run shows it. A repository that names none writes no key, and its builders
+run nothing over the tree at the hand-back, as they never did.
+
+```json
+"Fast checks": "uvx ruff check . && uvx ruff format --check . && bin/agentic layout --check tests && bin/agentic rules --check"
+```
+
+Its value is a JSON string holding one shell command line. The builder runs
+the value as written, from the repository's top level, with its `Bash` tool.
+The command passes at exit 0 and fails at any other code. An absent key, an
+empty value and an absent `config.json` declare nothing, so the builder runs
+nothing over the tree.
+
+**The criterion for a value is the one *The criterion for choosing a value*
+gives the `Broad gate` key's, and a value must also end in seconds.** A
+command that fixes the tree, a formatter in write mode or a `--fix` flag
+among them, is no value: it exits 0 whatever it changed, and the builder
+would commit what nobody read. A check that is red for reasons unrelated to
+any branch does not belong either. A value runs in every builder's worktree
+of the clone at once, so it writes only into directories that worktree
+ignores, such as a tool's cache. Name the checks of the `Broad gate` key
+that read the whole tree in seconds, and leave the test suites to that key:
+the *Phase boundary* row of `skills/verify/SKILL.md` *Scope: cheap and
+often, broad and once* gives the tree-wide test files to the broad run. A
+check that reads a record a phase writes at its close, such as `gaps.md`,
+fails the first phase's run, which comes before that record stands, so it
+is no value.
+
+**What the builder does with the result is `skills/verify/SKILL.md` *Scope:
+cheap and often, broad and once*'s.** `agentic gate` and every other script
+read no `Fast checks` key, and what the broad run runs after the hand-back is
+`docs/running/the-broad-gate.md` *One act, one owner, and the owner is the
+orchestrator*'s.
+
+**A key that will not read declares nothing.** A value that is no string, a
+key written twice and a `config.json` that does not parse are not read, and
+the builder names the key as not read in its hand-back. A build released
+before this key reads a `config.json` that holds it as one that does not.
+
 ## Reference specs
 
 The directories this repository keeps its own specifications in: history the

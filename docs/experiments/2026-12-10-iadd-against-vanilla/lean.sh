@@ -18,7 +18,7 @@ print('cut '+d['session_id'] if 'hit your' in r and (d.get('total_cost_usd') or 
     extra=(--resume "${state#cut }"); prompt="You were cut off by a usage limit. Continue where you stopped and finish the task: $2"
   fi
   echo "$(date -u +%FT%TZ) start $1 ${state%% *}" >> "$R/steps.log"
-  claude -p "$prompt" ${extra[@]+"${extra[@]}"} --model claude-opus-5-5 --settings '{"enabledPlugins":{"agentic@agenticseal":false}}' \
+  "$E/run-claude.sh" "$R" -p "$prompt" ${extra[@]+"${extra[@]}"} --model claude-opus-5-5 --settings '{"enabledPlugins":{"agentic@agenticseal":false}}' \
     --output-format json > "$R/$1.json" 2> "$R/$1.err"
   echo "$(date -u +%FT%TZ) end $1 exit $? cost $(python3 -c "import json;print(json.load(open('$R/$1.json')).get('total_cost_usd'))")" >> "$R/steps.log"
 }
