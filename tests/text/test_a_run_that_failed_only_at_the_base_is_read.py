@@ -44,6 +44,19 @@ def test_the_inspector_reads_an_on_base_line_against_the_diff_and_a_run_at_the_b
         assert fact in READING, f"failing-on-base.md no longer says: {fact}"
 
 
+def test_each_rerun_withholds_over_a_case_the_base_does_not_fail():
+    """S24, round 1's finding 2. Under both lines a case that fails at the
+    audited commit and does not fail at the base, a case the base does not hold
+    among them, is a reason, and the earlier wording, a case that passes at the
+    base, stands nowhere. Seen red with the wording back in one place."""
+    clause = (
+        "and does not fail at the base, a case the base does not hold among them, "
+        "is a `withheld` reason that names the file and the case"
+    )
+    assert READING.count(clause) == 2, "the clause stands under each line"
+    assert "passes at the base" not in READING
+
+
 def test_the_inspector_reruns_each_file_the_orchestrator_named_by_hand():
     """S13. The inspector runs the command of the orchestrator's row at the
     base and at the audited commit, reads `suite.txt` in the directory its
