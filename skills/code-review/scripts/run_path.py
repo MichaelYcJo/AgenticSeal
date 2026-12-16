@@ -181,9 +181,9 @@ and number it has in the text form, and each edge, answer and edge back is
 drawn after the lanes. A decision answered `yes` to `findings?` or `no` to
 `cleared?` is in one `classDef` class, `refusal`, one answered `no` to
 `findings?` or `yes` to `cleared?` in another, `pass`, and an inspection
-answered `undecided` in neither; the marked step keeps its own, `now`. The body's section
-(`section`) draws the same form. Every fixed character of either form is
-ASCII.
+answered `undecided` in neither; the marked step keeps its own, `now`. The
+body's section (`section`) draws the same form. Every fixed character of
+either form is ASCII.
 
 **The list under the flowchart.** In either form, one list item for each
 step, in the flow's order, opening with `- ` and the step's label as the
