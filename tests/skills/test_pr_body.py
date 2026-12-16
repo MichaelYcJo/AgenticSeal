@@ -232,16 +232,20 @@ Drawn by `agentic path` from the work item's records and git's history of its `f
 <summary>The path the work item took, as a flowchart, and what each step did.</summary>
 
 ```mermaid
-flowchart TD
-    n1["1 frame"]
-    n2["2 phase 1"]
-    n3["3 phase 2"]
-    n4["4 round 1"]
-    d4{"findings?"}
-    n5["5 fix 1"]
-    n6["6 round 2"]
-    d6{"findings?"}
-    e6(["end"])
+flowchart LR
+    subgraph lane_build["The parties that build"]
+        n1["1 frame"]
+        n2["2 phase 1"]
+        n3["3 phase 2"]
+        n5["5 fix 1"]
+    end
+    subgraph lane_check["The parties that check"]
+        n4["4 round 1"]
+        d4{"findings?"}
+        n6["6 round 2"]
+        d6{"findings?"}
+        e6(["end"])
+    end
     n1 --> n2
     n2 --> n3
     n3 --> n4
@@ -250,6 +254,10 @@ flowchart TD
     n5 --> n6
     n6 --> d6
     d6 -->|"no"| e6
+    classDef refusal fill:#fdd,stroke:#a33
+    class d4 refusal
+    classDef pass fill:#dfd,stroke:#383
+    class d6 pass
 ```
 
 - 1 frame
@@ -939,6 +947,23 @@ class Test_compose:
         text = compose(NAME, texts)
         assert FOLDED.format(path="gaps.md") in text.split("\n")
         assert section_of(text, PR.QUOTED) == section_of(EXPECTED, PR.QUOTED)
+
+    def test_never_folds_the_flow_where_the_body_passes_the_limit(self):
+        """S6 of #1872. A body past the limit folds the sections a fold
+        shortens and leaves the flow's section whole, after the path's
+        section: its folded form is its whole form, so no fold shortens it
+        however long the body is. Seen red with the section's folded form
+        holding its heading alone."""
+        flow = '# User flow: x\n\n```mermaid\nflowchart TD\n    a["A"]\n```\n'
+        texts = {**RECORDS, "gaps.md": long_gaps(700), "user-flow.md": flow}
+        text = compose(NAME, texts)
+        assert FOLDED.format(path="gaps.md") in text.split("\n")
+        assert '```mermaid\nflowchart TD\n    a["A"]\n```\n' in text
+        assert text.index(PR.PATH_HEADING) < text.index(PR.FLOW_HEADING)
+        assert text.index(PR.FLOW_HEADING) < text.index("<details>\n<summary>Copied")
+        _top, sections, _opener = PR._unfolded(NAME, texts, drawing=DRAWING)
+        (held,) = [each for each in sections if each[0] == PR.FLOW_HEADING]
+        assert held[1] == held[2]
 
     def test_quotes_no_row_a_measurement_or_the_work_answers(self):
         """S3 of #1888. A row whose `Who can answer` cell reads `a measurement`
@@ -2185,6 +2210,18 @@ class Test_inspection_mark:
         assert said.startswith("`.claude-plugin/plugin.json` is not read ("), said
 
 
+def filled_flow():
+    """`templates/records/sdd-user-flow.md` as the tree holds it, with its
+    placeholders filled."""
+    path = os.path.join(ROOT, "templates", "records", "sdd-user-flow.md")
+    with open(path, encoding="utf-8") as handle:
+        text = handle.read()
+    text = text.replace("<work item>", "a-body")
+    return text.replace(
+        "<a step the user takes or a result the user sees>", "A reviewer reads it"
+    )
+
+
 class Test_main:
     def test_a_script_copied_alone_exits_2_and_names_what_it_misses(self, tmp_path):
         """S4 of #1482. A copy of this script taken without its siblings
@@ -3182,7 +3219,7 @@ class Test_main:
         assert capsys.readouterr().out == (
             f"refused: pr-body.md:{5 + SHIFT}: reads ``, then `<details>`, then "
             f"`{summary}`, which the records do not give\n"
-            f"refused: pr-body.md:{78 + SHIFT}: lacks ``, a fixed line, then `<details>`, a "
+            f"refused: pr-body.md:{86 + SHIFT}: lacks ``, a fixed line, then `<details>`, a "
             f"fixed line, then `{summary}`, a fixed line\n"
         )
         assert body.read_bytes() == (OWN + stale).encode("utf-8")
@@ -3799,6 +3836,70 @@ class Test_main:
         body = tmp_path / "pr-body.md"
         assert PR.main([str(tmp_path / "absent"), "--body", str(body)]) == 2
         assert not body.exists()
+
+    def test_accepts_every_line_after_the_title_in_a_section_of_its_own(
+        self, tmp_path, capsys
+    ):
+        """S6: the body of a work item whose `user-flow.md` is the template,
+        filled, holds the heading, the fixed line naming the file, and each
+        line of the file after its title, after the path's section and
+        before the fold; the title is no line of it; `--check` of the body
+        exits 0 and refuses a changed line of the section, naming it. Seen
+        red with the section's `_flow` returning no block."""
+        flow = filled_flow()
+        item = item_of(tmp_path, {**RECORDS, "user-flow.md": flow})
+        body = tmp_path / "pr-body.md"
+        assert PR.main([str(item), "--body", str(body)]) == 0
+        text = body.read_text(encoding="utf-8")
+        after = flow.split("\n", 1)[1].strip("\n")
+        section = f"{PR.FLOW_HEADING}\n\n{PR.FLOW_FROM}\n\n{after}\n\n"
+        assert section in text
+        assert text.index(PR.PATH_HEADING) < text.index(section)
+        assert text.index(section) < text.index("<details>\n<summary>Copied")
+        assert flow.split("\n", 1)[0] not in text
+        capsys.readouterr()
+        assert PR.main([str(item), "--body", str(body), "--check"]) == 0
+        body.write_text(text.replace("A reviewer reads it", "A person"), "utf-8")
+        capsys.readouterr()
+        assert PR.main([str(item), "--body", str(body), "--check"]) == 1
+        assert "user-flow.md:5" in capsys.readouterr().out
+
+    def test_accepts_a_work_item_with_no_flow_as_a_body_with_no_section(self, tmp_path):
+        """S6: with no `user-flow.md` the body holds neither the heading nor
+        a line naming the file's absence."""
+        item = item_of(tmp_path, RECORDS)
+        body = tmp_path / "pr-body.md"
+        assert PR.main([str(item), "--body", str(body)]) == 0
+        text = body.read_text(encoding="utf-8")
+        assert PR.FLOW_HEADING not in text and "user-flow.md" not in text
+
+    @pytest.mark.parametrize(
+        "line, cause",
+        [
+            ("```mermaid\nflowchart TD\n", UNCLOSED),
+            ("Closes #5\n", "closing keyword"),
+            (PR.HEADING + "\n", "the line the body's two parts split at"),
+        ],
+        ids=["an unclosed fence", "a closing keyword", "the heading line"],
+    )
+    def test_refuses_a_line_that_would_break_the_body_at_its_line_of_the_file(
+        self, tmp_path, capsys, line, cause
+    ):
+        """S7: a copied line that opens a fence no line closes, holds an
+        issue-closing keyword outside a fence, or equals the body's fixed
+        heading line is refused at its line of `user-flow.md` by the write
+        form and by `--records`, and the write form writes no body file.
+        Seen red with the section's lines given no source."""
+        flow = filled_flow() + "\n" + line
+        item = item_of(tmp_path, {**RECORDS, "user-flow.md": flow})
+        at = flow.count("\n", 0, flow.rindex(line.splitlines()[0])) + 1
+        body = tmp_path / "pr-body.md"
+        assert PR.main([str(item), "--body", str(body)]) == 1
+        out = capsys.readouterr().out
+        assert f"user-flow.md:{at}: " in out and cause in out, out
+        assert not body.exists()
+        assert PR.main([str(item), "--records"]) == 1
+        assert f"user-flow.md:{at}: " in capsys.readouterr().out
 
 
 # #1960: the home directory the cases below stand in for, which stands for

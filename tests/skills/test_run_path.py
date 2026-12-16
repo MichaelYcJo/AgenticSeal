@@ -188,25 +188,45 @@ def read_flow(lines, mermaid):
     steps, decisions, backs = [], [], []
     flow_lines = lines[: lines.index("")]
     if mermaid:
-        keys = {}
+        # The lanes group the nodes by kind, so the steps' order is the one
+        # the edges between them give, from the step no edge leads to.
+        keys, asked, onward, answered = {}, [], {}, {}
         for line in flow_lines:
             if found := re.fullmatch(r'\s+n(\w+)\["(.*)"\]', line):
                 label = unescaped(found[2])
                 number, _space, name = label.partition(" ")
-                step = (int(number), name) if number.isdigit() else (None, label)
-                keys[found[1]] = step
-                steps.append(step)
+                keys[found[1]] = (
+                    (int(number), name) if number.isdigit() else (None, label)
+                )
             elif found := re.fullmatch(r'\s+d(\w+)\{"(.*)"\}', line):
-                decisions.append([found[1], found[2], None])
-            elif found := re.fullmatch(r'\s+d(\w+) -->\|"(.*)"\| \S+', line):
-                for each in decisions:
+                asked.append([found[1], found[2], None])
+            elif found := re.fullmatch(r'\s+d(\w+) -->\|"(.*)"\| (\S+)', line):
+                for each in asked:
                     if each[0] == found[1]:
                         each[2] = found[2]
+                answered[found[1]] = found[3]
+            elif found := re.fullmatch(r"\s+n(\w+) --> (\S+)", line):
+                onward[found[1]] = found[2]
             elif found := re.fullmatch(r'\s+n(\d+) -\.->\|"(.*)"\| n(\d+)', line):
                 backs.append((int(found[1]), int(found[3]), unescaped(found[2])))
+
+        def after(key):
+            where = onward.get(key)
+            if where is not None and where.startswith("d"):
+                where = answered.get(where[1:])
+            return where[1:] if where and where.startswith("n") else None
+
+        led_to = {after(key) for key in keys}
+        at = next(key for key in keys if key not in led_to)
+        order = []
+        while at is not None:
+            order.append(at)
+            at = after(at)
+        steps = [keys[key] for key in order]
+        asked.sort(key=lambda each: order.index(each[0]))
         decisions = [
             (keys[key][1] if keys[key][0] is None else keys[key][0], question, said)
-            for key, question, said in decisions
+            for key, question, said in asked
         ]
     else:
         at = None
@@ -2583,6 +2603,24 @@ class Test_flow:
         assert PATH.main([item]) == 0
 
 
+def lanes_of(lines):
+    """`(titles, held, after)` the Mermaid block LINES draws in lanes: the
+    lanes' titles in the order they are declared; for each, the keywords of
+    the steps and the decisions and `end` nodes inside it, keyed by the
+    lane's title; and the lines after the last lane."""
+    titles, held, at, last = [], {}, None, 0
+    for number, line in enumerate(lines):
+        if found := re.fullmatch(r'    subgraph \w+\["(.*)"\]', line):
+            at = found[1]
+            titles.append(at)
+            held[at] = []
+        elif line == "    end":
+            at, last = None, number
+        elif at is not None:
+            held[at].append(line.strip())
+    return titles, held, lines[last + 1 :]
+
+
 class Test_draw:
     def test_accepts_both_forms_as_one_flow_with_one_content(self, repo):
         """S13: the same numbered steps in the same order, the same lines in
@@ -2683,7 +2721,7 @@ class Test_draw:
         item = build(repo, questions=questions_of(("Q-1", "Which?", status)))
         fancy = drawn(item, True)
         node = next(line for line in fancy if "question" in line)
-        assert node == '    n3["3 question Q#45;1"]', node
+        assert node == '        n3["3 question Q#45;1"]', node
         assert "    n3 --> ngate1" in fancy
         assert not [line for line in fancy if line.startswith("    n3 -->|")]
         for form in (False, True):
@@ -2729,6 +2767,175 @@ class Test_draw:
         item = build(repo, phases=[1], rounds={1: round_record(findings=[{}])})
         for form in (False, True):
             assert "\n".join(drawn(item, form)).isascii()
+
+    PERSON = "The person and the orchestrator"
+    BUILD = "The parties that build"
+    CHECK = "The parties that check"
+
+    def block(self, lines):
+        return lines[: lines.index("")]
+
+    def test_accepts_one_flowchart_lr_of_three_lanes_in_their_order(self, repo):
+        """S2, H1: the block opens with `flowchart LR`, then declares the
+        lane of the person and the orchestrator, the lane of the parties that
+        build and the lane of the parties that check, in that order, each
+        title of ASCII; each edge stands after the last lane."""
+        item, _commits = Test_flow().withheld_run(repo)
+        lines = self.block(drawn(item, True))
+        assert lines[:2] == ["```mermaid", "flowchart LR"]
+        titles, _held, after = lanes_of(lines)
+        assert titles == [self.PERSON, self.BUILD, self.CHECK]
+        assert all(title.isascii() for title in titles)
+        assert not [line for line in after if "subgraph" in line]
+        assert "    n1 --> n2" in after
+
+    def test_refuses_to_declare_a_lane_that_holds_no_node(self, repo):
+        """H1 as #1872's correction row after its first inspection withheld
+        states it: a work item built by the session with no
+        `frame/design.md` and a round that found nothing has no step of the
+        parties that build, so neither the body's section nor
+        `agentic path --mermaid` declares that lane, and the two lanes left
+        stand in H1's order. Seen red against `run_path.py` before that fix,
+        which declared every lane whether or not it held a node."""
+        plan_text = (
+            "# Plan\n\n## Judgments of the run\n\n"
+            "| Date | Judgment | Grounds | Judged against |\n|---|---|---|---|\n"
+            "| d | Which prefix the pull request's title takes: `refactor:`. "
+            "| g | a |\n"
+        )
+        item = build(
+            repo, design=False, plan_text=plan_text, rounds={1: round_record()}
+        )
+        for lines in (texts(PATH.section(item)), drawn(item, True)):
+            titles, held, _after = lanes_of(self.block(lines))
+            assert titles == [self.PERSON, self.CHECK], titles
+            assert all(held[title] for title in titles), held
+
+    def test_accepts_each_kind_of_step_in_the_lane_of_its_party(self, repo):
+        """S2, H1: `routing`, each `question` and each `judgment` stand in the
+        lane of the person and the orchestrator; `frame`, each `frame
+        changed`, each `phase` and each `fix` in the lane of the parties that
+        build; each `round` with its decision, each run of the gate and each
+        `inspection` with its decision in the lane of the parties that
+        check, and the `end` node in the lane of the decision it follows.
+        Seen red against `run_path.py` as `f0ad3b7a` draws it, which holds no
+        lane."""
+        item, _commits = Test_flow().placed(repo)
+        _titles, held, _after = lanes_of(self.block(drawn(item, True)))
+        words = {
+            lane: [
+                re.fullmatch(r'n\w+\["(?:\d+ )?(\w+).*"\]', n)[1]
+                for n in nodes
+                if n.startswith("n")
+            ]
+            for lane, nodes in held.items()
+        }
+        for word in ("routing", "question", "judgment"):
+            assert word in words[self.PERSON]
+            assert word not in words[self.BUILD] + words[self.CHECK]
+        for word in ("frame", "phase"):
+            assert word in words[self.BUILD]
+            assert word not in words[self.PERSON] + words[self.CHECK]
+        for word in ("round", "gate", "inspection"):
+            assert word in words[self.CHECK]
+            assert word not in words[self.PERSON] + words[self.BUILD]
+        assert not [w for w in words[self.PERSON] if w not in PATH.LANE_OF]
+
+    def test_accepts_a_fix_a_decision_and_the_end_in_the_lane_of_their_step(self, repo):
+        """H1: a `fix` stands with the parties that build, the `findings?`
+        and `cleared?` decisions with the parties that check, and the `end`
+        node after the last decision in the lane of that decision."""
+        item, _commits = Test_flow().withheld_run(repo)
+        _titles, held, _after = lanes_of(self.block(drawn(item, True)))
+        assert [n for n in held[self.BUILD] if " fix " in n]
+        assert not [n for n in held[self.CHECK] if " fix " in n]
+        assert [n for n in held[self.CHECK] if n.startswith("d") and "findings?" in n]
+        assert [n for n in held[self.CHECK] if n.startswith("d") and "cleared?" in n]
+        assert [n for n in held[self.CHECK] if n.startswith("e") and '"end"' in n]
+        assert not [n for n in held[self.BUILD] + held[self.PERSON] if n[0] in "de"]
+
+    def test_accepts_a_pass_and_a_refusal_in_two_classes(self, repo):
+        """S3, H1: a decision answered `yes` to `findings?` or `no` to
+        `cleared?` is in one class, and one answered `no` to `findings?` or
+        `yes` to `cleared?` in the other. Seen red with `REFUSALS` holding
+        `(CLEARED_QUESTION, YES)` in place of `(CLEARED_QUESTION, "no")`."""
+        item, _commits = Test_flow().withheld_run(repo)
+        whole = drawn(item, True)
+        lines = self.block(whole)
+        classes = {}
+        for line in lines:
+            if found := re.fullmatch(r"    class ([\w,]+) (\w+)", line):
+                classes[found[2]] = found[1].split(",")
+        # round 1 findings yes, round 2 no, inspection 1 no, inspection 2 yes
+        # (`withheld_run`): the decisions' ids are d<step>.
+        steps = shape(whole, True)[0]
+        number = {name: n for n, name in steps if n is not None}
+        refused = classes[PATH.REFUSED_CLASS]
+        passed = classes[PATH.PASSED_CLASS]
+        assert sorted(refused) == sorted([f"d{number['round 1']}", "dinspection1"]), (
+            classes
+        )
+        assert sorted(passed) == sorted([f"d{number['round 2']}", "dinspection2"]), (
+            classes
+        )
+        assert f"    classDef {PATH.REFUSED_CLASS} {PATH.REFUSED_STYLE}" in lines
+        assert f"    classDef {PATH.PASSED_CLASS} {PATH.PASSED_STYLE}" in lines
+        assert PATH.REFUSED_STYLE != PATH.PASSED_STYLE
+
+    def test_accepts_an_undecided_inspection_in_neither_class(self, repo):
+        """S3 as the frame's correction row states it (round 1's finding 1):
+        an inspection answered `undecided` waits on a person, so its
+        decision is in neither the pass class nor the refusal class, while
+        the round's `findings? no` beside it stays a pass. Seen red against
+        `run_path.py`, which put every answer outside `REFUSALS` in the pass
+        class."""
+        item = build(
+            repo,
+            plan_text=plan([(1, "")]),
+            phases=[1],
+            rounds={1: round_record()},
+            gate=run_block(),
+            inspection=verdict("undecided"),
+        )
+        lines = self.block(drawn(item, True))
+        # The inspection's decision is drawn, so the case reads a drawing
+        # that holds it.
+        assert any(line.strip().startswith("dinspection1{") for line in lines), lines
+        classes = {}
+        for line in lines:
+            if found := re.fullmatch(r"    class ([\w,]+) (\w+)", line):
+                classes[found[2]] = found[1].split(",")
+        held = [name for name, ids in classes.items() if "dinspection1" in ids]
+        assert held == [], classes
+        assert any(
+            d.startswith("d") and d != "dinspection1"
+            for d in classes.get(PATH.PASSED_CLASS, [])
+        ), classes
+
+    def test_accepts_the_marked_step_in_its_own_class(self, repo):
+        """H1: the marked step keeps its own class, which no decision's class
+        holds."""
+        item = build(repo, plan_text=plan([(1, "a1"), (2, "")]), phases=[1])
+        lines = self.block(drawn(item, True))
+        assert "    class n4 now" in lines
+        assert "    classDef now fill:#ffd,stroke:#333" in lines
+        _titles, held, _after = lanes_of(lines)
+        assert any(
+            n.startswith("n4[") and n.endswith('now"]') for n in held[self.BUILD]
+        )
+
+    def test_accepts_the_bodys_section_in_the_same_lanes_with_no_gate(self, repo):
+        """S1, H1: the section draws the same three lanes, holds each step
+        that has ended in its lane, and holds no run of the gate and no
+        inspection."""
+        item, _commits = Test_flow().withheld_run(repo)
+        lines = texts(PATH.section(item))
+        titles, held, _after = lanes_of(self.block(lines))
+        assert titles == [self.PERSON, self.BUILD, self.CHECK]
+        check = " ".join(held[self.CHECK])
+        assert "round" in check and "gate" not in check and "inspection" not in check
+        assert "routing" in " ".join(held[self.PERSON])
+        assert "phase" in " ".join(held[self.BUILD])
 
 
 class Test_section:

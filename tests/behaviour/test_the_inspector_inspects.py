@@ -173,6 +173,8 @@ class TestDefinition:
             "`frame/questions.md`",
             "a keep file",
             "`changelog.md`",
+            # #1872, *Scope* item 8: the drawing the body copies.
+            "`user-flow.md`",
             "`gaps.md` `## Not verified`",
         ):
             assert member in listed, f"the list lost {member!r}: {listed}"
@@ -301,6 +303,111 @@ class TestDefinition:
         ]
         missing = [phrase for phrase in pinned if phrase not in step]
         assert missing == [], missing
+
+    def test_step_4_withholds_where_the_drawing_the_frame_owes_is_missing_or_false(
+        self,
+    ):
+        """#1872, design *Scope* item 8, S9 and S10. Where `## User flow`
+        says the work changes a flow a user follows, a `user-flow.md` that
+        does not stand at HEAD, or that draws what HEAD or the issue body
+        contradicts, is a `withheld` reason naming the file; a design with
+        no such section, or one saying the work changes no flow, owes no
+        drawing and gives no reason over its absence. Seen red against the
+        definition before #1872. Whether a drawing contradicts HEAD is the
+        inspector's to judge, shown by the orchestrator's run (b) of the
+        work item's phase 3."""
+        step = between(INSPECTOR, STEP_4, "5. **")
+        pinned = [
+            # The section of the frame the step reads for whether the
+            # drawing is owed, as `templates/records/sdd-design.md` spells it.
+            "Where `frame/design.md` `## User flow` says the work changes a flow "
+            "a user follows",
+            # The two reasons, each with the verdict word `lib/fields.py`
+            # reads and the file it names.
+            "Where it does not stand at HEAD, that is a `withheld` reason "
+            "naming `user-flow.md`",
+            "that HEAD or the issue body contradicts, that is a `withheld` "
+            "reason naming `user-flow.md`",
+            # A frame that owes none gives no reason over its absence.
+            "owes no drawing, and no reason names its absence",
+        ]
+        missing = [phrase for phrase in pinned if phrase not in step]
+        assert missing == [], missing
+
+    def test_the_orchestration_has_the_builder_draw_the_flow_before_the_inspector(
+        self,
+    ):
+        """#1872, design *Scope* item 6 and S8. Where the frame owes the
+        drawing, the orchestrator obtains it from the builder once no round
+        follows and before its `agentic pr-body --records` run, so that run
+        reads the drawing's lines before the inspector does, in a commit
+        that changes no other path, and again after a `withheld` verdict
+        over it. Seen red against the orchestration before #1872. Which
+        party resumes is the paragraph's it cites, read by the proofer."""
+        text = " ".join(
+            (ROOT / "skills" / "code-review" / "orchestration.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        start = text.index("**Where `frame/design.md` `## User flow` says the work")
+        paragraph = text[
+            start : text.index("**The orchestrator ends the rounds", start)
+        ]
+        for fact in (
+            # The run the drawing comes before, as step 2 of the order
+            # inside a ticket names it.
+            "before its run of `agentic pr-body <item> --records`",
+            # Who draws, by the paragraph that says whom a fix pass resumes.
+            "the paragraph opening **A fix pass resumes the implementer**",
+            "the orchestrator draws it itself",
+            # The file, its template, and the commit no round is owed for.
+            "writes `user-flow.md` from `templates/records/sdd-user-flow.md`",
+            "a commit that changes no other path",
+            # The repair after the inspector withholds over it.
+            "`withheld` verdict names `user-flow.md`",
+            # A frame that owes none.
+            "For any other design the orchestrator asks for no drawing",
+        ):
+            assert fact in paragraph, f"the paragraph no longer says {fact!r}"
+
+    def test_step_2_of_the_ticket_obtains_the_drawing_on_every_route(self):
+        """#1872, the frame's correction row of round 1's finding 3. Step 2
+        of the order inside a ticket, which every route reads, has the
+        orchestrator obtain `user-flow.md` before its `--records` run where
+        the frame owes it, `straight to the PR` among the routes, and cites
+        the paragraph of the review run's orchestration for who draws. Seen
+        red against the text before the fix pass."""
+        text = " ".join(
+            (ROOT / "skills" / "implement" / "orchestration.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        start = text.index("2. The framer writes `frame/design.md`")
+        step = text[start : text.index(" 3. ", start)]
+        drawing = step.index("owes the drawing `user-flow.md`")
+        for fact in (
+            # Every route, the route with no round named.
+            "on every route, `straight to the PR` among them",
+            # When: before the `--records` run the step names next.
+            "the orchestrator obtains it next, before the run below",
+            # The one home for who draws, by its paragraph's opening.
+            "the paragraph opening **Where `frame/design.md` `## User flow` says "
+            "the work changes a flow** of `skills/code-review/orchestration.md` "
+            "*Orchestrator: the run ends with a verifying round*",
+        ):
+            assert fact in step, f"step 2 no longer says {fact!r}"
+        # The drawing comes before the `--records` run that reads its lines.
+        assert drawing < step.index("runs `agentic pr-body <item> --records`"), step
+        # The cited paragraph stands with those opening words.
+        review = " ".join(
+            (ROOT / "skills" / "code-review" / "orchestration.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        assert (
+            "**Where `frame/design.md` `## User flow` says the work changes a flow"
+            in (review)
+        )
 
     def test_step_4_reads_the_rows_of_the_runs_on_the_real_path(self):
         """#1702, design *Scope* item 22, round 1's finding 2. The

@@ -1,0 +1,14 @@
+# Questions for the planner: the pull request's path drawn in lanes, and the flow its work gives a user (#1872)
+
+The ticket left these open, and the tree answered them:
+
+- Which renderer draws both drawings: `frame/plan.md` *Alternatives considered* row A1 and the rows under it.
+- Whether the list under the drawing is still owed: `frame/design.md` G10.
+- Which lane each step stands in: `frame/plan.md` *Alternatives considered* row A2.
+- When the flow is drawn, and by whom: `frame/plan.md` *Alternatives considered* row A5.
+- Whether a case or a run shows the inspector withholding over the drawing: `frame/plan.md` *Alternatives considered* row A11.
+
+| # | Summary | Question | Who can answer | Options & what each implies | Default until answered | Status |
+|---|---|---|---|---|---|---|
+| Q1 | Whether the drawings read well on GitHub | Once this pull request opens, do its section `## Path of the work item`, drawn in Mermaid lanes, and its section of the flow the work gives a user read on GitHub as the owner wanted? The tree cannot answer it, and no probe could: GitHub draws a `mermaid` block in the reader's browser with its own renderer, no command shows that picture, and installing a renderer to render a trial locally was refused in the framer's environment (`frame/design.md` G6). How a drawing reads is the owner's judgment of the product. | a person | **Mermaid lanes**: the drawings stay as built, and the pull request merges. **Own SVG renderer**: the lanes do not read, so a follow-up issue gives the path's drawing a renderer of the plugin's own in Python, written as an SVG and linked at a commit, as the issue's item 2 first described it; the flow stays Mermaid, since it is a free graph. **No lanes**: the lanes read worse than the column, so the path's drawing goes back to `flowchart TD` and the flow's section stays. | **Mermaid lanes**: the build goes on as framed, and the orchestrator opens this pull request and leaves its merge to the owner. | open |
+| Q2 | Whether the body's drawing shows withheld inspections | Should the body's path section draw each inspection that withheld, as the issue's item 2 asks? The policy keeps every inspection out of the body's drawing so the closing records leave it as it was (`docs/forms/the-inspection.md` *The inspection*), and a case holds that (`frame/design.md` G11). The records name no party that repaired a withheld verdict (G12), so the edge back the issue describes cannot be drawn from them. Which reader matters more here is the owner's to say. | a person | **Kept out**: as built; `agentic path --mermaid` still draws every inspection in the lane of the parties that check. **Drawn**: a follow-up issue draws each `withheld` verdict block in that lane with its reason in the list, its `no` leading to the next step drawn and to no repairing party; the policy's sentence and the case G11 names are narrowed to a `cleared` block. | **Kept out** | open |

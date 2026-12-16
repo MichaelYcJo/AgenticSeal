@@ -272,6 +272,28 @@ output names that record, or each that does holds the words of
 pass, and the orchestrator opens
 `skills/code-review/gate-to-pull-request.md`.
 
+**Where `frame/design.md` `## User flow` says the work changes a flow a
+user follows, the builder draws that flow from the code once no round
+follows, and before the inspector's spawn.** The orchestrator obtains the
+drawing before its run of `agentic pr-body <item> --records` that step 2 of
+`skills/implement/orchestration.md` *Orchestrator: the order inside a
+ticket* gives, so that run reads the drawing's lines and a line the body
+would refuse is repaired before the inspector reads it. It resumes the
+implementer for it, as the paragraph opening **A fix pass resumes the
+implementer** of *Orchestrator: a phase is a fresh crafter, and a fix pass
+resumes the implementer* above resumes it for a fix pass, since its context
+already holds the code, and spawns a fresh crafter where that paragraph
+spawns one, handing it the phase records. Where `routing.md` answers
+`Implementation` with `the session`, the orchestrator draws it itself. The
+builder writes `user-flow.md` from `templates/records/sdd-user-flow.md` and
+commits it in a commit that changes no other path, so no round is owed for
+it, and the inspector reads it at step 4 of `agents/inspector.md`. Where an
+inspector's `withheld` verdict names `user-flow.md`, the orchestrator
+obtains the repair the same way, and the inspector runs again. For any
+other design the orchestrator asks for no drawing. A drawing committed
+after a `cleared` verdict lapses the inspection, since `user-flow.md` is no
+closing record (`docs/forms/the-inspection.md` *The inspection*).
+
 **The orchestrator ends the rounds when they stop paying.** Which rounds
 count, the finding round at which the weighing is owed, by default and for a
 work item routed for one review, which is no cap, and where the count starts

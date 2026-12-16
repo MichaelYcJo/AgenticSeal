@@ -109,7 +109,8 @@ return.
    request title's prefix, which the pull request body quotes and no
    round reads; the rows of `frame/questions.md`; a keep file of the
    frame;
-   `changelog.md`, which becomes the release note; and the rows of
+   `changelog.md`, which becomes the release note; `user-flow.md`, which
+   the pull request body copies; and the rows of
    `gaps.md` `## Not verified`, each read for whether it stands open and
    for what closed it. The parts of the frame among them are those
    `skills/implement/orchestration.md` *Orchestrator: the order inside a
@@ -133,6 +134,17 @@ return.
    `withheld` reason names the frame's coordinate and the issue's item, and
    says the frame departs from the issue: the orchestrator counts that
    reason as a defect the reading at the spawn missed.
+   Where `frame/design.md` `## User flow` says the work changes a flow a
+   user follows, the frame owes the drawing `user-flow.md`, which the
+   builder draws from the code after the last round. Where it does not
+   stand at HEAD, that is a `withheld` reason naming `user-flow.md` and
+   the section. Where it draws a step, a decision or an outcome that HEAD
+   or the issue body contradicts, that is a `withheld` reason naming
+   `user-flow.md`, its line and the fact HEAD or the issue body gives. A
+   design that holds no `## User flow`, or whose section says the work
+   changes no flow a user follows, owes no drawing, and no reason names
+   its absence; a `user-flow.md` that stands there anyway is read as every
+   other outgoing record is.
    The frame is read as its correction rows correct it, by the paragraph
    opening **A correction row is what the frame states.** of
    `skills/implement/SKILL.md` *Document layout*. A sentence a correction
