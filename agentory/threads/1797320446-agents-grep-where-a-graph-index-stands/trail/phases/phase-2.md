@@ -10,7 +10,7 @@ The frame holds as its correction row of 2026-12-16 corrects it. That row stops 
 
 - **First clause, no reading.** It does not hold. The side exited 0 and was not cut short. The orchestrator's row of `gaps.md` *Not verified*, which this record reads and does not recount, gives H4's counts from the 18 traces: no run called `code-review-graph` and got the index's answer, no run printed `No graph found` or a command-not-found message, and 18 runs made no call of the command. The same row records that each of the eight scaffolds ran `code-review-graph build -q` to exit 0 on the side's PATH.
 - **Outcome A's second clause fails.** It needs at least one with-side run that called a read query and got the index's answer, and H4 counts none. Outcome A needs all four clauses, so outcome A does not hold, whatever the without side would have read.
-- **The outcome is B.** The proofer was given the permission H1 words and the index stood in each recorded scaffold, and in none of 18 runs did it call the command. A sentence that no run acted on cannot be shown to save a token or to cost a finding, so nothing ships.
+- **The outcome is B.** The index stood in each recorded scaffold, and in none of 18 runs did the proofer call the command. Each case prompt named its directory as "the clone" and no worktree, which H1's condition names, so the record cannot tell a proofer that declined the permission from one that read the condition as unmet. A sentence that no run is shown to have acted on cannot be shown to save a token or to cost a finding, so nothing ships.
 
 **What the correction row leaves out, and why.** These parts of H5 and H4 were not run, and each stays so by the correction row of `frame/plan.md` *Judgments of the run* dated 2026-12-16, whose grounds are that the with side excludes outcome A on its second clause and that the without side would add the reading between outcome B and no reading at a second spend of 31.86 USD:
 
@@ -54,4 +54,14 @@ The phase adds no behaviour, since it removes phase 1's sentence and scaffold li
 
 The release's version stays where it is, as `frame/plan.md` *Operational impact* states, so no version file moves.
 
-Closing #1554 is the later act `frame/plan.md` *Phases* gives phase 2: `pr.md` carries `Closes #1554` with the reading above, and the release workflow `.github/workflows/close-issues-on-release.yml` closes the issue when the release reaches `main`. `gaps.md` *Not verified* holds the row.
+#1554 stays open. The correction row of `frame/plan.md` *Judgments of the run* dated 2026-12-16 that follows round 1 has the pull request advance the issue without closing it, because the run did not test whether a proofer whose condition held would call the index. `gaps.md` *Not verified* holds the open question.
+
+The narrow set and the `Fast checks` command that phase 2's *Verified by* cell names, run before the closing commit:
+
+```
+uv run --no-project tests/run_tests.py -q tests/behaviour/test_evals_layout.py tests/text/test_no_case_tells_the_agent_it_is_evaluated.py
+18 passed in 4.97s
+uvx ruff check . && uvx ruff format --check . && bin/agentic layout --check tests && bin/agentic rules --check
+```
+
+The `Fast checks` command was run as its four parts, each exiting 0, and the last line of the combined command was not captured.
