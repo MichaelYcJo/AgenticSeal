@@ -10,8 +10,8 @@ flowchart TD
     resume["The orchestrator resumes the implementer, or spawns a fresh crafter handed the phase records, to draw user-flow.md"]
     commit["The builder commits user-flow.md alone, from the code at HEAD, so no round is owed for it"]
     records["The orchestrator runs agentic pr-body --records and repairs a line the body would refuse"]
-    inspect["The inspector reads user-flow.md against HEAD and the issue"]
-    ok{"Is user-flow.md missing, or does it draw a step, decision or outcome that HEAD or the issue contradicts?"}
+    inspect["The inspector reads the outgoing records against HEAD and the issue, user-flow.md among them where it stands"]
+    ok{"Does the frame owe user-flow.md and it is missing, or does a user-flow.md that stands draw a step, decision or outcome that HEAD or the issue contradicts?"}
     withheld["Verdict withheld, naming user-flow.md"]
     cleared["Verdict cleared"]
     body["agentic pr-body composes the body: the path in a lane for each kind of party that took a step, then the flow section copied from user-flow.md"]
@@ -34,7 +34,7 @@ flowchart TD
     ok -- yes --> withheld
     withheld -- repair, then the inspector runs again --> who
     ok -- no --> cleared
-    none --> inspect
+    none --> records
     cleared --> body
     body --> check
     check --> open
