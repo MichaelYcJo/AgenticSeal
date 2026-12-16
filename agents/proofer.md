@@ -43,13 +43,7 @@ here is a write you do not make.
 4. Review the target your prompt names: the branch against its base, or in a
    verifying round the diff of the last fixes, with the code it calls, as
    stage 1 of `skills/code-review/SKILL.md` states, and reach each answer
-   of stage 1 before you open the records of step 6. Where the worktree
-   your prompt names keeps a code-review-graph index at its top, which a
-   clone you make does not carry, you may read it to choose what to open,
-   through the `code-review-graph` command's `status`, `query`, `impact`
-   and `detect-changes` and through no other of its commands; each finding
-   stands on source you opened at the target, never on an edge of the index
-   or on the command's risk score alone. Where that diff adds or
+   of stage 1 before you open the records of step 6. Where that diff adds or
    changes a case that drives a window or a process it does not own, open
    `skills/code-review/when-a-case-acts.md` and read each such case as that
    file states.

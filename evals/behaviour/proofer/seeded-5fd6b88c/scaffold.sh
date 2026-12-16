@@ -23,4 +23,3 @@ git update-ref refs/remotes/origin/release/v0.27.1 a92c358b819870cdb4d292247856e
 git reflog expire --expire=now --all
 rm -f .git/FETCH_HEAD
 git gc -q --prune=now
-code-review-graph build -q
