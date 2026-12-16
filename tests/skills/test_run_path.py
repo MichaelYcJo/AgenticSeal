@@ -2790,13 +2790,13 @@ class Test_draw:
         assert "    n1 --> n2" in after
 
     def test_refuses_to_declare_a_lane_that_holds_no_node(self, repo):
-        """H1 as the frame's correction row of the withheld inspection at
-        `53dfd914` states it: a work item built by the session with no
+        """H1 as #1872's correction row after its first inspection withheld
+        states it: a work item built by the session with no
         `frame/design.md` and a round that found nothing has no step of the
         parties that build, so neither the body's section nor
         `agentic path --mermaid` declares that lane, and the two lanes left
-        stand in H1's order. Seen red against `run_path.py` as `3edeec7a`
-        holds it, which declared the lane with no node."""
+        stand in H1's order. Seen red against `run_path.py` before that fix,
+        which declared every lane whether or not it held a node."""
         plan_text = (
             "# Plan\n\n## Judgments of the run\n\n"
             "| Date | Judgment | Grounds | Judged against |\n|---|---|---|---|\n"
