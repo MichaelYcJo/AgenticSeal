@@ -2860,6 +2860,36 @@ class Test_draw:
         assert f"    classDef {PATH.PASSED_CLASS} {PATH.PASSED_STYLE}" in lines
         assert PATH.REFUSED_STYLE != PATH.PASSED_STYLE
 
+    def test_accepts_an_undecided_inspection_in_neither_class(self, repo):
+        """S3 as the frame's correction row states it (round 1's finding 1):
+        an inspection answered `undecided` waits on a person, so its
+        decision is in neither the pass class nor the refusal class, while
+        the round's `findings? no` beside it stays a pass. Seen red against
+        `run_path.py`, which put every answer outside `REFUSALS` in the pass
+        class."""
+        item = build(
+            repo,
+            plan_text=plan([(1, "")]),
+            phases=[1],
+            rounds={1: round_record()},
+            gate=run_block(),
+            inspection=verdict("undecided"),
+        )
+        lines = self.block(drawn(item, True))
+        # The inspection's decision is drawn, so the case reads a drawing
+        # that holds it.
+        assert any(line.strip().startswith("dinspection1{") for line in lines), lines
+        classes = {}
+        for line in lines:
+            if found := re.fullmatch(r"    class ([\w,]+) (\w+)", line):
+                classes[found[2]] = found[1].split(",")
+        held = [name for name, ids in classes.items() if "dinspection1" in ids]
+        assert held == [], classes
+        assert any(
+            d.startswith("d") and d != "dinspection1"
+            for d in classes.get(PATH.PASSED_CLASS, [])
+        ), classes
+
     def test_accepts_the_marked_step_in_its_own_class(self, repo):
         """H1: the marked step keeps its own class, which no decision's class
         holds."""

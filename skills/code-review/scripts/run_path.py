@@ -179,8 +179,9 @@ lane of the decision it follows. A step's lane is its kind, which the label
 gives exactly, so no record is read for it. Each node keeps the id, label
 and number it has in the text form, and each edge, answer and edge back is
 drawn after the lanes. A decision answered `yes` to `findings?` or `no` to
-`cleared?` is in one `classDef` class, `refusal`, and one answered otherwise
-in another, `pass`; the marked step keeps its own, `now`. The body's section
+`cleared?` is in one `classDef` class, `refusal`, one answered `no` to
+`findings?` or `yes` to `cleared?` in another, `pass`, and an inspection
+answered `undecided` in neither; the marked step keeps its own, `now`. The body's section
 (`section`) draws the same form. Every fixed character of either form is
 ASCII.
 
@@ -334,9 +335,12 @@ LANE_OF = {
     GATE: CHECK_LANE,
     INSPECTION: CHECK_LANE,
 }
-# The answers of a decision that refuse: a round with findings, and an
-# inspection that did not clear. Every other answer passes.
+# The answers of a decision that refuse, a round with findings and an
+# inspection that withheld, and those that pass, a round with none and an
+# inspection that cleared. An inspection answered `undecided` waits on a
+# person and is in neither class.
 REFUSALS = {(FINDINGS_QUESTION, YES), (CLEARED_QUESTION, "no")}
+PASSES = {(FINDINGS_QUESTION, "no"), (CLEARED_QUESTION, YES)}
 REFUSED_CLASS = "refusal"
 PASSED_CLASS = "pass"
 REFUSED_STYLE = "fill:#fdd,stroke:#a33"
@@ -1302,7 +1306,7 @@ def _mermaid_form(numbered):
                 edges.append(f'    d{key} -->|"{answer}"| {target}')
                 if (question, answer) in REFUSALS:
                     refused.append(f"d{key}")
-                else:
+                elif (question, answer) in PASSES:
                     passed.append(f"d{key}")
             if not after:
                 lane.append(f'        e{key}(["{END}"])')
