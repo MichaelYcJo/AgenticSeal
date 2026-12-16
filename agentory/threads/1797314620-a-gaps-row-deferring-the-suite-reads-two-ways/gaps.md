@@ -4,7 +4,7 @@
 
 | Item | Who must answer |
 |---|---|
-| The broad gate (the repository-wide lint, the typecheck and the whole suite) at the phase's last commit; the crafter ran `bin/test tests/text tests/behaviour -q` and the `Fast checks` key's command only | the orchestrator, at the broad run (contract rule 2) |
+| closed The broad gate (the repository-wide lint, the typecheck and the whole suite) at the phase's last commit; the crafter ran `bin/test tests/text tests/behaviour -q` and the `Fast checks` key's command only | answered: the broad run of `agentic gate --record` at `2607748d` against `68baea54`, the run block of this work item's `trail/gate.md` with no `on-base:` and no `on-base-by-hand:` line, which the gate appends only on a run that passed; this work item's `inspection.md` reads `cleared`, and #2002's checks passed before its merge `8875e23b` (settle of 0.60.1 to 0.61.0) |
 
 ## Not done
 

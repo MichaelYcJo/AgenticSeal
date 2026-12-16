@@ -4,7 +4,7 @@
 
 | Item | Who must answer |
 |---|---|
-| The broad gate (full suite, repository-wide lint, typecheck) at the head of the branch | the orchestrator, as `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* has it take the broad run |
+| closed The broad gate (full suite, repository-wide lint, typecheck) at the head of the branch | answered: the broad run of `agentic gate --record` at `3e93b24f` against `f0ad3b7a`, the run block of this work item's `trail/gate.md` with no `on-base:` and no `on-base-by-hand:` line, which the gate appends only on a run that passed; this work item's `inspection.md` reads `cleared`, and #2006's checks passed before its merge `6defa8c4` (settle of 0.60.1 to 0.61.0) |
 
 ## Not done
 
