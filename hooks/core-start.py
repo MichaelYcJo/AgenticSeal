@@ -12,7 +12,9 @@ place the line `lib/core.py#TOO_LONG`, which names the core's file for the
 session to open, above the closing line, and where the core's file is not
 there it is the line `lib/core.py#MISSING`. In a clone of the plugin's own
 repository the file printed is the clone's (`core.origin`). A session in a
-repository with no root receives nothing.
+repository with no root receives nothing, and nor does a session whose
+environment holds a non-empty `OWLERY_CHAIN`, the variable Owlery's daemon
+sets in a pane that carries its Owl Chain (`lib/owl_chain.py`, #1691).
 
 `hooks/hooks.json` runs this file for `SessionStart` with the matcher
 `startup|clear|compact`: a resumed session keeps what its start printed,
@@ -43,7 +45,7 @@ def main():
 
     cwd = json.load(sys.stdin)["cwd"]
     root = os.environ.get("CLAUDE_PLUGIN_ROOT") or OWN_ROOT
-    text = core.output(cwd, root)
+    text = core.output(cwd, root, os.environ)
     if text:
         sys.stdout.write(text + "\n")
         sys.stdout.flush()

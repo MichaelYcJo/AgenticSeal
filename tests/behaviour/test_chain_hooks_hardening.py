@@ -87,7 +87,7 @@ def test_the_plugin_registers_its_hooks_and_writes_none_into_git():
     they go, the removal undoes: `hooks/hooks.json`, `hooks/core-start.py`,
     `hooks/ask-under-automation.py`, `hooks/edit-leaves-copies.py`,
     `hooks/spawn-marks-orchestrator.py`, `hooks/wait-for-spawned-agents.py`,
-    `lib/core.py`,
+    `lib/core.py`, `lib/owl_chain.py`,
     `lib/session_mark.py`, `lib/worktree_runs.py`,
     `lib/routing.py#own_declarations`, `lib/routing.py#orchestrator_lines`,
     `tests/hooks/test_core_start.py`,
@@ -96,6 +96,7 @@ def test_the_plugin_registers_its_hooks_and_writes_none_into_git():
     `tests/hooks/test_wait_for_spawned_agents.py`,
     `tests/lib/test_session_mark.py`, `tests/lib/test_worktree_runs.py`,
     `tests/hooks/test_edit_leaves_copies.py`, `tests/lib/test_core.py`,
+    `tests/lib/test_owl_chain.py`,
     `Test_own_declarations` in `tests/lib/test_routing.py`, this case,
     `hooks` in the hygiene step's pattern and the roots sentence of
     `docs/releasing/branch-and-release.md` *Cutting a release*, `ruff.toml`'s

@@ -88,6 +88,32 @@ A throwaway repository reads as not opted in with an empty file,
 carry to another clone.
 check: tests/lib/test_optin.py
 
+**A session whose environment holds a non-empty `OWLERY_CHAIN` receives nothing
+from the plugin's `SessionStart` hook, though its repository is opted in.**
+Owlery, a desktop app that runs the same method, sets that variable in a
+Claude Code pane that carries its Owl Chain. It appends to the pane's system
+prompt a head that tells the session to take its route from Owlery's chain
+command, and to take no routing step that another text names. The core's
+closing line would tell the same session that it is the orchestrator and send
+it to the plugin's order, which asks the route and writes `routing.md`. The
+pane would then hold two texts that each name the session's first step, and
+the person could be asked the route twice, or answer twice and get two routes
+(#1691). With the hook silent there, the pane holds Owlery's text alone, and
+pays for no core that the plugin does not run there. The variable is no
+opt-in signal: the hooks, the skills and the `agentic` commands still read the
+repository as opted in, and the hook prints as before where the variable is
+absent or empty. A pane of a work item on Owlery's direct route holds no such
+variable, so the hook still prints there, and Owlery's direct head is what
+tells the session that the person chose the route in Owlery. #1691 weighed
+three ways. Owlery's heads saying that Owlery's route is the pane's route is
+the way Owlery's release 0.3.0 built, and Owlery's architecture document
+writes that choice in its section on what each session loads. The plugin
+stepping aside where the variable stands is this rule, taken beside Owlery's
+heads and not in their place. The person disabling one of the two products in
+each repository was dropped, because the person runs both in one repository:
+the plugin in a terminal, Owlery in its panes.
+check: tests/lib/test_owl_chain.py tests/hooks/test_core_start.py
+
 ## What first setup asks
 
 **The one moment this project allows a question about the root is first

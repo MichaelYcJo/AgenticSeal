@@ -24,6 +24,15 @@ cap the harness keeps only a preview and the closing line would be lost.
 root is what says the repository runs the IADD process
 (`optin.opted_in`), and a session doing other work pays for no core.
 
+**A session whose environment holds Owlery's Owl Chain receives nothing
+either** (`owl_chain.holds`, #1691), root or no root. Owlery's head tells
+that session to take its route from Owlery's chain command and to take no
+routing step another text names, and the closing line below names such a
+step, so the pane would hold two texts that each name its first step. The
+repository stays opted in for every other reader. `output` carries the
+condition and `rendered` does not, so `agentic payload` counts the core for a
+tree whatever environment it runs in.
+
 **Where the session's repository is a clone of the running plugin, the file
 printed is the clone's** (`origin`), so the tree's core governs a session
 there and the session reads it once. A clone is a repository whose top level
@@ -40,6 +49,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import optin
+import owl_chain
 
 # Where the core and the manifest stand under a plugin root or a clone of one.
 CORE = ("skills", "core", "SKILL.md")
@@ -179,10 +189,16 @@ def rendered(path, plugin_root):
     return TOO_LONG.format(path=path, cap=CAP) + "\n" + closing(plugin_root)
 
 
-def output(cwd, plugin_root):
-    """What the hook prints for a session in CWD: `rendered` for the core
-    `origin` names, where CWD's repository holds an `agentory/` root, and ""
-    where it holds none."""
+def output(cwd, plugin_root, environ=None):
+    """What the hook prints for a session in CWD whose environment is
+    ENVIRON: `rendered` for the core `origin` names, where CWD's repository
+    holds an `agentory/` root, and "" where it holds none. And "" where
+    ENVIRON holds Owlery's Owl Chain (`owl_chain.holds`), root or no root,
+    since Owlery's own text names that session's first step. An ENVIRON of
+    None is an environment that holds nothing, so a caller that is to be
+    silent in a chain pane hands the process's environment in."""
+    if owl_chain.holds(environ):
+        return ""
     if not optin.opted_in(cwd):
         return ""
     return rendered(origin(cwd, plugin_root), plugin_root)
