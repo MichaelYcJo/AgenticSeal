@@ -1279,8 +1279,8 @@ def _lane_of(step):
 def _mermaid_form(numbered):
     """The lines of the Mermaid form: one fenced `flowchart LR` block of
     the lanes that hold a node, each a `subgraph` holding the nodes of the
-    steps of its kind, the decision after a step and the `end` a decision leads to in the
-    lane of that step; then each edge and each edge back; then the classes of
+    steps of its kind, the decision after a step and the `end` a decision
+    leads to in the lane of that step; then each edge and each edge back; then the classes of
     the decisions and of the marked step. Each step's node holds its label
     alone, a question's `#` cell written through
     `lib/mermaid_label.py#escaped`."""

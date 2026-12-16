@@ -115,10 +115,9 @@ section and before the fold, with the line `PATH_FROM` and a `<details>` of
 its own: `PATH_SUMMARY` followed by a blank line, the Mermaid flowchart
 `run_path.py#section` draws, a blank line, the list under it, and
 `</details>`. The flowchart is drawn in lanes (#1872): one `flowchart LR`
-block of a `subgraph` block for each of the person and the orchestrator, the
-parties that build and the parties that check that holds a node, each
-step's node in the lane
-of its kind, then the edges and the classes of the decisions, as
+block that declares a `subgraph` for each lane holding a node, of the
+person and the orchestrator, the parties that build and the parties that
+check, each step's node in the lane of its kind, then the edges and the classes of the decisions, as
 `run_path.py`'s docstring states, so a line of it differs from a body of an
 earlier release and `--check` names that line. It holds the steps `agentic
 path` draws that have ended but the runs of the gate and the inspections, in
