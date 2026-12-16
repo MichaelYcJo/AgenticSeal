@@ -173,6 +173,8 @@ class TestDefinition:
             "`frame/questions.md`",
             "a keep file",
             "`changelog.md`",
+            # #1872, *Scope* item 8: the drawing the body copies.
+            "`user-flow.md`",
             "`gaps.md` `## Not verified`",
         ):
             assert member in listed, f"the list lost {member!r}: {listed}"
@@ -302,21 +304,127 @@ class TestDefinition:
         missing = [phrase for phrase in pinned if phrase not in step]
         assert missing == [], missing
 
+    def test_step_4_withholds_where_the_drawing_the_frame_owes_is_missing_or_false(
+        self,
+    ):
+        """#1872, design *Scope* item 8, S9 and S10. Where `## User flow`
+        says the work changes a flow a user follows, a `user-flow.md` that
+        does not stand at HEAD, or that draws what HEAD or the issue body
+        contradicts, is a `withheld` reason naming the file; a design with
+        no such section, or one saying the work changes no flow, owes no
+        drawing and gives no reason over its absence. Seen red against the
+        definition before #1872. Whether a drawing contradicts HEAD is the
+        inspector's to judge, shown by the orchestrator's run (b) of the
+        work item's phase 3."""
+        step = between(INSPECTOR, STEP_4, "5. **")
+        pinned = [
+            # The section of the frame the step reads for whether the
+            # drawing is owed, as `templates/records/sdd-design.md` spells it.
+            "Where `frame/design.md` `## User flow` says the work changes a flow "
+            "a user follows",
+            # The two reasons, each with the verdict word `lib/fields.py`
+            # reads and the file it names.
+            "Where it does not stand at HEAD, that is a `withheld` reason "
+            "naming `user-flow.md`",
+            "that HEAD or the issue body contradicts, that is a `withheld` "
+            "reason naming `user-flow.md`",
+            # A frame that owes none gives no reason over its absence.
+            "owes no drawing, and no reason names its absence",
+        ]
+        missing = [phrase for phrase in pinned if phrase not in step]
+        assert missing == [], missing
+
+    def test_the_orchestration_has_the_builder_draw_the_flow_before_the_inspector(
+        self,
+    ):
+        """#1872, design *Scope* item 6 and S8. Where the frame owes the
+        drawing, the orchestrator obtains it from the builder once no round
+        follows and before its `agentic pr-body --records` run, so that run
+        reads the drawing's lines before the inspector does, in a commit
+        that changes no other path, and again after a `withheld` verdict
+        over it. Seen red against the orchestration before #1872. Which
+        party resumes is the paragraph's it cites, read by the proofer."""
+        text = " ".join(
+            (ROOT / "skills" / "code-review" / "orchestration.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        start = text.index("**Where `frame/design.md` `## User flow` says the work")
+        paragraph = text[
+            start : text.index("**The orchestrator ends the rounds", start)
+        ]
+        for fact in (
+            # The run the drawing comes before, as step 2 of the order
+            # inside a ticket names it.
+            "before its run of `agentic pr-body <item> --records`",
+            # Who draws, by the paragraph that says whom a fix pass resumes.
+            "the paragraph opening **A fix pass resumes the implementer**",
+            "the orchestrator draws it itself",
+            # The file, its template, and the commit no round is owed for.
+            "writes `user-flow.md` from `templates/records/sdd-user-flow.md`",
+            "a commit that changes no other path",
+            # The repair after the inspector withholds over it.
+            "`withheld` verdict names `user-flow.md`",
+            # A frame that owes none.
+            "For any other design the orchestrator asks for no drawing",
+        ):
+            assert fact in paragraph, f"the paragraph no longer says {fact!r}"
+
+    def test_step_2_of_the_ticket_obtains_the_drawing_on_every_route(self):
+        """#1872, the frame's correction row of round 1's finding 3. Step 2
+        of the order inside a ticket, which every route reads, has the
+        orchestrator obtain `user-flow.md` before its `--records` run where
+        the frame owes it, `straight to the PR` among the routes, and cites
+        the paragraph of the review run's orchestration for who draws. Seen
+        red against the text before the fix pass."""
+        text = " ".join(
+            (ROOT / "skills" / "implement" / "orchestration.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        start = text.index("2. The framer writes `frame/design.md`")
+        step = text[start : text.index(" 3. ", start)]
+        drawing = step.index("owes the drawing `user-flow.md`")
+        for fact in (
+            # Every route, the route with no round named.
+            "on every route, `straight to the PR` among them",
+            # When: before the `--records` run the step names next.
+            "the orchestrator obtains it next, before the run below",
+            # The one home for who draws, by its paragraph's opening.
+            "the paragraph opening **Where `frame/design.md` `## User flow` says "
+            "the work changes a flow** of `skills/code-review/orchestration.md` "
+            "*Orchestrator: the run ends with a verifying round*",
+        ):
+            assert fact in step, f"step 2 no longer says {fact!r}"
+        # The drawing comes before the `--records` run that reads its lines.
+        assert drawing < step.index("runs `agentic pr-body <item> --records`"), step
+        # The cited paragraph stands with those opening words.
+        review = " ".join(
+            (ROOT / "skills" / "code-review" / "orchestration.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        assert (
+            "**Where `frame/design.md` `## User flow` says the work changes a flow"
+            in (review)
+        )
+
     def test_step_4_reads_the_rows_of_the_runs_on_the_real_path(self):
         """#1702, design *Scope* item 22, round 1's finding 2. The
         orchestrator's run on the real path left no record the inspector
         read, so an inspector could not see that the run was taken. Step 4
         reads the promise's row of the closing memo, and an open row is a
         `withheld` reason, except a row that names a person, the row of
-        a promise that a later act first applies (#1830) and the broad
-        run's row (#2000). Which row names a person is the proofer's to
-        read."""
+        a promise that a later act first applies (#1830), the broad
+        run's row (#2000) and the pull request's checks row (#2005). Which
+        row names a person is the proofer's to read."""
         step = between(INSPECTOR, STEP_4, "5. **")
         # The file and heading of the rows the inspector reads.
         assert "`gaps.md` `## Not verified`" in step, step
         # The file that holds a run no party's machine can take as a
-        # person's row, one of the three kinds of open row (with a later
-        # act's row and the broad run's row) that is no `withheld` reason.
+        # person's row, one of the kinds of open row (with a later act's
+        # row, the broad run's row and the checks row) that is no
+        # `withheld` reason.
         assert "`frame/questions.md`" in step, step
 
     def test_step_4_clears_an_open_row_of_a_promise_a_later_act_first_applies(self):
@@ -354,7 +462,7 @@ class TestDefinition:
         step = between(INSPECTOR, STEP_4, "5. **")
         for fact in (
             # The row's kind, beside the two the step already names.
-            "except three kinds",
+            "except four kinds",
             "The third is the broad run's row",
             # The gate the row's Item cell gives, and to whom.
             "the broad gate of contract rule 2",
@@ -392,6 +500,78 @@ class TestDefinition:
         clause = order[start : order.index("A promise whose cell gives", start)]
         assert "the broad gate of contract rule 2 excepted" in clause, clause
         assert "stays open through the inspection" in clause, clause
+
+    def test_an_open_row_giving_a_run_to_the_pull_requests_checks_has_one_reading(self):
+        """#2005, design *Scope* items 1 to 4 and H1 to H3. An open `gaps.md`
+        row that gives the Linux and Windows legs to the pull request's
+        checks was cleared by one inspector as no promise's run and could be
+        withheld by another under the sentence on open rows. Step 4 reaches
+        every open row, names the person's row and the checks row among the
+        kinds that give no reason, and the orchestrator's two texts leave
+        the checks row open through the inspection. Whether the words admit
+        one reading is the proofer's to read."""
+        step = between(INSPECTOR, STEP_4, "5. **")
+        for fact in (
+            # H1: the sentence reaches every open row.
+            "whether or not it holds a promise's run on the real path",
+            "nobody took, or names an answerer that cannot take it",
+            # H2: the person's row, and the row that names no such person.
+            "a question whose default the build took",
+            "A row that names a person for whom no such row of",
+            # H3: the kind, its conditions, its answer and its limits.
+            "The fourth is the pull request's checks row",
+            "gives that run to the checks of the work item's own pull request",
+            "A workflow of the repository at HEAD runs those cases on that platform",
+            "`agentic pr-wait <N>`'s reading of those checks",
+            "and gives no `withheld` reason here",
+            "commits nothing to it after the verdict",
+            "or where no workflow at HEAD runs those cases on the work item's own pull request, is not this row",
+            "a dispatched run of `skills/code-review/orchestration.md`",
+            "closes the row before the broad run, and the row is read as a closed row",
+            "The orchestrator takes no run for it before the preflight",
+            "A promise's run given to the pull request's checks is not this row",
+            "A platform given to the broad run is not this row either",
+            "each item is read under its own kind",
+        ):
+            assert fact in " ".join(step.split()), f"step 4 no longer says {fact!r}"
+        tail = " ".join(
+            (ROOT / "skills" / "code-review" / "gate-to-pull-request.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        start = tail.index("Each row the command prints as open")
+        sentence = tail[start : tail.index("The command decides nothing", start)]
+        assert "the pull request's checks row" in sentence, sentence
+        assert (
+            "`agentic pr-wait` reads its answer once the pull request opens" in sentence
+        ), sentence
+        order = " ".join(
+            (ROOT / "skills" / "implement" / "orchestration.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        start = order.index("each run a phase or a fix pass handed back `unverified`")
+        clause = order[start : order.index("A promise whose cell gives", start)]
+        assert (
+            "a run on a platform this machine lacks that the checks of the work item's own pull request take"
+            in clause
+        ), clause
+        assert "`agentic pr-wait` reads once the pull request opens" in clause, clause
+        assert (
+            "unless a dispatched run of `skills/code-review/orchestration.md` before the broad run answered it"
+            in clause
+        ), clause
+        assert (
+            "unless the dispatched run of `skills/code-review/orchestration.md` before the broad run answered it"
+            in sentence
+        ), sentence
+        # The two sentences that make a platform's run a person's row read a
+        # promise's run on the real path only.
+        for said in (
+            "A promise's run on the real path that needs a platform the orchestrator's machine lacks too is a person's",
+            "a promise's run on the real path that needs a platform the orchestrator's machine lacks too, a pull request's own check on its merge ref among them",
+        ):
+            assert said in order, f"the order no longer says {said!r}"
 
     def test_the_inspector_runs_on_opus_with_the_core_and_the_contract(self):
         head = INSPECTOR.read_text(encoding="utf-8").split("---")[1]

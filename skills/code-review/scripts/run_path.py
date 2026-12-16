@@ -168,7 +168,25 @@ step as one fenced `mermaid` block, for whatever renders Markdown: a
 question's `#` cell and each edge's label are written through
 `lib/mermaid_label.py#escaped`, so a quote, a bracket, a pipe, a backtick, a
 tag or a closing keyword in a record ends no label, no fence and no block.
-Every fixed character of either form is ASCII.
+**The block draws the steps in lanes** (#1872): `flowchart LR`, then one
+`subgraph` block for each of the three lanes below that holds a node,
+declared in this order, and none for a lane that holds no node, such as the
+lane of the parties that build for a work item the session built with no
+frame and no phase. The lane of the
+person and the orchestrator holds `routing`, each `question` and each
+`judgment`; the lane of the parties that build holds `frame`, each `frame
+changed`, each `phase` and each `fix`; the lane of the parties that check
+holds each `round` with its `findings?` decision, each run of the gate and
+each `inspection` with its `cleared?` decision. An `end` node stands in the
+lane of the decision it follows. A step's lane is its kind, which the label
+gives exactly, so no record is read for it. Each node keeps the id, label
+and number it has in the text form, and each edge, answer and edge back is
+drawn after the lanes. A decision answered `yes` to `findings?` or `no` to
+`cleared?` is in one `classDef` class, `refusal`, one answered `no` to
+`findings?` or `yes` to `cleared?` in another, `pass`, and an inspection
+answered `undecided` in neither; the marked step keeps its own, `now`. The
+body's section (`section`) draws the same form. Every fixed character of
+either form is ASCII.
 
 **The list under the flowchart.** In either form, one list item for each
 step, in the flow's order, opening with `- ` and the step's label as the
@@ -296,6 +314,40 @@ INSPECTION = "inspection"
 NOT_READ = "not read"
 YES = "yes"
 CLEARED_QUESTION = "cleared?"
+FINDINGS_QUESTION = "findings?"
+# The lanes of the Mermaid form, in the order they are declared, each as its
+# `subgraph` id and its title, and the lane each kind of step stands in: the
+# first word of its label gives the kind.
+PERSON_LANE = "lane_person"
+BUILD_LANE = "lane_build"
+CHECK_LANE = "lane_check"
+LANES = (
+    (PERSON_LANE, "The person and the orchestrator"),
+    (BUILD_LANE, "The parties that build"),
+    (CHECK_LANE, "The parties that check"),
+)
+LANE_OF = {
+    "routing": PERSON_LANE,
+    QUESTION: PERSON_LANE,
+    JUDGMENT: PERSON_LANE,
+    "frame": BUILD_LANE,
+    "phase": BUILD_LANE,
+    "phases": BUILD_LANE,
+    "fix": BUILD_LANE,
+    "round": CHECK_LANE,
+    GATE: CHECK_LANE,
+    INSPECTION: CHECK_LANE,
+}
+# The answers of a decision that refuse, a round with findings and an
+# inspection that withheld, and those that pass, a round with none and an
+# inspection that cleared. An inspection answered `undecided` waits on a
+# person and is in neither class.
+REFUSALS = {(FINDINGS_QUESTION, YES), (CLEARED_QUESTION, "no")}
+PASSES = {(FINDINGS_QUESTION, "no"), (CLEARED_QUESTION, YES)}
+REFUSED_CLASS = "refusal"
+PASSED_CLASS = "pass"
+REFUSED_STYLE = "fill:#fdd,stroke:#a33"
+PASSED_STYLE = "fill:#dfd,stroke:#383"
 NOW = "now"
 END = "end"
 NUMBER = re.compile(r"[1-9][0-9]*")
@@ -1218,15 +1270,27 @@ def _text_form(numbered):
     return out
 
 
+def _lane_of(step):
+    """The lane STEP stands in: the one `LANE_OF` gives its kind, the first
+    word of its label."""
+    return LANE_OF[step.label.split(" ", 1)[0]]
+
+
 def _mermaid_form(numbered):
-    """The lines of the Mermaid form: one fenced `flowchart` block, each
-    step's node holding its label alone, a question's `#` cell written
-    through `lib/mermaid_label.py#escaped`."""
-    nodes, edges = [], []
+    """The lines of the Mermaid form: one fenced `flowchart LR` block of
+    the lanes that hold a node, each a `subgraph` holding the nodes of the
+    steps of its kind, the decision after a step and the `end` a decision
+    leads to in the lane of that step; then each edge and each edge back; then the classes of
+    the decisions and of the marked step. Each step's node holds its label
+    alone, a question's `#` cell written through
+    `lib/mermaid_label.py#escaped`."""
+    nodes = {lane: [] for lane, _title in LANES}
+    edges, refused, passed = [], [], []
     marked = None
     for position, (number, step, now) in enumerate(numbered):
         key = _key(number, step)
-        nodes.append(f'    n{key}["{_label(number, step, now, LABEL.escaped)}"]')
+        lane = nodes[_lane_of(step)]
+        lane.append(f'        n{key}["{_label(number, step, now, LABEL.escaped)}"]')
         if now:
             marked = key
         after = (
@@ -1240,16 +1304,31 @@ def _mermaid_form(numbered):
                 # the list.
                 edges.append(f"    n{key} --> {target}")
             else:
-                nodes.append(f'    d{key}{{"{question}"}}')
+                lane.append(f'        d{key}{{"{question}"}}')
                 edges.append(f"    n{key} --> d{key}")
                 edges.append(f'    d{key} -->|"{answer}"| {target}')
+                if (question, answer) in REFUSALS:
+                    refused.append(f"d{key}")
+                elif (question, answer) in PASSES:
+                    passed.append(f"d{key}")
             if not after:
-                nodes.append(f'    e{key}(["{END}"])')
+                lane.append(f'        e{key}(["{END}"])')
         elif after:
             edges.append(f"    n{key} --> n{after}")
     for source, to, label in _edges_back(numbered):
         edges.append(f'    n{source} -.->|"{LABEL.escaped(label)}"| n{to}')
-    lines = ["```mermaid", "flowchart TD", *nodes, *edges]
+    lanes = []
+    for lane, title in LANES:
+        if nodes[lane]:
+            lanes += [f'    subgraph {lane}["{title}"]', *nodes[lane], "    end"]
+    lines = ["```mermaid", "flowchart LR", *lanes, *edges]
+    for name, style, held in (
+        (REFUSED_CLASS, REFUSED_STYLE, refused),
+        (PASSED_CLASS, PASSED_STYLE, passed),
+    ):
+        lines.append(f"    classDef {name} {style}")
+        if held:
+            lines.append(f"    class {','.join(held)} {name}")
     if marked:
         lines += ["    classDef now fill:#ffd,stroke:#333", f"    class n{marked} now"]
     return [*lines, "```"]

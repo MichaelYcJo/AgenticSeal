@@ -41,7 +41,7 @@ def comments(root=ROOT):
 
 def test_the_record_templates_are_found():
     """A glob that matches nothing passes the case below on nothing."""
-    assert len(templates()) == 9
+    assert len(templates()) == 10
 
 
 def test_no_record_template_carries_a_comment():

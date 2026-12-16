@@ -78,9 +78,11 @@ from their template and each hold their rows of the table's first column:
 - `frame/design.md`, from `templates/records/sdd-design.md`: the scope's
   edges, the results a person or another program sees and the cases of
   failure among them, the grounding clauses with the structural
-  assumptions among them, the handovers, each an `H<n>` row of *Data &
-  interfaces*, what the work removes (`## Removes`), the rules it changes
-  (`## Rule changes`), and your mark at its foot.
+  assumptions among them, whether the work changes a flow a user follows
+  and so owes the drawing `user-flow.md` (`## User flow`), the handovers,
+  each an `H<n>` row of *Data & interfaces*, what the work removes
+  (`## Removes`), the rules it changes (`## Rule changes`), and your mark at
+  its foot.
 - `frame/plan.md`, from `templates/records/sdd-plan.md`: under
   *Alternatives considered*, each decision as a `chosen` row beside the
   alternatives dropped, and each choice left to the build as a
