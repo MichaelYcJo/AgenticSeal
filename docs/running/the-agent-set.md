@@ -233,6 +233,16 @@ diff. A work item removing nothing writes there the no-change block of
 every departure from the frame, is written in the phase record that made it.
 check: tests/behaviour/test_a_phase_hands_the_next_one_a_record.py
 
+**Where the frame says the work changes a flow a user follows, the party that builds
+draws that flow once the rounds end, and the inspector checks the drawing.** The
+drawing is `user-flow.md`, written from the code at HEAD after the last round, so it
+shows what the merged work gives a user and not what the frame intended. The inspector
+reads it against the tree and the issue and withholds where they disagree or where the
+frame owes it and it is missing. So the party that drew is not the party that checks,
+as with every other record a builder writes. A drawing at the frame is not asked for:
+the frame's text states the intended flow, and the rounds read the code against it
+(#1872).
+
 **A document that describes a transition is deleted when the transition is
 over, and its standing rules move first.** A file whose last instruction is
 *delete this when the boxes are ticked* keeps being read as current after it

@@ -125,6 +125,7 @@ file answers.
 | `changelog.md` | this work item's entry in the next release's notes |
 | `trail/gate.md` | the orchestrator's one broad run, on either routing answer |
 | `inspection.md` | whether the inspector cleared the work, against the issue and the tree |
+| `user-flow.md` | which flow the merged work gives a user, drawn by the builder from the code after the last round where `frame/design.md` `## User flow` says the work changes one; `agentic pr-body` copies it into the pull request body |
 | `pr.md` | what the pull request body opens with, after `pr.<lang>.md` where the two language keys of `agentory/config.json` differ: the `Closes` and `Part of` lines and the quotes `skills/code-review/orchestration.md` *Orchestrator: the pull request opens once the work item is cleared* lists, each with its coordinate, written once the inspection reads `cleared`, at the place `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* gives, and read by no round and no inspection |
 | `pr.<lang>.md` | the body's opening in `Commit and pull request language`, where that key and `Record language` name different languages; written and committed with `pr.md`, read by no round and no inspection, and placed by `agentic pr-body` as the body's first part |
 | `frame/keep-<N>.txt` | which lines the content search of phase N's *Verified by* cell is to print at that phase's close, one line each as `git grep` prints it with no line number; `diff` compares it, and `agentic range` prints the lines a range changes in it (`skills/verify/SKILL.md` *An absence claim is only as good as the search behind it*) |
@@ -134,7 +135,7 @@ file answers.
 **The files keep these paths until the settle after their release, and
 leave together.** `routing.md`, the frame (`frame/design.md`, `frame/plan.md`, `frame/questions.md`, and each keep file `frame/keep-<N>.txt` and `frame/keep-<N>-paths.txt`), the trail (`trail/rounds/`,
 `trail/phases/`, `trail/gate.md`), the files at the thread's top
-(`gaps.md`, `changelog.md`, `inspection.md`, `pr.md`, and `pr.<lang>.md`
+(`gaps.md`, `changelog.md`, `inspection.md`, `user-flow.md` where the frame owes it, `pr.md`, and `pr.<lang>.md`
 where the two language keys differ) and `screenshots/`, where the work item
 committed screenshots, go with the directory, whole, when the
 settle removes it (`docs/checks/the-fold.md` *The fold, and what tells it from a deletion*,
@@ -209,7 +210,7 @@ release note and the round. `trail/gate.md` is read by the inspector and
 `failing in one run of two`. `inspection.md` is read by the orchestrator,
 `chain_check.py` and the stamp for its newest verdict block, and by an inspector
 that runs again for the claims and their commands. `pr.md` and `pr.<lang>.md`
-are read whole by `agentic pr-body` and by the pull request's reader.
+are read whole by `agentic pr-body` and by the pull request's reader. `user-flow.md` is read whole by `agentic pr-body`, by the inspector against the tree and the issue, and by the pull request's reader.
 
 ## The root records
 

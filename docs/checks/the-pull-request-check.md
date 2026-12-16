@@ -241,8 +241,8 @@ check: a-rule-change-names-the-pins-and-copies-it-breaks
 pull request passes only where that body is what `agentic pr-body` composes
 at HEAD for the one judged work item the pull request carries: its
 `pr.md`, the heading, the inspection mark where the `Pull request inspection mark` key reads `yes` and the work item is cleared at HEAD, the quotes of the prefix row and of each row a person answers, the records' copy, a link to each file git carries under the work item's
-`screenshots/` at HEAD, and, where the work item holds a round record, the
-flowchart of its path with what each step did listed under it.** The
+`screenshots/` at HEAD, where the work item holds a round record, the
+flowchart of its path in lanes with what each step did listed under it, and each line after the title of the work item's `user-flow.md` where it stands.** The
 layout of that body is `docs/forms/the-inspection.md` *The inspection*'s.
 A body that lacks a screenshot's link, or links it at another commit,
 differs on that line, and the refusal names the file. Where `agentory/config.json`'s two language keys differ, the body
