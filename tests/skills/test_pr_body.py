@@ -233,8 +233,6 @@ Drawn by `agentic path` from the work item's records and git's history of its `f
 
 ```mermaid
 flowchart LR
-    subgraph lane_person["The person and the orchestrator"]
-    end
     subgraph lane_build["The parties that build"]
         n1["1 frame"]
         n2["2 phase 1"]
@@ -3221,7 +3219,7 @@ class Test_main:
         assert capsys.readouterr().out == (
             f"refused: pr-body.md:{5 + SHIFT}: reads ``, then `<details>`, then "
             f"`{summary}`, which the records do not give\n"
-            f"refused: pr-body.md:{88 + SHIFT}: lacks ``, a fixed line, then `<details>`, a "
+            f"refused: pr-body.md:{86 + SHIFT}: lacks ``, a fixed line, then `<details>`, a "
             f"fixed line, then `{summary}`, a fixed line\n"
         )
         assert body.read_bytes() == (OWN + stale).encode("utf-8")

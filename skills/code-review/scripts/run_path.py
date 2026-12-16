@@ -168,8 +168,11 @@ step as one fenced `mermaid` block, for whatever renders Markdown: a
 question's `#` cell and each edge's label are written through
 `lib/mermaid_label.py#escaped`, so a quote, a bracket, a pipe, a backtick, a
 tag or a closing keyword in a record ends no label, no fence and no block.
-**The block draws the steps in lanes** (#1872): `flowchart LR`, then three
-`subgraph` blocks, one per lane, declared in this order. The lane of the
+**The block draws the steps in lanes** (#1872): `flowchart LR`, then one
+`subgraph` block for each of the three lanes below that holds a node,
+declared in this order, and none for a lane that holds no node, such as the
+lane of the parties that build for a work item the session built with no
+frame and no phase. The lane of the
 person and the orchestrator holds `routing`, each `question` and each
 `judgment`; the lane of the parties that build holds `frame`, each `frame
 changed`, each `phase` and each `fix`; the lane of the parties that check
@@ -1275,8 +1278,8 @@ def _lane_of(step):
 
 def _mermaid_form(numbered):
     """The lines of the Mermaid form: one fenced `flowchart LR` block of
-    three lanes, each a `subgraph` holding the nodes of the steps of its
-    kind, the decision after a step and the `end` a decision leads to in the
+    the lanes that hold a node, each a `subgraph` holding the nodes of the
+    steps of its kind, the decision after a step and the `end` a decision leads to in the
     lane of that step; then each edge and each edge back; then the classes of
     the decisions and of the marked step. Each step's node holds its label
     alone, a question's `#` cell written through
@@ -1316,7 +1319,8 @@ def _mermaid_form(numbered):
         edges.append(f'    n{source} -.->|"{LABEL.escaped(label)}"| n{to}')
     lanes = []
     for lane, title in LANES:
-        lanes += [f'    subgraph {lane}["{title}"]', *nodes[lane], "    end"]
+        if nodes[lane]:
+            lanes += [f'    subgraph {lane}["{title}"]', *nodes[lane], "    end"]
     lines = ["```mermaid", "flowchart LR", *lanes, *edges]
     for name, style, held in (
         (REFUSED_CLASS, REFUSED_STYLE, refused),

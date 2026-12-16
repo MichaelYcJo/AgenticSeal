@@ -2789,6 +2789,28 @@ class Test_draw:
         assert not [line for line in after if "subgraph" in line]
         assert "    n1 --> n2" in after
 
+    def test_refuses_to_declare_a_lane_that_holds_no_node(self, repo):
+        """H1 as the frame's correction row of the withheld inspection at
+        `53dfd914` states it: a work item built by the session with no
+        `frame/design.md` and a round that found nothing has no step of the
+        parties that build, so neither the body's section nor
+        `agentic path --mermaid` declares that lane, and the two lanes left
+        stand in H1's order. Seen red against `run_path.py` as `3edeec7a`
+        holds it, which declared the lane with no node."""
+        plan_text = (
+            "# Plan\n\n## Judgments of the run\n\n"
+            "| Date | Judgment | Grounds | Judged against |\n|---|---|---|---|\n"
+            "| d | Which prefix the pull request's title takes: `refactor:`. "
+            "| g | a |\n"
+        )
+        item = build(
+            repo, design=False, plan_text=plan_text, rounds={1: round_record()}
+        )
+        for lines in (texts(PATH.section(item)), drawn(item, True)):
+            titles, held, _after = lanes_of(self.block(lines))
+            assert titles == [self.PERSON, self.CHECK], titles
+            assert all(held[title] for title in titles), held
+
     def test_accepts_each_kind_of_step_in_the_lane_of_its_party(self, repo):
         """S2, H1: `routing`, each `question` and each `judgment` stand in the
         lane of the person and the orchestrator; `frame`, each `frame
