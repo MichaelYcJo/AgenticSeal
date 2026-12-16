@@ -670,13 +670,8 @@ a case no drawing or no run can reach any more, is closed on an absence
 claim, so its cell names the search or the case that showed the absence, as
 `skills/verify/SKILL.md` *An absence claim is only as good as the search
 behind it* states. A reading of the code that no command checked shows no
-absence. The inspection withheld on each kind of close in two releases in a
-row: in v0.60.1 a cell closed #1982's scenario S3 while saying that S3's
-condition had not arisen, and in v0.61.0 a cell closed #1872's question of
-a lane with no node on the reasoning that every lane holds a step, which
-one probe disproved. No check judges the
-cell. `agentic unverified` refuses it only where it is empty or still the
-template's placeholder, and `agentic settle` prints it as it stands. A cell
+absence (#1982, #1872). No check judges the cell. `agentic unverified`
+refuses it only where it is empty or still the template's placeholder, and `agentic settle` prints it as it stands. A cell
 that says more than its run showed, or that leaves the original answerer in
 place beside the word, is how a closing goes out unproven, and only a reader
 catches it.
