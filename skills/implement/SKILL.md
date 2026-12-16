@@ -671,10 +671,10 @@ claim, so its cell names the search or the case that showed the absence, as
 `skills/verify/SKILL.md` *An absence claim is only as good as the search
 behind it* states. A reading of the code that no command checked shows no
 absence (#1982, #1872). No check judges the cell. `agentic unverified`
-refuses it only where it is empty or still the template's placeholder, and `agentic settle` prints it as it stands. A cell
-that says more than its run showed, or that leaves the original answerer in
-place beside the word, is how a closing goes out unproven, and only a reader
-catches it.
+refuses it only where it is empty or still the template's placeholder, and
+`agentic settle` prints it as it stands. A cell that says more than its run
+showed, or that leaves the original answerer in place beside the word, is
+how a closing goes out unproven, and only a reader catches it.
 check: tests/behaviour/test_a_work_items_branch_is_never_rewritten.py
 
 ### 5. Incorporate review: read the round records first
