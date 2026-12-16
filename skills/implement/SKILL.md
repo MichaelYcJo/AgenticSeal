@@ -663,12 +663,18 @@ a run, it names the command as it ran, the commit it ran at, read as
 workflow's run only after a command read it* states, and what the run showed
 of the item, in the terms its output gave. It claims no part of the item
 that the run did not show: each such part, a scenario, a case or a platform
-the run did not reach, stays open in a row of its own. No check judges the
-cell. `agentic unverified` refuses it only where it is empty or still the
-template's placeholder, and `agentic settle` prints it as it stands. A cell
-that says more than its run showed, or that leaves the original answerer in
-place beside the word, is how a closing goes out unproven, and only a reader
-catches it.
+the run did not reach, stays open in a row of its own. A cell whose own
+words say that the condition the item asks about did not arise in the run
+closes nothing. A row closed because what it asks no longer arises, such as
+a case no drawing or no run can reach any more, is closed on an absence
+claim, so its cell names the search or the case that showed the absence, as
+`skills/verify/SKILL.md` *An absence claim is only as good as the search
+behind it* states. A reading of the code that no command checked shows no
+absence (#1982, #1872). No check judges the cell. `agentic unverified`
+refuses it only where it is empty or still the template's placeholder, and
+`agentic settle` prints it as it stands. A cell that says more than its run
+showed, or that leaves the original answerer in place beside the word, is
+how a closing goes out unproven, and only a reader catches it.
 check: tests/behaviour/test_a_work_items_branch_is_never_rewritten.py
 
 ### 5. Incorporate review: read the round records first

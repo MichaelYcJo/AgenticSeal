@@ -4,7 +4,8 @@ A session in a repository that holds an `agentory/` root receives the core,
 `skills/core/SKILL.md`, from the plugin's `SessionStart` hook, under one
 first line naming the file printed and the running plugin's version, and
 above one closing line naming where work starts (#1177, #1430). A session
-in a repository with no root receives nothing. In a clone of the running
+in a repository with no root receives nothing, and so does a session whose
+environment holds Owlery's `OWLERY_CHAIN` (#1691). In a clone of the running
 plugin the file printed is the clone's, so the tree's core governs a
 session there.
 """
@@ -323,6 +324,22 @@ class Test_output:
         outside.mkdir()
         for cwd in (bare, unmarked, outside, ""):
             assert core.output(str(cwd), root) == "", cwd
+
+    def test_refuses_an_environment_that_holds_the_owl_chain(self, tmp_path):
+        """#1691. An environment holding `OWLERY_CHAIN` with a value receives
+        nothing, root or no root, and one with the variable empty or absent,
+        or none handed in, receives the core."""
+        core = core_module()
+        root = plugin(tmp_path / "plugin")
+        repo = git_repo(tmp_path / "repo")
+        mark_root(repo / "agentory")
+        bare = git_repo(tmp_path / "bare")
+        chain = {"OWLERY_CHAIN": "/run/owl/chain"}
+        for cwd in (repo, bare):
+            assert core.output(str(cwd), root, chain) == "", cwd
+        core_text = core.rendered(os.path.join(root, *CORE), root)
+        for environ in ({"OWLERY_CHAIN": ""}, {"OWLERY_PANE_ID": "7"}, {}, None):
+            assert core.output(str(repo), root, environ) == core_text, environ
 
 
 class Test_module:

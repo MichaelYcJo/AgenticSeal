@@ -1,5 +1,7 @@
 """`hooks/core-start.py`: a session whose repository holds an `agentory/` root
-receives the core once, and any other session receives nothing.
+receives the core once, and any other session receives nothing, a session
+whose environment holds a non-empty `OWLERY_CHAIN`, Owlery's variable for a
+pane that carries its Owl Chain, among them (#1691).
 
 The hook prints `lib/core.py#output` as plain text, and `hooks/hooks.json`
 registers it for `SessionStart` with the matcher `startup|clear|compact`,
@@ -50,13 +52,29 @@ def command(where=ROOT, event="SessionStart", matcher=None, script=None):
     return [sys.executable] + [w.replace(VARIABLE, str(where)) for w in words[1:]]
 
 
-def start(body, root=None, where=ROOT, cwd=None, event="SessionStart", matcher=None):
+def start(
+    body,
+    root=None,
+    where=ROOT,
+    cwd=None,
+    event="SessionStart",
+    matcher=None,
+    environ=None,
+):
     """The EVENT command, at its entry MATCHER names where the event holds
     more than one, run as the harness runs it, with BODY on stdin,
     `CLAUDE_PLUGIN_ROOT` set to ROOT, or unset where ROOT is None, the script
     found under WHERE and the process started in CWD; its stdout. The hook
-    writes nothing to stderr and exits 0."""
-    env = {k: v for k, v in os.environ.items() if k != "CLAUDE_PLUGIN_ROOT"}
+    writes nothing to stderr and exits 0. The process holds the suite's own
+    environment without `OWLERY_CHAIN` and then ENVIRON, a mapping of names
+    to values, so a suite started in a chain pane reads the cases as one
+    started anywhere (#1691)."""
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if k not in ("CLAUDE_PLUGIN_ROOT", "OWLERY_CHAIN")
+    }
+    env.update(environ or {})
     if root is not None:
         env["CLAUDE_PLUGIN_ROOT"] = str(root)
     r = subprocess.run(
@@ -190,6 +208,44 @@ class Test_main:
         elsewhere.mkdir()
         out = start(json.dumps({"cwd": str(repo)}), cwd=str(elsewhere))
         assert out == printed(str(repo), ROOT), out.split("\n", 1)[0]
+
+    def test_refuses_to_print_into_a_pane_that_carries_the_owl_chain(self, tmp_path):
+        """#1691. A session whose environment holds `OWLERY_CHAIN` with a
+        value receives nothing for each source the matcher takes, whether
+        its repository holds a marked root or not, since Owlery's own head
+        names the session's first step. The same session without the variable
+        receives the core, so the silence is the variable's."""
+        root = plugin(tmp_path / "plugin")
+        repo = marked_repo(tmp_path / "repo")
+        bare = git_repo(tmp_path / "bare")
+        chain = {"OWLERY_CHAIN": "/run/owl/chain"}
+        for source in ("startup", "clear", "compact"):
+            for where in (repo, bare):
+                body = {"hook_event_name": "SessionStart", "source": source}
+                body["cwd"] = str(where)
+                assert start(json.dumps(body), root, environ=chain) == "", (
+                    source,
+                    where,
+                )
+        body = json.dumps({"hook_event_name": "SessionStart", "cwd": str(repo)})
+        assert start(body, root) == printed(str(repo), root)
+
+    def test_accepts_a_session_whose_chain_variable_is_empty_or_absent(self, tmp_path):
+        """#1691. An empty `OWLERY_CHAIN`, and a pane of a work item on the
+        direct route, whose environment holds Owlery's other variables and not
+        this one, each receive the core as a session anywhere does."""
+        root = plugin(tmp_path / "plugin")
+        repo = marked_repo(tmp_path / "repo")
+        body = json.dumps({"hook_event_name": "SessionStart", "cwd": str(repo)})
+        direct = {
+            "OWLERY_PANE_ID": "7",
+            "OWLERY_HOOK_SOCKET": "/run/owl/hook.sock",
+            "OWLERY_RUN": "/run/owl/owl-run",
+        }
+        for environ in ({"OWLERY_CHAIN": ""}, direct):
+            out = start(body, root, environ=environ)
+            assert out == printed(str(repo), root), environ
+            assert out.startswith("IADD core from "), environ
 
 
 test_census = census_case(TARGET)

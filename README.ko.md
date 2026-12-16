@@ -128,7 +128,9 @@ orchestrator 는 코어를 읽고, 사람이 정해야 할 것을 묻고, 에이
 것이, 실행이 띄우는 에이전트와 그 에이전트가 쓰는 토큰에 대한 사용자의
 동의입니다. `agentory/` 루트가 있는 저장소에서는 플러그인의 `SessionStart` 훅이
 세션마다 코어를 출력하고, 코드를 바꿔 달라는 요청과 리뷰 요청이 각각 어디서
-시작하는지 적은 한 줄을 덧붙입니다. 코드를 바꿔 달라는 평범한 요청은
+시작하는지 적은 한 줄을 덧붙입니다. Owlery 가 Owl Chain 을 싣는 칸의 세션에는
+훅이 코어를 주지 않습니다. 그 세션의 첫 단계는 Owlery 자신의 글이 정하기
+때문입니다(#1691). 코드를 바꿔 달라는 평범한 요청은
 `implement` 에 닿고, `implement` 는 세션을 `skills/implement/orchestration.md`
 로 보냅니다. 리뷰 요청은 `code-review` 에 닿습니다.
 `skills/implement/orchestration.md` 도 `code-review` 도 열지 않은 세션은 아무것도
@@ -295,7 +297,7 @@ pull request 의 검사로 돕니다.
 | **tracer** (서브에이전트) | `core`, `agent-contract` | `agentory/parity.json` 을 선언한 저장소에서, 원본 코드가 하는 일을 판정 없이 좌표가 붙은 사실로 기록한다 ([`agents/tracer.md`](agents/tracer.md)) |
 | **inspector** (서브에이전트, Opus) | `core`, `agent-contract` | broad gate 와 함께 돌며 모든 참여자의 기록을 이슈와 트리에 견주어 읽고, 판정 전에 gate 의 기록을 읽은 뒤, 판정인 `inspection.md` 를 쓴다 ([`agents/inspector.md`](agents/inspector.md)) |
 | 스킬 | — | 에이전트가 첫 호출부터 갖는 스킬은 왼쪽 열에 있다. `code-review`, `commit-pr-convention`, `implement`, `legacy-parity`, `settle`, `verify`, `writing-style` 은 작업이 요구할 때 세션이 알아서 로드하고, 에이전트는 각 스킬을 그것을 가리키는 단계에서 연다. 나머지는 사용자가 이름을 불러 실행하며, 아래 *명령* 에 있다 |
-| 코어 | — | `skills/core/SKILL.md` 다. 모든 에이전트가 미리 받고, `agentory/` 루트가 있는 저장소의 세션마다 플러그인의 `SessionStart` 훅이 출력한다. 그래서 사용자의 `CLAUDE.md` 에는 아무것도 쓰지 않는다. 응답 언어는 정하지 않는다 |
+| 코어 | — | `skills/core/SKILL.md` 다. 모든 에이전트가 미리 받고, `agentory/` 루트가 있는 저장소의 세션마다 플러그인의 `SessionStart` 훅이 출력한다. 다만 환경에 Owlery 의 `OWLERY_CHAIN` 이 있는 세션은 뺀다. 그래서 사용자의 `CLAUDE.md` 에는 아무것도 쓰지 않는다. 응답 언어는 정하지 않는다 |
 
 ### 에이전트가 가진 도구
 
@@ -403,7 +405,8 @@ Claude Code 가 자기 이벤트에 맞춰 돌리는 플러그인의 훅입니�
   붙습니다. 플러그인 루트의 경로가 길어서 출력이 하네스가 훅 출력에 두는 한도를
   넘게 되면, 세션이 열어 볼 코어 파일을 적은 한 줄을 대신 찍고 그 아래에 일을
   어디서 시작하는지 적은 같은 줄을 붙입니다. 다른 곳에서는 아무것도 찍지
-  않습니다.
+  않고, 환경에 비어 있지 않은 `OWLERY_CHAIN` 이 있는 세션에서도 찍지 않습니다.
+  이 변수는 Owlery 데스크톱 앱이 Owl Chain 을 싣는 칸에 두는 것입니다(#1691).
 - **`Stop`** 은 메인 세션의 턴이 끝날 때마다 `stamp.py --stop` 을
   돌립니다. 세션이 일하는 클론에 쌓인 도장을 하나씩 한 번 그리고, 쌓인 것이
   없으면 아무 말도 하지 않습니다.

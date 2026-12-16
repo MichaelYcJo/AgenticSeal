@@ -189,7 +189,8 @@ each step (#1852, #1873). A work item with no round record has no such
 section. A person follows a run that is still going with `agentic path`, which draws the
 same flow and the same list, and adds each run of the gate and each
 inspection, in the lane of the parties that check, and the step that has no
-record yet. A run of the gate and an
+record yet. An inspection answered `undecided` waits on a person, so its
+decision is coloured neither as a pass nor as a refusal. A run of the gate and an
 inspection carry their own number and no number of the drawing, so a step
 that the body numbers is the step `agentic path` gives that number, and a
 reader moves between the two by it (#1847).
