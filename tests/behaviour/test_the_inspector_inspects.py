@@ -388,6 +388,8 @@ class TestDefinition:
         for fact in (
             # Every route, the route with no round named.
             "on every route, `straight to the PR` among them",
+            # When: before the `--records` run the step names next.
+            "the orchestrator obtains it next, before the run below",
             # The one home for who draws, by its paragraph's opening.
             "the paragraph opening **Where `frame/design.md` `## User flow` says "
             "the work changes a flow** of `skills/code-review/orchestration.md` "
