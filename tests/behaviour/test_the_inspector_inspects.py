@@ -415,15 +415,16 @@ class TestDefinition:
         read, so an inspector could not see that the run was taken. Step 4
         reads the promise's row of the closing memo, and an open row is a
         `withheld` reason, except a row that names a person, the row of
-        a promise that a later act first applies (#1830) and the broad
-        run's row (#2000). Which row names a person is the proofer's to
-        read."""
+        a promise that a later act first applies (#1830), the broad
+        run's row (#2000) and the pull request's checks row (#2005). Which
+        row names a person is the proofer's to read."""
         step = between(INSPECTOR, STEP_4, "5. **")
         # The file and heading of the rows the inspector reads.
         assert "`gaps.md` `## Not verified`" in step, step
         # The file that holds a run no party's machine can take as a
-        # person's row, one of the three kinds of open row (with a later
-        # act's row and the broad run's row) that is no `withheld` reason.
+        # person's row, one of the kinds of open row (with a later act's
+        # row, the broad run's row and the checks row) that is no
+        # `withheld` reason.
         assert "`frame/questions.md`" in step, step
 
     def test_step_4_clears_an_open_row_of_a_promise_a_later_act_first_applies(self):
@@ -461,7 +462,7 @@ class TestDefinition:
         step = between(INSPECTOR, STEP_4, "5. **")
         for fact in (
             # The row's kind, beside the two the step already names.
-            "except three kinds",
+            "except four kinds",
             "The third is the broad run's row",
             # The gate the row's Item cell gives, and to whom.
             "the broad gate of contract rule 2",
@@ -499,6 +500,78 @@ class TestDefinition:
         clause = order[start : order.index("A promise whose cell gives", start)]
         assert "the broad gate of contract rule 2 excepted" in clause, clause
         assert "stays open through the inspection" in clause, clause
+
+    def test_an_open_row_giving_a_run_to_the_pull_requests_checks_has_one_reading(self):
+        """#2005, design *Scope* items 1 to 4 and H1 to H3. An open `gaps.md`
+        row that gives the Linux and Windows legs to the pull request's
+        checks was cleared by one inspector as no promise's run and could be
+        withheld by another under the sentence on open rows. Step 4 reaches
+        every open row, names the person's row and the checks row among the
+        kinds that give no reason, and the orchestrator's two texts leave
+        the checks row open through the inspection. Whether the words admit
+        one reading is the proofer's to read."""
+        step = between(INSPECTOR, STEP_4, "5. **")
+        for fact in (
+            # H1: the sentence reaches every open row.
+            "whether or not it holds a promise's run on the real path",
+            "nobody took, or names an answerer that cannot take it",
+            # H2: the person's row, and the row that names no such person.
+            "a question whose default the build took",
+            "A row that names a person for whom no such row of",
+            # H3: the kind, its conditions, its answer and its limits.
+            "The fourth is the pull request's checks row",
+            "gives that run to the checks of the work item's own pull request",
+            "A workflow of the repository at HEAD runs those cases on that platform",
+            "`agentic pr-wait <N>`'s reading of those checks",
+            "and gives no `withheld` reason here",
+            "commits nothing to it after the verdict",
+            "or where no workflow at HEAD runs those cases on the work item's own pull request, is not this row",
+            "a dispatched run of `skills/code-review/orchestration.md`",
+            "closes the row before the broad run, and the row is read as a closed row",
+            "The orchestrator takes no run for it before the preflight",
+            "A promise's run given to the pull request's checks is not this row",
+            "A platform given to the broad run is not this row either",
+            "each item is read under its own kind",
+        ):
+            assert fact in " ".join(step.split()), f"step 4 no longer says {fact!r}"
+        tail = " ".join(
+            (ROOT / "skills" / "code-review" / "gate-to-pull-request.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        start = tail.index("Each row the command prints as open")
+        sentence = tail[start : tail.index("The command decides nothing", start)]
+        assert "the pull request's checks row" in sentence, sentence
+        assert (
+            "`agentic pr-wait` reads its answer once the pull request opens" in sentence
+        ), sentence
+        order = " ".join(
+            (ROOT / "skills" / "implement" / "orchestration.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        start = order.index("each run a phase or a fix pass handed back `unverified`")
+        clause = order[start : order.index("A promise whose cell gives", start)]
+        assert (
+            "a run on a platform this machine lacks that the checks of the work item's own pull request take"
+            in clause
+        ), clause
+        assert "`agentic pr-wait` reads once the pull request opens" in clause, clause
+        assert (
+            "unless a dispatched run of `skills/code-review/orchestration.md` before the broad run answered it"
+            in clause
+        ), clause
+        assert (
+            "unless the dispatched run of `skills/code-review/orchestration.md` before the broad run answered it"
+            in sentence
+        ), sentence
+        # The two sentences that make a platform's run a person's row read a
+        # promise's run on the real path only.
+        for said in (
+            "A promise's run on the real path that needs a platform the orchestrator's machine lacks too is a person's",
+            "a promise's run on the real path that needs a platform the orchestrator's machine lacks too, a pull request's own check on its merge ref among them",
+        ):
+            assert said in order, f"the order no longer says {said!r}"
 
     def test_the_inspector_runs_on_opus_with_the_core_and_the_contract(self):
         head = INSPECTOR.read_text(encoding="utf-8").split("---")[1]
