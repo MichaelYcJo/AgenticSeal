@@ -370,6 +370,43 @@ class TestDefinition:
         ):
             assert fact in paragraph, f"the paragraph no longer says {fact!r}"
 
+    def test_step_2_of_the_ticket_obtains_the_drawing_on_every_route(self):
+        """#1872, the frame's correction row of round 1's finding 3. Step 2
+        of the order inside a ticket, which every route reads, has the
+        orchestrator obtain `user-flow.md` before its `--records` run where
+        the frame owes it, `straight to the PR` among the routes, and cites
+        the paragraph of the review run's orchestration for who draws. Seen
+        red against the text before the fix pass."""
+        text = " ".join(
+            (ROOT / "skills" / "implement" / "orchestration.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        start = text.index("2. The framer writes `frame/design.md`")
+        step = text[start : text.index(" 3. ", start)]
+        drawing = step.index("owes the drawing `user-flow.md`")
+        for fact in (
+            # Every route, the route with no round named.
+            "on every route, `straight to the PR` among them",
+            # The one home for who draws, by its paragraph's opening.
+            "the paragraph opening **Where `frame/design.md` `## User flow` says "
+            "the work changes a flow** of `skills/code-review/orchestration.md` "
+            "*Orchestrator: the run ends with a verifying round*",
+        ):
+            assert fact in step, f"step 2 no longer says {fact!r}"
+        # The drawing comes before the `--records` run that reads its lines.
+        assert drawing < step.index("runs `agentic pr-body <item> --records`"), step
+        # The cited paragraph stands with those opening words.
+        review = " ".join(
+            (ROOT / "skills" / "code-review" / "orchestration.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        assert (
+            "**Where `frame/design.md` `## User flow` says the work changes a flow"
+            in (review)
+        )
+
     def test_step_4_reads_the_rows_of_the_runs_on_the_real_path(self):
         """#1702, design *Scope* item 22, round 1's finding 2. The
         orchestrator's run on the real path left no record the inspector

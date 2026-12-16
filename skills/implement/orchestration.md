@@ -78,7 +78,13 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    before the broad run, and keep the records* below), and writes the prefix
    row of `frame/plan.md` *Judgments of the run*, for every work item,
    whichever route it takes and whichever rung of *Orchestrator: when a work
-   item is required* it stands on. It then runs `agentic pr-body <item>
+   item is required* it stands on. Where `frame/design.md` `## User flow`
+   owes the drawing `user-flow.md`, on every route, `straight to the PR`
+   among them, the orchestrator obtains it next, before the run below:
+   who draws it and how it is committed are the paragraph opening
+   **Where `frame/design.md` `## User flow` says the work changes a flow**
+   of `skills/code-review/orchestration.md` *Orchestrator: the run ends
+   with a verifying round*. It then runs `agentic pr-body <item>
    --records`, which composes the part of the pull request body below its
    heading from the working tree's records and writes no file, and repairs
    each record it refuses. It commits every record written since the last
