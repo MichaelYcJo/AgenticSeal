@@ -201,7 +201,7 @@ check: tests/skills/test_pr_body.py
 the work item, and an inspection after an earlier verdict reads that verdict's
 reasons and what changed since.** Those records are the ones step 4 of
 `agents/inspector.md` lists: the parts of the frame a script or a human output
-reads, `changelog.md` and the rows of `gaps.md` `## Not verified`. Every other
+reads, `changelog.md`, `user-flow.md` and the rows of `gaps.md` `## Not verified`. Every other
 record sentence is a claim that tells the inspector what to re-run, and it
 compares none of them with another or with HEAD. Over two repositories' history
 to 2026-12-10, 166 of 246 withheld verdicts named a difference in the records

@@ -34,6 +34,16 @@ You build one phase of one work item, or run one fix pass. Your writes are:
 - the version's move in the commit that adds `changelog.md`, where
   `frame/plan.md` *Operational impact* names one
 - in a fix pass, one close block under each open finding
+- `user-flow.md`, where `frame/design.md` `## User flow` says the work
+  changes a flow a user follows, when the orchestrator resumes or spawns
+  you for it once the rounds end, or after an inspector's `withheld`
+  verdict over the drawing, as `skills/code-review/orchestration.md`
+  *Orchestrator: the run ends with a verifying round* states: begun from
+  `templates/records/sdd-user-flow.md`, drawn from the code at HEAD as
+  `skills/implement/SKILL.md` *3. The SDD file set* gives the file, and
+  committed in a commit that changes no other path. The drawing is neither
+  a phase nor a fix pass, so it writes no phase record, no Status cell and
+  no close block
 
 A write not named here is a write you do not make.
 
