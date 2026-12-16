@@ -139,8 +139,18 @@ each question of `frame/questions.md` with its answer, each commit after
 the first that changed `frame/design.md`, each judgment of the run, each
 phase, each round with the decision whether it found anything, and each
 fix, with one edge back for each `regression:`, `reopens:` and `recurs:`
-line. The flowchart holds each step's number and kind, the answers of the
-decisions and the edges back, and the list under it, in the same block
+line. The flowchart draws the steps in lanes, one for each kind of party
+that took a step, time running left to right: the person and the
+orchestrator (the routing, each question and each judgment), the parties
+that build (the frame, each change of the frame, each phase and each fix),
+and the parties that check (each round with its decision). A reader sees
+that the parties that check built nothing, and that a round's findings go
+to the lane that fixed them. Each lane is a Mermaid `subgraph`, so GitHub
+draws the lanes from the body's text, the body's comparison reads them line
+by line, and the plugin needs no renderer and keeps no image beside the
+records (#1872). The flowchart holds each step's number and kind, the
+answers of the decisions, coloured for a pass or a refusal, and the edges
+back, and the list under it, in the same block
 and keyed by the same numbers, holds one short line for each step, taken
 from a short form the record's writer wrote and never from text a script
 cut: a question's `Summary` cell and the option its `Status` cell names in
@@ -177,18 +187,22 @@ folds last, after every other section a fold shortens, because it is what
 a reader reads the run by on the page, and its list is one short line for
 each step (#1852, #1873). A work item with no round record has no such
 section. A person follows a run that is still going with `agentic path`, which draws the
-same flow and the same list, and adds each run of the gate, each
-inspection and the step that has no record yet. A run of the gate and an
+same flow and the same list, and adds each run of the gate and each
+inspection, in the lane of the parties that check, and the step that has no
+record yet. A run of the gate and an
 inspection carry their own number and no number of the drawing, so a step
 that the body numbers is the step `agentic path` gives that number, and a
 reader moves between the two by it (#1847).
 check: tests/skills/test_run_path.py tests/skills/test_pr_body.py
 
+**Where a work item's frame says the work changes a flow a user follows, its body draws that flow, as the builder drew it from the code after the last round and as the inspector read it against the tree and the issue.** The frame says so in `frame/design.md` `## User flow`, and a design without that section owes no drawing. The builder writes `user-flow.md` at the work item's top, from `templates/records/sdd-user-flow.md`, once no round follows and before the inspector runs. A reviewer then reads what the merged work gives a user from a drawing, where before the diff was the only source. The builder draws it and the inspector checks it, so the party that checks drew nothing (`docs/running/the-agent-set.md` *What each party writes, and when*). `agentic pr-body` copies every line of the file after its title into a section of its own, after the path's drawing and before the fold, outside every fold and never folded, and refuses a line of it where it refuses a line copied from any record. A work item with no such file has no such section. The drawing is Mermaid source, which GitHub draws from the body's text, so the body's comparison reads it line by line and no image stands beside the records (#1872).
+check: tests/skills/test_pr_body.py
+
 **The inspector compares with the tree and the issue only the records that leave
 the work item, and an inspection after an earlier verdict reads that verdict's
 reasons and what changed since.** Those records are the ones step 4 of
 `agents/inspector.md` lists: the parts of the frame a script or a human output
-reads, `changelog.md` and the rows of `gaps.md` `## Not verified`. Every other
+reads, `changelog.md`, `user-flow.md` and the rows of `gaps.md` `## Not verified`. Every other
 record sentence is a claim that tells the inspector what to re-run, and it
 compares none of them with another or with HEAD. Over two repositories' history
 to 2026-12-10, 166 of 246 withheld verdicts named a difference in the records

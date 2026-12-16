@@ -114,9 +114,15 @@ holds a round record, a section `PATH_HEADING` opens after the screenshots'
 section and before the fold, with the line `PATH_FROM` and a `<details>` of
 its own: `PATH_SUMMARY` followed by a blank line, the Mermaid flowchart
 `run_path.py#section` draws, a blank line, the list under it, and
-`</details>`. The flowchart holds the steps `agentic path` draws that have
-ended but the runs of the gate and the inspections, in the order and with
-the numbers `agentic path` gives them, each node its label alone, among them
+`</details>`. The flowchart is drawn in lanes (#1872): one `flowchart LR`
+block that declares a `subgraph` for each lane holding a node, of the
+person and the orchestrator, the parties that build and the parties that
+check, each step's node in the lane of its kind, then the edges and the classes of the decisions, as
+`run_path.py`'s docstring states, so a line of it differs from a body of an
+earlier release and `--check` names that line. It holds the steps `agentic
+path` draws that have ended but the runs of the gate and the inspections, in
+the order and with the numbers `agentic path` gives them, each node its label
+alone, among them
 each question, judgment and change of the frame at the step the work item's
 history places it, an open question too, and neither the step in progress
 nor the rows `agentic path` lists at no step, with an answer that leads to a
@@ -145,6 +151,21 @@ reader reads the run by it on the page, and the sections `## Questions` and
 read, as it is without the section. `--check` composes the section
 as the write form does, and a body line of it that differs is refused naming
 the body's line and the drawing's.
+
+**The flow's section** (#1872) is the other section the builder's drawing
+gives. Where `USER_FLOW` stands in the work item's directory and holds a line
+after its title, a section `FLOW_HEADING` opens after the path's section, or
+in its place where the body holds none, and before the fold, with the line
+`FLOW_FROM` and every line of the file after its first, each copied whole
+with the source `(USER_FLOW, line)`, blank lines at either end dropped. It is
+outside every fold and never folded, as the screenshots' section is. Each of
+its lines meets the refusals of any copied line, at its line of the file: a
+fence no line closes, an issue-closing keyword outside a fence, a line equal
+to `HEADING`, a `details` tag, and a path of this machine. A work item with no
+such file has no such section and no line about its absence. The command
+reads no `## User flow` of the frame and judges of no work item whether it
+owes the drawing: the inspector does. `--check` and `--records` compose the
+section as the write form does.
 
 One fixed line depends on a record's verdict: the inspection mark, `MARK`,
 the plugin's icon at the default branch of the plugin's repository, stands
@@ -416,6 +437,9 @@ ROUND_DIR = OPTIN.ROUNDS
 GATE = OPTIN.GATE
 GAPS = OPTIN.GAPS
 QUESTIONS = OPTIN.QUESTIONS
+# The drawing of the flow a work item's result gives a user, which the
+# builder writes after the last round where the frame owes it (#1872).
+USER_FLOW = "user-flow.md"
 # The orchestrator's own file of the body's first part, which `read_own`
 # reads and no section copies.
 OWN_PART = OPTIN.PR
@@ -550,6 +574,18 @@ SHOTS_FROM = f"From the files git carries under `{SHOTS.DIR}/` at HEAD."
 # holds a record's text as Markdown, a `Listed` naming that record. `_source`
 # names both as a line `agentic path` draws.
 PATH_HEADING = "## Path of the work item"
+# The section of the flow the merged work gives a user, which stands after the
+# path's section and before the fold, outside every fold: where
+# `USER_FLOW` stands in the work item's directory it holds the heading, the
+# line `FLOW_FROM` and every line of the file after its title, each copied
+# whole with its source `(USER_FLOW, line)`, so each meets the refusals of a
+# copied line. A work item with no such file has no such section.
+FLOW_HEADING = "## User flow"
+FLOW_FROM = (
+    f"Drawn by the builder from the code at HEAD after the last round, and read "
+    f"by the inspector against the tree and the issue: every line of "
+    f"`{USER_FLOW}` after its title."
+)
 PATH_FROM = (
     "Drawn by `agentic path` from the work item's records and git's history of "
     f"its `{OPTIN.QUESTIONS}`, `{OPTIN.PLAN}` and `{OPTIN.DESIGN}`: the steps "
@@ -674,6 +710,8 @@ NO_FIELD = (
 FIXED = (
     PATH_HEADING,
     PATH_FROM,
+    FLOW_HEADING,
+    FLOW_FROM,
     PATH_SUMMARY,
     HEADING,
     FOLD,
@@ -766,7 +804,7 @@ def read_item(item):
     if not os.path.isdir(item):
         raise Refused([("", 0, "is not a directory")])
     texts = {}
-    for rel in (CHANGELOG, DESIGN, PLAN, GATE, GAPS, QUESTIONS):
+    for rel in (CHANGELOG, DESIGN, PLAN, GATE, GAPS, QUESTIONS, USER_FLOW):
         _read_into(texts, item, rel)
     for where, number in (
         (PHASE_DIR, _phase_number),
@@ -1395,6 +1433,21 @@ def _path(drawing):
     ]
 
 
+def _flow(texts):
+    """The blocks of the flow's section for TEXTS, `read_item`'s mapping:
+    `FLOW_HEADING`, `FLOW_FROM` and every line of `USER_FLOW` after its first,
+    each with the source `(USER_FLOW, line)`, blank lines at either end
+    dropped. Empty where the work item holds no such file or the file holds
+    nothing after its title."""
+    if USER_FLOW not in texts:
+        return []
+    raw = BLOCKS.gfm_lines(texts[USER_FLOW])
+    lines = _copied(USER_FLOW, raw, 1, len(raw))
+    if not lines:
+        return []
+    return [_fixed(FLOW_HEADING), _fixed(FLOW_FROM), lines]
+
+
 def _listed_causes(said, rel):
     """`(rel, 0, why)` for each thing a reader of GitHub's page would read
     in the text of SAID, a line of the list under the path's flowchart,
@@ -1505,6 +1558,9 @@ def _unfolded(name, texts, mark=None, home=OPTIN.HOME, drawing=()):
         blocks = _path(drawing)
         folded = [blocks[0], _fixed(FOLDED.format(path=ROUND_DIR + "/"))]
         sections.append((PATH_HEADING, _laid(blocks), _laid(folded), AFTER_SHOTS))
+    if blocks := _flow(texts):
+        # Never folded: its folded form is the section itself.
+        sections.append((FLOW_HEADING, _laid(blocks), _laid(blocks), AFTER_SHOTS))
     top = [("", None)]
     if mark:
         top += [(mark, None), ("", None)]
@@ -1671,6 +1727,8 @@ def _folded(top, sections, opener, parts=(), texts=None, room=0, links=()):
             held.append(f"`{CHANGELOG}` holds {_units(texts[CHANGELOG]):,}")
         if shots:
             held.append(f"`{SHOTS_HEADING}` holds {_length(shots):,}")
+        if texts and _flow(texts):
+            held.append(f"`{FLOW_HEADING}` holds {_length(_laid(_flow(texts))):,}")
         which = "one of them" if len(held) > 1 else "it"
         why = TOO_LONG.format(length=length, files=_listed(held), which=which)
         raise Refused([("", 0, why)])
