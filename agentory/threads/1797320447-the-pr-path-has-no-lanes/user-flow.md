@@ -14,9 +14,9 @@ flowchart TD
     ok{"Is user-flow.md missing, or does it draw a step, decision or outcome that HEAD or the issue contradicts?"}
     withheld["Verdict withheld, naming user-flow.md"]
     cleared["Verdict cleared"]
-    body["agentic pr-body composes the body: the path in three lanes, then the flow section copied from user-flow.md"]
+    body["agentic pr-body composes the body: the path in a lane for each kind of party that took a step, then the flow section copied from user-flow.md"]
     open["The reviewer opens the pull request"]
-    lanes["The reviewer reads who built and who checked: the person and orchestrator lane, the build lane, the check lane, with passes and refusals coloured"]
+    lanes["The reviewer reads who built and who checked: the person and orchestrator lane, the build lane and the check lane, each drawn where it holds a step, with passes and refusals coloured"]
     flow["The reviewer reads the flow the merged work gives a user"]
     cmd["A person runs agentic path --mermaid and reads the same lanes in the terminal's output"]
     check["agentic pr-body --check and the pull request's check refuse a body line that differs from the composed one"]
