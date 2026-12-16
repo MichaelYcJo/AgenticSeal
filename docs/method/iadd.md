@@ -1,9 +1,13 @@
-# The IADD definition
+# How this plugin holds IADD
 
-This document defines IADD: what it is, the principles it stands on, the
-names of its three layers and of its parts, and the document that owns the
-form of each record. It governs nothing itself. Each principle names the
-file that states it, and that file is the rule.
+IADD is defined by the specification, `spec/iadd.md` of
+[`MichaelYcJo/iadd-workflows`](https://github.com/MichaelYcJo/iadd-workflows).
+This document is this plugin's account of how it holds IADD: the principles it
+stands on and the source of each, the names of its three layers and of its
+parts, and the document that owns the form of each record. The plugin takes
+from the specification what serves it, and the specification binds nothing
+here. This document governs nothing itself. Each principle names the file that
+states it, and that file is the rule.
 
 ## What IADD is
 
@@ -91,7 +95,7 @@ the first three rows give one name of each with its one sentence.
 
 | Name | Its one sentence |
 |---|---|
-| IADD | the method this document defines; *the IADD process* is what a product does with one issue, from the routing question to the final inspector's verdict |
+| IADD | the method the specification defines; *the IADD process* is what a product does with one issue, from the routing question to the final inspector's verdict |
 | `agentic` | this plugin, one product that expresses IADD: its `name`, the prefix `agentic:` of every agent and skill, the command line `agentic` and the variables `AGENTIC_*`; its marketplace is `agenticseal` and its repository `MichaelYcJo/AgenticSeal` |
 | `agentory/` | the place: the records root, visible beside `docs/`, and under the common git directory in local mode; where it stands in each mode is the opening paragraph of `skills/core/SKILL.md`. It is formed like *directory* and *repository*, the place where an agent's work is kept |
 | the thread | one work item: one issue, one branch and one pull request, with one directory that holds its records until the settle after its release |
@@ -101,7 +105,7 @@ the first three rows give one name of each with its one sentence.
 | cleared, lapsed, not cleared | the three states of a work item's inspection, which `docs/forms/the-inspection.md` *The three states* defines |
 | the settle | the step after a release that reads the released work items' rule changes against the policy root and the code, writes each section that does not state the latest decision, decides every open row of their records, and removes their directories (`skills/settle/SKILL.md`) |
 | `IADD-Routing:` | the trailer of a session's commit where the root is shared, naming its work item or reading `no work item` (`skills/commit-pr-convention/SKILL.md`) |
-| the `iadd` block | a fenced block whose info string is `iadd`, the form of every block a script reads fields in; a record form, and so the method's (`docs/forms/the-round-record.md` *The round record*) |
+| the `iadd` block | a fenced block whose info string is `iadd`, the form of every block a script reads fields in; a record form of this plugin, whose form `docs/forms/the-round-record.md` *The round record* owns |
 | the answer `agentic` | the routing question's first answer, which leaves each item's route to the orchestrator (`skills/implement/routing-question.md`); it shares the product's word, so a sentence that names both says *the answer `agentic`* for the route and *the plugin `agentic`* or *the command `agentic`* for the product |
 
 A directory and an agent say what each is to whoever meets it first, so

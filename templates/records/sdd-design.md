@@ -20,6 +20,10 @@ The tree as read at `<commit>`.
 |---|---|---|
 | <a short name> | <a result a person or another program sees, the cases of failure, concurrent runs, interruption and older builds among them> | <the case or the reader that holds it> |
 
+## User flow
+
+<one sentence saying the work changes no flow a user follows; otherwise prose naming the user, the flow the work changes, and that the work owes `user-flow.md`>
+
 ## Data & interfaces
 
 <each handover, as `agents/framer.md` *A frame states the plan and leaves the code to the build* names one, a row stating it exactly and who reads it. A handover's number is `H<n>`, `<n>` counted from 1 in the order of the rows, and a phase's `Stands on` and *Delivers* cells and every other place cite it in that spelling. Where the work has none, one line saying so in place of the table>
