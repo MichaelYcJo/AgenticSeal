@@ -8,7 +8,7 @@ In this record `<dir>` is `agentory/threads/1797320446-agents-grep-where-a-graph
 
 ## Findings
 
-### 1. The reading that closes #1554 says no run acted on the permission, and every case prompt named "the clone", while the measured condition named "the worktree your prompt names"
+### 1. The reading that closes `#1554` says no run acted on the permission, and every case prompt named "the clone", while the measured condition named "the worktree your prompt names"
 
 ```iadd
 severity: should
