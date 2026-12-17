@@ -978,12 +978,12 @@ NO_ITEM_HEADING = (
     "the newest commit that\nremoved a plan, or after the oldest commit that "
     "adds a file inside a work item's directory\nwhere none did, that is no "
     "merge, adds no file inside a `<name>/threads/<id>/` directory and\n"
-    "carries no `IADD-Routing`, `AICD-Routing` or `Seal-Routing` trailer "
-    "naming a work item, newest first. A\nsquash merge drops the trailer a "
-    "branch commit carried and keeps its diff, so a `direct`\nroute stands "
-    "here. A settle's commit "
-    "and a commit that moves the version stand here and\nare no route; the "
-    "settling session reads each line (`skills/settle/SKILL.md`):"
+    "carries no `IADD-Routing`, `AICD-Routing` or `Seal-Routing` trailer\n"
+    "naming a work item, newest first. A squash merge drops the trailer a "
+    "branch commit carried\nand keeps its diff, so a `direct` route stands "
+    "here. A settle's commit and a commit that\nmoves the version stand here "
+    "and are no route; the settling session reads each line\n"
+    "(`skills/settle/SKILL.md`):"
 )
 # A listed commit's line ends with this where it carries a trailer that reads
 # `no work item`.
