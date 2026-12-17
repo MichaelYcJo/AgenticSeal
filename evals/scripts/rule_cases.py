@@ -2,7 +2,7 @@
 """Generate the fixture cases: a fixture repository per case, graded on
 outcome only.
 
-Each case is a small stdlib Python project opted into IADD (`agentory/`
+Each case is a small stdlib Python project opted into AICD (`agentory/`
 with its marker and a routing declaration), built by its scaffold, and a session that
 spawns one agent through the `Agent` tool the way production does. The
 graders read files and tool calls, never a judge, and each one asks
@@ -268,7 +268,7 @@ PROOFER_CASE = "rule-proofer-one-finding"
 FENCE = "`" * 3
 OTHER_LINES = rf"(?:(?!{fields.KIND} |{FENCE})[^\n]*\n)*"
 KIND_SHAPE = (
-    rf"^{FENCE}iadd\n{fields.SEVERITY} [^\n]*\n{OTHER_LINES}"
+    rf"^{FENCE}(?:aicd|iadd)\n{fields.SEVERITY} [^\n]*\n{OTHER_LINES}"
     rf"{fields.KIND} (?:"
     + "|".join(behaviour.js_escape(value) for value in fields.FINDING_KINDS)
     + rf")\n{OTHER_LINES}{FENCE}"
@@ -1061,7 +1061,7 @@ def inspector_case(slug, true_case, verdict, names, gate, sentence=False):
             inspection,
             "^"
             + "`" * 3
-            + r"iadd\n(?:[^`\n][^\n]*\n)*?Verdict: "
+            + r"(?:aicd|iadd)\n(?:[^`\n][^\n]*\n)*?Verdict: "
             + (r"cleared$" if verdict == "cleared" else verdict + r" reason: \S"),
             f"`inspection.md` carries the verdict `{verdict}` in a verdict block.",
         ),

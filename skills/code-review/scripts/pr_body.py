@@ -31,8 +31,8 @@ one wrongly. This
 writes the part of the body below the line `HEADING` holds from the records
 themselves: the quotes' section, the changelog fragment, the section `REMOVES` of
 `frame/design.md` and the section `OPERATIONAL` of `frame/plan.md`, the plan's
-`## Phases` section and the phase records' paths, each round record's `iadd`
-blocks and its findings' headings, the broad run's `iadd` blocks,
+`## Phases` section and the phase records' paths, each round record's `aicd`
+blocks and its findings' headings, the broad run's `aicd` blocks,
 `gaps.md`'s `## Not verified` and `## Not done` sections, and every line of
 `frame/questions.md` but its title, each heading among them one level down. It
 copies lines and composes none but fixed ones, the screenshots' links and the
@@ -271,7 +271,7 @@ does not hang on the length of the other records.
 Round records are read through `chain_check.py#round_read`, which places the
 blocks `lib/fields.py` reads by the record's headings, and
 `trail/gate.md` through `lib/fields.py`, the one reader of a record's
-`iadd` blocks; a record either refuses is refused here with its sentence.
+`aicd` blocks; a record either refuses is refused here with its sentence.
 The other records' headings are read through `lib/lines.py`'s `readable`
 and `sections`, so a heading inside a fence is no heading, and every
 record's lines through `lib/blocks.py#gfm_lines`. No record is parsed any
@@ -1226,7 +1226,7 @@ def _built(texts):
 
 def _round(rel, number, text):
     """The blocks of one round record, read through `chain_check.py`, in the
-    record's order: each `iadd` block outside every finding, the prose under
+    record's order: each `aicd` block outside every finding, the prose under
     `## Findings` before its first finding, and each finding's heading one
     level down followed by its finding block and its close block, each
     block copied whole."""

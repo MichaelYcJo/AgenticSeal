@@ -40,8 +40,8 @@ from conftest import (
 # The reader of `routing.md`, whose constants are each row's label and the
 # answers it accepts.
 routing = load_lib_module("routing.py", "agentic_routing_for_waiver")
-# The chain check, whose `TRAILER` and `NO_WORK_ITEM` spell the trailer it
-# reads on a pull request's commits, with its value under `direct`.
+# The chain check, whose `TRAILER` and `NO_WORK_ITEM` spell the trailer a
+# session writes, with its value under `direct`.
 chain = load_module(
     os.path.join(ROOT, "skills", "code-review", "scripts", "chain_check.py"),
     "agentic_chain_check_for_waiver",
@@ -1390,8 +1390,8 @@ def test_the_routing_question_names_the_trailer_that_records_no_work_item():
     record that replaced it, the trailer (#1376). The trailer stands in the
     description of question 1's exit, in the routing question's file since
     #1477."""
-    # The trailer `chain_check.py#TRAILER` reads on a pull request's commits,
-    # as the orchestrator writes it under `direct`.
+    # The trailer `chain_check.py#TRAILER` names, which the orchestrator writes
+    # under `direct`.
     assert NO_WORK_ITEM_TRAILER in flattened(read(*QUESTION))
 
 

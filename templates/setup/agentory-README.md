@@ -18,7 +18,7 @@ where to read: nothing that must survive is allowed to live only there.
 
 It lives at one of the places the opening paragraph of the plugin's
 `skills/core/SKILL.md` names, and its presence there, with this file's first
-line as it stands, is what opts the repository into the IADD
+line as it stands, is what opts the repository into the AICD
 process. There is no config key. **Shared mode** keeps it in the tree and
 commits it (gitignored files don't follow worktrees or other machines), so
 every clone reads it and CI can check pull requests against it. **Local
@@ -56,13 +56,14 @@ the last export's manifest at `agentic-last-export.json`. The export walks
 this directory and nothing else, which is why the root has to be its own.
 
 **The first line of this file is the marker.** `lib/optin.py#MARKER` holds
-the same line, and every gate passes over an `agentory/` whose `README.md` does not
-open with it: such a directory is the project's own, as a package named `agentory`
-has one. First setup that meets such a directory leaves it alone, and the
+the same line, and `lib/optin.py#MARKERS` holds it and the line that names AICD in
+its place, which every gate reads as it reads this one. Every gate passes over an
+`agentory/` whose `README.md` opens with neither: such a directory is the
+project's own, as a package named `agentory` has one. First setup that meets such a directory leaves it alone, and the
 root goes under the git directory. The line is compared whole, with only its
 line end taken off, so a space after it, a byte order mark before it or a
 blank line above it makes it another line. The gates then read the root
-under the git directory, where its `README.md` opens with the marker, and
+under the git directory, where its `README.md` opens with a marker, and
 read the repository as one that never opted in where none does. Leave the
 line as it is.
 
@@ -71,7 +72,7 @@ committed.** Where it exists, every gate reads the repository as one that
 never opted in and says nothing. It is for a repository built to be thrown
 away, such as a fixture made by hand to reproduce a gate decision. It lives
 under the git directory because a marker committed in the tree would turn
-the IADD process off in every clone.
+the AICD process off in every clone.
 
 ## Export rules
 

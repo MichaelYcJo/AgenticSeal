@@ -1,6 +1,6 @@
 # Review round <N>: <work-item-id>
 
-```iadd
+```aicd
 target: 1a2b3c4 against main
 ```
 
@@ -8,7 +8,7 @@ target: 1a2b3c4 against main
 
 ### 1. <what is wrong, as a symptom, in one line>
 
-```iadd
+```aicd
 severity: must
 kind: unforeseen defect
 location: `path:12`
@@ -23,14 +23,14 @@ Why it matters: <the grounds, each at its coordinate>
 <the paste-ready fix: the artefact, not a description of it>
 ```
 
-```iadd
+```aicd
 verdict: fixed 1a2b3c4
 answer: <the fix pass: what was done, why the finding does not hold, or where it went>
 ```
 
 ## Confirmations
 
-```iadd
+```aicd
 confirms: round-1#2
 ```
 What holds: <what, at `path:line`, and how this round confirmed it, executed or read>

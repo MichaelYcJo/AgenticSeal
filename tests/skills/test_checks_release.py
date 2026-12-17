@@ -209,7 +209,7 @@ class Test__plugin_line:
         got = self.read("# Broad gate\n\nplugin: 1.2.3\n")
         assert (got.version, got.why) == (
             None,
-            f"`{RECORD}` holds no `iadd` block",
+            f"`{RECORD}` holds no `aicd` block",
         )
 
     def test_refuses_a_last_block_that_opens_with_another_key(self):
@@ -217,7 +217,7 @@ class Test__plugin_line:
         got = self.read(text)
         assert (got.version, got.why) == (
             None,
-            f"the last `iadd` block of `{RECORD}` does not open with `run:`",
+            f"the last `aicd` block of `{RECORD}` does not open with `run:`",
         )
 
     def test_refuses_a_plugin_line_below_the_block_as_no_line_of_it(self):

@@ -1747,7 +1747,7 @@ def left_workflow_line(text):
 
     Pinned to the installed release, the steps read a tree with no root as
     nothing declared and pass the commits a local-mode session writes, which
-    carry no `IADD-Routing` trailer; the review-chain step still fails a
+    carry no `AICD-Routing` trailer; the review-chain step still fails a
     ready pull request on a commit made before the switch whose trailer
     names a work item (`docs/checks/the-routing-check.md` *At the pull
     request*). Pinned to an older one they fail every pull request there, so
@@ -1759,7 +1759,7 @@ def left_workflow_line(text):
         return (
             f"{WORKFLOW} stays: in local mode its checks read nothing as "
             "declared and pass the commits a local-mode session writes, which "
-            "carry no `IADD-Routing` trailer. A commit made before the switch "
+            "carry no `AICD-Routing` trailer. A commit made before the switch "
             "whose trailer names a work item still fails a ready pull request, "
             "and `agentic pr-checks remove` takes the checks out"
         )
@@ -1878,7 +1878,7 @@ def remove_workflow(repo):
     It needs no root: a workflow that outlived its root is the case it is
     for. Left in a local-mode repository and pinned to this release, the
     workflow passes the commits a local-mode session writes, which carry no
-    `IADD-Routing` trailer: `chain_check.py` reads no routing declaration
+    `AICD-Routing` trailer: `chain_check.py` reads no routing declaration
     where the tree holds no root and judges the commit trailers alone
     (`docs/checks/the-pull-request-check.md` *What the check reads at the
     pull request*), and `mode --check` finds no root to disagree with. A

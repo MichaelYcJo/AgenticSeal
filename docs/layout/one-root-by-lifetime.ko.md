@@ -58,11 +58,13 @@ check: tests/behaviour/test_a_cited_section_stands_in_its_file.py
 ## 옵트인 신호는 루트 자체다
 
 **저장소가 옵트인한 것은 `skills/core/SKILL.md` 의 첫 문단이 정한 자리 가운데
-하나에 `agentory/` 가 있고 그 `README.md` 가 플러그인의 표식으로 시작할
-때입니다.** 표식은 `templates/setup/agentory-README.md` 의 첫 줄이고, 처음 설정이
-이것을 씁니다. `agentic` 명령과 pull request 검사, 도장의 `--stop` 은 그 자리들을
+하나에 `agentory/` 가 있고 그 `README.md` 가 플러그인의 표식 하나로 시작할
+때입니다.** 표식은 `lib/optin.py` 의 `MARKERS` 에 든 줄이고, 루트의 README 는 그 가운데
+어느 것으로 시작해도 됩니다. 처음 설정은 `templates/setup/agentory-README.md` 의
+첫 줄을 쓰고, 다른 표식은 그 자리에 AICD 를 씁니다. `agentic` 명령과 pull request
+검사, 도장의 `--stop` 은 그 자리들을
 코어가 정한 순서로 보고, 표식과 함께 있는 첫 자리가 "켜졌다" 와 "어느
-모드인가" 를 함께 말해 줍니다. README 가 표식으로
+모드인가" 를 함께 말해 줍니다. README 가 어느 표식으로도
 시작하지 않는 `agentory/` 는 `agentory` 라는 패키지가 가진 것처럼 프로젝트 자신의 디렉터리이고,
 옵트인하지 않은 것으로 읽습니다. 그런 디렉터리를 만난 처음 설정은 그 안에 아무것도 쓰지 않고, 루트를
 git 디렉터리 아래에 둡니다. 그 밖에는 아무것도 읽지 않고, 설정 키도 없습니다. git
@@ -72,7 +74,7 @@ git 디렉터리 아래에 둡니다. 그 밖에는 아무것도 읽지 않고, 
 | | shared 모드 | local 모드 |
 |---|---|---|
 | 누가 정하는가 | `agentory/` 를 커밋한 사람이, 플러그인을 깐 모든 클론에 대해 | 그 클론의 개발자 |
-| 아무것도 설정하지 않은 협업자 | 플러그인을 깔면 IADD 프로세스를 따른다 | 그 클론의 git 디렉터리 아래에 루트가 없으니 아무것도 돌지 않는다 |
+| 아무것도 설정하지 않은 협업자 | 플러그인을 깔면 AICD 프로세스를 따른다 | 그 클론의 git 디렉터리 아래에 루트가 없으니 아무것도 돌지 않는다 |
 
 플러그인을 깔지 않은 협업자에게는 어느 모드에서도 아무것도 돌지 않습니다.
 훅과 스킬과 `agentic` 명령이 플러그인의 것이기 때문입니다. 실패 방향은, 두
@@ -161,7 +163,7 @@ check: tests/behaviour/test_first_setup_asks_once.py
 아는 릴리스로 고정된 워크플로는 local 모드에 남으면 선언된 것이 없는 것으로
 읽습니다. 그 워크플로가 돌리는 기록 검사는 `chain_check.py` 하나뿐이고,
 트리에서 루트를 찾지 못하니 커밋 트레일러만 판단합니다. local 모드 세션이 쓴
-커밋에는 `IADD-Routing` 트레일러가 없으니 통과하고, 전환 전에 만든 커밋의
+커밋에는 `AICD-Routing` 트레일러가 없으니 통과하고, 전환 전에 만든 커밋의
 트레일러가 작업 항목을 가리키면 준비된 PR 을 실패시킵니다.
 그보다 오래된 릴리스로 고정된 워크플로는 `agentic pr-checks remove` 로 빼거나,
 `--branch` 줄을 설치된 릴리스로 옮기고 mode 단계가

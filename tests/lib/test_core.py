@@ -72,7 +72,7 @@ class Test_header:
     def test_accepts_the_path_and_the_version_as_one_sentence(self):
         core = core_module()
         assert core.header("/Users/x/SKILL.md", "0.25.0") == (
-            "IADD core from /Users/x/SKILL.md, plugin 0.25.0."
+            "AICD core from /Users/x/SKILL.md, plugin 0.25.0."
         )
 
     def test_refuses_to_quote_or_cut_a_path_holding_the_headers_words(self):
@@ -80,7 +80,7 @@ class Test_header:
         `, plugin ` is carried whole, with nothing quoted or escaped."""
         core = core_module()
         path = "/Users/x/a, plugin 9./skills/core/SKILL.md"
-        assert core.header(path, "1.2.3") == (f"IADD core from {path}, plugin 1.2.3.")
+        assert core.header(path, "1.2.3") == (f"AICD core from {path}, plugin 1.2.3.")
 
 
 class Test_origin:
@@ -264,11 +264,11 @@ class Test_rendered:
         root = str(tmp_path / "plugin")
         out = core.rendered(path, root)
         assert out == (
-            f"IADD core: printing {path} here would pass the harness's "
+            f"AICD core: printing {path} here would pass the harness's "
             "cap of 10,000 characters on a hook's output, so no core was "
             "printed. Open that file whole before anything else.\n" + core.closing(root)
         ), out
-        assert not out.startswith("IADD core from"), out
+        assert not out.startswith("AICD core from"), out
         assert len(out) < core.CAP, len(out)
 
     def test_accepts_a_core_one_character_under_the_cap_whole(self, tmp_path):
@@ -286,7 +286,7 @@ class Test_rendered:
         root = plugin(tmp_path / "plugin", core=None)
         path = os.path.join(root, *CORE)
         assert core.rendered(path, root) == (
-            f"IADD core: {path} is not a file, so no core was printed."
+            f"AICD core: {path} is not a file, so no core was printed."
         )
 
     def test_refuses_to_leave_the_version_out_where_the_manifest_names_none(
@@ -313,7 +313,7 @@ class Test_output:
     def test_refuses_a_repository_with_no_marked_root(self, tmp_path):
         """#1430. A repository with no `agentory/` root, one whose `agentory/` lacks
         the marker, a directory outside git and a cwd not given each receive
-        nothing: the root is what says the repository runs the IADD
+        nothing: the root is what says the repository runs the AICD
         process."""
         core = core_module()
         root = plugin(tmp_path / "plugin")

@@ -282,7 +282,7 @@ check: tests/text/test_a_moved_rule_leaves_its_definition.py
 **A fix pass appends close blocks and writes no phase record.** It writes
 one closes block per finding it answers into a closes file outside the
 working tree, in its scratch directory (contract rule 17). A closes block is
-an `iadd` block that opens with `closes: <n>`, `<n>` the number of the
+an `aicd` block that opens with `closes: <n>`, `<n>` the number of the
 finding's `### <n>.` heading, and holds the lines of the close block that
 `templates/records/sdd-round.md` shows (`lib/fields.py#CLOSES_BLOCK`). The
 fix pass writes no close block into the record by hand: it runs `agentic

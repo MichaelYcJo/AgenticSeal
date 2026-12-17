@@ -1087,7 +1087,7 @@ def test_a_difference_in_the_records_alone_is_a_nit():
         f"`{NITS}`",
         f"`{NITS_HEADER}`",
         "between `## Confirmations` and `## Not judged`",
-        "no `iadd` block",
+        "no `aicd` block",
         "holds no nit",
     ):
         assert fact in bullet, f"{REVIEW} *The record* nit bullet lost {fact!r}"

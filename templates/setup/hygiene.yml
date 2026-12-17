@@ -1,4 +1,4 @@
-# Pull-request checks for the IADD process, run against what the pull
+# Pull-request checks for the AICD process, run against what the pull
 # request committed: the review chain's round record, the line counts of
 # the files the `File length` key of `agentory/config.json` names, and that
 # file's `Mode` key. The first check also reads the pull request's body
@@ -21,10 +21,16 @@
 # added that step has none, runs its pin on every pull request, and
 # there refuses the `plugin:` line a newer gate writes; `agentic pr-checks
 # remove` and then `agentic pr-checks install` write it again, once.
+# A workflow that holds the step and is pinned to a release before v0.62.0
+# reads only a run block opened with `iadd`, and the gate writes it opened with
+# `aicd`; it then runs its pin, whose check refuses each round record whose
+# blocks open with `aicd` as holding no round block. The same two commands
+# write it again, once.
 # A repository that sets the `File length` key writes its records with a
-# release that carries the key, and a workflow that follows the record runs
-# that release. A workflow that follows no record is written again first,
-# once, with `agentic pr-checks remove` and then `agentic pr-checks install`:
+# release that carries the key, and a workflow that follows the record and
+# is pinned to v0.62.0 or later runs that release. A workflow that follows
+# no record is written again first, once, with `agentic pr-checks remove` and
+# then `agentic pr-checks install`:
 # a check from an earlier release reads no limit, and refuses a
 # `trail/gate.md` whose run block holds a `grew:` line.
 #

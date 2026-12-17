@@ -62,11 +62,13 @@ check: tests/behaviour/test_a_cited_section_stands_in_its_file.py
 
 **A repository is opted in when `agentory/` exists at one of the places the
 opening paragraph of `skills/core/SKILL.md` names and its `README.md` opens
-with the plugin's marker.** The marker is the first line of
-`templates/setup/agentory-README.md`, written at first setup. The `agentic`
+with a marker of the plugin's.** The markers are the lines of `MARKERS` in
+`lib/optin.py`, and a root's README opens with any one of them. First setup
+writes the first line of `templates/setup/agentory-README.md`, and the other
+marker names AICD in its place. The `agentic`
 commands, the pull request's check and the stamp's `--stop` look at those
-places in the core's order; the first that exists with the marker says both
-"on" and which mode. An `agentory/` whose README does not open with the marker is a
+places in the core's order; the first that exists with a marker says both
+"on" and which mode. An `agentory/` whose README does not open with a marker is a
 project's own directory,
 as a package named `agentory` has one, and reads as not opted in. First
 setup that meets one writes nothing into it, and the root goes under the
@@ -77,7 +79,7 @@ twice what the folder already says.
 | | Shared mode | Local mode |
 |---|---|---|
 | Who decides | whoever committed `agentory/`, for every clone that installed the plugin | the developer of that clone |
-| A collaborator who set nothing up | in the IADD process, once the plugin is installed | runs nothing, because their clone has no root under its git directory |
+| A collaborator who set nothing up | in the AICD process, once the plugin is installed | runs nothing, because their clone has no root under its git directory |
 
 A collaborator who never installed the plugin runs nothing in either mode,
 because the hooks, the skills and the `agentic` commands are the plugin's. The fail
@@ -173,7 +175,7 @@ would be a second answer. A workflow left behind in local mode and pinned to
 a release that has the no-root state reads nothing as declared:
 `chain_check.py`, the one record check it runs, finds no root in the tree, so
 nothing is declared, and judges the commit trailers alone. It passes the
-commits a local-mode session writes, which carry no `IADD-Routing` trailer,
+commits a local-mode session writes, which carry no `AICD-Routing` trailer,
 and fails a ready pull request where a commit made before the switch carries
 a trailer naming a work item. One pinned to an older release fails every pull
 request there until `agentic pr-checks remove` takes it out, or until its

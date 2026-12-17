@@ -51,7 +51,7 @@ check: tests/skills/test_pr_body.py tests/behaviour/test_the_inspector_inspects.
 
 **Its verdict is `inspection.md`, from `templates/records/sdd-inspection.md`**:
 the claims re-run and the outgoing records compared, in tables for people,
-and one `iadd` block per run of the inspector, appended below the blocks of
+and one `aicd` block per run of the inspector, appended below the blocks of
 earlier runs and never edited after its run. A verdict block holds
 `target: <sha> against <base>`, each one word, the `original:` line where
 `docs/checks/the-pull-request-check.md` *What the check reads at the pull

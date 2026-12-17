@@ -1,9 +1,9 @@
-"""The one reader and the one spelling of the `iadd` blocks a work item's
-records hold their fields in. An `iadd` block opens with `iadd` or `aicd`,
-the method's new name, and a command writes `iadd`.
+"""The one reader and the one spelling of the `aicd` blocks a work item's
+records hold their fields in. An `aicd` block opens with `aicd` or `iadd`,
+the method's former name, and a command writes `aicd`.
 
 A field a script reads in a round record, in `inspection.md` or in
-`trail/gate.md` stands inside an `iadd` block and nowhere else. A block is a
+`trail/gate.md` stands inside an `aicd` block and nowhere else. A block is a
 fenced code block, by `lib/blocks.py#walk`, outside every other fence
 and every HTML comment block, whose opener is a line of three backticks then
 `iadd`, or three backticks then `aicd`, with nothing before it and nothing
@@ -46,7 +46,7 @@ A closes file, which `agentic close` reads, holds `CLOSES_BLOCK`s and
 nothing else: the kind stands beside the close block's and takes its lines.
 
 `assemble` is the one way a command writes a block: it builds the block from
-`(key, value)` pairs, opens it with `OPENER`, which stays `iadd` while the
+`(key, value)` pairs, opens it with `OPENER`, which is `aicd` while the
 reader takes both of `OPENERS`, and refuses pairs this reader would refuse.
 
 Standard library only; it imports `blocks` beside it. `chain_check.py`,
@@ -74,7 +74,7 @@ except ImportError as missing:
     ) from missing
 
 # The info string a command writes and the one line it opens a block with.
-INFO = "iadd"
+INFO = "aicd"
 FENCE = "`" * 3
 OPENER = FENCE + INFO
 # The info strings and the lines the reader takes, written as their own
@@ -373,16 +373,16 @@ COMMENT_LINE = (
 UNSURE = (
     "the walk cannot place this fence line: a line above it opens an HTML "
     "block, or a fence stands in a list item, a block quote or an indent, so "
-    "no `iadd` block from there on is read; write each fence at the start of "
+    "no `aicd` block from there on is read; write each fence at the start of "
     "its line"
 )
-EMPTY = "an empty `iadd` block: its first line opens with {openers}"
+EMPTY = "an empty `aicd` block: its first line opens with {openers}"
 NO_KIND = (
-    "`{line}` opens no `iadd` block this record holds: a block's first line "
+    "`{line}` opens no `aicd` block this record holds: a block's first line "
     "opens with {openers}"
 )
 BLANK = (
-    "a blank line inside an `iadd` block: its lines are fields, one after "
+    "a blank line inside an `aicd` block: its lines are fields, one after "
     "another, and the block is not read past it"
 )
 NOT_A_FIELD = (
@@ -396,8 +396,8 @@ ONE_OF = "`{key}` beside `{other}`: a {kind} block holds one of the two"
 SHAPE = "`{line}` does not read whole as `{key} <value>`: {says}"
 MISSING = "the {kind} block holds no `{key}` line, and it holds one"
 NEAR = (
-    "not read: `{line}` opens a fence like an `iadd` block and is not one, so "
-    "its lines are no fields; an `iadd` block opens with three backticks and "
+    "not read: `{line}` opens a fence like an `aicd` block and is not one, so "
+    "its lines are no fields; an `aicd` block opens with three backticks and "
     "`iadd` or `aicd` alone on the line"
 )
 
