@@ -73,13 +73,15 @@ except ImportError as missing:
         "own is not a plugin"
     ) from missing
 
-# The info string a command writes and the one line it opens a block with, apart
-# from the info strings and the lines the reader takes.
+# The info string a command writes and the one line it opens a block with.
 INFO = "iadd"
 FENCE = "`" * 3
 OPENER = FENCE + INFO
-INFOS = (INFO, "aicd")
-OPENERS = tuple(FENCE + info for info in INFOS)
+# The info strings and the lines the reader takes, written as their own
+# literals and built from nothing above, so that a change of INFO takes no
+# spelling from the reader.
+INFOS = ("iadd", "aicd")
+OPENERS = (FENCE + "iadd", FENCE + "aicd")
 
 ONE, AT_MOST_ONE, ANY = "one", "at most one", "any number"
 

@@ -8,6 +8,7 @@ it to. Each refusal path has a case that names its line and its sentence.
 import os
 import pathlib
 import time
+import types
 
 import conftest
 import pytest
@@ -992,6 +993,23 @@ class Test_assemble:
         assert fields.OPENERS == (FENCE + "iadd", FENCE + "aicd")
         (found,) = fields.read(text, fields.GATE).blocks
         assert found.fields[fields.RUN].value == f"{SHA} against {BASE}"
+
+    def test_a_change_of_what_a_command_writes_takes_no_spelling_from_the_reader(self):
+        # The edit H2 gives step 2: the writer's statement moves to `aicd`.
+        path = os.path.join(ROOT, "lib", "fields.py")
+        source = pathlib.Path(path).read_text(encoding="utf-8")
+        statement = 'INFO = "iadd"\n'
+        assert source.count(statement) == 1
+        moved = types.SimpleNamespace()
+        scope = {"__file__": path, "__name__": "moved"}
+        exec(
+            compile(source.replace(statement, 'INFO = "aicd"\n'), "fields", "exec"),
+            scope,
+        )
+        moved.__dict__.update(scope)
+        assert moved.OPENER == FENCE + "aicd"
+        assert moved.INFOS == ("iadd", "aicd")
+        assert moved.OPENERS == (FENCE + "iadd", FENCE + "aicd")
 
     def test_refuses_pairs_the_reader_would_refuse(self):
         with pytest.raises(ValueError) as refused:
