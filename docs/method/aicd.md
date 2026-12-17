@@ -1,7 +1,7 @@
 # How this plugin holds AICD
 
-AICD is defined by the specification, `spec/iadd.md` of
-[`MichaelYcJo/iadd-workflows`](https://github.com/MichaelYcJo/iadd-workflows).
+AICD is defined by the specification, `spec/aicd.md` of
+[`MichaelYcJo/aicd-workflows`](https://github.com/MichaelYcJo/aicd-workflows).
 This document is this plugin's account of how it holds AICD: the principles it
 stands on and the source of each, the names of its three layers and of its
 parts, and the document that owns the form of each record. The plugin takes
