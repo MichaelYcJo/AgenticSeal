@@ -2666,7 +2666,7 @@ CHECKOUTS = [
 # The `ref:` a checkout names to take the pull request's head commit.
 HEAD_REF = "${{ github.event.pull_request.head.sha }}"
 # The base's file past the limit the base's `File length` key sets.
-LONG = "long.txt"
+BASES_LONG = "bases_long.txt"
 # The test a `check:` line of the branch's design names, which the base moves.
 MOVED = "tests/test_moved.py"
 
@@ -5551,11 +5551,11 @@ class Test_main:
         put_spec(root, spec_with(change_to("new words.", f"check: {MOVED}")))
         reviewed_to_head(root)
         git(root, "switch", "-q", "main")
-        write(root, LONG, "a line\n" * 5)
+        write(root, BASES_LONG, "a line\n" * 5)
         write(
             root,
             "agentory/config.json",
-            json.dumps({"File length": {"limit": 4, "paths": [LONG]}}) + "\n",
+            json.dumps({"File length": {"limit": 4, "paths": [BASES_LONG]}}) + "\n",
         )
         commit(root, "the base counts its own file")
         git(root, "mv", MOVED, "tests/test_moved_away.py")
@@ -5564,7 +5564,9 @@ class Test_main:
         monkeypatch.setenv("GITHUB_HEAD_REF", "feature/x")
         answered(monkeypatch)
         code, out = check(root, capsys)
-        assert [ln for ln in out.splitlines() if ln.startswith(f"{LONG}:")] == [], out
+        assert [
+            ln for ln in out.splitlines() if ln.startswith(f"{BASES_LONG}:")
+        ] == [], out
         assert spec_lines(out) == [], out
         assert code == 0, out
 
