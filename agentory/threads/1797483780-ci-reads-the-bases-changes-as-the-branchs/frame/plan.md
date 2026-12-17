@@ -56,4 +56,4 @@ The tree as read at `4a14bf82`.
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-17 | What did the reading of the frame against the issue propose? 1 proposal; 1 agree, 0 agree with a change, 0 reject. | The reading read the frame the framer handed back, uncommitted; the framer folded its answer before the frame's first commit, `af36d064`, so that commit holds the frame as folded. The proposal: row S5's run on the real path is read from this work item's own pull request's `hygiene` run in place of a separate draft pull request, with a row of `frame/questions.md` a person answers, now Q2. | `skills/implement/orchestration.md` *The frame is read against the issue at the spawn* |
