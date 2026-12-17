@@ -2596,6 +2596,34 @@ class Test_report:
             f"{settle.NO_ITEM_TRAILER.format(trailer='IADD-Routing: no work item')}"
         ), text
 
+    def test_a_commit_under_the_new_routing_key_is_read_as_under_the_old_one(
+        self, shared_repo, monkeypatch
+    ):
+        """S14 of #2017. A commit carrying `AICD-Routing: no work item` is
+        listed with that line as carried, and one whose `AICD-Routing`
+        names a work item is not listed; the heading names the three keys."""
+        held = "seal/threads/1700000001-old"
+        ids = committed(
+            shared_repo,
+            ("the old work item (#3)", {f"{held}/frame/plan.md": "# x\n"}, "v0.1.0"),
+            ("settle 0.1.0 (#7)", {held: None}, None),
+            ("no route\n\nAICD-Routing: no work item", {"a.txt": "a"}, None),
+            ("named\n\nAICD-Routing: 1700000002-new", {"c.txt": "c"}, None),
+        )
+        standing(shared_repo, "1700000002-new")
+        answered(monkeypatch, shared_repo, real={"no_item_listing"})
+        code, text = at(shared_repo, "main")
+        assert code == 0, text
+        short = ids["no route"][1]
+        assert no_item_block(text) == (
+            f"    {short}  {dated(shared_repo, short)}  no route"
+            f"{settle.NO_ITEM_TRAILER.format(trailer='AICD-Routing: no work item')}"
+        ), text
+        assert (
+            "carries no `IADD-Routing`, `AICD-Routing` or `Seal-Routing` trailer"
+            in settle.NO_ITEM_HEADING
+        )
+
     def test_a_ref_with_no_removing_commit_opens_the_range_after_its_first_work_item(
         self, shared_repo, monkeypatch
     ):

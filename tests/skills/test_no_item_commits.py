@@ -222,6 +222,28 @@ class Test_listing:
             ("older", "Seal-Routing: no work item")
         ]
 
+    def test_accepts_the_trailer_under_the_new_key(self, repo):
+        """S14 of #2017: the key `AICD-Routing` reads as `IADD-Routing`
+        does. A commit naming a work item under it is not listed, one reading
+        `no work item` is listed with its line as carried, and one carrying a
+        work item under one key and `no work item` under another is not
+        listed."""
+        removing = commit(repo, "settle", {"a.txt": "a"})
+        commit(repo, "named", {"b.txt": "b"}, ["AICD-Routing: 1700000001-a"])
+        commit(repo, "none", {"c.txt": "c"}, ["AICD-Routing: no work item"])
+        commit(repo, "lower", {"d.txt": "d"}, ["aicd-routing: no work item"])
+        commit(
+            repo,
+            "mixed",
+            {"e.txt": "e"},
+            ["IADD-Routing: no work item", "AICD-Routing: 1700000001-a"],
+        )
+        _start, listed = no_item.listing(repo, "HEAD", removing, run_git)
+        assert [(st, t) for (_s, _d, st, t) in listed] == [
+            ("lower", "aicd-routing: no work item"),
+            ("none", "AICD-Routing: no work item"),
+        ]
+
     def test_refuses_the_removing_commit_its_ancestors_and_each_merge(self, repo):
         """S12: the range is `since..ref`; each merge is left out; the rest
         stand newest first."""

@@ -21,8 +21,9 @@ judged (`carried_by`). The arms:
                 `Order:` below places it; no root, as a check in CI finds
                 where the root is local, reads no key
   trailer       on every pull request, a declaration or none: each
-                `IADD-Routing` trailer of the pull request's own commits
-                names a work item a judged declaration names, or reads
+                `IADD-Routing` or `AICD-Routing` trailer of the pull
+                request's own commits names a work item a judged
+                declaration names, or reads
                 `no work item`, which is printed (`routing_trailers`); a
                 commit with no such trailer is not judged
   declaration   the file parses as a routing declaration; one the pull
@@ -2403,21 +2404,26 @@ ROOT_LEFT_SAYS = (
 )
 
 # The trailer a session's commit ends with (`docs/checks/the-routing-check.md` *At
-# the pull request*), and its one value that names no work item.
+# the pull request*), and its one value that names no work item. TRAILER is
+# the key a session writes. KEYS are the keys the check reads, written as their
+# own literals and built from nothing above, so that a move of TRAILER takes no
+# key from the check; git's own trailer parser matches them case-folded, and a
+# message quotes the key as the commit carries it.
 TRAILER = "IADD-Routing"
+KEYS = ("IADD-Routing", "AICD-Routing")
 NO_WORK_ITEM = "no work item"
 UNDECLARED_TRAILER = (
-    f"commit {{sha}} carries `{TRAILER}: {{item}}`, and no routing declaration "
+    "commit {sha} carries `{key}: {item}`, and no routing declaration "
     "this pull request judges names that work item: commit its `routing.md`, "
     "naming this branch, or correct the trailer"
 )
 LOCAL_TRAILER = (
-    f"commit {{sha}} carries `{TRAILER}: {{item}}` in a repository whose root "
+    "commit {sha} carries `{key}: {item}` in a repository whose root "
     "is local, where no routing declaration is committed for it to name: "
     "printed, not judged"
 )
 NO_WORK_ITEM_TRAILER = (
-    f"commit {{sha}} carries `{TRAILER}: {NO_WORK_ITEM}`: its session recorded "
+    "commit {sha} carries `{key}: " + NO_WORK_ITEM + "`: its session recorded "
     "that the change belongs to no work item, and nothing here checks it "
     "further"
 )
@@ -2426,14 +2432,17 @@ NO_WORK_ITEM_TRAILER = (
 # (`trailer_findings`).
 JUDGED_TRAILERS = "judged the commit trailers and nothing else"
 PRINTED_TRAILERS = (
-    f"judged nothing: at a local root each commit's `{TRAILER}` trailer is "
-    "printed, not judged"
+    "judged nothing: at a local root each commit's "
+    + " or ".join(f"`{key}`" for key in KEYS)
+    + " trailer is printed, not judged"
 )
 
 
 def routing_trailers(root, base):
-    """`[(commit, value)]` for each `IADD-Routing` trailer of this pull
-    request's own commits, oldest first, or None where git cannot list them.
+    """`[(commit, key, value)]` for each trailer of this pull request's own
+    commits under a key of KEYS, oldest first and in the order a commit holds
+    them, or None where git cannot list them. The key is the one the commit
+    carries, in the case it carries it.
 
     The commits are `base..HEAD` with merges left out, read by git's own
     trailer parser so the key matches as git matches it. A commit someone
@@ -2450,7 +2459,8 @@ def routing_trailers(root, base):
         "--reverse",
         "-z",
         "--format=%H%x1f%ae%x1f%ce%x1f%(trailers:"
-        f"key={TRAILER},valueonly,separator=%x1e)",
+        + ",".join(f"key={key}" for key in KEYS)
+        + ",separator=%x1e)",
         f"{base}..HEAD",
     )
     if out is None:
@@ -2460,29 +2470,32 @@ def routing_trailers(root, base):
         parts = entry.strip("\n").split("\x1f")
         if len(parts) != 4:
             continue
-        sha, author, committer, values = parts
+        sha, author, committer, lines = parts
         if author.strip().lower() != committer.strip().lower():
             continue
-        for value in values.split("\x1e"):
+        for line in lines.split("\x1e"):
+            key, _colon, value = line.partition(":")
             if value.strip():
-                found.append((sha.strip(), value.strip()))
+                found.append((sha.strip(), key.strip(), value.strip()))
     return found
 
 
 def trailer_findings(trailers, judged, local=False):
-    """`(problems, notices)` for TRAILERS, each `(commit, value)`: a value
+    """`(problems, notices)` for TRAILERS, each `(commit, key, value)`: a value
     naming a work item that is not among JUDGED, the ids of the declarations
     this pull request judges, is a problem; `no work item` is a notice. Where
     LOCAL, the root is under the common git directory and no declaration is
     ever committed, so a work item's value is a notice too."""
     problems, notices = [], []
-    for sha, value in trailers:
+    for sha, key, value in trailers:
         if value == NO_WORK_ITEM:
-            notices.append(("", 0, NO_WORK_ITEM_TRAILER.format(sha=sha[:8])))
+            notices.append(("", 0, NO_WORK_ITEM_TRAILER.format(sha=sha[:8], key=key)))
         elif local:
-            notices.append(("", 0, LOCAL_TRAILER.format(sha=sha[:8], item=value)))
+            said = LOCAL_TRAILER.format(sha=sha[:8], key=key, item=value)
+            notices.append(("", 0, said))
         elif value not in judged:
-            problems.append(("", 0, UNDECLARED_TRAILER.format(sha=sha[:8], item=value)))
+            said = UNDECLARED_TRAILER.format(sha=sha[:8], key=key, item=value)
+            problems.append(("", 0, said))
     return problems, notices
 
 

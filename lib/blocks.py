@@ -251,7 +251,7 @@ class Walk:
                the walk read as an ordinary line
     opens      {index: info} for every fence the walk paired, keyed by its
                opener's line, the info string being the text after the
-               opener's run as written; `lib/fields.py` reads a
+               opener's run as written; `lib/fields.py` reads an
                `iadd` block by it. A fence's lines run from its
                opener to the line before the next FENCED run's start or
                the first line that is not FENCED
