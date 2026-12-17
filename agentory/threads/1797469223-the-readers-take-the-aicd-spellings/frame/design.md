@@ -186,6 +186,16 @@ The same test sorts the comments and docstrings of the code files of G1. Those i
   section: Parity arm
   from: each commit's `IADD-Routing` trailer is judged
   to: each commit's `IADD-Routing` or `AICD-Routing` trailer is judged
+- change
+  file: docs/running/what-a-script-gates.md
+  section: The checks
+  from: names a fence whose info string is `iadd` and whose line is not the opener as not read
+  to: names a fence whose info string is `iadd` or `aicd` and whose line is neither opener as not read
+- change
+  file: docs/checks/the-pull-request-check.md
+  section: What the check reads at the pull request
+  from: names each fence whose info string's first word, case folded, is `iadd` and whose opener is not the block's
+  to: names each fence whose info string's first word, case folded, is `iadd` or `aicd` and whose line is neither of the block's openers
 
 ## Removes
 
