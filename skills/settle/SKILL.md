@@ -161,12 +161,12 @@ and writes nothing:
 - **The commits that add no work item**: each commit on `--released-at`
   after the newest removing commit that is no merge, adds no file inside a
   `<name>/threads/<id>/` directory, `<name>` one directory at the
-  repository's top of any name, and carries no `IADD-Routing` or
-  `Seal-Routing` trailer that names a work item, newest first, each with its
-  short hash, its commit date and its subject, and with the trailer where it
-  reads `no work item`. A squash merge writes its own message and drops the
-  trailer of the branch commit, but its diff stays, so a `direct` change
-  stands here whether or not a trailer was kept. Where no commit removed a
+  repository's top of any name, and carries no `IADD-Routing`,
+  `AICD-Routing` or `Seal-Routing` trailer that names a work item, newest
+  first, each with its short hash, its commit date and its subject, and with
+  the trailer where it reads `no work item`. A squash merge writes its own
+  message and drops the trailer of the branch commit, but its diff stays, so
+  a `direct` change stands here whether or not a trailer was kept. Where no commit removed a
   plan, the range opens after the oldest commit that adds a file inside a
   work item's directory, so a repository's first settle does not list each
   commit made before it adopted the plugin, and the section's first line
@@ -279,11 +279,11 @@ does not parse, an unordered pair and an open row are all shown.
    chose its rows, and each commit *The commits that add no work item* lists
    that was a route chosen to run `direct`, with the grounds its body gives.
    That section lists a commit whose trailer reads `IADD-Routing: no work
-   item`, a commit made before the trailer took the name `IADD-Routing`,
-   which carries `Seal-Routing: no work item`, and a squash commit that kept
-   no trailer. A settle's commit and a commit that moves the version stand
-   in it and are no route, so the settling session reads each line before
-   it takes the line for one.
+   item` or `AICD-Routing: no work item`, a commit made before the trailer
+   took the name `IADD-Routing`, which carries `Seal-Routing: no work item`,
+   and a squash commit that kept no trailer. A settle's commit and a commit
+   that moves the version stand in it and are no route, so the settling
+   session reads each line before it takes the line for one.
    `git log --grep` on a
    commit's short hash lists the later commits that name it, which is where
    a defect such a route let through shows. Where one kind of route keeps

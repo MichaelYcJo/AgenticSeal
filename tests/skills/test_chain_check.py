@@ -4920,7 +4920,7 @@ class Test_declared_for_this_branch:
         assert own == [], own
         assert (
             "the review-chain check judged nothing: at a local root each "
-            "commit's `IADD-Routing` trailer is printed, not judged"
+            "commit's `IADD-Routing` or `AICD-Routing` trailer is printed, not judged"
         ) in why, why
         assert "judged the commit trailers" not in why, why
         assert "examined nothing" not in why, why
@@ -5062,15 +5062,24 @@ class Test_routing_trailers:
         code, out = check(root, capsys)
         assert code == 1, out
         lines = out.splitlines()
-        assert chain.UNDECLARED_TRAILER.format(sha=named[:8], item=ROUTED) in lines
-        assert chain.NO_WORK_ITEM_TRAILER.format(sha=none[:8]) in lines
+        assert (
+            chain.UNDECLARED_TRAILER.format(
+                sha=named[:8], key=chain.TRAILER, item=ROUTED
+            )
+            in lines
+        )
+        assert (
+            chain.NO_WORK_ITEM_TRAILER.format(sha=none[:8], key=chain.TRAILER) in lines
+        )
         assert bare[:8] not in out, out
-        assert chain.UNDECLARED_TRAILER.format(sha="x", item="y") == (
+        assert chain.UNDECLARED_TRAILER.format(
+            sha="x", key="IADD-Routing", item="y"
+        ) == (
             "commit x carries `IADD-Routing: y`, and no routing declaration "
             "this pull request judges names that work item: commit its "
             "`routing.md`, naming this branch, or correct the trailer"
         )
-        assert chain.NO_WORK_ITEM_TRAILER.format(sha="x") == (
+        assert chain.NO_WORK_ITEM_TRAILER.format(sha="x", key="IADD-Routing") == (
             "commit x carries `IADD-Routing: no work item`: its session "
             "recorded that the change belongs to no work item, and nothing "
             "here checks it further"
@@ -5078,7 +5087,12 @@ class Test_routing_trailers:
         event(tmp_path, monkeypatch, True)
         code, out = check(root, capsys)
         assert code == 0, out
-        assert chain.UNDECLARED_TRAILER.format(sha=named[:8], item=ROUTED) in out
+        assert (
+            chain.UNDECLARED_TRAILER.format(
+                sha=named[:8], key=chain.TRAILER, item=ROUTED
+            )
+            in out
+        )
 
     def test_does_not_read_the_trailer_key_a_commit_before_0_23_0_carries(
         self, undeclared
@@ -5159,8 +5173,11 @@ class Test_routing_trailers:
         named = commit_saying(root, "feat: a", f"IADD-Routing: {ROUTED}")
         code, out = check(root, capsys)
         assert code == 0, out
-        assert chain.LOCAL_TRAILER.format(sha=named[:8], item=ROUTED) in out, out
-        assert chain.LOCAL_TRAILER.format(sha="x", item="y") == (
+        assert (
+            chain.LOCAL_TRAILER.format(sha=named[:8], key=chain.TRAILER, item=ROUTED)
+            in out
+        ), out
+        assert chain.LOCAL_TRAILER.format(sha="x", key="IADD-Routing", item="y") == (
             "commit x carries `IADD-Routing: y` in a repository whose root "
             "is local, where no routing declaration is committed for it to "
             "name: printed, not judged"
@@ -5184,6 +5201,127 @@ class Test_routing_trailers:
             capture_output=True,
             env={**os.environ, "GIT_COMMITTER_EMAIL": "person@example.com"},
         )
+        assert chain.routing_trailers(str(root), "main") == []
+
+    def test_refuses_a_commit_routed_under_the_new_key_and_quotes_the_line_as_carried(
+        self, undeclared, tmp_path, monkeypatch, capsys
+    ):
+        """S9 and S10 of #2017: a commit whose `AICD-Routing` trailer names a
+        work item no declaration names fails a ready pull request, and the
+        message quotes the line under the key the commit carries, in whatever
+        case git matched it; one reading `no work item` is printed under its
+        key, and a draft prints the same lines and passes."""
+        root = undeclared
+        write(root, "a.txt", "a\n")
+        named = commit_saying(root, "feat: a", f"AICD-Routing: {ROUTED}")
+        write(root, "b.txt", "b\n")
+        lower = commit_saying(root, "feat: b", f"aicd-routing: {ROUTED}")
+        write(root, "c.txt", "c\n")
+        none = commit_saying(root, "chore: c", "AICD-Routing: no work item")
+        answered(monkeypatch)
+        code, out = check(root, capsys)
+        assert code == 1, out
+        lines = out.splitlines()
+        assert (
+            chain.UNDECLARED_TRAILER.format(
+                sha=named[:8], key="AICD-Routing", item=ROUTED
+            )
+            in lines
+        ), out
+        assert (
+            chain.UNDECLARED_TRAILER.format(
+                sha=lower[:8], key="aicd-routing", item=ROUTED
+            )
+            in lines
+        ), out
+        assert (
+            chain.NO_WORK_ITEM_TRAILER.format(sha=none[:8], key="AICD-Routing") in lines
+        ), out
+        assert f"commit {named[:8]} carries `AICD-Routing: {ROUTED}`," in out, out
+        assert f"commit {named[:8]} carries `IADD-Routing" not in out, out
+        event(tmp_path, monkeypatch, True)
+        code, out = check(root, capsys)
+        assert code == 0, out
+        assert f"commit {named[:8]} carries `AICD-Routing: {ROUTED}`," in out, out
+
+    def test_accepts_a_commit_routed_under_the_new_key_its_declaration_names(
+        self, branch, ready, capsys, monkeypatch
+    ):
+        """S9 of #2017: the id a declaration the check judges names is
+        accepted under `AICD-Routing` as under `IADD-Routing`."""
+        root, _code = branch
+        commit_saying(root, "chore: e", "AICD-Routing: 1791999999-a-work-item")
+        answered(monkeypatch)
+        code, out = check(root, capsys)
+        assert code == 0, out
+        assert "AICD-Routing" not in out, out
+
+    def test_reads_both_keys_of_one_commit_and_judges_each_value(
+        self, undeclared, capsys, monkeypatch
+    ):
+        """S12 of #2017: one commit carrying both keys is read under each,
+        in the order the commit holds them, and each value is judged on its
+        own: the undeclared item fails whichever key carries it."""
+        root = undeclared
+        write(root, "a.txt", "a\n")
+        both = commit_saying(
+            root, "feat: a", f"IADD-Routing: no work item\nAICD-Routing: {ROUTED}"
+        )
+        assert chain.routing_trailers(str(root), "main") == [
+            (both, "IADD-Routing", "no work item"),
+            (both, "AICD-Routing", ROUTED),
+        ]
+        answered(monkeypatch)
+        code, out = check(root, capsys)
+        assert code == 1, out
+        lines = out.splitlines()
+        assert (
+            chain.UNDECLARED_TRAILER.format(
+                sha=both[:8], key="AICD-Routing", item=ROUTED
+            )
+            in lines
+        ), out
+        assert (
+            chain.NO_WORK_ITEM_TRAILER.format(sha=both[:8], key="IADD-Routing") in lines
+        ), out
+
+    def test_a_new_key_trailer_at_a_local_root_is_printed_not_refused(
+        self, undeclared, capsys
+    ):
+        """S11 of #2017: at a local root a work item's `AICD-Routing`
+        trailer is printed under its key and judged nothing."""
+        root = undeclared
+        os.makedirs(
+            os.path.join(
+                mark_root(os.path.join(root, ".git", "agentory")), "threads", ROUTED
+            )
+        )
+        write(root, "a.txt", "a\n")
+        named = commit_saying(root, "feat: a", f"AICD-Routing: {ROUTED}")
+        code, out = check(root, capsys)
+        assert code == 0, out
+        assert (
+            chain.LOCAL_TRAILER.format(sha=named[:8], key="AICD-Routing", item=ROUTED)
+            in out
+        ), out
+        assert "commit its `routing.md`" not in out, out
+
+    def test_a_new_key_commit_its_author_did_not_commit_is_not_judged(self, undeclared):
+        """S13 of #2017: a cherry-pick of a session's `AICD-Routing` commit
+        is a person's commit, which no key makes judged."""
+        root = undeclared
+        git(root, "switch", "-q", "-c", "session", "main")
+        write(root, "s.txt", "s\n")
+        picked = commit_saying(root, "feat: s", f"AICD-Routing: {ROUTED}")
+        git(root, "switch", "-q", "feature/t")
+        subprocess.run(
+            ["git", "-C", str(root), "cherry-pick", "-x", picked],
+            check=True,
+            capture_output=True,
+            env={**os.environ, "GIT_COMMITTER_EMAIL": "person@example.com"},
+        )
+        write(root, "q.txt", "q\n")
+        commit_saying(root, "feat: q (#7)", f"AICD-Routing: {ROUTED}", env=GITHUB)
         assert chain.routing_trailers(str(root), "main") == []
 
     def test_refuses_to_run_where_the_commits_cannot_be_read(
@@ -6221,7 +6359,9 @@ class Test_main:
         assert code == 1, out
         lines = out.splitlines()
         assert lines[-len(grown) :] == grown, out
-        refusal = chain.UNDECLARED_TRAILER.format(sha=named[:8], item=ROUTED)
+        refusal = chain.UNDECLARED_TRAILER.format(
+            sha=named[:8], key=chain.TRAILER, item=ROUTED
+        )
         assert (
             refusal in quoting.gate_check.Check("chain", code, out, None).first_lines()
         ), out
@@ -6376,7 +6516,9 @@ class Test_main:
         answered(monkeypatch)
         code, out = check(root, capsys)
         assert code == (0 if is_draft else 1), out
-        refusal = chain.UNDECLARED_TRAILER.format(sha=named[:8], item=ROUTED)
+        refusal = chain.UNDECLARED_TRAILER.format(
+            sha=named[:8], key=chain.TRAILER, item=ROUTED
+        )
         lines = out.splitlines()
         (at,) = [i for i, ln in enumerate(lines) if refusal in ln]
         notices = [i for i, ln in enumerate(lines) if "carries `IADD-Routing: no" in ln]
@@ -7204,8 +7346,8 @@ class Test_retired:
             "the tree the check reads has no top-level `agentory` entry, so nothing "
             "is declared: the routing declarations this pull request deletes "
             "left the tree with the root, and the review-chain check judged "
-            "nothing: at a local root each commit's `IADD-Routing` trailer is "
-            "printed, not judged"
+            "nothing: at a local root each commit's `IADD-Routing` or `AICD-Routing` "
+            "trailer is printed, not judged"
         ) in out, out
         assert "judged the commit trailers" not in out, out
 

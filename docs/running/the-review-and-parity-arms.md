@@ -36,7 +36,7 @@ reads anything else.**
 |---|---|
 | through the review chain | a committed `trail/rounds/round-N.md` with no finding left `open`, the last record's `target:` commit at HEAD or followed only by the work item's own records, and the broad run's `trail/gate.md` and the inspector's `inspection.md` beside it |
 | straight to the PR | `trail/gate.md` beside the work item's records, naming the one broad run the orchestrator took at a SHA the tree can see, and the inspector's `inspection.md` reading `cleared` at HEAD. A draft pull request prints instead of failing, and the declaration is printed either way |
-| nothing readable, or no file | each commit's `IADD-Routing` trailer is judged as `docs/checks/the-routing-check.md` *At the pull request* states; nothing else is checked, and a notice says so |
+| nothing readable, or no file | each commit's `IADD-Routing` or `AICD-Routing` trailer is judged as `docs/checks/the-routing-check.md` *At the pull request* states; nothing else is checked, and a notice says so |
 
 What the check reads of each round record under the first answer is
 `docs/checks/the-pull-request-check.md` *What the check reads at the pull
@@ -125,7 +125,7 @@ original was consulted.
 |---|---|
 | through the review chain | each round record's `original:` line |
 | straight to the PR | one `original:` line in the inspector's `inspection.md` |
-| none | nowhere, and no comparison is checked: each commit's `IADD-Routing` trailer is judged as `docs/checks/the-routing-check.md` *At the pull request* states, and a commit reading `no work item` is printed, visible in history |
+| none | nowhere, and no comparison is checked: each commit's `IADD-Routing` or `AICD-Routing` trailer is judged as `docs/checks/the-routing-check.md` *At the pull request* states, and a commit reading `no work item` is printed, visible in history |
 | any, for a change confined to `docs/`, `agentory/` | nothing is owed: nothing there can be compared against an original |
 
 "The change" is every path the pull request changes against its base.

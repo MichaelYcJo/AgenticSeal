@@ -91,10 +91,10 @@ is refused or held in the dry run.
 After them come the commits that add no work item
 (`no_item_commits.py#listing`, `no_item_listing`): each non-merge commit
 on `--released-at` after the newest removing commit that adds no file inside
-a `<name>/threads/<id>/` directory and carries no `IADD-Routing` or
-`Seal-Routing` trailer naming a work item, which is where a `direct` change a
-squash merge took stands, since the merge keeps its diff and drops its
-trailer. Where no commit removed a plan the range opens after the oldest
+a `<name>/threads/<id>/` directory and carries no `IADD-Routing`,
+`AICD-Routing` or `Seal-Routing` trailer naming a work item, which is where
+a `direct` change a squash merge took stands, since the merge keeps its diff
+and drops its trailer. Where no commit removed a plan the range opens after the oldest
 commit adding a file inside a work item's directory, and the section's first
 line names it. It is printed where it lists a commit or says why it lists
 none, with `--all-earlier` as without it, and not in local mode, where no ref
@@ -978,9 +978,10 @@ NO_ITEM_HEADING = (
     "the newest commit that\nremoved a plan, or after the oldest commit that "
     "adds a file inside a work item's directory\nwhere none did, that is no "
     "merge, adds no file inside a `<name>/threads/<id>/` directory and\n"
-    "carries no `IADD-Routing` or `Seal-Routing` trailer naming a work item, "
-    "newest first. A\nsquash merge drops the trailer a branch commit carried "
-    "and keeps its diff, so a `direct`\nroute stands here. A settle's commit "
+    "carries no `IADD-Routing`, `AICD-Routing` or `Seal-Routing` trailer "
+    "naming a work item, newest first. A\nsquash merge drops the trailer a "
+    "branch commit carried and keeps its diff, so a `direct`\nroute stands "
+    "here. A settle's commit "
     "and a commit that moves the version stand here and\nare no route; the "
     "settling session reads each line (`skills/settle/SKILL.md`):"
 )

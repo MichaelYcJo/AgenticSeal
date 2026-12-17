@@ -8,7 +8,7 @@ a person who changes it; the inspector cites its code.
 **`chain_check.py` reads the declaration, the frame, the `## Rule changes`
 section of each `frame/design.md` it parses, the records, the broad gate's
 file, the inspector's inspection, the pull request's body where the run's
-event payload holds it, the `IADD-Routing` trailers of the pull request's
+event payload holds it, the `IADD-Routing` and `AICD-Routing` trailers of the pull request's
 own commits, the line counts of the commits after the last round record
 with `agentory/config.json`'s `Small change` key, on every pull request
 `agentory/config.json`'s `File length` key with the line counts of the
@@ -190,7 +190,7 @@ check cannot read is whether the comparison was a good one, which is the
 inspector's.
 check: parity-in-the-inspection
 
-**On every pull request, the check reads the `IADD-Routing` trailer of
+**On every pull request, the check reads the `IADD-Routing` or `AICD-Routing` trailer of
 each of its own commits, as `docs/checks/the-routing-check.md` *At the pull
 request* states.**
 check: routing-trailer-at-the-pull-request
