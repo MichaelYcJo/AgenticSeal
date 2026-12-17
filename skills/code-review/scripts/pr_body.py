@@ -133,7 +133,7 @@ option its `Status` names, a round's count of findings by severity, a fix's
 findings under each close's word and a change of the frame's headings
 (#1873). It is drawn without reading `trail/gate.md` or `inspection.md`, so
 a commit that changes only those, whatever commit either names, a merge of
-the base and the merge ref the pull request's check reads leave it as it
+the base and GitHub's merge of the branch into the base leave it as it
 was. A line of the flowchart is `DRAWN`, read by none of the refusals of a
 copied line, since a question's number and an edge's label stand in it as
 entity codes. A line of the list
@@ -990,7 +990,7 @@ def cleared_at_head(item, root, base=None):
     read, leaves the work item not cleared. The base `follows` reads
     against is BASE where it is given, the base the pull request's check
     runs against and its inspection arm reads, so a commit the base gained
-    after the inspection, which the merge commit CI checks out reaches, is not
+    after the inspection, which GitHub's merge of the branch reaches, is not
     read as following the inspection; and otherwise the base the same
     `target:` line names, which is right at the branch head, where no later
     base commit is reachable. NOTE names what ROOT cannot read the inspection

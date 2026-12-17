@@ -140,8 +140,9 @@ Why each read is there:
   at HEAD, so this command keeps no second reading of the checks, and a
   push between the orchestrator's wait and this merge is read again.
 - **The base's tip is read after the checks, from GitHub.** The pull
-  request's checks tested HEAD merged into the base as the base stood at
-  the push, and a squash puts HEAD's tree onto the base as it stands now.
+  request's checks tested HEAD, or HEAD merged into the base as the base
+  stood at the push, and a squash puts HEAD's tree onto the base as it
+  stands now.
   GitHub's compare of the base with HEAD says, with no fetch, whether the
   base's tip is in HEAD; `baseRefOid` is not that tip once the base has
   moved. `behind` or `diverged` means another merge moved the base past

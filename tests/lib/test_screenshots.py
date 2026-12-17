@@ -296,7 +296,8 @@ class Test_newest:
         self, tmp_path
     ):
         """S5: a merge of the base into the branch, and the merge commit of
-        the branch into a later base that CI checks out, name the commit that
+        the branch into a later base, which a check whose checkout names no
+        `ref:` takes, name the commit that
         last changed the file on the branch (G5)."""
         repo, _item = born(tmp_path)
         run(repo, "switch", "-q", "-c", "feature")
@@ -312,7 +313,7 @@ class Test_newest:
         write(repo, "later.txt", "and again\n")
         commit(repo, "the base moves again")
         run(repo, "switch", "-q", "--detach", "main")
-        run(repo, "merge", "-q", "--no-ff", "feature", "-m", "the CI merge")
+        run(repo, "merge", "-q", "--no-ff", "feature", "-m", "GitHub's merge")
         assert SHOTS.newest(str(repo), path) == held
 
     def test_refuses_the_branchs_commit_where_the_base_holds_the_same_file(
@@ -331,7 +332,7 @@ class Test_newest:
         shot(repo, "one.png", "same\n")
         theirs = commit(repo, "the same file, squashed")
         run(repo, "switch", "-q", "--detach", "main")
-        run(repo, "merge", "-q", "--no-ff", "feature", "-m", "the CI merge")
+        run(repo, "merge", "-q", "--no-ff", "feature", "-m", "GitHub's merge")
         assert SHOTS.newest(str(repo), path) == theirs != mine
         run(repo, "switch", "-q", "feature")
         assert SHOTS.newest(str(repo), path) == mine

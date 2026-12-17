@@ -76,8 +76,12 @@ jobs:
   hygiene:
     runs-on: ubuntu-latest
     steps:
+      # The pull request's head commit, not GitHub's merge of it into the
+      # base: the plugin's `docs/checks/the-pull-request-check.md` *What the
+      # check reads at the pull request* says why.
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0 # the chain check diffs against the base branch
 
       # The pin: the checks ship with the plugin and load `lib/routing.py` and

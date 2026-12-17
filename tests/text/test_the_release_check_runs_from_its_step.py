@@ -74,8 +74,8 @@ def test_every_input_the_script_reads_is_handed_to_it_by_the_step():
     is harmless because the script's default is what a release pull request
     wants anyway. Both true.
 
-    `HEAD_SHA` is neither. Losing it falls back to `HEAD`, which in CI is the
-    merge ref, so the step goes green, the range silently collapses to the
+    `HEAD_SHA` is neither. Losing it falls back to `HEAD`, which is the
+    merge ref wherever the checkout names no `ref:`, so the step goes green, the range silently collapses to the
     spelling `questions.md` Q8 rejected, the head's `plugin.json` is read at
     the merge ref, and finding 2 is back with nothing saying so. A silent
     entry in the block is what turns the note into a case, and the case
