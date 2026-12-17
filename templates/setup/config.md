@@ -899,11 +899,11 @@ or not it writes the key. A workflow that follows the record runs the
 release that wrote the record, so it needs no such act, unless it is pinned
 to a release before v0.62.0, which reads no release from the records this
 release writes (`docs/checks/the-pull-request-check.md` *What the check
-reads at the pull request*). One that follows none runs its pin, and a check from an earlier release
-reads no count, refuses the last round record of a small pass the inspector read, and
-refuses a verdict block that holds a `confirms:` line, so a ready pull
-request of such a work item fails until a person writes the workflow
-again.
+reads at the pull request*). One that follows none runs its pin, and a
+check from an earlier release reads no count, refuses the last round record
+of a small pass the inspector read, and refuses a verdict block that holds a
+`confirms:` line, so a ready pull request of such a work item fails until a
+person writes the workflow again.
 
 ## Rerun wait
 
