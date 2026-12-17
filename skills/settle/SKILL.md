@@ -166,9 +166,9 @@ and writes nothing:
   first, each with its short hash, its commit date and its subject, and with
   the trailer where it reads `no work item`. A squash merge writes its own
   message and drops the trailer of the branch commit, but its diff stays, so
-  a `direct` change stands here whether or not a trailer was kept. Where no commit removed a
-  plan, the range opens after the oldest commit that adds a file inside a
-  work item's directory, so a repository's first settle does not list each
+  a `direct` change stands here whether or not a trailer was kept. Where no
+  commit removed a plan, the range opens after the oldest commit that adds a
+  file inside a work item's directory, so a repository's first settle does not list each
   commit made before it adopted the plugin, and the section's first line
   names that commit; a ref with neither says in one line that it found no
   commit to start from. The section holds
