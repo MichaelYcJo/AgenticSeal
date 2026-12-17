@@ -2474,7 +2474,7 @@ def routing_trailers(root, base):
             continue
         for line in lines.split("\x1e"):
             key, _colon, value = line.partition(":")
-            if key.strip() and value.strip():
+            if value.strip():
                 found.append((sha.strip(), key.strip(), value.strip()))
     return found
 
