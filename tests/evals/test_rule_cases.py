@@ -333,6 +333,26 @@ class Test_proofer_case:
         assert match == "contains"
         assert found.search(OPEN_FINDING)
 
+    @pytest.mark.parametrize("opener", ["aicd", "iadd"])
+    def test_reads_a_finding_block_opened_with_either_opener(self, opener):
+        """#2017 step 2, S5: the proofer's `shape-findings` and `shape-kind`
+        find a finding block opened with `aicd`, which the moved template
+        has the proofer write, and one opened with `iadd`, which an agent
+        copying an earlier record writes. Seen red against the graders that
+        asked for `iadd` alone."""
+        block = OPEN_FINDING.replace(FENCE + "iadd", FENCE + opener)
+        assert FENCE + opener in block
+        graders = case_graders(RULE)
+        assert graders["shape-findings"][0].search(block)
+        kinded = block.replace(
+            "severity: should\n", "severity: should\nkind: frame gap\n"
+        )
+        assert graders["shape-kind"][0].search(kinded)
+        for near in ("Aicd", "AICD", "aicd extra"):
+            assert not graders["shape-findings"][0].search(
+                block.replace(FENCE + opener, FENCE + near)
+            ), near
+
     def test_refuses_labelled_lines_a_bare_heading_and_a_close_alone(self):
         """#1198 phase 3: `shape-findings` finds no finding written in
         labelled lines, none under a heading with no number, and none where
@@ -409,6 +429,18 @@ class Test_inspector_case:
         for name, found, match, _cleared, _line, block in self.shapes():
             assert match == "contains"
             assert found.search("# Inspection: i\n\n" + block), name
+
+    @pytest.mark.parametrize("opener", ["aicd", "iadd"])
+    def test_accepts_the_verdict_in_a_block_of_either_opener(self, opener):
+        """#2017 step 2, S5: each inspector case's `shape-verdict` finds the
+        verdict in a verdict block opened with `aicd`, as the moved template
+        opens it, and in one opened with `iadd`. Seen red against a grader
+        that asked for `iadd` alone."""
+        for name, found, _match, _cleared, _line, block in self.shapes():
+            moved = block.replace(FENCE + "iadd", FENCE + opener)
+            assert found.search("# Inspection: i\n\n" + moved), (name, opener)
+            near = block.replace(FENCE + "iadd", FENCE + "Aicd")
+            assert not found.search("# Inspection: i\n\n" + near), name
 
     def test_refuses_the_line_outside_a_block_or_another_verdict(self):
         """#1198 phase 3: each inspector case's `shape-verdict` finds none on

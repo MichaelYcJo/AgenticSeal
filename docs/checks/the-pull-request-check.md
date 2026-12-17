@@ -41,7 +41,7 @@ lost its number, reads as the branch's own and is refused loudly, and a
 commit someone makes under GitHub's identity with a number reads as carried.
 check: judged-where-carried
 
-**Of a round record the check reads its `iadd` blocks and its finding headings, and refuses what it cannot read.** It reads every block `docs/forms/the-round-record.md` *The round record* describes, and a ready pull request fails for any line that grammar refuses. It names each file under `trail/rounds/` whose name is no `round-N.md` as one it did not read, so a record under another name is a line of the check's output and never a silent pass, and it names each fence whose info string's first word, case folded, is `iadd` or `aicd` and whose line is neither of the block's openers, which changes no exit code. It fails, too, while a finding has no close block; for a `fixed` naming a commit HEAD does not descend from, or one that changed no path the finding's or its close's `location:` names; for a reference naming no earlier record, or a finding that record does not hold, and any reference in round 1; and for a `fixed` or `rejected` finding the next record names on no `confirms:`, `reopens:` or `regression:` line. An `iadd` block inside another fence is part of that fence, so a finding whose block stands inside its fix block lacks its finding block and is refused for it, and a whole finding written inside a closed fence is no finding: the orchestrator's read of the record before its commit, against the template, is what catches it. A record written before the fields stood in blocks holds no round block, and is refused with one message naming the template. A fence that never closes, which would hide every block after it, is refused at the line that opened it. A line
+**Of a round record the check reads its `aicd` blocks and its finding headings, and refuses what it cannot read.** It reads every block `docs/forms/the-round-record.md` *The round record* describes, and a ready pull request fails for any line that grammar refuses. It names each file under `trail/rounds/` whose name is no `round-N.md` as one it did not read, so a record under another name is a line of the check's output and never a silent pass, and it names each fence whose info string's first word, case folded, is `iadd` or `aicd` and whose line is neither of the block's openers, which changes no exit code. It fails, too, while a finding has no close block; for a `fixed` naming a commit HEAD does not descend from, or one that changed no path the finding's or its close's `location:` names; for a reference naming no earlier record, or a finding that record does not hold, and any reference in round 1; and for a `fixed` or `rejected` finding the next record names on no `confirms:`, `reopens:` or `regression:` line. An `aicd` block inside another fence is part of that fence, so a finding whose block stands inside its fix block lacks its finding block and is refused for it, and a whole finding written inside a closed fence is no finding: the orchestrator's read of the record before its commit, against the template, is what catches it. A record written before the fields stood in blocks holds no round block, and is refused with one message naming the template. A fence that never closes, which would hide every block after it, is refused at the line that opened it. A line
 outside every fence that begins with `<!--` is refused at its line, because
 the check reads a comment as text. Each refusal names the record, the line and the
 finding's heading. No emoji is read, and neither severity nor answer
@@ -93,7 +93,7 @@ check: last-record-at-head
 **The broad run has one home, `trail/gate.md`, on either routing answer.**
 `agentic gate --record <item>` appends there, on a run that passed and on
 a run that failed only in test files that fail at the base's code, below
-the block of every earlier run, an `iadd` block holding
+the block of every earlier run, an `aicd` block holding
 `run: <tree> against <base>`; then, on the second kind of run, an
 `on-base:` line naming each such file the record of the gate's own run
 at the base holds failing, and an `on-base-by-hand:` line naming each
@@ -310,7 +310,7 @@ is not replaced by the pinned one, because a check from a release the
 record does not name is the mismatch this rule removes. The pinned script
 reads a record that a later release wrote, so a release keeps what that
 script reads: the `Branch` row of `routing.md`, the path `trail/gate.md`,
-the `iadd` fence, a run block's first line `run:`, and the `plugin:` line
+the `aicd` fence and the `iadd` fence, a run block's first line `run:`, and the `plugin:` line
 in its one spelling. A workflow file that holds no such step runs its
 pinned check on every pull request, and a pinned check whose reader does
 not know the `plugin:` line refuses it.

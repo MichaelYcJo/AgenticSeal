@@ -754,6 +754,21 @@ class Test_round_of:
         )
         assert [why for _p, _n, why in target_of(mixed)[1]] == [chain.SECOND_ROUND]
 
+    def test_reads_a_close_block_of_one_opener_under_a_finding_block_of_the_other(self):
+        """S3: a record whose blocks an earlier release wrote with `iadd` and
+        to which `agentic close` appended a close block opened with `aicd`
+        reads each finding as the record with `iadd` alone does."""
+        old = record("abc1234", [finding(1, "fixed 1a2b3c4"), finding(2, "open")])
+        mixed = old.replace(FENCE + "iadd\nverdict:", FENCE + "aicd\nverdict:")
+        assert mixed != old and FENCE + "aicd\nverdict:" in mixed
+        assert FENCE + "iadd\nseverity:" in mixed
+        got, want = chain.round_read(mixed, "r.md"), chain.round_read(old, "r.md")
+        assert got.errors == want.errors == []
+        assert [(f.number, f.verdict) for f in got.findings] == [
+            (f.number, f.verdict) for f in want.findings
+        ]
+        assert got.findings[0].verdict == (chain.FIXED, "1a2b3c4")
+
     @pytest.mark.rule("round-record-read-by-label")
     def test_refuses_a_second_round_block_or_a_value_it_cannot_read(self):
         """S4: a second round block is refused at its opener, and a
@@ -806,7 +821,7 @@ class Test_round_of:
             assert (read.findings, read.confirms, read.target) == ([], [], None)
         for words in (
             "no round block",
-            "`iadd` blocks",
+            "`aicd` blocks",
             "`templates/records/sdd-round.md`",
             "rewritten into blocks with its verdicts unchanged",
         ):
@@ -7576,7 +7591,7 @@ def test_the_template_is_the_record_the_check_reads():
     assert titles[1] == chain.FINDINGS_HEADING, titles
     assert all(tables.table_cells(line) is None for line in reader.readable(head))
     assert read.target == "1a2b3c4"
-    start = text.index(FENCE + "iadd\nverdict: ")
+    start = text.index(FENCE + "aicd\nverdict: ")
     end = text.index(FENCE + "\n", start + len(FENCE)) + len(FENCE) + 1
     without = text[:start] + text[end:]
     fix = without.index(FENCE + "<lang>\n") + len(FENCE + "<lang>\n")

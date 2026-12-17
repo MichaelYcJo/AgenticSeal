@@ -577,6 +577,40 @@ class Test_read:
             line_of(bad, "Verdict: cleared")
         ]
 
+    @pytest.mark.parametrize("name", ["sdd-round.md", "sdd-inspection.md"])
+    def test_the_templates_open_every_block_with_aicd(self, name):
+        """S2: each block a record template holds opens with three backticks
+        and `aicd`, none with `iadd`, and the reader reads each block of the round template. Seen
+        red against the templates at `4a14bf82`, which opened with `iadd`."""
+        path = pathlib.Path(ROOT, "templates", "records", name)
+        text = path.read_text(encoding="utf-8")
+        lines = text.split("\n")
+        assert FENCE + "iadd" not in lines
+        assert FENCE + "aicd" in lines
+        if name == "sdd-round.md":
+            found = fields.read(text, fields.ROUND_RECORD)
+            assert found.blocks
+            for each in found.blocks:
+                assert lines[each.line - 1] == FENCE + "aicd", each
+
+    def test_a_message_that_names_the_form_names_it_the_aicd_block(self):
+        """S4, H2: a refusal or a notice that names the form says `aicd`
+        block and never `iadd` block, and the one that states the openers a
+        reader takes names both, in the order the reader holds them. Seen red against the
+        messages at `4a14bf82`, which named the `iadd` block."""
+        for message in (
+            fields.UNSURE,
+            fields.EMPTY,
+            fields.NO_KIND,
+            fields.BLANK,
+            fields.NEAR,
+        ):
+            assert "`iadd` block" not in message, message
+            assert "`aicd` block" in message, message
+        assert fields.NEAR.format(line="x").endswith(
+            "`iadd` or `aicd` alone on the line"
+        )
+
     def test_refuses_a_fence_that_never_closes_at_its_opener(self):
         """#1122: a fence nobody closed hides every line after it from a
         renderer, so it is refused at its opener, and a block above it is
@@ -986,28 +1020,29 @@ class Test_read:
 class Test_assemble:
     def test_accepts_pairs_and_writes_the_block_the_reader_reads(self):
         text = fields.assemble([(fields.RUN, f"{SHA} against {BASE}")], fields.GATE)
-        assert text == f"{FENCE}iadd\nrun: {SHA} against {BASE}\n{FENCE}\n"
-        # H2: the block a command writes opens with `iadd`, and the reader
+        assert text == f"{FENCE}aicd\nrun: {SHA} against {BASE}\n{FENCE}\n"
+        # H1: the block a command writes opens with `aicd`, and the reader
         # takes both of its openers.
-        assert fields.OPENER == FENCE + "iadd"
+        assert fields.OPENER == FENCE + "aicd"
         assert fields.OPENERS == (FENCE + "iadd", FENCE + "aicd")
         (found,) = fields.read(text, fields.GATE).blocks
         assert found.fields[fields.RUN].value == f"{SHA} against {BASE}"
 
     def test_a_change_of_what_a_command_writes_takes_no_spelling_from_the_reader(self):
-        # The edit H2 gives step 2: the writer's statement moves to `aicd`.
+        # What a command writes is one statement, and a change of it moves
+        # the writer alone: the reader keeps both openers.
         path = os.path.join(ROOT, "lib", "fields.py")
         source = pathlib.Path(path).read_text(encoding="utf-8")
-        statement = 'INFO = "iadd"\n'
+        statement = 'INFO = "aicd"\n'
         assert source.count(statement) == 1
         moved = types.SimpleNamespace()
         scope = {"__file__": path, "__name__": "moved"}
         exec(
-            compile(source.replace(statement, 'INFO = "aicd"\n'), "fields", "exec"),
+            compile(source.replace(statement, 'INFO = "iadd"\n'), "fields", "exec"),
             scope,
         )
         moved.__dict__.update(scope)
-        assert moved.OPENER == FENCE + "aicd"
+        assert moved.OPENER == FENCE + "iadd"
         assert moved.INFOS == ("iadd", "aicd")
         assert moved.OPENERS == (FENCE + "iadd", FENCE + "aicd")
 

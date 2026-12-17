@@ -6,7 +6,7 @@ leaves, and `once_line` and `failed_line` are the lines of a
 file read `failing in one run of two`.
 
 `--record <item>` writes `<item>/trail/gate.md`, on either routing answer.
-On success it appends one `iadd` block holding `run: <tree> against <base
+On success it appends one `aicd` block holding `run: <tree> against <base
 commit>`, and after it, where the run read a file grown past the guide,
 `grew: past <guide>: ` with each such file's path and count (`grew_value`),
 then the two lines of a run that failed only at the base, and last
@@ -122,7 +122,7 @@ def write_failed_lines(item, tree, base, files):
     lines = "".join(failed_line(name, tree, base) + "\n" for name in files)
     text = held.rstrip("\n") + "\n\n" + lines
     # The file as it will stand is read back: a line the reader refuses, an
-    # `iadd` fence nobody closed above these lines among them, is refused at
+    # `aicd` fence nobody closed above these lines among them, is refused at
     # the pull request, and here a person can fix the file.
     fields = sibling.load(FIELDS_READER)
     after = fields.read(text, fields.GATE)

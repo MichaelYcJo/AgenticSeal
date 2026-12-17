@@ -145,8 +145,8 @@ the arms *Usage* names.
 and `docs/forms/the-round-record.md` *The round record* and
 `docs/forms/the-inspection.md` *The inspection* the records they read.
 
-In a round record, `inspection.md` and `trail/gate.md` a field stands in a
-`iadd` block, every line of which parses or is refused at its line, and a
+In a round record, `inspection.md` and `trail/gate.md` a field stands in an
+`aicd` block, every line of which parses or is refused at its line, and a
 line outside every block is prose to every arm. A fence like the block's and
 not it, and a file under `trail/rounds/` that is no `round-N.md`, are not
 read; the check names each (`blocks_of`, `unread`) and decides nothing on
@@ -260,7 +260,7 @@ MERGE_RESOLUTION_READER = "lib/merge_resolution.py"
 # whole, so it stands here there too (`templates/setup/hygiene.yml`).
 CHECK_LINES_READER = "skills/settle/scripts/rules.py"
 
-# A round record's fields stand in `iadd` blocks, and `lib/fields.py`
+# A round record's fields stand in `aicd` blocks, and `lib/fields.py`
 # is the one spelling of their grammar. What this file holds is where
 # a block stands, which turns on headings that module does not read: the one
 # `## Findings` section, and a finding's `### <n>. <symptom>` heading in it,
@@ -370,7 +370,7 @@ try:
     SHARED_READER = sibling.load(READER)
     # `lib/blocks.py`, the one split of a text into GFM lines.
     BLOCKS = sibling.load("lib/blocks.py")
-    # `lib/fields.py`, the one reader of a record's `iadd` blocks.
+    # `lib/fields.py`, the one reader of a record's `aicd` blocks.
     FIELDS = sibling.load(FIELDS_READER)
     # `lib/gitcmd.py`, which starts every git and `gh` command this check
     # runs and spells a path as git does.
@@ -412,7 +412,7 @@ INSPECTING_JUDGED_SAYS = (
 
 # What the check prints of a file it did not read. `main` prints it as a
 # notice, `path:line  not read: <why>` and a notice annotation in CI, and it
-# changes no exit code; a fence like an `iadd` block and not one is named in
+# changes no exit code; a fence like an `aicd` block and not one is named in
 # `lib/fields.py`'s words (`blocks_of`).
 UNREAD_FILE = (
     "not read: `{name}` is no `round-N.md`, so the check read nothing of it "
@@ -421,7 +421,7 @@ UNREAD_FILE = (
 # What the records arm refuses of where a round record's blocks stand. A
 # refusal in a finding is led by its heading.
 NO_ROUND_BLOCK = (
-    "no round block: since #1198 a round record's fields stand in `iadd` "
+    "no round block: since #1198 a round record's fields stand in `aicd` "
     "blocks, its `target:` line in the round block outside every finding, as "
     f"`{ROUND_TEMPLATE}` shows; a record written before then is rewritten "
     "into blocks with its verdicts unchanged"
@@ -441,7 +441,7 @@ SECOND_NUMBER = (
     "would name both"
 )
 NO_FINDING_BLOCK = (
-    "no finding block: under its heading a finding holds one `iadd` block "
+    "no finding block: under its heading a finding holds one `aicd` block "
     f"opening with `severity:`, as `{ROUND_TEMPLATE}` shows"
 )
 SECOND_BLOCK = "a second {kind} block: a finding holds one"
@@ -645,7 +645,7 @@ def unread(routing, root, item, chained):
     """[(path, line, why)] for what the check did not read of a work item:
     under `chained`, each file under `trail/rounds/` that is no
     `round-N.md` (`UNREAD_FILE`) and each fence of a round record like a
-    `iadd` block and not one (`blocks_of`). `main` prints them as notices;
+    `aicd` block and not one (`blocks_of`). `main` prints them as notices;
     such a fence of `inspection.md` or `trail/gate.md` is named by
     `inspection` and `broad_gate`."""
     found = []
@@ -806,7 +806,7 @@ NOT_A_BLOCK_LINE = (FIELDS.COMMENT_LINE, *HIDING)
 
 
 def round_read(text, rel):
-    """`Parsed` for one round record: its `iadd` blocks read through
+    """`Parsed` for one round record: its `aicd` blocks read through
     `lib/fields.py`, placed by its headings, read once.
 
     Every line that module refuses is an error at its line, led by the
@@ -2033,7 +2033,7 @@ def originals_of(routing, root, home, paths, items, direct=()):
 # A gate record with no run block: one of the older shape, its run written
 # outside any block, or one nobody wrote a run into.
 NO_RUN_BLOCK = (
-    "no run block: since #1198 the run stands in an `iadd` block holding "
+    "no run block: since #1198 the run stands in an `aicd` block holding "
     "`run: <tree> against <base commit>`, which `agentic gate --base <base> "
     "--record <item>` appends below the text already there on a run that "
     "passed and on a run that failed only in test files that fail at the base"
@@ -2093,7 +2093,7 @@ NOT_CLEARED = "the work item is not cleared"
 # An inspection with no verdict block: one of the older shape, its verdict
 # written outside any block, or one the inspector never filled.
 NO_VERDICT_BLOCK = (
-    "no verdict block: since #1198 the inspector's verdict stands in an `iadd` "
+    "no verdict block: since #1198 the inspector's verdict stands in an `aicd` "
     "block holding `target: <sha> against <base>`, the `original:` line where "
     "one is owed and `Verdict:`, as `templates/records/sdd-inspection.md` "
     "shows; the inspector runs again at HEAD and appends one below the text "

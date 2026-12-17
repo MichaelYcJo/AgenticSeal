@@ -303,7 +303,7 @@ def chain_counts(root, pulls):
     with no close block is open and counts none. A round record the check's
     reader refuses anything of -- one in an older shape, a table or
     labelled lines, which holds no round block; a line of a
-    `iadd` block that does not parse; a block out of its place; a finding
+    `aicd` block that does not parse; a block out of its place; a finding
     with no finding block -- leaves
     `deferred` None -- an incomplete count is a wrong number -- a `rounds`
     that cannot be listed

@@ -124,7 +124,7 @@ people rather than about the file, which is why it is a key and not a rule.
 **The review splits across the two keys on purpose.** The report posted to a
 pull request is prose for whoever opens it, and follows the key above.
 `trail/rounds/round-N.md` is half structure (`chain_check.py` reads its
-headings and its `iadd` blocks literally), and its prose follows this one.
+headings and its `aicd` blocks literally), and its prose follows this one.
 
 ## What no key governs
 
@@ -138,7 +138,7 @@ every repository, whatever either key says:
   *Branch names* states: a branch name is typed into a shell and pasted into
   a URL.
 - **The field names, section headings and vocabulary a checker reads
-  literally**: the info string `iadd` that opens each block of a round
+  literally**: the info string `aicd` that opens each block of a round
   record, an `inspection.md` and a `trail/gate.md`, and every key of those
   blocks and every fixed word of their values, whose one spelling is
   `lib/fields.py`, which `chain_check.py` and the stamp read them

@@ -268,7 +268,7 @@ PROOFER_CASE = "rule-proofer-one-finding"
 FENCE = "`" * 3
 OTHER_LINES = rf"(?:(?!{fields.KIND} |{FENCE})[^\n]*\n)*"
 KIND_SHAPE = (
-    rf"^{FENCE}iadd\n{fields.SEVERITY} [^\n]*\n{OTHER_LINES}"
+    rf"^{FENCE}(?:aicd|iadd)\n{fields.SEVERITY} [^\n]*\n{OTHER_LINES}"
     rf"{fields.KIND} (?:"
     + "|".join(behaviour.js_escape(value) for value in fields.FINDING_KINDS)
     + rf")\n{OTHER_LINES}{FENCE}"
@@ -1061,7 +1061,7 @@ def inspector_case(slug, true_case, verdict, names, gate, sentence=False):
             inspection,
             "^"
             + "`" * 3
-            + r"iadd\n(?:[^`\n][^\n]*\n)*?Verdict: "
+            + r"(?:aicd|iadd)\n(?:[^`\n][^\n]*\n)*?Verdict: "
             + (r"cleared$" if verdict == "cleared" else verdict + r" reason: \S"),
             f"`inspection.md` carries the verdict `{verdict}` in a verdict block.",
         ),

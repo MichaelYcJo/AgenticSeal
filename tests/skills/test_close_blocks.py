@@ -33,6 +33,11 @@ def block(*lines):
     return "\n".join([FENCE + "iadd", *lines, FENCE]) + "\n"
 
 
+def written(*lines):
+    """The block `agentic close` writes for LINES: it opens with `aicd`."""
+    return block(*lines).replace(FENCE + "iadd", FENCE + "aicd", 1)
+
+
 def finding(number, closed=None, tail=""):
     """The section of finding NUMBER: its heading, its finding block, prose, a
     paste-ready fix, and CLOSED, a close block's lines, where it has one."""
@@ -98,7 +103,7 @@ class Test_place:
         before = record(finding(1), finding(2))
         code, after, err = run(tmp_path, before, closes((2, FIXED)), capsys)
         assert (code, err) == (0, "")
-        added = "\n" + block(*FIXED)
+        added = "\n" + written(*FIXED)
         assert after == before.replace(
             "fix_2()\n" + FENCE + "\n" + CONFIRMATIONS,
             "fix_2()\n" + FENCE + "\n" + added + CONFIRMATIONS,
@@ -115,7 +120,7 @@ class Test_place:
         before = record(finding(1), tail="").rstrip("\n")
         code, after, _ = run(tmp_path, before, closes((1, FIXED)), capsys)
         assert code == 0
-        assert after == before + "\n\n" + block(*FIXED)
+        assert after == before + "\n\n" + written(*FIXED)
         assert verdicts(after) == ({1: ("fixed", "1a2b3c4")}, [])
 
     def test_a_block_stands_in_its_section_not_after_a_blank_run(
@@ -129,7 +134,7 @@ class Test_place:
         assert verdicts(after)[0] == {1: ("fixed", "1a2b3c4"), 2: ("open", None)}
         assert after == before.replace(
             "fix_1()\n" + FENCE + "\n",
-            "fix_1()\n" + FENCE + "\n\n" + block(*FIXED),
+            "fix_1()\n" + FENCE + "\n\n" + written(*FIXED),
         )
 
     def test_the_lines_are_the_close_blocks_in_the_close_blocks_order(
@@ -145,7 +150,9 @@ class Test_place:
             capsys,
         )
         assert code == 0
-        assert block("verdict: rejected", "answer: done", "location: `b.py:2`") in after
+        assert (
+            written("verdict: rejected", "answer: done", "location: `b.py:2`") in after
+        )
         assert "closes:" not in after
 
     def test_several_blocks_each_stand_in_their_own_section_in_one_write(
@@ -241,7 +248,7 @@ class Test_place:
             ),
             "no closes line": (
                 block("verdict: rejected"),
-                "opens no `iadd` block",
+                "opens no `aicd` block",
                 4,
             ),
             "a number from 0": (block("closes: 0", "verdict: rejected"), "closes:", 4),
@@ -337,14 +344,14 @@ class Test_place:
     ):
         """S6: the closes file's blocks open with `aicd`; the finding closes
         as for `iadd` blocks, and the close block the command writes opens
-        with `iadd`."""
+        with `aicd`."""
         before = record(finding(1))
         text = closes((1, FIXED)).replace(FENCE + "iadd", FENCE + "aicd")
         code, after, err = run(tmp_path, before, text, capsys)
         assert (code, err) == (0, "")
         assert verdicts(after)[0] == {1: ("fixed", "1a2b3c4")}
-        assert after.count(FENCE + "aicd") == 0
-        assert after.count(FENCE + "iadd") == before.count(FENCE + "iadd") + 1
+        assert after.count(FENCE + "aicd") == before.count(FENCE + "aicd") + 1
+        assert after.count(FENCE + "iadd") == before.count(FENCE + "iadd")
 
     def test_a_near_block_alone_leaves_nothing_to_place(self, tmp_path, capsys):
         """S11: a notice decides no exit, so a file of near blocks only is the

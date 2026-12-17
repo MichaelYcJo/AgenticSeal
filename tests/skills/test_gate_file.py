@@ -64,7 +64,7 @@ class Test_write_gate_file:
         path = gate.write_gate_file(str(item), "aaa1111", "bbb2222")
         assert pathlib.Path(path).read_text(encoding="utf-8") == (
             "# 1799000000-an-item \u2014 broad gate\n\n"
-            "```iadd\nrun: aaa1111 against bbb2222\n```\n"
+            "```aicd\nrun: aaa1111 against bbb2222\n```\n"
         )
 
     def test_refuses_to_record_one_run_twice(self, tmp_path):
@@ -126,7 +126,7 @@ class Test_write_gate_file:
         path = gate.write_gate_file(str(tmp_path), "aaa1111", "bbb2222", grew)
         text = pathlib.Path(path).read_text(encoding="utf-8")
         assert text.endswith(
-            f"```iadd\nrun: aaa1111 against bbb2222\ngrew: {grew}\n```\n"
+            f"```aicd\nrun: aaa1111 against bbb2222\ngrew: {grew}\n```\n"
         ), text
         (found,) = chain.FIELDS.read(text, chain.FIELDS.GATE).blocks
         assert found.fields[chain.FIELDS.GREW].value == grew
@@ -153,7 +153,7 @@ class Test_write_gate_file:
         )
         text = pathlib.Path(path).read_text(encoding="utf-8")
         assert text.endswith(
-            "```iadd\nrun: aaa1111 against bbb2222\ngrew: " + grew + "\n"
+            "```aicd\nrun: aaa1111 against bbb2222\ngrew: " + grew + "\n"
             "plugin: 1.2.3\n```\n"
         ), text
         (found,) = chain.FIELDS.read(text, chain.FIELDS.GATE).blocks
@@ -208,7 +208,7 @@ class Test_write_gate_file:
         path = gate.write_gate_file(str(tmp_path), "aaa1111", "bbb2222", once=once)
         text = pathlib.Path(path).read_text(encoding="utf-8")
         assert text.endswith(
-            "```iadd\nrun: aaa1111 against bbb2222\n```\n"
+            "```aicd\nrun: aaa1111 against bbb2222\n```\n"
             "`tests/b.py` failing in one run of two\n"
             '"tests/a`b.py" failing in one run of two\n'
         ), text
@@ -252,7 +252,7 @@ class Test_write_gate_file:
         )
         text = pathlib.Path(path).read_text(encoding="utf-8")
         assert text.endswith(
-            "```iadd\nrun: aaa1111 against bbb2222\n"
+            "```aicd\nrun: aaa1111 against bbb2222\n"
             "on-base: `a.py`, `b c.py`\non-base-by-hand: `d.py`\n"
             "plugin: 1.2.3\n```\n"
         ), text
@@ -325,7 +325,7 @@ class Test_write_failed_lines:
         gate.write_failed_lines(str(item), "ccc3333", "bbb2222", ["tests/c.py"])
         text = pathlib.Path(path).read_text(encoding="utf-8")
         assert text.endswith(
-            "```iadd\nrun: aaa1111 against bbb2222\n```\n\n"
+            "```aicd\nrun: aaa1111 against bbb2222\n```\n\n"
             "`tests/c.py` failing in one run of two, in a failed run at "
             "ccc3333 against bbb2222\n"
         ), text
