@@ -38,7 +38,7 @@ so the two can differ. The `release` ruleset takes no direct push and has no byp
 actor, so the move is a pull request: the settle's, where the release
 settles, and otherwise one the orchestrator opens that moves the
 version alone, titled `chore:`, whose commit carries
-`IADD-Routing: no work item`. Where each work item of the release reads
+`AICD-Routing: no work item`. Where each work item of the release reads
 `Merge` `the orchestrator`, the orchestrator merges that pull request
 through `agentic pr-merge`, which reads its base, its head and its
 checks, and otherwise the owner merges it (`docs/running/the-run.md`
@@ -154,7 +154,7 @@ hand fires the publish workflow too.
   outside plugins through the directory's submission and a nightly mirror of
   its review pipeline, and says per file whether the plugin has an entry, which
   commit it pins, and which of `main` and `dist` holds that commit. It exits 0
-  whatever it finds: those files sync on somebody else's schedule, and a red nobody here can act on is what `skills/core/SKILL.md` *The first value: efficient development through the IADD process* is against. The directory's own
+  whatever it finds: those files sync on somebody else's schedule, and a red nobody here can act on is what `skills/core/SKILL.md` *The first value: efficient development through the AICD process* is against. The directory's own
   state, whether the plugin is published there and at which version, is not
   among its answers, because no script can reach the directory; the command
   says so and prints the page a person opens. Nothing fires it; a person runs

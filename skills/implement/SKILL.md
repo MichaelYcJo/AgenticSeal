@@ -74,7 +74,7 @@ step, and any party may open any group.
 The places where the records root is looked for, and that `agentory/` names
 the root in the plugin's texts, are stated in the opening paragraph of
 `skills/core/SKILL.md`. The root's presence at one of those places, with a
-`README.md` that opens with the marker `lib/optin.py#MARKER` holds, is what
+`README.md` that opens with a marker of `lib/optin.py#MARKERS` holds, is what
 tells the gates this repository runs the workflow. The place in the tree is shared mode:
 committed, because gitignored files do not follow worktrees or other
 machines. The place under the common git directory is local mode: every

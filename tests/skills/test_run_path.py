@@ -3045,7 +3045,8 @@ class Test_section:
         only `trail/gate.md` or `inspection.md`, whatever commit either then
         names, one HEAD's history holds or one it does not, a merge of the base into the
         branch, and a merge commit whose first parent is the base, checked
-        out as the pull request's check checks out GitHub's merge ref, leave
+        out as a pull request check whose checkout names no `ref:` checks
+        out GitHub's merge ref, leave
         the section as it was, line for line. Seen red with `--first-parent`
         added to `lib/record_history.py#_log`'s `git log`, which moves every
         placed row at the merge ref, and with `section` reading the gate and

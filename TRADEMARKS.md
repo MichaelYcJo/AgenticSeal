@@ -1,11 +1,12 @@
-# The IADD name and emblem
+# The AICD name and emblem
 
 The code in this repository is licensed under the MIT License, whose text
 is [`LICENSE`](LICENSE). That licence covers the code. It does not cover
-the IADD name, the owl emblem or its seal drawings.
+the AICD name, its former name IADD, the owl emblem or its seal
+drawings.
 
-The IADD name, the owl emblem and its seal drawings are not licensed
-under the MIT License. All rights reserved. The drawings are:
+The AICD name, its former name IADD, the owl emblem and its seal drawings
+are not licensed under the MIT License. All rights reserved. The drawings are:
 
 - every `.svg`, `.png` and `.ans` file under
   [`assets/seals/`](assets/seals/). These are the emblem each release

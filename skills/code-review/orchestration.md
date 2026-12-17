@@ -563,8 +563,9 @@ orchestrator runs the broad gate again and commits its record.
 
 **The stand-in counts only while the base's tip is in HEAD, read when the
 orchestrator hands the pull request over.** GitHub runs a pull request's
-checks on the head merged into the base as the base stood at that push,
-and does not run them again when the base moves. So before the
+checks once at each push, on the head or on the head merged into the base
+as the base stood at that push, and does not run them again when the base
+moves. So before the
 orchestrator treats the pull request as checked and ends its run, it
 fetches the base and runs `git -C <root> merge-base --is-ancestor <base> HEAD`,
 with `<base>` resolved as `agentic gate` resolves it

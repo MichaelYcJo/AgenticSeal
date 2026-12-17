@@ -831,7 +831,7 @@ def _chain():
 
 
 def _round_record_grammar():
-    """Every key of the `iadd` blocks of a round record, read from
+    """Every key of the `aicd` blocks of a round record, read from
     `lib/fields.py` rather than copied, and the `## Findings` section
     `chain_check.py` reads."""
     chain = _chain()
@@ -960,7 +960,7 @@ def _literal_strings():
     list's own grounds are *what a checker reads*, so a second source of it
     is a second source of the truth it claims to state.
 
-    The keys of the `iadd` blocks are not among them: the list names the
+    The keys of the `aicd` blocks are not among them: the list names the
     module that spells them (`test_the_exclusion_list_points_at_the_block_
     grammar`), so a checker's constant here is one
     outside that module. The info string and the `## Findings` heading are,
@@ -1006,7 +1006,7 @@ BLOCK_GRAMMAR = "`lib/fields.py`"
 
 def test_the_exclusion_list_points_at_the_block_grammar():
     """S4, under #1198. The keys of a round record's, an inspection's and a
-    gate record's `iadd` blocks have one statement, `lib/fields.py`,
+    gate record's `aicd` blocks have one statement, `lib/fields.py`,
     which `chain_check.py` and the stamp read them through, so the list names
     the module. Whether a key of it is copied beside the citation is the
     proofer's to read."""
@@ -1015,7 +1015,7 @@ def test_the_exclusion_list_points_at_the_block_grammar():
     # translating the records resolves to the keys that stay English.
     assert BLOCK_GRAMMAR in said, (
         "the exclusion list no longer names the module that spells the keys "
-        "of a record's `iadd` blocks"
+        "of a record's `aicd` blocks"
     )
 
 

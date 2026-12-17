@@ -1,18 +1,17 @@
-# How this plugin holds IADD
+# How this plugin holds AICD
 
-IADD is defined by the specification, `spec/iadd.md` of
+AICD is defined by the specification, `spec/iadd.md` of
 [`MichaelYcJo/iadd-workflows`](https://github.com/MichaelYcJo/iadd-workflows).
-This document is this plugin's account of how it holds IADD: the principles it
+This document is this plugin's account of how it holds AICD: the principles it
 stands on and the source of each, the names of its three layers and of its
 parts, and the document that owns the form of each record. The plugin takes
 from the specification what serves it, and the specification binds nothing
 here. This document governs nothing itself. Each principle names the file that
 states it, and that file is the rule.
 
-## What IADD is
+## What AICD is
 
-IADD is Independent AI-Driven Development. Its line is *Zero Self-Approval:
-no AI approves its own work.*
+AICD is AI-Certified Development. `README.md` holds its line and its tagline.
 
 A person hands a session one issue. Before the first edit, the session
 that runs the work, the orchestrator, asks the person how the work is
@@ -36,10 +35,10 @@ default branch is a release and stays the person's.
 
 ## The principles
 
-- IADD claims only the work run through the IADD process, and a cleared
+- AICD claims only the work run through the AICD process, and a cleared
   inspection says that the work went through it. A session doing other work
   is not bound by the process (`skills/core/SKILL.md`, its opening
-  paragraph). The plugin may offer a route outside IADD, and shows where it
+  paragraph). The plugin may offer a route outside AICD, and shows where it
   was taken.
   - **The person sees the route.** The answer `direct` names, in its
     description, every party and record that does not run
@@ -48,7 +47,7 @@ default branch is a release and stays the person's.
     grounds into the commit
     (`skills/implement/orchestration.md` *Under agentic*).
   - **The commit and the pull request show it.** Where the root is shared,
-    each commit of such a route carries `IADD-Routing: no work item`, and
+    each commit of such a route carries `AICD-Routing: no work item`, and
     the pull request's check prints those commits
     (`docs/checks/the-routing-check.md` *At the pull request*).
   - **An inspection stands only on a work item**, and so does the mark
@@ -88,15 +87,15 @@ other than the closing records follows that commit (`docs/forms/the-inspection.m
 
 ## The names
 
-**IADD is the method, and a product only expresses it.** No IADD name is
+**AICD is the method, and a product only expresses it.** No AICD name is
 chosen to pair with a product, and no product takes the method's name. The
 names fall into three layers, the method, the product and the place, and
 the first three rows give one name of each with its one sentence.
 
 | Name | Its one sentence |
 |---|---|
-| IADD | the method the specification defines; *the IADD process* is what a product does with one issue, from the routing question to the final inspector's verdict |
-| `agentic` | this plugin, one product that expresses IADD: its `name`, the prefix `agentic:` of every agent and skill, the command line `agentic` and the variables `AGENTIC_*`; its marketplace is `agenticseal` and its repository `MichaelYcJo/AgenticSeal` |
+| AICD | the method the specification defines, whose former name is IADD; *the AICD process* is what a product does with one issue, from the routing question to the final inspector's verdict |
+| `agentic` | this plugin, one product that expresses AICD: its `name`, the prefix `agentic:` of every agent and skill, the command line `agentic` and the variables `AGENTIC_*`; its marketplace is `agenticseal` and its repository `MichaelYcJo/AgenticSeal` |
 | `agentory/` | the place: the records root, visible beside `docs/`, and under the common git directory in local mode; where it stands in each mode is the opening paragraph of `skills/core/SKILL.md`. It is formed like *directory* and *repository*, the place where an agent's work is kept |
 | the thread | one work item: one issue, one branch and one pull request, with one directory that holds its records until the settle after its release |
 | `agentory/threads/<id>/` | a thread's directory, with `frame/` for the design before the build, `trail/` for what passed between the parties, and the other records at its top, each placed by what it is and never by which agent wrote it |
@@ -104,8 +103,8 @@ the first three rows give one name of each with its one sentence.
 | the inspection | the inspector's verdict on the work at one commit, and its record `inspection.md`; the stamp and the inspection mark are drawings of it |
 | cleared, lapsed, not cleared | the three states of a work item's inspection, which `docs/forms/the-inspection.md` *The three states* defines |
 | the settle | the step after a release that reads the released work items' rule changes against the policy root and the code, writes each section that does not state the latest decision, decides every open row of their records, and removes their directories (`skills/settle/SKILL.md`) |
-| `IADD-Routing:` | the trailer of a session's commit where the root is shared, naming its work item or reading `no work item` (`skills/commit-pr-convention/SKILL.md`) |
-| the `iadd` block | a fenced block whose info string is `iadd` or `aicd`, the form of every block a script reads fields in; a record form of this plugin, whose form `docs/forms/the-round-record.md` *The round record* owns |
+| `AICD-Routing:` | the trailer of a session's commit where the root is shared, naming its work item or reading `no work item` (`skills/commit-pr-convention/SKILL.md`); the readers take `IADD-Routing` as well |
+| the `aicd` block | a fenced block whose info string is `aicd`, or `iadd`, the spelling of the method's former name, the form of every block a script reads fields in; a record form of this plugin, whose form `docs/forms/the-round-record.md` *The round record* owns |
 | the answer `agentic` | the routing question's first answer, which leaves each item's route to the orchestrator (`skills/implement/routing-question.md`); it shares the product's word, so a sentence that names both says *the answer `agentic`* for the route and *the plugin `agentic`* or *the command `agentic`* for the product |
 
 A directory and an agent say what each is to whoever meets it first, so

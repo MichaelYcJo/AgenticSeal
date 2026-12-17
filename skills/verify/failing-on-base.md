@@ -1,7 +1,7 @@
 # verify, a run block that names files failing at the base
 
 The inspector opens this file at step 5 of `agents/inspector.md` *Order of
-work*, where the last `iadd` block of `trail/gate.md` holds an `on-base:` or
+work*, where the last `aicd` block of `trail/gate.md` holds an `on-base:` or
 an `on-base-by-hand:` line, and not otherwise. `docs/running/the-broad-gate.md`
 *What the gate runs* says when the gate records such a run, and
 `templates/setup/config.md` *What the gate reads when a test fails* says what

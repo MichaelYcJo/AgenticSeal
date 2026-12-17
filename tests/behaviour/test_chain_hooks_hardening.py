@@ -105,7 +105,7 @@ def test_the_plugin_registers_its_hooks_and_writes_none_into_git():
     derivation, `skills/verify/scripts/payload_meter.py#HOOK_ROW`, and the
     sentences this command lists:
 
-        git grep -n "SessionStart\\|hooks/hooks.json\\|core-start\\|lib/core\\|IADD core from\\|PreToolUse\\|ask-under-automation\\|PostToolUse\\|edit-leaves-copies"
+        git grep -n "SessionStart\\|hooks/hooks.json\\|core-start\\|lib/core\\|AICD core from\\|PreToolUse\\|ask-under-automation\\|PostToolUse\\|edit-leaves-copies"
 
     and it gives the core and the stamp new carriers, which that work's frame
     decides."""
@@ -399,7 +399,7 @@ def test_the_orchestrator_holds_the_core_once_before_the_first_edit():
     step = text.split(" 2. ", 1)[0]
     # The opening of the hook's output, which the orchestrator looks for in
     # its context, and the path of the core it opens where none stands.
-    assert "`IADD core from`" in step, step
+    assert "`AICD core from`" in step, step
     assert "`skills/core/SKILL.md`" in step, step
 
 
@@ -496,7 +496,7 @@ def test_the_core_row_names_the_core_file():
 # The name each place that reaches the network carries in the READMEs' passage,
 # spelt alike in both editions: `/agentic:update`, `agentic cost --post`,
 # `chain_check.py` run without `--inspecting`, found by `--inspecting`, which the
-# row held before #1620 did not carry, `agentic settle`, the IADD
+# row held before #1620 did not carry, `agentic settle`, the AICD
 # process's own steps (which open the pull request with `gh pr create`), and
 # the checks `agentic pr-checks install` writes.
 NETWORK_PLACES = (

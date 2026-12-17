@@ -1,7 +1,7 @@
 ---
 name: agent-contract
 description: |
-  The rules every IADD agent works under. Every agent receives it preloaded
+  The rules every AICD agent works under. Every agent receives it preloaded
   through the `skills:` list of its definition.
 user-invocable: false
 ---

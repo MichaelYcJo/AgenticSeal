@@ -176,7 +176,7 @@ at the merge. That is why one key answers for all four surfaces rather than
 one key each.
 
 **A session's commit in a repository whose root is shared (`<repo>/agentory/`)
-ends with one `IADD-Routing:` trailer, naming its work item or reading
+ends with one `AICD-Routing:` trailer, naming its work item or reading
 `no work item`.** In local mode a commit carries none. The work item is its
 directory's name under `agentory/threads/`, the one the branch's `routing.md` sits
 in; `no work item` is the value a commit carries where it belongs to no
@@ -187,7 +187,7 @@ reads it:
 ```
 feat: the orchestrator writes the declaration before the first edit
 
-IADD-Routing: 1792935671-the-orchestrator-writes-the-declaration
+AICD-Routing: 1792935671-the-orchestrator-writes-the-declaration
 Co-Authored-By: <the harness's co-author line>
 ```
 

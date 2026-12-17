@@ -189,7 +189,7 @@ class Test_main:
         assert table(root, capsys) == ([f"| {ITEM} | 3 | 2 | 0 | 2 |"], [])
 
     def test_a_record_the_reader_refuses_is_not_counted_short(self, tmp_path, capsys):
-        """S4. An `iadd` block line the reader refuses leaves the three finding
+        """S4. An `aicd` block line the reader refuses leaves the three finding
         cells `not read`, the rounds cell holds the count, the line under the
         table names the record, the line and the refusal, and the exit is 0."""
         refused = record(finding(1, "`f.py:1`")).replace(

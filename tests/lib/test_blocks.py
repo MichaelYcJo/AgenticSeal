@@ -305,7 +305,7 @@ class Test_gfm_lines:
 
 class Test_walk:
     def test_accepts_each_paired_fence_with_its_openers_info_string(self):
-        """#1198, *Scope* item 1: `lib/fields.py` reads an `iadd` block
+        """#1198, *Scope* item 1: `lib/fields.py` reads an `aicd` block
         by its opener's info string, so the walk hands it, for every fence it
         pairs, the opener's index and the text after its run. Two fences that
         touch are two entries, and a fence quoted inside another is none."""

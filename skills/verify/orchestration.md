@@ -340,7 +340,7 @@ commits between them, and no segment's numbers say what the run cost.
 | Records' share of the diff | `git diff --numstat` against the base, the record paths above counted apart |
 | Model turns, output tokens, cache write and cache read | `session_cost.py`'s token line over the run's main transcript, the `*.jsonl` directly under the project directory and never one under a `<session-id>/subagents/`, given by path |
 | Segments: count, minutes and tokens per kind | the agent completion notices, or the subagent transcripts |
-| Broad gate: whether it has run, how many times, and at what SHA | the work item's `trail/gate.md`, which holds one `iadd` block per full-suite run it recorded, the newest last, each a `run:` line naming the tree and the base it was compared against; the count is the number of blocks, read off the file rather than remembered |
+| Broad gate: whether it has run, how many times, and at what SHA | the work item's `trail/gate.md`, which holds one `aicd` block per full-suite run it recorded, the newest last, each a `run:` line naming the tree and the base it was compared against; the count is the number of blocks, read off the file rather than remembered |
 
 **The tokens are counted, not estimated, and counted the same way every
 time.** `agentic cost <the run's main transcript>` prints the token line,

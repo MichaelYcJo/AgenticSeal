@@ -325,7 +325,7 @@ return.
    `inspection.md`. Read in it, as step 3 reads them, the lines naming a
    file `failing in one run of two` that the run added after step 3 read
    the file. Take its newest run's commit, the first word of the
-   `run:` line in its last `iadd` block, and run the command below with
+   `run:` line in its last `aicd` block, and run the command below with
    that commit as `<named>` and the audited commit step 1 names as
    `<audited>`. Its flag keeps a submodule's path in the listing whatever
    the repository's settings say, as `lib/gitcmd.py#FLAGS` does for the

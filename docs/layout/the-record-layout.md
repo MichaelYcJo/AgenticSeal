@@ -144,13 +144,13 @@ behind*). A document that still cites a record of it writes the path a
 commit holds, as `<commit>:<path>`, which `git show` opens as written.
 check: tests/skills/test_settle.py
 
-**A record a template starts carries no HTML comment.** Its template holds headings, table headers, placeholders, the `iadd` blocks the record's grammar asks for and the foot line, and nothing else. The guidance for
+**A record a template starts carries no HTML comment.** Its template holds headings, table headers, placeholders, the `aicd` blocks the record's grammar asks for and the foot line, and nothing else. The guidance for
 writing the record is in the skill or agent definition its writer reads,
 stated there once. A comment copied into every record is a second copy of
 that guidance, and every reader of the record has to model it.
 check: tests/text/test_a_record_carries_no_comment.py
 
-**A record holds a fence around a finding's paste-ready fix and around each of its `iadd` blocks, and a field a check reads stands inside an `iadd` block and nowhere else.** The readers keep one fence state, by the fence rule of `lib/blocks.py`, so an `iadd` block quoted inside a fix belongs to the fix and is not read, and `lib/fields.py` is the one reader of the blocks.
+**A record holds a fence around a finding's paste-ready fix and around each of its `aicd` blocks, and a field a check reads stands inside an `aicd` block and nowhere else.** The readers keep one fence state, by the fence rule of `lib/blocks.py`, so an `aicd` block quoted inside a fix belongs to the fix and is not read, and `lib/fields.py` is the one reader of the blocks.
 check: tests/skills/test_chain_check.py
 
 **A reader of a record keeps no comment state: it reads `<!--` as text, and
@@ -201,7 +201,7 @@ resumes the run, the round and the inspector, for each departure from the frame,
 each choice taken from a `left to the build` row, what the next phase needs and
 each claim that a case was seen red. `trail/rounds/round-N.md` is read by the
 fix pass, the next round, `chain_check.py`, `agentic pr-body` and the inspector,
-for its `iadd` blocks, each finding's grounds and paste-ready fix, and the rows
+for its `aicd` blocks, each finding's grounds and paste-ready fix, and the rows
 of `## Nits`, `## Not judged` and `## Probes`. `gaps.md` is read by the
 orchestrator, the inspector and `lib/gaps.py`, for the rows of
 `## Not verified`. `changelog.md` is read whole by `agentic pr-body`, the

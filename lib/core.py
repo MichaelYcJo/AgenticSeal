@@ -21,7 +21,7 @@ naming the running plugin's root whichever core it is, because past the
 cap the harness keeps only a preview and the closing line would be lost.
 
 **A session in a repository with no `agentory/` root receives nothing**: the
-root is what says the repository runs the IADD process
+root is what says the repository runs the AICD process
 (`optin.opted_in`), and a session doing other work pays for no core.
 
 **A session whose environment holds Owlery's Owl Chain receives nothing
@@ -74,13 +74,13 @@ CAP = 10_000
 # for a longer user name, profile directory or version.
 ROOT_ROOM = 200
 
-HEADER = "IADD core from {path}, plugin {version}."
-MISSING = "IADD core: {path} is not a file, so no core was printed."
+HEADER = "AICD core from {path}, plugin {version}."
+MISSING = "AICD core: {path} is not a file, so no core was printed."
 # What the hook prints in place of a core whose whole output would reach
 # `CAP`. It opens as `MISSING` does and not as `HEADER` does, so a session
 # reads it as no core printed.
 TOO_LONG = (
-    "IADD core: printing {path} here would pass the harness's cap of "
+    "AICD core: printing {path} here would pass the harness's cap of "
     "{cap:,} characters on a hook's output, so no core was printed. Open that "
     "file whole before anything else."
 )

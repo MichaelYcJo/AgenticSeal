@@ -548,7 +548,8 @@ class Test_main:
         """Round 1, finding 2 of #359. The script did what its docstring said
         and the checkout undid it.
 
-        `actions/checkout` takes the MERGE ref on a `pull_request` event, so
+        A checkout that names no `ref:` takes the MERGE ref on a
+        `pull_request` event, so
         `HEAD` in the job already contains the base and the fork point
         collapses to the base tip, and the head's `plugin.json` is the merge
         ref's. So the head is an input, and this is the case that has it.

@@ -76,8 +76,8 @@ What each entry's absence does:
     `REPO`      exit 1   `KeyError: 'REPO'` -- loud
     `HEAD_SHA`  exit 0   the commit the range is measured TO, and the
                          head's `plugin.json` is read at, falls back to `HEAD`,
-                         which in CI is the merge ref; nothing printed says
-                         so, and `merge_base` below carries what that costs
+                         which in a job whose checkout names no `ref:` is
+                         GitHub's merge; nothing printed says so, and `merge_base` below carries what that costs
                          on a `pull_request` event
     `BASE`      exit 0   the default `origin/main`, the ref the range is
                          measured FROM and the base version is read at,
@@ -126,15 +126,16 @@ def merge_base(base, head="HEAD"):
     it accumulated since it left `main`, and that is measured from the fork
     point.
 
-    **`head` is not `HEAD` in CI.** On a `pull_request` event
-    `actions/checkout` checks out the merge ref GitHub builds — the head
+    **`head` is not always `HEAD` in CI.** On a `pull_request` event a
+    checkout that names no `ref:` takes the merge GitHub builds — the head
     merged into the base — so `HEAD` in the job already contains
     `origin/main`, `git merge-base origin/main HEAD` returns the base tip
     rather than the fork point, and the range collapses to exactly the
     `base..HEAD` spelling the paragraph above rejects. That arrives through
     the checkout rather than through the code, so a case over the code alone
-    passes with it. The caller passes the head commit the pull request
-    names, so the fork point survives the merge ref; a session running this
+    passes with it. The workflow's checkout names the head commit, and the
+    caller passes it too, so the fork point survives a checkout that takes
+    the merge; a session running this
     by hand has no such commit and gets `HEAD`, which is its own branch tip.
     """
     return closer.run("git", "merge-base", base, head).strip()
@@ -313,8 +314,8 @@ def main():
     repo = os.environ["REPO"]
     base = os.environ.get("BASE", "origin/main")
     # The commit the range is measured to, and the head version is read at.
-    # `HEAD` is the merge ref in CI and already contains the base, which
-    # collapses the fork point — `merge_base` carries the whole reading. The
+    # `HEAD` at GitHub's merge, which a checkout naming no `ref:` takes,
+    # already contains the base, which collapses the fork point — `merge_base` carries the whole reading. The
     # pull request names its own head and the step passes it; by hand there
     # is none and `HEAD` is the branch tip.
     point = os.environ.get("HEAD_SHA") or "HEAD"

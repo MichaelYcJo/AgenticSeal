@@ -151,7 +151,7 @@ The same test sorts the comments and docstrings of the code files of G1. Those i
   from: An `iadd` block is a fenced block opened by a line of three backticks and `iadd`, with nothing before or after them, outside every other fence.
   to: An `iadd` block is a fenced block opened by a line of three backticks and `iadd`, or of three backticks and `aicd`, with nothing before or after them, outside every other fence. The readers take the two openers alike, `aicd` being the spelling of the method's new name, AICD, and a command that writes a block writes `iadd`.
 - change
-  file: docs/method/iadd.md
+  file: docs/method/aicd.md
   section: The names
   from: a fenced block whose info string is `iadd`, the form of every block a script reads fields in
   to: a fenced block whose info string is `iadd` or `aicd`, the form of every block a script reads fields in

@@ -41,7 +41,7 @@ lost its number, reads as the branch's own and is refused loudly, and a
 commit someone makes under GitHub's identity with a number reads as carried.
 check: judged-where-carried
 
-**Of a round record the check reads its `iadd` blocks and its finding headings, and refuses what it cannot read.** It reads every block `docs/forms/the-round-record.md` *The round record* describes, and a ready pull request fails for any line that grammar refuses. It names each file under `trail/rounds/` whose name is no `round-N.md` as one it did not read, so a record under another name is a line of the check's output and never a silent pass, and it names each fence whose info string's first word, case folded, is `iadd` or `aicd` and whose line is neither of the block's openers, which changes no exit code. It fails, too, while a finding has no close block; for a `fixed` naming a commit HEAD does not descend from, or one that changed no path the finding's or its close's `location:` names; for a reference naming no earlier record, or a finding that record does not hold, and any reference in round 1; and for a `fixed` or `rejected` finding the next record names on no `confirms:`, `reopens:` or `regression:` line. An `iadd` block inside another fence is part of that fence, so a finding whose block stands inside its fix block lacks its finding block and is refused for it, and a whole finding written inside a closed fence is no finding: the orchestrator's read of the record before its commit, against the template, is what catches it. A record written before the fields stood in blocks holds no round block, and is refused with one message naming the template. A fence that never closes, which would hide every block after it, is refused at the line that opened it. A line
+**Of a round record the check reads its `aicd` blocks and its finding headings, and refuses what it cannot read.** It reads every block `docs/forms/the-round-record.md` *The round record* describes, and a ready pull request fails for any line that grammar refuses. It names each file under `trail/rounds/` whose name is no `round-N.md` as one it did not read, so a record under another name is a line of the check's output and never a silent pass, and it names each fence whose info string's first word, case folded, is `iadd` or `aicd` and whose line is neither of the block's openers, which changes no exit code. It fails, too, while a finding has no close block; for a `fixed` naming a commit HEAD does not descend from, or one that changed no path the finding's or its close's `location:` names; for a reference naming no earlier record, or a finding that record does not hold, and any reference in round 1; and for a `fixed` or `rejected` finding the next record names on no `confirms:`, `reopens:` or `regression:` line. An `aicd` block inside another fence is part of that fence, so a finding whose block stands inside its fix block lacks its finding block and is refused for it, and a whole finding written inside a closed fence is no finding: the orchestrator's read of the record before its commit, against the template, is what catches it. A record written before the fields stood in blocks holds no round block, and is refused with one message naming the template. A fence that never closes, which would hide every block after it, is refused at the line that opened it. A line
 outside every fence that begins with `<!--` is refused at its line, because
 the check reads a comment as text. Each refusal names the record, the line and the
 finding's heading. No emoji is read, and neither severity nor answer
@@ -93,7 +93,7 @@ check: last-record-at-head
 **The broad run has one home, `trail/gate.md`, on either routing answer.**
 `agentic gate --record <item>` appends there, on a run that passed and on
 a run that failed only in test files that fail at the base's code, below
-the block of every earlier run, an `iadd` block holding
+the block of every earlier run, an `aicd` block holding
 `run: <tree> against <base>`; then, on the second kind of run, an
 `on-base:` line naming each such file the record of the gate's own run
 at the base holds failing, and an `on-base-by-hand:` line naming each
@@ -310,8 +310,41 @@ is not replaced by the pinned one, because a check from a release the
 record does not name is the mismatch this rule removes. The pinned script
 reads a record that a later release wrote, so a release keeps what that
 script reads: the `Branch` row of `routing.md`, the path `trail/gate.md`,
-the `iadd` fence, a run block's first line `run:`, and the `plugin:` line
-in its one spelling. A workflow file that holds no such step runs its
-pinned check on every pull request, and a pinned check whose reader does
-not know the `plugin:` line refuses it.
+a run block's first line `run:`, and the `plugin:` line in its one spelling.
+The run block's fence is the exception. A pinned script of v0.62.0 or later
+reads a block opened with `aicd` or with `iadd`, one of a release before
+v0.62.0 reads `iadd` alone, and `agentic gate --record` writes `aicd`. So a
+workflow pinned to a release before v0.62.0 reads no release from such a
+record, its checks run from the pin, and the pin's check refuses each round
+record whose blocks open with `aicd` as holding no round block, until
+`agentic pr-checks remove` and then `agentic pr-checks install` write the
+workflow again. A workflow file that holds no such step runs its pinned
+check on every pull request, and a pinned check whose reader does not know
+the `plugin:` line refuses it.
 check: tests/skills/test_checks_release.py tests/e2e/teammate/test_teammate_flow.py
+
+**The workflow checks out the pull request's head commit, and the check
+runs there, never at GitHub's merge of that commit into the base.**
+GitHub attaches the workflow's run to the head commit, and the head is
+the commit the broad run and the inspection judge. A checkout that names
+no `ref:` takes the merge GitHub prepares, whose tree holds every change
+the base gained since the branch forked, as the base stood when the run
+started, and GitHub does not run the check again when the base moves.
+The arms that read only commits read no commit of the base at that
+merge. Five readings take files of that tree outside the work item's
+records, though: the file length arm counts every file of the tree, the
+rule changes arm resolves each check line's targets in it, the body arm
+composes the body with the language keys and the inspection mark key of
+the root's `config.json`, the parity arm reads the root's `parity.json`,
+and the records arm's count of a small change reads the `Small change`
+key. So at the merge a file of the base past the limit, a test the base
+moved, or a key the base changed refused a branch for what only the base
+changed (#2013). The tree that lands is read at the head once the head
+holds the base's tip, which the orchestrator reads before it hands the
+pull request over and `agentic pr-merge` reads again before the squash
+(`skills/code-review/orchestration.md` *Orchestrator: the pull request
+opens once the work item is cleared*). The arms still read a merge
+commit as before, because a workflow written before this rule checks out
+GitHub's merge until `agentic pr-checks remove` and then `agentic
+pr-checks install` write it again.
+check: the-check-runs-at-the-head

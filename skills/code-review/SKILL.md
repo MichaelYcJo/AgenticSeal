@@ -351,8 +351,8 @@ check: tests/text/test_review_axes.py tests/skills/test_chain_check.py
 ## The record
 
 A round writes `agentory/threads/<work-item-id>/trail/rounds/round-N.md` from
-`templates/records/sdd-round.md`. Every field the check reads stands inside a
-`iadd` block, a fenced block opened by a line of three backticks and `iadd`
+`templates/records/sdd-round.md`. Every field the check reads stands inside an
+`aicd` block, a fenced block opened by a line of three backticks and `aicd`
 alone, and `lib/fields.py` is the one statement of each block's lines
 and the shape of each value. A line outside a block is prose and no field.
 The check also reads the `## Findings` heading and each finding's
@@ -458,7 +458,7 @@ round writes, are among what stays English.
   `## Confirmations` and `## Not judged`, and whose header is
   `| What differs | Location |`. Its `Location` cell
   names the record's path in backticks, then its heading in italics or
-  `:<line>`. A nit holds no `iadd` block, no severity and no close block,
+  `:<line>`. A nit holds no `aicd` block, no severity and no close block,
   so it holds no round open, and the orchestrator corrects it. A record
   with no nit keeps the heading and the header with no row, and a record
   with no `## Nits` heading, as one written before the section was, holds

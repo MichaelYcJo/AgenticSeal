@@ -1,6 +1,6 @@
 """`skills/code-review/scripts/chain_check.py`, one class per function.
 
-Rebuilt by #942's phase 5. The readers of a round record's `iadd` blocks
+Rebuilt by #942's phase 5. The readers of a round record's `aicd` blocks
 and the reference channel run in the process on text. `main` runs in the
 process over a repository built once for the module and copied for each
 case that judges it: a branch with a routing declaration, a code commit, two
@@ -55,6 +55,7 @@ import sys
 import conftest
 import pytest
 import test_unverified_check
+import workflows
 from conftest import (
     BASELINE,
     LS,
@@ -754,6 +755,21 @@ class Test_round_of:
         )
         assert [why for _p, _n, why in target_of(mixed)[1]] == [chain.SECOND_ROUND]
 
+    def test_reads_a_close_block_of_one_opener_under_a_finding_block_of_the_other(self):
+        """S3: a record whose blocks an earlier release wrote with `iadd` and
+        to which `agentic close` appended a close block opened with `aicd`
+        reads each finding as the record with `iadd` alone does."""
+        old = record("abc1234", [finding(1, "fixed 1a2b3c4"), finding(2, "open")])
+        mixed = old.replace(FENCE + "iadd\nverdict:", FENCE + "aicd\nverdict:")
+        assert mixed != old and FENCE + "aicd\nverdict:" in mixed
+        assert FENCE + "iadd\nseverity:" in mixed
+        got, want = chain.round_read(mixed, "r.md"), chain.round_read(old, "r.md")
+        assert got.errors == want.errors == []
+        assert [(f.number, f.verdict) for f in got.findings] == [
+            (f.number, f.verdict) for f in want.findings
+        ]
+        assert got.findings[0].verdict == (chain.FIXED, "1a2b3c4")
+
     @pytest.mark.rule("round-record-read-by-label")
     def test_refuses_a_second_round_block_or_a_value_it_cannot_read(self):
         """S4: a second round block is refused at its opener, and a
@@ -806,7 +822,7 @@ class Test_round_of:
             assert (read.findings, read.confirms, read.target) == ([], [], None)
         for words in (
             "no round block",
-            "`iadd` blocks",
+            "`aicd` blocks",
             "`templates/records/sdd-round.md`",
             "rewritten into blocks with its verdicts unchanged",
         ):
@@ -2657,6 +2673,38 @@ PINNING = (
 )
 
 
+# The checkout of each workflow that runs this check: its file and its job.
+CHECKOUTS = [
+    ("templates/setup/hygiene.yml", "hygiene"),
+    (".github/workflows/hygiene.yml", "release"),
+]
+# The `ref:` a checkout names to take the pull request's head commit.
+HEAD_REF = "${{ github.event.pull_request.head.sha }}"
+# The base's file past the limit the base's `File length` key sets.
+BASES_LONG = "bases_long.txt"
+# The test a `check:` line of the branch's design names, which the base moves.
+MOVED = "tests/test_moved.py"
+
+
+def at_checkout(root, path, job):
+    """ROOT detached at the commit the checkout step of JOB in the workflow
+    file at PATH, read from this repository's tree, takes for the pull
+    request of `feature/x` into `main`: the branch's head where its `ref:`
+    names the pull request's head commit, and GitHub's merge of the branch
+    into `main` where it names no `ref:`, as `actions/checkout` takes it on
+    a `pull_request` event."""
+    steps = workflows.load(path)["jobs"][job]["steps"]
+    [step] = [s for s in steps if s.get("uses", "").startswith("actions/checkout")]
+    ref = step.get("with", {}).get("ref")
+    if ref == HEAD_REF:
+        git(root, "switch", "-q", "--detach", "feature/x")
+    elif ref is None:
+        git(root, "switch", "-q", "--detach", "main")
+        git(root, "merge", "-q", "--no-ff", "feature/x", "-m", "GitHub's merge")
+    else:
+        pytest.fail(f"{path} checks out {ref!r}, which this case does not take")
+
+
 def words_of(n):
     return " ".join(f"w{i}" for i in range(n))
 
@@ -4313,9 +4361,9 @@ class Test_body:
     def test_accepts_the_body_at_a_merge_past_a_later_base_commit(
         self, bodied, tmp_path, monkeypatch, capsys
     ):
-        """S2 at the checkout CI makes (round-1#1). The inspector writes the
-        inspection's base as a SHA, and CI checks out the pull request's
-        merge commit, which reaches a commit another pull request landed on
+        """S2 at GitHub's merge, which a checkout naming no `ref:` takes
+        (round-1#1). The inspector writes the inspection's base as a SHA, and
+        such a checkout takes the pull request's merge commit, which reaches a commit another pull request landed on
         the base after the inspection. The mark is read against the base the check
         runs against, as the inspection arm reads it, so the body `agentic
         pr-body` wrote at the branch head passes. Seen red with `body`
@@ -4335,7 +4383,7 @@ class Test_body:
         write(root, "g.txt", "another pull request\n")
         commit(root, "another pull request lands on the base")
         git(root, "switch", "-q", "--detach", "main")
-        git(root, "merge", "-q", "--no-ff", "feature/g", "-m", "the CI merge")
+        git(root, "merge", "-q", "--no-ff", "feature/g", "-m", "GitHub's merge")
         monkeypatch.setenv("GITHUB_HEAD_REF", "feature/g")
         payload(tmp_path, monkeypatch, written)
         code, out = check(root, capsys)
@@ -4374,7 +4422,8 @@ class Test_body:
     def test_accepts_the_links_at_a_merge_past_a_later_base_commit_and_a_later_record(
         self, bodied, tmp_path, monkeypatch, capsys
     ):
-        """S5 (#1730), at the checkout CI makes. The body composed at the
+        """S5 (#1730), at GitHub's merge, which a checkout naming no `ref:`
+        takes. The body composed at the
         branch's head holds a link at the commit that added the screenshot;
         a commit of the records alone follows it, another pull request lands
         on the base, and the merge commit the check runs at names the same
@@ -4391,7 +4440,7 @@ class Test_body:
         write(root, "g.txt", "another pull request\n")
         commit(root, "another pull request lands on the base")
         git(root, "switch", "-q", "--detach", "main")
-        git(root, "merge", "-q", "--no-ff", "feature/g", "-m", "the CI merge")
+        git(root, "merge", "-q", "--no-ff", "feature/g", "-m", "GitHub's merge")
         monkeypatch.setenv("GITHUB_HEAD_REF", "feature/g")
         payload(tmp_path, monkeypatch, written)
         answered(monkeypatch)
@@ -5043,23 +5092,13 @@ def undeclared(tmp_path, monkeypatch, _undeclared_template):
 
 @pytest.mark.rule("routing-trailer-at-the-pull-request")
 class Test_routing_trailers:
-    def test_a_change_of_the_key_a_session_writes_takes_no_key_from_the_check(self):
-        """The edit step 2 of #2017 gives the writer: `TRAILER` moves to
-        `AICD-Routing`, and the check keeps reading both keys."""
-        source = CHAIN.read_text(encoding="utf-8")
-        statement = 'TRAILER = "IADD-Routing"\n'
-        assert source.count(statement) == 1
-        scope = {"__file__": str(CHAIN), "__name__": "chain_moved"}
-        exec(
-            compile(
-                source.replace(statement, 'TRAILER = "AICD-Routing"\n'),
-                "chain_moved",
-                "exec",
-            ),
-            scope,
-        )
-        assert scope["TRAILER"] == "AICD-Routing"
-        assert scope["KEYS"] == ("IADD-Routing", "AICD-Routing")
+    def test_the_key_a_session_writes_is_aicd_and_the_check_reads_both_keys(self):
+        """Step 2 of #2017: `TRAILER`, the key a session writes, is
+        `AICD-Routing`, and `KEYS`, which the check reads, still holds
+        `IADD-Routing` beside it. Moving the writer took no key from the
+        reader."""
+        assert chain.TRAILER == "AICD-Routing"
+        assert chain.KEYS == ("IADD-Routing", "AICD-Routing")
 
     def test_refuses_a_commit_naming_a_work_item_no_declaration_names(
         self, undeclared, tmp_path, monkeypatch, capsys
@@ -5082,12 +5121,12 @@ class Test_routing_trailers:
         lines = out.splitlines()
         assert (
             chain.UNDECLARED_TRAILER.format(
-                sha=named[:8], key=chain.TRAILER, item=ROUTED
+                sha=named[:8], key="IADD-Routing", item=ROUTED
             )
             in lines
         )
         assert (
-            chain.NO_WORK_ITEM_TRAILER.format(sha=none[:8], key=chain.TRAILER) in lines
+            chain.NO_WORK_ITEM_TRAILER.format(sha=none[:8], key="IADD-Routing") in lines
         )
         assert bare[:8] not in out, out
         assert chain.UNDECLARED_TRAILER.format(
@@ -5107,7 +5146,7 @@ class Test_routing_trailers:
         assert code == 0, out
         assert (
             chain.UNDECLARED_TRAILER.format(
-                sha=named[:8], key=chain.TRAILER, item=ROUTED
+                sha=named[:8], key="IADD-Routing", item=ROUTED
             )
             in out
         )
@@ -5192,7 +5231,7 @@ class Test_routing_trailers:
         code, out = check(root, capsys)
         assert code == 0, out
         assert (
-            chain.LOCAL_TRAILER.format(sha=named[:8], key=chain.TRAILER, item=ROUTED)
+            chain.LOCAL_TRAILER.format(sha=named[:8], key="IADD-Routing", item=ROUTED)
             in out
         ), out
         assert chain.LOCAL_TRAILER.format(sha="x", key="IADD-Routing", item="y") == (
@@ -5495,6 +5534,47 @@ class Test_file_lengths:
 
 @pytest.mark.rule("routing-read-first")
 class Test_main:
+    @pytest.mark.rule("the-check-runs-at-the-head")
+    @pytest.mark.parametrize(
+        "path, job", CHECKOUTS, ids=["template", "this repository"]
+    )
+    def test_a_base_change_after_the_gate_run_refuses_no_branch(
+        self, branch, ready, capsys, monkeypatch, path, job
+    ):
+        """#2013 S3. A declared work item whose design names a test by a
+        `check:` line, its gate run and cleared inspection at the branch's
+        head, and a base that gained after them a `File length` key with a
+        file of its own past the limit and a commit moving that test. Run at
+        the commit the workflow's checkout takes, the check prints no line of
+        the file length arm or the rule changes arm. At GitHub's merge, which
+        a checkout naming no `ref:` takes, the file length arm refused the
+        base's file and the rule changes arm the design's `check:` line.
+        Seen red against each workflow before #2013, whose checkout named
+        no `ref:`."""
+        root, _code = branch
+        on_main(root, MOVED, "def test_one():\n    pass\n")
+        put_spec(root, spec_with(change_to("new words.", f"check: {MOVED}")))
+        reviewed_to_head(root)
+        git(root, "switch", "-q", "main")
+        write(root, BASES_LONG, "a line\n" * 5)
+        write(
+            root,
+            "agentory/config.json",
+            json.dumps({"File length": {"limit": 4, "paths": [BASES_LONG]}}) + "\n",
+        )
+        commit(root, "the base counts its own file")
+        git(root, "mv", MOVED, "tests/test_moved_away.py")
+        commit(root, "the base moves the test")
+        at_checkout(root, path, job)
+        monkeypatch.setenv("GITHUB_HEAD_REF", "feature/x")
+        answered(monkeypatch)
+        code, out = check(root, capsys)
+        assert [
+            ln for ln in out.splitlines() if ln.startswith(f"{BASES_LONG}:")
+        ] == [], out
+        assert spec_lines(out) == [], out
+        assert code == 0, out
+
     @pytest.mark.rule("old-table-shape-refused")
     def test_accepts_a_reviewed_branch_on_a_ready_pull_request(
         self, _branch_template, ready, capsys
@@ -6384,7 +6464,7 @@ class Test_main:
         lines = out.splitlines()
         assert lines[-len(grown) :] == grown, out
         refusal = chain.UNDECLARED_TRAILER.format(
-            sha=named[:8], key=chain.TRAILER, item=ROUTED
+            sha=named[:8], key="IADD-Routing", item=ROUTED
         )
         assert (
             refusal in quoting.gate_check.Check("chain", code, out, None).first_lines()
@@ -6541,7 +6621,7 @@ class Test_main:
         code, out = check(root, capsys)
         assert code == (0 if is_draft else 1), out
         refusal = chain.UNDECLARED_TRAILER.format(
-            sha=named[:8], key=chain.TRAILER, item=ROUTED
+            sha=named[:8], key="IADD-Routing", item=ROUTED
         )
         lines = out.splitlines()
         (at,) = [i for i, ln in enumerate(lines) if refusal in ln]
@@ -6924,7 +7004,7 @@ class Test_records:
         last record's `target:` whose resolution changed `f.txt` by hand owes
         a verifying round, and the records arm refuses the last record naming
         the merge and the path. A clean merge git made on its own, the
-        merge CI checks out among them, owes nothing."""
+        merge a checkout naming no `ref:` takes among them, owes nothing."""
         root, _code = branch
         on_main(root, "g.txt", "the base moves\n")
         code, out = entry(root)
@@ -7576,7 +7656,7 @@ def test_the_template_is_the_record_the_check_reads():
     assert titles[1] == chain.FINDINGS_HEADING, titles
     assert all(tables.table_cells(line) is None for line in reader.readable(head))
     assert read.target == "1a2b3c4"
-    start = text.index(FENCE + "iadd\nverdict: ")
+    start = text.index(FENCE + "aicd\nverdict: ")
     end = text.index(FENCE + "\n", start + len(FENCE)) + len(FENCE) + 1
     without = text[:start] + text[end:]
     fix = without.index(FENCE + "<lang>\n") + len(FENCE + "<lang>\n")
