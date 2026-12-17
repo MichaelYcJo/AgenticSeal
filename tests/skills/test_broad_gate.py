@@ -367,7 +367,7 @@ class Test_gate:
         # S1 of #1584: the copy that ran stands outside the gated checkout,
         # so the block ends with the release its manifest names.
         release = gate.gate_copy.plugin_version(gate.gate_pieces.PLUGIN)
-        assert f"```iadd\nrun: {tree} against {base}\nplugin: {release}\n```\n" in (
+        assert f"```aicd\nrun: {tree} against {base}\nplugin: {release}\n```\n" in (
             record
         )
         assert f"agentic gate: `{ROW}` says: {SUITE_ROW}" in out.stderr
@@ -428,7 +428,7 @@ class Test_gate:
         record = (repo / ITEM / "trail" / "gate.md").read_text(encoding="utf-8")
         release = gate.gate_copy.plugin_version(gate.gate_pieces.PLUGIN)
         assert record.endswith(
-            f"```iadd\nrun: {tree} against {base}\nplugin: {release}\n```\n"
+            f"```aicd\nrun: {tree} against {base}\nplugin: {release}\n```\n"
             "`tests/test_once.py` failing in one run of two\n"
         ), record
         found = chain.FIELDS.read(record, chain.FIELDS.GATE)
@@ -484,7 +484,7 @@ class Test_gate:
         assert text.endswith(
             f"`tests/test_g.py` failing in one run of two, in a failed run at "
             f"{tree} against {base}\n\n"
-            f"```iadd\nrun: {tree} against {base}\nplugin: {release}\n```\n"
+            f"```aicd\nrun: {tree} against {base}\nplugin: {release}\n```\n"
         ), text
         found = chain.FIELDS.read(text, chain.FIELDS.GATE)
         assert (found.refusals, found.notices) == ([], [])
@@ -516,7 +516,7 @@ class Test_gate:
         capsys.readouterr()
         tree, base = short(repo, "HEAD"), short(repo, "base")
         record = (repo / ITEM / "trail" / "gate.md").read_text(encoding="utf-8")
-        assert record.endswith(f"```iadd\nrun: {tree} against {base}\n```\n"), record
+        assert record.endswith(f"```aicd\nrun: {tree} against {base}\n```\n"), record
 
     def test_refuses_a_file_both_runs_fail_beside_one_that_fails_once(
         self, repo, tmp_path, monkeypatch, capsys
