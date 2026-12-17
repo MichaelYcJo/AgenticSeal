@@ -62,11 +62,13 @@ check: tests/behaviour/test_a_cited_section_stands_in_its_file.py
 
 **A repository is opted in when `agentory/` exists at one of the places the
 opening paragraph of `skills/core/SKILL.md` names and its `README.md` opens
-with the plugin's marker.** The marker is the first line of
-`templates/setup/agentory-README.md`, written at first setup. The `agentic`
+with a marker of the plugin's.** The markers are the lines of `MARKERS` in
+`lib/optin.py`, and a root's README opens with any one of them. First setup
+writes the first line of `templates/setup/agentory-README.md`, and the other
+marker names AICD in its place. The `agentic`
 commands, the pull request's check and the stamp's `--stop` look at those
-places in the core's order; the first that exists with the marker says both
-"on" and which mode. An `agentory/` whose README does not open with the marker is a
+places in the core's order; the first that exists with a marker says both
+"on" and which mode. An `agentory/` whose README does not open with a marker is a
 project's own directory,
 as a package named `agentory` has one, and reads as not opted in. First
 setup that meets one writes nothing into it, and the root goes under the

@@ -19,13 +19,13 @@ except `agentory/`, the records root. The root is looked for at two places,
 in the order `lib/optin.py#home_at` reads them: `<repo>/agentory/`, then
 `$(git rev-parse --git-common-dir)/agentory/`, where local mode keeps it and
 where a repository whose own `agentory/` belongs to something else keeps it.
-The first of them that is a directory whose `README.md` opens with the
-marker `lib/optin.py#MARKER` is the root. `skills/implement/SKILL.md`
+The first of them that is a directory whose `README.md` opens with a
+marker of `lib/optin.py#MARKERS` is the root. `skills/implement/SKILL.md`
 *Document layout* says how the root is laid
 out. `agentory/`
 is that root's name in every text this plugin ships, except where a text
 says an `agentory/` is the project's own or that its `README.md` does not open
-with the marker: that is the directory named `agentory`.
+with a marker: that is the directory named `agentory`.
 
 ## The first value: efficient development through the IADD process
 
