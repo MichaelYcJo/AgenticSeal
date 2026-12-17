@@ -58,6 +58,5 @@ The work changes no flow a user follows: the addresses a person follows and the 
 | Removes | Coordinate | Where it lands, or why it can go |
 |---|---|---|
 | the assertion that `README.ko.md` quotes the English line and tagline | `tests/text/test_the_plugin_names_the_method_aicd.py#test_a_readme_quotes_the_line_and_the_tagline` | the same case asserts the Korean words of G4 for `README.ko.md`, and the English for `README.md` |
-| the allowed host `iadd-workflows.pages.dev` | `tests/censuses.py#ALLOWED_DOMAINS` | no tracked file links it once *Scope* items 1 and 2 land, and the host answers nothing (G2) |
 
 Framed 2026-12-18 by the session, before the build.
