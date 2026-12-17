@@ -2405,11 +2405,12 @@ ROOT_LEFT_SAYS = (
 
 # The trailer a session's commit ends with (`docs/checks/the-routing-check.md` *At
 # the pull request*), and its one value that names no work item. TRAILER is
-# the key a session writes and KEYS the keys the check reads, which git's own
-# trailer parser matches case-folded; a message quotes the key as the commit
-# carries it.
+# the key a session writes. KEYS are the keys the check reads, written as their
+# own literals and built from nothing above, so that a move of TRAILER takes no
+# key from the check; git's own trailer parser matches them case-folded, and a
+# message quotes the key as the commit carries it.
 TRAILER = "IADD-Routing"
-KEYS = (TRAILER, "AICD-Routing")
+KEYS = ("IADD-Routing", "AICD-Routing")
 NO_WORK_ITEM = "no work item"
 UNDECLARED_TRAILER = (
     "commit {sha} carries `{key}: {item}`, and no routing declaration "

@@ -5043,6 +5043,24 @@ def undeclared(tmp_path, monkeypatch, _undeclared_template):
 
 @pytest.mark.rule("routing-trailer-at-the-pull-request")
 class Test_routing_trailers:
+    def test_a_change_of_the_key_a_session_writes_takes_no_key_from_the_check(self):
+        """The edit step 2 of #2017 gives the writer: `TRAILER` moves to
+        `AICD-Routing`, and the check keeps reading both keys."""
+        source = CHAIN.read_text(encoding="utf-8")
+        statement = 'TRAILER = "IADD-Routing"\n'
+        assert source.count(statement) == 1
+        scope = {"__file__": str(CHAIN), "__name__": "chain_moved"}
+        exec(
+            compile(
+                source.replace(statement, 'TRAILER = "AICD-Routing"\n'),
+                "chain_moved",
+                "exec",
+            ),
+            scope,
+        )
+        assert scope["TRAILER"] == "AICD-Routing"
+        assert scope["KEYS"] == ("IADD-Routing", "AICD-Routing")
+
     def test_refuses_a_commit_naming_a_work_item_no_declaration_names(
         self, undeclared, tmp_path, monkeypatch, capsys
     ):
