@@ -41,6 +41,12 @@ TRAILER = "IADD-Routing"
 KEYS = ("IADD-Routing", "AICD-Routing")
 ```
 
+```iadd
+verdict: fixed 12102c143618850014e6c2fa4300a57c61148cbc
+answer: KEYS in skills/code-review/scripts/chain_check.py is now the literals ("IADD-Routing", "AICD-Routing"), built from nothing the writer's TRAILER states, and the comment above it says so, as the round's snippet gives it. The case tests/skills/test_chain_check.py Test_routing_trailers test_a_change_of_the_key_a_session_writes_takes_no_key_from_the_check runs the file with TRAILER moved to "AICD-Routing", the edit H2 gives step 2, and asserts KEYS stays ("IADD-Routing", "AICD-Routing"); shown red with agentic red --from de2e60f9 on chain_check.py, failing at the line asserting KEYS with ('AICD-Routing', 'AICD-Routing') at index 0, green at HEAD. No mechanism is replaced: routing_trailers, trailer_findings and PRINTED_TRAILERS read the same tuple, and the existing cases of Test_routing_trailers pass unchanged (tests/skills/test_chain_check.py and tests/skills/test_no_item_commits.py, 410 passed). agentic mutate over chain_check.py ran two mutants of the line, KEYS back to (TRAILER, "AICD-Routing") and KEYS to the one key, 2 red, 0 SURVIVED. The class, listed by git grep -n -i -E 'aicd' -- . ':!agentory' ':!tests' ':!*.md' after the fix: lib/fields.py:83-84 and skills/settle/scripts/no_item_commits.py:51 are literals built from nothing, and chain_check.py:2412 is now a literal too; the other lines it prints are docstrings, comments and message texts (chain_check.py:24, close_blocks.py:43, no_item_commits.py:15, settle.py:95 and :981, templates/setup/hygiene.yml:39 and :116, lib/fields.py:2, :9, :35, :401), none a list of spellings a reader takes by name. git grep -n -F 'KEYS = (TRAILER' now prints only trail/phases/phase-2.md:9 and :29. One sentence of a phase record is made false of HEAD: trail/phases/phase-2.md:9 says chain_check.py adds KEYS = (TRAILER, "AICD-Routing"), and HEAD holds KEYS = ("IADD-Routing", "AICD-Routing"); the line :29 quotes the mutation command as it ran then. The range read ran at the fix commit: agentic range agentory/threads/1797469223-the-readers-take-the-aicd-spellings --from c4b80f6a --out <scratch>/range.txt printed 229 lines, read to the last; it showed no statement HEAD contradicts, and changelog.md and gaps.md stay true, since nothing a command writes or a reader takes changes. The Fast checks command ran once, exit 0.
+location: `skills/code-review/scripts/chain_check.py:2412`, `tests/skills/test_chain_check.py:5046`
+```
+
 ## Confirmations
 
 ```iadd
