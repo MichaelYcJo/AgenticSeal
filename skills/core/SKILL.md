@@ -123,13 +123,11 @@ a change that grows is kept where what it adds serves a reader, and a count
 of the lines a change adds against those it removes is context, never a
 criterion. A script holds a gate only on a fact it reads exactly: an exit
 code, a parser's result, or a line of the plugin's own forms in a spelling
-the form gives it. A form gives a line more than one spelling only across a
-rename of the line, so that a record or a commit is read alike whichever
-spelling its writer used. It names as not read a line or a file that looks
-like one of its form's and is not one, and decides nothing on it. No script
-reads a label in a spelling its form does not give: whether such a line
-meant the label is the judgment of the agent that reads the text. A
-reading that is noisy or guessed from
+its form gives, a second only across a rename. It names as not
+read a line or a file that looks like one of its form's and is not one, and
+decides nothing on it. No script reads a label in a spelling no form
+gives: what such a line meant is the judgment of the agent that reads
+the text. A reading that is noisy or guessed from
 words is reported, never used to block. Nothing is kept beside the tree to
 stay in step with it, such as a stored count or coordinate. Do not avoid
 the change a problem calls for: before a fix adapts to an existing
