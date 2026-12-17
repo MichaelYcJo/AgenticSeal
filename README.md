@@ -109,14 +109,20 @@ whatever that copy last knew. A release reaches you only when the version in
 
 The pull-request checks `agentic pr-checks install` wrote run from the release
 the gate record of the pull request's work item names, so an update moves
-nothing you maintain. A step of the workflow, run before the checks, reads
-that record and clones the release it names. The release the file was
-written against, its pin, decides only where no record names one, such as a
-pull request with no work item. A workflow written before the release that
-added that step has none: it runs its pin whatever a record names, and its
-check refuses the `plugin:` line the gate writes. Run `agentic pr-checks
-remove` and then `agentic pr-checks install`, and commit the file, once;
-`agentic pr-checks` says whether your file holds the step.
+nothing you maintain, except in the two workflows this paragraph ends with.
+A step of the workflow, run before the checks, reads that record and clones
+the release it names. The release the file was written against, its pin,
+decides only where no record names one, such as a pull request with no work
+item. A workflow written before the release that added that step has none:
+it runs its pin whatever a record names, and its check refuses the
+`plugin:` line the gate writes. A workflow that holds the step and is
+pinned to a release before v0.62.0 breaks too: its step reads a block
+opened with `iadd` alone and the gate writes `aicd`, so that workflow runs
+its pin, which refuses the round records. [The pull-request check's
+document](docs/checks/the-pull-request-check.md) says why. For either one,
+run `agentic pr-checks remove` and then `agentic pr-checks install`, and
+commit the file, once; `agentic pr-checks` says whether your file holds the
+step and which release it pins.
 
 ## Your first work item
 

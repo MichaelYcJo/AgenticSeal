@@ -310,10 +310,17 @@ is not replaced by the pinned one, because a check from a release the
 record does not name is the mismatch this rule removes. The pinned script
 reads a record that a later release wrote, so a release keeps what that
 script reads: the `Branch` row of `routing.md`, the path `trail/gate.md`,
-the `aicd` fence and the `iadd` fence, a run block's first line `run:`, and the `plugin:` line
-in its one spelling. A workflow file that holds no such step runs its
-pinned check on every pull request, and a pinned check whose reader does
-not know the `plugin:` line refuses it.
+a run block's first line `run:`, and the `plugin:` line in its one spelling.
+The run block's fence is the exception. A pinned script of v0.62.0 or later
+reads a block opened with `aicd` or with `iadd`, one of a release before
+v0.62.0 reads `iadd` alone, and `agentic gate --record` writes `aicd`. So a
+workflow pinned to a release before v0.62.0 reads no release from such a
+record, its checks run from the pin, and the pin's check refuses each round
+record whose blocks open with `aicd` as holding no round block, until
+`agentic pr-checks remove` and then `agentic pr-checks install` write the
+workflow again. A workflow file that holds no such step runs its pinned
+check on every pull request, and a pinned check whose reader does not know
+the `plugin:` line refuses it.
 check: tests/skills/test_checks_release.py tests/e2e/teammate/test_teammate_flow.py
 
 **The workflow checks out the pull request's head commit, and the check
