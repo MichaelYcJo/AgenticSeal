@@ -87,6 +87,7 @@ skills/settle/scripts/no_item_commits.py:are `IADD-Routing`, `AICD-Routing`, whi
 skills/settle/scripts/settle.py:    "carries no `IADD-Routing`, `AICD-Routing` or `Seal-Routing` trailer\n"
 skills/settle/scripts/settle.py:a `<name>/threads/<id>/` directory and carries no `IADD-Routing`,
 templates/setup/agentory-README.md:# What IADD keeps in agentory/
+templates/setup/config.md:block opened with `iadd` and so reads no release from the records this
 templates/setup/hygiene.yml:      # record it claimed, and a commit with neither an `IADD-Routing` nor an
-templates/setup/hygiene.yml:# only a run block opened with `iadd`, and the gate writes it opened with
+templates/setup/hygiene.yml:# reads only a run block opened with `iadd`, and the gate writes it opened with
 templates/setup/hygiene.yml:# the commits a local-mode session writes, which carry neither an `IADD-Routing`

@@ -829,9 +829,13 @@ the key.
 the key with nothing else to move.** Its checks run from the release the gate
 record of the pull request's work item names, the release that wrote the
 key's lines. A workflow written before the release that carries that step
-runs its pin whatever a record names, and a check from an earlier release
-reads no limit and refuses a `trail/gate.md` whose run block holds a `grew:`
-line, so such a repository runs `agentic pr-checks remove` and then
+runs its pin whatever a record names. So does a workflow pinned to a
+release before v0.62.0, whose step, where it has one, reads only a run
+block opened with `iadd` and so reads no release from the records this
+release writes (`docs/checks/the-pull-request-check.md` *What the check
+reads at the pull request*). A check from an earlier release reads no limit
+and refuses a `trail/gate.md` whose run block holds a `grew:` line, so such
+a repository runs `agentic pr-checks remove` and then
 `agentic pr-checks install` and commits the file first, once.
 
 ## Small change
@@ -892,9 +896,11 @@ to a round.
 names a release from before this key writes the workflow again**, with
 `agentic pr-checks remove` and then `agentic pr-checks install`, whether
 or not it writes the key. A workflow that follows the record runs the
-release that wrote the record, so it needs no such act. One that follows
-none runs its pin, and a check from an earlier release reads no count,
-refuses the last round record of a small pass the inspector read, and
+release that wrote the record, so it needs no such act, unless it is pinned
+to a release before v0.62.0, which reads no release from the records this
+release writes (`docs/checks/the-pull-request-check.md` *What the check
+reads at the pull request*). One that follows none runs its pin, and a check from an earlier release
+reads no count, refuses the last round record of a small pass the inspector read, and
 refuses a verdict block that holds a `confirms:` line, so a ready pull
 request of such a work item fails until a person writes the workflow
 again.
