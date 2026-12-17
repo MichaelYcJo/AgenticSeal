@@ -2,8 +2,10 @@
 
 The texts a person reads first, the READMEs, the method's document and the two
 manifests, give the full name. The two READMEs quote the line and the tagline
-the owner chose in MichaelYcJo/iadd-workflows#19, in Markdown paragraphs the
-paste check reads by the line's own words, and the method's document cites
+the owner chose in MichaelYcJo/aicd-workflows#19, `README.md` in English and
+`README.ko.md` in the Korean words of the specification's `spec/aicd.ko.md`, in
+Markdown paragraphs the paste check reads by the line's own words, and the
+method's document cites
 `README.md` for them and quotes neither, since the line is as long as the
 paste check's window. The method's document
 stands at `docs/method/aicd.md`, and no tracked file outside the records and
@@ -25,12 +27,22 @@ from conftest import flattened as flat
 FULL_NAME = "AI-Certified Development"
 LINE = "Every change is built by one AI and certified by another before you merge it."
 TAGLINE = "Zero Self-Approval: no AI approves its own work"
+# The same two sentences in the Korean words of the specification's
+# `spec/aicd.ko.md` *1. AICD란*, which `README.ko.md` quotes (#2017, the
+# batch of 2026-12-18).
+KO_LINE = "모든 변경은 한 AI가 만들고, 머지하기 전에 다른 AI가 인증합니다."
+KO_TAGLINE = "Zero Self-Approval: 어떤 AI도 자기 작업을 스스로 승인하지 않는다."
 FORMER_FULL_NAME = "Independent AI-Driven Development"
 
 # The old path of the method's document, built from two parts so that this
 # file does not hold it as a citation.
 OLD_PATH = "docs/method/" + "iadd.md"
 NEW_PATH = "docs/method/aicd.md"
+
+# The specification's names before it moved, each built from two parts so that
+# this file does not hold it: the stem of its two files, English and Korean,
+# and its repository's name, which the old site's host also carries.
+OLD_SPECIFICATION_NAMES = ("spec/" + "iadd", "iadd" + "-workflows")
 
 
 def text_raw(path):
@@ -43,12 +55,20 @@ def text(path):
         return flat(f.read())
 
 
-@pytest.mark.parametrize("path", ["README.md", "README.ko.md"])
-def test_a_readme_quotes_the_line_and_the_tagline(path):
-    """S12: the two READMEs quote H8's two sentences as they stand."""
+@pytest.mark.parametrize(
+    "path, line, tagline",
+    [
+        ("README.md", LINE, TAGLINE),
+        ("README.ko.md", KO_LINE, KO_TAGLINE),
+    ],
+)
+def test_a_readme_quotes_the_line_and_the_tagline(path, line, tagline):
+    """S12: `README.md` quotes H8's two sentences as they stand, and
+    `README.ko.md` quotes the specification's Korean words for them in their
+    place (work item `1797547200-the-specifications-links-move-to-aicd`, S3)."""
     body = text(path)
-    assert LINE in body, path
-    assert TAGLINE in body, path
+    assert line in body, path
+    assert tagline in body, path
 
 
 def test_the_method_document_cites_the_readme_for_the_line_and_quotes_neither():
@@ -172,3 +192,27 @@ def test_no_file_outside_the_records_cites_the_old_path():
         if OLD_PATH in body:
             cited.append(rel)
     assert not cited, cited
+
+
+def test_no_file_outside_the_records_names_the_specifications_old_names():
+    """Work item `1797547200-the-specifications-links-move-to-aicd`, S2: the
+    specification moved to `spec/aicd.md` of `MichaelYcJo/aicd-workflows`, and
+    its site to `aicd-workflows.pages.dev`, so no tracked file outside the
+    records and the dated experiments names the old file, repository or host.
+    GitHub redirects the renamed repository but not a renamed file, and the
+    old host answers no request."""
+    named = []
+    present, _missing = on_disk(ROOT, git_listing(ROOT, "ls-files"))
+    for rel in present:
+        if rel.startswith(("agentory/threads/", "docs/experiments/")):
+            continue
+        path = os.path.join(ROOT, rel)
+        if not os.path.isfile(path):
+            continue
+        try:
+            with open(path, encoding="utf-8") as f:
+                body = f.read()
+        except UnicodeDecodeError:
+            continue
+        named.extend((rel, name) for name in OLD_SPECIFICATION_NAMES if name in body)
+    assert not named, named

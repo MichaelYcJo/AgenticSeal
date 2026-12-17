@@ -1028,9 +1028,15 @@ ALLOWED_DOMAINS = (
     "claude.com",  # official docs this plugin is built against
     "w3.org",  # the SVG namespace, which every SVG file must declare to open
     "img.shields.io",  # the host the release note's badges are drawn by (#1299)
-    # The IADD landing page, linked from both READMEs and the manifest's
+    # The AICD landing page, linked from both READMEs and the manifest's
     # homepage until its own domain is assigned.
-    "iadd-workflows.pages.dev",
+    "aicd-workflows.pages.dev",
+    # The landing page's former host, which the records of work items written
+    # before the specification moved still name, since no record is rewritten
+    # (#2017). It is built from parts so that neither this census nor the
+    # sweep for the specification's old names finds it in this file, and that
+    # sweep refuses a link to it outside the records.
+    "iadd" + "-workflows.pages" + ".dev",
 )
 # A host allowed bare, or under the paths named for it, and nowhere else. The
 # developer portal sits under /directory on the product's own address, and it
