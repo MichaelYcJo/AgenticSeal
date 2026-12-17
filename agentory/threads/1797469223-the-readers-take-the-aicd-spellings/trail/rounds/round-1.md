@@ -32,6 +32,12 @@ INFOS = ("iadd", "aicd")
 OPENERS = tuple(FENCE + info for info in INFOS)
 ```
 
+```iadd
+verdict: fixed fc2694d80cdd0f3f02ef01fc684ca03b90ced33a
+answer: INFOS and OPENERS in lib/fields.py are now literals, ("iadd", "aicd") and (FENCE + "iadd", FENCE + "aicd"), built from nothing the writer's INFO or OPENER states, and the comment above them says so. The case tests/lib/test_fields.py Test_assemble test_a_change_of_what_a_command_writes_takes_no_spelling_from_the_reader runs the file with INFO moved to "aicd", the edit H2 gives step 2, and asserts the reader still takes iadd; shown red with agentic red --from 639e3468 on lib/fields.py, failing at the line asserting INFOS == ("iadd", "aicd") with ('aicd', 'aicd'), green at HEAD. No mechanism is replaced: the membership tests at lib/fields.py:502 and :510 and checks_release.py:226 read the same tuples. No unit is added, so agentic mutate has no new behaviour to break; no mutant ran, none survived. The statements of the old shape: git grep -n -w -e INFOS -e OPENERS -e INFO over lib, skills, hooks, bin and tests prints only the definitions, those readers and the pinned cases, and the module docstring's sentence on assemble (OPENER stays iadd while the reader takes both of OPENERS) stays true. No sentence of a phase record is made false of HEAD by this fix.
+location: `lib/fields.py:78`, `lib/fields.py:81`, `tests/lib/test_fields.py:1000`
+```
+
 ### 2. The policy's row for `agentic close` still says the command names only an `iadd` fence as not read
 
 ```iadd
@@ -49,6 +55,12 @@ Why it matters: the plan's `chosen` row "Amend each text that states what a read
   section: The checks
   from: names a fence whose info string is `iadd` and whose line is not the opener as not read
   to: names a fence whose info string is `iadd` or `aicd` and whose line is neither opener as not read
+```
+
+```iadd
+verdict: fixed 5f4605c80c05fb0745e7d26b3744b540dcdff377
+answer: Both operations of frame/design.md Rule changes, as 639e3468 wrote them, are written into the documents: the Unread cell of the agentic close row of docs/running/what-a-script-gates.md The checks now reads "names a fence whose info string is iadd or aicd and whose line is neither opener as not read", and the paragraph of docs/checks/the-pull-request-check.md What the check reads at the pull request now reads "is iadd or aicd and whose line is neither of the block's openers". Read against the code: skills/implement/scripts/close_blocks.py:43 and checks_release.py:226 name a fence of either info string whose line is neither opener, so both sentences hold. The search git grep -n -I -E "info string is .iadd.|not the opener|near fence|near.*opener|is not the block" -- . ':!agentory' ':!tests', run after the commit, prints docs/method/iadd.md:108 (already iadd or aicd), docs/running/what-a-script-gates.md:119 (the new words), skills/code-review/gate-to-pull-request.md:386 (a fence a party writes, corrected to iadd, which the plan's correction row holds) and close_blocks.py:43 (iadd or aicd); a sample by contract rule 12, a statement in other words not reached. The range read ran at 5f4605c8: agentic range agentory/threads/1797469223-the-readers-take-the-aicd-spellings --from 836e5f1a --out <scratch>/range.txt printed 320 lines, read to the last; it showed no statement HEAD contradicts, and the changelog.md and gaps.md it printed stay true. The narrow set ran green: tests/lib, tests/text and the files of chain_check, close_blocks and the pull request language case, 2919 passed; the Fast checks command ran once with exit 0.
+location: `docs/running/what-a-script-gates.md:119`, `docs/checks/the-pull-request-check.md:44`
 ```
 
 ## Confirmations
