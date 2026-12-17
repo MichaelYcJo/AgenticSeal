@@ -1,8 +1,8 @@
-"""Four workflow settings decide whether the checks below them mean anything,
+"""Five workflow settings decide whether the checks below them mean anything,
 and how often they are paid for.
 
-None is visible from the checks themselves, and all but the third failed
-silently.
+None is visible from the checks themselves, and all but the third and the
+fifth failed silently.
 
 **Checkout depth.** `actions/checkout@v4` fetches one commit and no tag
 unless told otherwise. `tests/behaviour/test_release_hygiene.py` reads this
@@ -44,6 +44,14 @@ not answer them (#1221). Each leg that runs the suite therefore passes
 `-rfEs --no-fold-skipped`, which names every skipped case with its reason. `-r`
 replaces pytest's default `fE` rather than adding to it, so a leg passing
 `-rs` would also stop naming the cases that failed.
+
+**Which commit the check reads.** A checkout that names no `ref:` takes, on a
+`pull_request` event, GitHub's merge of the head into the base, and the
+chain check's arms that read the tree then refused a branch for a file or a
+test only the base changed (#2013). Each workflow that runs the check checks
+out the pull request's head commit, as
+`docs/checks/the-pull-request-check.md` *What the check reads at the pull
+request* states.
 
 **The workflow the plugin ships.** `agentic pr-checks install` writes
 `templates/setup/hygiene.yml` into a user's repository, where it runs on
@@ -557,6 +565,29 @@ def test_the_shipped_workflow_states_its_token_scope_and_reads_the_whole_history
     assert found and all(
         step.get("with", {}).get("fetch-depth") == "0" for step in found
     ), f"{TEMPLATE} checks out one commit: {found}"
+
+
+# The checkout of a workflow that runs the chain check: the job and its file.
+HEAD_CHECKOUTS = [(TEMPLATE, "hygiene"), (HYGIENE, "release")]
+HEAD_SHA = "${{ github.event.pull_request.head.sha }}"
+
+
+@pytest.mark.rule("the-check-runs-at-the-head")
+@pytest.mark.parametrize(
+    "path, job", HEAD_CHECKOUTS, ids=["template", "this repository"]
+)
+def test_the_check_checks_out_the_pull_requests_head_commit(path, job):
+    """#2013 S1, S2. The job that runs the chain check checks out with
+    exactly `ref:` naming the pull request's head commit and the whole
+    history, as its first step, so every step after it, the check from
+    whichever release the gate record names among them, reads the head and
+    not GitHub's merge. Seen red against the workflows before #2013, whose
+    checkout named no `ref:`."""
+    steps = load(path)["jobs"][job]["steps"]
+    first = steps[0]
+    assert first.get("uses") == "actions/checkout@v4", first
+    assert first.get("with") == {"ref": HEAD_SHA, "fetch-depth": "0"}, first
+    assert len(checkouts({"steps": steps})) == 1, steps
 
 
 # Where the chain checker's refusals are listed, which the template's comment

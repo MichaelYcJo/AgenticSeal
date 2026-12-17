@@ -2246,7 +2246,8 @@ def body(root, items, text, why, base=None):
     work item directories that are not retired, compared through
     `pr_body.py#compared`, the function `agentic pr-body --check` calls. The
     inspection mark is read against BASE, the base the inspection arm reads, so
-    the two arms ask one question at the merge commit CI checks out. Where
+    the two arms ask one question at the head and at GitHub's merge of the
+    branch into the base, which a checkout naming no `ref:` takes. Where
     TEXT is None the body is named as not read for WHY. The work item is
     the one of ITEMS holding `pr.md`, or the one of ITEMS where it is alone
     and holds none, which `compared` refuses at `pr.md`; where more than one
@@ -2523,9 +2524,9 @@ def merge_base(root, ref):
     cut before that squash has the squashed item's files at the ref and never
     had them at all.
 
-    On a branch checkout the merge base is the fork point. In CI, whose
-    checkout of a pull request is the head already merged into the base, it is
-    the base's tip. Either way a directory present there and absent here was
+    On a branch checkout the merge base is the fork point. At GitHub's merge
+    of the head into the base, which a pull request check checks out where its
+    workflow's checkout names no `ref:`, it is the base's tip. Either way a directory present there and absent here was
     removed by THIS branch, and one that arrived on the base after the branch
     was cut is not this branch's business.
 

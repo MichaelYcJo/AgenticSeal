@@ -55,6 +55,7 @@ import sys
 import conftest
 import pytest
 import test_unverified_check
+import workflows
 from conftest import (
     BASELINE,
     LS,
@@ -2657,6 +2658,38 @@ PINNING = (
 )
 
 
+# The checkout of each workflow that runs this check: its file and its job.
+CHECKOUTS = [
+    ("templates/setup/hygiene.yml", "hygiene"),
+    (".github/workflows/hygiene.yml", "release"),
+]
+# The `ref:` a checkout names to take the pull request's head commit.
+HEAD_REF = "${{ github.event.pull_request.head.sha }}"
+# The base's file past the limit the base's `File length` key sets.
+LONG = "long.txt"
+# The test a `check:` line of the branch's design names, which the base moves.
+MOVED = "tests/test_moved.py"
+
+
+def at_checkout(root, path, job):
+    """ROOT detached at the commit the checkout step of JOB in the workflow
+    file at PATH, read from this repository's tree, takes for the pull
+    request of `feature/x` into `main`: the branch's head where its `ref:`
+    names the pull request's head commit, and GitHub's merge of the branch
+    into `main` where it names no `ref:`, as `actions/checkout` takes it on
+    a `pull_request` event."""
+    steps = workflows.load(path)["jobs"][job]["steps"]
+    [step] = [s for s in steps if s.get("uses", "").startswith("actions/checkout")]
+    ref = step.get("with", {}).get("ref")
+    if ref == HEAD_REF:
+        git(root, "switch", "-q", "--detach", "feature/x")
+    elif ref is None:
+        git(root, "switch", "-q", "--detach", "main")
+        git(root, "merge", "-q", "--no-ff", "feature/x", "-m", "GitHub's merge")
+    else:
+        pytest.fail(f"{path} checks out {ref!r}, which this case does not take")
+
+
 def words_of(n):
     return " ".join(f"w{i}" for i in range(n))
 
@@ -4313,9 +4346,9 @@ class Test_body:
     def test_accepts_the_body_at_a_merge_past_a_later_base_commit(
         self, bodied, tmp_path, monkeypatch, capsys
     ):
-        """S2 at the checkout CI makes (round-1#1). The inspector writes the
-        inspection's base as a SHA, and CI checks out the pull request's
-        merge commit, which reaches a commit another pull request landed on
+        """S2 at GitHub's merge, which a checkout naming no `ref:` takes
+        (round-1#1). The inspector writes the inspection's base as a SHA, and
+        such a checkout takes the pull request's merge commit, which reaches a commit another pull request landed on
         the base after the inspection. The mark is read against the base the check
         runs against, as the inspection arm reads it, so the body `agentic
         pr-body` wrote at the branch head passes. Seen red with `body`
@@ -4335,7 +4368,7 @@ class Test_body:
         write(root, "g.txt", "another pull request\n")
         commit(root, "another pull request lands on the base")
         git(root, "switch", "-q", "--detach", "main")
-        git(root, "merge", "-q", "--no-ff", "feature/g", "-m", "the CI merge")
+        git(root, "merge", "-q", "--no-ff", "feature/g", "-m", "GitHub's merge")
         monkeypatch.setenv("GITHUB_HEAD_REF", "feature/g")
         payload(tmp_path, monkeypatch, written)
         code, out = check(root, capsys)
@@ -4374,7 +4407,8 @@ class Test_body:
     def test_accepts_the_links_at_a_merge_past_a_later_base_commit_and_a_later_record(
         self, bodied, tmp_path, monkeypatch, capsys
     ):
-        """S5 (#1730), at the checkout CI makes. The body composed at the
+        """S5 (#1730), at GitHub's merge, which a checkout naming no `ref:`
+        takes. The body composed at the
         branch's head holds a link at the commit that added the screenshot;
         a commit of the records alone follows it, another pull request lands
         on the base, and the merge commit the check runs at names the same
@@ -4391,7 +4425,7 @@ class Test_body:
         write(root, "g.txt", "another pull request\n")
         commit(root, "another pull request lands on the base")
         git(root, "switch", "-q", "--detach", "main")
-        git(root, "merge", "-q", "--no-ff", "feature/g", "-m", "the CI merge")
+        git(root, "merge", "-q", "--no-ff", "feature/g", "-m", "GitHub's merge")
         monkeypatch.setenv("GITHUB_HEAD_REF", "feature/g")
         payload(tmp_path, monkeypatch, written)
         answered(monkeypatch)
@@ -5495,6 +5529,45 @@ class Test_file_lengths:
 
 @pytest.mark.rule("routing-read-first")
 class Test_main:
+    @pytest.mark.rule("the-check-runs-at-the-head")
+    @pytest.mark.parametrize(
+        "path, job", CHECKOUTS, ids=["template", "this repository"]
+    )
+    def test_a_base_change_after_the_gate_run_refuses_no_branch(
+        self, branch, ready, capsys, monkeypatch, path, job
+    ):
+        """#2013 S3. A declared work item whose design names a test by a
+        `check:` line, its gate run and cleared inspection at the branch's
+        head, and a base that gained after them a `File length` key with a
+        file of its own past the limit and a commit moving that test. Run at
+        the commit the workflow's checkout takes, the check prints no line of
+        the file length arm or the rule changes arm. At GitHub's merge, which
+        a checkout naming no `ref:` takes, the file length arm refused the
+        base's file and the rule changes arm the design's `check:` line.
+        Seen red against each workflow before #2013, whose checkout named
+        no `ref:`."""
+        root, _code = branch
+        on_main(root, MOVED, "def test_one():\n    pass\n")
+        put_spec(root, spec_with(change_to("new words.", f"check: {MOVED}")))
+        reviewed_to_head(root)
+        git(root, "switch", "-q", "main")
+        write(root, LONG, "a line\n" * 5)
+        write(
+            root,
+            "agentory/config.json",
+            json.dumps({"File length": {"limit": 4, "paths": [LONG]}}) + "\n",
+        )
+        commit(root, "the base counts its own file")
+        git(root, "mv", MOVED, "tests/test_moved_away.py")
+        commit(root, "the base moves the test")
+        at_checkout(root, path, job)
+        monkeypatch.setenv("GITHUB_HEAD_REF", "feature/x")
+        answered(monkeypatch)
+        code, out = check(root, capsys)
+        assert [ln for ln in out.splitlines() if ln.startswith(f"{LONG}:")] == [], out
+        assert spec_lines(out) == [], out
+        assert code == 0, out
+
     @pytest.mark.rule("old-table-shape-refused")
     def test_accepts_a_reviewed_branch_on_a_ready_pull_request(
         self, _branch_template, ready, capsys
@@ -6924,7 +6997,7 @@ class Test_records:
         last record's `target:` whose resolution changed `f.txt` by hand owes
         a verifying round, and the records arm refuses the last record naming
         the merge and the path. A clean merge git made on its own, the
-        merge CI checks out among them, owes nothing."""
+        merge a checkout naming no `ref:` takes among them, owes nothing."""
         root, _code = branch
         on_main(root, "g.txt", "the base moves\n")
         code, out = entry(root)

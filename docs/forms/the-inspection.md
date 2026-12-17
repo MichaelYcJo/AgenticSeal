@@ -118,9 +118,10 @@ command composes.** Each link reads
 written by
 `lib/screenshots.py`, with each path percent-encoded and `<commit>` the
 newest commit of HEAD's history that changed the file. So a later commit
-that touches only the records, a merge of the base and the merge commit CI
-checks out leave every link as it was, and the run after a `cleared`
-inspection changes no link. A work item with no such file has no such
+that touches only the records, a merge of the base, and GitHub's merge of
+the branch into the base, which a pull request check checks out where its
+workflow's checkout names no `ref:`, leave every link as it was, and the
+run after a `cleared` inspection changes no link. A work item with no such file has no such
 section. The links name commits of the work item's branch, which the pull
 request's own ref keeps after the squash and after the settle removes the
 directory. Which work items take screenshots, and what each shows, is the
@@ -180,8 +181,9 @@ into a heading, a cell or a reason is copied with the line, and no script
 takes it out, because which run of characters is a commit is a reading
 guessed from words. The section holds no run of the gate, no inspection
 and no step in progress, so a later commit that touches only the closing
-records, a merge of the base and the merge commit CI checks out leave it
-as it was. It stands after the screenshots' links, outside the fold, in a
+records, a merge of the base, and GitHub's merge of the branch into the
+base, which a pull request check checks out where its workflow's checkout
+names no `ref:`, leave it as it was. It stands after the screenshots' links, outside the fold, in a
 `<details>` block of its own. Where the body passes GitHub's limit it
 folds last, after every other section a fold shortens, because it is what
 a reader reads the run by on the page, and its list is one short line for
