@@ -2872,7 +2872,7 @@ class Test_switch:
         assert (
             "  .github/workflows/hygiene.yml stays: in local mode its checks "
             "read nothing as declared and pass the commits a local-mode session "
-            "writes, which carry no `IADD-Routing` trailer. A commit made before "
+            "writes, which carry no `AICD-Routing` trailer. A commit made before "
             "the switch whose trailer names a work item still fails a ready pull "
             "request, and `agentic pr-checks remove` takes the checks out\n"
         ) in out

@@ -5058,23 +5058,13 @@ def undeclared(tmp_path, monkeypatch, _undeclared_template):
 
 @pytest.mark.rule("routing-trailer-at-the-pull-request")
 class Test_routing_trailers:
-    def test_a_change_of_the_key_a_session_writes_takes_no_key_from_the_check(self):
-        """The edit step 2 of #2017 gives the writer: `TRAILER` moves to
-        `AICD-Routing`, and the check keeps reading both keys."""
-        source = CHAIN.read_text(encoding="utf-8")
-        statement = 'TRAILER = "IADD-Routing"\n'
-        assert source.count(statement) == 1
-        scope = {"__file__": str(CHAIN), "__name__": "chain_moved"}
-        exec(
-            compile(
-                source.replace(statement, 'TRAILER = "AICD-Routing"\n'),
-                "chain_moved",
-                "exec",
-            ),
-            scope,
-        )
-        assert scope["TRAILER"] == "AICD-Routing"
-        assert scope["KEYS"] == ("IADD-Routing", "AICD-Routing")
+    def test_the_key_a_session_writes_is_aicd_and_the_check_reads_both_keys(self):
+        """Step 2 of #2017: `TRAILER`, the key a session writes, is
+        `AICD-Routing`, and `KEYS`, which the check reads, still holds
+        `IADD-Routing` beside it. Moving the writer took no key from the
+        reader."""
+        assert chain.TRAILER == "AICD-Routing"
+        assert chain.KEYS == ("IADD-Routing", "AICD-Routing")
 
     def test_refuses_a_commit_naming_a_work_item_no_declaration_names(
         self, undeclared, tmp_path, monkeypatch, capsys
@@ -5097,12 +5087,12 @@ class Test_routing_trailers:
         lines = out.splitlines()
         assert (
             chain.UNDECLARED_TRAILER.format(
-                sha=named[:8], key=chain.TRAILER, item=ROUTED
+                sha=named[:8], key="IADD-Routing", item=ROUTED
             )
             in lines
         )
         assert (
-            chain.NO_WORK_ITEM_TRAILER.format(sha=none[:8], key=chain.TRAILER) in lines
+            chain.NO_WORK_ITEM_TRAILER.format(sha=none[:8], key="IADD-Routing") in lines
         )
         assert bare[:8] not in out, out
         assert chain.UNDECLARED_TRAILER.format(
@@ -5122,7 +5112,7 @@ class Test_routing_trailers:
         assert code == 0, out
         assert (
             chain.UNDECLARED_TRAILER.format(
-                sha=named[:8], key=chain.TRAILER, item=ROUTED
+                sha=named[:8], key="IADD-Routing", item=ROUTED
             )
             in out
         )
@@ -5207,7 +5197,7 @@ class Test_routing_trailers:
         code, out = check(root, capsys)
         assert code == 0, out
         assert (
-            chain.LOCAL_TRAILER.format(sha=named[:8], key=chain.TRAILER, item=ROUTED)
+            chain.LOCAL_TRAILER.format(sha=named[:8], key="IADD-Routing", item=ROUTED)
             in out
         ), out
         assert chain.LOCAL_TRAILER.format(sha="x", key="IADD-Routing", item="y") == (
@@ -6399,7 +6389,7 @@ class Test_main:
         lines = out.splitlines()
         assert lines[-len(grown) :] == grown, out
         refusal = chain.UNDECLARED_TRAILER.format(
-            sha=named[:8], key=chain.TRAILER, item=ROUTED
+            sha=named[:8], key="IADD-Routing", item=ROUTED
         )
         assert (
             refusal in quoting.gate_check.Check("chain", code, out, None).first_lines()
@@ -6556,7 +6546,7 @@ class Test_main:
         code, out = check(root, capsys)
         assert code == (0 if is_draft else 1), out
         refusal = chain.UNDECLARED_TRAILER.format(
-            sha=named[:8], key=chain.TRAILER, item=ROUTED
+            sha=named[:8], key="IADD-Routing", item=ROUTED
         )
         lines = out.splitlines()
         (at,) = [i for i, ln in enumerate(lines) if refusal in ln]
