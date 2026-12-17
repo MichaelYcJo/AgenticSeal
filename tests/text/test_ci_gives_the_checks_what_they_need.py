@@ -47,8 +47,8 @@ replaces pytest's default `fE` rather than adding to it, so a leg passing
 
 **Which commit the check reads.** A checkout that names no `ref:` takes, on a
 `pull_request` event, GitHub's merge of the head into the base, and the
-chain check's arms that read the tree then refused a branch for a file or a
-test only the base changed (#2013). Each workflow that runs the check checks
+chain check's readings of that tree then refused a branch for a file, a test
+or a key that only the base changed (#2013). Each workflow that runs the check checks
 out the pull request's head commit, as
 `docs/checks/the-pull-request-check.md` *What the check reads at the pull
 request* states.
