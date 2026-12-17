@@ -36,8 +36,12 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
+      # The pull request's head commit, not GitHub's merge of it into the
+      # base: `docs/checks/the-pull-request-check.md` *What the check reads
+      # at the pull request* says why.
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
 
       # A closing keyword claims the ONE number that follows it. PR #162's
@@ -144,9 +148,10 @@ jobs:
       - name: "the version a release moves to is the number its subjects read, and every issue labelled merged: next is one it carries"
         env:
           GH_TOKEN: ${{ github.token }}
-          # The checkout above has no `ref:`, so on a `pull_request` event
-          # this job holds the MERGE ref — the head already merged into the
-          # base. `git merge-base origin/main HEAD` then answers the base tip
+          # The checkout above takes the head commit, and the step names it
+          # again so the release's range does not rest on the checkout's
+          # `ref:`. At GitHub's merge, which a checkout naming no `ref:`
+          # takes, `git merge-base origin/main HEAD` answers the base tip
           # instead of the fork point, and the range the script documents
           # collapses to the one `questions.md` Q8 rejected. Naming the head
           # commit is what keeps the fork point real (#359, round 1), and the
