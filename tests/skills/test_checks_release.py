@@ -176,6 +176,14 @@ class Test__plugin_line:
         got = self.read(gate(run_block(f"plugin: {NAMED}")))
         assert (got.version, got.why) == (NAMED, "")
 
+    def test_accepts_the_release_of_a_last_block_opened_with_aicd(self):
+        """H1, S4: the `plugin:` line is read from an `aicd` block."""
+        block = iadd_block(
+            "run: 1111111 against 2222222", f"plugin: {NAMED}", opener="`" * 3 + "aicd"
+        )
+        got = self.read(gate(run_block(), block))
+        assert (got.version, got.why) == (NAMED, "")
+
     def test_accepts_a_line_beside_a_key_a_later_release_wrote(self):
         # Row S10: the script reads the one line and no other.
         got = self.read(gate(run_block("made-up: anything", f"plugin: {NAMED}")))
@@ -260,6 +268,18 @@ class Test__last_run_block:
         first, body = CHECKS._last_run_block(lines, CHECKS.BLOCKS.walk(lines))
         assert [lines[i] for i in body] == ["run: 1111111 against 2222222", "b"]
         assert lines[first] == "`" * 3 + "iadd"
+
+    def test_accepts_a_last_block_opened_with_aicd(self):
+        """H1, S4: the last run block is the last block of either opener."""
+        aicd = iadd_block("run: 1111111 against 2222222", "b", opener="`" * 3 + "aicd")
+        lines = CHECKS.BLOCKS.gfm_lines(gate(run_block("a"), aicd))
+        first, body = CHECKS._last_run_block(lines, CHECKS.BLOCKS.walk(lines))
+        assert [lines[i] for i in body] == ["run: 1111111 against 2222222", "b"]
+        assert lines[first] == "`" * 3 + "aicd"
+        both = gate(aicd, run_block("c"))
+        lines = CHECKS.BLOCKS.gfm_lines(both)
+        _first, body = CHECKS._last_run_block(lines, CHECKS.BLOCKS.walk(lines))
+        assert lines[body[-1]] == "c"
 
     def test_refuses_a_fence_of_another_info_string(self):
         text = (

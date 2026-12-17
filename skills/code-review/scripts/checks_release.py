@@ -223,7 +223,7 @@ def _last_run_block(lines, walked):
     opener is the `iadd` block's, `first` its opener's 0-based index and
     `body` the indexes of its lines below it and above its closer;
     `(None, [])` where none is there."""
-    openers = [i for i in sorted(walked.opens) if lines[i] == FIELDS.OPENER]
+    openers = [i for i in sorted(walked.opens) if lines[i] in FIELDS.OPENERS]
     if not openers:
         return None, []
     first = openers[-1]

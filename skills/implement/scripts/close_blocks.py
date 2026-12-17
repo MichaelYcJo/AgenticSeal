@@ -40,8 +40,8 @@ where it holds no block, and writes nothing:
   - two blocks that name one finding;
   - a closes file that holds no block.
 
-A fence whose info string is `iadd` and whose line is not the opener is named
-on stderr as not read, and decides nothing.
+A fence whose info string is `iadd` or `aicd` and whose line is neither opener
+is named on stderr as not read, and decides nothing.
 
 The record is replaced whole, through a file beside it, so a run that stops
 leaves the record's old text or its new text, never part of a block.

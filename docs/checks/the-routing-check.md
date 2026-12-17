@@ -42,7 +42,7 @@ belongs to a team that does not run this plugin.
 check: skills/commit-pr-convention/SKILL.md
 
 **At a shared root, `chain-check` fails a ready pull request where one of
-its own commits, committed by its author, carries a `IADD-Routing`
+its own commits, committed by its author, carries an `IADD-Routing` or `AICD-Routing`
 trailer naming a work item that no declaration it judges names, and prints
 each commit whose trailer reads `no work item`.** A commit with no such
 trailer is not judged, so a teammate's never is, and neither is a
