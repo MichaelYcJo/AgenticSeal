@@ -21,7 +21,7 @@ No choice is left to the build.
 
 | Phase | Stands on | Delivers | Verified by | Status |
 |---|---|---|---|---|
-| 1 | nothing | The READMEs, the manifest and the method's documents name the specification, its repository and its site by their AICD names, and the Korean README quotes the Korean line and tagline; *Scope* items 1 to 6, H1 | `python3 -m pytest tests/text/test_the_plugin_names_the_method_aicd.py tests/test_censuses.py -q`; for S1, the orchestrator's `curl -s -o /dev/null -w '%{http_code}'` of each address the READMEs and the manifest give, on the real path | |
+| 1 | nothing | The READMEs, the manifest and the method's documents name the specification, its repository and its site by their AICD names, and the Korean README quotes the Korean line and tagline; *Scope* items 1 to 6, H1 | `bin/test tests/text/test_the_plugin_names_the_method_aicd.py tests/test_censuses.py -q`; for S1, the orchestrator's `curl -s -o /dev/null -w '%{http_code}'` of each address the READMEs and the manifest give, on the real path | 7ac75ac8 |
 
 ## Overlap with the release
 
@@ -35,4 +35,5 @@ No migration, no new key and no compatibility break. The manifest's `homepage` c
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-18 | Which frame statement this corrects: `frame/plan.md` *Phases*, the `Verified by` cell of phase 1, its suite command. The phase's suites run as `bin/test tests/text/test_the_plugin_names_the_method_aicd.py tests/test_censuses.py -q`, and the run on the real path for S1 stands as the cell gives it. | The cell named `python3 -m pytest`, and the machine's `python3` holds no `pytest`, so the command could not run. `bin/test` is the repository's runner, and it printed `240 passed` at `7ac75ac8`. | `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*, the paragraph opening **A name is not folded.** |
+| 2026-12-18 | Which prefix the pull request's title takes: `fix:`. | The website links and the manifest's `homepage` named a site that answers no request, and the method's documents named a file the specification no longer holds, so a behaviour a person relies on was wrong and is corrected; nothing new is added. | `skills/commit-pr-convention/SKILL.md` |
