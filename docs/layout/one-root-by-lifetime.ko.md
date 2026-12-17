@@ -161,7 +161,7 @@ check: tests/behaviour/test_first_setup_asks_once.py
 아는 릴리스로 고정된 워크플로는 local 모드에 남으면 선언된 것이 없는 것으로
 읽습니다. 그 워크플로가 돌리는 기록 검사는 `chain_check.py` 하나뿐이고,
 트리에서 루트를 찾지 못하니 커밋 트레일러만 판단합니다. local 모드 세션이 쓴
-커밋에는 `IADD-Routing` 트레일러가 없으니 통과하고, 전환 전에 만든 커밋의
+커밋에는 `AICD-Routing` 트레일러가 없으니 통과하고, 전환 전에 만든 커밋의
 트레일러가 작업 항목을 가리키면 준비된 PR 을 실패시킵니다.
 그보다 오래된 릴리스로 고정된 워크플로는 `agentic pr-checks remove` 로 빼거나,
 `--branch` 줄을 설치된 릴리스로 옮기고 mode 단계가

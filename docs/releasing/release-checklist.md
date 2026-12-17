@@ -73,7 +73,7 @@ reviews it.
 
 `skills/settle/SKILL.md` is the procedure. **A settle is not a work item**:
 it opens no directory under `agentory/threads/`, and each of its commits
-carries the trailer `IADD-Routing: no work item`, the
+carries the trailer `AICD-Routing: no work item`, the
 recorded form of the routing question's `direct` answer
 (`skills/commit-pr-convention/SKILL.md`). It owes an answer for every check
 in this repository carrying a population floor over `agentory/threads/`.

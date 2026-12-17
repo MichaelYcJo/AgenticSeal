@@ -2409,7 +2409,7 @@ ROOT_LEFT_SAYS = (
 # own literals and built from nothing above, so that a move of TRAILER takes no
 # key from the check; git's own trailer parser matches them case-folded, and a
 # message quotes the key as the commit carries it.
-TRAILER = "IADD-Routing"
+TRAILER = "AICD-Routing"
 KEYS = ("IADD-Routing", "AICD-Routing")
 NO_WORK_ITEM = "no work item"
 UNDECLARED_TRAILER = (

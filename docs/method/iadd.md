@@ -48,7 +48,7 @@ default branch is a release and stays the person's.
     grounds into the commit
     (`skills/implement/orchestration.md` *Under agentic*).
   - **The commit and the pull request show it.** Where the root is shared,
-    each commit of such a route carries `IADD-Routing: no work item`, and
+    each commit of such a route carries `AICD-Routing: no work item`, and
     the pull request's check prints those commits
     (`docs/checks/the-routing-check.md` *At the pull request*).
   - **An inspection stands only on a work item**, and so does the mark
@@ -104,7 +104,7 @@ the first three rows give one name of each with its one sentence.
 | the inspection | the inspector's verdict on the work at one commit, and its record `inspection.md`; the stamp and the inspection mark are drawings of it |
 | cleared, lapsed, not cleared | the three states of a work item's inspection, which `docs/forms/the-inspection.md` *The three states* defines |
 | the settle | the step after a release that reads the released work items' rule changes against the policy root and the code, writes each section that does not state the latest decision, decides every open row of their records, and removes their directories (`skills/settle/SKILL.md`) |
-| `IADD-Routing:` | the trailer of a session's commit where the root is shared, naming its work item or reading `no work item` (`skills/commit-pr-convention/SKILL.md`) |
+| `AICD-Routing:` | the trailer of a session's commit where the root is shared, naming its work item or reading `no work item` (`skills/commit-pr-convention/SKILL.md`); the readers take `IADD-Routing` as well |
 | the `aicd` block | a fenced block whose info string is `iadd` or `aicd`, the form of every block a script reads fields in; a record form of this plugin, whose form `docs/forms/the-round-record.md` *The round record* owns |
 | the answer `agentic` | the routing question's first answer, which leaves each item's route to the orchestrator (`skills/implement/routing-question.md`); it shares the product's word, so a sentence that names both says *the answer `agentic`* for the route and *the plugin `agentic`* or *the command `agentic`* for the product |
 

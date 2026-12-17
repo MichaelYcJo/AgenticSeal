@@ -514,7 +514,7 @@ The plugin sets no ceiling; a repository states its own.
 **A settle opens no directory under `agentory/threads/`**: no `routing.md`, no
 frame, no round records, and the routing question is not asked for it.
 Where the root is shared, its commits carry
-`IADD-Routing: no work item` as their trailer
+`AICD-Routing: no work item` as their trailer
 (`skills/commit-pr-convention/SKILL.md`). What it wrote is reviewed at
 its pull request. It keeps no log: what
 changed is the diff. Where the root is shared the removed designs are in git

@@ -173,7 +173,7 @@ would be a second answer. A workflow left behind in local mode and pinned to
 a release that has the no-root state reads nothing as declared:
 `chain_check.py`, the one record check it runs, finds no root in the tree, so
 nothing is declared, and judges the commit trailers alone. It passes the
-commits a local-mode session writes, which carry no `IADD-Routing` trailer,
+commits a local-mode session writes, which carry no `AICD-Routing` trailer,
 and fails a ready pull request where a commit made before the switch carries
 a trailer naming a work item. One pinned to an older release fails every pull
 request there until `agentic pr-checks remove` takes it out, or until its
