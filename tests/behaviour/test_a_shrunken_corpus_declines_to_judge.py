@@ -92,6 +92,9 @@ APPLIES_THE_SHARED_GUARD = {
     # missing half, and its caller asserts two pairs alive, so it hands that
     # half to `decline_if_shrunken` before judging.
     "tests/behaviour/test_both_editions_carry_the_same_folds.py#pairs": 1,
+    # #2017 step 2's sweep for the method document's old path. It refuses
+    # what it finds, so it skips the missing half.
+    "tests/text/test_the_plugin_names_the_method_aicd.py#test_no_file_outside_the_records_cites_the_old_path": 1,
 }
 
 # 2. It guards its own list by another predicate, which predates this work.

@@ -16,7 +16,7 @@ import json
 import os
 
 import pytest
-from conftest import ROOT, git_listing, load_module
+from conftest import ROOT, git_listing, load_module, on_disk
 from conftest import flattened as flat
 
 # No TARGET: its cases hold one fact, the method's name, across the files a
@@ -142,9 +142,9 @@ def test_the_license_paragraph_names_both_names(path):
 def test_the_method_document_stands_at_its_new_path():
     """S13: the new path exists, the old one does not, and the document's title
     and the two sections H6 names are as it states them."""
-    assert os.path.isfile(os.path.join(ROOT, NEW_PATH))
-    assert not os.path.exists(os.path.join(ROOT, OLD_PATH))
-    with open(os.path.join(ROOT, NEW_PATH), encoding="utf-8") as f:
+    assert os.path.isfile(os.path.join(ROOT, *NEW_PATH.split("/")))
+    assert not os.path.exists(os.path.join(ROOT, *OLD_PATH.split("/")))
+    with open(os.path.join(ROOT, *NEW_PATH.split("/")), encoding="utf-8") as f:
         lines = f.read().splitlines()
     assert lines[0] == "# How this plugin holds AICD"
     assert "## What AICD is" in lines
@@ -157,7 +157,8 @@ def test_no_file_outside_the_records_cites_the_old_path():
     written under, as `frame/design.md` *Scope* items 12 and 13 state, and this
     file builds the old path from two parts."""
     cited = []
-    for rel in git_listing(ROOT, "ls-files"):
+    present, _missing = on_disk(ROOT, git_listing(ROOT, "ls-files"))
+    for rel in present:
         if rel.startswith(("agentory/threads/", "docs/experiments/")):
             continue
         path = os.path.join(ROOT, rel)
