@@ -19,6 +19,7 @@ import shutil
 import subprocess
 import sys
 
+import pytest
 from conftest import ROOT, census_case, git_repo, load_lib_module, mark_root
 
 TARGET = "hooks/core-start.py"
@@ -173,6 +174,42 @@ class Test_main:
             body = {"hook_event_name": "SessionStart", "source": "startup"}
             body["cwd"] = str(cwd)
             assert start(json.dumps(body), root) == "", cwd
+
+    def test_accepts_a_root_whose_readme_opens_with_the_aicd_marker(self, tmp_path):
+        """S8. A repository whose `agentory/README.md` opens with the line
+        naming AICD receives the core, as one opening with the IADD line does."""
+        root = plugin(tmp_path / "plugin")
+        repo = git_repo(tmp_path / "repo")
+        (repo / "agentory").mkdir()
+        (repo / "agentory" / "README.md").write_text(
+            "# What AICD keeps in agentory/\n", encoding="utf-8"
+        )
+        body = {"hook_event_name": "SessionStart", "source": "startup"}
+        body["cwd"] = str(repo)
+        out = start(json.dumps(body), root)
+        assert out == printed(str(repo), root), out[:200]
+        assert "# scratch core\n\nA value — kept.\n" in out, out
+
+    @pytest.mark.parametrize(
+        "line",
+        [
+            "# What aicd keeps in agentory/",
+            "\N{BYTE ORDER MARK}# What AICD keeps in agentory/",
+        ],
+        ids=["lower case", "after a byte order mark"],
+    )
+    def test_refuses_to_print_for_a_readme_whose_first_line_is_near_the_aicd_marker(
+        self, tmp_path, line
+    ):
+        """S10. A line near the AICD marker declares nothing: the directory is
+        the project's own, and the session receives nothing."""
+        root = plugin(tmp_path / "plugin")
+        repo = git_repo(tmp_path / "repo")
+        (repo / "agentory").mkdir()
+        (repo / "agentory" / "README.md").write_text(line + "\n", encoding="utf-8")
+        body = {"hook_event_name": "SessionStart", "source": "startup"}
+        body["cwd"] = str(repo)
+        assert start(json.dumps(body), root) == "", line
 
     def test_refuses_to_print_for_a_payload_with_no_readable_cwd(self, tmp_path):
         """A payload the hook cannot read names no repository, so it prints
