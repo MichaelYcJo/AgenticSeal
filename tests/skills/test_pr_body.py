@@ -4,7 +4,7 @@ Written by #1044's phase 1. The generator's units run in the process over a
 work item written under a case's own directory, and the command with its own
 `main`, so no shell runs under them. The fixture's records are the shapes
 the templates under `templates/records/` give, and its round records hold
-the `iadd` blocks `chain_check.py` reads.
+the `aicd` blocks `chain_check.py` reads.
 """
 
 import json
@@ -679,7 +679,7 @@ class Test_compose:
     def test_accepts_a_work_item_as_the_records_text(self, tmp_path):
         """S1, and #1198's scenario *The body copies blocks*. Every section
         the design lays out, in its order, holding the records' lines: each
-        round's `iadd` blocks verbatim, a finding's heading one level down
+        round's `aicd` blocks verbatim, a finding's heading one level down
         followed by its finding block and its close block, a round with no
         finding, a line in Korean, the line `HEADING` holds first, the
         changelog's section under it and outside any fold, and one

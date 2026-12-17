@@ -1,6 +1,6 @@
 """`lib/fields.py`, one class per public function (#1198).
 
-The reader of a work item's `iadd` blocks: `frame/design.md` *Data &
+The reader of a work item's `aicd` blocks: `frame/design.md` *Data &
 interfaces* Table F of work item 1793437163 is the grammar these cases hold
 it to. Each refusal path has a case that names its line and its sentence.
 """
