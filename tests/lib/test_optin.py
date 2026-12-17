@@ -339,6 +339,11 @@ class Test_home_paths:
         assert optin.home_paths("") == ("", "")
 
 
+# The two lines `lib/optin.py#MARKERS` holds, spelt out, so a change of either
+# line fails here. S8 and S9 of the work item that added the second.
+IADD_LINE = "# What IADD keeps in agentory/"
+AICD_LINE = "# What AICD keeps in agentory/"
+
 # The README a project keeps in an `agentory/` of its own, which carries no marker.
 FOREIGN = "# agentory\n\nThis package's own notes.\n"
 
@@ -352,6 +357,52 @@ def readme_at(root, data):
 
 
 class Test_marked:
+    @pytest.mark.parametrize("line", [IADD_LINE, AICD_LINE], ids=["IADD", "AICD"])
+    @pytest.mark.parametrize(
+        "tail",
+        [b"\n\nWhat it holds.\n", b"\r\n\r\nWhat it holds.\r\n", b""],
+        ids=["lf", "crlf", "no line end"],
+    )
+    def test_accepts_a_readme_that_opens_with_either_marker(
+        self, optin, tmp_path, line, tail
+    ):
+        """S8 and S9. A root opening with the AICD line is read as one opening
+        with the IADD line, with either line end and in a file of that one
+        line, and `MARKERS` holds exactly the two lines."""
+        assert optin.MARKERS == (IADD_LINE, AICD_LINE)
+        readme_at(tmp_path / "agentory", line.encode("utf-8") + tail)
+        assert optin.marked(str(tmp_path / "agentory"))
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "# What aicd keeps in agentory/\n",
+            "# What Aicd keeps in agentory/\n",
+            "\n" + AICD_LINE + "\n",
+            AICD_LINE + " of a fork\n",
+            AICD_LINE + " \n",
+            "\N{BYTE ORDER MARK}" + AICD_LINE + "\n",
+            "# What AICD keeps in agentory\n",
+        ],
+        ids=[
+            "the AICD line in lower case",
+            "the AICD line in mixed case",
+            "the AICD line on line two",
+            "a longer line",
+            "a space after it",
+            "a byte order mark before it",
+            "no slash",
+        ],
+    )
+    def test_refuses_a_readme_whose_first_line_is_near_the_aicd_marker(
+        self, optin, tmp_path, text
+    ):
+        """S10. The AICD line is compared whole, as the IADD line is: a line
+        near it, in another case, below a blank line, longer, trailing a space,
+        after a byte order mark or with a character off, is no marker."""
+        readme_at(tmp_path / "agentory", text)
+        assert not optin.marked(str(tmp_path / "agentory"))
+
     @pytest.mark.parametrize(
         "tail",
         [b"\n\nWhat it holds.\n", b"\r\n\r\nWhat it holds.\r\n", b"", b"\n\xff\xfe\n"],
@@ -469,6 +520,16 @@ class Test_home_at:
         readme_at(repo / "agentory", "# agentory\n")
         readme_at(repo / ".git" / "agentory", optin.MARKER + "\n")
         assert optin.home_at(str(repo)) == os.path.join(str(repo), ".git", "agentory")
+
+    @pytest.mark.parametrize("place", ["shared", "local"])
+    def test_accepts_a_root_opening_with_the_aicd_marker(self, optin, repo, place):
+        """S8. A hook or a command that looks for the root finds one whose
+        README opens with the AICD line, at either place, as it finds one
+        opening with the IADD line."""
+        where = repo / "agentory" if place == "shared" else repo / ".git" / "agentory"
+        readme_at(where, AICD_LINE + "\n")
+        assert os.path.samefile(optin.home_at(str(repo)), where)
+        assert optin.opted_in(str(repo))
 
     def test_accepts_a_marked_agentory_over_the_local_root(self, optin, repo):
         """The two places in their order: a marked `agentory/`, then the local
@@ -674,6 +735,43 @@ class Test_module:
             encoding="utf-8",
         ) as f:
             assert f.readline().rstrip("\r\n") == optin.MARKER
+
+    def test_the_template_opens_with_the_iadd_line_that_a_release_before_this_one_reads(
+        self, optin
+    ):
+        """S9. First setup keeps writing the IADD line until a release that
+        reads both lines is out, so the template's first line is that line and
+        not the AICD one, whatever `MARKERS` reads."""
+        with open(
+            os.path.join(ROOT, "templates", "setup", "agentory-README.md"),
+            encoding="utf-8",
+        ) as f:
+            first = f.readline().rstrip("\r\n")
+        assert first == IADD_LINE
+        assert first != AICD_LINE
+        assert optin.MARKER == IADD_LINE
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            ("skills", "core", "SKILL.md"),
+            ("skills", "implement", "SKILL.md"),
+            ("templates", "setup", "agentory-README.md"),
+            ("agentory", "README.md"),
+            ("docs", "layout", "one-root-by-lifetime.md"),
+            ("docs", "layout", "one-root-by-lifetime.ko.md"),
+        ],
+        ids=lambda parts: "/".join(parts),
+    )
+    def test_each_text_that_states_the_reader_cites_the_markers(self, path):
+        """S8. A text that says which README opens a root cites `MARKERS`, the
+        constant the reader compares with, so it does not state the one line
+        that first setup writes as the only marker."""
+        with open(os.path.join(ROOT, *path), encoding="utf-8") as f:
+            text = f.read()
+        assert "`lib/optin.py#MARKERS`" in text or (
+            path[-1].startswith("one-root") and "`MARKERS`" in text
+        ), "/".join(path)
 
     def test_the_local_root_is_never_a_commit_candidate_and_needs_no_gitignore(
         self, repo
