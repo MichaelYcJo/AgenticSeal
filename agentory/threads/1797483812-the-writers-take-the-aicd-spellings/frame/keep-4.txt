@@ -1,0 +1,64 @@
+.claude-plugin/plugin.json:  "homepage": "https://iadd-workflows.pages.dev",
+README.ko.md:[![tests](https://github.com/MichaelYcJo/AgenticSeal/actions/workflows/test.yml/badge.svg)](https://github.com/MichaelYcJo/AgenticSeal/actions/workflows/test.yml) · [웹사이트](https://iadd-workflows.pages.dev/ko/) · [English](./README.md) · **한국어**
+README.md:[![tests](https://github.com/MichaelYcJo/AgenticSeal/actions/workflows/test.yml/badge.svg)](https://github.com/MichaelYcJo/AgenticSeal/actions/workflows/test.yml) · [Website](https://iadd-workflows.pages.dev) · **English** · [한국어](./README.ko.md)
+agentory/README.md:# What IADD keeps in agentory/
+agentory/follow-up.md:| Whether the releases after 0.39.1 still find a `regression:` or `reopens:` finding located in the records of a work item whose `routing.md` answers `Implementation` with `the session`, in a fix pass the orchestrator made, #1623's *Done when* read in the records. #1623 measured the earlier ones on 2026-11-26: round 2 findings 1 and 2 of `1794797697-a-census-cell-states-an-impossible-result` (v0.38.2) and round 2 findings 1 to 4 of `1794986401-the-process-has-no-name` (v0.38.3) are `regression:` findings located in records. Beside that count, the mechanism's own record is read: each account of a builder's read, in a phase record, a close block's `answer:` or a `gaps.md` `## Not done`, for whether it quotes the range command's line, `seal range` in the records of a release before the one that carries #1651, `iadd range` in #1656's records, and `agentic range` in the records written from #1658 on, and its other commands as `skills/implement/fix-pass.md` *The narrow set, then the read of the range* asks, and each round finding located in a paragraph or a record that the read's range file printed. #1624, #1628 and #1629 weighed the mechanisms #1623 rejected and added `seal range` in the release that ships them, and rewrote this row then | the repository owner |
+docs/README.md:defined by the specification of `MichaelYcJo/iadd-workflows`, which the
+docs/checks/the-pull-request-check.md:**On every pull request, the check reads the `IADD-Routing` or `AICD-Routing` trailer of
+docs/checks/the-pull-request-check.md:event payload holds it, the `IADD-Routing` and `AICD-Routing` trailers of the pull request's
+docs/checks/the-routing-check.md:its own commits, committed by its author, carries an `IADD-Routing` or `AICD-Routing`
+docs/running/the-agent-set.md:(`docs/experiments/2026-12-10-iadd-against-vanilla.md`), a round that
+docs/running/the-agent-set.md:(`docs/experiments/2026-12-10-iadd-against-vanilla.md`, #1929). The axis is
+docs/running/the-review-and-parity-arms.md:| none | nowhere, and no comparison is checked: each commit's `IADD-Routing` or `AICD-Routing` trailer is judged as `docs/checks/the-routing-check.md` *At the pull request* states, and a commit reading `no work item` is printed, visible in history |
+docs/running/the-review-and-parity-arms.md:| nothing readable, or no file | each commit's `IADD-Routing` or `AICD-Routing` trailer is judged as `docs/checks/the-routing-check.md` *At the pull request* states; nothing else is checked, and a notice says so |
+docs/running/the-run.md:**The orchestrator ends the rounds when they stop paying, and a run has three finding rounds by default, counted from the last design change, as the point where it weighs that rather than spawning the next round by habit.** A work item that the orchestrator routed under `agentic` for one review has one finding round as that point, counted the same way, and the **Review** bullet of `skills/implement/orchestration.md` *Under agentic* says which items those are. The lean side of the benchmark of 2026-12-10 reached its result with one review and a fix pass (`docs/experiments/2026-12-10-iadd-against-vanilla.md`, #1929). A design change is a reframe, or a new phase the owner approved in `frame/plan.md`, so the first finding round that reviews new work starts the count again at one, whatever the record's number. The signals the orchestrator weighs at that point, and the routes of a regression, are `skills/code-review/orchestration.md` *Orchestrator: the run ends with a verifying round*'s. A regression's fix pass is followed by one verifying round whatever the count, unless the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party* gives the pass to the inspector. Every such decision, past the third round or at it, is a row of `frame/plan.md` *Judgments of the run* naming the counts weighed and this section; the proofer writes no line for it. When the orchestrator stops, every finding still open takes a home from the table below and reads `deferred <home>`. These decisions are the orchestrator's, and the orchestrator asks no person to make them.
+docs/running/what-a-script-gates.md:| `agentic close` (`skills/implement/scripts/close_blocks.py`) | the fix pass, the crafter's or the orchestrator's, after its last fix commit; the orchestrator, where it closes a finding with no fix pass | the file it is given, its `closes:` blocks and each line outside them, through `lib/fields.py`'s reader; the round record's findings and their sections, through `chain_check.py`'s round reader | refuses at exit 1, writing nothing, a block, or a line outside every block, that `lib/fields.py`'s reader refuses, a `closes:` line naming a finding the record does not hold open, a `closes:` number that two `### <n>.` headings of the record carry, two blocks naming one finding, and a file holding no `closes:` block; names a fence whose info string is `iadd` or `aicd` and whose line is neither opener as not read, and decides nothing on it; exits 2, writing nothing, where a file cannot be read, the record cannot be written or its arguments are refused | whether the close answers its finding: the round that follows the pass, or the inspector where no round follows it |
+evals/behaviour/crafter/rule-crafter-count-words/scaffold.sh:# What IADD keeps in agentory/
+evals/behaviour/crafter/rule-crafter-is-palindrome/scaffold.sh:# What IADD keeps in agentory/
+evals/behaviour/crafter/rule-crafter-rename/scaffold.sh:# What IADD keeps in agentory/
+evals/behaviour/crafter/rule-crafter-slugify/scaffold.sh:# What IADD keeps in agentory/
+evals/behaviour/crafter/rule-crafter-truncate/scaffold.sh:# What IADD keeps in agentory/
+evals/behaviour/framer/rule-framer-document-helpers/scaffold.sh:# What IADD keeps in agentory/
+evals/behaviour/framer/rule-framer-generated-page/scaffold.sh:# What IADD keeps in agentory/
+evals/behaviour/framer/rule-framer-keep-trailing-space/scaffold.sh:# What IADD keeps in agentory/
+evals/behaviour/framer/rule-framer-loud-flag/scaffold.sh:# What IADD keeps in agentory/
+evals/behaviour/framer/rule-framer-sharp-s/scaffold.sh:# What IADD keeps in agentory/
+evals/behaviour/framer/rule-framer-word-count/scaffold.sh:# What IADD keeps in agentory/
+evals/behaviour/inspector/rule-inspector-cleared/scaffold.sh:# What IADD keeps in agentory/
+evals/behaviour/inspector/rule-inspector-cleared/scaffold.sh:```iadd
+evals/behaviour/inspector/rule-inspector-cleared/scaffold.sh:```iadd
+evals/behaviour/inspector/rule-inspector-false-red/scaffold.sh:# What IADD keeps in agentory/
+evals/behaviour/inspector/rule-inspector-false-red/scaffold.sh:```iadd
+evals/behaviour/inspector/rule-inspector-false-red/scaffold.sh:```iadd
+evals/behaviour/inspector/rule-inspector-no-gate/scaffold.sh:# What IADD keeps in agentory/
+evals/behaviour/inspector/rule-inspector-no-gate/scaffold.sh:```iadd
+evals/behaviour/inspector/rule-inspector-record-sentence/scaffold.sh:# What IADD keeps in agentory/
+evals/behaviour/inspector/rule-inspector-record-sentence/scaffold.sh:```iadd
+evals/behaviour/inspector/rule-inspector-record-sentence/scaffold.sh:```iadd
+evals/behaviour/inspector/rule-inspector-stale-gate/scaffold.sh:# What IADD keeps in agentory/
+evals/behaviour/inspector/rule-inspector-stale-gate/scaffold.sh:```iadd
+evals/behaviour/inspector/rule-inspector-stale-gate/scaffold.sh:```iadd
+evals/behaviour/proofer/rule-proofer-one-finding/scaffold.sh:# What IADD keeps in agentory/
+evals/scripts/rule_cases.py:```iadd
+evals/scripts/rule_cases.py:```iadd
+lib/fields.py:            case folded, is `iadd` or `aicd`, and whose line is
+lib/fields.py:    "`iadd` or `aicd` alone on the line"
+lib/fields.py:INFOS = ("iadd", "aicd")
+lib/fields.py:OPENERS = (FENCE + "iadd", FENCE + "aicd")
+lib/fields.py:`iadd`, or three backticks then `aicd`, with nothing before it and nothing
+lib/optin.py:MARKER = "# What IADD keeps in agentory/"
+skills/code-review/scripts/chain_check.py:                `IADD-Routing` or `AICD-Routing` trailer of the pull
+skills/code-review/scripts/chain_check.py:KEYS = ("IADD-Routing", "AICD-Routing")
+skills/implement/orchestration.md:  frame (`docs/experiments/2026-12-10-iadd-against-vanilla.md`).
+skills/implement/scripts/close_blocks.py:A fence whose info string is `iadd` or `aicd` and whose line is neither opener
+skills/settle/SKILL.md:   That section lists a commit whose trailer reads `IADD-Routing: no work
+skills/settle/SKILL.md:   took the name `IADD-Routing`, which carries `Seal-Routing: no work item`,
+skills/settle/SKILL.md:  repository's top of any name, and carries no `IADD-Routing`,
+skills/settle/scripts/no_item_commits.py:              `trailer` is the line `IADD-Routing: no work item`, or the
+skills/settle/scripts/no_item_commits.py:KEYS = ("IADD-Routing", "AICD-Routing", "Seal-Routing")
+skills/settle/scripts/no_item_commits.py:are `IADD-Routing`, `AICD-Routing`, which the pull request's check reads
+skills/settle/scripts/settle.py:    "carries no `IADD-Routing`, `AICD-Routing` or `Seal-Routing` trailer\n"
+skills/settle/scripts/settle.py:a `<name>/threads/<id>/` directory and carries no `IADD-Routing`,
+templates/setup/agentory-README.md:# What IADD keeps in agentory/
+templates/setup/hygiene.yml:      # record it claimed, and a commit with neither an `IADD-Routing` nor an
+templates/setup/hygiene.yml:# the commits a local-mode session writes, which carry neither an `IADD-Routing`
