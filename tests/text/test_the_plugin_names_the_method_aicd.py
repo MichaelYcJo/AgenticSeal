@@ -28,8 +28,8 @@ FULL_NAME = "AI-Certified Development"
 LINE = "Every change is built by one AI and certified by another before you merge it."
 TAGLINE = "Zero Self-Approval: no AI approves its own work"
 # The same two sentences in the Korean words of the specification's
-# `spec/aicd.ko.md` §1, which `README.ko.md` quotes (#2017, the batch of
-# 2026-12-18).
+# `spec/aicd.ko.md` *1. AICD란*, which `README.ko.md` quotes (#2017, the
+# batch of 2026-12-18).
 KO_LINE = "모든 변경은 한 AI가 만들고, 머지하기 전에 다른 AI가 인증합니다."
 KO_TAGLINE = "Zero Self-Approval: 어떤 AI도 자기 작업을 스스로 승인하지 않는다."
 FORMER_FULL_NAME = "Independent AI-Driven Development"
