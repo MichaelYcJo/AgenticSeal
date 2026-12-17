@@ -5250,7 +5250,10 @@ class Test_routing_trailers:
         """S9 of #2017: the id a declaration the check judges names is
         accepted under `AICD-Routing` as under `IADD-Routing`."""
         root, _code = branch
-        commit_saying(root, "chore: e", "AICD-Routing: 1791999999-a-work-item")
+        named = commit_saying(root, "chore: e", "AICD-Routing: 1791999999-a-work-item")
+        assert chain.routing_trailers(str(root), "main") == [
+            (named, "AICD-Routing", "1791999999-a-work-item")
+        ]
         answered(monkeypatch)
         code, out = check(root, capsys)
         assert code == 0, out
@@ -5313,6 +5316,9 @@ class Test_routing_trailers:
         git(root, "switch", "-q", "-c", "session", "main")
         write(root, "s.txt", "s\n")
         picked = commit_saying(root, "feat: s", f"AICD-Routing: {ROUTED}")
+        assert chain.routing_trailers(str(root), "main") == [
+            (picked, "AICD-Routing", ROUTED)
+        ]
         git(root, "switch", "-q", "feature/t")
         subprocess.run(
             ["git", "-C", str(root), "cherry-pick", "-x", picked],
