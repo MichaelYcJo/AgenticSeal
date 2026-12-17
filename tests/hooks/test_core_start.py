@@ -137,7 +137,7 @@ class Test_main:
             body["cwd"] = str(repo)
             out = start(json.dumps(body), root)
             assert out == printed(str(repo), root), (source, out)
-            assert out.startswith("IADD core from "), out
+            assert out.startswith("AICD core from "), out
             assert "# scratch core\n\nA value — kept.\n" in out, out
             assert "*Orchestrator: the order inside a ticket*" in out, out
 
@@ -282,7 +282,7 @@ class Test_main:
         for environ in ({"OWLERY_CHAIN": ""}, direct):
             out = start(body, root, environ=environ)
             assert out == printed(str(repo), root), environ
-            assert out.startswith("IADD core from "), environ
+            assert out.startswith("AICD core from "), environ
 
 
 test_census = census_case(TARGET)

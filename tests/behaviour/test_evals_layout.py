@@ -368,7 +368,7 @@ def test_a_tool_used_grader_bounded_at_zero_can_pass():
 
 def test_a_behaviour_prompt_says_where_the_repository_is():
     """The plugin under test sits in a directory the session can see, and it
-    is itself an IADD repository: two of six inspector runs ran the gate
+    is itself an AICD repository: two of six inspector runs ran the gate
     there and one handed back that failure. Each prompt names the working
     directory as the repository."""
     gaps = []
