@@ -12,7 +12,7 @@ directly and which states the correction is in `skills/implement/SKILL.md`
 ## docs/method/
 
 A person who wants to know how this plugin holds AICD opens this. AICD is
-defined by the specification of `MichaelYcJo/iadd-workflows`, which the
+defined by the specification of `MichaelYcJo/aicd-workflows`, which the
 document names. No agent acts on it: each principle it states names its
 source, and an agent reads the source.
 

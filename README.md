@@ -13,7 +13,7 @@ in an inspection bound to a commit.
 
 *Zero Self-Approval: no AI approves its own work*
 
-[![tests](https://github.com/MichaelYcJo/AgenticSeal/actions/workflows/test.yml/badge.svg)](https://github.com/MichaelYcJo/AgenticSeal/actions/workflows/test.yml) · [Website](https://iadd-workflows.pages.dev) · **English** · [한국어](./README.ko.md)
+[![tests](https://github.com/MichaelYcJo/AgenticSeal/actions/workflows/test.yml/badge.svg)](https://github.com/MichaelYcJo/AgenticSeal/actions/workflows/test.yml) · [Website](https://aicd-workflows.pages.dev) · **English** · [한국어](./README.ko.md)
 
 agentic is a Claude Code plugin. You hand the session an issue, and at
 the start it asks you how the work should be routed. Answer
