@@ -1,4 +1,4 @@
-# Pull-request checks for the IADD process, run against what the pull
+# Pull-request checks for the AICD process, run against what the pull
 # request committed: the review chain's round record, the line counts of
 # the files the `File length` key of `agentory/config.json` names, and that
 # file's `Mode` key. The first check also reads the pull request's body

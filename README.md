@@ -1,13 +1,19 @@
 <p align="center">
   <img src=".claude-plugin/icon.png" width="150"
-       alt="The IADD emblem: a little owl pressed into a red wax seal">
+       alt="The AICD emblem: a little owl pressed into a red wax seal">
 </p>
 
 # agentic
 
-The plugin that runs IADD, Independent AI-Driven Development: agents frame,
-build, review and inspect a change, no agent approves its own work, and the
-run ends in an inspection bound to a commit.
+The plugin that runs AICD, AI-Certified Development: agents frame, build,
+review and inspect a change, no agent approves its own work, and the run ends
+in an inspection bound to a commit.
+
+<p align="center">
+  <em>Every change is built by one AI and certified by another before you
+  merge it.</em><br>
+  <em>Zero Self-Approval: no AI approves its own work</em>
+</p>
 
 [![tests](https://github.com/MichaelYcJo/AgenticSeal/actions/workflows/test.yml/badge.svg)](https://github.com/MichaelYcJo/AgenticSeal/actions/workflows/test.yml) · [Website](https://iadd-workflows.pages.dev) · **English** · [한국어](./README.ko.md)
 
@@ -25,7 +31,7 @@ delegated that merge at the outset, and only a pull request whose checks
 passed and whose inspection is cleared.
 
 Everything above, from the routing question to the final inspector's
-verdict, is **the IADD process**, and the diagram below draws it.
+verdict, is **the AICD process**, and the diagram below draws it.
 Point at it by that name from another repository. It is the method's name and
 is not translated. *Inspection* keeps one meaning, the last agent's verdict on the
 work, and the stamp further down is a drawing of it. *The review chain* names only the
@@ -65,7 +71,7 @@ settings, and the plugin's hooks come with it (*What runs on your
 machine*). To uninstall, run `/plugin uninstall agentic`; nothing needs
 undoing first.
 
-The IADD process differs from asking one agent to review its own
+The AICD process differs from asking one agent to review its own
 work. An agent reviewing what it just wrote reads its own reasoning back and
 tends to agree with it. Here the party that builds is never the party that
 reviews or inspects, and each agent reads what the others wrote as claims to
@@ -130,7 +136,7 @@ first step (#1691). A plain request to change code reaches `implement`, which
 sends the session to `skills/implement/orchestration.md`, and a request to
 review reaches `code-review`. A session that opened neither
 `skills/implement/orchestration.md` nor `code-review` declares nothing and
-is outside the IADD process.
+is outside the AICD process.
 
 The first time a session works in a repository, it asks four questions in
 one go: where the records should live (*Shared or local*, below), the
@@ -494,7 +500,7 @@ spawned one of the plugin's agents, under
 which holds no code, no path and no prompt.
 
 No hook reaches a network. The places below do: each is a command or a
-step of the IADD process, so it runs when you or the session starts
+step of the AICD process, so it runs when you or the session starts
 it, or, in the last row, in your CI on a pull request.
 
 | What | Reaches | Sends | When |
@@ -503,12 +509,12 @@ it, or, in the last row, in your CI on a pull request.
 | `agentic cost --post` ([`docs/running/measuring-a-run.md`](docs/running/measuring-a-run.md)) | your repository's pull requests and issues, through your `gh` login | with `--work-item`, `gh pr list` for the pull requests of the branch the work item's `routing.md` names, then one `gh pr comment` on the newest open one, else the newest merged, else the newest closed. With `--label`, `gh issue list` for the issues carrying that label, then one `gh issue comment` on the one open issue with it. The comment opens with the line `<!-- agentic-cost-reading -->` and holds the orchestrator's sentence and the agent's numbers, and names each transcript the numbers were read from by its file name, never by its path. With `--work-item`, it also names the work item's directory and branch, and the directory of each other work item a segment's spawn prompt also names, read from the records directory and from every local branch, pushed or not. It holds no command text: its slowest calls are listed by seconds and family alone. With `--work-item`, posting or not, it first reads every comment of that pull request or issue with `gh api --paginate`. It never opens an issue, and with neither `--work-item` nor `--label` it posts nowhere and is refused | with `--work-item`, when a work item's run ends, where the orchestrator runs it, and again at a release, before the release pull request merges, for each work item it ships; and whenever you type it. Nothing is posted where the branch has no pull request, where no issue of your repository has ever carried the label, or where `gh` is missing |
 | `chain_check.py` run without `--inspecting`, as the orchestrator's and the proofer's `--worktree` reads run it ([`skills/code-review/scripts/chain_check.py`](skills/code-review/scripts/chain_check.py)) | your repository's pull request, through your `gh` login | `gh pr view --json isDraft`, to learn whether the branch's pull request is a draft. `agentic gate` runs the check with `--inspecting`, which reads no pull request's state and asks `gh` nothing | each such run outside GitHub Actions, where `gh` is on the PATH |
 | `agentic settle` ([`skills/settle/SKILL.md`](skills/settle/SKILL.md)) | your repository's releases and pull requests, through your `gh` login | `gh api --paginate` of the repository's releases. In local mode, also `gh pr list --head <branch> --state merged`, once per branch | the releases, when a released work item's directory holds a changelog and is about to be removed, to find its release note. The pull requests in local mode, to learn which branches merged |
-| the IADD process's own steps ([`skills/code-review/orchestration.md`](skills/code-review/orchestration.md), [`skills/code-review/gate-to-pull-request.md`](skills/code-review/gate-to-pull-request.md)) | your repository, through your `git` and your `gh` login | reads the issue with its comments, and the latest release note. Pushes the work item's branch, opens the pull request with `gh pr create`, rewrites its body, reads its state and checks, and may start a GitHub Actions workflow run. Where you delegated the merge into a release branch, `agentic pr-merge` reads the repository's default branch and GitHub's compare of the base with the head, and squash-merges the pull request into that branch with `gh pr merge`. Lists recent pull requests before a commit, and beside the two language questions. At a settle, may open an issue for a measurement | the issue is read in every run. The push and the pull request happen only where the routing answers that a pull request opens, and the merge only where the work item's `routing.md` reads `Merge` `the orchestrator` |
+| the AICD process's own steps ([`skills/code-review/orchestration.md`](skills/code-review/orchestration.md), [`skills/code-review/gate-to-pull-request.md`](skills/code-review/gate-to-pull-request.md)) | your repository, through your `git` and your `gh` login | reads the issue with its comments, and the latest release note. Pushes the work item's branch, opens the pull request with `gh pr create`, rewrites its body, reads its state and checks, and may start a GitHub Actions workflow run. Where you delegated the merge into a release branch, `agentic pr-merge` reads the repository's default branch and GitHub's compare of the base with the head, and squash-merges the pull request into that branch with `gh pr merge`. Lists recent pull requests before a commit, and beside the two language questions. At a settle, may open an issue for a measurement | the issue is read in every run. The push and the pull request happen only where the routing answers that a pull request opens, and the merge only where the work item's `routing.md` reads `Merge` `the orchestrator` |
 | the pull-request checks `agentic pr-checks install` writes (`.github/workflows/hygiene.yml`) | GitHub, from your CI runner | `git clone --depth 1` of this plugin's repository, at the release the file was written against, and a second one at the release the work item's gate record names where it names another | on each pull request, in a repository that installed the checks |
 
 The plugin's hooks are the only things on your machine that run without you or
 the session starting them. Each row above that goes through your own `gh`
-login reaches the repository you work in and no other. The IADD
+login reaches the repository you work in and no other. The AICD
 process's steps push your branch, with its code, and the pull request's text
 there, because that is what they are for.
 
@@ -585,7 +591,7 @@ existing mechanism it removes, or why none can go.
 [CONTRIBUTING.md](./CONTRIBUTING.md) *What a change to
 a gate must carry* is the whole of it, and *Opening a pull request* holds the
 rest, including what a contribution is not asked for: none of the
-IADD process this repository runs on itself applies to one.
+AICD process this repository runs on itself applies to one.
 
 ## Language policy
 
@@ -595,12 +601,12 @@ for documents people read, such as `README.ko.md`. The writing-style skill
 is the one exception: it carries a section of prose rules for each language,
 and the two are independent norms, not translations. The language Claude
 answers you in follows your own `CLAUDE.md`. The language of the commits,
-pull requests and records the IADD process writes in your repository
+pull requests and records the AICD process writes in your repository
 is that repository's own: the two language keys of `agentory/config.json`.
 
 ## License
 
 MIT
 
-The IADD name, the owl emblem and its seal drawings are not under
-the MIT License; [TRADEMARKS.md](TRADEMARKS.md) says what they are under.
+The AICD name, its former name IADD, the owl emblem and its seal drawings are
+not under the MIT License; [TRADEMARKS.md](TRADEMARKS.md) says what they are under.

@@ -18,7 +18,7 @@ where to read: nothing that must survive is allowed to live only there.
 
 It lives at one of the places the opening paragraph of the plugin's
 `skills/core/SKILL.md` names, and its presence there, with this file's first
-line as it stands, is what opts the repository into the IADD
+line as it stands, is what opts the repository into the AICD
 process. There is no config key. **Shared mode** keeps it in the tree and
 commits it (gitignored files don't follow worktrees or other machines), so
 every clone reads it and CI can check pull requests against it. **Local
@@ -72,7 +72,7 @@ committed.** Where it exists, every gate reads the repository as one that
 never opted in and says nothing. It is for a repository built to be thrown
 away, such as a fixture made by hand to reproduce a gate decision. It lives
 under the git directory because a marker committed in the tree would turn
-the IADD process off in every clone.
+the AICD process off in every clone.
 
 ## Export rules
 
