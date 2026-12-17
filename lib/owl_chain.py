@@ -10,7 +10,7 @@ plugin that names the session's first step would be a second one there.
 
 **This module reads nothing but the environment it is handed.** The
 variable is Owlery's and no opt-in signal: `optin.py` alone says whether a
-repository runs the IADD process, and every hook, skill and `agentic`
+repository runs the AICD process, and every hook, skill and `agentic`
 command reads the repository that way whatever this module answers.
 
 Python 3.9 syntax: a hook runs under whatever `python3` the harness finds,

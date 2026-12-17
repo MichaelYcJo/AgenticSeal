@@ -5,7 +5,7 @@ with into the round record, so that no close block is written into it by hand.
   agentic close <round record> <closes file>
 
 `<round record>` is a `trail/rounds/round-N.md`, `<closes file>` a text file
-outside the working tree that holds one `iadd` block for each finding the
+outside the working tree that holds one `aicd` block for each finding the
 writer closes. A block opens with `closes: <n>`, `<n>` the number of the
 finding's `### <n>. <symptom>` heading, and then holds the close block's
 lines: one `verdict:` line (`fixed <commit>`, `rejected` or `deferred
@@ -228,7 +228,7 @@ def main(argv=None):
     )
     parser.add_argument("record", help="the round record, trail/rounds/round-N.md")
     parser.add_argument(
-        "closes", help="the closes file: one `closes: <n>` iadd block per finding"
+        "closes", help="the closes file: one `closes: <n>` aicd block per finding"
     )
     args = parser.parse_args(argv)
     record, why = _read(args.record)

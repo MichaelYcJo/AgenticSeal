@@ -1,11 +1,11 @@
-"""Shared opt-in: does this repository run the IADD process?
+"""Shared opt-in: does this repository run the AICD process?
 
 Imported by the gates rather than copied into each, because where the answer
 moves, divergent copies are how half of them keep the old one.
 
 The signal is `agentory/` — the root the plugin maintains, whose existence is the
 declaration — at the first of two places that has it with its `README.md`
-opening with `MARKER`: `<repo>/agentory/`, which shared mode commits, then
+opening with a line of `MARKERS`: `<repo>/agentory/`, which shared mode commits, then
 `<git-common-dir>/agentory/`, where local mode keeps it. One root, read one
 way, and no config key (`docs/layout/one-root-by-lifetime.md`, "The opt-in signal
 is the root itself"). An `agentory/` without the marker is a directory the project
@@ -21,7 +21,7 @@ before the answer means anything. The opt-out file is written once, by a
 person, in the repository being thrown away. It lives under the git directory
 rather than inside the root because the root is committed: a file committed
 in the root would silence every gate in every clone with nothing in the diff
-that read as the IADD process being switched off. Nothing under
+that read as the AICD process being switched off. Nothing under
 `.git/` can be committed, and a linked worktree shares the common directory,
 so it shares the opt-out. `agentory/README.md` says so too.
 
@@ -79,10 +79,13 @@ PARITY_CONFIG = "parity.json"
 # test. A directory of this name is not the opt-out — see `opted_out()` below.
 SCRATCH = "agentic-scratch"
 # The first line of `templates/setup/agentory-README.md`, which first setup writes
-# into every root: an `agentory/` is the plugin's root only where its `README.md`
-# opens with this line. `tests/lib/test_optin.py` pins the template's first
-# line to this value.
+# into every root. `tests/lib/test_optin.py` pins the template's first line to
+# this value, and the line stays the one setup writes until a release that reads
+# `MARKERS` is out, since a release before it reads this line alone.
 MARKER = "# What IADD keeps in agentory/"
+# The lines a root's `README.md` may open with: an `agentory/` is the plugin's
+# root only where its `README.md` opens with one of them.
+MARKERS = (MARKER, "# What AICD keeps in agentory/")
 README = "README.md"
 
 
@@ -200,29 +203,29 @@ def home_name(root, common=None):
 
 
 def _first_line(path):
-    """The first line of the file at `path`, bounded at the marker's length
-    and the two characters a line end can take, or None where it cannot be
-    read: absent, a directory, or no file at all."""
+    """The first line of the file at `path`, bounded at the longest marker's
+    length and the two characters a line end can take, or None where it cannot
+    be read: absent, a directory, or no file at all."""
     try:
         with open(path, encoding="utf-8", errors="replace") as f:
-            return f.readline(len(MARKER) + 2)
+            return f.readline(max(map(len, MARKERS)) + 2)
     except OSError:
         return None
 
 
 def _opens_with_marker(text):
-    """True where TEXT's first line, its line end taken off, is `MARKER`;
-    False for None."""
+    """True where TEXT's first line, its line end taken off, is a line of
+    `MARKERS`; False for None."""
     if text is None:
         return False
-    return text.split("\n", 1)[0].rstrip("\r") == MARKER
+    return text.split("\n", 1)[0].rstrip("\r") in MARKERS
 
 
 def marked(path):
-    """True where `<path>/README.md` opens with `MARKER`.
+    """True where `<path>/README.md` opens with a line of `MARKERS`.
 
     The first line is compared with its line end stripped, and nothing past
-    it is read: the read is bounded at the marker's length and the two
+    it is read: the read is bounded at the longest marker's length and the two
     characters a line end can take, because every gated command pays for it,
     and a longer first line is not the marker anyway. A file that is absent
     or is a directory is not the marker, and neither is a first line that
@@ -243,8 +246,8 @@ def home_at(root, common=None):
 
     The places are read in order, `<root>/agentory/`, then
     `<git-common-dir>/agentory/`, the two entries of `home_paths` above, and the
-    first that is a directory whose `README.md` opens with `MARKER` is the
-    answer; nothing else is read. A `<root>/agentory/` without the marker is
+    first that is a directory whose `README.md` opens with a line of `MARKERS`
+    is the answer; nothing else is read. A `<root>/agentory/` without a marker is
     passed over, so a project that keeps a directory of that name for itself
     keeps its root under the git directory, in local mode. The opt-out is
     read once, here, so it cannot be honoured by one arm of a gate and
@@ -281,7 +284,7 @@ def opted_out(common):
     A FILE, which is what this module and `agentory/README.md` both say the
     signal is. `os.path.exists` would also accept a DIRECTORY of that name,
     so a directory created where the opt-out goes would turn every gate off
-    with nothing in the diff that reads as the IADD process being
+    with nothing in the diff that reads as the AICD process being
     switched off. An empty COMMON names no opt-out: joined, it would name a
     file wherever the process stands."""
     return bool(common) and os.path.isfile(os.path.join(common, SCRATCH))
@@ -289,7 +292,7 @@ def opted_out(common):
 
 def marked_home(root, common=None):
     """The first of `home_paths(root, common)` that is a directory whose
-    `README.md` opens with `MARKER`, or "": `home_at` without the opt-out,
+    `README.md` opens with a line of `MARKERS`, or "": `home_at` without the opt-out,
     for the one reader that runs in a throwaway repository too,
     `gate_key.py#agentory_home`."""
     for found in home_paths(root, common):
@@ -299,11 +302,11 @@ def marked_home(root, common=None):
 
 
 def home(cwd):
-    """This repository's `agentory/`, or "" when it does not run the IADD
+    """This repository's `agentory/`, or "" when it does not run the AICD
     process."""
     return home_at(repo_root(cwd))
 
 
 def opted_in(cwd):
-    """True when this repository runs the IADD process."""
+    """True when this repository runs the AICD process."""
     return bool(home(cwd))

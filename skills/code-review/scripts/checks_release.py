@@ -15,7 +15,7 @@ release that composed it.
 where that is unset; the `Branch` row of each `routing.md` under the
 records root at HEAD, through `lib/routing.py`; the work item that names
 the branch, and its `trail/gate.md`; in that file the last fence whose
-opener is the `iadd` block's, its first line, which opens with `run:`; and
+opener is the `aicd` block's, its first line, which opens with `run:`; and
 in that block the one line `plugin: <version>` (`lib/fields.py#PLUGIN`).
 It reads no other line of the block, so a key a later release adds to the
 run block is no refusal here: the check of that release judges it. A
@@ -38,7 +38,7 @@ request*.
 
 Each state where no record names a release is one line that says which
 state it is: no branch to read, no records root at HEAD, no work item that
-names the branch or more than one, no `trail/gate.md`, no `iadd` block or a
+names the branch or more than one, no `trail/gate.md`, no `aicd` block or a
 last block that opens with another key, no `plugin:` line, a `plugin:` line
 not read, a fence of the record that never closes, or a tree git did not
 read. All of them exit 0 and leave the checks to the pin, because a pull
@@ -118,8 +118,8 @@ NO_DECLARATION = (
 )
 MANY = "{count} routing declarations at HEAD name `{branch}`, which is not one answer"
 NO_GATE = "`{item}` holds no `{gate}` at HEAD"
-NO_BLOCK = "`{record}` holds no `iadd` block"
-NOT_RUN = "the last `iadd` block of `{record}` does not open with `{run}`"
+NO_BLOCK = "`{record}` holds no `aicd` block"
+NOT_RUN = "the last `aicd` block of `{record}` does not open with `{run}`"
 NO_LINE = "the last run block of `{record}` holds no `{plugin}` line"
 NOT_READ = (
     "`{record}` line {number} is not read: it is a `{plugin}` line that is "
@@ -220,7 +220,7 @@ def _work_items(root):
 
 def _last_run_block(lines, walked):
     """`(first, body)` of the last fence of LINES, walked as WALKED, whose
-    opener is the `iadd` block's, `first` its opener's 0-based index and
+    opener is the `aicd` block's, `first` its opener's 0-based index and
     `body` the indexes of its lines below it and above its closer;
     `(None, [])` where none is there."""
     openers = [i for i in sorted(walked.opens) if lines[i] in FIELDS.OPENERS]
@@ -239,7 +239,7 @@ def _last_run_block(lines, walked):
 
 def _plugin_line(record, text):
     """A `Reading` of TEXT, the gate record at the path RECORD, by the one
-    line `lib/fields.py#PLUGIN` holds in the last `iadd` block."""
+    line `lib/fields.py#PLUGIN` holds in the last `aicd` block."""
     lines = BLOCKS.gfm_lines(text)
     walked = BLOCKS.walk(lines)
     if walked.unclosed:
