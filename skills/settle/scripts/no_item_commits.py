@@ -11,8 +11,9 @@ stays in a squash commit is its diff, and this module reads that.
 `listing` answers one question: which commits of a range on a ref add no file
 under `<name>/threads/<id>/`, `<name>` one directory at the repository's top
 of any name, and carry no routing trailer that names a work item. A merge
-commit is not read, since it shows no diff of its own. The two trailer keys
-are the two the plugin has written, `IADD-Routing` and `Seal-Routing`, and
+commit is not read, since it shows no diff of its own. The three trailer keys
+are `IADD-Routing`, `AICD-Routing`, which the pull request's check reads
+beside it, and `Seal-Routing`, which a commit of an older build carries, and
 git's own trailer parser reads them, so the key matches as git matches it. A
 trailer whose value is `no work item` does not name one: its commit is listed,
 with the trailer, and a commit carrying one trailer that names a work item and
@@ -47,7 +48,7 @@ _WORK_ITEMS = sibling.load("lib/optin.py").WORK_ITEMS
 # the same way.
 ITEM_FILE_RE = re.compile(rf"[^/]+/{re.escape(_WORK_ITEMS)}/[0-9]+-[^/]+/.+", re.DOTALL)
 # The trailer keys, and the value that names no work item.
-KEYS = ("IADD-Routing", "Seal-Routing")
+KEYS = ("IADD-Routing", "AICD-Routing", "Seal-Routing")
 NO_WORK_ITEM = "no work item"
 # What the log prints for each commit: U+0001, the full hash, the short hash,
 # the commit date, the trailers of KEYS joined by U+001E, and the subject,
@@ -137,8 +138,9 @@ def listing(root, ref, since, git_out):
       listed  `[(short hash, commit date, subject, trailer)]`, newest first,
               for each commit that adds no file inside a work item's
               directory and carries no routing trailer naming a work item;
-              `trailer` is the line `IADD-Routing: no work item` as the
-              commit carries it, or "" where it carries none
+              `trailer` is the line `IADD-Routing: no work item`, or the
+              line under another key of KEYS, as the commit carries it, or
+              "" where it carries none
 
     GIT_OUT is the runner of the module's docstring. Raises `RuntimeError`,
     saying what `git` said, where it fails."""

@@ -8,7 +8,7 @@ a person who changes it; the inspector cites its code.
 **`chain_check.py` reads the declaration, the frame, the `## Rule changes`
 section of each `frame/design.md` it parses, the records, the broad gate's
 file, the inspector's inspection, the pull request's body where the run's
-event payload holds it, the `IADD-Routing` trailers of the pull request's
+event payload holds it, the `IADD-Routing` and `AICD-Routing` trailers of the pull request's
 own commits, the line counts of the commits after the last round record
 with `agentory/config.json`'s `Small change` key, on every pull request
 `agentory/config.json`'s `File length` key with the line counts of the
@@ -41,7 +41,7 @@ lost its number, reads as the branch's own and is refused loudly, and a
 commit someone makes under GitHub's identity with a number reads as carried.
 check: judged-where-carried
 
-**Of a round record the check reads its `iadd` blocks and its finding headings, and refuses what it cannot read.** It reads every block `docs/forms/the-round-record.md` *The round record* describes, and a ready pull request fails for any line that grammar refuses. It names each file under `trail/rounds/` whose name is no `round-N.md` as one it did not read, so a record under another name is a line of the check's output and never a silent pass, and it names each fence whose info string's first word, case folded, is `iadd` and whose opener is not the block's, which changes no exit code. It fails, too, while a finding has no close block; for a `fixed` naming a commit HEAD does not descend from, or one that changed no path the finding's or its close's `location:` names; for a reference naming no earlier record, or a finding that record does not hold, and any reference in round 1; and for a `fixed` or `rejected` finding the next record names on no `confirms:`, `reopens:` or `regression:` line. An `iadd` block inside another fence is part of that fence, so a finding whose block stands inside its fix block lacks its finding block and is refused for it, and a whole finding written inside a closed fence is no finding: the orchestrator's read of the record before its commit, against the template, is what catches it. A record written before the fields stood in blocks holds no round block, and is refused with one message naming the template. A fence that never closes, which would hide every block after it, is refused at the line that opened it. A line
+**Of a round record the check reads its `iadd` blocks and its finding headings, and refuses what it cannot read.** It reads every block `docs/forms/the-round-record.md` *The round record* describes, and a ready pull request fails for any line that grammar refuses. It names each file under `trail/rounds/` whose name is no `round-N.md` as one it did not read, so a record under another name is a line of the check's output and never a silent pass, and it names each fence whose info string's first word, case folded, is `iadd` or `aicd` and whose line is neither of the block's openers, which changes no exit code. It fails, too, while a finding has no close block; for a `fixed` naming a commit HEAD does not descend from, or one that changed no path the finding's or its close's `location:` names; for a reference naming no earlier record, or a finding that record does not hold, and any reference in round 1; and for a `fixed` or `rejected` finding the next record names on no `confirms:`, `reopens:` or `regression:` line. An `iadd` block inside another fence is part of that fence, so a finding whose block stands inside its fix block lacks its finding block and is refused for it, and a whole finding written inside a closed fence is no finding: the orchestrator's read of the record before its commit, against the template, is what catches it. A record written before the fields stood in blocks holds no round block, and is refused with one message naming the template. A fence that never closes, which would hide every block after it, is refused at the line that opened it. A line
 outside every fence that begins with `<!--` is refused at its line, because
 the check reads a comment as text. Each refusal names the record, the line and the
 finding's heading. No emoji is read, and neither severity nor answer
@@ -190,7 +190,7 @@ check cannot read is whether the comparison was a good one, which is the
 inspector's.
 check: parity-in-the-inspection
 
-**On every pull request, the check reads the `IADD-Routing` trailer of
+**On every pull request, the check reads the `IADD-Routing` or `AICD-Routing` trailer of
 each of its own commits, as `docs/checks/the-routing-check.md` *At the pull
 request* states.**
 check: routing-trailer-at-the-pull-request

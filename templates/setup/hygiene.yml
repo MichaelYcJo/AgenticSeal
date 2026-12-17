@@ -35,8 +35,8 @@
 # after a switch to local. There no `agentory/` is in the tree, so the
 # review-chain step reads nothing as declared and judges the commit trailers
 # alone, and the mode step finds no root to disagree with. Every step passes
-# the commits a local-mode session writes, which carry no `IADD-Routing`
-# trailer; a commit made before the switch whose trailer names a work item
+# the commits a local-mode session writes, which carry neither an `IADD-Routing`
+# nor an `AICD-Routing` trailer; a commit made before the switch whose trailer names a work item
 # still fails a ready pull request. `agentic pr-checks remove` takes the copy out.
 #
 # Done by hand instead: a person copies this file to
@@ -112,8 +112,8 @@ jobs:
             --into "$RUNNER_TEMP/agentic-composed"
 
       # A work item routed "through the review chain" has to carry the round
-      # record it claimed, and a commit with no `IADD-Routing` trailer, a
-      # teammate's among them, is not judged. On every pull request, declared
+      # record it claimed, and a commit with neither an `IADD-Routing` nor an
+      # `AICD-Routing` trailer, a teammate's among them, is not judged. On every pull request, declared
       # or not, it also refuses each file past the `File length` key's
       # limit that the key's exceptions do not name, and names each file the
       # pull request grew past the key's guide. What the check refuses,
