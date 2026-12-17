@@ -9,10 +9,10 @@ this document is the standing account of its application.
 
 ## Which gate a script holds
 
-**A script gates a closed form, in one spelling; a judgment of meaning
+**A script gates a closed form, in the spellings the form gives it; a judgment of meaning
 belongs to the agent that already reads the text, at a named step.** A
 closed form is an exit code, a real parser's result, a structure a command
-wrote, or a line of a form the plugin defines, spelt as that form spells it, such as a field inside an `iadd` block or the header `| Pact | Clause | Hash |`. A line spelt otherwise is
+wrote, or a line of a form the plugin defines, spelt as that form spells it, such as a field inside an `iadd` block or the header `| Pact | Clause | Hash |`. A form gives a line more than one spelling only across a rename of the line, as the opener of an `iadd` block (`docs/forms/the-round-record.md` *The round record*) and the key of the routing trailer (`docs/checks/the-routing-check.md` *At the pull request*) are given, so that a record or a commit is read alike whichever spelling its writer used. A line spelt otherwise is
 prose to the script: where the form requires the line, its absence is
 refused; where it does not, the line is named as one the script did not
 read, and whether it meant the label is the reading agent's judgment, by

@@ -733,6 +733,27 @@ class Test_round_of:
             text = record("x").replace("target: x against main", f"target: {value}")
             assert target_of(text) == (read, []), value
 
+    def test_reads_a_round_record_opened_with_aicd_as_one_opened_with_iadd(self):
+        """S1, S2: every block of the record opens with `aicd`, and
+        `round_read` gives the same findings and errors as for the `iadd`
+        record; a second round block refuses whichever opener each carries."""
+        old = record("abc1234", [finding(1, "fixed 1a2b3c4"), finding(2, "open")])
+        new = old.replace(FENCE + "iadd", FENCE + "aicd")
+        assert new != old and FENCE + "iadd" not in new
+        got, want = chain.round_read(new, "r.md"), chain.round_read(old, "r.md")
+        assert got.errors == want.errors == []
+        assert [(f.number, f.verdict) for f in got.findings] == [
+            (f.number, f.verdict) for f in want.findings
+        ]
+        assert len(got.findings) == 2
+        mixed = old.replace(
+            "\n## Findings",
+            "\n"
+            + block("target: abc1234 against main", opener=FENCE + "aicd")
+            + "\n## Findings",
+        )
+        assert [why for _p, _n, why in target_of(mixed)[1]] == [chain.SECOND_ROUND]
+
     @pytest.mark.rule("round-record-read-by-label")
     def test_refuses_a_second_round_block_or_a_value_it_cannot_read(self):
         """S4: a second round block is refused at its opener, and a
@@ -3506,6 +3527,19 @@ class Test_blocks_of:
         )
         assert problems == [] and len(found) == 1
         assert notices == [("g.md", 6, chain.FIELDS.NEAR.format(line="```Iadd"))]
+
+    def test_reads_an_inspection_whose_verdict_block_opens_with_aicd(self):
+        """S3: the verdict block reads as one opened with `iadd`, and a near
+        fence of `aicd` is named as `lib/fields.py` words it."""
+        text = verdict_block("abc1234").replace("```iadd", "```aicd")
+        found, problems = chain.blocks_of("g.md", text, chain.FIELDS.INSPECTION)
+        assert problems == [] and len(found) == 1
+        notices = []
+        near = "```AICD"
+        chain.blocks_of(
+            "g.md", text + f"\n{near}\nx\n```\n", chain.FIELDS.INSPECTION, notices
+        )
+        assert notices == [("g.md", 6, chain.FIELDS.NEAR.format(line=near))]
 
     def test_refuses_each_line_the_reader_refuses_at_its_line(self):
         text = verdict_block("abc1234").replace("Verdict:", "verdict:")

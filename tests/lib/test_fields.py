@@ -501,13 +501,20 @@ class Test_read:
             FENCE + " iadd",
             FENCE + "iadd finding",
             FENCE + "iadd ",
+            FENCE + "Aicd",
+            FENCE + "AICD",
+            "~~~aicd",
+            FENCE + "`aicd",
+            FENCE + " aicd",
+            FENCE + "aicd notes",
+            FENCE + "aicd ",
         ],
     )
     def test_refuses_a_near_opener_and_names_it_as_not_read(self, opener):
-        """*Scope* item 1: a fence outside every fence whose info string's
-        first word, case folded, is `iadd`, and whose line is not exactly
-        three backticks and `iadd`, is no block; it is named at its line as
-        not read, and nothing is refused for it."""
+        """*Scope* item 1, S5: a fence outside every fence whose info
+        string's first word, case folded, is `iadd` or `aicd`, and whose line
+        is neither opener, is no block; it is named at its line as not read,
+        and nothing is refused for it."""
         closer = opener[: len(opener) - len(opener.lstrip(opener[0]))]
         text = inspection_record(
             f"{opener}\ntarget: {SHA} against main\nVerdict: cleared\n{closer}\n"
@@ -518,13 +525,56 @@ class Test_read:
             (line_of(text, opener), fields.NEAR.format(line=opener))
         ]
 
-    @pytest.mark.parametrize("info", ["", "markdown", "iadds", "python iadd"])
+    def test_names_both_openers_in_the_notice_and_quotes_the_line_as_written(self):
+        """H4, S5: the notice states both openers a reader takes and quotes
+        the near line as the record holds it."""
+        said = fields.NEAR.format(line="```AICD")
+        assert "`iadd` or `aicd`" in said and "`AICD`" in said
+
+    @pytest.mark.parametrize("info", ["", "markdown", "iadds", "python iadd", "aicds"])
     def test_refuses_to_name_a_fence_whose_first_word_is_not_iadd(self, info):
         found = fields.read(
             inspection_record(f"{FENCE}{info}\nVerdict: cleared\n{FENCE}\n"),
             fields.INSPECTION,
         )
         assert (found.blocks, found.refusals, found.notices) == ([], [], [])
+
+    def test_reads_a_block_opened_with_aicd_as_one_opened_with_iadd(self):
+        """H1, S1: an `aicd` opener is read as an `iadd` one, so a record
+        whose blocks open either way gives the same blocks, fields and lines."""
+        old = inspection_record(verdict(), verdict(said="withheld reason: x"))
+        new = old.replace(FENCE + "iadd", FENCE + "aicd")
+        assert new != old
+        got, want = (fields.read(t, fields.INSPECTION) for t in (new, old))
+        assert (got.refusals, got.notices) == (want.refusals, want.notices) == ([], [])
+        assert [(b.kind, b.line, b.end) for b in got.blocks] == [
+            (b.kind, b.line, b.end) for b in want.blocks
+        ]
+        assert [b.fields[fields.INSPECTOR_VERDICT].value for b in got.blocks] == [
+            "cleared",
+            "withheld reason: x",
+        ]
+
+    def test_reads_blocks_of_both_openers_in_one_record(self):
+        """S2: a record holding an `iadd` block and an `aicd` block reads
+        both, and a refusal inside the `aicd` block stands at its line."""
+        mixed = inspection_record(
+            verdict(),
+            block(
+                f"target: {SHA} against main", "Verdict: cleared", opener=FENCE + "aicd"
+            ),
+        )
+        assert len(fields.read(mixed, fields.INSPECTION).blocks) == 2
+        bad = inspection_record(
+            block(
+                "Verdict: cleared", f"target: {SHA} against main", opener=FENCE + "aicd"
+            )
+        )
+        found = fields.read(bad, fields.INSPECTION)
+        assert found.blocks == []
+        assert [line for line, _ in found.refusals] == [
+            line_of(bad, "Verdict: cleared")
+        ]
 
     def test_refuses_a_fence_that_never_closes_at_its_opener(self):
         """#1122: a fence nobody closed hides every line after it from a
@@ -936,6 +986,10 @@ class Test_assemble:
     def test_accepts_pairs_and_writes_the_block_the_reader_reads(self):
         text = fields.assemble([(fields.RUN, f"{SHA} against {BASE}")], fields.GATE)
         assert text == f"{FENCE}iadd\nrun: {SHA} against {BASE}\n{FENCE}\n"
+        # H2: the block a command writes opens with `iadd`, and the reader
+        # takes both of its openers.
+        assert fields.OPENER == FENCE + "iadd"
+        assert fields.OPENERS == (FENCE + "iadd", FENCE + "aicd")
         (found,) = fields.read(text, fields.GATE).blocks
         assert found.fields[fields.RUN].value == f"{SHA} against {BASE}"
 

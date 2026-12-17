@@ -122,11 +122,13 @@ other place links to it. Less text means nothing said twice, not fewer lines:
 a change that grows is kept where what it adds serves a reader, and a count
 of the lines a change adds against those it removes is context, never a
 criterion. A script holds a gate only on a fact it reads exactly: an exit
-code, a parser's result, or a line of the plugin's own forms in the one
-spelling the form gives it. It names as not read a line or a file that
-looks like one of its form's and is not one, and decides nothing on it. No
-script carries a list of the spellings a label is written in: whether such
-a line meant the label is the judgment of the agent that reads the text. A
+code, a parser's result, or a line of the plugin's own forms in a spelling
+the form gives it. A form gives a line more than one spelling only across a
+rename of the line, so that a record or a commit is read alike whichever
+spelling its writer used. It names as not read a line or a file that looks
+like one of its form's and is not one, and decides nothing on it. No script
+reads a label in a spelling its form does not give: whether such a line
+meant the label is the judgment of the agent that reads the text. A
 reading that is noisy or guessed from
 words is reported, never used to block. Nothing is kept beside the tree to
 stay in step with it, such as a stored count or coordinate. Do not avoid

@@ -1,11 +1,13 @@
 """The one reader and the one spelling of the `iadd` blocks a work item's
-records hold their fields in.
+records hold their fields in. An `iadd` block opens with `iadd` or `aicd`,
+the method's new name, and a command writes `iadd`.
 
 A field a script reads in a round record, in `inspection.md` or in
 `trail/gate.md` stands inside an `iadd` block and nowhere else. A block is a
 fenced code block, by `lib/blocks.py#walk`, outside every other fence
 and every HTML comment block, whose opener is a line of three backticks then
-`iadd`, with nothing before it and nothing after it. It closes where
+`iadd`, or three backticks then `aicd`, with nothing before it and nothing
+after it, the two read alike. It closes where
 CommonMark closes it. Each line inside it is `<key>: <value>`, or `<key>:`
 where the value's shape takes nothing, with the key spelt as `Kind` below
 spells it; the first line's key names the block's kind among the kinds the
@@ -30,8 +32,8 @@ notice, each refusal and notice at its 1-based line:
             above it opens an HTML block or a fence stands in a list item, a
             block quote or an indent, so no block from there on is read
   named     a fence outside every fence whose info string's first word,
-            case folded, is `iadd`, and whose line is not exactly the
-            opener: no block, and its lines are no fields. A notice changes
+            case folded, is `iadd` or `aicd`, and whose line is
+            exactly neither opener: no block, and its lines are no fields. A notice changes
             no exit code
 
 Nothing outside a block is a field, so no line of prose is classified, and
@@ -44,7 +46,8 @@ A closes file, which `agentic close` reads, holds `CLOSES_BLOCK`s and
 nothing else: the kind stands beside the close block's and takes its lines.
 
 `assemble` is the one way a command writes a block: it builds the block from
-`(key, value)` pairs and refuses pairs this reader would refuse.
+`(key, value)` pairs, opens it with `OPENER`, which stays `iadd` while the
+reader takes both of `OPENERS`, and refuses pairs this reader would refuse.
 
 Standard library only; it imports `blocks` beside it. `chain_check.py`,
 `gate_file.py`, `gate_copy.py`, `close_blocks.py` and `checks_release.py` load
@@ -70,10 +73,13 @@ except ImportError as missing:
         "own is not a plugin"
     ) from missing
 
-# The info string, and the one line that opens a block.
+# The info string a command writes and the one line it opens a block with, apart
+# from the info strings and the lines the reader takes.
 INFO = "iadd"
 FENCE = "`" * 3
 OPENER = FENCE + INFO
+INFOS = (INFO, "aicd")
+OPENERS = tuple(FENCE + info for info in INFOS)
 
 ONE, AT_MOST_ONE, ANY = "one", "at most one", "any number"
 
@@ -390,7 +396,7 @@ MISSING = "the {kind} block holds no `{key}` line, and it holds one"
 NEAR = (
     "not read: `{line}` opens a fence like an `iadd` block and is not one, so "
     "its lines are no fields; an `iadd` block opens with three backticks and "
-    "`iadd` alone on the line"
+    "`iadd` or `aicd` alone on the line"
 )
 
 Field = collections.namedtuple("Field", "value line match")
@@ -493,7 +499,7 @@ def read(text, kinds):
         ):
             last += 1
         inside.update(range(first, last + 1))
-        if lines[first] == OPENER:
+        if lines[first] in OPENERS:
             block, refused = _block(lines, first, last, kinds)
             if block is None:
                 refusals.append(refused)
@@ -501,7 +507,7 @@ def read(text, kinds):
                 found.append(block)
             continue
         words = walked.opens[first].split()
-        if words and words[0].casefold() == INFO:
+        if words and words[0].casefold() in INFOS:
             notices.append((first + 1, NEAR.format(line=lines[first])))
     refusals.extend((index + 1, UNCLOSED) for index in walked.unclosed)
     for index, line in enumerate(lines):

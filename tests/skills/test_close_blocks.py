@@ -332,6 +332,20 @@ class Test_place:
         assert "closes.md:1: not read:" in err
         assert verdicts(after)[0] == {1: ("open", None), 2: ("fixed", "1a2b3c4")}
 
+    def test_a_closes_file_opened_with_aicd_closes_as_one_opened_with_iadd(
+        self, tmp_path, capsys
+    ):
+        """S6: the closes file's blocks open with `aicd`; the finding closes
+        as for `iadd` blocks, and the close block the command writes opens
+        with `iadd`."""
+        before = record(finding(1))
+        text = closes((1, FIXED)).replace(FENCE + "iadd", FENCE + "aicd")
+        code, after, err = run(tmp_path, before, text, capsys)
+        assert (code, err) == (0, "")
+        assert verdicts(after)[0] == {1: ("fixed", "1a2b3c4")}
+        assert after.count(FENCE + "aicd") == 0
+        assert after.count(FENCE + "iadd") == before.count(FENCE + "iadd") + 1
+
     def test_a_near_block_alone_leaves_nothing_to_place(self, tmp_path, capsys):
         """S11: a notice decides no exit, so a file of near blocks only is the
         file S8 refuses."""
