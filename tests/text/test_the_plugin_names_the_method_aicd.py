@@ -1,8 +1,11 @@
 """Step 2 of #2017, phase 4: the plugin names the method AICD, AI-Certified Development.
 
 The texts a person reads first, the READMEs, the method's document and the two
-manifests, give the full name. The three documents quote the line and the
-tagline the owner chose in MichaelYcJo/iadd-workflows#19. The method's document
+manifests, give the full name. The two READMEs quote the line and the tagline
+the owner chose in MichaelYcJo/iadd-workflows#19, in Markdown paragraphs the
+paste check reads by the line's own words, and the method's document cites
+`README.md` for them and quotes neither, since the line is as long as the
+paste check's window. The method's document
 stands at `docs/method/aicd.md`, and no tracked file outside the records and
 the dated experiments cites the old path. The hook's header, the core's heading
 and the content search of `frame/design.md` G15 are other cases and other
@@ -13,7 +16,7 @@ import json
 import os
 
 import pytest
-from conftest import ROOT, git_listing
+from conftest import ROOT, git_listing, load_module
 from conftest import flattened as flat
 
 # No TARGET: its cases hold one fact, the method's name, across the files a
@@ -30,17 +33,52 @@ OLD_PATH = "docs/method/" + "iadd.md"
 NEW_PATH = "docs/method/aicd.md"
 
 
+def text_raw(path):
+    with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+        return f.read()
+
+
 def text(path):
     with open(os.path.join(ROOT, path), encoding="utf-8") as f:
         return flat(f.read())
 
 
-@pytest.mark.parametrize("path", ["README.md", "README.ko.md", NEW_PATH])
-def test_a_document_a_person_reads_quotes_the_line_and_the_tagline(path):
-    """S12: the three documents quote H8's two sentences as they stand."""
+@pytest.mark.parametrize("path", ["README.md", "README.ko.md"])
+def test_a_readme_quotes_the_line_and_the_tagline(path):
+    """S12: the two READMEs quote H8's two sentences as they stand."""
     body = text(path)
     assert LINE in body, path
     assert TAGLINE in body, path
+
+
+def test_the_method_document_cites_the_readme_for_the_line_and_quotes_neither():
+    """S12, `frame/plan.md` *Judgments of the run*: `README.md` is the one rule
+    document that quotes the line and the tagline, so the method's document
+    names it as their home and holds neither sentence."""
+    body = text(NEW_PATH)
+    assert "`README.md` holds its line and its tagline" in body
+    assert LINE not in body
+    assert TAGLINE not in body
+
+
+def test_the_paste_check_counts_a_copy_of_the_line_against_the_readme():
+    """S12, `frame/design.md` G16: the line is as long as the paste check's
+    window, so a rule document that holds it plain is named with `README.md`
+    only where the README's quote is written in the line's own words. The
+    check's counting is handed a planted document holding the line."""
+    paste = load_module(
+        os.path.join(
+            ROOT, "tests", "text", "test_no_passage_is_pasted_into_a_second_file.py"
+        ),
+        "agentic_the_paste_check_for_the_line",
+    )
+    texts = {"README.md": text_raw("README.md"), "docs/planted.md": LINE + "\n"}
+    named = [
+        found
+        for found in paste.shared_runs(texts)
+        if "README.md and docs/planted.md" in found
+    ]
+    assert named, "the paste check does not read the README's quote as the line"
 
 
 @pytest.mark.parametrize("path", ["README.md", "README.ko.md", NEW_PATH])

@@ -9,11 +9,9 @@ The plugin that runs AICD, AI-Certified Development: agents frame, build,
 review and inspect a change, no agent approves its own work, and the run ends
 in an inspection bound to a commit.
 
-<p align="center">
-  <em>Every change is built by one AI and certified by another before you
-  merge it.</em><br>
-  <em>Zero Self-Approval: no AI approves its own work</em>
-</p>
+*Every change is built by one AI and certified by another before you merge it.*
+
+*Zero Self-Approval: no AI approves its own work*
 
 [![tests](https://github.com/MichaelYcJo/AgenticSeal/actions/workflows/test.yml/badge.svg)](https://github.com/MichaelYcJo/AgenticSeal/actions/workflows/test.yml) · [Website](https://iadd-workflows.pages.dev) · **English** · [한국어](./README.ko.md)
 

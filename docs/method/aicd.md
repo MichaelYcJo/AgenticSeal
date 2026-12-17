@@ -11,9 +11,7 @@ states it, and that file is the rule.
 
 ## What AICD is
 
-AICD is AI-Certified Development. Its line is *Every change is built by one AI
-and certified by another before you merge it.* Its tagline is *Zero
-Self-Approval: no AI approves its own work*.
+AICD is AI-Certified Development. `README.md` holds its line and its tagline.
 
 A person hands a session one issue. Before the first edit, the session
 that runs the work, the orchestrator, asks the person how the work is

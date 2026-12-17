@@ -9,11 +9,9 @@ AI-Certified Development, 곧 AICD 를 실행하는 플러그인입니다.
 에이전트들이 변경을 설계하고, 만들고, 리뷰하고, 검수합니다. 어떤 에이전트도
 자기 작업을 승인하지 않고, 실행은 커밋 하나에 묶인 검수로 끝납니다.
 
-<p align="center">
-  <em>Every change is built by one AI and certified by another before you
-  merge it.</em><br>
-  <em>Zero Self-Approval: no AI approves its own work</em>
-</p>
+*Every change is built by one AI and certified by another before you merge it.*
+
+*Zero Self-Approval: no AI approves its own work*
 
 [![tests](https://github.com/MichaelYcJo/AgenticSeal/actions/workflows/test.yml/badge.svg)](https://github.com/MichaelYcJo/AgenticSeal/actions/workflows/test.yml) · [웹사이트](https://iadd-workflows.pages.dev/ko/) · [English](./README.md) · **한국어**
 
