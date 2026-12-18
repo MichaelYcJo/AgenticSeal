@@ -1,0 +1,55 @@
+# Review round 2: 1797553874-a-graph-index-narrows-the-reading
+
+```aicd
+target: dad0c49e, fixes 986bd3d1..dad0c49e
+```
+
+In this record `<dir>` is `agentory/threads/1797553874-a-graph-index-narrows-the-reading`. `<pilots>` is the orchestrator's scratch directory for this work item, which holds the three pilots' and both sides' side files, their traces under `<side>-proofer.raw/traces/` with `meta.json` beside them, `count_calls.py` and `per_case.py`. `<scratch>` is that same directory as `frame/design.md` *Data & interfaces* names it, and `<tmp>` is the system's temporary directory. `<round-scratch>` is this round's scratch directory. `<I>` and `<W>` are as the correction row of `frame/plan.md` *Judgments of the run* that rewrites H2 and H3 defines them: `<I>` is `1e6bc1ba`, and `<W>` is `6f79913f`.
+
+This is a verifying round. It read round 1's record first, then the issue with its section *Decided on 2026-12-18*, `routing.md`, the fix diff `986bd3d1..dad0c49e` and the commits inside it, then the side files and traces in `<pilots>`, and only then the records. One fact is carried from round 1 and was not re-established here: that pilots 1 and 2 each ran `bin/test`, a shell script in the case's clone, inside the eval's sandbox (round 1's `list_calls.py` probe). Every other fact below was read or run in this round.
+
+## Findings
+
+## Confirmations
+
+```aicd
+confirms: round-1#1
+```
+What holds: the records a later step acts on now state what the pilots showed of the sandbox, and the run went past the stop the finding challenged. The correction row at `frame/plan.md:73` says pilot 2 shows a refusal under `<tmp>/crg-1797553874`, pilot 1's exit 127 shows no cause, and commands outside the plugin tree and the system's directories are not all refused. It replaces the earlier row's rule by quoting that rule's words, and it takes the candidate place round 1 named, the case's clone. Pilot 3 shows the tool runs there. Its meta records `rev` `60083386` and `suite_rev` `c6897077`, and `count_calls.py` prints `status=1 impact_or_query_answered=2 refused_or_missing=0` for it (executed). `c6897077`'s `seeded-55b66958/scaffold.sh` is byte for byte the one at `1e6bc1ba` (executed, `git diff --quiet`, exit 0). `gaps.md:7` and `trail/phases/phase-2.md:83` state pilot 1 as no cause shown. The `Not done` bullet that listed only two ways left `gaps.md`. That bullet was a decision taken in prose and not a row of `## Not verified`, and the run its two ways stood for has now been taken. Two sentences of the records still describe pilot 1's placement as refused, at `changelog.md:3` and `trail/phases/phase-1.md:26`. No reader acting on them would build, run, merge, settle or answer wrongly, because outcome B leaves no third attempt to plan and the place they point to is the one that worked. They stand under `## Nits`.
+
+What matched: whether the change does what the issue asks. The issue's second *Done when* item is "The run shows no saving, or a lost finding. This issue closes with the reading, and nothing in the tree changes." The run shows both. `per_case.py` over the two side files in `<pilots>`, which `cmp` shows to be byte for byte the two committed under `<dir>/evals/`, prints "recorded cases lower on the sentence side: 4 of 8" and "recorded cases summed: base 54,262,683, sentence 56,045,329, change +3.3%". The owner's bar in the issue's *Decided on 2026-12-18* is seven of eight and fewer over the side. The side files' truth graders show `replay-1793419350-r2` `truth-2` passing 2 of 2 runs on the base side and 0 of 2 on the sentence side, and `seeded-7a8899d5` `truth-3` passing 1 of 2 and 0 of 2 (executed, a `python3` read of each run's graders). The tree is unchanged: `git diff --quiet 6f79913f dad0c49e -- . ':!<dir>'` exits 0 (executed). The sentence that was measured is the one the owner decided on, a directed `status` call. `git show 1e6bc1ba:agents/proofer.md | shasum -a 256` prints `04602922…`, the preload hash in `sentence-proofer.json`. The proofer acted on it. Count over all 18 sentence-side traces with `meta.json` mapping each trace to its case: `count_calls.py` shows `status` called in 17 runs and none in trace `014`, which is `seeded-7a8899d5`'s first run. It shows `impact` or `query` answered in 15 of the 16 recorded runs. Over the base side it shows no call in any of 18 runs (executed).
+
+What matched: whether H5's reading, outcome B, holds against the side files and the compare record, and whether any clause of *No reading* applies. Both side files read `partial` false, and all 18 runs of each have a null `error` (executed). Both record `suite_tree` `0c8900dd…` with `suite_rev` `1e6bc1ba`, so `compare` paired them, and `evals/proofer-phase-1.md` reads `Verdict: fail`. `count_calls.py` flags two sentence-side traces, `008` and `009`, and both are the rule case. In `009` the tool printed `(eval):1: command not found: code-review-graph`. In `008` the tool's own output went to `/dev/null`, and the regular expression matched `ls: agentory/parity.json: No such file or directory`, which the same call printed (executed, a `python3` read of both results). No recorded run printed a not-found message, a refusal or `No graph found`. The base side ran at `rev` `6f79913f` over the same suite with preload hash `fdc9fe1f…`, which is `agents/proofer.md` at `6f79913f` (executed). The preload sizes differ by 657 bytes, the size of H1's sentence. The pilot H5 reads is pilot 3, as the correction row of `frame/plan.md:73` names it.
+
+What matched: whether what worked before still works. `git diff --quiet 986bd3d1 a1eacfd6 -- . ':!<dir>'` exits 0. The restore puts `agents/proofer.md` and the eight scaffolds back exactly as they were before the rebuild, so the proofer suite's tree is `6f79913f`'s again (executed).
+
+What matched: whether the tests protect the change. The fix range changes nothing outside `<dir>` at its last commit. It added the scaffold lines and H1 at `1e6bc1ba`, and `a1eacfd6` removed them again. So the range touches no seam that `skills/verify/SKILL.md` *The narrow command still has to be able to fail* names, and no break is owed (executed, the `git diff --quiet` above).
+
+The suite's label is honest. Neither the rebuild at `1e6bc1ba` nor the restore at `a1eacfd6` reports a run of phase 1's or phase 2's narrow suites or the `Fast checks` command. No record claims either passed at those commits. The earlier report at `71020e76` was replaced along with the rest of phase 2's record. The tree outside `<dir>` equals `6f79913f`. `gaps.md:8` gives the whole suite to the orchestrator's broad run.
+
+## Nits
+
+| What differs | Location |
+|---|---|
+| "The eval's sandbox refused the tool outside each case's own clone" calls both placements outside the clone refused. The pilot at `<scratch>/crg-bin`, pilot 1, printed `127` with its output discarded, and `frame/plan.md:73` and `trail/phases/phase-2.md:83` say it shows no cause. | `agentory/threads/1797553874-a-graph-index-narrows-the-reading/changelog.md:3` |
+| "The eval's sandbox refused the tool where the first build put it" names the first build's placement, `<scratch>/crg-bin`. That is pilot 1's placement, whose cause the correction row says is not shown. | `agentory/threads/1797553874-a-graph-index-narrows-the-reading/trail/phases/phase-1.md:26` |
+| The heading says "reading one saves nothing and missed two findings", which makes reading the index the cause of both misses. `seeded-7a8899d5`'s first sentence-side run, trace `014`, called no `code-review-graph` subcommand and still missed `truth-3`. That grader moved by one run, which the plan's own row on a lost finding says noise gives. The finding count is H5's fixed clause 3, and "missed two findings by H5's count" would state that. `trail/phases/phase-2.md:81` says "each a finding the index-reading proofer did not name". | `agentory/threads/1797553874-a-graph-index-narrows-the-reading/changelog.md:3` |
+| The correction row quotes the scaffold's install line with the interpreter written as its absolute path under Homebrew's prefix on this machine. The frame writes it as `<python>` (`frame/design.md:90`), and round 1's nit on the same path in `gaps.md` was taken. | `agentory/threads/1797553874-a-graph-index-narrows-the-reading/frame/plan.md:73` |
+
+## Not judged
+
+| What | Location | Who answers |
+|---|---|---|
+| That `pr.md` carries H7's line, `Closes #1554` for outcome B, as phase 2's *Verified by* cell gives it to the inspector. `pr.md` is written after the inspection. | `agentory/threads/1797553874-a-graph-index-narrows-the-reading/frame/design.md` *Data & interfaces* H7 | the orchestrator, then the inspector |
+| The suite over the whole tree, the repository-wide lint and the typecheck at `dad0c49e`, the new side files and compare record under `<dir>/evals/` among what the census tests read. | `agentory/threads/1797553874-a-graph-index-narrows-the-reading/gaps.md:8` | the orchestrator's broad run |
+
+## Probes
+
+| Command | Result |
+|---|---|
+| `python3 <pilots>/per_case.py <pilots>/base-proofer.json <pilots>/sentence-proofer.json` | It printed the table at `trail/phases/phase-2.md:18-28` row for row, then "4 of 8" and "+3.3%" over the recorded cases. |
+| `python3 <pilots>/count_calls.py <pilots>/<side>-proofer.raw/traces`, for `sentence`, `base` and `pilot3`, and with `--show` over `sentence` and `pilot3` into `<round-scratch>` | Sentence: `status=1` in every trace but `014`. `impact_or_query_answered` is at least 1 in every trace but `008`, `009` and `014`, and `refused_or_missing=1` in `008` and `009` alone. Base: every count 0 in all 18. Pilot 3: `status=1 impact_or_query_answered=2 refused_or_missing=0`. |
+| A `python3` read of each side file's `agentic`, `partial`, each run's `error` and truth graders, and each side's `meta.json` | Both sides: `partial` false, 18 runs with `error` null, `suite_tree` `0c8900dd…`. Sentence `rev` `1e6bc1ba` with preload `04602922…`. Base `rev` `6f79913f` with preload `fdc9fe1f…`. Case index 4 is the rule case, at traces `008` and `009`, and case 7 is `seeded-7a8899d5`, at `014` and `015`. |
+| A `python3` read of every `code-review-graph` call's result in traces `008` and `009` | `008`: `graph=127`, plus an `ls` miss on `agentory/parity.json`. `009`: `(eval):1: command not found: code-review-graph`, `exit 127`. |
+| `cmp` of each side file in `<pilots>` with its copy under `<dir>/evals/`; `git diff --quiet` of `6f79913f` against `dad0c49e` outside `<dir>`, of `986bd3d1` against `a1eacfd6` outside `<dir>`, and of `60083386` against `1e6bc1ba` on `agents/proofer.md`; `shasum -a 256` of `agents/proofer.md` at `1e6bc1ba` and `6f79913f` | Each `cmp` exits 0, and each `git diff --quiet` exits 0. The hashes are `04602922…` and `fdc9fe1f…`, matching the side files' preloads. |
+| The `.err` files and directories of `<pilots>/scaffold2-*`, phase 1's rows 1 and 2 run again | The `with` runs left `.code-review-graph/` and the tool under `.git/crg/bin`, and the clone's `git status --porcelain` printed nothing. The `without` runs printed `uv: command not found` and built no index. |

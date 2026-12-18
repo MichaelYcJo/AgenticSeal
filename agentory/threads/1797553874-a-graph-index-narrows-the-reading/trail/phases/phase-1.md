@@ -23,7 +23,7 @@ The frame held as written. The build wrote *Scope* items 1 and 2, H1 and H2, in 
 
 ## Built again at `1e6bc1ba`
 
-The eval's sandbox refused the tool where the first build put it, outside the case's clone, and pilot 3 ran it from inside the clone, as the correction row of `frame/plan.md` *Judgments of the run* that rewrites H2 and H3 states. Phase 1 was built again at `1e6bc1ba`, which is `<I>` from here on; `<W>` is `6f79913f`, which `git merge-base 1e6bc1ba origin/release/next` printed after the branch merged the release branch at `986bd3d1`.
+The tool did not run where the first build put it, outside the case's clone: pilot 1's call exited 127 with no cause shown, and pilot 2's, under the system's temporary directory, was refused. Pilot 3 ran it from inside the clone, as the correction row of `frame/plan.md` *Judgments of the run* that rewrites H2 and H3 states. Phase 1 was built again at `1e6bc1ba`, which is `<I>` from here on; `<W>` is `6f79913f`, which `git merge-base 1e6bc1ba origin/release/next` printed after the branch merged the release branch at `986bd3d1`.
 
 **What the commit holds.** `agents/proofer.md` as `60083386` holds it, H1's bytes unchanged (`git checkout 60083386 -- agents/proofer.md`). Each of the eight recorded scaffolds ends with the two lines the correction row gives, in place of `code-review-graph build -q`, and `seeded-55b66958`'s scaffold is byte for byte the one pilot 3 ran at `c6897077` (`diff` printed nothing). `git diff --name-only 6f79913f 1e6bc1ba -- . ':!agentory' ':!evals/behaviour'` printed `agents/proofer.md` alone, which is H3 step 2.
 
