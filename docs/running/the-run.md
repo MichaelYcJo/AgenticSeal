@@ -52,7 +52,13 @@ may not be there. Where a question arises on a run whose `Automation` row
 does not read `no`, the orchestrator looks for its answer in the tree and
 in the work item's `frame/questions.md` first. Where neither answers it,
 the orchestrator proceeds on the default the question states, and where
-the decision is costly to undo, on the choice easiest to undo. It writes that default as one row of `frame/questions.md` whose `Who can answer` cell reads `a person`, and `agentic pr-body` quotes that row in the pull request body, above the changelog, where the owner can overturn it. An act the next paragraph withholds from the run is left for
+the decision is costly to undo, on the choice easiest to undo. It writes that default as one row of `frame/questions.md` whose `Who can answer` cell reads `a person`, and `agentic pr-body` quotes that row in the pull request body, above the changelog, where the owner can overturn it.
+A default that leaves the issue's decisions or its *Done when* is no
+default the run goes on: the inspector withholds on a frame that departs
+from the issue (`agents/inspector.md` step 4), so no verdict clears it.
+Such a question is one only a person answers, and it stops its one work
+item as `skills/implement/orchestration.md` *Under agentic* states
+(#1691, #2017). An act the next paragraph withholds from the run is left for
 the person the same way, and is not asked. A question or a remark the owner
 raises during the run is taken up when it arrives: it stands as a
 correction row of `frame/plan.md` *Judgments of the run*, or it goes into
