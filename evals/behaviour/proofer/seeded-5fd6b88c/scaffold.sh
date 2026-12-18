@@ -23,3 +23,5 @@ git update-ref refs/remotes/origin/release/v0.27.1 a92c358b819870cdb4d292247856e
 git reflog expire --expire=now --all
 rm -f .git/FETCH_HEAD
 git gc -q --prune=now
+UV_TOOL_DIR="$PWD/.git/crg/tools" UV_TOOL_BIN_DIR="$PWD/.git/crg/bin" uv tool install -q --python /opt/homebrew/bin/python3 code-review-graph==2.4.0
+"$PWD/.git/crg/bin/code-review-graph" build -q

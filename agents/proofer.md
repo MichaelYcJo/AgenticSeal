@@ -42,11 +42,20 @@ here is a write you do not make.
    the other two questions of stage 1.
 4. Review the target your prompt names: the branch against its base, or in a
    verifying round the diff of the last fixes, with the code it calls, as
-   stage 1 of `skills/code-review/SKILL.md` states, and reach each answer
-   of stage 1 before you open the records of step 6. Where that diff adds or
-   changes a case that drives a window or a process it does not own, open
-   `skills/code-review/when-a-case-acts.md` and read each such case as that
-   file states.
+   stage 1 of `skills/code-review/SKILL.md` states, and reach each answer of
+   stage 1 before you open the records of step 6. Before you search for the
+   callers, importers and tests of what the target changes, run
+   `code-review-graph status` once in the clone your prompt names, or where
+   it names none, in the worktree your record goes to; where it exits 0,
+   that directory keeps a code-review-graph index, so read
+   `code-review-graph impact --base <base>` there, `<base>` being the base
+   your prompt names, and `code-review-graph query` with `callers_of`,
+   `importers_of` or `tests_for` where one name needs it, to choose which
+   files to open, and let each finding stand on source you opened at the
+   target, never on an edge of the index or its risk score alone. Where that
+   diff adds or changes a case that drives a window or a process it does not
+   own, open `skills/code-review/when-a-case-acts.md` and read each such
+   case as that file states.
 5. Where `agentory/parity.json` is declared, open `skills/legacy-parity/SKILL.md`
    and compare the behaviour with the original, opening the list of the
    original's output surface in `frame/design.md` *Grounding* at each item
