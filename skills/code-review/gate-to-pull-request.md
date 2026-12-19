@@ -131,12 +131,16 @@ directory, and reads the exit code directly; on 1 it repairs the section
 the output names, and the repair waits uncommitted for the one commit of the
 paragraph opening **Run `agentic pr-body <item> --records` on the working
 tree** below, since the command reads the files and not HEAD. Each row the
-command prints as open whose `Who must answer` cell names the orchestrator is
-a run it takes and closes before the preflight, as
+command prints as open whose `Who must answer` cell opens `before the
+preflight`, in the openings `skills/implement/SKILL.md` *4. The closing
+memo holds only what the diff cannot show* gives, is a run the
+orchestrator takes and closes before the preflight, as
 `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the
-real path* states for a run on the real path, except the broad run's row and the
-pull request's checks row: the broad gate of contract rule 2 runs after the
-preflight, so that row stays open through the inspection, and
+real path* states for a run on the real path, and no row of another
+opening is, the broad run's row, spelt `the broad run`, and the pull
+request's checks row, spelt `` the pull request checks, `<path>` ``, among
+them. The broad gate of contract rule 2 runs after the preflight, so the
+broad run's row stays open through the inspection, and
 `agents/inspector.md` step 4 reads it. The pull request's checks row, which
 gives a platform's cases to the checks of this work item's own pull
 request, stays open through the inspection and the pull request, and
@@ -408,9 +412,20 @@ does not hold: a `gaps.md` the reader of `agentic unverified` refuses, a
 `## Phases` table the reader of `agentic path` refuses, a phase whose
 `trail/phases/phase-N.md` stands while its Status cell is empty, under a
 `crafter` route a phase whose Status cell names a commit while no such
-record stands, and an operation of `## Rule changes` that the settle's dry
-run would still write. A memo, a table, a Status cell or a phase record is
-repaired in the work item's records. An operation the tree does not hold
+record stands, an operation of `## Rule changes` that the settle's dry
+run would still write, and an open row of `gaps.md` `## Not verified` whose
+`Who must answer` cell holds none of the openings
+`skills/implement/SKILL.md` *4. The closing memo holds only what the diff
+cannot show* gives, opens `before the preflight`, or names a coordinate
+that does not resolve: a `Q<n>` with no row of `frame/questions.md` that
+`a person` answers, a phase the `## Phases` table does not hold, or a
+path where no file stands. A memo, a table, a Status cell or a phase record is
+repaired in the work item's records. An unspelt cell is spelt in the
+opening of its row's kind; a row spelt `before the preflight` is closed by
+its run, or respelt with what its kind owes, as
+`skills/implement/before-the-preflight.md` *Orchestrator: the runs on the
+real path* states; and a coordinate is corrected, or the row of
+`frame/questions.md` it names is written. An operation the tree does not hold
 has two repairs. Where the operation states the decision, the document is
 written as its `to` states, or rid of what its `remove` takes out; that is
 a change outside the work item's records, and owes the reading the row

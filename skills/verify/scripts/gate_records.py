@@ -17,6 +17,22 @@ inspector with no gate before it. It writes nothing. The reads, each through the
                 sentence the reader refuses the memo with is a refusal at its
                 line. A row whose first word looks like `closed` and is not
                 it is an open row there, and nothing here
+  answerer      the `Who must answer` cell of each open row the memo's reader
+                gives, through `lib/answerer.py#read`, whatever else the
+                reader refuses in the memo: a cell that holds none of the
+                openings, and a cell spelt `before the preflight`, which
+                closes before the preflight, are refusals at the row's line;
+                so is a coordinate that does not resolve: `a person, Q<n>`
+                where `frame/questions.md`, read by `lib/questions.py#facts`,
+                is absent, refused, holds no `Who can answer` cell, holds no
+                row or two rows whose `#` cell is `Q<n>`, or that row's cell,
+                trimmed, is not `a person`, as `lib/body_quotes.py` reads a
+                person's row; `a later act, phase <N>` where `frame/plan.md`
+                is absent, holds no `## Phases` section, holds a table the
+                reader of `agentic path` refuses, or holds no phase `<N>`;
+                and `the pull request checks, `<path>`` where no file stands
+                at the path under the repository's top. A closed row is not
+                read
   phases        `frame/plan.md`'s `## Phases` table, through
                 `skills/code-review/scripts/run_path.py#_plan`, the reader of
                 `agentic path`: a table it refuses, or a second such section,
@@ -91,6 +107,9 @@ READERS = {
     "optin": "lib/optin.py",
     "routing": "lib/routing.py",
     "gaps": "lib/gaps.py",
+    "answerer": "lib/answerer.py",
+    "questions": "lib/questions.py",
+    "quotes": "lib/body_quotes.py",
     "chain": "skills/code-review/scripts/chain_check.py",
     "path": "skills/code-review/scripts/run_path.py",
     "rules": "skills/settle/scripts/rule_changes.py",
@@ -114,6 +133,36 @@ TO_ABSENT = "`{kind}`: its `to` is not in {place}{why}"
 FROM_STANDS = "`remove`: the text its `from` quotes still stands in {place}"
 SECTION_STANDS = "`remove`: the heading `{section}` still stands in {file}"
 WOULD_WRITE = "; `agentic settle`'s dry run would still write it"
+BEFORE_PREFLIGHT = (
+    "the row is spelt `{opening}`, so it closes before the preflight: its "
+    "answerer takes the run and closes it, or it takes the opening of its "
+    "kind with what that kind owes"
+)
+UNRESOLVED = "{opening}: {why}, where the opening names {names}"
+PERSON_NAMES = (
+    "the row of `{questions}` that holds the item as a person's, whose "
+    "`{who}` cell reads `{person}`"
+)
+NO_QUESTIONS = "the work item holds no `{questions}`"
+QUESTIONS_REFUSED = "the questions' table of `{questions}` is not read: {why}"
+NO_WHO_CELL = "the questions' table of `{questions}` holds no `{who}` cell"
+NO_QUESTION = "no row of `{questions}` has `{number}` in its `#` cell"
+TWO_QUESTIONS = (
+    "rows at lines {lines} of `{questions}` each have `{number}` in its `#` cell"
+)
+NOT_A_PERSON = "row {number} of `{questions}` reads {cell} in its `{who}` cell"
+PHASE_NAMES = (
+    "the phase of `{plan}` *Phases* whose *Verified by* cell gives the "
+    "promise's run to a later act"
+)
+NO_PLAN = "the work item holds no `{plan}`"
+NO_PHASES = "`{plan}` holds no `## Phases` section"
+PHASES_REFUSED = "the `## Phases` table of `{plan}` is not read: {why}"
+NO_PHASE = "the `## Phases` table of `{plan}` holds no phase {number}"
+CHECKS_NAMES = "the workflow file, from the repository's top, that runs the row's cases"
+NOTHING_AT = "no file stands at `{path}`"
+DIRECTORY_AT = "a directory, and no file, stands at `{path}`"
+LEAVES = "`{path}` leaves the repository"
 
 
 class Unread(Exception):
@@ -196,6 +245,149 @@ def memo(r, item, rel):
         return []
     _open, _closed, errors = r.gaps.check_text(text)
     return [(path, line, said) for line, said in errors]
+
+
+def answerers(r, root, item, rel):
+    """`[(path, line, sentence)]` for the `Who must answer` cell of each open
+    row of the closing memo of the work item at ITEM, `/`-joined REL, under
+    ROOT, at the row's line: a cell `lib/answerer.py#read` reads no opening
+    in, a cell spelt `before the preflight`, and a coordinate that does not
+    resolve (`Coordinates`). Each open row the memo's reader gives is read,
+    whatever else that reader refuses in the memo. [] where the item holds no
+    memo or the memo no open row; a memo that is no UTF-8 text is `memo`'s
+    refusal, and gives nothing here."""
+    text, _why = _text(os.path.join(item, r.optin.GAPS))
+    if text is None:
+        return []
+    rows, _closed, _errors = r.gaps.check_text(text)
+    path = f"{rel}/{r.optin.GAPS}"
+    resolve = Coordinates(r, root, item)
+    out = []
+    for line, _item, cell in rows:
+        found = r.answerer.read(cell)
+        if found is None:
+            said = r.answerer.UNSPELT
+        elif found.opening == r.answerer.BEFORE:
+            said = BEFORE_PREFLIGHT.format(opening=found.opening)
+        else:
+            said = resolve(found)
+        if said:
+            out.append((path, line, said))
+    return out
+
+
+def _code(text):
+    """TEXT as a code span, in double backticks where it holds one."""
+    return f"`` {text} ``" if "`" in text else f"`{text}`"
+
+
+class Coordinates:
+    """The resolution of each coordinate of one work item's memo, at ITEM
+    under ROOT, against `frame/questions.md`, `frame/plan.md` and the files
+    of the tree. Called with an `Answerer`, it gives the sentence naming why
+    its coordinate does not resolve, or None where it resolves or the
+    opening carries none."""
+
+    def __init__(self, r, root, item):
+        self.r, self.root, self.item = r, root, item
+
+    def __call__(self, found):
+        a = self.r.answerer
+        if found.opening == a.PERSON:
+            why, names = self.person(found.coordinate), PERSON_NAMES
+        elif found.opening == a.LATER_ACT:
+            why, names = self.phase(found.coordinate), PHASE_NAMES
+        elif found.opening == a.CHECKS:
+            why, names = self.workflow(found.coordinate), CHECKS_NAMES
+        else:
+            return None
+        if not why:
+            return None
+        spelt = found.opening
+        for hole in a.HOLES:
+            spelt = spelt.replace(hole, found.coordinate)
+        return UNRESOLVED.format(
+            opening=_code(spelt),
+            why=why,
+            names=names.format(
+                questions=self.r.optin.QUESTIONS,
+                who=self.r.questions.WHO_CELL,
+                person=self.r.quotes.PERSON,
+                plan=self.r.optin.PLAN,
+            ),
+        )
+
+    def _file(self, rel):
+        """`(text, why)` of the work item's record REL, as `_text` reads it."""
+        return _text(os.path.join(self.item, *rel.split("/")))
+
+    def person(self, number):
+        """Why `a person, NUMBER` does not resolve, or None."""
+        q = self.r.questions
+        rel = self.r.optin.QUESTIONS
+        text, why = self._file(rel)
+        if why:
+            return f"`{rel}` {why}"
+        if text is None:
+            return NO_QUESTIONS.format(questions=rel)
+        facts, why = q.facts(text)
+        if why:
+            return QUESTIONS_REFUSED.format(questions=rel, why=why)
+        if q.table_lines(text) and q.WHO_CELL not in q.header(text):
+            return NO_WHO_CELL.format(questions=rel, who=q.WHO_CELL)
+        # The reader gives each cell trimmed (`lib/tables.py#table_cells`).
+        rows = [fact for fact in facts if fact.number == number]
+        if not rows:
+            return NO_QUESTION.format(questions=rel, number=number)
+        if len(rows) > 1:
+            lines = ", ".join(str(fact.line) for fact in rows)
+            return TWO_QUESTIONS.format(lines=lines, questions=rel, number=number)
+        who = rows[0].who
+        if who != self.r.quotes.PERSON:
+            cell = f"`{who}`" if who else "nothing"
+            return NOT_A_PERSON.format(
+                number=number, questions=rel, cell=cell, who=q.WHO_CELL
+            )
+        return None
+
+    def phase(self, number):
+        """Why `a later act, phase NUMBER` does not resolve, or None."""
+        path = self.r.path
+        rel = self.r.optin.PLAN
+        text, why = self._file(rel)
+        if why:
+            return f"`{rel}` {why}"
+        if text is None:
+            return NO_PLAN.format(plan=rel)
+        notes = []
+        found, _judgments = path._plan(self.item, notes)
+        if found is None:
+            said = notes[0] if notes else "not read"
+            head = f"{rel}: "
+            said = said[len(head) :] if said.startswith(head) else said
+            return PHASES_REFUSED.format(plan=rel, why=said)
+        if not path.READER.sections(path.READER.readable(text), path.PLAN_PHASES):
+            return NO_PHASES.format(plan=rel)
+        if int(number) not in found:
+            return NO_PHASE.format(plan=rel, number=number)
+        return None
+
+    def workflow(self, rel):
+        """Why `the pull request checks, `REL`` does not resolve, or None:
+        where no file stands at REL under the repository's top."""
+        gitcmd = self.r.gitcmd
+        target = os.path.normpath(gitcmd.under_root(self.root, rel))
+        rooted = rel.startswith(("/", "\\")) or os.path.splitdrive(rel)[0]
+        leaves = rooted or not gitcmd.inside(
+            os.path.realpath(target), os.path.realpath(self.root)
+        )
+        if leaves:
+            return LEAVES.format(path=rel)
+        if os.path.isdir(target):
+            return DIRECTORY_AT.format(path=rel)
+        if not os.path.isfile(target):
+            return NOTHING_AT.format(path=rel)
+        return None
 
 
 def phases(r, item, rel):
@@ -312,6 +504,7 @@ def main(argv=None):
             for rel in items:
                 item = r.gitcmd.under_root(root, rel)
                 found = memo(r, item, rel)
+                found += answerers(r, root, item, rel)
                 found += phases(r, item, rel)
                 found += rule_changes(r, root, item, rel)
                 refused += found

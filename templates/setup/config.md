@@ -160,7 +160,10 @@ every repository, whatever either key says:
   fragment's rows into one table.
   A translated field name is not a translation, it is a broken gate.
 - **The markers and anchors.** The word `closed` that opens a closed
-  `## Not verified` row, the line `## From the records` that opens the
+  `## Not verified` row, the openings of the `Who must answer` cell of an
+  open row, `a person, Q<n>`, `a later act, phase <N>`, `the broad run`,
+  `` the pull request checks, `<path>` `` and `before the preflight`, which
+  `lib/answerer.py` reads, the line `## From the records` that opens the
   part of a pull request body `agentic pr-body` copies from the records, and
   the anchor table's header cells `Pact`, `Clause` and `Hash`.
 - **Code.** Identifiers, comments, docstrings, file names, and test function

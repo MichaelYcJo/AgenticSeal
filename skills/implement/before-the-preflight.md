@@ -15,15 +15,34 @@ The orchestrator's runs on the real path are each run a phase's *Verified
 by* cell gives it, as `skills/implement/framing.md` *A phase is verified by
 its suites, and each promise by a run on the real path* states, and each
 run a phase or a fix pass handed back `unverified`, the broad gate of
-contract rule 2 excepted: its row stays open through the inspection
-(`agents/inspector.md` *Order of work*, step 4), and so does a run on a
-platform this machine lacks that the checks of the work item's own pull
-request take, which `agentic pr-wait` reads once the pull request opens,
-unless a dispatched run of `skills/code-review/orchestration.md` before
-the broad run answered it and closed its row. A promise whose cell gives
-its run to a later act has no run here: the orchestrator closes none of
-its row, which stays open naming the act and the party the cell names, as
-`skills/code-review/SKILL.md` *A promise is read four ways* states.
+contract rule 2 excepted: its row, spelt `the broad run`, stays open
+through the inspection (`agents/inspector.md` *Order of work*, step 4),
+and so does a run on a platform this machine lacks that the checks of the
+work item's own pull request take, its row spelt
+`` the pull request checks, `<path>` ``, which `agentic pr-wait` reads once
+the pull request opens, unless a dispatched run of
+`skills/code-review/orchestration.md` before the broad run answered it and
+closed its row. A promise whose cell gives its run to a later act has no
+run here: the orchestrator closes none of its row, spelt
+`a later act, phase <N>`, which stays open naming the act and the party
+the cell names, as `skills/code-review/SKILL.md` *A promise is read four
+ways* states.
+
+**The rows the orchestrator closes here are those spelt `before the
+preflight`**, the opening `skills/implement/SKILL.md` *4. The closing memo
+holds only what the diff cannot show* gives a row of none of the four kinds
+that may stand open, and the records arm of `agentic gate --preflight`
+refuses such a row while it stands open. A row of that spelling whose run
+the orchestrator cannot take takes another opening only with what that
+kind owes: `a person, Q<n>` once the row `Q<n>` of `frame/questions.md`
+holds the item as a person's, its `Who can answer` cell reading
+`a person`, as the paragraph below on a platform the machine lacks too has
+the frame hold it, and `a later act, phase <N>` once the *Verified by*
+cell of phase `<N>` gives the promise's run to that act, each written as
+`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
+made after the frame is committed* has a decision written after the frame.
+A row that can take neither keeps its spelling, and the preflight refuses
+it until its run is taken and the row closed.
 
 A fix that a failing run causes is read by a round like any other fix, and
 the run is taken again once that round leaves no finding open. Where no
@@ -42,11 +61,12 @@ promise stays `unverified`.
 
 A promise's run on the real path that needs a platform the orchestrator's
 machine lacks too is a person's: the frame holds it as a row of
-`frame/questions.md` that a person answers, and its `gaps.md` row names
-that person. A run of the work's cases or of the suite on such a platform,
-which holds no promise's run, is no person's row where the checks of the
-work item's own pull request take it: it is the pull request's checks row
-of `agents/inspector.md` step 4.
+`frame/questions.md` that a person answers, and its `gaps.md` row opens
+`a person, Q<n>` with that row's number and names that person. A run of
+the work's cases or of the suite on such a platform, which holds no
+promise's run, is no person's row where the checks of the work item's own
+pull request take it: it is the pull request's checks row of
+`agents/inspector.md` step 4, spelt `` the pull request checks, `<path>` ``.
 
 ## Orchestrator: drain the rows before the broad run, and keep the records
 

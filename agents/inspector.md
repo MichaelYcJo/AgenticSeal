@@ -163,9 +163,14 @@ return.
    <root>` once, `<base>` being the commit *Job* resolves. It reads the
    facts of the records that a script reads exactly: whether `gaps.md` and
    the `## Phases` table read by their readers, whether a phase's record and
-   its Status cell agree, and whether an operation of `## Rule changes`
-   stands in its document. Where it exits 0 and a line names the work
-   item's directory as read, compare none of those facts by reading. Where
+   its Status cell agree, whether an operation of `## Rule changes`
+   stands in its document, and of each open row of `gaps.md`
+   `## Not verified`, whether its `Who must answer` cell opens with an
+   opening of the form, whether it stands open spelt `before the
+   preflight`, and whether its coordinate resolves: the row of
+   `frame/questions.md` that `a person` answers, the phase or the file.
+   Where it exits 0 and a line names the work item's directory as read,
+   compare none of those facts by reading. Where
    it exits with another code, each line it prints, except a line that
    names a work item's directory as read, is a `withheld` reason, quoted as
    printed, and the audit goes on to its other reads. Where it
@@ -211,31 +216,36 @@ return.
    open, whether or not it holds a promise's run on the real path, is a
    `withheld` reason naming it, except four kinds: a row of none of them
    holds a run or an item that a party of the run could have taken and
-   nobody took, or names an answerer that cannot take it. The first names
-   a person for an item that a row of `frame/questions.md` holds as that
-   person's, its `Who can answer` cell reading `a person`: a run on a
+   nobody took, or names an answerer that cannot take it. An open row is
+   read under the kind its `Who must answer` cell spells, in the openings
+   `skills/implement/SKILL.md` *4. The closing memo holds only what the
+   diff cannot show* gives, and the records arm has read the opening and
+   its coordinate. A row spelt as a kind whose cells it does not meet below
+   is a `withheld` reason naming the row and the kind. The first is spelt
+   `a person, Q<n>`, and names a person for an item that the row `Q<n>` of
+   `frame/questions.md` holds as that person's, its `Who can answer` cell
+   reading `a person`: a run on a
    platform no machine of the run has, or a question whose default the build
    took. The person answers after the pull request opens, where the pull
    request body quotes the row, so no party of the run closes it before
-   this step. A row that names a person for whom no such row of
-   `frame/questions.md` stands is a `withheld` reason naming it. The
-   second is the
+   this step. The second is spelt `a later act, phase <N>`, the
    row of a promise that a later act first applies, an act that runs only
    after the pull request merges, such as the settle of the release that
    carries the work: no party closes it before the pull request, and the
    settling session decides it after the release. It clears where the
-   phase's *Verified by* cell names, for that promise, a reading that holds
+   *Verified by* cell of phase `<N>` names, for that promise, a reading that holds
    the rule before the merge, the later act and the party that takes it,
    and the row's `Item` cell says that act first applies the promise while
-   its `Who must answer` cell names the same act and party. Read what the
-   cell and the row mean, never their spelling. A row whose cell gives the
-   promise's run to the build or the orchestrator, or names another act or
+   its `Who must answer` cell names the same act and party. Past the
+   opening, read what the cell and the row mean, never their spelling. A
+   row whose cell gives the promise's run to the build or the
+   orchestrator, or names another act or
    party, or whose act a party could take before the pull request, is a
-   `withheld` reason naming the row. The third is the broad run's row: its
+   `withheld` reason naming the row. The third is the broad run's row,
+   spelt `the broad run`: its
    `Item` cell gives the broad gate of contract rule 2 over the tree, whole
    or in part (the full suite, the repository-wide lint, the typecheck),
-   and its `Who must answer` cell gives it to the orchestrator's broad
-   run, in any words, the orchestrator named alone among them, as
+   and its opening gives it to the orchestrator's broad run, as
    contract rule 2 has the builder name it. Step 5's reading of
    `trail/gate.md` answers it, and
    no party closes it before this step: the run starts after the preflight,
@@ -243,23 +253,26 @@ return.
    finds no broad run at the audited commit, step 5 says what follows:
    with the gate's PID named you hand back with nothing written, and with
    none, `no broad run at HEAD` is the verdict and the row adds no reason.
-   Read what the cells mean, never their spelling. A platform the broad
-   run's machine lacks and the files of a suite the `Broad gate` key's
+   Past the opening, read what the cells mean, never their spelling. A
+   platform the broad run's machine lacks and the files of a suite the
+   `Broad gate` key's
    command does not run are not this row. Where a row joins this row's
    content with another item not verified, such as one of those two, that
    item is read as a row of its own would be, and the rest of the row gives
    no reason. What the row
    says of the part of the broad gate the build ran is this row's content.
-   The fourth is the pull request's checks row. Its `Item` cell gives the
+   The fourth is the pull request's checks row, spelt
+   `` the pull request checks, `<path>` ``. Its `Item` cell gives the
    run of test cases on a platform the broad run's machine lacks, the
    work's cases or the suite, and holds no promise's run on the real path.
-   Its `Who must answer` cell gives that run to the checks of the work
-   item's own pull request, in any words, `agentic pr-wait` among them. A
+   Its opening gives that run to the checks of the work item's own pull
+   request, and its `<path>` names the workflow file that runs them. A
    workflow of the repository at HEAD runs those cases on that platform on
-   that pull request's event, which you read in the workflow files for the
+   that pull request's event, which you read in the file at `<path>`, and
+   in each workflow file it calls, for the
    trigger and the platforms, as `skills/verify/SKILL.md` *The answerer has
-   to exist* reads an answerer. Read what the cells mean, never their
-   spelling. Its answer is `agentic pr-wait <N>`'s reading of those checks
+   to exist* reads an answerer. Past the opening, read what the cells mean,
+   never their spelling. Its answer is `agentic pr-wait <N>`'s reading of those checks
    once the pull request opens, and a failing check takes the repair path of
    `skills/code-review/gate-to-pull-request.md`, which ends with the
    inspector again. The row stays open through the inspection, the pull

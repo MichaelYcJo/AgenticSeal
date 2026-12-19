@@ -647,6 +647,42 @@ rather than reporting zero, because zero reads as "everything has been
 closed". The template's placeholder row fails it too, until it is filled in
 or the block replaces the table.
 
+**The `Who must answer` cell of an open row opens with the kind of row it
+is.** After the blanks at the cell's ends are dropped, the cell opens with
+one of five openings, in lower case and with single spaces, and either ends
+there or goes on with a colon and the writer's own words, which no script
+reads:
+
+- `a person, Q<n>`: a person's item, where `Q<n>`, the letter `Q` and
+  decimal digits, is the `#` cell of the row of the work item's
+  `frame/questions.md` that holds the item as that person's, a row whose
+  `Who can answer` cell reads `a person`.
+- `a later act, phase <N>`: a promise that an act after the pull request's
+  merge first applies, where `<N>`, decimal digits, is the number of the
+  phase of `frame/plan.md` *Phases* whose *Verified by* cell gives the
+  promise's run to that act.
+- `the broad run`: the broad gate of `skills/agent-contract/SKILL.md` rule
+  2, which the orchestrator's broad run answers.
+- `` the pull request checks, `<path>` ``: a platform's cases that the
+  checks of the work item's own pull request run, where `<path>` is the
+  path, from the repository's top and in backticks, of the workflow file
+  that runs them.
+- `before the preflight`: a row of none of the four, which its answerer
+  closes before the preflight.
+
+```
+| S3 on Windows | the pull request checks, `.github/workflows/test.yml`: the job `windows` |
+```
+
+A closed row's second cell takes no opening: it names what closed the item,
+as below. The records arm of `agentic gate` reads the opening of each open
+row through `lib/answerer.py`, refuses a cell that holds none, a row spelt
+`before the preflight` and a coordinate that does not resolve, and reads no
+closed row; `agentic unverified`, `agentic pr-body` and `agentic settle` do
+not read the opening. Whether a row is truly of the kind its cell spells is
+the inspector's.
+check: tests/lib/test_answerer.py tests/skills/test_gate_records.py tests/text/test_the_memo_form_gives_the_answerer_openings.py
+
 An item is closed by marking it, never by deleting it: the Item cell opens
 with the word `closed`, lower case, then the item.
 
