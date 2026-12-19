@@ -2251,7 +2251,7 @@ def test_the_order_leaves_a_later_acts_row_open_for_the_party_the_cell_names():
         "stays open naming the act and the party the cell names",
         "`skills/code-review/SKILL.md` *A promise is read four ways*",
     ):
-        assert fact in step, f"step 2 no longer says {fact!r}"
+        assert fact in step, f"the runs on the real path no longer say {fact!r}"
     assert "settling session" not in step, step
 
 
