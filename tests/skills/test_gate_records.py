@@ -239,6 +239,15 @@ class Test_phases:
         found = records.phases(R, item, rel)
         assert len(found) == 1 and "cannot be read as UTF-8 text" in found[0][2]
 
+    def test_refuses_a_routing_md_that_is_no_utf8_text(self, tmp_path):
+        """S11: a `routing.md` that is no UTF-8 text is refused beside a plan
+        that reads, never read as an `Implementation` row of another answer."""
+        item, rel = item_at(tmp_path, {"frame/plan.md": plan_of(HEADER)})
+        (tmp_path / ITEM / "routing.md").write_bytes(b"| Implementation | \xff |\n")
+        found = records.phases(R, item, rel)
+        assert [(path, line) for path, line, _s in found] == [(f"{ITEM}/routing.md", 0)]
+        assert "cannot be read as UTF-8 text" in found[0][2]
+
 
 def design_of(rule_changes):
     return f"# Design: a fixture\n\n{rule_changes}"
@@ -365,6 +374,7 @@ class Test_rule_changes:
                 "## S\n\nx\n",
             ),
             ("- remove\n  file: docs/a.md\n  section: Gone\n", "## S\n\nx\n"),
+            ("- remove\n  file: docs/gone.md\n  section: S\n", "## S\n\nx\n"),
             (
                 "- add\n  file: docs/a.md\n  section: S\n  to: a  rule\n",
                 "## S\n\na rule\n",
@@ -376,9 +386,10 @@ class Test_rule_changes:
     def test_accepts_what_the_tree_holds_and_what_the_chain_arm_owns(
         self, tmp_path, ops, doc
     ):
-        """S7: a `from` gone, a section gone, a `to` that stands with its
-        whitespace collapsed, the no-change block, and a section the parser
-        refuses, which the chain arm refuses, give nothing."""
+        """S7: a `from` gone, a section gone, a document a `remove` empties
+        gone, a `to` that stands with its whitespace collapsed, the no-change
+        block, and a section the parser refuses, which the chain arm refuses,
+        give nothing."""
         root, item, rel = repository(
             tmp_path,
             design_of("## Rule changes\n\n" + ops),
