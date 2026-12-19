@@ -41,7 +41,11 @@ under `## Judgments of the run`, found through the reader of that table,
 `; `, `. In their place: ` and `holds`; the other cells are `date`, `grounds`
 and `against`. In each value a line break lands as one space. A `|` is
 written `\\|`, and the new text is read back through the same reader, so a
-value the reader would not return as given is refused. No row of the table
+value the reader would not return as given is refused. The reader stops at
+the first row it cannot read, so where the text does not read back, each
+item's row is read back alone and only an item whose row fails alone is
+named, with the reader's sentence; where every row reads back alone and not
+together, every item is named. No row of the table
 is read for what it says: a row whose `Judgment` cell is the one an item
 composes refuses the item, so the same file run twice places its rows once.
 
@@ -429,10 +433,28 @@ def place(item, plan_text, plan_name, correction_text, correction, commit, label
     text = _placed(plan_text, written)
     after, unread = SETTLE.plan_rows(text)
     back = [tuple(cells_of) for _at, *cells_of in after[len(rows) :]]
-    for k, (line, cells_of) in enumerate(zip(lines, written, strict=True)):
-        if unread or k >= len(back) or back[k] != cells_of:
+    if unread or back != written:
+        # The reader stops at the first row it cannot read and returns none
+        # after it, so each row is read back alone under the plan as given,
+        # and only a row that fails alone is named, with the reader's
+        # sentence.
+        for line, cells_of in zip(lines, written, strict=True):
+            alone, why = SETTLE.plan_rows(_placed(plan_text, [cells_of]))
+            own = [tuple(cells) for _at, *cells in alone[len(rows) :]]
+            if why or own != [cells_of]:
+                said = READ_BACK.format(plan=plan_name) + "".join(
+                    f"; the reader says: {w}" for w in why
+                )
+                refusals.append(LINE.format(correction=correction, line=line, why=said))
+        if not refusals:
+            # Each row reads back alone and not beside the others, so no one
+            # item is the cause: every item is named, with the reader's
+            # sentences on the text whole.
             why = READ_BACK.format(plan=plan_name)
-            refusals.append(LINE.format(correction=correction, line=line, why=why))
+            refusals += [
+                LINE.format(correction=correction, line=line, why=why) for line in lines
+            ]
+            refusals += [UNREAD.format(plan=plan_name, why=w) for w in unread]
     if refusals:
         return None, refusals, notices, 0
     return text, [], notices, len(written)

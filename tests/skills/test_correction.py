@@ -457,6 +457,27 @@ class Test_main:
         assert code == 1 and plan == PLAN
         assert "correction.txt:1: its row would not read back" in err
 
+    def test_refuses_only_the_item_whose_row_does_not_read_back_alone(
+        self, tmp_path, capsys
+    ):
+        """Round 1, finding 1: the reader stops at the first row it cannot
+        read, so one item's escaped pipe once named every item of the file.
+        Only the item whose row fails alone is named, with the reader's own
+        sentence, and the item after it, whose row reads back, is not."""
+        _repo, item = committed(tmp_path)
+        (item / "routing.md").write_text("# Routing\n", encoding="utf-8")
+        text = correction("`routing.md`", holds="a \\| b")
+        text += correction("`routing.md`", holds="plain second")
+        code, plan, _out, err = run(tmp_path, item, text, capsys)
+        assert code == 1 and plan == PLAN
+        lines = err.strip().split("\n")
+        assert len(lines) == 1, err
+        assert "correction.txt:1: its row would not read back" in lines[0]
+        assert (
+            "; the reader says: has a `Date | Judgment | Grounds | Judged" in (lines[0])
+        )
+        assert "correction.txt:8:" not in err
+
 
 class Test_place:
     def test_accepts_the_row_after_the_delimiter_of_an_empty_table(self, tmp_path):
