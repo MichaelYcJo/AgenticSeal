@@ -266,7 +266,7 @@ The work changes no flow a user follows. It changes a step of the orchestrator's
   file: docs/running/the-run.md
   section: The run
   from: A check of the records arm, an `agentic` subcommand, a hook and an agent field were weighed for these rows and set aside (#1639):
-  to: `agentic correct` writes a correction row from a file the orchestrator gives it, and it reads that file, the parts of the frame the file names and git; of the table it reads the `Judgment` cells alone, to refuse a row the table already holds and to confirm the row it placed, and it judges no row (#2049). A check of the records arm, a subcommand that reads the rows, a hook and an agent field were weighed for these rows and set aside (#1639):
+  to: `agentic correct` writes a correction row from a file the orchestrator gives it, and it reads that file, the parts of the frame the file names and git; of the table it reads the `Judgment` cell of each row, to refuse a row the table already holds, and the four cells of each row it placed, to confirm that the reader returns them as written, and it judges no row (#2049). A check of the records arm, a subcommand that reads the rows, a hook and an agent field were weighed for these rows and set aside (#1639):
 - change
   file: docs/running/the-agent-set.md
   section: What each party writes, and when
