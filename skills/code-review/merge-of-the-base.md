@@ -2,7 +2,10 @@
 
 The orchestrator opens this file before it merges the base into the work
 item's branch, and before it hands over or merges a pull request whose
-branch holds such a merge. `skills/code-review/orchestration.md`
+branch holds such a merge. It opens it too as soon as a work item that the
+plan's *Overlap with the release* sets before this one has landed, so the
+merge comes ahead of the branch's next round, or ahead of the broad run
+where the work runs no round. `skills/code-review/orchestration.md`
 *Orchestrator: the pull request opens once the work item is cleared* names
 it, and that section holds the rest of what the pull request owes before it
 opens.

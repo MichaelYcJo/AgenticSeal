@@ -502,12 +502,15 @@ where the check judges no work item, the inspector and the orchestrator
 hold all four rows.
 
 **A merge of the base into the branch is weighed in a file of its own.**
-Where the orchestrator is about to merge the base into the work item's
-branch, or to hand over or merge a pull request whose branch holds such a
-merge, it first opens `skills/code-review/merge-of-the-base.md`
-*Orchestrator: a merge of the base into the branch*: how a conflict with the
-base is integrated, and what the merge owes a round, the broad run and the
-inspector, stand there.
+The orchestrator first opens `skills/code-review/merge-of-the-base.md`
+*Orchestrator: a merge of the base into the branch* in three cases: where
+it is about to merge the base into the work item's branch; once a work item
+that this item's `frame/plan.md` *Overlap with the release* orders it after
+has landed, before the branch's next round, or before its broad run where
+no round is to follow; and where it is about to hand over or merge a pull
+request whose branch holds such a merge. That file states when and how a
+conflict with the base is integrated, and what the merge owes a round, the
+broad run and the inspector.
 
 **A commit after the newest broad run that changes only files under
 `agentory/threads/<work-item-id>/` owes no broad run.** Where such a commit
