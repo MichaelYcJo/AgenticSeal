@@ -823,6 +823,12 @@ class TestDefinition:
         ]
         missing = [phrase for phrase in pinned if phrase not in step_4]
         assert missing == [], missing
+        # #2043, A12: the read keeps each Status cell the records arm decides
+        # nothing on, a commit in backticks among them, and gives the arm's
+        # one shape to the arm.
+        assert "in any shape but the one the records arm reads as a commit" in step_4
+        assert "or a commit in backticks" in step_4
+        assert "A cell of that one shape is the records arm's." in step_4
 
     def test_step_4_withholds_where_a_declared_crafter_has_no_frame(self):
         """#1864, *Scope* item 6, S2. Where `routing.md`'s `Implementation` row
@@ -1528,6 +1534,119 @@ class TestDefinition:
         # outputs, which the orchestrator matches in the gate's output and
         # quotes.
         assert "`outputs kept under agentic-gate-<random>/`" in text
+
+    # --- #2043: the reads only the inspector caught, and the records arm -----
+
+    def test_step_3_reruns_a_mutation_claim_and_withholds_where_its_cases_hold_nothing(
+        self,
+    ):
+        """#2043, A1. A mutation claim is re-run in the inspector's own clone:
+        the unit broken as the claim names, its cases run, the unit restored;
+        where every case passes under the break, the claim does not hold."""
+        step_3 = between(INSPECTOR, "3. **", "4. **")
+        for phrase in [
+            "Re-run a mutation claim in a clone of your own under your scratch directory",
+            "break the unit as the claim names the break, run the cases the claim names, and restore the unit",
+            "Where every case it names passes under the break, the claim does not hold, "
+            "and it is a `withheld` reason naming the claim, the break and the cases",
+            "The tree under audit is not changed.",
+        ]:
+            assert phrase in step_3, phrase
+
+    def test_step_3_reads_a_case_it_runs_that_acts_before_its_state(self):
+        """#2043, A4. A case the diff adds or changes that the inspector runs
+        for a claim of its sample, and that drives a window or a process it
+        does not own, is read by `skills/code-review/when-a-case-acts.md`;
+        a case the diff did not touch, or one not run, is not."""
+        step_3 = between(INSPECTOR, "3. **", "4. **")
+        for phrase in [
+            "Where a case the diff adds or changes, which you run for a claim of this sample, "
+            "drives a window or a process it does not own, open "
+            "`skills/code-review/when-a-case-acts.md`",
+            "A case found acting before its state is a `withheld` reason naming the case, "
+            "the line of its act or read, and the claim that does not hold for it.",
+            "A case the diff neither adds nor changes, and a case you do not run, is not read this way.",
+        ]:
+            assert phrase in step_3, phrase
+
+    def test_step_3_reads_the_listing_of_each_clone_it_runs_a_case_in(self):
+        """#2043, A6. `git status --porcelain` before the first run and after
+        the last, in the inspector's own clone; a path a case the diff adds or
+        changes wrote is a reason, any other path a note, an ignored path
+        neither."""
+        step_3 = between(INSPECTOR, "3. **", "4. **")
+        for phrase in [
+            "`git -C <clone> status --porcelain` before the first run",
+            "A path the second listing gained, written by a case the diff adds or changes, "
+            "is a `withheld` reason naming the case and the path.",
+            "gives no reason. A path git ignores is not listed and not read.",
+        ]:
+            assert phrase in step_3, phrase
+
+    def test_step_3_reads_a_removal_as_no_sentence_still_stating_it(self):
+        """#2043, A7. "Nothing of it stands" has one reading: the unit is gone
+        and no sentence outside the work items' records still states the rule
+        or behaviour removed."""
+        step_3 = between(INSPECTOR, "3. **", "4. **")
+        for phrase in [
+            "confirm nothing of it stands in the tree: the unit, sentence or case the row names is gone",
+            "no sentence of a file the tree holds outside `agentory/threads/` still states "
+            "the rule or the behaviour the row removes",
+            "a sentence that still states it is a `withheld` reason naming its coordinate and the row",
+        ]:
+            assert phrase in step_3, phrase
+
+    def test_step_3_counts_no_acts(self):
+        """#2043, *Scope* item 1: the sentence that counted step 3's acts no
+        longer counts them, since the step now holds more reads."""
+        step_3 = between(INSPECTOR, "3. **", "4. **")
+        assert "three acts" not in step_3
+
+    def test_a_re_run_runs_the_records_arm_as_step_4_does(self):
+        """#2043, H1 and A9: a run after an earlier verdict block runs the
+        records arm as step 4 does, since a repair of the records alone
+        reaches that run with no preflight before it."""
+        text = " ".join(INSPECTOR.read_text(encoding="utf-8").split())
+        rule = text[text.index("**The inspection covers HEAD") :]
+        assert "the records arm, run once at HEAD as step 4 runs it" in rule
+
+    def test_step_4_reads_a_rule_change_against_the_code(self):
+        """#2043, A8. The `to` of an `add` or `change` is read against what the
+        code at HEAD does; whether it stands in its document is the arm's."""
+        step_4 = between(INSPECTOR, STEP_4, "5. **")
+        for phrase in [
+            "An `add` or a `change` operation of `## Rule changes` is read for whether its "
+            "`to` says what the code at HEAD does",
+            "a `to` the code contradicts is a `withheld` reason naming the operation and "
+            "the code's coordinate",
+            "Whether the `to` stands in its document is the records arm's",
+        ]:
+            assert phrase in step_4, phrase
+
+    def test_step_4_runs_the_records_arm_and_compares_none_of_its_facts(self):
+        """#2043, H1 and A9 to A11. The inspector runs the records arm once,
+        takes the facts it reads from its exit code, quotes each line of a
+        refusal, and reads the facts itself only where the arm named no line
+        for the work item."""
+        step_4 = between(INSPECTOR, STEP_4, "5. **")
+        for phrase in [
+            "Run `python3 skills/verify/scripts/gate_records.py --base <base> --root <root>` once",
+            "Where it exits 0 and a line names the work item's directory as read, "
+            "compare none of those facts by reading.",
+            "Where it exits with another code, each line it prints, except a line "
+            "that names a work item's directory as read, is a `withheld` reason, "
+            "quoted as printed",
+            "Where it exits 0 and no line names the work item's directory, it read nothing "
+            "of this work item: read those facts yourself against the tree",
+            "give no reason for its silence",
+        ]:
+            assert phrase in step_4, phrase
+        arm = (ROOT / "skills" / "verify" / "scripts" / "gate_records.py").read_text(
+            encoding="utf-8"
+        )
+        # The line the definition reads for "names the work item's directory as
+        # read" is the arm's own spelling of a passing work item.
+        assert 'READ = "{item}: read, and nothing refused"' in arm
 
 
 # --- the document that states the inspection ------------------------------------

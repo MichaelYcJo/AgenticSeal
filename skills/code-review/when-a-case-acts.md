@@ -1,9 +1,11 @@
 # code-review, a case that drives a window or a process it does not own
 
 The proofer opens this file at step 4 of `agents/proofer.md` *Order of
-work*, and the inspector at step 4 of `agents/inspector.md` *Order of
-work*, where the diff they read holds a case, new or changed, that drives a
-window or a process it does not own, and not otherwise. A case drives a
+work*, and the inspector at step 3 and step 4 of `agents/inspector.md`
+*Order of work*, where the diff they read holds a case, new or changed, that
+drives a window or a process it does not own, and not otherwise: the
+inspector at step 3 for such a case it runs for a claim of its sample, and
+at step 4 for such a case a fix after the last round adds or changes. A case drives a
 window or a process when it sends the program an act, such as a press, a
 keystroke, a command or a signal, and then reads what the program did. The
 case does not own the program when another program runs it and answers in
@@ -56,4 +58,5 @@ and its `location:` is the line of the case's act or read that stands on the
 unreached state. For the inspector, a case that passes only where the
 program is fast holds no changed behaviour by the first judged clause of
 `skills/implement/orchestration.md` *A small change*: its pass shows the
-machine's speed and not the change.
+machine's speed and not the change. At step 3 the claim the case was run for
+does not hold for it, and at step 4 a verifying round reads the pass.
