@@ -526,6 +526,12 @@ class Test_part:
         assert CORRECT.part(text.replace("\n", "\r\n"), "A") == CORRECT.part(text, "A")
         assert CORRECT.part(text, "B") == ()
 
+    def test_refuses_a_heading_of_the_same_name_below_level_two(self):
+        """H2: a part is under a level-2 heading, so a level-3 heading of the
+        same text is a line of the part above it and no part of its own."""
+        text = "## A\nx\n### A\ny\n"
+        assert CORRECT.part(text, "A") == (("x", "### A", "y"),)
+
 
 class Test_compare:
     def test_accepts_a_part_that_differs_from_the_commit(self, tmp_path):
@@ -556,7 +562,10 @@ class Test_resolve:
 
     def test_refuses_an_option_and_a_name_git_does_not_resolve(self, tmp_path):
         _repo, item = committed(tmp_path)
-        assert CORRECT.resolve(str(item), "-p")[0] is None
+        assert CORRECT.resolve(str(item), "-p") == (
+            None,
+            "git reads a revision that opens with `-` as an option",
+        )
         commit, why = CORRECT.resolve(str(item), "nothing-here")
         assert commit is None and why
 
