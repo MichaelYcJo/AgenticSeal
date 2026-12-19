@@ -1514,7 +1514,8 @@ CUT_FROM_AN_ORCHESTRATION_FILE = {
             "before it merges the base into the work item's branch",
             # A release's order owes the merge once the earlier item lands,
             # so that order opens the file (round 1's finding 1 of #2032).
-            "*Overlap with the release* sets before this one has landed",
+            "as soon as a work item that the plan's *Overlap with the release* sets "
+            "before this one has landed",
             "before it hands over or merges a pull request whose branch holds such "
             "a merge",
         ),
