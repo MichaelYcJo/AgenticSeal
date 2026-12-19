@@ -138,6 +138,12 @@ holds the rest of what the pull request owes before it opens.
         ),
 ```
 
+```aicd
+verdict: fixed 4cd8f8727
+answer: Fixed as the correction row on `frame/design.md` H1 row 6's *Opened* cell gives it. In `9bf458c3a` the paragraph at `skills/code-review/orchestration.md:504` takes the paste-ready text: it opens the merge file in three cases, the second once a work item that this item's *Overlap with the release* orders it after has landed, before the branch's next round or its broad run. The opening of `skills/code-review/merge-of-the-base.md` states the same condition in other words ("as soon as a work item that the plan's *Overlap with the release* sets before this one has landed"), so the pair shares no 15-word run. The pasted-passage case passed (executed). In `tests/text/test_a_moved_rule_leaves_its_definition.py`, "opened" holds that condition and "named by" a second row whose condition is "*Overlap with the release* orders it after has landed". A mutation run of the opening put words between the condition's subject and the plan, and it survived the condition's last words. `4cd8f8727` makes the case read the whole condition, and the run again gave 2 of 2 red (executed). The evidence search, run again at `4cd8f8727`, prints the timing at the paragraph (`skills/code-review/orchestration.md:507-509`), at the file's opening (`skills/code-review/merge-of-the-base.md:3-6`) and in the paragraph that owns the rule (`:15-22`). The other lines it prints are refusals and rows that cite the merge file, and texts on another landing. With the condition restored, the changelog's sentence "No rule changes what a party does" stands as written. The changelog's figures follow the two files that grew, in `e333dbe1e`.
+location: `skills/code-review/orchestration.md:504-513`, `skills/code-review/merge-of-the-base.md:3-11`, `tests/text/test_a_moved_rule_leaves_its_definition.py:1501-1536`
+```
+
 ### 2. The runs on the real path send a route's raise to the routing section, and the raise now stands in another file
 
 ```aicd
@@ -195,6 +201,11 @@ run is taken again after the fix and before the preflight.
         "`skills/implement/agentic-route.md` *Under agentic*, the paragraph "
         "opening **A route is raised when the work outgrows it**" in fix
     ), "the runs no longer say how a fix a failing run causes reaches a round"
+```
+
+```aicd
+verdict: fixed 75747b1f2
+answer: The paste-ready text is taken word for word at `skills/implement/before-the-preflight.md:28-33`, and the case at `tests/text/test_the_rules_have_one_owner.py` asserts the new citation, its docstring naming the raise of `skills/implement/agentic-route.md` *Under agentic*. A mutation that writes the old citation back fails the case (executed). The evidence search, run again at `4cd8f8727`, prints no line of `skills/implement/before-the-preflight.md`. It prints the six citations the round sampled, each still citing what the routing section holds, the section's heading, and `docs/method/aicd.md:17`, which is prose and no citation. The drain's third paragraph (`:85`) reaches the raise through this one and is unchanged.
 ```
 
 ## Confirmations
