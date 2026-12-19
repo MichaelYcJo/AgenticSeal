@@ -116,6 +116,302 @@ class Test_memo:
         assert len(found) == 1 and "cannot be read as UTF-8 text" in found[0][2]
 
 
+def spelt(row, opening):
+    """The memo row ROW, as its record holds it, with OPENING and a colon put
+    before its second cell."""
+    head, cell = row.rstrip("\n")[: -len(" |")].rsplit(" | ", 1)
+    return f"{head} | {opening}: {cell} |\n"
+
+
+def questions_of(table):
+    return f"# Questions for the planner: a fixture\n\n{table}"
+
+
+QUESTIONS_HEAD = (
+    "| # | Summary | Question | Who can answer | Options & what each implies "
+    "| Default until answered | Status |\n|---|---|---|---|---|---|---|\n"
+)
+
+
+def question(number, who):
+    return f"| {number} | s | q? | {who} | **a** or **b** | **a** | open |\n"
+
+
+class Test_answerers:
+    """Each case hands `answerers` a work item whose memo's open rows, and
+    the records and the files their coordinates name, differ, and reads the
+    refusals it returns at each row's line."""
+
+    def test_refuses_the_row_of_2a7d2e5c_in_no_opening(self, tmp_path):
+        """S1 on the record of G4, Owlery's `1797363384` at the target of
+        `2a7d2e5c`: the row whose Item cell opens "That a failed run of a
+        check of a workflow", its cell as the record holds it."""
+        item, rel = item_at(tmp_path, {"gaps.md": memo_of(TABLE + ROW_2A7D2E5C)})
+        found = records.answerers(R, str(tmp_path), item, rel)
+        assert found == [(f"{ITEM}/gaps.md", 7, R.answerer.UNSPELT)], found
+
+    def test_refuses_the_row_of_2a7d2e5c_spelt_before_the_preflight(self, tmp_path):
+        """S2 on the record of G4: the same row with `before the preflight:`
+        put before the record's cell."""
+        row = spelt(ROW_2A7D2E5C, "before the preflight")
+        item, rel = item_at(tmp_path, {"gaps.md": memo_of(TABLE + row)})
+        said = records.BEFORE_PREFLIGHT.format(opening="before the preflight")
+        found = records.answerers(R, str(tmp_path), item, rel)
+        assert found == [(f"{ITEM}/gaps.md", 7, said)], found
+        assert "closes before the preflight" in said
+        assert "the opening of its kind" in said
+
+    def test_refuses_the_row_of_ad3300bd_whose_q1_a_measurement_answers(self, tmp_path):
+        """S3 on the record of G4, Owlery's `1797573809` at the target of
+        `ad3300bd`: the row whose Item cell opens "S8 of `frame/design.md`",
+        spelt `a person, Q1:`, with the record's Q1, whose `Who can answer`
+        cell reads `a measurement`."""
+        item, rel = item_at(
+            tmp_path,
+            {
+                "gaps.md": memo_of(TABLE + spelt(ROW_AD3300BD, "a person, Q1")),
+                "frame/questions.md": questions_of(QUESTIONS_AD3300BD),
+            },
+        )
+        found = records.answerers(R, str(tmp_path), item, rel)
+        assert [(line, said.split(", where ")[0]) for _p, line, said in found] == [
+            (
+                7,
+                "`a person, Q1`: row Q1 of `frame/questions.md` reads "
+                "`a measurement` in its `Who can answer` cell",
+            )
+        ], found
+
+    def test_refuses_the_row_of_a0eced7d_whose_questions_hold_no_q1(self, tmp_path):
+        """S3 on the record of G4, Owlery's `1797457420` at the target of
+        `a0eced7d`: its open row spelt `a person, Q1:`, with the record's
+        `frame/questions.md`, whose questions' table holds no row."""
+        item, rel = item_at(
+            tmp_path,
+            {
+                "gaps.md": memo_of(TABLE + spelt(ROW_A0ECED7D, "a person, Q1")),
+                "frame/questions.md": questions_of(QUESTIONS_A0ECED7D),
+            },
+        )
+        found = records.answerers(R, str(tmp_path), item, rel)
+        said = records.NO_QUESTION.format(questions="frame/questions.md", number="Q1")
+        assert [(line, said in s) for _p, line, s in found] == [(7, True)], found
+
+    def test_accepts_the_rows_of_502e1e89_spelt_by_their_questions(self, tmp_path):
+        """S6 on the record of G4, Owlery's `1797232018` at the target of
+        `502e1e89`: the rows that name the owner by Q1 and Q2, each spelt
+        `a person, Q<n>:`, with the record's Q1 and Q2."""
+        rows = "".join(
+            spelt(row, "a person, Q2" if "run Q2 " in row else "a person, Q1")
+            for row in ROWS_502E1E89.splitlines(keepends=True)
+        )
+        assert rows.count("a person, Q1:") == 3 and rows.count("a person, Q2:") == 1
+        item, rel = item_at(
+            tmp_path,
+            {
+                "gaps.md": memo_of(TABLE + rows),
+                "frame/questions.md": questions_of(QUESTIONS_502E1E89),
+            },
+        )
+        assert records.answerers(R, str(tmp_path), item, rel) == []
+
+    @pytest.mark.parametrize(
+        ("files", "said"),
+        [
+            ({}, "the work item holds no `frame/questions.md`"),
+            (
+                {"frame/questions.md": questions_of("| # | Question | Status |\n")},
+                "the questions' table of `frame/questions.md` is not read: ",
+            ),
+            (
+                {
+                    "frame/questions.md": questions_of(
+                        "| # | Question | Status |\n|---|---|---|\n| Q1 | q? | open |\n"
+                    )
+                },
+                "the questions' table of `frame/questions.md` holds no "
+                "`Who can answer` cell",
+            ),
+            (
+                {
+                    "frame/questions.md": questions_of(
+                        QUESTIONS_HEAD + question("Q2", "a person")
+                    )
+                },
+                "no row of `frame/questions.md` has `Q1` in its `#` cell",
+            ),
+            (
+                {
+                    "frame/questions.md": questions_of(
+                        QUESTIONS_HEAD
+                        + question("Q1", "a person")
+                        + question("Q1", "a person")
+                    )
+                },
+                "rows at lines 5, 6 of `frame/questions.md` each have `Q1`",
+            ),
+            (
+                {
+                    "frame/questions.md": questions_of(
+                        QUESTIONS_HEAD + question("Q1", "the work")
+                    )
+                },
+                "row Q1 of `frame/questions.md` reads `the work` in its "
+                "`Who can answer` cell",
+            ),
+            (
+                {
+                    "frame/questions.md": questions_of(
+                        QUESTIONS_HEAD + question("Q1", "a person, the owner")
+                    )
+                },
+                "reads `a person, the owner` in its",
+            ),
+        ],
+    )
+    def test_refuses_each_person_row_whose_question_does_not_resolve(
+        self, tmp_path, files, said
+    ):
+        """S3's members other than those the records hold: no
+        `frame/questions.md`, a table its reader refuses, a header with no
+        `Who can answer` cell, no row `Q1`, two rows `Q1`, and a row whose
+        cell, trimmed, is not exactly `a person`."""
+        memo = memo_of(TABLE + "| a run | a person, Q1: the owner |\n")
+        item, rel = item_at(tmp_path, {"gaps.md": memo, **files})
+        found = records.answerers(R, str(tmp_path), item, rel)
+        assert len(found) == 1 and said in found[0][2], found
+        assert found[0][:2] == (f"{ITEM}/gaps.md", 7), found
+        assert found[0][2].startswith("`a person, Q1`: "), found
+
+    @pytest.mark.parametrize(
+        ("plan", "said"),
+        [
+            (None, "the work item holds no `frame/plan.md`"),
+            ("## Judgments of the run\n", "holds no `## Phases`"),
+            (
+                "## Phases\n\n| Phase | Status |\n|---|---|\n| 1 |\n",
+                "the `## Phases` table of `frame/plan.md` is not read: ",
+            ),
+            (
+                "## Phases\n\n"
+                "| Phase | Stands on | Delivers | Verified by | Status |\n"
+                "|---|---|---|---|---|\n| 1 | nothing | a | b | |\n",
+                "the `## Phases` table of `frame/plan.md` holds no phase 2",
+            ),
+        ],
+    )
+    def test_refuses_each_later_act_row_whose_phase_does_not_resolve(
+        self, tmp_path, plan, said
+    ):
+        """S4's members: no `frame/plan.md`, no `## Phases` section, a table
+        the reader of `agentic path` refuses, and no phase 2."""
+        files = {"gaps.md": memo_of(TABLE + "| a promise | a later act, phase 2 |\n")}
+        if plan is not None:
+            files["frame/plan.md"] = f"# Implementation Plan: a fixture\n\n{plan}"
+        item, rel = item_at(tmp_path, files)
+        found = records.answerers(R, str(tmp_path), item, rel)
+        assert len(found) == 1 and said in found[0][2], found
+        assert found[0][2].startswith("`a later act, phase 2`: "), found
+
+    @pytest.mark.parametrize(
+        ("path", "said"),
+        [
+            (".github/workflows/absent.yml", "no file stands at "),
+            (".github/workflows", "a directory, and no file, stands at "),
+            ("../outside.yml", "leaves the repository"),
+            ("/etc/hosts", "leaves the repository"),
+        ],
+    )
+    def test_refuses_each_checks_row_whose_workflow_does_not_stand(
+        self, tmp_path, path, said
+    ):
+        """S5's members: nothing at the path, a directory at it, and a path
+        that leaves the repository, upward or from the root of the disk."""
+        root = tmp_path / "repo"
+        write(root, ".github/workflows/test.yml", "on: pull_request\n")
+        write(tmp_path, "outside.yml", "on: pull_request\n")
+        cell = f"the pull request checks, `{path}`: the job `windows`"
+        files = {"gaps.md": memo_of(TABLE + f"| a platform's cases | {cell} |\n")}
+        item, rel = item_at(root, files)
+        found = records.answerers(R, str(root), item, rel)
+        assert len(found) == 1 and said in found[0][2], found
+        assert found[0][2].startswith(f"`` the pull request checks, `{path}` ``: "), (
+            found
+        )
+
+    def test_accepts_each_row_that_may_stand(self, tmp_path):
+        """S6: the broad run's row, with or without a colon and words, and a
+        row of each other kind whose coordinate resolves."""
+        write(tmp_path, ".github/workflows/test.yml", "on: pull_request\n")
+        rows = (
+            "| the suite | the broad run |\n"
+            "| the lint | the broad run: the orchestrator |\n"
+            "| a choice | a person, Q1 |\n"
+            "| a promise | a later act, phase 1: the settle |\n"
+            "| a platform | the pull request checks, `.github/workflows/test.yml` |\n"
+        )
+        plan = HEADER + "| 1 | nothing | a | b | |\n"
+        item, rel = item_at(
+            tmp_path,
+            {
+                "gaps.md": memo_of(TABLE + rows),
+                "frame/questions.md": questions_of(
+                    QUESTIONS_HEAD + question("Q1", " a person ")
+                ),
+                "frame/plan.md": plan_of(plan),
+            },
+        )
+        assert records.answerers(R, str(tmp_path), item, rel) == []
+
+    @pytest.mark.parametrize(
+        "body",
+        [
+            TABLE + "| closed a run | `bin/test` at abc1234 passed |\n",
+            TABLE + "| closed a run | the orchestrator |\n",
+            NOTHING,
+            None,
+        ],
+    )
+    def test_accepts_what_the_read_does_not_reach(self, tmp_path, body):
+        """S7: a closed row with a second cell of any wording, the no-change
+        block, and a work item with no memo."""
+        files = {} if body is None else {"gaps.md": memo_of(body)}
+        item, rel = item_at(tmp_path, files)
+        assert records.answerers(R, str(tmp_path), item, rel) == []
+
+    def test_refuses_each_of_several_rows_at_its_own_line(self, tmp_path):
+        """S8, with S1's member of a row whose first word looks like `closed`
+        and is not it, which is an open row, and the memo's reader's refusal
+        of another row, which leaves the open rows read."""
+        rows = (
+            "| a run | the orchestrator |\n"
+            "| a | b | c |\n"
+            "| closed: a row written so | seen on screen |\n"
+            "| closed: another | the broad run |\n"
+            "| a case | before the preflight: the proofer |\n"
+            "| a promise | a later act, phase 3 |\n"
+        )
+        item, rel = item_at(tmp_path, {"gaps.md": memo_of(TABLE + rows)})
+        found = records.answerers(R, str(tmp_path), item, rel)
+        assert [(line, said[:17]) for _p, line, said in found] == [
+            (7, R.answerer.UNSPELT[:17]),
+            (9, R.answerer.UNSPELT[:17]),
+            (11, records.BEFORE_PREFLIGHT[:17]),
+            (12, "`a later act, pha"),
+        ], found
+
+    def test_refuses_a_questions_file_that_is_no_utf8_text(self, tmp_path):
+        """S14: a `frame/questions.md` that is no UTF-8 text is named on the
+        row's line, never read as no file."""
+        memo = memo_of(TABLE + "| a run | a person, Q1 |\n")
+        item, rel = item_at(tmp_path, {"gaps.md": memo})
+        (tmp_path / ITEM / "frame").mkdir()
+        (tmp_path / ITEM / "frame" / "questions.md").write_bytes(b"| Q1 \xff |\n")
+        found = records.answerers(R, str(tmp_path), item, rel)
+        assert len(found) == 1 and "cannot be read as UTF-8 text" in found[0][2]
+        assert "`frame/questions.md` cannot be read" in found[0][2], found
+
+
 def plan_of(phases):
     return f"# Implementation Plan: a fixture\n\n{phases}"
 
@@ -535,6 +831,39 @@ class Test_main:
         assert out[1].startswith(f"{OTHER}/frame/plan.md: has a "), out
         assert len(out) == 2, out
 
+    def test_refuses_an_unspelt_row_of_a_judged_item_and_no_merged_ones(
+        self, judged_repo, capsys
+    ):
+        """S9, H2: against HEAD the branch's own work item is judged, and a
+        work item already merged at HEAD, whose open rows are prose, is not.
+        The judged item's prose row is one line at its line of the memo, its
+        spelt row none, and the arm exits 1; once that row is spelt the arm
+        passes with the item's line alone."""
+        merged = "agentory/threads/1799000005-a-merged-work-item"
+        write(judged_repo / merged, "routing.md", routing("merged"))
+        write(judged_repo / merged, "gaps.md", memo_of(TABLE + "| a | the owner |\n"))
+        git(judged_repo, "add", "-A")
+        git(
+            judged_repo,
+            "-c",
+            "user.email=e@example.com",
+            "-c",
+            "user.name=e",
+            "commit",
+            "-qm",
+            "a merged work item",
+        )
+        rows = "| a run | the orchestrator |\n| the suite | the broad run |\n"
+        write(judged_repo / ITEM, "gaps.md", memo_of(TABLE + rows))
+        code = records.main(["--base", "HEAD", "--root", str(judged_repo)])
+        out = capsys.readouterr().out.splitlines()
+        assert (code, out) == (1, [f"{ITEM}/gaps.md:7: {R.answerer.UNSPELT}"])
+        rows = rows.replace("the orchestrator", "the broad run: the orchestrator")
+        write(judged_repo / ITEM, "gaps.md", memo_of(TABLE + rows))
+        code = records.main(["--base", "HEAD", "--root", str(judged_repo)])
+        out = capsys.readouterr().out.splitlines()
+        assert (code, out) == (0, [records.READ.format(item=ITEM)])
+
     def test_accepts_a_branch_with_no_judged_item(self, judged_repo, capsys):
         """S9: the arm passes and says it judged none."""
         git(judged_repo, "checkout", "-q", "-b", "unnamed")
@@ -728,6 +1057,46 @@ SECTION_642B134D = (
     "**Each `unit` shard and the job `app` write the record of each case's, hook's and wait's time, and keep it as an artifact of its own for the run's attempt, `case-times-unit-<shard>-<attempt>` or `case-times-app-<attempt>`, whether the job's test step passed or failed.** Each hosted run is then a record of the slower machine's times, at no cost of a run of its own. The record is kept apart from the times record, since the deal of the shards reads the first `.json` file of each times artifact it downloads.\n"
     "check: apps/desktop/test/check-workflow.test.ts\n"
     "\n"
+)
+
+# Owlery `agentory/threads/1797363384-merge-delegated-cleared-pull-request/gaps.md` at `bd0cffbc0`, line 10.
+ROW_2A7D2E5C = "| That a failed run of a check of a workflow that runs for `push` and for `pull_request` on one head reads `failed` beside a later passing run for the other event, and raises its failed-check event, on GitHub: this repository's workflows run for `pull_request` alone, so the run of fix pass 1 on the real path read #1326's head, whose check suites `gh api graphql` printed with the event `pull_request` alone. The cases of `apps/desktop/test/pull-request-checks.test.ts` and `apps/desktop/test/pull-request.test.ts` hold it with a stand-in answer; the run needs a push to a repository whose workflow runs for both events, which leaves the machine | the orchestrator, as `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* has it take such a run and close the row, or put the push to the person as a row of `frame/questions.md` |\n"
+
+# Owlery `agentory/threads/1797573809-a-checks-wait-ends-at-a-job-no-runner-took/gaps.md` at `29eb47519`, line 8.
+ROW_AD3300BD = "| S8 of `frame/design.md`: the daemon of this build, following a pull request whose job GitHub cancels for want of a runner, shows its checks as running until the rerun's result, with no failed-check notification. No party of the run can make GitHub withhold a runner, so phase 2 ran the daemon's read on the real path only against #1076's head and against two jobs GitHub annotated as not acquired on 2026-12-15 (`trail/phases/phase-2.md`), and never against a cancellation the daemon followed as it happened. | the orchestrator, at the first such cancellation on a pull request the daemon follows, as `frame/questions.md` Q1 states and `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket* has the orchestrator take the run and close this row |\n"
+
+# Owlery `agentory/threads/1797573809-a-checks-wait-ends-at-a-job-no-runner-took/frame/questions.md` at `29eb47519`, lines 10 to 12.
+QUESTIONS_AD3300BD = (
+    "| # | Summary | Question | Who can answer | Options & what each implies | Default until answered | Status |\n"
+    "|---|---|---|---|---|---|---|\n"
+    "| Q1 | The daemon's line through a real job no runner took | Does the daemon of this build, following a pull request whose job GitHub cancels for want of a runner, show its checks as running until the rerun's result, with no failed-check notification (S8)? No read of the tree answers it, and no probe can, because the run needs GitHub to withhold a runner, which no party of the run can cause, and no pull request's head holds such a job as its newest run today (read on #1423, #1340, #1073, #1076 and #1075 on 2026-12-18). | a measurement | **Read at the first cancellation**: the orchestrator reads the work item's line and the notifications at the first such cancellation on a pull request the daemon follows, such as a release's pull request into `main`, and writes what it read on the issue. **Close on the cases**: the cases of `apps/desktop/test/unplaced-checks.test.ts` and the builder's read of #1076 stand for the run, and no reading follows. | **Read at the first cancellation**; the build and the pull request go ahead on the cases and the read of #1076. | open |\n"
+)
+
+# Owlery `agentory/threads/1797457420-stopped-pull-request-stage-restart/gaps.md` at `389016641`, line 7.
+ROW_A0ECED7D = '| The issue\'s first *Done when* item on the real path: a press of "Retry pull request" on a chain stopped where its real pull request stage failed, the chain run again, its rest with the sentence that the pull request is open, the inspection section in the body on GitHub and the check `inspection` concluding `SUCCESS` at the head. No run on the real path took it: the owner chose on 2026-12-17 to leave it to the next real failure rather than open a probe issue and pull request on the public repository (`frame/plan.md` *Judgments of the run*). The cases of `test/daemon-pull-request-retry.test.ts` hold every arm with a stand-in `gh`. | a person, at the next pull request stage that fails on a work item of their own, who presses "Retry pull request" and files an issue where it does not hold, as `frame/plan.md` *Phases* row 2 states |\n'
+
+# Owlery `agentory/threads/1797457420-stopped-pull-request-stage-restart/frame/questions.md` at `389016641`, lines 12 to 15.
+QUESTIONS_A0ECED7D = (
+    "No question stands open: the tree, a read of GitHub by command and the rows above answer each question the plan turns on.\n"
+    "\n"
+    "| # | Summary | Question | Who can answer | Options & what each implies | Default until answered | Status |\n"
+    "|---|---|---|---|---|---|---|\n"
+)
+
+# Owlery `agentory/threads/1797232018-the-installed-app-does-not-update-itself-from-github-releases/gaps.md` at `4043a8c7b`, lines 7, 9, 10 and 12.
+ROWS_502E1E89 = (
+    "| The Developer ID half of S15 on the real path: a package signed with the Developer ID certificate and notarized holds `latest-mac.yml`, `Owlery-<version>-arm64-mac.zip` and its `.blockmap` beside `Owlery-arm64.dmg`, and its app holds `Contents/Resources/app-update.yml`, which `package:verify` checks. Phase 1 ran the ad hoc half and a probe of the Developer ID way's configuration signed ad hoc (`trail/phases/phase-1.md`). | the owner, by the run Q2 of `frame/questions.md` states |\n"
+    "| S1 to S4, S16 and S17 on the real path. A packaged app signed with the Developer ID certificate loads `electron-updater` from its package's `node_modules` at its first look. It looks for the newest published release at its start and every six hours, ends its status line in the notice of a newer version, and answers \"Check for Updates…\" with what GitHub answered. Phase 2 ran the course with a stand-in source and a stand-in timer, the source with a stand-in updater, and the window's part in the built app started in the background. It also ran the source with the real library, from a checkout, against the repository's newest published release on 2026-12-15, and the library answered that the release holds no update files (`trail/phases/phase-2.md`). No case reaches four parts of the main process: its start of the course, its telling of each window, its six-hour timer and its loader of the library. | the owner, by the run Q1 of `frame/questions.md` states |\n"
+    "| S6 and S7 on the real path. A packaged app signed with the Developer ID certificate downloads the zip of a published release from GitHub on the person's word, its status line and its dialog say how far the download is, and the trust module accepts the downloaded app: the zip holds the app's folder alone, `codesign` finds its signature holding, `codesign` finds it signed by the running app's team with a certificate Apple issued, `spctl` accepts it as notarized, and the version its `Info.plist` names is the one `latest-mac.yml` offers. Phase 3 ran the course with a stand-in source and a stand-in trust module, and the window's part in the built app started in the background with the main process's handler stood in for. It also ran the source and the trust module with the real `electron-updater` and the Mac's own tools, from a checkout, against a stand-in feed served from the crafter's scratch folder: the download arrived with its progress, and the trust module refused the downloaded app because the running app, Electron's binary signed ad hoc, names no team (`trail/phases/phase-3.md`). No machine of the run holds an app signed with a Developer ID certificate, so no run reached the accepted arm of the team's check or of the notarization's. No case reaches the main process's path to the running app's bundle that the trust module reads. | the owner, by the run Q1 of `frame/questions.md` states |\n"
+    "| S8, S9 and S12 on the real path: the issue's first *Done when* line. A packaged app signed with the Developer ID certificate restarts on the person's second word into the downloaded and checked release through Electron's updater, the daemon is signalled nothing, a pane that was open is attached again in the newer window, and a session at work goes on working. It refuses the install where a daemon started from inside the app's folder runs something, and keeps running with S12's sentence where it runs from its mounted `.dmg`. Phase 4 ran the course with a stand-in source and a stand-in daemon, and the window's part in the built app started in the background with the main process's handler stood in for. It also ran the course with the real `electron-updater` and Electron's own updater, from a copy of Electron's app signed ad hoc, against a stand-in feed with the trust module and the daemon stood in for: Electron's updater refused the zip's app as no bundle of the running app's identifier, and the same app run from a read-only disk image gave S12's sentence (`trail/phases/phase-4.md`). No machine of the run holds an app signed with a Developer ID certificate, so no run reached an accepted hand-over. No case reaches three parts of the main process: its reading of the daemon for the restart (`daemon` of `src/main/main.ts`, with `startedInside` and `runsNothing` against a real `daemon.json` and `ready`), its listener of `before-quit-for-update`, without which a window's close at the restart hides the window and the app does not quit, and its handler of `Channel.restartUpdate` with the real course in a build that can update itself. | the owner, by the run Q1 of `frame/questions.md` states |\n"
+)
+
+# Owlery `agentory/threads/1797232018-the-installed-app-does-not-update-itself-from-github-releases/frame/questions.md` at `4043a8c7b`, lines 14 to 17.
+QUESTIONS_502E1E89 = (
+    "| # | Summary | Question | Who can answer | Options & what each implies | Default until answered | Status |\n"
+    "|---|---|---|---|---|---|---|\n"
+    "| Q1 | Whether a signed app updates itself from a published release with a session at work | The issue's first *Done when* line, on the real path. No machine of the run can take it: the repository holds no Developer ID certificate (`frame/design.md` *Grounding*, **Facts a decision stands on**), and publishing a release leaves the machine. The run: publish release N and install its `.dmg` into Applications. Open a Claude Code pane with an agent at work and start a chain's stage. Build release N+1 and keep it a draft: \"Check for Updates…\" says the app is up to date. Publish N+1: the status line names it within six hours or at the next start. Choose to download, then to restart. Then read: \"About Owlery\" names N+1; the pane is attached, its agent went on working and takes what is typed; the stage's run went on; a new pane opens in the kept daemon; and `daemon.log` holds no line of a stop. | a person | **Holds**: each reading is as stated, and the row closes. **Does not hold**: the reading that failed is filed as an issue, and a person on release N installs the next release by hand from the releases page, since release N's updater is the part that failed. | The work is built and merged on its cases with stand-ins and on the ad hoc package's run. The row stays open, and `gaps.md` *Not verified* names the owner as its answerer. | open |\n"
+    "| Q2 | Whether the package workflow signs, notarizes and attaches the update's files | The signed half of the issue's second *Done when* line, and the two rows the settle of release 0.0.5 carried to the issue. No machine of the run holds the certificate. The run: set the signing secrets that `apps/desktop/src/package/package.ts` names, then start the `package` workflow for a tag that holds this work. Then read: the run's summary says \"Signed with the Developer ID certificate and notarized\" and names `latest-mac.yml`, the zip and its `.blockmap` as attached; the `verify` step printed that Gatekeeper's assessment and the notarization ticket hold and that the app carries its update configuration; and the downloaded `.dmg` opens on another Mac with no alert. | a person | **Holds**: the row closes, and the release can serve Q1 as release N. **Does not hold**: the step that failed is filed as an issue, and no release is offered to installed apps until it is fixed, since an ad hoc release carries no update's files. | The work is built on the ad hoc way's run and on the cases of the packager's configuration for both ways. The row stays open, and `gaps.md` *Not verified* names the owner as its answerer. | open |\n"
 )
 
 
