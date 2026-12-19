@@ -242,7 +242,9 @@ def rule_changes(r, root, item, rel):
     if text is None:
         return []
     parsed = r.rules.parse(text, r.chain.policy_root(root))
-    if parsed.ops is None or parsed.errors:
+    # None for no section; [] for the no-change block and for a section the
+    # parser refuses, with its errors, which are the chain arm's.
+    if not parsed.ops:
         return []
     out = []
     for op in parsed.ops:
