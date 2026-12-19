@@ -24,6 +24,11 @@ What it does, in order, from the repository root:
      to write, and `inspection.md`, which the inspector writes beside it, printed
      rather than judged
   3. `agentic.py mode --check`            the `Mode` key and the folder agree
+  4. `gate_records.py --base <base>`      the records of each work item arm 2
+     judges, read by the reader the plugin already acts on: a closing memo or
+     a `## Phases` table that reader refuses, a phase whose record and
+     `Status` cell disagree, and a `## Rule changes` operation the tree does
+     not hold
 
 `<base>` above is a resolved commit, never the ref as typed, and every
 consumer takes that commit (`gate_base.py`).
@@ -72,13 +77,14 @@ run block ends with that release as its `plugin:` line (`gate_copy.release`),
 which the pull request's workflow reads to run its checks from the release
 that composed the record.
 
-**`--preflight` runs arms 2 and 3 alone, and writes nothing.** It is the
+**`--preflight` runs the chain, mode and records arms alone, and writes
+nothing.** It is the
 orchestrator's step before it spawns the inspector: the same base resolved the
 same way, every refusal of the `Broad gate` key applied, and then every arm
 above except the key's command, in the same order, with the same arguments,
 each output kept the same way. The key is read and its command never run, so
 a refusal on a record arm — a chain refusal, a mode the `Mode` key and the
-folder disagree on — arrives in
+folder disagree on, a record its own reader refuses — arrives in
 seconds rather than after a whole suite. It writes no file, adds no
 worktree, and prints no line beginning `BROAD GATE`: its stdout opens
 `PREFLIGHT PASSED` or `PREFLIGHT FAILED`, the failing arms under the second
@@ -151,6 +157,10 @@ gate_compare = sibling.load("skills/verify/scripts/gate_compare.py")
 gate_on_base = sibling.load("skills/verify/scripts/gate_on_base.py")
 gate_file = sibling.load("skills/verify/scripts/gate_file.py")
 gate_report = sibling.load("skills/verify/scripts/gate_report.py")
+# The records arm runs as a process, as the chain arm does; loaded here so a
+# copy of the plugin without it is the loader's sentence before any arm runs.
+# It loads its readers only when it runs.
+gate_records = sibling.load("skills/verify/scripts/gate_records.py")
 
 AGENTIC_SCRIPT = os.path.join(
     gate_pieces.PLUGIN, "skills", "implement", "scripts", "agentic.py"
@@ -413,6 +423,14 @@ def gate(args, ascii_marks=False):
     # directory, which `run` already sets to the tree being gated.
     checks[gate_check.MODE_NAME] = gate_check.run(
         gate_check.MODE_NAME, [py, AGENTIC_SCRIPT, "mode", "--check"], root, keep
+    )
+    # The records of each work item the chain arm judges, by the readers the
+    # plugin already acts on (`gate_records.py`).
+    checks[gate_check.RECORDS_NAME] = gate_check.run(
+        gate_check.RECORDS_NAME,
+        [py, gate_records.__file__, "--base", base.commit, "--root", root],
+        root,
+        keep,
     )
     # The files the change grew past the `File length` key's guide, read
     # once for every form below and for the record: the chain arm printed

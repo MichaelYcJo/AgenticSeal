@@ -380,6 +380,24 @@ file holding the rest. Where a line names a round record with the words
 of a record answers it: spawn the verifying round it owes, as
 `skills/code-review/orchestration.md` *Orchestrator: the run ends with a
 verifying round* states, commit its record, and run the preflight again.
+The records arm (`skills/verify/scripts/gate_records.py`) names a record
+of a judged work item that its own reader refuses, or a fact of it the tree
+does not hold: a `gaps.md` the reader of `agentic unverified` refuses, a
+`## Phases` table the reader of `agentic path` refuses, a phase whose
+`trail/phases/phase-N.md` stands while its Status cell is empty, under a
+`crafter` route a phase whose Status cell names a commit while no such
+record stands, and an operation of `## Rule changes` that the settle's dry
+run would still write. A memo, a table, a Status cell or a phase record is
+repaired in the work item's records. An operation the tree does not hold
+has two repairs. Where the operation states the decision, the document is
+written as its `to` states, or rid of what its `remove` takes out; that is
+a change outside the work item's records, and owes the reading the row
+*No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not
+licence to skip a party* gives it. Where the tree's text is the decision, a
+correction row states it and the operation is rewritten in place, as
+`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
+made after the frame is committed* has a part of the frame a script reads
+rewritten. Commit each repair, and run the preflight again.
 On any other refusal, correct the record, commit, and run it again. On 2
 it refused before anything ran, and
 a refusal about the key goes to a person, as
