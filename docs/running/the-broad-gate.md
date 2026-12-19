@@ -202,7 +202,12 @@ operation of `## Rule changes` that the settle's dry run would still write.
 Whether an open row may stand through the inspection, whether a closed
 row's second cell shows what closed it, and whether a correction row and a
 part of the frame agree are judgments of meaning, and stay the inspector's.
-check: tests/skills/test_gate_records.py
+The inspector also runs the arm itself, at the commit it audits
+(`agents/inspector.md` *Order of work*, step 4): a repair of the records
+made after the gate's run reaches the inspector with no gate before it, and
+the arm's exit code answers there what the inspector would otherwise derive
+by reading.
+check: tests/skills/test_gate_records.py tests/behaviour/test_the_inspector_inspects.py
 
 ## What the runner owes the person who typed it
 

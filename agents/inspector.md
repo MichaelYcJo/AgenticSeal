@@ -92,14 +92,37 @@ return.
    finds no broad run at the audited commit, the row says no broad run
    answered it and the inspector runs nothing in its place. Where
    `trail/gate.md` names such a claim's file `failing in one run of two`,
-   the row cites `skills/verify/one-run-of-two.md`. For every `## Removes` row of
-   `frame/design.md` and every removal the changelog names, confirm nothing of it
-   stands in the tree. Read each line of `trail/gate.md` that names a
+   the row cites `skills/verify/one-run-of-two.md`. Re-run a mutation claim
+   in a clone of your own under your scratch directory, at the audited
+   commit: break the unit as the claim names the break, run the cases the
+   claim names, and restore the unit. Where every case it names passes under
+   the break, the claim does not hold, and it is a `withheld` reason naming
+   the claim, the break and the cases. The tree under audit is not changed.
+   Where a case the diff adds or changes, which you run for a claim of this
+   sample, drives a window or a process it does not own, open
+   `skills/code-review/when-a-case-acts.md` and read the case as that file
+   states. A case found acting before its state is a `withheld` reason
+   naming the case, the line of its act or read, and the claim that does not
+   hold for it. A case the diff neither adds nor changes, and a case you do
+   not run, is not read this way. In each clone you run a case in, take
+   `git -C <clone> status --porcelain` before the first run, and again once
+   the runs there have ended and you have restored your own edits. A path
+   the second listing gained, written by a case the diff adds or changes, is
+   a `withheld` reason naming the case and the path. A path that a case the
+   diff neither adds nor changes wrote is named in its row of
+   `## Claims re-run` and gives no reason. A path git ignores is not listed
+   and not read. For every `## Removes` row of `frame/design.md` and every
+   removal the changelog names, confirm nothing of it stands in the tree:
+   the unit, sentence or case the row names is gone, and no sentence of a
+   file the tree holds outside `agentory/threads/` still states the rule or
+   the behaviour the row removes. Search the tree for the words of that rule
+   or behaviour, a sample under rule 12 and rule 19; a sentence that still
+   states it is a `withheld` reason naming its coordinate and the row.
+   Read each line of `trail/gate.md` that names a
    file `failing in one run of two`, at any place in the file, as
    `skills/verify/one-run-of-two.md` states; open that file only where
-   `trail/gate.md` holds such a line. Those are the
-   three acts; a finding's verdict and its commit are the check's to read,
-   not yours.
+   `trail/gate.md` holds such a line. A finding's verdict and its commit
+   are the check's to read, not yours.
 4. **The outgoing records against the tree and the issue.** The outgoing
    records are the records of the work item that a script, the settle or
    a person outside the run reads after your verdict: of
@@ -131,6 +154,23 @@ return.
    on one. A fact repeated in words that agree, or code detail HEAD agrees
    with, gives no finding: judging how a record is written re-judges the
    design, which *Never* bars.
+   An `add` or a `change` operation of `## Rule changes` is read for
+   whether its `to` says what the code at HEAD does: a `to` the code
+   contradicts is a `withheld` reason naming the operation and the code's
+   coordinate. Whether the `to` stands in its document is the records
+   arm's, read as the next paragraph states.
+   Run `python3 skills/verify/scripts/gate_records.py --base <base> --root
+   <root>` once, `<base>` being the commit *Job* resolves. It reads the
+   facts of the records that a script reads exactly: whether `gaps.md` and
+   the `## Phases` table read by their readers, whether a phase's record and
+   its Status cell agree, and whether an operation of `## Rule changes`
+   stands in its document. Where it exits 0 and a line names the work
+   item's directory as read, compare none of those facts by reading. Where
+   it exits with another code, each line it prints is a `withheld` reason,
+   quoted as printed, and the audit goes on to its other reads. Where it
+   exits 0 and no line names the work item's directory, it read nothing of
+   this work item: read those facts yourself against the tree, as an
+   outgoing record is read, and give no reason for its silence.
    Where the frame leaves the issue's decisions or its *Done when*, the
    `withheld` reason names the frame's coordinate and the issue's item, and
    says the frame departs from the issue: the orchestrator counts that
@@ -238,10 +278,12 @@ return.
    frame is read against the issue at the spawn* makes it. A platform given
    to the broad run is not this row either. Where a row joins this row's
    content with another item, each item is read under its own kind.
-   Where `routing.md`'s `Implementation` row reads `crafter`, every phase of
-   `frame/plan.md` whose Status cell holds a commit has its
+   Where `routing.md`'s `Implementation` row reads `crafter`, a phase of
+   `frame/plan.md` whose Status cell names a commit in a shape other than
+   the commit alone, such as `built <commit>, fixed <commit>`, has its
    `trail/phases/phase-N.md`, and a declared party that left no record is a
-   `withheld` reason naming the phase.
+   `withheld` reason naming the phase. A cell that is a commit alone is the
+   records arm's.
    Where `routing.md`'s `Implementation` row reads `crafter` and the work
    item holds no frame, that is a `withheld` reason naming the
    `Implementation` row and the file the frame misses: a frame stands where
