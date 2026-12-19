@@ -126,8 +126,8 @@ the reader that breaks. It proposes no frame text: its fenced block
 describes the choice the frame leaves open, since the orchestrator answers
 a gap with a correction row, and a framer, where the gap leaves a design
 choice open, with a handover, a `chosen` row or a `left to the build` row
-(`skills/implement/orchestration.md` *Orchestrator: the order inside a
-ticket*).
+(`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
+made after the frame is committed*).
 
 **A work item with no frame, or a frame with no such rows, is held to
 what it states.** Where the work item has no `frame/design.md`, the round

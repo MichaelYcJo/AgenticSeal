@@ -50,7 +50,9 @@ def _points():
     """The paragraph that names the points, with the bullets that follow it."""
     ticket = section(read(ORCHESTRATION), TICKET)
     start = ticket.index("**" + OPENING[:30])
-    end = ticket.index("**A decision made after the frame is committed")
+    # Since #2032 the paragraph that names the file of a decision made after
+    # the frame stands where the decision's own paragraphs stood.
+    end = ticket.index("**A decision made after the frame's commit is weighed")
     return flattened(ticket[start:end])
 
 

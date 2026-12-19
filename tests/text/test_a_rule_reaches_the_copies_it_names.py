@@ -119,8 +119,8 @@ def test_a_framers_answer_writes_its_rows_and_the_parts_a_script_reads():
         # The lead's first clause, which cites the paragraph without
         # copying a run of the lead's words into a second file.
         "the paragraph opening **A decision made after the frame is "
-        "committed** of `skills/implement/orchestration.md` *Orchestrator: the "
-        "order inside a ticket*",
+        "committed** of `skills/implement/decisions-after-the-frame.md` "
+        "*Orchestrator: a decision made after the frame is committed*",
         "You rewrite no other sentence of the frame",
         "name in your hand-back each frame statement your answer corrects",
         "which the orchestrator's correction row then names",

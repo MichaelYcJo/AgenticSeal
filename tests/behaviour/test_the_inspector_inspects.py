@@ -275,8 +275,8 @@ class TestDefinition:
             # The paragraph the inspector resolves for which statements a
             # fold answers, which states the difference whole.
             "the paragraph opening **A name is not folded** of "
-            "`skills/implement/orchestration.md` *Orchestrator: the order inside "
-            "a ticket* leaves unfolded",
+            "`skills/implement/decisions-after-the-frame.md` *Orchestrator: a "
+            "decision made after the frame is committed* leaves unfolded",
             # The verdict word `lib/fields.py` reads, which the difference
             # does not give.
             "gives no `withheld` reason",

@@ -308,8 +308,8 @@ fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence
 to skip a party* gives the repair one of three readers. A repair to the work
 item's records alone, as a repair to a phase record or the changelog
 fragment is, goes to the inspector: make it as
-`skills/implement/orchestration.md` *A commit that changes a statement
-reaches every statement of the fact* states for a change of the
+`skills/implement/decisions-after-the-frame.md` *A commit that changes a
+statement reaches every statement of the fact* states for a change of the
 orchestrator's own to the records, run `agentic pr-body <item> --records` on
 the working tree and repair what it refuses, commit what it changed in the
 records in one commit, and spawn the inspector again at the new HEAD, giving

@@ -78,7 +78,8 @@ def test_three_corrections_are_not_kept():
         (
             "A correction of what the work item in progress builds or states, "
             "where no later run takes the corrected act again, is a decision of "
-            "*Orchestrator: the order inside a ticket*",
+            "`skills/implement/decisions-after-the-frame.md` *Orchestrator: a "
+            "decision made after the frame is committed*",
             "corrects an act a later run takes again: the work item records it "
             "as that decision, and a row keeps it as well",
             "A correction the person's words keep to this run is acted on in "

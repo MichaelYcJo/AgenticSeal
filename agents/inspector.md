@@ -113,8 +113,9 @@ return.
    the pull request body copies; and the rows of
    `gaps.md` `## Not verified`, each read for whether it stands open and
    for what closed it. The parts of the frame among them are those
-   `skills/implement/orchestration.md` *Orchestrator: the order inside a
-   ticket* has the orchestrator rewrite in place after a decision. A
+   `skills/implement/decisions-after-the-frame.md` *Orchestrator: a
+   decision made after the frame is committed* has the orchestrator
+   rewrite in place after a decision. A
    sentence of one of them is a `withheld` reason, naming its coordinate
    and the fact HEAD or the issue body gives, where HEAD or the issue body
    contradicts it and its reader, acting on it, would settle, merge,
@@ -151,11 +152,13 @@ return.
    row corrects gives no `withheld` reason anywhere in this step, and the
    row's statement stands in its place. A correction row that disagrees
    with a part of the frame a script reads, which
-   `skills/implement/orchestration.md` *Orchestrator: the order inside a
-   ticket* has the orchestrator rewrite in place, is a `withheld` reason
-   naming both. A frame statement that the paragraph opening **A name is
-   not folded** of `skills/implement/orchestration.md` *Orchestrator: the
-   order inside a ticket* leaves unfolded, a name of the code the build
+   `skills/implement/decisions-after-the-frame.md` *Orchestrator: a
+   decision made after the frame is committed* has the orchestrator rewrite
+   in place, is a `withheld` reason naming both. A frame statement that the
+   paragraph opening **A name is not folded** of
+   `skills/implement/decisions-after-the-frame.md` *Orchestrator: a
+   decision made after the frame is committed* leaves unfolded, a name of
+   the code the build
    changed, gives no `withheld` reason anywhere in this step: the phase
    record or the close block's `answer:` holds the difference.
    The rows of `gaps.md` `## Not verified` are the orchestrator's account

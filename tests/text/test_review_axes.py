@@ -273,9 +273,11 @@ def test_the_proofer_names_each_record_a_later_step_acts_on_and_its_keeper():
         "`gaps.md` `## Not verified`",
         "`changelog.md`",
         # The two owners the rule cites, which the reader opens for who
-        # writes and who corrects.
+        # writes and who corrects; who corrects stands in the file #2032 cut
+        # from the order of `skills/implement/orchestration.md`.
         "`skills/implement/SKILL.md` *3. The SDD file set*",
-        "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*",
+        "`skills/implement/decisions-after-the-frame.md` *Orchestrator: a "
+        "decision made after the frame is committed*",
         # The kind the round gives a finding located in such a record.
         "`acted-on record`",
     ):
@@ -386,7 +388,8 @@ def test_a_frame_gap_goes_to_a_correction_row_and_never_to_a_fix_pass():
         "A `frame gap` finding goes to the orchestrator's correction row, or "
         "to a framer where it leaves a design choice open",
         "never to a fix pass",
-        "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*",
+        "`skills/implement/decisions-after-the-frame.md` *Orchestrator: a "
+        "decision made after the frame is committed*",
         "`acted-on record`",
         f"`{PROOFER}` *{RECORDS_LEAD[:-1]}*",
     ):

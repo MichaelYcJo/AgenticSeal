@@ -225,8 +225,9 @@ phase writes what building it found that the next phase needs, beside the plan w
 Delivers cell holds what the phase was asked and whose Status cell carries the commit. A
 scope a spawn gives beyond the plan's row reaches the plan as a correction row of
 *Judgments of the run* and in the phase's row of *Phases*, before that spawn
-(`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*), and is
-never a section of the record. What a work item removes is named once, in the frame's
+(`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision made after
+the frame is committed*), and is never a section of the record. What a work item
+removes is named once, in the frame's
 `## Removes` (`templates/records/sdd-design.md`), which the review reads against the
 diff. A work item removing nothing writes there the no-change block of
 `skills/settle/rule-changes.md` *Rule changes*. A removal the frame did not name, like
@@ -292,8 +293,9 @@ its answer stands as the rows it adds. No row answers a statement the build
 contradicts only in a name, an argument or a coordinate of the code: the
 phase record's line on the departure, or a close block's `answer:` after a
 fix pass, holds it. The row's form, what sends a decision to a framer and the
-order are `skills/implement/orchestration.md` *Orchestrator: the order inside
-a ticket*, how a row is read is `skills/implement/SKILL.md` *Document layout*,
+order are `skills/implement/decisions-after-the-frame.md` *Orchestrator: a
+decision made after the frame is committed*, how a row is read is
+`skills/implement/SKILL.md` *Document layout*,
 and what a unit is, the fix pass's stop and its reason are
 `skills/implement/fix-pass.md` *A fix that needs a unit the frame does not
 name waits for the fold*.

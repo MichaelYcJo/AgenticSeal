@@ -88,8 +88,9 @@ at the spawn* gives the defect, whatever the finding's `kind:` line reads.
 
 - A `frame gap` finding goes to the orchestrator's correction row, or to
   a framer where it leaves a design choice open, as
-  `skills/implement/orchestration.md` *Orchestrator: the order inside a
-  ticket* states, and never to a fix pass. The orchestrator commits the
+  `skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
+  made after the frame is committed* states, and never to a fix pass. The
+  orchestrator commits the
   row, with the framer's answer where one was sent, and the fix pass
   appends the finding's close block as for a finding located in a frame
   file: `fixed <that commit>`, with a `location:` line naming
@@ -112,8 +113,9 @@ at the spawn* gives the defect, whatever the finding's `kind:` line reads.
   `location:` sends it. One located in a record the bullet above names
   goes as that bullet sends it. One located elsewhere in a frame file
   goes to the orchestrator's correction row, as
-  `skills/implement/orchestration.md` *Orchestrator: the order inside a
-  ticket* sends a round finding located in a frame file. Any other goes to
+  `skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
+  made after the frame is committed* sends a round finding located in a
+  frame file. Any other goes to
   the fix pass, as this section states.
 
 **A nit obtains no fix pass, no round and no spawn.** A nit is a row of a
@@ -129,9 +131,9 @@ reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party*
 gives such a commit to the inspector, so it owes no round. A nit in a
 frame file the orchestrator corrects itself by a correction row, as it
 corrects a statement of what the build changed
-(`skills/implement/orchestration.md` *Orchestrator: the order inside a
-ticket*, the paragraph opening **A decision made after the frame is
-committed**). A nit on a handover or a `chosen` row that leaves a
+(`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
+made after the frame is committed*, the paragraph opening **A decision made
+after the frame is committed**). A nit on a handover or a `chosen` row that leaves a
 design choice open goes to a framer with the round's decisions, by the
 paragraph of the same section that opens **A framer answers a decision**.
 No nit gives the inspector a `withheld` reason: it reads only the records
@@ -175,14 +177,15 @@ round that follows reads that account as a claim. Where the hand-back names
 a frame or `routing.md` statement HEAD contradicts, which the fix pass does
 not edit, the orchestrator reads each file that holds such a statement
 whole, and writes a correction row for each frame statement and repairs
-`routing.md`, as `skills/implement/orchestration.md` *Orchestrator: the
-order inside a ticket* states, committed before it spawns
+`routing.md`, as `skills/implement/decisions-after-the-frame.md`
+*Orchestrator: a decision made after the frame is committed* states,
+committed before it spawns
 the verifying round, and before the close that names it `fixed` where one does,
 so the round and the next crafter read one rule. A
 difference the hand-back names as no statement to fold stays in the close
 block's `answer:`, by the paragraph opening **A name is not folded** of
-`skills/implement/orchestration.md` *Orchestrator: the order inside a
-ticket*. Last, the fix pass
+`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
+made after the frame is committed*. Last, the fix pass
 appends the close block of every finding it answered, after its fix
 commits and the corrections its read made, because a `fixed` verdict names
 a commit that already exists, and leaves the round record uncommitted. A
