@@ -178,8 +178,9 @@ class Test_ordered:
     def test_asks_git_three_commands_whatever_the_number_of_commits(
         self, tmp_path, monkeypatch
     ):
-        """#2034: an ordering of eight commits asks git three commands, where
-        a command for each pair asked fifty-six."""
+        """#2034: an ordering of eight commits and a name that resolves to no
+        commit asks git three commands, where a command for each pair asked
+        seventy-two."""
         repo = git_repo(tmp_path / "repo")
         made = []
         for number in range(8):
@@ -193,9 +194,8 @@ class Test_ordered:
             return real(*args, **kwargs)
 
         monkeypatch.setattr(HISTORY.gitcmd, "git", counted)
-        assert HISTORY.ordered(str(repo), list(reversed(made))) == list(
-            reversed(range(8))
-        )
+        given = [*reversed(made), "abcdef1"]
+        assert HISTORY.ordered(str(repo), given) == [*reversed(range(8)), 8]
         assert len(asked) == 3, asked
 
 
