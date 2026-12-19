@@ -1247,9 +1247,12 @@ def test_the_order_places_the_runs_on_the_real_path_where_no_round_runs():
     the build's last phase has closed and before the preflight (#1743), and
     says that a fix a
     failing run causes there is the build's unless the route is raised.
-    Whether the place agrees with the routing section's raise is the
-    proofer's to read. The fix a failing run causes stands in
-    `skills/implement/before-the-preflight.md` since #2032."""
+    Whether the place agrees with the raise of
+    `skills/implement/agentic-route.md` *Under agentic* is the proofer's to
+    read. The fix a failing run causes stands in
+    `skills/implement/before-the-preflight.md` since #2032, and cites the
+    raise where it stands since the route under `agentic` left the routing
+    section."""
     order = the_order()
     rounds = order.index("The proofer's rounds follow")
     # The route that runs no round, named before the citation the runs are
@@ -1270,8 +1273,8 @@ def test_the_order_places_the_runs_on_the_real_path_where_no_round_runs():
     fix = flattened(section(read(*BEFORE_PREFLIGHT), RUNS_HEADING))
     fix = fix[fix.index("A fix that a failing run causes") :]
     assert (
-        "`skills/implement/orchestration.md` *Orchestrator: how the work is routed*"
-        in (fix)
+        "`skills/implement/agentic-route.md` *Under agentic*, the paragraph "
+        "opening **A route is raised when the work outgrows it**" in fix
     ), "the runs no longer say how a fix a failing run causes reaches a round"
 
 

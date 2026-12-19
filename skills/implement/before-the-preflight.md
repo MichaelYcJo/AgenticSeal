@@ -28,9 +28,9 @@ its row, which stays open naming the act and the party the cell names, as
 A fix that a failing run causes is read by a round like any other fix, and
 the run is taken again once that round leaves no finding open. Where no
 round runs, that fix is the build's, and no round is owed to read it unless
-the route is raised as `skills/implement/orchestration.md` *Orchestrator:
-how the work is routed* states; the run is taken again after the fix and
-before the preflight.
+the route is raised by `skills/implement/agentic-route.md` *Under agentic*,
+the paragraph opening **A route is raised when the work outgrows it**; the
+run is taken again after the fix and before the preflight.
 
 The record of each run the orchestrator takes is the promise's row of
 `gaps.md` `## Not verified`, which the builder writes and the orchestrator
