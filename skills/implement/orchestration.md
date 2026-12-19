@@ -3,14 +3,17 @@
 This file is the orchestrator's: the session that starts a work item, asks
 the person what only the person can answer, and spawns the agents. It holds
 the order of the parties, the one batch of questions asked before the first
-edit, the rows of the routing declaration, the ladder that says whether a
-work item has a frame, the drain before the broad run, what the person is
-told during a run, and where a decision or a lesson is written. The reading
-of the frame at the spawn stands in `skills/implement/frame-reading.md`, the
-route chosen under `agentic` in `skills/implement/agentic-route.md`, and a
-decision made after the frame is committed in
-`skills/implement/decisions-after-the-frame.md`, each opened at the step
-this file names it at. Where no
+edit, the rows of the routing declaration, the test of a small change, the
+ladder that says whether a work item has a frame, what the person is told
+during a run, and where a decision or a lesson is written. The parts cut
+from it stand in files of their own, each opened at the step this file
+names it at: the reading of the frame at the spawn in
+`skills/implement/frame-reading.md`, the route chosen under `agentic` in
+`skills/implement/agentic-route.md`, a decision made after the frame is
+committed in `skills/implement/decisions-after-the-frame.md`, the runs on
+the real path and the drain of the rows in
+`skills/implement/before-the-preflight.md`, and a correction the person
+gives during a run in `skills/implement/kept-corrections.md`. Where no
 `agentory/` whose `README.md` opens with the marker stands at any of the
 places the opening paragraph of `skills/core/SKILL.md` names, which
 `agentic mode` answers by exiting 1, the orchestrator reads
@@ -38,9 +41,8 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    once. The orchestrator opens `skills/agent-contract/SKILL.md` once,
    beside the core. In every route, the orchestrator's own commands, its
    commits and the broad run among them, follow contract rule 21, and its
-   commits rewrite no commit of the branch and its pushes are never forced,
-   as `skills/implement/SKILL.md` *A work item's branch is never rewritten,
-   and a correction is a new commit* states. The text
+   commits and its pushes follow `skills/implement/SKILL.md` *A work item's
+   branch is never rewritten, and a correction is a new commit*. The text
    the orchestrator's commits write, its record edits, its correction rows
    of what a crafter names, `pr.md`, the rows of *Judgments of the run* and a merge's
    resolution among them, follows contract rule 19. By contract rule 4 and
@@ -63,31 +65,18 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    at the spawn* for that reading once the framer hands the frame back, and
    again for a finding or a `withheld` reason whose cause is a frame that
    departs from the issue. The proofer's rounds follow the build's last
-   phase. Once the last round leaves no finding open, or once the build's
-   last phase has closed where `routing.md` answers `Review` with
-   `straight to the PR` and no round runs, the orchestrator takes its runs
-   on the real path: each run a phase's *Verified by* cell gives it, as
-   `skills/implement/framing.md` *A phase is verified by its suites, and
-   each promise by a run on the real path* states, and each run a phase or a fix pass
-   handed back `unverified`, the broad gate of contract rule 2 excepted: its
-   row stays open through the inspection (`agents/inspector.md` *Order of
-   work*, step 4), and so does a run on a platform this machine lacks that
-   the checks of the work item's own pull request take, which `agentic
-   pr-wait` reads once the pull request opens, unless a dispatched run of
-   `skills/code-review/orchestration.md` before the broad run answered it
-   and closed its row. A promise whose cell gives
-   its run to a later
-   act has no run here: the orchestrator closes none of its row, which
-   stays open naming the act and the party the cell names, as
-   `skills/code-review/SKILL.md` *A promise is read four ways* states. A fix that a
-   failing run causes is read by a
-   round like any other fix, and the run is taken again once that round
-   leaves no finding open. Where no round
-   runs, that fix is the build's, and no round is owed to read it unless
-   the route is raised as *Orchestrator: how the work is routed* below
-   states; the run is taken again after the fix and before the preflight.
-   The orchestrator then drains the rows (*Orchestrator: drain the rows
-   before the broad run, and keep the records* below), and writes the prefix
+   phase. Before a round, the orchestrator opens
+   `skills/implement/before-the-preflight.md` for a leftover a hand-back
+   names, or a finding it defers, whose row is bound for a place outside
+   the work item's directory. Once the last round leaves no finding open,
+   or once the build's last phase has closed where `routing.md` answers
+   `Review` with `straight to the PR` and no round runs, the orchestrator
+   takes its runs on the real path, as
+   `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the
+   real path* states.
+   The orchestrator then drains the rows
+   (`skills/implement/before-the-preflight.md` *Orchestrator: drain the rows
+   before the broad run, and keep the records*), and writes the prefix
    row of `frame/plan.md` *Judgments of the run*, for every work item,
    whichever route it takes and whichever rung of *Orchestrator: when a work
    item is required* it stands on. Where `frame/design.md` `## User flow`
@@ -116,20 +105,7 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    the records, and the pull request opens
    (`skills/code-review/orchestration.md` *Orchestrator: the pull request
    opens once the work item is cleared* owns when). The two files are a
-   report of the result: no round and no inspection reads them. The record
-   of each run the orchestrator takes is the promise's row of `gaps.md`
-   `## Not verified`, which the builder writes and the orchestrator closes
-   in the form `skills/implement/SKILL.md` *4. The closing memo holds only what
-   the diff cannot show* gives, its second cell naming what
-   `skills/implement/SKILL.md` *The second cell of a closed row names exactly
-   what closed the item* states; until the row is closed, a claim of the
-   promise stays `unverified`. A promise's run on the real path that needs a
-   platform the orchestrator's machine lacks too is a person's: the frame
-   holds it as a row of `frame/questions.md` that a person answers, and its
-   `gaps.md` row names that person. A run of the work's cases or of the
-   suite on such a platform, which holds no promise's run, is no person's
-   row where the checks of the work item's own pull request take it: it is
-   the pull request's checks row of `agents/inspector.md` step 4. Once the
+   report of the result: no round and no inspection reads them. Once the
    pull request is open,
    the orchestrator removes the work item's scratch directory,
    `<scratchpad>/<work-item-id>/`, in one `rm -rf` whose path is written
@@ -408,15 +384,7 @@ the row does not read `no`, the orchestrator writes the marker
 reason the question goes to a person, such as that the person asked for it
 during the run. The hook does not judge whether a question goes to
 a person: the orchestrator writes why, and the person reads it in the
-question. The hook also holds a session that has spawned one of the
-plugin's agents, which a run does after its batch, while another worktree of
-the clone holds a work item whose `routing.md` carries the line
-`Answered <date> by the orchestrator, before the first edit.` once, whose row
-does not read `no` and whose `inspection.md` is not cleared at that
-worktree's HEAD, so an orchestrator working from a worktree of its own is
-refused as one working in the item's worktree is
-(`hooks/ask-under-automation.py`). The pull request's check decides nothing
-on the row.
+question. The pull request's check decides nothing on the row.
 
 **The declaration has one more row, and nobody is asked about it.**
 
@@ -449,10 +417,9 @@ session that declares nothing is not caught* states.
 **The orchestrator writes the file with the `Write` tool, and commits it in
 the work item's first commit.** The paragraph opening **The orchestrator
 commits its records at the points** of *Orchestrator: the order inside a
-ticket* gives that commit. It goes as every commit does: the worktree's path
-written out after `git -C`, never a loop over a variable naming it
-(`skills/implement/SKILL.md` *A commit names its repository in the command
-that makes it*), and each work item's records in a commit of its own.
+ticket* gives that commit, and the commit goes as
+`skills/implement/SKILL.md` *A commit names its repository in the command
+that makes it* states.
 
 **What each combination of `Review` and `Destination` checks, and where**,
 is `docs/running/the-review-and-parity-arms.md` *The declaration, and where the
@@ -591,53 +558,6 @@ The way out of a default is to NAME the value a person waits on or is
 limited by, which a reader can open and check. *I judged it observable* is
 not something anyone can check, and it is not a way out.
 
-## Orchestrator: drain the rows before the broad run, and keep the records
-
-**A row whose destination stands outside `agentory/threads/<work-item-id>/` is
-committed before the round that reads it.** Such a row is a
-`agentory/follow-up.md` row or a policy document written directly, and its
-commit is one that `docs/checks/the-pull-request-check.md` *What the check
-reads at the pull request* gives to a round, unless the row *No fix that no
-round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a
-party* gives it to the inspector. The orchestrator commits a
-leftover a crafter's hand-back names before it spawns the round after that
-phase or fix pass, and a finding it defers in a round record before the
-verifying round, where another finding of that round takes a fix pass.
-Where no round runs, no round reads such a row, and it moves out as every
-other row does, at the moment the next paragraph gives.
-
-**Every other row moves out at the moment step 2 of *Orchestrator: the order
-inside a ticket* above gives for the runs on the real path, and before the
-orchestrator runs `agentic gate --preflight`**, whichever party
-`routing.md`'s `Implementation` row names: a row whose destination
-stands inside the work item's directory, and a row that makes no commit,
-such as an issue or a comment on one. The orchestrator opens the pull
-request, and every commit after the broad run that changes a path outside
-the work item's records leaves `trail/gate.md` stale for the inspector
-(`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
-preflight to the open pull request*).
-
-**A row that first arises once no round is to follow is weighed.** Its
-commit outside the work item's directory costs the verifying round
-`docs/checks/the-pull-request-check.md` *What the check reads at the pull
-request* names, unless the core's row *No fix that no round reads* gives it
-to the inspector, and a home that needs no such commit costs none. The homes
-are those `docs/running/the-run.md` *The run* gives. Where no round runs,
-the fix is the build's and no round is owed to read it unless the route is
-raised, as step 2 of *Orchestrator: the order inside a ticket* above states.
-
-A row is out when it stands at its destination below:
-
-| Remaining item | Destination |
-|---|---|
-| Doable within this pull request | done now, by the party that builds the work item, and reviewed by a verifying round before the broad run where rounds run, unless the inspector reads its fix, by the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party*. Once a row of `frame/plan.md` *Judgments of the run* judges the run excessive, only a `must`, or an item whose fix the inspector reads by that row of the core, is done now, and every other item takes a home that costs no round, as `skills/code-review/orchestration.md` *Orchestrator: the run ends with a verifying round* states |
-| Waiting on prerequisite work | `agentory/follow-up.md` |
-| Needs a decision | the policy document's open-questions section: written there directly where the work item's subject is the policy root, and otherwise an `add` in `frame/design.md`'s `## Rule changes` (`skills/implement/SKILL.md` *Document layout*) |
-
-Each finding that moves out reads `deferred <home>` in its round record. The
-records themselves stay through the merge, and leave with their work item's
-directory at the settle after its release.
-
 ## Orchestrator: what the person is told during a run
 
 **Every reply of a run ends with one status line for each issue of the
@@ -748,86 +668,15 @@ repository.
 | a decision about the work item in progress or a file it changes, with its grounds | the work item's records, as `skills/core/SKILL.md` *A judgment stands on a source document, and is written down with both* states |
 | a lesson about how an act is done | the file the act is read from, through the work item in progress where that work item changes the file: a skill or an agent definition edited in place, or a policy document, edited in place where the work item's subject is the policy root and through its `## Rule changes` otherwise (`skills/implement/SKILL.md` *Document layout*) |
 | a lesson or a decision whose home no work item in progress changes | an issue that names the home, in the tracker of the repository that holds the home. Where the home is a file the plugin ships and the run is in another repository, the orchestrator names the lesson and the file in its report to the person, who can take it to the tracker the plugin's `.claude-plugin/plugin.json` names under `repository`; it edits no installed copy, which stays on one machine and is replaced at the next update |
-| a correction the person gives of an act a later run takes again, as the paragraph opening **A correction the person gives** below states | one row of `frame/plan.md` *Judgments of the run*, in the form that paragraph gives |
+| a correction the person gives of an act a later run takes again | one row of `frame/plan.md` *Judgments of the run*, in the form `skills/implement/kept-corrections.md` *Orchestrator: a correction the person gives is kept* gives, a file the orchestrator opens as soon as the person gives a correction during a run |
 | a reading of what a run cost | the place `skills/verify/orchestration.md` *Measure the run, and feed the flow log* names for that reading |
-
-**A correction the person gives during a run of an act that a later run takes
-again, and that holds whoever runs it, is kept.** The act is one the
-orchestrator or an agent takes, such as the checkout a wait on a pull
-request's checks runs from. Three corrections are not kept by this paragraph.
-A correction of what the work item in progress builds or states, where no later
-run takes the corrected act again, is a decision of
-`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
-made after the frame is committed*, and no row keeps it. A correction of
-how a record that every
-work item holds is written, such as a line `pr.md` owes for each `a person` row
-of `frame/questions.md`, corrects an act a later run takes again: the work item
-records it as that decision, and a row keeps it as well. A correction the
-person's words keep to this run is acted on in this run and written nowhere.
-A correction that holds for this person and not for another who runs the plugin,
-such as how often the orchestrator reports, is the person's way of being worked
-with, and local memory may hold it. Where the person's words say which of these
-a correction is, they decide it, and a correction the person says holds beyond
-this run is kept whatever the orchestrator would have judged. Otherwise the
-orchestrator judges it. How the person words a correction does not move it into
-local memory: a correction of an act a later run takes again is no "how the
-person wants to be worked with", whether the person puts it as a wish or as an
-order.
-
-**The correction is kept with one row and no question.** The orchestrator
-acts on the correction in this run, writes one row of `frame/plan.md`
-*Judgments of the run* of one work item of the run, and asks the person
-nothing, in a run of any `Automation` answer. The row's `Judgment` cell
-opens with `Which correction the person gave holds for the next run:`, spelt
-so, and states after it, whole, what a later run does in place of what this
-run did, naming the act, because the settle's dry run prints this cell as the
-row's own line and its `Grounds` cell on a line below it.
-Its `Grounds` cell gives the person's words, quoted where they are short,
-and says whether those words said the correction holds beyond this run or the
-orchestrator judged so. Its `Judged against` cell names the section the
-corrected act is read from, as its backticked path and its heading in
-italics, which is the group the dry run prints the row under. The row stands
-in a work item whose inspection is not cleared at HEAD, because a commit that
-adds a row to a plan after the verdict is no commit a ready pull request
-allows (`skills/core/SKILL.md` *Judgment is not licence to skip a party*).
-With several work items in progress the row stands in the one whose step the
-person corrected, or, where the correction names no item's step, in one item
-in progress, never a copy in two. The orchestrator commits the row at the next
-point, which the paragraph opening **The orchestrator commits its records at
-the points** of *Orchestrator: the order inside a ticket* names, and before
-it spawns the inspector.
-Its reply to the person says in plain words that the correction is kept for
-the runs after this one and where, and that the person can say it was meant
-for this run alone.
-
-**The person's answer to that reply is taken up when it comes.** Where the
-person says the correction was for this run alone, the orchestrator removes
-the row if the work item's inspection is not cleared at HEAD, and the removal
-reaches the branch at the next point, which the paragraph opening **The
-orchestrator commits its records at the points** of *Orchestrator: the order
-inside a ticket* names. Where it is cleared, the orchestrator changes no
-record, and its report to
-the person names the row, for the owner to strike at the settle's pull
-request.
-
-**Where no row can be written, the correction takes the table's third
-row.** Where every work item of the run is cleared and none is left to start,
-the correction is an issue in the tracker of the repository that holds the
-file the act is read from, and no row is written. Where the run is in a
-repository other than the plugin's and the act is read from a file the plugin
-ships, the orchestrator names the correction and the file in its report to
-the person, as the third row states, and writes no row, because no settle of
-that repository writes the plugin's file. Where the work item in progress
-already changes the file the act is read from, the table's second row still
-has that work item edit the file in place, and the row is written as well. A
-slip that comes back in the same run takes the home the paragraph opening
-**A problem that recurs within a run gets a prevention home at once** gives
-it, and the row stays.
 
 **Two parties read the row.** The orchestrator of every later run reads each
 row still under the records root before it puts its batch: it searches
 `frame/plan.md` under the root's `threads/` for the row the paragraph opening
-**The correction is kept with one row and no question.** gives: its
+**The correction is kept with one row and no question.** of
+`skills/implement/kept-corrections.md` *Orchestrator: a correction the
+person gives is kept* gives: its
 `Judgment` cell opens with
 `Which correction the person gave holds for the next run:`. It searches with
 `grep -n -F` over the files of the resolved root, and not over git's tracked

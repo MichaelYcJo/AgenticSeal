@@ -4,10 +4,12 @@ the settle writes it into the guidance.
 Issue #1870. A run kept two corrections of the person in one machine's memory,
 where no later run on another machine and no settle read them.
 `skills/implement/orchestration.md` *Orchestrator: where a decision or a lesson
-is written* now says which correction is kept, the one row of the work item's
-plan that keeps it, that the person is asked nothing, and who reads the row;
-`templates/records/sdd-plan.md` names the row, and `skills/settle/SKILL.md`
-writes it.
+is written* now says who reads the row, and
+`skills/implement/kept-corrections.md` *Orchestrator: a correction the person
+gives is kept*, cut from that section in #2032, says which correction is
+kept, the one row of the work item's plan that keeps it, and that the person
+is asked nothing; `templates/records/sdd-plan.md` names the row, and
+`skills/settle/SKILL.md` writes it.
 
 Each case reads the file in the tree and pins a sentence of it. What the cases
 cannot pin is an orchestrator or a settling session acting on the sentence,
@@ -22,15 +24,23 @@ from conftest import ROOT, flattened, read, section
 # No TARGET: its cases hold sentences of three files that state one rule.
 
 ORCHESTRATION = os.path.join(ROOT, "skills", "implement", "orchestration.md")
+KEPT = os.path.join(ROOT, "skills", "implement", "kept-corrections.md")
 SETTLE = os.path.join(ROOT, "skills", "settle", "SKILL.md")
 PLAN_TEMPLATE = os.path.join(ROOT, "templates", "records", "sdd-plan.md")
 
 OPENING = "Which correction the person gave holds for the next run:"
 HOME = "## Orchestrator: where a decision or a lesson is written"
+KEPT_HEADING = "## Orchestrator: a correction the person gives is kept"
 
 
 def _home():
     return flattened(section(read(ORCHESTRATION), HOME))
+
+
+def _kept():
+    """The section of `KEPT`, without the line break it opens with, so its
+    first paragraph opens with its lead."""
+    return section(read(KEPT), KEPT_HEADING).strip()
 
 
 def _paragraph(text, opening):
@@ -50,7 +60,7 @@ def test_a_correction_of_an_act_a_later_run_takes_again_is_kept():
     the act recurs and holds whoever runs it, the person's words decide it, a
     wish is no way of being worked with, and the row is the home."""
     text = _paragraph(
-        section(read(ORCHESTRATION), HOME),
+        _kept(),
         "**A correction the person gives during a run of an act that a later run",
     )
     _holds(
@@ -70,7 +80,7 @@ def test_a_correction_of_an_act_a_later_run_takes_again_is_kept():
 def test_three_corrections_are_not_kept():
     """S3, S4 and S5."""
     text = _paragraph(
-        section(read(ORCHESTRATION), HOME),
+        _kept(),
         "**A correction the person gives during a run of an act that a later run",
     )
     _holds(
@@ -95,7 +105,7 @@ def test_the_row_is_written_once_and_the_person_is_asked_nothing():
     work item whose inspection is not cleared, the commit before the next
     spawn, and the reply that says it is kept."""
     text = _paragraph(
-        section(read(ORCHESTRATION), HOME),
+        _kept(),
         "**The correction is kept with one row and no question.**",
     )
     _holds(
@@ -111,7 +121,8 @@ def test_the_row_is_written_once_and_the_person_is_asked_nothing():
             "in a work item whose inspection is not cleared at HEAD",
             "never a copy in two",
             "at the next point, which the paragraph opening **The orchestrator "
-            "commits its records at the points** of *Orchestrator: the order "
+            "commits its records at the points** of "
+            "`skills/implement/orchestration.md` *Orchestrator: the order "
             "inside a ticket* names, and before it spawns the inspector",
             "says in plain words that the correction is kept for the runs "
             "after this one and where, and that the person can say it was "
@@ -122,7 +133,7 @@ def test_the_row_is_written_once_and_the_person_is_asked_nothing():
 
 def test_the_person_answers_the_reply_and_where_no_row_can_be_written():
     """S6, S7, S8 and S9."""
-    home = _home()
+    home = flattened(_kept())
     _holds(
         home,
         (
@@ -130,18 +141,21 @@ def test_the_person_answers_the_reply_and_where_no_row_can_be_written():
             "orchestrator removes the row if the work item's inspection is not "
             "cleared at HEAD, and the removal reaches the branch at the next "
             "point, which the paragraph opening **The orchestrator commits its "
-            "records at the points** of *Orchestrator: the order inside a "
-            "ticket* names. Where it is cleared, the orchestrator changes no "
-            "record",
+            "records at the points** of `skills/implement/orchestration.md` "
+            "*Orchestrator: the order inside a ticket* names. Where it is "
+            "cleared, the orchestrator changes no record",
             "Where every work item of the run is cleared and none is left to "
             "start, the correction is an issue in the tracker",
             "writes no row, because no settle of that repository writes the "
             "plugin's file",
             "the table's second row still has that work item edit the file in "
             "place, and the row is written as well",
-            "takes the home the paragraph opening **A problem that recurs "
-            "within a run gets a prevention home at once** gives it, and the "
-            "row stays",
+            "The table is the one of `skills/implement/orchestration.md` "
+            "*Orchestrator: where a decision or a lesson is written*",
+            "takes the home the paragraph opening *A problem that recurs "
+            "within a run gets a prevention home at once* of "
+            "`skills/implement/orchestration.md` *Orchestrator: the order "
+            "inside a ticket* gives it, and the row stays",
         ),
     )
 
@@ -159,8 +173,9 @@ def test_a_later_run_reads_the_rows_before_its_batch():
         (
             "reads each row still under the records root before it puts its batch",
             "for the row the paragraph opening **The correction is kept with "
-            "one row and no question.** gives: its `Judgment` cell opens with "
-            f"`{OPENING}`",
+            "one row and no question.** of `skills/implement/kept-corrections.md` "
+            "*Orchestrator: a correction the person gives is kept* gives: its "
+            f"`Judgment` cell opens with `{OPENING}`",
             "`grep -n -F` over the files of the resolved root, and not over "
             "git's tracked files, which hold no row of a root kept in local "
             "mode",
@@ -230,8 +245,8 @@ def test_the_plan_template_gives_the_kept_correction_its_opening():
         text,
         (
             f'"{OPENING}", spelt so, in the form `skills/implement/'
-            "orchestration.md` *Orchestrator: where a decision or a lesson is "
-            "written* gives",
+            "kept-corrections.md` *Orchestrator: a correction the person gives "
+            "is kept* gives",
             '"Which prefix the pull request\'s title takes:"',
             '"Which frame statement this corrects:"',
         ),

@@ -70,6 +70,15 @@ ORCH_IMPL = ("skills", "implement", "orchestration.md")
 # order of `ORCH_IMPL` in #2032 (H1 row 2 of its design).
 DECISIONS = ("skills", "implement", "decisions-after-the-frame.md")
 DECISIONS_HEADING = "## Orchestrator: a decision made after the frame is committed"
+# The rules of the orchestrator's runs on the real path and the drain of the
+# rows, cut from `ORCH_IMPL` in #2032 (H1 row 3 of its design), and the
+# citation step 2 of the order gives the runs by.
+BEFORE_PREFLIGHT = ("skills", "implement", "before-the-preflight.md")
+RUNS_HEADING = "## Orchestrator: the runs on the real path"
+RUNS = (
+    "`skills/implement/before-the-preflight.md` *Orchestrator: the runs on the "
+    "real path*"
+)
 # The bootstrap, which proposes the `Broad gate` key, in its own file since
 # #1046.
 BOOTSTRAP = ("skills", "implement", "bootstrap.md")
@@ -275,7 +284,7 @@ RULES = {
             RECORD: THE_CORES_ROW,
             ORCH: THE_CORES_ROW,
             PR_CHECK: THE_CORES_ROW,
-            ORCH_IMPL: THE_CORES_ROW,
+            BEFORE_PREFLIGHT: THE_CORES_ROW,
         },
     ),
     # #1478: four findings and one withheld verdict of 0.37.0 named a
@@ -1167,23 +1176,29 @@ def test_the_orchestrator_takes_its_runs_on_the_real_path_after_the_rounds_and_b
     party took a run a crafter handed back `unverified`. The run stands in
     the order, after the rounds and before the broad run, and its record is
     the promise's row of the closing memo. Whether the sentences say who
-    writes and who closes the row is the proofer's to read."""
+    writes and who closes the row is the proofer's to read.
+
+    #2032 moved which runs are the orchestrator's and the row that records
+    each to `skills/implement/before-the-preflight.md` *Orchestrator: the runs
+    on the real path*; the order keeps their place and cites that section."""
     order = the_order()
-    # The citation of the framer's paragraph, which the orchestrator resolves
-    # for which runs a *Verified by* cell gives it, placed after the rounds
-    # and before the first command of the broad run.
+    # The citation of the section that says which runs a *Verified by* cell
+    # gives the orchestrator, placed after the rounds and before the first
+    # command of the broad run.
     rounds = order.index("The proofer's rounds follow")
-    assert REAL_PATH in order, (
+    assert RUNS in order, (
         "the order no longer sends the orchestrator to the runs on the real "
         "path a phase's cell gives it"
     )
-    assert (
-        rounds < order.index(REAL_PATH) < order.index("`agentic gate --preflight`")
-    ), (
+    assert rounds < order.index(RUNS) < order.index("`agentic gate --preflight`"), (
         "the orchestrator's runs on the real path no longer stand between the "
         "rounds and the broad run"
     )
+    runs = flattened(section(read(*BEFORE_PREFLIGHT), RUNS_HEADING))
     for fact in (
+        # The framer's paragraph, which the orchestrator resolves for which
+        # runs a *Verified by* cell gives it.
+        REAL_PATH,
         # The label of a run a phase or a fix pass hands back, which the
         # orchestrator takes at the same place.
         "handed back `unverified`",
@@ -1196,7 +1211,7 @@ def test_the_orchestrator_takes_its_runs_on_the_real_path_after_the_rounds_and_b
         # person's row.
         "`frame/questions.md`",
     ):
-        assert fact in order, f"the order no longer names {fact!r}"
+        assert fact in runs, f"the runs on the real path no longer name {fact!r}"
     # The sentence that stood beside the order, which design `## Removes`
     # takes out.
     assert "spawns the inspector only once" not in order, (
@@ -1224,7 +1239,8 @@ def test_the_order_places_the_runs_on_the_real_path_where_no_round_runs():
     says that a fix a
     failing run causes there is the build's unless the route is raised.
     Whether the place agrees with the routing section's raise is the
-    proofer's to read."""
+    proofer's to read. The fix a failing run causes stands in
+    `skills/implement/before-the-preflight.md` since #2032."""
     order = the_order()
     rounds = order.index("The proofer's rounds follow")
     # The route that runs no round, named before the citation the runs are
@@ -1233,18 +1249,21 @@ def test_the_order_places_the_runs_on_the_real_path_where_no_round_runs():
         "the order no longer names the route that runs no round"
     )
     no_round = order.index("`straight to the PR`", rounds)
-    assert (
-        no_round < order.index(REAL_PATH) < order.index("`agentic gate --preflight`")
-    ), "the order no longer places the runs of a work item with no round"
+    assert no_round < order.index(RUNS) < order.index("`agentic gate --preflight`"), (
+        "the order no longer places the runs of a work item with no round"
+    )
     span = order[rounds : order.index("`agentic gate --preflight`")]
     # The record committed before the runs where no round runs.
     assert "once the build's last phase has closed" in span, (
         "the order no longer names when the runs come where no round runs"
     )
     # The section that raises the route of a fix a round should read.
-    assert "*Orchestrator: how the work is routed*" in span, (
-        "the order no longer says how a fix a failing run causes reaches a round"
-    )
+    fix = flattened(section(read(*BEFORE_PREFLIGHT), RUNS_HEADING))
+    fix = fix[fix.index("A fix that a failing run causes") :]
+    assert (
+        "`skills/implement/orchestration.md` *Orchestrator: how the work is routed*"
+        in (fix)
+    ), "the runs no longer say how a fix a failing run causes reaches a round"
 
 
 def test_the_proofer_names_the_runs_on_the_real_path_before_the_broad_run():
@@ -2212,7 +2231,7 @@ def test_each_party_that_writes_or_reads_the_row_of_a_later_acts_promise_says_so
         (("agents", "crafter.md"), "run the cell gives to a later act"),
         (FIX_PASS_PROCEDURE, "run the cell gives to a later act"),
         (SKILL, "the cell gives the run to a later act"),
-        (ORCH_IMPL, "cell gives its run to a later act"),
+        (BEFORE_PREFLIGHT, "cell gives its run to a later act"),
     ):
         assert fact in flattened(read(*path)), f"{path} no longer says {fact!r}"
 
@@ -2222,8 +2241,10 @@ def test_the_order_leaves_a_later_acts_row_open_for_the_party_the_cell_names():
     settling session as the party a later act's row stays open for, and a
     spawn prompt drawn from it wrote that party where the cell named
     another. Step 2 says the row names the act and the party the cell names,
-    as `skills/code-review/SKILL.md` *A promise is read four ways* does."""
-    order = flattened(read(*ORCH_IMPL))
+    as `skills/code-review/SKILL.md` *A promise is read four ways* does.
+    The sentence stands in `skills/implement/before-the-preflight.md` since
+    #2032."""
+    order = flattened(read(*BEFORE_PREFLIGHT))
     step = order[order.index("has no run here:") :]
     step = step[: step.index("A fix that a")]
     for fact in (
@@ -2266,7 +2287,7 @@ def test_the_framer_writes_a_persons_row_for_a_run_no_machine_of_the_run_has():
     # accountable value, and the section that gives each row.
     for fact in (
         "a run on the real path",
-        "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*",
+        RUNS,
         "an act that leaves the machine",
         "`docs/running/the-run.md` *The run*",
     ):
@@ -2531,8 +2552,11 @@ def test_the_order_writes_the_prefix_row_before_the_preflight_and_pr_md_after_th
     order = the_order()
     rounds = order.index("The proofer's rounds follow")
     preflight = order.index("`agentic gate --preflight`")
-    real_path = order.index(REAL_PATH)
-    drain_cite = "*Orchestrator: drain the rows before the broad run"
+    real_path = order.index(RUNS)
+    drain_cite = (
+        "`skills/implement/before-the-preflight.md` *Orchestrator: drain the rows "
+        "before the broad run, and keep the records*"
+    )
     prefix_row = "the prefix row of `frame/plan.md` *Judgments of the run*"
     for fact in (drain_cite, prefix_row):
         assert fact in order, f"the order no longer names {fact!r}"

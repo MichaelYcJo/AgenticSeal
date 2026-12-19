@@ -122,7 +122,7 @@ once the runs on the real path that `skills/implement/orchestration.md`
 *Orchestrator: the order inside a ticket* places before the preflight are
 taken, the work item's `changelog.md` states what the work item ships, and
 every row
-`skills/implement/orchestration.md` *Orchestrator: drain the rows before
+`skills/implement/before-the-preflight.md` *Orchestrator: drain the rows before
 the broad run, and keep the records* names has reached its destination.
 Then it runs `agentic unverified <item>`, `<item>` being the work item's
 directory, and reads the exit code directly; on 1 it repairs the section
@@ -131,8 +131,8 @@ paragraph opening **Run `agentic pr-body <item> --records` on the working
 tree** below, since the command reads the files and not HEAD. Each row the
 command prints as open whose `Who must answer` cell names the orchestrator is
 a run it takes and closes before the preflight, as
-`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*
-states for a run on the real path, except the broad run's row and the
+`skills/implement/before-the-preflight.md` *Orchestrator: the runs on the
+real path* states for a run on the real path, except the broad run's row and the
 pull request's checks row: the broad gate of contract rule 2 runs after the
 preflight, so that row stays open through the inspection, and
 `agents/inspector.md` step 4 reads it. The pull request's checks row, which

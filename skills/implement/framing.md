@@ -165,7 +165,9 @@ which, and the orchestrator takes the run where
 `skills/implement/orchestration.md` *Orchestrator: the order inside a
 ticket* places it. Where the run needs a platform your own environment
 lacks too, the frame also holds it as a row of `frame/questions.md` that
-`a person` answers, with that reason, as that section states.
+`a person` answers, with that reason, as
+`skills/implement/before-the-preflight.md` *Orchestrator: the runs on the
+real path* states.
 A promise that a later act first applies excuses the build from its run
 too, and gives the run to no party of the run. A later act is one that
 runs only after the pull request merges, so no party of the run can take

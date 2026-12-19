@@ -565,12 +565,12 @@ def test_a_fix_pass_takes_the_runs_its_fixes_reach_and_writes_the_row_of_each_it
         "`unverified`",
         # The file and heading the fix pass writes the promise's row under.
         "`gaps.md` `## Not verified`",
-        # The section the orchestrator, the row's answerer, takes the run in.
-        # The section's next paragraph cites it for the fold, so the case
-        # reads this citation by the words around it.
+        # The section the orchestrator, the row's answerer, takes the run in,
+        # which stands in `skills/implement/before-the-preflight.md` since
+        # #2032. The case reads this citation by the words around it.
         "the orchestrator, followed by the citation of "
-        "`skills/implement/orchestration.md` *Orchestrator: the order inside a "
-        "ticket*",
+        "`skills/implement/before-the-preflight.md` *Orchestrator: the runs on "
+        "the real path*",
         # The file whose row names a person for a run.
         "`frame/questions.md`",
         # A row closed before the fix is no record of the run after it.
@@ -675,6 +675,16 @@ def test_the_crafter_hands_back_each_choice_it_took_and_each_gap_it_filled():
     assert not missing, f"step 10 no longer names {missing}"
 
 
+# The citation a crafter writes into the row of a run it hands the
+# orchestrator, as words of the row's cell: the section that says which runs
+# are the orchestrator's and how it closes each row, cut from the order of
+# `skills/implement/orchestration.md` in #2032.
+RUNS_CITATION = (
+    "`skills/implement/before-the-preflight.md` *Orchestrator: the runs on the "
+    "real path*"
+)
+
+
 def test_the_crafter_hands_a_run_it_does_not_take_to_the_orchestrator():
     """#1702, design *Scope* item 22, round 1's finding 2. A run the cell
     gave the crafter that it could not take went back `unverified` with no
@@ -687,16 +697,9 @@ def test_the_crafter_hands_a_run_it_does_not_take_to_the_orchestrator():
         # The file and heading the crafter writes the promise's row under.
         "`gaps.md` `## Not verified`",
         # The section the row's answerer takes the run in.
-        "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*",
+        RUNS_CITATION,
     ):
         assert fact in run, f"step 7 no longer names {fact!r}"
-
-
-# The citation a crafter writes into the row of a run it hands the
-# orchestrator, as words of the row's cell.
-ORDER_CITATION = (
-    "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*"
-)
 
 
 def assert_the_row_carries_the_citation(sentence, where, column, cites, reader):
@@ -722,7 +725,7 @@ def assert_the_row_carries_the_citation(sentence, where, column, cites, reader):
     )
     # The clause that attached the section to the writer's own act, which a
     # crafter read as a section to open.
-    for clause in (f"as {ORDER_CITATION} states", f"where {ORDER_CITATION} places it"):
+    for clause in (f"as {RUNS_CITATION} states", f"where {RUNS_CITATION} places it"):
         assert clause not in sentence, (
             f"{where} still attaches the section to its own act"
         )
@@ -738,7 +741,7 @@ def test_step_7_writes_the_order_citation_into_the_row_it_hands_the_orchestrator
         crafter_step(7),
         "step 7",
         column="whose `Who must answer` cell names who takes the run",
-        cites=f"the cell names the orchestrator and cites {ORDER_CITATION}",
+        cites=f"the cell names the orchestrator and cites {RUNS_CITATION}",
         reader="for the orchestrator and for the inspector that reads the row",
     )
 
@@ -756,7 +759,7 @@ def test_the_fix_pass_writes_the_order_citation_into_the_row_it_hands_the_orches
         paragraph,
         "the fix pass's sentence",
         column="whose `Who must answer` cell names the party that takes the run",
-        cites=f"the orchestrator, followed by the citation of {ORDER_CITATION}",
+        cites=f"the orchestrator, followed by the citation of {RUNS_CITATION}",
         reader="which tells the orchestrator that closes the row and the inspector that reads it",
     )
 
@@ -778,15 +781,19 @@ def test_a_crafter_takes_its_act_from_the_sentence_that_cites_an_orchestrators_f
         "`skills/code-review/orchestration.md`" in under_the_title
     ), "the sentence under the title no longer bars both orchestrator's files"
     # The files cut from the first that a sentence the crafter reads cites
-    # (#2032), barred by name, since a crafter would read a path no bar names
-    # as a file to open.
+    # (#2032), barred by name in the clause after the two, since a crafter
+    # would read a path no bar names as a file to open.
+    bar = under_the_title[
+        under_the_title.index("`skills/code-review/orchestration.md`, nor") : (
+            under_the_title.index("which hold parts cut from the first")
+        )
+    ]
     for path in (
         "`skills/implement/agentic-route.md`",
         "`skills/implement/decisions-after-the-frame.md`",
+        "`skills/implement/before-the-preflight.md`",
     ):
-        assert f"nor {path}" in under_the_title or f"or {path}" in under_the_title, (
-            f"the sentence under the title no longer bars {path}"
-        )
+        assert path in bar, f"the sentence under the title no longer bars {path}"
     # The texts whose citations the reading covers.
     for path in ("`skills/implement/fix-pass.md`", "`agents/crafter.md`"):
         assert path in under_the_title, (
@@ -1319,6 +1326,8 @@ ORCHESTRATION = os.path.join("skills", "implement", "orchestration.md")
 ROUTING_QUESTION = os.path.join("skills", "implement", "routing-question.md")
 TICKET = "## Orchestrator: the order inside a ticket"
 DECISIONS = os.path.join("skills", "implement", "decisions-after-the-frame.md")
+BEFORE_PREFLIGHT = os.path.join("skills", "implement", "before-the-preflight.md")
+KEPT = os.path.join("skills", "implement", "kept-corrections.md")
 # The lead the rule on what every row of *Judgments of the run* states takes
 # where it stays in the order, out of the paragraph that moved (H3).
 ROW_LEAD = (
@@ -1331,7 +1340,9 @@ ROW_LEAD = (
 # conditions the file's opening names, and each text that names the file at
 # the step that opens it, as the file, the heading whose text holds it, the
 # words that begin the paragraph or the numbered step, and the condition the
-# text gives.
+# text gives. Where the file holds a second moved heading, `also` maps it to
+# sentences that moved under it from the middle of a step, each of which
+# stands in the new section and nowhere in the file it left.
 CUT_FROM_AN_ORCHESTRATION_FILE = {
     os.path.join("skills", "implement", "frame-reading.md"): {
         "left": ORCHESTRATION,
@@ -1379,6 +1390,71 @@ CUT_FROM_AN_ORCHESTRATION_FILE = {
                 TICKET,
                 "**A decision made after the frame's commit is weighed",
                 "once a decision is made after the frame's commit",
+            ),
+        ),
+    },
+    BEFORE_PREFLIGHT: {
+        "left": ORCHESTRATION,
+        "heading": "## Orchestrator: drain the rows before the broad run, and keep "
+        "the records",
+        "leads": (
+            "**A row whose destination stands outside "
+            "`agentory/threads/<work-item-id>/` is committed before the round",
+            "**Every other row moves out at the moment step 2 of",
+            "**A row that first arises once no round is to follow is weighed.**",
+        ),
+        "also": {
+            "## Orchestrator: the runs on the real path": (
+                "each run a phase or a fix pass handed back `unverified`, the "
+                "broad gate of contract rule 2 excepted",
+                "A promise whose cell gives its run to a later act has no run here",
+                "A fix that a failing run causes is read by a round",
+                "The record of each run the orchestrator takes is the promise's row",
+                "A promise's run on the real path that needs a platform the "
+                "orchestrator's machine lacks too is a person's",
+            ),
+        },
+        "opened": (
+            "once its last round leaves no finding open",
+            "once the build's last phase has closed",
+            "It opens it before a round too",
+        ),
+        "named by": (
+            (
+                ORCHESTRATION,
+                TICKET,
+                "2. The framer writes",
+                "Once the last round leaves no finding open",
+            ),
+            (
+                ORCHESTRATION,
+                TICKET,
+                "2. The framer writes",
+                "Before a round, the orchestrator opens",
+            ),
+        ),
+    },
+    KEPT: {
+        "left": ORCHESTRATION,
+        "heading": "## Orchestrator: a correction the person gives is kept",
+        "leads": (
+            "**A correction the person gives during a run of an act that a later "
+            "run takes again,",
+            "**The correction is kept with one row and no question.**",
+            "**The person's answer to that reply is taken up when it comes.**",
+            "**Where no row can be written,",
+        ),
+        "opened": (
+            "once the person gives, during a run, a correction of an act the "
+            "orchestrator or an agent takes",
+        ),
+        "named by": (
+            (
+                ORCHESTRATION,
+                "## Orchestrator: where a decision or a lesson is written",
+                "| What the orchestrator has",
+                "a file the orchestrator opens as soon as the person gives a "
+                "correction during a run",
             ),
         ),
     },
@@ -1464,6 +1540,22 @@ def test_each_part_cut_from_an_orchestration_file_stands_once_in_its_file():
             assert not any(p.startswith(lead) for p in _opening_paragraphs(left)), (
                 f"`{part['left']}` holds {lead} again, which `{path}` holds"
             )
+        for heading, sentences in part.get("also", {}).items():
+            title = heading.lstrip("#").strip()
+            assert not any(
+                line.startswith("#") and line.lstrip("#").strip() == title
+                for line in left.splitlines()
+            ), (
+                f"`{part['left']}` holds the heading *{title}* again, which `{path}` holds"
+            )
+            moved = flat(section(read(path), heading))
+            for sentence in sentences:
+                assert sentence in moved, (
+                    f"`{path}` *{title}* does not hold {sentence!r}"
+                )
+                assert sentence not in flat(left), (
+                    f"`{part['left']}` holds {sentence!r} again, which `{path}` holds"
+                )
 
 
 def test_each_file_cut_from_an_orchestration_file_names_its_reader_and_when():

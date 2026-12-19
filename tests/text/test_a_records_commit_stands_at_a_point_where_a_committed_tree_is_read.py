@@ -22,6 +22,10 @@ from conftest import ROOT, flattened, read, section
 
 ORCHESTRATION = os.path.join(ROOT, "skills", "implement", "orchestration.md")
 FRAME_READING = os.path.join(ROOT, "skills", "implement", "frame-reading.md")
+# The paragraphs on a correction the person gives, cut from the section on
+# where a decision or a lesson is written in #2032.
+KEPT = os.path.join(ROOT, "skills", "implement", "kept-corrections.md")
+KEPT_HEADING = "## Orchestrator: a correction the person gives is kept"
 REVIEW = os.path.join(ROOT, "skills", "code-review", "orchestration.md")
 GATE = os.path.join(ROOT, "skills", "code-review", "gate-to-pull-request.md")
 SKILL = os.path.join(ROOT, "skills", "implement", "SKILL.md")
@@ -285,12 +289,7 @@ def test_a_persons_correction_row_waits_for_the_next_point():
     """Round 1 finding 2. A framer's spawn is no point, so the row of a
     correction the person gave is committed at the next point and before the
     inspector's spawn, not before each spawn or resume."""
-    home = flattened(
-        section(
-            read(ORCHESTRATION),
-            "## Orchestrator: where a decision or a lesson is written",
-        )
-    )
+    home = flattened(section(read(KEPT), KEPT_HEADING))
     assert (
         "The orchestrator commits the row at the next point, which the " + CITATION
     ) in home
@@ -312,12 +311,7 @@ def test_the_orchestrators_own_closes_wait_for_the_next_point():
         "every such block waits uncommitted for the commit before the redesign's "
         "`crafter` spawn"
     ) in review
-    home = flattened(
-        section(
-            read(ORCHESTRATION),
-            "## Orchestrator: where a decision or a lesson is written",
-        )
-    )
+    home = flattened(section(read(KEPT), KEPT_HEADING))
     assert "removes the row in a new commit" not in home
     assert (
         "and the removal reaches the branch at the next point, which the " + CITATION

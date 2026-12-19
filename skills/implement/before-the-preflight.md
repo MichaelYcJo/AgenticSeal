@@ -1,0 +1,97 @@
+# implement, the runs on the real path and the drain of the rows
+
+The orchestrator opens this file once its last round leaves no finding
+open, or, where no round runs, once the build's last phase has closed, for
+its runs on the real path and the drain of the rows. It opens it before a
+round too, for a leftover a crafter's hand-back names or a finding it
+defers, whose row stands outside the work item's directory. Step 2 of
+`skills/implement/orchestration.md` *Orchestrator: the order inside a
+ticket* names it and gives the moment of each act it holds, and that file
+holds the rest of the order.
+
+## Orchestrator: the runs on the real path
+
+The orchestrator's runs on the real path are each run a phase's *Verified
+by* cell gives it, as `skills/implement/framing.md` *A phase is verified by
+its suites, and each promise by a run on the real path* states, and each
+run a phase or a fix pass handed back `unverified`, the broad gate of
+contract rule 2 excepted: its row stays open through the inspection
+(`agents/inspector.md` *Order of work*, step 4), and so does a run on a
+platform this machine lacks that the checks of the work item's own pull
+request take, which `agentic pr-wait` reads once the pull request opens,
+unless a dispatched run of `skills/code-review/orchestration.md` before
+the broad run answered it and closed its row. A promise whose cell gives
+its run to a later act has no run here: the orchestrator closes none of
+its row, which stays open naming the act and the party the cell names, as
+`skills/code-review/SKILL.md` *A promise is read four ways* states.
+
+A fix that a failing run causes is read by a round like any other fix, and
+the run is taken again once that round leaves no finding open. Where no
+round runs, that fix is the build's, and no round is owed to read it unless
+the route is raised as `skills/implement/orchestration.md` *Orchestrator:
+how the work is routed* states; the run is taken again after the fix and
+before the preflight.
+
+The record of each run the orchestrator takes is the promise's row of
+`gaps.md` `## Not verified`, which the builder writes and the orchestrator
+closes in the form `skills/implement/SKILL.md` *4. The closing memo holds
+only what the diff cannot show* gives, its second cell naming what
+`skills/implement/SKILL.md` *The second cell of a closed row names exactly
+what closed the item* states; until the row is closed, a claim of the
+promise stays `unverified`.
+
+A promise's run on the real path that needs a platform the orchestrator's
+machine lacks too is a person's: the frame holds it as a row of
+`frame/questions.md` that a person answers, and its `gaps.md` row names
+that person. A run of the work's cases or of the suite on such a platform,
+which holds no promise's run, is no person's row where the checks of the
+work item's own pull request take it: it is the pull request's checks row
+of `agents/inspector.md` step 4.
+
+## Orchestrator: drain the rows before the broad run, and keep the records
+
+**A row whose destination stands outside `agentory/threads/<work-item-id>/` is
+committed before the round that reads it.** Such a row is a
+`agentory/follow-up.md` row or a policy document written directly, and its
+commit is one that `docs/checks/the-pull-request-check.md` *What the check
+reads at the pull request* gives to a round, unless the row *No fix that no
+round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a
+party* gives it to the inspector. The orchestrator commits a
+leftover a crafter's hand-back names before it spawns the round after that
+phase or fix pass, and a finding it defers in a round record before the
+verifying round, where another finding of that round takes a fix pass.
+Where no round runs, no round reads such a row, and it moves out as every
+other row does, at the moment the next paragraph gives.
+
+**Every other row moves out at the moment step 2 of
+`skills/implement/orchestration.md` *Orchestrator: the order inside a
+ticket* gives for the runs on the real path, and before the
+orchestrator runs `agentic gate --preflight`**, whichever party
+`routing.md`'s `Implementation` row names: a row whose destination
+stands inside the work item's directory, and a row that makes no commit,
+such as an issue or a comment on one. The orchestrator opens the pull
+request, and every commit after the broad run that changes a path outside
+the work item's records leaves `trail/gate.md` stale for the inspector
+(`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
+preflight to the open pull request*).
+
+**A row that first arises once no round is to follow is weighed.** Its
+commit outside the work item's directory costs the verifying round
+`docs/checks/the-pull-request-check.md` *What the check reads at the pull
+request* names, unless the core's row *No fix that no round reads* gives it
+to the inspector, and a home that needs no such commit costs none. The homes
+are those `docs/running/the-run.md` *The run* gives. Where no round runs,
+the fix is the build's and no round is owed to read it unless the route is
+raised, as *Orchestrator: the runs on the real path* above states.
+
+A row is out when it stands at its destination below:
+
+| Remaining item | Destination |
+|---|---|
+| Doable within this pull request | done now, by the party that builds the work item, and reviewed by a verifying round before the broad run where rounds run, unless the inspector reads its fix, by the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party*. Once a row of `frame/plan.md` *Judgments of the run* judges the run excessive, only a `must`, or an item whose fix the inspector reads by that row of the core, is done now, and every other item takes a home that costs no round, as `skills/code-review/orchestration.md` *Orchestrator: the run ends with a verifying round* states |
+| Waiting on prerequisite work | `agentory/follow-up.md` |
+| Needs a decision | the policy document's open-questions section: written there directly where the work item's subject is the policy root, and otherwise an `add` in `frame/design.md`'s `## Rule changes` (`skills/implement/SKILL.md` *Document layout*) |
+
+Each finding that moves out reads `deferred <home>` in its round record. The
+records themselves stay through the merge, and leave with their work item's
+directory at the settle after its release.

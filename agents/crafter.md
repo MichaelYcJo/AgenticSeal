@@ -107,8 +107,8 @@ A write not named here is a write you do not make.
    says in its `Item` cell that the act applies the promise first, and
    names that act and its party in the `Who must answer` cell, with no
    section of the orchestrator's. Otherwise the cell names the
-   orchestrator and cites `skills/implement/orchestration.md`
-   *Orchestrator: the order inside a ticket*, the section where the
+   orchestrator and cites `skills/implement/before-the-preflight.md`
+   *Orchestrator: the runs on the real path*, the section where the
    orchestrator takes the run and closes the row, for the orchestrator
    and for the inspector that reads the row.
 8. Close the phase: before writing the record, open the writing-style

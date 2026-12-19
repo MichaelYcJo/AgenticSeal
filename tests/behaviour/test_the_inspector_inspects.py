@@ -491,8 +491,9 @@ class TestDefinition:
         sentence = tail[start : tail.index("The command decides nothing", start)]
         assert "except the broad run's row" in sentence, sentence
         assert "stays open through the inspection" in sentence, sentence
+        # The runs on the real path stand in a file of their own since #2032.
         order = " ".join(
-            (ROOT / "skills" / "implement" / "orchestration.md")
+            (ROOT / "skills" / "implement" / "before-the-preflight.md")
             .read_text(encoding="utf-8")
             .split()
         )
@@ -545,8 +546,9 @@ class TestDefinition:
         assert (
             "`agentic pr-wait` reads its answer once the pull request opens" in sentence
         ), sentence
+        # The runs on the real path stand in a file of their own since #2032.
         order = " ".join(
-            (ROOT / "skills" / "implement" / "orchestration.md")
+            (ROOT / "skills" / "implement" / "before-the-preflight.md")
             .read_text(encoding="utf-8")
             .split()
         )
@@ -566,9 +568,9 @@ class TestDefinition:
             in sentence
         ), sentence
         # The two sentences that make a platform's run a person's row read a
-        # promise's run on the real path only: the order's, and the reading
-        # of the frame's, which stands in a file of its own since #2032 and
-        # words the platform so that the two files share no pasted passage.
+        # promise's run on the real path only: the runs' and the reading of
+        # the frame's, each in a file of its own since #2032, the second
+        # wording the platform so that the two files share no pasted passage.
         reading = " ".join(
             (ROOT / "skills" / "implement" / "frame-reading.md")
             .read_text(encoding="utf-8")

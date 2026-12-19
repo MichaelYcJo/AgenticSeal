@@ -340,10 +340,10 @@ to skip a party* gives to the inspector. Rung 3 is such a home as a new issue,
 and as an `agentory/follow-up.md` row only where a round is still to come after
 the row's commit or the core's row gives that commit to the inspector, since
 its commit after the last round otherwise costs a round
-(`skills/implement/orchestration.md` *Orchestrator: drain the rows before
+(`skills/implement/before-the-preflight.md` *Orchestrator: drain the rows before
 the broad run, and keep the records*). A later row spends no round on
 a finding that is not a `must`, whatever document it cites. The first row
-of `skills/implement/orchestration.md` *Orchestrator: drain the rows before
+of `skills/implement/before-the-preflight.md` *Orchestrator: drain the rows before
 the broad run, and keep the records* and rung 1 of *The run*'s homes are
 among those documents, because the stop row has already weighed that fix
 against the round it costs. A finding with a `regression:` line is no
@@ -679,7 +679,8 @@ run cannot have a pull request's merge commit, and it does not start the
 that fails there is a defect like any a round finds, and it is repaired
 before the runs on the real path that `skills/implement/orchestration.md`
 *Orchestrator: the order inside a ticket*, step 2, places. Its result is
-recorded as that step records each run the orchestrator takes, before the
+recorded as `skills/implement/before-the-preflight.md` *Orchestrator: the
+runs on the real path* records each run the orchestrator takes, before the
 broad run: each `gaps.md` row the run answered closes, naming the run, and
 a platform on which the run reached none of a row's cases, a case it lists
 as skipped there among them, stays open in a row of its own, a person's

@@ -165,8 +165,8 @@ return.
    of the runs it took and of what stays open, read against the tree like
    every other record this step lists. A closed row
    is read against what
-   `skills/implement/orchestration.md` *Orchestrator: the order inside a
-   ticket* has the orchestrator name in a row it closes. A row that stands
+   `skills/implement/before-the-preflight.md` *Orchestrator: the runs on
+   the real path* has the orchestrator name in a row it closes. A row that stands
    open, whether or not it holds a promise's run on the real path, is a
    `withheld` reason naming it, except four kinds: a row of none of them
    holds a run or an item that a party of the run could have taken and

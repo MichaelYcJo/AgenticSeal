@@ -161,12 +161,15 @@ COVERED = [
     # passage was covered there, so each file goes in at birth.
     "skills/implement/routing-question.md",
     "skills/implement/merge-order.md",
-    # The route under `agentic`, the reading of the frame at the spawn and a
-    # decision made after the frame is committed, cut from
+    # The route under `agentic`, the reading of the frame at the spawn, a
+    # decision made after the frame is committed, the runs on the real path
+    # with the drain, and a correction the person gives, cut from
     # `skills/implement/orchestration.md` in #2032, the same way.
     "skills/implement/agentic-route.md",
     "skills/implement/frame-reading.md",
     "skills/implement/decisions-after-the-frame.md",
+    "skills/implement/before-the-preflight.md",
+    "skills/implement/kept-corrections.md",
     # The framer's fold and reframe, cut from `agents/framer.md` in #1473,
     # wrapped as it was.
     "skills/implement/fold-and-reframe.md",

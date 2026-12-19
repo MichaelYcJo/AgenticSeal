@@ -202,8 +202,8 @@ promise goes back `unverified`, with a row of `gaps.md` `## Not verified`
 whose `Who must answer` cell names the party that takes the run: the
 person a row of `frame/questions.md` names for it, and where no such row
 stands, the orchestrator, followed by the citation of
-`skills/implement/orchestration.md` *Orchestrator: the order inside a
-ticket*, which tells the orchestrator that closes the row and the
+`skills/implement/before-the-preflight.md` *Orchestrator: the runs on the
+real path*, which tells the orchestrator that closes the row and the
 inspector that reads it where the run is taken. A run the cell gives to a
 later act is the orchestrator's no more than the build's, and its row is
 the one step 7 of `agents/crafter.md` *Order of work* states: the act and
