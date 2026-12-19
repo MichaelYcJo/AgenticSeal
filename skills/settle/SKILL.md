@@ -288,7 +288,7 @@ does not parse, an unordered pair and an open row are all shown.
    commit's short hash lists the later commits that name it, which is where
    a defect such a route let through shows. Where one kind of route keeps
    letting defects through, the section to rewrite is
-   `skills/implement/orchestration.md` *Under agentic*.
+   `skills/implement/agentic-route.md` *Under agentic*.
 6. Decide each open row against the tree, and close it in its record with
    `closed` and what closed it:
 

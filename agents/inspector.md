@@ -113,8 +113,9 @@ return.
    the pull request body copies; and the rows of
    `gaps.md` `## Not verified`, each read for whether it stands open and
    for what closed it. The parts of the frame among them are those
-   `skills/implement/orchestration.md` *Orchestrator: the order inside a
-   ticket* has the orchestrator rewrite in place after a decision. A
+   `skills/implement/decisions-after-the-frame.md` *Orchestrator: a
+   decision made after the frame is committed* has the orchestrator
+   rewrite in place after a decision. A
    sentence of one of them is a `withheld` reason, naming its coordinate
    and the fact HEAD or the issue body gives, where HEAD or the issue body
    contradicts it and its reader, acting on it, would settle, merge,
@@ -151,19 +152,21 @@ return.
    row corrects gives no `withheld` reason anywhere in this step, and the
    row's statement stands in its place. A correction row that disagrees
    with a part of the frame a script reads, which
-   `skills/implement/orchestration.md` *Orchestrator: the order inside a
-   ticket* has the orchestrator rewrite in place, is a `withheld` reason
-   naming both. A frame statement that the paragraph opening **A name is
-   not folded** of `skills/implement/orchestration.md` *Orchestrator: the
-   order inside a ticket* leaves unfolded, a name of the code the build
+   `skills/implement/decisions-after-the-frame.md` *Orchestrator: a
+   decision made after the frame is committed* has the orchestrator rewrite
+   in place, is a `withheld` reason naming both. A frame statement that the
+   paragraph opening **A name is not folded** of
+   `skills/implement/decisions-after-the-frame.md` *Orchestrator: a
+   decision made after the frame is committed* leaves unfolded, a name of
+   the code the build
    changed, gives no `withheld` reason anywhere in this step: the phase
    record or the close block's `answer:` holds the difference.
    The rows of `gaps.md` `## Not verified` are the orchestrator's account
    of the runs it took and of what stays open, read against the tree like
    every other record this step lists. A closed row
    is read against what
-   `skills/implement/orchestration.md` *Orchestrator: the order inside a
-   ticket* has the orchestrator name in a row it closes. A row that stands
+   `skills/implement/before-the-preflight.md` *Orchestrator: the runs on
+   the real path* has the orchestrator name in a row it closes. A row that stands
    open, whether or not it holds a promise's run on the real path, is a
    `withheld` reason naming it, except four kinds: a row of none of them
    holds a run or an item that a party of the run could have taken and
@@ -229,7 +232,7 @@ return.
    is not this row, and is a `withheld` reason naming the row and the
    platform that no check of the pull request runs. A promise's run given
    to the pull request's checks is not this row: it stays a person's row
-   of `frame/questions.md`, as `skills/implement/orchestration.md` *The
+   of `frame/questions.md`, as `skills/implement/frame-reading.md` *The
    frame is read against the issue at the spawn* makes it. A platform given
    to the broad run is not this row either. Where a row joins this row's
    content with another item, each item is read under its own kind.
@@ -242,10 +245,10 @@ return.
    `Implementation` row and the file the frame misses: a frame stands where
    `frame/design.md` stands and `frame/plan.md` stands with a `## Phases`
    table holding at least one phase row, and the combination is the one
-   `skills/implement/orchestration.md` *Under agentic* says does not stand.
+   `skills/implement/agentic-route.md` *Under agentic* says does not stand.
    Read the `Review` and `Implementation` rows of `routing.md` against the
    diff, as the paragraph opening **A route is raised when the work
-   outgrows it** of `skills/implement/orchestration.md` *Under agentic*
+   outgrows it** of `skills/implement/agentic-route.md` *Under agentic*
    raises a route. A diff the rows' route no longer fits, such as a diff
    that changes a hook under a route whose *Why this way* grounds it on
    one sentence, is a `withheld` reason naming the row and what the diff
@@ -425,8 +428,8 @@ commit of the branch's own after the one `inspection.md` names owes a new
 audit (`docs/forms/the-inspection.md` *The inspection*), except a commit
 that touches only the closing records. So does a merge of the base whose
 resolution changed a path other than the closing records, as
-`skills/code-review/orchestration.md` *Orchestrator: the pull request opens
-once the work item is cleared* reads it. Where `inspection.md` holds a
+`skills/code-review/merge-of-the-base.md` *Orchestrator: a merge of the base
+into the branch* reads it. Where `inspection.md` holds a
 verdict block when you start, the new audit reads that block's reasons and
 what changed since it, and opens no other record, except where the closing
 paragraph below has the run audit as a first run does:

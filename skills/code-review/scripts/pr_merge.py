@@ -459,8 +459,8 @@ def _compare(base, sha):
     return [
         f"the base `{base}` reads `{status}` against HEAD: its tip is not in HEAD, "
         "so no check tested the tree the merge would make; merge the base in, "
-        "which owes what `skills/code-review/orchestration.md` *Orchestrator: the "
-        "pull request opens once the work item is cleared* gives a merge of the base"
+        "which owes what `skills/code-review/merge-of-the-base.md` *Orchestrator: "
+        "a merge of the base into the branch* gives a merge of the base"
     ]
 
 

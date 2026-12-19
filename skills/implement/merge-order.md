@@ -6,9 +6,9 @@ that holds another, before that item's first edit, and not otherwise.
 holds the rest: the branch a pull request lands on, and the version move
 that the first pull request into the release branch carries where the
 repository names the version when it cuts that branch.
-`skills/implement/orchestration.md` *Orchestrator: the order inside a
-ticket* says where the orchestrator writes the move for the crafter that
-builds it.
+`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
+made after the frame is committed* says where the orchestrator writes the
+move for the crafter that builds it.
 
 ## Orchestrator: the order the work items of a release merge in
 
@@ -19,7 +19,7 @@ frame is committed. The items merge in the order their plans'
 `frame/plan.md` *Overlap with the release* sections state: the
 orchestrator merges an item through `agentic pr-merge` where its
 `routing.md` reads `Merge` `the orchestrator` and no row waits on a
-person's look at the result (`skills/implement/orchestration.md` *Under
+person's look at the result (`skills/implement/agentic-route.md` *Under
 agentic*), and the person merges it otherwise. Where two
 plans state opposite orders for one pair, or where the item ordered first
 cannot be cleared before the other, the orchestrator chooses the order,

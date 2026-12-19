@@ -212,8 +212,8 @@ not there.
 
 Each line of `pr.md` in the quote form is read against the record it
 quotes, and `pr.<lang>.md` is not read for quotes. The form is the one
-spelling `skills/code-review/orchestration.md` *Orchestrator: the pull
-request opens once the work item is cleared* gives: the line opens with `- "`, the
+spelling `skills/code-review/pr-first-part.md` *Orchestrator: the pull
+request body's first part* gives: the line opens with `- "`, the
 quote runs to the line's last `" (` before a backtick, so a `"` inside it
 is itself, a backticked path under the work item's directory follows, then
 any text, and the line ends with `)`. Both forms refuse at `pr.md`'s line
@@ -446,8 +446,8 @@ OWN_PART = OPTIN.PR
 NO_OWN_PART = (
     "is not there; the orchestrator writes it once `inspection.md` reads `cleared`"
 )
-# A quote of `pr.md`, in the one spelling `skills/code-review/orchestration.md`
-# *Orchestrator: the pull request opens once the work item is cleared* gives it: a
+# A quote of `pr.md`, in the one spelling `skills/code-review/pr-first-part.md`
+# *Orchestrator: the pull request body's first part* gives it: a
 # line opening with `QUOTE_OPEN`, the quote, `QUOTE_MARK`, the path under the
 # work item's directory and its closing backtick, any text, and `)` at the
 # line's end. The quote runs to the line's last `QUOTE_MARK`, so a `"` inside

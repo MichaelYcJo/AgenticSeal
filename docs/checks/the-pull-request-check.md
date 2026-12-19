@@ -342,8 +342,8 @@ moved, or a key the base changed refused a branch for what only the base
 changed (#2013). The tree that lands is read at the head once the head
 holds the base's tip, which the orchestrator reads before it hands the
 pull request over and `agentic pr-merge` reads again before the squash
-(`skills/code-review/orchestration.md` *Orchestrator: the pull request
-opens once the work item is cleared*). The arms still read a merge
+(`skills/code-review/merge-of-the-base.md` *Orchestrator: a merge of the
+base into the branch*). The arms still read a merge
 commit as before, because a workflow written before this rule checks out
 GitHub's merge until `agentic pr-checks remove` and then `agentic
 pr-checks install` write it again.
