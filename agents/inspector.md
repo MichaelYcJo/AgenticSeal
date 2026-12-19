@@ -201,8 +201,8 @@ return.
    beside this spawn. It gives no `withheld` reason here, and where step 5
    finds no broad run at the audited commit, step 5 says what follows:
    with the gate's PID named you hand back with nothing written, and with
-   none, `no broad run at HEAD` is the verdict and the row adds no reason. Read what the cells
-   mean, never their spelling. A platform the broad run's machine lacks and
+   none, `no broad run at HEAD` is the verdict and the row adds no reason.
+   Read what the cells mean, never their spelling. A platform the broad run's machine lacks and
    the files of a suite the `Broad gate` key's command does not run are not
    this row. Where a row joins this row's content with another item not
    verified, such as one of those two, that item is read as a row of its
