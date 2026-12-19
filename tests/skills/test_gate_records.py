@@ -169,13 +169,14 @@ class Test_phases:
             )
         ]
 
-    @pytest.mark.parametrize("status", ["deferred #12", "built in two commits"])
-    def test_accepts_a_status_cell_of_another_shape_beside_its_record(
-        self, tmp_path, status
+    def test_accepts_a_deferred_status_cell_whether_or_not_its_record_stands(
+        self, tmp_path
     ):
-        """S5: a cell reading `deferred #N`, or holding text of another
-        shape, is not refused, whether or not its record stands."""
-        plan = HEADER + f"| 1 | nothing | a | b | {status} |\n"
+        """S5: a cell reading `deferred #N` is not refused, whether or not its
+        record stands. A cell of another shape with no record under a
+        `crafter` route is the case on `402765c4`, and the arm reads it with
+        its record by the rule it reads this cell by."""
+        plan = HEADER + "| 1 | nothing | a | b | deferred #12 |\n"
         item, rel = item_at(
             tmp_path,
             {"frame/plan.md": plan_of(plan), "routing.md": routing("b")},
