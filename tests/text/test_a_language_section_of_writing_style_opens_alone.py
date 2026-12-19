@@ -183,7 +183,7 @@ def test_the_rules_for_text_an_agent_or_a_check_reads_reach_both_languages():
     spawn = " ".join(
         section(
             read("skills/implement/orchestration.md"),
-            "### The frame is read against the issue at the spawn",
+            "## Orchestrator: the order inside a ticket",
         ).split()
     )
     # The citation the orchestrator resolves at its spawn step.

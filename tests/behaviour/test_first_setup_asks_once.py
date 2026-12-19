@@ -494,18 +494,19 @@ def test_the_agentory_readme_cites_the_marker_constant():
 
 def test_the_agentory_readme_points_at_the_drain():
     """Round 2 of #940, finding 2. Who moves a work item's open rows, when
-    and where each goes is `skills/implement/orchestration.md`'s drain
-    section's alone, and the README names the section."""
+    and where each goes is the drain section's alone, and the README names
+    the section, which stands in `skills/implement/before-the-preflight.md`
+    since #2032."""
     text = read("templates", "setup", "agentory-README.md")
     rules = flattened(section(text, "## Export rules"))
     heading = (
         "## Orchestrator: drain the rows before the broad run, and keep the records"
     )
     # The heading the citation resolves to.
-    assert heading in read("skills", "implement", "orchestration.md")
+    assert heading in read("skills", "implement", "before-the-preflight.md")
     # The citation a person resolves for the drain: the path and the heading
     # in italics.
-    cited = "`skills/implement/orchestration.md` " + f"*{heading[3:]}*"
+    cited = "`skills/implement/before-the-preflight.md` " + f"*{heading[3:]}*"
     assert cited in rules, rules
 
 

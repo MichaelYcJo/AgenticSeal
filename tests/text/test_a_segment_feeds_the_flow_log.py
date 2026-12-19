@@ -315,7 +315,7 @@ def test_the_rows_after_the_findings_count_the_reading_and_what_it_missed():
     # The section that gives each row its cells, which the orchestrator
     # reads the counts from, and the table those rows stand in.
     reading_section = (
-        "`skills/implement/orchestration.md` *The frame is read against the "
+        "`skills/implement/frame-reading.md` *The frame is read against the "
         "issue at the spawn*"
     )
     for source in (reading_source, departures_source):

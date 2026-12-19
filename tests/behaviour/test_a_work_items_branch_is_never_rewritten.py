@@ -22,9 +22,13 @@ from conftest import read
 
 IMPLEMENT = ("skills", "implement", "SKILL.md")
 ORCHESTRATION = ("skills", "implement", "orchestration.md")
+# The runs on the real path, cut from the order of `ORCHESTRATION` in #2032.
+BEFORE_PREFLIGHT = ("skills", "implement", "before-the-preflight.md")
 FIX_PASS = ("skills", "implement", "fix-pass.md")
 CONTRACT = ("skills", "agent-contract", "SKILL.md")
-REVIEW = ("skills", "code-review", "orchestration.md")
+# The merge of the base, cut from `skills/code-review/orchestration.md` in
+# #2032.
+REVIEW = ("skills", "code-review", "merge-of-the-base.md")
 VERIFY = ("skills", "verify", "SKILL.md")
 FRAMER = ("agents", "framer.md")
 
@@ -137,14 +141,14 @@ def test_the_orchestrator_reads_a_commit_by_command_before_a_row_names_it():
 
 
 def test_a_closed_row_cites_the_home_of_what_its_second_cell_names():
-    # Step 2, where the orchestrator closes a run's row, and the verify
-    # skill's close of an item.
-    assert cite(THIRD) in folded(*ORCHESTRATION)
+    # The runs on the real path, where the orchestrator closes a run's row,
+    # and the verify skill's close of an item.
+    assert cite(THIRD) in folded(*BEFORE_PREFLIGHT)
     assert cite(THIRD) in folded(*VERIFY)
-    # The second cell's rule is stated once, in the home, so step 2 no
-    # longer lists what it names.
+    # The second cell's rule is stated once, in the home, so the runs no
+    # longer list what it names.
     assert "naming the command it ran and the commit it ran at" not in folded(
-        *ORCHESTRATION
+        *BEFORE_PREFLIGHT
     )
 
 

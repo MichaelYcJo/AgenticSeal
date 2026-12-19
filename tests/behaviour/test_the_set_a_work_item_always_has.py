@@ -90,7 +90,7 @@ def test_the_judgments_placeholder_names_the_readings_row_and_the_departures():
         fact
         for fact in (
             # The section the orchestrator resolves for both rows' cells.
-            "`skills/implement/orchestration.md` *The frame is read against "
+            "`skills/implement/frame-reading.md` *The frame is read against "
             "the issue at the spawn*",
             # A reading with no proposal, which takes a row too.
             "one that proposed nothing among them",

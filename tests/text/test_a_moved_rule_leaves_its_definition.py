@@ -132,7 +132,7 @@ def test_the_proofer_checks_its_record_in_the_branch_worktree():
 def test_the_proofer_keeps_its_rule_on_the_records_a_round_reads():
     """#1472, Scope item 7, and #1703, H2. The proofer's rule on the records
     a round reads is the one `skills/code-review/orchestration.md`,
-    `agents/inspector.md` step 4 and `skills/implement/orchestration.md`
+    `agents/inspector.md` step 4 and `skills/implement/agentic-route.md`
     *Under agentic* cite by its lead. #1703 narrowed it from every record
     that states the present to the records a later step acts on, and
     rewrote the lead with it. What the rule says is the proofer's to
@@ -402,7 +402,8 @@ def test_a_phase_closes_without_the_read_of_its_range():
         # The paragraph that gives a difference no correction, and where the
         # builder records the difference then.
         "the paragraph opening **A name is not folded** of "
-        "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*",
+        "`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision "
+        "made after the frame is committed*",
         "`trail/phases/phase-N.md`'s `## What this phase found`",
         "no statement to fold",
     ):
@@ -411,12 +412,14 @@ def test_a_phase_closes_without_the_read_of_its_range():
     # Step 10 sends the hand-back's statements to the rule.
     assert citation in order_of_work(), "step 10 no longer cites the rule"
     # The paragraph opening **A name is not folded** cites it for the
-    # builder's record of a difference.
-    orchestration = flat(
-        read(os.path.join(ROOT, "skills", "implement", "orchestration.md"))
+    # builder's record of a difference, in the file #2032 cut from the order
+    # of `skills/implement/orchestration.md`.
+    decisions = flat(
+        read(os.path.join(ROOT, "skills", "implement", "decisions-after-the-frame.md"))
     )
-    assert citation in orchestration, (
-        "`skills/implement/orchestration.md` no longer cites the rule for the record of a difference"
+    assert citation in decisions, (
+        "`skills/implement/decisions-after-the-frame.md` no longer cites the rule "
+        "for the record of a difference"
     )
     # The fix pass's section holds the command and the account's rule.
     assert fix_pass_rule(READ_WHOLE) and fix_pass_rule(ACCOUNT)
@@ -524,8 +527,10 @@ def test_whoever_makes_the_fix_pass_makes_the_reading_of_the_range():
         # The command a fix pass writes its range file with.
         "`agentic range <item> --from <commit> --out <file>`",
         # The section the orchestrator corrects a frame or `routing.md`
-        # statement by, as it corrects one a crafter's hand-back names.
-        "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*",
+        # statement by, as it corrects one a crafter's hand-back names, which
+        # #2032 cut from the order of `skills/implement/orchestration.md`.
+        "`skills/implement/decisions-after-the-frame.md` *Orchestrator: a "
+        "decision made after the frame is committed*",
         # The field the orchestrator writes the read's account into, in
         # place of the crafter's hand-back.
         "`answer:`",
@@ -560,12 +565,12 @@ def test_a_fix_pass_takes_the_runs_its_fixes_reach_and_writes_the_row_of_each_it
         "`unverified`",
         # The file and heading the fix pass writes the promise's row under.
         "`gaps.md` `## Not verified`",
-        # The section the orchestrator, the row's answerer, takes the run in.
-        # The section's next paragraph cites it for the fold, so the case
-        # reads this citation by the words around it.
+        # The section the orchestrator, the row's answerer, takes the run in,
+        # which stands in `skills/implement/before-the-preflight.md` since
+        # #2032. The case reads this citation by the words around it.
         "the orchestrator, followed by the citation of "
-        "`skills/implement/orchestration.md` *Orchestrator: the order inside a "
-        "ticket*",
+        "`skills/implement/before-the-preflight.md` *Orchestrator: the runs on "
+        "the real path*",
         # The file whose row names a person for a run.
         "`frame/questions.md`",
         # A row closed before the fix is no record of the run after it.
@@ -670,6 +675,16 @@ def test_the_crafter_hands_back_each_choice_it_took_and_each_gap_it_filled():
     assert not missing, f"step 10 no longer names {missing}"
 
 
+# The citation a crafter writes into the row of a run it hands the
+# orchestrator, as words of the row's cell: the section that says which runs
+# are the orchestrator's and how it closes each row, cut from the order of
+# `skills/implement/orchestration.md` in #2032.
+RUNS_CITATION = (
+    "`skills/implement/before-the-preflight.md` *Orchestrator: the runs on the "
+    "real path*"
+)
+
+
 def test_the_crafter_hands_a_run_it_does_not_take_to_the_orchestrator():
     """#1702, design *Scope* item 22, round 1's finding 2. A run the cell
     gave the crafter that it could not take went back `unverified` with no
@@ -682,16 +697,9 @@ def test_the_crafter_hands_a_run_it_does_not_take_to_the_orchestrator():
         # The file and heading the crafter writes the promise's row under.
         "`gaps.md` `## Not verified`",
         # The section the row's answerer takes the run in.
-        "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*",
+        RUNS_CITATION,
     ):
         assert fact in run, f"step 7 no longer names {fact!r}"
-
-
-# The citation a crafter writes into the row of a run it hands the
-# orchestrator, as words of the row's cell.
-ORDER_CITATION = (
-    "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*"
-)
 
 
 def assert_the_row_carries_the_citation(sentence, where, column, cites, reader):
@@ -717,7 +725,7 @@ def assert_the_row_carries_the_citation(sentence, where, column, cites, reader):
     )
     # The clause that attached the section to the writer's own act, which a
     # crafter read as a section to open.
-    for clause in (f"as {ORDER_CITATION} states", f"where {ORDER_CITATION} places it"):
+    for clause in (f"as {RUNS_CITATION} states", f"where {RUNS_CITATION} places it"):
         assert clause not in sentence, (
             f"{where} still attaches the section to its own act"
         )
@@ -733,7 +741,7 @@ def test_step_7_writes_the_order_citation_into_the_row_it_hands_the_orchestrator
         crafter_step(7),
         "step 7",
         column="whose `Who must answer` cell names who takes the run",
-        cites=f"the cell names the orchestrator and cites {ORDER_CITATION}",
+        cites=f"the cell names the orchestrator and cites {RUNS_CITATION}",
         reader="for the orchestrator and for the inspector that reads the row",
     )
 
@@ -751,7 +759,7 @@ def test_the_fix_pass_writes_the_order_citation_into_the_row_it_hands_the_orches
         paragraph,
         "the fix pass's sentence",
         column="whose `Who must answer` cell names the party that takes the run",
-        cites=f"the orchestrator, followed by the citation of {ORDER_CITATION}",
+        cites=f"the orchestrator, followed by the citation of {RUNS_CITATION}",
         reader="which tells the orchestrator that closes the row and the inspector that reads it",
     )
 
@@ -772,6 +780,22 @@ def test_a_crafter_takes_its_act_from_the_sentence_that_cites_an_orchestrators_f
         "the crafter opens neither `skills/implement/orchestration.md` nor "
         "`skills/code-review/orchestration.md`" in under_the_title
     ), "the sentence under the title no longer bars both orchestrator's files"
+    # The files cut from the two that a sentence the crafter reads cites
+    # (#2032), barred by name in the clause after the two, since a crafter
+    # would read a path no bar names as a file to open.
+    bar = under_the_title[
+        under_the_title.index("`skills/code-review/orchestration.md`, nor") : (
+            under_the_title.index("which hold parts cut from those two")
+        )
+    ]
+    for path in (
+        "`skills/implement/agentic-route.md`",
+        "`skills/implement/decisions-after-the-frame.md`",
+        "`skills/implement/before-the-preflight.md`",
+        "`skills/code-review/merge-of-the-base.md`",
+        "`skills/code-review/pr-first-part.md`",
+    ):
+        assert path in bar, f"the sentence under the title no longer bars {path}"
     # The texts whose citations the reading covers.
     for path in ("`skills/implement/fix-pass.md`", "`agents/crafter.md`"):
         assert path in under_the_title, (
@@ -1296,3 +1320,382 @@ def test_the_mark_rule_leaves_what_a_design_owes_to_the_repositorys_policy():
     fold = flat(read(FOLD))
     assert "`agents/framer.md` *A removal is named once, at the frame*" in fold
     assert "`agents/framer.md` *A mark is not the answer to a blocked step*" not in fold
+
+
+# --- #2032, the parts cut out of the orchestrator's file ----------------------
+
+ORCHESTRATION = os.path.join("skills", "implement", "orchestration.md")
+ROUTING_QUESTION = os.path.join("skills", "implement", "routing-question.md")
+TICKET = "## Orchestrator: the order inside a ticket"
+DECISIONS = os.path.join("skills", "implement", "decisions-after-the-frame.md")
+BEFORE_PREFLIGHT = os.path.join("skills", "implement", "before-the-preflight.md")
+KEPT = os.path.join("skills", "implement", "kept-corrections.md")
+CLEARED = "## Orchestrator: the pull request opens once the work item is cleared"
+REVIEW_ORCHESTRATION = os.path.join("skills", "code-review", "orchestration.md")
+GATE_TO_PR = os.path.join("skills", "code-review", "gate-to-pull-request.md")
+# The lead the rule on what every row of *Judgments of the run* states takes
+# where it stays in the order, out of the paragraph that moved (H3).
+ROW_LEAD = (
+    "**A row the orchestrator writes names a judgment and gives no inventory of "
+    "a change.**"
+)
+
+# Each file a part of an orchestration file moved to (H1 of #2032's design):
+# the file the part left, the heading and the leads the part holds, the
+# conditions the file's opening names, and each text that names the file at
+# the step that opens it, as the file, the heading whose text holds it, the
+# words that begin the paragraph or the numbered step, and the condition the
+# text gives. Where the file holds a second moved heading, `also` maps it to
+# sentences that moved under it from the middle of a step, each of which
+# stands in the new section and nowhere in the file it left.
+CUT_FROM_AN_ORCHESTRATION_FILE = {
+    os.path.join("skills", "implement", "frame-reading.md"): {
+        "left": ORCHESTRATION,
+        "heading": "## The frame is read against the issue at the spawn",
+        "leads": (
+            "**Wherever a framer drew the frame, the orchestrator reads",
+            "**Each reading leaves one row of `frame/plan.md` *Judgments of the run*",
+            "**A defect found after the spawn whose cause is a frame that departs "
+            "from the issue",
+        ),
+        "opened": (
+            "where a framer drew the frame, once the framer hands the frame back",
+            "a frame that departs from the issue as its cause",
+        ),
+        "named by": (
+            (
+                ORCHESTRATION,
+                TICKET,
+                "2. The framer writes",
+                "once the framer hands the frame back",
+            ),
+        ),
+    },
+    DECISIONS: {
+        "left": ORCHESTRATION,
+        "heading": "## Orchestrator: a decision made after the frame is committed",
+        "leads": (
+            "**A decision made after the frame is committed stands as a correction "
+            "row,",
+            "**A framer answers a decision only where it leaves a design choice open.**",
+            "**A name is not folded.**",
+            "**A commit that changes a statement reaches every statement of the fact.**",
+            "**A fold is a fresh framer's, whether or not the session that framed",
+            "**The orchestrator writes its row before it sends a decision,",
+            "**A decision the framer rejects stands as its judgment,",
+        ),
+        "opened": (
+            "once a decision is made after the frame's commit",
+            "before it commits a change of its own to a statement the work item's "
+            "records hold",
+        ),
+        "named by": (
+            (
+                ORCHESTRATION,
+                TICKET,
+                "**A decision made after the frame's commit is weighed",
+                "once a decision is made after the frame's commit",
+            ),
+        ),
+    },
+    BEFORE_PREFLIGHT: {
+        "left": ORCHESTRATION,
+        "heading": "## Orchestrator: drain the rows before the broad run, and keep "
+        "the records",
+        "leads": (
+            "**A row whose destination stands outside "
+            "`agentory/threads/<work-item-id>/` is committed before the round",
+            "**Every other row moves out at the moment step 2 of",
+            "**A row that first arises once no round is to follow is weighed.**",
+        ),
+        "also": {
+            "## Orchestrator: the runs on the real path": (
+                "each run a phase or a fix pass handed back `unverified`, the "
+                "broad gate of contract rule 2 excepted",
+                "A promise whose cell gives its run to a later act has no run here",
+                "A fix that a failing run causes is read by a round",
+                "The record of each run the orchestrator takes is the promise's row",
+                "A promise's run on the real path that needs a platform the "
+                "orchestrator's machine lacks too is a person's",
+            ),
+        },
+        "opened": (
+            "once its last round leaves no finding open",
+            "once the build's last phase has closed",
+            "It opens it before a round too",
+        ),
+        "named by": (
+            (
+                ORCHESTRATION,
+                TICKET,
+                "2. The framer writes",
+                "Once the last round leaves no finding open",
+            ),
+            (
+                ORCHESTRATION,
+                TICKET,
+                "2. The framer writes",
+                "Before a round, the orchestrator opens",
+            ),
+        ),
+    },
+    KEPT: {
+        "left": ORCHESTRATION,
+        "heading": "## Orchestrator: a correction the person gives is kept",
+        "leads": (
+            "**A correction the person gives during a run of an act that a later "
+            "run takes again,",
+            "**The correction is kept with one row and no question.**",
+            "**The person's answer to that reply is taken up when it comes.**",
+            "**Where no row can be written,",
+        ),
+        "opened": (
+            "once the person gives, during a run, a correction of an act the "
+            "orchestrator or an agent takes",
+        ),
+        "named by": (
+            (
+                ORCHESTRATION,
+                "## Orchestrator: where a decision or a lesson is written",
+                "| What the orchestrator has",
+                "a file the orchestrator opens as soon as the person gives a "
+                "correction during a run",
+            ),
+        ),
+    },
+    os.path.join("skills", "implement", "agentic-route.md"): {
+        "left": ORCHESTRATION,
+        "heading": "## Under agentic",
+        "leads": (
+            "**What `agentic` buys is time.**",
+            "**`direct` takes a change that touches no source",
+            "**Work whose done is a person's eye is not routed through review rounds.**",
+            "**Each row is chosen for what the item needs**",
+            "**An issue's parts may be routed as separate work items",
+            "**Three combinations do not stand, and every other one does.**",
+            "**No route drops the inspection, the broad run or the records the "
+            "checks read.**",
+            "**Where the choice is written.**",
+            "**A route is raised when the work outgrows it, and never lowered.**",
+            "**After the batch, no question for the person holds an `agentic` run.**",
+        ),
+        "opened": (
+            "question 1 of `skills/implement/routing-question.md` is `agentic`",
+            "before it writes `routing.md`",
+        ),
+        "named by": (
+            (
+                ORCHESTRATION,
+                "## Orchestrator: how the work is routed",
+                "The orchestrator opens `skills/implement/routing-question.md`",
+                "answer to question 1 is `agentic`, the orchestrator opens",
+            ),
+            (
+                ROUTING_QUESTION,
+                "## What each answer writes",
+                "**Under `agentic` the orchestrator writes",
+                "answer is `agentic`, the orchestrator opens",
+            ),
+        ),
+    },
+    os.path.join("skills", "code-review", "merge-of-the-base.md"): {
+        "left": REVIEW_ORCHESTRATION,
+        "heading": "## Orchestrator: a merge of the base into the branch",
+        "leads": (
+            "**A conflict with the base is integrated by merging the base into the "
+            "branch, never by a rebase.**",
+            "**What a merge owes a round is read from the merge commit,",
+            "**A merge after the newest broad run owes the broad run again,",
+            "**The stand-in counts only while the base's tip is in HEAD,",
+            "**A merge after the inspector's verdict owes `agentic pr-body --base "
+            "<base>`",
+        ),
+        "opened": (
+            "before it merges the base into the work item's branch",
+            # A release's order owes the merge once the earlier item lands,
+            # so that order opens the file (round 1's finding 1 of #2032).
+            "as soon as a work item that the plan's *Overlap with the release* sets "
+            "before this one has landed",
+            "before it hands over or merges a pull request whose branch holds such "
+            "a merge",
+        ),
+        "named by": (
+            (
+                REVIEW_ORCHESTRATION,
+                CLEARED,
+                "**A merge of the base into the branch is weighed",
+                "about to merge the base into the work item's branch",
+            ),
+            (
+                REVIEW_ORCHESTRATION,
+                CLEARED,
+                "**A merge of the base into the branch is weighed",
+                "*Overlap with the release* orders it after has landed",
+            ),
+        ),
+    },
+    os.path.join("skills", "code-review", "pr-first-part.md"): {
+        "left": REVIEW_ORCHESTRATION,
+        "heading": "## Orchestrator: the pull request body's first part",
+        "leads": (
+            "**The pull request body's first part is the work item's `pr.md`,",
+            "**`agentic pr-body` composes the quotes of two kinds of row,",
+            "**Where `config.json`'s `Commit and pull request language` and `Record "
+            "language` keys name different languages,",
+            "**Where a fix pass or a fold changes a sentence that `pr.md` quotes",
+        ),
+        # The paragraph after the second lead, which opens with no lead of its
+        # own.
+        "also": {
+            "## Orchestrator: the pull request body's first part": (
+                "What the work removes and what a deployer must not miss are no "
+                "quote of `pr.md`",
+            ),
+        },
+        "opened": (
+            "once `inspection.md` reading `cleared` is committed and before it "
+            "writes `pr.md`",
+            "before it rewrites a quote of `pr.md`",
+        ),
+        "named by": (
+            (
+                ORCHESTRATION,
+                TICKET,
+                "2. The framer writes",
+                "`inspection.md` reading `cleared` is committed",
+            ),
+            (
+                GATE_TO_PR,
+                "## Orchestrator: from the preflight to the open pull request",
+                "**The orchestrator writes the pull request body once",
+                "once `inspection.md` reading `cleared` is committed",
+            ),
+        ),
+    },
+}
+
+
+def _cited(path):
+    """PATH as a text cites it, backticked, with `/` on every platform."""
+    return "`" + path.replace(os.sep, "/") + "`"
+
+
+def _block(path, heading, start):
+    """The paragraph or the numbered step of the text under HEADING of PATH,
+    above its first subheading, that begins with START, flattened."""
+    text = opening_of(read(path), heading)
+    # A numbered step's number is where the split falls, so a block opens
+    # with the step's first words.
+    blocks = re.split(r"\n(?:[ \t]*\n|\d+\. )", "\n" + text)
+    words = re.sub(r"^\d+\. ", "", start)
+    found = [b for b in blocks if flat(b).startswith(words)]
+    assert len(found) == 1, f"`{path}` {heading} holds {len(found)} blocks {start!r}"
+    return flat(found[0])
+
+
+def _opening_paragraphs(text):
+    """Each paragraph of TEXT, flattened."""
+    return [flat(p) for p in text.split("\n\n")]
+
+
+def test_each_part_cut_from_an_orchestration_file_stands_once_in_its_file():
+    """S1 of #2032. The heading and each lead of a part that moved stand in
+    its new file, each lead opening one paragraph there, and neither stands
+    in the file the part left, where a second copy would state the part
+    twice. A citation of a lead in the file the part left is no copy, so a
+    lead is read as a paragraph's opening and not as words."""
+    for path, part in CUT_FROM_AN_ORCHESTRATION_FILE.items():
+        body = section(read(path), part["heading"])
+        title = part["heading"].lstrip("#").strip()
+        left = read(part["left"])
+        assert not any(
+            line.startswith("#") and line.lstrip("#").strip() == title
+            for line in left.splitlines()
+        ), f"`{part['left']}` holds the heading *{title}* again, which `{path}` holds"
+        paragraphs = _opening_paragraphs(body)
+        for lead in part["leads"]:
+            opens = [p for p in paragraphs if p.startswith(lead)]
+            assert len(opens) == 1, f"`{path}` *{title}* does not hold {lead}"
+            assert not any(p.startswith(lead) for p in _opening_paragraphs(left)), (
+                f"`{part['left']}` holds {lead} again, which `{path}` holds"
+            )
+        for heading, sentences in part.get("also", {}).items():
+            title = heading.lstrip("#").strip()
+            assert not any(
+                line.startswith("#") and line.lstrip("#").strip() == title
+                for line in left.splitlines()
+            ), (
+                f"`{part['left']}` holds the heading *{title}* again, which `{path}` holds"
+            )
+            moved = flat(section(read(path), heading))
+            for sentence in sentences:
+                assert sentence in moved, (
+                    f"`{path}` *{title}* does not hold {sentence!r}"
+                )
+                assert sentence not in flat(left), (
+                    f"`{part['left']}` holds {sentence!r} again, which `{path}` holds"
+                )
+
+
+def test_each_file_cut_from_an_orchestration_file_names_its_reader_and_when():
+    """S2 of #2032. Under its title each new file opens by naming the
+    orchestrator as the party that opens it, and each condition that opens
+    it, as the core says of every supporting file."""
+    for path, part in CUT_FROM_AN_ORCHESTRATION_FILE.items():
+        opening = flat(read(path).split("\n\n", 2)[1])
+        assert opening.startswith("The orchestrator opens this file"), (
+            f"`{path}` does not open by naming its reader"
+        )
+        for condition in part["opened"]:
+            assert condition in opening, (
+                f"`{path}` does not name the condition {condition!r} in its opening"
+            )
+
+
+def test_the_text_of_the_step_names_each_file_cut_from_an_orchestration_file():
+    """S3 of #2032. The text the orchestrator works from at the step that
+    opens a new file names the file's path and the condition, so the
+    orchestrator that meets the condition opens the file, and a step that
+    named neither would leave it acting without the part it lost."""
+    for path, part in CUT_FROM_AN_ORCHESTRATION_FILE.items():
+        for home, heading, start, condition in part["named by"]:
+            text = _block(home, heading, start)
+            assert _cited(path) in text, (
+                f"`{home}` {heading}, at {start!r}, does not name `{path}`"
+            )
+            assert condition in text, (
+                f"`{home}` {heading}, at {start!r}, does not say {condition!r}"
+            )
+
+
+def test_the_rule_on_what_a_row_states_stays_in_the_order_under_its_own_lead():
+    """H3 of #2032. The sentences on what a row of *Judgments of the run*
+    states of a commit and of a change bind every row the orchestrator
+    writes, the prefix row of every work item among them, so they stay in
+    the order under a lead of their own, and the file of a decision made
+    after the frame, which an orchestrator with no such decision never
+    opens, holds them no more. `docs/running/the-run.md` *The run* cites
+    the lead by its opening words, since the lead whole is a run of 15
+    words that `tests/text/test_no_passage_is_pasted_into_a_second_file.py`
+    would count as a copy."""
+    paragraph = _block(ORCHESTRATION, TICKET, ROW_LEAD)
+    for fact in (
+        "names any commit only as a coordinate",
+        "`skills/implement/SKILL.md` *A record names a commit, a pull request or "
+        "a workflow's run only after a command read it*",
+        "gives no inventory of a change",
+        "`git show <commit>` is that account once the commit exists.",
+        "or why the title takes its prefix",
+    ):
+        assert fact in paragraph, f"the paragraph {ROW_LEAD} lost {fact!r}"
+    moved = flat(read(DECISIONS))
+    assert "names any commit only as a coordinate" not in moved, (
+        f"`{DECISIONS}` states the rule on a row again"
+    )
+    run = flat(read(os.path.join("docs", "running", "the-run.md")))
+    assert (
+        "`skills/implement/orchestration.md` *Orchestrator: the order inside a "
+        "ticket*'s, in the paragraph opening **A row the orchestrator writes "
+        "names a judgment**"
+    ) in run, "`docs/running/the-run.md` does not cite the lead"
+    assert ROW_LEAD.startswith("**A row the orchestrator writes names a judgment")

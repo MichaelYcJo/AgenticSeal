@@ -1893,9 +1893,9 @@ class Test_follows_inspection:
 class Test_lapsed:
     SHA = "1234567890" * 4
     OWED = (
-        "what the merge owes is `skills/code-review/orchestration.md` "
-        "*Orchestrator: the pull request opens once the work item is "
-        "cleared*'s, and the inspector runs again"
+        "what the merge owes is `skills/code-review/merge-of-the-base.md` "
+        "*Orchestrator: a merge of the base into the branch*'s, and the "
+        "inspector runs again"
     )
 
     def test_accepts_a_commit_and_a_merge_with_the_path_they_changed(self):
@@ -3717,9 +3717,9 @@ class Test_inspection:
                 0,
                 f"the inspection has lapsed: merge {merge[:8]} after its commit "
                 "changed `f.txt` in its resolution, outside the closing records; "
-                "what the merge owes is `skills/code-review/orchestration.md` "
-                "*Orchestrator: the pull request opens once the work item is "
-                "cleared*'s, and the inspector runs again",
+                "what the merge owes is `skills/code-review/merge-of-the-base.md` "
+                "*Orchestrator: a merge of the base into the branch*'s, and the "
+                "inspector runs again",
             )
         ]
 
@@ -4059,8 +4059,8 @@ class Test_broad_gate:
         the branch's own commits, so a merge of the base after the closing
         records, which brings a commit of the base outside the records,
         lapses neither; what the merge owes is
-        `skills/code-review/orchestration.md` *Orchestrator: the pull request
-        opens once the work item is cleared*'s. A later commit of the
+        `skills/code-review/merge-of-the-base.md` *Orchestrator: a merge of the
+        base into the branch*'s. A later commit of the
         branch's own outside the records is refused, naming it. Seen red
         with `^<base>` taken out of `follows`'s `rev-list`, where the broad
         gate arm names the base's commit."""

@@ -21,6 +21,11 @@ from conftest import ROOT, flattened, read, section
 # No TARGET: its cases hold sentences of eight files that state one rule.
 
 ORCHESTRATION = os.path.join(ROOT, "skills", "implement", "orchestration.md")
+FRAME_READING = os.path.join(ROOT, "skills", "implement", "frame-reading.md")
+# The paragraphs on a correction the person gives, cut from the section on
+# where a decision or a lesson is written in #2032.
+KEPT = os.path.join(ROOT, "skills", "implement", "kept-corrections.md")
+KEPT_HEADING = "## Orchestrator: a correction the person gives is kept"
 REVIEW = os.path.join(ROOT, "skills", "code-review", "orchestration.md")
 GATE = os.path.join(ROOT, "skills", "code-review", "gate-to-pull-request.md")
 SKILL = os.path.join(ROOT, "skills", "implement", "SKILL.md")
@@ -49,7 +54,9 @@ def _points():
     """The paragraph that names the points, with the bullets that follow it."""
     ticket = section(read(ORCHESTRATION), TICKET)
     start = ticket.index("**" + OPENING[:30])
-    end = ticket.index("**A decision made after the frame is committed")
+    # Since #2032 the paragraph that names the file of a decision made after
+    # the frame stands where the decision's own paragraphs stood.
+    end = ticket.index("**A decision made after the frame's commit is weighed")
     return flattened(ticket[start:end])
 
 
@@ -144,7 +151,7 @@ def test_each_step_that_ordered_a_commit_cites_the_paragraph():
     orchestration = flattened(read(ORCHESTRATION))
     reading = _paragraph(
         section(
-            read(ORCHESTRATION), "### The frame is read against the issue at the spawn"
+            read(FRAME_READING), "## The frame is read against the issue at the spawn"
         ),
         "**Each reading leaves one row",
     )
@@ -282,12 +289,7 @@ def test_a_persons_correction_row_waits_for_the_next_point():
     """Round 1 finding 2. A framer's spawn is no point, so the row of a
     correction the person gave is committed at the next point and before the
     inspector's spawn, not before each spawn or resume."""
-    home = flattened(
-        section(
-            read(ORCHESTRATION),
-            "## Orchestrator: where a decision or a lesson is written",
-        )
-    )
+    home = flattened(section(read(KEPT), KEPT_HEADING))
     assert (
         "The orchestrator commits the row at the next point, which the " + CITATION
     ) in home
@@ -309,12 +311,7 @@ def test_the_orchestrators_own_closes_wait_for_the_next_point():
         "every such block waits uncommitted for the commit before the redesign's "
         "`crafter` spawn"
     ) in review
-    home = flattened(
-        section(
-            read(ORCHESTRATION),
-            "## Orchestrator: where a decision or a lesson is written",
-        )
-    )
+    home = flattened(section(read(KEPT), KEPT_HEADING))
     assert "removes the row in a new commit" not in home
     assert (
         "and the removal reaches the branch at the next point, which the " + CITATION

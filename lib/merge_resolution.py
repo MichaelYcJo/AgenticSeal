@@ -2,8 +2,8 @@
 result differs from git's own merge of its parents, or why that cannot be
 read.
 
-`skills/code-review/orchestration.md` *Orchestrator: the pull request opens
-once the work item is cleared* states the command.
+`skills/code-review/merge-of-the-base.md` *Orchestrator: a merge of the base
+into the branch* states the command.
 `skills/code-review/scripts/chain_check.py#follows_inspection` reads this
 module's answer for each merge commit after a cleared inspection's commit,
 and `skills/code-review/scripts/chain_check.py#merge_owing` for each merge

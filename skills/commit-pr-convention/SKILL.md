@@ -230,8 +230,8 @@ then `## Removes` of `frame/design.md` and *Operational impact* of
 `frame/plan.md`, then the screenshots' links where the work item has
 committed any, then the drawing of its ended steps where it holds a round
 record, and the rest inside one `<details>` fold. What `pr.md` and
-`pr.<lang>.md` hold is stated in `skills/code-review/orchestration.md`
-*Orchestrator: the pull request opens once the work item is cleared*. The
+`pr.<lang>.md` hold is stated in `skills/code-review/pr-first-part.md`
+*Orchestrator: the pull request body's first part*. The
 `Closes`, `Part of` and attribution lines of `pr.md` are in the language
 `Commit and pull request language` names. A quote is its record's sentence
 as it stands, so it is in `Record language`, and so is the second part, the
@@ -251,8 +251,8 @@ pr-body` quotes.** The orchestrator writes that row before it writes `pr.md`.
 **Where the two keys name different languages, the body opens in the
 team's language.** The orchestrator writes a translated file, the mirror,
 beside `pr.md`, written in the commit language, in the shape
-`skills/code-review/orchestration.md` *Orchestrator: the pull request opens
-once the work item is cleared* gives it.
+`skills/code-review/pr-first-part.md` *Orchestrator: the pull request body's
+first part* gives it.
 `agentic pr-body` writes the mirror above `pr.md`, so the body's first part is
 the mirror and then `pr.md`. Where the two keys name one language, no
 mirror is written.

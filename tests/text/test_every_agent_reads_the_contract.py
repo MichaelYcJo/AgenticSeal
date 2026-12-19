@@ -374,8 +374,10 @@ CANNOT_READ = "`gh` cannot read the issue"
 VIEW = "`gh issue view <N>`"
 GATE = "skills/code-review/gate-to-pull-request.md"
 GATE_SECTION = "## Orchestrator: from the preflight to the open pull request"
-MERGE = "skills/code-review/orchestration.md"
-MERGE_SECTION = "## Orchestrator: the pull request opens once the work item is cleared"
+# The merge of the base, cut from `skills/code-review/orchestration.md` in
+# #2032.
+MERGE = "skills/code-review/merge-of-the-base.md"
+MERGE_SECTION = "## Orchestrator: a merge of the base into the branch"
 
 
 def sentences_of(path, heading):

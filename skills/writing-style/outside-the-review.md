@@ -29,8 +29,8 @@ proofer 는 이 파일을 열지 않는다. proofer 가 쓰는 글은 리뷰 코
 글이라서 이 절의 규칙으로 고쳐 쓰지 않는다.** 앞부분은 작업 항목의 `pr.md`
 이고, `config.json` 의 두 언어 키가 서로 다른 언어를 가리키면 그 앞에
 `pr.<lang>.md` 가 온다. `pr.md` 와 `pr.<lang>.md` 가 무엇을 담는지는
-`skills/code-review/orchestration.md` *Orchestrator: the pull request opens
-once the work item is cleared* 가 정한다. 뒷부분은 `agentic pr-body` 가 작업 항목의
+`skills/code-review/pr-first-part.md` *Orchestrator: the pull request body's
+first part* 가 정한다. 뒷부분은 `agentic pr-body` 가 작업 항목의
 기록을 그대로 옮겨 쓴 글이고,
 `skills/code-review/scripts/pr_body.py#HEADING` 이 담은 줄 아래에 놓인다.
 그중 prefix 행과 사람이 답하는 행을 인용한 절이 접히지 않은 채 먼저 오고,

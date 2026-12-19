@@ -212,7 +212,9 @@ def test_the_status_line_cites_paragraphs_that_stand_where_it_says():
     assert (
         "**Where a work item stands is read from `plan.md`'s Status column," in ticket
     )
-    agentic = flattened(section(text, "### Under agentic"))
+    agentic = flattened(
+        section(read("skills/implement/agentic-route.md"), "## Under agentic")
+    )
     assert (
         "**After the batch, no question for the person holds an `agentic` run.**"
         in agentic

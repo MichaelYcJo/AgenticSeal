@@ -179,8 +179,8 @@ opens with a mirror: the work item's own folder holds `pr.<lang>.md` beside
 writes it above `pr.md`. It is named for **its own** language, the commit
 key's: a repository whose records are English and whose commits are Korean
 keeps `pr.ko.md`. What `pr.md` and `pr.<lang>.md` hold is stated in
-`skills/code-review/orchestration.md` *Orchestrator: the pull request opens
-once the work item is cleared*. A record has no
+`skills/code-review/pr-first-part.md` *Orchestrator: the pull request body's
+first part*. A record has no
 mirror: there is one file and a checker reads it, so its prose is whatever
 `Record language` says and nothing else.
 

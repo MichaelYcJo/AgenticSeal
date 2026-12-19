@@ -271,10 +271,12 @@ def test_the_skill_names_the_records_one_section():
         in (skill)
     )
     # The citation a reader resolves for where a scope a spawn adds is
-    # folded (#1442): the path and the heading in italics.
+    # folded (#1442): the path and the heading in italics, in the file #2032
+    # cut from the order of `skills/implement/orchestration.md`.
     assert (
-        "`skills/implement/orchestration.md` "
-        "*Orchestrator: the order inside a ticket*" in skill
+        "`skills/implement/decisions-after-the-frame.md` "
+        "*Orchestrator: a decision made after the frame is committed*), so the "
+        "record copies neither" in skill
     )
 
 

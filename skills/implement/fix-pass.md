@@ -202,8 +202,8 @@ promise goes back `unverified`, with a row of `gaps.md` `## Not verified`
 whose `Who must answer` cell names the party that takes the run: the
 person a row of `frame/questions.md` names for it, and where no such row
 stands, the orchestrator, followed by the citation of
-`skills/implement/orchestration.md` *Orchestrator: the order inside a
-ticket*, which tells the orchestrator that closes the row and the
+`skills/implement/before-the-preflight.md` *Orchestrator: the runs on the
+real path*, which tells the orchestrator that closes the row and the
 inspector that reads it where the run is taken. A run the cell gives to a
 later act is the orchestrator's no more than the build's, and its row is
 the one step 7 of `agents/crafter.md` *Order of work* states: the act and
@@ -244,8 +244,8 @@ the builder writes it, and named where it does not* states. The
 orchestrator's pass repairs a statement HEAD contradicts in `routing.md`,
 and writes a correction row for each frame statement HEAD contradicts that
 the paragraph opening **A name is not folded** of
-`skills/implement/orchestration.md` *Orchestrator: the order inside a
-ticket* gives a correction, committed before it appends the
+`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
+made after the frame is committed* gives a correction, committed before it appends the
 close blocks, as that section states. The hunks and those two records are
 a closed set, and reading it whole is contract rule 12's second method, so
 none of it is handed on as a sample. The lines the bound kept out of a hunk
@@ -313,8 +313,8 @@ record states what its phase found at the commit its Status cell in
 stays as it reads, and the `answer:` of the close block of the finding
 whose fix made it false names that sentence and what HEAD holds. A
 sentence that was false of its own commit is no such sentence, and a
-repair may correct it, as `skills/implement/orchestration.md`, the
-paragraph opening **A commit that changes a statement reaches every
+repair may correct it, as `skills/implement/decisions-after-the-frame.md`,
+the paragraph opening **A commit that changes a statement reaches every
 statement of the fact**, has the orchestrator's repair do.
 Last, after its last fix commit and its corrections, the fix pass runs
 `agentic close` over the closes block of every finding it answered, and
