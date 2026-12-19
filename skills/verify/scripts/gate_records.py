@@ -283,14 +283,13 @@ def _code(text):
 
 class Coordinates:
     """The resolution of each coordinate of one work item's memo, at ITEM
-    under ROOT, reading `frame/questions.md` and `frame/plan.md` once each.
-    Called with an `Answerer`, it gives the sentence naming why its
-    coordinate does not resolve, or None where it resolves or the opening
-    carries none."""
+    under ROOT, against `frame/questions.md`, `frame/plan.md` and the files
+    of the tree. Called with an `Answerer`, it gives the sentence naming why
+    its coordinate does not resolve, or None where it resolves or the
+    opening carries none."""
 
     def __init__(self, r, root, item):
         self.r, self.root, self.item = r, root, item
-        self._read = {}
 
     def __call__(self, found):
         a = self.r.answerer
@@ -319,10 +318,8 @@ class Coordinates:
         )
 
     def _file(self, rel):
-        """`(text, why)` of the work item's record REL, read once."""
-        if rel not in self._read:
-            self._read[rel] = _text(os.path.join(self.item, *rel.split("/")))
-        return self._read[rel]
+        """`(text, why)` of the work item's record REL, as `_text` reads it."""
+        return _text(os.path.join(self.item, *rel.split("/")))
 
     def person(self, number):
         """Why `a person, NUMBER` does not resolve, or None."""

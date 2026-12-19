@@ -62,7 +62,7 @@ def _pattern(opening):
     pattern = re.escape(opening)
     for hole, group in HOLES.items():
         pattern = pattern.replace(re.escape(hole), group)
-    return re.compile(pattern + r"(?::.*)?", re.DOTALL)
+    return re.compile(pattern + r"(?::.*)?")
 
 
 PATTERNS = tuple((opening, _pattern(opening)) for opening in OPENINGS)
