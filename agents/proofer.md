@@ -169,8 +169,9 @@ the records:
   commits after the build.
 
 Who writes each record is `skills/implement/SKILL.md` *3. The SDD file
-set*'s, and who corrects what, and when, is `skills/implement/orchestration.md`
-*Orchestrator: the order inside a ticket*'s. A finding round and a
+set*'s, and who corrects what, and when, is
+`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
+made after the frame is committed*'s. A finding round and a
 verifying round alike read these records at the commit the target names,
 each to its end, at step 6 of *Order of work*. A sentence of them that the
 target contradicts is a finding where its reader, acting on it, would

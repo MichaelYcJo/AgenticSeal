@@ -91,7 +91,7 @@ proposed nothing among them, and the run's table, posted on the work item's pull
 request, carries the counts of those rows beside the count of the defects found later
 whose cause is the frame departing from the issue, so the settle can weigh the reading
 against what it cost and what it missed. It is guidance and no check reads it. The
-procedure is `skills/implement/orchestration.md` *The frame is read against the issue at
+procedure is `skills/implement/frame-reading.md` *The frame is read against the issue at
 the spawn*, and the framer's half is `skills/implement/framing.md` *An orchestrator's
 reading of the frame is answered in one exchange*.
 
@@ -225,8 +225,9 @@ phase writes what building it found that the next phase needs, beside the plan w
 Delivers cell holds what the phase was asked and whose Status cell carries the commit. A
 scope a spawn gives beyond the plan's row reaches the plan as a correction row of
 *Judgments of the run* and in the phase's row of *Phases*, before that spawn
-(`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*), and is
-never a section of the record. What a work item removes is named once, in the frame's
+(`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision made after
+the frame is committed*), and is never a section of the record. What a work item
+removes is named once, in the frame's
 `## Removes` (`templates/records/sdd-design.md`), which the review reads against the
 diff. A work item removing nothing writes there the no-change block of
 `skills/settle/rule-changes.md` *Rule changes*. A removal the frame did not name, like
@@ -292,8 +293,9 @@ its answer stands as the rows it adds. No row answers a statement the build
 contradicts only in a name, an argument or a coordinate of the code: the
 phase record's line on the departure, or a close block's `answer:` after a
 fix pass, holds it. The row's form, what sends a decision to a framer and the
-order are `skills/implement/orchestration.md` *Orchestrator: the order inside
-a ticket*, how a row is read is `skills/implement/SKILL.md` *Document layout*,
+order are `skills/implement/decisions-after-the-frame.md` *Orchestrator: a
+decision made after the frame is committed*, how a row is read is
+`skills/implement/SKILL.md` *Document layout*,
 and what a unit is, the fix pass's stop and its reason are
 `skills/implement/fix-pass.md` *A fix that needs a unit the frame does not
 name waits for the fold*.
@@ -364,7 +366,7 @@ what a subagent boundary is for, and since the orchestrator then takes those fac
 writes the code itself, the row reads `the session`. Writing down stays with the
 orchestrator, because a delegate re-buys the context the orchestrator holds; the row
 reads `crafter` where the build is more than the orchestrator can hold beside the run, a
-judgment the **Implementation** bullet of `skills/implement/orchestration.md` *Under
+judgment the **Implementation** bullet of `skills/implement/agentic-route.md` *Under
 agentic* has it read off the phases of the plan and never off a count of lines or files
 alone. A crafter cost 2.3 times a plain session given the same frame, for a diff of the
 same size, as measured on 2026-12-10

@@ -66,6 +66,29 @@ FIX_PASS_PROCEDURE = ("skills", "implement", "fix-pass.md")
 # The orchestrator's half of the implement skill (#292). The order a ticket
 # runs in landed here in #351.
 ORCH_IMPL = ("skills", "implement", "orchestration.md")
+# The rules on a decision made after the frame is committed, cut from the
+# order of `ORCH_IMPL` in #2032 (H1 row 2 of its design).
+DECISIONS = ("skills", "implement", "decisions-after-the-frame.md")
+DECISIONS_HEADING = "## Orchestrator: a decision made after the frame is committed"
+# The rules of the orchestrator's runs on the real path and the drain of the
+# rows, cut from `ORCH_IMPL` in #2032 (H1 row 3 of its design), and the
+# citation step 2 of the order gives the runs by.
+BEFORE_PREFLIGHT = ("skills", "implement", "before-the-preflight.md")
+RUNS_HEADING = "## Orchestrator: the runs on the real path"
+RUNS = (
+    "`skills/implement/before-the-preflight.md` *Orchestrator: the runs on the "
+    "real path*"
+)
+# A merge of the base into the branch and the pull request body's first
+# part, cut from `ORCH` in #2032 (H1 rows 6 and 7 of its design), and the
+# citation of the second.
+MERGE_OF_THE_BASE = ("skills", "code-review", "merge-of-the-base.md")
+MERGE_HEADING = "## Orchestrator: a merge of the base into the branch"
+PR_FIRST_PART = ("skills", "code-review", "pr-first-part.md")
+FIRST_PART = (
+    "`skills/code-review/pr-first-part.md` *Orchestrator: the pull request "
+    "body's first part*"
+)
 # The bootstrap, which proposes the `Broad gate` key, in its own file since
 # #1046.
 BOOTSTRAP = ("skills", "implement", "bootstrap.md")
@@ -138,15 +161,15 @@ FRAME_GUIDE = (
 # fix answers (#1704, D14 of its work item's plan).
 NAME_FOLD = (
     "the paragraph opening **A name is not folded** of "
-    "`skills/implement/orchestration.md` *Orchestrator: the order inside a "
-    "ticket*"
+    "`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision "
+    "made after the frame is committed*"
 )
 # The paragraph that has the orchestrator search a work item's records
 # before it commits a change of its own to them (#1731, A1 to A5 of its
 # work item's design).
 FOLD_SEARCH = (
-    "`skills/implement/orchestration.md` *A commit that changes a statement "
-    "reaches every statement of the fact*"
+    "`skills/implement/decisions-after-the-frame.md` *A commit that changes a "
+    "statement reaches every statement of the fact*"
 )
 # The correction row's opening, the one spelling a reader finds the row by
 # (#1939, design *Data & interfaces* H1), and the paragraph that says how
@@ -271,7 +294,7 @@ RULES = {
             RECORD: THE_CORES_ROW,
             ORCH: THE_CORES_ROW,
             PR_CHECK: THE_CORES_ROW,
-            ORCH_IMPL: THE_CORES_ROW,
+            BEFORE_PREFLIGHT: THE_CORES_ROW,
         },
     ),
     # #1478: four findings and one withheld verdict of 0.37.0 named a
@@ -279,7 +302,7 @@ RULES = {
     # pr-body` writes the fragment above the fold, so `pr.md` quotes none of
     # it, and the files that said what `pr.md` holds name the owner.
     "23 pr.md quotes no sentence of changelog.md": (
-        ORCH,
+        PR_FIRST_PART,
         (
             # The two records the rule is about, by the names the orchestrator
             # writes them under.
@@ -291,10 +314,10 @@ RULES = {
             "`skills/code-review/scripts/pr_body.py#HEADING`",
         ),
         {
-            CONVENTION: AFTER_THE_INSPECTION,
-            IMPLEMENT: AFTER_THE_INSPECTION,
-            CONFIG_TEMPLATE: AFTER_THE_INSPECTION,
-            OUTSIDE_THE_REVIEW: AFTER_THE_INSPECTION,
+            CONVENTION: FIRST_PART,
+            IMPLEMENT: FIRST_PART,
+            CONFIG_TEMPLATE: FIRST_PART,
+            OUTSIDE_THE_REVIEW: FIRST_PART,
         },
     ),
     # #1578: eleven files each spelt where the root is found, and none of
@@ -447,7 +470,7 @@ RULES = {
     "32 a fix that needs a unit the frame does not name waits for the fold": (
         FIX_PASS_PROCEDURE,
         (),
-        {ORCH_IMPL: UNIT_STOP, ORCH: UNIT_STOP, FOLD: UNIT_STOP},
+        {DECISIONS: UNIT_STOP, ORCH: UNIT_STOP, FOLD: UNIT_STOP},
     ),
     # #1633: records stated the base, the version and what other work items
     # had done as present values, which a cut, a rename, another pull
@@ -520,7 +543,7 @@ RULES = {
         {
             FRAMER: BUILDERS_READING,
             FOLD: BUILDERS_READING,
-            ORCH_IMPL: BUILDERS_READING,
+            DECISIONS: BUILDERS_READING,
         },
     ),
     # #1727: one class collected each work item's methods, because no frame
@@ -547,7 +570,7 @@ RULES = {
     # work item's design). Shown red at the tree before the paragraph was
     # written, where the owner stated none of these and no carrier cited it.
     "39 a fold after a build answers what a later reader stands on, and no name of the code": (
-        ORCH_IMPL,
+        DECISIONS,
         (
             # The bold sentence that opens the rule, which each link below
             # names it by.
@@ -584,7 +607,7 @@ RULES = {
     # cites the paragraph. Whether the paragraph sends each printed place
     # where the paragraphs above it do is the proofer's to read.
     "40 the orchestrator searches the records before it commits a change of its own to them": (
-        ORCH_IMPL,
+        DECISIONS,
         (
             # The bold sentence that opens the paragraph, which the link
             # below names it by.
@@ -724,8 +747,10 @@ def test_the_fix_pass_reads_the_implementers_context_before_it_resumes():
         # The column of its output the orchestrator reads.
         "`context`",
         # The section the orchestrator resolves for how it corrects a file
-        # that holds a statement the fix pass named (round 2 of #1318).
-        "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*",
+        # that holds a statement the fix pass named (round 2 of #1318), cut
+        # from the order of `skills/implement/orchestration.md` in #2032.
+        "`skills/implement/decisions-after-the-frame.md` *Orchestrator: a "
+        "decision made after the frame is committed*",
         # The path of the record the orchestrator's commit of the closes
         # holds (#1041).
         "`trail/rounds/round-N.md`",
@@ -859,9 +884,11 @@ def test_no_orchestrator_text_puts_the_gate_or_the_broad_run_after_pr_md():
     `inspection.md` reading `cleared` is committed, after the gate and the
     broad run, so the two sentences that keep the gate's printed lines and
     the run's figures out of `pr.md` give the rule that `pr.md` quotes
-    records alone, and no sentence says those runs come after `pr.md`."""
+    records alone, and no sentence says those runs come after `pr.md`. The
+    second sentence stands in the file of the body's first part, cut from
+    `ORCH` in #2032, and neither file says the runs come after."""
     gate = flat(*GATE_TO_PR)
-    orch = flat(*ORCH)
+    orch = flat(*PR_FIRST_PART) + flat(*ORCH)
     assert (
         "no record holds it, so `pr.md`, which quotes records alone, cannot quote it"
         in gate
@@ -940,13 +967,10 @@ def test_the_orchestrator_reads_mergeable_and_integrates_a_conflict_by_a_merge()
     citation. #1709 has the inspection arm read the same command for each
     merge after the inspection's commit, through `lib/merge_resolution.py`,
     so the case reads the command from that module and holds the arm's
-    citation in the section, and the records arm's with it."""
-    owner = flattened(
-        section(
-            read(*ORCH),
-            "## Orchestrator: the pull request opens once the work item is cleared",
-        )
-    )
+    citation in the section, and the records arm's with it. #2032 cut the
+    paragraphs on a merge of the base into a file of their own, so the owner
+    section is that file's, and the exit 0 row cites it."""
+    owner = flattened(section(read(*MERGE_OF_THE_BASE), MERGE_HEADING))
     steps = flattened(
         section(
             read(*GATE_TO_PR),
@@ -1007,24 +1031,36 @@ def test_the_orchestrator_reads_mergeable_and_integrates_a_conflict_by_a_merge()
         steps.index(f"| {wait.PASSED} |") : steps.index(f"| {wait.FAILED} |")
     ]
     assert (
-        "`skills/code-review/orchestration.md` *Orchestrator: the pull request "
-        "opens once the work item is cleared*" in passed
+        "`skills/code-review/merge-of-the-base.md` *Orchestrator: a merge of the "
+        "base into the branch*" in passed
     ), "the exit 0 row no longer cites the section that gives the stand-in's conditions"
 
 
 def the_order():
     """`skills/implement/orchestration.md` *Orchestrator: the order inside a
-    ticket*, flattened, up to the subsection under it, which is asserted to be
-    *The frame is read against the issue at the spawn*: the cases assert
-    phrases absent from the order, so a heading inserted above that
-    subsection would narrow the text with each of them still green."""
+    ticket*, flattened, up to the heading after it, which is asserted to be
+    *Orchestrator: what needs a person is asked in one batch, before the
+    first edit*: the cases assert phrases absent from the order, so a
+    heading inserted under the order would narrow the text with each of them
+    still green. Since #2032 *The frame is read against the issue at the
+    spawn* stands in `skills/implement/frame-reading.md`, and the section
+    holds no subsection."""
     text = read(*ORCH_IMPL)
     order = "## Orchestrator: the order inside a ticket"
     heads = [line for _, line in LINES.headings(LINES.readable(text))]
     assert heads[heads.index(order) + 1] == (
-        "### The frame is read against the issue at the spawn"
+        "## Orchestrator: what needs a person is asked in one batch, before the "
+        "first edit"
     ), heads
     return flattened(opening_of(text, order))
+
+
+def the_decisions():
+    """`skills/implement/decisions-after-the-frame.md` *Orchestrator: a
+    decision made after the frame is committed*, flattened: the paragraphs
+    on a decision made after the frame, which stood in the order until
+    #2032 moved them."""
+    return flattened(section(read(*DECISIONS), DECISIONS_HEADING))
 
 
 def test_a_decision_after_the_frame_stands_as_a_correction_row():
@@ -1047,8 +1083,16 @@ def test_a_decision_after_the_frame_stands_as_a_correction_row():
 
     The case holds what the paragraphs name that the orchestrator opens,
     writes or types; whether each clause still stands is the proofer's to
-    read. Every fact the section misses is named in one failure."""
+    read. Every fact the section misses is named in one failure.
+
+    #2032 moved the paragraphs on a decision made after the frame's commit
+    to `skills/implement/decisions-after-the-frame.md`; the paragraph on a
+    decision before the frame's commit stays in the order."""
     order = the_order()
+    assert "`gh issue view <N> --json body,comments`" in order, (
+        "the order no longer names the command the framer's spawn reads the issue by"
+    )
+    decisions = the_decisions()
     facts = (
         # The lead other files cite the paragraph by (design H6).
         "**A decision made after the frame is committed stands as a "
@@ -1072,7 +1116,9 @@ def test_a_decision_after_the_frame_stands_as_a_correction_row():
         "names, as coordinates, the correction rows committed since the frame's commit",
         # The file that states what a framer sent a decision writes.
         "`skills/implement/fold-and-reframe.md`",
-        # The sections of the same file the paragraphs cite in italics.
+        # The sections the paragraphs cite in italics: the reading at the
+        # spawn's in `skills/implement/frame-reading.md` since #2032, and
+        # the others in the same file.
         "*The frame is read against the issue at the spawn*",
         "*Alternatives considered*",
         "*Orchestrator: how the work is routed*",
@@ -1087,11 +1133,9 @@ def test_a_decision_after_the_frame_stands_as_a_correction_row():
         "`changelog.md`",
         # The contract rule the read after a commit cites.
         "contract rule 12",
-        # The command the framer's spawn prompt names for reading the issue.
-        "`gh issue view <N> --json body,comments`",
     )
-    missing = [fact for fact in facts if fact not in order]
-    assert not missing, f"the order no longer names {missing}"
+    missing = [fact for fact in facts if fact not in decisions]
+    assert not missing, f"the rules on a decision no longer name {missing}"
 
 
 def test_the_plan_template_gives_the_correction_rows_opening():
@@ -1103,7 +1147,8 @@ def test_the_plan_template_gives_the_correction_rows_opening():
     for fact in (
         f'"{CORRECTION_OPENING}"',
         '"Which prefix the pull request\'s title takes:"',
-        "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*",
+        "`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision "
+        "made after the frame is committed*",
     ):
         assert fact in judgments, f"the plan template no longer says {fact!r}"
 
@@ -1140,23 +1185,29 @@ def test_the_orchestrator_takes_its_runs_on_the_real_path_after_the_rounds_and_b
     party took a run a crafter handed back `unverified`. The run stands in
     the order, after the rounds and before the broad run, and its record is
     the promise's row of the closing memo. Whether the sentences say who
-    writes and who closes the row is the proofer's to read."""
+    writes and who closes the row is the proofer's to read.
+
+    #2032 moved which runs are the orchestrator's and the row that records
+    each to `skills/implement/before-the-preflight.md` *Orchestrator: the runs
+    on the real path*; the order keeps their place and cites that section."""
     order = the_order()
-    # The citation of the framer's paragraph, which the orchestrator resolves
-    # for which runs a *Verified by* cell gives it, placed after the rounds
-    # and before the first command of the broad run.
+    # The citation of the section that says which runs a *Verified by* cell
+    # gives the orchestrator, placed after the rounds and before the first
+    # command of the broad run.
     rounds = order.index("The proofer's rounds follow")
-    assert REAL_PATH in order, (
+    assert RUNS in order, (
         "the order no longer sends the orchestrator to the runs on the real "
         "path a phase's cell gives it"
     )
-    assert (
-        rounds < order.index(REAL_PATH) < order.index("`agentic gate --preflight`")
-    ), (
+    assert rounds < order.index(RUNS) < order.index("`agentic gate --preflight`"), (
         "the orchestrator's runs on the real path no longer stand between the "
         "rounds and the broad run"
     )
+    runs = flattened(section(read(*BEFORE_PREFLIGHT), RUNS_HEADING))
     for fact in (
+        # The framer's paragraph, which the orchestrator resolves for which
+        # runs a *Verified by* cell gives it.
+        REAL_PATH,
         # The label of a run a phase or a fix pass hands back, which the
         # orchestrator takes at the same place.
         "handed back `unverified`",
@@ -1169,7 +1220,7 @@ def test_the_orchestrator_takes_its_runs_on_the_real_path_after_the_rounds_and_b
         # person's row.
         "`frame/questions.md`",
     ):
-        assert fact in order, f"the order no longer names {fact!r}"
+        assert fact in runs, f"the runs on the real path no longer name {fact!r}"
     # The sentence that stood beside the order, which design `## Removes`
     # takes out.
     assert "spawns the inspector only once" not in order, (
@@ -1196,8 +1247,12 @@ def test_the_order_places_the_runs_on_the_real_path_where_no_round_runs():
     the build's last phase has closed and before the preflight (#1743), and
     says that a fix a
     failing run causes there is the build's unless the route is raised.
-    Whether the place agrees with the routing section's raise is the
-    proofer's to read."""
+    Whether the place agrees with the raise of
+    `skills/implement/agentic-route.md` *Under agentic* is the proofer's to
+    read. The fix a failing run causes stands in
+    `skills/implement/before-the-preflight.md` since #2032, and cites the
+    raise where it stands since the route under `agentic` left the routing
+    section."""
     order = the_order()
     rounds = order.index("The proofer's rounds follow")
     # The route that runs no round, named before the citation the runs are
@@ -1206,18 +1261,21 @@ def test_the_order_places_the_runs_on_the_real_path_where_no_round_runs():
         "the order no longer names the route that runs no round"
     )
     no_round = order.index("`straight to the PR`", rounds)
-    assert (
-        no_round < order.index(REAL_PATH) < order.index("`agentic gate --preflight`")
-    ), "the order no longer places the runs of a work item with no round"
+    assert no_round < order.index(RUNS) < order.index("`agentic gate --preflight`"), (
+        "the order no longer places the runs of a work item with no round"
+    )
     span = order[rounds : order.index("`agentic gate --preflight`")]
     # The record committed before the runs where no round runs.
     assert "once the build's last phase has closed" in span, (
         "the order no longer names when the runs come where no round runs"
     )
     # The section that raises the route of a fix a round should read.
-    assert "*Orchestrator: how the work is routed*" in span, (
-        "the order no longer says how a fix a failing run causes reaches a round"
-    )
+    fix = flattened(section(read(*BEFORE_PREFLIGHT), RUNS_HEADING))
+    fix = fix[fix.index("A fix that a failing run causes") :]
+    assert (
+        "`skills/implement/agentic-route.md` *Under agentic*, the paragraph "
+        "opening **A route is raised when the work outgrows it**" in fix
+    ), "the runs no longer say how a fix a failing run causes reaches a round"
 
 
 def test_the_proofer_names_the_runs_on_the_real_path_before_the_broad_run():
@@ -1394,13 +1452,12 @@ def test_a_fold_is_a_fresh_framer_spawn():
     lead = "A fold is a fresh framer's, whether or not the session that framed still exists."
     rule = [
         flattened(p)
-        for p in section(
-            read(*ORCH_IMPL), "## Orchestrator: the order inside a ticket"
-        ).split("\n\n")
+        for p in section(read(*DECISIONS), DECISIONS_HEADING).split("\n\n")
         if flattened(p).startswith(f"**{lead}**")
     ]
     assert len(rule) == 1, (
-        f"*Orchestrator: the order inside a ticket* holds {len(rule)} rules led {lead!r}"
+        f"*Orchestrator: a decision made after the frame is committed* holds "
+        f"{len(rule)} rules led {lead!r}"
     )
     rule = rule[0]
     missing = [
@@ -1866,7 +1923,8 @@ def test_the_builder_reads_the_frames_silence_by_one_rule():
             # to the framer.
             FRAME_GUIDE,
             UNIT_STOP,
-            "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*",
+            "`skills/implement/decisions-after-the-frame.md` *Orchestrator: a "
+            "decision made after the frame is committed*",
         )
         if fact not in rule
     ]
@@ -2010,10 +2068,11 @@ def test_a_gap_and_a_handover_the_build_could_not_keep_take_a_correction_row():
     gives, or where a fix needs a unit the frame does not name. The removal
     and the narrowing are gone. Shown red against the section before #1939.
     Whether each sentence draws the line in the same place is the proofer's
-    to read."""
-    order = the_order()
+    to read. #2032 moved the paragraphs to
+    `skills/implement/decisions-after-the-frame.md`."""
+    order = the_decisions()
     lead = "**A framer answers a decision only where it leaves a design choice open.**"
-    assert lead in order, f"the order no longer holds {lead!r}"
+    assert lead in order, f"the rules on a decision no longer hold {lead!r}"
     answer = order[order.index(lead) :]
     answer = answer[: answer.index("**", len(lead))]
     missing = [
@@ -2071,13 +2130,14 @@ def test_the_row_sent_to_a_framer_becomes_the_correction_row_once_it_agrees():
     opens with the correction row's words and the decision as it was sent
     stays in its `Grounds` cell, and a decision the framer rejects leaves a
     row without that opening. Shown red with each sentence deleted. Whether
-    the paragraphs read that way is the proofer's to read."""
-    order = the_order()
+    the paragraphs read that way is the proofer's to read. #2032 moved the
+    paragraphs to `skills/implement/decisions-after-the-frame.md`."""
+    order = the_decisions()
     lead = (
         "**The orchestrator writes its row before it sends a decision, and "
         "commits the fold before the spawn or the resume.**"
     )
-    assert lead in order, f"the order no longer holds {lead!r}"
+    assert lead in order, f"the rules on a decision no longer hold {lead!r}"
     # The paragraph cites another by its bold lead, so it ends at the lead
     # of the paragraph after it.
     row = order[order.index(lead) :]
@@ -2183,7 +2243,7 @@ def test_each_party_that_writes_or_reads_the_row_of_a_later_acts_promise_says_so
         (("agents", "crafter.md"), "run the cell gives to a later act"),
         (FIX_PASS_PROCEDURE, "run the cell gives to a later act"),
         (SKILL, "the cell gives the run to a later act"),
-        (ORCH_IMPL, "cell gives its run to a later act"),
+        (BEFORE_PREFLIGHT, "cell gives its run to a later act"),
     ):
         assert fact in flattened(read(*path)), f"{path} no longer says {fact!r}"
 
@@ -2193,15 +2253,17 @@ def test_the_order_leaves_a_later_acts_row_open_for_the_party_the_cell_names():
     settling session as the party a later act's row stays open for, and a
     spawn prompt drawn from it wrote that party where the cell named
     another. Step 2 says the row names the act and the party the cell names,
-    as `skills/code-review/SKILL.md` *A promise is read four ways* does."""
-    order = flattened(read(*ORCH_IMPL))
+    as `skills/code-review/SKILL.md` *A promise is read four ways* does.
+    The sentence stands in `skills/implement/before-the-preflight.md` since
+    #2032."""
+    order = flattened(read(*BEFORE_PREFLIGHT))
     step = order[order.index("has no run here:") :]
     step = step[: step.index("A fix that a")]
     for fact in (
         "stays open naming the act and the party the cell names",
         "`skills/code-review/SKILL.md` *A promise is read four ways*",
     ):
-        assert fact in step, f"step 2 no longer says {fact!r}"
+        assert fact in step, f"the runs on the real path no longer say {fact!r}"
     assert "settling session" not in step, step
 
 
@@ -2237,7 +2299,7 @@ def test_the_framer_writes_a_persons_row_for_a_run_no_machine_of_the_run_has():
     # accountable value, and the section that gives each row.
     for fact in (
         "a run on the real path",
-        "`skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*",
+        RUNS,
         "an act that leaves the machine",
         "`docs/running/the-run.md` *The run*",
     ):
@@ -2372,8 +2434,8 @@ def paragraph(parts, lead):
 
 def pr_md_owner():
     """The owner's paragraph of what `pr.md` holds, flattened, with the list
-    that stands under it in the file."""
-    text = read(*ORCH)
+    that stands under it in the file, cut from `ORCH` in #2032."""
+    text = read(*PR_FIRST_PART)
     lead = "**The pull request body's first part is the work item's `pr.md`"
     start = text.index(lead)
     return flattened(text[start : text.index("\n\n**Where `config.json`", start)])
@@ -2456,7 +2518,9 @@ def test_the_owner_cites_the_order_for_the_moment_and_names_no_reader():
         "`frame/questions.md` on the branch handed back",
     ):
         assert fact in owner, f"the owner of what `pr.md` holds lost {fact!r}"
-    language = paragraph(ORCH, "**Where `config.json`'s `Commit and pull request")
+    language = paragraph(
+        PR_FIRST_PART, "**Where `config.json`'s `Commit and pull request"
+    )
     assert "every round reads it whole" not in language, (
         "the paragraph on `pr.<lang>.md` still has every round read it"
     )
@@ -2472,7 +2536,9 @@ def test_the_owner_cites_the_order_for_the_moment_and_names_no_reader():
         "No run of `agentic pr-body` on a body file comes before that inspection"
         in (owed)
     ), "the paragraph still lets a body file be written before that inspection"
-    fold = paragraph(ORCH, "**Where a fix pass or a fold changes a sentence that")
+    fold = paragraph(
+        PR_FIRST_PART, "**Where a fix pass or a fold changes a sentence that"
+    )
     assert "before it spawns the next round" not in fold, (
         "the paragraph on a changed rendering still gives a round as the next act"
     )
@@ -2502,8 +2568,11 @@ def test_the_order_writes_the_prefix_row_before_the_preflight_and_pr_md_after_th
     order = the_order()
     rounds = order.index("The proofer's rounds follow")
     preflight = order.index("`agentic gate --preflight`")
-    real_path = order.index(REAL_PATH)
-    drain_cite = "*Orchestrator: drain the rows before the broad run"
+    real_path = order.index(RUNS)
+    drain_cite = (
+        "`skills/implement/before-the-preflight.md` *Orchestrator: drain the rows "
+        "before the broad run, and keep the records*"
+    )
     prefix_row = "the prefix row of `frame/plan.md` *Judgments of the run*"
     for fact in (drain_cite, prefix_row):
         assert fact in order, f"the order no longer names {fact!r}"

@@ -12,8 +12,8 @@ When a root or file this skill needs does not exist, the orchestrator creates
 it from `templates/` in this plugin and continues. In particular:
 
 - `agentory/README.md`, which says what the root holds and, under *Export
-  rules*, cites `skills/implement/orchestration.md` *Orchestrator: drain the
-  rows before the broad run, and keep the records* for where the rows still
+  rules*, cites `skills/implement/before-the-preflight.md` *Orchestrator:
+  drain the rows before the broad run, and keep the records* for where the rows still
   open in a work item's directory move. Its first line
   is the marker the gates read, so the file is copied from
   `templates/setup/agentory-README.md` as it stands.

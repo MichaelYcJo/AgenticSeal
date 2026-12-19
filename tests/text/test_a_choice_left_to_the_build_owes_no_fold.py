@@ -21,22 +21,27 @@ import os
 
 from conftest import ROOT, flattened, read, section
 
-# No TARGET: its cases hold sentences of two files of the implement skill.
+# No TARGET: its cases hold sentences of the implement skill's files.
 
 SKILL = os.path.join(ROOT, "skills", "implement", "SKILL.md")
 ORCHESTRATION = os.path.join(ROOT, "skills", "implement", "orchestration.md")
+# The paragraphs on a decision made after the frame, cut from the order of
+# `ORCHESTRATION` in #2032.
+DECISIONS = os.path.join(ROOT, "skills", "implement", "decisions-after-the-frame.md")
+DECISIONS_HEADING = "## Orchestrator: a decision made after the frame is committed"
+FRAME_READING = os.path.join(ROOT, "skills", "implement", "frame-reading.md")
 
 
 def _paragraph(text, opening):
     """The one block of TEXT that begins with OPENING, flattened."""
-    blocks = [b for b in text.split("\n\n") if b.startswith(opening)]
+    blocks = [b for b in text.split("\n\n") if b.lstrip("\n").startswith(opening)]
     assert len(blocks) == 1, f"the text holds {len(blocks)} blocks opening {opening!r}"
     return flattened(blocks[0])
 
 
 def _decision_paragraph():
     return _paragraph(
-        section(read(ORCHESTRATION), "## Orchestrator: the order inside a ticket"),
+        section(read(DECISIONS), DECISIONS_HEADING),
         "**A decision made after the frame is committed stands as a correction row",
     )
 
@@ -74,7 +79,7 @@ def test_a_count_of_what_the_build_produced_is_not_folded():
     """S10. The count joins the name, the argument and the coordinate, and
     the paragraph's own sentence on a promise the build changed stays."""
     text = _paragraph(
-        section(read(ORCHESTRATION), "## Orchestrator: the order inside a ticket"),
+        section(read(DECISIONS), DECISIONS_HEADING),
         "**A name is not folded.**",
     )
     assert (
@@ -90,7 +95,7 @@ def test_the_reading_at_the_spawn_looks_for_a_fact_of_the_checklist():
     stands outside the run."""
     text = flattened(
         section(
-            read(ORCHESTRATION), "### The frame is read against the issue at the spawn"
+            read(FRAME_READING), "## The frame is read against the issue at the spawn"
         )
     )
     assert (

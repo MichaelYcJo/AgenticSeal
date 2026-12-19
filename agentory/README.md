@@ -76,8 +76,8 @@ the AICD process off in every clone.
 
 ## Export rules
 
-`skills/implement/orchestration.md` *Orchestrator: drain the rows before the
-broad run, and keep the records* states who moves the rows still open in a
+`skills/implement/before-the-preflight.md` *Orchestrator: drain the rows
+before the broad run, and keep the records* states who moves the rows still open in a
 work item's directory out of it, when, and where each one goes.
 
 ## Layout

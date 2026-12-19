@@ -147,6 +147,10 @@ COVERED = [
     # Its steps from the preflight to the open pull request, cut from it in
     # #1579, wrapped as they were.
     "skills/code-review/gate-to-pull-request.md",
+    # A merge of the base into the branch and the pull request body's first
+    # part, cut from it in #2032, the same way.
+    "skills/code-review/merge-of-the-base.md",
+    "skills/code-review/pr-first-part.md",
     # The orchestrator's half of `implement` (#292), the same way: its prose
     # fits at birth (83 columns, measured when it was cut), where the file it
     # was cut from does not, so covering it here loses nothing and keeps it.
@@ -161,6 +165,15 @@ COVERED = [
     # passage was covered there, so each file goes in at birth.
     "skills/implement/routing-question.md",
     "skills/implement/merge-order.md",
+    # The route under `agentic`, the reading of the frame at the spawn, a
+    # decision made after the frame is committed, the runs on the real path
+    # with the drain, and a correction the person gives, cut from
+    # `skills/implement/orchestration.md` in #2032, the same way.
+    "skills/implement/agentic-route.md",
+    "skills/implement/frame-reading.md",
+    "skills/implement/decisions-after-the-frame.md",
+    "skills/implement/before-the-preflight.md",
+    "skills/implement/kept-corrections.md",
     # The framer's fold and reframe, cut from `agents/framer.md` in #1473,
     # wrapped as it was.
     "skills/implement/fold-and-reframe.md",

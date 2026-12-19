@@ -3,8 +3,8 @@
 The proofer opens this file from the rule on a verifying round in
 `agents/proofer.md` *Rules*, where the range of the round holds a merge of
 the base, before it reviews, and not otherwise. The orchestrator spawns
-such a round as `skills/code-review/orchestration.md` *Orchestrator: the
-pull request opens once the work item is cleared* states.
+such a round as `skills/code-review/merge-of-the-base.md` *Orchestrator: a
+merge of the base into the branch* states.
 
 **A round after a merge of the base reviews the branch's own commits and
 the merge's resolution, and holds the work item against the merged tree.**

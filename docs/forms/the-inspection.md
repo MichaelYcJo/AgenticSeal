@@ -38,8 +38,8 @@ it, in a `<details>` block of its own; and then the rest inside one
 blank line, with nothing inside it folded again. The screenshots' links
 come from git's listing and the drawing from the reading `agentic path`
 prints, and no record holds either as the body writes it. What `pr.md`
-and `pr.<lang>.md` hold is stated in `skills/code-review/orchestration.md`
-*Orchestrator: the pull request opens once the work item is cleared*, and
+and `pr.<lang>.md` hold is stated in `skills/code-review/pr-first-part.md`
+*Orchestrator: the pull request body's first part*, and
 neither holds a sentence of the orchestrator's own account. The
 orchestrator writes them at the place `skills/implement/orchestration.md`
 *Orchestrator: the order inside a ticket* gives, once `inspection.md` reading `cleared` is committed, so no round and no inspection reads them: `agentic pr-body` reads each quote of `pr.md` against the record its path names, and the reader of the rest is the pull request's.
@@ -249,7 +249,7 @@ inspected in their own pull request. After such a merge the inspection
 has lapsed only where the merge's resolution changed a path other than
 the closing records, or where the resolution cannot be read.
 `chain_check.py` reads the resolution of each merge commit after the
-inspected commit through `lib/merge_resolution.py`, which runs the command `skills/code-review/orchestration.md` *Orchestrator: the pull request opens once the work item is cleared* states. The command
+inspected commit through `lib/merge_resolution.py`, which runs the command `skills/code-review/merge-of-the-base.md` *Orchestrator: a merge of the base into the branch* states. The command
 prints nothing for a merge that git, under the configuration the check
 runs with, makes the same way on its own. A path that a merge driver or a
 `merge.*` setting of the merging machine resolved, and that the check's

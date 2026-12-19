@@ -324,8 +324,8 @@ second of two work items running side by side merge the release branch in
 once the first lands, which is often after the second's broad run and
 inspection. The chain check's broad gate arm reads no merge commit, and its records arm and inspection arm read only what the merge's resolution changed, so the check passes a merge that its own git makes the same way with no hand in it (`skills/code-review/scripts/chain_check.py#records` and `skills/code-review/scripts/chain_check.py#inspection`). The merge still
 moves HEAD past the work item's broad run and inspection. What the merge
-owes then is `skills/code-review/orchestration.md` *Orchestrator: the pull
-request opens once the work item is cleared*'s: a round where the merge's
+owes then is `skills/code-review/merge-of-the-base.md` *Orchestrator: a
+merge of the base into the branch*'s: a round where the merge's
 resolution changed a path outside the work item's records, the broad
 run again or the pull request's checks in its place, and the inspector
 again where the resolution changed a path other than the work item's closing records, which `docs/forms/the-inspection.md` *The inspection* lists. There are no bypass actors

@@ -233,8 +233,9 @@ producer was not shown; this rule states no second path for that case.
   the same plan. The work keeps to the symptom only where the person's answer
   to that row takes the narrowing. It reaches the frame as the
   orchestrator's correction row of a decision the owner made
-  (`skills/implement/orchestration.md` *Orchestrator: the order inside a
-  ticket*), and as a fold only where it leaves a design choice open
+  (`skills/implement/decisions-after-the-frame.md` *Orchestrator: a
+  decision made after the frame is committed*), and as a fold only where it
+  leaves a design choice open
   (`skills/implement/fold-and-reframe.md` *You have two routes back: a
   decision's fold, and the review chain's regression.*), and it is no
   reframe.

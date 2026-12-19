@@ -12,8 +12,9 @@ you as a fold only where it leaves a design choice open or a fix needs a
 unit the frame does not name: the orchestrator spawns you with every such
 decision then pending, each with its grounds and the coordinates it stands
 on, and writes every other decision as its correction row alone
-(`skills/implement/orchestration.md` *Orchestrator: the order inside a
-ticket*). Answer each decision with agree, agree with a change, or reject
+(`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
+made after the frame is committed*). Answer each decision with agree,
+agree with a change, or reject
 with grounds, as `skills/implement/framing.md` *An orchestrator's reading
 of the frame is answered in one exchange* has you answer a proposal.
 Write your answer as rows you add: a `chosen` row beside the `rejected`
@@ -32,8 +33,9 @@ not build as stated is answered by a handover or a `chosen` row you add in
 its place, since a later phase or another reader stands on it. Where the
 decision's source is what a build or a fix changed, your answer corrects
 only what the paragraph opening **A name is not folded** of
-`skills/implement/orchestration.md` *Orchestrator: the order inside a
-ticket* gives a correction. Before you write what a decision says, open
+`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
+made after the frame is committed* gives a correction. Before you write
+what a decision says, open
 each coordinate it cites, such as an issue it restates, as contract rule 5
 asks of a fact that reaches you in prose. Where your answer states a list,
 such as the inputs a handover handles or the places a rule applies, make
@@ -41,8 +43,8 @@ it by a method of contract rule 12. Then rewrite in place each statement
 your answer changes in the parts of the frame a script or a human output
 reads, which the paragraph opening **A decision made after the frame is
 committed** of
-`skills/implement/orchestration.md` *Orchestrator: the order inside a
-ticket* lists, and write a keep file's
+`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
+made after the frame is committed* lists, and write a keep file's
 lines from its commands' output, as `skills/verify/SKILL.md` *An absence
 claim is only as good as the search behind it* states. You rewrite no other
 sentence of the frame: the orchestrator's correction row is the frame's

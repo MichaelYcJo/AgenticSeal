@@ -462,9 +462,11 @@ def test_the_drain_cites_the_owner_for_when_a_row_moves_out():
     the last round record had no finding open, so a work item with no round
     had no moment for its rows. The section cites step 2 of the owner's
     section, and each paragraph and row that named a round names the case
-    where no round runs."""
+    where no round runs. The section stands in
+    `skills/implement/before-the-preflight.md` since #2032, and cites the
+    step by its file."""
     body = section(
-        read("skills", "implement", "orchestration.md"),
+        read("skills", "implement", "before-the-preflight.md"),
         "## Orchestrator: drain the rows before the broad run, and keep the records",
     )
     paragraphs = [" ".join(part.split()) for part in body.split("\n\n")]
@@ -472,9 +474,12 @@ def test_the_drain_cites_the_owner_for_when_a_row_moves_out():
     def paragraph(opening):
         return next(part for part in paragraphs if part.startswith(opening))
 
-    assert "step 2 of *Orchestrator: the order inside a ticket* above gives" in (
-        paragraph("**Every other row moves out")
-    ), "the drain no longer cites the owner of the moment"
+    assert (
+        "step 2 of `skills/implement/orchestration.md` *Orchestrator: the order "
+        "inside a ticket* gives"
+    ) in (paragraph("**Every other row moves out")), (
+        "the drain no longer cites the owner of the moment"
+    )
     assert "Where no round runs" in paragraph(
         "**A row whose destination stands outside"
     ), "a row outside the directory has no moment where no round runs"
