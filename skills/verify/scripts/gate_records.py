@@ -335,13 +335,14 @@ class Coordinates:
             return QUESTIONS_REFUSED.format(questions=rel, why=why)
         if q.table_lines(text) and q.WHO_CELL not in q.header(text):
             return NO_WHO_CELL.format(questions=rel, who=q.WHO_CELL)
-        rows = [fact for fact in facts if fact.number.strip() == number]
+        # The reader gives each cell trimmed (`lib/tables.py#table_cells`).
+        rows = [fact for fact in facts if fact.number == number]
         if not rows:
             return NO_QUESTION.format(questions=rel, number=number)
         if len(rows) > 1:
             lines = ", ".join(str(fact.line) for fact in rows)
             return TWO_QUESTIONS.format(lines=lines, questions=rel, number=number)
-        who = rows[0].who.strip()
+        who = rows[0].who
         if who != self.r.quotes.PERSON:
             cell = f"`{who}`" if who else "nothing"
             return NOT_A_PERSON.format(
