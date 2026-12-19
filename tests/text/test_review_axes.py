@@ -388,8 +388,12 @@ def test_a_frame_gap_goes_to_a_correction_row_and_never_to_a_fix_pass():
         "A `frame gap` finding goes to the orchestrator's correction row, or "
         "to a framer where it leaves a design choice open",
         "never to a fix pass",
-        "`skills/implement/decisions-after-the-frame.md` *Orchestrator: a "
-        "decision made after the frame is committed*",
+        # The section the bullet sends the frame's answer by, read in the
+        # bullet's own sentence, since the section cites the file again for a
+        # finding located in a frame file.
+        "as `skills/implement/decisions-after-the-frame.md` *Orchestrator: a "
+        "decision made after the frame is committed* states, and never to a fix "
+        "pass",
         "`acted-on record`",
         f"`{PROOFER}` *{RECORDS_LEAD[:-1]}*",
     ):
