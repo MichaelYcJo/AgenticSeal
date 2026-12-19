@@ -242,7 +242,7 @@ The work changes no flow a user follows.
   file: docs/running/the-run.md
   section: The run
   from: What a row states of a change is `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*'s, in the paragraph opening **The orchestrator writes its row before it sends a decision**.
-  to: What a row states of a change is `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*'s, in the paragraph opening **A row the orchestrator writes names a judgment and gives no inventory of a change**.
+  to: What a row states of a change is `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*'s, in the paragraph opening **A row the orchestrator writes names a judgment**.
 - change
   file: docs/releasing/issues-and-milestones.md
   section: An issue is its body and its comments together
