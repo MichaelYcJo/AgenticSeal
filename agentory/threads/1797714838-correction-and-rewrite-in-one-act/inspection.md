@@ -52,3 +52,43 @@ stood before this one, so this is a first audit. The issue body is #2049 as
 target: 35b1a5cb0 against 51f87be4b
 Verdict: cleared
 ```
+
+## The run after the clearance at `35b1a5cb0`
+
+This run audits `6b0d5d876` against `51f87be4b`, the base `release/next`
+resolved again through `release/next@{upstream}`. `<scratch>` here is this
+run's scratch directory, a new one, and `<scratch>/clone` a `git clone
+--no-local` of `<root>` checked out at `6b0d5d876`, where the case and the
+probe below ran. The newest verdict block cleared with no reason and no
+`confirms:` line, and `git -C <root> log --ignore-submodules=none
+--no-merges --name-only 35b1a5cb0..HEAD ^51f87be4b` lists three commits
+after it: `e79d962ed` (`trail/gate.md`, `inspection.md`) and `5fed3489c`
+(`pr.md`), closing records, and `6b0d5d876`, which touches
+`tests/skills/test_correction.py` and `gaps.md`. None touches
+`trail/rounds/`, so this run reads what came after the block and does not
+audit as a first run.
+
+### Claims re-run
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| The check of pull request #2052 on `windows-latest` failed `test_refuses_a_coordinate_the_work_item_does_not_hold` with `IndexError` at the split on `/`, at `5fed3489c` | `gaps.md:9`; the message of `6b0d5d876` | `gh run view 50549627398 --log-failed`, and `gh run view 50549627398 --json headSha,event,conclusion` | holds (executed): `headSha` `5fed3489c`, event `pull_request`, conclusion `failure`; the shard `--splits 4 --group 2` reads `1 failed, 1450 passed, 31 skipped`, its one failure `IndexError: list index out of range` at `tests\skills\test_correction.py:240`, the line `line.split(": ", 2)[1].rsplit("/", 1)[1]` |
+| `6b0d5d876`, a fix no round read: the case takes the correction file's name with `os.path.basename`, so it reads a Windows path; first judged clause of `skills/implement/orchestration.md` *A small change*, a case that fails with the change taken out | `tests/skills/test_correction.py:240-251` at HEAD | a probe, `<scratch>/test_tmp_windows_path.py`, run once with the clone's interpreter: it runs the case's own `committed`, `correction` and `run` helpers, writes the correction path in each refusal line in Windows form (`C:` and backslashes), and reads both expressions over those lines, `ntpath.basename` standing for `os.path.basename` as Windows has it | holds (executed): the expression before the fix raises `IndexError` on those lines, as the check did; the fix's expression returns `correction.txt:4` to `correction.txt:8`, as the case asserts. The case's run on Windows itself is `gaps.md` row 3's, below |
+| The same fix, the second judged clause: it alters no format another program reads | `git show 6b0d5d876 -- tests/` | read | holds (read): the commit changes one assertion of a test file and its comment; `skills/implement/scripts/correction.py` and every message it prints stand as they were |
+| The same fix, the class of contract rule 12: another case of the files this work changes that splits a path the command prints on `/` | `git diff --name-only 51f87be4b...HEAD -- tests` | `git grep -n -e 'split("/"' -e "split('/'" -e 'rsplit("/"' HEAD -- ` each of the four test files the diff lists | holds (executed; a sample under contract rule 12, by the spellings searched): each hit is in `tests/skills/test_agentic.py` and splits `TARGET`, a script, or a relative path the case itself names, all literals written with `/`, and none splits a path the command printed |
+| `executed` on macOS: the repaired case and its file pass at HEAD | `gaps.md:9` | `bin/test tests/skills/test_correction.py -q -p no:xdist` in `<scratch>/clone` | holds (executed): exit 0, `53 passed` |
+| The chain's records arm owes the inspector no confirmation after the repair | `6b0d5d876` | `python3 skills/code-review/scripts/chain_check.py --baseline 51f87be4b --root <root> --inspecting` | holds (executed): exit 0; it names no close owed a confirmation, and prints only that the gate's run is behind HEAD and that the inspection lapsed by `6b0d5d876`, which this run answers |
+| The broad run stands at the audited commit | `trail/gate.md` | after the gate's PID 16005 ended, `trail/gate.md` read once; `git -C <root> log --ignore-submodules=none --no-merges --name-only 6b0d5d876..6b0d5d876 ^51f87be4b` | holds (executed): the last block reads `run: 6b0d5d876 against 51f87be4b`, the audited commit; the listing is empty; the block holds no `on-base:` or `on-base-by-hand:` line, and the file names no file `failing in one run of two` |
+
+### The outgoing records
+
+| Record | What its reader acts on | Read against | Result |
+|---|---|---|---|
+| `gaps.md` `## Not verified`, row 3 (the repaired case on Windows), the row `6b0d5d876` adds | the preflight's records arm; `agentic pr-wait` | `.github/workflows/test.yml` at HEAD, unchanged since `35b1a5cb0`; the check's log above | the pull request's checks row (read): it gives the case's Windows run to the checks of this pull request, and the workflow runs on `pull_request` with no branch filter, its `pytest` job running four `windows-latest` shards on every pull request but a lone version move into `release/*`, which this one is not. It holds no promise's run on the real path, and its account of the run at `5fed3489c` holds. It stays open and gives no reason |
+| `gaps.md` `## Not verified`, rows 1 and 2 | as the earlier run's rows read them | the same | as the earlier run read them: row 1 is the broad run's row, which the run at `6b0d5d876` answers; row 2 is the pull request's checks row. Neither gives a reason |
+| The other records step 4 lists | as the earlier run's rows read them | `git -C <root> diff --ignore-submodules=none 35b1a5cb0..HEAD -- agentory/threads/1797714838-correction-and-rewrite-in-one-act/` | holds (executed): the diff adds `gaps.md` row 3 and the closing records `trail/gate.md`, `inspection.md` and `pr.md`, and changes no other record, so the earlier run's rows stand |
+
+```aicd
+target: 6b0d5d876 against 51f87be4b
+Verdict: cleared
+```
