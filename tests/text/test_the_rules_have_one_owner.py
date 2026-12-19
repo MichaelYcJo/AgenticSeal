@@ -1138,6 +1138,52 @@ def test_a_decision_after_the_frame_stands_as_a_correction_row():
     assert not missing, f"the rules on a decision no longer name {missing}"
 
 
+def test_a_correction_row_is_placed_by_agentic_correct_after_the_rewrite():
+    """#2049, design *Scope* items 4 and 5, S13. The orchestrator rewrites
+    the parts a script reads first, then writes the decision as a correction
+    file and places the row with `agentic correct`, spelt as H1 gives it,
+    and writes no correction row by hand; a `corrects` line is spelt as H2
+    gives it; a refusal is repaired in one of three named ways; and the
+    prefix row stands in the list of the parts rewritten in place. Each
+    shown red with its sentence deleted. Whether the paragraph reads that
+    way is the proofer's to read."""
+    decisions = the_decisions()
+    rewrite = (
+        "The orchestrator first rewrites in place, with `Edit`, each statement "
+        "of the decision's fact"
+    )
+    command = "`agentic correct <item> <correction file> [--since <commit>]`"
+    facts = (
+        rewrite,
+        # The prefix row joins the list (design *Scope* item 5, A8).
+        "the row of *Judgments of the run* that grounds the pull request "
+        "title's prefix, which `agentic pr-body` quotes",
+        "The orchestrator then writes the decision as a correction file "
+        "outside the working tree",
+        command,
+        "it writes no correction row into the table by hand",
+        # The file's grammar and fields (H1).
+        "the item grammar of `skills/settle/rule-changes.md` *Rule changes*",
+        "the line `- correct`, then the fields `date`, `corrects`, `holds`, "
+        "`grounds` and `against`",
+        # A `corrects` line (H2).
+        "the file's path from the work item's directory in backticks; for "
+        "`frame/design.md` and `frame/plan.md`, one space and the whole text "
+        "of a level-2 heading the file holds, in italics",
+        # The parts the command compares, and the three repairs of a refusal.
+        "`## Rule changes`, `## Removes`, `## Phases`, `## Operational impact` "
+        "and `frame/questions.md`",
+        "the part is rewritten, where it states the fact",
+        "the line is taken out of `corrects`, where the part does not state the fact",
+        "`--since` names the commit before that one",
+    )
+    missing = [fact for fact in facts if fact not in decisions]
+    assert not missing, f"the rules on a correction row no longer name {missing}"
+    assert decisions.index(rewrite) < decisions.index(command), (
+        "the rules place the correction row before the parts are rewritten"
+    )
+
+
 def test_the_plan_template_gives_the_correction_rows_opening():
     """#1939, design row A2 and H1. The template's *Judgments of the run*
     gives the correction row's opening beside the prefix row's, spelt so,
@@ -2125,13 +2171,19 @@ def test_a_gap_and_a_handover_the_build_could_not_keep_take_a_correction_row():
 
 def test_the_row_sent_to_a_framer_becomes_the_correction_row_once_it_agrees():
     """#1939, design row A3 and H1. The row the orchestrator writes before
-    it sends a decision to a framer and the correction row are one row: once
-    the framer agrees, with a change or without, the row's `Judgment` cell
-    opens with the correction row's words and the decision as it was sent
-    stays in its `Grounds` cell, and a decision the framer rejects leaves a
-    row without that opening. Shown red with each sentence deleted. Whether
-    the paragraphs read that way is the proofer's to read. #2032 moved the
-    paragraphs to `skills/implement/decisions-after-the-frame.md`."""
+    it sends a decision to a framer becomes the decision's correction row
+    once the framer agrees, with a change or without, the decision as it was
+    sent standing in its grounds, and a decision the framer rejects leaves a
+    row without the correction row's opening. Shown red with each sentence
+    deleted. Whether the paragraphs read that way is the proofer's to read.
+    #2032 moved the paragraphs to
+    `skills/implement/decisions-after-the-frame.md`.
+
+    #2049, design *Scope* item 6 and row A9: once the framer agrees, the
+    orchestrator takes out the row it left uncommitted and places the
+    correction row through `agentic correct`, with the decision as it was
+    sent in the correction file's `grounds`, so a fold's row passes the
+    command's comparison too."""
     order = the_decisions()
     lead = (
         "**The orchestrator writes its row before it sends a decision, and "
@@ -2149,13 +2201,13 @@ def test_the_row_sent_to_a_framer_becomes_the_correction_row_once_it_agrees():
                 "the row's life",
                 row,
                 "Once the framer agrees, with a change or without, the "
-                "orchestrator opens the row's `Judgment` cell with the correction "
-                "row's words",
+                "orchestrator takes out the row it left uncommitted and places "
+                "the correction row through `agentic correct`",
             ),
             (
                 "the row's life",
                 row,
-                "keeps the decision as it was sent in the row's `Grounds` cell",
+                "with the decision as it was sent in the correction file's `grounds`",
             ),
             (
                 "a rejected decision",
