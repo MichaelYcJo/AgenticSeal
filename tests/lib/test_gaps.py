@@ -450,7 +450,12 @@ class Test_check_file:
 
         filled = template.replace(
             "<what was not verified>", "the TUI rendering"
-        ).replace("<who or what can answer it>", "user, on the next session")
+        ).replace(
+            "<an opening `skills/implement/SKILL.md` *4. The closing memo holds "
+            "only what the diff cannot show* gives, then a colon and who or what "
+            "can answer it>",
+            "user, on the next session",
+        )
         p.write_text(filled, encoding="utf-8")
         op, _, err = GAPS.check_file(str(p))
         assert not err and len(op) == 1

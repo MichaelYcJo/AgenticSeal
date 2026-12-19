@@ -8,7 +8,7 @@
 
 | Item | Who must answer |
 |---|---|
-| <what was not verified> | <who or what can answer it> |
+| <what was not verified> | <an opening `skills/implement/SKILL.md` *4. The closing memo holds only what the diff cannot show* gives, then a colon and who or what can answer it> |
 
 ## Not done
 
