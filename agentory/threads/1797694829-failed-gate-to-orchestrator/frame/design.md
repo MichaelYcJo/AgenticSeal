@@ -126,6 +126,7 @@ The work changes no flow a user follows: it changes what the orchestrator and th
     `agents/inspector.md`'s. Where that run ends with no run recorded at the audited commit,
     the inspector writes no verdict: the gate's exit code has told the orchestrator, which
     answers the failure and spawns the inspector again beside the next run.
+    check: tests/behaviour/test_the_inspector_inspects.py
 
 ## Removes
 
