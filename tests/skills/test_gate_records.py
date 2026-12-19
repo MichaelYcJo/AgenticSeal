@@ -72,7 +72,6 @@ class Test_memo:
     @pytest.mark.parametrize(
         ("body", "said"),
         [
-            (TABLE + "| an item | who | more |\n", "3 cells, expected 2"),
             (TABLE + "| an item |  |\n", "an empty cell"),
             (TABLE + "| closed an item |  |\n", "an empty cell"),
             (TABLE + "| <item> | <who> |\n", "the template's placeholder"),
@@ -84,7 +83,8 @@ class Test_memo:
         ],
     )
     def test_refuses_each_memo_its_reader_refuses(self, tmp_path, body, said):
-        """S1's members: whatever sentence `lib/gaps.py` refuses with is the
+        """S1's members other than the first, which the case on the memo of
+        1797363383 holds: whatever sentence `lib/gaps.py` refuses with is the
         refusal, at the reader's line."""
         item, rel = item_at(tmp_path, {"gaps.md": memo_of(body)})
         found = records.memo(R, item, rel)
@@ -141,20 +141,13 @@ class Test_phases:
         assert (path, line) == (f"{ITEM}/frame/plan.md", 0)
         assert "table that stops at `| 1 | nothing |" in said, said
 
-    @pytest.mark.parametrize(
-        ("plan", "said"),
-        [
-            (HEADER + "| 1 | nothing | a | b |\n", "stops at"),
-            (HEADER + "| 1 | nothing | a | b | |\n\n" + HEADER, "two `## Phases`"),
-        ],
-    )
-    def test_refuses_each_table_the_reader_of_agentic_path_refuses(
-        self, tmp_path, plan, said
-    ):
-        """S4's members: a row of too few cells, and a second section."""
+    def test_refuses_a_second_phases_section(self, tmp_path):
+        """S4's other member: a second section. A row of too few cells is the
+        member the case on `bff8bbe4` holds."""
+        plan = HEADER + "| 1 | nothing | a | b | |\n\n" + HEADER
         item, rel = item_at(tmp_path, {"frame/plan.md": plan_of(plan)})
         found = records.phases(R, item, rel)
-        assert len(found) == 1 and said in found[0][2], found
+        assert len(found) == 1 and "two `## Phases`" in found[0][2], found
 
     def test_refuses_the_record_of_dd24fcfd_whose_status_cell_is_empty(self, tmp_path):
         """S5 on the record of G6, Owlery's `1797542348` at the target of
