@@ -313,6 +313,11 @@ The work changes no flow a user follows.
   section: The checks
   from: a line in the form `skills/code-review/orchestration.md` *Orchestrator: the pull request opens once the work item is cleared* gives, against the file of the work item its path names;
   to: a line in the form `skills/code-review/pr-first-part.md` *Orchestrator: the pull request body's first part* gives, against the file of the work item its path names;
+- change
+  file: docs/layout/the-record-layout.md
+  section: A change writes fragments, never a shared file
+  from: one of the files cut from those for the step that opens them, `skills/code-review/file-length.md`, `skills/code-review/gate-to-pull-request.md`, `skills/code-review/merge-round.md`, `skills/code-review/when-a-case-acts.md`, `skills/implement/bootstrap.md`, `skills/implement/fix-pass.md`, `skills/implement/fold-and-reframe.md`, `skills/implement/framing.md`, `skills/implement/merge-order.md`, `skills/implement/multi-repository.md`, `skills/implement/routing-question.md` and `skills/verify/one-run-of-two.md`,
+  to: one of the files cut from those for the step that opens them, `skills/code-review/file-length.md`, `skills/code-review/gate-to-pull-request.md`, `skills/code-review/merge-of-the-base.md`, `skills/code-review/merge-round.md`, `skills/code-review/pr-first-part.md`, `skills/code-review/when-a-case-acts.md`, `skills/implement/agentic-route.md`, `skills/implement/before-the-preflight.md`, `skills/implement/bootstrap.md`, `skills/implement/decisions-after-the-frame.md`, `skills/implement/fix-pass.md`, `skills/implement/fold-and-reframe.md`, `skills/implement/frame-reading.md`, `skills/implement/framing.md`, `skills/implement/kept-corrections.md`, `skills/implement/merge-order.md`, `skills/implement/multi-repository.md`, `skills/implement/routing-question.md` and `skills/verify/one-run-of-two.md`,
 
 ## Removes
 
@@ -335,6 +340,11 @@ The work changes no flow a user follows.
 
 A case that reads a moved sentence reads the same sentence at its new home
 (*Scope* item 10), which removes, moves or narrows no test. The one test
-narrowed is the one the last row names.
+narrowed is the one the last row names. Two cases that asserted where a
+moved section stood assert its new place: the reading of the order section
+in `tests/text/test_the_rules_have_one_owner.py` ends at *Orchestrator:
+what needs a person is asked in one batch, before the first edit*, and the
+case on *A small change* in `tests/behaviour/test_waiver_decided_at_start.py`
+asserts the file it stands in.
 
 Framed 2026-12-19 by framer, before the build.
