@@ -6,6 +6,7 @@
 |---|---|
 | The full suite, the repository-wide lint and the typecheck over the work item's tree | the broad run: the orchestrator's one run once the build and any rounds have ended (contract rule 2) |
 | The cases of `tests/skills/test_correction.py`, and the other test files this phase changed, on Linux and on Windows; this phase ran them on macOS alone | the pull request checks, `.github/workflows/test.yml`: the run of this pull request's checks |
+| `tests/skills/test_correction.py` *test_refuses_a_coordinate_the_work_item_does_not_hold* on Windows, after its repair to take the correction file's name with `os.path.basename`; the run at `5fed3489c` failed it with `IndexError` at the split on `/`, and the repair ran on macOS alone | the pull request checks, `.github/workflows/test.yml`: the Windows legs of their run at the repair's commit |
 
 ## Not done
 

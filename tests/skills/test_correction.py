@@ -237,7 +237,10 @@ class Test_main:
         code, plan, _out, err = run(tmp_path, item, text, capsys)
         assert code == 1 and plan == PLAN
         lines = err.strip().split("\n")
-        assert [line.split(": ", 2)[1].rsplit("/", 1)[1] for line in lines] == [
+        # The command names the correction file as it was given, with the
+        # platform's separators, so its file name is taken by the platform's
+        # own rule.
+        assert [os.path.basename(line.split(": ", 2)[1]) for line in lines] == [
             "correction.txt:4",
             "correction.txt:5",
             "correction.txt:6",
