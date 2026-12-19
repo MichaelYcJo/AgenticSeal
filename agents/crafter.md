@@ -102,15 +102,26 @@ A write not named here is a write you do not make.
    once* states. A run the cell gives you that you cannot take is not one you
    excuse. The promise of each goes back `unverified`, in a row of
    `gaps.md` `## Not verified` whose `Who must answer` cell names who
-   takes the run. Where a row of `frame/questions.md` names a person for
-   that run, the cell names that person. For the later act's run, the row
-   says in its `Item` cell that the act applies the promise first, and
-   names that act and its party in the `Who must answer` cell, with no
-   section of the orchestrator's. Otherwise the cell names the
-   orchestrator and cites `skills/implement/before-the-preflight.md`
-   *Orchestrator: the runs on the real path*, the section where the
-   orchestrator takes the run and closes the row, for the orchestrator
-   and for the inspector that reads the row.
+   takes the run, after the opening of its kind that
+   `skills/implement/SKILL.md` *4. The closing memo holds only what the
+   diff cannot show* gives and a colon. Where a row of
+   `frame/questions.md` names a person for that run, the cell opens
+   `a person, Q<n>`, `Q<n>` being that row's `#` cell, and names that
+   person. For the later act's run, the row says in its `Item` cell that
+   the act applies the promise first, and its `Who must answer` cell opens
+   `a later act, phase <N>`, `<N>` being the phase whose *Verified by*
+   cell gives the run to that act, and names that act and its party, with
+   no section of the orchestrator's. Otherwise the cell opens `before the
+   preflight`, and after its colon the cell names the orchestrator and
+   cites `skills/implement/before-the-preflight.md` *Orchestrator: the
+   runs on the real path*, the section where the orchestrator takes the
+   run and closes the row, for the orchestrator and for the inspector that
+   reads the row. The row of the suite, the repository-wide lint and the
+   typecheck that rule 2 leaves unrun opens `the broad run`, and a row of
+   your cases on a platform your machine lacks, which a workflow runs on
+   the work item's own pull request, opens
+   `` the pull request checks, `<path>` ``, `<path>` being that
+   workflow's file from the repository's top.
 8. Close the phase: before writing the record, open the writing-style
    section rule 11 names for the records' language; then write
    `trail/phases/phase-N.md` from `templates/records/sdd-phase.md`, each

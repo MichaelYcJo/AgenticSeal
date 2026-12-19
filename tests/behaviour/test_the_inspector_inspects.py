@@ -19,9 +19,12 @@ import re
 
 import conftest
 from conftest import (
+    load_lib_module,
+    section,
+)
+from conftest import (
     load_module as load,
 )
-from conftest import section
 from test_fields import TEMPLATE, fields
 
 # No TARGET: its cases walk every committed inspection.md and every inspector eval grader, and hold the inspection across its template, agents/inspector.md and docs/forms/the-inspection.md.
@@ -44,6 +47,8 @@ def between(path, start, end):
 
 
 reader = load(READER, "lines_reader_for_the_inspection")
+# The reader of the `Who must answer` cell, whose openings step 4 names.
+ANSWERER = load_lib_module("answerer.py", "answerer_for_the_inspection")
 # The chain check, whose line at a finding no round read the orchestration
 # names.
 chain = load(
@@ -467,9 +472,6 @@ class TestDefinition:
             # The gate the row's Item cell gives, and to whom.
             "the broad gate of contract rule 2",
             "to the orchestrator's broad run",
-            # A cell naming the orchestrator alone, as contract rule 2 has
-            # the builder name it, gives the row to the broad run.
-            "the orchestrator named alone among them",
             # What answers it, and that step 4 withholds nothing on it.
             "Step 5's reading of `trail/gate.md` answers it",
             "It gives no `withheld` reason here",
@@ -493,8 +495,14 @@ class TestDefinition:
         )
         start = tail.index("Each row the command prints as open")
         sentence = tail[start : tail.index("The command decides nothing", start)]
-        assert "except the broad run's row" in sentence, sentence
-        assert "stays open through the inspection" in sentence, sentence
+        # The rows the orchestrator closes before the preflight are those
+        # spelt `before the preflight`, and the broad run's row is none of
+        # them (#2050, *Scope* item 7).
+        for fact in (
+            "and no row of another opening is, the broad run's row",
+            "the broad run's row stays open through the inspection",
+        ):
+            assert fact in sentence, sentence
         # The runs on the real path stand in a file of their own since #2032.
         order = " ".join(
             (ROOT / "skills" / "implement" / "before-the-preflight.md")
@@ -520,9 +528,10 @@ class TestDefinition:
             # H1: the sentence reaches every open row.
             "whether or not it holds a promise's run on the real path",
             "nobody took, or names an answerer that cannot take it",
-            # H2: the person's row, and the row that names no such person.
+            # H2: the person's row. A row naming a person with no row of
+            # `frame/questions.md` is the records arm's since #2050, whose
+            # cases of S3 in `tests/skills/test_gate_records.py` hold it.
             "a question whose default the build took",
-            "A row that names a person for whom no such row of",
             # H3: the kind, its conditions, its answer and its limits.
             "The fourth is the pull request's checks row",
             "gives that run to the checks of the work item's own pull request",
@@ -591,6 +600,42 @@ class TestDefinition:
             ),
         ):
             assert said in text, f"the order or the reading no longer says {said!r}"
+
+    def test_step_4_reads_an_open_row_under_the_kind_its_cell_spells(self):
+        """#2050, S13 and *Scope* item 9. The `Who must answer` cell of an
+        open row opens with the kind of row it is, and the records arm reads
+        the opening and its coordinate. Step 4 reads each row under the kind
+        its cell spells, cites the form's home for the openings, names each
+        kind by its opening as `lib/answerer.py` spells it, takes from the
+        arm the facts it reads, and holds none of the sentences
+        `frame/design.md` `## Removes` names: the read of a person's row with
+        no row of `frame/questions.md`, and the words that let the broad
+        run's row and the checks row be given in any words. Whether a row is
+        truly of its kind stays the inspector's, and the proofer's to read."""
+        step = " ".join(between(INSPECTOR, STEP_4, "5. **").split())
+        for opening in ANSWERER.OPENINGS:
+            span = f"`` {opening} ``" if "`" in opening else f"`{opening}`"
+            assert span in step, f"step 4 does not spell the opening {span}"
+        for fact in (
+            # The rows are read by their openings, at the form's home.
+            "An open row is read under the kind its `Who must answer` cell spells",
+            ANSWERER.SECTION,
+            # A row spelt as a kind it is not.
+            "A row spelt as a kind whose cells it does not meet below is a "
+            "`withheld` reason naming the row and the kind",
+            # The facts the arm reads of each open row.
+            "whether it stands open spelt `before the preflight`",
+            "whether its coordinate resolves",
+            # The checks row's path is the workflow the inspector opens.
+            "which you read in the file at `<path>`",
+        ):
+            assert fact in step, f"step 4 no longer says {fact!r}"
+        for removed in (
+            "A row that names a person for whom no such row of",
+            "in any words, the orchestrator named alone among them",
+            "in any words, `agentic pr-wait` among them",
+        ):
+            assert removed not in step, f"step 4 still says {removed!r}"
 
     def test_the_inspector_runs_on_opus_with_the_core_and_the_contract(self):
         head = INSPECTOR.read_text(encoding="utf-8").split("---")[1]
