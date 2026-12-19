@@ -26,7 +26,9 @@ ORCHESTRATION = ("skills", "implement", "orchestration.md")
 BEFORE_PREFLIGHT = ("skills", "implement", "before-the-preflight.md")
 FIX_PASS = ("skills", "implement", "fix-pass.md")
 CONTRACT = ("skills", "agent-contract", "SKILL.md")
-REVIEW = ("skills", "code-review", "orchestration.md")
+# The merge of the base, cut from `skills/code-review/orchestration.md` in
+# #2032.
+REVIEW = ("skills", "code-review", "merge-of-the-base.md")
 VERIFY = ("skills", "verify", "SKILL.md")
 FRAMER = ("agents", "framer.md")
 

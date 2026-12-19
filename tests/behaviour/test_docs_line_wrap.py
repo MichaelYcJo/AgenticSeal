@@ -147,6 +147,10 @@ COVERED = [
     # Its steps from the preflight to the open pull request, cut from it in
     # #1579, wrapped as they were.
     "skills/code-review/gate-to-pull-request.md",
+    # A merge of the base into the branch and the pull request body's first
+    # part, cut from it in #2032, the same way.
+    "skills/code-review/merge-of-the-base.md",
+    "skills/code-review/pr-first-part.md",
     # The orchestrator's half of `implement` (#292), the same way: its prose
     # fits at birth (83 columns, measured when it was cut), where the file it
     # was cut from does not, so covering it here loses nothing and keeps it.

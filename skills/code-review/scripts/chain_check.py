@@ -1257,8 +1257,8 @@ def merge_owing(root, sha, base, item):
 
 # Where a merge commit's answer says what such a merge owes.
 MERGE_OWES = (
-    "`skills/code-review/orchestration.md` *Orchestrator: the pull request "
-    "opens once the work item is cleared*"
+    "`skills/code-review/merge-of-the-base.md` *Orchestrator: a merge of the "
+    "base into the branch*"
 )
 
 

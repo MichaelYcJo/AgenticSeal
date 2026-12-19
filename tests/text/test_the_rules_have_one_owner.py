@@ -79,6 +79,16 @@ RUNS = (
     "`skills/implement/before-the-preflight.md` *Orchestrator: the runs on the "
     "real path*"
 )
+# A merge of the base into the branch and the pull request body's first
+# part, cut from `ORCH` in #2032 (H1 rows 6 and 7 of its design), and the
+# citation of the second.
+MERGE_OF_THE_BASE = ("skills", "code-review", "merge-of-the-base.md")
+MERGE_HEADING = "## Orchestrator: a merge of the base into the branch"
+PR_FIRST_PART = ("skills", "code-review", "pr-first-part.md")
+FIRST_PART = (
+    "`skills/code-review/pr-first-part.md` *Orchestrator: the pull request "
+    "body's first part*"
+)
 # The bootstrap, which proposes the `Broad gate` key, in its own file since
 # #1046.
 BOOTSTRAP = ("skills", "implement", "bootstrap.md")
@@ -292,7 +302,7 @@ RULES = {
     # pr-body` writes the fragment above the fold, so `pr.md` quotes none of
     # it, and the files that said what `pr.md` holds name the owner.
     "23 pr.md quotes no sentence of changelog.md": (
-        ORCH,
+        PR_FIRST_PART,
         (
             # The two records the rule is about, by the names the orchestrator
             # writes them under.
@@ -304,10 +314,10 @@ RULES = {
             "`skills/code-review/scripts/pr_body.py#HEADING`",
         ),
         {
-            CONVENTION: AFTER_THE_INSPECTION,
-            IMPLEMENT: AFTER_THE_INSPECTION,
-            CONFIG_TEMPLATE: AFTER_THE_INSPECTION,
-            OUTSIDE_THE_REVIEW: AFTER_THE_INSPECTION,
+            CONVENTION: FIRST_PART,
+            IMPLEMENT: FIRST_PART,
+            CONFIG_TEMPLATE: FIRST_PART,
+            OUTSIDE_THE_REVIEW: FIRST_PART,
         },
     ),
     # #1578: eleven files each spelt where the root is found, and none of
@@ -874,9 +884,11 @@ def test_no_orchestrator_text_puts_the_gate_or_the_broad_run_after_pr_md():
     `inspection.md` reading `cleared` is committed, after the gate and the
     broad run, so the two sentences that keep the gate's printed lines and
     the run's figures out of `pr.md` give the rule that `pr.md` quotes
-    records alone, and no sentence says those runs come after `pr.md`."""
+    records alone, and no sentence says those runs come after `pr.md`. The
+    second sentence stands in the file of the body's first part, cut from
+    `ORCH` in #2032, and neither file says the runs come after."""
     gate = flat(*GATE_TO_PR)
-    orch = flat(*ORCH)
+    orch = flat(*PR_FIRST_PART) + flat(*ORCH)
     assert (
         "no record holds it, so `pr.md`, which quotes records alone, cannot quote it"
         in gate
@@ -955,13 +967,10 @@ def test_the_orchestrator_reads_mergeable_and_integrates_a_conflict_by_a_merge()
     citation. #1709 has the inspection arm read the same command for each
     merge after the inspection's commit, through `lib/merge_resolution.py`,
     so the case reads the command from that module and holds the arm's
-    citation in the section, and the records arm's with it."""
-    owner = flattened(
-        section(
-            read(*ORCH),
-            "## Orchestrator: the pull request opens once the work item is cleared",
-        )
-    )
+    citation in the section, and the records arm's with it. #2032 cut the
+    paragraphs on a merge of the base into a file of their own, so the owner
+    section is that file's, and the exit 0 row cites it."""
+    owner = flattened(section(read(*MERGE_OF_THE_BASE), MERGE_HEADING))
     steps = flattened(
         section(
             read(*GATE_TO_PR),
@@ -1022,8 +1031,8 @@ def test_the_orchestrator_reads_mergeable_and_integrates_a_conflict_by_a_merge()
         steps.index(f"| {wait.PASSED} |") : steps.index(f"| {wait.FAILED} |")
     ]
     assert (
-        "`skills/code-review/orchestration.md` *Orchestrator: the pull request "
-        "opens once the work item is cleared*" in passed
+        "`skills/code-review/merge-of-the-base.md` *Orchestrator: a merge of the "
+        "base into the branch*" in passed
     ), "the exit 0 row no longer cites the section that gives the stand-in's conditions"
 
 
@@ -2422,8 +2431,8 @@ def paragraph(parts, lead):
 
 def pr_md_owner():
     """The owner's paragraph of what `pr.md` holds, flattened, with the list
-    that stands under it in the file."""
-    text = read(*ORCH)
+    that stands under it in the file, cut from `ORCH` in #2032."""
+    text = read(*PR_FIRST_PART)
     lead = "**The pull request body's first part is the work item's `pr.md`"
     start = text.index(lead)
     return flattened(text[start : text.index("\n\n**Where `config.json`", start)])
@@ -2506,7 +2515,9 @@ def test_the_owner_cites_the_order_for_the_moment_and_names_no_reader():
         "`frame/questions.md` on the branch handed back",
     ):
         assert fact in owner, f"the owner of what `pr.md` holds lost {fact!r}"
-    language = paragraph(ORCH, "**Where `config.json`'s `Commit and pull request")
+    language = paragraph(
+        PR_FIRST_PART, "**Where `config.json`'s `Commit and pull request"
+    )
     assert "every round reads it whole" not in language, (
         "the paragraph on `pr.<lang>.md` still has every round read it"
     )
@@ -2522,7 +2533,9 @@ def test_the_owner_cites_the_order_for_the_moment_and_names_no_reader():
         "No run of `agentic pr-body` on a body file comes before that inspection"
         in (owed)
     ), "the paragraph still lets a body file be written before that inspection"
-    fold = paragraph(ORCH, "**Where a fix pass or a fold changes a sentence that")
+    fold = paragraph(
+        PR_FIRST_PART, "**Where a fix pass or a fold changes a sentence that"
+    )
     assert "before it spawns the next round" not in fold, (
         "the paragraph on a changed rendering still gives a round as the next act"
     )

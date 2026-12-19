@@ -428,8 +428,8 @@ commit of the branch's own after the one `inspection.md` names owes a new
 audit (`docs/forms/the-inspection.md` *The inspection*), except a commit
 that touches only the closing records. So does a merge of the base whose
 resolution changed a path other than the closing records, as
-`skills/code-review/orchestration.md` *Orchestrator: the pull request opens
-once the work item is cleared* reads it. Where `inspection.md` holds a
+`skills/code-review/merge-of-the-base.md` *Orchestrator: a merge of the base
+into the branch* reads it. Where `inspection.md` holds a
 verdict block when you start, the new audit reads that block's reasons and
 what changed since it, and opens no other record, except where the closing
 paragraph below has the run audit as a first run does:

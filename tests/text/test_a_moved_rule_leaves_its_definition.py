@@ -780,18 +780,20 @@ def test_a_crafter_takes_its_act_from_the_sentence_that_cites_an_orchestrators_f
         "the crafter opens neither `skills/implement/orchestration.md` nor "
         "`skills/code-review/orchestration.md`" in under_the_title
     ), "the sentence under the title no longer bars both orchestrator's files"
-    # The files cut from the first that a sentence the crafter reads cites
+    # The files cut from the two that a sentence the crafter reads cites
     # (#2032), barred by name in the clause after the two, since a crafter
     # would read a path no bar names as a file to open.
     bar = under_the_title[
         under_the_title.index("`skills/code-review/orchestration.md`, nor") : (
-            under_the_title.index("which hold parts cut from the first")
+            under_the_title.index("which hold parts cut from those two")
         )
     ]
     for path in (
         "`skills/implement/agentic-route.md`",
         "`skills/implement/decisions-after-the-frame.md`",
         "`skills/implement/before-the-preflight.md`",
+        "`skills/code-review/merge-of-the-base.md`",
+        "`skills/code-review/pr-first-part.md`",
     ):
         assert path in bar, f"the sentence under the title no longer bars {path}"
     # The texts whose citations the reading covers.
@@ -1328,6 +1330,9 @@ TICKET = "## Orchestrator: the order inside a ticket"
 DECISIONS = os.path.join("skills", "implement", "decisions-after-the-frame.md")
 BEFORE_PREFLIGHT = os.path.join("skills", "implement", "before-the-preflight.md")
 KEPT = os.path.join("skills", "implement", "kept-corrections.md")
+CLEARED = "## Orchestrator: the pull request opens once the work item is cleared"
+REVIEW_ORCHESTRATION = os.path.join("skills", "code-review", "orchestration.md")
+GATE_TO_PR = os.path.join("skills", "code-review", "gate-to-pull-request.md")
 # The lead the rule on what every row of *Judgments of the run* states takes
 # where it stays in the order, out of the paragraph that moved (H3).
 ROW_LEAD = (
@@ -1490,6 +1495,70 @@ CUT_FROM_AN_ORCHESTRATION_FILE = {
                 "## What each answer writes",
                 "**Under `agentic` the orchestrator writes",
                 "answer is `agentic`, the orchestrator opens",
+            ),
+        ),
+    },
+    os.path.join("skills", "code-review", "merge-of-the-base.md"): {
+        "left": REVIEW_ORCHESTRATION,
+        "heading": "## Orchestrator: a merge of the base into the branch",
+        "leads": (
+            "**A conflict with the base is integrated by merging the base into the "
+            "branch, never by a rebase.**",
+            "**What a merge owes a round is read from the merge commit,",
+            "**A merge after the newest broad run owes the broad run again,",
+            "**The stand-in counts only while the base's tip is in HEAD,",
+            "**A merge after the inspector's verdict owes `agentic pr-body --base "
+            "<base>`",
+        ),
+        "opened": (
+            "before it merges the base into the work item's branch",
+            "before it hands over or merges a pull request whose branch holds such "
+            "a merge",
+        ),
+        "named by": (
+            (
+                REVIEW_ORCHESTRATION,
+                CLEARED,
+                "**A merge of the base into the branch is weighed",
+                "about to merge the base into the work item's branch",
+            ),
+        ),
+    },
+    os.path.join("skills", "code-review", "pr-first-part.md"): {
+        "left": REVIEW_ORCHESTRATION,
+        "heading": "## Orchestrator: the pull request body's first part",
+        "leads": (
+            "**The pull request body's first part is the work item's `pr.md`,",
+            "**`agentic pr-body` composes the quotes of two kinds of row,",
+            "**Where `config.json`'s `Commit and pull request language` and `Record "
+            "language` keys name different languages,",
+            "**Where a fix pass or a fold changes a sentence that `pr.md` quotes",
+        ),
+        # The paragraph after the second lead, which opens with no lead of its
+        # own.
+        "also": {
+            "## Orchestrator: the pull request body's first part": (
+                "What the work removes and what a deployer must not miss are no "
+                "quote of `pr.md`",
+            ),
+        },
+        "opened": (
+            "once `inspection.md` reading `cleared` is committed and before it "
+            "writes `pr.md`",
+            "before it rewrites a quote of `pr.md`",
+        ),
+        "named by": (
+            (
+                ORCHESTRATION,
+                TICKET,
+                "2. The framer writes",
+                "`inspection.md` reading `cleared` is committed",
+            ),
+            (
+                GATE_TO_PR,
+                "## Orchestrator: from the preflight to the open pull request",
+                "**The orchestrator writes the pull request body once",
+                "once `inspection.md` reading `cleared` is committed",
             ),
         ),
     },

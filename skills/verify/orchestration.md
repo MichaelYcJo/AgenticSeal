@@ -275,8 +275,8 @@ The release runs the posting command for each work item it ships
 this work item it then posts nothing, except a segment that ran after this
 comment. The table is not a third destination: it goes into this comment,
 and not into the pull request body, whose first part holds no sentence of
-the orchestrator's own account (`skills/code-review/orchestration.md`
-*Orchestrator: the pull request opens once the work item is cleared*). The
+the orchestrator's own account (`skills/code-review/pr-first-part.md`
+*Orchestrator: the pull request body's first part*). The
 orchestrator posts without asking, never as a question. The log is a log, not a decision, the same way the completion
 claims of `skills/verify/SKILL.md` are not asked about before they are made.
 The meter's other modes, `--latest`, `--spawns`, `--segments` and `--json`,

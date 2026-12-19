@@ -20,9 +20,11 @@ framer reads the sections that step 1 of `skills/implement/framing.md`
 before the first edit of a work item**; the crafter opens neither
 `skills/implement/orchestration.md` nor `skills/code-review/orchestration.md`,
 nor `skills/implement/agentic-route.md`,
-`skills/implement/decisions-after-the-frame.md` or
-`skills/implement/before-the-preflight.md`, which hold parts cut from
-the first, and everything below is the crafter's and the orchestrator's alike. Where a
+`skills/implement/decisions-after-the-frame.md`,
+`skills/implement/before-the-preflight.md`,
+`skills/code-review/merge-of-the-base.md` or
+`skills/code-review/pr-first-part.md`, which hold parts cut from those
+two, and everything below is the crafter's and the orchestrator's alike. Where a
 sentence of this file, of `skills/implement/fix-pass.md` or of
 `agents/crafter.md` cites a section of one of those files, the
 citation says where an act of the orchestrator's is stated, and the
@@ -361,10 +363,11 @@ since a round record's `target:` line, a close block's `fixed` verdict and a
 phase's Status cell name a commit before any push, and a party cannot tell
 from its own context whether the orchestrator has pushed the commit it is
 about to correct. A correction is a new commit on top. The base comes in by
-a merge (`skills/code-review/orchestration.md` *A conflict with the base is
-integrated by merging the base into the branch, never by a rebase*), and a
-push the remote refuses because its branch holds a commit the local branch
-lacks is answered by merging the remote branch, never by forcing the push.
+a merge (`skills/code-review/merge-of-the-base.md` *A conflict with the
+base is integrated by merging the base into the branch, never by a
+rebase*), and a push the remote refuses because its branch holds a
+commit the local branch lacks is answered by merging the remote branch,
+never by forcing the push.
 The reason is one for all four acts: the records name a commit by its hash,
 as a round's `target:` line, a `fixed` verdict, a Status cell,
 `trail/gate.md`, `inspection.md` and a row that names the commit a run ran
@@ -536,7 +539,7 @@ without a registry; the party that creates the directory takes it from
 | `gaps.md` | `templates/records/sdd-gaps.md` | the builder; the orchestrator closes the row of each run on the real path it takes, as `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the real path* states | the closing memo: what went out unproved and who answers it, what was within reach and not taken, and what a fix pass that appends no close block would have written in one (below) | written from its template when the first phase closes; every later phase and fix pass adds to it |
 | `user-flow.md` | `templates/records/sdd-user-flow.md` | the builder, from the code at HEAD | the Mermaid `flowchart` of the steps a user takes through what the merged work gives, each decision with its answers on its edges; `agentic pr-body` copies every line after its title into the pull request body, and the inspector reads it against the tree and the issue | once no round follows and before the inspector runs, where `frame/design.md` `## User flow` says the work changes a flow a user follows; a work item whose design holds no such section owes none |
 | `trail/phases/phase-N.md` | `templates/records/sdd-phase.md` | the builder | what building this phase found, each departure from the frame among it, and never what the work removes, which the frame names as `docs/running/the-agent-set.md` *What each party writes, and when* says, and never the commit or what the phase was asked, which `plan.md`'s Status and Delivers cells own | written when the phase closes |
-| `pr.md` | no template: `skills/code-review/orchestration.md` *Orchestrator: the pull request opens once the work item is cleared* gives its shape | the orchestrator | the pull request body's first part, after `pr.<lang>.md` where `config.json`'s two language keys differ, which `agentic pr-body` writes above the records' copy, a report of the result that no round and no inspection reads. What `pr.md` and `pr.<lang>.md` hold is stated in `skills/code-review/orchestration.md` *Orchestrator: the pull request opens once the work item is cleared* | once `inspection.md` reading `cleared` is committed, at the place `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*, step 2, gives, with its `pr.<lang>.md` where the keys differ |
+| `pr.md` | no template: `skills/code-review/pr-first-part.md` *Orchestrator: the pull request body's first part* gives its shape | the orchestrator | the pull request body's first part, after `pr.<lang>.md` where `config.json`'s two language keys differ, which `agentic pr-body` writes above the records' copy, a report of the result that no round and no inspection reads. What `pr.md` and `pr.<lang>.md` hold is stated in `skills/code-review/pr-first-part.md` *Orchestrator: the pull request body's first part* | once `inspection.md` reading `cleared` is committed, at the place `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*, step 2, gives, with its `pr.<lang>.md` where the keys differ |
 
 Reading `plan.md` and spawning the build is the approval, and no line
 records it: the phase's Status cell is the trace that the build happened.

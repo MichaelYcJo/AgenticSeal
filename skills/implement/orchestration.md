@@ -99,8 +99,10 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    spawn (`skills/code-review/gate-to-pull-request.md` *Orchestrator: from
    the preflight to the open pull request*). Once `inspection.md` reading
    `cleared` is committed, the
-   orchestrator writes the work item's `pr.md`, the pull request body's first
-   part, with its `pr.<lang>.md` where the two language keys differ, commits
+   orchestrator opens `skills/code-review/pr-first-part.md` *Orchestrator:
+   the pull request body's first part* and writes the work item's `pr.md`,
+   the pull request body's first part, as that section gives it, with its
+   `pr.<lang>.md` where the two language keys differ, commits
    them, runs `agentic pr-body` to write the pull request body from them and
    the records, and the pull request opens
    (`skills/code-review/orchestration.md` *Orchestrator: the pull request

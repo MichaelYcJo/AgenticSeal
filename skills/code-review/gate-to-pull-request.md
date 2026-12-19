@@ -3,7 +3,9 @@
 This file is the orchestrator's, opened at the step
 `skills/code-review/SKILL.md` names. `skills/code-review/orchestration.md`
 *Orchestrator: the pull request opens once the work item is cleared* states when
-the pull request opens and what the body's first part holds. This file
+the pull request opens, and `skills/code-review/pr-first-part.md`
+*Orchestrator: the pull request body's first part* what the body's first
+part holds. This file
 holds the steps that get it there and the repairs an open pull request
 takes. What this file has the orchestrator tell the person, a refused merge
 and a failed check among it, is worded as `skills/implement/orchestration.md`
@@ -45,21 +47,21 @@ reads the pull request's state alone, waits on nothing, and exits 0, 4 or
 
 | Exit | When | What the orchestrator does |
 |---|---|---|
-| 0 | every check on HEAD passed or was skipped; under `--once`, the pull request is open | treats the pull request as checked at HEAD, except after a merge whose broad run the pull request's checks stood in for, where it first takes the conditions `skills/code-review/orchestration.md` *Orchestrator: the pull request opens once the work item is cleared* gives that stand-in; under `--once`, pushes |
+| 0 | every check on HEAD passed or was skipped; under `--once`, the pull request is open | treats the pull request as checked at HEAD, except after a merge whose broad run the pull request's checks stood in for, where it first takes the conditions `skills/code-review/merge-of-the-base.md` *Orchestrator: a merge of the base into the branch* gives that stand-in; under `--once`, pushes |
 | 1 | a check on HEAD failed or was cancelled, and the output names each such check | reads the named checks' logs and repairs the work, except where the check failed only in a test file the newest run block of `trail/gate.md` names on its `on-base:` or `on-base-by-hand:` line, where it repairs nothing, says in its report the file and the check, does not treat the pull request as checked, asks the person nothing and leaves the pull request open for the person; for a check whose line says that no runner took its job, which names no defect of the work, reads no log, runs the wait once more, and at a second exit 1 that names the same check says so in its report and does not treat the pull request as checked |
 | 2 | the command could not ask `gh` or `git`, or could not read the answer, and the output names the command and what it printed | reads the output, and takes nothing about the pull request as known |
 | 3 | within the limit on the start, the pull request's head never became HEAD, GitHub never said whether the pull request is mergeable, or no check of a `pull_request` run was listed on HEAD; or, after the start, the head left HEAD. The output names the one cause that held and the commits it concerns | says in its report the cause the output names about those commits, waits no longer, and does not treat the pull request as checked |
 | 4 | `state` is `MERGED` | pushes nothing more to the branch, and puts the repair on a new branch cut from the base, which holds the work |
 | 5 | `state` is `CLOSED` | pushes nothing, and says in its report that the pull request was closed with a repair pending |
-| 6 | `state` is `OPEN` and `mergeable` is `CONFLICTING` | merges the base into the branch, as `skills/code-review/orchestration.md` *Orchestrator: the pull request opens once the work item is cleared* states for a conflict with the base |
+| 6 | `state` is `OPEN` and `mergeable` is `CONFLICTING` | merges the base into the branch, as `skills/code-review/merge-of-the-base.md` *Orchestrator: a merge of the base into the branch* states for a conflict with the base |
 
 **Where the work item's `routing.md` reads `Merge` `the orchestrator`, the
 orchestrator runs `agentic pr-merge <N>` from a checkout of the work item's
 branch at the point where it would otherwise hand the pull request over**:
 after `agentic pr-wait <N>` exits 0, and where the pull request's checks
 stand in for the broad run, once the conditions
-`skills/code-review/orchestration.md` *Orchestrator: the pull request opens
-once the work item is cleared* gives that stand-in hold at HEAD. The
+`skills/code-review/merge-of-the-base.md` *Orchestrator: a merge of the base
+into the branch* gives that stand-in hold at HEAD. The
 command reads the checks, the inspection, the base's tip and the pull
 request's base again at the merge, and `docs/running/the-run.md` *The
 run* states what it allows. At exit 0 the pull request is merged into
@@ -96,8 +98,8 @@ built for it. The pull request stays open through that repair, and no run of
 Whenever the inspector's next `cleared` verdict is committed while the pull
 request is open, after this repair, a merge from the base or any other
 repair, and after a merge from the base that owes no inspector
-(`skills/code-review/orchestration.md` *Orchestrator: the pull request opens
-once the work item is cleared*), run `agentic pr-body --base <base>` on the
+(`skills/code-review/merge-of-the-base.md` *Orchestrator: a merge of the
+base into the branch*), run `agentic pr-body --base <base>` on the
 body file and give the file to the open pull request with
 `gh api -X PATCH repos/<owner>/<repo>/pulls/<N> -F body=@<file>`, not
 `gh pr edit`: that command's GraphQL query has stopped on an error about
@@ -178,8 +180,8 @@ from `gate.exit` directly. Where
 `gh` cannot read the issue, in the cases `agents/inspector.md` *Job* names,
 name `<scratchpad>/<work-item-id>/issue.md` in every spawn of the inspector
 the run makes: this one, each one again that this section gives, and the one
-after a merge from the base that `skills/code-review/orchestration.md`
-*Orchestrator: the pull request opens once the work item is cleared* gives.
+after a merge from the base that `skills/code-review/merge-of-the-base.md`
+*Orchestrator: a merge of the base into the branch* gives.
 Before each such spawn, write the issue body there, as the session read it,
 where the scratchpad of the session that spawns does not hold the file, as
 before the first spawn and in a later session that resumes the run. Where
@@ -221,9 +223,9 @@ this run is placed to avoid.
 **The orchestrator writes the pull request body once `inspection.md` reading
 `cleared` is committed, as a report of the result, which no round and no
 inspection reads.** It writes `pr.md`, and `pr.<lang>.md` where the two
-language keys differ, as `skills/code-review/orchestration.md`
-*Orchestrator: the pull request opens once the work item is cleared* gives
-them, commits them, and runs
+language keys differ, as `skills/code-review/pr-first-part.md`
+*Orchestrator: the pull request body's first part* gives them, commits
+them, and runs
 `agentic pr-body <item> --body <scratchpad>/<work-item-id>/pr-body.md --base <base>`,
 where `<item>` is the work item's directory and `<base>` the ref the
 `base` row of `agentic gate`'s report names, such as `origin/<branch>`. A
@@ -233,8 +235,8 @@ behind it. It writes `pr.<lang>.md` where the
 two language keys differ, then `pr.md`, then the line
 `skills/code-review/scripts/pr_body.py#HEADING` holds, then the inspection
 mark where the repository turns it on, then the quotes' section
-`skills/code-review/orchestration.md` *Orchestrator: the pull request opens
-once the work item is cleared* describes, then the changelog
+`skills/code-review/pr-first-part.md` *Orchestrator: the pull request
+body's first part* describes, then the changelog
 fragment, then `## Removes` of `frame/design.md` and *Operational impact*
 of `frame/plan.md`, then, where git carries files under the work item's
 `screenshots/` at HEAD, a link to each, then, where the work item holds a

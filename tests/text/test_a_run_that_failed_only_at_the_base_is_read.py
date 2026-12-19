@@ -143,10 +143,12 @@ def test_the_steps_to_the_pull_request_leave_a_ci_failure_in_a_named_file_to_the
 def test_a_run_block_after_the_verdict_owes_the_inspector_where_it_names_a_new_file():
     """S23, round 1's finding 5. The inspection form states the rule and the
     orchestration of the pull request cites it; the body's opening sentence
-    states no party's read of the files. Seen red with each sentence out."""
+    states no party's read of the files. Seen red with each sentence out. The
+    sentence that cites the form stands in the file of a merge of the base,
+    cut from the orchestration of the pull request in #2032."""
     form = flattened(read(os.path.join(ROOT, "docs", "forms", "the-inspection.md")))
     orchestration = flattened(
-        read(os.path.join(ROOT, "skills", "code-review", "orchestration.md"))
+        read(os.path.join(ROOT, "skills", "code-review", "merge-of-the-base.md"))
     )
     for fact in (
         "A run block the gate appends after the verdict owes the inspector again where "
