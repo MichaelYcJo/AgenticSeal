@@ -305,9 +305,13 @@ output says what stopped it, and a stop the branch added is this work's to
 repair.
 A repair of the failure takes one of the three readers the paragraph
 opening **Commit `inspection.md`; a verdict other than `cleared` opens no
-pull request.** gives it, and the inspector spawned beside the next run
-audits as a first run does, since the failed run left it no verdict block
-to read on from. On the
+pull request.** gives it. The inspector spawned beside the next run reads
+`inspection.md` as its step 2 states: where the file holds no verdict
+block, it audits as a first run does, and where it holds one, as an
+earlier inspection of the work item or an inspector of an earlier release
+beside the failed run left it, it reads that block and the commits since,
+the repair's among them, as `agents/inspector.md` *The inspection covers
+HEAD, and a re-run audits what came after* states. On the
 broad run's exit 2 nothing ran, and the inspector beside it is stopped as
 at exit 1; a refusal about the key goes to a person, as
 *A refusal about the `Broad gate` key* below says.

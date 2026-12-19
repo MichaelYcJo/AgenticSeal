@@ -473,8 +473,12 @@ class TestDefinition:
             # What answers it, and that step 4 withholds nothing on it.
             "Step 5's reading of `trail/gate.md` answers it",
             "It gives no `withheld` reason here",
-            # The verdict where no run stands, with no reason of the row's.
-            "`no broad run at HEAD` is the verdict and the row adds no reason",
+            # The verdict where no run stands, with no reason of the row's,
+            # and #2041's hand-back where the gate's PID was named (round 1,
+            # finding 4).
+            "with the gate's PID named you hand back with nothing written, and "
+            "with none, `no broad run at HEAD` is the verdict and the row adds "
+            "no reason",
             # What is not the row, and a row that joins it with another item.
             "does not run are not this row",
             "joins this row's content with another item not verified",
@@ -609,9 +613,10 @@ class TestDefinition:
         reading whose lead is **Read the gate's record.**: it reads
         `trail/gate.md` once, before anything is written, at the path the
         prompt names, lists the commits between the run it names and the
-        audited commit, and gives `withheld reason: no broad run at HEAD`
-        where the record holds no run block at that commit, as while the
-        gate failed or was stopped, with the audit's rows standing and its
+        audited commit. Where the record holds no run block at that commit,
+        it hands back with nothing written where the prompt named the
+        gate's PID (#2041), and gives `withheld reason: no broad run at
+        HEAD` where it named none, with the audit's rows standing and its
         own reasons after that one. Seen red against the definition before
         #1925, where the reading stood at step 1 and returned. #1983: where
         the prompt names the gate's PID, the inspector first waits for that
@@ -1429,6 +1434,16 @@ class TestDefinition:
         ):
             assert fact in failed, f"the failed run's paragraph no longer says {fact!r}"
         assert "commit its `inspection.md` once it returns" not in gate, gate
+        # Round 1, finding 1: the inspector after the repair reads
+        # `inspection.md` by its step 2, and takes the re-run rule where a
+        # block stands, as an earlier release's beside the failed run.
+        assert (
+            "where it holds one, as an earlier inspection of the work item or an "
+            "inspector of an earlier release beside the failed run left it, it "
+            "reads that block and the commits since, the repair's among them, as "
+            "`agents/inspector.md` *The inspection covers HEAD, and a re-run "
+            "audits what came after* states"
+        ) in gate, gate
         # A6: exit 0 and a hand-back with no verdict.
         assert (
             "Where `gate.exit` holds `0` and the inspector beside the run handed "
