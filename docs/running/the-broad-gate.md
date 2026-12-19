@@ -186,6 +186,24 @@ file that reads `new?` and is not named, another arm that fails and a session th
 stopped part-way each fail the run and append no run block.
 check: tests/skills/test_broad_gate.py tests/skills/test_gate_file.py tests/skills/test_gate_compare.py
 
+**The gate refuses a record of the work item that the record's own reader
+refuses, and a rule change the tree does not hold, before the inspector
+reads either.** An inspection that withholds on such a record comes after
+the build and the rounds have ended, and costs a repair and a second
+inspection, though a script reads each of these facts exactly.
+`skills/verify/scripts/gate_records.py` runs as an arm of the preflight and
+of the broad run, over each work item the chain arm judges. It refuses a
+`gaps.md` whose `## Not verified` the reader in `lib/gaps.py` refuses; a
+`frame/plan.md` whose `## Phases` table the reader of `agentic path`
+refuses; a phase whose `trail/phases/phase-N.md` stands while its Status
+cell is empty; under an `Implementation` row reading `crafter`, a phase
+whose Status cell names a commit while no such record stands; and an
+operation of `## Rule changes` that the settle's dry run would still write.
+Whether an open row may stand through the inspection, whether a closed
+row's second cell shows what closed it, and whether a correction row and a
+part of the frame agree are judgments of meaning, and stay the inspector's.
+check: tests/skills/test_gate_records.py
+
 ## What the runner owes the person who typed it
 
 **A repository ships a command that runs its own suite, and it is cheap the

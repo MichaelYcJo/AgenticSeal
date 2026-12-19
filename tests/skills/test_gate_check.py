@@ -31,8 +31,8 @@ gate_key = load_module(
 
 class Test_module:
     def test_the_report_names_each_check_by_one_word(self):
-        names = (gate.SUITE, gate.CHAIN_NAME, gate.MODE_NAME)
-        assert names == ("suite", "chain", "mode")
+        names = (gate.SUITE, gate.CHAIN_NAME, gate.MODE_NAME, gate.RECORDS_NAME)
+        assert names == ("suite", "chain", "mode", "records")
 
 
 class Test_Check:
