@@ -175,6 +175,84 @@ class Test_ordered:
         assert HISTORY.ordered(str(repo), [side, main]) == [0, 1]
         assert HISTORY.ordered(str(repo), [root, main], {0: [1]}) == [0, 1]
 
+    def test_asks_git_three_commands_whatever_the_number_of_commits(
+        self, tmp_path, monkeypatch
+    ):
+        """#2034: an ordering of eight commits asks git three commands, where
+        a command for each pair asked fifty-six."""
+        repo = git_repo(tmp_path / "repo")
+        made = []
+        for number in range(8):
+            write(repo, "a.txt", f"{number}\n")
+            made.append(commit(repo, f"commit {number}"))
+        asked = []
+        real = HISTORY.gitcmd.git
+
+        def counted(*args, **kwargs):
+            asked.append(args[1:])
+            return real(*args, **kwargs)
+
+        monkeypatch.setattr(HISTORY.gitcmd, "git", counted)
+        assert HISTORY.ordered(str(repo), list(reversed(made))) == list(
+            reversed(range(8))
+        )
+        assert len(asked) == 3, asked
+
+
+def branched(repo):
+    """A history in REPO with a side branch merged back into `trunk` and a
+    branch `loose` never merged; `{name: commit}` of each, and `merged` for
+    the merge, which HEAD stands at."""
+    write(repo, "a.txt", "1\n")
+    made = {"root": commit(repo, "root")}
+    git(repo, "checkout", "-q", "-b", "side")
+    write(repo, "b.txt", "side\n")
+    made["side"] = commit(repo, "side")
+    git(repo, "checkout", "-q", "-b", "loose", made["root"])
+    write(repo, "c.txt", "loose\n")
+    made["loose"] = commit(repo, "loose")
+    git(repo, "checkout", "-q", "-b", "trunk", made["root"])
+    write(repo, "a.txt", "2\n")
+    made["trunk"] = commit(repo, "trunk")
+    git(repo, "merge", "-q", "--no-edit", "side")
+    made["merged"] = git(repo, "rev-parse", "HEAD").stdout.strip()
+    return made
+
+
+def pairs(repo, made):
+    """`(names, holds)`: the names `_ancestry` is asked about over
+    `branched`'s history, a name abbreviated, `HEAD` and a name that
+    resolves to no commit among them, and its answer for them."""
+    names = [*made.values(), made["loose"][:9], "HEAD", "abcdef1"]
+    return names, HISTORY._ancestry(str(repo), names)
+
+
+class Test__ancestry:
+    def test_accepts_each_pair_merge_base_is_ancestor_accepts(self, tmp_path):
+        """#2034: a pair `git merge-base --is-ancestor` reads as held is
+        held, through a merge, an abbreviated name and `HEAD`."""
+        repo = git_repo(tmp_path / "repo")
+        made = branched(repo)
+        names, holds = pairs(repo, made)
+        held = [(c, r) for c in names for r in names if HISTORY._holds(str(repo), c, r)]
+        assert all(holds(c, r) for c, r in held), held
+        assert holds(made["root"], made["merged"]) and holds(made["side"], "HEAD")
+
+    def test_refuses_each_pair_merge_base_is_ancestor_refuses(self, tmp_path):
+        """#2034: a pair `git merge-base --is-ancestor` reads as not held is
+        not held, a branch never merged and a name that resolves to no
+        commit among them."""
+        repo = git_repo(tmp_path / "repo")
+        made = branched(repo)
+        names, holds = pairs(repo, made)
+        unheld = [
+            (c, r) for c in names for r in names if not HISTORY._holds(str(repo), c, r)
+        ]
+        assert not any(holds(c, r) for c, r in unheld), unheld
+        assert not holds(made["loose"][:9], made["merged"])
+        assert not holds(made["merged"], made["side"])
+        assert not holds("abcdef1", "HEAD") and not holds("HEAD", "abcdef1")
+
 
 class Test_follows:
     def test_accepts_the_last_step_whose_commit_the_history_holds(self, tmp_path):
@@ -251,10 +329,10 @@ class Test_unheld:
         write(repo, "a.txt", "1\n")
         phase = commit(repo, "phase")
 
-        def unrun(*_args):
-            raise HISTORY.gitcmd.Unrun(["git", "merge-base"], "it did not finish")
+        def unrun(*_args, **_kwargs):
+            raise HISTORY.gitcmd.Unrun(["git"], "it did not finish")
 
-        monkeypatch.setattr(HISTORY.gitcmd, "is_ancestor", unrun)
+        monkeypatch.setattr(HISTORY.gitcmd, "git", unrun)
         assert HISTORY.unheld(str(repo), [phase]) == 0
 
 
