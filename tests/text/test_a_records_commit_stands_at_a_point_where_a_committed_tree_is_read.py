@@ -21,6 +21,7 @@ from conftest import ROOT, flattened, read, section
 # No TARGET: its cases hold sentences of eight files that state one rule.
 
 ORCHESTRATION = os.path.join(ROOT, "skills", "implement", "orchestration.md")
+FRAME_READING = os.path.join(ROOT, "skills", "implement", "frame-reading.md")
 REVIEW = os.path.join(ROOT, "skills", "code-review", "orchestration.md")
 GATE = os.path.join(ROOT, "skills", "code-review", "gate-to-pull-request.md")
 SKILL = os.path.join(ROOT, "skills", "implement", "SKILL.md")
@@ -144,7 +145,7 @@ def test_each_step_that_ordered_a_commit_cites_the_paragraph():
     orchestration = flattened(read(ORCHESTRATION))
     reading = _paragraph(
         section(
-            read(ORCHESTRATION), "### The frame is read against the issue at the spawn"
+            read(FRAME_READING), "## The frame is read against the issue at the spawn"
         ),
         "**Each reading leaves one row",
     )

@@ -1014,15 +1014,19 @@ def test_the_orchestrator_reads_mergeable_and_integrates_a_conflict_by_a_merge()
 
 def the_order():
     """`skills/implement/orchestration.md` *Orchestrator: the order inside a
-    ticket*, flattened, up to the subsection under it, which is asserted to be
-    *The frame is read against the issue at the spawn*: the cases assert
-    phrases absent from the order, so a heading inserted above that
-    subsection would narrow the text with each of them still green."""
+    ticket*, flattened, up to the heading after it, which is asserted to be
+    *Orchestrator: what needs a person is asked in one batch, before the
+    first edit*: the cases assert phrases absent from the order, so a
+    heading inserted under the order would narrow the text with each of them
+    still green. Since #2032 *The frame is read against the issue at the
+    spawn* stands in `skills/implement/frame-reading.md`, and the section
+    holds no subsection."""
     text = read(*ORCH_IMPL)
     order = "## Orchestrator: the order inside a ticket"
     heads = [line for _, line in LINES.headings(LINES.readable(text))]
     assert heads[heads.index(order) + 1] == (
-        "### The frame is read against the issue at the spawn"
+        "## Orchestrator: what needs a person is asked in one batch, before the "
+        "first edit"
     ), heads
     return flattened(opening_of(text, order))
 
@@ -1072,7 +1076,9 @@ def test_a_decision_after_the_frame_stands_as_a_correction_row():
         "names, as coordinates, the correction rows committed since the frame's commit",
         # The file that states what a framer sent a decision writes.
         "`skills/implement/fold-and-reframe.md`",
-        # The sections of the same file the paragraphs cite in italics.
+        # The sections the paragraphs cite in italics: the reading at the
+        # spawn's in `skills/implement/frame-reading.md` since #2032, and
+        # the others in the same file.
         "*The frame is read against the issue at the spawn*",
         "*Alternatives considered*",
         "*Orchestrator: how the work is routed*",

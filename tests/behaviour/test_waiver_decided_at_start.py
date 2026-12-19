@@ -78,6 +78,13 @@ ORCH = ("skills", "implement", "orchestration.md")
 # Each case reads the file its sentence stands in.
 QUESTION = ("skills", "implement", "routing-question.md")
 
+# The route the orchestrator chooses under `agentic`, *Under agentic*, and the
+# orchestrator's reading of the frame at the spawn are files of their own
+# since #2032, each opened at the step that needs it.
+AGENTIC = ("skills", "implement", "agentic-route.md")
+UNDER_AGENTIC = "## Under agentic"
+FRAME_READING = ("skills", "implement", "frame-reading.md")
+
 
 def in_force(rel, section):
     """The policy in force at SECTION of REL, flattened: the section as the
@@ -180,9 +187,12 @@ def test_the_optional_row_cites_where_its_criterions_grounds_stand():
     the work is routed: `skills/implement/orchestration.md` *What the answer
     writes*. Since #1148 the skill states the criterion in one sentence and
     the grounds stand in the policy root, `docs/running/the-agent-set.md` *What a
-    spawn costs*, which the skill cites. The criterion's sentence and its
-    grounds are the proofer's to read."""
-    tpl = " ".join(read(*ORCH).split())
+    spawn costs*, which the skill cites. Since #2032 the citation stands in
+    the **Implementation** bullet of `skills/implement/agentic-route.md`
+    *Under agentic*, which *What the answer writes* cites for the
+    criterion. The criterion's sentence and its grounds are the proofer's
+    to read."""
+    tpl = " ".join(read(*AGENTIC).split())
     # The citation `docs/running/the-agent-set.md` *What a spawn costs*, which a
     # reader who questions the criterion resolves to its grounds.
     assert cites(*SPAWN_COSTS) in tpl, (
@@ -468,7 +478,7 @@ def test_question_1_lists_the_four_modes_in_the_owners_order():
     assert "`direct`" in rows[0][2], (
         "`agentic`'s description does not say it may choose `direct`"
     )
-    # The condition `skills/implement/orchestration.md` *Under agentic*
+    # The condition `skills/implement/agentic-route.md` *Under agentic*
     # gives `direct`, which the person reads before pressing the answer.
     assert "touches no source and no text an agent or a check reads" in rows[0][2], (
         "`agentic`'s description does not say when it chooses `direct`"
@@ -580,7 +590,7 @@ def test_agentic_writes_automation_yes_and_is_offered_no_no():
     ask the person first.
 
     Read where the orchestrator reads what to write under `agentic`: the
-    *Automation* bullet of `skills/implement/orchestration.md` *Under
+    *Automation* bullet of `skills/implement/agentic-route.md` *Under
     agentic*, and the paragraph of `skills/implement/routing-question.md`
     *What each answer writes* that opens with what `agentic` writes. Before
     #1681 the bullet offered `no` where an item reached outside the
@@ -589,7 +599,7 @@ def test_agentic_writes_automation_yes_and_is_offered_no_no():
     """
     yes = f"`{routing.AUTOMATION_YES}`"
     no = f"`{routing.AUTOMATION_NO}`"
-    lines = section(read(*ORCH), "### Under agentic").splitlines()
+    lines = section(read(*AGENTIC), UNDER_AGENTIC).splitlines()
     # The bullet the orchestrator reads for the `Automation` row it writes
     # under `agentic`, from its label to the next bullet or blank line.
     lead = f"- **{routing.AUTOMATION}**:"
@@ -626,10 +636,10 @@ def test_agentic_writes_automation_yes_and_is_offered_no_no():
 
 
 def agentic_bullet(label):
-    """The bullet of `skills/implement/orchestration.md` *Under agentic* that
+    """The bullet of `skills/implement/agentic-route.md` *Under agentic* that
     opens with LABEL in bold, from its label to the next bullet or blank
     line, flattened."""
-    lines = section(read(*ORCH), "### Under agentic").splitlines()
+    lines = section(read(*AGENTIC), UNDER_AGENTIC).splitlines()
     lead = f"- **{label}**:"
     starts = [i for i, ln in enumerate(lines) if ln.startswith(lead)]
     assert len(starts) == 1, f"*Under agentic* has {len(starts)} `{lead}` bullets"
@@ -642,11 +652,11 @@ def agentic_bullet(label):
 
 
 def agentic_paragraph(opening):
-    """The paragraph of `skills/implement/orchestration.md` *Under agentic*
+    """The paragraph of `skills/implement/agentic-route.md` *Under agentic*
     whose text opens with OPENING, flattened."""
     found = [
         flattened(p)
-        for p in section(read(*ORCH), "### Under agentic").split("\n\n")
+        for p in section(read(*AGENTIC), UNDER_AGENTIC).split("\n\n")
         if flattened(p).startswith(opening)
     ]
     assert len(found) == 1, (
@@ -658,20 +668,28 @@ def agentic_paragraph(opening):
 SMALL_CHANGE = "### A small change"
 
 
-def test_the_test_of_a_small_change_is_stated_once_above_under_agentic():
+def test_the_test_of_a_small_change_is_stated_once_outside_under_agentic():
     """#1704 and #1725, A1 of their work item's design: the test of a small
-    change is stated once, in its own subsection directly above *Under
-    agentic*, with one counted clause and two judged clauses, and the
-    default of the count stands there. Shown red at the tree before the
-    subsection was written, where the file's headings held no such heading.
-    Whether the clauses read as H1 states them is the proofer's to read."""
+    change is stated once, in its own subsection of the orchestrator's file
+    and outside *Under agentic*, with one counted clause and two judged
+    clauses, and the default of the count stands there. Shown red at the
+    tree before the subsection was written, where the file's headings held
+    no such heading. Since #2032 *Under agentic* stands in a file of its
+    own, which a ticket answered otherwise does not open, and the
+    subsection stays where every routing answer reads it (A6 of #2032's
+    plan). Whether the clauses read as H1 states them is the proofer's to
+    read."""
     text = read(*ORCH)
     # The heading every other text cites the test by, and its place: the
-    # subsection the orchestrator reads before the routes under `agentic`.
+    # orchestrator's file, which every ticket opens, and not the file of
+    # the routes under `agentic`.
     headings = [ln for ln in text.splitlines() if ln.startswith("#")]
     assert SMALL_CHANGE in headings, "the test of a small change has no heading"
-    assert headings[headings.index(SMALL_CHANGE) + 1] == "### Under agentic", (
-        "*A small change* does not stand directly above *Under agentic*"
+    assert "### Under agentic" not in headings, (
+        "*Under agentic* stands in the orchestrator's file again"
+    )
+    assert SMALL_CHANGE not in read(*AGENTIC), (
+        "*A small change* stands in the file of the routes under `agentic`"
     )
     body = flattened(section(text, SMALL_CHANGE))
     missing = [
@@ -730,7 +748,10 @@ def test_the_review_bullet_routes_by_what_the_item_needs():
     out of the paragraph on work whose done is a person's eye (#1704)."""
     bullet = agentic_bullet(routing.REVIEW)
     assert f"`{routing.DIRECT}` where the issue fixes the change" in bullet, bullet
-    assert "the first and the second judged clause of *A small change*" in bullet
+    assert (
+        "the first and the second judged clause of "
+        "`skills/implement/orchestration.md` *A small change*" in bullet
+    )
     assert "the counted clause is no ground for the route" in bullet
     assert f"`{routing.CHAIN}` with one review" in bullet
     assert "its first finding round is where the orchestrator weighs" in bullet
@@ -795,8 +816,8 @@ def test_the_implementation_bullet_reads_the_phases_and_no_count():
     answer = flattened(section(read(*ORCH), "### What the answer writes"))
     assert "large enough to threaten" not in answer
     assert (
-        "`crafter` answers by the **Implementation** bullet of *Under agentic*"
-        in answer
+        "`crafter` answers by the **Implementation** bullet of "
+        "`skills/implement/agentic-route.md` *Under agentic*" in answer
     )
     assert "is a step to send to `tracer`" in answer
 
@@ -838,11 +859,10 @@ def test_a_route_of_fewer_rounds_is_read_against_the_removes_before_a_round():
     assert "A frame with no `## Removes` section is a gap of the frame" in raised
     assert "answers raised to the default of three, or kept" in raised
     assert "says why those rows remove, move or narrow no existing test" in raised
-    spawn = flattened(
-        section(read(*ORCH), "### The frame is read against the issue at the spawn")
-    )
+    spawn = reading_section()
     assert (
-        "reads the route against `## Removes` as the paragraph of *Under agentic* "
+        "reads the route against `## Removes` as the paragraph of "
+        "`skills/implement/agentic-route.md` *Under agentic* "
         "opening **A route is raised when the work outgrows it** states" in spawn
     )
 
@@ -861,17 +881,25 @@ def test_under_agentic_names_what_no_route_drops():
     """#1929 S7: the inspection, the broad run and the records the checks
     read are named at the pull request, cited to the core, and their
     decision placed on #1922 with no time named;
-    the sentence on a framer and nothing more is gone."""
+    the sentence on a framer and nothing more is gone. Since #2032 the
+    paragraph cites the core's section for what each invariant holds and
+    states none of it again (its design's `## Removes`), and says what an
+    item answered `stop before the pull request` owes."""
     kept = agentic_paragraph("**No route drops the inspection, the broad run")
-    assert "*Judgment is not licence to skip a party*" in kept
-    assert "`routing.md` among them" in kept
+    assert (
+        "`skills/core/SKILL.md` *Judgment is not licence to skip a party* holds them"
+        in kept
+    )
+    assert "Every work item keeps the records" not in kept
     assert "taken on its issue #1922" in kept
     assert "after the benchmark runs again" not in kept
-    assert "its pull request opens only on the broad run" in kept
-    assert "owes the two when its pull request opens" in kept
+    assert (
+        "owes the broad run and the inspector's cleared inspection when its pull "
+        "request opens" in kept
+    )
     assert "Every work item takes" not in kept
     assert "no orchestrator decides it for an item" in kept
-    assert "A framer and nothing more" not in section(read(*ORCH), "### Under agentic")
+    assert "A framer and nothing more" not in section(read(*AGENTIC), UNDER_AGENTIC)
 
 
 def test_direct_has_a_condition_and_weighs_no_signal():
@@ -915,7 +943,7 @@ def crafter_row():
     names a crafter building with no frame, flattened."""
     rows = [
         flattened(ln)
-        for ln in section(read(*ORCH), "### Under agentic").splitlines()
+        for ln in section(read(*AGENTIC), UNDER_AGENTIC).splitlines()
         if ln.startswith(f"| {CRAFTER_ROW} |")
     ]
     assert len(rows) == 1, f"*Under agentic* holds {len(rows)} rows of {CRAFTER_ROW!r}"
@@ -1176,10 +1204,13 @@ def test_the_frame_reading_looks_for_a_gap():
 
 
 def reading_section():
-    """*The frame is read against the issue at the spawn*, flattened, up to
-    the next heading of its level or above."""
+    """`skills/implement/frame-reading.md` *The frame is read against the
+    issue at the spawn*, flattened, up to the next heading of its level or
+    above."""
     return flattened(
-        section(read(*ORCH), "### The frame is read against the issue at the spawn")
+        section(
+            read(*FRAME_READING), "## The frame is read against the issue at the spawn"
+        )
     )
 
 
@@ -1529,6 +1560,6 @@ def test_a_route_that_ends_at_a_person_is_taken_on_its_default_under_agentic():
     for part in (
         "`frame/questions.md`",
         "default",
-        "`skills/implement/orchestration.md` *Under agentic*",
+        "`skills/implement/agentic-route.md` *Under agentic*",
     ):
         assert part in paragraph, f"the statement lost `{part}`"

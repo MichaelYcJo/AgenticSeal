@@ -21,10 +21,11 @@ import os
 
 from conftest import ROOT, flattened, read, section
 
-# No TARGET: its cases hold sentences of two files of the implement skill.
+# No TARGET: its cases hold sentences of the implement skill's files.
 
 SKILL = os.path.join(ROOT, "skills", "implement", "SKILL.md")
 ORCHESTRATION = os.path.join(ROOT, "skills", "implement", "orchestration.md")
+FRAME_READING = os.path.join(ROOT, "skills", "implement", "frame-reading.md")
 
 
 def _paragraph(text, opening):
@@ -90,7 +91,7 @@ def test_the_reading_at_the_spawn_looks_for_a_fact_of_the_checklist():
     stands outside the run."""
     text = flattened(
         section(
-            read(ORCHESTRATION), "### The frame is read against the issue at the spawn"
+            read(FRAME_READING), "## The frame is read against the issue at the spawn"
         )
     )
     assert (

@@ -83,8 +83,8 @@ each one.
 the answer marked.** The person chooses the route, even for a typo fix, and
 choosing `agentic` leaves each item's route to the orchestrator, which reads
 the item on the ladder of `skills/implement/orchestration.md`
-*Orchestrator: when a work item is required* among what it weighs (its
-*Under agentic*). A mark read off the ladder
+*Orchestrator: when a work item is required* among what it weighs
+(`skills/implement/agentic-route.md` *Under agentic*). A mark read off the ladder
 would mark `complete` for nearly every item, because nearly every change
 alters observable behaviour and sits above its last rung. The mark is
 ` (Recommended)` after the label, and the options keep the order of the
@@ -138,13 +138,13 @@ routed*). Where they go into the default branch, it is not put.
 does not have, and a mark would propose the grant. Both answers continue:
 under the first a work item ends at its merge, or at its open pull request
 where `agentic pr-merge` refuses or where a row of `frame/questions.md`
-waits on the person's look at the result (`skills/implement/orchestration.md`
+waits on the person's look at the result (`skills/implement/agentic-route.md`
 *Under agentic*), and under the second at its open pull request.
 
 **Only the person's answer writes the row.** Under `agentic` the
 orchestrator writes the row the person answered and never chooses it: a
 delegation is a permission only the person grants
-(`skills/implement/orchestration.md` *Under agentic*). Where the batch
+(`skills/implement/agentic-route.md` *Under agentic*). Where the batch
 reaches no person, the row reads `the person`, because a permission is not
 granted on a default. What the delegation lets the run do, and what holds
 the merge into the default branch, is `docs/running/the-run.md` *The run*.
@@ -165,9 +165,12 @@ work item opens, and the answer writes nothing.
 rows.
 
 **Under `agentic` the orchestrator writes `Automation` = `yes` for every
-item**, with the party rows it chose for the item. A run that may stop to
-ask is the person's choice, made by leaving box 1 unchecked under `manual`
-(`skills/implement/orchestration.md` *Under agentic*).
+item**, with the party rows it chose for the item. Where the person's
+answer is `agentic`, the orchestrator opens
+`skills/implement/agentic-route.md` before it writes `routing.md`, and its
+*Under agentic* gives the grounds of each row. A run that may stop to ask
+is the person's choice, made by leaving box 1 unchecked under `manual`
+(`skills/implement/agentic-route.md` *Under agentic*).
 
 ## Orchestrator: a question in the batch names its answers
 

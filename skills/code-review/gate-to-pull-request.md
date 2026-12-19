@@ -69,7 +69,7 @@ hold, and the output names each; at exit 2 the command could not ask
 takes what `docs/running/the-run.md` *The run* gives a refusal, names in
 its report what the output names, and leaves the pull request open for
 the person. A pull request that still waits on a person's look at the
-result is merged by no command: `skills/implement/orchestration.md`
+result is merged by no command: `skills/implement/agentic-route.md`
 *Under agentic* leaves its merge to the person.
 
 **Where every work item the release brought reads `Merge` `the

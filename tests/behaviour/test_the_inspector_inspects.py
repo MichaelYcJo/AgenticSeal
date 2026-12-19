@@ -210,7 +210,7 @@ class TestDefinition:
             # The paragraph the inspector resolves for when a route is
             # outgrown.
             "the paragraph opening **A route is raised when the work outgrows "
-            "it** of `skills/implement/orchestration.md` *Under agentic*",
+            "it** of `skills/implement/agentic-route.md` *Under agentic*",
             # The verdict word `lib/fields.py` reads, beside what it names.
             "is a `withheld` reason naming the row and what the diff changed",
             # The grounds' count gives no reason.
@@ -566,12 +566,25 @@ class TestDefinition:
             in sentence
         ), sentence
         # The two sentences that make a platform's run a person's row read a
-        # promise's run on the real path only.
-        for said in (
-            "A promise's run on the real path that needs a platform the orchestrator's machine lacks too is a person's",
-            "a promise's run on the real path that needs a platform the orchestrator's machine lacks too, a pull request's own check on its merge ref among them",
+        # promise's run on the real path only: the order's, and the reading
+        # of the frame's, which stands in a file of its own since #2032 and
+        # words the platform so that the two files share no pasted passage.
+        reading = " ".join(
+            (ROOT / "skills" / "implement" / "frame-reading.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        for said, text in (
+            (
+                "A promise's run on the real path that needs a platform the orchestrator's machine lacks too is a person's",
+                order,
+            ),
+            (
+                "a promise's run on the real path whose platform the orchestrator's machine lacks too, a pull request's own check on its merge ref among them",
+                reading,
+            ),
         ):
-            assert said in order, f"the order no longer says {said!r}"
+            assert said in text, f"the order or the reading no longer says {said!r}"
 
     def test_the_inspector_runs_on_opus_with_the_core_and_the_contract(self):
         head = INSPECTOR.read_text(encoding="utf-8").split("---")[1]
@@ -795,7 +808,7 @@ class TestDefinition:
         """#1864, *Scope* item 6, S2. Where `routing.md`'s `Implementation` row
         reads `crafter` and the work item holds no frame, step 4 gives a
         `withheld` reason naming the row and the file the frame misses, and
-        cites the row of `skills/implement/orchestration.md` *Under agentic*
+        cites the row of `skills/implement/agentic-route.md` *Under agentic*
         that says the combination does not stand. Shown red against the tree
         before the change, where step 4 read nothing where no plan stood."""
         step_4 = " ".join(between(INSPECTOR, "4. **", "5. **").split())
@@ -810,7 +823,7 @@ class TestDefinition:
             "frame misses",
             "`frame/design.md` stands and `frame/plan.md` stands with a "
             "`## Phases` table holding at least one phase row",
-            "`skills/implement/orchestration.md` *Under agentic*",
+            "`skills/implement/agentic-route.md` *Under agentic*",
         ):
             assert phrase in paragraph, f"{phrase!r} is not in: {paragraph}"
 

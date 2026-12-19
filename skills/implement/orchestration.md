@@ -4,9 +4,12 @@ This file is the orchestrator's: the session that starts a work item, asks
 the person what only the person can answer, and spawns the agents. It holds
 the order of the parties, the correction row of a decision made after the frame, the
 one batch of questions asked before the first edit, the rows of the routing
-declaration, the route chosen under `agentic`, the ladder that says whether
-a work item has a frame, the drain before the broad run, what the person is
-told during a run, and where a decision or a lesson is written. Where no
+declaration, the ladder that says whether a work item has a frame, the
+drain before the broad run, what the person is told during a run, and where
+a decision or a lesson is written. The reading of the frame at the spawn
+stands in `skills/implement/frame-reading.md`, and the route chosen under
+`agentic` in `skills/implement/agentic-route.md`, each opened at the step
+this file names it at. Where no
 `agentory/` whose `README.md` opens with the marker stands at any of the
 places the opening paragraph of `skills/core/SKILL.md` names, which
 `agentic mode` answers by exiting 1, the orchestrator reads
@@ -54,8 +57,11 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
 2. The framer writes `frame/design.md`, `plan.md` and `questions.md`. The orchestrator
    reads the frame against the issue, settles what it finds with the framer
    and spawns the crafter, or builds itself where `routing.md` answers
-   `Implementation` with `the session` (*The frame is read against the
-   issue at the spawn* below). The proofer's rounds follow the build's last
+   `Implementation` with `the session`. It opens
+   `skills/implement/frame-reading.md` *The frame is read against the issue
+   at the spawn* for that reading once the framer hands the frame back, and
+   again for a finding or a `withheld` reason whose cause is a frame that
+   departs from the issue. The proofer's rounds follow the build's last
    phase. Once the last round leaves no finding open, or once the build's
    last phase has closed where `routing.md` answers `Review` with
    `straight to the PR` and no round runs, the orchestrator takes its runs
@@ -134,7 +140,8 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
 3. The pull request body carries, from the work item's `pr.md`, `Closes #N`
    where the work item finishes its issue, and `Part of #N` where it
    advances its issue without finishing it, as each part but the one that
-   finishes an issue split into work items does (*Under agentic* below).
+   finishes an issue split into work items does
+   (`skills/implement/agentic-route.md` *Under agentic*).
    The release workflow closes the issue a `Closes #N` names when the
    release reaches `main`.
 
@@ -148,10 +155,10 @@ reader reads the tree a commit holds, and the points are these:
   `routing.md` rides in it with the frame the framer handed back, where a
   framer draws one, and the framer commits nothing; where no framer draws a
   frame, `routing.md` rides in the work item's first commit, whatever that
-  commit holds. The row of *The frame is read against the issue at the spawn*
-  rides there too where the reading proposed nothing. Where it proposed
-  something, the frame's commit comes first and the fold with the row rides in
-  one commit before the build.
+  commit holds. The row of `skills/implement/frame-reading.md` *The frame is
+  read against the issue at the spawn* rides there too where the reading
+  proposed nothing. Where it proposed something, the frame's commit comes
+  first and the fold with the row rides in one commit before the build.
 - A spawn of a crafter or a proofer, and a resume of one. The correction
   rows, the rewrites and the repairs written since the last point are
   committed first, in one commit, since the party reads the commits. A
@@ -244,8 +251,9 @@ its prompt names the correction row.
 The orchestrator sends a decision to a fresh framer where more than one
 answer meets the words of the finding, the hand-back or the owner, and the
 answers differ in a result a person or another program sees, in the cases
-that fail, or in what a phase not yet built builds: the test *Under
-agentic* below gives the `Planning` row, read for one decision. It also
+that fail, or in what a phase not yet built builds: the test
+`skills/implement/agentic-route.md` *Under agentic* gives the `Planning`
+row, read for one decision. It also
 sends a round finding whose fix needs a unit the frame does not name, as
 `skills/implement/fix-pass.md` *A fix that needs a unit the frame does not
 name waits for the fold* states, with the round's other decisions, before
@@ -363,8 +371,9 @@ the spawn lacks. What the spawn gives up is the framing's reading of the
 tree outside the frame. What of that reading a fold needs stands in
 `frame/design.md` *Grounding* or `frame/plan.md` *Alternatives considered*,
 and a fact a fold needs that stands in neither, the fold reads again from
-its coordinates or names as a gap of the frame. The reading of *The frame
-is read against the issue at the spawn* is no fold, and stays one message
+its coordinates or names as a gap of the frame. The reading of
+`skills/implement/frame-reading.md` *The frame is read against the issue at
+the spawn* is no fold, and stays one message
 to the framer that framed.
 
 **The orchestrator writes its row before it sends a decision, and commits
@@ -405,13 +414,13 @@ framer changed and its own rows in one commit, before the spawn or the
 resume that reads them.
 
 **A decision the framer rejects stands as its judgment, as a proposal left
-after the exchange of *The frame is read against the issue at the spawn*
-does.** The orchestrator rewrites its row of *Judgments of the run* to
-record the rejection and what the decision's source takes instead, a
-finding's route or the next spawn's scope, and quotes the framer's
-*Alternatives considered* row in the work item's `pr.md`. A rejected
-decision corrects no frame statement, so its row does not open with the
-correction row's words.
+after the exchange of `skills/implement/frame-reading.md` *The frame is
+read against the issue at the spawn* does.** The orchestrator rewrites its
+row of *Judgments of the run* to record the rejection and what the
+decision's source takes instead, a finding's route or the next spawn's
+scope, and quotes the framer's *Alternatives considered* row in the work
+item's `pr.md`. A rejected decision corrects no frame statement, so its row
+does not open with the correction row's words.
 
 **Before the frame is committed, the orchestrator folds a decision into the
 issue body instead, in place.** The comment that carried it records why. A
@@ -438,94 +447,6 @@ writes it into that work item's frame as the paragraph opening *A decision
 made after the frame is committed stands as a correction row* states, and
 the orchestrator
 records the home in a comment on the issue of the work item in progress.
-
-### The frame is read against the issue at the spawn
-
-**Wherever a framer drew the frame, the orchestrator reads
-`frame/design.md` and `frame/plan.md` against the issue's decisions and its
-*Done when* before the first crafter spawn, or before its own first edit
-of the build where it builds itself, and settles what it finds with the
-framer in one exchange.** It looks for where the frame is weaker than the
-issue asks, departs from the issue's direction, or would grow the review
-load, for a fact the frame states in two places or a sentence of code
-detail, each as `agents/framer.md` *A frame states the plan and leaves the
-code to the build* defines it, and for a gap of the frame, as
-`skills/implement/SKILL.md` *The frame is judged before it is built to*
-defines one, such as a later phase whose `Stands on` cell is empty, or
-reads `nothing` where the phase builds on what an earlier phase leaves.
-It also looks for a fact of `skills/implement/framing.md` *Each fact of the
-checklist is stated, or left to the build in so many words* that the work
-meets and the frame neither states nor leaves, and for a `left to the build` row
-whose reader is another program or a person outside the run, which that
-rule does not allow. For each *Done when* item that names an instance, a
-figure, or a form the result must not take, it finds the scenario of
-`frame/design.md` *User scenarios & acceptance* or the `Verified by` cell
-of `frame/plan.md` *Phases* that holds that same instance, figure or form,
-and proposes one where the frame holds only the mechanism that should
-produce it. Where the item's *Why this way* gives it fewer rounds than the
-default of three, it also reads the route against `## Removes` as the
-paragraph of *Under agentic* opening **A route is raised when the work
-outgrows it** states, and that reading is no proposal to the framer.
-Each reading goes to the framer in one message, as a proposal with its
-grounds and coordinates and never as an instruction. The framer answers each with
-agree, agree with a change, or reject with grounds, folds what it agreed
-into the frame's files, and writes each rejected proposal as one row of
-`plan.md`'s *Alternatives considered*; the orchestrator edits no frame file.
-One exchange is the bound: a disagreement left after it stands as the
-framer's judgment, which the orchestrator quotes in the work item's
-`pr.md` from its `frame/plan.md` *Alternatives considered* row, because
-each party judges its own target
-(`skills/core/SKILL.md` *Each agent judges its own target, independently of
-the others*) and a second round would be the orchestrator overriding the
-framer. The spawn is the approval (`skills/implement/SKILL.md` *3. The SDD
-file set*), and a default the build goes on is recorded by its row of
-`frame/questions.md` and by no other line. A proposal that changes which
-party answers a run keeps the rule of step 2 of *Orchestrator: the order
-inside a ticket*: a promise's run on the real path that needs a platform
-the orchestrator's machine lacks too, a pull request's own check on its
-merge ref among them, stays a row of `frame/questions.md` that a person
-answers, and the orchestrator's reading of that check once the pull
-request is open is the row's default and not its answer (#1888). A run of
-test cases that holds no promise's run, given to those checks, is no such
-row: `agents/inspector.md` step 4 reads it as the pull request's checks
-row.
-
-**Each reading leaves one row of `frame/plan.md` *Judgments of the run*, a
-reading that proposed nothing among them.** The orchestrator writes the row
-once the framer has answered, or at once where the reading proposes
-nothing, and commits it as the paragraph opening **The orchestrator commits
-its records at the points** of *Orchestrator: the order inside a ticket*
-states: in the frame's commit where the reading proposed nothing, and with
-the fold in one commit before the first crafter spawn, or before its own
-first edit of the build where it builds itself, where it proposed something.
-The row's `Judgment` cell
-asks what the reading proposed and answers with four numbers, each written
-also where it is 0: the proposals, then how many the framer answered with
-each of agree, agree with a change and reject. Its `Grounds` cell names
-the commit of the frame the reading read, as a coordinate, and its `Judged
-against` cell names this section. No script reads the row. A row of zero
-proposals records that the reading was made and found nothing, which a
-work item whose frame nobody read does not hold.
-
-**A defect found after the spawn whose cause is a frame that departs from
-the issue takes a row of `frame/plan.md` *Judgments of the run* too.** The
-frame departs from the issue where it leaves the issue's decisions or its
-*Done when*. The orchestrator writes the row where a round's finding it
-routes has that cause, as `skills/code-review/orchestration.md`
-*Orchestrator: a phase is a fresh crafter, and a fix pass resumes the
-implementer* has it read each finding before the fix pass, and where the
-inspector's `withheld` reason names that cause, as step 4 of
-`agents/inspector.md` has the reason say. The row's `Judgment` cell asks
-whether the frame reached the build departing from the issue and answers
-yes, naming the finding as `round-<N>#<n>` or the inspection by its
-`target:` commit. Its `Grounds` cell names the frame's coordinate and the
-decision or the *Done when* item of the issue it departs from. Where such
-a defect is also a decision, its correction row holds the cause and both
-coordinates, and no second row is written. The run's table carries the
-counts of these rows and of the readings' rows
-(`skills/verify/orchestration.md` *Measure the run, and feed the flow
-log*), and the settle weighs the reading at the spawn against what it cost
-and what it missed under the core's mechanism rule.
 
 **The spawn prompt is text an agent reads.** The orchestrator writes it to
 the rules of `skills/writing-style/SKILL.md` *에이전트와 검사가 읽는 글은 한
@@ -635,7 +556,10 @@ where either of the two language keys is missing from `config.json` under
 the `agentory/` root, which it reads before the routing commit.
 `skills/implement/routing-question.md` holds the routing question's two
 calls, question 3 on the merge, what each answer writes, how a question of
-the batch is worded, and what the batch does about the two keys.
+the batch is worded, and what the batch does about the two keys. Where the
+person's answer to question 1 is `agentic`, the orchestrator opens
+`skills/implement/agentic-route.md` before it writes `routing.md`: its
+*Under agentic* holds what the orchestrator weighs for each row it chooses.
 
 ### What the answer writes
 
@@ -653,7 +577,8 @@ the batch is worded, and what the batch does about the two keys.
 answered and the optional rows as placeholders. An absent `Automation` row
 means nobody was asked, so `no` is never written where the question was not
 put; under `agentic` the person's answer puts it to the orchestrator, which
-writes `yes` (*Under agentic*), and `no` is written only where the person
+writes `yes` (`skills/implement/agentic-route.md` *Under agentic*), and
+`no` is written only where the person
 left box 1 of the routing question unchecked under `manual`. The grounds of
 both are `docs/running/the-review-and-parity-arms.md` *The declaration, and
 where the check went*. The `Merge` row is written from the person's answer
@@ -665,10 +590,11 @@ pull request's check decides nothing on it.
 down.** Finding out what an original does, in a repository that declares
 `agentory/parity.json`, is a step to send to `tracer`, and the orchestrator
 that reads the facts back and writes the code still answers `the session`;
-`crafter` answers by the **Implementation** bullet of *Under agentic* below.
-`routing.md` ends with `## Why this way`: one or two sentences where
-the person chose the rows, and where the orchestrator chose them under
-`agentic`, the grounds *Under agentic* asks for, which the inspector reads
+`crafter` answers by the **Implementation** bullet of
+`skills/implement/agentic-route.md` *Under agentic*. `routing.md` ends with
+`## Why this way`: one or two sentences where the person chose the rows,
+and where the orchestrator chose them under `agentic`, the grounds that
+section asks for, which the inspector reads
 against the diff (`agents/inspector.md` step 4).
 
 **While the `Automation` row does not read `no`, the plugin's `PreToolUse`
@@ -702,12 +628,13 @@ on the row.
 It is a record, not a box. The question grows only where a decision is a
 person's, and this one is not. The row names who draws the frame, and the
 orchestrator writes it with the other rows, before the first edit: under
-`agentic` as the **Planning** bullet of *Under agentic* gives it, and under
+`agentic` as the **Planning** bullet of `skills/implement/agentic-route.md`
+*Under agentic* gives it, and under
 `complete` and `manual` as `framer` where the first rung of *Orchestrator:
 when a work item is required* calls for a frame. Under `complete` and
 `manual`, where no rung calls for a frame and `Implementation` reads
 `crafter`, the row is written as that bullet gives it, by the row
-*`crafter` building with no frame* of *Under agentic*. No row is written
+*`crafter` building with no frame* of that section. No row is written
 where no frame is called for or chosen and the session builds the item.
 
 **The orchestrator writes the answer down before the first edit**, in
@@ -799,9 +726,9 @@ one statement of them.** Each other text that needs the test states no
 clause of it, and cites this subsection or a text whose citation leads
 here, as the row *No fix that no round reads* of `skills/core/SKILL.md`
 reaches it through `skills/code-review/scripts/chain_check.py#records`
-and `lib/small_change.py`. It stands outside *Under agentic*
-below because the commits after the last round record are held to it
-under every routing answer.
+and `lib/small_change.py`. It stands outside
+`skills/implement/agentic-route.md` *Under agentic* because the commits
+after the last round record are held to it under every routing answer.
 
 - **The counted clause.** The files the change's commits change, outside
   its tests and outside the work item's records, number one or none, and
@@ -816,240 +743,12 @@ under every routing answer.
   program reads, such as a message between processes, a stored file or a
   field a check reads.
 
-The **Review** bullet of *Under agentic* below reads the two judged clauses
+The **Review** bullet of `skills/implement/agentic-route.md` *Under
+agentic* reads the two judged clauses
 for a route, and never the counted clause. For the commits after the last
 round record, `lib/small_change.py`
 reads the counted clause, and the orchestrator and the inspector judge the
 other two.
-
-### Under agentic
-
-**What `agentic` buys is time.** The orchestrator reads each work item's
-issue and the tree, and turns off every party the item does not need, so
-two items of one batch may take different routes. What follows is what it
-weighs, not a sequence to run (`skills/core/SKILL.md` *A rule is guidance
-for a judgment, not a sequence to execute*).
-
-**`direct` takes a change that touches no source and no text an agent or a
-check reads, such as a typo in a document or a comment.** It also takes
-work whose done is a person's eye where the paragraph opening **Work whose
-done is a person's eye is not routed through review rounds** sends it
-there. Every other change takes a work item, however small. A defect in
-a gate, a hook or a check script stops every session that runs it. A
-defect in other source, or in text an agent or a check reads, reaches
-every later run that inherits it rather than showing at once. A change
-that restates a rule other text states needs a reader to find every
-statement of the rule (contract rule 12). Each takes the route the
-**Review** bullet below gives it.
-
-**Work whose done is a person's eye is not routed through review rounds.**
-Where what says the work is done is how a design reads, whether copy lands,
-or whether a tone sounds natural, no round converges on it: the direction
-comes when the person looks at the result, and a decision sent through a
-record, a correction of the frame, a build and a round turns one line of
-copy into several round trips. Such work takes `direct` where a wrong
-result is redone in a minute, and the person's look is the step that ends
-it. Where the item needs a work item because it also changes behaviour or
-data, the run takes the taste on a default written as one row of
-`frame/questions.md`, and the
-person's look at the pull request decides it, not a round. A person who
-wants that look in the middle of the run leaves box 1 of the routing
-question unchecked under `manual`. The look comes before the merge: where
-a row of `frame/questions.md` that a person answers by looking at the
-result stays open when the pull request is cleared, the orchestrator does
-not run the delegated merge for that pull request, even where `routing.md`
-reads `Merge` `the orchestrator`. It leaves the merge to the person, and
-its report names the row that waits on the person's look.
-
-**Each row is chosen for what the item needs**, in the vocabulary of *What
-the answer writes* above:
-
-- **Planning**: `framer` where the issue leaves a design choice open: more
-  than one approach meets the issue's words, and the approaches differ in a
-  result a person or another program sees, or in the cases that fail. An
-  issue that reports a symptom and names nothing that produces it leaves
-  such a choice open. `the session` where the issue fixes the change, by
-  naming the place and what stands there after; no row only where the
-  session builds an item that needs no frame. A count of the documents that
-  state a rule is no ground for `framer`. An item `Implementation` `crafter`
-  builds takes `framer` or `the session` by this bullet's own criterion, as
-  the row *`crafter` building with no frame* of the table under **Three
-  combinations do not stand** below says.
-- **Implementation**: `the session`, unless the build is more than the
-  orchestrator can hold beside the run. The signal the orchestrator weighs
-  for that is a plan of more than one phase, each built and verified before
-  the next, and where it judges the phases more than it can hold, the row
-  reads `crafter`, which `docs/running/the-agent-set.md` *What a spawn
-  costs* gives the grounds of. A count of lines or files is no ground for
-  `crafter` on its own: one plain session built each diff of the benchmark's
-  lean side, and a crafter cost 2.3 times a plain session given the same
-  frame (`docs/experiments/2026-12-10-iadd-against-vanilla.md`).
-- **Review**: `straight to the PR` where the issue fixes the change, as the
-  **Planning** bullet says, and the first and the second judged clause of *A
-  small change* above hold of the diff the orchestrator expects; the counted
-  clause is no ground for the route. Every other change takes `through the
-  review chain` with one review: its first finding round is where the
-  orchestrator weighs ending the rounds, which `docs/running/the-run.md`
-  *The run* puts at the third by default. The one review caps nothing: a fix
-  pass keeps the reader the row *No fix that no round reads* of
-  `skills/core/SKILL.md` *Judgment is not licence to skip a party* gives it,
-  and a `must` keeps its fix pass. A refactor of wiring, a change that
-  moves, splits or reconnects the calls between modules and changes no
-  result a person or another program sees, and a change that removes, moves
-  or narrows an existing test, each keeps the default of three and never
-  goes `straight to the PR`; where a change is both, the default holds. *Why
-  this way* says which the item takes. Work never headed for a reviewer,
-  which *Orchestrator: how the work is routed* above sends `straight to the
-  PR`, and work whose done is a person's eye, which the paragraph opening
-  **Work whose done is a person's eye is not routed through review rounds**
-  routes, keep their own sentences.
-- **Automation**: `yes` for every item. A person who wants a run that may
-  stop to ask says so at the outset, by leaving box 1 of
-  `skills/implement/routing-question.md` *Question 2, the boxes* unchecked
-  under `manual`; the orchestrator choosing such a run for them would be the
-  AI deciding to ask the person first. A question the run meets
-  goes on its default. An act that leaves the machine is left for the
-  person, except the acts `docs/running/the-run.md` *The run* names as the
-  run's own: pushing the work item's branch, opening its pull request, and
-  each write to its own repository's pull requests, issues and CI that
-  this plugin's procedures have a run make, such as sending the pull
-  request its composed body or commenting on the issue a deferred finding
-  goes to; and the merge into the release branch the **Merge** bullet
-  below gives.
-- **Merge**: the person's answer to question 3 of
-  `skills/implement/routing-question.md`, written as given, and never the
-  orchestrator's choice. A delegation is a permission the session does not
-  have, and the orchestrator granting it to itself would be the run
-  choosing for the person what only the person may grant, as choosing
-  `Automation` `no` for them would be. Where question 3 was not
-  put, no row is written. The value `the orchestrator` does not reach a
-  pull request whose `frame/questions.md` holds an open row that a person
-  answers by looking at the result: the paragraph opening **Work whose
-  done is a person's eye is not routed through review rounds** leaves that
-  merge to the person.
-- **Destination**: `open the pull request`, as under `complete`, unless the
-  issue or the person's words in the batch ask for the branch back.
-
-**An issue's parts may be routed as separate work items, and that is
-weighed before `routing.md` is written.** The case to weigh is an issue
-whose parts differ in kind and each leave the tree whole at their own
-merge, such as a records migration, a rename, a loader and a docs rewrite.
-Every round reads its work item's frame and the records a later step acts
-on (`agents/proofer.md` *A round reads the records a later step acts on,
-for what their reader will do with them*), and a finding round reads the
-whole range, so a split shrinks
-what each round of each part reads; a verifying round's cost runs close to
-a finding round's for the same reason (`skills/code-review/orchestration.md`
-*Orchestrator: the run ends with a verifying round*). Each extra work item
-costs a broad run, an inspection and a pull request, which a small part
-does not repay. The name families of one rename stay phases of one work
-item: the keep file of `skills/verify/SKILL.md` *An absence claim is only
-as good as the search behind it* and the suites of its *Scope: cheap and
-often, broad and once* find a rename's leftovers and a phase's failures at
-the phase boundary, before a round. Where the orchestrator splits, each
-part's `routing.md` *Why this way* names the issue and the other parts,
-each part but the one that finishes the issue carries `Part of #N` in its
-`pr.md` (`docs/releasing/branch-and-release.md`), and the parts merge in
-the order `skills/implement/merge-order.md` gives. This is a weighing, not
-a rule to split.
-
-**Three combinations do not stand, and every other one does.**
-
-| Combination | Why it does not stand |
-|---|---|
-| a work item whose pull request opens without the broad run or without a cleared inspection | `skills/core/SKILL.md` *Judgment is not licence to skip a party*; only `direct`, which opens no work item, goes without both |
-| `crafter` building with no frame | the crafter builds a phase of `frame/plan.md` and fills its Status cell (`agents/crafter.md` *Order of work*), so an issue that fixes the change stands as no frame: the orchestrator draws the frame of `frame/design.md` and `frame/plan.md` itself before the spawn and writes `Planning` `the session`, unless the **Planning** bullet calls for a framer. The plan it draws holds a `## Phases` table with at least one phase row, as `agents/crafter.md` *Order of work* step 4 reads a frame, and the inspector withholds on a crafter's work item that holds no such frame (`agents/inspector.md` step 4) |
-| `framer` recorded where `frame/design.md`'s mark names anyone else | `chain_check.py` refuses it |
-
-**No route drops the inspection, the broad run or the records the checks
-read.** Every work item keeps the records under `agentory/threads/` that the
-checks of the invariants read, `routing.md` among them, and its pull request
-opens only on the broad run and the inspector's cleared inspection, as
-`skills/core/SKILL.md` *Judgment is not licence to skip a party* holds them.
-An item answered `stop before the pull request` owes the two when its pull
-request opens. Whether a route may drop one of them is the plugin's
-decision, taken on its issue #1922 against the benchmark of 2026-12-10, and
-no orchestrator decides it for an item.
-
-**Where the choice is written.** For a work item the rows go into
-`routing.md`, whose line reads
-`Answered <date> by the orchestrator, before the first edit.`, and *Why
-this way* names the person who answered question 1 and that answer, and
-the answer to question 3 where it was put, then gives each row's grounds
-with this subsection as the document judged against. For `direct`, the
-body of the commit that carries the change holds one sentence of grounds,
-above the trailer.
-
-**A route is raised when the work outgrows it, and never lowered.** A
-`direct` change that grows past its grounds becomes a work item, with its
-`routing.md`, before its next commit; the commits already made keep their
-trailer, and the pull request's check prints them rather than refusing
-them (`docs/checks/the-routing-check.md` *At the pull request*). A work
-item routed `straight to the PR` takes the review chain where its diff
-reaches what its grounds did not name, or where its inspector withholds on
-that. `Implementation` `the session` takes `crafter` where the frame, once
-drawn, holds a plan of more than one phase that the orchestrator judges more
-than it can hold beside the run, as the **Implementation** bullet weighs it.
-An item given one review takes the default of three where its diff
-turns out to refactor wiring or to remove, move or narrow an existing test,
-as the **Review** bullet names them. Each raise is a row of `frame/plan.md`
-*Judgments of the run* where a plan stands, and otherwise a sentence added
-under *Why this way*. A route
-is not lowered when the build turns out smaller, because the orchestrator
-would then waive a reader of a diff it has read itself
-(`skills/core/SKILL.md` *Each agent judges its own target, independently
-of the others*).
-
-An item whose *Why this way* gives it fewer rounds than the default of three,
-one review or `straight to the PR`, has its route read against
-`frame/design.md` `## Removes` before its first round, and the fact it reads
-is in the frame before the build. The orchestrator reads the section as it
-stands: at the reading of *The frame is read against the issue at the spawn*
-where a framer drew the frame, and before its own first edit of the build
-where it drew the frame itself. Where a decision rewrites `## Removes` in
-place, the reading is taken again before the next round, and a run that
-reaches a round with no reading takes it before that round or before it ends
-the rounds. A row that removes, moves or narrows an existing test raises the
-route to the review chain with the default of three; a row that removes
-something else, such as a rule sentence or a copy, keeps it. The no-change
-block, and a table that holds only a row naming no removal, such as one whose
-first cell reads `nothing`, raise nothing and write no row. A frame with no
-`## Removes` section is a gap of the frame, as `skills/implement/SKILL.md`
-*The frame is judged before it is built to* defines one, filled before the
-build, and the reading is taken once the section stands. A reading of a
-section that names a removal leaves one row of `frame/plan.md` *Judgments of
-the run*, the raise's row and no second one: its `Judgment` cell asks whether
-the route is raised against `## Removes` and answers raised to the default of
-three, or kept; its `Grounds` cell names each `## Removes` row the answer
-stands on by its first cell, and where the route is kept says why those rows
-remove, move or narrow no existing test; its `Judged against` cell names the
-paragraph of *Under agentic* opening **A route is raised when the work
-outgrows it**.
-
-**After the batch, no question for the person holds an `agentic` run.** A
-question that arises is answered by its row's default in
-`frame/questions.md`, and where no row stands, by the orchestrator's own
-judgment from the code and the policy, or by the choice easiest to undo,
-as the paragraph of `docs/running/the-run.md` *The run* opening **After
-the batch asked before the first edit** states. The orchestrator writes
-each such answer as a row of `frame/plan.md` *Judgments of the run*, with
-its grounds, beside the row of `frame/questions.md` that paragraph has it
-write and `agentic pr-body` quotes. Its report to the person names each
-answer and how to reverse it. An answer the person gives later is taken
-up as that paragraph states. What only a person can give stops the one work
-item it belongs to, and no other: an act that leaves the machine and a
-refused merge (`docs/running/the-run.md` *The run*), a refusal about the
-`Broad gate` key and an `undecided` verdict
-(`skills/code-review/gate-to-pull-request.md`), the architecture question
-after a fourth return (`skills/verify/orchestration.md`), a row of
-`frame/questions.md` whose default leaves the issue's decisions or its
-*Done when* (`docs/running/the-run.md` *The run*), and a row that
-waits on a person's look (the paragraph above opening **Work whose done
-is a person's eye is not routed through review rounds**). For each, the
-orchestrator goes on with the request's other work items, puts no
-question while one of them runs, and names in its report what waits.
-`hooks/ask-under-automation.py` refuses the call of an orchestrator that
-puts one.
 
 ## Orchestrator: when a work item is required
 
@@ -1057,8 +756,9 @@ puts one.
 is decided by the rung of the table below that the work stands on. Drawing
 no line is how the set quietly stops being written. Under `complete` and
 `manual` the rung decides this for every change. Under `agentic` it
-decides it for each change the paragraph of *Under agentic* above that
-opens with `direct` does not send `direct`, and the Planning bullet there
+decides it for each change the paragraph of
+`skills/implement/agentic-route.md` *Under agentic* that opens with
+`direct` does not send `direct`, and the Planning bullet there
 says who frames it.
 
 | Work | What to write |
@@ -1079,7 +779,8 @@ says who frames it.
 
 **A crafter's item is framed whatever its rung**: an item a crafter builds
 writes `frame/design.md` and `frame/plan.md` before implementing, whatever
-its rung, by the row *`crafter` building with no frame* of *Under agentic*.
+its rung, by the row *`crafter` building with no frame* of
+`skills/implement/agentic-route.md` *Under agentic*.
 The second rung's plan that holds its title and *Judgments of the run*
 alone has no phase for a crafter to build.
 
@@ -1158,8 +859,9 @@ states, beside the spawns it has running and what it was refused, since a
 refused merge leaves no record. A session that takes a run over, after a
 usage limit or on another machine, reads its lines from where each work item
 stands and not from a memory of the run. What waits on the person is what
-the paragraph of *Under agentic* opening **After the batch, no question for
-the person holds an `agentic` run.** lists, cited here and not listed again.
+the paragraph of `skills/implement/agentic-route.md` *Under agentic*
+opening **After the batch, no question for the person holds an `agentic`
+run.** lists, cited here and not listed again.
 Each row of `frame/questions.md` the run went on by default is said as a
 choice the person can still overturn.
 

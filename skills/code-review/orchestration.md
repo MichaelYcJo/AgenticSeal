@@ -16,7 +16,7 @@ opens that one at its first step and never opens this one.
 **Under `agentic`, a route of this file that ends at a person, or at a row of
 `frame/questions.md` that a person answers, is taken on the row's default,
 and the run goes on.** A finding the orchestrator relays to a person is a
-line of its report and no question. `skills/implement/orchestration.md`
+line of its report and no question. `skills/implement/agentic-route.md`
 *Under agentic* states what the orchestrator writes for each answer it gives
 and what it does with what only a person can give. Each report to the
 person that this file names, a finding relayed among them, is worded as
@@ -83,7 +83,7 @@ values `skills/code-review/SKILL.md` *The record* defines, before it
 obtains the fix pass. It also reads each open finding for one cause no
 `kind:` value names: a frame that departs from the issue. For a finding
 of that cause it writes the row
-`skills/implement/orchestration.md` *The frame is read against the issue
+`skills/implement/frame-reading.md` *The frame is read against the issue
 at the spawn* gives the defect, whatever the finding's `kind:` line reads.
 
 - A `frame gap` finding goes to the orchestrator's correction row, or to

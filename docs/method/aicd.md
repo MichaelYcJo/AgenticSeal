@@ -45,7 +45,7 @@ default branch is a release and stays the person's.
     (`skills/implement/routing-question.md` *Question 1, the mode*). Under
     the answer `agentic`, the orchestrator that takes it writes its
     grounds into the commit
-    (`skills/implement/orchestration.md` *Under agentic*).
+    (`skills/implement/agentic-route.md` *Under agentic*).
   - **The commit and the pull request show it.** Where the root is shared,
     each commit of such a route carries `AICD-Routing: no work item`, and
     the pull request's check prints those commits

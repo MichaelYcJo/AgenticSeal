@@ -8,7 +8,7 @@ each agent; an agent opens the section its definition cites.
 **A run ends with a verifying round.** It is spawned after the last fixes are committed, and a fix pass is followed by none where its reader is the inspector, by the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party*. It answers every finding the round before closed, on the lines `skills/code-review/SKILL.md` *Earlier rounds* defines. A round opening nothing that needs a fix does not count toward the three finding rounds, which mark where the orchestrator weighs a loop that is not converging and are no cap: such a round is the loop having converged.
 check: run-ends-with-verifying-round
 
-**The orchestrator ends the rounds when they stop paying, and a run has three finding rounds by default, counted from the last design change, as the point where it weighs that rather than spawning the next round by habit.** A work item that the orchestrator routed under `agentic` for one review has one finding round as that point, counted the same way, and the **Review** bullet of `skills/implement/orchestration.md` *Under agentic* says which items those are. The lean side of the benchmark of 2026-12-10 reached its result with one review and a fix pass (`docs/experiments/2026-12-10-iadd-against-vanilla.md`, #1929). A design change is a reframe, or a new phase the owner approved in `frame/plan.md`, so the first finding round that reviews new work starts the count again at one, whatever the record's number. The signals the orchestrator weighs at that point, and the routes of a regression, are `skills/code-review/orchestration.md` *Orchestrator: the run ends with a verifying round*'s. A regression's fix pass is followed by one verifying round whatever the count, unless the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party* gives the pass to the inspector. Every such decision, past the third round or at it, is a row of `frame/plan.md` *Judgments of the run* naming the counts weighed and this section; the proofer writes no line for it. When the orchestrator stops, every finding still open takes a home from the table below and reads `deferred <home>`. These decisions are the orchestrator's, and the orchestrator asks no person to make them.
+**The orchestrator ends the rounds when they stop paying, and a run has three finding rounds by default, counted from the last design change, as the point where it weighs that rather than spawning the next round by habit.** A work item that the orchestrator routed under `agentic` for one review has one finding round as that point, counted the same way, and the **Review** bullet of `skills/implement/agentic-route.md` *Under agentic* says which items those are. The lean side of the benchmark of 2026-12-10 reached its result with one review and a fix pass (`docs/experiments/2026-12-10-iadd-against-vanilla.md`, #1929). A design change is a reframe, or a new phase the owner approved in `frame/plan.md`, so the first finding round that reviews new work starts the count again at one, whatever the record's number. The signals the orchestrator weighs at that point, and the routes of a regression, are `skills/code-review/orchestration.md` *Orchestrator: the run ends with a verifying round*'s. A regression's fix pass is followed by one verifying round whatever the count, unless the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party* gives the pass to the inspector. Every such decision, past the third round or at it, is a row of `frame/plan.md` *Judgments of the run* naming the counts weighed and this section; the proofer writes no line for it. When the orchestrator stops, every finding still open takes a home from the table below and reads `deferred <home>`. These decisions are the orchestrator's, and the orchestrator asks no person to make them.
 check: tests/behaviour/test_chain_hooks_hardening.py
 
 **A regression is routed by comparing the fix with the frame.** A
@@ -57,7 +57,7 @@ A default that leaves the issue's decisions or its *Done when* is no
 default the run goes on: the inspector withholds on a frame that departs
 from the issue (`agents/inspector.md` step 4), so no verdict clears it.
 Such a question is one only a person answers, and it stops its one work
-item as `skills/implement/orchestration.md` *Under agentic* states
+item as `skills/implement/agentic-route.md` *Under agentic* states
 (#1691, #2017). An act the next paragraph withholds from the run is left for
 the person the same way, and is not asked. A question or a remark the owner
 raises during the run is taken up when it arrives: it stands as a
@@ -134,7 +134,7 @@ sent.
 and the run then merges a pull request into it only through
 `agentic pr-merge`: a work item's only where its `routing.md` reads
 `Merge` `the orchestrator` and no row of `frame/questions.md` waits on
-the person's look at the result (`skills/implement/orchestration.md`
+the person's look at the result (`skills/implement/agentic-route.md`
 *Under agentic*). It merges the one that moves the release's version
 alone only where each work item the release brought reads so.** The person delegates it by their answer to
 question 3 of `skills/implement/routing-question.md`, for the one request

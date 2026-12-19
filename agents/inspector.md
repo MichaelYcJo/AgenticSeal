@@ -229,7 +229,7 @@ return.
    is not this row, and is a `withheld` reason naming the row and the
    platform that no check of the pull request runs. A promise's run given
    to the pull request's checks is not this row: it stays a person's row
-   of `frame/questions.md`, as `skills/implement/orchestration.md` *The
+   of `frame/questions.md`, as `skills/implement/frame-reading.md` *The
    frame is read against the issue at the spawn* makes it. A platform given
    to the broad run is not this row either. Where a row joins this row's
    content with another item, each item is read under its own kind.
@@ -242,10 +242,10 @@ return.
    `Implementation` row and the file the frame misses: a frame stands where
    `frame/design.md` stands and `frame/plan.md` stands with a `## Phases`
    table holding at least one phase row, and the combination is the one
-   `skills/implement/orchestration.md` *Under agentic* says does not stand.
+   `skills/implement/agentic-route.md` *Under agentic* says does not stand.
    Read the `Review` and `Implementation` rows of `routing.md` against the
    diff, as the paragraph opening **A route is raised when the work
-   outgrows it** of `skills/implement/orchestration.md` *Under agentic*
+   outgrows it** of `skills/implement/agentic-route.md` *Under agentic*
    raises a route. A diff the rows' route no longer fits, such as a diff
    that changes a hook under a route whose *Why this way* grounds it on
    one sentence, is a `withheld` reason naming the row and what the diff

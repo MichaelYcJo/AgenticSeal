@@ -409,7 +409,7 @@ def test_the_orchestrator_reads_each_finding_for_a_frame_departing_from_the_issu
         # The cause the orchestrator reads each finding for.
         "departs from the issue",
         # The section the orchestrator resolves for the row it writes.
-        "`skills/implement/orchestration.md` *The frame is read against the "
+        "`skills/implement/frame-reading.md` *The frame is read against the "
         "issue at the spawn*",
     ):
         assert fact in rule, f"the orchestrator's routing by kind lost {fact!r}"

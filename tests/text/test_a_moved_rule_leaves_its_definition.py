@@ -132,7 +132,7 @@ def test_the_proofer_checks_its_record_in_the_branch_worktree():
 def test_the_proofer_keeps_its_rule_on_the_records_a_round_reads():
     """#1472, Scope item 7, and #1703, H2. The proofer's rule on the records
     a round reads is the one `skills/code-review/orchestration.md`,
-    `agents/inspector.md` step 4 and `skills/implement/orchestration.md`
+    `agents/inspector.md` step 4 and `skills/implement/agentic-route.md`
     *Under agentic* cite by its lead. #1703 narrowed it from every record
     that states the present to the records a later step acts on, and
     rewrote the lead with it. What the rule says is the proofer's to
@@ -1296,3 +1296,153 @@ def test_the_mark_rule_leaves_what_a_design_owes_to_the_repositorys_policy():
     fold = flat(read(FOLD))
     assert "`agents/framer.md` *A removal is named once, at the frame*" in fold
     assert "`agents/framer.md` *A mark is not the answer to a blocked step*" not in fold
+
+
+# --- #2032, the parts cut out of the orchestrator's file ----------------------
+
+ORCHESTRATION = os.path.join("skills", "implement", "orchestration.md")
+ROUTING_QUESTION = os.path.join("skills", "implement", "routing-question.md")
+TICKET = "## Orchestrator: the order inside a ticket"
+
+# Each file a part of an orchestration file moved to (H1 of #2032's design):
+# the file the part left, the heading and the leads the part holds, the
+# conditions the file's opening names, and each text that names the file at
+# the step that opens it, as the file, the heading whose text holds it, the
+# words that begin the paragraph or the numbered step, and the condition the
+# text gives.
+CUT_FROM_AN_ORCHESTRATION_FILE = {
+    os.path.join("skills", "implement", "frame-reading.md"): {
+        "left": ORCHESTRATION,
+        "heading": "## The frame is read against the issue at the spawn",
+        "leads": (
+            "**Wherever a framer drew the frame, the orchestrator reads",
+            "**Each reading leaves one row of `frame/plan.md` *Judgments of the run*",
+            "**A defect found after the spawn whose cause is a frame that departs "
+            "from the issue",
+        ),
+        "opened": (
+            "where a framer drew the frame, once the framer hands the frame back",
+            "a frame that departs from the issue as its cause",
+        ),
+        "named by": (
+            (
+                ORCHESTRATION,
+                TICKET,
+                "2. The framer writes",
+                "once the framer hands the frame back",
+            ),
+        ),
+    },
+    os.path.join("skills", "implement", "agentic-route.md"): {
+        "left": ORCHESTRATION,
+        "heading": "## Under agentic",
+        "leads": (
+            "**What `agentic` buys is time.**",
+            "**`direct` takes a change that touches no source",
+            "**Work whose done is a person's eye is not routed through review rounds.**",
+            "**Each row is chosen for what the item needs**",
+            "**An issue's parts may be routed as separate work items",
+            "**Three combinations do not stand, and every other one does.**",
+            "**No route drops the inspection, the broad run or the records the "
+            "checks read.**",
+            "**Where the choice is written.**",
+            "**A route is raised when the work outgrows it, and never lowered.**",
+            "**After the batch, no question for the person holds an `agentic` run.**",
+        ),
+        "opened": (
+            "question 1 of `skills/implement/routing-question.md` is `agentic`",
+            "before it writes `routing.md`",
+        ),
+        "named by": (
+            (
+                ORCHESTRATION,
+                "## Orchestrator: how the work is routed",
+                "The orchestrator opens `skills/implement/routing-question.md`",
+                "answer to question 1 is `agentic`, the orchestrator opens",
+            ),
+            (
+                ROUTING_QUESTION,
+                "## What each answer writes",
+                "**Under `agentic` the orchestrator writes",
+                "answer is `agentic`, the orchestrator opens",
+            ),
+        ),
+    },
+}
+
+
+def _cited(path):
+    """PATH as a text cites it, backticked, with `/` on every platform."""
+    return "`" + path.replace(os.sep, "/") + "`"
+
+
+def _block(path, heading, start):
+    """The paragraph or the numbered step of the text under HEADING of PATH,
+    above its first subheading, that begins with START, flattened."""
+    text = opening_of(read(path), heading)
+    # A numbered step's number is where the split falls, so a block opens
+    # with the step's first words.
+    blocks = re.split(r"\n(?:[ \t]*\n|\d+\. )", "\n" + text)
+    words = re.sub(r"^\d+\. ", "", start)
+    found = [b for b in blocks if flat(b).startswith(words)]
+    assert len(found) == 1, f"`{path}` {heading} holds {len(found)} blocks {start!r}"
+    return flat(found[0])
+
+
+def _opening_paragraphs(text):
+    """Each paragraph of TEXT, flattened."""
+    return [flat(p) for p in text.split("\n\n")]
+
+
+def test_each_part_cut_from_an_orchestration_file_stands_once_in_its_file():
+    """S1 of #2032. The heading and each lead of a part that moved stand in
+    its new file, each lead opening one paragraph there, and neither stands
+    in the file the part left, where a second copy would state the part
+    twice. A citation of a lead in the file the part left is no copy, so a
+    lead is read as a paragraph's opening and not as words."""
+    for path, part in CUT_FROM_AN_ORCHESTRATION_FILE.items():
+        body = section(read(path), part["heading"])
+        title = part["heading"].lstrip("#").strip()
+        left = read(part["left"])
+        assert not any(
+            line.startswith("#") and line.lstrip("#").strip() == title
+            for line in left.splitlines()
+        ), f"`{part['left']}` holds the heading *{title}* again, which `{path}` holds"
+        paragraphs = _opening_paragraphs(body)
+        for lead in part["leads"]:
+            opens = [p for p in paragraphs if p.startswith(lead)]
+            assert len(opens) == 1, f"`{path}` *{title}* does not hold {lead}"
+            assert not any(p.startswith(lead) for p in _opening_paragraphs(left)), (
+                f"`{part['left']}` holds {lead} again, which `{path}` holds"
+            )
+
+
+def test_each_file_cut_from_an_orchestration_file_names_its_reader_and_when():
+    """S2 of #2032. Under its title each new file opens by naming the
+    orchestrator as the party that opens it, and each condition that opens
+    it, as the core says of every supporting file."""
+    for path, part in CUT_FROM_AN_ORCHESTRATION_FILE.items():
+        opening = flat(read(path).split("\n\n", 2)[1])
+        assert opening.startswith("The orchestrator opens this file"), (
+            f"`{path}` does not open by naming its reader"
+        )
+        for condition in part["opened"]:
+            assert condition in opening, (
+                f"`{path}` does not name the condition {condition!r} in its opening"
+            )
+
+
+def test_the_text_of_the_step_names_each_file_cut_from_an_orchestration_file():
+    """S3 of #2032. The text the orchestrator works from at the step that
+    opens a new file names the file's path and the condition, so the
+    orchestrator that meets the condition opens the file, and a step that
+    named neither would leave it acting without the part it lost."""
+    for path, part in CUT_FROM_AN_ORCHESTRATION_FILE.items():
+        for home, heading, start, condition in part["named by"]:
+            text = _block(home, heading, start)
+            assert _cited(path) in text, (
+                f"`{home}` {heading}, at {start!r}, does not name `{path}`"
+            )
+            assert condition in text, (
+                f"`{home}` {heading}, at {start!r}, does not say {condition!r}"
+            )

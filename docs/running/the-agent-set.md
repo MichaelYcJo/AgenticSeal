@@ -91,7 +91,7 @@ proposed nothing among them, and the run's table, posted on the work item's pull
 request, carries the counts of those rows beside the count of the defects found later
 whose cause is the frame departing from the issue, so the settle can weigh the reading
 against what it cost and what it missed. It is guidance and no check reads it. The
-procedure is `skills/implement/orchestration.md` *The frame is read against the issue at
+procedure is `skills/implement/frame-reading.md` *The frame is read against the issue at
 the spawn*, and the framer's half is `skills/implement/framing.md` *An orchestrator's
 reading of the frame is answered in one exchange*.
 
@@ -364,7 +364,7 @@ what a subagent boundary is for, and since the orchestrator then takes those fac
 writes the code itself, the row reads `the session`. Writing down stays with the
 orchestrator, because a delegate re-buys the context the orchestrator holds; the row
 reads `crafter` where the build is more than the orchestrator can hold beside the run, a
-judgment the **Implementation** bullet of `skills/implement/orchestration.md` *Under
+judgment the **Implementation** bullet of `skills/implement/agentic-route.md` *Under
 agentic* has it read off the phases of the plan and never off a count of lines or files
 alone. A crafter cost 2.3 times a plain session given the same frame, for a diff of the
 same size, as measured on 2026-12-10

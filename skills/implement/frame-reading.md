@@ -1,0 +1,100 @@
+# implement, the reading of the frame at the spawn
+
+The orchestrator opens this file where a framer drew the frame, once the
+framer hands the frame back and before the first crafter spawn, or before
+its own first edit of the build where it builds itself, and where a
+round's finding or the inspector's `withheld` reason has a frame that
+departs from the issue as its cause. Step 2 of
+`skills/implement/orchestration.md` *Orchestrator: the order inside a
+ticket* names it, and that file holds the rest of the order.
+
+## The frame is read against the issue at the spawn
+
+**Wherever a framer drew the frame, the orchestrator reads
+`frame/design.md` and `frame/plan.md` against the issue's decisions and its
+*Done when* before the first crafter spawn, or before its own first edit
+of the build where it builds itself, and settles what it finds with the
+framer in one exchange.** It looks for where the frame is weaker than the
+issue asks, departs from the issue's direction, or would grow the review
+load, for a fact the frame states in two places or a sentence of code
+detail, each as `agents/framer.md` *A frame states the plan and leaves the
+code to the build* defines it, and for a gap of the frame, as
+`skills/implement/SKILL.md` *The frame is judged before it is built to*
+defines one, such as a later phase whose `Stands on` cell is empty, or
+reads `nothing` where the phase builds on what an earlier phase leaves.
+It also looks for a fact of `skills/implement/framing.md` *Each fact of the
+checklist is stated, or left to the build in so many words* that the work
+meets and the frame neither states nor leaves, and for a `left to the build` row
+whose reader is another program or a person outside the run, which that
+rule does not allow. For each *Done when* item that names an instance, a
+figure, or a form the result must not take, it finds the scenario of
+`frame/design.md` *User scenarios & acceptance* or the `Verified by` cell
+of `frame/plan.md` *Phases* that holds that same instance, figure or form,
+and proposes one where the frame holds only the mechanism that should
+produce it. Where the item's *Why this way* gives it fewer rounds than the
+default of three, it also reads the route against `## Removes` as the
+paragraph of `skills/implement/agentic-route.md` *Under agentic* opening
+**A route is raised when the work outgrows it** states, and that reading
+is no proposal to the framer.
+Each reading goes to the framer in one message, as a proposal with its
+grounds and coordinates and never as an instruction. The framer answers each with
+agree, agree with a change, or reject with grounds, folds what it agreed
+into the frame's files, and writes each rejected proposal as one row of
+`plan.md`'s *Alternatives considered*; the orchestrator edits no frame file.
+One exchange is the bound: a disagreement left after it stands as the
+framer's judgment, which the orchestrator quotes in the work item's
+`pr.md` from its `frame/plan.md` *Alternatives considered* row, because
+each party judges its own target
+(`skills/core/SKILL.md` *Each agent judges its own target, independently of
+the others*) and a second round would be the orchestrator overriding the
+framer. The spawn is the approval (`skills/implement/SKILL.md` *3. The SDD
+file set*), and a default the build goes on is recorded by its row of
+`frame/questions.md` and by no other line. A proposal that changes which
+party answers a run keeps the rule of step 2 of
+`skills/implement/orchestration.md` *Orchestrator: the order inside a
+ticket*: a promise's run on the real path whose platform the
+orchestrator's machine lacks too, a pull request's own check on its
+merge ref among them, stays a row of `frame/questions.md` that a person
+answers, and the orchestrator's reading of that check once the pull
+request is open is the row's default and not its answer (#1888). A run of
+test cases that holds no promise's run, given to those checks, is no such
+row: `agents/inspector.md` step 4 reads it as the pull request's checks
+row.
+
+**Each reading leaves one row of `frame/plan.md` *Judgments of the run*, a
+reading that proposed nothing among them.** The orchestrator writes the row
+once the framer has answered, or at once where the reading proposes
+nothing, and commits it as the paragraph opening **The orchestrator commits
+its records at the points** of `skills/implement/orchestration.md`
+*Orchestrator: the order inside a ticket* states: in the frame's commit
+where the reading proposed nothing, and with
+the fold in one commit before the first crafter spawn, or before its own
+first edit of the build where it builds itself, where it proposed something.
+The row's `Judgment` cell
+asks what the reading proposed and answers with four numbers, each written
+also where it is 0: the proposals, then how many the framer answered with
+each of agree, agree with a change and reject. Its `Grounds` cell names
+the commit of the frame the reading read, as a coordinate, and its `Judged
+against` cell names this section. No script reads the row. A row of zero
+proposals records that the reading was made and found nothing, which a
+work item whose frame nobody read does not hold.
+
+**A defect found after the spawn whose cause is a frame that departs from
+the issue takes a row of `frame/plan.md` *Judgments of the run* too.** The
+frame departs from the issue where it leaves the issue's decisions or its
+*Done when*. The orchestrator writes the row where a round's finding it
+routes has that cause, as `skills/code-review/orchestration.md`
+*Orchestrator: a phase is a fresh crafter, and a fix pass resumes the
+implementer* has it read each finding before the fix pass, and where the
+inspector's `withheld` reason names that cause, as step 4 of
+`agents/inspector.md` has the reason say. The row's `Judgment` cell asks
+whether the frame reached the build departing from the issue and answers
+yes, naming the finding as `round-<N>#<n>` or the inspection by its
+`target:` commit. Its `Grounds` cell names the frame's coordinate and the
+decision or the *Done when* item of the issue it departs from. Where such
+a defect is also a decision, its correction row holds the cause and both
+coordinates, and no second row is written. The run's table carries the
+counts of these rows and of the readings' rows
+(`skills/verify/orchestration.md` *Measure the run, and feed the flow
+log*), and the settle weighs the reading at the spawn against what it cost
+and what it missed under the core's mechanism rule.
