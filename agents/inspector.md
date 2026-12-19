@@ -166,8 +166,9 @@ return.
    its Status cell agree, and whether an operation of `## Rule changes`
    stands in its document. Where it exits 0 and a line names the work
    item's directory as read, compare none of those facts by reading. Where
-   it exits with another code, each line it prints is a `withheld` reason,
-   quoted as printed, and the audit goes on to its other reads. Where it
+   it exits with another code, each line it prints, except a line that
+   names a work item's directory as read, is a `withheld` reason, quoted as
+   printed, and the audit goes on to its other reads. Where it
    exits 0 and no line names the work item's directory, it read nothing of
    this work item: read those facts yourself against the tree, as an
    outgoing record is read, and give no reason for its silence.
@@ -279,10 +280,13 @@ return.
    to the broad run is not this row either. Where a row joins this row's
    content with another item, each item is read under its own kind.
    Where `routing.md`'s `Implementation` row reads `crafter`, a phase of
-   `frame/plan.md` whose Status cell names a commit in a shape other than
-   the commit alone, such as `built <commit>, fixed <commit>`, has its
+   `frame/plan.md` whose Status cell names a commit in any shape but the one
+   the records arm reads as a commit, seven to forty lowercase hexadecimal
+   characters and nothing else
+   (`skills/code-review/scripts/run_path.py#COMMIT_CELL`), such as
+   `built <commit>, fixed <commit>` or a commit in backticks, has its
    `trail/phases/phase-N.md`, and a declared party that left no record is a
-   `withheld` reason naming the phase. A cell that is a commit alone is the
+   `withheld` reason naming the phase. A cell of that one shape is the
    records arm's.
    Where `routing.md`'s `Implementation` row reads `crafter` and the work
    item holds no frame, that is a `withheld` reason naming the
@@ -491,6 +495,9 @@ paragraph below has the run audit as a first run does:
 - the gate's record, by the step whose lead is **Read the gate's record.**,
   and each line of it that names a file `failing in one run of two`, read as
   step 3 reads one;
+- the records arm, run once at HEAD as step 4 runs it, its exit code and
+  each line it prints read as step 4 reads them, since a repair of the
+  records alone reaches this run with no gate before it;
 - the branch's own commits since that block, `<target>` being the commit
   the newest block's `target:` line names. List them with the first
   command below, and read each one that touches a path outside

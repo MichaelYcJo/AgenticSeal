@@ -823,10 +823,12 @@ class TestDefinition:
         ]
         missing = [phrase for phrase in pinned if phrase not in step_4]
         assert missing == [], missing
-        # #2043, A12: the read keeps a Status cell the records arm decides
-        # nothing on, and gives a cell that is a commit alone to the arm.
-        assert "in a shape other than the commit alone" in step_4
-        assert "A cell that is a commit alone is the records arm's." in step_4
+        # #2043, A12: the read keeps each Status cell the records arm decides
+        # nothing on, a commit in backticks among them, and gives the arm's
+        # one shape to the arm.
+        assert "in any shape but the one the records arm reads as a commit" in step_4
+        assert "or a commit in backticks" in step_4
+        assert "A cell of that one shape is the records arm's." in step_4
 
     def test_step_4_withholds_where_a_declared_crafter_has_no_frame(self):
         """#1864, *Scope* item 6, S2. Where `routing.md`'s `Implementation` row
@@ -1600,6 +1602,14 @@ class TestDefinition:
         step_3 = between(INSPECTOR, "3. **", "4. **")
         assert "three acts" not in step_3
 
+    def test_a_re_run_runs_the_records_arm_as_step_4_does(self):
+        """#2043, H1 and A9: a run after an earlier verdict block runs the
+        records arm as step 4 does, since a repair of the records alone
+        reaches that run with no preflight before it."""
+        text = " ".join(INSPECTOR.read_text(encoding="utf-8").split())
+        rule = text[text.index("**The inspection covers HEAD") :]
+        assert "the records arm, run once at HEAD as step 4 runs it" in rule
+
     def test_step_4_reads_a_rule_change_against_the_code(self):
         """#2043, A8. The `to` of an `add` or `change` is read against what the
         code at HEAD does; whether it stands in its document is the arm's."""
@@ -1623,7 +1633,8 @@ class TestDefinition:
             "Run `python3 skills/verify/scripts/gate_records.py --base <base> --root <root>` once",
             "Where it exits 0 and a line names the work item's directory as read, "
             "compare none of those facts by reading.",
-            "Where it exits with another code, each line it prints is a `withheld` reason, "
+            "Where it exits with another code, each line it prints, except a line "
+            "that names a work item's directory as read, is a `withheld` reason, "
             "quoted as printed",
             "Where it exits 0 and no line names the work item's directory, it read nothing "
             "of this work item: read those facts yourself against the tree",
