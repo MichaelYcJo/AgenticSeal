@@ -204,9 +204,10 @@ return.
    none, `no broad run at HEAD` is the verdict and the row adds no reason.
    Read what the cells mean, never their spelling. A platform the broad
    run's machine lacks and the files of a suite the `Broad gate` key's
-   command does not run are not this row. Where a row joins this row's content with another item not
-   verified, such as one of those two, that item is read as a row of its
-   own would be, and the rest of the row gives no reason. What the row
+   command does not run are not this row. Where a row joins this row's
+   content with another item not verified, such as one of those two, that
+   item is read as a row of its own would be, and the rest of the row gives
+   no reason. What the row
    says of the part of the broad gate the build ran is this row's content.
    The fourth is the pull request's checks row. Its `Item` cell gives the
    run of test cases on a platform the broad run's machine lacks, the
