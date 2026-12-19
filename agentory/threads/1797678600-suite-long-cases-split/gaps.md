@@ -2,7 +2,7 @@
 
 ## Scope confirmation
 
-The census sweep is a case per tracked file, and `lib/record_history.py` reads the ancestry of the commits one call asks about in three git commands, as the issue's body, rewritten in place on 2026-12-19, asks; no other case over 15 s shares that cause.
+The census sweep is a case per tracked file, and `lib/record_history.py` reads the ancestry of the commits one call asks about in at most three git commands, as the issue's body, rewritten in place on 2026-12-19, asks; no other case over 15 s shares that cause.
 
 ## Not verified
 

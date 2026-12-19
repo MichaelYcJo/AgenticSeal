@@ -11,6 +11,9 @@ steps by the commits their records name (#1842, H5).
 The cases build a repository of their own with the real git.
 """
 
+import hashlib
+import itertools
+
 from conftest import census_case, git, git_repo, load_lib_module, write
 
 TARGET = "lib/record_history.py"
@@ -252,6 +255,27 @@ class Test__ancestry:
         assert not holds(made["loose"][:9], made["merged"])
         assert not holds(made["merged"], made["side"])
         assert not holds("abcdef1", "HEAD") and not holds("HEAD", "abcdef1")
+
+    def test_refuses_an_abbreviation_merge_base_reads_as_ambiguous(self, tmp_path):
+        """#2034: an abbreviation that a commit and a blob share is held by
+        nothing, as `git merge-base --is-ancestor` refuses it, and is not
+        read as the commit."""
+        repo = git_repo(tmp_path / "repo")
+        write(repo, "a.txt", "a\n")
+        first = commit(repo, "first")
+        write(repo, "a.txt", "b\n")
+        head = commit(repo, "second")
+        prefix = first[:4]
+        for number in itertools.count():
+            data = f"{number}\n".encode()
+            found = hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+            if found.startswith(prefix):
+                break
+        write(repo, "blob.txt", data.decode())
+        git(repo, "hash-object", "-w", "blob.txt")
+        assert not HISTORY._holds(str(repo), prefix, head)
+        assert not HISTORY._ancestry(str(repo), [prefix, head])(prefix, head)
+        assert HISTORY.unheld(str(repo), [prefix]) == 0
 
 
 class Test_follows:

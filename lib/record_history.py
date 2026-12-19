@@ -119,8 +119,11 @@ def _holds(top, commit, ref):
 def _commits(top, names):
     """`{name: commit}` for each of NAMES, the full id of the commit git
     resolves it to in TOP, or None where it resolves to none, read in one
-    `git cat-file --batch-check`; None where git gave no answer."""
-    given = "".join(f"{name}^{{commit}}\n" for name in names).encode("utf-8")
+    `git cat-file --batch-check`; None where git gave no answer. A name is
+    peeled with `^{}`, which hints no kind of object, so an abbreviation git
+    reads as ambiguous resolves to none, as `merge-base --is-ancestor`
+    refuses it, and a tag of a commit resolves to the commit."""
+    given = "".join(f"{name}^{{}}\n" for name in names).encode("utf-8")
     done = gitcmd.git(top, "cat-file", "--batch-check", given=given, binary=True)
     if done.returncode:
         return None
@@ -141,7 +144,7 @@ def _ancestry(top, names):
     history in TOP and not from one git command for each pair, which made
     an ordering of N commits ask git N times N-1 times (#2034).
 
-    Three commands read it: `cat-file --batch-check` gives each name's
+    At most three commands read it: `cat-file --batch-check` gives each name's
     commit, `merge-base --octopus` the commit every one of those histories
     holds that no other such commit's history holds, and `rev-list
     --parents` each commit the names' histories hold that that commit's
