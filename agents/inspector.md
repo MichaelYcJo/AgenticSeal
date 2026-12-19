@@ -345,17 +345,23 @@ return.
      files they name: open `skills/verify/failing-on-base.md` and read it as
      that file states, and open it for no other record.
    - **Absent, a commit that does not resolve or is not an ancestor of the
-     audited commit, or followed by any other path**: the verdict is
+     audited commit, or followed by any other path, where your prompt
+     named the gate's PID**: the run beside you ended with no run recorded
+     at the audited commit, and its exit code has told the orchestrator,
+     which answers the failure and spawns an inspector again beside the
+     next run. Write nothing to `inspection.md`, queue no stamp, and hand
+     back a report that says the gate's run ended with no run recorded at
+     the audited commit, naming that commit, and the record's newest
+     commit and the path that follows it where they stand.
+   - **The same, where your prompt named no PID**: the verdict is
      `Verdict: withheld reason: no broad run at HEAD`, naming the commit
      and the path where one follows, and after it each reason the audit
-     found. A file that holds no run block at the audited commit, as after
-     a run that failed and was recorded over no file the base fails, after a
-     run that was stopped, or where your prompt named no PID, is such a
-     record. The rows of
-     the audit stand in `inspection.md` all the same, and nothing broad is
-     run in its place (rule 2).
+     found. The rows of the audit stand in `inspection.md` all the same,
+     and nothing broad is run in its place (rule 2). A file that holds no
+     run block at the audited commit is such a record under either bullet.
 
-   **Write `inspection.md`** from `templates/records/sdd-inspection.md`, every row of
+   **Write `inspection.md`**, except where the first of the two bullets
+   above has you hand back, from `templates/records/sdd-inspection.md`, every row of
    its tables filled for this run, and append one verdict block below every
    block an earlier run left, each line spelt as `lib/fields.py`
    reads it: `target:` naming the audited commit as `<sha> against <base>`,

@@ -687,16 +687,29 @@ class TestDefinition:
             "log --ignore-submodules=none --no-merges --name-only "
             "<named>..<audited> ^<base>" in step
         ), step
-        # A record with no run block at the audited commit, a run that failed
-        # and was recorded over no file the base fails, a run that was
-        # stopped and a prompt with no PID among them, and the audit's rows
-        # that stand.
-        assert (
-            "as after a run that failed and was recorded over no file the base "
-            "fails, after a run that was stopped"
-        ) in step, step
-        assert "or where your prompt named no PID" in step, step
+        # #2041, design H1 and A2: beside a gate whose PID the prompt named,
+        # a record with no run block at the audited commit gets no verdict:
+        # nothing is written and the inspector hands back, naming the commit.
+        beside = step[step.index("where your prompt named the gate's PID**") :]
+        beside = beside[: beside.index("**The same, where your prompt named no PID**")]
+        for fact in (
+            "the run beside you ended with no run recorded at the audited commit",
+            "Write nothing to `inspection.md`, queue no stamp, and hand back",
+            "naming that commit",
+        ):
+            assert fact in beside, f"step 5 no longer says {fact!r}"
+        assert "Verdict:" not in beside, beside
+        # #2041, design H3 and A4: with no PID named, the verdict stays, with
+        # the audit's rows standing.
+        alone = step[step.index("**The same, where your prompt named no PID**") :]
+        assert "`Verdict: withheld reason: no broad run at HEAD`" in alone, alone
+        assert "after a run that was stopped" not in step, step
         assert "the gate still runs" not in step, step
+        whole = " ".join(INSPECTOR.read_text(encoding="utf-8").split())
+        assert (
+            "**Write `inspection.md`**, except where the first of the two bullets "
+            "above has you hand back,"
+        ) in whole, "the write no longer leaves out the hand-back"
         # #1985, S12 and S14: a last block that holds either line of a run
         # that failed only at the base is read through the supporting file,
         # and a record with no run block at the audited commit keeps its
@@ -1383,6 +1396,50 @@ class TestDefinition:
             "request.** gives it",
         ):
             assert fact in gate, f"the steps no longer say {fact!r}"
+
+    def test_a_failed_gate_reaches_the_orchestrator_and_no_verdict(self):
+        """#2041, design H2, A1, A3 and A6. Where the gate beside the inspector
+        records no run, its exit code has told the orchestrator: it stops the
+        spawn, expects no verdict block and commits none, at exit 1, at any
+        other number than 0 and where the process is gone with no exit file;
+        a session that resumes takes the order from the preflight; and where
+        the gate exited 0 and the inspector still handed back, the
+        orchestrator spawns it again naming no PID. The policy document
+        states that the inspector writes no verdict there.
+
+        Protects: a `withheld` verdict that restates the gate's exit code,
+        and its second inspection."""
+        gate = " ".join(
+            (ROOT / "skills" / "code-review" / "gate-to-pull-request.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        failed = gate[gate.index("**On the broad run's exit 1 spawn nothing more") :]
+        failed = failed[: failed.index("Where a failing file reads `new?`")]
+        for fact in (
+            # A1: the stop, and no verdict block.
+            "Stop the inspector beside it",
+            "Where the inspector's spawn still runs, stop it before any repair, "
+            "expect no verdict block for that run and commit none",
+            "writes nothing to `inspection.md` and hands back",
+            # A3: any exit but 0, and a run that left no exit file.
+            "where `gate.exit` holds any number other than `0`, or where the "
+            "gate's process is gone and no `gate.exit` stands",
+            "takes the order again from the preflight",
+        ):
+            assert fact in failed, f"the failed run's paragraph no longer says {fact!r}"
+        assert "commit its `inspection.md` once it returns" not in gate, gate
+        # A6: exit 0 and a hand-back with no verdict.
+        assert (
+            "Where `gate.exit` holds `0` and the inspector beside the run handed "
+            "back with no verdict"
+        ) in gate, gate
+        assert "spawn it again at the audited commit naming no PID" in gate, gate
+        document = " ".join(DOCUMENT.read_text(encoding="utf-8").split())
+        assert (
+            "Where that run ends with no run recorded at the audited commit, the "
+            "inspector writes no verdict"
+        ) in document, document
 
     def test_the_core_row_and_each_citation_name_the_gate_reading_by_its_lead(
         self,
