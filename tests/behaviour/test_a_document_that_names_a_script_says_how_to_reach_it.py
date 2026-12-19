@@ -103,6 +103,13 @@ NO_SUBCOMMAND = {
         "`skills/verify/orchestration.md` cite the lines it writes to "
         "`trail/gate.md`, and no shipped document shows the file with a flag."
     ),
+    "gate_records.py": (
+        "An arm of `agentic gate`, which `broad_gate.py` starts as a process "
+        "in the preflight and the broad run with the base it resolved: "
+        "`docs/running/the-broad-gate.md` and "
+        "`skills/code-review/gate-to-pull-request.md` name it as the arm, "
+        "and no shipped document shows the file with a flag."
+    ),
     "gate_report.py": (
         "A module `broad_gate.py` loads through `lib/sibling.py`, with no "
         "command line of its own: `skills/verify/orchestration.md` cites the "

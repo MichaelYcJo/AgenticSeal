@@ -654,11 +654,13 @@ OP_11E1C187 = (
     "  to: and merges only where the pull request is open and no draft, its head on GitHub is the branch's head, and either the inspection is cleared at that head, the work item's chain does not stand stopped where its pull request stage failed, and that head is the commit Owlery last sent with the pull request's body, so the body carries that inspection, or no inspection is cleared at that head and the branch is a hotfix branch\n"
 )
 
-# Owlery `docs/iadd.md` at `75a8837f8`, lines 236 to 248.
+# Owlery `docs/iadd.md` at `75a8837f8`, lines 236 to 248 less 238 and 239: line
+# 238 links the specification by its old repository and file, which
+# `tests/text/test_the_plugin_names_the_method_aicd.py` refuses in any file
+# outside the records, and the operation's `to` is absent from the section
+# with or without it.
 SECTION_11E1C187 = (
     "### What holds for every workflow\n"
-    "\n"
-    "Owlery's code holds the seven invariants of the specification ([The invariants of every workflow](https://github.com/MichaelYcJo/iadd-workflows/blob/main/spec/iadd.md#5-the-invariants-of-every-workflow)) whatever a workflow file says and under each skeleton it names, as follows.\n"
     "\n"
     "1. **Whoever made it does not clear it.** The session that inspects built none of the work. Owlery writes no verdict where the inspecting session is one of the building sessions, and the check refuses such a block. Under a repository's own inspector module, Owlery runs neither the broad gate nor the inspection where the branch changed the module's file or a file of its folder since the commit it last shared with its base, and names each such path: those files are the inspector's rules, and a session that built would otherwise write the rules of the party that judges its work.\n"
     "2. **One commit.** An inspection names one commit. It is cleared at a branch's head only where nothing but the closing records changed after that commit, a merge of the base whose resolution git made aside, and it lapses otherwise. The answer is read from the head's committed records alone. [The three states, as Owlery reads them](#the-three-states-as-owlery-reads-them) gives how Owlery reads it.\n"
