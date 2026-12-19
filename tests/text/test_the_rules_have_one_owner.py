@@ -1156,8 +1156,9 @@ def test_a_correction_row_is_placed_by_agentic_correct_after_the_rewrite():
     facts = (
         rewrite,
         # The prefix row joins the list (design *Scope* item 5, A8).
-        "the row of *Judgments of the run* that grounds the pull request "
-        "title's prefix, which `agentic pr-body` quotes",
+        "the prefix row of *Judgments of the run*, whose `Judgment` cell opens "
+        "with `Which prefix the pull request's title takes:` and which "
+        "`agentic pr-body` quotes",
         "The orchestrator then writes the decision as a correction file "
         "outside the working tree",
         command,

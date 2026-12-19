@@ -36,9 +36,10 @@ the decision's fact that stands in a part of the frame a script or a human
 output reads: `## Rule changes` and `## Removes` of `frame/design.md`, and
 its pact anchor table, which `agentic pact` reads (`docs/layout/the-pact.md`
 *The pact anchor*); of `frame/plan.md`, a row of *Phases*, whose Status cell
-stays the builder's, *Operational impact*, and the row of *Judgments of the
-run* that grounds the pull request title's prefix, which `agentic pr-body`
-quotes; a row of `frame/questions.md`; and a keep file, whose lines the
+stays the builder's, *Operational impact*, and the prefix row of
+*Judgments of the run*, whose `Judgment` cell opens with `Which prefix the
+pull request's title takes:` and which `agentic pr-body` quotes; a row of
+`frame/questions.md`; and a keep file, whose lines the
 party `skills/verify/SKILL.md` *An absence claim is only as good as the
 search behind it* names writes. `agentic pr-body`, `agentic path`,
 `agentic pact` and the settle read those parts and no correction row, so

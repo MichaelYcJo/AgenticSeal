@@ -12,12 +12,13 @@ no spelling this file chose (#2049, S1 to S11 of its design).
 import os
 import pathlib
 
+import conftest
 import pytest
 from conftest import census_case, commit_everything, git_out, git_repo, load_module
 
 TARGET = "skills/implement/scripts/correction.py"
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+ROOT = pathlib.Path(conftest.ROOT)
 CORRECT = load_module(ROOT / TARGET, "correction_under_test")
 SETTLE = CORRECT.SETTLE
 
