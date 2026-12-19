@@ -3777,6 +3777,7 @@ class Test_main:
             ("path", "skills/code-review/scripts/run_path.py"),
             ("range", "skills/implement/scripts/range_read.py"),
             ("close", "skills/implement/scripts/close_blocks.py"),
+            ("correct", "skills/implement/scripts/correction.py"),
         ],
     )
     def test_accepts_each_tool_and_hands_its_script_every_argument(
@@ -3853,6 +3854,19 @@ class Test_main:
         assert (
             "close place a fix pass's close blocks into a round record, refusing "
             "a second close and a close of a finding that is not open" in shown
+        )
+
+    def test_the_correct_line_names_what_it_refuses(self, capsys, tmp_path):
+        """#2049, S12: `agentic --help` lists `correct` and says what it
+        refuses, a row while a part of the frame it names stands as the
+        commit holds it (contract rule 14)."""
+        with pytest.raises(SystemExit):
+            AGENTIC.main(["--help"], cwd=str(tmp_path))
+        shown = " ".join(capsys.readouterr().out.split())
+        assert (
+            "correct place the orchestrator's correction rows into a work item's "
+            "plan, refusing a row while a part of the frame it names stands as "
+            "the commit holds it" in shown
         )
 
     def test_the_range_line_names_the_records_a_fix_pass_prints_whole(

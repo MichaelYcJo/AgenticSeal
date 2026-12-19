@@ -286,8 +286,15 @@ what the frame states, and only a part of the frame a script or a human output
 reads is rewritten in place.** Those parts are listed where the row's form is.
 A rewrite of every sentence that stated the fact took a framer spawn of three
 to six minutes after each round, and seven of the eighteen folds read for #1939
-changed no part a script reads. The orchestrator writes the row. The framer
-judges what the work should be, so a decision whose words admit more than one
+changed no part a script reads. The orchestrator places the row through
+`agentic correct`, which places no row that names `## Rule changes`,
+`## Removes`, `## Phases`, `## Operational impact` or `frame/questions.md` while
+that part stands as the commit it is compared with holds it. The row and the
+rewrite were two acts of one hand with nothing between them: of the 21 grounds the
+inspector withheld on for a part of the frame between `v0.60.0` and 2026-12-19
+(`docs/experiments/2026-12-19-what-the-inspector-caught-since-0600.md`), 10 were a
+row that named the part while the part stood as it had before the row (#2049). The
+framer judges what the work should be, so a decision whose words admit more than one
 design reaches it, and so does a unit a fix needs that no frame sentence names;
 its answer stands as the rows it adds. No row answers a statement the build
 contradicts only in a name, an argument or a coordinate of the code: the

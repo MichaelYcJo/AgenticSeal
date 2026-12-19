@@ -31,33 +31,53 @@ as `skills/implement/SKILL.md` *The frame is judged before it is built to*
 states, and a row whose ground the build found false is a gap, which is a
 decision.
 
-The orchestrator writes each decision as one correction row of
-`frame/plan.md` *Judgments of the run*: a row whose `Judgment` cell opens
-with the words `Which frame statement this corrects:`, spelt so. After the
-colon the cell names each frame statement the orchestrator saw that the row
-corrects, each as the backticked file, the heading in italics and the item,
-the row or the handover by its number or its opening words. It then states
-what holds in their place, whole, so that a reader builds from the cell and
-opens no old sentence; where a framer added a `chosen` row or a handover
-that states it, the cell cites that row in place of the statement. A row
-for a statement the frame did not hold, such as a gap a builder filled,
-names the section a frame states it in. The `Grounds` and `Judged against`
-cells are as in every row. How each reader of the frame reads the row is
-the paragraph opening **A correction row is what the frame states.** of
-`skills/implement/SKILL.md` *Document layout*. In the same commit the
-orchestrator rewrites in place each statement of the decision's fact that
-stands in a part of the frame a script or a human output reads:
-`## Rule changes` and `## Removes` of `frame/design.md`, and its pact
-anchor table, which `agentic pact` reads (`docs/layout/the-pact.md` *The
-pact anchor*); of `frame/plan.md`, a row of *Phases*, whose Status cell
-stays the builder's, and *Operational impact*; a row of
-`frame/questions.md`; and a keep file, whose lines the party
-`skills/verify/SKILL.md` *An absence claim is only as good as the search
-behind it* names writes. `agentic pr-body`, `agentic path`, `agentic pact`
-and the settle read those parts and no correction row, so
+The orchestrator first rewrites in place, with `Edit`, each statement of
+the decision's fact that stands in a part of the frame a script or a human
+output reads: `## Rule changes` and `## Removes` of `frame/design.md`, and
+its pact anchor table, which `agentic pact` reads (`docs/layout/the-pact.md`
+*The pact anchor*); of `frame/plan.md`, a row of *Phases*, whose Status cell
+stays the builder's, *Operational impact*, and the prefix row of
+*Judgments of the run*, whose `Judgment` cell opens with `Which prefix the
+pull request's title takes:` and which `agentic pr-body` quotes; a row of
+`frame/questions.md`; and a keep file, whose lines the
+party `skills/verify/SKILL.md` *An absence claim is only as good as the
+search behind it* names writes. `agentic pr-body`, `agentic path`,
+`agentic pact` and the settle read those parts and no correction row, so
 each holds the statement itself after a decision, and the decision has its
-correction row too. The orchestrator rewrites no other sentence of the
-frame for a decision. A statement a builder's hand-back names in
+correction row too. The orchestrator then writes the decision as a
+correction file outside the working tree, in its scratch directory, and
+places the decision's row of `frame/plan.md` *Judgments of the run* with
+`agentic correct <item> <correction file> [--since <commit>]`, `<item>`
+being the work item's directory; it writes no correction row into the
+table by hand. A correction row is a row whose `Judgment` cell opens with
+the words `Which frame statement this corrects:`, spelt so, and the command
+composes it from the file. The file holds one item for each decision, in
+the item grammar of `skills/settle/rule-changes.md` *Rule changes*: the
+line `- correct`, then the fields `date`, `corrects`, `holds`, `grounds`
+and `against`, each once and none empty, one field to a line indented two
+spaces, a value continuing on the lines below it indented four. `corrects`
+names each frame statement the orchestrator saw that the row corrects, one
+to a line: the file's path from the work item's directory in backticks;
+for `frame/design.md` and `frame/plan.md`, one space and the whole text of
+a level-2 heading the file holds, in italics; then the item, the row or the
+handover by its number or its opening words. `holds` states what holds in
+their place, whole, so that a reader builds from the cell and opens no old
+sentence; where a framer added a `chosen` row or a handover that states it,
+`holds` cites that row in place of the statement. A row for a statement
+the frame did not hold, such as a gap a builder filled, names the section a
+frame states it in. `grounds` and `against` are the row's `Grounds` and
+`Judged against` cells, as in every row. The command refuses the row and
+writes nothing while a part among `## Rule changes`, `## Removes`,
+`## Phases`, `## Operational impact` and `frame/questions.md` that a
+`corrects` line names stands as HEAD holds it, and the repair is one of
+three: the part is rewritten, where it states the fact; the line is taken
+out of `corrects`, where the part does not state the fact; or, where an
+earlier commit of the orchestrator's already holds the rewrite, `--since`
+names the commit before that one. How each reader of the frame reads the
+row is the paragraph opening **A correction row is what the frame
+states.** of `skills/implement/SKILL.md` *Document layout*. The
+orchestrator rewrites no other sentence of the frame for a decision. A
+statement a builder's hand-back names in
 `routing.md` is the orchestrator's to repair. It commits the rows, the
 rewrites and the repairs before the spawn or the resume that reads them,
 and the prompt of that spawn or resume names, as coordinates, the
@@ -208,11 +228,12 @@ judged against as one row of `frame/plan.md` *Judgments of the run* and
 leaves the row uncommitted, so the framer reads the row when it reads
 `plan.md` whole, and the settle reads the row. The row for a fold states
 the decision as it was sent. Once the framer agrees, with a change or
-without, the orchestrator opens the row's `Judgment` cell with the
-correction row's words, as the
-paragraph opening **A framer answers a decision only where it leaves a
-design choice open.** states, and keeps the decision as it was sent in the
-row's `Grounds` cell. Otherwise the orchestrator changes the row only where
+without, the orchestrator takes out the row it left uncommitted and places
+the correction row through `agentic correct`, as the paragraph opening **A
+framer answers a decision only where it leaves a design choice open.**
+states, with the decision as it was sent in the correction file's
+`grounds`, so the row of a fold passes the command's comparison as every
+other correction row does. Otherwise the orchestrator changes the row only where
 the framer's hand-back, a round's finding or the inspector's verdict names
 a defect in it, which it corrects, or where the framer rejects the
 decision, as the next paragraph states. It then commits the frame files the

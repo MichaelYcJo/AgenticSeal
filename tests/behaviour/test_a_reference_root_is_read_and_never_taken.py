@@ -107,6 +107,11 @@ SHIPPED = {
         NO_WALK,
         "reads the one round record and the one closes file it is named",
     ),
+    "agentic correct": (
+        NO_WALK,
+        "reads the one work item it is named, the one correction file it is "
+        "named, and git's copy of each file of that work item a line names",
+    ),
     "agentic": (NOT_A_CHECK, "the mode command, writing agentory/config.json"),
     "agentic stamp": (
         NOT_A_CHECK,
