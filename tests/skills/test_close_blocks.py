@@ -7,7 +7,9 @@ request check's own reader, `chain_check.py#round_read`, so a placement is
 judged by the reader the check uses and by no spelling this file chose
 (#1867, S1 to S12). The oracle for where a block stands is the record's own
 text: every line outside the placed blocks is compared with the line the
-record held.
+record held. Since #2056, `Test__stop` writes a work item's round records
+and plan under `tmp_path` and holds the stop at a chain's third finding,
+which `lib/chain_stop.py` judges, through the same entry point.
 """
 
 import collections
@@ -388,6 +390,388 @@ class Test_place:
         assert code == 0
         assert after.replace("\r\n", "").count("\n") == 0
         assert verdicts(after)[0] == {1: ("fixed", "1a2b3c4")}
+
+
+# The chain of #2053's records as its round 3 left them (#2056, S1 to S4):
+# the `severity:`, `reopens:`, `regression:` and `recurs:` lines of each
+# round's first finding, with a `location:` line the reader needs. Rounds 1
+# and 2 hold their close blocks, round 3's finding stands open, and round 4
+# is the record that followed it.
+CHAIN_2053 = {
+    1: ["severity: should", "location: `close_row.py:1`"],
+    2: [
+        "severity: should",
+        "location: `close_row.py:2`",
+        "reopens: round-1#1",
+        "recurs: round-1#1",
+    ],
+    3: [
+        "severity: should",
+        "location: `close_row.py:391-398`",
+        "regression: round-2#1",
+        "recurs: round-2#1",
+    ],
+    4: [
+        "severity: should",
+        "location: `close_row.py:3`",
+        "reopens: round-3#1",
+        "recurs: round-3#1",
+    ],
+}
+CLOSED_2053 = {
+    1: ["verdict: fixed 36597b7fc", "answer: fixed."],
+    2: ["verdict: fixed ea5301480", "answer: fixed."],
+}
+STOP_OPEN = "Which chain of findings stops the fixes:"
+RESTART_OPEN = "Which round starts the chain's count again:"
+PREFIX_ROW = "Which prefix the pull request's title takes: `feat:`."
+STOP_ROW = f"{STOP_OPEN} `round-3#1`, the chain of `round-1#1` and `round-2#1`."
+DEFERRED = ["verdict: deferred #2056", "answer: past the stop."]
+REJECTED = ["verdict: rejected", "answer: it does not hold."]
+FIXED_2053 = ["verdict: fixed 4930d9504", "answer: fixed."]
+
+
+def chained(*findings):
+    """The sections of FINDINGS, each `(lines, closed)`: the finding block's
+    LINES and CLOSED, a close block's lines or None, numbered from 1."""
+    return [
+        f"### {n}. a symptom of {n}\n\n"
+        + block(*lines)
+        + f"\nWhy it matters {n}.\n"
+        + ("\n" + block(*closed) if closed else "")
+        for n, (lines, closed) in enumerate(findings, 1)
+    ]
+
+
+def plan_text(*judgments):
+    """A plan whose *Judgments of the run* holds a row for each of
+    JUDGMENTS."""
+    rows = "".join(f"| 2026-12-20 | {j} | grounds | `x` |\n" for j in judgments)
+    return (
+        "# Implementation Plan: item\n\n## Judgments of the run\n\n"
+        "| Date | Judgment | Grounds | Judged against |\n|---|---|---|---|\n" + rows
+    )
+
+
+def work_item(tmp_path, records, plan=None):
+    """The `trail/rounds/` of a work item under TMP_PATH holding RECORDS,
+    `{name: text}`, and PLAN as its `frame/plan.md` where it is not None."""
+    where = tmp_path / "item" / "trail" / "rounds"
+    where.mkdir(parents=True)
+    for name, text in records.items():
+        (where / name).write_text(text, encoding="utf-8", newline="")
+    if plan is not None:
+        (tmp_path / "item" / "frame").mkdir()
+        (tmp_path / "item" / "frame" / "plan.md").write_text(
+            plan, encoding="utf-8", newline=""
+        )
+    return where
+
+
+def as_2053_left_them(*more):
+    """`{name: text}` of #2053's records 1 to 3 as its round 3 left them,
+    then MORE, `(lines, closed)` for round 4's findings."""
+    records = {
+        f"round-{n}.md": record(*chained((CHAIN_2053[n], CLOSED_2053.get(n))))
+        for n in (1, 2, 3)
+    }
+    if more:
+        records["round-4.md"] = record(*chained(*more))
+    return records
+
+
+def close_in(where, name, closes_text, capsys):
+    """(exit code, whether the record NAME under WHERE is unchanged, the
+    record's text after, stderr) of the command given CLOSES_TEXT."""
+    path, other = where / name, where.parents[2] / "closes.md"
+    other.write_text(closes_text, encoding="utf-8", newline="")
+    before = path.read_bytes()
+    code = CLOSE.main([str(path), str(other)])
+    after = path.read_bytes()
+    return code, before == after, after.decode("utf-8"), capsys.readouterr().err
+
+
+def plan_path(tmp_path):
+    return tmp_path / "item" / "frame" / "plan.md"
+
+
+PAST = (
+    "agentic close: finding {n}: `round-{r}#{n}` is a `should` at or after "
+    "round 3, where a chain of findings joined by reopens: or recurs: lines "
+    "reached its third finding (`round-1#1`, `round-2#1`, `round-3#1`)"
+)
+FIX_REFUSED = PAST + (
+    ", so it takes `deferred #<N>` and no fix, and a commit made for it is "
+    "reverted by a new commit\n"
+)
+
+
+def row_refused(tmp_path, n=1, r=3):
+    return PAST.format(n=n, r=r) + (
+        f", so its close waits for the stop row: a row of `{plan_path(tmp_path)}` "
+        f"*Judgments of the run* whose `Judgment` cell opens with `{STOP_OPEN}` "
+        "and holds `round-3#1` between backticks"
+    )
+
+
+class Test__stop:
+    def test_refuses_a_fixed_close_past_the_stop_with_or_without_the_stop_row(
+        self, tmp_path, capsys
+    ):
+        """S1, H3: #2053's round 3 finding 1, a `should` that ends a chain of
+        three, takes no `fixed` close: exit 1, the record unchanged, one
+        stderr line, whether or not the stop row stands. Seen red against
+        the command before the change, which placed the block."""
+        for k, plan in enumerate((plan_text(PREFIX_ROW), plan_text(STOP_ROW))):
+            where = work_item(tmp_path / str(k), as_2053_left_them(), plan)
+            code, same, _, err = close_in(
+                where, "round-3.md", closes((1, FIXED_2053)), capsys
+            )
+            assert (code, same) == (1, True)
+            assert err == FIX_REFUSED.format(n=1, r=3)
+
+    @pytest.mark.parametrize(
+        "closed", [DEFERRED, REJECTED], ids=["deferred", "rejected"]
+    )
+    def test_refuses_any_other_close_past_the_stop_while_no_stop_row_stands(
+        self, tmp_path, capsys, closed
+    ):
+        """S2, H3: with no row opening `Which chain of findings stops the
+        fixes:` that names `round-3#1`, a `deferred` or `rejected` close is
+        refused, naming the opening and the reference the row is to hold.
+        Seen red against the command before the change."""
+        where = work_item(tmp_path, as_2053_left_them(), plan_text(PREFIX_ROW))
+        code, same, _, err = close_in(where, "round-3.md", closes((1, closed)), capsys)
+        assert (code, same) == (1, True)
+        assert err == row_refused(tmp_path) + "\n"
+
+    @pytest.mark.parametrize(
+        "closed", [DEFERRED, REJECTED], ids=["deferred", "rejected"]
+    )
+    def test_accepts_any_other_close_past_the_stop_once_the_stop_row_stands(
+        self, tmp_path, capsys, closed
+    ):
+        """S3: with the stop row, the close is placed as any close is."""
+        plan = plan_text(PREFIX_ROW, "  " + STOP_ROW)
+        where = work_item(tmp_path, as_2053_left_them(), plan)
+        code, _, after, err = close_in(where, "round-3.md", closes((1, closed)), capsys)
+        assert (code, err) == (0, "")
+        found, errors = CHAIN.round_read(after, "round-3.md")[:2]
+        assert errors == []
+        assert found[0].verdict[0] == closed[0].split()[1]
+
+    def test_refuses_a_fix_in_a_later_round_and_names_the_chain_that_set_the_stop(
+        self, tmp_path, capsys
+    ):
+        """S4: #2053's round 4 finding 1, a `should` reopening round 3's, is
+        bound by the chain that set round 3 as the stop round; with the stop
+        row its `deferred` close is placed. Seen red against the command
+        before the change."""
+        records = as_2053_left_them((CHAIN_2053[4], None))
+        records["round-3.md"] = record(*chained((CHAIN_2053[3], FIXED_2053)))
+        where = work_item(tmp_path, records, plan_text(STOP_ROW))
+        code, same, _, err = close_in(
+            where, "round-4.md", closes((1, FIXED_2053)), capsys
+        )
+        assert (code, same) == (1, True)
+        assert err == FIX_REFUSED.format(n=1, r=4)
+        code, _, _, err = close_in(where, "round-4.md", closes((1, DEFERRED)), capsys)
+        assert (code, err) == (0, "")
+
+    def test_accepts_a_fixed_close_of_a_must_past_the_stop(self, tmp_path, capsys):
+        """S5: a `must` at the stop round takes its fix, with or without the
+        stop row."""
+        must = ["severity: must", "location: `a.py:1`"]
+        records = as_2053_left_them()
+        records["round-3.md"] = record(*chained((CHAIN_2053[3], None), (must, None)))
+        where = work_item(tmp_path, records, plan_text(PREFIX_ROW))
+        code, _, _, err = close_in(where, "round-3.md", closes((2, FIXED)), capsys)
+        assert (code, err) == (0, "")
+
+    def test_accepts_a_close_below_the_stop_round_and_reads_no_row(
+        self, tmp_path, capsys
+    ):
+        """S6: a record numbered below the stop round, and a work item whose
+        longest chain holds two findings, read no row: the plan's restart
+        row that names no round is not named."""
+        plan = plan_text(f"{RESTART_OPEN} no round.")
+        records = as_2053_left_them()
+        records["round-2.md"] = record(*chained((CHAIN_2053[2], None)))
+        where = work_item(tmp_path / "below", records, plan)
+        code, _, _, err = close_in(where, "round-2.md", closes((1, FIXED)), capsys)
+        assert (code, err) == (0, "")
+        del records["round-3.md"]
+        records["round-2.md"] = record(*chained((CHAIN_2053[2], None)))
+        where = work_item(tmp_path / "two", records, plan)
+        code, _, _, err = close_in(where, "round-2.md", closes((1, FIXED)), capsys)
+        assert (code, err) == (0, "")
+
+    def test_accepts_a_fix_once_a_restart_row_starts_the_count_after_the_chain(
+        self, tmp_path, capsys
+    ):
+        """S7: the highest round the restart rows name starts the count, and
+        a chain with fewer than three findings from it binds nothing."""
+        plan = plan_text(f"{RESTART_OPEN} `round-3`.", f"{RESTART_OPEN} `round-2`.")
+        where = work_item(tmp_path, as_2053_left_them(), plan)
+        code, _, _, err = close_in(where, "round-3.md", closes((1, FIXED_2053)), capsys)
+        assert (code, err) == (0, "")
+
+    def test_refuses_each_block_on_its_own_line_and_places_none(self, tmp_path, capsys):
+        """S8: a block the stop refuses, a block for no finding and a block
+        the command would place: exit 1, nothing placed, one line each."""
+        must = ["severity: must", "location: `a.py:1`"]
+        records = as_2053_left_them()
+        records["round-3.md"] = record(*chained((CHAIN_2053[3], None), (must, None)))
+        where = work_item(tmp_path, records, plan_text(STOP_ROW))
+        text = closes((1, FIXED_2053), (2, FIXED), (9, FIXED))
+        code, same, _, err = close_in(where, "round-3.md", text, capsys)
+        assert (code, same) == (1, True)
+        assert err.splitlines() == [
+            "agentic close: finding 9: the record holds no `### 9.` finding",
+            FIX_REFUSED.format(n=1, r=3).rstrip("\n"),
+        ]
+
+    def test_accepts_a_severity_word_the_form_does_not_give_and_names_it(
+        self, tmp_path, capsys
+    ):
+        """S9: a word neither `must` nor `should` is named as not read, and
+        the block is placed."""
+        records = as_2053_left_them()
+        lines = ["severity: must, before merge", *CHAIN_2053[3][1:]]
+        records["round-3.md"] = record(*chained((lines, None)))
+        where = work_item(tmp_path, records, plan_text(PREFIX_ROW))
+        code, _, _, err = close_in(where, "round-3.md", closes((1, FIXED)), capsys)
+        assert code == 0
+        assert err == (
+            "agentic close: finding 1: `severity: must, before merge` is "
+            "neither `must` nor `should`, so the stop of a chain's third "
+            "finding did not read it and decides nothing on it\n"
+        )
+
+    def test_refuses_a_row_that_opens_like_a_stop_or_restart_row_and_is_not_one(
+        self, tmp_path, capsys
+    ):
+        """S10: a stop row naming no finding that ends the chain stands for
+        none, and a restart row naming no round is named and starts no
+        count."""
+        plan = plan_text(
+            f"{STOP_OPEN} `round-2#1`, the chain's second finding.",
+            f"{RESTART_OPEN} round 3.",
+        )
+        where = work_item(tmp_path, as_2053_left_them(), plan)
+        code, same, _, err = close_in(
+            where, "round-3.md", closes((1, DEFERRED)), capsys
+        )
+        assert (code, same) == (1, True)
+        assert err.splitlines() == [
+            f"agentic close: {plan_path(tmp_path)}:8: the row opens with "
+            f"`{RESTART_OPEN}` and holds no `round-<N>` between backticks, so "
+            "it was not read and starts no count",
+            row_refused(tmp_path),
+        ]
+
+    def test_accepts_any_other_close_where_no_plan_is_there_and_refuses_a_fix(
+        self, tmp_path, capsys
+    ):
+        """S11: a record in a directory that is no work item's
+        `trail/rounds/`, and a work item with no `frame/plan.md`, demand no
+        row, and a fix past the stop is still refused."""
+        bare = tmp_path / "bare"
+        bare.mkdir()
+        for name, text in as_2053_left_them().items():
+            (bare / name).write_text(text, encoding="utf-8", newline="")
+        planless = work_item(tmp_path / "noplan", as_2053_left_them())
+        for where in (bare, planless):
+            other = where / "closes.md"
+            other.write_text(closes((1, FIXED_2053)), encoding="utf-8", newline="")
+            assert CLOSE.main([str(where / "round-3.md"), str(other)]) == 1
+            assert "so it takes `deferred #<N>` and no fix" in capsys.readouterr().err
+            other.write_text(closes((1, DEFERRED)), encoding="utf-8", newline="")
+            assert CLOSE.main([str(where / "round-3.md"), str(other)]) == 0
+            assert capsys.readouterr().err == ""
+
+    @pytest.mark.parametrize(
+        "plan, why",
+        [
+            (
+                "# Implementation Plan: item\n\n## Phases\n",
+                "it holds no `## Judgments of the run`",
+            ),
+            (
+                plan_text(STOP_ROW) + "| a row | of another width |\n",
+                "",
+            ),
+        ],
+        ids=["no section", "a table the reader refuses"],
+    )
+    def test_refuses_a_close_where_the_plans_section_is_not_read(
+        self, tmp_path, capsys, plan, why
+    ):
+        """S11: a plan with no *Judgments of the run*, or whose table the
+        reader refuses, holds no row, and the line says the section was not
+        read."""
+        where = work_item(tmp_path, as_2053_left_them(), plan)
+        code, same, _, err = close_in(
+            where, "round-3.md", closes((1, DEFERRED)), capsys
+        )
+        assert (code, same) == (1, True)
+        assert err.startswith(row_refused(tmp_path))
+        assert "; the plan's *Judgments of the run* was not read: " + why in err
+
+    def test_accepts_the_blocks_where_a_record_of_the_directory_is_not_read(
+        self, tmp_path, capsys
+    ):
+        """S12: a record whose name gives no round number, and another
+        record that cannot be decoded, are named and the stop is not read;
+        a finding the reader refuses joins no chain and is named by
+        nothing."""
+        records = as_2053_left_them()
+        records["round-3-copy.md"] = records.pop("round-3.md")
+        where = work_item(tmp_path / "name", records, plan_text(PREFIX_ROW))
+        code, _, _, err = close_in(
+            where, "round-3-copy.md", closes((1, FIXED_2053)), capsys
+        )
+        assert code == 0
+        assert err == (
+            f"agentic close: `{where / 'round-3-copy.md'}` gives no round number "
+            "in its name, so the stop of a chain's third finding was not read\n"
+        )
+        where = work_item(
+            tmp_path / "bytes", as_2053_left_them(), plan_text(PREFIX_ROW)
+        )
+        (where / "round-2.md").write_bytes(b"\xff\xfe not utf-8\n")
+        code, _, _, err = close_in(where, "round-3.md", closes((1, FIXED_2053)), capsys)
+        assert code == 0
+        assert err.startswith(
+            f"agentic close: `{where / 'round-2.md'}` could not be read ("
+        )
+        assert err.endswith("), so the stop of a chain's third finding was not read\n")
+        records = as_2053_left_them()
+        records["round-2.md"] = records["round-2.md"].replace(
+            "reopens: round-1#1", "reopens: round one"
+        )
+        where = work_item(tmp_path / "refused", records, plan_text(PREFIX_ROW))
+        code, _, _, err = close_in(where, "round-3.md", closes((1, FIXED_2053)), capsys)
+        assert (code, err) == (0, "")
+
+    def test_refuses_the_next_close_of_an_older_build_until_the_stop_row_stands(
+        self, tmp_path, capsys
+    ):
+        """S13: a `fixed` close an older build placed past the stop stays and
+        is refused by nothing, and a stop row in words of its own is no stop
+        row: the next close of a bound finding meets S2."""
+        records = as_2053_left_them((CHAIN_2053[4], None))
+        records["round-3.md"] = record(*chained((CHAIN_2053[3], FIXED_2053)))
+        plan = plan_text("Is the run stopped? Yes, at the chain of round 3.")
+        where = work_item(tmp_path, records, plan)
+        code, same, _, err = close_in(
+            where, "round-4.md", closes((1, DEFERRED)), capsys
+        )
+        assert (code, same) == (1, True)
+        assert err == row_refused(tmp_path, r=4) + "\n"
+        assert "verdict: fixed 4930d9504" in (where / "round-3.md").read_text(
+            encoding="utf-8"
+        )
 
 
 class Test__why_not_read:

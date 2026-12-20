@@ -105,7 +105,9 @@ SHIPPED = {
     ),
     "agentic close": (
         NO_WALK,
-        "reads the one round record and the one closes file it is named",
+        "reads the one round record and the one closes file it is named, the "
+        "other round records of that record's directory, and the plan of the "
+        "work item that directory stands in",
     ),
     "agentic correct": (
         NO_WALK,

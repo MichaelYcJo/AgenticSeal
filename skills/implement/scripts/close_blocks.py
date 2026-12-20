@@ -20,9 +20,10 @@ For each block the command writes, at the end of the section of the finding
 `closes:` names, after the last line of the section that is not blank, a
 blank line and the close block: the block's lines in the order `verdict:`,
 `answer:`, `location:`, built by `lib/fields.py#assemble`, with no `closes:`
-line. Every other line of the record is as it was. It reads the record from
-the disk, never from a commit, and makes no commit: the orchestrator commits
-the round record as the writer left it.
+line. Every other line of the record is as it was. It reads the record, the
+other records of its directory and the work item's plan from the disk, never
+from a commit, and makes no commit: the orchestrator commits the round record
+as the writer left it.
 
 The record is read through `chain_check.py`'s round reader, the one the pull
 request check reads it through, so a finding is open here exactly where the
@@ -38,10 +39,30 @@ where it holds no block, and writes nothing:
     closed already, or its section is one the reader refuses;
   - a number that two `### <n>.` headings of the record carry;
   - two blocks that name one finding;
-  - a closes file that holds no block.
+  - a closes file that holds no block;
+  - a block the stop at a chain's third finding forbids, below.
 
 A fence whose info string is `iadd` or `aicd` and whose line is neither opener
 is named on stderr as not read, and decides nothing.
+
+**The stop at a chain's third finding** is judged by
+`lib/chain_stop.py#judge`, which `skills/code-review/orchestration.md`
+*Orchestrator: the run ends with a verifying round* states as a rule. For the
+blocks it would place, the command hands it every `round-<N>.md` of the
+record's directory, read through the same round reader; the `severity:` word
+of each finding a block closes; and, where the record stands in a work item's
+`trail/rounds/` and the work item holds `frame/plan.md`, the `Judgment` cell
+of each row of its *Judgments of the run*, read through
+`skills/settle/scripts/settle.py#plan_rows`, the reader `agentic correct`
+reads the table through. It refuses a `fixed` block for a `should` finding in
+a record numbered at or above the round that holds the third finding of a
+counted chain, and any other block for such a finding while the plan holds no
+row opening `Which chain of findings stops the fixes:` that names that
+chain's last finding. It names as not read a severity word that is neither
+`must` nor `should`, a row opening `Which round starts the chain's count
+again:` that names no round, a record whose name gives no round number, a
+directory it cannot list and a record of it that cannot be read, and decides
+nothing on them: where a record is not read, no stop is read.
 
 The record is replaced whole, through a file beside it, so a run that stops
 leaves the record's old text or its new text, never part of a block.
@@ -76,10 +97,19 @@ except ImportError:
     raise SystemExit(2) from None
 
 console = sibling.load("lib/console.py")
+optin = sibling.load("lib/optin.py")
+routing = sibling.load("lib/routing.py")
 FIELDS = sibling.load("lib/fields.py")
 BLOCKS = sibling.load("lib/blocks.py")
+# The judgment of the stop at a chain's third finding.
+STOP = sibling.load("lib/chain_stop.py")
 # The pull request check's reader of a round record.
 CHAIN = sibling.load("skills/code-review/scripts/chain_check.py")
+# The heading reader of a document's sections, and the settle's reader of
+# the table under `## Judgments of the run`, which `agentic correct` reads
+# the plan through too.
+RULES = "skills/settle/scripts/rule_changes.py"
+SETTLE = "skills/settle/scripts/settle.py"
 
 NO_BLOCK = "`{closes}` holds no `closes:` block, so nothing was placed"
 UNKNOWN = "finding {number}: the record holds no `### {number}.` finding"
@@ -94,6 +124,20 @@ CANNOT_READ = "agentic close: {path} could not be read ({why})"
 CANNOT_WRITE = "agentic close: {path} could not be written ({why})"
 LINE = "{path}:{line}: {why}"
 SAYS = "agentic close: {why}"
+NO_NUMBER = (
+    "`{path}` gives no round number in its name, so the stop of a chain's "
+    "third finding was not read"
+)
+UNREAD_RECORD = (
+    "`{path}` could not be read ({why}), so the stop of a chain's third "
+    "finding was not read"
+)
+UNLISTED = (
+    "`{path}` could not be listed ({why}), so the stop of a chain's third "
+    "finding was not read"
+)
+PLAN_UNREAD = "it could not be read ({why})"
+NO_SECTION = "it holds no `## {heading}`"
 
 
 def _read(path):
@@ -125,6 +169,93 @@ def _why_not_read(parsed, first, stop):
     return errors[0][2] if errors else UNREAD
 
 
+def _close(parsed, span, number, block):
+    """The `chain_stop.Close` of BLOCK, which closes finding NUMBER, whose
+    section is SPAN of the record PARSED: its finding block's `severity:`
+    word and the block's verdict word."""
+    found = next(
+        b
+        for b in parsed.inside[parsed.spans.index(span)]
+        if b.kind is FIELDS.FINDING_BLOCK
+    )
+    severity = found.fields[FIELDS.SEVERITY].value
+    verdict = block.fields[FIELDS.VERDICT].value.split(" ", 1)[0]
+    return STOP.Close(number, severity, verdict)
+
+
+def _rounds(record_text, rel):
+    """`(rounds, notices)`: each `round-<N>.md` of the directory REL stands
+    in, read through the check's round reader in number order, REL's text
+    being RECORD_TEXT; None for the rounds, with a notice, where REL's name
+    gives no number, the directory cannot be listed, or a record cannot be
+    read."""
+    where = os.path.dirname(rel) or os.curdir
+    own = os.path.basename(rel)
+    number = routing.round_number(own)
+    if number is None:
+        return None, [NO_NUMBER.format(path=rel)]
+    try:
+        names = os.listdir(where)
+    except OSError as exc:
+        return None, [UNLISTED.format(path=where, why=exc)]
+    listed = sorted(
+        (routing.round_number(name), name)
+        for name in names
+        if name != own
+        and routing.round_number(name) is not None
+        and os.path.isfile(os.path.join(where, name))
+    )
+    texts = [(number, rel, record_text)]
+    for n, name in listed:
+        path = os.path.join(where, name)
+        text, why = _read(path)
+        if text is None:
+            return None, [UNREAD_RECORD.format(path=path, why=why)]
+        texts.append((n, path, text))
+    rounds = [CHAIN.round_of(text, path, n)[0] for n, path, text in sorted(texts)]
+    return rounds, []
+
+
+def _plan(rel):
+    """The `chain_stop.Plan` of the work item whose `trail/rounds/` REL
+    stands in, or None where REL stands in no such directory or the work
+    item holds no `frame/plan.md`."""
+    where = os.path.dirname(os.path.abspath(rel))
+    parts = optin.ROUNDS.split("/")
+    if where.replace(os.sep, "/").split("/")[-len(parts) :] != parts:
+        return None
+    up = [os.pardir] * len(parts)
+    name = os.path.normpath(
+        os.path.join(os.path.dirname(rel), *up, *optin.PLAN.split("/"))
+    )
+    if not os.path.isfile(name):
+        return None
+    text, why = _read(name)
+    if text is None:
+        return STOP.Plan(name, [], PLAN_UNREAD.format(why=why))
+    settle = sibling.load(SETTLE)
+    marks = sibling.load(RULES).headings(BLOCKS.gfm_lines(text))
+    if not any(heading == settle.JUDGMENTS for _n, _lv, heading in marks):
+        return STOP.Plan(name, [], NO_SECTION.format(heading=settle.JUDGMENTS))
+    rows, unread = settle.plan_rows(text)
+    if unread:
+        return STOP.Plan(name, [], "; ".join(unread))
+    return STOP.Plan(
+        name, [(line, judgment) for line, _d, judgment, _g, _a in rows], None
+    )
+
+
+def _stop(record_text, rel, asked):
+    """`(refusals, notices)` of the stop at a chain's third finding for
+    ASKED, the `chain_stop.Close`s of the record REL, whose text is
+    RECORD_TEXT."""
+    rounds, notices = _rounds(record_text, rel)
+    if rounds is None:
+        return [], notices
+    number = routing.round_number(os.path.basename(rel))
+    return STOP.judge(rounds, number, asked, lambda: _plan(rel))
+
+
 def place(record_text, rel, closes_text, closes_name):
     """`(new text or None, refusals, notices, placed)`: RECORD_TEXT, the
     record at REL, with the close block of each block of CLOSES_TEXT, the
@@ -146,7 +277,7 @@ def place(record_text, rel, closes_text, closes_name):
         number = CHAIN.finding_number(lines[first].rstrip("\r\n").strip())
         spans.setdefault(number, []).append((first, stop))
     held = {finding.number: finding for finding in parsed.findings}
-    named, inserts = {}, []
+    named, inserts, asked = {}, [], []
     for block in read.blocks:
         field = block.fields[FIELDS.CLOSES]
         number = int(field.value)
@@ -180,6 +311,11 @@ def place(record_text, rel, closes_text, closes_name):
             refusals.append(NOT_OPEN.format(number=number, why=said))
             continue
         inserts.append((first, stop, _block_lines(block)))
+        asked.append(_close(parsed, (first, stop), number, block))
+    if asked:
+        stopped, said = _stop(record_text, rel, asked)
+        refusals += stopped
+        notices += said
     if refusals:
         return None, refusals, notices, 0
     # From the last section up, so an index above the one being placed is
@@ -224,7 +360,8 @@ def main(argv=None):
         description="Place the close blocks of a closes file, one `closes: <n>` "
         "block for each finding, at the end of each finding's section of a "
         "round record. Refuses a second close, a close of a finding that is "
-        "not open and a block the grammar refuses, and writes nothing then.",
+        "not open, a block the grammar refuses and a close the stop at a "
+        "chain's third finding forbids, and writes nothing then.",
     )
     parser.add_argument("record", help="the round record, trail/rounds/round-N.md")
     parser.add_argument(
