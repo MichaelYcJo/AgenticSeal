@@ -156,7 +156,7 @@ def judge(rounds, number, closes, plan):
     notices = []
     if read is not None:
         # A plan whose section was not read holds no row, so it names no
-        # start.
+        # start and no stop row stands in it.
         first, notices = start(read)
         found = stop(rounds, first)
         if found is None or number < found.round:
@@ -177,7 +177,7 @@ def judge(rounds, number, closes, plan):
         if close.verdict == FIXED:
             refusals.append(FIX.format(**said))
             continue
-        if read is None or (read.why is None and stands(read, found)):
+        if read is None or stands(read, found):
             continue
         said.update(plan=read.name, end=_ref(*found.ends[0]).strip("`"))
         if read.why is None:
