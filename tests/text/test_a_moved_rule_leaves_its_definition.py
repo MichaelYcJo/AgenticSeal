@@ -924,10 +924,11 @@ def first_cells(text):
 def test_each_part_the_crafter_names_by_its_words_stands_in_the_implement_skill():
     """#2057, S1 as H1 stands in the correction row of `frame/plan.md` that
     corrects H1 and the `## Removes` row whose first cell opens "The sentence
-    of step 1 that opens", and round-1#1. Step 1 names a paragraph of *Document layout* by its
-    opening words, step 5 the row of its table whose first cell reads
-    `docs/`, and *Job* the row `user-flow.md` of the table of *3. The SDD file
-    set*. `tests/behaviour/test_a_cited_section_stands_in_its_file.py` reads
+    of step 1 that opens", and round-1#1. Step 1 names a paragraph of
+    *Document layout* by its opening words, step 5 the row of its table whose
+    first cell reads `docs/`, and *Job* the row `user-flow.md` of the table of
+    *3. The SDD file set*.
+    `tests/behaviour/test_a_cited_section_stands_in_its_file.py` reads
     a heading or a lead in italics only, so this case holds that the skill
     still opens a paragraph with those words and still holds each row."""
     text = read(IMPLEMENT)
