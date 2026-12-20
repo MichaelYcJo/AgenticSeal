@@ -27,10 +27,10 @@ rows below; the cheapest home that reaches a party who agreed to act is
 the one to take, and a new issue is not the default. The one exception is
 a finding that is not a `must` and stands open at or after the round
 where a chain of findings joined by `reopens:` or `recurs:` lines reaches
-its third finding: its home is an issue, rung 2 or rung 3 and never rung
-4, as `skills/code-review/orchestration.md` *Orchestrator: the run ends
-with a verifying round* states in the paragraph opening **A chain of
-findings that reaches its third finding stops the fixes**. The
+its third finding: its home, and what holds the stop, are stated once, in
+`skills/code-review/orchestration.md` *Orchestrator: the run ends with a
+verifying round*, in the paragraph that opens **A chain of findings that
+reaches its third finding**. The
 repository owner chose that such a run fixes its `must` findings alone
 and sends the rest to an issue (#1829). The row the orchestrator writes in
 `frame/plan.md` *Judgments of the run* names the home and the party:

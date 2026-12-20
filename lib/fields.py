@@ -154,8 +154,11 @@ class Kind:
 
 # The kinds. `verdict:` takes no `open`: a finding with no close block is
 # open. A finding's `severity:` and `evidence:` and a close's `answer:` take
-# any text, and the last two may be left out: no script decides on their
-# values, and `agentic pr-body` copies each block whole. A finding's `kind:`
+# any text, and the last two may be left out: the record's reader decides
+# nothing on their values, and `agentic pr-body` copies each block whole.
+# `agentic close` reads the `severity:` word for the stop at a chain's third
+# finding, in the two spellings `must` and `should` alone
+# (`lib/chain_stop.py`). A finding's `kind:`
 # takes one of `FINDING_KINDS` and may be left out, since a record written
 # before the line holds none; no script decides on which value it holds. A
 # finding's `recurs:` names the earlier finding whose unit it stands in, may
