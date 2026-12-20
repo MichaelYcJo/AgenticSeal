@@ -114,7 +114,7 @@ The work changes no flow a user follows: the orchestrator and a fix pass meet a 
   file: docs/running/what-a-script-gates.md
   section: The checks
   from: the round record's findings and their sections, through `chain_check.py`'s round reader
-  to: the round record's findings and their sections, through `chain_check.py`'s round reader; through `lib/chain_stop.py`, the other files named `round-<N>.md` in the record's directory, their `reopens:` and `recurs:` lines as `lib/finding_chain.py` joins them, the `severity:` word of each finding the file closes, and the `Judgment` cells of `frame/plan.md` *Judgments of the run* where the record stands in a work item's `trail/rounds/`
+  to: the round record's findings and their sections, through `chain_check.py`'s round reader; the other files named `round-<N>.md` in the record's directory, through the same reader, and the `Judgment` cells of `frame/plan.md` *Judgments of the run* where the record stands in a work item's `trail/rounds/`, through `skills/settle/scripts/settle.py#plan_rows`; it hands `lib/chain_stop.py` those records' `reopens:` and `recurs:` lines as `lib/finding_chain.py` joins them, the `severity:` word of each finding the file closes and those cells, and the module judges the stop and reads no file
 - change
   file: docs/running/what-a-script-gates.md
   section: The checks
