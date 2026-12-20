@@ -392,8 +392,8 @@ def _print_one(reading):
         notes.append(f"A compaction fell after turn {turns}.")
     if reading["bad lines"]:
         notes.append(
-            f"{reading['bad lines']} of its lines are no transcript entry and "
-            "were not read."
+            f"Lines of it that are no transcript entry, and were not read: "
+            f"{reading['bad lines']}."
         )
     print(" ".join(notes))
     _print_held(reading["held"], "Tool results before the first edit:")

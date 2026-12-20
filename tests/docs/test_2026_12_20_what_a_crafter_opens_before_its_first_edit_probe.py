@@ -2,12 +2,15 @@
 run over fixture transcripts.
 
 The script reads a crafter's transcript for what its tool results held
-before its first edit (#2057's design, handover H2). The fixture is one
+before its first edit (#2057's design, handover H2). The main fixture is one
 session's directory with one crafter and one proofer. The crafter's turns
 are set so that each figure H2 names comes from one turn: a whole read of
 the installed plugin's file, reads of the tree's files in whole and in part,
-a shell call that names a second tree with `git -C`, a read outside both
-trees, a turn that edits, a hand-back, a resume and a compaction after it.
+a shell call that names two more trees with `git -C`, one inside the other,
+a read outside every tree, a turn that edits, a hand-back, and a resume, a
+compaction and a second hand-back after it. A second crafter, named by its
+file, never edits, never hands back and ran under a plugin directory outside
+the cache.
 
   S6  given a path that is no transcript, a subagent transcript with no
       `.meta.json` beside it, a transcript with no edit, or a transcript
@@ -91,13 +94,14 @@ def _user(content, **flags):
     return {"type": "user", "cwd": "/w", "message": {"content": content}, **flags}
 
 
-# Turn 1 reads the installed skill whole. Turn 2 is one message in two
+# Turn 1 reads the installed skill whole. Turn 2 is one message in three
 # entries: a whole read of the work item's design, whose text is two-byte
-# characters, and a read of a part of the tree's skill. Turn 3 runs a shell
-# call that names a second tree, reads a file of it and a file outside every
-# tree. Turn 4 edits, and its other read counts after the edit. Turn 5 reads
-# after the edit, turn 6 hands back, and turn 7 follows a resume and a
-# compaction.
+# characters, and two reads of parts of the tree's skill, one by offset and
+# one by limit. Turn 3 runs a shell call that names two more trees, the
+# second inside the session's own, reads a file of each and a file outside
+# every tree. Turn 4 edits, and its other read counts after the edit. Turn 5
+# reads after the edit, turn 6 hands back, and turn 7 follows a resume and a
+# compaction and hands back again.
 CRAFTER = [
     _user("You build phase 1 of one work item."),
     _user(
@@ -124,51 +128,76 @@ CRAFTER = [
     _turn(
         "m2",
         _usage(1, 200, 9),
-        _call("t3", "Read", file_path="/w/skills/verify/SKILL.md", offset=10, limit=5),
+        _call("t3", "Read", file_path="/w/skills/verify/SKILL.md", offset=10),
     ),
-    _results(("t2", "é" * 100), ("t3", "v" * 40)),
+    _turn(
+        "m2",
+        _usage(1, 200, 9),
+        _call("t4", "Read", file_path="/w/skills/verify/SKILL.md", limit=5),
+    ),
+    _results(("t2", "é" * 100), ("t3", "v" * 40), ("t4", "w" * 20)),
     _turn(
         "m3",
         _usage(2, 300, 0),
-        _call("t4", "Bash", command="git -C /elsewhere/wt status"),
-        _call("t5", "Read", file_path="/elsewhere/wt/lib/x.py"),
-        _call("t6", "Read", file_path="/scratch/probe-out.txt"),
+        _call("t5", "Bash", command="git -C /elsewhere/wt status && git -C /w/wt2 log"),
+        _call("t6", "Read", file_path="/elsewhere/wt/lib/x.py"),
+        _call("t7", "Read", file_path="/w/wt2/lib/y.py"),
+        _call("t8", "Read", file_path="/scratch/probe-out.txt"),
     ),
     _results(
-        ("t4", "s" * 300),
-        ("t5", [{"type": "text", "text": "x" * 60}]),
-        ("t6", "o" * 7),
+        ("t5", "s" * 300),
+        ("t6", [{"type": "text", "text": "x" * 60}]),
+        ("t7", "y" * 3),
+        ("t8", "o" * 7),
     ),
     _turn(
         "m4",
         _usage(3, 400, 50),
-        _call("t7", "Edit", file_path="/w/lib/a.py"),
-        _call("t8", "Read", file_path="/w/lib/b.py"),
+        _call("t9", "Edit", file_path="/w/lib/a.py"),
+        _call("t10", "Read", file_path="/w/lib/b.py"),
     ),
-    _results(("t7", "ok"), ("t8", "b" * 999)),
-    _turn("m5", _usage(1, 500, 0), _call("t9", "Read", file_path="/w/lib/c.py")),
-    _results(("t9", "c" * 50)),
-    _turn("m6", _usage(1, 600, 0), _call("t10", "SubagentHandback", message="done")),
+    _results(("t9", "ok"), ("t10", "b" * 999)),
+    _turn("m5", _usage(1, 500, 0), _call("t11", "Write", file_path="/w/lib/c.py")),
+    _results(("t11", "c" * 50)),
+    _turn("m6", _usage(1, 600, 0), _call("t12", "SubagentHandback", message="done")),
     _user("The coordinator sent a message while you were working: fix", isMeta=True),
     {"type": "system", "subtype": "compact_boundary", "cwd": "/w"},
     _user("This session is being continued.", isCompactSummary=True),
-    _turn("m7", _usage(1, 50, 900), {"type": "text", "text": "fixed"}),
+    _turn("m7", _usage(1, 50, 900), _call("t13", "SubagentHandback", message="fixed")),
 ]
 
-# A crafter that reads and never edits or hands back.
+# A crafter that reads and never edits or hands back, loaded from a plugin
+# directory outside the cache, with one line that is no transcript entry.
 READER = [
     _user("You build phase 1 of one work item."),
+    _user(
+        "Base directory for this skill: /Users/x/branch/plugin/skills/core",
+        isMeta=True,
+    ),
+    "not json",
     _turn("r1", _usage(5, 10, 0), _call("u1", "Read", file_path="/w/lib/a.py")),
     _results(("u1", "a" * 30)),
     _turn("r2", _usage(5, 20, 0), _call("u2", "Bash", command="ls")),
     _results(("u2", "l" * 12)),
 ]
 
+# A crafter whose records root stands in the git directory.
+LOCAL = [
+    _turn(
+        "l1",
+        _usage(1, 1, 1),
+        _call("v1", "Read", file_path=f"/g/.git/{ITEM}/frame/plan.md"),
+        _call("v2", "Read", file_path="/g/lib/z.py"),
+    ),
+    _results(("v1", "p" * 8), ("v2", "z" * 4)),
+]
+
 
 def _write(path, entries, agent=None):
     with open(path, "w", encoding="utf-8") as handle:
         for entry in entries:
-            handle.write(json.dumps(entry) + "\n")
+            line = entry if isinstance(entry, str) else json.dumps(entry)
+            handle.write(line + "\n")
     if agent is not None:
         meta = path[: -len(".jsonl")] + ".meta.json"
         with open(meta, "w", encoding="utf-8") as handle:
@@ -182,6 +211,15 @@ def _session(tmp_path, crafter=CRAFTER):
     _write(str(subagents / "agent-c1.jsonl"), crafter, "agentic:crafter")
     _write(str(subagents / "agent-p1.jsonl"), READER, "agentic:proofer")
     return str(subagents.parent)
+
+
+def _reader(tmp_path):
+    """The reading crafter's transcript, in a directory of its own."""
+    lone = tmp_path / "lone"
+    lone.mkdir()
+    path = str(lone / "agent-r1.jsonl")
+    _write(path, READER, "crafter")
+    return path
 
 
 def _main(capsys, argv):
@@ -210,19 +248,23 @@ class Test_main:
             "| 115 | 453 | 601 | 951 | 2,100 | 2,150 | 6 |"
         ) in rows
         for row in (
-            "| 500 | 45.2% | 1 | `skills/implement/SKILL.md` | whole | installed 0.64.0 |",
-            f"| 200 | 18.1% | 1 | `{ITEM}/frame/design.md` | whole | the tree |",
-            "| 40 | 3.6% | 1 | `skills/verify/SKILL.md` | in part | the tree |",
-            "| 300 | 27.1% | 1 | (Bash) | - | - |",
-            "| 60 | 5.4% | 1 | `lib/x.py` | whole | the tree |",
+            "| 500 | 44.2% | 1 | `skills/implement/SKILL.md` | whole | installed 0.64.0 |",
+            f"| 200 | 17.7% | 1 | `{ITEM}/frame/design.md` | whole | the tree |",
+            "| 60 | 5.3% | 2 | `skills/verify/SKILL.md` | in part | the tree |",
+            "| 300 | 26.5% | 1 | (Bash) | - | - |",
+            "| 60 | 5.3% | 1 | `lib/x.py` | whole | the tree |",
+            "| 3 | 0.3% | 1 | `lib/y.py` | whole | the tree |",
             "| 7 | 0.6% | 1 | `probe-out.txt` | whole | outside the tree |",
-            "| 1,107 | | 6 | all | | |",
+            "| 1,130 | | 8 | all | | |",
         ):
             assert row in rows, row
         assert "lib/b.py" not in out and "lib/c.py" not in out
-        assert "Skills loaded from: installed 0.64.0." in out
-        assert "A compaction fell after turn 6." in out
+        assert (
+            "Model `claude-test`. Skills loaded from: installed 0.64.0. "
+            "A compaction fell after turn 6."
+        ) in rows
         assert "Transcripts of other agents passed over: 1." in out
+        assert "Medians" not in out and "## Every crafter" not in out
         assert "## Not read" not in out
 
     def test_refuses_paths_that_hold_no_transcript(self, tmp_path, capsys):
@@ -260,20 +302,82 @@ class Test_module:
         assert "agent-o1" not in out.split("## Not read", 1)[0]
         assert f"`{orphan}`: no `.meta.json` stands beside it" in out
 
+    def test_a_transcript_it_cannot_read_past_its_meta_is_named(self, tmp_path, capsys):
+        """A crafter's transcript with no assistant turn, and transcripts
+        whose `.meta.json` is not JSON or holds no object, are each named
+        with why, and the exit is 2."""
+        session = _session(tmp_path)
+        subagents = os.path.join(session, "subagents")
+        silent = os.path.join(subagents, "agent-n1.jsonl")
+        _write(silent, [_user("You build phase 1.")], "agentic:crafter")
+        broken = os.path.join(subagents, "agent-b1.jsonl")
+        _write(broken, CRAFTER)
+        listed = os.path.join(subagents, "agent-b2.jsonl")
+        _write(listed, CRAFTER)
+        for path, text in ((broken, "not json"), (listed, "[]")):
+            with open(
+                path[: -len(".jsonl")] + ".meta.json", "w", encoding="utf-8"
+            ) as f:
+                f.write(text)
+        code, out = _main(capsys, [session])
+        assert code == 2
+        not_read = out.split("## Not read", 1)[1]
+        assert f"`{silent}`: it holds no assistant turn" in not_read
+        assert f"`{broken}`: its `.meta.json` cannot be read" in not_read
+        assert f"`{listed}`: its `.meta.json` holds no object" in not_read
+
     def test_a_transcript_with_no_edit_is_read_to_its_end(self, tmp_path, capsys):
-        """A crafter that never edits and never hands back is read to its
-        last turn, its first edit reads `no edit`, its figures at the first
-        edit and the hand-back are its last turn's, and the text says
-        both."""
-        code, out = _main(capsys, [_session(tmp_path, crafter=READER)])
+        """A crafter named by its file that never edits and never hands
+        back is read to its last turn, its first edit reads `no edit`, its
+        figures at the first edit and the hand-back are its last turn's, and
+        the text says both, with the plugin directory it ran under and the
+        line it could not read."""
+        code, out = _main(capsys, [_reader(tmp_path)])
         assert code == 0
+        rows = _rows(out)
         assert (
-            "| abcdef12/agent-c1 | Build #1 phase 1 | 2026-12-20T10:00 | 2 | 2 | no edit "
+            "| agent-r1 | Build #1 phase 1 | 2026-12-20T10:00 | 2 | 2 | no edit "
             "| 15 | 25 | 25 | 25 | 30 | 30 | none |"
-        ) in _rows(out)
-        assert "It holds no edit, so it is read to its end." in out
-        assert "It holds no hand-back call, so it is read to its end." in out
-        assert "| 42 | | 2 | all | | |" in _rows(out)
+        ) in rows
+        assert (
+            "Model `claude-test`. Skills loaded from: /Users/x/branch/plugin. "
+            "It holds no edit, so it is read to its end. It holds no hand-back "
+            "call, so it is read to its end. Lines of it that are no transcript "
+            "entry, and were not read: 1."
+        ) in rows
+        assert "| 30 | 71.4% | 1 | `lib/a.py` | whole | the tree |" in rows
+        assert "| 42 | | 2 | all | | |" in rows
+
+    def test_two_crafters_give_medians_and_a_sum_by_file(self, tmp_path, capsys):
+        """Over two crafters the probe prints the medians of their figures
+        and the bytes summed by file, the work item's directory written
+        `<item>`."""
+        code, out = _main(capsys, [_session(tmp_path), _reader(tmp_path)])
+        assert code == 0
+        rows = _rows(out)
+        assert (
+            "Medians over 2 crafters: context at the first edit 239, turns to the "
+            "first hand-back 4, turns 4.5, cache-read to the first hand-back "
+            "1,065, cache-read 1,090."
+        ) in rows
+        summed = out.split("## Every crafter read, before its first edit", 1)[1]
+        summed_rows = set(summed.split("\n"))
+        for row in (
+            "| 200 | 17.1% | 1 | `agentory/threads/<item>/frame/design.md` "
+            "| whole | the tree |",
+            "| 312 | 26.6% | 2 | (Bash) | - | - |",
+            "| 1,172 | | 10 | all | | |",
+        ):
+            assert row in summed_rows, row
+
+    def test_a_records_root_in_the_git_directory_gives_its_tree(self, tmp_path, capsys):
+        """A crafter whose work item's records stand in `<repo>/.git/` reads
+        them and the repository's other files as the tree's."""
+        code, out = _main(capsys, [_session(tmp_path, crafter=LOCAL)])
+        assert code == 0
+        rows = _rows(out)
+        assert f"| 8 | 66.7% | 1 | `{ITEM}/frame/plan.md` | whole | the tree |" in rows
+        assert "| 4 | 33.3% | 1 | `lib/z.py` | whole | the tree |" in rows
 
     def test_a_transcript_of_another_agent_given_by_name_is_not_read(
         self, tmp_path, capsys
