@@ -134,6 +134,11 @@ on. The cases of `tests/text` that read `before-the-preflight.md` for S14 cite
 the home and pin no sentence of this paragraph's last clause (read,
 `frame/design.md` S14); the fix pass runs them over the edited file.
 
+```aicd
+verdict: fixed 4930d9504
+answer: The orchestrator took the round's paste-ready message and its pin (`agentic red --from 85e23d1b9` with the case `test_refuses_a_run_from_a_work_tree_of_another_repository`: red), and wrote the commit a hand-written `ran` names for a run in another repository's tree, the branch's commit that stood when it ran as `frame/plan.md` A8 has it, into `skills/implement/before-the-preflight.md` and the changelog fragment. The form's home, `skills/implement/SKILL.md` *The second cell of a closed row names exactly what closed the item*, keeps its sentence: it names the branch's commit whose tree the run read, and before-the-preflight states the one case where the run read another tree. The nit's missing refusal is added to the sixth operation's `to` and the checks row, with a correction row.
+```
+
 ## Confirmations
 
 ```aicd
