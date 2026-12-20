@@ -24,16 +24,15 @@ than the work item's checkout, as a clone under `--scratch` does, of
 whatever repository, whose HEAD names no commit or another commit than the
 checkout's HEAD, whose tree holds a change, or of which git gives no
 status, so the cell would name a commit whose tree the run did not read;
-the command's text holds a backtick or a line break,
-which a cell cannot hold (`lib/closed_row.py#ran`); the new row names a path
-of this machine that `agentic pr-body` refuses in a record
-(`lib/machine_paths.py`); and the memo's reader does not return the new row
-as written. The command is not run where any refuses. The repository is
-the one that holds the work item's directory in its tree; where none does,
-and the work item stands under the common git directory of the repository
-the caller stands in, as one of a records root in local mode does, it is
-that repository, and every path `git status` names stands outside the work
-item's directory.
+the command's text holds a backtick or a line break, which a cell cannot
+hold (`lib/closed_row.py#ran`); the new row names a path of this machine
+that `agentic pr-body` refuses in a record (`lib/machine_paths.py`); and
+the memo's reader does not return the new row as written. The command is
+not run where any refuses. The repository is the one that holds the work
+item's directory in its tree; where none does, and the work item stands
+under the common git directory of the repository the caller stands in, as
+one of a records root in local mode does, it is that repository, and every
+path `git status` names stands outside the work item's directory.
 
 **The row.** The Item cell is `closed `, then the item as it stood. The
 second cell is the opening `ran` of `lib/closed_row.py`, with the command's
@@ -51,12 +50,12 @@ writer's, after the colon, by hand.
 **After the run** the row closes only where the command exited 0 and HEAD
 names the commit it named before, in the checkout and in the other work
 tree the run started in, where it started in one; otherwise the memo is
-left as it stood, and one line names the exit code, or the two commits. A row whose first word
-looks like `closed` and is not it is closed with that word kept in the item,
-as every item is. The memo is replaced whole, through a file beside it, so a
-run that stops leaves its old text or its new text. The command makes no
-commit, and takes no lock: the orchestrator closes rows once the build has
-ended.
+left as it stood, and one line names the exit code, or the two commits. A
+row whose first word looks like `closed` and is not it is closed with that
+word kept in the item, as every item is. The memo is replaced whole,
+through a file beside it, so a run that stops leaves its old text or its
+new text. The command makes no commit, and takes no lock: the orchestrator
+closes rows once the build has ended.
 
 Exit codes: 0 the row closed; 1 a refusal, a failed run among them; 2 a file
 that cannot be read or written, a directory that is not one, or arguments
