@@ -23,7 +23,12 @@ working directory stands outside both the repository and the directory
 which a cell cannot hold (`lib/closed_row.py#ran`); the new row names a path
 of this machine that `agentic pr-body` refuses in a record
 (`lib/machine_paths.py`); and the memo's reader does not return the new row
-as written. The command is not run where any refuses.
+as written. The command is not run where any refuses. The repository is
+the one that holds the work item's directory in its tree; where none does,
+and the work item stands under the common git directory of the repository
+the caller stands in, as one of a records root in local mode does, it is
+that repository, and every path `git status` names stands outside the work
+item's directory.
 
 **The row.** The Item cell is `closed `, then the item as it stood. The
 second cell is the opening `ran` of `lib/closed_row.py`, with the command's
@@ -103,6 +108,10 @@ ROWS = (
 )
 MEMO = "`{memo}`:{line}: {why}"
 NO_TOP = "git names no repository holding the work item ({why})"
+NOT_UNDER = (
+    "the work item stands under neither the tree nor the common git "
+    "directory of the repository the command runs in"
+)
 NO_HEAD = "git names no commit at HEAD ({why})"
 NO_STATUS = "git gave no status of the tree ({why})"
 UNCLEAN = (
@@ -170,6 +179,22 @@ def top_of(item):
     return os.path.normpath(out.strip()), ""
 
 
+def common_top(item, cwd):
+    """`(top, why)`: the top of the repository CWD stands in, where ITEM
+    stands under that repository's common git directory, as a work item of
+    a records root in local mode does; otherwise `(None, why)`."""
+    top, why = top_of(cwd)
+    if top is None:
+        return None, why
+    out, why = _git(cwd, "rev-parse", "--git-common-dir")
+    if out is None or not out.strip():
+        return None, why or "git printed no common directory"
+    common = os.path.realpath(os.path.join(cwd, out.strip()))
+    if not gitcmd.inside(os.path.realpath(item), common):
+        return None, NOT_UNDER
+    return top, ""
+
+
 def head(top):
     """`(commit, why)`: the commit HEAD names in TOP, or `(None, why)`."""
     out, why = _git(top, "rev-parse", "--verify", "--quiet", "HEAD^{commit}")
@@ -180,8 +205,9 @@ def head(top):
 
 def outside(top, rel):
     """`(paths, why)`: each path `git status --porcelain` names in TOP that
-    is not under REL, the work item's directory `/`-joined from TOP, the
-    source of a rename among them; or `(None, why)` where git gave none."""
+    is not under REL, the work item's directory `/`-joined from TOP, or
+    every path it names where REL is None, the source of a rename among
+    them; or `(None, why)` where git gave none."""
     out, why = _git(top, "status", "--porcelain", "-z", "--untracked-files=all")
     if out is None:
         return None, why
@@ -196,7 +222,11 @@ def outside(top, rel):
         if "R" in entry[:2] or "C" in entry[:2]:
             named.append(entries[k] if k < len(entries) else "")
             k += 1
-        paths += [p for p in named if p and not (p == rel or p.startswith(rel + "/"))]
+        paths += [
+            p
+            for p in named
+            if p and (rel is None or not (p == rel or p.startswith(rel + "/")))
+        ]
     return paths, ""
 
 
@@ -312,18 +342,22 @@ def refusals_before(item, memo, text, row_text, scratch, words, cwd):
         lines = ", ".join(str(found[0]) for found in rows)
         refusals.append(ROWS.format(memo=memo, lines=lines, text=row_text))
     top, why = top_of(item)
+    rel = None
     if top is None:
-        refusals.append(NO_TOP.format(why=why))
-        return refusals, None
-    rel = "/".join(
-        os.path.relpath(os.path.realpath(item), os.path.realpath(top)).split(os.sep)
-    )
+        top, local = common_top(item, cwd)
+        if top is None:
+            refusals.append(NO_TOP.format(why=f"{why}; {local}"))
+            return refusals, None
+    else:
+        rel = "/".join(
+            os.path.relpath(os.path.realpath(item), os.path.realpath(top)).split(os.sep)
+        )
     paths, why = outside(top, rel)
     if paths is None:
         refusals.append(NO_STATUS.format(why=why))
     elif paths:
         listed = ", ".join(f"`{p}`" for p in paths)
-        refusals.append(UNCLEAN.format(rel=rel, paths=listed))
+        refusals.append(UNCLEAN.format(rel=rel or item, paths=listed))
     commit, why = head(top)
     if commit is None:
         refusals.append(NO_HEAD.format(why=why))

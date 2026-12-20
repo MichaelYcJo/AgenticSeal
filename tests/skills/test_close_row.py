@@ -160,8 +160,14 @@ class Test_main:
     @pytest.mark.parametrize(
         "change, named",
         [
-            (lambda top: (top / "f.txt").write_text("two\n"), "`f.txt`"),
-            (lambda top: (top / "new.txt").write_text("x\n"), "`new.txt`"),
+            (
+                lambda top: (top / "f.txt").write_text("two\n", encoding="utf-8"),
+                "`f.txt`",
+            ),
+            (
+                lambda top: (top / "new.txt").write_text("x\n", encoding="utf-8"),
+                "`new.txt`",
+            ),
             (
                 lambda top: git_out(top, "mv", "f.txt", f"{ITEM}/f.txt"),
                 "`f.txt`",
@@ -374,6 +380,48 @@ class Test_main:
             "git names no repository holding the work item" in capsys.readouterr().err
         )
 
+    def test_accepts_a_work_item_under_the_common_git_directory_in_local_mode(
+        self, tmp_path, capsys, monkeypatch
+    ):
+        """A records root in local mode stands under the common git
+        directory: the repository is the one the caller stands in, and the
+        cell names its HEAD."""
+        top = git_repo(tmp_path / "local")
+        item = top / ".git" / ITEM
+        item.mkdir(parents=True)
+        (item / "gaps.md").write_text(MEMO, encoding="utf-8", newline="")
+        monkeypatch.chdir(top)
+        monkeypatch.setenv("MARK", str(tmp_path / "mark"))
+        code = CLOSE.main([str(item), "--row", "S1", "--", *MARKS])
+        assert (code, runs(tmp_path)) == (0, 1)
+        memo = (item / "gaps.md").read_text(encoding="utf-8")
+        assert closed("S1 on the real path", ran(MARKS, head(top))) in memo
+
+    def test_refuses_any_change_of_the_tree_in_local_mode(
+        self, tmp_path, capsys, monkeypatch
+    ):
+        """In local mode the work item's directory holds no path of the
+        tree, so every path `git status` names refuses the run; and a work
+        item under neither the tree nor the common git directory is refused."""
+        top = git_repo(tmp_path / "local")
+        item = top / ".git" / ITEM
+        item.mkdir(parents=True)
+        (item / "gaps.md").write_text(MEMO, encoding="utf-8", newline="")
+        (top / "new.txt").write_text("x\n", encoding="utf-8")
+        monkeypatch.chdir(top)
+        monkeypatch.setenv("MARK", str(tmp_path / "mark"))
+        assert CLOSE.main([str(item), "--row", "S1", "--", *MARKS]) == 1
+        assert "holds changes outside the work item's directory" in (
+            capsys.readouterr().err
+        )
+        other = git_repo(tmp_path / "other")
+        monkeypatch.chdir(other)
+        assert CLOSE.main([str(item), "--row", "S1", "--", *MARKS]) == 1
+        assert "under neither the tree nor the common git directory" in (
+            capsys.readouterr().err
+        )
+        assert runs(tmp_path) == 0
+
     def test_refuses_a_repository_whose_head_names_no_commit(
         self, tmp_path, capsys, monkeypatch
     ):
@@ -452,52 +500,81 @@ class Test_placed:
     def test_accepts_a_path_at_its_bounds_and_the_longer_path_first(self, tmp_path):
         top = str(tmp_path / "s" / "repo")
         scratch = str(tmp_path / "s")
-        text = f"{top}/a {top}-2/b {scratch}/c x{top}/d"
+        text = f"{top}/a {scratch}/c {top}"
         shown = CLOSE.placed(text, [(top, "<root>"), (scratch, "<scratch>")])
-        assert shown == f"<root>/a <scratch>/repo-2/b <scratch>/c x{top}/d"
+        assert shown == "<root>/a <scratch>/c <root>"
 
     def test_accepts_a_path_written_with_forward_slashes(self):
         shown = CLOSE.placed("C:/r/x", [("C:\\r", "<root>")])
         assert shown == "<root>/x"
 
+    def test_refuses_a_path_that_continues_a_name_or_ends_a_longer_one(self, tmp_path):
+        """A spelling is a path only at its bounds, as
+        `lib/machine_paths.py#names` reads one."""
+        top = str(tmp_path / "repo")
+        text = f"{top}-2/b x{top}/d {top}_old"
+        assert CLOSE.placed(text, [(top, "<root>")]) == text
+
 
 class Test_where:
-    def test_names_the_deeper_of_the_two_that_holds_the_directory(self, tmp_path):
+    def test_accepts_a_directory_the_deeper_of_the_two_holds(self, tmp_path):
         scratch = tmp_path / "s"
         top = scratch / "clone"
         (top / "sub").mkdir(parents=True)
         assert CLOSE.where(str(top), str(top), str(scratch)) is None
         assert CLOSE.where(str(top / "sub"), str(top), str(scratch)) == "<root>/sub"
         assert CLOSE.where(str(scratch), str(top), str(scratch)) == "<scratch>"
+
+    def test_refuses_a_directory_neither_holds(self, tmp_path):
+        scratch = tmp_path / "s"
+        top = scratch / "clone"
+        top.mkdir(parents=True)
         assert CLOSE.where(str(tmp_path), str(top), str(scratch)) is False
         assert CLOSE.where(str(scratch), str(top), None) is False
 
 
 class Test_row_line:
-    def test_writes_each_pipe_escaped(self):
+    def test_accepts_an_item_and_a_cell_with_no_pipe_as_they_stand(self):
+        assert CLOSE.row_line("S1", "ran `x` at `abc1234`") == (
+            "| closed S1 | ran `x` at `abc1234` |"
+        )
+
+    def test_refuses_to_leave_a_pipe_unescaped(self):
         assert CLOSE.row_line("a|b", "c|d") == "| closed a\\|b | c\\|d |"
 
 
 class Test_cell:
-    def test_writes_the_commit_in_its_first_40_digits(self):
+    def test_accepts_the_commit_in_its_first_40_digits(self):
         """The `left to the build` row of the plan: the commit is written in
         the most digits `lib/closed_row.py` reads, so no later object makes
         the name stand for two, and a longer name is cut to them."""
         commit = "a" * 64
         assert CLOSE.cell("x", commit, None) == f"ran `x` at `{'a' * 40}`: exit 0"
+        assert CLOSE.cell("x", commit, "<root>/a") == (
+            f"ran `x` at `{'a' * 40}`: exit 0, in `<root>/a`"
+        )
+
+    def test_refuses_what_lib_closed_row_refuses(self):
+        with pytest.raises(ValueError, match="a cell cannot hold the command"):
+            CLOSE.cell("a`b", "abc1234", None)
 
 
-def test_the_command_runs_with_no_shell(tmp_path, monkeypatch):
-    """H3: the words are handed to the process as they are, with no shell."""
-    seen = []
+class Test_run:
+    def test_accepts_the_words_as_they_are_with_no_shell(self, monkeypatch):
+        """H3: the words are handed to the process as they are."""
+        seen = []
 
-    def held(words, check):
-        seen.append(words)
-        return subprocess.CompletedProcess(words, 0)
+        def held(words, check):
+            seen.append(words)
+            return subprocess.CompletedProcess(words, 0)
 
-    monkeypatch.setattr(CLOSE.subprocess, "run", held)
-    assert CLOSE.run(["a b", "$HOME"]) == (0, "")
-    assert seen == [["a b", "$HOME"]]
+        monkeypatch.setattr(CLOSE.subprocess, "run", held)
+        assert CLOSE.run(["a b", "$HOME"]) == (0, "")
+        assert seen == [["a b", "$HOME"]]
+
+    def test_refuses_a_command_that_does_not_start(self, tmp_path):
+        code, why = CLOSE.run([str(tmp_path / "none")])
+        assert code is None and why
 
 
 test_census = census_case(TARGET)
