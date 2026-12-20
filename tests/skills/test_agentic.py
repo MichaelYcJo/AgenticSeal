@@ -3845,16 +3845,18 @@ class Test_main:
             in shown
         )
 
-    def test_the_close_line_names_both_refusals(self, capsys, tmp_path):
+    def test_the_close_line_names_its_refusals(self, capsys, tmp_path):
         """#1867, S13: `agentic --help` lists `close` and says what it
-        refuses, a second close and a close of a finding that is not open
+        refuses, a second close and a close of a finding that is not open,
+        and since #2056 a close the stop at a chain's third finding forbids
         (contract rule 14)."""
         with pytest.raises(SystemExit):
             AGENTIC.main(["--help"], cwd=str(tmp_path))
         shown = " ".join(capsys.readouterr().out.split())
         assert (
             "close place a fix pass's close blocks into a round record, refusing "
-            "a second close and a close of a finding that is not open" in shown
+            "a second close, a close of a finding that is not open and a close "
+            "the stop at a chain's third finding forbids" in shown
         )
 
     def test_the_correct_line_names_what_it_refuses(self, capsys, tmp_path):

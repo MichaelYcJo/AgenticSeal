@@ -188,7 +188,8 @@ TOOLS = {
     "close": (
         "skills/implement/scripts/close_blocks.py",
         "place a fix pass's close blocks into a round record, refusing a second "
-        "close and a close of a finding that is not open",
+        "close, a close of a finding that is not open and a close the stop at a "
+        "chain's third finding forbids",
     ),
     "correct": (
         "skills/implement/scripts/correction.py",

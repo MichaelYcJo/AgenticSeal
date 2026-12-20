@@ -369,26 +369,45 @@ nothing. The length of a chain is a fact of those lines, so the read the
 paragraph opening **Whether a round follows a fix pass is read off the chain
 check, not judged by eye** has the orchestrator run, `chain_check.py` with
 `--worktree`, prints it (`lib/finding_chain.py#notices`). Once the
-orchestrator has the round's record, and before it obtains that
-round's fix pass, it runs that read and looks in its output for the words
+orchestrator has the round's record, and before any fix of that round is
+made, it runs that read and looks in its output for the words
 `lib/finding_chain.py#REACHED` holds, "a chain of findings joined by
 reopens: or recurs: lines has reached its third finding", at that record.
-The notice lists the chain's findings, oldest first. A chain counts the
-findings of rounds from the last design change on (*The run*), so the
-orchestrator reads each finding the notice lists against that start, and a
-chain with fewer than three such findings stops nothing.
+The notice lists the chain's findings, oldest first. That read, before the
+fix, is what spares a commit the stop would take back, since `agentic close`
+refuses the close only after the fix is committed.
 
-At the round that holds a chain's third finding, the orchestrator writes the
-stop row in `frame/plan.md` *Judgments of the run*, its grounds naming the
-chain's findings, and the paragraph opening **A row that judges the run
-excessive binds every row after it** binds every later row. From that
-round on, an open `must` gets its fix pass, and its verifying round unless
-the core's row gives that pass to the inspector. The orchestrator closes
-every other open finding, a `should` by the form, with `deferred #<N>`,
-where `#<N>` is an issue that owns the ground or a new one: rung 2 or rung 3
-of the homes *The run* gives, never rung 4 and never a fix. A chain's second
-finding, a first reopen among them, gets its fix pass as any finding does.
-Only a design change ends the stop.
+A chain counts the findings of the counted rounds: the rounds numbered at or
+above the round that a row of `frame/plan.md` *Judgments of the run* names,
+whose `Judgment` cell opens with `Which round starts the chain's count
+again:` and then holds `` `round-<N>` ``, the highest such round where more
+than one row stands, and every round where none stands. The orchestrator
+writes that row at the first finding round that reviews a new design, of
+either kind *The run* names, a reframe or a new phase the owner approved. A
+chain with fewer than three counted findings stops nothing.
+
+At the round that holds a chain's third finding, and before any finding of
+that round is closed, the orchestrator writes the stop row in
+`frame/plan.md` *Judgments of the run*: its `Judgment` cell opens with
+`Which chain of findings stops the fixes:` and holds the chain's third
+finding as `` `round-<N>#<n>` ``, and its grounds name the chain's
+findings. The paragraph opening **A row that judges the run excessive binds
+every row after it** binds every later row. From that round on, an open
+`must` gets its fix pass, and its verifying round unless the core's row
+gives that pass to the inspector. The orchestrator closes every other open
+finding, a `should` by the form, with `deferred #<N>`, where `#<N>` is an
+issue that owns the ground or a new one: rung 2 or rung 3 of the homes *The
+run* gives, never rung 4 and never a fix. The stop binds a fix whoever makes
+it: a fix pass the orchestrator obtains, one it makes itself, and an edit it
+makes outside a fix pass, and the fix that the row *No fix that no round
+reads* of `skills/core/SKILL.md` gives to the inspector is no exception.
+`agentic close` holds the stop: from that round on, it refuses with exit 1 a
+`fixed` close of a `should` finding, and any close of one while the plan
+holds no stop row naming the chain's third finding, each refusal a line that
+names the finding and the chain. A commit made for a finding the stop then
+refuses is taken out by a new commit that reverts it, and the finding is
+closed `deferred #<N>`. A chain's second finding, a first reopen among them,
+gets its fix pass as any finding does. Only a design change ends the stop.
 
 **Where the signal is one mechanism whose edges each fix pass chased, the next
 fix pass decides what the mechanism reads, and takes no further edge.** That is
