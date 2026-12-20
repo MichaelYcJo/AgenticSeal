@@ -106,7 +106,7 @@ The work changes no flow a user follows.
 
 | Removes | Coordinate | Where it lands, or why it can go |
 |---|---|---|
-| The sentence of step 1 that opens "Open `skills/implement/SKILL.md` and follow it" | `agents/crafter.md` *Order of work* | The parts H1 names at steps 1, 5, 7 and 8, with the parts the last correction row of `frame/plan.md` *Judgments of the run* adds at steps 1, 2 and 5. This frame read no record of a defect that the whole read caught and a read of those parts would miss, and `frame/plan.md` row A10 leaves a sentence the parts miss to the build |
+| The sentence of step 1 that opens "Open `skills/implement/SKILL.md` and follow it" | `agents/crafter.md` *Order of work* | The parts H1 names at steps 1, 5, 7 and 8, with the parts the correction row of `frame/plan.md` *Judgments of the run* that corrects H1 and this `## Removes` row adds at steps 1, 2 and 5. This frame read no record of a defect that the whole read caught and a read of those parts would miss, and `frame/plan.md` row A10 leaves a sentence the parts miss to the build |
 | The words "and follows it whole" of the sentence that says where the crafter opens the file | `skills/implement/SKILL.md` *implement, spec-driven implementation* | The same sentence, which says the crafter opens the parts its definition names at each step |
 | The sentence that opens "The crafter opens that one at its first step" as it says the crafter opens the file | `skills/implement/orchestration.md` *implement, the orchestrator's half* | The same sentence, which keeps its reason and says the crafter opens the parts of that file its definition names |
 
