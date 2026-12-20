@@ -374,6 +374,58 @@ class Test_main:
             "git names no repository holding the work item" in capsys.readouterr().err
         )
 
+    def test_refuses_a_repository_whose_head_names_no_commit(
+        self, tmp_path, capsys, monkeypatch
+    ):
+        """S9: the cell names the commit HEAD names, so a HEAD that names
+        none refuses before the run."""
+        top = tmp_path / "unborn"
+        top.mkdir()
+        git_out(top, "init", "-q")
+        (top / ITEM).mkdir(parents=True)
+        (top / ITEM / "gaps.md").write_text(MEMO, encoding="utf-8")
+        monkeypatch.chdir(top)
+        monkeypatch.setenv("MARK", str(tmp_path / "mark"))
+        code = CLOSE.main([str(top / ITEM), "--row", "S1", "--", *MARKS])
+        assert (code, runs(tmp_path)) == (1, 0)
+        assert "git names no commit at HEAD" in capsys.readouterr().err
+
+    def test_refuses_a_run_after_which_head_names_no_commit(
+        self, repo, tmp_path, capsys
+    ):
+        """S10: a run that takes away the branch HEAD names leaves no commit
+        to compare, and the row stays open."""
+        words = ["git", "update-ref", "-d", "HEAD"]
+        code, memo, _out, err = run(repo, capsys, command=words)
+        assert (code, memo) == (1, MEMO)
+        assert "git named no commit at HEAD after the run" in err
+
+
+class Test_reads_back:
+    ROW = (7, "S1 on the real path", "before the preflight")
+    CELL = "ran `x` at `abc1234`: exit 0"
+
+    def after(self, cell=CELL, other="| S2 on the real path |"):
+        line = CLOSE.row_line("S1 on the real path", cell)
+        text = MEMO.replace("| S1 on the real path | before the preflight |", line)
+        return text.replace("| S2 on the real path |", other)
+
+    def test_accepts_the_row_closed_with_its_cell_and_every_other_row_as_it_was(
+        self,
+    ):
+        assert CLOSE.reads_back(MEMO, self.after(), self.ROW, self.CELL) is None
+
+    def test_refuses_a_cell_another_row_or_a_reader_refusal(self):
+        cell = self.CELL
+        assert (
+            CLOSE.reads_back(MEMO, self.after(cell + " "), self.ROW, cell + " ") == ""
+        )
+        other = self.after(other="| S2 changed |")
+        assert CLOSE.reads_back(MEMO, other, self.ROW, cell) == ""
+        refused = self.after(other="| S2 | x |")
+        said = CLOSE.reads_back(MEMO, refused, self.ROW, cell)
+        assert said == "; the reader says at line 8: 3 cells, expected 2"
+
 
 class Test_outside:
     def test_accepts_the_paths_of_the_work_item_and_names_every_other(self, tmp_path):
