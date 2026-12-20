@@ -14,8 +14,9 @@ prints Markdown and writes nothing:
   the turns after which a compaction fell;
 - for each crafter, the bytes its tool results held before its first edit,
   by file for a `Read` and by tool for every other call, each file marked as
-  read whole or in part and as the installed plugin's copy, the tree's copy
-  or a file outside the tree;
+  read whole or in part and as the installed plugin's copy, the copy of a
+  plugin directory a preload names, the tree's copy or a file outside the
+  tree;
 - the same bytes summed over every crafter it read.
 
 A turn is one assistant message, its entries joined by the message id, and
@@ -34,7 +35,9 @@ path under `plugins/cache/<marketplace>/<plugin>/<version>/` is the
 installed plugin's copy of that version. A path under a root the transcript
 names is the tree's: a root is each `cwd` its entries give, the directory
 above the records root in a path one of its calls names, and each directory
-a `git -C` of its shell commands names. The work item's directory is written
+a `git -C` of its shell commands names. A path under a plugin directory that
+a preload names outside the cache is that directory's copy, named by its
+path from the directory, unless a root holds it at the same depth or deeper. The work item's directory is written
 `<item>` in the sums. Each line of a preload that names its base directory
 gives the plugin's directory the crafter ran under.
 
@@ -161,12 +164,19 @@ def _roots(entries):
     return sorted(root for root in roots if root)
 
 
-def _where(path, roots):
-    """`(file, where)` for a path a `Read` named."""
+def _where(path, roots, plugins=()):
+    """`(file, where)` for a path a `Read` named. PLUGINS are the plugin
+    directories outside the cache that the transcript's preloads name. A path
+    under one is that directory's copy, unless a root of the transcript holds
+    it at the same depth or deeper, which makes it the tree's."""
     cached = CACHE.match(path)
     if cached:
         return cached.group(3), f"installed {cached.group(2)}"
     under = [root for root in roots if path.startswith(root + "/")]
+    loaded = [plugin for plugin in plugins if path.startswith(plugin + "/")]
+    deepest = max((len(root) for root in under), default=-1)
+    if loaded and len(max(loaded, key=len)) > deepest:
+        return path[len(max(loaded, key=len)) + 1 :], "the plugin directory"
     if under:
         return path[len(max(under, key=len)) + 1 :], TREE
     return os.path.basename(path), OUTSIDE
@@ -196,7 +206,7 @@ def _read(path):
     turn_of, usages, model = {}, [], None
     calls = {}
     first_edit = handback = None
-    compactions, plugin = [], set()
+    compactions, plugin, plugins = [], set(), set()
     results = []
     first_stamp = None
     for entry in entries:
@@ -223,7 +233,10 @@ def _read(path):
             content = message.get("content")
             for line in _text_of(content).split("\n"):
                 if line.startswith(BASE_DIRECTORY):
-                    plugin.add(_plugin_directory(line[len(BASE_DIRECTORY) :].strip()))
+                    base = line[len(BASE_DIRECTORY) :].strip()
+                    plugin.add(_plugin_directory(base))
+                    if not CACHE.match(base):
+                        plugins.add(_plugin_directory(base).rstrip("/"))
             if isinstance(content, list):
                 for block in content:
                     if isinstance(block, dict) and block.get("type") == "tool_result":
@@ -239,7 +252,7 @@ def _read(path):
         given = given if isinstance(given, dict) else {}
         if name == "Read" and given.get("file_path"):
             whole = "offset" not in given and "limit" not in given
-            file, where = _where(given["file_path"], roots)
+            file, where = _where(given["file_path"], roots, sorted(plugins))
             key = (file, WHOLE if whole else PART, where)
         else:
             key = (f"({name or 'a call the transcript does not hold'})", "", "")

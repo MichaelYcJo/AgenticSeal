@@ -10,7 +10,8 @@ a shell call that names two more trees with `git -C`, one inside the other,
 a read outside every tree, a turn that edits, a hand-back, and a resume, a
 compaction and a second hand-back after it. A second crafter, named by its
 file, never edits, never hands back and ran under a plugin directory outside
-the cache.
+the cache. Two more crafters read the files of the plugin directory their
+preloads name: one outside their tree, and one that is their tree.
 
   S6  given a path that is no transcript, a subagent transcript with no
       `.meta.json` beside it, a transcript with no edit, or a transcript
@@ -193,6 +194,48 @@ LOCAL = [
 ]
 
 
+PLUGIN = "/p/branch"
+
+# A crafter whose preload names a plugin directory outside its tree and
+# outside the cache, as #2057's design H4 sets up its S5 run. Before it
+# edits, it reads a part of two files of that directory that share a
+# basename, a third whole, the tree's own copy of one of them, and a file of
+# a tree that `git -C` names inside the plugin directory.
+LOADED = [
+    _user(f"Base directory for this skill: {PLUGIN}/skills/core", isMeta=True),
+    _turn(
+        "p1",
+        _usage(1, 1, 1),
+        _call("w1", "Read", file_path=f"{PLUGIN}/skills/implement/SKILL.md", offset=9),
+        _call("w2", "Read", file_path=f"{PLUGIN}/skills/verify/SKILL.md", limit=5),
+        _call("w3", "Read", file_path=f"{PLUGIN}/skills/legacy-parity/SKILL.md"),
+        _call("w4", "Read", file_path="/w/skills/implement/SKILL.md"),
+        _call("w5", "Bash", command=f"git -C {PLUGIN}/inner status"),
+        _call("w6", "Read", file_path=f"{PLUGIN}/inner/lib/q.py"),
+    ),
+    _results(
+        ("w1", "i" * 40),
+        ("w2", "v" * 20),
+        ("w3", "l" * 10),
+        ("w4", "t" * 25),
+        ("w5", "s" * 3),
+        ("w6", "q" * 2),
+    ),
+    _turn("p2", _usage(1, 1, 1), _call("w7", "Edit", file_path="/w/lib/a.py")),
+]
+
+# A crafter whose preload names the tree it works in as the plugin directory.
+SELF_LOADED = [
+    _user("Base directory for this skill: /w/skills/core", isMeta=True),
+    _turn(
+        "s1",
+        _usage(1, 1, 1),
+        _call("x1", "Read", file_path="/w/skills/implement/SKILL.md"),
+    ),
+    _results(("x1", "t" * 4)),
+]
+
+
 def _write(path, entries, agent=None):
     with open(path, "w", encoding="utf-8") as handle:
         for entry in entries:
@@ -267,6 +310,45 @@ class Test_main:
         assert "Transcripts of other agents passed over: 1." in out
         assert "Medians" not in out and "## Every crafter" not in out
         assert "## Not read" not in out
+
+    def test_a_plugin_directory_outside_the_tree_keeps_each_file_apart(
+        self, tmp_path, capsys
+    ):
+        """round-1#2 of #2057: a crafter loaded from a plugin directory
+        outside its tree and the cache had each `skills/<name>/SKILL.md` it
+        read merged into one row by basename. Each file of that directory is
+        a row of its own, by its path from the directory and marked as the
+        plugin directory's copy, while the tree's copy and a tree inside the
+        plugin directory stay the tree's."""
+        path = str(tmp_path / "agent-l1.jsonl")
+        _write(path, LOADED, "crafter")
+        code, out = _main(capsys, [path])
+        assert code == 0
+        rows = _rows(out)
+        for row in (
+            "| 40 | 40.0% | 1 | `skills/implement/SKILL.md` | in part "
+            "| the plugin directory |",
+            "| 20 | 20.0% | 1 | `skills/verify/SKILL.md` | in part "
+            "| the plugin directory |",
+            "| 10 | 10.0% | 1 | `skills/legacy-parity/SKILL.md` | whole "
+            "| the plugin directory |",
+            "| 25 | 25.0% | 1 | `skills/implement/SKILL.md` | whole | the tree |",
+            "| 2 | 2.0% | 1 | `lib/q.py` | whole | the tree |",
+        ):
+            assert row in rows, row
+        assert "`SKILL.md`" not in out and "outside the tree" not in out
+
+    def test_a_plugin_directory_that_is_the_tree_stays_the_tree(self, tmp_path, capsys):
+        """A preload that names the tree the crafter works in as its plugin
+        directory leaves the tree's files marked as the tree's."""
+        path = str(tmp_path / "agent-s1.jsonl")
+        _write(path, SELF_LOADED, "crafter")
+        code, out = _main(capsys, [path])
+        assert code == 0
+        assert (
+            "| 4 | 100.0% | 1 | `skills/implement/SKILL.md` | whole | the tree |"
+            in _rows(out)
+        )
 
     def test_refuses_paths_that_hold_no_transcript(self, tmp_path, capsys):
         """A missing path, a directory with no `subagents/` and a file that

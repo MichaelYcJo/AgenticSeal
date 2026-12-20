@@ -116,8 +116,10 @@ xargs python3 docs/experiments/2026-12-20-what-a-crafter-opens-before-its-first-
 - **Which copy.** A path under the plugin cache is the installed copy of the
   version the path names. A path under a directory the transcript names as
   a tree it worked in, its `cwd`, the directory above the records root or a
-  `git -C` directory, is the tree's copy. Every other path is outside the
-  tree.
+  `git -C` directory, is the tree's copy. A path under a plugin directory
+  that a preload names outside the cache is that directory's copy, named by
+  its path from the directory, unless such a tree holds it at the same depth
+  or deeper. Every other path is outside the tree.
 
 ## Results
 
