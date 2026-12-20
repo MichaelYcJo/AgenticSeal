@@ -119,6 +119,11 @@ Precondition: none at an operating-system boundary. The two lines stay one
 stderr line each, and the text the existing case asserts for the
 another-commit line is unchanged.
 
+```aicd
+verdict: fixed 5c33e0f2f
+answer: The route to a hand-written close is now one constant, `close_row.py#BY_HAND`, appended to every refusal of the work tree the run starts in rather than written into one message. The paths into and out of `refusals_before` for that tree, read from the code at `5c33e0f2f`: a working directory in no git work tree, or in the checkout's own, takes no such refusal; in another work tree, a HEAD that names no commit, a HEAD that is not the checkout's, a tree whose status git does not give, and a tree with changes each refuse on a line of its own ending in `BY_HAND`; the refusals after the run in `main`, a HEAD the run moved or left naming no commit, take no route, since the run moved it and a hand-written close is no repair of that. Pins: the unborn-HEAD case and both members of the stale-clone case assert the route (`agentic red --from 7fa0579f6`: red, 2 failed); `agentic mutate` replacing the append with `refusals.extend(theirs)` went red.
+```
+
 ## Confirmations
 
 What matched: whether the change still does what the issue asks. The fix
