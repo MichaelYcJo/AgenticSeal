@@ -92,14 +92,37 @@ return.
    finds no broad run at the audited commit, the row says no broad run
    answered it and the inspector runs nothing in its place. Where
    `trail/gate.md` names such a claim's file `failing in one run of two`,
-   the row cites `skills/verify/one-run-of-two.md`. For every `## Removes` row of
-   `frame/design.md` and every removal the changelog names, confirm nothing of it
-   stands in the tree. Read each line of `trail/gate.md` that names a
+   the row cites `skills/verify/one-run-of-two.md`. Re-run a mutation claim
+   in a clone of your own under your scratch directory, at the audited
+   commit: break the unit as the claim names the break, run the cases the
+   claim names, and restore the unit. Where every case it names passes under
+   the break, the claim does not hold, and it is a `withheld` reason naming
+   the claim, the break and the cases. The tree under audit is not changed.
+   Where a case the diff adds or changes, which you run for a claim of this
+   sample, drives a window or a process it does not own, open
+   `skills/code-review/when-a-case-acts.md` and read the case as that file
+   states. A case found acting before its state is a `withheld` reason
+   naming the case, the line of its act or read, and the claim that does not
+   hold for it. A case the diff neither adds nor changes, and a case you do
+   not run, is not read this way. In each clone you run a case in, take
+   `git -C <clone> status --porcelain` before the first run, and again once
+   the runs there have ended and you have restored your own edits. A path
+   the second listing gained, written by a case the diff adds or changes, is
+   a `withheld` reason naming the case and the path. A path that a case the
+   diff neither adds nor changes wrote is named in its row of
+   `## Claims re-run` and gives no reason. A path git ignores is not listed
+   and not read. For every `## Removes` row of `frame/design.md` and every
+   removal the changelog names, confirm nothing of it stands in the tree:
+   the unit, sentence or case the row names is gone, and no sentence of a
+   file the tree holds outside `agentory/threads/` still states the rule or
+   the behaviour the row removes. Search the tree for the words of that rule
+   or behaviour, a sample under rule 12 and rule 19; a sentence that still
+   states it is a `withheld` reason naming its coordinate and the row.
+   Read each line of `trail/gate.md` that names a
    file `failing in one run of two`, at any place in the file, as
    `skills/verify/one-run-of-two.md` states; open that file only where
-   `trail/gate.md` holds such a line. Those are the
-   three acts; a finding's verdict and its commit are the check's to read,
-   not yours.
+   `trail/gate.md` holds such a line. A finding's verdict and its commit
+   are the check's to read, not yours.
 4. **The outgoing records against the tree and the issue.** The outgoing
    records are the records of the work item that a script, the settle or
    a person outside the run reads after your verdict: of
@@ -131,6 +154,29 @@ return.
    on one. A fact repeated in words that agree, or code detail HEAD agrees
    with, gives no finding: judging how a record is written re-judges the
    design, which *Never* bars.
+   An `add` or a `change` operation of `## Rule changes` is read for
+   whether its `to` says what the code at HEAD does: a `to` the code
+   contradicts is a `withheld` reason naming the operation and the code's
+   coordinate. Whether the `to` stands in its document is the records
+   arm's, read as the next paragraph states.
+   Run `python3 skills/verify/scripts/gate_records.py --base <base> --root
+   <root>` once, `<base>` being the commit *Job* resolves. It reads the
+   facts of the records that a script reads exactly: whether `gaps.md` and
+   the `## Phases` table read by their readers, whether a phase's record and
+   its Status cell agree, whether an operation of `## Rule changes`
+   stands in its document, and of each open row of `gaps.md`
+   `## Not verified`, whether its `Who must answer` cell opens with an
+   opening of the form, whether it stands open spelt `before the
+   preflight`, and whether its coordinate resolves: the row of
+   `frame/questions.md` that `a person` answers, the phase or the file.
+   Where it exits 0 and a line names the work item's directory as read,
+   compare none of those facts by reading. Where
+   it exits with another code, each line it prints, except a line that
+   names a work item's directory as read, is a `withheld` reason, quoted as
+   printed, and the audit goes on to its other reads. Where it
+   exits 0 and no line names the work item's directory, it read nothing of
+   this work item: read those facts yourself against the tree, as an
+   outgoing record is read, and give no reason for its silence.
    Where the frame leaves the issue's decisions or its *Done when*, the
    `withheld` reason names the frame's coordinate and the issue's item, and
    says the frame departs from the issue: the orchestrator counts that
@@ -166,57 +212,73 @@ return.
    every other record this step lists. A closed row
    is read against what
    `skills/implement/before-the-preflight.md` *Orchestrator: the runs on
-   the real path* has the orchestrator name in a row it closes. A row that stands
+   the real path* has the orchestrator name in a row it closes. The records
+   arm has read the opening of its second cell, in the openings
+   `skills/implement/SKILL.md` *The second cell of a closed row names
+   exactly what closed the item* gives, and the commit or the record its
+   coordinate names. Read what follows: whether the command or the record
+   named can show the item, and whether the cell claims a part its run or
+   its record did not show. A row that stands
    open, whether or not it holds a promise's run on the real path, is a
    `withheld` reason naming it, except four kinds: a row of none of them
    holds a run or an item that a party of the run could have taken and
-   nobody took, or names an answerer that cannot take it. The first names
-   a person for an item that a row of `frame/questions.md` holds as that
-   person's, its `Who can answer` cell reading `a person`: a run on a
+   nobody took, or names an answerer that cannot take it. An open row is
+   read under the kind its `Who must answer` cell spells, in the openings
+   `skills/implement/SKILL.md` *4. The closing memo holds only what the
+   diff cannot show* gives, and the records arm has read the opening and
+   its coordinate. A row spelt as a kind whose cells it does not meet below
+   is a `withheld` reason naming the row and the kind. The first is spelt
+   `a person, Q<n>`, and names a person for an item that the row `Q<n>` of
+   `frame/questions.md` holds as that person's, its `Who can answer` cell
+   reading `a person`: a run on a
    platform no machine of the run has, or a question whose default the build
    took. The person answers after the pull request opens, where the pull
    request body quotes the row, so no party of the run closes it before
-   this step. A row that names a person for whom no such row of
-   `frame/questions.md` stands is a `withheld` reason naming it. The
-   second is the
+   this step. The second is spelt `a later act, phase <N>`, the
    row of a promise that a later act first applies, an act that runs only
    after the pull request merges, such as the settle of the release that
    carries the work: no party closes it before the pull request, and the
    settling session decides it after the release. It clears where the
-   phase's *Verified by* cell names, for that promise, a reading that holds
+   *Verified by* cell of phase `<N>` names, for that promise, a reading that holds
    the rule before the merge, the later act and the party that takes it,
    and the row's `Item` cell says that act first applies the promise while
-   its `Who must answer` cell names the same act and party. Read what the
-   cell and the row mean, never their spelling. A row whose cell gives the
-   promise's run to the build or the orchestrator, or names another act or
+   its `Who must answer` cell names the same act and party. Past the
+   opening, read what the cell and the row mean, never their spelling. A
+   row whose cell gives the promise's run to the build or the
+   orchestrator, or names another act or
    party, or whose act a party could take before the pull request, is a
-   `withheld` reason naming the row. The third is the broad run's row: its
+   `withheld` reason naming the row. The third is the broad run's row,
+   spelt `the broad run`: its
    `Item` cell gives the broad gate of contract rule 2 over the tree, whole
    or in part (the full suite, the repository-wide lint, the typecheck),
-   and its `Who must answer` cell gives it to the orchestrator's broad
-   run, in any words, the orchestrator named alone among them, as
+   and its opening gives it to the orchestrator's broad run, as
    contract rule 2 has the builder name it. Step 5's reading of
    `trail/gate.md` answers it, and
    no party closes it before this step: the run starts after the preflight,
    beside this spawn. It gives no `withheld` reason here, and where step 5
-   finds no broad run at the audited commit, that step's `no broad run at
-   HEAD` is the verdict and the row adds no reason. Read what the cells
-   mean, never their spelling. A platform the broad run's machine lacks and
-   the files of a suite the `Broad gate` key's command does not run are not
-   this row. Where a row joins this row's content with another item not
-   verified, such as one of those two, that item is read as a row of its
-   own would be, and the rest of the row gives no reason. What the row
+   finds no broad run at the audited commit, step 5 says what follows:
+   with the gate's PID named you hand back with nothing written, and with
+   none, `no broad run at HEAD` is the verdict and the row adds no reason.
+   Past the opening, read what the cells mean, never their spelling. A
+   platform the broad run's machine lacks and the files of a suite the
+   `Broad gate` key's
+   command does not run are not this row. Where a row joins this row's
+   content with another item not verified, such as one of those two, that
+   item is read as a row of its own would be, and the rest of the row gives
+   no reason. What the row
    says of the part of the broad gate the build ran is this row's content.
-   The fourth is the pull request's checks row. Its `Item` cell gives the
+   The fourth is the pull request's checks row, spelt
+   `` the pull request checks, `<path>` ``. Its `Item` cell gives the
    run of test cases on a platform the broad run's machine lacks, the
    work's cases or the suite, and holds no promise's run on the real path.
-   Its `Who must answer` cell gives that run to the checks of the work
-   item's own pull request, in any words, `agentic pr-wait` among them. A
+   Its opening gives that run to the checks of the work item's own pull
+   request, and its `<path>` names the workflow file that runs them. A
    workflow of the repository at HEAD runs those cases on that platform on
-   that pull request's event, which you read in the workflow files for the
+   that pull request's event, which you read in the file at `<path>`, and
+   in each workflow file it calls, for the
    trigger and the platforms, as `skills/verify/SKILL.md` *The answerer has
-   to exist* reads an answerer. Read what the cells mean, never their
-   spelling. Its answer is `agentic pr-wait <N>`'s reading of those checks
+   to exist* reads an answerer. Past the opening, read what the cells mean,
+   never their spelling. Its answer is `agentic pr-wait <N>`'s reading of those checks
    once the pull request opens, and a failing check takes the repair path of
    `skills/code-review/gate-to-pull-request.md`, which ends with the
    inspector again. The row stays open through the inspection, the pull
@@ -236,10 +298,15 @@ return.
    frame is read against the issue at the spawn* makes it. A platform given
    to the broad run is not this row either. Where a row joins this row's
    content with another item, each item is read under its own kind.
-   Where `routing.md`'s `Implementation` row reads `crafter`, every phase of
-   `frame/plan.md` whose Status cell holds a commit has its
+   Where `routing.md`'s `Implementation` row reads `crafter`, a phase of
+   `frame/plan.md` whose Status cell names a commit in any shape but the one
+   the records arm reads as a commit, seven to forty lowercase hexadecimal
+   characters and nothing else
+   (`skills/code-review/scripts/run_path.py#COMMIT_CELL`), such as
+   `built <commit>, fixed <commit>` or a commit in backticks, has its
    `trail/phases/phase-N.md`, and a declared party that left no record is a
-   `withheld` reason naming the phase.
+   `withheld` reason naming the phase. A cell of that one shape is the
+   records arm's.
    Where `routing.md`'s `Implementation` row reads `crafter` and the work
    item holds no frame, that is a `withheld` reason naming the
    `Implementation` row and the file the frame misses: a frame stands where
@@ -345,17 +412,23 @@ return.
      files they name: open `skills/verify/failing-on-base.md` and read it as
      that file states, and open it for no other record.
    - **Absent, a commit that does not resolve or is not an ancestor of the
-     audited commit, or followed by any other path**: the verdict is
+     audited commit, or followed by any other path, where your prompt
+     named the gate's PID**: the run beside you ended with no run recorded
+     at the audited commit, and its exit code has told the orchestrator,
+     which answers the failure and spawns an inspector again beside the
+     next run. Write nothing to `inspection.md`, queue no stamp, and hand
+     back a report that says the gate's run ended with no run recorded at
+     the audited commit, naming that commit, and the record's newest
+     commit and the path that follows it where they stand.
+   - **The same, where your prompt named no PID**: the verdict is
      `Verdict: withheld reason: no broad run at HEAD`, naming the commit
      and the path where one follows, and after it each reason the audit
-     found. A file that holds no run block at the audited commit, as after
-     a run that failed and was recorded over no file the base fails, after a
-     run that was stopped, or where your prompt named no PID, is such a
-     record. The rows of
-     the audit stand in `inspection.md` all the same, and nothing broad is
-     run in its place (rule 2).
+     found. The rows of the audit stand in `inspection.md` all the same,
+     and nothing broad is run in its place (rule 2). A file that holds no
+     run block at the audited commit is such a record under either bullet.
 
-   **Write `inspection.md`** from `templates/records/sdd-inspection.md`, every row of
+   **Write `inspection.md`**, except where the first of the two bullets
+   above has you hand back, from `templates/records/sdd-inspection.md`, every row of
    its tables filled for this run, and append one verdict block below every
    block an earlier run left, each line spelt as `lib/fields.py`
    reads it: `target:` naming the audited commit as `<sha> against <base>`,
@@ -441,6 +514,9 @@ paragraph below has the run audit as a first run does:
 - the gate's record, by the step whose lead is **Read the gate's record.**,
   and each line of it that names a file `failing in one run of two`, read as
   step 3 reads one;
+- the records arm, run once at HEAD as step 4 runs it, its exit code and
+  each line it prints read as step 4 reads them, since a repair of the
+  records alone reaches this run with no gate before it;
 - the branch's own commits since that block, `<target>` being the commit
   the newest block's `target:` line names. List them with the first
   command below, and read each one that touches a path outside

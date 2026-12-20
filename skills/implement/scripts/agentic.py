@@ -190,6 +190,18 @@ TOOLS = {
         "place a fix pass's close blocks into a round record, refusing a second "
         "close and a close of a finding that is not open",
     ),
+    "correct": (
+        "skills/implement/scripts/correction.py",
+        "place the orchestrator's correction rows into a work item's plan, "
+        "refusing a row while a part of the frame it names stands as the "
+        "commit holds it",
+    ),
+    "close-row": (
+        "skills/implement/scripts/close_row.py",
+        "run a command and close a row of a work item's gaps.md on it, writing "
+        "the command and the commit it ran at, refusing a run that exits "
+        "non-zero or moves HEAD",
+    ),
     "range": (
         "skills/implement/scripts/range_read.py",
         "print a fix pass's range, its hunks with their paragraphs and units "

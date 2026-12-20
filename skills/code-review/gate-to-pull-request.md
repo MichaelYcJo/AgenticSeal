@@ -131,12 +131,16 @@ directory, and reads the exit code directly; on 1 it repairs the section
 the output names, and the repair waits uncommitted for the one commit of the
 paragraph opening **Run `agentic pr-body <item> --records` on the working
 tree** below, since the command reads the files and not HEAD. Each row the
-command prints as open whose `Who must answer` cell names the orchestrator is
-a run it takes and closes before the preflight, as
+command prints as open whose `Who must answer` cell opens `before the
+preflight`, in the openings `skills/implement/SKILL.md` *4. The closing
+memo holds only what the diff cannot show* gives, is a run the
+orchestrator takes and closes before the preflight, as
 `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the
-real path* states for a run on the real path, except the broad run's row and the
-pull request's checks row: the broad gate of contract rule 2 runs after the
-preflight, so that row stays open through the inspection, and
+real path* states for a run on the real path, and no row of another
+opening is, the broad run's row, spelt `the broad run`, and the pull
+request's checks row, spelt `` the pull request checks, `<path>` ``, among
+them. The broad gate of contract rule 2 runs after the preflight, so the
+broad run's row stays open through the inspection, and
 `agents/inspector.md` step 4 reads it. The pull request's checks row, which
 gives a platform's cases to the checks of this work item's own pull
 request, stays open through the inspection and the pull request, and
@@ -189,8 +193,10 @@ before the first spawn and in a later session that resumes the run. Where
 work against the issue and the tree, waits for the gate's run to end on the
 PID its prompt names, reads the gate's record once, before its verdict, and
 writes `inspection.md` (`docs/forms/the-inspection.md` *The inspection*); it
-runs nothing broad, and a record with no run block at the audited commit,
-as after a failed or stopped run, comes back
+runs nothing broad. Where the run beside it ends with no run block at the
+audited commit, it writes no verdict and hands back with nothing written
+(`agents/inspector.md` step 5); where its prompt named no PID, a record with
+no run block at the audited commit comes back
 `Verdict: withheld reason: no broad run at HEAD`. A spawn that no gate runs
 beside, as after a merge of the base, after an `Answered` line or after a run
 that ended, names no PID, and the inspector reads the record at once.
@@ -200,7 +206,11 @@ once the inspector has**, in one commit. Where the verdict is
 at the audited commit, passed or failed only in files that fail at the base,
 spawn the inspector again at HEAD, which reads the gate's
 record and the earlier verdict's reasons as `agents/inspector.md` *The
-inspection covers HEAD, and a re-run audits what came after* states.
+inspection covers HEAD, and a re-run audits what came after* states. Where
+`gate.exit` holds `0` and the inspector beside the run handed back with no
+verdict, as where it opened another path than the one the gate wrote,
+spawn it again at the audited commit naming no PID, and its step 5 reads
+the record at once.
 
 **`agentic pr-body <item> --records` runs before the preflight's commit and
 before the gate and the inspector start, so a record the body would refuse is
@@ -263,10 +273,21 @@ repair left them.
 `skills/commit-pr-convention/SKILL.md` *Pull request bodies* says which
 language each part is in.
 
-**On the broad run's exit 1 spawn nothing more.** The inspector
-spawned beside it reads no run block at the audited commit, so its verdict is
-`withheld reason: no broad run at HEAD` and no pull request opens: commit
-its `inspection.md` once it returns. Where a failing file reads `new?`,
+**On the broad run's exit 1 spawn nothing more.** Stop the inspector
+beside it: the run recorded nothing at the audited commit, and its exit
+code has told the orchestrator so, which no verdict needs to repeat. Where
+the inspector's spawn still runs, stop it before any repair, expect no
+verdict block for that run and commit none. An inspector that reached its
+step 5 before the stop writes nothing to `inspection.md` and hands back
+(`agents/inspector.md` step 5), and its report decides nothing. The same
+holds where `gate.exit` holds any number other than `0`, or where the gate's
+process is gone and no `gate.exit` stands, as after a kill. A session that
+resumes and finds at HEAD neither a verdict block for the audited commit nor
+a run block takes the order again from the preflight. An inspector of an
+earlier release that wrote `withheld reason: no broad run at HEAD` beside
+the failed run has its block committed and answered as the paragraph
+opening **Commit `trail/gate.md` once the gate has written it** states.
+Where a failing file reads `new?`,
 or the command left no record,
 `skills/verify/orchestration.md` *The broad gate* says what the orchestrator
 runs and writes, and then it runs the gate again with
@@ -288,10 +309,15 @@ output says what stopped it, and a stop the branch added is this work's to
 repair.
 A repair of the failure takes one of the three readers the paragraph
 opening **Commit `inspection.md`; a verdict other than `cleared` opens no
-pull request.** gives it, and the inspector's next run reads that repair's
-diff as `agents/inspector.md` *The inspection covers HEAD, and a re-run
-audits what came after* states. On the
-broad run's exit 2 nothing ran; a refusal about the key goes to a person, as
+pull request.** gives it. The inspector spawned beside the next run reads
+`inspection.md` as its step 2 states: where the file holds no verdict
+block, it audits as a first run does, and where it holds one, as an
+earlier inspection of the work item or an inspector of an earlier release
+beside the failed run left it, it reads that block and the commits since,
+the repair's among them, as `agents/inspector.md` *The inspection covers
+HEAD, and a re-run audits what came after* states. On the
+broad run's exit 2 nothing ran, and the inspector beside it is stopped as
+at exit 1; a refusal about the key goes to a person, as
 *A refusal about the `Broad gate` key* below says.
 
 **Pass the base as a plain branch name, and quote the lines only the gate can
@@ -380,6 +406,44 @@ file holding the rest. Where a line names a round record with the words
 of a record answers it: spawn the verifying round it owes, as
 `skills/code-review/orchestration.md` *Orchestrator: the run ends with a
 verifying round* states, commit its record, and run the preflight again.
+The records arm (`skills/verify/scripts/gate_records.py`) names a record
+of a judged work item that its own reader refuses, or a fact of it the tree
+does not hold: a `gaps.md` the reader of `agentic unverified` refuses, a
+`## Phases` table the reader of `agentic path` refuses, a phase whose
+`trail/phases/phase-N.md` stands while its Status cell is empty, under a
+`crafter` route a phase whose Status cell names a commit while no such
+record stands, an operation of `## Rule changes` that the settle's dry
+run would still write, and an open row of `gaps.md` `## Not verified` whose
+`Who must answer` cell holds none of the openings
+`skills/implement/SKILL.md` *4. The closing memo holds only what the diff
+cannot show* gives, opens `before the preflight`, or names a coordinate
+that does not resolve: a `Q<n>` with no row of `frame/questions.md` that
+`a person` answers, a phase the `## Phases` table does not hold, or a
+path where no file stands; and a closed row of that table whose second cell
+opens with neither of the openings `skills/implement/SKILL.md` *The second
+cell of a closed row names exactly what closed the item* gives, or names a
+commit the work item's branch does not hold or a record of the work item
+where no file stands. A memo, a table, a Status cell or a phase record is
+repaired in the work item's records. An unspelt cell is spelt in the
+opening of its row's kind; a row spelt `before the preflight` is closed by
+its run, or respelt with what its kind owes, as
+`skills/implement/before-the-preflight.md` *Orchestrator: the runs on the
+real path* states; and a coordinate is corrected, or the row of
+`frame/questions.md` it names is written. A closed row in neither opening
+is spelt in the one that names what closed it, from what its cell already
+says, with the command and the commit a command read or the record that
+holds the closing; where the cell names neither, the row is opened again
+until its run is taken. A closed row's commit or path that does not
+resolve is corrected. An operation the tree does not hold
+has two repairs. Where the operation states the decision, the document is
+written as its `to` states, or rid of what its `remove` takes out; that is
+a change outside the work item's records, and owes the reading the row
+*No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not
+licence to skip a party* gives it. Where the tree's text is the decision, a
+correction row states it and the operation is rewritten in place, as
+`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
+made after the frame is committed* has a part of the frame a script reads
+rewritten. Commit each repair, and run the preflight again.
 On any other refusal, correct the record, commit, and run it again. On 2
 it refused before anything ran, and
 a refusal about the key goes to a person, as
