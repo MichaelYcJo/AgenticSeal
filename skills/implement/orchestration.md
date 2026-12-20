@@ -20,8 +20,9 @@ places the opening paragraph of `skills/core/SKILL.md` names, which
 `skills/implement/bootstrap.md` first.
 
 `skills/implement/SKILL.md` is the other half, and the orchestrator reads
-both. The crafter opens that one at its first step and never this one,
-because asking a person and writing `routing.md` are acts
+both. The crafter opens the parts of that one its definition names, at
+the steps that name them, and never this one, because asking a person and
+writing `routing.md` are acts
 `agents/crafter.md` leaves to the orchestrator. Every `agentory/…` path here
 resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 11).
 
