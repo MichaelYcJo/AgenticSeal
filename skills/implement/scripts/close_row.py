@@ -19,11 +19,12 @@ each cause on its own stderr line: no open row or more than one holds
 names a path outside the work item's directory, so the run would read a
 tree no commit holds; git names no repository or no commit at HEAD; the
 working directory stands outside both the repository and the directory
-`--scratch` names; the working directory stands in a work tree of the
-repository other than the work item's checkout, as a clone under
-`--scratch` does, whose HEAD names another commit than the checkout's
-HEAD or whose tree holds a change, so the cell would name a commit whose
-tree the run did not read; the command's text holds a backtick or a line break,
+`--scratch` names; the working directory stands in a git work tree other
+than the work item's checkout, as a clone under `--scratch` does, of
+whatever repository, whose HEAD names no commit or another commit than the
+checkout's HEAD, whose tree holds a change, or of which git gives no
+status, so the cell would name a commit whose tree the run did not read;
+the command's text holds a backtick or a line break,
 which a cell cannot hold (`lib/closed_row.py#ran`); the new row names a path
 of this machine that `agentic pr-body` refuses in a record
 (`lib/machine_paths.py`); and the memo's reader does not return the new row
@@ -48,8 +49,9 @@ table's reader gives back as `|`. What the run showed of the item is the
 writer's, after the colon, by hand.
 
 **After the run** the row closes only where the command exited 0 and HEAD
-names the commit it named before; otherwise the memo is left as it stood,
-and one line names the exit code, or the two commits. A row whose first word
+names the commit it named before, in the checkout and in the other work
+tree the run started in, where it started in one; otherwise the memo is
+left as it stood, and one line names the exit code, or the two commits. A row whose first word
 looks like `closed` and is not it is closed with that word kept in the item,
 as every item is. The memo is replaced whole, through a file beside it, so a
 run that stops leaves its old text or its new text. The command makes no
@@ -335,7 +337,8 @@ def reads_back(before, after, row, second):
 def refusals_before(item, memo, text, row_text, scratch, words, cwd):
     """`(refusals, plan)`: one line for each cause the run is refused for
     before it is taken, without the command's name, and where none, PLAN,
-    `(top, commit, row, new text)` for the run."""
+    `(top, commit, row, new text, tree)` for the run, TREE being the git
+    work tree CWD stands in where it is not TOP's, and None otherwise."""
     refusals = []
     open_rows, _closed, errors = GAPS.check_text(text)
     refusals += [MEMO.format(memo=memo, line=n, why=why) for n, why in errors]
@@ -368,37 +371,41 @@ def refusals_before(item, memo, text, row_text, scratch, words, cwd):
     at = where(cwd, top, scratch)
     if at is False:
         refusals.append(OUTSIDE)
-    # The work tree the run starts in, where it is another than the
-    # checkout's and its HEAD is a commit the work item's repository holds,
-    # as a clone under `--scratch` is: the cell names the checkout's HEAD,
-    # so that tree's HEAD is the same and its tree holds no change. A work
-    # tree of another repository, or one whose HEAD names no commit, is
-    # left to the cell's words (`frame/plan.md` A8).
+    # The git work tree the run starts in, where it is another than the
+    # checkout, as a clone under `--scratch` is, whatever repository it
+    # belongs to: the cell names the checkout's HEAD, so that tree's HEAD
+    # names the same commit and its tree holds no change. `main` reads its
+    # HEAD again after the run. A working directory in no work tree reads
+    # no commit's tree.
+    tree = None
     other, _why = top_of(cwd)
     if other is not None and os.path.realpath(other) != os.path.realpath(top):
-        there, _why = head(other)
-        held = None
-        if there is not None:
-            held, _why = _git(top, "cat-file", "-e", f"{there}^{{commit}}")
-        if held is not None:
-            dirty, why = outside(other, None)
-            if dirty is None:
-                refusals.append(NO_STATUS.format(why=why))
-            elif dirty:
-                listed = ", ".join(f"`{p}`" for p in dirty)
-                refusals.append(
-                    "the work tree the working directory stands in holds "
-                    f"changes: {listed}, so the run would read a tree no commit "
-                    "holds"
-                )
-            elif commit is not None and there != commit:
-                refusals.append(
-                    "the working directory stands in a work tree of the "
-                    f"repository whose HEAD names `{there}` while the work "
-                    f"item's HEAD names `{commit}`, so the cell would name a "
-                    "commit whose tree the run did not read: check out "
-                    f"`{commit}` there, or run from the work item's checkout"
-                )
+        tree = other
+        there, why = head(other)
+        dirty, unread = outside(other, None)
+        if there is None:
+            refusals.append(
+                "the work tree the working directory stands in names no "
+                f"commit at HEAD ({why}), so the cell would name a commit "
+                "whose tree the run did not read"
+            )
+        elif commit is not None and there != commit:
+            refusals.append(
+                "the working directory stands in another git work tree, "
+                f"whose HEAD names `{there}` while the work item's HEAD names "
+                f"`{commit}`, so the cell would name a commit whose tree the "
+                f"run did not read: check out `{commit}` there, or run from "
+                "the work item's checkout"
+            )
+        if dirty is None:
+            refusals.append(NO_STATUS.format(why=unread))
+        elif dirty:
+            listed = ", ".join(f"`{p}`" for p in dirty)
+            refusals.append(
+                "the work tree the working directory stands in holds "
+                f"changes: {listed}, so the run would read a tree no commit "
+                "holds"
+            )
     if refusals:
         return refusals, None
     places = [(top, ROOT_MARK)]
@@ -419,7 +426,7 @@ def refusals_before(item, memo, text, row_text, scratch, words, cwd):
     why = reads_back(text, after, row, second)
     if why is not None:
         return [READ_BACK.format(why=why)], None
-    return [], (top, commit, row, after)
+    return [], (top, commit, row, after, tree)
 
 
 def run(words):
@@ -498,7 +505,7 @@ def main(argv=None):
         for line in refusals:
             print(SAYS.format(why=line), file=sys.stderr)
         return 1
-    top, before, row, after = plan
+    top, before, row, after, tree = plan
     code, why = run(args.command)
     if code is None:
         said = NOT_STARTED.format(why=why)
@@ -506,10 +513,22 @@ def main(argv=None):
         said = EXITED.format(code=code)
     else:
         now, why = head(top)
+        there, there_why = (now, why) if tree is None else head(tree)
         if now is None:
             said = HEAD_AFTER.format(why=why)
         elif now != before:
             said = MOVED.format(before=before, after=now)
+        elif there is None:
+            said = (
+                "git named no commit at HEAD of the work tree the run started "
+                f"in after the run ({there_why}), so the row stays open"
+            )
+        elif there != before:
+            said = (
+                f"the work tree the run started in named `{before}` at HEAD "
+                f"before the run and `{there}` after it, so the run read no "
+                "one commit, and the row stays open"
+            )
         else:
             said = None
     if said:

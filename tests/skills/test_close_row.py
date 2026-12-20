@@ -86,6 +86,14 @@ def head(top):
     return git_out(top, "rev-parse", "HEAD")
 
 
+def clone_of(top, clone):
+    """CLONE, a `git clone --no-local` of TOP with an identity to commit by."""
+    git_out(top, "clone", "-q", "--no-local", str(top), str(clone))
+    git_out(clone, "config", "user.email", "t@t.example")
+    git_out(clone, "config", "user.name", "t")
+    return clone
+
+
 def closed(item, cell):
     """The memo's line of the row ITEM closed with the second cell CELL."""
     return f"| closed {item} | {cell} |"
@@ -266,36 +274,44 @@ class Test_main:
         assert closed("S1 on the real path", cell) in memo
         assert str(tmp_path) not in memo
 
-    @pytest.mark.parametrize("stale", ["behind", "changed"])
+    @pytest.mark.parametrize("stale", ["behind", "changed", "ahead", "merged"])
     def test_refuses_a_run_from_a_clone_whose_head_or_tree_is_not_the_checkouts(
         self, repo, tmp_path, capsys, monkeypatch, stale
     ):
-        """Round 1, finding 1: a clone of the repository under `--scratch`
-        one commit behind the checkout, or at its HEAD with a file it does
-        not hold, is a tree the cell's commit does not name. The command is
-        not run, the memo is unchanged, and the line names both commits or
-        the change."""
+        """Rounds 1 and 2, the finding of each on a clone under `--scratch`:
+        one commit behind the checkout, at its HEAD with a file it does not
+        hold, with a commit of its own, or holding a merge of its own, it is
+        a tree the cell's commit does not name. The command is not run, the
+        memo is unchanged, and the line names both commits or the change."""
         scratch = tmp_path / "scratch"
-        clone = scratch / "clone"
-        git_out(tmp_path, "clone", "-q", "--no-local", str(repo), str(clone))
+        clone = clone_of(repo, scratch / "clone")
         if stale == "behind":
-            behind = head(repo)
             (repo / "g.txt").write_text("g\n", encoding="utf-8")
             commit_everything(repo, "ahead")
-        else:
+        elif stale == "changed":
             (clone / "probe.txt").write_text("p\n", encoding="utf-8")
+        elif stale == "ahead":
+            (clone / "probe.txt").write_text("p\n", encoding="utf-8")
+            commit_everything(clone, "a commit of the clone's own")
+        else:
+            git_out(clone, "checkout", "-q", "-b", "side")
+            (clone / "side.txt").write_text("s\n", encoding="utf-8")
+            commit_everything(clone, "a side branch")
+            git_out(clone, "checkout", "-q", "-")
+            git_out(clone, "merge", "-q", "--no-ff", "-m", "merged", "side")
         monkeypatch.chdir(clone)
         code, memo, _out, err = run(repo, capsys, "--scratch", str(scratch))
         assert (code, memo, runs(tmp_path)) == (1, MEMO, 0)
-        if stale == "behind":
-            assert (
-                f"whose HEAD names `{behind}` while the work item's HEAD names `{head(repo)}`"
-                in err
-            )
-        else:
+        if stale == "changed":
             assert (
                 "the work tree the working directory stands in holds changes: `probe.txt`"
                 in err
+            )
+        else:
+            assert head(clone) != head(repo)
+            assert (
+                f"whose HEAD names `{head(clone)}` while the work item's HEAD names "
+                f"`{head(repo)}`" in err
             )
 
     def test_accepts_a_run_from_a_clone_at_the_checkouts_head(
@@ -304,50 +320,101 @@ class Test_main:
         """A clean clone at the checkout's HEAD read the tree the cell's
         commit names."""
         scratch = tmp_path / "scratch"
-        clone = scratch / "clone"
-        git_out(tmp_path, "clone", "-q", "--no-local", str(repo), str(clone))
+        clone = clone_of(repo, scratch / "clone")
         monkeypatch.chdir(clone)
         code, memo, _out, err = run(repo, capsys, "--scratch", str(scratch))
         assert (code, err, runs(tmp_path)) == (0, "", 1)
         cell = ran(MARKS, head(repo), ", in `<scratch>/clone`")
         assert closed("S1 on the real path", cell) in memo
 
-    def test_accepts_a_run_from_a_work_tree_of_another_repository(
+    def test_refuses_a_run_from_a_work_tree_of_another_repository(
         self, repo, tmp_path, capsys, monkeypatch
     ):
-        """`frame/plan.md` A8: a run on another repository names the work
-        item's HEAD, and the cell's own words say what was built."""
+        """Round 2's correction of H3: the command asks no tree which
+        repository it belongs to, so another repository's tree, whose HEAD
+        is not the checkout's, is refused, and its run is closed by hand."""
         scratch = tmp_path / "scratch"
         other = git_repo(scratch / "other")
         # `git_repo` makes one commit from fixed content, which two calls in
         # one second name alike; another commit keeps the two apart.
         (other / "o.txt").write_text("o\n", encoding="utf-8")
         commit_everything(other, "another repository")
-        (other / "untracked.txt").write_text("u\n", encoding="utf-8")
         monkeypatch.chdir(other)
         code, memo, _out, err = run(repo, capsys, "--scratch", str(scratch))
-        assert (code, err, runs(tmp_path)) == (0, "", 1)
-        cell = ran(MARKS, head(repo), ", in `<scratch>/other`")
-        assert closed("S1 on the real path", cell) in memo
+        assert (code, memo, runs(tmp_path)) == (1, MEMO, 0)
+        assert (
+            f"whose HEAD names `{head(other)}` while the work item's HEAD names "
+            f"`{head(repo)}`" in err
+        )
 
-    def test_accepts_a_run_from_a_work_tree_whose_head_names_no_commit(
+    def test_refuses_a_run_from_a_work_tree_whose_head_names_no_commit(
         self, repo, tmp_path, capsys, monkeypatch
     ):
-        """A work tree whose HEAD names no commit holds no commit of the
-        work item's repository, so it is left to the cell's words, and git
-        is asked about no name made of its missing HEAD: the work item's
-        repository holds a branch named `None` here."""
-        git_out(repo, "branch", "None")
+        """Round 2's correction of H3: a work tree whose HEAD names no
+        commit is refused, as any HEAD that is not the checkout's is."""
         scratch = tmp_path / "scratch"
         unborn = scratch / "unborn"
         unborn.mkdir(parents=True)
         git_out(unborn, "init", "-q")
-        (unborn / "untracked.txt").write_text("u\n", encoding="utf-8")
         monkeypatch.chdir(unborn)
         code, memo, _out, err = run(repo, capsys, "--scratch", str(scratch))
-        assert (code, err, runs(tmp_path)) == (0, "", 1)
-        cell = ran(MARKS, head(repo), ", in `<scratch>/unborn`")
-        assert closed("S1 on the real path", cell) in memo
+        assert (code, memo, runs(tmp_path)) == (1, MEMO, 0)
+        assert (
+            "the work tree the working directory stands in names no commit at HEAD"
+            in err
+        )
+
+    def test_refuses_a_run_from_a_work_tree_git_gives_no_status_of(
+        self, repo, tmp_path, capsys, monkeypatch
+    ):
+        """A clone at the checkout's HEAD whose index git cannot read gives
+        no status, so whether its tree holds a change is not read, and the
+        run is refused."""
+        scratch = tmp_path / "scratch"
+        clone = clone_of(repo, scratch / "clone")
+        (clone / ".git" / "index").write_bytes(b"not an index")
+        monkeypatch.chdir(clone)
+        code, memo, _out, err = run(repo, capsys, "--scratch", str(scratch))
+        assert (code, memo, runs(tmp_path)) == (1, MEMO, 0)
+        assert "git gave no status of the tree (" in err
+
+    def test_refuses_a_run_that_moves_the_head_of_the_work_tree_it_starts_in(
+        self, repo, tmp_path, capsys, monkeypatch
+    ):
+        """Round 2, finding 1: a run from a clone at the checkout's HEAD
+        that commits in the clone read no one commit; the memo is unchanged,
+        and the line names the clone's two commits."""
+        scratch = tmp_path / "scratch"
+        clone = clone_of(repo, scratch / "clone")
+        before = head(clone)
+        monkeypatch.chdir(clone)
+        words = ["git", "commit", "--allow-empty", "-qm", "moved by the run"]
+        code, memo, _out, err = run(
+            repo, capsys, "--scratch", str(scratch), command=words
+        )
+        assert (code, memo, head(repo)) == (1, MEMO, before)
+        assert (
+            f"the work tree the run started in named `{before}` at HEAD before the "
+            f"run and `{head(clone)}` after it" in err
+        )
+
+    def test_refuses_a_run_after_which_the_work_tree_it_starts_in_names_no_commit(
+        self, repo, tmp_path, capsys, monkeypatch
+    ):
+        """A run that takes away the branch the clone's HEAD names leaves no
+        commit of that tree to compare, and the row stays open."""
+        scratch = tmp_path / "scratch"
+        clone = clone_of(repo, scratch / "clone")
+        monkeypatch.chdir(clone)
+        words = ["git", "update-ref", "-d", "HEAD"]
+        code, memo, _out, err = run(
+            repo, capsys, "--scratch", str(scratch), command=words
+        )
+        assert (code, memo) == (1, MEMO)
+        assert (
+            "git named no commit at HEAD of the work tree the run started in "
+            "after the run" in err
+        )
 
     def test_writes_a_directory_below_the_top_after_in(
         self, repo, tmp_path, capsys, monkeypatch
