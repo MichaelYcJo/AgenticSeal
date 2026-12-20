@@ -213,6 +213,15 @@ class Test_judge:
         )
         assert (refusals, notices, asked) == ([], [], 1)
 
+    def test_accepts_a_record_the_restart_leaves_below_the_new_stop_round(self):
+        """Counted from round 3, the chain of rounds 3 to 5 sets round 5 as
+        the stop round, so round 4, at or after the stop round read over
+        every round, is not bound."""
+        read = chain_of_three([Found(1, reopens=(3, 1))], [Found(1, reopens=(4, 1))])
+        given = plan(f"{stop_of.RESTART_OPEN} `round-3`.")
+        refusals, notices, asked = judged(read, 4, (1, "should", "fixed"), given=given)
+        assert (refusals, notices, asked) == ([], [], 1)
+
     def test_refuses_a_fix_where_a_chain_reaches_three_after_the_restart(self):
         given = plan(f"{stop_of.RESTART_OPEN} `round-2`.")
         read = chain_of_three([Found(1, reopens=(3, 1))])
