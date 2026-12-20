@@ -10,7 +10,8 @@ what closed it, and names the record's path from the work item's directory.
 `read` answers one question of a cell: which opening it holds, with its
 coordinates, or None where it holds neither. `ran` composes the opening
 `RAN` from a command and a commit, and `spelt` the opening a `Closing`
-reads, so the party that writes a cell and the records arm,
+reads, so the party that writes a cell, `agentic close-row`
+(`skills/implement/scripts/close_row.py`) among them, and the records arm,
 `skills/verify/scripts/gate_records.py`, which reads it, share one
 spelling. The arm refuses a cell `read` answers None for with `UNSPELT`,
 and resolves each coordinate against git and the work item's directory.

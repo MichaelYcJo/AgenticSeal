@@ -196,6 +196,12 @@ TOOLS = {
         "refusing a row while a part of the frame it names stands as the "
         "commit holds it",
     ),
+    "close-row": (
+        "skills/implement/scripts/close_row.py",
+        "run a command and close a row of a work item's gaps.md on it, writing "
+        "the command and the commit it ran at, refusing a run that exits "
+        "non-zero or moves HEAD",
+    ),
     "range": (
         "skills/implement/scripts/range_read.py",
         "print a fix pass's range, its hunks with their paragraphs and units "

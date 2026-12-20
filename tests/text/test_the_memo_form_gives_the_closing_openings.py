@@ -4,7 +4,8 @@ the form's home, the paragraph of `skills/implement/SKILL.md` *4. The
 closing memo holds only what the diff cannot show* that opens with `LEAD`,
 spells each opening, and each example of a closed row in the section holds
 one. The texts that tell another party what the arm reads of a closed row
-cite the home; the inspector's step 4 is
+cite the home, and the orchestrator's rule takes a run's row through
+`agentic close-row`; the inspector's step 4 is
 `tests/behaviour/test_the_inspector_inspects.py`'s."""
 
 import re
@@ -82,3 +83,42 @@ def test_the_home_says_what_the_arm_reads_and_what_stays_a_readers():
         "A closed row's second cell takes none of the openings above: it opens with one "
         f"of the openings the paragraph below that opens {LEAD} gives"
     ) in memo
+
+
+# The usage `agentic close-row` states in its own docstring, which the
+# orchestrator's rule spells as the command it takes a run through.
+USAGE = (
+    "agentic close-row <item> --row <text> [--scratch <directory>] -- "
+    "<command> [<argument> ...]"
+)
+
+
+def test_the_orchestrator_closes_a_runs_row_through_the_command():
+    """S14, *Scope* items 4 and 6: the opening `ran` names `agentic
+    close-row` as its writer; the orchestrator's rule takes each run it
+    closes a row on through the command, in the usage the command states,
+    and writes an opening by hand in two cases alone; a dispatched run's row
+    closes through the command on the command that read the run."""
+    words = " ".join
+    bullet = words(home().split())
+    assert (
+        "The party that closes the row on the run writes it, through `agentic close-row`"
+        in bullet
+    )
+    rule = words(read("skills", "implement", "before-the-preflight.md").split())
+    assert (
+        f"The orchestrator takes each run it closes a row on through `{USAGE}`" in rule
+    )
+    assert (
+        "It writes an opening by hand in two cases only: `recorded in`, on a "
+        "record of the work item that holds what closed the item, and `ran` "
+        "for a run taken before"
+    ) in rule
+    command = read("skills", "implement", "scripts", "close_row.py")
+    assert f"  {USAGE}\n" in command
+    dispatched = words(read("skills", "code-review", "orchestration.md").split())
+    assert (
+        "each `gaps.md` row the run answered closes through `agentic close-row` "
+        "on the command that read the run's result"
+    ) in dispatched
+    assert "closes, naming the run," not in dispatched

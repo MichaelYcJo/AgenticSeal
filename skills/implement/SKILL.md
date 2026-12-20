@@ -729,7 +729,10 @@ words, which no script reads:
   backtick. `<commit>` is 7 to 40 hexadecimal digits in lower case, between
   single backticks, naming the commit of the work item's branch whose tree
   the run read. What the run showed of the item follows the colon. The
-  party that closes the row on the run writes it.
+  party that closes the row on the run writes it, through `agentic
+  close-row`, which takes the run and writes the row's `closed` mark and
+  this opening from what it ran, as `skills/implement/before-the-preflight.md`
+  *Orchestrator: the runs on the real path* states.
 - `` recorded in `<path>` ``: a record of the work item holds what closed
   the item, such as the broad gate's record, a round record, a phase
   record, or the row of `frame/plan.md` *Judgments of the run* that names
