@@ -588,6 +588,28 @@ class Test_main:
         assert (code, runs(tmp_path)) == (1, 0)
         assert "git names no commit at HEAD" in capsys.readouterr().err
 
+    def test_refuses_a_repository_whose_head_names_no_commit_from_another_tree_once(
+        self, tmp_path, capsys, monkeypatch
+    ):
+        """S9 from another work tree: the line that the checkout's HEAD
+        names no commit stands alone, and no line compares the other tree's
+        HEAD with a commit the checkout does not name."""
+        top = tmp_path / "unborn"
+        top.mkdir()
+        git_out(top, "init", "-q")
+        (top / ITEM).mkdir(parents=True)
+        (top / ITEM / "gaps.md").write_text(MEMO, encoding="utf-8")
+        scratch = tmp_path / "scratch"
+        other = git_repo(scratch / "other")
+        monkeypatch.chdir(other)
+        monkeypatch.setenv("MARK", str(tmp_path / "mark"))
+        argv = [str(top / ITEM), "--row", "S1", "--scratch", str(scratch)]
+        code = CLOSE.main([*argv, "--", *MARKS])
+        err = capsys.readouterr().err
+        assert (code, runs(tmp_path)) == (1, 0)
+        assert len(err.splitlines()) == 1, err
+        assert "git names no commit at HEAD" in err
+
     def test_refuses_a_run_after_which_head_names_no_commit(
         self, repo, tmp_path, capsys
     ):
