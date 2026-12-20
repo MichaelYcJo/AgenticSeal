@@ -319,6 +319,10 @@ class Test_main:
         item's HEAD, and the cell's own words say what was built."""
         scratch = tmp_path / "scratch"
         other = git_repo(scratch / "other")
+        # `git_repo` makes one commit from fixed content, which two calls in
+        # one second name alike; another commit keeps the two apart.
+        (other / "o.txt").write_text("o\n", encoding="utf-8")
+        commit_everything(other, "another repository")
         (other / "untracked.txt").write_text("u\n", encoding="utf-8")
         monkeypatch.chdir(other)
         code, memo, _out, err = run(repo, capsys, "--scratch", str(scratch))
