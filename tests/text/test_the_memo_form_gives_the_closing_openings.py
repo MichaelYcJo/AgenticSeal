@@ -56,10 +56,10 @@ def test_each_closed_row_the_section_shows_holds_an_opening():
     the word that closes a row among them, each open their second cell with
     an opening the module reads."""
     rows = re.findall(r"^\| closed .+ \|$", section(), re.MULTILINE)
-    assert len(rows) >= 2, rows
     for row in rows:
         cell = row.strip("|").rsplit(" | ", 1)[1]
         assert CLOSED.read(cell) is not None, row
+    assert len(rows) >= 2, rows
 
 
 def test_the_home_says_what_the_arm_reads_and_what_stays_a_readers():
