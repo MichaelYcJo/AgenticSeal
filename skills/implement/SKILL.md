@@ -748,11 +748,9 @@ words, which no script reads:
 A row the settling session closes takes no opening, since the settle
 closes it on a kind of its own table (`skills/settle/SKILL.md` *The settling
 session's procedure*, step 6). The records arm of `agentic gate` reads the
-second cell of each closed row through `lib/closed_row.py`. It refuses a
-cell that holds neither opening, a run's commit that git reads as no
-commit, as more than one or as a commit HEAD does not descend from, and a
-record's path that leaves the work item's directory, is the memo's own, or
-holds a directory or nothing. It reads nothing after the colon. `agentic
+second cell of each closed row through `lib/closed_row.py`, refusing
+what `docs/running/the-broad-gate.md` *What the gate runs* lists. It reads
+nothing after the colon. `agentic
 unverified` refuses the cell only where it is empty or still the template's
 placeholder, `agentic pr-body` copies it and `agentic settle` prints it as
 it stands, and none of them reads the opening. Whether the run or the
