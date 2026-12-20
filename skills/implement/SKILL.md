@@ -674,8 +674,8 @@ reads:
 | S3 on Windows | the pull request checks, `.github/workflows/test.yml`: the job `windows` |
 ```
 
-A closed row's second cell takes none of these five: it opens with one of
-the two openings the paragraph below that opens **The second cell of a
+A closed row's second cell takes none of the openings above: it opens with
+one of the openings the paragraph below that opens **The second cell of a
 closed row names exactly what closed the item.** gives. The records arm of
 `agentic gate` reads the opening of each open row through
 `lib/answerer.py`, refuses a cell that holds none, a row spelt `before the

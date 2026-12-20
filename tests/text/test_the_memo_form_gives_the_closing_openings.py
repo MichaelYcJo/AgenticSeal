@@ -79,6 +79,6 @@ def test_the_home_says_what_the_arm_reads_and_what_stays_a_readers():
     assert "No check judges the cell" not in text
     memo = " ".join(section().split())
     assert (
-        "A closed row's second cell takes none of these five: it opens with one "
-        f"of the two openings the paragraph below that opens {LEAD} gives"
+        "A closed row's second cell takes none of the openings above: it opens with one "
+        f"of the openings the paragraph below that opens {LEAD} gives"
     ) in memo
