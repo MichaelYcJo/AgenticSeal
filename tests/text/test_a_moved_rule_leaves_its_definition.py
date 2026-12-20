@@ -861,10 +861,11 @@ def test_each_step_of_the_crafter_names_the_part_of_the_implement_skill_it_opens
     parts serve the orchestrator. Each step names the parts it opens, step 1
     names no part of a later step and no longer sends the crafter to the file
     whole, and a name the copy does not hold sends it to the file whole.
-    That each name is a heading or a lead of the file is
-    `tests/behaviour/test_a_cited_section_stands_in_its_file.py`'s to hold;
-    whether the words send the crafter to the part and no further is the
-    proofer's to read."""
+    That each name cited in italics is a heading or a lead of the file is
+    `tests/behaviour/test_a_cited_section_stands_in_its_file.py`'s to hold,
+    and that each part named by its opening words or a row's first cell
+    stands in the file is the next case's; whether the words send the
+    crafter to the part and no further is the proofer's to read."""
     first = crafter_step(1)
     # The sentence that sent the crafter to the file whole, removed by the
     # design's first `## Removes` row.
