@@ -330,6 +330,25 @@ class Test_main:
         cell = ran(MARKS, head(repo), ", in `<scratch>/other`")
         assert closed("S1 on the real path", cell) in memo
 
+    def test_accepts_a_run_from_a_work_tree_whose_head_names_no_commit(
+        self, repo, tmp_path, capsys, monkeypatch
+    ):
+        """A work tree whose HEAD names no commit holds no commit of the
+        work item's repository, so it is left to the cell's words, and git
+        is asked about no name made of its missing HEAD: the work item's
+        repository holds a branch named `None` here."""
+        git_out(repo, "branch", "None")
+        scratch = tmp_path / "scratch"
+        unborn = scratch / "unborn"
+        unborn.mkdir(parents=True)
+        git_out(unborn, "init", "-q")
+        (unborn / "untracked.txt").write_text("u\n", encoding="utf-8")
+        monkeypatch.chdir(unborn)
+        code, memo, _out, err = run(repo, capsys, "--scratch", str(scratch))
+        assert (code, err, runs(tmp_path)) == (0, "", 1)
+        cell = ran(MARKS, head(repo), ", in `<scratch>/unborn`")
+        assert closed("S1 on the real path", cell) in memo
+
     def test_writes_a_directory_below_the_top_after_in(
         self, repo, tmp_path, capsys, monkeypatch
     ):
