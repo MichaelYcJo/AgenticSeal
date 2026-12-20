@@ -900,7 +900,8 @@ def test_each_step_of_the_crafter_names_the_part_of_the_implement_skill_it_opens
     # sentence that opens it before the first row is the one this pins.
     assert (
         "Before the first row you write in `gaps.md`, open "
-        "`skills/implement/SKILL.md` *4. The closing memo" in crafter_step(7)
+        "`skills/implement/SKILL.md` *4. The closing memo holds only what the "
+        "diff cannot show*" in crafter_step(7)
     ), "step 7 no longer opens the closing memo before its first row"
 
 
