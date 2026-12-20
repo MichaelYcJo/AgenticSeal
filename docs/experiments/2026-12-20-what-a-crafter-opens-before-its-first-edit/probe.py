@@ -27,7 +27,9 @@ result counts before the first edit where the turn that made its call comes
 before the turn of the first edit, and its bytes are the UTF-8 bytes of its
 text. The first hand-back is the first call of `SubagentHandback`. A
 transcript with no hand-back, or with no edit, is read to its end and says
-so, and its figures at that point are those of its last turn. A `Read` with neither `offset` nor `limit` reads the file whole. A
+so, and its figures at that point are those of its last turn. A
+compaction is a `system` entry of the subtype `compact_boundary`, and it
+falls after the turn before it. A `Read` with neither `offset` nor `limit` reads the file whole. A
 path under `plugins/cache/<marketplace>/<plugin>/<version>/` is the
 installed plugin's copy of that version. A path under a root the transcript
 names is the tree's: a root is each `cwd` its entries give, the directory
@@ -200,11 +202,8 @@ def _read(path):
     for entry in entries:
         first_stamp = first_stamp or entry.get("timestamp")
         message = entry.get("message") or {}
-        if entry.get("isCompactSummary") or (
-            entry.get("type") == "system" and entry.get("subtype") == "compact_boundary"
-        ):
-            if len(usages) not in compactions:
-                compactions.append(len(usages))
+        if entry.get("type") == "system" and entry.get("subtype") == "compact_boundary":
+            compactions.append(len(usages))
         if entry.get("type") == "assistant":
             key = message.get("id") or entry.get("uuid")
             if key not in turn_of:
