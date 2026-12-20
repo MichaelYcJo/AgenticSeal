@@ -191,6 +191,11 @@ finding 1's fix adds the check of the other tree's HEAD after the run,
 | `agentic close-row` (`skills/implement/scripts/close_row.py`) | the orchestrator, for each run it closes a row of `gaps.md` `## Not verified` on, before the preflight | the memo through `lib/gaps.py`, for the one open row whose Item cell holds the text it is given; `git status --porcelain` of the work item's checkout, and the commit HEAD names before and after the run; where the run starts in another work tree of the work item's repository, such as a clone under `--scratch`, that tree's HEAD and its `git status --porcelain`; the exit code of the command it runs | refuses at exit 1, leaving the memo as it stood: before the run, a text that no open row or more than one holds, a memo its reader refuses, a tree not clean outside the work item's directory, a HEAD that names no commit, a working directory outside both the repository and the directory `--scratch` names, a run that starts in another work tree of the repository whose HEAD is not the checkout's or whose tree holds a change, a command whose text the cell cannot hold, a cell that would name a path of this machine, and a row the memo's reader does not return as written; after it, a command that exits non-zero and a HEAD the run moved. It writes the row's `closed` mark and the opening `` ran `<command>` at `<commit>` `` from what it ran and read | what the run showed of the item, which the orchestrator writes after the opening's colon, and whether that says more than the run showed: the inspector at step 4 of `agents/inspector.md` *Order of work* |
 ```
 
+```aicd
+verdict: fixed e30cd12bc
+answer: The orchestrator placed a correction row on the sixth operation's `to` through `bin/agentic correct` and wrote the same row into `docs/running/what-a-script-gates.md` *The checks* in the same commit; the row follows the rule of the correction on H3 placed beside it, which the fix of round-2#1 builds: any other git work tree, its HEAD before and after the run and its status, and every refusal of S9, S10 and H3.
+```
+
 ## Confirmations
 
 ```aicd
