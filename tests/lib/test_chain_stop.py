@@ -13,22 +13,17 @@ import collections
 import pytest
 from conftest import census_case, load_lib_module
 
+# The rounds `lib/finding_chain.py`'s cases build, numbered from 1.
+from test_finding_chain import rounds
+
 TARGET = "lib/chain_stop.py"
 
 stop_of = load_lib_module("chain_stop.py", "chain_stop_under_test")
 
-Round = collections.namedtuple("Round", "path number findings")
 Found = collections.namedtuple("Found", "number reopens recurs", defaults=(None, None))
 
 PLAN = "item/frame/plan.md"
 STOP_ROW = f"{stop_of.STOP_OPEN} `round-3#1`, the chain of #2053."
-
-
-def rounds(*each):
-    """The rounds whose findings are EACH, numbered from 1."""
-    return [
-        Round(f"round-{n}.md", n, list(findings)) for n, findings in enumerate(each, 1)
-    ]
 
 
 def chain_of_three(*more):

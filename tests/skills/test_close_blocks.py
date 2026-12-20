@@ -396,7 +396,8 @@ class Test_place:
 # the `severity:`, `reopens:`, `regression:` and `recurs:` lines of each
 # round's first finding, with a `location:` line the reader needs. Rounds 1
 # and 2 hold their close blocks, round 3's finding stands open, and round 4
-# is the record that followed it.
+# is the record that followed it. The commits the close blocks name are
+# stand-ins: the reader reads their shape alone.
 CHAIN_2053 = {
     1: ["severity: should", "location: `close_row.py:1`"],
     2: [
@@ -419,8 +420,8 @@ CHAIN_2053 = {
     ],
 }
 CLOSED_2053 = {
-    1: ["verdict: fixed 36597b7fc", "answer: fixed."],
-    2: ["verdict: fixed ea5301480", "answer: fixed."],
+    1: ["verdict: fixed 2b3c4d5", "answer: fixed."],
+    2: ["verdict: fixed 3c4d5e6", "answer: fixed."],
 }
 STOP_OPEN = "Which chain of findings stops the fixes:"
 RESTART_OPEN = "Which round starts the chain's count again:"
@@ -428,7 +429,7 @@ PREFIX_ROW = "Which prefix the pull request's title takes: `feat:`."
 STOP_ROW = f"{STOP_OPEN} `round-3#1`, the chain of `round-1#1` and `round-2#1`."
 DEFERRED = ["verdict: deferred #2056", "answer: past the stop."]
 REJECTED = ["verdict: rejected", "answer: it does not hold."]
-FIXED_2053 = ["verdict: fixed 4930d9504", "answer: fixed."]
+FIXED_2053 = ["verdict: fixed 4d5e6f7", "answer: fixed."]
 
 
 def chained(*findings):
@@ -811,7 +812,7 @@ class Test__stop:
         )
         assert (code, same) == (1, True)
         assert err == row_refused(tmp_path, r=4) + "\n"
-        assert "verdict: fixed 4930d9504" in (where / "round-3.md").read_text(
+        assert "verdict: fixed 4d5e6f7" in (where / "round-3.md").read_text(
             encoding="utf-8"
         )
 
