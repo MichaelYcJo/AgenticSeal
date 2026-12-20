@@ -896,6 +896,12 @@ def test_each_step_of_the_crafter_names_the_part_of_the_implement_skill_it_opens
     # The row of *Document layout* on the operations a build writes, at the
     # step that writes them.
     assert DOCS_ROW in crafter_step(5), "step 5 no longer names the `docs/` row"
+    # Step 7 cited the closing memo for a row's opening before #2057; the
+    # sentence that opens it before the first row is the one this pins.
+    assert (
+        "Before the first row you write in `gaps.md`, open "
+        "`skills/implement/SKILL.md` *4. The closing memo" in crafter_step(7)
+    ), "step 7 no longer opens the closing memo before its first row"
 
 
 def test_the_implement_skill_and_the_orchestrators_half_say_the_crafter_opens_the_parts_its_definition_names():
