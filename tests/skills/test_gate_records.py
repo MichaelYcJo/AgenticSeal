@@ -23,6 +23,9 @@ ROOT = pathlib.Path(conftest.ROOT)
 
 records = load_module(ROOT / TARGET, "gate_records_under_test")
 R = records.readers()
+# The reader of a closed row's cell, loaded on its own so a case of the
+# arm's run names its sentence whatever the arm loads.
+CLOSED = load_module(ROOT / "lib" / "closed_row.py", "closed_row_for_the_arm")
 
 ITEM = "agentory/threads/1799000002-a-judged-work-item"
 OTHER = "agentory/threads/1799000003-another-work-item"
@@ -1094,14 +1097,18 @@ class Test_main:
         out = capsys.readouterr().out.splitlines()
         assert (code, out) == (0, [records.READ.format(item=ITEM)])
 
-    def test_refuses_an_open_and_a_closed_row_of_one_memo_each_on_its_line(
+    def test_refuses_an_open_and_each_closed_row_of_one_memo_on_its_line(
         self, judged_repo, capsys
     ):
-        """S1, S5, H2: an unspelt open row and a closed row in no opening of
-        one judged memo are two lines, each at its row's line, and the arm
-        exits 1; once each row is spelt, the closed one `recorded in` a
-        record that stands, the arm passes with the item's line alone."""
-        rows = "| a run | the orchestrator |\n| closed a case | the orchestrator |\n"
+        """S1, S5, H2: an unspelt open row and three closed rows in no
+        opening of one judged memo, a cell that names nothing and the rows of
+        `dd24fcfd` reason 3 and `56ccd756` reason 2 as their records hold
+        them, are four lines, each at its row's line, and the arm exits 1;
+        once each row is spelt, each closed one `recorded in` a record that
+        stands before its record's words, the arm passes with the item's
+        line alone."""
+        closed = ("| closed a case | the orchestrator |\n", ROW_DD24FCFD, ROW_56CCD756)
+        rows = "| a run | the orchestrator |\n" + "".join(closed)
         write(judged_repo / ITEM, "gaps.md", memo_of(TABLE + rows))
         code = records.main(["--base", "base", "--root", str(judged_repo)])
         out = capsys.readouterr().out.splitlines()
@@ -1110,12 +1117,11 @@ class Test_main:
             [
                 records.READ.format(item=OTHER),
                 f"{ITEM}/gaps.md:7: {R.answerer.UNSPELT}",
-                f"{ITEM}/gaps.md:8: {R.closed.UNSPELT}",
+                *(f"{ITEM}/gaps.md:{line}: {CLOSED.UNSPELT}" for line in (8, 9, 10)),
             ],
         )
-        rows = (
-            "| a run | the broad run: the orchestrator |\n"
-            "| closed a case | recorded in `routing.md`: the orchestrator |\n"
+        rows = "| a run | the broad run: the orchestrator |\n" + "".join(
+            spelt(row, "recorded in `routing.md`") for row in closed
         )
         write(judged_repo / ITEM, "gaps.md", memo_of(TABLE + rows))
         code = records.main(["--base", "base", "--root", str(judged_repo)])
