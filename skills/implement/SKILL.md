@@ -752,9 +752,9 @@ record's path that leaves the work item's directory, is the memo's own, or
 holds a directory or nothing. It reads nothing after the colon. `agentic
 unverified` refuses the cell only where it is empty or still the template's
 placeholder, `agentic pr-body` copies it and `agentic settle` prints it as
-it stands, and none of them reads the opening. Whether the command or the
-record named can show the item, and whether the cell says more than its
-run or its record showed, stay a reader's: a cell that claims a part its
+it stands, and none of them reads the opening. Whether the run or the
+record a cell names can show the item, and whether the cell says more than
+its run or its record showed, stay a reader's: a cell that claims a part its
 run did not show, or that leaves the original answerer in place beside the
 word, is how a closing goes out unproven, and the inspector reads it.
 check: tests/behaviour/test_a_work_items_branch_is_never_rewritten.py tests/lib/test_closed_row.py tests/skills/test_gate_records.py tests/text/test_the_memo_form_gives_the_closing_openings.py
