@@ -112,8 +112,6 @@ def test_the_second_rules_other_home_keeps_a_part_the_run_did_not_show_open():
     assert "the commit it ran at" in body
     # The part of the item the run did not show stands open in its own row.
     assert "stays open in a row of its own" in body
-    # What no check judges stays said.
-    assert "No check judges the cell" in body
 
 
 @pytest.mark.parametrize(

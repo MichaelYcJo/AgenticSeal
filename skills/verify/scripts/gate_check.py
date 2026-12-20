@@ -14,7 +14,7 @@ import subprocess
 # There is no count in this comment on purpose: every document that states a
 # count has to be found again when an arm is added, and the module
 # docstring's numbered list is where the arms are listed.
-SUITE, CHAIN_NAME, MODE_NAME = ("suite", "chain", "mode")
+SUITE, CHAIN_NAME, MODE_NAME, RECORDS_NAME = ("suite", "chain", "mode", "records")
 
 # How many lines of a failing check's output the report quotes before naming
 # the file that holds the rest.

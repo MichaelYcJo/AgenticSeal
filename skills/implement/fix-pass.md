@@ -199,18 +199,27 @@ in the `answer:` of the close block of the finding whose fix changed it.
 Where a cell gives the run of such a promise to the
 orchestrator, or the fix pass cannot take the run a cell gives it, the
 promise goes back `unverified`, with a row of `gaps.md` `## Not verified`
-whose `Who must answer` cell names the party that takes the run: the
-person a row of `frame/questions.md` names for it, and where no such row
-stands, the orchestrator, followed by the citation of
-`skills/implement/before-the-preflight.md` *Orchestrator: the runs on the
-real path*, which tells the orchestrator that closes the row and the
-inspector that reads it where the run is taken. A run the cell gives to a
-later act is the orchestrator's no more than the build's, and its row is
-the one step 7 of `agents/crafter.md` *Order of work* states: the act and
-its party, not the orchestrator. The fix pass writes that row where no
-open row of the promise stands: an open row already stands for the run,
-and a row closed before the fix does not, since it records a run over the
-path as it stood before.
+whose `Who must answer` cell names the party that takes the run, each
+cell opening as `skills/implement/SKILL.md` *4. The closing memo holds
+only what the diff cannot show* spells the kind of its row: the person a
+row of `frame/questions.md` names for it, after `a person, Q<n>` and a
+colon, `Q<n>` being that row's number, and where no such row stands, after
+`before the preflight` and a colon, the orchestrator, followed by the
+citation of `skills/implement/before-the-preflight.md` *Orchestrator: the
+runs on the real path*, which tells the orchestrator that closes the row
+and the inspector that reads it where the run is taken. A run the cell
+gives to a later act is the orchestrator's no more than the build's, and
+its row is the one step 7 of `agents/crafter.md` *Order of work* states:
+`a later act, phase <N>`, then the act and its party, not the
+orchestrator. The fix pass writes that row where no open row of the
+promise stands: an open row already stands for the run, and a row closed
+before the fix does not, since it records a run over the path as it stood
+before. Where the pass leaves the suite, the repository-wide lint or the
+typecheck to the broad gate of contract rule 2, its row opens
+`the broad run`; where it leaves the cases it changed on a platform its
+machine lacks to a workflow that the work item's own pull request starts,
+the row opens `` the pull request checks, `<path>` ``, with that
+workflow's file from the repository's top as `<path>`.
 
 After the narrow set and before it hands back, the fix pass runs the `Fast
 checks` key's command once over the tree and acts on its result, as

@@ -972,6 +972,8 @@ def _literal_strings():
     holds `check:` lines that `skills/settle/scripts/rules.py` reads (#1319).
     """
     unverified = _checker("gaps", "lib", "gaps.py")
+    answerer = _checker("answerer", "lib", "answerer.py")
+    closed_row = _checker("closed_row", "lib", "closed_row.py")
     rules = _checker("rule_changes", "skills", "settle", "scripts", "rule_changes.py")
     body = _checker("pr_body", "skills", "code-review", "scripts", "pr_body.py")
     settle = _checker("settle", "skills", "settle", "scripts", "settle.py")
@@ -992,6 +994,8 @@ def _literal_strings():
         unverified.HEADING,
         unverified.CLOSED,
         *unverified.HEADER,
+        *answerer.OPENINGS,
+        *closed_row.OPENINGS,
         f"## {rules.HEADING}",
         *rules.GRAMMAR,
         *fields,
@@ -1034,8 +1038,11 @@ def test_the_exclusion_list_holds_every_string_a_checker_matches(literal):
     # because the section spells every literal that way and a
     # BARE substring is satisfied by a longer entry that contains it —
     # `fixed` was held by `agreed, fixed` alone, and deleting the standalone
-    # entry left this case green (round 2).
-    assert f"`{literal}`" in flattened(section(read(*TEMPLATE), GOVERNS_NOTHING)), (
+    # entry left this case green (round 2). A literal that holds a backtick,
+    # as an opening of the `Who must answer` cell does (#2050), stands in
+    # double backticks, as the section spells it.
+    span = f"`` {literal} ``" if "`" in literal else f"`{literal}`"
+    assert span in flattened(section(read(*TEMPLATE), GOVERNS_NOTHING)), (
         f"a checker matches `{literal}` literally and the exclusion list does "
         "not hold it as an item of its own, so a repository translating its "
         "records breaks that checker with nothing to warn it"

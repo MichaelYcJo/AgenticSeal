@@ -1148,18 +1148,29 @@ def test_each_reader_of_a_window_case_names_the_file_and_the_condition():
 
 
 def test_the_file_of_a_window_case_names_its_readers_and_when():
-    """S2 of #1862. Under its title the file names the proofer at step 4 of
-    its definition, the inspector at step 4 of theirs, and the condition."""
+    """S2 of #1862, and H3 of #2043. Under its title the file names the
+    proofer at step 4 of its definition, the inspector at step 3 and step 4 of
+    theirs, and the condition."""
     opening = flat(read(WHEN_A_CASE_ACTS).split("\n\n", 2)[1])
     assert opening.startswith("The proofer opens this file"), (
         "the file does not open by naming its reader"
     )
     assert "step 4 of `agents/proofer.md` *Order of work*" in opening
-    assert "the inspector at step 4 of `agents/inspector.md` *Order of work*" in opening
+    assert (
+        "the inspector at step 3 and step 4 of `agents/inspector.md` *Order of work*"
+        in opening
+    )
     assert (
         "a case, new or changed, that drives a window or a process it does not own"
         in opening
     ), "the file's opening does not name the condition that opens it"
+    # #2043, A13: the file says what such a case gives at each of the
+    # inspector's two places.
+    text = flat(read(WHEN_A_CASE_ACTS))
+    assert (
+        "At step 3 the claim the case was run for does not hold for it, and at "
+        "step 4 a verifying round reads the pass."
+    ) in text
 
 
 def test_the_file_of_a_window_case_names_the_three_readings_and_the_cause():

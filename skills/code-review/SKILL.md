@@ -89,13 +89,18 @@ it where reading cannot (`skills/verify/SKILL.md` *2. Able to fail*). Where
 the cell gives the run on the real path to the build, the round reads the
 build's label of it in the phase record. Where the cell gives the run to
 the orchestrator or to a person, the round reads that the promise's row of
-`gaps.md` `## Not verified` names that party, and the open row is no
+`gaps.md` `## Not verified` names that party after the opening
+`skills/implement/SKILL.md` *4. The closing memo holds only what the diff
+cannot show* gives its kind, `before the preflight` for the orchestrator
+and `a person, Q<n>` for a person, and the open row is no
 finding: those runs come after the last round
 (`skills/implement/orchestration.md` *Orchestrator: the order inside a
 ticket*). Where the cell gives the run to a later act, an act that runs
-only after the pull request merges, the round reads that the row names the
+only after the pull request merges, the round reads that the row opens
+`a later act, phase <N>`, `<N>` being the promise's phase, and names the
 act and its party as the cell does, and the open row is no finding; a row
-whose act or party differs from the cell's is a nit (*The record*). A
+whose opening, act or party differs from the cell's is a nit (*The
+record*). A
 promise the code does not keep, that no test holds, that only a test which
 cannot fail holds, or whose run the build owed does not show is a finding.
 check: tests/text/test_review_axes.py
@@ -443,7 +448,7 @@ round writes, are among what stays English.
   `## Probes` are its account of stage 2.
 - A nit is a difference that stands in the work item's records alone, and
   it is no finding: two of its records that disagree, a copy that drifted
-  from its home and a `gaps.md` row whose act or party differs from the
+  from its home and a `gaps.md` row whose opening, act or party differs from the
   plan's cell among them; a sentence of a record that the target differs
   from where no reader acting on it would build, run, merge, settle or
   answer wrongly; and a difference between the build and the frame that changes no

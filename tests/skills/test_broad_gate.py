@@ -94,6 +94,7 @@ PARTS = (
     "on_base",
     "file",
     "report",
+    "records",
 )
 
 
@@ -351,8 +352,10 @@ class Test_gate:
         ]
         assert "suite   ✓ 1 passed" in lines
         assert lines[-1] == gate.CELL_UNCOMMITTED.format(path=RECORD_REL)
-        for name in ("suite", "chain", "mode"):
+        for name in ("suite", "chain", "mode", "records"):
             assert (keep / f"{name}.txt").is_file(), name
+        records_kept = (keep / "records.txt").read_text(encoding="utf-8")
+        assert f"--base {base} --root" in records_kept.splitlines()[0]
         # The unverified record's arm left with #945, and no run asks it.
         assert not (keep / "unverified.txt").exists()
         assert "unverified" not in out.stdout
@@ -1025,6 +1028,45 @@ class Test_gate:
             and chain.VERIFYING_ROUND in ln
         ]
         assert len(owed) == 1, out
+
+    def test_refuses_a_record_its_reader_refuses_in_the_preflight_and_the_broad_run(
+        self, repo, tmp_path, monkeypatch, capsys
+    ):
+        """S10 and S8 of #2042: a work item naming `feature` whose `gaps.md`
+        the reader of `agentic unverified` refuses fails the preflight and the
+        broad run alike, each form naming the records arm beside the record's
+        line, and the preflight writes nothing. The suite, chain and mode arms
+        are answered, so the records arm is the case's fact."""
+        write(
+            repo,
+            f"{ITEM}/routing.md",
+            "| Axis | Answer |\n|---|---|\n"
+            "| Review | straight to the PR |\n"
+            "| Destination | open the pull request |\n"
+            "| Branch | feature |\n",
+        )
+        write(
+            repo,
+            f"{ITEM}/gaps.md",
+            "# overview\n\n## Not verified\n\n"
+            "| Item | Who must answer |\n|---|---|\n| a | b | c |\n",
+        )
+        commit(repo, "a memo its reader refuses")
+        check = gate.gate_check
+        arms_answered(monkeypatch, check.SUITE, check.CHAIN_NAME, check.MODE_NAME)
+        refused = f"{ITEM}/gaps.md:7: 3 cells, expected 2"
+        for preflight, head in ((True, "PREFLIGHT FAILED   "), (False, "BROAD GATE ")):
+            keep = tmp_path / f"out-{preflight}"
+            assert gate.gate(namespace(repo, keep, preflight=preflight)) == 1
+            out = capsys.readouterr().out
+            assert out.startswith(head), out
+            lines = out.splitlines()
+            at = [n for n, ln in enumerate(lines) if ln.strip() == refused]
+            assert len(at) == 1, out
+            # The arm's name heads its block, on the line above its first line.
+            assert lines[at[0] - 1].split()[0] == check.RECORDS_NAME, out
+        assert "BROAD GATE FAILED   " in out
+        assert not (repo / ITEM / "trail").exists()
 
     def test_quotes_the_trailer_refusal_beside_more_notices_than_it_quotes(
         self, repo, tmp_path, capsys

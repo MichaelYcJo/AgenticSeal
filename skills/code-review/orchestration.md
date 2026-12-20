@@ -556,11 +556,13 @@ before the runs on the real path that `skills/implement/orchestration.md`
 *Orchestrator: the order inside a ticket*, step 2, places. Its result is
 recorded as `skills/implement/before-the-preflight.md` *Orchestrator: the
 runs on the real path* records each run the orchestrator takes, before the
-broad run: each `gaps.md` row the run answered closes, naming the run, and
+broad run: each `gaps.md` row the run answered closes through `agentic
+close-row` on the command that read the run's result, such as `gh run view
+<run> --exit-status`, which exits non-zero where the run failed, and
 a platform on which the run reached none of a row's cases, a case it lists
 as skipped there among them, stays open in a row of its own, a person's
-through `frame/questions.md` where the orchestrator's machine lacks that
-platform too. Under `open the
+through `frame/questions.md`, its cell opening `a person, Q<n>`, where the
+orchestrator's machine lacks that platform too. Under `open the
 pull request`, where the repository has no such workflow, or that workflow
 declares no `workflow_dispatch`, the orchestrator dispatches nothing and
 names the platform risk in its hand-back.
