@@ -378,6 +378,15 @@ class Test_main:
         assert (code, memo, runs(tmp_path)) == (1, MEMO, 0)
         assert "git gave no status of the tree (" in err
 
+    def test_refuses_a_checkout_git_gives_no_status_of(self, repo, tmp_path, capsys):
+        """S9: where git cannot read the checkout's index, whether its tree
+        holds a change outside the work item's directory is not read, and
+        the run is refused."""
+        (repo / ".git" / "index").write_bytes(b"not an index")
+        code, memo, _out, err = run(repo, capsys)
+        assert (code, memo, runs(tmp_path)) == (1, MEMO, 0)
+        assert "git gave no status of the tree (" in err
+
     def test_refuses_a_run_that_moves_the_head_of_the_work_tree_it_starts_in(
         self, repo, tmp_path, capsys, monkeypatch
     ):
