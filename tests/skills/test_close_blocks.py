@@ -675,9 +675,14 @@ class Test__stop:
     ):
         """S11: a record in a directory that is no work item's
         `trail/rounds/`, and a work item with no `frame/plan.md`, demand no
-        row, and a fix past the stop is still refused."""
-        bare = tmp_path / "bare"
-        bare.mkdir()
+        row, and a fix past the stop is still refused. A plan two directories
+        above the bare directory, where a work item's would stand, is none."""
+        bare = tmp_path / "x" / "bare"
+        bare.mkdir(parents=True)
+        (tmp_path / "frame").mkdir()
+        (tmp_path / "frame" / "plan.md").write_text(
+            plan_text(PREFIX_ROW), encoding="utf-8", newline=""
+        )
         for name, text in as_2053_left_them().items():
             (bare / name).write_text(text, encoding="utf-8", newline="")
         planless = work_item(tmp_path / "noplan", as_2053_left_them())
@@ -701,16 +706,21 @@ class Test__stop:
                 plan_text(STOP_ROW) + "| a row | of another width |\n",
                 "",
             ),
+            (plan_text(STOP_ROW).encode("utf-8") + b"\xff\n", "it could not be read ("),
         ],
-        ids=["no section", "a table the reader refuses"],
+        ids=["no section", "a table the reader refuses", "not utf-8"],
     )
     def test_refuses_a_close_where_the_plans_section_is_not_read(
         self, tmp_path, capsys, plan, why
     ):
-        """S11: a plan with no *Judgments of the run*, or whose table the
-        reader refuses, holds no row, and the line says the section was not
-        read."""
-        where = work_item(tmp_path, as_2053_left_them(), plan)
+        """S11: a plan with no *Judgments of the run*, whose table the reader
+        refuses, or that cannot be decoded, holds no row, and the line says
+        the section was not read."""
+        where = work_item(tmp_path, as_2053_left_them(), "")
+        if isinstance(plan, bytes):
+            plan_path(tmp_path).write_bytes(plan)
+        else:
+            plan_path(tmp_path).write_text(plan, encoding="utf-8", newline="")
         code, same, _, err = close_in(
             where, "round-3.md", closes((1, DEFERRED)), capsys
         )
@@ -753,6 +763,38 @@ class Test__stop:
         where = work_item(tmp_path / "refused", records, plan_text(PREFIX_ROW))
         code, _, _, err = close_in(where, "round-3.md", closes((1, FIXED_2053)), capsys)
         assert (code, err) == (0, "")
+
+    def test_refuses_a_fix_where_a_directory_takes_a_records_name(
+        self, tmp_path, capsys
+    ):
+        """S12: a directory named like a record is no record of the
+        directory, so the stop is read over the records and the fix is
+        refused."""
+        where = work_item(tmp_path, as_2053_left_them(), plan_text(PREFIX_ROW))
+        (where / "round-5.md").mkdir()
+        code, same, _, err = close_in(
+            where, "round-3.md", closes((1, FIXED_2053)), capsys
+        )
+        assert (code, same, err) == (1, True, FIX_REFUSED.format(n=1, r=3))
+
+    def test_accepts_the_blocks_where_the_directory_cannot_be_listed(
+        self, tmp_path, capsys, monkeypatch
+    ):
+        """S12: a directory the command cannot list is named, the stop is not
+        read, and the block is placed."""
+        where = work_item(tmp_path, as_2053_left_them(), plan_text(PREFIX_ROW))
+
+        def refused(path):
+            raise PermissionError(13, "Permission denied", str(path))
+
+        monkeypatch.setattr(CLOSE.os, "listdir", refused)
+        code, _, _, err = close_in(where, "round-3.md", closes((1, FIXED_2053)), capsys)
+        assert code == 0
+        assert err == (
+            f"agentic close: `{where}` could not be listed ([Errno 13] Permission "
+            f"denied: {str(where)!r}), so the stop of a chain's third finding was not "
+            "read\n"
+        )
 
     def test_refuses_the_next_close_of_an_older_build_until_the_stop_row_stands(
         self, tmp_path, capsys

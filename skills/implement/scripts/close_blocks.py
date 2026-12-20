@@ -183,16 +183,14 @@ def _close(parsed, span, number, block):
     return STOP.Close(number, severity, verdict)
 
 
-def _rounds(record_text, rel):
-    """`(rounds, notices)`: each `round-<N>.md` of the directory REL stands
-    in, read through the check's round reader in number order, REL's text
-    being RECORD_TEXT; None for the rounds, with a notice, where REL's name
-    gives no number, the directory cannot be listed, or a record cannot be
-    read."""
+def _rounds(rel):
+    """`(rounds, notices)`: each `round-<N>.md` file of the directory REL
+    stands in, REL among them, read from the disk through the check's round
+    reader in number order; None for the rounds, with a notice, where REL's
+    name gives no number, the directory cannot be listed, or a record cannot
+    be read."""
     where = os.path.dirname(rel) or os.curdir
-    own = os.path.basename(rel)
-    number = routing.round_number(own)
-    if number is None:
+    if routing.round_number(os.path.basename(rel)) is None:
         return None, [NO_NUMBER.format(path=rel)]
     try:
         names = os.listdir(where)
@@ -201,18 +199,16 @@ def _rounds(record_text, rel):
     listed = sorted(
         (routing.round_number(name), name)
         for name in names
-        if name != own
-        and routing.round_number(name) is not None
+        if routing.round_number(name) is not None
         and os.path.isfile(os.path.join(where, name))
     )
-    texts = [(number, rel, record_text)]
+    rounds = []
     for n, name in listed:
         path = os.path.join(where, name)
         text, why = _read(path)
         if text is None:
             return None, [UNREAD_RECORD.format(path=path, why=why)]
-        texts.append((n, path, text))
-    rounds = [CHAIN.round_of(text, path, n)[0] for n, path, text in sorted(texts)]
+        rounds.append(CHAIN.round_of(text, path, n)[0])
     return rounds, []
 
 
@@ -245,11 +241,10 @@ def _plan(rel):
     )
 
 
-def _stop(record_text, rel, asked):
+def _stop(rel, asked):
     """`(refusals, notices)` of the stop at a chain's third finding for
-    ASKED, the `chain_stop.Close`s of the record REL, whose text is
-    RECORD_TEXT."""
-    rounds, notices = _rounds(record_text, rel)
+    ASKED, the `chain_stop.Close`s of the record REL."""
+    rounds, notices = _rounds(rel)
     if rounds is None:
         return [], notices
     number = routing.round_number(os.path.basename(rel))
@@ -313,7 +308,7 @@ def place(record_text, rel, closes_text, closes_name):
         inserts.append((first, stop, _block_lines(block)))
         asked.append(_close(parsed, (first, stop), number, block))
     if asked:
-        stopped, said = _stop(record_text, rel, asked)
+        stopped, said = _stop(rel, asked)
         refusals += stopped
         notices += said
     if refusals:
