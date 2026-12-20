@@ -77,7 +77,10 @@ terms its output gave. It writes an opening by hand in two cases only:
 item, and `ran` for a run taken before, too costly to take again, or taken
 in another repository's tree, whose command and commit a command read, as
 `skills/implement/SKILL.md` *A record names a commit, a pull request or a
-workflow's run only after a command read it* states.
+workflow's run only after a command read it* states. For a run taken in
+another repository's tree, `<commit>` is the commit of the work item's
+branch that stood when the run was taken, which the records arm reads, and
+the words after the colon say what the run built from it.
 
 A promise's run on the real path that needs a platform the orchestrator's
 machine lacks too is a person's: the frame holds it as a row of

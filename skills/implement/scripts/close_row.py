@@ -394,7 +394,10 @@ def refusals_before(item, memo, text, row_text, scratch, words, cwd):
                 f"whose HEAD names `{there}` while the work item's HEAD names "
                 f"`{commit}`, so the cell would name a commit whose tree the "
                 f"run did not read: check out `{commit}` there, or run from "
-                "the work item's checkout"
+                "the work item's checkout; a run that has to stand in another "
+                "repository's tree is closed by hand, as "
+                "`skills/implement/before-the-preflight.md` *Orchestrator: the "
+                "runs on the real path* states"
             )
         if dirty is None:
             refusals.append(NO_STATUS.format(why=unread))
