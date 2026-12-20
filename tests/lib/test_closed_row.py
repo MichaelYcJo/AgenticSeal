@@ -90,6 +90,9 @@ class Test_read:
             "recorded in trail/gate.md",
             "recorded in ``",
             "recorded in",
+            # a command or a path that holds a backtick
+            "ran `echo `date`` at `abc1234`",
+            "recorded in `a`b.md`",
             # words before the opening, or a character other than a colon
             # after it
             "the orchestrator ran `x` at `abc1234`",
