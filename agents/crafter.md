@@ -62,9 +62,9 @@ A write not named here is a write you do not make.
    and the paragraph of `skills/implement/SKILL.md` *Document layout*
    opening "A `specs/` the project kept before the plugin", on a reference
    root. A later step names each other part it opens, and opens it there,
-   and the fix pass opens its own file at step 9. Where a heading or a lead of
-   `skills/implement/SKILL.md` that this file names is not found in the
-   copy you open, read that file whole.
+   and the fix pass opens its own file at step 9. Where a heading, a lead,
+   a paragraph's opening or a table row of `skills/implement/SKILL.md` that
+   this file names is not found in the copy you open, read that file whole.
 2. Read the work item: `routing.md`, the correction rows of
    `frame/plan.md` *Judgments of the run*, which
    the paragraph opening **A correction row is what the frame states.** of

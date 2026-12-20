@@ -893,6 +893,12 @@ def test_each_step_of_the_crafter_names_the_part_of_the_implement_skill_it_opens
     assert "is not found in the copy you open, read that file whole" in first, (
         "step 1 lost the read of the file whole where a name is not found"
     )
+    # The kinds of name the definition gives beside a heading and a lead: a
+    # paragraph by its opening words and a table row by its first cell
+    # (round-1#1).
+    assert "a paragraph's opening or a table row" in first, (
+        "the read of the file whole no longer reaches a paragraph's opening or a row"
+    )
     # The row of *Document layout* on the operations a build writes, at the
     # step that writes them.
     assert DOCS_ROW in crafter_step(5), "step 5 no longer names the `docs/` row"
@@ -903,6 +909,45 @@ def test_each_step_of_the_crafter_names_the_part_of_the_implement_skill_it_opens
         "`skills/implement/SKILL.md` *4. The closing memo holds only what the "
         "diff cannot show*" in crafter_step(7)
     ), "step 7 no longer opens the closing memo before its first row"
+
+
+def first_cells(text):
+    """The first cell of each table row of TEXT, stripped."""
+    return {
+        line.split("|")[1].strip()
+        for line in text.split("\n")
+        if line.startswith("|") and not line.startswith("|---")
+    }
+
+
+def test_each_part_the_crafter_names_by_its_words_stands_in_the_implement_skill():
+    """#2057, S1 as the last correction row of `frame/plan.md` corrects H1,
+    and round-1#1. Step 1 names a paragraph of *Document layout* by its
+    opening words, step 5 the row of its table whose first cell reads
+    `docs/`, and *Job* the row `user-flow.md` of the table of *3. The SDD file
+    set*. `tests/behaviour/test_a_cited_section_stands_in_its_file.py` reads
+    a heading or a lead in italics only, so this case holds that the skill
+    still opens a paragraph with those words and still holds each row."""
+    text = read(IMPLEMENT)
+    layout = section(text, "## Document layout")
+    opening = "A `specs/` the project kept before the plugin"
+    assert opening in crafter_step(1), "step 1 no longer names the paragraph"
+    assert any(
+        " ".join(paragraph.split()).startswith(opening)
+        for paragraph in layout.split("\n\n")
+    ), "no paragraph of *Document layout* opens with the words step 1 names"
+    assert DOCS_ROW in crafter_step(5), "step 5 no longer names the `docs/` row"
+    assert "`docs/`" in first_cells(layout), (
+        "the table of *Document layout* holds no row whose first cell reads `docs/`"
+    )
+    job = flat(section(read(CRAFTER), "## Job"))
+    assert (
+        "the row `user-flow.md` of the table of `skills/implement/SKILL.md` "
+        "*3. The SDD file set*" in job
+    ), "*Job* no longer names the row `user-flow.md` for the drawing"
+    assert "`user-flow.md`" in first_cells(section(text, "### 3. The SDD file set")), (
+        "the table of *3. The SDD file set* holds no row `user-flow.md`"
+    )
 
 
 def test_the_implement_skill_and_the_orchestrators_half_say_the_crafter_opens_the_parts_its_definition_names():
