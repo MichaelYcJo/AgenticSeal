@@ -973,6 +973,7 @@ def _literal_strings():
     """
     unverified = _checker("gaps", "lib", "gaps.py")
     answerer = _checker("answerer", "lib", "answerer.py")
+    closed_row = _checker("closed_row", "lib", "closed_row.py")
     rules = _checker("rule_changes", "skills", "settle", "scripts", "rule_changes.py")
     body = _checker("pr_body", "skills", "code-review", "scripts", "pr_body.py")
     settle = _checker("settle", "skills", "settle", "scripts", "settle.py")
@@ -994,6 +995,7 @@ def _literal_strings():
         unverified.CLOSED,
         *unverified.HEADER,
         *answerer.OPENINGS,
+        *closed_row.OPENINGS,
         f"## {rules.HEADING}",
         *rules.GRAMMAR,
         *fields,

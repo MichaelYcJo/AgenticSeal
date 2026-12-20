@@ -212,7 +212,13 @@ return.
    every other record this step lists. A closed row
    is read against what
    `skills/implement/before-the-preflight.md` *Orchestrator: the runs on
-   the real path* has the orchestrator name in a row it closes. A row that stands
+   the real path* has the orchestrator name in a row it closes. The records
+   arm has read the opening of its second cell, in the openings
+   `skills/implement/SKILL.md` *The second cell of a closed row names
+   exactly what closed the item* gives, and the commit or the record its
+   coordinate names. Read what follows: whether the command or the record
+   named can show the item, and whether the cell claims a part its run or
+   its record did not show. A row that stands
    open, whether or not it holds a promise's run on the real path, is a
    `withheld` reason naming it, except four kinds: a row of none of them
    holds a run or an item that a party of the run could have taken and

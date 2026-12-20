@@ -674,20 +674,23 @@ reads:
 | S3 on Windows | the pull request checks, `.github/workflows/test.yml`: the job `windows` |
 ```
 
-A closed row's second cell takes no opening: it names what closed the item,
-as below. The records arm of `agentic gate` reads the opening of each open
-row through `lib/answerer.py`, refuses a cell that holds none, a row spelt
-`before the preflight` and a coordinate that does not resolve, and reads no
-closed row; `agentic unverified`, `agentic pr-body` and `agentic settle` do
-not read the opening. Whether a row is truly of the kind its cell spells is
-the inspector's.
+A closed row's second cell takes none of these five: it opens with one of
+the two openings the paragraph below that opens **The second cell of a
+closed row names exactly what closed the item.** gives. The records arm of
+`agentic gate` reads the opening of each open row through
+`lib/answerer.py`, refuses a cell that holds none, a row spelt `before the
+preflight` and a coordinate that does not resolve, and reads the opening of
+each closed row through `lib/closed_row.py`, as that paragraph states;
+`agentic unverified`, `agentic pr-body` and `agentic settle` do not read
+either opening. Whether a row is truly of the kind its cell spells is the
+inspector's.
 check: tests/lib/test_answerer.py tests/skills/test_gate_records.py tests/text/test_the_memo_form_gives_the_answerer_openings.py
 
 An item is closed by marking it, never by deleting it: the Item cell opens
 with the word `closed`, lower case, then the item.
 
 ```
-| closed how the gates render in a TUI | seen on screen, session of 2026-08-25 |
+| closed how the gates render in a TUI | recorded in `trail/rounds/round-1.md`: seen on screen, session of 2026-08-25 |
 ```
 
 An unmarked row counts open, so the silent direction is "still open", except
@@ -716,12 +719,45 @@ a case no drawing or no run can reach any more, is closed on an absence
 claim, so its cell names the search or the case that showed the absence, as
 `skills/verify/SKILL.md` *An absence claim is only as good as the search
 behind it* states. A reading of the code that no command checked shows no
-absence (#1982, #1872). No check judges the cell. `agentic unverified`
-refuses it only where it is empty or still the template's placeholder, and
-`agentic settle` prints it as it stands. A cell that says more than its run
-showed, or that leaves the original answerer in place beside the word, is
-how a closing goes out unproven, and only a reader catches it.
-check: tests/behaviour/test_a_work_items_branch_is_never_rewritten.py
+absence (#1982, #1872). After the blanks at the cell's ends are dropped,
+the cell opens with one of two openings, in lower case and with single
+spaces, and either ends there or goes on with a colon and the writer's own
+words, which no script reads:
+
+- `` ran `<command>` at `<commit>` ``: a run closed the item. `<command>`
+  is the command as it ran, between single backticks, and holds no
+  backtick. `<commit>` is 7 to 40 hexadecimal digits in lower case, between
+  single backticks, naming the commit of the work item's branch whose tree
+  the run read. What the run showed of the item follows the colon. The
+  party that closes the row on the run writes it.
+- `` recorded in `<path>` ``: a record of the work item holds what closed
+  the item, such as the broad gate's record, a round record, a phase
+  record, or the row of `frame/plan.md` *Judgments of the run* that names
+  the issue an item moved to. `<path>` is the record's path from the work
+  item's directory, joined with `/` and between single backticks, and is
+  not the memo's own. The party that closes the row on the record writes
+  it.
+
+```
+| closed S1 on the real path | ran `bin/test tests/x.py -q` at `abc1234`: 3 passed, exit 0 |
+```
+
+A row the settling session closes takes no opening, since the settle
+closes it on a kind of its own table (`skills/settle/SKILL.md` *The settling
+session's procedure*, step 6). The records arm of `agentic gate` reads the
+second cell of each closed row through `lib/closed_row.py`. It refuses a
+cell that holds neither opening, a run's commit that git reads as no
+commit, as more than one or as a commit HEAD does not descend from, and a
+record's path that leaves the work item's directory, is the memo's own, or
+holds a directory or nothing. It reads nothing after the colon. `agentic
+unverified` refuses the cell only where it is empty or still the template's
+placeholder, `agentic pr-body` copies it and `agentic settle` prints it as
+it stands, and none of them reads the opening. Whether the command or the
+record named can show the item, and whether the cell says more than its
+run or its record showed, stay a reader's: a cell that claims a part its
+run did not show, or that leaves the original answerer in place beside the
+word, is how a closing goes out unproven, and the inspector reads it.
+check: tests/behaviour/test_a_work_items_branch_is_never_rewritten.py tests/lib/test_closed_row.py tests/skills/test_gate_records.py tests/text/test_the_memo_form_gives_the_closing_openings.py
 
 ### 5. Incorporate review: read the round records first
 

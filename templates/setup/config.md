@@ -163,7 +163,9 @@ every repository, whatever either key says:
   `## Not verified` row, the openings of the `Who must answer` cell of an
   open row, `a person, Q<n>`, `a later act, phase <N>`, `the broad run`,
   `` the pull request checks, `<path>` `` and `before the preflight`, which
-  `lib/answerer.py` reads, the line `## From the records` that opens the
+  `lib/answerer.py` reads, the openings of the second cell of a closed row,
+  `` ran `<command>` at `<commit>` `` and `` recorded in `<path>` ``, which
+  `lib/closed_row.py` reads, the line `## From the records` that opens the
   part of a pull request body `agentic pr-body` copies from the records, and
   the anchor table's header cells `Pact`, `Clause` and `Hash`.
 - **Code.** Identifiers, comments, docstrings, file names, and test function

@@ -146,6 +146,26 @@ class Test_parse_section:
             assert [c[1] for c in closed_rows] == [closed] and len(open_rows) == 1
 
     @pytest.mark.parametrize(
+        "cell",
+        [
+            "ran `bin/test tests/x.py -q` at `abc1234`: 3 passed",
+            "recorded in `trail/gate.md`",
+            "the orchestrator",
+        ],
+    )
+    def test_accepts_a_closed_row_whatever_its_second_cell_opens_with(self, cell):
+        """#2053, S7: a closed row whose second cell holds an opening of
+        `lib/closed_row.py` reads as one that holds none, its cell given
+        whole; the records arm alone reads the opening."""
+        row = f"| closed how the gate renders in a TUI | {cell} |"
+        open_rows, closed_rows, errors = parse(CANONICAL.replace(TUI, row))
+        assert not errors, errors
+        assert [(c[1], c[2]) for c in closed_rows] == [
+            ("how the gate renders in a TUI", cell)
+        ]
+        assert len(open_rows) == 1
+
+    @pytest.mark.parametrize(
         "block",
         [
             "- nothing\n  why: every claim in this item was executed.\n",
