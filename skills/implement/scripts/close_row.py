@@ -19,7 +19,11 @@ each cause on its own stderr line: no open row or more than one holds
 names a path outside the work item's directory, so the run would read a
 tree no commit holds; git names no repository or no commit at HEAD; the
 working directory stands outside both the repository and the directory
-`--scratch` names; the command's text holds a backtick or a line break,
+`--scratch` names; the working directory stands in a work tree of the
+repository other than the work item's checkout, as a clone under
+`--scratch` does, whose HEAD names another commit than the checkout's
+HEAD or whose tree holds a change, so the cell would name a commit whose
+tree the run did not read; the command's text holds a backtick or a line break,
 which a cell cannot hold (`lib/closed_row.py#ran`); the new row names a path
 of this machine that `agentic pr-body` refuses in a record
 (`lib/machine_paths.py`); and the memo's reader does not return the new row
@@ -364,6 +368,37 @@ def refusals_before(item, memo, text, row_text, scratch, words, cwd):
     at = where(cwd, top, scratch)
     if at is False:
         refusals.append(OUTSIDE)
+    # The work tree the run starts in, where it is another than the
+    # checkout's and its HEAD is a commit the work item's repository holds,
+    # as a clone under `--scratch` is: the cell names the checkout's HEAD,
+    # so that tree's HEAD is the same and its tree holds no change. A work
+    # tree of another repository, or one whose HEAD names no commit, is
+    # left to the cell's words (`frame/plan.md` A8).
+    other, _why = top_of(cwd)
+    if other is not None and os.path.realpath(other) != os.path.realpath(top):
+        there, _why = head(other)
+        held = None
+        if there is not None:
+            held, _why = _git(top, "cat-file", "-e", f"{there}^{{commit}}")
+        if held is not None:
+            dirty, why = outside(other, None)
+            if dirty is None:
+                refusals.append(NO_STATUS.format(why=why))
+            elif dirty:
+                listed = ", ".join(f"`{p}`" for p in dirty)
+                refusals.append(
+                    "the work tree the working directory stands in holds "
+                    f"changes: {listed}, so the run would read a tree no commit "
+                    "holds"
+                )
+            elif commit is not None and there != commit:
+                refusals.append(
+                    "the working directory stands in a work tree of the "
+                    f"repository whose HEAD names `{there}` while the work "
+                    f"item's HEAD names `{commit}`, so the cell would name a "
+                    "commit whose tree the run did not read: check out "
+                    f"`{commit}` there, or run from the work item's checkout"
+                )
     if refusals:
         return refusals, None
     places = [(top, ROOT_MARK)]

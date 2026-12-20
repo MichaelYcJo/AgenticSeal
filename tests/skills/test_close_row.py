@@ -266,6 +266,66 @@ class Test_main:
         assert closed("S1 on the real path", cell) in memo
         assert str(tmp_path) not in memo
 
+    @pytest.mark.parametrize("stale", ["behind", "changed"])
+    def test_refuses_a_run_from_a_clone_whose_head_or_tree_is_not_the_checkouts(
+        self, repo, tmp_path, capsys, monkeypatch, stale
+    ):
+        """Round 1, finding 1: a clone of the repository under `--scratch`
+        one commit behind the checkout, or at its HEAD with a file it does
+        not hold, is a tree the cell's commit does not name. The command is
+        not run, the memo is unchanged, and the line names both commits or
+        the change."""
+        scratch = tmp_path / "scratch"
+        clone = scratch / "clone"
+        git_out(tmp_path, "clone", "-q", "--no-local", str(repo), str(clone))
+        if stale == "behind":
+            behind = head(repo)
+            (repo / "g.txt").write_text("g\n", encoding="utf-8")
+            commit_everything(repo, "ahead")
+        else:
+            (clone / "probe.txt").write_text("p\n", encoding="utf-8")
+        monkeypatch.chdir(clone)
+        code, memo, _out, err = run(repo, capsys, "--scratch", str(scratch))
+        assert (code, memo, runs(tmp_path)) == (1, MEMO, 0)
+        if stale == "behind":
+            assert (
+                f"whose HEAD names `{behind}` while the work item's HEAD names `{head(repo)}`"
+                in err
+            )
+        else:
+            assert (
+                "the work tree the working directory stands in holds changes: `probe.txt`"
+                in err
+            )
+
+    def test_accepts_a_run_from_a_clone_at_the_checkouts_head(
+        self, repo, tmp_path, capsys, monkeypatch
+    ):
+        """A clean clone at the checkout's HEAD read the tree the cell's
+        commit names."""
+        scratch = tmp_path / "scratch"
+        clone = scratch / "clone"
+        git_out(tmp_path, "clone", "-q", "--no-local", str(repo), str(clone))
+        monkeypatch.chdir(clone)
+        code, memo, _out, err = run(repo, capsys, "--scratch", str(scratch))
+        assert (code, err, runs(tmp_path)) == (0, "", 1)
+        cell = ran(MARKS, head(repo), ", in `<scratch>/clone`")
+        assert closed("S1 on the real path", cell) in memo
+
+    def test_accepts_a_run_from_a_work_tree_of_another_repository(
+        self, repo, tmp_path, capsys, monkeypatch
+    ):
+        """`frame/plan.md` A8: a run on another repository names the work
+        item's HEAD, and the cell's own words say what was built."""
+        scratch = tmp_path / "scratch"
+        other = git_repo(scratch / "other")
+        (other / "untracked.txt").write_text("u\n", encoding="utf-8")
+        monkeypatch.chdir(other)
+        code, memo, _out, err = run(repo, capsys, "--scratch", str(scratch))
+        assert (code, err, runs(tmp_path)) == (0, "", 1)
+        cell = ran(MARKS, head(repo), ", in `<scratch>/other`")
+        assert closed("S1 on the real path", cell) in memo
+
     def test_writes_a_directory_below_the_top_after_in(
         self, repo, tmp_path, capsys, monkeypatch
     ):

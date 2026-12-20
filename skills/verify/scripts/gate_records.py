@@ -510,8 +510,15 @@ class Closings:
         real = os.path.realpath(target)
         if rooted or not gitcmd.inside(real, os.path.realpath(self.item)):
             return LEAVES_ITEM.format(path=rel)
-        memo = os.path.realpath(os.path.join(self.item, self.r.optin.GAPS))
-        if os.path.normcase(real) == os.path.normcase(memo):
+        memo = os.path.join(self.item, self.r.optin.GAPS)
+        # `realpath` resolves `..` and links, and `normcase` folds case on
+        # Windows alone; a file system that folds case on macOS opens the
+        # memo by another case too, which only its own answer tells.
+        if os.path.normcase(real) == os.path.normcase(os.path.realpath(memo)) or (
+            os.path.isfile(target)
+            and os.path.isfile(memo)
+            and os.path.samefile(target, memo)
+        ):
             return THE_MEMO.format(path=rel)
         if os.path.isdir(target):
             return DIRECTORY_AT.format(path=rel)

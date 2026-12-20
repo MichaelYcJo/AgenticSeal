@@ -635,6 +635,7 @@ class Test_closings:
             ("trail", "a directory, and no file, stands at `trail`"),
             ("../outside.md", "`../outside.md` leaves the work item's directory"),
             ("/etc/hosts", "`/etc/hosts` leaves the work item's directory"),
+            ("\\etc\\hosts", "`\\etc\\hosts` leaves the work item's directory"),
             ("gaps.md", "`gaps.md` is the memo's own path"),
             ("frame/../gaps.md", "`frame/../gaps.md` is the memo's own path"),
         ],
@@ -654,6 +655,22 @@ class Test_closings:
         assert [(path, line) for path, line, _s in found] == [(f"{ITEM}/gaps.md", 7)]
         assert found[0][2].startswith(f"`` {cell} ``: {said}"), found
         assert found[0][2].endswith(records.RECORDED_NAMES), found
+
+    def test_refuses_the_memo_named_in_another_case(self, tmp_path):
+        """S3: `GAPS.md` is the memo where the file system folds case, and
+        names no file where it does not; the row is refused on either."""
+        cell = "recorded in `GAPS.md`"
+        files = {"gaps.md": memo_of(TABLE + f"| closed a | {cell}: words |\n")}
+        item, rel = item_at(tmp_path, files)
+        found = records.closings(R, str(tmp_path), item, rel)
+        assert [(path, line) for path, line, _s in found] == [(f"{ITEM}/gaps.md", 7)]
+        folds = (tmp_path / ITEM / "GAPS.md").is_file()
+        said = (
+            "`GAPS.md` is the memo's own path"
+            if folds
+            else "no file stands at `GAPS.md`"
+        )
+        assert said in found[0][2], found
 
     @pytest.mark.parametrize(
         "body",

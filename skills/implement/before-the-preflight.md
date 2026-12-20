@@ -62,10 +62,13 @@ on through `agentic close-row <item> --row <text> [--scratch <directory>]
 -- <command> [<argument> ...]`, `<text>` being text the Item cell of that
 one open row holds and `<directory>` its scratch directory where the run
 starts there. The command refuses, and runs nothing, while the tree holds a
-change outside the work item's directory; it runs the command with no
-shell, so a run that needs a pipe or a variable is given as `sh -c` or
-`env`; and where the command exits 0 at the commit HEAD named before it,
-it writes the row's `closed` mark and the opening
+change outside the work item's directory, and while the run starts in
+another work tree of the repository, such as a clone under the scratch
+directory, whose HEAD is not the checkout's HEAD or whose tree holds a
+change, so the commit the cell names is the one whose tree the run read. It
+runs the command with no shell, so a run that needs a pipe or a variable is
+given as `sh -c` or `env`. Where the command exits 0 and the checkout's
+HEAD names the commit it named before the run, it writes the row's `closed` mark and the opening
 `` ran `<command>` at `<commit>` ``, then `: exit 0`. The orchestrator then
 writes what the run showed of the item after that, in the terms its output
 gave. It writes an opening by hand in two cases only: `recorded in`, on a
