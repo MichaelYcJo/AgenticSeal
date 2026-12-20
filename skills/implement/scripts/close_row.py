@@ -113,6 +113,14 @@ ROWS = (
 )
 MEMO = "`{memo}`:{line}: {why}"
 NO_TOP = "git names no repository holding the work item ({why})"
+# Ends each refusal of the work tree the run starts in, where it is another
+# than the checkout: a run that has to stand in such a tree, as one in
+# another repository's does, takes no command and is closed by hand.
+BY_HAND = (
+    "; a run that has to stand in another repository's tree is closed by "
+    "hand, as `skills/implement/before-the-preflight.md` *Orchestrator: the "
+    "runs on the real path* states"
+)
 NOT_UNDER = (
     "the work item stands under neither the tree nor the common git "
     "directory of the repository the command runs in"
@@ -380,34 +388,33 @@ def refusals_before(item, memo, text, row_text, scratch, words, cwd):
     other, _why = top_of(cwd)
     if other is not None and os.path.realpath(other) != os.path.realpath(top):
         tree = other
+        theirs = []
         there, why = head(other)
         dirty, unread = outside(other, None)
         if there is None:
-            refusals.append(
+            theirs.append(
                 "the work tree the working directory stands in names no "
                 f"commit at HEAD ({why}), so the cell would name a commit "
                 "whose tree the run did not read"
             )
         elif commit is not None and there != commit:
-            refusals.append(
+            theirs.append(
                 "the working directory stands in another git work tree, "
                 f"whose HEAD names `{there}` while the work item's HEAD names "
                 f"`{commit}`, so the cell would name a commit whose tree the "
                 f"run did not read: check out `{commit}` there, or run from "
-                "the work item's checkout; a run that has to stand in another "
-                "repository's tree is closed by hand, as "
-                "`skills/implement/before-the-preflight.md` *Orchestrator: the "
-                "runs on the real path* states"
+                "the work item's checkout"
             )
         if dirty is None:
-            refusals.append(NO_STATUS.format(why=unread))
+            theirs.append(NO_STATUS.format(why=unread))
         elif dirty:
             listed = ", ".join(f"`{p}`" for p in dirty)
-            refusals.append(
+            theirs.append(
                 "the work tree the working directory stands in holds "
                 f"changes: {listed}, so the run would read a tree no commit "
                 "holds"
             )
+        refusals.extend(line + BY_HAND for line in theirs)
     if refusals:
         return refusals, None
     places = [(top, ROOT_MARK)]

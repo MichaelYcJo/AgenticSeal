@@ -302,6 +302,7 @@ class Test_main:
         monkeypatch.chdir(clone)
         code, memo, _out, err = run(repo, capsys, "--scratch", str(scratch))
         assert (code, memo, runs(tmp_path)) == (1, MEMO, 0)
+        assert "repository's tree is closed by hand" in err
         if stale == "changed":
             assert (
                 "the work tree the working directory stands in holds changes: `probe.txt`"
@@ -364,6 +365,7 @@ class Test_main:
             "the work tree the working directory stands in names no commit at HEAD"
             in err
         )
+        assert "repository's tree is closed by hand" in err
 
     def test_refuses_a_run_from_a_work_tree_git_gives_no_status_of(
         self, repo, tmp_path, capsys, monkeypatch
