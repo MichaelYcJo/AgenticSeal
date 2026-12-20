@@ -421,6 +421,10 @@ class Test_answerers:
 # up, so a repository that holds both reads `37ffcff` as more than one commit.
 TWINS = ("13225", "16791")
 TWIN = "37ffcff"
+# Two blobs whose names share the first 7 digits, `51d2738`: the texts below,
+# found the same way, so a name can list more than one object and no commit.
+BLOBS = ("4827\n", "11742\n")
+BLOB = "51d2738"
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 
 
@@ -471,6 +475,14 @@ def commits(tmp_path):
             check=True,
         )
         names[number] = done.stdout.strip()
+    for text in BLOBS:
+        subprocess.run(
+            ["git", "-C", str(root), "hash-object", "-w", "--stdin"],
+            input=text,
+            capture_output=True,
+            encoding="utf-8",
+            check=True,
+        )
     # The empty tree stored, so `rev-parse --disambiguate` lists it.
     subprocess.run(
         ["git", "-C", str(root), "mktree"], input="", capture_output=True, check=True
@@ -536,14 +548,16 @@ class Test_closings:
         [
             ("abcdef1", "git reads `abcdef1` as no commit of this repository"),
             (EMPTY_TREE[:7], f"git reads `{EMPTY_TREE[:7]}` as no commit of"),
+            (BLOB, f"git reads `{BLOB}` as no commit of this repository"),
             (TWIN, f"git reads `{TWIN}` as more than one commit: "),
             ("off", "HEAD does not descend from `"),
         ],
-        ids=["no object", "a tree", "two commits", "off the branch"],
+        ids=["no object", "a tree", "two blobs", "two commits", "off the branch"],
     )
     def test_refuses_a_commit_the_branch_does_not_hold(self, commits, name, said):
         """S2's refusals: a name git reads as no commit, an object that is no
-        commit among them; one it reads as more than one, each named; and
+        commit and two objects that are none among them; one it reads as
+        more than one, each named; and
         a commit HEAD does not descend from. The line names the opening and
         the commit."""
         root, item, rel, names = commits
@@ -585,6 +599,7 @@ class Test_closings:
         found = records.closings(R, str(tmp_path), item, rel)
         said = f"`{TWIN}` is not read, since git gave no answer: "
         assert [(line, said in s) for _p, line, s in found] == [(7, True)], found
+        assert "rev-parse" in found[0][2], found
         git(tmp_path, "init", "-q")
         body = (
             f"tree {EMPTY_TREE}\nauthor a <a@example.com> 0 +0000\n"
