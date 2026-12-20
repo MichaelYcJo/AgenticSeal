@@ -813,6 +813,120 @@ def test_a_crafter_takes_its_act_from_the_sentence_that_cites_an_orchestrators_f
     ), "the sentence under the title no longer says where a crafter's act comes from"
 
 
+# --- the crafter opens the part of the implement skill its step needs --------
+
+# A citation of a part of `skills/implement/SKILL.md`: the backticked path,
+# then the heading or the bold lead in italics.
+IMPLEMENT_CITED = re.compile(r"`skills/implement/SKILL\.md`\s+\*([^*]+)\*")
+
+# The parts each step of `agents/crafter.md` *Order of work* opens, by the
+# heading or the lead it cites (#2057, design H1). Step 1 opens the text
+# under the title, *Procedure* to the end of *2.*, and the correction row's
+# paragraph; step 2 opens the paragraph on a question given to `the work`
+# where the frame holds one; steps 7 and 8 open the closing memo's form and
+# the phase's records where they write them.
+PARTS_AT_STEP = {
+    1: (
+        "implement, spec-driven implementation",
+        "Procedure",
+        "2. Implement test-first, and let each rule name its test",
+        "A correction row is what the frame states",
+    ),
+    2: ("A row's `Who can answer` cell takes one of three values",),
+    7: ("4. The closing memo holds only what the diff cannot show",),
+    8: (
+        "`trail/phases/phase-N.md` holds one section",
+        "`plan.md`'s Phases table is the task list",
+        "A phase's records reach the branch in one commit",
+        "A record names a commit, a pull request or a workflow's run only "
+        "after a command read it",
+    ),
+}
+
+# The row of *Document layout* a step that writes into the policy root opens.
+DOCS_ROW = (
+    "of `skills/implement/SKILL.md` *Document layout* whose first cell reads `docs/`"
+)
+
+
+def parts_cited(n):
+    """The parts of `skills/implement/SKILL.md` step N cites, each name's
+    whitespace collapsed."""
+    return {" ".join(name.split()) for name in IMPLEMENT_CITED.findall(crafter_step(n))}
+
+
+def test_each_step_of_the_crafter_names_the_part_of_the_implement_skill_it_opens():
+    """#2057, design *Scope* item 1, S1 to S3. A crafter opened the 53.5 kB
+    file whole at step 1, where its later steps act on parts of it and other
+    parts serve the orchestrator. Each step names the parts it opens, step 1
+    names no part of a later step and no longer sends the crafter to the file
+    whole, and a name the copy does not hold sends it to the file whole.
+    That each name is a heading or a lead of the file is
+    `tests/behaviour/test_a_cited_section_stands_in_its_file.py`'s to hold;
+    whether the words send the crafter to the part and no further is the
+    proofer's to read."""
+    first = crafter_step(1)
+    # The sentence that sent the crafter to the file whole, removed by the
+    # design's first `## Removes` row.
+    assert "Open `skills/implement/SKILL.md` and follow it" not in first, (
+        "step 1 still sends the crafter to the file whole"
+    )
+    # A part a later step opens is not opened at the start.
+    early = parts_cited(1) & {
+        part for n, parts in PARTS_AT_STEP.items() if n != 1 for part in parts
+    }
+    assert not early, f"step 1 names parts a later step opens: {sorted(early)}"
+    assert DOCS_ROW not in first, "step 1 names the `docs/` row step 5 opens"
+    for n, parts in PARTS_AT_STEP.items():
+        for part in parts:
+            assert part in parts_cited(n), f"step {n} no longer names *{part}*"
+    # Step 1 bounds the read, as step 5 bounds the verify skill's.
+    assert "and no other part of it at this step" in first, (
+        "step 1 no longer says it opens no other part"
+    )
+    # The paragraph that tells the crafter a reference root is read and
+    # never written, which has no lead to cite (#1313).
+    assert 'opening "A `specs/` the project kept before the plugin"' in first, (
+        "step 1 no longer names the paragraph on a reference root"
+    )
+    # A name a later change renamed sends the crafter to the file whole (S3).
+    assert "is not found in the copy you open, read that file whole" in first, (
+        "step 1 lost the read of the file whole where a name is not found"
+    )
+    # The row of *Document layout* on the operations a build writes, at the
+    # step that writes them.
+    assert DOCS_ROW in crafter_step(5), "step 5 no longer names the `docs/` row"
+
+
+def test_the_implement_skill_and_the_orchestrators_half_say_the_crafter_opens_the_parts_its_definition_names():
+    """#2057, design *Scope* item 2 and S4. The sentence under the title of
+    `skills/implement/SKILL.md` said the crafter follows the file whole, and
+    the opening of `skills/implement/orchestration.md` that the crafter opens
+    it at its first step. Each says the crafter opens the parts its
+    definition names. Whether the two read alike is the proofer's to read."""
+    under_the_title = flat(
+        opening_of(read(IMPLEMENT), "# implement, spec-driven implementation")
+    )
+    half = flat(opening_of(read(ORCHESTRATION), "# implement, the orchestrator's half"))
+    # The two statements of the whole read, which the design's `## Removes`
+    # rows take out.
+    assert "and follows it whole" not in under_the_title, (
+        "the sentence under the title still says the crafter follows the file whole"
+    )
+    assert "The crafter opens that one at its first step" not in half, (
+        "the orchestrator's half still says the crafter opens the file at its first step"
+    )
+    # Where each now sends the crafter: the parts its definition names.
+    assert (
+        "The crafter opens the parts of this file that `agents/crafter.md` "
+        "*Order of work* names, each at the step that names it" in under_the_title
+    ), "the sentence under the title no longer names the parts of the definition"
+    assert (
+        "The crafter opens the parts of that one its definition names, at the "
+        "steps that name them, and never this one" in half
+    ), "the orchestrator's half no longer names the parts of the definition"
+
+
 # --- the tracer's own rules from its rewrite (#970) --------------------------
 
 TRACER = os.path.join(ROOT, "agents", "tracer.md")

@@ -11,10 +11,10 @@ description: |
 # implement, spec-driven implementation
 
 Methodology for implementing against a written design, leaving a case behind
-each rule, and closing the loop with review. The crafter opens this file at
-step 1 of `agents/crafter.md` *Order of work* and follows it whole, and the
-framer reads the sections that step 1 of `skills/implement/framing.md`
-*Order of work* names.
+each rule, and closing the loop with review. The crafter opens the parts of
+this file that `agents/crafter.md` *Order of work* names, each at the step
+that names it, and the framer reads the sections that step 1 of
+`skills/implement/framing.md` *Order of work* names.
 
 **The orchestrator reads this file and `skills/implement/orchestration.md`
 before the first edit of a work item**; the crafter opens neither
