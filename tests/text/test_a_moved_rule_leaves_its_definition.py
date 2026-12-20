@@ -813,6 +813,175 @@ def test_a_crafter_takes_its_act_from_the_sentence_that_cites_an_orchestrators_f
     ), "the sentence under the title no longer says where a crafter's act comes from"
 
 
+# --- the crafter opens the part of the implement skill its step needs --------
+
+# A citation of a part of `skills/implement/SKILL.md`: the backticked path,
+# then the heading or the bold lead in italics.
+IMPLEMENT_CITED = re.compile(r"`skills/implement/SKILL\.md`\s+\*([^*]+)\*")
+
+# The parts each step of `agents/crafter.md` *Order of work* opens, by the
+# heading or the lead it cites (#2057, design H1). Step 1 opens the text
+# under the title, *Procedure* to the end of *2.*, and the correction row's
+# paragraph; step 2 opens the paragraph on a question given to `the work`
+# where the frame holds one; steps 7 and 8 open the closing memo's form and
+# the phase's records where they write them.
+PARTS_AT_STEP = {
+    1: (
+        "implement, spec-driven implementation",
+        "Procedure",
+        "2. Implement test-first, and let each rule name its test",
+        "A correction row is what the frame states",
+    ),
+    2: ("A row's `Who can answer` cell takes one of three values",),
+    7: ("4. The closing memo holds only what the diff cannot show",),
+    8: (
+        "`trail/phases/phase-N.md` holds one section",
+        "`plan.md`'s Phases table is the task list",
+        "A phase's records reach the branch in one commit",
+        "A record names a commit, a pull request or a workflow's run only "
+        "after a command read it",
+    ),
+}
+
+# The row of *Document layout* a step that writes into the policy root opens.
+DOCS_ROW = (
+    "of `skills/implement/SKILL.md` *Document layout* whose first cell reads `docs/`"
+)
+
+
+def parts_cited(n):
+    """The parts of `skills/implement/SKILL.md` step N cites, each name's
+    whitespace collapsed."""
+    return {" ".join(name.split()) for name in IMPLEMENT_CITED.findall(crafter_step(n))}
+
+
+def test_each_step_of_the_crafter_names_the_part_of_the_implement_skill_it_opens():
+    """#2057, design *Scope* item 1, S1 to S3. A crafter opened the 53.5 kB
+    file whole at step 1, where its later steps act on parts of it and other
+    parts serve the orchestrator. Each step names the parts it opens, step 1
+    names no part of a later step and no longer sends the crafter to the file
+    whole, and a name the copy does not hold sends it to the file whole.
+    That each name cited in italics is a heading or a lead of the file is
+    `tests/behaviour/test_a_cited_section_stands_in_its_file.py`'s to hold,
+    and that each part named by its opening words or a row's first cell
+    stands in the file is the next case's; whether the words send the
+    crafter to the part and no further is the proofer's to read."""
+    first = crafter_step(1)
+    # The sentence that sent the crafter to the file whole, removed by the
+    # design's first `## Removes` row.
+    assert "Open `skills/implement/SKILL.md` and follow it" not in first, (
+        "step 1 still sends the crafter to the file whole"
+    )
+    # A part a later step opens is not opened at the start.
+    early = parts_cited(1) & {
+        part for n, parts in PARTS_AT_STEP.items() if n != 1 for part in parts
+    }
+    assert not early, f"step 1 names parts a later step opens: {sorted(early)}"
+    assert DOCS_ROW not in first, "step 1 names the `docs/` row step 5 opens"
+    for n, parts in PARTS_AT_STEP.items():
+        for part in parts:
+            assert part in parts_cited(n), f"step {n} no longer names *{part}*"
+    # Step 1 bounds the read, as step 5 bounds the verify skill's.
+    assert "and no other part of it at this step" in first, (
+        "step 1 no longer says it opens no other part"
+    )
+    # The paragraph that tells the crafter a reference root is read and
+    # never written, which has no lead to cite (#1313).
+    assert 'opening "A `specs/` the project kept before the plugin"' in first, (
+        "step 1 no longer names the paragraph on a reference root"
+    )
+    # A name a later change renamed sends the crafter to the file whole (S3).
+    assert "is not found in the copy you open, read that file whole" in first, (
+        "step 1 lost the read of the file whole where a name is not found"
+    )
+    # The kinds of name the definition gives beside a heading and a lead: a
+    # paragraph by its opening words and a table row by its first cell
+    # (round-1#1).
+    assert "a paragraph's opening or a table row" in first, (
+        "the read of the file whole no longer reaches a paragraph's opening or a row"
+    )
+    # The row of *Document layout* on the operations a build writes, at the
+    # step that writes them.
+    assert DOCS_ROW in crafter_step(5), "step 5 no longer names the `docs/` row"
+    # Step 7 cited the closing memo for a row's opening before #2057; the
+    # sentence that opens it before the first row is the one this pins.
+    assert (
+        "Before the first row you write in `gaps.md`, open "
+        "`skills/implement/SKILL.md` *4. The closing memo holds only what the "
+        "diff cannot show*" in crafter_step(7)
+    ), "step 7 no longer opens the closing memo before its first row"
+
+
+def first_cells(text):
+    """The first cell of each table row of TEXT, stripped."""
+    return {
+        line.split("|")[1].strip()
+        for line in text.split("\n")
+        if line.startswith("|") and not line.startswith("|---")
+    }
+
+
+def test_each_part_the_crafter_names_by_its_words_stands_in_the_implement_skill():
+    """#2057, S1 as H1 stands in the correction row of `frame/plan.md` that
+    corrects H1 and the `## Removes` row whose first cell opens "The sentence
+    of step 1 that opens", and round-1#1. Step 1 names a paragraph of
+    *Document layout* by its opening words, step 5 the row of its table whose
+    first cell reads `docs/`, and *Job* the row `user-flow.md` of the table of
+    *3. The SDD file set*.
+    `tests/behaviour/test_a_cited_section_stands_in_its_file.py` reads
+    a heading or a lead in italics only, so this case holds that the skill
+    still opens a paragraph with those words and still holds each row."""
+    text = read(IMPLEMENT)
+    layout = section(text, "## Document layout")
+    opening = "A `specs/` the project kept before the plugin"
+    assert opening in crafter_step(1), "step 1 no longer names the paragraph"
+    assert any(
+        " ".join(paragraph.split()).startswith(opening)
+        for paragraph in layout.split("\n\n")
+    ), "no paragraph of *Document layout* opens with the words step 1 names"
+    assert DOCS_ROW in crafter_step(5), "step 5 no longer names the `docs/` row"
+    assert "`docs/`" in first_cells(layout), (
+        "the table of *Document layout* holds no row whose first cell reads `docs/`"
+    )
+    job = flat(section(read(CRAFTER), "## Job"))
+    assert (
+        "the row `user-flow.md` of the table of `skills/implement/SKILL.md` "
+        "*3. The SDD file set*" in job
+    ), "*Job* no longer names the row `user-flow.md` for the drawing"
+    assert "`user-flow.md`" in first_cells(section(text, "### 3. The SDD file set")), (
+        "the table of *3. The SDD file set* holds no row `user-flow.md`"
+    )
+
+
+def test_the_implement_skill_and_the_orchestrators_half_say_the_crafter_opens_the_parts_its_definition_names():
+    """#2057, design *Scope* item 2 and S4. The sentence under the title of
+    `skills/implement/SKILL.md` said the crafter follows the file whole, and
+    the opening of `skills/implement/orchestration.md` that the crafter opens
+    it at its first step. Each says the crafter opens the parts its
+    definition names. Whether the two read alike is the proofer's to read."""
+    under_the_title = flat(
+        opening_of(read(IMPLEMENT), "# implement, spec-driven implementation")
+    )
+    half = flat(opening_of(read(ORCHESTRATION), "# implement, the orchestrator's half"))
+    # The two statements of the whole read, which the design's `## Removes`
+    # rows take out.
+    assert "and follows it whole" not in under_the_title, (
+        "the sentence under the title still says the crafter follows the file whole"
+    )
+    assert "The crafter opens that one at its first step" not in half, (
+        "the orchestrator's half still says the crafter opens the file at its first step"
+    )
+    # Where each now sends the crafter: the parts its definition names.
+    assert (
+        "The crafter opens the parts of this file that `agents/crafter.md` "
+        "*Order of work* names, each at the step that names it" in under_the_title
+    ), "the sentence under the title no longer names the parts of the definition"
+    assert (
+        "The crafter opens the parts of that one its definition names, at the "
+        "steps that name them, and never this one" in half
+    ), "the orchestrator's half no longer names the parts of the definition"
+
+
 # --- the tracer's own rules from its rewrite (#970) --------------------------
 
 TRACER = os.path.join(ROOT, "agents", "tracer.md")

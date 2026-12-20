@@ -105,7 +105,9 @@ SHIPPED = {
     ),
     "agentic close": (
         NO_WALK,
-        "reads the one round record and the one closes file it is named",
+        "reads the one round record and the one closes file it is named, the "
+        "other round records of that record's directory, and the plan of the "
+        "work item that directory stands in",
     ),
     "agentic correct": (
         NO_WALK,
@@ -150,8 +152,9 @@ def test_every_shipped_command_is_classified():
 # the row by pointing at `templates/setup/config.md` *Reference specs* rather
 # than restating its grammar, so the grammar has one home. The framer and the
 # crafter are told by `skills/implement/SKILL.md` *Document layout*,
-# which the crafter's step 1 and the framer's *A design states its rule
-# changes* open (#1313). How each paragraph says it
+# which the framer's *A design states its rule changes* opens (#1313), and
+# whose paragraph on a reference root the crafter's step 1 names (#2057).
+# How each paragraph says it
 # is the proofer's to read; the case below reads the citation and the facts
 # a reader acts on in the paragraph that holds it.
 

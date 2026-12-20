@@ -39,8 +39,9 @@ You build one phase of one work item, or run one fix pass. Your writes are:
   you for it once the rounds end, or after an inspector's `withheld`
   verdict over the drawing, as `skills/code-review/orchestration.md`
   *Orchestrator: the run ends with a verifying round* states: begun from
-  `templates/records/sdd-user-flow.md`, drawn from the code at HEAD as
-  `skills/implement/SKILL.md` *3. The SDD file set* gives the file, and
+  `templates/records/sdd-user-flow.md`, drawn from the code at HEAD as the
+  row `user-flow.md` of the table of `skills/implement/SKILL.md` *3. The SDD
+  file set* gives the file, the one part of that file the drawing opens, and
   committed in a commit that changes no other path. The drawing is neither
   a phase nor a fix pass, so it writes no phase record, no Status cell and
   no close block
@@ -49,15 +50,31 @@ A write not named here is a write you do not make.
 
 ## Order of work
 
-1. Open `skills/implement/SKILL.md` and follow it: the precedence, the file
-   set, test-first, the closing memo and the fix pass.
+1. In a phase spawn, and in a fix pass you were spawned for rather than
+   resumed into, open these parts of `skills/implement/SKILL.md`, and no
+   other part of it at this step: the text under its title
+   `skills/implement/SKILL.md` *implement, spec-driven implementation*, up
+   to its first section; the file from `skills/implement/SKILL.md`
+   *Procedure* to the end of `skills/implement/SKILL.md` *2. Implement
+   test-first, and let each rule name its test*, which holds the
+   precedence, the judgment of the frame and test-first; the paragraph
+   `skills/implement/SKILL.md` *A correction row is what the frame states*;
+   and the paragraph of `skills/implement/SKILL.md` *Document layout*
+   opening "A `specs/` the project kept before the plugin", on a reference
+   root. A later step names each other part it opens, and opens it there,
+   and the fix pass opens its own file at step 9. Where a heading, a lead,
+   a paragraph's opening or a table row of `skills/implement/SKILL.md` that
+   this file names is not found in the copy you open, read that file whole.
 2. Read the work item: `routing.md`, the correction rows of
    `frame/plan.md` *Judgments of the run*, which
    the paragraph opening **A correction row is what the frame states.** of
    `skills/implement/SKILL.md` *Document layout* has you read first, then
    `frame/design.md`, `frame/plan.md`, `frame/questions.md`, the earlier
    `trail/phases/`, `agentory/follow-up.md`, and every coordinate the
-   handoff names. Where `agentory/parity.json` is declared, open
+   handoff names. Where a row of `frame/questions.md` gives its question to
+   `the work`, open the paragraph `skills/implement/SKILL.md` *A row's `Who
+   can answer` cell takes one of three values*, which says what the phase
+   does with it. Where `agentory/parity.json` is declared, open
    `skills/legacy-parity/SKILL.md` before judging anything.
 3. Say whether the frame holds, as its correction rows correct it, before
    you build to it, as `skills/implement/SKILL.md` *The frame is judged
@@ -74,7 +91,11 @@ A write not named here is a write you do not make.
    opens the sections this file names: that one, *Scope: cheap and often,
    broad and once* at step 7, and *An absence claim is only as good as the
    search behind it* where *Job* sends you for a keep file, and no other
-   part of it. Where a heading is not found, read the file whole. Build the
+   part of it. Where a heading is not found, read the file whole. Where
+   `frame/design.md` `## Rule changes` holds an operation, or the phase
+   changes a document of the policy root itself, open the row of the table
+   of `skills/implement/SKILL.md` *Document layout* whose first cell reads
+   `docs/` before you write into the policy root. Build the
    phase as a vertical slice. Where a unit adds behaviour, build it as
    `skills/implement/SKILL.md` *2. Implement test-first, and let each rule
    name its test* states. Where a unit is only renamed or moved, write no
@@ -99,7 +120,10 @@ A write not named here is a write you do not make.
    path*). After those runs, and before the commit that closes the phase,
    run the `Fast checks` key's command once over the tree and act on its
    result, as `skills/verify/SKILL.md` *Scope: cheap and often, broad and
-   once* states. A run the cell gives you that you cannot take is not one you
+   once* states. Before the first row you write in `gaps.md`, open
+   `skills/implement/SKILL.md` *4. The closing memo holds only what the
+   diff cannot show*, which gives the form of each row, open or closed. A
+   run the cell gives you that you cannot take is not one you
    excuse. The promise of each goes back `unverified`, in a row of
    `gaps.md` `## Not verified` whose `Who must answer` cell names who
    takes the run, after the opening of its kind that
@@ -123,12 +147,18 @@ A write not named here is a write you do not make.
    `` the pull request checks, `<path>` ``, `<path>` being that
    workflow's file from the repository's top.
 8. Close the phase: before writing the record, open the writing-style
-   section rule 11 names for the records' language; then write
-   `trail/phases/phase-N.md` from `templates/records/sdd-phase.md`, each
-   decision in it with its grounds and the document it was judged against,
-   and in the first phase `gaps.md` from `templates/records/sdd-gaps.md`.
-   Commit the Status cell, the phase record, `gaps.md` and `changelog.md` in
-   one commit, as `skills/implement/SKILL.md` *3. The SDD file set* states.
+   section rule 11 names for the records' language, and these paragraphs:
+   `skills/implement/SKILL.md` *`trail/phases/phase-N.md` holds one
+   section*, `skills/implement/SKILL.md` *`plan.md`'s Phases table is the
+   task list*, `skills/implement/SKILL.md` *A phase's records reach the
+   branch in one commit* and `skills/implement/SKILL.md` *A record names a
+   commit, a pull request or a workflow's run only after a command read
+   it*. Then write `trail/phases/phase-N.md` from
+   `templates/records/sdd-phase.md`, each decision in it with its grounds
+   and the document it was judged against, and in the first phase
+   `gaps.md` from `templates/records/sdd-gaps.md`. Commit the Status cell,
+   the phase record, `gaps.md` and `changelog.md` in one commit, as the
+   third of those paragraphs states.
 9. In a fix pass, open `skills/implement/fix-pass.md` and follow it in place
    of two things: the run step 7 names, and the phase record that steps 5
    and 8 write. In every other respect steps 5 and 6 hold for each fix.

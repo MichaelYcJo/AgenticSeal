@@ -632,8 +632,10 @@ def test_the_orchestrator_stops_the_fixes_at_a_chains_third_finding():
     closes every other open finding `deferred #<N>` to an issue and never
     to a fix, and gives a chain's second finding its fix pass. Seen red
     against the file before the row and the paragraph were written, and by
-    `agentic mutate` with each fact below removed in turn. Whether a chain
-    counts, from the last design change on, is the orchestrator's to read."""
+    `agentic mutate` with each fact below removed in turn. Whether a design
+    change starts the count again is the orchestrator's to judge, and
+    `tests/text/test_the_stop_at_a_chains_third_finding_holds.py` holds the
+    rows it writes and what `agentic close` refuses."""
     chain = load_lib_module("finding_chain.py", "finding_chain_for_review_axes")
     run = section(read(ORCH), "## Orchestrator: the run ends with a verifying round")
     row = next(

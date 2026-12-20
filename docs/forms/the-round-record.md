@@ -15,8 +15,12 @@ check: tests/skills/test_chain_check.py tests/text/test_the_record_is_written_in
 check: tests/skills/test_chain_check.py
 
 **A finding's `verdict:` decides it, and severity is for people.** A finding with no close block is open; the fix pass's close block answers it with `fixed <commit>`, `rejected` (the finding does not hold, and `answer:` says why) or `deferred <home>`. `severity:` is `must` (fix before merge) or `should`
-(fix, or say why not); no script decides on the word, and the agents judge
-it. What this round confirmed holds is a `confirms:` entry of
+(fix, or say why not); the agents judge the word, and one command reads it:
+past the stop of a chain's third finding, `agentic close` refuses a `fixed`
+close of a finding whose word is `should`, spelt so, and names a word that
+is neither `must` nor `should` as one it did not read.
+`skills/code-review/orchestration.md` *Orchestrator: the run ends with a
+verifying round* states that stop. What this round confirmed holds is a `confirms:` entry of
 `## Confirmations`, and what it could not judge a row of `## Not judged`
 with who answers it; neither is a finding. A wrong sentence an agent reads
 and acts on is `should`. So is a wrong sentence of a work item's own

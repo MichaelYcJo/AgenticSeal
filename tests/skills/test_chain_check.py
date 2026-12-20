@@ -1307,11 +1307,14 @@ class Test_record_findings:
         assert "`round-<N>#<n>`" in shape
 
     def test_reads_the_lines_only_agents_read_whatever_they_say(self):
-        """#1319: no script decides on a finding's `severity:` or `evidence:`
-        value or a close's `answer:`, so a finding block with any severity
-        word, one with no `evidence:` line or with one in any words, and a
-        close block with no `answer:` line all read, and the agents judge
-        what each says. Seen red against the shape `must` or `should`, the
+        """#1319: the record's reader decides nothing on a finding's
+        `severity:` or `evidence:` value or a close's `answer:`, so a finding
+        block with any severity word, one with no `evidence:` line or with
+        one in any words, and a close block with no `answer:` line all read,
+        and the agents judge what each says. Since #2056 `agentic close`
+        reads the severity word for the stop at a chain's third finding
+        (`lib/chain_stop.py`), and the reader still refuses no word. Seen red
+        against the shape `must` or `should`, the
         evidence shape and the one `evidence:` and `answer:` line each block
         held before."""
         text = record(
