@@ -575,6 +575,42 @@ class Test_closings:
         )
         assert [(line, said in s) for _p, line, s in found] == [(7, True)], found
 
+    def test_refuses_a_commit_where_git_exits_with_no_answer(self, tmp_path):
+        """S6: a git command that exits with a code that is no answer names
+        the commit as not read: `rev-parse` where the checkout is no
+        repository, and `merge-base` where HEAD names no commit yet."""
+        cell = f"ran `bin/test` at `{TWIN}`"
+        files = {"gaps.md": memo_of(TABLE + f"| closed a | {cell} |\n")}
+        item, rel = item_at(tmp_path, files)
+        found = records.closings(R, str(tmp_path), item, rel)
+        said = f"`{TWIN}` is not read, since git gave no answer: "
+        assert [(line, said in s) for _p, line, s in found] == [(7, True)], found
+        git(tmp_path, "init", "-q")
+        body = (
+            f"tree {EMPTY_TREE}\nauthor a <a@example.com> 0 +0000\n"
+            f"committer a <a@example.com> 0 +0000\n\n{TWINS[0]}\n"
+        )
+        subprocess.run(
+            [
+                "git",
+                "-C",
+                str(tmp_path),
+                "hash-object",
+                "-t",
+                "commit",
+                "-w",
+                "--stdin",
+            ],
+            input=body,
+            capture_output=True,
+            encoding="utf-8",
+            check=True,
+        )
+        found = records.closings(R, str(tmp_path), item, rel)
+        said = f"`{TWIN}` is not read, since git gave no answer: "
+        assert [(line, said in s) for _p, line, s in found] == [(7, True)], found
+        assert "merge-base" in found[0][2], found
+
     def test_accepts_a_record_that_stands_in_the_work_item(self, tmp_path):
         """S3: a file at the path under the work item's directory, at its top
         or deeper, with or without the writer's words."""
