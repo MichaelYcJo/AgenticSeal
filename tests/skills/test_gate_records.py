@@ -444,6 +444,27 @@ def committed(repo, message):
     return git_out(repo, "rev-parse", "HEAD")
 
 
+def twin(number):
+    """The body of the commit object of `TWINS` whose message is NUMBER."""
+    return (
+        f"tree {EMPTY_TREE}\nauthor a <a@example.com> 0 +0000\n"
+        f"committer a <a@example.com> 0 +0000\n\n{number}\n"
+    )
+
+
+def stored(root, kind, body):
+    """The name of the object of KIND whose content is BODY, written into
+    ROOT's objects. BODY goes in as bytes, so no platform turns its line
+    ends into others and the name stays the one `TWINS` and `BLOBS` name."""
+    done = subprocess.run(
+        ["git", "-C", str(root), "hash-object", "-t", kind, "-w", "--stdin"],
+        input=body.encode("utf-8"),
+        capture_output=True,
+        check=True,
+    )
+    return done.stdout.decode("utf-8").strip()
+
+
 @pytest.fixture
 def commits(tmp_path):
     """`(root, item, rel, names)`: a repository at TMP_PATH whose `main`
@@ -463,29 +484,12 @@ def commits(tmp_path):
     write(root, "main.txt", "main\n")
     names["head"] = committed(root, "head")
     for number in TWINS:
-        body = (
-            f"tree {EMPTY_TREE}\nauthor a <a@example.com> 0 +0000\n"
-            f"committer a <a@example.com> 0 +0000\n\n{number}\n"
-        )
-        done = subprocess.run(
-            ["git", "-C", str(root), "hash-object", "-t", "commit", "-w", "--stdin"],
-            input=body,
-            capture_output=True,
-            encoding="utf-8",
-            check=True,
-        )
-        names[number] = done.stdout.strip()
+        names[number] = stored(root, "commit", twin(number))
     for text in BLOBS:
-        subprocess.run(
-            ["git", "-C", str(root), "hash-object", "-w", "--stdin"],
-            input=text,
-            capture_output=True,
-            encoding="utf-8",
-            check=True,
-        )
+        stored(root, "blob", text)
     # The empty tree stored, so `rev-parse --disambiguate` lists it.
     subprocess.run(
-        ["git", "-C", str(root), "mktree"], input="", capture_output=True, check=True
+        ["git", "-C", str(root), "mktree"], input=b"", capture_output=True, check=True
     )
     (root / ITEM).mkdir(parents=True)
     return str(root), str(root / ITEM), ITEM, names
@@ -601,26 +605,7 @@ class Test_closings:
         assert [(line, said in s) for _p, line, s in found] == [(7, True)], found
         assert "rev-parse" in found[0][2], found
         git(tmp_path, "init", "-q")
-        body = (
-            f"tree {EMPTY_TREE}\nauthor a <a@example.com> 0 +0000\n"
-            f"committer a <a@example.com> 0 +0000\n\n{TWINS[0]}\n"
-        )
-        subprocess.run(
-            [
-                "git",
-                "-C",
-                str(tmp_path),
-                "hash-object",
-                "-t",
-                "commit",
-                "-w",
-                "--stdin",
-            ],
-            input=body,
-            capture_output=True,
-            encoding="utf-8",
-            check=True,
-        )
+        stored(tmp_path, "commit", twin(TWINS[0]))
         found = records.closings(R, str(tmp_path), item, rel)
         said = f"`{TWIN}` is not read, since git gave no answer: "
         assert [(line, said in s) for _p, line, s in found] == [(7, True)], found
