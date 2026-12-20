@@ -258,7 +258,8 @@ class Test_main:
             "| 1,130 | | 8 | all | | |",
         ):
             assert row in rows, row
-        assert "lib/b.py" not in out and "lib/c.py" not in out
+        assert "lib/b.py" not in out and "(Edit)" not in out
+        assert "(Write)" not in out
         assert (
             "Model `claude-test`. Skills loaded from: installed 0.64.0. "
             "A compaction fell after turn 6."
