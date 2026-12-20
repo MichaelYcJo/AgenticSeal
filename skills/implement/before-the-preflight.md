@@ -68,8 +68,9 @@ directory, whose HEAD is not the checkout's HEAD or whose tree holds a
 change, so the commit the cell names is the one whose tree the run read. It
 runs the command with no shell, so a run that needs a pipe or a variable is
 given as `sh -c` or `env`. Where the command exits 0 and the checkout's
-HEAD names the commit it named before the run, it writes the row's `closed` mark and the opening
-`` ran `<command>` at `<commit>` ``, then `: exit 0`. The orchestrator then
+HEAD names the commit it named before the run, it writes the row's
+`closed` mark and the opening `` ran `<command>` at `<commit>` ``, then
+`: exit 0`. The orchestrator then
 writes what the run showed of the item after that, in the terms its output
 gave. It writes an opening by hand in two cases only: `recorded in`, on a
 record of the work item that holds what closed the item, and `ran` for a
