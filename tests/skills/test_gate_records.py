@@ -14,7 +14,7 @@ import sys
 
 import conftest
 import pytest
-from conftest import census_case, git, load_module, write
+from conftest import census_case, git, git_out, load_module, write
 from test_gate_base import history
 
 TARGET = "skills/verify/scripts/gate_records.py"
@@ -23,6 +23,9 @@ ROOT = pathlib.Path(conftest.ROOT)
 
 records = load_module(ROOT / TARGET, "gate_records_under_test")
 R = records.readers()
+# The reader of a closed row's cell, loaded on its own so a case of the
+# arm's run names its sentence whatever the arm loads.
+CLOSED = load_module(ROOT / "lib" / "closed_row.py", "closed_row_for_the_arm")
 
 ITEM = "agentory/threads/1799000002-a-judged-work-item"
 OTHER = "agentory/threads/1799000003-another-work-item"
@@ -410,6 +413,289 @@ class Test_answerers:
         found = records.answerers(R, str(tmp_path), item, rel)
         assert len(found) == 1 and "cannot be read as UTF-8 text" in found[0][2]
         assert "`frame/questions.md` cannot be read" in found[0][2], found
+
+
+# Two commit objects whose names share the first 7 digits, `37ffcff`: each a
+# root commit of the empty tree, by `a <a@example.com>` at the epoch, whose
+# message is the number. Found by hashing such commits for the numbers from 0
+# up, so a repository that holds both reads `37ffcff` as more than one commit.
+TWINS = ("13225", "16791")
+TWIN = "37ffcff"
+# Two blobs whose names share the first 7 digits, `51d2738`: the texts below,
+# found the same way, so a name can list more than one object and no commit.
+BLOBS = ("4827\n", "11742\n")
+BLOB = "51d2738"
+EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+
+
+def committed(repo, message):
+    """REPO's HEAD after a commit of everything, MESSAGE its subject."""
+    git(repo, "add", "-A")
+    git(
+        repo,
+        "-c",
+        "user.email=e@example.com",
+        "-c",
+        "user.name=e",
+        "commit",
+        "-qm",
+        message,
+    )
+    return git_out(repo, "rev-parse", "HEAD")
+
+
+def twin(number):
+    """The body of the commit object of `TWINS` whose message is NUMBER."""
+    return (
+        f"tree {EMPTY_TREE}\nauthor a <a@example.com> 0 +0000\n"
+        f"committer a <a@example.com> 0 +0000\n\n{number}\n"
+    )
+
+
+def stored(root, kind, body):
+    """The name of the object of KIND whose content is BODY, written into
+    ROOT's objects. BODY goes in as bytes, so no platform turns its line
+    ends into others and the name stays the one `TWINS` and `BLOBS` name."""
+    done = subprocess.run(
+        ["git", "-C", str(root), "hash-object", "-t", kind, "-w", "--stdin"],
+        input=body.encode("utf-8"),
+        capture_output=True,
+        check=True,
+    )
+    return done.stdout.decode("utf-8").strip()
+
+
+@pytest.fixture
+def commits(tmp_path):
+    """`(root, item, rel, names)`: a repository at TMP_PATH whose `main`
+    holds BASE and, after it, HEAD; whose branch `side`, cut from BASE,
+    holds OFF, which HEAD does not descend from; and whose objects hold the
+    two commits of `TWINS`. NAMES maps each of `base`, `head`, `off` and the
+    twins to its full name. The work item's directory stands, empty."""
+    root = tmp_path / "repo"
+    root.mkdir()
+    git(root, "init", "-q", "-b", "main")
+    write(root, "agentory/README.md", conftest.ROOT_MARKER + "\n")
+    names = {"base": committed(root, "base")}
+    git(root, "checkout", "-q", "-b", "side")
+    write(root, "side.txt", "side\n")
+    names["off"] = committed(root, "off")
+    git(root, "checkout", "-q", "main")
+    write(root, "main.txt", "main\n")
+    names["head"] = committed(root, "head")
+    for number in TWINS:
+        names[number] = stored(root, "commit", twin(number))
+    for text in BLOBS:
+        stored(root, "blob", text)
+    # The empty tree stored, so `rev-parse --disambiguate` lists it.
+    subprocess.run(
+        ["git", "-C", str(root), "mktree"], input=b"", capture_output=True, check=True
+    )
+    (root / ITEM).mkdir(parents=True)
+    return str(root), str(root / ITEM), ITEM, names
+
+
+class Test_closings:
+    """Each case hands `closings` a work item whose memo's closed rows, and
+    the commits and the records their coordinates name, differ, and reads
+    the refusals it returns at each row's line."""
+
+    def test_refuses_the_row_of_dd24fcfd_reason_3_in_no_opening(self, tmp_path):
+        """S1 on the record of G2, Owlery's `1797542348` at the target of
+        `dd24fcfd`: the closed row whose cell opens "Answered by the case
+        of", as the record holds it."""
+        item, rel = item_at(tmp_path, {"gaps.md": memo_of(TABLE + ROW_DD24FCFD)})
+        found = records.closings(R, str(tmp_path), item, rel)
+        assert found == [(f"{ITEM}/gaps.md", 7, R.closed.UNSPELT)], found
+
+    def test_refuses_the_row_of_56ccd756_reason_2_in_no_opening(self, tmp_path):
+        """S1 on the record of G2, Owlery's `1797573812` at the target of
+        `56ccd756`: the closed row whose cell opens "Answered by the
+        orchestrator's run on the real path", as the record holds it."""
+        item, rel = item_at(tmp_path, {"gaps.md": memo_of(TABLE + ROW_56CCD756)})
+        found = records.closings(R, str(tmp_path), item, rel)
+        assert found == [(f"{ITEM}/gaps.md", 7, R.closed.UNSPELT)], found
+
+    def test_refuses_a_row_that_names_nothing_and_one_in_prose(self, tmp_path):
+        """S1's third input, a cell that names nothing, as the answerer left
+        in place, and the closed row the arm's cases held before the
+        openings, each at its own line."""
+        rows = (
+            "| closed a run | the orchestrator |\n"
+            "| closed a case | `bin/test` at abc1234 passed |\n"
+        )
+        item, rel = item_at(tmp_path, {"gaps.md": memo_of(TABLE + rows)})
+        found = records.closings(R, str(tmp_path), item, rel)
+        assert found == [
+            (f"{ITEM}/gaps.md", 7, R.closed.UNSPELT),
+            (f"{ITEM}/gaps.md", 8, R.closed.UNSPELT),
+        ], found
+
+    @pytest.mark.parametrize("name", ["head", "base"])
+    @pytest.mark.parametrize("digits", [7, 40])
+    def test_accepts_a_run_at_head_or_a_commit_head_descends_from(
+        self, commits, name, digits
+    ):
+        """S2: a commit that is HEAD, or that HEAD descends from, by a name of
+        7 digits or of 40, with or without the writer's words."""
+        root, item, rel, names = commits
+        commit = names[name][:digits]
+        rows = (
+            f"| closed a case | ran `bin/test x.py -q` at `{commit}` |\n"
+            f"| closed another | ran `bin/test` at `{commit}`: exit 0 |\n"
+        )
+        write(root + "/" + rel, "gaps.md", memo_of(TABLE + rows))
+        assert records.closings(R, root, item, rel) == []
+
+    @pytest.mark.parametrize(
+        ("name", "said"),
+        [
+            ("abcdef1", "git reads `abcdef1` as no commit of this repository"),
+            (EMPTY_TREE[:7], f"git reads `{EMPTY_TREE[:7]}` as no commit of"),
+            (BLOB, f"git reads `{BLOB}` as no commit of this repository"),
+            (TWIN, f"git reads `{TWIN}` as more than one commit: "),
+            ("off", "HEAD does not descend from `"),
+        ],
+        ids=["no object", "a tree", "two blobs", "two commits", "off the branch"],
+    )
+    def test_refuses_a_commit_the_branch_does_not_hold(self, commits, name, said):
+        """S2's refusals: a name git reads as no commit, an object that is no
+        commit and two objects that are none among them; one it reads as
+        more than one, each named; and
+        a commit HEAD does not descend from. The line names the opening and
+        the commit."""
+        root, item, rel, names = commits
+        commit = names[name][:7] if name in names else name
+        cell = f"ran `bin/test` at `{commit}`"
+        write(root + "/" + rel, "gaps.md", memo_of(TABLE + f"| closed a | {cell} |\n"))
+        found = records.closings(R, root, item, rel)
+        assert [(path, line) for path, line, _s in found] == [(f"{ITEM}/gaps.md", 7)]
+        assert found[0][2].startswith(f"`` {cell} ``: {said}"), found
+        assert found[0][2].endswith(records.RAN_NAMES), found
+        if name == TWIN:
+            for number in TWINS:
+                assert f"`{names[number]}`" in found[0][2], found
+
+    def test_refuses_a_commit_where_git_gives_no_answer(self, commits, monkeypatch):
+        """S6: where git gives no answer for the work item's checkout, the
+        row's commit is named as not read, and the arm never passes it."""
+        root, item, rel, names = commits
+        cell = f"ran `bin/test` at `{names['head'][:7]}`"
+        write(root + "/" + rel, "gaps.md", memo_of(TABLE + f"| closed a | {cell} |\n"))
+
+        def unanswered(_root, *args, **_kwargs):
+            raise R.gitcmd.Unrun(["git", *args], "`git rev-parse` did not finish")
+
+        monkeypatch.setattr(R.gitcmd, "git", unanswered)
+        found = records.closings(R, root, item, rel)
+        said = records.COMMIT_UNREAD.format(
+            commit=names["head"][:7], line="`git rev-parse` did not finish"
+        )
+        assert [(line, said in s) for _p, line, s in found] == [(7, True)], found
+
+    def test_refuses_a_commit_where_git_exits_with_no_answer(self, tmp_path):
+        """S6: a git command that exits with a code that is no answer names
+        the commit as not read: `rev-parse` where the checkout is no
+        repository, and `merge-base` where HEAD names no commit yet."""
+        cell = f"ran `bin/test` at `{TWIN}`"
+        files = {"gaps.md": memo_of(TABLE + f"| closed a | {cell} |\n")}
+        item, rel = item_at(tmp_path, files)
+        found = records.closings(R, str(tmp_path), item, rel)
+        said = f"`{TWIN}` is not read, since git gave no answer: "
+        assert [(line, said in s) for _p, line, s in found] == [(7, True)], found
+        assert "rev-parse" in found[0][2], found
+        git(tmp_path, "init", "-q")
+        stored(tmp_path, "commit", twin(TWINS[0]))
+        found = records.closings(R, str(tmp_path), item, rel)
+        said = f"`{TWIN}` is not read, since git gave no answer: "
+        assert [(line, said in s) for _p, line, s in found] == [(7, True)], found
+        assert "merge-base" in found[0][2], found
+
+    def test_accepts_a_record_that_stands_in_the_work_item(self, tmp_path):
+        """S3: a file at the path under the work item's directory, at its top
+        or deeper, with or without the writer's words."""
+        rows = (
+            "| closed the suite | recorded in `trail/gate.md` |\n"
+            "| closed a move | recorded in `frame/plan.md`: the row of 2026-12-20 |\n"
+        )
+        item, rel = item_at(
+            tmp_path,
+            {
+                "gaps.md": memo_of(TABLE + rows),
+                "trail/gate.md": "# gate\n",
+                "frame/plan.md": "# plan\n",
+            },
+        )
+        assert records.closings(R, str(tmp_path), item, rel) == []
+
+    @pytest.mark.parametrize(
+        ("path", "said"),
+        [
+            ("trail/absent.md", "no file stands at `trail/absent.md`"),
+            ("trail", "a directory, and no file, stands at `trail`"),
+            ("../outside.md", "`../outside.md` leaves the work item's directory"),
+            ("/etc/hosts", "`/etc/hosts` leaves the work item's directory"),
+            ("\\etc\\hosts", "`\\etc\\hosts` leaves the work item's directory"),
+            ("gaps.md", "`gaps.md` is the memo's own path"),
+            ("frame/../gaps.md", "`frame/../gaps.md` is the memo's own path"),
+        ],
+    )
+    def test_refuses_a_record_that_does_not_stand(self, tmp_path, path, said):
+        """S3's refusals: nothing at the path, a directory at it, a path
+        that leaves the work item's directory, upward or from the root of
+        the disk, and the memo's own path. The line names the opening and
+        the path."""
+        write(tmp_path / ITEM, "trail/gate.md", "# gate\n")
+        write(tmp_path / ITEM, "frame/plan.md", "# plan\n")
+        write(tmp_path, f"{ITEM}/../outside.md", "# outside\n")
+        cell = f"recorded in `{path}`"
+        files = {"gaps.md": memo_of(TABLE + f"| closed a | {cell}: words |\n")}
+        item, rel = item_at(tmp_path, files)
+        found = records.closings(R, str(tmp_path), item, rel)
+        assert [(path, line) for path, line, _s in found] == [(f"{ITEM}/gaps.md", 7)]
+        assert found[0][2].startswith(f"`` {cell} ``: {said}"), found
+        assert found[0][2].endswith(records.RECORDED_NAMES), found
+
+    def test_refuses_the_memo_named_in_another_case(self, tmp_path):
+        """S3: `GAPS.md` is the memo where the file system folds case, and
+        names no file where it does not; the row is refused on either."""
+        cell = "recorded in `GAPS.md`"
+        files = {"gaps.md": memo_of(TABLE + f"| closed a | {cell}: words |\n")}
+        item, rel = item_at(tmp_path, files)
+        found = records.closings(R, str(tmp_path), item, rel)
+        assert [(path, line) for path, line, _s in found] == [(f"{ITEM}/gaps.md", 7)]
+        folds = (tmp_path / ITEM / "GAPS.md").is_file()
+        said = (
+            "`GAPS.md` is the memo's own path"
+            if folds
+            else "no file stands at `GAPS.md`"
+        )
+        assert said in found[0][2], found
+
+    @pytest.mark.parametrize(
+        "body",
+        [
+            TABLE + "| a run | the orchestrator |\n",
+            TABLE + "| closed: a row written so | the orchestrator |\n",
+            NOTHING,
+            None,
+        ],
+    )
+    def test_accepts_what_the_read_does_not_reach(self, tmp_path, body):
+        """S5: an open row, a row whose first word looks like `closed` and is
+        not it, which is an open row, the no-change block, and a work item
+        with no memo give nothing here."""
+        files = {} if body is None else {"gaps.md": memo_of(body)}
+        item, rel = item_at(tmp_path, files)
+        assert records.closings(R, str(tmp_path), item, rel) == []
+
+    def test_refuses_each_closed_row_beside_a_memo_its_reader_refuses(self, tmp_path):
+        """S5: a closed row is read whatever else the memo's reader refuses
+        in the memo, as an open row is."""
+        rows = "| a | b | c |\n| closed a run | the orchestrator |\n"
+        item, rel = item_at(tmp_path, {"gaps.md": memo_of(TABLE + rows)})
+        found = records.closings(R, str(tmp_path), item, rel)
+        assert found == [(f"{ITEM}/gaps.md", 8, R.closed.UNSPELT)], found
 
 
 def plan_of(phases):
@@ -864,6 +1150,40 @@ class Test_main:
         out = capsys.readouterr().out.splitlines()
         assert (code, out) == (0, [records.READ.format(item=ITEM)])
 
+    def test_refuses_an_open_and_each_closed_row_of_one_memo_on_its_line(
+        self, judged_repo, capsys
+    ):
+        """S1, S5, H2: an unspelt open row and three closed rows in no
+        opening of one judged memo, a cell that names nothing and the rows of
+        `dd24fcfd` reason 3 and `56ccd756` reason 2 as their records hold
+        them, are four lines, each at its row's line, and the arm exits 1;
+        once each row is spelt, each closed one `recorded in` a record that
+        stands before its record's words, the arm passes with the item's
+        line alone."""
+        closed = ("| closed a case | the orchestrator |\n", ROW_DD24FCFD, ROW_56CCD756)
+        rows = "| a run | the orchestrator |\n" + "".join(closed)
+        write(judged_repo / ITEM, "gaps.md", memo_of(TABLE + rows))
+        code = records.main(["--base", "base", "--root", str(judged_repo)])
+        out = capsys.readouterr().out.splitlines()
+        assert (code, out) == (
+            1,
+            [
+                records.READ.format(item=OTHER),
+                f"{ITEM}/gaps.md:7: {R.answerer.UNSPELT}",
+                *(f"{ITEM}/gaps.md:{line}: {CLOSED.UNSPELT}" for line in (8, 9, 10)),
+            ],
+        )
+        rows = "| a run | the broad run: the orchestrator |\n" + "".join(
+            spelt(row, "recorded in `routing.md`") for row in closed
+        )
+        write(judged_repo / ITEM, "gaps.md", memo_of(TABLE + rows))
+        code = records.main(["--base", "base", "--root", str(judged_repo)])
+        out = capsys.readouterr().out.splitlines()
+        assert (code, out) == (
+            0,
+            [records.READ.format(item=ITEM), records.READ.format(item=OTHER)],
+        )
+
     def test_accepts_a_branch_with_no_judged_item(self, judged_repo, capsys):
         """S9: the arm passes and says it judged none."""
         git(judged_repo, "checkout", "-q", "-b", "unnamed")
@@ -1098,6 +1418,13 @@ QUESTIONS_502E1E89 = (
     "| Q1 | Whether a signed app updates itself from a published release with a session at work | The issue's first *Done when* line, on the real path. No machine of the run can take it: the repository holds no Developer ID certificate (`frame/design.md` *Grounding*, **Facts a decision stands on**), and publishing a release leaves the machine. The run: publish release N and install its `.dmg` into Applications. Open a Claude Code pane with an agent at work and start a chain's stage. Build release N+1 and keep it a draft: \"Check for Updates…\" says the app is up to date. Publish N+1: the status line names it within six hours or at the next start. Choose to download, then to restart. Then read: \"About Owlery\" names N+1; the pane is attached, its agent went on working and takes what is typed; the stage's run went on; a new pane opens in the kept daemon; and `daemon.log` holds no line of a stop. | a person | **Holds**: each reading is as stated, and the row closes. **Does not hold**: the reading that failed is filed as an issue, and a person on release N installs the next release by hand from the releases page, since release N's updater is the part that failed. | The work is built and merged on its cases with stand-ins and on the ad hoc package's run. The row stays open, and `gaps.md` *Not verified* names the owner as its answerer. | open |\n"
     "| Q2 | Whether the package workflow signs, notarizes and attaches the update's files | The signed half of the issue's second *Done when* line, and the two rows the settle of release 0.0.5 carried to the issue. No machine of the run holds the certificate. The run: set the signing secrets that `apps/desktop/src/package/package.ts` names, then start the `package` workflow for a tag that holds this work. Then read: the run's summary says \"Signed with the Developer ID certificate and notarized\" and names `latest-mac.yml`, the zip and its `.blockmap` as attached; the `verify` step printed that Gatekeeper's assessment and the notarization ticket hold and that the app carries its update configuration; and the downloaded `.dmg` opens on another Mac with no alert. | a person | **Holds**: the row closes, and the release can serve Q1 as release N. **Does not hold**: the step that failed is filed as an issue, and no release is offered to installed apps until it is fixed, since an ad hoc release carries no update's files. | The work is built on the ad hoc way's run and on the cases of the packager's configuration for both ways. The row stays open, and `gaps.md` *Not verified* names the owner as its answerer. | open |\n"
 )
+
+
+# Owlery `agentory/threads/1797542348-the-short-wait-case-asserts-after-a-fixed-time/gaps.md` at `1c2e0af31`, line 9.
+ROW_DD24FCFD = "| closed The window that connects within seconds of a stage's push outside the suite (`frame/design.md` G4): no run on GitHub was made of it | Answered by the case of `apps/desktop/test/chain-pull-request.test.ts` that opens \"rewrites no body of the pull request the stage stored where the watch reads the earlier head GitHub still lists\": it starts the daemon from its own entry, holds the daemon's read of the branches with `heldGit` so its reading stays at the earlier cleared head, as a window connecting just after a stage's push finds it (G4), and asserts that the watch's reads after the stage send no `gh pr edit` and store no failure (executed in the build's runs and broken by round 1's probe, `trail/rounds/round-1.md`). No pull request's run on GitHub opens a window, so none could show more; Q1 of `frame/questions.md` stays with a person. |\n"
+
+# Owlery `agentory/threads/1797573812-a-failed-inspection-check-shows-the-daemon-state/gaps.md` at `cc344dffe`, line 7.
+ROW_56CCD756 = '| closed The issue\'s first *Done when* item on the real path that `frame/plan.md` *Phases* row 1 names, with no stand-in for `gh`: a probe pull request into the release branch whose head holds an inspection the daemon reads cleared and a record the check refuses; with the app built from the branch following it, once the check `inspection` has failed, the view\'s foot says "Cleared at" the cleared commit and under it the sentence with the title that `gh api "repos/<owner>/<name>/commits/<head>/check-runs?check_name=inspection"` lists for the newest run, and "Show output" on the row of `inspection` shows that title and the summary (S1, S6). The crafter cannot take it: opening a pull request on GitHub is an act contract rule 6 withholds from every agent. | Answered by the orchestrator\'s run on the real path on 2026-12-18, bounded at 20 minutes and done in 96 s: the app built from this branch at `210f18609` (no file of `apps/desktop` changed after it), through the person\'s `gh` behind a guard that passed reads and the daemon\'s body edits of the probe pull request, and no Claude session. Probe pull request #1536, from `probe/1387-apart` into `probe/1387-base` (the release branch at `620808dd2`), held records written by hand: an inspection cleared at `3362b98`, and a `frame/design.md` whose `## Rule changes` is empty, which the check refuses whoever planned and the daemon does not read where the session planned. GitHub\'s newest run of `inspection` at the head `dda5679` failed with the title "The records are refused"; the view\'s foot said "Cleared at 3362b98" and under it "The check \\"inspection\\" failed on GitHub at the pull request\'s head: The records are refused", the daemon having stored that run as the newest; "Show output" on the row of `inspection` showed the title and the summary; the daemon asked no log of that run; the app\'s only `gh` writes were the body edits of #1536. The same driver over a build of the release branch at `620808dd2`, against a stand-in `gh`, failed the sentence, the output and the log criteria. #1536 is closed unmerged and both probe branches are deleted. |\n'
 
 
 test_census = census_case(TARGET)

@@ -57,7 +57,30 @@ closes in the form `skills/implement/SKILL.md` *4. The closing memo holds
 only what the diff cannot show* gives, its second cell naming what
 `skills/implement/SKILL.md` *The second cell of a closed row names exactly
 what closed the item* states; until the row is closed, a claim of the
-promise stays `unverified`.
+promise stays `unverified`. The orchestrator takes each run it closes a row
+on through `agentic close-row <item> --row <text> [--scratch <directory>]
+-- <command> [<argument> ...]`, `<text>` being text the Item cell of that
+one open row holds and `<directory>` its scratch directory where the run
+starts there. The command refuses, and runs nothing, while the tree holds a
+change outside the work item's directory, and while the run starts in
+another git work tree, such as a clone under the scratch directory, of
+whatever repository, whose HEAD is not the checkout's HEAD or whose tree
+holds a change, so the commit the cell names is the one whose tree the run
+read. It runs the command with no shell, so a run that needs a pipe or a
+variable is given as `sh -c` or `env`. Where the command exits 0 and HEAD
+names the commit it named before the run, in the checkout and in the other
+work tree the run started in, it writes the row's `closed` mark and the
+opening `` ran `<command>` at `<commit>` ``, then `: exit 0`. The
+orchestrator then writes what the run showed of the item after that, in the
+terms its output gave. It writes an opening by hand in two cases only:
+`recorded in`, on a record of the work item that holds what closed the
+item, and `ran` for a run taken before, too costly to take again, or taken
+in another repository's tree, whose command and commit a command read, as
+`skills/implement/SKILL.md` *A record names a commit, a pull request or a
+workflow's run only after a command read it* states. For a run taken in
+another repository's tree, `<commit>` is the commit of the work item's
+branch that stood when the run was taken, which the records arm reads, and
+the words after the colon say what the run built from it.
 
 A promise's run on the real path that needs a platform the orchestrator's
 machine lacks too is a person's: the frame holds it as a row of

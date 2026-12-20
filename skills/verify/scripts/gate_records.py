@@ -31,9 +31,20 @@ inspector with no gate before it. It writes nothing. The reads, each through the
                 is absent, holds no `## Phases` section, holds a table the
                 reader of `agentic path` refuses, or holds no phase `<N>`;
                 and `the pull request checks, `<path>`` where no file stands
-                at the path under the repository's top. A closed row is not
-                read
-  phases        `frame/plan.md`'s `## Phases` table, through
+                at the path under the repository's top. A closed row is
+                `closing`'s
+  closing       the second cell of each closed row the memo's reader gives,
+                through `lib/closed_row.py#read`, whatever else the reader
+                refuses in the memo: a cell that holds neither opening is a
+                refusal at the row's line, and so is a coordinate that does
+                not resolve: `ran `<command>` at `<commit>`` where git, asked
+                in the repository, reads `<commit>` as no commit, as more
+                than one, or as a commit HEAD does not descend from, and
+                where git gives no answer the commit is named as not read;
+                `recorded in `<path>`` where the path leaves the work item's
+                directory, is the memo's own, or holds a directory or
+                nothing. Nothing after the opening's colon is read
+  phases       `frame/plan.md`'s `## Phases` table, through
                 `skills/code-review/scripts/run_path.py#_plan`, the reader of
                 `agentic path`: a table it refuses, or a second such section,
                 is a refusal naming its sentence
@@ -108,6 +119,7 @@ READERS = {
     "routing": "lib/routing.py",
     "gaps": "lib/gaps.py",
     "answerer": "lib/answerer.py",
+    "closed": "lib/closed_row.py",
     "questions": "lib/questions.py",
     "quotes": "lib/body_quotes.py",
     "chain": "skills/code-review/scripts/chain_check.py",
@@ -163,6 +175,14 @@ CHECKS_NAMES = "the workflow file, from the repository's top, that runs the row'
 NOTHING_AT = "no file stands at `{path}`"
 DIRECTORY_AT = "a directory, and no file, stands at `{path}`"
 LEAVES = "`{path}` leaves the repository"
+RAN_NAMES = "a commit of the work item's branch, which HEAD is or descends from"
+NO_COMMIT = "git reads `{commit}` as no commit of this repository"
+COMMITS = "git reads `{commit}` as more than one commit: {commits}"
+OFF_BRANCH = "HEAD does not descend from `{commit}`, so the branch does not hold it"
+COMMIT_UNREAD = "`{commit}` is not read, since git gave no answer: {line}"
+RECORDED_NAMES = "a record of the work item, by its path from the work item's directory"
+LEAVES_ITEM = "`{path}` leaves the work item's directory"
+THE_MEMO = "`{path}` is the memo's own path, which records no closing of its rows"
 
 
 class Unread(Exception):
@@ -390,6 +410,123 @@ class Coordinates:
         return None
 
 
+def closings(r, root, item, rel):
+    """`[(path, line, sentence)]` for the second cell of each closed row of
+    the closing memo of the work item at ITEM, `/`-joined REL, under ROOT,
+    at the row's line: a cell `lib/closed_row.py#read` reads no opening in,
+    and a coordinate that does not resolve (`Closings`). Each closed row the
+    memo's reader gives is read, whatever else that reader refuses in the
+    memo. [] where the item holds no memo or the memo no closed row; a memo
+    that is no UTF-8 text is `memo`'s refusal, and gives nothing here."""
+    text, _why = _text(os.path.join(item, r.optin.GAPS))
+    if text is None:
+        return []
+    _open, rows, _errors = r.gaps.check_text(text)
+    path = f"{rel}/{r.optin.GAPS}"
+    resolve = Closings(r, root, item)
+    out = []
+    for line, _item, cell in rows:
+        found = r.closed.read(cell)
+        said = r.closed.UNSPELT if found is None else resolve(found)
+        if said:
+            out.append((path, line, said))
+    return out
+
+
+class Closings:
+    """The resolution of each coordinate of a closed row of one work item's
+    memo, at ITEM under ROOT: a run's commit against git, and a record's
+    path against the work item's directory. Called with a `Closing`, it
+    gives the sentence naming why its coordinate does not resolve, or None
+    where it resolves."""
+
+    def __init__(self, r, root, item):
+        self.r, self.root, self.item = r, root, item
+
+    def __call__(self, found):
+        c = self.r.closed
+        if found.opening == c.RAN:
+            why, names = self.commit(found.commit), RAN_NAMES
+        else:
+            why, names = self.record(found.path), RECORDED_NAMES
+        if not why:
+            return None
+        return UNRESOLVED.format(opening=_code(c.spelt(found)), why=why, names=names)
+
+    def commit(self, name):
+        """Why the commit NAME does not resolve, or None: git reads it as one
+        commit that HEAD is or descends from. A git command that gives no
+        answer, or exits with a code that is no answer, names NAME as not
+        read."""
+        gitcmd = self.r.gitcmd
+        try:
+            done = gitcmd.git(
+                self.root, "rev-parse", "--verify", "--quiet", f"{name}^{{commit}}"
+            )
+            if done.returncode == 1:
+                commits = self.commits(name)
+                if len(commits) > 1:
+                    listed = ", ".join(f"`{full}`" for full in commits)
+                    return COMMITS.format(commit=name, commits=listed)
+                return NO_COMMIT.format(commit=name)
+            if done.returncode:
+                raise gitcmd.Exited(["git", "rev-parse"], done.returncode, done.stderr)
+            full = done.stdout.strip()
+            done = gitcmd.git(self.root, "merge-base", "--is-ancestor", full, "HEAD")
+            if done.returncode == 1:
+                return OFF_BRANCH.format(commit=name)
+            if done.returncode:
+                raise gitcmd.Exited(["git", "merge-base"], done.returncode, done.stderr)
+        except gitcmd.Failed as unanswered:
+            return COMMIT_UNREAD.format(commit=name, line=unanswered.line)
+        return None
+
+    def commits(self, name):
+        """The full names of the commits whose names open with NAME, in
+        git's order: `rev-parse --disambiguate` lists every object NAME
+        opens, and `cat-file --batch-check` reads the type of each."""
+        gitcmd = self.r.gitcmd
+        listed = gitcmd.git(
+            self.root, "rev-parse", f"--disambiguate={name}", check=True
+        ).stdout.split()
+        if not listed:
+            return []
+        types = gitcmd.git(
+            self.root,
+            "cat-file",
+            "--batch-check=%(objectname) %(objecttype)",
+            given="".join(f"{full}\n" for full in listed),
+            check=True,
+        ).stdout.split("\n")
+        return [line.split(" ")[0] for line in types if line.endswith(" commit")]
+
+    def record(self, rel):
+        """Why `recorded in `REL`` does not resolve, or None: where REL
+        leaves the work item's directory, is the memo's own path, or holds a
+        directory or nothing."""
+        gitcmd = self.r.gitcmd
+        target = os.path.normpath(gitcmd.under_root(self.item, rel))
+        rooted = rel.startswith(("/", "\\")) or os.path.splitdrive(rel)[0]
+        real = os.path.realpath(target)
+        if rooted or not gitcmd.inside(real, os.path.realpath(self.item)):
+            return LEAVES_ITEM.format(path=rel)
+        memo = os.path.join(self.item, self.r.optin.GAPS)
+        # `realpath` resolves `..` and links, and `normcase` folds case on
+        # Windows alone; a file system that folds case on macOS opens the
+        # memo by another case too, which only its own answer tells.
+        if os.path.normcase(real) == os.path.normcase(os.path.realpath(memo)) or (
+            os.path.isfile(target)
+            and os.path.isfile(memo)
+            and os.path.samefile(target, memo)
+        ):
+            return THE_MEMO.format(path=rel)
+        if os.path.isdir(target):
+            return DIRECTORY_AT.format(path=rel)
+        if not os.path.isfile(target):
+            return NOTHING_AT.format(path=rel)
+        return None
+
+
 def phases(r, item, rel):
     """`[(path, line, sentence)]` for the `## Phases` table of the work item
     at ITEM, `/`-joined REL: the sentence `run_path.py#_plan` refuses the
@@ -505,6 +642,7 @@ def main(argv=None):
                 item = r.gitcmd.under_root(root, rel)
                 found = memo(r, item, rel)
                 found += answerers(r, root, item, rel)
+                found += closings(r, root, item, rel)
                 found += phases(r, item, rel)
                 found += rule_changes(r, root, item, rel)
                 refused += found

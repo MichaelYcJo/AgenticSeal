@@ -14,8 +14,9 @@ it is the opening, with its coordinate filled in, and either ends there or
 goes on with a colon. What follows the colon is the writer's own words,
 which nothing here reads. An opening is matched exactly: in lower case, with
 single spaces, and with a coordinate of its own shape, so `The broad run`,
-`the broad run, by the orchestrator` and `a person, q1` hold none. A closed
-row's cell takes no opening, and no caller hands one here.
+`the broad run, by the orchestrator` and `a person, q1` hold none. The
+second cell of a closed row takes the openings `lib/closed_row.py` reads,
+and no caller hands one here.
 
 Standard library only, and Python 3.9 syntax, as every module under `lib/`.
 """

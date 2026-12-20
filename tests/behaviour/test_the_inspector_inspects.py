@@ -49,6 +49,8 @@ def between(path, start, end):
 reader = load(READER, "lines_reader_for_the_inspection")
 # The reader of the `Who must answer` cell, whose openings step 4 names.
 ANSWERER = load_lib_module("answerer.py", "answerer_for_the_inspection")
+# The reader of a closed row's second cell, whose home step 4 cites.
+CLOSED_ROW = load_lib_module("closed_row.py", "closed_row_for_the_inspection")
 # The chain check, whose line at a finding no round read the orchestration
 # names.
 chain = load(
@@ -636,6 +638,23 @@ class TestDefinition:
             "in any words, `agentic pr-wait` among them",
         ):
             assert removed not in step, f"step 4 still says {removed!r}"
+
+    def test_step_4_reads_past_the_opening_the_arm_read_of_a_closed_row(self):
+        """#2053, S14 and *Scope* item 7. The records arm reads the opening
+        of a closed row's second cell and the commit or the record it names,
+        so step 4 says the arm has read them, cites the form's home for the
+        openings, and keeps the inspector's read of what follows: whether
+        the command or the record can show the item, and whether the cell
+        claims a part its run or its record did not show."""
+        step = " ".join(between(INSPECTOR, STEP_4, "5. **").split())
+        for fact in (
+            "The records arm has read the opening of its second cell",
+            CLOSED_ROW.SECTION,
+            "the commit or the record its coordinate names",
+            "whether the command or the record named can show the item",
+            "whether the cell claims a part its run or its record did not show",
+        ):
+            assert fact in step, f"step 4 no longer says {fact!r}"
 
     def test_the_inspector_runs_on_opus_with_the_core_and_the_contract(self):
         head = INSPECTOR.read_text(encoding="utf-8").split("---")[1]
