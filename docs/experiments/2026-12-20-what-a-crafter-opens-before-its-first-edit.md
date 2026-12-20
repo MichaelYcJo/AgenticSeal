@@ -119,7 +119,9 @@ xargs python3 docs/experiments/2026-12-20-what-a-crafter-opens-before-its-first-
   `git -C` directory, is the tree's copy. A path under a plugin directory
   that a preload names outside the cache is that directory's copy, named by
   its path from the directory, unless such a tree holds it at the same depth
-  or deeper. Every other path is outside the tree.
+  or deeper. A preload of a skill under `.claude/skills/`, the project's or
+  the user's, names no plugin directory. Every other path is outside the
+  tree.
 
 ## Results
 

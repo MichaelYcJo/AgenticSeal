@@ -37,8 +37,10 @@ names is the tree's: a root is each `cwd` its entries give, the directory
 above the records root in a path one of its calls names, and each directory
 a `git -C` of its shell commands names. A path under a plugin directory that
 a preload names outside the cache is that directory's copy, named by its
-path from the directory, unless a root holds it at the same depth or deeper. The work item's directory is written
-`<item>` in the sums. Each line of a preload that names its base directory
+path from the directory, unless a root holds it at the same depth or deeper.
+A preload of a skill under `.claude/skills/`, the project's or the user's,
+names no plugin directory. The work item's directory is written `<item>` in
+the sums. Each line of a preload that names its base directory
 gives the plugin's directory the crafter ran under.
 
 `--since <date>` leaves out a crafter transcript whose first stamp falls
@@ -168,7 +170,9 @@ def _where(path, roots, plugins=()):
     """`(file, where)` for a path a `Read` named. PLUGINS are the plugin
     directories outside the cache that the transcript's preloads name. A path
     under one is that directory's copy, unless a root of the transcript holds
-    it at the same depth or deeper, which makes it the tree's."""
+    it at the same depth or deeper, which makes it the tree's. A preload of a
+    skill under `.claude/skills/`, the project's or the user's, names no
+    plugin directory."""
     cached = CACHE.match(path)
     if cached:
         return cached.group(3), f"installed {cached.group(2)}"
@@ -235,7 +239,9 @@ def _read(path):
                 if line.startswith(BASE_DIRECTORY):
                     base = line[len(BASE_DIRECTORY) :].strip()
                     plugin.add(_plugin_directory(base))
-                    if not CACHE.match(base):
+                    # A skill of the project or of the user stands under
+                    # `.claude/skills/<name>/` and names no plugin directory.
+                    if not CACHE.match(base) and "/.claude/skills/" not in base:
                         plugins.add(_plugin_directory(base).rstrip("/"))
             if isinstance(content, list):
                 for block in content:

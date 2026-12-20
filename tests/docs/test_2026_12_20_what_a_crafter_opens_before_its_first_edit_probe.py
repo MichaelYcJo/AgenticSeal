@@ -11,7 +11,9 @@ a read outside every tree, a turn that edits, a hand-back, and a resume, a
 compaction and a second hand-back after it. A second crafter, named by its
 file, never edits, never hands back and ran under a plugin directory outside
 the cache. Two more crafters read the files of the plugin directory their
-preloads name: one outside their tree, and one that is their tree.
+preloads name: one outside their tree, and one that is their tree. Another
+reads the skills of its project and of its user under `.claude/skills/`,
+which name no plugin directory.
 
   S6  given a path that is no transcript, a subagent transcript with no
       `.meta.json` beside it, a transcript with no edit, or a transcript
@@ -235,6 +237,26 @@ SELF_LOADED = [
     _results(("x1", "t" * 4)),
 ]
 
+# A crafter whose preloads name the plugin's cache, a skill of its own tree
+# under `.claude/skills/` and a skill of the user under `.claude/skills/`,
+# neither of which is a plugin directory. Before it edits, it reads the
+# project's skill, the tree's `.claude/settings.json`, the user's skill and
+# a file of the tree.
+PROJECT_SKILL = [
+    _user(f"Base directory for this skill: {CACHE}/skills/core", isMeta=True),
+    _user("Base directory for this skill: /w/.claude/skills/deploy", isMeta=True),
+    _user("Base directory for this skill: /h/.claude/skills/notes", isMeta=True),
+    _turn(
+        "k1",
+        _usage(1, 1, 1),
+        _call("y1", "Read", file_path="/w/.claude/skills/deploy/SKILL.md"),
+        _call("y2", "Read", file_path="/w/.claude/settings.json"),
+        _call("y3", "Read", file_path="/h/.claude/skills/notes/SKILL.md"),
+        _call("y4", "Read", file_path="/w/lib/a.py"),
+    ),
+    _results(("y1", "k" * 4), ("y2", "j" * 3), ("y3", "n" * 2), ("y4", "a")),
+]
+
 
 def _write(path, entries, agent=None):
     with open(path, "w", encoding="utf-8") as handle:
@@ -349,6 +371,28 @@ class Test_main:
             "| 4 | 100.0% | 1 | `skills/implement/SKILL.md` | whole | the tree |"
             in _rows(out)
         )
+
+    def test_a_skill_of_the_project_or_the_user_names_no_plugin_directory(
+        self, tmp_path, capsys
+    ):
+        """round-2#1 of #2057: a preload of a skill under the tree's
+        `.claude/skills/` made the tree's files under `.claude/` print as the
+        plugin directory's. A skill of the project or of the user names no
+        plugin directory, so the tree's files stay the tree's, by their paths
+        from the tree, and the user's file stays outside the tree."""
+        path = str(tmp_path / "agent-k1.jsonl")
+        _write(path, PROJECT_SKILL, "crafter")
+        code, out = _main(capsys, [path])
+        assert code == 0
+        rows = _rows(out)
+        for row in (
+            "| 4 | 40.0% | 1 | `.claude/skills/deploy/SKILL.md` | whole | the tree |",
+            "| 3 | 30.0% | 1 | `.claude/settings.json` | whole | the tree |",
+            "| 2 | 20.0% | 1 | `SKILL.md` | whole | outside the tree |",
+            "| 1 | 10.0% | 1 | `lib/a.py` | whole | the tree |",
+        ):
+            assert row in rows, row
+        assert "the plugin directory" not in out
 
     def test_refuses_paths_that_hold_no_transcript(self, tmp_path, capsys):
         """A missing path, a directory with no `subagents/` and a file that
