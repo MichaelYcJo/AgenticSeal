@@ -142,16 +142,14 @@ real path* states for a run on the real path, and no row of another
 opening is, the broad run's row, spelt `the broad run`, and the pull
 request's checks row, spelt `` the pull request checks, `<path>` ``, among
 them. The broad gate of contract rule 2 runs after the preflight, so the
-broad run's row stays open through the inspection, and
-`agents/inspector.md` step 4 reads it. The pull request's checks row, which
+broad run's row stays open through the inspection, whose step 5 reads the
+gate's record that answers it. The pull request's checks row, which
 gives a platform's cases to the checks of this work item's own pull
 request, stays open through the inspection and the pull request, and
 `agentic pr-wait` reads its answer once the pull request opens, unless
 the dispatched run of `skills/code-review/orchestration.md` before the
 broad run answered it and closed its row. Every
-other row stays as it stands. The command decides nothing: whether a row
-may stand open is the inspector's judgment, at step 4 of
-`agents/inspector.md`.
+other row stays as it stands. The command decides nothing.
 The party that builds the work item writes that fragment: the crafter, or
 the orchestrator where `routing.md` answers `Implementation` with `the
 session` (`docs/layout/the-record-layout.md` *A change writes fragments,
@@ -395,6 +393,15 @@ whose block stands below the refused verdict's block, draws the work item's
 stamp (`docs/checks/the-stamp.md` *The stamp*). Each spawn of this paragraph
 follows the preflight, as the paragraph opening **Every spawn of the
 inspector follows the preflight** below states.
+
+**A note of `inspection.md` opens no repair before the pull request.** The
+orchestrator reads the rows of `## Notes` once the verdict is `cleared`. Where
+it judges that a reader of a noted record outside the run, the settle, a
+script or the person who reads the pull request body, would act on the
+record wrongly, it repairs the record as a repair of the records alone is
+made above. That repair lapses the `cleared` verdict and owes the inspector
+again, so the judgment is whether the repair pays. A note it leaves stays in
+`inspection.md`.
 
 **The preflight is the orchestrator's, and it is not the broad gate.** It runs every
 arm of the gate except the `Broad gate` command, in the gate's order and over

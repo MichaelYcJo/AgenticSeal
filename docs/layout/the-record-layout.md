@@ -210,9 +210,10 @@ each claim that a case was seen red. `trail/rounds/round-N.md` is read by the
 fix pass, the next round, `chain_check.py`, `agentic pr-body` and the inspector,
 for its `aicd` blocks, each finding's grounds and paste-ready fix, and the rows
 of `## Nits`, `## Not judged` and `## Probes`. `gaps.md` is read by the
-orchestrator, the inspector and `lib/gaps.py`, for the rows of
+orchestrator and `lib/gaps.py`, for the rows of
 `## Not verified`. `changelog.md` is read whole by `agentic pr-body`, the
-release note and the round. `trail/gate.md` is read by the inspector and
+release note, the round and the inspector.
+`trail/gate.md` is read by the inspector and
 `chain_check.py`, for its last run block and each line naming a file
 `failing in one run of two`. `inspection.md` is read by the orchestrator,
 `chain_check.py` and the stamp for its newest verdict block, and by an inspector

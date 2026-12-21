@@ -35,8 +35,8 @@ READER = ROOT / "lib" / "lines.py"
 INSPECTOR = ROOT / "agents" / "inspector.md"
 DOCUMENT = ROOT / "docs" / "forms" / "the-inspection.md"
 # The lead of step 4 of the inspector's *Order of work*, by which the cases
-# find the step (#1925, design H1).
-STEP_4 = "4. **The outgoing records against the tree and the issue.**"
+# find the step (#2066, design H5).
+STEP_4 = "4. **The change against the issue.**"
 
 
 def between(path, start, end):
@@ -116,12 +116,16 @@ class TestTemplate:
             fields.INSPECTOR_VERDICT,
         ]
         assert raw[opener + 5] == fields.FENCE
-        # The two headings the inspector writes each act's row under: the
-        # claims of step 3, and the outgoing records of step 4 in place of
-        # the table of the parties (#1925, design H1 and A4).
+        # The three headings the inspector writes its rows under: the claims
+        # of step 3, the change against the issue of step 4, and the notes
+        # (#2066, design H2), and no table of the outgoing records or of the
+        # parties.
         assert reader.sections(lines, "## Claims re-run")
-        assert reader.sections(lines, "## The outgoing records")
+        assert reader.sections(lines, "## The change against the issue")
+        assert reader.sections(lines, "## Notes")
+        assert not reader.sections(lines, "## The outgoing records")
         assert not reader.sections(lines, "## The parties")
+        assert "`No note.`" in text
 
 
 # --- every committed inspection ---------------------------------------------------
@@ -146,192 +150,199 @@ def test_every_committed_inspection_in_blocks_reads_whole():
 
 
 class TestDefinition:
-    def test_step_4_compares_only_the_outgoing_records(self):
-        """#1925, design *Scope* item 1, H1 and rows A1, A2 and A4. Step 4
-        compares with HEAD and the issue only the records a script, the
-        settle or a person outside the run reads after the verdict, lists
-        them once, and holds a sentence of one to the proofer's test, which
-        it cites by its heading. Every other record sentence is a claim
-        that tells the inspector what to re-run, and it compares none of
-        them. In place of #1702's reading of the frame against itself,
-        which `## Removes` takes out. Seen red against the definition
-        before #1925. Whether a sentence's reader would act wrongly is the
-        inspector's to judge and the proofer's to read."""
+    def test_the_grounds_of_a_withhold_stand_once_in_the_rules(self):
+        """S1 of #2066, H1 and H5. The rule that opens **A withhold names the
+        change, and a record of the run is a note.** stands once in *Rules*
+        with its four grounds, the steps keep their numbers and their leads,
+        and no step makes a reason of a record of the run: step 2 and step 4
+        name none of the frame's files, the questions, a keep file, the
+        memo or the prefix row as something read for a reason, and the
+        words of the outgoing records are gone. Whether the grounds fit the
+        change is the proofer's to read."""
         text = " ".join(INSPECTOR.read_text(encoding="utf-8").split())
-        # The step's lead, by which each case and each citation finds it,
-        # stands once.
+        lead = "**A withhold names the change, and a record of the run is a note.**"
+        assert text.count(lead) == 1, text.count(lead)
+        rules = " ".join(
+            section(INSPECTOR.read_text(encoding="utf-8"), "## Rules").split()
+        )
+        assert rules.startswith(lead), rules[:120]
+        rule = rules[: rules.index("**A verdict names what it rests on.**")]
+        for fact in (
+            "A `withheld` reason names one of these, and nothing else is one.",
+            "Ground (a), **the change against the issue**",
+            "Ground (b), **a defect of the code or its tests that no round named**",
+            "Ground (c), **the release note**",
+            "Ground (d), **the gate's record, the base and the original**",
+            "Where HEAD and the issue body cannot decide ground (a), the verdict is "
+            "`undecided` with the question.",
+            "Every other record of the work item only describes the run",
+            "is a row of `## Notes`, and the verdict does not depend on it",
+        ):
+            assert fact in rule, f"the rule no longer says {fact!r}"
+        # H5: the steps keep their numbers, and the three leads the texts
+        # find a step by stand where they stood.
+        steps = section(INSPECTOR.read_text(encoding="utf-8"), "## Order of work")
+        numbers = re.findall(r"^(\d+)\. \*\*", steps, re.M)
+        assert numbers == ["1", "2", "3", "4", "5", "6", "7"], numbers
+        assert re.search(r"^3\. \*\*A claim against the fact\.\*\*", steps, re.M)
+        assert re.search(r"^5\. \*\*Read the gate's record\.\*\*", steps, re.M)
         assert text.count(STEP_4) == 1, text.count(STEP_4)
-        step = between(INSPECTOR, STEP_4, "5. **")
-        # The list of the outgoing records, its opening and each member a
-        # later reader reads after the verdict: the parts of the frame
-        # `skills/implement/orchestration.md` has the orchestrator rewrite
-        # in place, the release note's fragment and the closing memo's rows.
-        opening = "The outgoing records are the records of the work item that"
-        assert text.count(opening) == 1, text.count(opening)
-        listed = step[step.index(opening) : step.index(opening) + 900]
-        for member in (
-            "`## Rule changes`",
-            "`## Removes`",
-            "*Phases*",
-            "*Operational impact*",
-            # Round 1's finding 2: the prefix row, which no round reads.
-            "the row of *Judgments of the run* that grounds the pull request "
-            "title's prefix",
+        # No step makes a reason of a record of the run: what the old step 4
+        # listed is read by no step of the order.
+        two = " ".join(between(INSPECTOR, "2. **Read, yourself.**", "3. **").split())
+        four = " ".join(between(INSPECTOR, STEP_4, "5. **").split())
+        for gone in (
+            "outgoing record",
             "`frame/questions.md`",
             "a keep file",
-            "`changelog.md`",
-            # #1872, *Scope* item 8: the drawing the body copies.
-            "`user-flow.md`",
-            "`gaps.md` `## Not verified`",
+            "*Judgments of the run*",
+            "`gaps.md`",
+            "`## Not verified`",
+            "*Operational impact*",
+            "`before the preflight`",
         ):
-            assert member in listed, f"the list lost {member!r}: {listed}"
-        for fact in (
-            # The test a sentence of the list is held to, by the heading of
-            # the proofer's rule that states it.
-            "would settle, merge, publish, run or answer wrongly",
-            "`agents/proofer.md` *A round reads the records a later step acts "
-            "on, for what their reader will do with them*",
-            # The verdict word `lib/fields.py` reads.
-            "is a `withheld` reason",
-            # Every other sentence is a claim to re-run, compared with
-            # nothing.
-            "is a claim that tells you what to re-run at step 3",
-            "Compare none of them with another or with HEAD",
-        ):
-            assert fact in step, f"step 4 no longer says {fact!r}"
+            assert gone not in two, f"step 2 still names {gone!r}"
+            assert gone not in four, f"step 4 still names {gone!r}"
+        assert "outgoing record" not in text
+        # Each reason a step gives cites a ground of the rule.
+        assert "ground (a)" in four and "ground (b)" in four and "ground (c)" in four
+        assert "ground (b)" in " ".join(between(INSPECTOR, "3. **", "4. **").split())
 
-    def test_step_4_reads_the_routes_rows_against_the_diff(self):
-        """#1925, design *Scope* item 1 and row A3. A route the diff has
-        outgrown still withholds, read from the `Review` and
-        `Implementation` rows of `routing.md` against the diff, and the
-        grounds of *Why this way* are read for what the route covers and
-        never for a count HEAD contradicts. Seen red against the definition
-        before #1925, which read the grounds as an account like every
-        other. Whether a diff outgrew its route is the inspector's to judge
-        and the proofer's to read."""
-        step = between(INSPECTOR, STEP_4, "5. **")
+    def test_a_record_of_the_run_is_a_note_and_the_inspector_opens_none_for_one(self):
+        """S2 of #2066, H1 and H2. A sentence of a record the inspector opened
+        for its audit that HEAD or the issue contradicts is a row of
+        `## Notes`: a drawing's step, the route's rows against the diff and
+        a records-only fix's other records. The inspector opens no record to
+        look for one but `user-flow.md`, whose absence is no reason and no
+        note. Shown red with the sentences absent."""
+        text = " ".join(INSPECTOR.read_text(encoding="utf-8").split())
+        rule = text[text.index("**A withhold names the change") :]
         for fact in (
-            # The rows the route is read from, as `lib/routing.py#parse`
-            # reads them.
-            "the `Review` and `Implementation` rows of `routing.md` against the diff",
-            # The paragraph the inspector resolves for when a route is
-            # outgrown.
+            "that you opened for your audit and that HEAD or the issue body "
+            "contradicts is a row of `## Notes`",
+            "You open no record to look for a note, except `user-flow.md` where it "
+            "stands, which the builder draws after the last round and no round reads.",
+            "The form of a record is the preflight's, run before your spawn, so no "
+            "reason of yours names it.",
+        ):
+            assert fact in rule, f"the rule no longer says {fact!r}"
+        step = " ".join(between(INSPECTOR, STEP_4, "5. **").split())
+        for fact in (
+            # The drawing: a step HEAD contradicts is a note, its absence none.
+            "contradicts is a row of `## Notes`, naming its line and the fact. Its "
+            "absence is no reason and no note.",
+            # The route: a note, read as the paragraph that raises a route does.
             "the paragraph opening **A route is raised when the work outgrows "
             "it** of `skills/implement/agentic-route.md` *Under agentic*",
-            # The verdict word `lib/fields.py` reads, beside what it names.
-            "is a `withheld` reason naming the row and what the diff changed",
-            # The grounds' count gives no reason.
-            "over a diff the route still fits, gives no reason",
+            "a diff the rows' route no longer fits is a row of `## Notes`",
+            # A records-only fix's record other than the changelog.
+            "A record other than `changelog.md` that does not say what the "
+            "finding asked, or a sentence of one that HEAD contradicts, is a row "
+            "of `## Notes`.",
+        ):
+            assert fact in step, f"step 4 no longer says {fact!r}"
+        template = " ".join(TEMPLATE.read_text(encoding="utf-8").split())
+        assert "| Record | What HEAD or the issue gives |" in template
+        assert "write the line `No note.` in place of the table" in template
+
+    def test_step_4_gives_a_reason_for_the_change_that_departs_from_the_issue(self):
+        """S5 of #2066, H1 (a) and A17. A *Done when* item the diff does not
+        deliver, or a decision it departs from, is a `withheld` reason naming
+        the issue's item and the diff's coordinate, and the inspector reads no
+        frame to say whether the frame states the departure: the
+        orchestrator does, by the file that has it read. Replaces #1723's
+        reason on the frame's coordinate. Seen red with the sentences
+        absent."""
+        step = " ".join(between(INSPECTOR, STEP_4, "5. **").split())
+        for fact in (
+            "Read each decision of the issue body and each of its *Done when* items "
+            "against the diff outside the work item's directory",
+            "is a `withheld` reason of ground (a)",
+            "naming the issue's item and the diff's coordinate",
+            "Whether the frame states that departure is the orchestrator's reading, "
+            "by `skills/implement/frame-reading.md` *The frame is read against the "
+            "issue at the spawn*, and you open no frame to settle it",
+            "Where HEAD and the issue body cannot decide it, the verdict is "
+            "`undecided`, with the question for the owner.",
+        ):
+            assert fact in step, f"step 4 no longer says {fact!r}"
+        assert "says the frame departs from the issue" not in step
+        reading = " ".join(
+            (ROOT / "skills" / "implement" / "frame-reading.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        assert (
+            "the inspector's `withheld` reason names a decision or a *Done when* item "
+            "of the issue that the diff departs from, as step 4 of "
+            "`agents/inspector.md` has the reason say, and the frame leaves the same "
+            "decision or item. The inspector reads no frame for it: whether the frame "
+            "states the departure is the orchestrator's reading"
+        ) in reading, reading
+
+    def test_the_release_note_is_a_ground_at_a_first_run_and_at_a_re_run(self):
+        """S6 of #2066, H1 (c). A sentence of `changelog.md` that HEAD or the
+        issue body contradicts is a `withheld` reason, since the release note
+        is built from the fragment; a re-run reads the sentences the second
+        command adds or rewrites in `changelog.md`, and no other record's.
+        Seen red with the two sentences absent."""
+        step = " ".join(between(INSPECTOR, STEP_4, "5. **").split())
+        for fact in (
+            "Read `changelog.md` against HEAD and the issue body, since the release "
+            "note is built from it: a sentence one of them contradicts is a "
+            "`withheld` reason of ground (c)",
+        ):
+            assert fact in step, f"step 4 no longer says {fact!r}"
+        text = " ".join(INSPECTOR.read_text(encoding="utf-8").split())
+        rule = text[text.index("**The inspection covers HEAD") :]
+        assert (
+            "Read each sentence that the second command adds or rewrites in "
+            "`changelog.md` against HEAD as step 4 reads one"
+        ) in rule, rule
+        assert "a record step 4 lists" not in rule, rule
+        docs = " ".join(
+            (ROOT / "docs" / "forms" / "the-inspection.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        assert "the release note's fragment `changelog.md`" in docs
+
+    def test_the_four_invariants_and_step_4s_reads_of_a_fix_stand(self):
+        """S7 of #2066. The core's table of invariants holds its four rows,
+        and step 4 still reads a records-only fix, a fix no round read and a
+        small pass's closes, and names the `confirms:` lines; step 5 keeps its
+        lead. Seen red with the core's row *No fix that no round reads*
+        absent."""
+        core = (ROOT / "skills" / "core" / "SKILL.md").read_text(encoding="utf-8")
+        for row in (
+            "| No review without a build |",
+            "| No fix that no round reads |",
+            "| No inspection without the broad run |",
+            "| No pull request without a cleared inspection |",
+        ):
+            assert row in core, row
+        step = " ".join(between(INSPECTOR, STEP_4, "5. **").split())
+        for fact in (
+            "the row *No fix that no round reads* of `skills/core/SKILL.md` "
+            "*Judgment is not licence to skip a party* gives its fix to you",
+            "A pass whose commits after the last record are small by count is yours too",
+            "A commit after the last record that touches a path outside "
+            "`agentory/threads/<item>/` and that no finding names is a fix no round read",
+            "`confirms: round-<N>#<n>`",
         ):
             assert fact in step, f"step 4 no longer says {fact!r}"
 
-    def test_step_2_reads_the_outgoing_records_whole_and_others_for_claims(self):
-        """#1925, design *Scope* item 1. Step 2 opens the issue, the diff and
-        the records step 4 lists whole, and opens another record for the
-        claims step 3 samples and the closes step 4 confirms. Seen red
-        against the definition before #1925, which read every record whole.
-        Which record holds a claim is the inspector's to judge."""
-        step = " ".join(between(INSPECTOR, "2. **Read, yourself.**", "3. **").split())
-        for fact in (
-            "whole the outgoing records step 4 lists",
-            "for the claims step 3 samples and the closes step 4 confirms",
-        ):
-            assert fact in step, f"step 2 no longer says {fact!r}"
-
-    def test_step_4_reads_the_frame_as_head_holds_it(self):
-        """#1939, design row A7 and H4, as #2065 rewrote them. Step 2 reads
-        no row of the plan before the frame, and step 4 reads the frame as
-        HEAD holds it: two statements of the frame that state one fact and
-        disagree are a `withheld` reason naming both. Shown red against the
-        definition before #2065. How the step words it is the proofer's to
-        read."""
-        two = between(INSPECTOR, "2. **Read, yourself.**", "3. **")
-        assert "correction rows" not in two, two
-        step = between(INSPECTOR, STEP_4, "5. **")
-        pinned = [
-            # The paragraph the inspector resolves for how the frame is read.
-            "the paragraph opening **The frame is what HEAD holds.** of "
-            "`skills/implement/SKILL.md` *Document layout*",
-            "Two statements of the frame that state one fact and disagree",
-            "are a `withheld` reason naming both",
-        ]
-        missing = [phrase for phrase in pinned if phrase not in step]
-        assert missing == [], missing
-        assert "correction row" not in step, step
-
-    def test_step_4_gives_no_reason_for_a_name_no_fold_answers(self):
-        """#1704, A6 of its work item's design. A fold after a build no
-        longer answers a frame statement HEAD contradicts only in a name,
-        an argument or a coordinate of the code, so step 4, which withholds
-        over a sentence of an outgoing record HEAD contradicts, would
-        withhold over each such name nobody folded in a prose cell of one.
-        The step names that difference as no
-        `withheld` reason, by the paragraph that says which statements a
-        fold answers. Shown red with the sentence absent. Which statements
-        that paragraph excepts is the proofer's to read."""
-        step = between(INSPECTOR, STEP_4, "5. **")
-        pinned = [
-            # The paragraph the inspector resolves for which statements a
-            # fold answers, which states the difference whole.
-            "the paragraph opening **A name is not folded** of "
-            "`skills/implement/decisions-after-the-frame.md` *Orchestrator: a "
-            "decision made after the frame is committed* leaves unfolded",
-            # The verdict word `lib/fields.py` reads, which the difference
-            # does not give.
-            "gives no `withheld` reason",
-        ]
-        missing = [phrase for phrase in pinned if phrase not in step]
-        assert missing == [], missing
-
-    def test_step_4_names_a_frame_that_departs_from_the_issue_as_such(self):
-        """#1723, A9 of its work item's design. The inspector reads the
-        issue against the tree, and its verdict did not say whether a
-        defect it found was in the frame before the build, so no count
-        showed what the reading at the spawn missed. A `withheld` reason
-        whose cause is the frame departing from the issue names the
-        frame's coordinate and the issue's item, and says so. Seen red
-        with the sentence absent. How the step words it is the proofer's
-        to read."""
-        step = between(INSPECTOR, STEP_4, "5. **")
-        pinned = [
-            # The verdict word `lib/fields.py` reads, whose reason carries
-            # the cause.
-            "the `withheld` reason names the frame's coordinate and the issue's item",
-            # The words the orchestrator reads the cause by.
-            "says the frame departs from the issue",
-        ]
-        missing = [phrase for phrase in pinned if phrase not in step]
-        assert missing == [], missing
-
-    def test_step_4_withholds_where_the_drawing_the_frame_owes_is_missing_or_false(
-        self,
-    ):
-        """#1872, design *Scope* item 8, S9 and S10. Where `## User flow`
-        says the work changes a flow a user follows, a `user-flow.md` that
-        does not stand at HEAD, or that draws what HEAD or the issue body
-        contradicts, is a `withheld` reason naming the file; a design with
-        no such section, or one saying the work changes no flow, owes no
-        drawing and gives no reason over its absence. Seen red against the
-        definition before #1872. Whether a drawing contradicts HEAD is the
-        inspector's to judge, shown by the orchestrator's run (b) of the
-        work item's phase 3."""
-        step = between(INSPECTOR, STEP_4, "5. **")
-        pinned = [
-            # The section of the frame the step reads for whether the
-            # drawing is owed, as `templates/records/sdd-design.md` spells it.
-            "Where `frame/design.md` `## User flow` says the work changes a flow "
-            "a user follows",
-            # The two reasons, each with the verdict word `lib/fields.py`
-            # reads and the file it names.
-            "Where it does not stand at HEAD, that is a `withheld` reason "
-            "naming `user-flow.md`",
-            "that HEAD or the issue body contradicts, that is a `withheld` "
-            "reason naming `user-flow.md`",
-            # A frame that owes none gives no reason over its absence.
-            "owes no drawing, and no reason names its absence",
-        ]
-        missing = [phrase for phrase in pinned if phrase not in step]
-        assert missing == [], missing
+    def test_the_inspector_runs_no_arm_and_names_no_records_arm(self):
+        """S3 of #2066, H3. The definition names no `gate_records.py`, no
+        records arm and no run of `agentic gate`: the preflight before each
+        spawn is the orchestrator's, and the other half of the case is
+        `TestPreflightBeforeEachSpawn`. Seen red against the definition
+        before #2066, whose step 4 ran the arm."""
+        text = " ".join(INSPECTOR.read_text(encoding="utf-8").split())
+        for gone in ("gate_records", "records arm", "the arm"):
+            assert gone not in text, f"the definition still names {gone!r}"
+        rule = text[text.index("**The inspection covers HEAD") :]
+        assert "the records arm" not in rule
 
     def test_the_orchestration_has_the_builder_draw_the_flow_before_the_inspector(
         self,
@@ -362,8 +373,8 @@ class TestDefinition:
             # The file, its template, and the commit no round is owed for.
             "writes `user-flow.md` from `templates/records/sdd-user-flow.md`",
             "a commit that changes no other path",
-            # The repair after the inspector withholds over it.
-            "`withheld` verdict names `user-flow.md`",
+            # The repair after the inspector names it as a note (#2066).
+            "the inspector names the drawing as a note and the orchestrator judges",
             # A frame that owes none.
             "For any other design the orchestrator asks for no drawing",
         ):
@@ -408,80 +419,14 @@ class TestDefinition:
             in (review)
         )
 
-    def test_step_4_reads_the_rows_of_the_runs_on_the_real_path(self):
-        """#1702, design *Scope* item 22, round 1's finding 2. The
-        orchestrator's run on the real path left no record the inspector
-        read, so an inspector could not see that the run was taken. Step 4
-        reads the promise's row of the closing memo, and an open row is a
-        `withheld` reason, except a row that names a person, the row of
-        a promise that a later act first applies (#1830), the broad
-        run's row (#2000) and the pull request's checks row (#2005). Which
-        row names a person is the proofer's to read."""
-        step = between(INSPECTOR, STEP_4, "5. **")
-        # The file and heading of the rows the inspector reads.
-        assert "`gaps.md` `## Not verified`" in step, step
-        # The file that holds a run no party's machine can take as a
-        # person's row, one of the kinds of open row (with a later act's
-        # row, the broad run's row and the checks row) that is no
-        # `withheld` reason.
-        assert "`frame/questions.md`" in step, step
-
-    def test_step_4_clears_an_open_row_of_a_promise_a_later_act_first_applies(self):
-        """#1830, design *Scope* items 1 and 9. A promise that only an act
-        after the pull request's merge first applies has a row no party
-        closes before the pull request, and the definition's words withheld
-        it. Step 4 names the kind and what clears it: the cell's three
-        names (design H1) and the row's act and party (H2), read for what
-        they mean. Whether a cell and a row mean the same act is the
-        inspector's and the proofer's to read, and no script reads it."""
-        step = between(INSPECTOR, STEP_4, "5. **")
-        for fact in (
-            # The kind, in the words the framer's paragraph and the row use.
-            "a later act first applies",
-            # What makes an act a later one.
-            "runs only after the pull request merges",
-            # What the cell names for the promise.
-            "the party that takes it",
-            # What the row must name beside the cell.
-            "the same act and party",
-            # The reading is of meaning.
-            "never their spelling",
-        ):
-            assert fact in step, f"step 4 no longer says {fact!r}"
-
     def test_an_open_row_giving_the_broad_gate_to_the_broad_run_has_one_reading(self):
-        """#2000, design *Scope* items 1 to 4 and H1. An open `gaps.md` row
-        that gives the suite, the lint or the typecheck to the orchestrator's
-        broad run was read as a `withheld` reason by one inspector and as
-        answered by `trail/gate.md` by another. Step 4 names the row among
-        the open rows that give no reason and says step 5's reading of the
-        gate record answers it; the orchestrator's two texts leave it open
-        through the inspection rather than close it before the preflight.
-        Whether the words admit one reading is the proofer's to read."""
-        step = between(INSPECTOR, STEP_4, "5. **")
-        for fact in (
-            # The row's kind, beside the two the step already names.
-            "except three kinds",
-            "The second is the broad run's row",
-            # The gate the row's Item cell gives, and to whom.
-            "the broad gate of contract rule 2",
-            "to the orchestrator's broad run",
-            # What answers it, and that step 4 withholds nothing on it.
-            "Step 5's reading of `trail/gate.md` answers it",
-            "It gives no `withheld` reason here",
-            # The verdict where no run stands, with no reason of the row's,
-            # and #2041's hand-back where the gate's PID was named (round 1,
-            # finding 4).
-            "with the gate's PID named you hand back with nothing written, and "
-            "with none, `no broad run at HEAD` is the verdict and the row adds "
-            "no reason",
-            # What is not the row, and a row that joins it with another item.
-            "does not run are not this row",
-            "joins this row's content with another item not verified",
-            "that item is read as a row of its own would be",
-            "the part of the broad gate the build ran is this row's content",
-        ):
-            assert fact in step, f"step 4 no longer says {fact!r}"
+        """#2000, design *Scope* items 1 to 4 and H1, narrowed by #2066, whose
+        inspector reads no memo row. An open `gaps.md` row that gives the
+        suite, the lint or the typecheck to the orchestrator's broad run
+        stays open through the inspection, which reads the gate's record at
+        step 5; the orchestrator's two texts leave it open rather than close
+        it before the preflight. Whether the words admit one reading is the
+        proofer's to read."""
         tail = " ".join(
             (ROOT / "skills" / "code-review" / "gate-to-pull-request.md")
             .read_text(encoding="utf-8")
@@ -509,39 +454,13 @@ class TestDefinition:
         assert "stays open through the inspection" in clause, clause
 
     def test_an_open_row_giving_a_run_to_the_pull_requests_checks_has_one_reading(self):
-        """#2005, design *Scope* items 1 to 4 and H1 to H3. An open `gaps.md`
-        row that gives the Linux and Windows legs to the pull request's
-        checks was cleared by one inspector as no promise's run and could be
-        withheld by another under the sentence on open rows. Step 4 reaches
-        every open row, names the person's row and the checks row among the
-        kinds that give no reason, and the orchestrator's two texts leave
-        the checks row open through the inspection. Whether the words admit
-        one reading is the proofer's to read."""
-        step = between(INSPECTOR, STEP_4, "5. **")
-        for fact in (
-            # H1: the sentence reaches every open row.
-            "whether or not it holds a promise's run on the real path",
-            "nobody took, or names an answerer that cannot take it",
-            # H2: the person's item stands in `frame/questions.md` alone
-            # (#2065), and the arm refuses a memo row that names a person
-            # (S8, `tests/skills/test_gate_records.py`).
-            "a question whose default the build took",
-            # H3: the kind, its conditions, its answer and its limits.
-            "The third is the pull request's checks row",
-            "gives that run to the checks of the work item's own pull request",
-            "A workflow of the repository at HEAD runs those cases on that platform",
-            "`agentic pr-wait <N>`'s reading of those checks",
-            "and gives no `withheld` reason here",
-            "commits nothing to it after the verdict",
-            "or where no workflow at HEAD runs those cases on the work item's own pull request, is not this row",
-            "a dispatched run of `skills/code-review/orchestration.md`",
-            "closes the row before the broad run, and the row is read as a closed row",
-            "The orchestrator takes no run for it before the preflight",
-            "A promise's run given to the pull request's checks is not this row",
-            "A platform given to the broad run is not this row either",
-            "each item is read under its own kind",
-        ):
-            assert fact in " ".join(step.split()), f"step 4 no longer says {fact!r}"
+        """#2005, design *Scope* items 1 to 4 and H1 to H3, narrowed by #2066,
+        whose inspector reads no memo row. An open `gaps.md` row that gives
+        the Linux and Windows legs to the pull request's checks is no
+        promise's run, and the orchestrator's two texts leave it open through
+        the inspection, `agentic pr-wait` reading it once the pull request
+        opens. Whether the words admit one reading is the proofer's to
+        read."""
         tail = " ".join(
             (ROOT / "skills" / "code-review" / "gate-to-pull-request.md")
             .read_text(encoding="utf-8")
@@ -594,64 +513,6 @@ class TestDefinition:
             ),
         ):
             assert said in text, f"the order or the reading no longer says {said!r}"
-
-    def test_step_4_reads_an_open_row_under_the_kind_its_cell_spells(self):
-        """#2050, S13 and *Scope* item 9. The `Who must answer` cell of an
-        open row opens with the kind of row it is, and the records arm reads
-        the opening and its coordinate. Step 4 reads each row under the kind
-        its cell spells, cites the form's home for the openings, names each
-        kind by its opening as `lib/answerer.py` spells it, takes from the
-        arm the facts it reads, and holds none of the sentences
-        `frame/design.md` `## Removes` names: the read of a person's row of
-        the memo, and the words that let the broad
-        run's row and the checks row be given in any words. Whether a row is
-        truly of its kind stays the inspector's, and the proofer's to read."""
-        step = " ".join(between(INSPECTOR, STEP_4, "5. **").split())
-        for opening in ANSWERER.OPENINGS:
-            span = f"`` {opening} ``" if "`" in opening else f"`{opening}`"
-            assert span in step, f"step 4 does not spell the opening {span}"
-        for fact in (
-            # A person's item is no row of the memo (#2065, H2).
-            "is no row of the memo: it stands in the row of `frame/questions.md` "
-            "whose `Who can answer` cell reads `a person`",
-            "A promise whose run is a person's and that no such row holds is a "
-            "`withheld` reason naming the promise",
-            # The rows are read by their openings, at the form's home.
-            "An open row is read under the kind its `Who must answer` cell spells",
-            ANSWERER.SECTION,
-            # A row spelt as a kind it is not.
-            "A row spelt as a kind whose cells it does not meet below is a "
-            "`withheld` reason naming the row and the kind",
-            # The facts the arm reads of each open row.
-            "whether it stands open spelt `before the preflight`",
-            "whether its coordinate resolves",
-            # The checks row's path is the workflow the inspector opens.
-            "which you read in the file at `<path>`",
-        ):
-            assert fact in step, f"step 4 no longer says {fact!r}"
-        for removed in (
-            "A row that names a person for whom no such row of",
-            "in any words, the orchestrator named alone among them",
-            "in any words, `agentic pr-wait` among them",
-        ):
-            assert removed not in step, f"step 4 still says {removed!r}"
-
-    def test_step_4_reads_past_the_opening_the_arm_read_of_a_closed_row(self):
-        """#2053, S14 and *Scope* item 7. The records arm reads the opening
-        of a closed row's second cell and the commit or the record it names,
-        so step 4 says the arm has read them, cites the form's home for the
-        openings, and keeps the inspector's read of what follows: whether
-        the command or the record can show the item, and whether the cell
-        claims a part its run or its record did not show."""
-        step = " ".join(between(INSPECTOR, STEP_4, "5. **").split())
-        for fact in (
-            "The records arm has read the opening of its second cell",
-            CLOSED_ROW.SECTION,
-            "the commit or the record its coordinate names",
-            "whether the command or the record named can show the item",
-            "whether the cell claims a part its run or its record did not show",
-        ):
-            assert fact in step, f"step 4 no longer says {fact!r}"
 
     def test_the_inspector_runs_on_opus_with_the_core_and_the_contract(self):
         head = INSPECTOR.read_text(encoding="utf-8").split("---")[1]
@@ -860,69 +721,16 @@ class TestDefinition:
             "first part"
         ) in step_2, step_2
 
-    def test_step_4_withholds_where_a_declared_crafter_left_no_phase_record(self):
-        """#1376, *Scope* item 6. The implementer mark and notice went with
-        the hooks the plugin directory will not register, and the inspector's
-        reading of the parties holds the fact they reminded a session of:
-        where `routing.md` declares `crafter`, each closed phase of
-        `frame/plan.md` has its phase record, and a declared party that left
-        none is a reason to withhold. The `Planning` row's `framer` is
-        `chain_check.py`'s to read against the frame's mark."""
-        step_4 = between(INSPECTOR, "4. **", "5. **")
-        pinned = [
-            # The file, the row and the answer the inspector reads, the row and
-            # answer `lib/routing.py#parse` reads.
-            "`routing.md`",
-            "`Implementation`",
-            "`crafter`",
-            # The file whose Status cells the inspector reads for closed phases.
-            "`frame/plan.md`",
-            # The record the crafter leaves, as the inspector resolves its path.
-            "`trail/phases/phase-N.md`",
-            # The verdict word `lib/fields.py` reads.
-            "`withheld`",
-        ]
-        missing = [phrase for phrase in pinned if phrase not in step_4]
-        assert missing == [], missing
-        # #2043, A12: the read keeps each Status cell the records arm decides
-        # nothing on, a commit in backticks among them, and gives the arm's
-        # one shape to the arm.
-        assert "in any shape but the one the records arm reads as a commit" in step_4
-        assert "or a commit in backticks" in step_4
-        assert "A cell of that one shape is the records arm's." in step_4
-
-    def test_step_4_withholds_where_a_declared_crafter_has_no_frame(self):
-        """#1864, *Scope* item 6, S2. Where `routing.md`'s `Implementation` row
-        reads `crafter` and the work item holds no frame, step 4 gives a
-        `withheld` reason naming the row and the file the frame misses, and
-        cites the row of `skills/implement/agentic-route.md` *Under agentic*
-        that says the combination does not stand. Shown red against the tree
-        before the change, where step 4 read nothing where no plan stood."""
-        step_4 = " ".join(between(INSPECTOR, "4. **", "5. **").split())
-        opening = (
-            "Where `routing.md`'s `Implementation` row reads `crafter` and the "
-            "work item holds no frame,"
-        )
-        head = step_4.index(opening)
-        paragraph = step_4[head : head + 600]
-        for phrase in (
-            "`withheld` reason naming the `Implementation` row and the file the "
-            "frame misses",
-            "`frame/design.md` stands and `frame/plan.md` stands with a "
-            "`## Phases` table holding at least one phase row",
-            "`skills/implement/agentic-route.md` *Under agentic*",
-        ):
-            assert phrase in paragraph, f"{phrase!r} is not in: {paragraph}"
-
     def test_step_4_reads_a_records_only_fix_over_its_diff(self):
         """#1615, *Scope* item 2. A `fixed` finding of the last record whose
         own `location:` names a place in the work item's records, and whose
         commit touched them alone, has the inspector as its only reader by the
         core's row *No fix that no round reads* (#1632), so step 4 reads the
         records' diff since the last record's target and the other
-        statements of each fact it changed, and withholds where HEAD
-        contradicts a sentence. Which sentences that reads, and how a dated
-        frame section reads, are the proofer's to read."""
+        statements of each fact it changed in `changelog.md`, and withholds
+        where HEAD contradicts a sentence of it; a sentence of another record
+        is a note (#2066, H1). Which sentences that reads is the proofer's
+        to read."""
         step_4 = between(INSPECTOR, "4. **", "5. **")
         pinned = [
             # The command the inspector runs to list what the pass wrote.
@@ -930,10 +738,13 @@ class TestDefinition:
             "agentory/threads/<item>/`",
             # The command the inspector runs to list a changed fact's other
             # statements.
-            "`git -C <root> grep -n -F '<the fact's words>' -- agentory/threads/<item>/`",
+            "`git -C <root> grep -n -F '<the fact's words>' -- "
+            "agentory/threads/<item>/changelog.md`",
             # The verdict word `lib/fields.py` reads, beside what it names.
-            "a sentence HEAD contradicts, are each a disagreement like any "
-            "other, and a `withheld` reason naming its coordinate",
+            "A sentence of `changelog.md` that HEAD contradicts is a `withheld` "
+            "reason of ground (c), naming its coordinate",
+            # What a record other than the changelog yields.
+            "is a row of `## Notes`",
         ]
         missing = [phrase for phrase in pinned if phrase not in step_4]
         assert missing == [], missing
@@ -959,8 +770,7 @@ class TestDefinition:
             "change there.",
             # The verdict word `lib/fields.py` reads, beside what it names.
             "A change the finding asked for outside the records and did not "
-            "get is a disagreement like any other, and a `withheld` reason "
-            "naming the path.",
+            "get is a `withheld` reason of ground (b), naming the path.",
         ]
         missing = [phrase for phrase in pinned if phrase not in step_4]
         assert missing == [], missing
@@ -1137,21 +947,17 @@ class TestDefinition:
     def test_a_run_after_a_verdict_reads_what_the_repair_wrote_in_the_records(
         self,
     ):
-        """#1925, design H2 and row A8. A repair that adds or rewrites a
-        sentence of a record step 4 lists is read against HEAD by the run
-        after the verdict, so a sentence its reader would act on wrongly
-        withholds there. The sentences come from the second command of the
-        rule's block, the diff narrowed to the work item's directory, which
-        stands after the listing of the branch's own commits. Seen red
-        against the definition before #1925, and, after round 2's finding 1,
-        against the sentence that read no sentence of the first command.
-        Whether HEAD contradicts the sentence is the inspector's to judge."""
+        """#1925, design H2 and row A8, narrowed by #2066 to `changelog.md`
+        (the sentence itself is
+        `test_the_release_note_is_a_ground_at_a_first_run_and_at_a_re_run`'s).
+        The sentences come from the second command of the rule's block, the
+        diff narrowed to the work item's directory, which stands after the
+        listing of the branch's own commits. Seen red against the definition
+        before #1925, and, after round 2's finding 1, against the sentence
+        that read no sentence of the first command. Whether HEAD contradicts
+        the sentence is the inspector's to judge."""
         text = " ".join(INSPECTOR.read_text(encoding="utf-8").split())
         rule = text[text.index("**The inspection covers HEAD") :]
-        assert (
-            "Read each sentence that the second command adds or rewrites in a "
-            "record step 4 lists against HEAD as step 4 reads one"
-        ) in rule, rule
         # The second command is the diff narrowed to the work item.
         listing = rule.index(
             "git -C <root> log --ignore-submodules=none --no-merges --name-only "
@@ -1162,29 +968,6 @@ class TestDefinition:
             "agentory/threads/<item>/"
         )
         assert listing < narrowed, "the narrowed diff is no longer the second command"
-
-    def test_the_title_prefix_row_is_read_as_a_record_that_leaves(self):
-        """#1925, design H1, round 1's finding 2. The row of *Judgments of
-        the run* that grounds the pull request title's prefix is written
-        after the last round, so no round reads it, and `agentic pr-body`
-        quotes it in the body. Step 4 lists it among the outgoing records,
-        naming the body and not the command, which the definition names
-        nowhere (`test_the_inspector_reads_no_body_and_withholds_on_none`).
-        `skills/commit-pr-convention/SKILL.md` says step 4 is where the
-        inspector reads it. Seen red against the texts as phase 3 left them,
-        where step 4's list left the row out and the convention cited step
-        2."""
-        step = between(INSPECTOR, STEP_4, "5. **")
-        assert "which the pull request body quotes and no round reads" in step, step
-        convention = " ".join(
-            (ROOT / "skills" / "commit-pr-convention" / "SKILL.md")
-            .read_text(encoding="utf-8")
-            .split()
-        )
-        start = convention.index("**The orchestrator states the grounds for a pull")
-        paragraph = convention[start : convention.index("**An issue's title", start)]
-        assert "`agents/inspector.md` step 4 reads that row" in paragraph, paragraph
-        assert "step 2 reads that row" not in paragraph, paragraph
 
     def test_a_run_after_a_verdict_reads_the_branchs_own_commits_and_no_base_commit(
         self,
@@ -1317,8 +1100,8 @@ class TestDefinition:
         """#1925, design *Scope* item 6 and row A13. Before the preflight the
         orchestrator runs `agentic unverified` over the work item, takes and
         closes each row it prints whose run is its own, and leaves every
-        other row as it stands: the command decides nothing, and whether an
-        open row may stand stays the inspector's at step 4. Seen red
+        other row as it stands: the command decides nothing, and no verdict
+        is withheld on whether an open row may stand (#2066). Seen red
         against the text before #1925. Which row's run is the
         orchestrator's is its judgment, and the proofer's to read."""
         text = " ".join(
@@ -1336,9 +1119,9 @@ class TestDefinition:
             "a ticket*",
             # What the command does not decide, and whose judgment that is.
             "The command decides nothing",
-            "step 4 of `agents/inspector.md`",
         ):
             assert fact in paragraph, f"the paragraph no longer says {fact!r}"
+        assert "whether a row may stand open is the inspector's" not in paragraph
         assert paragraph.index("`agentic unverified <item>`") < paragraph.index(
             "**Run `agentic pr-body <item> --records` on the working tree"
         ), "the open rows are read after the preflight"
@@ -1663,52 +1446,6 @@ class TestDefinition:
         step_3 = between(INSPECTOR, "3. **", "4. **")
         assert "three acts" not in step_3
 
-    def test_a_re_run_runs_the_records_arm_as_step_4_does(self):
-        """#2043, H1 and A9: a run after an earlier verdict block runs the
-        records arm as step 4 does, since a repair of the records alone
-        reaches that run with no preflight before it."""
-        text = " ".join(INSPECTOR.read_text(encoding="utf-8").split())
-        rule = text[text.index("**The inspection covers HEAD") :]
-        assert "the records arm, run once at HEAD as step 4 runs it" in rule
-
-    def test_step_4_reads_a_rule_change_against_the_code(self):
-        """#2043, A8. The `to` of an `add` or `change` is read against what the
-        code at HEAD does; whether it stands in its document is the arm's."""
-        step_4 = between(INSPECTOR, STEP_4, "5. **")
-        for phrase in [
-            "An `add` or a `change` operation of `## Rule changes` is read for whether its "
-            "`to` says what the code at HEAD does",
-            "a `to` the code contradicts is a `withheld` reason naming the operation and "
-            "the code's coordinate",
-            "Whether the `to` stands in its document is the records arm's",
-        ]:
-            assert phrase in step_4, phrase
-
-    def test_step_4_runs_the_records_arm_and_compares_none_of_its_facts(self):
-        """#2043, H1 and A9 to A11. The inspector runs the records arm once,
-        takes the facts it reads from its exit code, quotes each line of a
-        refusal, and reads the facts itself only where the arm named no line
-        for the work item."""
-        step_4 = between(INSPECTOR, STEP_4, "5. **")
-        for phrase in [
-            "Run `python3 skills/verify/scripts/gate_records.py --base <base> --root <root>` once",
-            "Where it exits 0 and a line names the work item's directory as read, "
-            "compare none of those facts by reading.",
-            "Where it exits with another code, each line it prints, except a line "
-            "that names a work item's directory as read, is a `withheld` reason, "
-            "quoted as printed",
-            "Where it exits 0 and no line names the work item's directory, it read nothing "
-            "of this work item: read those facts yourself against the tree",
-            "give no reason for its silence",
-        ]:
-            assert phrase in step_4, phrase
-        arm = (ROOT / "skills" / "verify" / "scripts" / "gate_records.py").read_text(
-            encoding="utf-8"
-        )
-        # The line the definition reads for "names the work item's directory as
-        # read" is the arm's own spelling of a passing work item.
-        assert 'READ = "{item}: read, and nothing refused"' in arm
-
 
 # --- the preflight that runs before each spawn of the inspector -------------------
 
@@ -1825,6 +1562,27 @@ class TestPreflightReadsACrafterRoute:
             "`frame/design.md`, no `frame/plan.md`, or a plan whose `## Phases` table "
             "holds no phase row"
         ) in orchestration
+
+
+class TestANote:
+    def test_a_note_opens_no_repair_before_the_pull_request(self):
+        """#2066, A30: the orchestrator reads the rows of `## Notes` once the
+        verdict is `cleared`, repairs a noted record only where it judges a
+        reader outside the run would act on it wrongly, and that repair owes
+        the inspector again. Shown red with the paragraph absent."""
+        found = [
+            p
+            for p in paragraphs(GATE_TO_PR)
+            if p.startswith("**A note of `inspection.md` opens no repair before")
+        ]
+        assert len(found) == 1, found
+        for phrase in (
+            "reads the rows of `## Notes` once the verdict is `cleared`",
+            "would act on the record wrongly",
+            "lapses the `cleared` verdict and owes the inspector again",
+            "A note it leaves stays in `inspection.md`.",
+        ):
+            assert phrase in found[0], f"the paragraph no longer says {phrase!r}"
 
 
 # --- the document that states the inspection ------------------------------------

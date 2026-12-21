@@ -25,7 +25,7 @@ is phased. The crafter builds each phase against that frame. The proofer
 reviews the diff in rounds, and the crafter fixes what a round finds. In a
 migration, the tracer establishes what the original code does. The
 orchestrator takes the one broad run of the whole tree. Last, the inspector
-reads every party's record against the issue and the tree at one commit
+reads the change against the issue and the tree at one commit
 and writes its verdict. The run ends at a pull request whose records carry
 that verdict, unless the person asked for the branch back, and the person
 merges it, unless they delegated at the outset the merge into a release

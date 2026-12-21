@@ -169,8 +169,9 @@ above the trailer.
 trailer, and the pull request's check prints them rather than refusing
 them (`docs/checks/the-routing-check.md` *At the pull request*). A work
 item routed `straight to the PR` takes the review chain where its diff
-reaches what its grounds did not name, or where its inspector withholds on
-that. `Implementation` `the session` takes `crafter` where the frame, once
+reaches what its grounds did not name, and an inspector that sees the diff
+outgrow the route names it as a note, which the orchestrator reads.
+`Implementation` `the session` takes `crafter` where the frame, once
 drawn, holds a plan of more than one phase that the orchestrator judges more
 than it can hold beside the run, as the **Implementation** bullet weighs it.
 An item given one review takes the default of three where its diff

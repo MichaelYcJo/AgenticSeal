@@ -8,9 +8,9 @@ or where they state a fact the tree does not hold.
 `skills/verify/scripts/broad_gate.py` runs it as an arm of the preflight and
 of the broad run, with the base the gate resolved, so the orchestrator meets a
 refusal before it spawns the inspector and the broad run asks again. The
-inspector runs it too, at the commit it audits (`agents/inspector.md` *Order of
-work*, step 4), since a repair of the records after the gate's run reaches the
-inspector with no gate before it. It writes nothing. The reads, each through the reader named:
+orchestrator runs the preflight at the commit each spawn of the inspector
+audits, so the inspector runs no arm itself. It writes nothing. The reads, each
+through the reader named:
 
   memo          `gaps.md`'s `## Not verified`, through `lib/gaps.py#check_text`,
                 the reader of `agentic unverified` and `agentic settle`: each

@@ -238,10 +238,11 @@ check: tests/behaviour/test_a_phase_hands_the_next_one_a_record.py
 **Where the frame says the work changes a flow a user follows, the party that builds
 draws that flow once the rounds end, and the inspector checks the drawing.** The
 drawing is `user-flow.md`, written from the code at HEAD after the last round, so it
-shows what the merged work gives a user and not what the frame intended. The inspector
-reads it against the tree and the issue and withholds where they disagree or where the
-frame owes it and it is missing. So the party that drew is not the party that checks,
-as with every other record a builder writes. A drawing at the frame is not asked for:
+shows what the merged work gives a user and not what the frame intended. The
+orchestrator obtains it before the inspector runs, and the inspector reads it against
+the tree and the issue and names a step they contradict as a note, since the drawing
+describes the change to the person and ships nowhere. So the party that drew is
+not the party that reads it. A drawing at the frame is not asked for:
 the frame's text states the intended flow, and the rounds read the code against it
 (#1872).
 
@@ -275,10 +276,10 @@ stands on, and the orchestrator's go to `frame/plan.md` *Judgments of the run*.*
 framer's stand in `frame/design.md` *Grounding* and `frame/plan.md` *Alternatives
 considered*; the crafter's in the phase record's *What this phase found*, each decision
 with its grounds and the document; the proofer's as a finding's grounds and `evidence:`
-line; the inspector's in `inspection.md` *The outgoing records*. The orchestrator has no
-record of its own, and a judgment it makes in the run, to go on or stop or to route a
-regression, would reach the next session only through a spawn prompt
-or memory, so it writes each as one row of the plan's table, which the
+line; the inspector's in `inspection.md` *The change against the issue*. The
+orchestrator has no record of its own, and a judgment it makes in the run, to go on
+or stop or to route a regression, would reach the next session only through a spawn
+prompt or memory, so it writes each as one row of the plan's table, which the
 settle reads (`docs/running/the-run.md` *The run*). A correction of the
 frame is written into the frame, and a leftover's home into its
 finding's close block.

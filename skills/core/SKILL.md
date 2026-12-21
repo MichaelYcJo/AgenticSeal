@@ -52,7 +52,7 @@ than reasoning about what it would print.
 **Each agent judges its own target, independently of the others.** The
 framer judges what the work should be, the crafter whether the build holds
 to the frame, the proofer whether the diff holds, and the inspector whether
-every party's account agrees with the issue and the tree. Each reads the
+the change holds against the issue and the tree. Each reads the
 records the others hand it as claims and reaches its result without leaning
 on another's verdict, so one agent's mistake does not pass through the next
 unread. An agent's own rules live in its

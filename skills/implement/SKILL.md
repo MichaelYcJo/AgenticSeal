@@ -529,7 +529,7 @@ without a registry; the party that creates the directory takes it from
 | `frame/questions.md` | `templates/records/sdd-questions.md` | the framer opens the rows of the frame, and the orchestrator adds the rows the run writes, for a question it went on by default and for an act it left for the person (`docs/running/the-run.md` *The run*); each row's `Who can answer` cell names who closes it | the open questions, each with who answers it and its default. What stands open in a row is a question the tree and a probe could not settle, or what waits for a person to do: a run on the real path or an act that leaves the machine, as the value `a person` above names them. The file holds them so nothing ships on a silent assumption | one batch before the first edit, then as they arise |
 | `frame/keep-<N>.txt`, and `frame/keep-<N>-paths.txt` where a path holds the old spelling | no template: `skills/verify/SKILL.md` *An absence claim is only as good as the search behind it* gives the form | the framer; the builder keeps it in step with the kinds the design keeps, as that section states | the lines, and the paths, the search of phase `<N>` prints at that phase's close | before implementing, for each phase whose search keeps a line |
 | `gaps.md` | `templates/records/sdd-gaps.md` | the builder; the orchestrator closes the row of each run on the real path it takes, as `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the real path* states | the closing memo: what went out unproved and who answers it, what was within reach and not taken, and what a fix pass that appends no close block would have written in one (below) | written from its template when the first phase closes; every later phase and fix pass adds to it |
-| `user-flow.md` | `templates/records/sdd-user-flow.md` | the builder, from the code at HEAD | the Mermaid `flowchart` of the steps a user takes through what the merged work gives, each decision with its answers on its edges; `agentic pr-body` copies every line after its title into the pull request body, and the inspector reads it against the tree and the issue | once no round follows and before the inspector runs, where `frame/design.md` `## User flow` says the work changes a flow a user follows; a work item whose design holds no such section owes none |
+| `user-flow.md` | `templates/records/sdd-user-flow.md` | the builder, from the code at HEAD | the Mermaid `flowchart` of the steps a user takes through what the merged work gives, each decision with its answers on its edges; `agentic pr-body` copies every line after its title into the pull request body, and the inspector reads it against the tree and the issue, a step HEAD contradicts being a note | once no round follows and before the inspector runs, where `frame/design.md` `## User flow` says the work changes a flow a user follows; a work item whose design holds no such section owes none |
 | `trail/phases/phase-N.md` | `templates/records/sdd-phase.md` | the builder | what building this phase found, each departure from the frame among it, and never what the work removes, which the frame names as `docs/running/the-agent-set.md` *What each party writes, and when* says, and never the commit or what the phase was asked, which `plan.md`'s Status and Delivers cells own | written when the phase closes |
 | `pr.md` | no template: `skills/code-review/pr-first-part.md` *Orchestrator: the pull request body's first part* gives its shape | the orchestrator | the pull request body's first part, after `pr.<lang>.md` where `config.json`'s two language keys differ, which `agentic pr-body` writes above the records' copy, a report of the result that no round and no inspection reads. What `pr.md` and `pr.<lang>.md` hold is stated in `skills/code-review/pr-first-part.md` *Orchestrator: the pull request body's first part* | once `inspection.md` reading `cleared` is committed, at the place `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*, step 2, gives, with its `pr.<lang>.md` where the keys differ |
 
@@ -554,8 +554,8 @@ shows, and no sentence about what a run showed beside the run's own line.
 Each decision it holds keeps its grounds and the document it was judged
 against. A phase that found none of these writes one sentence that says
 so, and the file is still written, since
-`skills/code-review/scripts/run_path.py` and the inspector read a phase
-with no record as a step that left none. A builder that resumes reads the
+`skills/code-review/scripts/run_path.py` reads a phase with no record as a
+step that left none. A builder that resumes reads the
 Status cells of *Phases* for the phases that closed, the record of each
 closed phase, and the commits of the phase that has not closed.
 What the phase was asked is the plan's Delivers cell, and a scope a spawn
@@ -676,8 +676,7 @@ records arm of `agentic gate` reads the opening of each open row through
 preflight` and a coordinate that does not resolve, and reads the opening of
 each closed row through `lib/closed_row.py`, as that paragraph states;
 `agentic unverified`, `agentic pr-body` and `agentic settle` do not read
-either opening. Whether a row is truly of the kind its cell spells is the
-inspector's.
+either opening.
 
 **A person's item is a row of `frame/questions.md`, and no row of the memo.**
 What a person answers, a question, an act left for the person or a run only
@@ -764,7 +763,8 @@ it stands, and none of them reads the opening. Whether the run or the
 record a cell names can show the item, and whether the cell says more than
 its run or its record showed, stay a reader's: a cell that claims a part its
 run did not show, or that leaves the original answerer in place beside the
-word, is how a closing goes out unproven, and the inspector reads it.
+word, is how a closing goes out unproven, which no script reads and no
+verdict is withheld on, by `agents/inspector.md` *Rules*.
 check: tests/behaviour/test_a_work_items_branch_is_never_rewritten.py tests/lib/test_closed_row.py tests/skills/test_gate_records.py tests/text/test_the_memo_form_gives_the_closing_openings.py
 
 ### 5. Incorporate review: read the round records first

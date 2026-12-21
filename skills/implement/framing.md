@@ -178,9 +178,7 @@ reads the rule's file in the tree, the build having written the rule into
 that file; the later act that first applies the promise; and the party
 that takes that act. The frame holds it as no row of
 `frame/questions.md`, since no person's answer and no measurement closes
-it before the pull request. The builder writes its row from the cell, and
-the inspector clears past that row where the cell and the row name the
-same act and party.
+it before the pull request. The builder writes its row from the cell.
 The work item's own pull request is not a later act, and no run is taken
 on it before the verdict: it opens only after the inspector clears the
 work. A run of a command against an open pull request, where what it shows

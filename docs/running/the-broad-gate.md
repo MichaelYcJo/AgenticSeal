@@ -204,12 +204,13 @@ that holds no frame: no `frame/design.md`, no
 `frame/plan.md`, or a plan whose `## Phases` table holds no phase row.
 Whether an open row is truly of the kind its cell spells, and whether
 a closed row's second cell says more than its run or its record showed,
-are judgments of meaning, and stay the inspector's.
-The inspector also runs the arm itself, at the commit it audits
-(`agents/inspector.md` *Order of work*, step 4): a repair of the records
-made after the gate's run reaches the inspector with no gate before it, and
-the arm's exit code answers there what the inspector would otherwise derive
-by reading.
+are judgments of meaning on records that only describe the run, and
+no verdict is withheld on them: the inspector withholds on the change
+alone (#2066).
+The orchestrator runs the preflight at the commit each spawn of the
+inspector audits, the spawn after a repair of the records alone among
+them, so the arm has read the records before every audit, and the
+inspector runs no arm itself.
 check: tests/skills/test_gate_records.py tests/behaviour/test_the_inspector_inspects.py
 
 **An open row of `gaps.md` `## Not verified` says in its `Who must answer`
@@ -234,8 +235,7 @@ the memo names a person, and the gate refuses a cell that opens
 of a work item it does not judge, and `agentic unverified`, `agentic pr-body` and
 `agentic settle` do not read the opening, so a memo written
 before the openings meets a refusal only at the gate of a work item still
-in flight. Whether a row is truly of the kind its cell spells stays the
-inspector's.
+in flight.
 check: tests/lib/test_answerer.py tests/skills/test_gate_records.py tests/skills/test_open_row.py
 
 **A closed row of `gaps.md` `## Not verified` says in its second cell what
@@ -256,8 +256,7 @@ closed row through `lib/closed_row.py`. `` ran `<command>` at
 `<commit>` `` resolves where git reads `<commit>` as one commit that is
 HEAD or that HEAD descends from, and `` recorded in `<path>` `` where a
 file other than the memo stands at the path under the work item's
-directory. The arm reads nothing after the opening's colon. Whether the
-cell says more than its run or its record showed stays the inspector's.
+directory. The arm reads nothing after the opening's colon.
 check: tests/lib/test_closed_row.py tests/skills/test_close_row.py tests/skills/test_gate_records.py
 
 ## What the runner owes the person who typed it
