@@ -29,3 +29,5 @@ An installed repository meets a new subcommand, `agentic section`; nothing else 
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-12-22 | Whether an agent may run `agentic section` on a file outside its worktree, its clone and its scratch directory: yes. | Contract rule 23 keeps shell reads such as `sed` and `grep` inside the three and says running a program, the plugin's scripts among them, is no such read; the crafter's hand-back asked it, and rule 23 answers it with no change. | `skills/agent-contract/SKILL.md` rule 23 |
+| 2026-12-22 | Which prefix the pull request's title takes: `fix:`. | The command is the mechanism of the fix the issue names, a section read that stopped at a fenced heading line. | `~/.claude/skills/commit-pr-convention/SKILL.md` |

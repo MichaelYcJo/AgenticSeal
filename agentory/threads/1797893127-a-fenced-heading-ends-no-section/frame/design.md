@@ -6,7 +6,7 @@ The tree as read at `d5a1c291f`.
 
 1. A plugin command, `agentic section`, prints a named section of a Markdown file and lists a file's headings, reading a heading only where `lib/lines.py` reads one: outside a fenced block and an HTML comment. Its behaviour is H1.
 2. Contract rule 24 names the command in place of its two `sed -n` forms and its `git grep -n -E '^#{2,6} '` listing, for the shell route and as the listing the `Read` route takes its `offset` and `limit` from. The rest of the rule stands: the section runs from its heading to the next heading of the same or a higher level, a step that names no section or whose heading is not found reads the file whole, and the third bullet's whole outputs.
-3. Each text that lists the plugin's commands with what they read gains the command's row beside `agentic range`'s: `docs/running/what-a-script-gates.md` *The checks*, and `README.md` with `README.ko.md` where they list the commands a session runs. `docs/running/the-agent-set.md` *What a spawn costs* says in one sentence why the section read is a command and no shell form.
+3. `docs/running/what-a-script-gates.md` *The checks*, which lists the plugin's commands with what they read, gains the command's row beside `agentic range`'s. The READMEs' *Commands* tables list the commands a person types and hold no `agentic range` row, so they gain none. `docs/running/the-agent-set.md` *What a spawn costs* says in one sentence why the section read is a command and no shell form.
 4. Out: a search's paths-first forms (`git grep -l`, `git grep -c`), which read no section; any other reader of headings, whose fence handling `lib/lines.py` already gives.
 
 ## User scenarios & acceptance *(mandatory)*
@@ -27,7 +27,7 @@ The work changes no flow a user follows.
 
 | # | Handover | Read by |
 |---|---|---|
-| H1 | `agentic section <file> [<heading>]`, a subcommand of `agentic.py#TOOLS`. With `<heading>`, a heading line's opening text such as `## What is wrong`, of one to six `#` and a space and its words: it prints each section whose heading line, outside a fence and a comment as `lib/lines.py#readable` and `lib/lines.py#headings` read them, opens with that text, from the heading's line to the line before the next such heading of the same or fewer `#`, or to the file's end, each line as the file holds it; it exits 0 where one printed, and 1 with one stderr line naming the text where none did. With no `<heading>` it prints each such heading as `<line number>:<line>` and exits 0. A `<heading>` that does not open with one to six `#` and a space, or a file that cannot be read as UTF-8, exits 2 with one stderr line | every agent under contract rule 24 |
+| H1 | `agentic section <file> [<heading>]`, a subcommand of `agentic.py#TOOLS`. With `<heading>`, a heading line's opening text such as `## What is wrong`, of one to six `#` and a space and its words: it prints each section whose heading line, outside a fenced block and an HTML comment as `lib/lines.py#live_lines` and `lib/lines.py#headings` read them, opens with that text, from the heading's line to the line before the next such heading of the same or fewer `#`, or to the file's end, each line as the file holds it; it exits 0 where one printed, and 1 with one stderr line naming the text where none did. With no `<heading>` it prints each such heading as `<line number>:<line>` and exits 0. A `<heading>` that does not open with one to six `#` and a space, or a file that cannot be read as UTF-8, exits 2 with one stderr line | every agent under contract rule 24 |
 
 ## Rule changes
 
