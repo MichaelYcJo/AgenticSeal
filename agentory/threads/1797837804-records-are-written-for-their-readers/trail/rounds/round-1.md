@@ -102,6 +102,12 @@ Why it matters: the row says the build writes into `docs/running/what-a-script-g
 | No script in the table of the checks reads a design's `## Rule changes` | `docs/running/what-a-script-gates.md`, the heading *The checks* |
 ```
 
+```aicd
+verdict: fixed 2896f9a41
+answer: The row now states the decision the document's diff holds at *The checks*: the pull request's check reads no design's `## Rule changes`, and `agentic settle` reads the sections each released work item's commits changed; it no longer names the proofer's judgment, which `skills/settle/rule-changes.md` states.
+location: `agentory/threads/1797837804-records-are-written-for-their-readers/frame/design.md`
+```
+
 ### 5. The changelog says the checks still read designs in the operation form
 
 ```aicd
