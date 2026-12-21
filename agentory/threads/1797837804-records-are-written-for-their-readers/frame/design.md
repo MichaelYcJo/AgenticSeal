@@ -108,7 +108,7 @@ The work changes a flow a user follows, so it owes `user-flow.md`. The user is t
 | The settle of a release reads the sections the merged commits changed, with no draft | `docs/releasing/release-checklist.md`, the heading *Settle what earlier releases left behind* |
 | The framer writes `frame/grounding.md` beside the design and the plan, and a phase's record carries what the next phase needs | `docs/running/the-agent-set.md`, the heading *What each party writes, and when* |
 | The records check before the broad run reads no design's `## Rule changes` | `docs/running/the-broad-gate.md`, the heading *What the gate runs* |
-| No script reads a design's `## Rule changes`; whether a row states what the build wrote is the proofer's judgment | `docs/running/what-a-script-gates.md`, the headings *The checks* and *Which gate a script holds* |
+| The pull request's check reads no design's `## Rule changes`, and `agentic settle` reads, through `git log` and `git diff-tree`, the sections of the policy root each released work item's commits changed | `docs/running/what-a-script-gates.md`, the heading *The checks* |
 
 ## Removes
 
