@@ -41,4 +41,5 @@ reads the size. No migration, environment variable or dependency changes.
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
-| | | | |
+| 2026-12-21 | What did the reading of the frame against #2081 propose? 0 proposals: 0 agree, 0 agree with a change, 0 reject. | The orchestrator read *Scope*, *User scenarios & acceptance* and *Out* against the issue's *Asked* 1 to 3 and *Done when* 1 and 2. The measure is taken (F1 to F7), each short form names what its step reads, and the class kept whole answers *Done when* 2. The owner's correction of 2026-12-21, that no spawn prompt tells an agent to read less, sends a read-scope rule to a definition backed by a measure, which is this design: rule 24 narrows no read a step names whole, and a framer's reading of the documents that outrank the code is a read its step names whole. | #2081 *Asked*, *Done when* |
+| 2026-12-21 | Which prefix the pull request's title takes: `perf:`. | The issue's own prefix: the change cuts what agents read, and no behaviour a person sees. | `skills/commit-pr-convention/SKILL.md` |
