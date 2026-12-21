@@ -174,3 +174,7 @@ def test_the_word_spawn_of_another_text_means_the_rule():
         in orch
     )
     assert "spawns it fresh by the threshold above" not in orch
+    # The inspector's description no longer says it is spawned once.
+    description = flat(INSPECTOR)
+    assert "Spawn for the work item's first inspection" in description
+    assert "Spawn once per work item" not in description

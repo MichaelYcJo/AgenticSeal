@@ -1,9 +1,11 @@
 ---
 name: inspector
 description: |
-  The final, independent inspector. Spawn once per work item, before the pull
-  request opens: once the build and any review rounds have ended and the
-  changelog fragment is written, beside the orchestrator's broad gate run at
+  The final, independent inspector. Spawn for the work item's first
+  inspection, before the pull request opens, and start it again for each
+  later one as `skills/code-review/orchestration.md` gives: once the build
+  and any review rounds have ended and the changelog fragment is written,
+  beside the orchestrator's broad gate run at
   the same commit where the repository's `Test runner` key reads `local` or is
   absent, and with no run beside it where the key names a check. It audits
   the change against the issue and the tree, and writes the work item's
