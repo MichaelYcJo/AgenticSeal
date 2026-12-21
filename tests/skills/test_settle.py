@@ -3229,6 +3229,29 @@ class Test_main:
         ], text
         assert "2 groups, 0 to read whole" in text, text
 
+    def test_a_commit_git_cannot_read_is_named_and_the_run_goes_on(
+        self, shared_repo, capfd, monkeypatch
+    ):
+        """S10: where git fails on one commit's change, the dry run names the
+        commit with what git said, lists the work item that is read, and
+        exits 0."""
+        touching(shared_repo, "1700000001-a", "S")
+        touching(shared_repo, "1700000002-b", "T")
+        bad = git_out(shared_repo, "rev-parse", "HEAD")
+        real = settle.git_out
+
+        def git_out_failing(root, *args):
+            if args[:1] == ("diff-tree",) and bad in args:
+                raise RuntimeError("bad object")
+            return real(root, *args)
+
+        monkeypatch.setattr(settle, "git_out", git_out_failing)
+        code, text = dry_run(shared_repo, capfd)
+        assert code == 0, text
+        assert settle.UNREAD_HEADING in text, text
+        assert f"{bad[:9]} was not read: bad object" in text, text
+        assert "1700000001-a" in group_text(text), text
+
     def test_two_work_items_on_one_section_are_one_group_in_merge_order(
         self, shared_repo, capfd
     ):
