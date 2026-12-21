@@ -40,6 +40,12 @@ skills/code-review/SKILL.md *The record*. Finding 3 lists the records this
 fix also rewrites.
 ```
 
+```aicd
+verdict: fixed 34aef172d
+answer: Applied the record's paste-ready fix after reading it against the frame and the code: `skills/code-review/SKILL.md` *The record* now makes a finding that leaves a decision or a *Done when* item of the issue unmet a `must`, on which `agents/inspector.md` withholds as ground (a); the bullet **A finding that shows the issue or the frame unmet** is deleted from `skills/code-review/orchestration.md`, and the default's first sentence reads "that the exception below does not hold" again. The case `test_a_should_is_deferred_unless_its_fix_is_small` lost the bullet's four pins and pins the new `must` clause. Seen red with `agentic mutate` over `skills/code-review/SKILL.md`, two mutants, 2 red, 0 SURVIVED, and with a mutant putting "no exception below holds" back in the default, red. A `## Removes` row or an operation of `## Rule changes` shown unmet is no ground of the inspector's, so it takes the severity its finding deserves and no rule of its own.
+location: `skills/code-review/SKILL.md`, `skills/code-review/orchestration.md`, `tests/text/test_review_axes.py`
+```
+
 ### 2. The sentences the repair restated still say a `should` that is not small goes to an issue, against the bullet it added
 
 ```aicd
@@ -66,6 +72,11 @@ Where finding 1 is rejected, each place above names the bullet after its
 The same applies to the header at :13 ("a `should` buys none"), :48-49, both
 READMEs, docs/forms/the-round-record.md:17-18, orchestration.md:303-309 and
 :340-346, before-the-preflight.md:139, and the two cases that pin those words.
+```
+
+```aicd
+verdict: fixed 34aef172d
+answer: Held by finding 1's fix: the sentences it names state the rule without the bullet, as the record says, and the bullet they disagreed with is gone, so no edit was made for this finding. The `evidence:` command ran again at 34aef172d and printed `README.ko.md:348`, `README.md:349` and `:351`, `docs/forms/the-round-record.md:18`, `docs/running/the-run.md:13` and `:48`, `skills/code-review/orchestration.md:303`, `:307` and `:333`, and `skills/implement/before-the-preflight.md:139`; each stands because it says a `should` is fixed only where its fix is small and otherwise goes to an issue, which the paragraph states once. The search is a sample, as the finding says.
 ```
 
 ### 3. The frame and the release note do not state the decision the repair made
@@ -98,6 +109,12 @@ With finding 1's fix:
 Where finding 1 is rejected: Scope item 1 gains the bullet, S2 gains
 "unless its finding shows the issue or the frame unmet", and operations
 2, 3 and 6, plan.md:51 and changelog.md:13 name it. gaps.md:8 changes as above.
+```
+
+```aicd
+verdict: fixed 34aef172d
+answer: Rewritten in place for the path finding 1 takes: `frame/design.md` Scope item 4 gains the sentence that a finding that shows a decision or a *Done when* item of the issue unmet is a `must`, in `skills/code-review/SKILL.md` *The record*; `changelog.md` line 7 states the same in place of the sentence about a `should` that shows the issue unmet, and line 13 already says only a `must` buys a round, so the two agree; `gaps.md` row 8 ends with "round 2 read the repair of the withheld inspection at `cb83dd366`". The operations of `## Rule changes` and S2 are left as they state the rule once the bullet is gone. The row of *Judgments of the run* is the orchestrator's, and was rewritten. The frame is a file the builder does not write; the one sentence of Scope item 4 was added at the orchestrator's instruction.
+location: `agentory/threads/1797829130-a-should-is-deferred-unless-small/frame/design.md`, `agentory/threads/1797829130-a-should-is-deferred-unless-small/changelog.md`, `agentory/threads/1797829130-a-should-is-deferred-unless-small/gaps.md`
 ```
 
 ## Confirmations
