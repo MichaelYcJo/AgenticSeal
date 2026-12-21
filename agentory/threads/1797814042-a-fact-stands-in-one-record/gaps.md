@@ -1,0 +1,13 @@
+# Closing memo: a fact decided after the frame stands in one record, a leftover in one record, and a memo line a script reads is written by a command (#2065)
+
+## Not verified
+
+| Item | Who must answer |
+|---|---|
+| The suite, the repository-wide lint and the typecheck over the tree after phase 1, which contract rule 2 leaves unrun | the broad run: the orchestrator's broad gate answers it |
+| Phase 1's cases on the Linux and Windows runners, since the build ran them on one machine only | the pull request checks, `.github/workflows/test.yml`: the jobs that run `tests/` on `ubuntu-latest` and `windows-latest` |
+| Each decision the orchestrator makes for this work item after the frame's commit stands rewritten in place, with no row of *Judgments of the run* opening `Which frame statement this corrects:`, which phase 1's *Verified by* cell gives to the orchestrator because the party under the text is the orchestrator itself | before the preflight: the orchestrator takes the run, as `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the real path* states |
+
+## Not done
+
+Nothing within reach was left. A docstring that names an earlier work item's correction row as the source of a case, as `tests/skills/test_run_path.py` and `tests/behaviour/test_the_inspector_inspects.py` hold one, states that work item's history, and stays as the frame's *Scope* item 13 says.
