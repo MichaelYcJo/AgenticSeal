@@ -11,7 +11,7 @@
 
 | Phase | Stands on | Delivers | Verified by | Status |
 |---|---|---|---|---|
-| 1 | nothing | A command prints a file's section or its headings past fenced lines, and the contract names it: *Scope* 1, 2 and 3; H1 | `bin/test tests/text tests/behaviour tests/skills -q`; *Done when* 1 by the command's cases on a file with a fenced `## ` line, seen red against the `sed -n` form, and the run of `agentic section` on that file on the real path | |
+| 1 | nothing | A command prints a file's section or its headings past fenced lines, and the contract names it: *Scope* 1, 2 and 3; H1 | `bin/test tests/text tests/behaviour tests/skills -q`; *Done when* 1 by the command's cases on a file with a fenced `## ` line, seen red against the `sed -n` form, and the run of `agentic section` on that file on the real path | 36e60c411 |
 
 ## Overlap with the release
 
