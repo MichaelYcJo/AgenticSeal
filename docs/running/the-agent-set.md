@@ -401,11 +401,11 @@ by its path.
 check: tests/text/test_every_agent_reads_the_contract.py
 
 **Every agent prints a search over more than one file as paths before lines, opens a
-file at the section its step names, and keeps whole the output its step judges line
-by line (contract rule 24).** A command's output stays in the context and is paid for on every
-later turn. In the transcripts of 20 agents of one milestone, command output was 67 %
-of the characters their tools returned, and the line searches over more than one file
-printed 1,647,970 characters where the paths alone would have printed 79,254
+file at the section its step names, and keeps whole the output its step judges line by
+line (contract rule 24).** A command's output stays in the context and is paid for on
+every later turn. In the transcripts of 20 agents of one milestone, command output was
+67 % of the characters their tools returned, and the line searches over more than one
+file printed 1,647,970 characters where the paths alone would have printed 79,254
 (2026-12-21, #2081). The measured roles, framer, crafter, proofer and inspector, all
 search across files and open sections of files, so the forms stand in the contract and
 not in four definitions. A search or a diff whose every line a step judges stays
