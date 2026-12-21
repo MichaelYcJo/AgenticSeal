@@ -307,27 +307,32 @@ offered. Both rulesets require a pull request, so neither branch takes a
 direct push. No workflow can therefore commit the version to `release/next`,
 which is why the version moves in a pull request into it.
 
-**Both rulesets require the `lint` job of `.github/workflows/test.yml` and
-the `release` job of `.github/workflows/hygiene.yml` to pass at the commit
-that merges.** A ruleset with no bypass actor still merges a pull request
-whose checks are red, unless the ruleset requires those checks. Neither
-`pytest` job, `pytest` nor `pytest-wide`, is required. Their check names
-carry the matrix values, so a required name is a copy of `test.yml` that
-stops matching when the matrix changes, and the chain check already refuses
-a work item's ready pull request where a commit that changes a path outside
-the work item's records follows its newest broad run. The
+**Both rulesets require the `lint` and `broad gate` jobs of `.github/workflows/test.yml`
+and the `release` job of `.github/workflows/hygiene.yml` to pass at the commit that
+merges.** A ruleset with no bypass actor still merges a pull request
+whose checks are red, unless the ruleset requires those checks. Neither `pytest` job,
+`pytest` nor `pytest-wide`, is required by its own names, which carry the matrix values,
+so a required name would be a copy of `test.yml` that stops matching when the matrix
+changes, and a version move, which skips the legs, would wait on it forever. The
+`broad gate` job stands for both under one name that carries no matrix value, passes
+where a version move skips the legs, and is the check this repository's `Test runner`
+key names, so no pull request whose suite is red merges, whoever merges it. The
 `release` ruleset does not hold the checks where a branch is created,
 because a release branch is cut at a commit of `main` that no pull
 request's `hygiene` run reported on. Neither ruleset requires a branch to
 be up to date with its base before it merges. Requiring it would make the
 second of two work items running side by side merge the release branch in
 once the first lands, which is often after the second's broad run and
-inspection. The chain check's broad gate arm reads no merge commit, and its records arm and inspection arm read only what the merge's resolution changed, so the check passes a merge that its own git makes the same way with no hand in it (`skills/code-review/scripts/chain_check.py#records` and `skills/code-review/scripts/chain_check.py#inspection`). The merge still
-moves HEAD past the work item's broad run and inspection. What the merge
+inspection. The chain check's broad gate arm reads no merge commit, and its records arm
+and inspection arm read only what the merge's resolution changed, so the check passes a
+merge that its own git makes the same way with no hand in it
+(`skills/code-review/scripts/chain_check.py#records` and
+`skills/code-review/scripts/chain_check.py#inspection`). The merge still moves HEAD past
+the work item's inspection. What the merge
 owes then is `skills/code-review/merge-of-the-base.md` *Orchestrator: a
 merge of the base into the branch*'s: a round where the merge's
-resolution changed a path outside the work item's records, the broad
-run again or the pull request's checks in its place, and the inspector
+resolution changed a path outside the work item's records, no broad run, since the
+`broad gate` check runs again at the merge's push, and the inspector
 again where the resolution changed a path other than the work item's closing records, which `docs/forms/the-inspection.md` *The inspection* lists. There are no bypass actors
 and no override, so the rule applies to the owner too. A required check
 that is red is answered by the commit that turns it green. Where the check

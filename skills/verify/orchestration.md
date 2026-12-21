@@ -2,9 +2,9 @@
 
 This file is the orchestrator's: the session that spawns the crafter, the
 proofer and the inspector, and that takes the one broad run after the last
-review round, beside the inspector's spawn.
-It holds the two acts of the verify protocol that no agent takes: the broad
-gate, and the measurement of each run posted on its pull request.
+review round, beside the inspector's spawn, where `Test runner` reads `local`
+or is absent. It holds the two acts of the verify protocol that no agent takes:
+the broad gate, and the measurement of each run posted on its pull request.
 
 `skills/verify/SKILL.md` is the other half: the four conditions every claim
 meets, the hand-back's labels, the scope rule and the counterfeits. The
@@ -24,8 +24,7 @@ command, which is no part of this gate; nothing else broad runs, and the hand-ba
 `unverified`, and that label is what keeps the narrow scope honest.
 `skills/verify/SKILL.md` *Scope: cheap and often, broad and once* holds the
 reason: a run taken before the rounds is spent by the first finding. Findings
-are the expected case rather than the exception: the review chain runs three
-finding rounds by default (`docs/running/the-run.md` *The run*).
+are the expected case rather than the exception.
 
 **A record shows that the build and any review rounds have ended.** Which
 record, for a work item with rounds and for one with none, is stated by
@@ -35,6 +34,14 @@ ended" names no clock time and no particular record: a work item has build
 phases with a progression of their own and may have a review chain with its
 own, so a reader who reaches for a moment has to guess, and one who reaches
 for the record does not.
+
+**Where `agentory/config.json` names a check in `Test runner`, no broad run is
+taken.** The check passing on the pull request's head is the broad gate's
+evidence, `agentic gate --record` is not run, and the inspector is spawned with
+no PID (`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
+preflight to the open pull request*). The rest of this section describes the
+recorded run, which stands where the key reads `local` or is absent, and
+*Three returns and stop* below counts the declared check's failure as well.
 
 **It belongs to the orchestrator.** No agent runs it:
 `agentic gate --base <base> --record <item>` is the command the orchestrator
@@ -172,7 +179,10 @@ author cannot act on and is not allowed to fix.
 
 **Three returns and stop.** This counts the returns the broad gate's
 reading sends to the implement and review loop, not the review chain's
-rounds. A `new` file of a failed gate run is a return, and so is the
+rounds. A `new` file of a failed gate run is a return, a failure of the check
+`Test runner` names that sends the work back to the loop, as
+`skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
+preflight to the open pull request* gives, is one too, and so is the
 inspector's `withheld` over a file a gate run read `failing in
 one run of two`, where the diff reaches that file or the code its tests
 exercise (`skills/verify/one-run-of-two.md`). Before it reads
@@ -335,7 +345,7 @@ commits between them, and no segment's numbers say what the run cost.
 | Findings by kind | the `kind:` line of each finding block in the round records: one count for each value of `lib/fields.py#FINDING_KINDS` that a block carries, and one count, named `no kind`, of the blocks that carry no such line, as a record written before the field does |
 | Findings with a `regression:` line, and with a `recurs:` line | those two lines of each finding block in the round records: one count of the blocks that carry a `regression:` line and one of the blocks that carry a `recurs:` line, a block that carries both being counted in each |
 | Reading at the spawn: proposals, agreed, agreed with a change, rejected | the four numbers of each row of `frame/plan.md` *Judgments of the run* that `skills/implement/frame-reading.md` *The frame is read against the issue at the spawn* gives a reading, summed where the plan holds more than one; `no reading: the session framed` where no framer drew the frame, and `no row` where a framer drew it and the plan holds no such row |
-| Departures of the frame from the issue found after the spawn: by a round, by the inspector | the rows of `frame/plan.md` *Judgments of the run* that `skills/implement/frame-reading.md` *The frame is read against the issue at the spawn* gives a defect whose cause is a frame that departs from the issue, a correction row that holds the cause among them: one count of those naming a round's finding, and one of those naming the inspection |
+| Departures of the frame from the issue found after the spawn: by a round, by the inspector | the rows of `frame/plan.md` *Judgments of the run* that `skills/implement/frame-reading.md` *The frame is read against the issue at the spawn* gives a defect whose cause is a frame that departs from the issue: one count of those naming a round's finding, and one of those naming the inspection |
 | Closes the inspection confirmed in place of a verifying round, and reopened | the `confirms:` lines of the verdict blocks of the work item's `inspection.md`: one count of them, and one of the `withheld` verdicts whose reason names a finding of the last round record. The settle weighs the row *No fix that no round reads* of `skills/core/SKILL.md` by these two counts |
 | Records' share of the diff | `git diff --numstat` against the base, the record paths above counted apart |
 | Model turns, output tokens, cache write and cache read | `session_cost.py`'s token line over the run's main transcript, the `*.jsonl` directly under the project directory and never one under a `<session-id>/subagents/`, given by path |

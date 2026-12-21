@@ -232,7 +232,7 @@ producer was not shown; this rule states no second path for that case.
   a run that builds on the default and a run that waits for the answer build
   the same plan. The work keeps to the symptom only where the person's answer
   to that row takes the narrowing. It reaches the frame as the
-  orchestrator's correction row of a decision the owner made
+  orchestrator's rewrite in place of a decision the owner made
   (`skills/implement/decisions-after-the-frame.md` *Orchestrator: a
   decision made after the frame is committed*), and as a fold only where it
   leaves a design choice open

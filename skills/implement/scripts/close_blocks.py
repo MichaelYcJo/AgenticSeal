@@ -53,8 +53,7 @@ record's directory, read through the same round reader; the `severity:` word
 of each finding a block closes; and, where the record stands in a work item's
 `trail/rounds/` and the work item holds `frame/plan.md`, the `Judgment` cell
 of each row of its *Judgments of the run*, read through
-`skills/settle/scripts/settle.py#plan_rows`, the reader `agentic correct`
-reads the table through. It refuses a `fixed` block for a `should` finding in
+`skills/settle/scripts/settle.py#plan_rows`. It refuses a `fixed` block for a `should` finding in
 a record numbered at or above the round that holds the third finding of a
 counted chain, and any other block for such a finding while the plan holds no
 row opening `Which chain of findings stops the fixes:` that names that
@@ -106,8 +105,7 @@ STOP = sibling.load("lib/chain_stop.py")
 # The pull request check's reader of a round record.
 CHAIN = sibling.load("skills/code-review/scripts/chain_check.py")
 # The heading reader of a document's sections, and the settle's reader of
-# the table under `## Judgments of the run`, which `agentic correct` reads
-# the plan through too.
+# the table under `## Judgments of the run`.
 RULES = "skills/settle/scripts/rule_changes.py"
 SETTLE = "skills/settle/scripts/settle.py"
 

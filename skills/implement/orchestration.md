@@ -44,7 +44,7 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    commits and the broad run among them, follow contract rule 21, and its
    commits and its pushes follow `skills/implement/SKILL.md` *A work item's
    branch is never rewritten, and a correction is a new commit*. The text
-   the orchestrator's commits write, its record edits, its correction rows
+   the orchestrator's commits write, its record edits, its rewrites
    of what a crafter names, `pr.md`, the rows of *Judgments of the run* and a merge's
    resolution among them, follows contract rule 19. By contract rule 4 and
    contract rule 5, a fact that text states of a commit, a pull request or
@@ -98,7 +98,9 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    orchestrator starts `agentic gate --record`
    and spawns the inspector at the same commit, with no body file in its
    spawn (`skills/code-review/gate-to-pull-request.md` *Orchestrator: from
-   the preflight to the open pull request*). Once `inspection.md` reading
+   the preflight to the open pull request*), where `agentory/config.json`
+   names a check in `Test runner` it starts no gate and spawns the inspector
+   with no PID. Once `inspection.md` reading
    `cleared` is committed, the
    orchestrator opens `skills/code-review/pr-first-part.md` *Orchestrator:
    the pull request body's first part* and writes the work item's `pr.md`,
@@ -139,10 +141,11 @@ reader reads the tree a commit holds, and the points are these:
   read against the issue at the spawn* rides there too where the reading
   proposed nothing. Where it proposed something, the frame's commit comes
   first and the fold with the row rides in one commit before the build.
-- A spawn of a crafter or a proofer, and a resume of one. The correction
-  rows, the rewrites and the repairs written since the last point are
+- A spawn of a crafter or a proofer, and a resume of one. The rewrites
+  and the repairs written since the last point are
   committed first, in one commit, since the party reads the commits. A
-  framer's spawn is no point: a fold's framer reads the rows uncommitted.
+  framer's spawn is no point: a fold's framer reads the decision in its
+  spawn prompt.
 - A record that names a commit follows that commit. A correction that a
   close block names `fixed` is committed before that close is appended. The
   record of a round whose fix pass follows waits uncommitted while the pass
@@ -174,22 +177,22 @@ own.** The orchestrator opens `skills/implement/decisions-after-the-frame.md`
 *Orchestrator: a decision made after the frame is committed* once a decision
 is made after the frame's commit, and again before any commit of its own
 that changes a statement the work item's records hold. That file says how
-the decision stands as a correction row, which decision goes to a framer,
-which statement a build's correction answers, the search before such a
+the decision is written into the frame in place, which decision goes to a framer,
+which statement a build's rewrite answers, the search before such a
 commit, the fold, and a decision the framer rejects.
 
 **A row the orchestrator writes names a judgment and gives no inventory of
-a change.** A row of *Judgments of the run*, a decision's row or any other
+a change.** A row of *Judgments of the run* or any other row
 the orchestrator writes, names any commit only
 as a coordinate, names each commit, pull request and workflow's run only
 after the orchestrator read that one by command, as
 `skills/implement/SKILL.md` *A record names a commit, a pull request or a
 workflow's run only after a command read it* states, and gives no
 inventory of a change, whether a commit holds the change or the
-change is still to come, as a fold's is when its row is written: no number
+change is still to come, as a fold's is when it is sent: no number
 of lines, sentences or items, no list of what the change rewrote or will
 rewrite, and no word for the kind of change a fold made or will make.
-What a row sends, the findings and the files or sections a fold or a fix
+What a spawn prompt sends, the findings and the files or sections a fold or a fix
 pass is given, is its decision and the decision's coordinates, and not
 that inventory. `git show <commit>` is that account once the commit exists.
 A row whose judgment is about a change, such as a regression's route
@@ -220,7 +223,7 @@ a home before the next spawn or resume: a mechanism that stops it, or a
 rule written into the file the recurring act is read from. The work item
 in progress builds that home. The home is a decision, so the orchestrator
 writes it into that work item's frame as the paragraph opening *A decision
-made after the frame is committed stands as a correction row* of
+made after the frame is committed is written into the frame in place* of
 `skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
 made after the frame is committed* states, and
 the orchestrator
@@ -372,8 +375,7 @@ that reads the facts back and writes the code still answers `the session`;
 `skills/implement/agentic-route.md` *Under agentic*. `routing.md` ends with
 `## Why this way`: one or two sentences where the person chose the rows,
 and where the orchestrator chose them under `agentic`, the grounds that
-section asks for, which the inspector reads
-against the diff (`agents/inspector.md` step 4).
+section asks for.
 
 **While the `Automation` row does not read `no`, the plugin's `PreToolUse`
 hook puts the rule for the run in front of the orchestrator at each
@@ -480,8 +482,8 @@ because `main` is the branch where the entries are due; the contribution
 guide names the command.
 
 **The declaration moves the check and waives nothing**:
-`straight to the PR` turns off the reviewer, and the broad run is owed just
-the same
+`straight to the PR` turns off the reviewer, and the broad run, or the check
+`Test runner` names, is owed just the same
 (`docs/running/the-review-and-parity-arms.md` *There is no standing waiver*).
 
 **A work item that commits in more than one repository** asks the routing
@@ -621,7 +623,7 @@ round's finding; a verdict, severity or close word, such as `cleared`,
 `withheld`, `undecided`, `must`, `should`, `fixed` or `deferred`; a check,
 its arm or its script, such as `chain_check.py` or the records arm; the
 plugin's names for its records' kinds and acts, such as a fold, a close
-block, a correction row or a run on the real path; and an agent's name.
+block or a run on the real path; and an agent's name.
 What stays in a report is a command the person types, a pull request's or
 an issue's number or link, and a quote of the paragraph below on a quoted
 line.

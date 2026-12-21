@@ -199,20 +199,24 @@ check: tests/text/test_a_cited_commit_outlives_the_squash.py
 on a part of it.** `routing.md` is read by every agent the run spawns, by
 `lib/routing.py` at the pull request and by a session that resumes the run, for
 the rows of its table and for *Why this way* where the orchestrator chose them.
-The frame's files and the keep files are read by the builder, the round, the
-inspector, `agentic pr-body`, `agentic path` and the settle, for the sections
+The frame's files and the keep files are read by the builder, the round,
+`agentic pr-body`, `agentic path` and the settle, for the sections
 that `agents/proofer.md` lists in the rule opening **A round reads the records a
-later step acts on**; the framer that answers a later decision reads the rest.
+later step acts on**, and the inspector opens `## Removes` of `frame/design.md`
+only for the removals it confirms; the framer that answers a later decision
+reads the rest.
 `trail/phases/phase-N.md` is read by the next phase's builder, a session that
-resumes the run, the round and the inspector, for each departure from the frame,
-each choice taken from a `left to the build` row, what the next phase needs and
-each claim that a case was seen red. `trail/rounds/round-N.md` is read by the
-fix pass, the next round, `chain_check.py`, `agentic pr-body` and the inspector,
-for its `aicd` blocks, each finding's grounds and paste-ready fix, and the rows
-of `## Nits`, `## Not judged` and `## Probes`. `gaps.md` is read by the
-orchestrator, the inspector and `lib/gaps.py`, for the rows of
+resumes the run and the round, for each departure from the frame, each choice
+taken from a `left to the build` row, what the next phase needs and each claim
+that a case was seen red; the inspector opens it only for the claims it samples. `trail/rounds/round-N.md` is read by the
+fix pass, the next round, `chain_check.py` and `agentic pr-body`, for its `aicd`
+blocks, each finding's grounds and paste-ready fix, and the rows of `## Nits`,
+`## Not judged` and `## Probes`; the inspector opens it only for the closes it
+confirms. `gaps.md` is read by the
+orchestrator and `lib/gaps.py`, for the rows of
 `## Not verified`. `changelog.md` is read whole by `agentic pr-body`, the
-release note and the round. `trail/gate.md` is read by the inspector and
+release note, the round and the inspector.
+`trail/gate.md` is read by the inspector and
 `chain_check.py`, for its last run block and each line naming a file
 `failing in one run of two`. `inspection.md` is read by the orchestrator,
 `chain_check.py` and the stamp for its newest verdict block, and by an inspector

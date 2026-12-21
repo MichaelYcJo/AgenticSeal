@@ -31,9 +31,9 @@ figure, or a form the result must not take, it finds the scenario of
 `frame/design.md` *User scenarios & acceptance* or the `Verified by` cell
 of `frame/plan.md` *Phases* that holds that same instance, figure or form,
 and proposes one where the frame holds only the mechanism that should
-produce it. Where the item's *Why this way* gives it fewer rounds than the
-default of three, it also reads the route against `## Removes` as the
-paragraph of `skills/implement/agentic-route.md` *Under agentic* opening
+produce it. Where the item's *Why this way* routes it `straight to the PR`,
+it also reads the route against `## Removes` as the paragraph of
+`skills/implement/agentic-route.md` *Under agentic* opening
 **A route is raised when the work outgrows it** states, and that reading
 is no proposal to the framer.
 Each reading goes to the framer in one message, as a proposal with its
@@ -58,8 +58,9 @@ merge ref among them, stays a row of `frame/questions.md` that a person
 answers, and the orchestrator's reading of that check once the pull
 request is open is the row's default and not its answer (#1888). A run of
 test cases that holds no promise's run, given to those checks, is no such
-row: `agents/inspector.md` step 4 reads it as the pull request's checks
-row.
+row: it is the pull request's checks row of the memo, in the kinds
+`skills/implement/SKILL.md` *4. The closing memo holds only what the diff
+cannot show* gives.
 
 **Each reading leaves one row of `frame/plan.md` *Judgments of the run*, a
 reading that proposed nothing among them.** The orchestrator writes the row
@@ -86,14 +87,18 @@ frame departs from the issue where it leaves the issue's decisions or its
 routes has that cause, as `skills/code-review/orchestration.md`
 *Orchestrator: a phase is a fresh crafter, and a fix pass resumes the
 implementer* has it read each finding before the fix pass, and where the
-inspector's `withheld` reason names that cause, as step 4 of
-`agents/inspector.md` has the reason say. The row's `Judgment` cell asks
+inspector's `withheld` reason names a decision or a *Done when* item of the
+issue that the diff departs from, as step 4 of `agents/inspector.md` has the
+reason say, and the frame leaves the same decision or item. The inspector
+reads no frame for it: whether the frame states the departure is the
+orchestrator's reading. The row's `Judgment` cell asks
 whether the frame reached the build departing from the issue and answers
 yes, naming the finding as `round-<N>#<n>` or the inspection by its
 `target:` commit. Its `Grounds` cell names the frame's coordinate and the
-decision or the *Done when* item of the issue it departs from. Where such
-a defect is also a decision, its correction row holds the cause and both
-coordinates, and no second row is written. The run's table carries the
+decision or the *Done when* item of the issue it departs from. Where such a
+defect is also a decision, the row holds the cause and both
+coordinates, the frame is rewritten in place as the decision's rule states,
+and no second row is written. The run's table carries the
 counts of these rows and of the readings' rows
 (`skills/verify/orchestration.md` *Measure the run, and feed the flow
 log*), and the settle weighs the reading at the spawn against what it cost

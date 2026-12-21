@@ -196,9 +196,9 @@ during the run is taken up then, not saved for the pull request.
 
 Then the parties work in turn. The framer reads the repository and writes
 the design, the plan and the questions. A decision made after that, such as
-your remark or a review finding that changes the frame, is written as a
-correction row of the plan before the next agent reads it, and each agent
-reads that row as what the frame states. It goes back to the framer only
+your remark or a review finding that changes the frame, is written into
+the frame in place before the next agent reads it, and each agent reads
+the frame as it then stands. It goes back to the framer only
 where it leaves a design choice open. The
 crafter builds each phase,
 commits it, and hands back what it ran and what it did not. The proofer
@@ -206,8 +206,12 @@ reviews the committed diff and writes its findings into a round record, and
 the crafter answers each finding in a fix pass. Once the rounds settle, the
 session starts the broad gate, the full suite, lint and typecheck, once, and
 spawns the inspector beside it. The inspector re-runs the claims, reads the
-records that leave the work item against the issue and the tree, and reads the
-gate's record before its verdict; then the pull request opens.
+change against the issue and the tree, and reads the
+gate's record before its verdict; then the pull request opens. Where the
+`Test runner` key of `agentory/config.json` names a check of your pull request
+workflow, no session runs the broad gate: that check passing on the pull
+request's head is the evidence, the inspector reads no gate record, and
+`agentic pr-wait` reads the check.
 
 When the inspector's verdict is `cleared`, the inspector queues the stamp, and the
 plugin's `Stop` hook draws it in your terminal at the end of the session's
@@ -304,7 +308,7 @@ cost of inference.
 | **crafter** (subagent) | `core`, `agent-contract` | Builds one phase against the frame, or runs one fix pass over a review round ([`agents/crafter.md`](agents/crafter.md)) |
 | **proofer** (subagent) | `core`, `agent-contract` | Reviews the committed diff, against the issue and the code first and against the frame second, and writes a round record for each round ([`agents/proofer.md`](agents/proofer.md)) |
 | **tracer** (subagent) | `core`, `agent-contract` | Records what an original codebase does, as facts with coordinates and no verdicts, in a repository that declares `agentory/parity.json` ([`agents/tracer.md`](agents/tracer.md)) |
-| **inspector** (subagent, Opus) | `core`, `agent-contract` | Reads every party's account against the issue and the tree beside the broad gate, and the gate's record before its verdict, and writes the verdict, `inspection.md` ([`agents/inspector.md`](agents/inspector.md)) |
+| **inspector** (subagent, Opus) | `core`, `agent-contract` | Reads the change against the issue and the tree beside the broad gate, and the gate's record before its verdict, or with no gate beside it where `Test runner` names a CI check, and writes the verdict, `inspection.md` ([`agents/inspector.md`](agents/inspector.md)) |
 | Skills | — | The skills an agent holds from its first call are in the column to the left. These a session loads on its own when the work calls for them, and an agent opens each at the step that names it: `code-review`, `commit-pr-convention`, `implement`, `legacy-parity`, `settle`, `verify`, `writing-style`. The rest you invoke by name, under *Commands* |
 | Core | — | `skills/core/SKILL.md`. Every agent preloads it, and the plugin's `SessionStart` hook prints it into each session in a repository with an `agentory/` root, except one whose environment holds Owlery's `OWLERY_CHAIN`, so nothing is written into your `CLAUDE.md`. It sets no response language |
 
@@ -346,16 +350,18 @@ to a named home. The run ends with a verifying round, which reads the last
 fixes and the work item's records again, unless those fixes touched the
 records alone or are small by count, and the inspector reads them instead
 (`skills/code-review/orchestration.md` *Orchestrator: the run ends with a
-verifying round*). The session weighs after each round whether another one
-pays, and `docs/running/the-run.md` *The run* gives the point where it
-weighs that.
+verifying round*). A `should` with a small fix is fixed in the
+run, and the inspector reads that fix, or the verifying round of an open `must`
+beside it; every other `should` goes to an issue, so no round stands only to
+read a `should`'s fix.
 
 After the rounds, the session runs the broad gate once: the full suite, lint
 and typecheck, at the pull request's head commit or at one that only the work
 item's records follow. No agent runs it,
 because a full run taken mid-review is spent by the next fix
-(`docs/running/the-broad-gate.md`). The inspector reads the gate's record and
-every other party's, and writes `cleared`, `withheld` with
+(`docs/running/the-broad-gate.md`). Where `Test runner` names a CI check, that
+check is the broad gate and no session runs it. The inspector reads the gate's
+record and the change against the issue, and writes `cleared`, `withheld` with
 what the tree contradicts, or `undecided` with a question for you. The pull
 request opens once the work item is cleared. Its body is a report of the
 result, written after that verdict and read by no inspection: `pr.md`, the
