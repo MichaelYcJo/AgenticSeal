@@ -76,6 +76,11 @@ reaches the branch in the phase's records commit after the runs
 commit, after the phase's runs*).
 ```
 
+```aicd
+verdict: fixed 043a3c96d
+answer: Step 6 of `agents/crafter.md` now has the last phase's crafter write `changelog.md` for step 8's commit before the two reads and leave the fragment's corrections to that commit, and `skills/implement/sentences-against-the-code.md` states that the first read takes the fragment as the working tree holds it; `agentic mutate` broke the write sentence of step 6 and the working-tree sentence of the new file, each red. `skills/implement/SKILL.md` stays, its "before its runs" being true of both reads. The pass also rewrote the case docstring the round named beside its findings, which said the last phase's reads stand in place of the range read.
+```
+
 ### 2. A plan whose last row is deferred has no phase that makes the two reads
 
 ```aicd
@@ -111,6 +116,11 @@ when the builder is spawned for it. Where a later row is deferred after
 that phase closed, the orchestrator resumes the phase's builder for the two
 reads before the first round, or makes them itself where it built the
 phase.
+```
+
+```aicd
+verdict: fixed 043a3c96d
+answer: As the frame's *Scope* item 2 decided at 4a0340030, in place of the paste-ready resume: the new file says a row deferred to an issue is no later row, its opening names the orchestrator's deferral step, and it states that the orchestrator makes the two reads as the builder before the round; `agents/crafter.md` step 6, `skills/implement/SKILL.md`, `docs/running/the-agent-set.md` and `changelog.md` say the same, and the file's "a phase that closed with no such reads owes none" now names the earlier release it was about. One gap filled, read by the orchestrator and the round: where no round runs, the reads come before the preflight, since the frame's "before the round" names no moment there. `agentic mutate` broke each of the deferral sentences, red.
 ```
 
 ### 3. The fix pass restates the repair's rule in narrower words than its home
@@ -161,6 +171,11 @@ the repair.
     )
 ```
 
+```aicd
+verdict: fixed 043a3c96d
+answer: `skills/implement/fix-pass.md` states the rule in the home's words, split by "and it" so that no run of the home is pasted, and cites `skills/code-review/gate-to-pull-request.md`; the case pins the new words and `agentic mutate` on them is red. The evidence command run again prints `docs/running/the-agent-set.md:214` (the policy statement of the rule), `gate-to-pull-request.md:357` (its home), `fix-pass.md:40` (this citation, which a crafter reads in place of the orchestrator's file) and the new test's docstring and two pins of those sentences.
+```
+
 ### 4. Step 9 carries step 6's whole-item reads into every fix of the last phase's crafter
 
 ```aicd
@@ -191,6 +206,11 @@ work item on each fix, which the first value of `skills/core/SKILL.md` weighs ag
    fix pass makes over its range as that file's *The narrow set, then the
    read of the range* states. In every other respect steps 5 and 6 hold
    for each fix.
+```
+
+```aicd
+verdict: fixed 043a3c96d
+answer: Step 9 of `agents/crafter.md` takes out of each fix what step 6 says of the plan's last phase, the fragment's write among it, and sends the fix pass to the reads over its range; a case pins it and `agentic mutate` on it is red. Account of the read over 057aade0c..043a3c96d, at HEAD 043a3c96d: `agentic range agentory/threads/1797893126-sentences-are-read-against-the-code --from 057aade0c --out <scratch>/range.txt` printed `agentic range: 057aade0ca940489b32518f4ee71f5c49ef37519..043a3c96d9833859909c6cfcb3ee063b313c0583`, `wrote: <scratch>/range.txt, 781 lines`, `bytes: 55927 in the file, 51906 in its hunks, 3811 in its records`, `bound: 40 lines, printed hunks cut at it: 3` and four `not printed whole` lines for `routing.md`, `frame/design.md`, `frame/plan.md` and `frame/questions.md`; `<scratch>` is this pass's scratch directory. The read reached line 782 of the file, past its last. It found no statement HEAD contradicts. The searches, a sample: `git grep -n -i -e 'last row' -e 'later row' -e 'last phase' -e 'owes none' -e 'deferred #N' -- :/ ':(exclude)agentory/threads' ':(exclude)tests'`, `git grep -n -e 'before step 7' -e "before the phase's runs" -e 'before its runs' -e 'two things' -e 'no further clause' -e "reason's own words" -e 'work item.s commits' -- :/ ':(exclude)agentory/threads'` and `git grep -n -e 'last phase' -- tests`. Left standing: the statements of `skills/verify/SKILL.md`, `docs/layout/the-record-layout.md`, `skills/implement/orchestration.md` and `before-the-preflight.md` on the last phase's set, writer and moment, which a deferred row does not change. Not reached: a sentence that states one of these facts in none of those words.
 ```
 
 ## Confirmations
