@@ -109,8 +109,8 @@ The work has no handover. It is one phase, and its texts are read by the parties
 - change
   file: docs/running/the-run.md
   section: The run
-  from: It is spawned after the last fixes are committed,
-  to: It is spawned after the last fixes are committed, and here and in every other text of the plugin a verifying round, a fix pass or an inspection after the work item's first that a sentence calls spawned is started by resume or by a fresh spawn, whichever `skills/code-review/orchestration.md` *Orchestrator: a phase is a fresh crafter, and a fix pass resumes the implementer* gives it,
+  from: It is spawned after the last fixes are committed, and a fix pass is followed by none
+  to: It is spawned after the last fixes are committed. Here and in every other text of the plugin, a sentence that calls a verifying round, a fix pass or an inspection after the work item's first spawned, and neither calls it fresh nor sets it against a resume, means the start that `skills/code-review/orchestration.md` *Orchestrator: a phase is a fresh crafter, and a fix pass resumes the implementer* gives it, a resume or a fresh spawn. A fix pass is followed by none
 
 ## Removes
 

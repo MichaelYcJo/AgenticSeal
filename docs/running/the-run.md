@@ -5,7 +5,7 @@ each agent; an agent opens the section its definition cites.
 
 ## The run
 
-**A run ends with a verifying round.** It is spawned after the last fixes are committed, and here and in every other text of the plugin a verifying round, a fix pass or an inspection after the work item's first that a sentence calls spawned is started by resume or by a fresh spawn, whichever `skills/code-review/orchestration.md` *Orchestrator: a phase is a fresh crafter, and a fix pass resumes the implementer* gives it, and a fix pass is followed by none where its reader is the inspector, by the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party*. It answers every finding the round before closed, on the lines `skills/code-review/SKILL.md` *Earlier rounds* defines.
+**A run ends with a verifying round.** It is spawned after the last fixes are committed. Here and in every other text of the plugin, a sentence that calls a verifying round, a fix pass or an inspection after the work item's first spawned, and neither calls it fresh nor sets it against a resume, means the start that `skills/code-review/orchestration.md` *Orchestrator: a phase is a fresh crafter, and a fix pass resumes the implementer* gives it, a resume or a fresh spawn. A fix pass is followed by none where its reader is the inspector, by the row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party*. It answers every finding the round before closed, on the lines `skills/code-review/SKILL.md` *Earlier rounds* defines.
 check: run-ends-with-verifying-round
 
 **A round after a work item's first is owed and never weighed: a

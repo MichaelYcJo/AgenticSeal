@@ -170,7 +170,7 @@ def test_the_word_spawn_of_another_text_means_the_rule():
     )
     assert "that start is a resume or a fresh spawn as this paragraph" not in rule
     assert (
-        "is started by resume or by a fresh spawn, whichever `skills/code-review/orchestration.md` *Orchestrator: a phase is a fresh crafter, and a fix pass resumes the implementer* gives it"
+        "and neither calls it fresh nor sets it against a resume, means the start that `skills/code-review/orchestration.md` *Orchestrator: a phase is a fresh crafter, and a fix pass resumes the implementer* gives it"
         in flat("docs/running/the-run.md")
     ), "docs/running/the-run.md *The run* lost the meaning of the word spawn"
     orch = flat(ORCH)
@@ -197,3 +197,5 @@ def test_the_segments_row_counts_the_rows_of_the_cost_command():
     ), "the Segments row does not take its count from the cost command's rows"
     assert "never a count of the subagent transcripts" in row
     assert "the agent completion notices, or the subagent transcripts" not in row
+    assert "which is one per completion notice" not in row
+    assert "cuts at each coordinator message" in row
