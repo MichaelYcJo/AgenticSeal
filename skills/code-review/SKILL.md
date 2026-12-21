@@ -30,8 +30,8 @@ question, not a pass.
 
 ## Two stages, in order
 
-A round reaches its view of the code before it reads the framer's account
-of it, as `skills/core/SKILL.md` *Each agent judges its own target,
+A finding round reaches its view of the code before it reads the framer's
+account of it, as `skills/core/SKILL.md` *Each agent judges its own target,
 independently of the others* asks. So it reads the work item's records
 after the issue and the code, `routing.md` excepted, which names the
 branch, and, where `agentory/parity.json` is declared, the list of the
@@ -40,7 +40,10 @@ output surface`, which holds the original's coordinates and no verdict of
 the framer's. The framer's grounds stand in `frame/grounding.md`, which a
 round opens only before a finding that disputes a fact or a decision the
 frame states.
-`agents/proofer.md` *Order of work* gives the steps.
+`agents/proofer.md` *Order of work* gives the steps. The order binds a
+finding round, which holds a build to its frame. A verifying round reviews
+the fix diff against the findings it answers, and one run by a resumed
+proofer reads that diff with the frame in context.
 
 1. **The change against the issue and the code.** The round reads the
    issue its prompt names, the diff and the code the diff calls, and

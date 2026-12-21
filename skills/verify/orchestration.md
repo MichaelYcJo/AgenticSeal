@@ -349,7 +349,7 @@ commits between them, and no segment's numbers say what the run cost.
 | Closes the inspection confirmed in place of a verifying round, and reopened | the `confirms:` lines of the verdict blocks of the work item's `inspection.md`: one count of them, and one of the `withheld` verdicts whose reason names a finding of the last round record. The settle weighs the row *No fix that no round reads* of `skills/core/SKILL.md` by these two counts |
 | Records' share of the diff | `git diff --numstat` against the base, the record paths above counted apart |
 | Model turns, output tokens, cache write and cache read | `session_cost.py`'s token line over the run's main transcript, the `*.jsonl` directly under the project directory and never one under a `<session-id>/subagents/`, given by path |
-| Segments: count, minutes and tokens per kind | the agent completion notices, or the subagent transcripts |
+| Segments: count, minutes and tokens per kind | the rows of `agentic cost --work-item`, one per segment and one per slice of a resumed agent's transcript, which `skills/verify/scripts/session_cost.py#resume_cuts` cuts at each coordinator message; never a count of the subagent transcripts, which counts a resumed agent once, and never a count of the completion notices, which a message sent to a running agent does not add to |
 | Broad gate: whether it has run, how many times, and at what SHA | the work item's `trail/gate.md`, which holds one `aicd` block per full-suite run it recorded, the newest last, each a `run:` line naming the tree and the base it was compared against; the count is the number of blocks, read off the file rather than remembered |
 
 **The tokens are counted, not estimated, and counted the same way every
