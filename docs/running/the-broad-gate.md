@@ -205,61 +205,63 @@ the inspector reads it.** An inspection that withholds on such a record comes af
 build and the rounds have ended, and costs a repair and a second inspection, though a
 script reads each of these facts exactly. `skills/verify/scripts/gate_records.py` runs
 as an arm of the preflight and of the broad run, over each work item the chain arm
-judges. It refuses a `gaps.md` whose `## Not verified` the reader in `lib/gaps.py`
-refuses; a `frame/plan.md` whose `## Phases` table the reader of `agentic path` refuses;
-a phase whose `trail/phases/phase-N.md` stands while its Status cell is empty; under an
-`Implementation` row reading `crafter`, a phase whose Status cell names a commit while
-no such record stands; and, under an `Implementation` row reading `crafter`, a work item
-that holds no frame: no `frame/design.md`, no `frame/plan.md`, or a plan whose `##
-Phases` table holds no phase row. Whether an open row is truly of the kind its cell
-spells, and whether a closed row's second cell says more than its run or its record
-showed, are judgments of meaning on records that only describe the run, and no verdict
-is withheld on them: the inspector withholds on the change alone (#2066). The
+judges. It refuses a `gaps.md` that the reader in `lib/gaps.py` reads as of the old
+form, as `unread` or as holding no block; a `frame/plan.md` whose `## Phases` table
+the reader of `agentic path` refuses; a phase whose `trail/phases/phase-N.md`
+stands while its Status cell is empty; under an `Implementation` row reading
+`crafter`, a phase whose Status cell names a commit while no such record stands;
+and, under an `Implementation` row reading `crafter`, a work item that holds no
+frame: no `frame/design.md`, no `frame/plan.md`, or a plan whose `## Phases`
+table holds no phase row. Whether an open row is truly of the kind its
+`answerer:` value spells, and whether its `closure:` value says more than its run
+or its record showed, are judgments of meaning on records that only describe the
+run, and no verdict is withheld on them: the inspector withholds on the change
+alone (#2066). The
 orchestrator runs the preflight at the commit each spawn of the inspector audits, the
 spawn after a repair of the records alone among them, so the arm has read the records
 before every audit, and the inspector runs no arm itself.
 check: tests/skills/test_gate_records.py tests/behaviour/test_the_inspector_inspects.py
 
-**An open row of `gaps.md` `## Not verified` says in its `Who must answer`
-cell which kind of row it is, in an opening the form gives, and the gate
-refuses an open row whose cell holds no opening, one spelt `before the
-preflight`, and one whose coordinate does not resolve.** Whether an open
-row may stand through the inspection turns on its kind,
-and while the cell was prose only the inspector could read that, after the
+**An open row of a memo says in its `answerer:` value which kind of row it
+is, in an opening the form gives, and the gate refuses an open row whose
+value holds no opening, one spelt `before the preflight`, and one whose
+coordinate does not resolve.** Whether an open row may stand through the
+inspection turns on its kind, and while the answer was prose in a table cell
+only the inspector could read that, after the
 build and the rounds had ended: 26 of the 88 grounds its verdicts withheld
 on between `v0.60.0` and 2026-12-19 were rows of the memo
 (`docs/experiments/2026-12-19-what-the-inspector-caught-since-0600.md`).
 `agentic open-row` writes the opening from the kind and the
 coordinate it is given, and refuses a coordinate that does not resolve,
 and `skills/implement/SKILL.md` *4. The closing memo holds only what
-the diff cannot show* gives the kinds. The records arm reads the cell
-of each open row through `lib/answerer.py`. `a later act, phase <N>` resolves
-where the `## Phases` table of `frame/plan.md` holds phase `<N>`, and
-`the pull request checks` where a file stands at the path the cell names.
-A person's item stands in `frame/questions.md` alone, so no open row of
-the memo names a person, and the gate refuses a cell that opens
+the diff cannot show* gives the kinds. The records arm reads the
+`answerer:` value of each open row through `lib/answerer.py`. `a later act,
+phase <N>` resolves where the `## Phases` table of `frame/plan.md` holds
+phase `<N>`, and `the pull request checks` where a file stands at the path
+the value names. A person's item stands in `frame/questions.md` alone, so no
+open row of the memo names a person, and the gate refuses a value that opens
 `a person` as one that holds none of the openings. The arm reads no memo
 of a work item it does not judge, and `agentic unverified`, `agentic pr-body` and
-`agentic settle` do not read the opening, so a memo written
-before the openings meets a refusal only at the gate of a work item still
-in flight.
+`agentic settle` do not read the opening. A memo of the form before the
+blocks meets a refusal at the gate of a work item in flight, and at the
+settle, which keeps its directory until its rows are rewritten.
 check: tests/lib/test_answerer.py tests/skills/test_gate_records.py tests/skills/test_open_row.py
 
-**A closed row of `gaps.md` `## Not verified` says in its second cell what
-closed it, in an opening the form gives, and the gate refuses a closed row
-whose cell holds no opening, a run's commit the branch does not hold, and a
-record's path where no file stands.** The cell was prose that the
+**A closed row of a memo says in its `closure:` value what closed it, in an
+opening the form gives, and the gate refuses a closed row whose value holds
+no opening, a run's commit the branch does not hold, and a record's path
+where no file stands.** Before the openings, the answer was prose that the
 orchestrator wrote by hand after its run, so the first party to read
 whether it named a command and a commit was the inspector: 5 of the 26
 grounds on a row of the memo that its verdicts withheld on between
 `v0.60.0` and 2026-12-19 were closed rows
 (`docs/experiments/2026-12-19-what-the-inspector-caught-since-0600.md`),
 and 2 of the 5 were a cell that named no command or no commit.
-`skills/implement/SKILL.md` *The second cell of a closed row names exactly
+`skills/implement/SKILL.md` *A closed row's `closure:` line names exactly
 what closed the item* gives the openings. `agentic close-row` writes each opening: from
 the run it takes, from the commit it is given for a run taken before, or
-from the record it is given. The records arm reads the cell of each
-closed row through `lib/closed_row.py`. `` ran `<command>` at
+from the record it is given. The records arm reads the `closure:` value of
+each closed row through `lib/closed_row.py`. `` ran `<command>` at
 `<commit>` `` resolves where git reads `<commit>` as one commit that is
 HEAD or that HEAD descends from, and `` recorded in `<path>` `` where a
 file other than the memo stands at the path under the work item's

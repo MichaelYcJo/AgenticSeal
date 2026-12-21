@@ -125,18 +125,18 @@ A write not named here is a write you do not make.
    diff cannot show*, which gives the kinds of a row and the command that
    writes it. A run the cell gives you that you cannot take is not one you
    excuse. The promise of each goes back `unverified`, in a row of
-   `gaps.md` `## Not verified` whose `Who must answer` cell names who
+   `gaps.md` `## Not verified` whose `answerer:` line names who
    takes the run, which you write with `agentic open-row`, its `--words`
    being the cell's words, and you spell no opening by hand. Where a row of
    `frame/questions.md` names a person for that run, that row holds it:
    the promise goes back `unverified` in your hand-back, naming that row
    and the person, and you write no row of `gaps.md` beside it. For the
-   later act's run, the row says in its `Item` cell that
+   later act's run, the row says in its `item:` line that
    the act applies the promise first, and you write it `--answer
    later-act --phase <N>`, `<N>` being the phase whose *Verified by*
-   cell gives the run to that act, and the cell names that act and its
-   party, with no section of the orchestrator's. Otherwise you write it
-   `--answer before-preflight`, and the cell names the orchestrator and
+   cell gives the run to that act, and the `answerer:` line names that act
+   and its party, with no section of the orchestrator's. Otherwise you write
+   it `--answer before-preflight`, and that line names the orchestrator and
    cites `skills/implement/before-the-preflight.md` *Orchestrator: the
    runs on the real path*, the section where the orchestrator takes the
    run and closes the row. The row of the suite, the repository-wide lint and
@@ -157,7 +157,7 @@ A write not named here is a write you do not make.
    and the document it was judged against, and in the first phase
    `gaps.md`, which `agentic open-row` begins from
    `templates/records/sdd-gaps.md` with the phase's first row, or with
-   `--nothing`, and whose section of what was not done you write. Commit
+   `--nothing --why <text>`, and whose section of what was not done you write. Commit
    the Status cell, the phase record, `gaps.md` and `changelog.md` in one commit, as the
    third of those paragraphs states.
 9. In a fix pass, open `skills/implement/fix-pass.md` and follow it in place

@@ -1,4 +1,4 @@
-"""The closing memo's form states the openings of the second cell of a
+"""The closing memo's form states the openings of the `closure:` value of a
 closed row as `lib/closed_row.py` reads them (#2053, `frame/design.md` S14):
 the form's home, the paragraph of `skills/implement/SKILL.md` *4. The
 closing memo holds only what the diff cannot show* that opens with `LEAD`,
@@ -16,7 +16,7 @@ from conftest import load_lib_module, read
 
 CLOSED = load_lib_module("closed_row.py", "closed_row_for_the_form")
 HEADING = "### 4. The closing memo holds only what the diff cannot show"
-LEAD = "**The second cell of a closed row names exactly what closed the item.**"
+LEAD = "**A closed row's `closure:` line names exactly what closed the item.**"
 # A value for each hole of an opening, of the shape the hole reads.
 FILLED = {"<command>": "bin/test x.py -q", "<commit>": "abc1234", "<path>": "a/b.md"}
 
@@ -53,35 +53,34 @@ def test_the_homes_openings_are_the_ones_the_module_reads():
 
 
 def test_each_closed_row_the_section_shows_holds_an_opening():
-    """S14: the example rows of closed rows in the section, the one under
-    the word that closes a row among them, each open their second cell with
-    an opening the module reads."""
-    rows = re.findall(r"^\| closed .+ \|$", section(), re.MULTILINE)
-    for row in rows:
-        cell = row.strip("|").rsplit(" | ", 1)[1]
-        assert CLOSED.read(cell) is not None, row
-    assert len(rows) >= 2, rows
+    """S14: the example blocks of closed rows in the section, the one under
+    the sentence that closes a row among them, each open their `closure:`
+    value with an opening the module reads."""
+    closures = re.findall(r"^closure: (.+)$", section(), re.MULTILINE)
+    for value in closures:
+        assert CLOSED.read(value) is not None, value
+    assert len(closures) >= 2, closures
 
 
 def test_the_home_says_what_the_arm_reads_and_what_stays_a_readers():
     """S14, *Scope* item 4: the home says the arm reads each closed row's
-    cell through the module and nothing after the colon, that the readers
-    of the memo do not read the opening, and that what the cell claims stays
-    a reader's; it no longer says no check judges the cell."""
+    `closure:` value through the module and nothing after the colon, that the
+    readers of the memo do not read the opening, and that what the line claims
+    stays a reader's; it no longer says no check judges the line."""
     text = " ".join(home().split())
     for said in (
-        "reads the second cell of each closed row through `lib/closed_row.py`",
+        "reads the `closure:` value of each closed row through `lib/closed_row.py`",
         "It reads nothing after the colon.",
         "and none of them reads the opening",
-        "whether the cell says more than its run or its record showed, stay a reader's",
+        "whether the line says more than its run or its record showed, stay a reader's",
         "A row the settling session closes takes no opening",
     ):
         assert said in text, said
-    assert "No check judges the cell" not in text
+    assert "No check judges the line" not in text
     memo = " ".join(section().split())
     assert (
-        "A closed row's second cell takes none of the openings of those kinds: it "
-        f"opens with one of the openings the paragraph below that opens {LEAD} gives"
+        "A closed row's `closure:` value takes none of the openings of those kinds: "
+        f"it opens with one of the openings the paragraph below that opens {LEAD} gives"
     ) in memo
 
 

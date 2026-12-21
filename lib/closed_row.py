@@ -1,6 +1,6 @@
 """The reader of the `closure:` value of a closed row of a closing memo.
 
-`skills/implement/SKILL.md` *The second cell of a closed row names exactly
+`skills/implement/SKILL.md` *A closed row's `closure:` line names exactly
 what closed the item* gives the `closure:` line of a closed row block of
 `gaps.md` two openings, one for each thing that can close an item:
 `OPENINGS`, each spelt as that paragraph spells it. `RAN` says a run closed
@@ -34,8 +34,8 @@ under `lib/`.
 import collections
 import re
 
-# The two openings, as `skills/implement/SKILL.md` *The second cell of a
-# closed row names exactly what closed the item* spells them, each hole in
+# The two openings, as `skills/implement/SKILL.md` *A closed row's
+# `closure:` line names exactly what closed the item* spells them, each hole in
 # angle brackets standing for the coordinate the opening carries.
 RAN = "ran `<command>` at `<commit>`"
 RECORDED = "recorded in `<path>`"
@@ -52,7 +52,7 @@ HOLES = {
 COMMIT = re.compile(HOLES["<commit>"])
 
 SECTION = (
-    "`skills/implement/SKILL.md` *The second cell of a closed row names "
+    "`skills/implement/SKILL.md` *A closed row's `closure:` line names "
     "exactly what closed the item*"
 )
 UNSPELT = (

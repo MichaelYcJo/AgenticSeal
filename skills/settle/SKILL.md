@@ -100,7 +100,7 @@ and writes nothing:
 - **The work items to read whole**: each released work item whose commits
   changed no section, with its design's path where it holds one. A commit
   `git` could not read is named with what git said, and the others are read.
-- **Every open `## Not verified` row** of every released record, each with
+- **Every open row** of every released record's closing memo, each with
   the backticked paths it names and whether each is in the working tree.
   Their heading names the four kinds of *The settling session's procedure*
   step 6 in its table's order, and gives no row a kind: the settling
@@ -283,7 +283,11 @@ could not read and an open row are all shown.
    letting defects through, the section to rewrite is
    `skills/implement/agentic-route.md` *Under agentic*.
 6. Decide each open row against the tree, and close it in its record with
-   `closed` and what closed it:
+   `state: closed` and a `closure:` line saying what closed it. A memo the
+   dry run names as of the old form is rewritten first, each row as a block,
+   as `skills/implement/SKILL.md` *4. The closing memo holds only what the
+   diff cannot show* states in the paragraph opening **A memo of the old
+   form is rewritten**:
 
    | The row is | When | What closes it |
    |---|---|---|
@@ -296,8 +300,8 @@ could not read and an open row are all shown.
    answer: an open issue, a failed run, or a rule or design of another work
    item. The row's own work item is not such a record, its design, its
    questions and its rounds among them, because `--apply` removes its
-   directory and nothing in it can wait on the answer. The row's own `Who
-   must answer` cell is not one either.
+   directory and nothing in it can wait on the answer. The row's own
+   `answerer:` line is not one either.
 
    A row that fits more than one kind takes the first that fits, in the
    table's order. A measurement of a unit the tree no longer holds can no
@@ -316,7 +320,9 @@ could not read and an open row are all shown.
    that reads as an open row by the same table. Write nothing into the
    file, since `--apply` removes it with its directory; the pull request
    body names each such item with its kind and what closed it, as it does
-   a row.
+   a row. Open each fence like a block that the dry run names in a memo too,
+   and decide each item in it that reads as an open row by the same table,
+   the pull request body naming each with its kind and what closed it.
 7. Where the tree does not decide, take a default and write it down for the
    pull request body.
 8. Run each rule's `check:` targets over what the settling session wrote, and change

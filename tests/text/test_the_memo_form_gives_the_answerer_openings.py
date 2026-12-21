@@ -1,10 +1,10 @@
-"""The closing memo's form names the kinds of the `Who must answer` cell and
+"""The closing memo's form names the kinds of the `answerer:` value and
 the command that writes it (#2065, `frame/design.md` *Scope* item 11): the
 form's home, `skills/implement/SKILL.md` *4. The closing memo holds only what
 the diff cannot show*, names each kind as a value of `--answer` of `agentic
 open-row` and teaches no spelling, which `lib/answerer.py` holds, and the
-template's placeholder for the cell cites that section. The builder's texts
-that tell a party what to write in the cell name the command and each kind it
+template's placeholder for the value cites that section. The builder's texts
+that tell a party what to write in it name the command and each kind it
 takes, and the texts that tell a party how to read an open row name the
 openings as the module spells them (#2050, S13, *Scope* items 6 to 8); the
 inspector's step 4 is `tests/behaviour/test_the_inspector_inspects.py`'s."""

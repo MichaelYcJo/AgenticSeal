@@ -198,7 +198,7 @@ in the `answer:` of the close block of the finding whose fix changed it.
 Where a cell gives the run of such a promise to the
 orchestrator, or the fix pass cannot take the run a cell gives it, the
 promise goes back `unverified`, with a row of `gaps.md` `## Not verified`
-whose `Who must answer` cell names the party that takes the run, which the
+whose `answerer:` line names the party that takes the run, which the
 pass writes with `agentic open-row` in the kinds `skills/implement/SKILL.md`
 *4. The closing memo holds only what the diff cannot show* gives, its
 `--words` being the cell's: `--answer before-preflight`, the orchestrator,

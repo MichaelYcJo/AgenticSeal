@@ -1,6 +1,8 @@
 agentory/follow-up.md:| Item | Who must answer |
 agentory/follow-up.md:| Target | Who must answer |
+docs/checks/the-unverified-record.md:`| Item | Who must answer |`, the head of the table a memo held before its
 lib/gaps.py:HEAD = "| Item | Who must answer |"
+skills/implement/SKILL.md:`| Item | Who must answer |`, the head of a table of rows, and nothing reads
 tests/lib/test_gaps.py:HEAD = "| Item | Who must answer |"
 tests/skills/test_close_row.py:            ("## Not done", "| Item | Who must answer |\n\n## Not done", "the head"),
 tests/skills/test_open_row.py:    "## Not verified\n\n| Item | Who must answer |\n|---|---|\n"

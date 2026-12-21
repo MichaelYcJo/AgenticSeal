@@ -740,8 +740,8 @@ def test_step_7_writes_the_order_citation_into_the_row_it_hands_the_orchestrator
     assert_the_row_carries_the_citation(
         crafter_step(7),
         "step 7",
-        column="whose `Who must answer` cell names who takes the run",
-        cites=f"the cell names the orchestrator and cites {RUNS_CITATION}",
+        column="whose `answerer:` line names who takes the run",
+        cites=f"that line names the orchestrator and cites {RUNS_CITATION}",
         reader="the section where the orchestrator takes the run and closes the row",
     )
 
@@ -758,7 +758,7 @@ def test_the_fix_pass_writes_the_order_citation_into_the_row_it_hands_the_orches
     assert_the_row_carries_the_citation(
         paragraph,
         "the fix pass's sentence",
-        column="whose `Who must answer` cell names the party that takes the run",
+        column="whose `answerer:` line names the party that takes the run",
         cites=f"the orchestrator, followed by the citation of {RUNS_CITATION}",
         reader="which tells the orchestrator that closes the row",
     )

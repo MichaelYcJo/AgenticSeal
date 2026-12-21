@@ -37,7 +37,7 @@ SECOND = (
     "**A record names a commit, a pull request or a workflow's run only after "
     "a command read it.**"
 )
-THIRD = "**The second cell of a closed row names exactly what closed the item.**"
+THIRD = "**A closed row's `closure:` line names exactly what closed the item.**"
 
 
 def cite(lead):
