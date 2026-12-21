@@ -11,7 +11,7 @@
 
 | Phase | Stands on | Delivers | Verified by | Status |
 |---|---|---|---|---|
-| 1 | nothing | *Scope* items 1 and 2 | `bin/test tests/text tests/behaviour -q`, and the case of *Scope* item 2 seen red against the lead naming four | |
+| 1 | nothing | *Scope* items 1 and 2 | `bin/test tests/text tests/behaviour -q`, and the case of *Scope* item 2 seen red against the lead naming four | 94c440e9c |
 
 ## Overlap with the release
 
