@@ -35,6 +35,12 @@ tests/evals/test_rule_cases.py:497-501, replace the comment with
         # reads the verdict line alone, does not match a row there.
 ```
 
+```aicd
+verdict: fixed 75daba547
+answer: `changelog.md:3` and the comment of `tests/evals/test_rule_cases.py` now say the grader reads the verdict line alone and lets a row of `## Notes` name the sentence, in the round's text (the comment at a11ccb53f). Records and a test comment only: the inspector reads the changelog, and the comment states what the assertion below it holds.
+location: `agentory/threads/1797857753-absence-pins-become-presences/changelog.md:3`, `tests/evals/test_rule_cases.py:497-501`
+```
+
 ### 2. The template case's docstring still gives two headings, beside the comment this diff rewrote to three
 
 ```aicd
@@ -53,6 +59,12 @@ Why it matters: `test_the_template_carries_the_tables_sections_and_verdict_block
         and the template's one verdict block
         holds `target:`, the `original:` line, the `confirms:` line (#1725)
         and `Verdict:`, in that order.
+```
+
+```aicd
+verdict: fixed a11ccb53f
+answer: The docstring of `test_the_template_carries_the_tables_sections_and_verdict_block` names the three headings the case pins, as the round gave it; `bin/test tests/evals/test_rule_cases.py tests/behaviour/test_the_inspector_inspects.py -q` passed (executed). A small change by count: tests alone.
+location: `tests/behaviour/test_the_inspector_inspects.py:97-98`
 ```
 
 ## Confirmations
