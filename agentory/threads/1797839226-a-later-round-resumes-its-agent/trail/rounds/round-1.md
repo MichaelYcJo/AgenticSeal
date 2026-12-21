@@ -99,11 +99,6 @@ line names that commit.
 
 A case in `tests/text/test_a_later_round_resumes_its_agent.py` holds each sentence's citation, as `test_the_steps_that_start_the_acts_cite_the_rule` holds the two the build wrote.
 
-```aicd
-verdict: deferred #2084
-answer: By the same rule: the fix touches `skills/code-review/gate-to-pull-request.md`, `skills/code-review/merge-of-the-base.md` and `skills/code-review/orchestration.md`, three counted paths, so it is not small, and no open issue owned the ground, so it goes to the one `from-review` issue of this round, #2084, item 1, in the milestone of the next release.
-location: `skills/code-review/gate-to-pull-request.md`, `skills/code-review/merge-of-the-base.md`, `skills/code-review/orchestration.md`
-```
 
 ### 3. A resumed inspector is told to read again every claim it rests a verdict on, which a fresh one does not
 
@@ -129,11 +124,6 @@ does not reach stands as it stands for an inspector spawned fresh.
 
 The case `test_the_resumed_inspector_takes_its_context_as_a_place_to_look` pins "no row of it is a result at HEAD", which the fix keeps. A further assertion on "stands as it stands for an inspector spawned fresh" holds the limit.
 
-```aicd
-verdict: deferred #2084
-answer: By the same rule: alone the fix is one sentence of `agents/inspector.md`, but the commits after the round's target stay small by count only with one counted path, which finding 1's fix in `skills/code-review/orchestration.md` takes, so it goes to #2084, item 2. Finding 1 was taken first, since it leaves two texts giving two answers.
-location: `agents/inspector.md`
-```
 
 ## Confirmations
 
