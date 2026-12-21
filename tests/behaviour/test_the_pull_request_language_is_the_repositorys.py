@@ -917,11 +917,11 @@ def test_an_untracked_file_under_templates_is_not_a_template(repo):
 def test_the_template_names_the_rows_an_absent_one_is_refused_for():
     """The template says what absence means, and which keys have no default.
     #1453 made the two language keys required, so every repository carries
-    the file with those keys, and the template names them among the four
+    the file with those keys, and the template names them among the five
     exceptions. How it says so is the proofer's to read."""
     text = flat(*TEMPLATE)
-    # The two keys besides the language keys whose absence is refused, which
-    # a person writing the file fills in.
+    # Two of the keys besides the language keys whose absence is refused,
+    # which a person writing the file fills in.
     assert "`Mode` and `Broad gate`" in text, (
         "the template does not name the keys an absent one is refused for"
     )

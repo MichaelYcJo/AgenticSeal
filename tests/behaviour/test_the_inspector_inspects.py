@@ -850,7 +850,7 @@ class TestDefinition:
         finding of the pass's record in the words of `CONFIRMATION_OWED`,
         the orchestrator reads that the commits are small by count, weighs
         the two judged clauses of the test of a small change against the
-        pass's diff, and spawns the verifying round where either fails. The
+        pass's diff, and starts the verifying round where either fails. The
         words come from the module, so a change to the check's line turns
         this red. Shown red with the sentences removed."""
         text = " ".join(
@@ -869,7 +869,7 @@ class TestDefinition:
             "`skills/code-review/scripts/chain_check.py#CONFIRMATION_OWED`",
             "the two judged clauses of `skills/implement/orchestration.md` "
             "*A small change*",
-            "where either fails, it spawns the verifying round",
+            "where either fails, it starts the verifying round as above",
         ):
             assert fact in paragraph, f"the paragraph lost {fact!r}"
 
@@ -1236,7 +1236,7 @@ class TestDefinition:
             # A11: the gate ended after the inspector.
             "Where the verdict is `withheld reason: no broad run at HEAD` and the "
             "gate has since recorded a run at the audited commit, passed or failed "
-            "only in files that fail at the base, spawn the inspector "
+            "only in files that fail at the base, start the inspector "
             "again at HEAD",
             # A12: the gate failed, and the repair's readers.
             "**On the broad run's exit 1 spawn nothing more.**",
@@ -1293,7 +1293,7 @@ class TestDefinition:
             "Where `gate.exit` holds `0` and the inspector beside the run handed "
             "back with no verdict"
         ) in gate, gate
-        assert "spawn it again at the audited commit naming no PID" in gate, gate
+        assert "start it again at the audited commit naming no PID" in gate, gate
         document = " ".join(DOCUMENT.read_text(encoding="utf-8").split())
         assert (
             "Where that run ends with no run recorded at the audited commit, the "
@@ -1456,6 +1456,8 @@ PREFLIGHT_CITED = "**Every spawn of the inspector follows the preflight**"
 SPAWNS_THE_INSPECTOR = re.compile(
     r"\bspawns?\s+(?:the\s+)?(?:`inspector`|inspector)\b"
     r"|\bspawn it again\b|\binspector's spawn\b|\binspector spawned\b"
+    r"|\bstarts?\s+(?:the\s+|an\s+)?(?:`inspector`|inspector)\b"
+    r"|\bstart it again\b"
 )
 
 
@@ -1518,8 +1520,8 @@ class TestPreflightBeforeEachSpawn:
         for phrase in (
             "commit what it changed in the records in one commit, run "
             "`agentic gate --preflight --base <base>` at that commit, and on its exit 0 "
-            "spawn the inspector again at the new HEAD",
-            "commit, run the preflight at that commit, and spawn the inspector again on "
+            "start the inspector again at the new HEAD",
+            "commit, run the preflight at that commit, and start the inspector again on "
             "its exit 0",
         ):
             assert phrase in paragraph, f"the paragraph no longer says {phrase!r}"

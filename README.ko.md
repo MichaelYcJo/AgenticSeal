@@ -340,9 +340,12 @@ MCP 서버 하나를 에이전트 하나에만 열려면 그 서버를 `agentic-
 
 ### 리뷰 체인
 
-proofer 는 아무것도 모르는 상태에서 시작합니다. 서브에이전트라서 변경을 만든
-대화가 닿지 않고, diff 와 작업 항목의 기록 전체(프레임, `gaps.md`,
-`changelog.md` 등)와 앞 회차의 기록만 읽습니다. 회차마다
+지적을 찾는 회차의 proofer 는 아무것도 모르는 상태에서 시작합니다. 새로 띄운
+서브에이전트라서 변경을 만든 대화가 닿지 않고, diff 와 작업 항목의 기록
+전체(프레임, `gaps.md`, `changelog.md` 등)와 앞 회차의 기록만 읽습니다. 검증
+회차는 그 회차가 답하는 기록을 쓴 proofer 를 `skills/code-review/orchestration.md`
+가 정한 경우에 이어 받아 돌리고, 이어 받은 proofer 는 새 대상에서 판정을 모두
+다시 내립니다. 회차마다
 `trail/rounds/round-N.md` 가 남고, crafter 는 지적마다 고쳤다(fixed), 근거를
 들어 받아들이지 않았다(rejected), 정해 둔 곳으로 넘겼다(deferred) 가운데
 하나로 닫습니다. 실행은 마지막 수정과 작업 항목의 기록을 다시 읽는 검증
@@ -528,7 +531,7 @@ pull request 의 글을 올립니다. 그 일을 하려고 있는 단계입니�
 | `agentic deferrals . [--kind all]` | `unverified` 행이 미뤄 둔 검사의 실행기 단어에 맞는 CI 파일과 훅의 줄을 하나씩 짚고, 무엇이 맞든 0 으로 끝난다. 그 검사를 실제로 돌리는지는 CI 파일을 직접 열어 읽는다 (`skills/verify/SKILL.md` *The answerer has to exist*) |
 | `agentic unverified .` | `unverified` 라벨이 열어 둔 행을, 어느 작업 항목에 있고 누가 답하기로 했는지와 함께 나열한다 (`docs/checks/the-unverified-record.md`) |
 | `agentic cost --latest` | 세션의 시간이 어디에 쓰였는지 트랜스크립트에서 읽어 알려 준다 (`skills/verify/SKILL.md` *The cost of a run that repeats*) |
-| `agentic cost --segments <트랜스크립트>` | 실행이 띄운 에이전트마다, 그 에이전트 자신의 트랜스크립트에서 읽은 행을 하나씩 찍는다 (`docs/running/measuring-a-run.md`) |
+| `agentic cost --segments <트랜스크립트>` | 실행의 세그먼트마다, 다시 이어 받은 에이전트의 트랜스크립트는 조각마다, 그 에이전트 자신의 트랜스크립트에서 읽은 행을 하나씩 찍는다 (`docs/running/measuring-a-run.md`) |
 | `agentic cost --work-item <디렉터리>` | 작업 항목의 세그먼트 가운데 pull request 의 어느 댓글도 이름을 적지 않은 것마다 행을 하나씩 찍는다. 세그먼트는 그 에이전트를 띄운 프롬프트가 작업 항목의 디렉터리나 브랜치를 적었는지로 찾는다. `--post --says <파일>` 을 붙이면 그 행들을 올린다 (`skills/verify/orchestration.md` *Measure the run, and feed the flow log*) |
 | `agentic settle [--apply]` | 릴리스된 작업 항목의 커밋이 바꾼 정책 문서의 절을 절마다 병합 순서대로 보여 주고, `--apply` 를 주면 정리가 끝난 디렉터리를 지운다 (`skills/settle/SKILL.md` *The settling session's procedure*) |
 | `agentic fold [--ceiling <n>]` | 정책서마다 한 번에 읽히는 크기인지와 색인이 그 문서를 가리키는지를 `agentory/config.json` 의 `Document token ceiling` 키와 `Policy root` 키에 견주어 확인한다 (`templates/setup/config.md` *The fold's values*) |

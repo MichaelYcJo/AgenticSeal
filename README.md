@@ -341,19 +341,21 @@ nothing.
 
 ### The review chain
 
-The proofer starts cold. It is a subagent, so the conversation that built the
-change never reaches it: it reads the diff, the work item's records whole
-(the frame, `gaps.md` and `changelog.md` among them) and the
-earlier round records. Each round writes `trail/rounds/round-N.md`, and the
-crafter closes each finding as fixed, rejected with its grounds, or deferred
-to a named home. The run ends with a verifying round, which reads the last
-fixes and the work item's records again, unless those fixes touched the
-records alone or are small by count, and the inspector reads them instead
-(`skills/code-review/orchestration.md` *Orchestrator: the run ends with a
-verifying round*). A `should` with a small fix is fixed in the
-run, and the inspector reads that fix, or the verifying round of an open `must`
-beside it; every other `should` goes to an issue, so no round stands only to
-read a `should`'s fix.
+A finding round's proofer starts cold. It is a fresh subagent, so the
+conversation that built the change never reaches it: it reads the diff, the
+work item's records whole (the frame, `gaps.md` and `changelog.md` among them)
+and the earlier round records. A verifying round resumes the proofer whose
+round it answers, in the cases `skills/code-review/orchestration.md` gives,
+and the resumed proofer reaches each verdict again at the new target. Each round writes
+`trail/rounds/round-N.md`, and the crafter closes each finding as fixed,
+rejected with its grounds, or deferred to a named home. The run ends with a
+verifying round, which reads the last fixes and the work item's records again,
+unless those fixes touched the records alone or are small by count, and the
+inspector reads them instead (`skills/code-review/orchestration.md`
+*Orchestrator: the run ends with a verifying round*). A `should` with a small
+fix is fixed in the run, and the inspector reads that fix, or the verifying
+round of an open `must` beside it; every other `should` goes to an issue, so
+no round stands only to read a `should`'s fix.
 
 After the rounds, the session runs the broad gate once: the full suite, lint
 and typecheck, at the pull request's head commit or at one that only the work
@@ -539,7 +541,7 @@ after `!` in a session, or ask the session to run it.
 | `agentic deferrals . [--kind all]` | names each CI file and hook line a runner word matches for the check an `unverified` row defers, and exits 0 whatever it matched; whether anything runs the check is read in the CI files themselves (`skills/verify/SKILL.md` *The answerer has to exist*) |
 | `agentic unverified .` | lists the rows the `unverified` labels left open, in which work item, and who was named to answer each (`docs/checks/the-unverified-record.md`) |
 | `agentic cost --latest` | says where a session's minutes went, from its transcript (`skills/verify/SKILL.md` *The cost of a run that repeats*) |
-| `agentic cost --segments <transcript>` | gives one row per agent a run spawned, read from that agent's own transcript (`docs/running/measuring-a-run.md`) |
+| `agentic cost --segments <transcript>` | gives one row per segment of a run, and one per slice of a resumed agent's transcript, read from that agent's own transcript (`docs/running/measuring-a-run.md`) |
 | `agentic cost --work-item <dir>` | gives one row per segment of a work item that no comment on its pull request names, found by its spawn prompt naming the work item's directory or branch; with `--post --says <file>` it posts them (`skills/verify/orchestration.md` *Measure the run, and feed the flow log*) |
 | `agentic settle [--apply]` | lists the sections of the policy documents the released work items' commits changed, by section and in merge order, and with `--apply` removes the settled directories (`skills/settle/SKILL.md` *The settling session's procedure*) |
 | `agentic fold [--ceiling <n>]` | checks that each policy document is short enough to read whole and that its index names it, against the `Document token ceiling` and `Policy root` keys of `agentory/config.json` (`templates/setup/config.md` *The fold's values*) |

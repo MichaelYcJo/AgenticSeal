@@ -1359,7 +1359,7 @@ def test_the_steps_from_the_preflight_on_wait_for_the_runs_on_the_real_path():
     # its own lead first.
     start = text.index("Where the core's row gives it to a round")
     start = text.index("once that round leaves no finding open", start)
-    repair = text[start : text.index("spawn the inspector", start)]
+    repair = text[start : text.index("start the inspector", start)]
     assert "runs on the real path" in repair, (
         "the repair a round reads no longer takes the runs on the real path"
     )
