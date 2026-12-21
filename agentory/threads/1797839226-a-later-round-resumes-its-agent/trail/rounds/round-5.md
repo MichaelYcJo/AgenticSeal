@@ -42,6 +42,12 @@ The inspector reads *Scope* against the tree. A reader of *Scope* item 8 would h
 `docs/running/the-run.md` says once what "spawned" means for a later round, fix pass or inspection where a sentence neither calls it fresh nor sets it against a resume: a resume or a fresh spawn, as the rule gives it.
 ```
 
+```aicd
+verdict: fixed 156499e87
+answer: *Scope* item 8 and `changelog.md` now state the definition as `docs/running/the-run.md` holds it after bc670039e, for a sentence that neither calls the start fresh nor sets it against a resume, in the round's text; both are records, which the inspector reads.
+location: `agentory/threads/1797839226-a-later-round-resumes-its-agent/frame/design.md:62`, `agentory/threads/1797839226-a-later-round-resumes-its-agent/changelog.md:3`
+```
+
 ## Confirmations
 
 ```aicd
