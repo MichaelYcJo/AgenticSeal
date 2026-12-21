@@ -86,6 +86,11 @@ In the second bullet, the last sentence becomes:
   file and no section, or a heading that is not found, reads the file whole.
 ```
 
+```aicd
+verdict: fixed 970265317
+answer: Rule 24's opening sentence now names the two forms it gives and says that each names what the step reads, in the round's words, and the second bullet ends "A step that names a file and no section, or a heading that is not found, reads the file whole." Search for other sentences telling a party to print less than its step acts on, `git grep -n -i -E "print less|prints less|read less|less than a command|acts on less|only the (first|last) [0-9]+ lines|first [0-9]+ lines|\| *(head|tail)" -- agents skills docs templates CONTRIBUTING.md ':!*.py' ':!*.ko.md'`, run after the fix commit: it prints a line of `docs/experiments/2026-12-10-iadd-against-vanilla/blind.sh` (an experiment's script, no agent reads it) and rule 1's `cmd | tail; echo $?` (the form rule 1 forbids), and no sentence of an agent's text. The search is a sample under contract rule 12, since a sentence in other words escapes it. The two frame sentences that say "names the file whole" (`frame/design.md` *Scope* item 1 and its *Section* row) are the orchestrator's to align, as the finding says.
+```
+
 ### 2. A context search over a file with no headings, such as code, becomes a read of each whole file
 
 ```aicd
@@ -123,6 +128,11 @@ search or a count.
 The same words go in place of the sentence at `frame/design.md:23-24`. The
 first line of the snippet stands only where finding 4's fix is taken, and
 otherwise keeps the listing's spelling as it is.
+
+```aicd
+verdict: fixed 970265317
+answer: The context-lines sentence reads "A search's context lines (`-A`, `-B`, `-C`) are the search's own output and not a section read", the words the orchestrator wrote into `frame/design.md` *Scope* item 1. The phase record and the policy-root paragraph name context lines nowhere, so no other statement stands.
+```
 
 ### 3. The shell form for a heading of three `#` is pinned by no case
 
@@ -165,6 +175,11 @@ precondition is that the contract's line keeps them too. Where finding 4's
 fix changes the listing's spelling, the last line of this tuple takes that
 spelling.
 
+```aicd
+verdict: fixed 970265317
+answer: The entry of rule 24 in `FACTS` of `tests/text/test_the_agent_contract_holds_the_universal_rules.py` pins the form for three `#` as a raw string. Seen red with its end pattern broken to `/^#/p`, `agentic mutate skills/agent-contract/SKILL.md --replace "/^#\{2,3\} /p' <file>`" "/^#/p' <file>`" --replace "git grep -n -E '^#{2,6} ' <file>" "git grep -n '^#' <file>" --tests "bin/test tests/text/test_the_agent_contract_holds_the_universal_rules.py -x -q --tb=line -p no:xdist"`, last line `agentic mutate: 2 mutants, 2 red, 0 SURVIVED, 0 with no verdict (0.5s)`; mutant 1 failed in `test_each_section_holds_its_rule[24]`. One sentence of `trail/phases/phase-1.md` states a present that HEAD no longer holds: "The form for three `#` is not pinned, since it is the same pattern with its levels listed", which was false of its own commit as the finding shows, and it stands as written.
+```
+
 ### 4. The heading listing that `Read` takes a section from lists a fenced `#` comment as a heading
 
 ```aicd
@@ -201,6 +216,11 @@ The spelling in the case becomes "`git grep -n -E '^#{2,6} ' <file>`", and
 `changelog.md:3` takes the same spelling. A heading line inside a fenced
 block, opening with `## `, is still listed, which is the limit the shell
 forms have too. No shipped text holds one at the target.
+
+```aicd
+verdict: fixed 970265317
+answer: The listing is `git grep -n -E '^#{2,6} ' <file>` in the rule, in the case's entry and in `changelog.md`. The search for each spelling of the listing, `git grep -n -E "grep -n (-E )?'\^#|\^#\{|\^#'" -- agents skills docs templates tests ':!*.ko.md'`, run after the fix commit, prints the rule's line and the case's line and no other, so the old spelling stands nowhere outside the records of other work items, `trail/phases/phase-1.md` line 12 and the round record. That line of the phase record names the old spelling as it was at its commit and stands as written. The search is a sample under contract rule 12.
+```
 
 ## Confirmations
 
