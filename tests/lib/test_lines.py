@@ -32,10 +32,6 @@ READER = load_lib_module("lines.py", "lines_for_its_own_file")
 # `lib/gaps.py`, whose `HEADING` is the section `Test_sections` asks for.
 GAPS = load_lib_module("gaps.py", "gaps_for_the_lines_cases")
 
-# Spelt by code point, so no invisible character stands in this file.
-ZERO_WIDTH_SPACE = chr(0x200B)
-EMOJI_SELECTOR = chr(0xFE0F)
-
 
 class Test_is_separator:
     def test_accepts_dashes_and_alignment_colons(self):
@@ -44,14 +40,6 @@ class Test_is_separator:
     @pytest.mark.parametrize("cells", [[], ["---", "a"]], ids=["no cells", "a word"])
     def test_refuses_no_cells_and_a_cell_with_a_word(self, cells):
         assert READER.is_separator(cells) is False
-
-
-class Test_visible:
-    def test_accepts_a_cell_without_what_takes_no_width(self):
-        assert READER.visible(f" closed{ZERO_WIDTH_SPACE}{EMOJI_SELECTOR} ") == "closed"
-
-    def test_refuses_to_take_out_what_a_reader_sees(self):
-        assert READER.visible(" a  b ") == "a  b"
 
 
 class Test_fence_spans:
@@ -77,21 +65,6 @@ class Test_blank_fences:
 
     def test_refuses_to_read_past_a_block_nobody_closed(self):
         assert READER.blank_fences(["a", "```", "x", "b"]) == ["a", "", "", ""]
-
-
-class Test_comment_lines:
-    def test_accepts_each_line_that_begins_with_the_opener(self):
-        """*Scope* item 3 of #1012: a record carries no HTML comment, so a
-        line whose text, leading whitespace removed, begins with `<!--` is
-        found at its own index, for the reader of the record to refuse."""
-        lines = READER.readable("# r\n\n<!-- a note -->\n  <!-- indented\nprose\n")
-        assert READER.comment_lines(lines) == [2, 3]
-
-    def test_refuses_an_opener_later_in_a_line_or_inside_a_fence(self):
-        """A `<!--` after the start of a line is text, in a code span or not,
-        and one inside a fence is part of a quotation `readable` blanks."""
-        text = "a `<!--` b\nprose <!-- open\n```\n<!-- quoted\n```\n"
-        assert READER.comment_lines(READER.readable(text)) == []
 
 
 class Test_liveness:

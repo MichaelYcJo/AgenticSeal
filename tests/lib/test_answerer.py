@@ -1,7 +1,7 @@
 """`lib/answerer.py`, one class per function.
 
-The reader of the `Who must answer` cell of an open row of a closing memo
-(#2050, `frame/design.md` H1): which of the four openings a cell holds, with
+The reader of the `answerer:` value of an open row of a closing memo
+(#2050, `frame/design.md` H1): which of the four openings a value holds, with
 its coordinate. The members of S1 are each a cell `read` answers None for;
 the records arm's refusal of them, and the cases on the records of the
 reading, stand in `tests/skills/test_gate_records.py`.
@@ -16,7 +16,7 @@ ANSWERER = load_lib_module("answerer.py", "answerer_under_test")
 
 
 class Test_read:
-    """The two cases read one input kind, the second cell of an open row,
+    """The two cases read one input kind, the `answerer:` value of an open row,
     and differ by its text: an opening as `OPENINGS` spells it, with its
     coordinate and with or without a colon and words after it, or a text
     that opens with none."""

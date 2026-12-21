@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """agentic close-row: take a run, and close a row of a work item's closing
-memo on it, so that no closed row's second cell names a command that did not
+memo on it, so that no closed row's `closure:` names a command that did not
 run or a commit nobody read.
 
   agentic close-row <item> --row <text> [--scratch <directory>] -- <command> [<argument> ...]
@@ -9,15 +9,14 @@ run or a commit nobody read.
 
 `<item>` is the work item's directory, and the memo is its `gaps.md`, read
 through `lib/gaps.py#check_text`, the reader of `agentic unverified`, of
-`agentic settle` and of the records arm. `<text>` is text the Item cell of
-exactly one open row of the memo's `## Not verified` holds, as that reader
-gives the cell. The words after `--` are run as one command with no shell,
-from the caller's working directory, with its environment and its standard
-streams, and with no limit of time.
+`agentic settle` and of the records arm. `<text>` is text the `item:` value of
+exactly one open row of the memo holds. The words after `--` are run as one
+command with no shell, from the caller's working directory, with its
+environment and its standard streams, and with no limit of time.
 
 **Before the run** the command reads, and refuses where any of these holds,
 each cause on its own stderr line: no open row or more than one holds
-`<text>`; the memo's reader refuses the memo; `git status --porcelain`
+`<text>`; the memo reads as `old form`, `unread` or `no block`; `git status --porcelain`
 names a path outside the work item's directory, so the run would read a
 tree no commit holds; git names no repository or no commit at HEAD; the
 working directory stands outside both the repository and the directory
@@ -25,43 +24,40 @@ working directory stands outside both the repository and the directory
 than the work item's checkout, as a clone under `--scratch` does, of
 whatever repository, whose HEAD names no commit or another commit than the
 checkout's HEAD, whose tree holds a change, or of which git gives no
-status, so the cell would name a commit whose tree the run did not read;
-the command's text holds a backtick or a line break, which a cell cannot
-hold (`lib/closed_row.py#ran`); the new row names a path of this machine
+status, so the row would name a commit whose tree the run did not read;
+the command's text holds a backtick or a line break, which a value cannot
+hold (`lib/closed_row.py#ran`); the closed row names a path of this machine
 that `agentic pr-body` refuses in a record (`lib/machine_paths.py`); and
-the memo's reader does not return the new row as written. The command is
+the memo's reader does not return the closed row as written. The command is
 not run where any refuses. The repository is the one that holds the work
 item's directory in its tree; where none does, and the work item stands
 under the common git directory of the repository the caller stands in, as
 one of a records root in local mode does, it is that repository, and every
 path `git status` names stands outside the work item's directory.
 
-**The row.** The Item cell is `closed `, then the item as it stood. The
-second cell is the opening `ran` of `lib/closed_row.py`, with the command's
-words joined as a POSIX shell reads them (`shlex.join`) and the commit HEAD
-names, written in its first 40 hexadecimal digits, so no later object makes
-the name stand for two; then `: exit 0`; and where the working directory is
-not the repository's top, `, in ` and that directory in backticks. In the
-command's text and in that directory, the repository's top is written
-`<root>` and the directory `--scratch` names `<scratch>`, the deeper of the
-two where both hold a path, each matched as given and as its real path, and
-with each `\\` written `/`. A `|` is written `\\|` in the row, which the
-table's reader gives back as `|`. What the run showed of the item is the
-writer's, after the colon, by hand.
+**The row.** Its block reads `state: closed` and holds a `closure:` line
+after it, and its other lines stand as they stood. The `closure:` value is the
+opening `ran` of `lib/closed_row.py`, with the command's words joined as a
+POSIX shell reads them (`shlex.join`) and the commit HEAD names, written in its
+first 40 hexadecimal digits, so no later object makes the name stand for two;
+then `: exit 0`; and where the working directory is not the repository's top,
+`, in ` and that directory in backticks. In the command's text and in that
+directory, the repository's top is written `<root>` and the directory
+`--scratch` names `<scratch>`, the deeper of the two where both hold a path,
+each matched as given and as its real path, and with each `\` written `/`.
+What the run showed of the item is the writer's, after the colon, by hand.
 
 **After the run** the row closes only where the command exited 0 and HEAD
 names the commit it named before, in the checkout and in the other work
 tree the run started in, where it started in one; otherwise the memo is
-left as it stood, and one line names the exit code, or the two commits. A
-row whose first word looks like `closed` and is not it is closed with that
-word kept in the item, as every item is. The memo is replaced whole,
+left as it stood, and one line names the exit code, or the two commits. The memo is replaced whole,
 through a file beside it, so a run that stops leaves its old text or its
 new text. The command makes no commit, and takes no lock: the orchestrator
 closes rows once the build has ended.
 
 **The two forms that run nothing** close a row on what the writer already
-holds. `--record <path>` writes the row's `closed` mark and the opening
-`recorded in `<path>``, `<path>` a record of the work item, from the work
+holds. `--record <path>` writes the opening
+`recorded in `<path>`` as the `closure:` value, `<path>` a record of the work item, from the work
 item's directory; it refuses a path that leaves the work item's directory,
 names the memo or names no file, as the records arm reads a closed row
 (`skills/verify/scripts/gate_records.py#Closings.record`). `--taken-at
@@ -69,11 +65,11 @@ names the memo or names no file, as the records arm reads a closed row
 before, the words after `--` joined and placed as the run form does, and
 refuses a `<commit>` that git does not read as one commit that HEAD is or
 descends from (`Closings.commit`, which runs `git merge-base --is-ancestor`)
-and a command text a cell cannot hold. Neither runs the command. Each takes
+and a command text a value cannot hold. Neither runs the command. Each takes
 `--words <text>` for the words after the colon, which a line break or a blank
 refuses, and each refuses what the run form refuses before its run: no open
 row or more than one that holds `<text>`, a memo its reader refuses, a work
-item no repository holds, a new row that names a path of this machine, and a
+item no repository holds, a closed row that names a path of this machine, and a
 memo whose reader does not return the new row as written. The run form
 takes no `--words`: what the run showed of the item is written after its
 `: exit 0` by hand.
@@ -114,23 +110,23 @@ console = sibling.load("lib/console.py")
 optin = sibling.load("lib/optin.py")
 gitcmd = sibling.load("lib/gitcmd.py")
 BLOCKS = sibling.load("lib/blocks.py")
-TABLES = sibling.load("lib/tables.py")
+FIELDS = sibling.load("lib/fields.py")
 GAPS = sibling.load("lib/gaps.py")
 CLOSED = sibling.load("lib/closed_row.py")
 MACHINE = sibling.load("lib/machine_paths.py")
 
 # What a path of the repository's top and of the scratch directory is
-# written as in the cell.
+# written as in the value.
 ROOT_MARK = "<root>"
 SCRATCH_MARK = "<scratch>"
-# The digits of the commit the cell names: the most `lib/closed_row.py`
+# The digits of the commit the value names: the most `lib/closed_row.py`
 # reads, and a full SHA-1 name.
 DIGITS = 40
 
-NO_ROW = "no open row of `{memo}` holds `{text}` in its Item cell, so no row was closed"
+NO_ROW = "no open row of `{memo}` holds `{text}` in its `item:`, so no row was closed"
 ROWS = (
     "the open rows of `{memo}` at lines {lines} each hold `{text}` in their "
-    "Item cell: give text only one of them holds"
+    "`item:`: give text only one of them holds"
 )
 MEMO = "`{memo}`:{line}: {why}"
 NO_TOP = "git names no repository holding the work item ({why})"
@@ -157,17 +153,17 @@ UNCLEAN = (
 )
 OUTSIDE = (
     "the working directory stands outside both the repository and the "
-    "directory `--scratch` names, so the cell could name it only as a path "
+    "directory `--scratch` names, so the row could name it only as a path "
     "of this machine: run from inside one of them"
 )
 NO_CELL = "{why}, so the row was not closed"
 MACHINE_PATH = (
-    "the new row would name {what}, which `agentic pr-body` refuses in a "
+    "the closed row would name {what}, which `agentic pr-body` refuses in a "
     "record: name it through `--scratch`, or run from inside the repository"
 )
 READ_BACK = (
     "the memo's reader does not return the closed row as written, so the "
-    "command's text holds what a cell of the table cannot hold{why}"
+    "command's text holds what a block's value cannot hold{why}"
 )
 NOT_STARTED = "the command did not start ({why}), so the row stays open"
 EXITED = "the command exited {code}, so the row stays open"
@@ -176,7 +172,7 @@ MOVED = (
     "read no one commit, and the row stays open"
 )
 HEAD_AFTER = "git named no commit at HEAD after the run ({why}), so the row stays open"
-BREAKS = "{what} holds a line break or is blank, which a cell of the memo cannot hold"
+BREAKS = "{what} holds a line break or is blank, which a block of the memo cannot hold"
 CLOSED_AT = "agentic close-row: closed the row at line {line} of {memo}"
 SAYS = "agentic close-row: {why}"
 CANNOT_READ = "agentic close-row: {path} could not be read ({why})"
@@ -268,9 +264,8 @@ def outside(top, rel):
 
 
 def matching(rows, text):
-    """The open rows of ROWS, `(line, item, who)`, whose Item cell holds
-    TEXT."""
-    return [row for row in rows if text in row[1]]
+    """The open rows of ROWS, `lib/gaps.py#Row`s, whose `item:` holds TEXT."""
+    return [row for row in rows if GAPS.is_open(row) and text in row.item]
 
 
 def _spellings(path):
@@ -299,7 +294,7 @@ def placed(text, places):
 
 
 def where(cwd, top, scratch):
-    """The working directory CWD as the cell names it: None where it is
+    """The working directory CWD as the value names it: None where it is
     TOP, `<root>` or `<scratch>` with its path below the deeper of TOP and
     SCRATCH that holds it, joined with `/`, and False where neither holds
     it. SCRATCH is None where `--scratch` named none."""
@@ -317,50 +312,43 @@ def where(cwd, top, scratch):
     return mark + "/" + "/".join(rel.split(os.sep))
 
 
-def cell(command, commit, at):
-    """The second cell of the closed row: the opening `ran` naming COMMAND
+def closure_of(command, commit, at):
+    """The `closure:` value of the closed row: the opening `ran` naming COMMAND
     and COMMIT, then `: exit 0`, and `, in ` with AT in backticks where AT
     is not None. ValueError where `lib/closed_row.py#ran` refuses."""
     said = CLOSED.ran(command, commit[:DIGITS]) + ": exit 0"
     return said if at is None else said + f", in `{at}`"
 
 
-def row_line(item, second):
-    """The table line of the closed row whose item is ITEM and whose second
-    cell is SECOND, each `|` written `\\|`."""
-    escaped = (
-        text.replace("|", TABLES.ESCAPED_PIPE)
-        for text in (GAPS.CLOSED + " " + item, second)
-    )
-    return "| " + " | ".join(escaped) + " |"
-
-
-def closed_text(text, line, new):
-    """TEXT with its line LINE, counted from 1, replaced by NEW, with the
-    line end that line carried."""
+def closed_text(text, row, closure):
+    """TEXT with ROW's `state:` line reading `closed` and a `closure:` line of
+    CLOSURE after it, each with the line end the `state:` line carried."""
     lines = BLOCKS.gfm_lines(text, keepends=True)
-    old = lines[line - 1]
-    stripped = old.rstrip("\r\n")
-    lines[line - 1] = new + old[len(stripped) :]
+    at = row.lines[FIELDS.STATE] - 1
+    old = lines[at]
+    eol = old[len(old.rstrip("\r\n")) :] or "\n"
+    lines[at : at + 1] = [
+        f"{FIELDS.STATE} {FIELDS.CLOSED}{eol}",
+        f"{FIELDS.CLOSURE} {closure}{eol}",
+    ]
     return "".join(lines)
 
 
-def reads_back(before, after, row, second):
+def reads_back(before, after, row, closure):
     """None where the memo's reader gives AFTER as BEFORE with the open row
-    ROW, `(line, item, who)`, now closed and its second cell SECOND, and
-    every other row as it gave it; otherwise the reason, for `READ_BACK`."""
-    open_before, closed_before, _errors = GAPS.check_text(before)
-    open_after, closed_after, errors = GAPS.check_text(after)
-    if errors:
-        return "".join(f"; the reader says at line {n}: {why}" for n, why in errors)
-    line = row[0]
-    now = [entry for entry in closed_after if entry[0] == line]
-    if (
-        open_after != [entry for entry in open_before if entry != row]
-        or [entry for entry in closed_after if entry[0] != line] != closed_before
-        or len(now) != 1
-        or now[0][2] != second
-    ):
+    ROW now closed with CLOSURE, and every other row as it gave it; otherwise
+    the reason, for `READ_BACK`."""
+    old = GAPS.check_text(before).rows
+    memo = GAPS.check_text(after)
+    if memo.errors:
+        return "".join(
+            f"; the reader says at line {n}: {why}" for n, why in memo.errors
+        )
+    wanted = [
+        (r.id, r.item, r.answerer, FIELDS.CLOSED, closure) if r.id == row.id else r[1:6]
+        for r in old
+    ]
+    if [r[1:6] for r in memo.rows] != wanted:
         return ""
     return None
 
@@ -368,14 +356,14 @@ def reads_back(before, after, row, second):
 def row_refusals(text, memo, row_text):
     """`(refusals, rows)`: one line for each cause TEXT, the memo, gives no one
     row to close on ROW_TEXT, and the open rows that hold ROW_TEXT."""
-    refusals = []
-    open_rows, _closed, errors = GAPS.check_text(text)
-    refusals += [MEMO.format(memo=memo, line=n, why=why) for n, why in errors]
-    rows = matching(open_rows, row_text)
+    held = GAPS.check_text(text)
+    errors = held.errors
+    refusals = [MEMO.format(memo=memo, line=n, why=why) for n, why in errors]
+    rows = matching(held.rows, row_text)
     if not errors and not rows:
         refusals.append(NO_ROW.format(memo=memo, text=row_text))
     elif len(rows) > 1:
-        lines = ", ".join(str(found[0]) for found in rows)
+        lines = ", ".join(str(found.line) for found in rows)
         refusals.append(ROWS.format(memo=memo, lines=lines, text=row_text))
     return refusals, rows
 
@@ -399,16 +387,15 @@ def holding(item, cwd):
 
 def closing(top, text, row, second):
     """`(refusals, after)`: the memo TEXT with the open row ROW closed and its
-    second cell SECOND, or the lines that refuse it: a new row that names a
+    `closure:` value SECOND, or the lines that refuse it: a value that names a
     path of this machine, or that the memo's reader does not return as
     written."""
-    new = row_line(row[1], second)
     named, _notes = MACHINE.readings(top)
-    found = MACHINE.named_in(new, named)
+    found = MACHINE.named_in(second, named)
     if found:
         what = " and ".join(MACHINE.NAMES[kind] for kind in found[0][1])
         return [MACHINE_PATH.format(what=what)], None
-    after = closed_text(text, row[0], new)
+    after = closed_text(text, row, second)
     why = reads_back(text, after, row, second)
     if why is not None:
         return [READ_BACK.format(why=why)], None
@@ -478,7 +465,7 @@ def refusals_before(item, memo, text, row_text, scratch, words, cwd):
         refusals.append(OUTSIDE)
     # The git work tree the run starts in, where it is another than the
     # checkout, as a clone under `--scratch` is, whatever repository it
-    # belongs to: the cell names the checkout's HEAD, so that tree's HEAD
+    # belongs to: the row names the checkout's HEAD, so that tree's HEAD
     # names the same commit and its tree holds no change. `main` reads its
     # HEAD again after the run. A working directory in no work tree reads
     # no commit's tree.
@@ -492,14 +479,14 @@ def refusals_before(item, memo, text, row_text, scratch, words, cwd):
         if there is None:
             theirs.append(
                 "the work tree the working directory stands in names no "
-                f"commit at HEAD ({why}), so the cell would name a commit "
+                f"commit at HEAD ({why}), so the row would name a commit "
                 "whose tree the run did not read"
             )
         elif commit is not None and there != commit:
             theirs.append(
                 "the working directory stands in another git work tree, "
                 f"whose HEAD names `{there}` while the work item's HEAD names "
-                f"`{commit}`, so the cell would name a commit whose tree the "
+                f"`{commit}`, so the row would name a commit whose tree the "
                 f"run did not read: check out `{commit}` there, or run from "
                 "the work item's checkout"
             )
@@ -520,7 +507,7 @@ def refusals_before(item, memo, text, row_text, scratch, words, cwd):
         places.append((scratch, SCRATCH_MARK))
     row = rows[0]
     try:
-        second = cell(placed(shlex.join(words), places), commit, at)
+        second = closure_of(placed(shlex.join(words), places), commit, at)
     except ValueError as exc:
         return [NO_CELL.format(why=exc)], None
     refused, after = closing(top, text, row, second)
@@ -571,13 +558,13 @@ def unrun(args, memo, text):
         for line in refusals:
             print(SAYS.format(why=line), file=sys.stderr)
         return 1
-    row = matching(GAPS.check_text(text)[0], args.row)[0]
+    row = matching(GAPS.check_text(text).rows, args.row)[0]
     try:
         _replace(memo, after)
     except OSError as exc:
         print(CANNOT_WRITE.format(path=memo, why=exc), file=sys.stderr)
         return 2
-    print(CLOSED_AT.format(line=row[0], memo=memo))
+    print(CLOSED_AT.format(line=row.line, memo=memo))
     return 0
 
 
@@ -591,9 +578,9 @@ def main(argv=None):
         "COMMIT [--scratch DIRECTORY] [--words TEXT] -- command [argument ...]",
         description="Run a command, and where it exits 0 at the commit HEAD "
         "names, close the one open row of a work item's gaps.md that holds "
-        "--row's text, writing its `closed` mark and the opening "
-        "`ran `<command>` at `<commit>`` from what ran. Refuses, and runs "
-        "nothing, where the row, the memo, the tree or the cell would not "
+        "--row's text, writing `state: closed` and a `closure:` "
+        "line opening `ran `<command>` at `<commit>`` from what ran. Refuses, and runs "
+        "nothing, where the row, the memo, the tree or the value would not "
         "hold. --record closes the row on a record of the work item, writing "
         "`recorded in `<path>``, and --taken-at on a run taken before, "
         "writing the opening with the commit it is given; neither runs "
@@ -604,13 +591,13 @@ def main(argv=None):
         "--row",
         required=True,
         metavar="TEXT",
-        help="text the Item cell of exactly one open row holds",
+        help="text the `item:` value of exactly one open row holds",
     )
     parser.add_argument(
         "--scratch",
         metavar="DIRECTORY",
         help="a directory outside the repository the run may start in, "
-        "written <scratch> in the cell",
+        "written <scratch> in the value",
     )
     parser.add_argument(
         "--record",
@@ -697,7 +684,7 @@ def main(argv=None):
     except OSError as exc:
         print(CANNOT_WRITE.format(path=memo, why=exc), file=sys.stderr)
         return 2
-    print(CLOSED_AT.format(line=row[0], memo=memo))
+    print(CLOSED_AT.format(line=row.line, memo=memo))
     return 0
 
 

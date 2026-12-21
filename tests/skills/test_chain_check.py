@@ -3438,11 +3438,11 @@ def body_read(monkeypatch, root, text, why=None, items=(ITEM,), texts=None):
     return chain.body(str(root), list(items), text, why, "main")
 
 
-# #1559: a `gaps.md` whose `## Not verified` table passes GitHub's limit on
+# #1559: a `gaps.md` whose `## Not verified` section passes GitHub's limit on
 # a pull request body, so `agentic pr-body` folds that section.
 LONG_GAPS = (
-    "# Closing memo\n\n## Not verified\n\n| Item | Who must answer |\n|---|---|\n"
-    + "".join(f"| item {n} {'x' * 90} | the orchestrator |\n" for n in range(700))
+    "# Closing memo\n\n## Not verified\n\n"
+    + "".join(f"- item {n} {'x' * 90}\n" for n in range(700))
     + "\n## Not done\n\nnothing\n"
 )
 
@@ -6460,8 +6460,9 @@ def remove_an_earlier_item(root, applied, whole=True, open_row=False):
     }
     if open_row:
         earlier[f"{OLD_ITEM}/gaps.md"] = (
-            "# x\n\n## Not verified\n\n| Item | Who must answer |\n|---|---|\n"
-            "| a claim nobody ran | the repository owner |\n"
+            "# x\n\n## Not verified\n\n"
+            "```aicd\nunverified: 1\nitem: a claim nobody ran\n"
+            "answerer: the repository owner\nstate: open\n```\n"
         )
     leaves = {OLD_ITEM if whole else f"{OLD_ITEM}/routing.md": None}
     if applied:

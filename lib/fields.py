@@ -2,8 +2,8 @@
 records hold their fields in. An `aicd` block opens with `aicd` or `iadd`,
 the method's former name, and a command writes `aicd`.
 
-A field a script reads in a round record, in `inspection.md` or in
-`trail/gate.md` stands inside an `aicd` block and nowhere else. A block is a
+A field a script reads in a round record, in `inspection.md`, in
+`trail/gate.md` or in a closing memo (`gaps.md`) stands inside an `aicd` block and nowhere else. A block is a
 fenced code block, by `lib/blocks.py#walk`, outside every other fence
 and every HTML comment block, whose opener is a line of three backticks then
 `iadd`, or three backticks then `aicd`, with nothing before it and nothing
@@ -42,6 +42,10 @@ in a record and how many a record holds are its reader's rules
 (`skills/code-review/scripts/chain_check.py`), since they turn on headings
 this module does not read.
 
+A closing memo's rows are `MEMO_BLOCK`s. The checks across its keys, their
+order and which keys a row and the `unverified: none` block hold, and across
+its blocks, are `lib/gaps.py`'s.
+
 A closes file, which `agentic close` reads, holds `CLOSES_BLOCK`s and
 nothing else: the kind stands beside the close block's and takes its lines.
 
@@ -51,7 +55,8 @@ reader takes both of `OPENERS`, and refuses pairs this reader would refuse.
 
 Standard library only; it imports `blocks` beside it. `chain_check.py`,
 `gate_file.py`, `gate_copy.py`, `close_blocks.py` and `checks_release.py` load
-it through `lib/sibling.py`; `lib/gaps.py` imports it beside it; `stamp.py`, which
+it through `lib/sibling.py`; `lib/gaps.py` imports it beside it and reads a memo's
+blocks through it; `stamp.py`, which
 `agentic stamp` runs, and `pr_body.py` reach it through `chain_check.FIELDS`.
 """
 
@@ -105,6 +110,18 @@ GREW = "grew:"
 PLUGIN = "plugin:"
 ON_BASE = "on-base:"
 ON_BASE_BY_HAND = "on-base-by-hand:"
+UNVERIFIED = "unverified:"
+ITEM = "item:"
+ANSWERER = "answerer:"
+STATE = "state:"
+CLOSURE = "closure:"
+GROUNDS = "grounds:"
+
+# The value of `unverified:` in the block that says the memo holds no row, and
+# the two values of `state:`.
+NONE_ID = "none"
+OPEN = "open"
+CLOSED = "closed"
 
 # The inspector's three verdict words.
 CLEARED = "cleared"
@@ -357,7 +374,38 @@ RUN_BLOCK = Kind(
     },
 )
 
+# A closing memo's one kind: a row, or the block that says it holds none. The
+# keys stand in this order, and `lib/gaps.py` checks that order, which of them
+# a block holds and what the blocks of one memo hold together. A text opens
+# with a character that is no white space and is not one placeholder between
+# `<` and `>` alone.
+MEMO_TEXT = r"(?!<[^<>]*>\s*\Z)\S.*"
+MEMO_SAYS = (
+    "it is words that open with no white space, and are not a placeholder "
+    "between `<` and `>` alone"
+)
+MEMO_BLOCK = Kind(
+    "memo",
+    {
+        UNVERIFIED: Spec(
+            rf"{NONE_ID}|[1-9][0-9]{{0,14}}",
+            ONE,
+            f"it is a row's number from 1 with no leading zero, or `{NONE_ID}`",
+        ),
+        ITEM: Spec(MEMO_TEXT, AT_MOST_ONE, MEMO_SAYS),
+        ANSWERER: Spec(MEMO_TEXT, AT_MOST_ONE, MEMO_SAYS),
+        STATE: Spec(
+            rf"{OPEN}|{CLOSED}",
+            AT_MOST_ONE,
+            f"a state is `{OPEN}` or `{CLOSED}`, written exactly so",
+        ),
+        CLOSURE: Spec(MEMO_TEXT, AT_MOST_ONE, MEMO_SAYS),
+        GROUNDS: Spec(MEMO_TEXT, AT_MOST_ONE, MEMO_SAYS),
+    },
+)
+
 # The kinds each record holds; within one record, a first key names one kind.
+MEMO = (MEMO_BLOCK,)
 ROUND_RECORD = (ROUND_BLOCK, FINDING_BLOCK, CLOSE_BLOCK, CONFIRMATION_BLOCK)
 INSPECTION = (VERDICT_BLOCK,)
 GATE = (RUN_BLOCK,)
@@ -367,8 +415,7 @@ CLOSES_FILE = (CLOSES_BLOCK,)
 UNCLOSED = (
     "a fence opened here never closes, so every line after it is hidden from the reader"
 )
-# Every other reader of a record refuses a comment line in this sentence,
-# `lib/gaps.py#check_text` among them.
+# Every other reader of a record refuses a comment line in this sentence.
 COMMENT_LINE = (
     "the line begins with `<!--`, and a record carries no HTML comment: the "
     "check reads one as text, so delete the comment"

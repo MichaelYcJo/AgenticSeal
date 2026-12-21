@@ -1,315 +1,273 @@
-"""Shared reader: a closing memo's `## Not verified` section.
+"""Shared reader: the rows of a closing memo, `gaps.md`.
 
 `verify` condition 4 lets a claim go out unproven as long as the row names
 who answers it, and this module reads those rows: `check_text` reads one
-memo's text into its open rows, its closed rows and what it could not
-read, `check_file` reads one memo on disk, and `open_record_rows` lists a
-work item's open rows. `skills/verify/scripts/unverified_check.py`, the
-`agentic unverified` command, reports them over a tree, and
-`skills/settle/scripts/settle.py` refuses to take a directory that still
-holds one.
+memo's text into a `Memo`, `check_file` reads one memo on disk, and
+`open_record_rows` lists what is open in a work item's memo.
+`skills/verify/scripts/unverified_check.py`, the `agentic unverified` command,
+reports them over a tree, `skills/settle/scripts/settle.py` refuses to take a
+directory that still holds one, `skills/verify/scripts/gate_records.py` reads
+them at the gate, and `agentic open-row` and `agentic close-row` write them.
 
-**The format is strict on purpose.** A tolerant parser reports zero for a
-section it cannot read, and zero reads as "everything has been closed".
-Exactly one section is read, headed exactly `HEADING`, and it holds a
-`| Item | Who must answer |` table or, alone, the no-change block of
-`lib/items.py`. An item is closed by marking it, never by deleting it: the
-Item cell opens with the word `closed`, and the second cell says what closed
-it. Anything unmarked counts open, so the silent direction is "still open",
-except for an open item whose own text begins with the word `closed`, which
-reads as closed and which only a reader catches. A row whose first word
-looks like `closed` and is not it, `closed:` or `Closed`, stays open, and
-`near_closed` names it, so each command that prints an open row says why it
-is still open and which spelling closes it.
+**A row is one `aicd` block** of `lib/fields.py#MEMO_BLOCK`, its keys in the
+order `unverified:`, `item:`, `answerer:`, `state:`, then `closure:` exactly
+where the state is `closed`. A memo with nothing unverified holds the one
+block `unverified: none`, then `grounds:`, and no other key. A row is closed
+by changing its `state:` and adding its `closure:`, never by deleting the
+block. A block is read wherever it stands in the memo: no heading and no line
+of prose decides a row.
 
-Deliberately a text scan of markdown, not a parser library: its lines are
-`lib/lines.py`'s, a row's cells `lib/tables.py#table_cells`', its items
-`lib/items.py`'s, the sentence a comment line is refused with
-`lib/fields.py`'s, and the memo's file name `lib/optin.py#GAPS`, each
-imported beside it. Standard library only, and Python 3.9 syntax, as every
-module under `lib/`.
+**A memo reads as one of five readings**, the first that holds:
+
+  old form  a line of the memo, its trailing white space apart, is the head of
+            the table the blocks replaced (`HEAD`)
+  unread    a block the form refuses, a line `lib/fields.py#read` refuses, a
+            key out of order or missing, an id two blocks hold, or an
+            `unverified: none` block beside a row or a second one
+  no block  the memo holds no block of the form
+  rows      it holds row blocks
+  none      it holds the `unverified: none` block alone
+
+The last two alone are a count of the rows. `errors` names why the others are
+not, and a reader acts on a memo of those three as on one it cannot count:
+never as one with nothing open. A fence like a block is named in `notices` and
+decides no reading.
+
+The lines are `lib/blocks.py`'s, the block grammar `lib/fields.py`'s and the
+memo's file name `lib/optin.py#GAPS`, each imported beside it. Standard
+library only, and Python 3.9 syntax, as every module under `lib/`.
 """
 
+import collections
 import os
-import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from fields import COMMENT_LINE
+import blocks
+import fields
 from gitcmd import under_root
-from items import NOTHING_WRITTEN, nothing_block, unread_block
-from lines import (
-    comment_lines,
-    heading_level,
-    headings,
-    is_separator,
-    readable,
-    sections,
-    visible,
-)
 from optin import GAPS
-from tables import table_cells
 
+# The section whose text `agentic pr-body` copies, and where a command that
+# begins a memo writes its row.
 HEADING = "## Not verified"
-HEADER = ("Item", "Who must answer")
-CLOSED = "closed"
-# What `parse_section` says of a section whose first line is neither the
-# table's header nor the block.
-FOUND_PROSE = (
-    "expected `| Item | Who must answer |`, found prose. Prose belongs under "
-    "`## Not done`; this section is read by a machine"
+# The head of the table a memo held before its rows were blocks.
+HEAD = "| Item | Who must answer |"
+
+OLD_FORM = "old form"
+UNREAD = "unread"
+NO_BLOCK = "no block"
+ROWS = "rows"
+NONE = "none"
+
+FORM = (
+    "`skills/implement/SKILL.md` *4. The closing memo holds only what the "
+    "diff cannot show*"
 )
-PLACEHOLDER = re.compile(r"^<[^>]*>$")
-# The first word of a row that looks like `CLOSED` and is not it, matched at
-# its start: the word, in any case, then no letter, digit or underscore.
-NEAR_CLOSED = re.compile(CLOSED + r"(?!\w)", re.IGNORECASE)
+SAID_OLD_FORM = (
+    f"`{HEAD}` is the head of the table a memo held before its rows were "
+    f"blocks, which nothing reads: rewrite each row as a block, as {FORM} gives"
+)
+SAID_NO_BLOCK = (
+    f"the memo holds no row block and no `unverified: {fields.NONE_ID}` block, "
+    "so its rows cannot be counted"
+)
+ORDER = tuple(fields.MEMO_BLOCK.keys)
+ROW_KEYS = (fields.ITEM, fields.ANSWERER, fields.STATE)
+OUT_OF_ORDER = (
+    "`{key}` stands after `{other}`: a memo's block holds its keys in the "
+    "order " + ", ".join(f"`{key}`" for key in ORDER)
+)
+ROW_LACKS = "the row's block holds no `{key}` line, and a row holds one"
+NO_CLOSURE = (
+    f"a row whose state is `{fields.CLOSED}` holds a `{fields.CLOSURE}` line, "
+    "which says what closed it"
+)
+CLOSURE_OPEN = f"a row whose state is `{fields.OPEN}` holds no `{fields.CLOSURE}` line"
+ROW_GROUNDS = (
+    f"`{fields.GROUNDS}` belongs to the `unverified: {fields.NONE_ID}` block, "
+    "and no row holds it"
+)
+NONE_NEEDS = f"the `unverified: {fields.NONE_ID}` block holds a `{fields.GROUNDS}` line"
+NONE_HOLDS = (
+    f"the `unverified: {fields.NONE_ID}` block holds `{fields.GROUNDS}` and no "
+    "`{key}`"
+)
+SAME_ID = "id {id} is held by the block at line {line}: each row has its own"
+NONE_BESIDE = (
+    f"an `unverified: {fields.NONE_ID}` block stands beside a row block: a memo "
+    "with a row says nothing of the kind"
+)
+NONE_TWICE = f"a second `unverified: {fields.NONE_ID}` block: a memo holds one"
+
+# A row as the reader gives it. `line` is the block's opener, `lines` maps a
+# key to the line that holds it, and `closure` is None on an open row.
+Row = collections.namedtuple("Row", "line id item answerer state closure lines")
+# `blocks` are every block that parsed, a refused one of this module's among
+# them; `rows` those that are rows of the form; `errors` and `notices` are
+# `(line, why)`.
+Memo = collections.namedtuple("Memo", "reading rows errors notices blocks")
 
 
-class _LooseHeading:
-    """The matcher behind the one hint `check_text` gives where a memo holds
-    no `## Not verified` section: the first heading near it, named in the
-    refusal so the author finds the spelling to fix. It decides nothing, and
-    no section is read under it.
-
-    **Whether the line is a heading is the one rule's**, `heading_level`, at
-    level 2 or 3; this decides the wording alone, a heading that mentions
-    `not verified` in any case. `.match` is the name `check_text` calls."""
-
-    def match(self, text):
-        return heading_level(text) in (2, 3) and "not verified" in text.lower()
+def is_open(row):
+    return row.state == fields.OPEN
 
 
-LOOSE_HEADING = _LooseHeading()
+def said(row):
+    """What a command prints of an open row: its id, its item and its
+    answerer."""
+    return f"{row.id}  {row.item}  —  {row.answerer}"
 
 
-def is_header(cells):
-    return bool(cells) and cells[0].strip().lower() == "item"
+def none_block(block):
+    return block.fields[fields.UNVERIFIED].value == fields.NONE_ID
 
 
-def parse_section(body, offset):
-    """(open, closed, errors) for the body lines of one section.
-
-    `offset` is the file line number of body[0], so every error carries a
-    coordinate the author can open. The header is exactly `HEADER`, and a
-    first line that opens like the no-change block and is not it is prose,
-    which `unread_block` names."""
-    errors, open_rows, closed_rows = [], [], []
-    content = [(offset + i, ln) for i, ln in enumerate(body) if ln.strip()]
-
-    if not content:
-        errors.append(
-            (offset, f"the section is empty: write the table, or {NOTHING_WRITTEN}")
-        )
-        return open_rows, closed_rows, errors
-
-    first_no, first = content[0]
-    block = nothing_block(content)
-    if block is not None:
-        errors.extend(block)
-        return open_rows, closed_rows, errors
-
-    cells = table_cells(first)
-    if cells is None:
-        unread = unread_block(content)
-        errors.append(
-            (
-                first_no,
-                f"{FOUND_PROSE}. Not read: {unread[1]}" if unread else FOUND_PROSE,
-            )
-        )
-        return open_rows, closed_rows, errors
-    if cells != HEADER:
-        errors.append(
-            (
-                first_no,
-                f"header is |{'|'.join(cells)}|, and the one this reads is "
-                f"|{'|'.join(HEADER)}|",
-            )
-        )
-        return open_rows, closed_rows, errors
-    if len(content) < 2 or not is_separator(table_cells(content[1][1]) or ()):
-        errors.append((first_no, "the header row is not followed by a separator row"))
-        return open_rows, closed_rows, errors
-
-    rows = content[2:]
-    if not rows:
-        errors.append(
-            (first_no, f"a table with no rows says nothing: write {NOTHING_WRITTEN}")
-        )
-    for line_no, line in rows:
-        cells = table_cells(line)
-        if cells is None:
-            errors.append((line_no, "a line inside the table that is not a table row"))
-            continue
-        if len(cells) != 2:
-            errors.append((line_no, f"{len(cells)} cells, expected 2"))
-            continue
-        item, who = cells
-        # One normalization for every judgment below. Reading the raw cell in
-        # one place and the normalized cell in another is how a zero-width
-        # space turns a separator into an unverified item and a blank row
-        # into an open one.
-        seen = [visible(c) for c in cells]
-        if is_separator(seen) or is_header(seen):
-            errors.append(
-                (
-                    line_no,
-                    "a second header or separator row inside the section — it "
-                    "holds one table, and a repeated one counts `|---|---|` "
-                    "as an unverified item",
-                )
-            )
-            continue
-        if not seen[0] or not seen[1]:
-            errors.append(
-                (line_no, "an empty cell — every row names an item and its answerer")
-            )
-            continue
-        if PLACEHOLDER.match(seen[0]) or PLACEHOLDER.match(seen[1]):
-            errors.append((line_no, "the template's placeholder is still in the row"))
-            continue
-        word, rest = closing_word(seen[0])
-        if word == CLOSED:
-            if not rest:
-                errors.append(
-                    (
-                        line_no,
-                        f"a bare `{CLOSED}` — the row keeps the item's text "
-                        "after the word, and the second cell says what closed it",
-                    )
-                )
-                continue
-            closed_rows.append((line_no, rest, who))
-        else:
-            open_rows.append((line_no, item, who))
-    return open_rows, closed_rows, errors
+def _refused(block):
+    """`(line, why)` where BLOCK, a parsed block, does not hold the keys of its
+    form in their order, else None."""
+    got = block.fields
+    last = None
+    for key in sorted(got, key=lambda k: got[k].line):
+        if last is not None and ORDER.index(key) < ORDER.index(last):
+            return got[key].line, OUT_OF_ORDER.format(key=key, other=last)
+        last = key
+    if none_block(block):
+        for key in (*ROW_KEYS, fields.CLOSURE):
+            if key in got:
+                return got[key].line, NONE_HOLDS.format(key=key)
+        if fields.GROUNDS not in got:
+            return block.line, NONE_NEEDS
+        return None
+    if fields.GROUNDS in got:
+        return got[fields.GROUNDS].line, ROW_GROUNDS
+    for key in ROW_KEYS:
+        if key not in got:
+            return block.line, ROW_LACKS.format(key=key)
+    closed = got[fields.STATE].value == fields.CLOSED
+    if closed and fields.CLOSURE not in got:
+        return block.line, NO_CLOSURE
+    if not closed and fields.CLOSURE in got:
+        return got[fields.CLOSURE].line, CLOSURE_OPEN
+    return None
 
 
-def closing_word(cell):
-    """`(first word, the rest)` of an Item cell already through `visible`;
-    a word ends at whitespace."""
-    parts = cell.split(None, 1)
-    word = parts[0] if parts else ""
-    rest = parts[1].strip() if len(parts) > 1 else ""
-    return word, rest
-
-
-def near_closed(cell):
-    """The first word of an Item cell that looks like `CLOSED` and is not it,
-    as the cell holds it, or "" where the word is another.
-
-    It looks like it where, in any case, it is `closed` alone or `closed`
-    followed by a character that is no letter, digit or underscore, as
-    `closed:`, `closed.` and `Closed` are. The row stays an open row; this
-    only names it. The word is read as `closing_word` reads it, after
-    `visible`, so a character before `closed` leaves the cell unnamed."""
-    word, _ = closing_word(visible(cell))
-    if word != CLOSED and NEAR_CLOSED.match(word):
-        return word
-    return ""
-
-
-def near_closed_line(cell):
-    """The line that names an open row `near_closed` names, or "" for a row
-    it does not name. Each command prints it beneath the row's own line, so
-    one wording reaches every reader."""
-    word = near_closed(cell)
-    if not word:
-        return ""
-    return (
-        f"`{word}` is not the word that closes a row, so the row counts open; "
-        f"to close it, open the Item cell with `{CLOSED}`, lower case, then a "
-        "space and the item"
+def _row(block):
+    got = block.fields
+    closure = got.get(fields.CLOSURE)
+    return Row(
+        block.line,
+        int(got[fields.UNVERIFIED].value),
+        got[fields.ITEM].value,
+        got[fields.ANSWERER].value,
+        got[fields.STATE].value,
+        closure.value if closure else None,
+        {key: field.line for key, field in got.items()},
     )
 
 
-def check_file(path):
-    """(open, closed, errors) for one closing memo.
+def check_text(text):
+    """The reader of one closing memo's text: a `Memo`, its reading the first
+    that holds of the module's five. There is one reading, whoever asks.
+    `rows` holds every block that is a row of the form, whatever the memo
+    reads as, so a reader can name what it holds of a memo it cannot count."""
+    read = fields.read(text, fields.MEMO)
+    errors = list(read.refusals)
+    rows, seen, row_blocks, nones = [], {}, False, []
+    for block in read.blocks:
+        ident = block.fields[fields.UNVERIFIED].value
+        if ident == fields.NONE_ID:
+            nones.append(block)
+        else:
+            row_blocks = True
+            if ident in seen:
+                errors.append((block.line, SAME_ID.format(id=ident, line=seen[ident])))
+                continue
+            seen[ident] = block.line
+        refused = _refused(block)
+        if refused:
+            errors.append(refused)
+        elif ident != fields.NONE_ID:
+            rows.append(_row(block))
+    if nones and row_blocks:
+        errors.append((nones[0].line, NONE_BESIDE))
+    errors += [(block.line, NONE_TWICE) for block in nones[1:]]
+    errors.sort()
 
-    Exactly one `## Not verified` section, spelled that way. Tolerating other
-    spellings is what makes an unknown one report zero, and memos are
-    written with more than one of them."""
+    head = next(
+        (
+            number
+            for number, line in enumerate(blocks.gfm_lines(text or ""), 1)
+            if line.rstrip() == HEAD
+        ),
+        None,
+    )
+    if head is not None:
+        reading, errors = OLD_FORM, [(head, SAID_OLD_FORM)]
+    elif errors:
+        reading = UNREAD
+    elif not read.blocks:
+        reading, errors = NO_BLOCK, [(1, SAID_NO_BLOCK)]
+    else:
+        reading = ROWS if row_blocks else NONE
+    return Memo(reading, rows, errors, list(read.notices), list(read.blocks))
+
+
+def check_file(path):
+    """`check_text` of the closing memo at PATH; a file that cannot be read is
+    `unread` at line 0."""
     try:
         with open(path, encoding="utf-8", errors="replace") as f:
             text = f.read()
     except OSError as exc:
-        return [], [], [(0, f"cannot be read: {exc}")]
+        return Memo(UNREAD, [], [(0, f"cannot be read: {exc}")], [], [])
     return check_text(text)
 
 
-def check_text(text):
-    """The reader of one closing memo's text: `(open, closed, errors)`.
-
-    There is one reading, whoever asks: `unverified_check.py#main` through
-    `check_file`, and `settle.py` through `open_record_rows` and for the
-    closed rows it lists.
-    The section is the one headed exactly `HEADING`, and `parse_section`
-    reads its body. Where no such heading stands, the refusal names the
-    first heading near it (`LOOSE_HEADING`), so the author finds the
-    spelling to fix.
-
-    **A comment line is refused before any section is looked for.** The
-    first line that begins with `lib/blocks.py#OPENER` is refused at its line
-    (`comment_lines`). `open_record_rows` hands any refusal on as one
-    entry saying the record cannot be read, never as zero open rows."""
-    lines = readable(text)
-
-    commented = comment_lines(lines)
-    if commented:
-        return [], [], [(commented[0] + 1, COMMENT_LINE)]
-
-    found = sections(lines, HEADING)
-    if not found:
-        near = [(i, text) for i, text in headings(lines) if LOOSE_HEADING.match(text)]
-        hint = (
-            f" (found `{near[0][1].strip()}` at line {near[0][0] + 1})" if near else ""
-        )
-        return [], [], [(1, f"no `{HEADING}` section{hint}")]
-    if len(found) > 1:
-        at = ", ".join(str(i + 1) for i in found)
-        return (
-            [],
-            [],
-            [(found[1] + 1, f"more than one `{HEADING}` section: lines {at}")],
-        )
-
-    start = found[0]
-    end = len(lines)
-    for i, _ in headings(lines):
-        if i > start:
-            end = i
-            break
-    return parse_section(lines[start + 1 : end], start + 2)
-
-
-def open_record_rows(root, directory):
-    """`[(file, what is open)]` for a work item's record on disk, DIRECTORY
-    `/`-joined under ROOT.
-
-    The rows `agentic settle --apply` refuses to take with a directory, and its
-    dry run lists: every open item in `gaps.md`'s `## Not verified`. Each is
-    a claim with an answerer rather than a rule, and a directory taken with
-    one loses it: the only record that a production workflow is red can sit
-    in a retiring closing memo.
-
-    The record is read by `check_text`, as `agentic unverified` reads it. A
-    closing memo whose section cannot be read is one entry saying so, never
-    zero rows: a count this cannot read is not a count of nothing, which is
-    the rule `check_text` above is written to. A directory with no `gaps.md`
-    holds no row."""
+def _memo_of(root, directory):
+    """The `Memo` of the work item's `gaps.md` on disk, DIRECTORY `/`-joined
+    under ROOT, or None where there is none to read."""
     try:
         with open(
             under_root(root, f"{directory}/{GAPS}"),
             encoding="utf-8",
             errors="replace",
         ) as f:
-            overview = f.read()
+            text = f.read()
     except OSError:
+        return None
+    return check_text(text)
+
+
+def open_record_rows(root, directory):
+    """`[(file, what is printed, item)]` for a work item's record on disk,
+    DIRECTORY `/`-joined under ROOT.
+
+    The rows `agentic settle --apply` refuses to take with a directory, and its
+    dry run lists: every open row of `gaps.md`. Each is a claim with an
+    answerer rather than a rule, and a directory taken with one loses it: the
+    only record that a production workflow is red can sit in a retiring
+    closing memo.
+
+    The memo is read by `check_text`, as `agentic unverified` reads it. A memo
+    that cannot be counted is one entry saying why, its item "", never zero
+    rows: a count this cannot read is not a count of nothing. A directory with
+    no `gaps.md` holds no row."""
+    memo = _memo_of(root, directory)
+    if memo is None:
         return []
-    rows, _, errors = check_text(overview)
     found = []
-    if errors:
-        found.append((GAPS, f"cannot be read ({errors[0][1]})"))
-    for _, item, _who in rows:
-        found.append((GAPS, item))
+    if memo.errors:
+        line, why = memo.errors[0]
+        found.append((GAPS, f"cannot be read (line {line}: {why})", ""))
+    found += [(GAPS, said(row), row.item) for row in memo.rows if is_open(row)]
     return found
+
+
+def open_record_notices(root, directory):
+    """`[(file, line, why)]` for each fence like a block in the work item's
+    `gaps.md`, which is no row and decides nothing."""
+    memo = _memo_of(root, directory)
+    if memo is None:
+        return []
+    return [(GAPS, line, why) for line, why in memo.notices]

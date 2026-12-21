@@ -14,6 +14,7 @@ import pathlib
 import conftest
 import pytest
 from conftest import census_case, commit_everything, git_repo, load_module
+from test_unverified_check import none_block, row_block
 
 TARGET = "skills/implement/scripts/open_row.py"
 
@@ -25,19 +26,21 @@ R = GATE.readers()
 ITEM = "agentory/threads/1-item"
 WORKFLOW = ".github/workflows/test.yml"
 
+FIRST = row_block(1, "S1 on the real path", "the broad run: the orchestrator")
+SHUT = row_block(2, "S3", "the orchestrator", "recorded in `routing.md`")
 MEMO = (
     "# Closing memo: 1-item\n\n"
-    "## Not verified\n\n"
-    "| Item | Who must answer |\n|---|---|\n"
-    "| S1 on the real path | the broad run: the orchestrator |\n"
-    "| closed S3 | recorded in `routing.md` |\n\n"
-    "## Not done\n\nnothing\n"
+    "## Not verified\n\n" + FIRST + "\n" + SHUT + "\n## Not done\n\nnothing\n"
 )
 NO_CHANGE = (
     "# Closing memo: 1-item\n\n"
-    "## Not verified\n\n"
-    "- nothing\n  why: all of it ran\n\n"
-    "## Not done\n\nnothing\n"
+    "## Not verified\n\n" + none_block("all of it ran") + "\n## Not done\n\nnothing\n"
+)
+# A memo of the form before the blocks.
+OLD = (
+    "# Closing memo: 1-item\n\n"
+    "## Not verified\n\n| Item | Who must answer |\n|---|---|\n"
+    "| S1 | the broad run |\n"
 )
 PLAN = (
     "# Plan\n\n## Phases\n\n"
@@ -82,12 +85,9 @@ def run(top, capsys, *argv):
     return code, text, out.out, out.err
 
 
-def added(memo, line):
-    """MEMO with the table line LINE as its last row of `## Not verified`."""
-    return memo.replace(
-        "| closed S3 | recorded in `routing.md` |\n",
-        ("| closed S3 | recorded in `routing.md` |\n" + line + "\n"),
-    )
+def added(memo, block):
+    """MEMO with BLOCK after its last block, a blank line on each side."""
+    return memo.replace(SHUT, SHUT + "\n" + block)
 
 
 def arm(top):
@@ -95,9 +95,13 @@ def arm(top):
     return GATE.answerers(R, str(top), str(top / ITEM), ITEM)
 
 
+def read(memo):
+    return OPEN.GAPS.check_text(memo)
+
+
 class Test_main:
     @pytest.mark.parametrize(
-        "argv, cell",
+        "argv, answerer",
         [
             (["--answer", "later-act", "--phase", "2"], "a later act, phase 2"),
             (["--answer", "broad-run"], "the broad run"),
@@ -109,17 +113,19 @@ class Test_main:
         ids=["later-act", "broad-run", "pr-checks"],
     )
     def test_accepts_each_kind_with_a_coordinate_that_resolves(
-        self, repo, capsys, argv, cell
+        self, repo, capsys, argv, answerer
     ):
-        """S9: one open row whose Item cell is the text and whose second cell
-        is the opening as `lib/answerer.py` spells it, the table's last row;
-        every other line is as it was; the records arm passes it."""
+        """S9, A7: one open row block whose `item:` is the text and whose
+        `answerer:` is the opening as `lib/answerer.py` spells it, with the
+        next id, after the memo's last block; every other line is as it was;
+        the records arm passes it."""
         code, memo, out, err = run(repo, capsys, "--row", "S2 on a later act", *argv)
         assert (code, err) == (0, "")
-        assert memo == added(MEMO, f"| S2 on a later act | {cell} |")
-        assert out.startswith("agentic open-row: opened the row at line 9 of ")
-        assert [said for _p, _l, said in arm(repo) if "S2" in said] == []
+        assert memo == added(MEMO, row_block(3, "S2 on a later act", answerer))
+        line = memo.split("\n").index("unverified: 3")
+        assert out.startswith(f"agentic open-row: opened the row at line {line} of ")
         assert arm(repo) == []
+        assert read(memo).reading == "rows"
 
     def test_accepts_before_the_preflight_and_the_arm_names_it(self, repo, capsys):
         """S9: the row is read as its kind; the records arm refuses that kind
@@ -128,46 +134,41 @@ class Test_main:
             repo, capsys, "--row", "S2", "--answer", "before-preflight"
         )
         assert (code, err) == (0, "")
-        assert memo == added(MEMO, "| S2 | before the preflight |")
+        assert memo == added(MEMO, row_block(3, "S2", "before the preflight"))
         said = [said for _p, _l, said in arm(repo)]
         assert len(said) == 1 and "closes before the preflight" in said[0]
 
-    def test_accepts_words_after_the_colon_and_writes_a_pipe_escaped(
+    def test_accepts_words_after_the_colon_and_writes_a_pipe_as_it_is(
         self, repo, capsys
     ):
-        """S9: the words follow a colon and a space; a pipe in either cell is
-        written `\\|`, which the reader gives back as `|`."""
+        """S9: the words follow a colon and a space, and a block value holds
+        a pipe as it stands."""
+        words = "the orchestrator | after the round"
         code, memo, _out, err = run(
-            repo,
-            capsys,
-            "--row",
-            "S2 a|b",
-            "--answer",
-            "broad-run",
-            "--words",
-            "the orchestrator | after the round",
+            repo, capsys, "--row", "S2 a|b", "--answer", "broad-run", "--words", words
         )
         assert (code, err) == (0, "")
-        line = "| S2 a\\|b | the broad run: the orchestrator \\| after the round |"
-        assert memo == added(MEMO, line)
-        rows = OPEN.GAPS.check_text(memo)[0]
-        assert rows[-1][1:] == (
-            "S2 a|b",
-            "the broad run: the orchestrator | after the round",
-        )
+        assert memo == added(MEMO, row_block(3, "S2 a|b", f"the broad run: {words}"))
 
-    def test_gives_the_row_to_the_no_change_block_as_the_table(self, repo, capsys):
-        """S11: a section holding the no-change block gives way to the table."""
+    def test_gives_the_row_to_the_none_block(self, repo, capsys):
+        """A7: an `unverified: none` block gives way to the row."""
         (repo / ITEM / "gaps.md").write_text(NO_CHANGE, encoding="utf-8", newline="")
         code, memo, _out, err = run(
             repo, capsys, "--row", "S2", "--answer", "broad-run"
         )
         assert (code, err) == (0, "")
         assert memo == NO_CHANGE.replace(
-            "- nothing\n  why: all of it ran\n",
-            "| Item | Who must answer |\n|---|---|\n| S2 | the broad run |\n",
+            none_block("all of it ran"), row_block(1, "S2", "the broad run")
         )
-        assert OPEN.GAPS.check_text(memo)[2] == []
+        assert read(memo).reading == "rows"
+
+    def test_takes_one_more_than_the_highest_id(self, repo, capsys):
+        text = MEMO.replace("unverified: 1\n", "unverified: 9\n")
+        (repo / ITEM / "gaps.md").write_text(text, encoding="utf-8", newline="")
+        code, memo, _out, _err = run(
+            repo, capsys, "--row", "S2", "--answer", "broad-run"
+        )
+        assert code == 0 and "unverified: 10\n" in memo
 
     def test_keeps_a_memo_with_crlf_line_ends_in_them(self, repo, capsys):
         crlf = MEMO.replace("\n", "\r\n")
@@ -176,14 +177,13 @@ class Test_main:
             repo, capsys, "--row", "S2", "--answer", "broad-run"
         )
         assert (code, err) == (0, "")
-        assert memo == crlf.replace(
-            "| closed S3 | recorded in `routing.md` |\r\n",
-            "| closed S3 | recorded in `routing.md` |\r\n| S2 | the broad run |\r\n",
+        assert memo == added(MEMO, row_block(3, "S2", "the broad run")).replace(
+            "\n", "\r\n"
         )
 
     def test_begins_a_memo_from_the_template_where_none_stands(self, repo, capsys):
-        """S11: the template's title with the work item's directory name, no
-        second-rung section, the row in place of the placeholder row, and the
+        """A7: the template's title with the work item's directory name, no
+        second-rung section, the row in place of the template's block, and the
         template's `## Not done` as it stands."""
         (repo / ITEM / "gaps.md").unlink()
         code, memo, _out, err = run(
@@ -195,43 +195,34 @@ class Test_main:
         assert memo == (
             "# Closing memo: 1-item\n\n"
             "## Not verified\n\n"
-            "| Item | Who must answer |\n|---|---|\n"
-            "| S2 | a later act, phase 1 |\n\n" + not_done
+            + row_block(1, "S2", "a later act, phase 1")
+            + "\n"
+            + not_done
         )
         assert "Scope confirmation" not in memo
-        assert OPEN.GAPS.check_text(memo)[2] == []
+        assert read(memo).reading == "rows"
         assert arm(repo) == []
 
-    def test_writes_the_no_change_block_where_no_row_stands(self, repo, capsys):
-        """S11: `--nothing` writes the block, with `why:` where given."""
-        text = MEMO.replace(
-            "| S1 on the real path | the broad run: the orchestrator |\n"
-            "| closed S3 | recorded in `routing.md` |\n",
-            "",
-        ).replace("| Item | Who must answer |\n|---|---|\n", "")
-        (repo / ITEM / "gaps.md").write_text(
-            text.replace("## Not verified\n\n", "## Not verified\n\n- nothing\n"),
-            encoding="utf-8",
-            newline="",
-        )
+    def test_writes_the_none_block_over_a_none_block(self, repo, capsys):
+        (repo / ITEM / "gaps.md").write_text(NO_CHANGE, encoding="utf-8", newline="")
         code, memo, out, err = run(repo, capsys, "--nothing", "--why", "no change")
         assert (code, err) == (0, "")
-        assert "## Not verified\n\n- nothing\n  why: no change\n\n## Not done" in memo
-        assert out.startswith("agentic open-row: wrote the no-change block in ")
-        assert OPEN.GAPS.check_text(memo) == ([], [], [])
+        assert memo == NO_CHANGE.replace("all of it ran", "no change")
+        assert out.startswith("agentic open-row: wrote the `unverified: none` block")
+        assert read(memo).reading == "none"
 
-    def test_begins_a_memo_holding_the_no_change_block(self, repo, capsys):
+    def test_begins_a_memo_holding_the_none_block(self, repo, capsys):
         (repo / ITEM / "gaps.md").unlink()
-        code, memo, _out, err = run(repo, capsys, "--nothing")
+        code, memo, _out, err = run(repo, capsys, "--nothing", "--why", "no change")
         assert (code, err) == (0, "")
-        assert "## Not verified\n\n- nothing\n\n## Not done\n" in memo
-        assert OPEN.GAPS.check_text(memo) == ([], [], [])
+        assert "## Not verified\n\n" + none_block("no change") + "\n## Not done" in memo
+        assert read(memo).reading == "none"
 
-    def test_refuses_the_no_change_block_over_a_row(self, repo, capsys):
-        """S10: a section holding a row, open or closed."""
-        code, memo, _out, err = run(repo, capsys, "--nothing")
+    def test_refuses_the_none_block_over_a_row(self, repo, capsys):
+        """A7: a memo holding a row, open or closed."""
+        code, memo, _out, err = run(repo, capsys, "--nothing", "--why", "x")
         assert (code, memo) == (1, MEMO)
-        assert "holds a row in `## Not verified`" in err
+        assert "holds a row, which the `unverified: none` block" in err
 
     @pytest.mark.parametrize(
         "argv, said",
@@ -258,7 +249,7 @@ class Test_main:
             ),
             (
                 ["--answer", "pr-checks", "--workflow", "a`b.yml"],
-                "a cell cannot hold the path 'a`b.yml'",
+                "a block cannot hold the path 'a`b.yml'",
             ),
         ],
         ids=[
@@ -313,12 +304,12 @@ class Test_main:
     def test_refuses_a_text_an_open_row_holds_or_that_holds_one(
         self, repo, capsys, row
     ):
-        """S10: `agentic close-row` finds a row by a text its Item cell
-        holds, so a text an open row holds would find two, and a text that
-        holds an open row's item leaves that row no text of its own."""
+        """S10: `agentic close-row` finds a row by a text its `item:` holds,
+        so a text an open row holds would find two, and a text that holds an
+        open row's item leaves that row no text of its own."""
         code, memo, _out, err = run(repo, capsys, "--row", row, "--answer", "broad-run")
         assert (code, memo) == (1, MEMO)
-        assert "hold one the other" in err and "at line 7" in err
+        assert "hold one the other" in err and "at line 5" in err
 
     @pytest.mark.parametrize(
         "argv, said",
@@ -342,6 +333,8 @@ class Test_main:
             ),
             (["--nothing", "--why", "a\nb"], "the reason holds a line break"),
             (["--nothing", "--why", ""], "the reason is empty"),
+            (["--row", " S2", "--answer", "broad-run"], "no white space"),
+            (["--row", "<what>", "--answer", "broad-run"], "placeholder"),
         ],
         ids=[
             "lf",
@@ -351,14 +344,15 @@ class Test_main:
             "blank words",
             "reason with a break",
             "empty reason",
+            "leading white space",
+            "a placeholder",
         ],
     )
-    def test_refuses_a_line_break_or_nothing(self, repo, capsys, argv, said):
-        """S10: a row of the table is one line, and a cell holds a text."""
+    def test_refuses_a_value_a_block_cannot_hold(self, repo, capsys, argv, said):
         (repo / ITEM / "gaps.md").write_text(NO_CHANGE, encoding="utf-8", newline="")
         code, memo, _out, err = run(repo, capsys, *argv)
         assert (code, memo) == (1, NO_CHANGE)
-        assert said in err
+        assert said in err, err
 
     def test_refuses_a_path_of_this_machine(self, repo, capsys, monkeypatch, tmp_path):
         home = str(tmp_path / "home" / "m")
@@ -373,23 +367,26 @@ class Test_main:
             assert (code, memo) == (1, MEMO)
             assert "would name this machine's home directory" in err
 
-    def test_refuses_a_text_the_reader_would_read_as_closed(self, repo, capsys):
-        """S10: the reader does not return a text that opens `closed` as an
-        open row."""
-        code, memo, _out, err = run(
-            repo, capsys, "--row", "closed S2", "--answer", "broad-run"
-        )
-        assert (code, memo) == (1, MEMO)
-        assert "does not return the new row as written" in err
-
-    def test_refuses_a_memo_its_reader_refuses(self, repo, capsys):
-        bad = MEMO.replace("| S1 on the real path |", "| S1 | on the real path |")
+    @pytest.mark.parametrize(
+        "bad, said",
+        [
+            (OLD, "is the head of the table"),
+            ("## Not verified\n\n- nothing\n  why: x\n", "holds no row block"),
+            (
+                MEMO.replace("state: open", "state: Open"),
+                "a state is `open` or `closed`",
+            ),
+        ],
+        ids=["old form", "no block", "unread"],
+    )
+    def test_refuses_a_memo_its_reader_cannot_count(self, repo, capsys, bad, said):
+        """A7: the memo is unchanged."""
         (repo / ITEM / "gaps.md").write_text(bad, encoding="utf-8", newline="")
         code, memo, _out, err = run(
             repo, capsys, "--row", "S2", "--answer", "broad-run"
         )
         assert (code, memo) == (1, bad)
-        assert "gaps.md`:7: 3 cells, expected 2" in err
+        assert said in err, err
 
     def test_refuses_a_work_item_no_repository_holds(self, tmp_path, capsys):
         item = tmp_path / "loose"
@@ -425,11 +422,11 @@ class Test_main:
         assert sorted(os.listdir(repo / ITEM)) == ["frame", "gaps.md", "routing.md"]
 
     def test_refuses_what_it_cannot_read_with_exit_2(self, repo, tmp_path, capsys):
-        assert OPEN.main([str(tmp_path / "none"), "--nothing"]) == 2
+        assert OPEN.main([str(tmp_path / "none"), "--nothing", "--why", "x"]) == 2
         assert "is not a directory" in capsys.readouterr().err
         memo = repo / ITEM / "gaps.md"
         memo.write_bytes(b"\xff\xfe not utf-8")
-        assert OPEN.main([str(repo / ITEM), "--nothing"]) == 2
+        assert OPEN.main([str(repo / ITEM), "--nothing", "--why", "x"]) == 2
         assert "could not be read" in capsys.readouterr().err
 
     @pytest.mark.parametrize(
@@ -444,8 +441,9 @@ class Test_main:
             ["--row", "S2", "--answer", "pr-checks"],
             ["--row", "S2", "--answer", "broad-run", "--workflow", WORKFLOW],
             ["--row", "S2", "--answer", "broad-run", "--why", "x"],
-            ["--nothing", "--row", "S2"],
-            ["--nothing", "--words", "x"],
+            ["--nothing"],
+            ["--nothing", "--why", "x", "--row", "S2"],
+            ["--nothing", "--why", "x", "--words", "x"],
         ],
         ids=[
             "nothing given",
@@ -457,6 +455,7 @@ class Test_main:
             "no workflow",
             "a workflow of another kind",
             "a reason of a row",
+            "the block with no why",
             "a row with the block",
             "words with the block",
         ],
@@ -467,53 +466,74 @@ class Test_main:
         assert stopped.value.code == 2
 
 
-class Test_row_line:
-    def test_accepts_cells_with_no_pipe_as_they_stand(self):
-        assert OPEN.row_line("S1", "the broad run") == "| S1 | the broad run |"
-
-    def test_refuses_to_leave_a_pipe_unescaped(self):
-        assert OPEN.row_line("a|b", "c|d") == "| a\\|b | c\\|d |"
-
-
-class Test_second_cell:
+class Test_answerer_value:
     def test_accepts_the_opening_alone_or_with_its_words(self):
-        assert OPEN.second_cell("broad-run", None, None) == "the broad run"
-        assert OPEN.second_cell("later-act", "2", "the settle") == (
+        assert OPEN.answerer_value("broad-run", None, None) == "the broad run"
+        assert OPEN.answerer_value("later-act", "2", "the settle") == (
             "a later act, phase 2: the settle"
         )
 
     def test_refuses_a_coordinate_the_hole_cannot_hold(self):
         with pytest.raises(ValueError, match="cannot hold"):
-            OPEN.second_cell("later-act", "two", None)
+            OPEN.answerer_value("later-act", "two", None)
 
 
-class Test_with_table:
-    def test_accepts_a_memo_whose_table_ends_with_no_line_end(self):
-        text = MEMO.replace("\n\n## Not done\n\nnothing\n", "")
-        text += "\n"
-        after = OPEN.with_table(text.rstrip("\n"), "| S2 | the broad run |")
-        assert after.endswith("| S2 | the broad run |\n")
-        assert OPEN.GAPS.check_text(after)[2] == []
+class Test_row_pairs:
+    def test_accepts_the_keys_of_an_open_row_in_order(self):
+        assert [key for key, _ in OPEN.row_pairs(2, "a", "b")] == [
+            "unverified:",
+            "item:",
+            "answerer:",
+            "state:",
+        ]
 
-    def test_refuses_a_memo_with_no_section(self):
-        assert OPEN.with_table("# memo\n", "| a | b |") is None
+    def test_refuses_a_closure_on_an_open_row(self):
+        assert "closure:" not in [key for key, _ in OPEN.row_pairs(1, "a", "b")]
+
+
+class Test_none_pairs:
+    def test_accepts_the_block_that_says_the_memo_holds_no_row(self):
+        assert OPEN.none_pairs("x") == [("unverified:", "none"), ("grounds:", "x")]
+
+    def test_refuses_the_keys_of_a_row(self):
+        keys = [key for key, _ in OPEN.none_pairs("x")]
+        assert "item:" not in keys and "state:" not in keys
+
+
+class Test_with_block:
+    def test_accepts_a_memo_whose_last_block_ends_with_no_line_end(self):
+        text = "## Not verified\n\n" + FIRST.rstrip("\n")
+        block = row_block(2, "S2", "the broad run")
+        after = OPEN.with_block(text, block)
+        assert after == "## Not verified\n\n" + FIRST + "\n" + block
+        assert read(after).reading == "rows"
+
+    def test_refuses_to_join_a_block_to_the_line_that_follows(self):
+        text = "## Not verified\n\n" + FIRST + "prose\n"
+        after = OPEN.with_block(text, row_block(2, "S2", "x"))
+        assert after.endswith("```\n\nprose\n")
+        assert read(after).reading == "rows"
 
 
 class Test_reads_back:
-    def test_accepts_one_open_row_more_and_the_others_as_they_were(self):
-        after = added(MEMO, "| S2 | the broad run |")
-        assert OPEN.reads_back(MEMO, after, "S2", "the broad run") is None
+    NEW = (3, "S2", "the broad run")
 
-    def test_refuses_another_row_changed_or_a_cell_changed(self):
-        after = added(MEMO, "| S2 | the broad run |").replace("| S1 on", "| S1 in")
-        assert OPEN.reads_back(MEMO, after, "S2", "the broad run") == ""
-        after = added(MEMO, "| S2 | the broad run |")
-        assert OPEN.reads_back(MEMO, after, "S2", "the broad run: x") == ""
+    def test_accepts_one_open_row_more_and_the_others_as_they_were(self):
+        after = added(MEMO, row_block(3, "S2", "the broad run"))
+        assert OPEN.reads_back(MEMO, after, self.NEW) is None
+
+    def test_refuses_another_row_changed_or_a_value_changed(self):
+        after = added(MEMO, row_block(3, "S2", "the broad run")).replace(
+            "item: S1 on", "item: S1 in"
+        )
+        assert OPEN.reads_back(MEMO, after, self.NEW) == ""
+        after = added(MEMO, row_block(3, "S2", "the broad run: x"))
+        assert OPEN.reads_back(MEMO, after, self.NEW) == ""
 
     def test_refuses_a_memo_the_reader_refuses(self):
-        after = added(MEMO, "| S2 | a | b |")
-        said = OPEN.reads_back(MEMO, after, "S2", "a")
-        assert said == "; the reader says at line 9: 3 cells, expected 2"
+        after = added(MEMO, row_block(1, "S2", "the broad run"))
+        said = OPEN.reads_back(MEMO, after, (1, "S2", "the broad run"))
+        assert said.startswith("; the reader says at line ") and "id 1" in said
 
 
 test_census = census_case(TARGET)

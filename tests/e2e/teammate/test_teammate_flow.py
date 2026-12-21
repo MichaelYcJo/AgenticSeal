@@ -71,9 +71,12 @@ One line of purpose.
 
 ## Not verified
 
-| Item | Who must answer |
-|---|---|
-| how the gate renders in a TUI | the repository owner |
+```aicd
+unverified: 1
+item: how the gate renders in a TUI
+answerer: the repository owner
+state: open
+```
 """
 # A round record in the labelled lines of the releases before #1198, as a
 # work item released before it leaves one on a base. The teammate's pull

@@ -9,35 +9,33 @@ interactive TUI and name the user as the answerer; months later the user
 meets exactly that, from the other side, and asks why every gate renders as
 yes/no. The record is accurate and no procedure closes it.
 
-So this reads every `## Not verified` section and reports what is still open.
-It does **not** fail because items are open. Many are open at any time, and
-a build that goes red for an honest `unverified` row teaches
-people to write none, which voids the condition it is defending. Counting them
-is what `agentic unverified agentory/threads/` is for; no number is repeated in prose here,
-because a number in a comment is right for one commit and nobody recounts it.
+So this reads the row blocks of every closing memo and reports what is still
+open. It does **not** fail because items are open. Many are open at any time,
+and a build that goes red for an honest `unverified` row teaches people to
+write none, which voids the condition it is defending. Counting them is what
+`agentic unverified agentory/threads/` is for; no number is repeated in prose
+here, because a number in a comment is right for one commit and nobody
+recounts it.
 
-It fails for what the author can always fix: a section that cannot be read.
-A tolerant parser reports zero there, and zero reads as "everything has been
-closed", the worst available failure, because it is indistinguishable from
-success.
+It fails for what the author can always fix: a memo it cannot count, one that
+reads as `old form`, `unread` or `no block`. A tolerant parser reports zero
+there, and zero reads as "everything has been closed", the worst available
+failure, because it is indistinguishable from success.
 
 A row or a closing memo deleted rather than closed is read by nobody here:
 the proofer reads it in the closing memo's diff (`skills/implement/SKILL.md`
 *4. The closing memo*).
 
-A row whose first word looks like `closed` and is not it, `closed:` or
-`Closed`, counts open, and a line beneath its `open` line names the word and
-the spelling that closes a row (`lib/gaps.py#near_closed_line`); no count and
+A fence like an `aicd` block is named as not read at its line, and no count and
 no exit code changes for it.
 
-The reader is `lib/gaps.py`, which states how a row closes and which
-`agentic settle` reads a memo through as well; this command walks a tree for every `gaps.md`, reads each through it,
-and prints what it found. Deliberately a text scan of markdown, not a parser
-library: the gates here are stdlib-only, and the format it accepts is one
-line long. That format is strict on purpose — see `lib/gaps.py#check_file`.
+The reader is `lib/gaps.py`, which states a row's form and the readings of a
+memo and which `agentic settle` reads a memo through as well; this command
+walks a tree for every `gaps.md`, reads each through it, and prints what it
+found.
 
 Exit codes: 0 the record is readable (open items are reported, not punished) ·
-1 a section could not be read · 2 the path or arguments were unusable, which
+1 a memo could not be counted · 2 the path or arguments were unusable, which
 includes a scan that found no closing memo at all. One state of an `agentory/`
 root's own `threads` path is exit 0 instead, and says so: the path holding no
 work item, empty or absent, which is the state a complete settle ends in
@@ -81,7 +79,7 @@ def overviews(paths):
 
     **A walk leaves the reference roots out**: a project's own
     `specs/` is a team's document, read as history and never as this
-    plugin's record, so a malformed `## Not verified` there is not a finding.
+    plugin's record, so a malformed `gaps.md` there is not a finding.
     A path NAMED, a file or a directory inside a reference root, is read as
     named — the person asked for it."""
     found = []
@@ -246,8 +244,8 @@ SETTLED = (
 def main(argv=None):
     ap = argparse.ArgumentParser(
         prog="agentic unverified",
-        description="Report open `## Not verified` items; fail on a record "
-        "that cannot be read.",
+        description="Report the open rows of each closing memo; fail on a "
+        "memo that cannot be counted.",
     )
     ap.add_argument("path", nargs="*", default=["."])
     args = ap.parse_args(argv)
@@ -263,18 +261,19 @@ def main(argv=None):
     bad = []
     for path in unique_by_target(files):
         rel = display_path(path, cwd)
-        open_rows, closed_rows, errors = GAPS.check_file(path)
+        memo = GAPS.check_file(path)
+        open_rows = [row for row in memo.rows if GAPS.is_open(row)]
+        closed = len(memo.rows) - len(open_rows)
         total_open += len(open_rows)
-        total_closed += len(closed_rows)
-        for line_no, message in errors:
+        total_closed += closed
+        for line_no, message in memo.errors:
             bad.append(console.annotate("error", rel, line_no, message))
-        if not errors and (open_rows or closed_rows):
-            print(f"  {rel}  {len(open_rows)} open · {len(closed_rows)} closed")
-            for _, item, who in open_rows:
-                print(f"      open  {item}  —  {who}")
-                named = GAPS.near_closed_line(item)
-                if named:
-                    print(f"          {named}")
+        for line_no, message in memo.notices:
+            console.emit(console.annotate("notice", rel, line_no, message))
+        if not memo.errors and memo.rows:
+            print(f"  {rel}  {len(open_rows)} open · {closed} closed")
+            for row in open_rows:
+                print(f"      open  {GAPS.said(row)}")
 
     if not files:
         if all(settled_root(p) for p in args.path):
@@ -298,14 +297,14 @@ def main(argv=None):
         for line in bad:
             console.emit(line)
         print(
-            "\nThis is not a report of zero open items. A section this cannot "
-            "read is a section whose count is unknown."
+            "\nThis is not a report of zero open items. A memo this cannot "
+            "read is a memo whose count is unknown."
         )
         return 1
 
     if total_open == 0:
         print(
-            f"open: 0 — every recorded item opens with `{GAPS.CLOSED}` and says what "
+            "open: 0 — every recorded row reads `state: closed` and says what "
             "closed it."
         )
     return 0

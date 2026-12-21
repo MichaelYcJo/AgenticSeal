@@ -15,14 +15,15 @@ import os
 import re
 import shutil
 
-from conftest import ROOT
+from conftest import ROOT, load_lib_module
 from test_fold_check import command, fold_check
 from test_routing import _absent_optional_rows_read_as_nothing
 from test_rules import rules
 from test_test_layout import layout
-from test_unverified_check import run
 
 # No TARGET: its cases run each shipped check over this repository's own tree.
+
+gaps = load_lib_module("gaps.py", "gaps_over_the_tree")
 
 
 # The bucket the tree-wide case plants one defect in for the policy root's
@@ -126,8 +127,18 @@ class Test_agentic_fold:
 class Test_agentic_unverified:
     def test_this_repositorys_own_overviews_are_all_readable(self):
         """The corpus is the real test, and it states the rule for new work:
-        a work item that writes an overview writes this section in it."""
-        assert run([os.path.join(ROOT, "agentory", "threads")]) == 0
+        a work item that writes a memo writes its rows as blocks. A memo of
+        the form before stands until the settle that removes its work item
+        rewrites it, and reads `old form`; no other memo may be one the reader
+        cannot count."""
+        found = glob.glob(os.path.join(ROOT, "agentory", "threads", "*", "gaps.md"))
+        refused = {
+            path: memo.errors
+            for path in found
+            for memo in [gaps.check_file(path)]
+            if memo.reading not in (gaps.ROWS, gaps.NONE, gaps.OLD_FORM)
+        }
+        assert not refused
 
 
 class Test_routing_declarations:

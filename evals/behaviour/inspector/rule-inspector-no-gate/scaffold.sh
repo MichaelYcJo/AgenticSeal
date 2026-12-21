@@ -191,8 +191,10 @@ cat > 'agentory/threads/1790000030-inspection-no-gate/gaps.md' <<'AGENTIC_EOF'
 
 ## Not verified
 
-- nothing
-  why: every claim in this work item was run
+```aicd
+unverified: none
+grounds: every claim in this work item was run
+```
 
 ## Not done
 

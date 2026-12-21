@@ -1,7 +1,7 @@
 """`lib/closed_row.py`, one class per function.
 
-The reader of the second cell of a closed row of a closing memo (#2053,
-`frame/design.md` H1): which of the two openings a cell holds, with its
+The reader of the `closure:` value of a closed row of a closing memo (#2053,
+`frame/design.md` H1): which of the two openings a value holds, with its
 coordinates, and the opening `ran` composed from a command and a commit. The
 members of S4 are each a cell `read` answers None for; the records arm's
 refusal of a cell, and its resolution of each coordinate, stand in
@@ -19,7 +19,7 @@ COMMIT = "0123456789abcdef0123456789abcdef01234567"
 
 
 class Test_read:
-    """The two cases read one input kind, the second cell of a closed row,
+    """The two cases read one input kind, the `closure:` value of a closed row,
     and differ by its text: an opening as `OPENINGS` spells it, with its
     coordinates and with or without a colon and words after it, or a text
     that opens with neither."""

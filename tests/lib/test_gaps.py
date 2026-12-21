@@ -1,16 +1,14 @@
 """`lib/gaps.py`, one class per function.
 
-The reader of a closing memo's `## Not verified`: a section's rows, a row's
-closing word, one memo's text or file, and a work item's open rows. The
-readers of a section and of a row run in the process on texts, with no git;
-`Test_open_record_rows` reads the world of work items a settle can remove,
-which `tests/skills/test_unverified_check.py` builds once and this file
-imports. The cases came, unchanged but for the module they call, from that
-file when the reader left the script (#1482).
+The reader of a closing memo: a block's keys, one memo's text or file, and a
+work item's open rows and notices. The readers run in the process on texts,
+with no git; `Test_open_record_rows` reads the world of work items a settle
+can remove, which `tests/skills/test_unverified_check.py` builds once and
+this file imports.
 """
 
 import os
-import time
+import re
 
 import pytest
 import test_unverified_check
@@ -19,10 +17,15 @@ from test_unverified_check import (
     CANONICAL,
     CLOSED_ITEM,
     OPEN_ITEM,
+    TABLE,
     TUI,
+    WINDOWS,
     WORK,
     memo,
     memo_at,
+    none_block,
+    row_block,
+    section,
 )
 
 TARGET = "lib/gaps.py"
@@ -31,427 +34,304 @@ GAPS = load_lib_module("gaps.py", "gaps_for_its_own_file")
 # The world of work items a settle can remove, a fixture built once in the
 # file this one imports it from.
 settle = test_unverified_check.settle
-# `lib/blocks.py#gfm_lines`, the split `parse` reads a section through.
-gfm_lines = load_lib_module("blocks.py", "blocks_for_the_gaps_cases").gfm_lines
 
-# The sentence a section that holds nothing is told to write, pinned as the
-# person reads it.
-BLOCK = "the block `- nothing` with `  why: <reason>`"
-# Spelt by code point, so no emoji and no invisible character stands in
-# this file. U+2705 closes no row: it is a character like any other.
-CHECK_MARK = chr(0x2705)
-ZERO_WIDTH_SPACE = chr(0x200B)
-EMOJI_SELECTOR = chr(0xFE0F)
-WORD_JOINER = chr(0x2060)
+HEAD = "| Item | Who must answer |"
 
 
-def parse(section):
-    """`parse_section` over SECTION's lines after its heading, each line
-    numbered as SECTION numbers it."""
-    return GAPS.parse_section(gfm_lines(section)[1:], 2)
+def line_of(text, needle):
+    """The line number TEXT gives its first line that is NEEDLE."""
+    return text.split("\n").index(needle) + 1
 
 
-class Test__LooseHeading:
-    """The matcher behind `check_text`'s near-heading hint: a level 2 or 3
-    heading by the one rule, mentioning `not verified` in any case (#867
-    round 1, finding 6)."""
-
-    @pytest.mark.parametrize(
-        "line",
-        [
-            "## Not verified",
-            "### not VERIFIED, read",
-            "   ## Not verified",
-            "##\tNot verified",
-        ],
-    )
-    def test_accepts_a_level_two_or_three_heading_naming_it(self, line):
-        assert GAPS.LOOSE_HEADING.match(line) is True
-
-    @pytest.mark.parametrize(
-        "line",
-        ["# Not verified", "#### Not verified", "#120) not verified", "## Not done"],
-    )
-    def test_refuses_another_level_a_line_that_is_no_heading_and_another_name(
-        self, line
-    ):
-        assert GAPS.LOOSE_HEADING.match(line) is False
+def rows_of(text):
+    found = GAPS.check_text(text)
+    return found.reading, [(r.id, r.item, r.answerer, r.state) for r in found.rows]
 
 
-class Test_is_header:
-    def test_accepts_item_in_any_case(self):
-        assert GAPS.is_header([" ITEM ", "Who"]) is True
-
-    @pytest.mark.parametrize("cells", [[], ["Thing", "Who"]], ids=["no cells", "thing"])
-    def test_refuses_no_cells_and_another_first_column(self, cells):
-        assert GAPS.is_header(cells) is False
-
-
-def line_of(section, needle):
-    """The line number SECTION gives its first line that is NEEDLE."""
-    return section.split("\n").index(needle) + 1
+def reads_unread(text):
+    """The refusals of TEXT, which has to read `unread`."""
+    found = GAPS.check_text(text)
+    assert found.reading == GAPS.UNREAD, found
+    assert found.errors, found
+    return found.errors
 
 
-class Test_parse_section:
-    @pytest.mark.parametrize(
-        "row, closed",
-        [
+class Test_is_open:
+    def test_accepts_the_open_state(self):
+        (row, _) = GAPS.check_text(CANONICAL).rows
+        assert GAPS.is_open(row) is True
+
+    def test_refuses_the_closed_state(self):
+        (row,) = GAPS.check_text(
+            section(row_block(2, "a thing", "someone", "a run"))
+        ).rows
+        assert GAPS.is_open(row) is False
+
+
+class Test_said:
+    def test_accepts_a_row_as_its_id_item_and_answerer(self):
+        (row, _) = GAPS.check_text(CANONICAL).rows
+        assert GAPS.said(row) == (
+            "1  how the gate renders in a TUI  —  user, on the next session"
+        )
+
+    def test_refuses_to_print_the_closure(self):
+        (row,) = GAPS.check_text(section(row_block(1, "a", "b", "the closure"))).rows
+        assert "the closure" not in GAPS.said(row)
+
+
+class Test_none_block:
+    def test_accepts_the_none_block(self):
+        (block,) = GAPS.check_text(section(none_block())).blocks
+        assert GAPS.none_block(block) is True
+
+    def test_refuses_a_row_block(self):
+        (block,) = GAPS.check_text(section(TUI)).blocks
+        assert GAPS.none_block(block) is False
+
+
+class Test_check_text:
+    def test_accepts_the_rows_of_a_memo_as_rows(self):
+        found = GAPS.check_text(memo(CANONICAL))
+        assert found.reading == GAPS.ROWS and not found.errors, found
+        assert [(r.id, r.item, r.answerer, r.closure) for r in found.rows] == [
+            (1, "how the gate renders in a TUI", "user, on the next session", None),
             (
-                "| closed how the gate renders in a TUI | seen on screen |",
-                "how the gate renders in a TUI",
+                2,
+                "whether Windows hooks fire",
+                "a maintainer with a Windows machine",
+                None,
             ),
-            (
-                "| closed\thow the gate renders in a TUI | seen on screen |",
-                "how the gate renders in a TUI",
-            ),
-            # The open item whose own text begins with the word reads closed,
-            # which only a reader catches.
-            ("| closed issues are not re-read | the owner |", "issues are not re-read"),
-            ("| closed-loop control on Windows | a maintainer |", None),
-            ("| enclosed paths on Windows | a maintainer |", None),
-            ("| whether `a \\| b` parses | the next session |", None),
-            # #1167, *Scope* item 9: the word is read exactly, so a row opening
-            # with it in another case or with punctuation after it is open,
-            # the safe direction. Seen red against the refusal of each.
-            ("| closed. how the gate renders in a TUI | seen on screen |", None),
-            ("| closed: how the gate renders in a TUI | seen on screen |", None),
-            ("| Closed how the gate renders in a TUI | seen on screen |", None),
-            ("| CLOSED how the gate renders in a TUI | seen on screen |", None),
-            # #1576, design S10: the emoji a closed row once opened with is
-            # an open row's first character, reported and not refused.
-            (f"| {CHECK_MARK} how the gate renders in a TUI | seen on screen |", None),
-            (f"| {CHECK_MARK}{EMOJI_SELECTOR} | done |", None),
+        ]
+
+    def test_gives_a_row_its_block_line_and_each_keys_line(self):
+        text = section(TUI)
+        (row,) = GAPS.check_text(text).rows
+        assert row.line == line_of(text, "```aicd")
+        assert row.lines["state:"] == line_of(text, "state: open")
+
+    def test_reads_a_closed_row_with_its_closure(self):
+        (row,) = GAPS.check_text(
+            section(row_block(4, "a thing", "someone", "ran `x` at `abc1234`"))
+        ).rows
+        assert (row.id, row.state, row.closure) == (
+            4,
+            "closed",
+            "ran `x` at `abc1234`",
+        )
+
+    def test_reads_the_none_block_as_none(self):
+        found = GAPS.check_text(memo(section(none_block())))
+        assert (found.reading, found.rows, found.errors) == (GAPS.NONE, [], [])
+
+    def test_reads_a_block_the_other_opener_opens(self):
+        assert rows_of(section(TUI.replace("```aicd", "```iadd")))[0] == GAPS.ROWS
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "## Not done\n\n" + TUI,
+            TUI + "\n# Closing memo\n",
+            "## Not verified\n\nprose\n\n## Not verified\n\n" + TUI,
+            "no heading at all\n\n" + TUI,
         ],
         ids=[
-            "the word",
-            "the word and a tab",
-            "an item that begins with it",
-            "a word that begins with it",
-            "a word that holds it",
-            "an escaped pipe",
-            "the word and a full stop",
-            "the word and a colon",
-            "capitalised",
-            "upper case",
-            "U+2705",
-            "U+2705 alone as a keyboard emits it",
+            "under another section",
+            "above the first heading",
+            "under a second heading",
+            "no heading",
         ],
     )
-    def test_accepts_open_rows_and_the_word_that_closes_one(self, row, closed):
-        open_rows, closed_rows, errors = parse(CANONICAL.replace(TUI, row))
-        assert not errors, errors
-        if closed is None:
-            assert not closed_rows and len(open_rows) == 2
-        else:
-            assert [c[1] for c in closed_rows] == [closed] and len(open_rows) == 1
+    def test_reads_a_row_wherever_it_stands(self, text):
+        """A6."""
+        reading, rows = rows_of(text)
+        assert reading == GAPS.ROWS and rows[0][3] == "open", rows
 
     @pytest.mark.parametrize(
-        "cell",
+        "old, new, says",
         [
-            "ran `bin/test tests/x.py -q` at `abc1234`: 3 passed",
-            "recorded in `trail/gate.md`",
-            "the orchestrator",
-        ],
-    )
-    def test_accepts_a_closed_row_whatever_its_second_cell_opens_with(self, cell):
-        """#2053, S7: a closed row whose second cell holds an opening of
-        `lib/closed_row.py` reads as one that holds none, its cell given
-        whole; the records arm alone reads the opening."""
-        row = f"| closed how the gate renders in a TUI | {cell} |"
-        open_rows, closed_rows, errors = parse(CANONICAL.replace(TUI, row))
-        assert not errors, errors
-        assert [(c[1], c[2]) for c in closed_rows] == [
-            ("how the gate renders in a TUI", cell)
-        ]
-        assert len(open_rows) == 1
-
-    @pytest.mark.parametrize(
-        "block",
-        [
-            "- nothing\n  why: every claim in this item was executed.\n",
-            "- nothing\n  why: every claim in this item\n    was executed.\n",
-            "- nothing\n",
-        ],
-        ids=["one line", "continued four spaces in", "no why"],
-    )
-    def test_accepts_the_no_change_block_as_nothing_open(self, block):
-        """S1 of #1000: silence and "nothing open" look different in the
-        file, not only in the tally. The reason under `why:` is the agents'
-        to read and no script's to use, so a block without it reads too
-        (#1319)."""
-        assert parse(f"## Not verified\n\n{block}") == ([], [], [])
-
-    @pytest.mark.parametrize(
-        "section, at, says",
-        [
-            ("## Not verified\n\n", 2, "the section is empty"),
             (
-                "## Not verified\n\n- the TUI rendering, nobody has seen it\n",
-                3,
-                "found prose",
+                "answerer: user, on the next session\nstate: open",
+                "state: open\nanswerer: user, on the next session",
+                "stands after",
             ),
+            ("state: open", "state: open\nstate: open", "a second `state:`"),
+            ("item: how the gate renders in a TUI\n", "", "no `item:` line"),
+            ("answerer: user, on the next session\n", "", "no `answerer:` line"),
+            ("state: open\n", "", "no `state:` line"),
+            ("state: open", "state: Closed", "a state is `open` or `closed`"),
+            ("state: open", "state: done", "a state is `open` or `closed`"),
+            ("state: open", "state: closed", "holds a `closure:` line"),
+            ("state: open", "state: open\nclosure: a run", "holds no `closure:`"),
+            ("state: open", "state: open\ngrounds: x", "belongs to the"),
+            ("item: how", "item:  how", "no white space"),
             (
-                CANONICAL.replace("| Item | Who must answer |", "| Item | Who |"),
-                3,
-                "header is |Item|Who|",
-            ),
-            (
-                "## Not verified\n\n| Item | Who must answer |\n| an item | someone |\n",
-                3,
-                "not followed by a separator row",
-            ),
-            (
-                "## Not verified\n\n| Item | Who must answer |\n|---|---|\n",
-                3,
-                "no rows",
-            ),
-            (CANONICAL + "#120) wrapped onto its own line\n", 7, "not a table row"),
-            (
-                CANONICAL + "| an item | an answerer | a third cell |\n",
-                7,
-                "3 cells, expected 2",
-            ),
-            (CANONICAL + "| Item | Who must answer |\n", 7, "one table"),
-            (CANONICAL + f"|-{ZERO_WIDTH_SPACE}--|---|\n", 7, "one table"),
-            (CANONICAL + "| an item with no answerer | |\n", 7, "an empty cell"),
-            (
-                CANONICAL + f"| {ZERO_WIDTH_SPACE} | {ZERO_WIDTH_SPACE} |\n",
-                7,
-                "an empty cell",
-            ),
-            (
-                CANONICAL + "| <what was not verified> | <who answers it> |\n",
-                7,
+                "item: how the gate renders in a TUI",
+                "item: <what was not verified>",
                 "placeholder",
             ),
-            (CANONICAL + "| an item | <who answers it> |\n", 7, "placeholder"),
+            ("item: how the gate renders in a TUI", "item:", "item:"),
+            ("unverified: 1", "unverified: 01", "a row's number"),
+            ("unverified: 1", "unverified: 0", "a row's number"),
+            ("unverified: 1", "unverified: " + "1" * 16, "a row's number"),
+            ("state: open", "state: open\n", "a blank line"),
+            ("state: open", "state: open\nwho: me", "no field of a memo block"),
         ],
         ids=[
-            "empty",
-            "prose",
-            "the old column",
-            "no separator",
-            "no rows",
-            "an issue number",
-            "three cells",
-            "a second header",
-            "a hidden separator",
-            "an empty cell",
-            "invisible cells",
-            "the placeholder",
-            "a placeholder answerer",
+            "a key out of order",
+            "a key twice",
+            "no item",
+            "no answerer",
+            "no state",
+            "a capitalised state",
+            "another state",
+            "closed with no closure",
+            "open with a closure",
+            "a row with grounds",
+            "a value opening with white space",
+            "a placeholder value",
+            "an empty value",
+            "a leading zero",
+            "zero",
+            "sixteen digits",
+            "a blank line in the block",
+            "a key of no kind",
         ],
     )
-    def test_refuses_a_section_it_cannot_count_at_its_line(self, section, at, says):
-        errors = parse(section)[2]
-        assert errors and errors[0][0] == at and says in errors[0][1], errors
+    def test_refuses_a_block_of_the_form(self, old, new, says):
+        """A3, each member one case."""
+        assert old in TUI
+        errors = reads_unread(section(TUI.replace(old, new, 1)))
+        assert says in errors[0][1], errors
 
     @pytest.mark.parametrize(
-        "row, says",
+        "block, says",
         [
-            ("| closed | done |", "bare"),
-            (f"| closed{ZERO_WIDTH_SPACE} | done |", "bare"),
-            (f"| closed{EMOJI_SELECTOR} | done |", "bare"),
-            (f"| closed{WORD_JOINER} | done |", "bare"),
-        ],
-        ids=[
-            "bare",
-            "a zero-width space",
-            "a selector",
-            "a word joiner",
-        ],
-    )
-    def test_refuses_a_bare_word(self, row, says):
-        """T4 of `1792129100-the-mechanics-leave-before-the-agents-are-rewritten`:
-        a bare word. Another spelling of the word is an open row (#1167),
-        `test_accepts_open_rows_and_the_word_that_closes_one`."""
-        _, _, errors = parse(CANONICAL.replace(TUI, row))
-        assert errors and says in errors[0][1], errors
-
-    @pytest.mark.parametrize("first", ["nothing - x", "Nothing.", "nothing"])
-    def test_refuses_a_section_holding_a_near_miss_and_names_the_line(self, first):
-        """S2 of #1000 and #1167's *Scope* item 9: a near miss of the block
-        is not the block, so the section holds neither the table nor the
-        block and is refused as unreadable at that line, and the refusal
-        names the line as one it did not read, pinned whole (contract rule
-        14). Seen red against the refusal naming the near miss as the
-        block's."""
-        section = f"## Not verified\n\n{first}\n"
-        assert parse(section) == (
-            [],
-            [],
-            [
-                (
-                    3,
-                    "expected `| Item | Who must answer |`, found prose. Prose "
-                    "belongs under `## Not done`; this section is read by a "
-                    f"machine. Not read: `{first}` opens like {BLOCK} and is "
-                    "not it, so it was read as prose",
-                )
-            ],
-        )
-
-    def test_names_no_line_that_does_not_open_like_the_block(self):
-        """The naming is the prose refusal's only where the line opens like
-        the block: other prose is refused without it."""
-        section = "## Not verified\n\n- the TUI rendering, nobody has seen it\n"
-        ((_line, says),) = parse(section)[2]
-        assert says.endswith("this section is read by a machine"), says
-
-    @pytest.mark.parametrize(
-        "body, bad, says",
-        [
-            ("- nothing\n  why:\n", "  why:", "`why` is empty"),
-            ("- Nothing\n  why: x\n", "- Nothing", BLOCK),
-            ("-nothing\n  why: x\n", "-nothing", BLOCK),
-            ("- nothing\n   why: x\n", "   why: x", "not a field"),
-            ("- nothing\n  why: x\n  who: y\n", "  who: y", "`who` is not a field"),
+            ("```aicd\nunverified: none\n```\n", "holds a `grounds:` line"),
             (
-                "- nothing\n  why: x\n" + CANONICAL.split("\n", 2)[2],
-                "| Item | Who must answer |",
-                "not a field",
+                "```aicd\nunverified: none\nitem: x\ngrounds: y\n```\n",
+                "holds `grounds:` and no `item:`",
+            ),
+            (
+                "```aicd\nunverified: none\ngrounds: <why>\n```\n",
+                "placeholder",
             ),
         ],
-        ids=[
-            "an empty why",
-            "capitalised",
-            "no space after the dash",
-            "why at three spaces",
-            "a second field",
-            "beside a table",
-        ],
+        ids=["no grounds", "a row's key", "a placeholder"],
     )
-    def test_refuses_a_near_miss_of_the_block_at_its_line(self, body, bad, says):
-        """S3 of #1000: each spelling is refused at its line, saying what is
-        wrong with it, and read as nothing else."""
-        section = f"## Not verified\n\n{body}"
-        open_rows, closed_rows, errors = parse(section)
-        assert errors and errors[0][0] == line_of(section, bad), errors
+    def test_refuses_a_none_block_the_form_does_not_hold(self, block, says):
+        errors = reads_unread(section(block))
         assert says in errors[0][1], errors
-        assert not open_rows and not closed_rows
 
-    def test_the_near_miss_reading_is_linear_in_the_line(self):
-        """#941's round 3 met a pattern that backtracked exponentially; a
-        long line of the near-miss pattern's repeated characters is read
-        well inside the bound."""
-        start = time.monotonic()
-        for line in ("- " * 50000 + "x", " " * 100000 + "nonesuch", "-*+" * 30000):
-            GAPS.parse_section([line], 1)
-        assert time.monotonic() - start < 5.0
-
-
-class Test_closing_word:
     @pytest.mark.parametrize(
-        "cell, answer",
+        "found, says",
         [
-            ("closed how it renders", ("closed", "how it renders")),
-            # #1576: U+2705 is no word of its own, so a word holding it ends
-            # at whitespace as every word does.
-            (f"{CHECK_MARK}how it renders", (f"{CHECK_MARK}how", "it renders")),
+            ((TUI, TUI), "id 1 is held by the block"),
+            ((TUI, none_block()), "beside a row block"),
+            ((none_block(), none_block()), "a second `unverified: none`"),
         ],
-        ids=["the word", "U+2705 with no space"],
+        ids=["a duplicate id", "none beside a row", "two none blocks"],
     )
-    def test_accepts_the_first_word_and_the_rest(self, cell, answer):
-        assert GAPS.closing_word(cell) == answer
+    def test_refuses_blocks_that_do_not_hold_together(self, found, says):
+        errors = reads_unread(section(*found))
+        assert any(says in why for _, why in errors), errors
 
-    def test_refuses_to_invent_a_word_for_an_empty_cell(self):
-        assert GAPS.closing_word("") == ("", "")
+    @pytest.mark.rule("record-comment-line-refused")
+    def test_refuses_a_comment_line_at_its_line(self):
+        """S6 of #1012: a record carries no HTML comment. The words are
+        pinned here, once, because they are all a consuming repository is
+        told to do (contract rule 14)."""
+        text = memo(section("<!-- guidance\n-->\n", TUI))
+        said = (
+            "the line begins with `<!--`, and a record carries no HTML comment: "
+            "the check reads one as text, so delete the comment"
+        )
+        errors = reads_unread(text)
+        assert (line_of(text, "<!-- guidance"), said) in errors
 
-
-class Test_near_closed:
     @pytest.mark.parametrize(
-        "cell",
+        "around",
         [
-            "closed: foo",
-            "closed. foo",
-            "Closed bar",
-            "CLOSED: baz",
-            "closed-loop on Windows",
+            "~~~\nunclosed\n\n{block}",
+            "- an item\n\n  ```\n  x\n  ```\n\n{block}",
+            "> ```\n> x\n> ```\n\n{block}",
+            "<div>\n\n{block}",
+            "<one block for each row>\n\n{block}",
         ],
-        ids=["colon", "full stop", "capital", "upper case", "hyphen"],
+        ids=[
+            "a fence that never closes",
+            "a fence in a list item",
+            "a fence in a block quote",
+            "below an HTML block",
+            "below a placeholder line",
+        ],
     )
-    def test_accepts_a_first_word_that_looks_like_closed(self, cell):
-        assert GAPS.near_closed(cell) == cell.split()[0]
+    def test_refuses_a_fence_the_walk_cannot_place(self, around):
+        reads_unread("## Not verified\n\n" + around.format(block=TUI))
 
     @pytest.mark.parametrize(
-        "cell",
+        "extra",
+        ["", TUI, none_block()],
+        ids=["alone", "beside a row", "beside a none block"],
+    )
+    def test_reads_the_table_head_as_the_old_form_whatever_else_it_holds(self, extra):
+        """A4."""
+        text = TABLE + "\n" + extra
+        found = GAPS.check_text(text)
+        assert found.reading == GAPS.OLD_FORM, found
+        ((line, why),) = found.errors
+        assert line == line_of(text, HEAD)
+        assert why == GAPS.SAID_OLD_FORM
+        assert "each row as a block" in why.replace("rewrite ", "")
+
+    def test_reads_the_head_with_trailing_white_space(self):
+        assert GAPS.check_text(HEAD + "   \n").reading == GAPS.OLD_FORM
+
+    @pytest.mark.parametrize(
+        "text",
         [
-            "closed foo",
-            "closedness of the set",
-            "enclosed in a box",
-            "closed_x foo",
-            "**closed** foo",
-            f"{CHECK_MARK} closed foo",
-            f"{CHECK_MARK}closed foo",
-            "a gate nobody ran",
+            "## Not verified\n\n- nothing\n  why: all executed.\n",
+            "## Not verified\n\nnothing was left unproved.\n",
             "",
         ],
-        ids=[
-            "the word",
-            "a letter after",
-            "a letter before",
-            "an underscore after",
-            "bold",
-            "emoji, a space",
-            "emoji, no space",
-            "no closed in it",
-            "empty",
-        ],
+        ids=["the block before", "prose", "no line"],
     )
-    def test_refuses_to_name_any_other_first_word(self, cell):
-        assert GAPS.near_closed(cell) == ""
-
-    def test_refuses_to_name_a_row_by_a_word_after_the_first(self):
-        assert GAPS.near_closed("a gate closed: nobody ran it") == ""
-
-    def test_reads_the_word_after_visible_as_closing_word_does(self):
-        assert GAPS.near_closed(f"{ZERO_WIDTH_SPACE}closed: foo") == "closed:"
-
-
-class Test_near_closed_line:
-    def test_accepts_a_named_row_with_the_spelling_that_closes_it(self):
-        assert GAPS.near_closed_line("closed: foo") == (
-            "`closed:` is not the word that closes a row, so the row counts "
-            "open; to close it, open the Item cell with `closed`, lower case, "
-            "then a space and the item"
+    def test_reads_a_memo_with_no_block_as_no_block(self, text):
+        found = GAPS.check_text(text)
+        assert (found.reading, found.errors) == (
+            GAPS.NO_BLOCK,
+            [(1, GAPS.SAID_NO_BLOCK)],
         )
 
-    def test_refuses_a_line_for_a_row_that_is_not_named(self):
-        assert GAPS.near_closed_line("closed foo") == ""
-        assert GAPS.near_closed_line("a gate nobody ran") == ""
+    @pytest.mark.parametrize("info", ["AICD", "Aicd", "iadd x", "aicd json"])
+    def test_names_a_fence_like_a_block_and_reads_on(self, info):
+        """A5: the fence is named at its line and decides no reading."""
+        fence = WINDOWS.replace("```aicd", "```" + info)
+        text = section(TUI, fence)
+        found = GAPS.check_text(text)
+        assert found.reading == GAPS.ROWS and len(found.rows) == 1, found
+        ((line, why),) = found.notices
+        assert line == line_of(text, "```" + info) and why.startswith("not read: ")
+
+    def test_reads_a_memo_of_only_a_fence_like_a_block_as_no_block(self):
+        found = GAPS.check_text(section(TUI.replace("```aicd", "```AICD")))
+        assert found.reading == GAPS.NO_BLOCK and found.notices, found
 
 
 class Test_check_file:
-    def test_accepts_an_overview_on_disk(self, tmp_path):
-        open_rows, closed_rows, errors = GAPS.check_file(memo_at(tmp_path, CANONICAL))
-        assert not errors and len(open_rows) == 2 and not closed_rows
+    def test_accepts_a_memo_on_disk(self, tmp_path):
+        found = GAPS.check_file(memo_at(tmp_path, CANONICAL))
+        assert found.reading == GAPS.ROWS and len(found.rows) == 2
 
     def test_refuses_a_file_it_cannot_open(self, tmp_path):
-        _, _, errors = GAPS.check_file(str(tmp_path / "gaps.md"))
-        assert (
-            errors and errors[0][0] == 0 and errors[0][1].startswith("cannot be read: ")
-        )
-
-    def test_the_skill_shows_the_word(self, tmp_path):
-        """`skills/implement/SKILL.md` *4. The closing memo holds only what the diff
-        cannot show* is what the memo's writer reads for how a row closes, so its
-        example row is one the check accepts as closed."""
-        with open(
-            os.path.join(ROOT, "skills", "implement", "SKILL.md"), encoding="utf-8"
-        ) as f:
-            text = f.read()
-        example = next(ln for ln in text.splitlines() if ln.startswith("| closed "))
-        p = tmp_path / "gaps.md"
-        p.write_text(
-            f"# memo\n\n## Not verified\n\n| Item | Who must answer |\n|---|---|\n{example}\n",
-            encoding="utf-8",
-        )
-        op, closed, err = GAPS.check_file(str(p))
-        assert not err and not op and len(closed) == 1, (op, closed, err)
+        found = GAPS.check_file(str(tmp_path / "gaps.md"))
+        ((line, why),) = found.errors
+        assert line == 0 and why.startswith("cannot be read: ")
+        assert found.reading == GAPS.UNREAD
 
     def test_the_template_is_the_shape_the_checker_reads(self, tmp_path):
-        """Template and checker drift apart silently otherwise: every new work
-        item would copy a section the release check then refuses."""
+        """A1: a template copied and never filled in has to fail, and one
+        filled in reads as rows."""
         with open(
             os.path.join(ROOT, "templates", "records", "sdd-gaps.md"), encoding="utf-8"
         ) as f:
@@ -462,162 +342,48 @@ class Test_check_file:
         p = d / "gaps.md"
 
         p.write_text(template, encoding="utf-8")
-        _, _, err = GAPS.check_file(str(p))
-        assert err and "placeholder" in err[0][1], (
-            "a template copied and never filled in has to fail, or an empty record "
-            "passes as a complete one"
-        )
+        found = GAPS.check_file(str(p))
+        assert found.reading == GAPS.UNREAD
+        assert "placeholder" in found.errors[0][1], found.errors
 
-        filled = template.replace(
-            "<what was not verified>", "the TUI rendering"
-        ).replace(
-            "<the kind of the row, which `skills/implement/SKILL.md` *4. The "
-            "closing memo holds only what the diff cannot show* gives and "
-            "`agentic open-row` writes, then who or what can answer it>",
-            "user, on the next session",
-        )
-        p.write_text(filled, encoding="utf-8")
-        op, _, err = GAPS.check_file(str(p))
-        assert not err and len(op) == 1
-
-
-class Test_check_text:
-    @pytest.mark.parametrize(
-        "section, count",
-        [
-            (CANONICAL, 2),
-            # Rows below an example are counted, and the example is no
-            # second section.
-            (
-                CANONICAL
-                + "\n```markdown\n## Not verified\n\n| Item | Who |\n```\n\n| a third item | someone |\n",
-                3,
-            ),
-            (
-                CANONICAL
-                + "\n~~~markdown\n| Item | Who must answer |\n~~~\n\n| a third item | someone |\n",
-                3,
-            ),
-            # Round 1 of #1000: a row quoting the opener in a code span hides
-            # no row below it.
-            (
-                CANONICAL.replace(
-                    "| how the gate renders in a TUI |",
-                    "| whether `<!--` in a cell hides rows |",
-                ),
-                2,
-            ),
-            # #1012: a bare opener later in a line is text, so it hides no row
-            # below it either.
-            (
-                CANONICAL.replace(
-                    "| how the gate renders in a TUI |",
-                    "| whether a bare <!-- in a cell hides rows |",
-                ),
-                2,
-            ),
-        ],
-        ids=[
-            "the table",
-            "a fenced example",
-            "a tilde fence",
-            "an opener in a span",
-            "a bare opener mid-line",
-        ],
-    )
-    def test_accepts_the_rows_of_the_one_section(self, section, count):
-        open_rows, _, errors = GAPS.check_text(memo(section))
-        assert not errors, errors
-        assert len(open_rows) == count
-
-    def test_accepts_a_line_opening_with_an_issue_number_inside_the_section(self):
-        """S9 of #867: the line is paragraph text inside the section, so the
-        row below it is counted and the line is named as no row."""
-        text = memo(
-            CANONICAL
-            + "#120) wrapped onto its own line\n| a third item | the owner |\n"
-        )
-        open_rows, _, errors = GAPS.check_text(text)
-        assert len(open_rows) == 3
-        assert [message for _, message in errors] == [
-            "a line inside the table that is not a table row"
-        ]
-
-    @pytest.mark.parametrize(
-        "heading",
-        [
-            "## Not verified (who must answer)",
-            "## Blocked / not verified (who must answer)",
-            "## Not Verified",
-        ],
-    )
-    def test_refuses_a_spelling_it_does_not_know_and_names_it(self, heading):
-        """All three spellings were in this corpus. The failure prevented is
-        a reader that shrugs and returns zero."""
-        _, _, errors = GAPS.check_text(
-            memo(CANONICAL.replace("## Not verified", heading))
-        )
-        assert errors == [
-            (1, f"no `## Not verified` section (found `{heading}` at line 7)")
-        ]
-
-    @pytest.mark.parametrize(
-        "text, error",
-        [
-            (
-                memo("## Fed back into the spec\n\nnone.\n"),
-                (1, "no `## Not verified` section"),
-            ),
-            (
-                memo(CANONICAL + "\n" + CANONICAL),
-                (14, "more than one `## Not verified` section: lines 7, 14"),
-            ),
-            (
-                memo("## Not verified\n\n## Fed back into the spec\n\nnone.\n"),
-                (8, "the section is empty: write the table, or " + BLOCK),
-            ),
-        ],
-        ids=["none", "two", "an empty one"],
-    )
-    def test_refuses_no_section_two_sections_and_an_empty_one(self, text, error):
-        assert GAPS.check_text(text)[2] == [error]
-
-    @pytest.mark.rule("record-comment-line-refused")
-    def test_refuses_a_comment_line_at_its_line(self):
-        """S6 of #1012: the guidance comment an overview started before #1005
-        carries is refused at its first line, before any row is counted,
-        where the reader that kept a comment state read past it. The words
-        are pinned here, once, because they are all a consuming repository
-        is told to do (contract rule 14); every other case compares against
-        the constant, which pins that each reader says the one message."""
-        text = memo(
-            "## Not verified\n\n<!-- guidance:\n| closed <item> | <what closed it> |"
-            "\n-->\n\n" + CANONICAL.split("\n", 2)[2] + "<!-- a second -->\n"
-        )
-        line = text.splitlines().index("<!-- guidance:") + 1
-        said = (
-            "the line begins with `<!--`, and a record carries no HTML comment: "
-            "the check reads one as text, so delete the comment"
-        )
-        assert GAPS.check_text(text) == ([], [], [(line, said)])
+        p.write_text(re.sub(r"<[^<>]*>", "words", template), encoding="utf-8")
+        found = GAPS.check_file(str(p))
+        assert found.reading == GAPS.ROWS and not found.errors, found.errors
 
 
 class Test_open_record_rows:
-    def test_accepts_every_open_item_of_the_record(self, settle):
+    def test_accepts_every_open_row_of_the_record(self, settle):
         assert GAPS.open_record_rows(str(settle), f"specs/{OPEN_ITEM}") == [
-            ("gaps.md", "how the gate renders in a TUI"),
-            ("gaps.md", "whether Windows hooks fire"),
+            (
+                "gaps.md",
+                "1  how the gate renders in a TUI  —  user, on the next session",
+                "how the gate renders in a TUI",
+            ),
+            (
+                "gaps.md",
+                "2  whether Windows hooks fire  —  a maintainer with a Windows machine",
+                "whether Windows hooks fire",
+            ),
         ]
         assert GAPS.open_record_rows(str(settle), f"specs/{CLOSED_ITEM}") == []
         assert GAPS.open_record_rows(str(settle), "specs/1780000099-none") == []
 
-    def test_refuses_to_read_a_section_it_cannot_read_as_nothing_open(self, tmp_path):
+    def test_refuses_to_read_a_memo_it_cannot_count_as_nothing_open(self, tmp_path):
         """A count this cannot read is not a count of nothing."""
-        memo_at(tmp_path, "## Not verified\n\n- the TUI rendering, as prose\n")
-        rows = GAPS.open_record_rows(str(tmp_path), f"specs/{WORK}")
-        assert len(rows) == 1 and rows[0][1].startswith("cannot be read (expected"), (
-            rows
-        )
+        memo_at(tmp_path, TABLE)
+        ((name, said, item),) = GAPS.open_record_rows(str(tmp_path), f"specs/{WORK}")
+        assert name == "gaps.md" and item == ""
+        assert said.startswith("cannot be read (line ") and HEAD in said, said
+
+
+class Test_open_record_notices:
+    def test_accepts_a_fence_like_a_block_and_names_its_line(self, tmp_path):
+        memo_at(tmp_path, section(TUI, WINDOWS.replace("```aicd", "```AICD")))
+        ((name, line, why),) = GAPS.open_record_notices(str(tmp_path), f"specs/{WORK}")
+        assert name == "gaps.md" and line > 1 and why.startswith("not read: ")
+
+    def test_refuses_to_name_any_where_no_memo_stands(self, tmp_path):
+        assert GAPS.open_record_notices(str(tmp_path), "specs/none") == []
 
 
 test_census = census_case(TARGET)

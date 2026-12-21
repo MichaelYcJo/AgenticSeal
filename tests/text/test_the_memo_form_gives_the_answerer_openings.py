@@ -57,11 +57,11 @@ def test_the_forms_home_names_each_kind_and_the_command_and_spells_no_opening():
 
 
 def test_the_templates_placeholder_cites_the_forms_home():
-    """S12: the second cell of the template's row cites the section, and
-    stays a placeholder the memo's reader refuses."""
+    """S12: the `answerer:` value of the template's block cites the section,
+    and stays a placeholder the memo's reader refuses."""
     template = read("templates", "records", "sdd-gaps.md")
-    row = next(line for line in template.splitlines() if line.startswith("| <what"))
-    cell = row.strip().strip("|").split(" | ")[1].strip()
+    row = next(line for line in template.splitlines() if line.startswith("answerer: "))
+    cell = row[len("answerer: ") :]
     assert re.fullmatch(r"<[^>]*>", cell), cell
     assert f"*{HEADING[len('### ') :]}*" in cell, cell
     assert "`skills/implement/SKILL.md`" in cell, cell

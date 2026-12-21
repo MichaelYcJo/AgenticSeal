@@ -133,8 +133,10 @@ OVERVIEW = """# Closing memo: {item}
 
 ## Not verified
 
-- nothing
-  why: every claim in this work item was run
+```aicd
+unverified: none
+grounds: every claim in this work item was run
+```
 
 ## Not done
 

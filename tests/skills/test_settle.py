@@ -65,7 +65,7 @@ from conftest import (
     write,
 )
 from conftest import flattened as flat
-from test_unverified_check import _committed
+from test_unverified_check import _committed, row_block
 
 TARGET = "skills/settle/scripts/settle.py"
 
@@ -261,10 +261,11 @@ def group_text(text, n=1):
     return text.split(f"\ngroup {n}\n")[1].split("\n\n")[0]
 
 
-OPEN = (
-    "# x — overview\n\n## Not verified\n\n| Item | Who must answer |\n"
-    "|---|---|\n| a claim nobody ran | the repository owner |\n"
+OPEN = "# x — overview\n\n## Not verified\n\n" + row_block(
+    1, "a claim nobody ran", "the repository owner"
 )
+# What a command prints of that row.
+OPEN_SAID = "1  a claim nobody ran  —  the repository owner"
 
 
 def configure(repo, *rows):
@@ -464,24 +465,16 @@ def run(repo, *args):
     return code, out.getvalue()
 
 
-OVERVIEW_OPEN = """# x — overview
-
-## Not verified
-
-| Item | Who must answer |
-|---|---|
-| a claim nobody ran | the repository owner |
-"""
+OVERVIEW_OPEN = OPEN
 
 
-OVERVIEW_CLOSED = """# x — overview
+def closed_overview(closure="run on 2026-01-01"):
+    return "# x — overview\n\n## Not verified\n\n" + row_block(
+        1, "a claim", "the repository owner", closure
+    )
 
-## Not verified
 
-| Item | Who must answer |
-|---|---|
-| closed a claim | run on 2026-01-01 |
-"""
+OVERVIEW_CLOSED = closed_overview()
 
 
 MOMENT = "1700000006-release-0-1-0"
@@ -1205,7 +1198,7 @@ class Test_report:
         rows = text.split(f"{settle.ROWS_HEADING}\n")[1].split("\n\n")[0]
         assert rows == (
             f"    {MOMENT}\n"
-            f"        open in gaps.md: {row}\n"
+            f"        open in gaps.md: 1  {row}  —  the repository owner\n"
             "            `docs/one-root.md` in the tree\n"
             "            `gone/away.py` not in the tree\n"
             "            `tests/x.py` not in the tree\n"
@@ -1213,24 +1206,6 @@ class Test_report:
             "            `one-root.md` in the tree"
         ), text
         assert "1 open row in 1 record\n" in text, text
-
-    def test_a_row_whose_first_word_looks_like_closed_is_named_beneath_its_line(
-        self, tree_copy
-    ):
-        """S6 of #1987, the dry run: the open row of a `closed:` item carries
-        the line that gives the spelling that closes a row."""
-        moment(
-            tree_copy,
-            overview=OVERVIEW_OPEN.replace("a claim nobody ran", "closed: a claim"),
-        )
-        code, text = run(tree_copy)
-        assert code == 0, text
-        assert (
-            "        open in gaps.md: closed: a claim\n"
-            "            `closed:` is not the word that closes a row, so the row "
-            "counts open; to close it, open the Item cell with `closed`, lower "
-            "case, then a space and the item\n"
-        ) in text, text
 
     def test_the_report_lists_what_an_apply_would_remove(self, answered_tree):
         """D1's table: the command reports by itself the paths outside
@@ -2790,7 +2765,7 @@ class Test_apply:
         `lib/closed_row.py` is printed as any closed row's cell, whole, and
         the directory goes."""
         cell = "ran `bin/test tests/x.py -q` at `abc1234`: 3 passed"
-        overview = OVERVIEW_CLOSED.replace("run on 2026-01-01", cell)
+        overview = closed_overview(cell)
         moment(answered_tree, overview=overview)
         code, text = run(answered_tree, "--apply")
         assert code == 0, text
@@ -2799,25 +2774,52 @@ class Test_apply:
             f"    closed in gaps.md: a claim\n        what closed it: {cell}\n"
         ) in text, text
 
-    def test_apply_names_a_row_whose_first_word_looks_like_closed_and_keeps_it(
-        self, drawn
-    ):
-        """S6 of #1987, `--apply`: the directory is kept as for any open row,
-        and the line stands beneath the row's."""
+    def test_apply_keeps_a_memo_of_the_old_form_with_why(self, drawn):
+        """A4, the settle: `--apply` keeps the directory with the old form's
+        line at exit 1."""
         item(drawn, "1700000001-a", op("add", "S", new="Rule."))
-        overview = specs_dir(drawn, "1700000001-a") / "gaps.md"
-        overview.write_text(
-            OPEN.replace("a claim nobody ran", "closed: a claim"), encoding="utf-8"
+        (specs_dir(drawn, "1700000001-a") / "gaps.md").write_text(
+            "## Not verified\n\n| Item | Who must answer |\n|---|---|\n"
+            "| a claim | x |\n",
+            encoding="utf-8",
         )
         code, text = at(drawn, "main", "--apply")
         assert code == 1, text
         assert specs_dir(drawn, "1700000001-a").exists(), text
         assert (
-            "    open in gaps.md: closed: a claim\n"
-            "        `closed:` is not the word that closes a row, so the row "
-            "counts open; to close it, open the Item cell with `closed`, lower "
-            "case, then a space and the item\n"
+            "    open in gaps.md: cannot be read (line 3: `| Item | Who must "
+            "answer |` is the head of the table"
         ) in text, text
+
+    def test_apply_names_a_fence_like_a_block_and_decides_nothing(self, drawn):
+        """A5: the fence is named at its line under the directory's line, and
+        the directory goes where no row is open."""
+        item(drawn, "1700000001-a", op("add", "S", new="Rule."))
+        fence = row_block(2, "b", "c").replace("```aicd", "```AICD")
+        (specs_dir(drawn, "1700000001-a") / "gaps.md").write_text(
+            OVERVIEW_CLOSED + "\n" + fence, encoding="utf-8"
+        )
+        number = len(OVERVIEW_CLOSED.splitlines()) + 2
+        line = f"agentory/threads/1700000001-a/gaps.md:{number}: not read: "
+        code, text = at(drawn, "main", "--apply")
+        assert code == 0, text
+        assert not specs_dir(drawn, "1700000001-a").exists(), text
+        assert f"    {line}" in text, text
+
+    def test_the_dry_run_names_a_fence_like_a_block(self, drawn):
+        """A5, the dry run."""
+        item(drawn, "1700000001-a", op("add", "S", new="Rule."))
+        fence = row_block(2, "b", "c").replace("```aicd", "```AICD")
+        (specs_dir(drawn, "1700000001-a") / "gaps.md").write_text(
+            OVERVIEW_CLOSED + "\n" + fence, encoding="utf-8"
+        )
+        code, text = at(drawn, "main")
+        assert code == 0, text
+        number = len(OVERVIEW_CLOSED.splitlines()) + 2
+        listed = text.split(f"{settle.FENCES_HEADING}\n")[1]
+        assert listed.startswith(
+            f"    agentory/threads/1700000001-a/gaps.md:{number}: not read: "
+        ), text
 
     def test_an_open_row_keeps_its_directory_and_a_closure_on_disk_lets_it_go(
         self, drawn
@@ -2834,8 +2836,8 @@ class Test_apply:
         assert specs_dir(drawn, "1700000001-a").exists(), text
         assert (
             "kept agentory/threads/1700000001-a/: its record holds 1 open row; close "
-            "each (`closed` with what closed it) and run `agentic settle --apply` again\n"
-            "    open in gaps.md: a claim nobody ran\n"
+            "each (`state: closed` with a `closure:` line) and run `agentic settle --apply` again\n"
+            f"    open in gaps.md: {OPEN_SAID}\n"
         ) in text, text
         overview.write_text(OVERVIEW_CLOSED, encoding="utf-8")
         code, text = at(drawn, "main", "--apply")
@@ -2919,8 +2921,8 @@ class Test_apply:
         assert path.exists(), text
         assert (
             f"kept agentory/threads/{name}/: its record holds 1 open row; close "
-            "each (`closed` with what closed it) and run `agentic settle --apply` again\n"
-            "    open in gaps.md: a claim nobody ran\n"
+            "each (`state: closed` with a `closure:` line) and run `agentic settle --apply` again\n"
+            f"    open in gaps.md: {OPEN_SAID}\n"
             f"    not read: {not_read(name, 'frame/gaps.md', 'gaps.md')}\n"
         ) in text, text
         assert text.endswith(
@@ -3146,8 +3148,8 @@ class Test_apply:
         assert path.exists(), text
         assert (
             "kept agentory/threads/1700000001-a/: its record holds 1 open row; close "
-            "each (`closed` with what closed it) and run `agentic settle --apply` again\n"
-            "    open in gaps.md: a claim nobody ran\n"
+            "each (`state: closed` with a `closure:` line) and run `agentic settle --apply` again\n"
+            f"    open in gaps.md: {OPEN_SAID}\n"
         ) in text, text
         assert text.endswith(
             "\nremoved 0 directories; kept 1 with a row to close and 0 whose note "
@@ -3574,7 +3576,8 @@ class Test_main:
         rows = text.split(f"{settle.ROWS_HEADING}\n")[1].split("\n\n")[0]
         assert rows == (
             "    1700000003-c\n"
-            "        open in gaps.md: a claim about `questions.md`\n"
+            "        open in gaps.md: 1  a claim about `questions.md`  —  "
+            "the repository owner\n"
             "            `questions.md` in the tree"
         ), text
         code, text = apply(local_repo, capfd)
@@ -3585,8 +3588,9 @@ class Test_main:
         assert "removed agentory/threads/1700000001-a/\n" in text, text
         assert (
             "kept agentory/threads/1700000003-c/: its record holds 1 open row; close "
-            "each (`closed` with what closed it) and run `agentic settle --apply` again\n"
-            "    open in gaps.md: a claim about `questions.md`\n"
+            "each (`state: closed` with a `closure:` line) and run `agentic settle --apply` again\n"
+            "    open in gaps.md: 1  a claim about `questions.md`  —  "
+            "the repository owner\n"
         ) in text, text
         assert files(local_repo) == before, "the apply wrote or removed in the tree"
         (local_dir(local_repo, "1700000003-c") / "gaps.md").write_text(
@@ -4785,7 +4789,9 @@ class Test_module:
             "moot, answered, a measurement no record asks for, or a measurement "
             "to re-home" in flat(settle.ROWS_HEADING)
         )
-        assert "close with `closed` and what closed it" in flat(settle.ROWS_HEADING)
+        assert "close with `state: closed` and a `closure:` line" in flat(
+            settle.ROWS_HEADING
+        )
         # The judgments heading the dry run prints, read the same way.
         assert "grouped by the document each stands on" in flat(
             settle.JUDGMENTS_HEADING

@@ -19,6 +19,7 @@ import sys
 import conftest
 import pytest
 from conftest import census_case, commit_everything, git_out, git_repo, load_module
+from test_unverified_check import row_block
 
 TARGET = "skills/implement/scripts/close_row.py"
 
@@ -29,14 +30,14 @@ R = GATE.readers()
 
 ITEM = "agentory/threads/1-item"
 
+ITEMS = {"S1 on the real path": 1, "S2 on the real path": 2}
+BEFORE = "before the preflight"
+S1 = row_block(1, "S1 on the real path", BEFORE)
+S2 = row_block(2, "S2 on the real path", BEFORE)
+S3 = row_block(3, "S3", BEFORE, "recorded in `routing.md`")
 MEMO = (
     "# Closing memo: 1-item\n\n"
-    "## Not verified\n\n"
-    "| Item | Who must answer |\n|---|---|\n"
-    "| S1 on the real path | before the preflight |\n"
-    "| S2 on the real path | before the preflight |\n"
-    "| closed S3 | recorded in `routing.md` |\n\n"
-    "## Not done\n\nnothing\n"
+    "## Not verified\n\n" + S1 + "\n" + S2 + "\n" + S3 + "\n## Not done\n\nnothing\n"
 )
 # The command each case runs: it appends `x` to the file the environment
 # variable `MARK` names, so the file's text counts the runs.
@@ -94,9 +95,16 @@ def clone_of(top, clone):
     return clone
 
 
-def closed(item, cell):
-    """The memo's line of the row ITEM closed with the second cell CELL."""
-    return f"| closed {item} | {cell} |"
+def closed(item, closure):
+    """The block of the row ITEM closed with the `closure:` value CLOSURE."""
+    return row_block(ITEMS[item], item, BEFORE, closure)
+
+
+def memo_with(closure, item="S1 on the real path", text=MEMO):
+    """TEXT with the open row ITEM closed with CLOSURE."""
+    opened = row_block(ITEMS[item], item, BEFORE)
+    assert opened in text
+    return text.replace(opened, closed(item, closure))
 
 
 def ran(words, commit, tail=""):
@@ -108,19 +116,16 @@ class Test_main:
     def test_accepts_a_run_that_exits_0_and_closes_its_row_as_h3_gives_it(
         self, repo, tmp_path, capsys
     ):
-        """S8: the command ran once; the row's Item cell is `closed ` and the
-        item as it stood, its second cell the opening `ran` with the command
-        and the commit HEAD names, then `: exit 0`; every other line of the
-        memo is as it was; the arm passes the row."""
+        """S8, A8: the command ran once; the row reads `state: closed` with a
+        `closure:` line holding the opening `ran` with the command and the
+        commit HEAD names, then `: exit 0`; every other line of the memo is as
+        it was; the arm passes the row."""
         commit = head(repo)
         code, memo, out, err = run(repo, capsys)
         assert (code, err, runs(tmp_path)) == (0, "", 1)
-        line = closed("S1 on the real path", ran(MARKS, commit))
-        assert memo == MEMO.replace(
-            "| S1 on the real path | before the preflight |", line
-        )
+        assert memo == memo_with(ran(MARKS, commit))
         assert out == (
-            f"agentic close-row: closed the row at line 7 of {repo / ITEM / 'gaps.md'}\n"
+            f"agentic close-row: closed the row at line 5 of {repo / ITEM / 'gaps.md'}\n"
         )
         found = GATE.closings(R, str(repo), str(repo / ITEM), ITEM)
         assert found == []
@@ -134,7 +139,7 @@ class Test_main:
         (repo / ITEM / "trail.md").write_text("new\n", encoding="utf-8")
         code, memo, _out, err = run(repo, capsys, row="S2")
         assert (code, err, runs(tmp_path)) == (0, "", 2)
-        assert "| closed S2 on the real path | ran `" in memo
+        assert closed("S2 on the real path", ran(MARKS, head(repo))) in memo
 
     @pytest.mark.parametrize(
         "row, said",
@@ -155,15 +160,26 @@ class Test_main:
         assert (code, memo, runs(tmp_path)) == (1, MEMO, 0)
         assert err.startswith("agentic close-row: " + said), err
         if row == "on the real path":
-            assert "at lines 7, 8 each hold" in err
+            assert "at lines 5, 12 each hold" in err
 
-    def test_refuses_a_memo_its_reader_refuses(self, repo, tmp_path, capsys):
-        """S9: a memo whose table holds a row of three cells."""
-        bad = MEMO.replace("| S2 on the real path |", "| S2 | on the real path |")
+    @pytest.mark.parametrize(
+        "old, new, said",
+        [
+            ("item: S2 on", "item:  S2 on", "open with no white space"),
+            ("unverified: 2", "unverified: 1", "id 1 is held by the block"),
+            ("## Not done", "| Item | Who must answer |\n\n## Not done", "the head"),
+        ],
+        ids=["a refused block", "a duplicate id", "the old form"],
+    )
+    def test_refuses_a_memo_its_reader_cannot_count(
+        self, repo, tmp_path, capsys, old, new, said
+    ):
+        """S9, A8: a memo that is not `rows`."""
+        bad = MEMO.replace(old, new)
         (repo / ITEM / "gaps.md").write_text(bad, encoding="utf-8", newline="")
         code, memo, _out, err = run(repo, capsys)
         assert (code, memo, runs(tmp_path)) == (1, bad, 0)
-        assert "gaps.md`:8: 3 cells, expected 2" in err
+        assert said in err, err
 
     @pytest.mark.parametrize(
         "change, named",
@@ -199,48 +215,32 @@ class Test_main:
         [["echo", "`date`"], ["echo", "a\nb"], ["echo", "a\rb"]],
         ids=["a backtick", "a line break", "a carriage return"],
     )
-    def test_refuses_a_command_a_cell_cannot_hold(self, repo, tmp_path, capsys, words):
+    def test_refuses_a_command_a_value_cannot_hold(self, repo, tmp_path, capsys, words):
         """S9: the command's text holds a backtick or a line break."""
         code, memo, _out, err = run(repo, capsys, command=[*MARKS, *words])
         assert (code, memo, runs(tmp_path)) == (1, MEMO, 0)
-        assert "a cell cannot hold the command" in err
+        assert "a block cannot hold the command" in err
         assert err.endswith(", so the row was not closed\n")
 
-    def test_accepts_a_pipe_written_escaped_in_the_row(self, repo, tmp_path, capsys):
-        """Phase 1's constraint: a `|` would split the row, so it is written
-        `\\|`, and the reader gives the command back with the pipe."""
-        words = [*MARKS, "a|b"]
+    @pytest.mark.parametrize("word", ["a|b", "a\\|b"], ids=["a pipe", "escaped"])
+    def test_accepts_a_command_holding_a_pipe_as_it_stands(
+        self, repo, tmp_path, capsys, word
+    ):
+        """A block value holds a `|`, and a `\\|`, as it stands."""
+        words = [*MARKS, word]
         code, memo, _out, err = run(repo, capsys, command=words)
         assert (code, err, runs(tmp_path)) == (0, "", 1)
-        cell = ran(words, head(repo))
-        assert closed("S1 on the real path", cell.replace("|", "\\|")) in memo
-        _open, rows, _errors = R.gaps.check_text(memo)
-        assert (7, "S1 on the real path", cell) in rows
-        assert R.closed.read(cell).command == shlex.join(words)
+        value = ran(words, head(repo))
+        assert memo == memo_with(value)
+        assert R.closed.read(value).command == shlex.join(words)
 
-    def test_refuses_a_command_whose_row_does_not_read_back(
-        self, repo, tmp_path, capsys
-    ):
-        """S9: a `\\|` in the command lands as `\\\\|`, which the table's
-        reader reads as no row, so the new row does not read back."""
-        code, memo, _out, err = run(repo, capsys, command=[*MARKS, "a\\|b"])
-        assert (code, memo, runs(tmp_path)) == (1, MEMO, 0)
-        assert "does not return the closed row as written" in err
-        assert "the reader says at line 7: a line inside the table" in err
-
-    def test_closes_a_row_whose_first_word_looks_like_closed_with_the_word_kept(
-        self, repo, tmp_path, capsys
-    ):
-        """The `left to the build` row of the plan: an open row whose first
-        word is `Closed:` keeps it in its item, and reads closed after."""
-        text = MEMO.replace("| S1 on the real path |", "| Closed: S1 |")
-        (repo / ITEM / "gaps.md").write_text(text, encoding="utf-8", newline="")
-        commit_everything(repo, "near")
-        code, memo, _out, err = run(repo, capsys, row="Closed: S1")
+    def test_keeps_the_line_ends_of_a_crlf_memo(self, repo, capsys):
+        crlf = MEMO.replace("\n", "\r\n")
+        (repo / ITEM / "gaps.md").write_text(crlf, encoding="utf-8", newline="")
+        commit_everything(repo, "crlf")
+        code, memo, _out, err = run(repo, capsys)
         assert (code, err) == (0, "")
-        assert closed("Closed: S1", ran(MARKS, head(repo))) in memo
-        _open, rows, _errors = R.gaps.check_text(memo)
-        assert rows[0][:2] == (7, "Closed: S1")
+        assert memo == memo_with(ran(MARKS, head(repo))).replace("\n", "\r\n")
 
     def test_refuses_a_working_directory_outside_the_repository_and_scratch(
         self, repo, tmp_path, capsys, monkeypatch
@@ -634,113 +634,55 @@ class Test_main:
 
 
 class Test_reads_back:
-    ROW = (7, "S1 on the real path", "before the preflight")
     CELL = "ran `x` at `abc1234`: exit 0"
 
-    def after(self, cell=CELL, other="| S2 on the real path |"):
-        line = CLOSE.row_line("S1 on the real path", cell)
-        text = MEMO.replace("| S1 on the real path | before the preflight |", line)
-        return text.replace("| S2 on the real path |", other)
+    def row(self):
+        return CLOSE.GAPS.check_text(MEMO).rows[0]
 
-    def test_accepts_the_row_closed_with_its_cell_and_every_other_row_as_it_was(
+    def test_accepts_the_row_closed_with_its_value_and_every_other_row_as_it_was(
         self,
     ):
-        assert CLOSE.reads_back(MEMO, self.after(), self.ROW, self.CELL) is None
+        after = memo_with(self.CELL)
+        assert CLOSE.reads_back(MEMO, after, self.row(), self.CELL) is None
 
-    def test_refuses_a_cell_another_row_or_a_reader_refusal(self):
+    def test_refuses_a_value_another_row_or_a_reader_refusal(self):
         cell = self.CELL
-        assert (
-            CLOSE.reads_back(MEMO, self.after(cell + " "), self.ROW, cell + " ") == ""
-        )
-        other = self.after(other="| S2 changed |")
-        assert CLOSE.reads_back(MEMO, other, self.ROW, cell) == ""
-        refused = self.after(other="| S2 | x |")
-        said = CLOSE.reads_back(MEMO, refused, self.ROW, cell)
-        assert said == "; the reader says at line 8: 3 cells, expected 2"
+        after = memo_with(cell + " x")
+        assert CLOSE.reads_back(MEMO, after, self.row(), cell) == ""
+        other = memo_with(cell).replace("item: S2 on", "item: S2 in")
+        assert CLOSE.reads_back(MEMO, other, self.row(), cell) == ""
+        refused = memo_with(cell).replace("unverified: 2", "unverified: 1")
+        said = CLOSE.reads_back(MEMO, refused, self.row(), cell)
+        assert said.startswith("; the reader says at line ") and "id 1" in said
 
 
-class Test_outside:
-    def test_accepts_the_paths_of_the_work_item_and_names_every_other(self, tmp_path):
-        top = git_repo(tmp_path / "repo")
-        (top / ITEM).mkdir(parents=True)
-        (top / ITEM / "a.md").write_text("a\n", encoding="utf-8")
-        (top / "agentory/threads/1-item-2").mkdir()
-        (top / "agentory/threads/1-item-2/b.md").write_text("b\n", encoding="utf-8")
-        paths, why = CLOSE.outside(str(top), ITEM)
-        assert (paths, why) == (["agentory/threads/1-item-2/b.md"], "")
+class Test_closed_text:
+    def test_accepts_the_state_replaced_and_the_closure_added_after_it(self):
+        row = CLOSE.GAPS.check_text(MEMO).rows[0]
+        assert CLOSE.closed_text(MEMO, row, "a run") == memo_with("a run")
 
-    def test_refuses_a_git_that_does_not_answer(self, tmp_path, monkeypatch):
-        def unrun(*_args, **_kw):
-            raise CLOSE.gitcmd.Unrun(["git", "status"], "`git status` did not start")
-
-        monkeypatch.setattr(CLOSE.gitcmd, "git", unrun)
-        assert CLOSE.outside(str(tmp_path), ITEM) == (
-            None,
-            "`git status` did not start",
-        )
+    def test_refuses_to_change_any_other_block(self):
+        row = CLOSE.GAPS.check_text(MEMO).rows[1]
+        after = CLOSE.closed_text(MEMO, row, "a run")
+        assert S1 in after and S3 in after and S2 not in after
 
 
-class Test_placed:
-    def test_accepts_a_path_at_its_bounds_and_the_longer_path_first(self, tmp_path):
-        top = str(tmp_path / "s" / "repo")
-        scratch = str(tmp_path / "s")
-        text = f"{top}/a {scratch}/c {top}"
-        shown = CLOSE.placed(text, [(top, "<root>"), (scratch, "<scratch>")])
-        assert shown == "<root>/a <scratch>/c <root>"
-
-    def test_accepts_a_path_written_with_forward_slashes(self):
-        shown = CLOSE.placed("C:/r/x", [("C:\\r", "<root>")])
-        assert shown == "<root>/x"
-
-    def test_refuses_a_path_that_continues_a_name_or_ends_a_longer_one(self, tmp_path):
-        """A spelling is a path only at its bounds, as
-        `lib/machine_paths.py#names` reads one."""
-        top = str(tmp_path / "repo")
-        text = f"{top}-2/b x{top}/d {top}_old"
-        assert CLOSE.placed(text, [(top, "<root>")]) == text
-
-
-class Test_where:
-    def test_accepts_a_directory_the_deeper_of_the_two_holds(self, tmp_path):
-        scratch = tmp_path / "s"
-        top = scratch / "clone"
-        (top / "sub").mkdir(parents=True)
-        assert CLOSE.where(str(top), str(top), str(scratch)) is None
-        assert CLOSE.where(str(top / "sub"), str(top), str(scratch)) == "<root>/sub"
-        assert CLOSE.where(str(scratch), str(top), str(scratch)) == "<scratch>"
-
-    def test_refuses_a_directory_neither_holds(self, tmp_path):
-        scratch = tmp_path / "s"
-        top = scratch / "clone"
-        top.mkdir(parents=True)
-        assert CLOSE.where(str(tmp_path), str(top), str(scratch)) is False
-        assert CLOSE.where(str(scratch), str(top), None) is False
-
-
-class Test_row_line:
-    def test_accepts_an_item_and_a_cell_with_no_pipe_as_they_stand(self):
-        assert CLOSE.row_line("S1", "ran `x` at `abc1234`") == (
-            "| closed S1 | ran `x` at `abc1234` |"
-        )
-
-    def test_refuses_to_leave_a_pipe_unescaped(self):
-        assert CLOSE.row_line("a|b", "c|d") == "| closed a\\|b | c\\|d |"
-
-
-class Test_cell:
+class Test_closure_of:
     def test_accepts_the_commit_in_its_first_40_digits(self):
         """The `left to the build` row of the plan: the commit is written in
         the most digits `lib/closed_row.py` reads, so no later object makes
         the name stand for two, and a longer name is cut to them."""
         commit = "a" * 64
-        assert CLOSE.cell("x", commit, None) == f"ran `x` at `{'a' * 40}`: exit 0"
-        assert CLOSE.cell("x", commit, "<root>/a") == (
+        assert CLOSE.closure_of("x", commit, None) == (
+            f"ran `x` at `{'a' * 40}`: exit 0"
+        )
+        assert CLOSE.closure_of("x", commit, "<root>/a") == (
             f"ran `x` at `{'a' * 40}`: exit 0, in `<root>/a`"
         )
 
     def test_refuses_what_lib_closed_row_refuses(self):
-        with pytest.raises(ValueError, match="a cell cannot hold the command"):
-            CLOSE.cell("a`b", "abc1234", None)
+        with pytest.raises(ValueError, match="a block cannot hold the command"):
+            CLOSE.closure_of("a`b", "abc1234", None)
 
 
 class Test_run:
@@ -779,17 +721,13 @@ class Test_unrun:
     def test_accepts_a_record_of_the_work_item_and_runs_nothing(
         self, repo, tmp_path, capsys
     ):
-        """S12: the row's Item cell is `closed ` and the item, its second
-        cell `` recorded in `routing.md` ``, with the words after a colon
-        where `--words` gives them; every other line is as it was; the arm
-        passes the row."""
+        """S12, A8: the row reads `state: closed` with `closure:` `` recorded
+        in `routing.md` ``, with the words after a colon where `--words` gives
+        them; every other line is as it was; the arm passes the row."""
         code, memo, out, err = run_nothing(repo, capsys, "--record", "routing.md")
         assert (code, err, runs(tmp_path)) == (0, "", 0)
-        line = closed("S1 on the real path", "recorded in `routing.md`")
-        assert memo == MEMO.replace(
-            "| S1 on the real path | before the preflight |", line
-        )
-        assert out.startswith("agentic close-row: closed the row at line 7 of ")
+        assert memo == memo_with("recorded in `routing.md`")
+        assert out.startswith("agentic close-row: closed the row at line 5 of ")
         assert GATE.closings(R, str(repo), str(repo / ITEM), ITEM) == []
 
     def test_accepts_words_after_the_colon(self, repo, capsys):
@@ -798,7 +736,7 @@ class Test_unrun:
             repo, capsys, "--record", "routing.md", "--words", words
         )
         assert (code, err) == (0, "")
-        cell = "recorded in `routing.md`: the round read it \\| and held"
+        cell = "recorded in `routing.md`: the round read it | and held"
         assert closed("S1 on the real path", cell) in memo
         assert GATE.closings(R, str(repo), str(repo / ITEM), ITEM) == []
 
@@ -808,8 +746,8 @@ class Test_unrun:
             ("../1-item-2/x.md", "leaves the work item's directory"),
             ("gaps.md", "is the memo's own path"),
             ("none.md", "no file stands at `none.md`"),
-            ("a`b", "a cell cannot hold the path"),
-            ("", "a cell cannot hold the path"),
+            ("a`b", "a block cannot hold the path"),
+            ("", "a block cannot hold the path"),
         ],
         ids=["leaves", "the memo", "no file", "a backtick", "empty"],
     )
@@ -916,11 +854,8 @@ class Test_unrun:
         code, memo, out, err = run_nothing(repo, capsys, *argv)
         assert (code, err, runs(tmp_path)) == (0, "", 0)
         cell = f"ran `{shlex.join(MARKS)}` at `{commit}`"
-        assert memo == MEMO.replace(
-            "| S1 on the real path | before the preflight |",
-            closed("S1 on the real path", cell),
-        )
-        assert out.startswith("agentic close-row: closed the row at line 7 of ")
+        assert memo == memo_with(cell)
+        assert out.startswith("agentic close-row: closed the row at line 5 of ")
         assert GATE.closings(R, str(repo), str(repo / ITEM), ITEM) == []
 
     def test_accepts_words_and_a_commit_that_is_an_ancestor(self, repo, capsys):
@@ -972,8 +907,8 @@ class Test_unrun:
         "commit, said",
         [
             ("deadbeef" * 5, "reads `" + "deadbeef" * 5 + "` as no commit"),
-            ("HEAD", "a cell cannot hold the commit 'HEAD'"),
-            ("ABC1234", "a cell cannot hold the commit 'ABC1234'"),
+            ("HEAD", "a block cannot hold the commit 'HEAD'"),
+            ("ABC1234", "a block cannot hold the commit 'ABC1234'"),
         ],
         ids=["no such commit", "a name that is no hash", "upper case"],
     )
@@ -991,7 +926,7 @@ class Test_unrun:
             repo, capsys, "--taken-at", head(repo), "--", "a`b"
         )
         assert (code, memo) == (1, MEMO)
-        assert "a cell cannot hold the command" in err
+        assert "a block cannot hold the command" in err
 
     def test_refuses_the_causes_the_run_form_refuses_before_its_run(
         self, repo, capsys, monkeypatch, tmp_path
