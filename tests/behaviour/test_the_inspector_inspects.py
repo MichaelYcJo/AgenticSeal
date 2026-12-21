@@ -1256,7 +1256,7 @@ class TestDefinition:
             # A11: the gate ended after the inspector.
             "Where the verdict is `withheld reason: no broad run at HEAD` and the "
             "gate has since recorded a run at the audited commit, passed or failed "
-            "only in files that fail at the base, spawn the inspector "
+            "only in files that fail at the base, start the inspector "
             "again at HEAD",
             # A12: the gate failed, and the repair's readers.
             "**On the broad run's exit 1 spawn nothing more.**",
@@ -1313,7 +1313,7 @@ class TestDefinition:
             "Where `gate.exit` holds `0` and the inspector beside the run handed "
             "back with no verdict"
         ) in gate, gate
-        assert "spawn it again at the audited commit naming no PID" in gate, gate
+        assert "start it again at the audited commit naming no PID" in gate, gate
         document = " ".join(DOCUMENT.read_text(encoding="utf-8").split())
         assert (
             "Where that run ends with no run recorded at the audited commit, the "
@@ -1476,6 +1476,8 @@ PREFLIGHT_CITED = "**Every spawn of the inspector follows the preflight**"
 SPAWNS_THE_INSPECTOR = re.compile(
     r"\bspawns?\s+(?:the\s+)?(?:`inspector`|inspector)\b"
     r"|\bspawn it again\b|\binspector's spawn\b|\binspector spawned\b"
+    r"|\bstarts?\s+(?:the\s+|an\s+)?(?:`inspector`|inspector)\b"
+    r"|\bstart it again\b"
 )
 
 
@@ -1538,12 +1540,12 @@ class TestPreflightBeforeEachSpawn:
         for phrase in (
             "commit what it changed in the records in one commit, run "
             "`agentic gate --preflight --base <base>` at that commit, and on its exit 0 "
-            "spawn the inspector again at the new HEAD",
-            "commit, run the preflight at that commit, and spawn the inspector again on "
+            "start the inspector again at the new HEAD",
+            "commit, run the preflight at that commit, and start the inspector again on "
             "its exit 0",
         ):
             assert phrase in paragraph, f"the paragraph no longer says {phrase!r}"
-        assert "records in one commit, and spawn the inspector again" not in paragraph
+        assert "records in one commit, and start the inspector again" not in paragraph
 
 
 class TestPreflightReadsACrafterRoute:

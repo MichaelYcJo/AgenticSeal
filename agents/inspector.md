@@ -265,7 +265,7 @@ return.
      audited commit, or followed by any other path, where your prompt
      named the gate's PID**: the run beside you ended with no run recorded
      at the audited commit, and its exit code has told the orchestrator,
-     which answers the failure and spawns an inspector again beside the
+     which answers the failure and starts an inspector again beside the
      next run. Write nothing to `inspection.md`, queue no stamp, and hand
      back a report that says the gate's run ended with no run recorded at
      the audited commit, naming that commit, and the record's newest

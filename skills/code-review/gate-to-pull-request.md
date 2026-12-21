@@ -205,12 +205,12 @@ that ended, names no PID, and the inspector reads the record at once.
 once the inspector has**, in one commit. Where the verdict is
 `withheld reason: no broad run at HEAD` and the gate has since recorded a run
 at the audited commit, passed or failed only in files that fail at the base,
-spawn the inspector again at HEAD, which reads the gate's
+start the inspector again at HEAD, which reads the gate's
 record and the earlier verdict's reasons as `agents/inspector.md` *The
 inspection covers HEAD, and a re-run audits what came after* states. Where
 `gate.exit` holds `0` and the inspector beside the run handed back with no
 verdict, as where it opened another path than the one the gate wrote,
-spawn it again at the audited commit naming no PID, and its step 5 reads
+start it again at the audited commit naming no PID, and its step 5 reads
 the record at once. Each spawn of this paragraph follows the preflight, as
 the paragraph opening **Every spawn of the inspector follows the preflight**
 below states.
@@ -361,7 +361,7 @@ statement reaches every statement of the fact* states for a change of the
 orchestrator's own to the records, run `agentic pr-body <item> --records` on
 the working tree and repair what it refuses, commit what it changed in the
 records in one commit, run `agentic gate --preflight --base <base>` at that
-commit, and on its exit 0 spawn the inspector again at the new HEAD, giving
+commit, and on its exit 0 start the inspector again at the new HEAD, giving
 a repaired body to a pull request already open once the verdict
 is `cleared`, as the stated limit above says. No verdict is located in `pr.md`
 or `pr.<lang>.md`, which the inspector does not read. Whether the broad run is owed
@@ -385,7 +385,7 @@ the runs on the real path that `skills/implement/orchestration.md`
 the pass that made the fix can hand one back `unverified`, then run
 `agentic pr-body <item> --records`, commit every record written since the last
 point, the round's record among them, in one commit, run the preflight at that
-commit, and on its exit 0 start the broad gate again and spawn the inspector
+commit, and on its exit 0 start the broad gate again and start the inspector
 beside it at the same commit, as above. Where it gives it to the
 inspector, take the same runs, `agentic pr-body <item> --records`, the broad
 gate again and the spawn beside it, with no round. The orchestrator's broad
@@ -396,15 +396,15 @@ returns the same refusal.
 `undecided` is a question
 for the owner, put after the run rather than during it; write the answer
 below the newest verdict block as `Answered <date> by <who>: <answer>`,
-commit, run the preflight at that commit, and spawn the inspector again on
+commit, run the preflight at that commit, and start the inspector again on
 its exit 0.
 `withheld reason: the base <name> resolves to no commit here` needs no
 commit: a `git clone` of the branch worktree copies its branches and none
-of its `origin/` refs, so spawn the inspector again with the branch worktree
+of its `origin/` refs, so start the inspector again with the branch worktree
 itself as its clone, where `origin/<base>` or, with no remote, `<base>`
 resolves.
 Where the inspection's newest verdict block names a commit the branch does
-not hold, which the pull request's check refuses as stale, spawn the inspector
+not hold, which the pull request's check refuses as stale, start the inspector
 again at HEAD and commit what it writes; never edit a block by hand. The
 inspector's `agentic stamp --inspection` recorded the refusal, so the new audit,
 whose block stands below the refused verdict's block, draws the work item's

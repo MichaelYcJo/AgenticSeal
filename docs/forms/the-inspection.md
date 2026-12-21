@@ -13,7 +13,7 @@ nothing broad, and its order of work is `agents/inspector.md`'s. Where
 spawned beside the orchestrator's broad run, and before its verdict it waits for that
 run to end and reads the record the run writes to `trail/gate.md`. Where that run ends
 with no run recorded at the audited commit, the inspector writes no verdict: the gate's
-exit code has told the orchestrator, which answers the failure and spawns the inspector
+exit code has told the orchestrator, which answers the failure and starts the inspector
 again beside the next run. Where the key names a check, no run stands beside it and it
 reads no gate record, since the check the key names runs on the pull request's head
 after the verdict.
@@ -242,7 +242,7 @@ the verdict names, since a block that records a run that passed holds nothing
 for the inspector to read. A block that names a file the run failed in does:
 the inspector's reading of that file (`skills/verify/failing-on-base.md`) is
 part of what it clears. No script holds this rule. The orchestrator reads the
-two blocks and spawns the inspector, whose step 5 reads the newest block. A
+two blocks and starts the inspector, whose step 5 reads the newest block. A
 later block whose lines name no file beyond those of the block the inspector
 read owes no inspector.
 check: tests/text/test_a_run_that_failed_only_at_the_base_is_read.py

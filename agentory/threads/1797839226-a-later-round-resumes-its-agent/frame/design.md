@@ -57,7 +57,7 @@ In:
 3. **The resumed proofer.** `agents/proofer.md` *Rules* gains a paragraph after the rule opening **A verifying round answers the closed findings**. It states S4.
 4. **The resumed inspector.** `agents/inspector.md` *Rules*, the rule opening **The inspection covers HEAD, and a re-run audits what came after**, gains the sentence of S5.
 5. **The cost statements.** The two sentences of G7 are rewritten in place, so the cost each states is that of a verifying round run by a fresh proofer (S6).
-6. **The policy root.** The build writes the operation of `## Rule changes` into `docs/running/measuring-a-run.md`.
+6. **The policy root.** The build writes the operations of `## Rule changes` into `docs/running/measuring-a-run.md` and `docs/forms/the-inspection.md`.
 7. **The cases.** A case pins each of S1 to S6 in the file the tree holds. Each is seen red with its sentence deleted (contract rule 15).
 
 Out:
@@ -95,6 +95,16 @@ The work has no handover. It is one phase, and its texts are read by the parties
   section: The unit is a segment, and a segment has its own transcript
   from: the orchestrator reads it before it resumes an implementer for a fix pass.
   to: the orchestrator reads it before it resumes an implementer for a fix pass, a proofer for a verifying round or an inspector for an inspection after the work item's first.
+- change
+  file: docs/forms/the-inspection.md
+  section: The inspection
+  from: exit code has told the orchestrator, which answers the failure and spawns the inspector again beside the next run.
+  to: exit code has told the orchestrator, which answers the failure and starts the inspector again beside the next run.
+- change
+  file: docs/forms/the-inspection.md
+  section: The inspection
+  from: two blocks and spawns the inspector, whose step 5 reads the newest block.
+  to: two blocks and starts the inspector, whose step 5 reads the newest block.
 
 ## Removes
 

@@ -138,16 +138,16 @@ after it. A
 broad run after the verdict, a merged base that fails a file being the likely
 cause, owes the inspector again as `docs/forms/the-inspection.md` *The
 inspection* states: the orchestrator compares the files its report names with
-those of the block the inspector read, and spawns the inspector as for a merge
+those of the block the inspector read, and starts the inspector as for a merge
 that owes one. The
-orchestrator spawns the inspector where one is owed, naming the issue body
+orchestrator starts the inspector where one is owed, naming the issue body
 file `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
 preflight to the open pull request* gives where `gh` cannot read the issue,
 and then runs
 `agentic pr-body` on the body file, after the verifying round's record is
 committed where one is owed, and after the
 broad run's record is committed or, where the stand-in is taken, once its
-conditions above hold at HEAD. Before it spawns the inspector after a merge
+conditions above hold at HEAD. Before it starts the inspector after a merge
 past the newest broad run, the orchestrator writes one row of
 `frame/plan.md` *Judgments of the run* for that merge. The row names the
 merge commit, the paths the command above printed, what the merge owed,

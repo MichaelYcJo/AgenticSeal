@@ -236,7 +236,7 @@ def test_the_records_check_runs_on_the_working_tree_before_the_one_commit():
         "run `agentic pr-body <item> --records` on the working tree and repair "
         "what it refuses, commit what it changed in the records in one commit, "
         "run `agentic gate --preflight --base <base>` at that commit, and on its "
-        "exit 0 spawn the inspector again"
+        "exit 0 start the inspector again"
     ) in gate
     assert "commit what it changed in the records, run" not in gate
     # Round 2 finding 2: the verifying round's record rides in the one commit
