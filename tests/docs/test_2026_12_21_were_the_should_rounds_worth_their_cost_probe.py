@@ -618,7 +618,7 @@ class Test_module:
 
 
 class Test_main:
-    def test_prints_the_share_and_the_regressions_and_exits_0(
+    def test_accepts_two_clones_and_prints_the_share_and_the_regressions(
         self, clones, tmp_path, capsys
     ):
         """S4: the lines H1 names, over the fixtures."""
@@ -666,7 +666,9 @@ class Test_main:
 
     @pytest.mark.parametrize("flag", ["--since", "--until"])
     @pytest.mark.parametrize("value", ["yesterday", "2026-12-16T12:00:00"])
-    def test_a_bound_that_is_no_time_ends_2(self, clones, tmp_path, flag, value):
+    def test_refuses_a_bound_that_is_no_time_with_exit_2(
+        self, clones, tmp_path, flag, value
+    ):
         """S6: a word, and a time with no zone."""
         done = subprocess.run(
             [
