@@ -1508,15 +1508,17 @@ AFTER_THE_BATCH = (
 def test_no_question_holds_an_agentic_run_after_the_batch():
     """S13 of #1905: *Under agentic* states, in one paragraph, that after the
     batch no question for the person holds the run. The orchestrator answers
-    by the row's default or its own judgment, writes the answer as a row of
-    *Judgments of the run* beside the row of `frame/questions.md`, names each
-    answer in its report, and lets what only a person can give stop the one
-    work item it belongs to. Read in the file where the orchestrator reads
-    it, and in the plan template that names the new kind of row. Whether the
+    by the row's default or its own judgment, writes the answer as the one
+    row of `frame/questions.md` and no row of *Judgments of the run* (#2065),
+    names each answer in its report, and lets what only a person can give
+    stop the one work item it belongs to. Read in the file where the
+    orchestrator reads it, and in the plan template that names no such row.
+    Whether the
     sentences give the grounds of the issue is the proofer's to read."""
     paragraph = agentic_paragraph(AFTER_THE_BATCH)
     for part in (
-        # The rule the paragraph stands on, and the row the run writes.
+        # The rule the paragraph stands on, the row the run writes, and the
+        # table that holds no second row for the answer.
         "`docs/running/the-run.md` *The run*",
         "**After the batch asked before the first edit**",
         "`frame/questions.md`",
@@ -1535,8 +1537,9 @@ def test_no_question_holds_an_agentic_run_after_the_batch():
     ):
         assert part in paragraph, f"the paragraph lost `{part}`"
     template = flattened(read("templates", "records", "sdd-plan.md"))
-    assert AFTER_THE_BATCH.rstrip(".*") in template, (
-        "the plan template names no row for an answer given after the batch"
+    assert AFTER_THE_BATCH.rstrip(".*") not in template, (
+        "the plan template still names a row of the plan's table for an answer "
+        "given after the batch"
     )
 
 

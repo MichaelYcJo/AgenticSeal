@@ -216,9 +216,10 @@ question that arises is answered by its row's default in
 judgment from the code and the policy, or by the choice easiest to undo,
 as the paragraph of `docs/running/the-run.md` *The run* opening **After
 the batch asked before the first edit** states. The orchestrator writes
-each such answer as a row of `frame/plan.md` *Judgments of the run*, with
-its grounds, beside the row of `frame/questions.md` that paragraph has it
-write and `agentic pr-body` quotes. Its report to the person names each
+each such answer as the one row of `frame/questions.md` that paragraph has
+it write and `agentic pr-body` quotes, with its default and its grounds,
+and no row of `frame/plan.md` *Judgments of the run* states it again. Its report
+to the person names each
 answer and how to reverse it. An answer the person gives later is taken
 up as that paragraph states. What only a person can give stops the one work
 item it belongs to, and no other: an act that leaves the machine and a

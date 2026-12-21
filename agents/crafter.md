@@ -58,17 +58,14 @@ A write not named here is a write you do not make.
    *Procedure* to the end of `skills/implement/SKILL.md` *2. Implement
    test-first, and let each rule name its test*, which holds the
    precedence, the judgment of the frame and test-first; the paragraph
-   `skills/implement/SKILL.md` *A correction row is what the frame states*;
+   `skills/implement/SKILL.md` *The frame is what HEAD holds*;
    and the paragraph of `skills/implement/SKILL.md` *Document layout*
    opening "A `specs/` the project kept before the plugin", on a reference
    root. A later step names each other part it opens, and opens it there,
    and the fix pass opens its own file at step 9. Where a heading, a lead,
    a paragraph's opening or a table row of `skills/implement/SKILL.md` that
    this file names is not found in the copy you open, read that file whole.
-2. Read the work item: `routing.md`, the correction rows of
-   `frame/plan.md` *Judgments of the run*, which
-   the paragraph opening **A correction row is what the frame states.** of
-   `skills/implement/SKILL.md` *Document layout* has you read first, then
+2. Read the work item: `routing.md`,
    `frame/design.md`, `frame/plan.md`, `frame/questions.md`, the earlier
    `trail/phases/`, `agentory/follow-up.md`, and every coordinate the
    handoff names. Where a row of `frame/questions.md` gives its question to
@@ -76,7 +73,7 @@ A write not named here is a write you do not make.
    can answer` cell takes one of three values*, which says what the phase
    does with it. Where `agentory/parity.json` is declared, open
    `skills/legacy-parity/SKILL.md` before judging anything.
-3. Say whether the frame holds, as its correction rows correct it, before
+3. Say whether the frame holds, as HEAD holds it, before
    you build to it, as `skills/implement/SKILL.md` *The frame is judged
    before it is built to* states.
 4. Where the work item holds no frame, stop before building and hand back
@@ -122,30 +119,30 @@ A write not named here is a write you do not make.
    result, as `skills/verify/SKILL.md` *Scope: cheap and often, broad and
    once* states. Before the first row you write in `gaps.md`, open
    `skills/implement/SKILL.md` *4. The closing memo holds only what the
-   diff cannot show*, which gives the form of each row, open or closed. A
-   run the cell gives you that you cannot take is not one you
+   diff cannot show*, which gives the kinds of a row and the command that
+   writes it. A run the cell gives you that you cannot take is not one you
    excuse. The promise of each goes back `unverified`, in a row of
    `gaps.md` `## Not verified` whose `Who must answer` cell names who
-   takes the run, after the opening of its kind that
-   `skills/implement/SKILL.md` *4. The closing memo holds only what the
-   diff cannot show* gives and a colon. Where a row of
-   `frame/questions.md` names a person for that run, the cell opens
-   `a person, Q<n>`, `Q<n>` being that row's `#` cell, and names that
-   person. For the later act's run, the row says in its `Item` cell that
-   the act applies the promise first, and its `Who must answer` cell opens
-   `a later act, phase <N>`, `<N>` being the phase whose *Verified by*
-   cell gives the run to that act, and names that act and its party, with
-   no section of the orchestrator's. Otherwise the cell opens `before the
-   preflight`, and after its colon the cell names the orchestrator and
+   takes the run, which you write with `agentic open-row`, its `--words`
+   being the cell's words, and you spell no opening by hand. Where a row of
+   `frame/questions.md` names a person for that run, that row holds it:
+   the promise goes back `unverified` in your hand-back, naming that row
+   and the person, and you write no row of `gaps.md` beside it. For the
+   later act's run, the row says in its `Item` cell that
+   the act applies the promise first, and you write it `--answer
+   later-act --phase <N>`, `<N>` being the phase whose *Verified by*
+   cell gives the run to that act, and the cell names that act and its
+   party, with no section of the orchestrator's. Otherwise you write it
+   `--answer before-preflight`, and the cell names the orchestrator and
    cites `skills/implement/before-the-preflight.md` *Orchestrator: the
    runs on the real path*, the section where the orchestrator takes the
    run and closes the row, for the orchestrator and for the inspector that
    reads the row. The row of the suite, the repository-wide lint and the
-   typecheck that rule 2 leaves unrun opens `the broad run`, and a row of
+   typecheck that rule 2 leaves unrun is `--answer broad-run`, and a row of
    your cases on a platform your machine lacks, which a workflow runs on
-   the work item's own pull request, opens
-   `` the pull request checks, `<path>` ``, `<path>` being that
-   workflow's file from the repository's top.
+   the work item's own pull request, is `--answer pr-checks --workflow
+   <path>`, `<path>` being that workflow's file from the repository's
+   top.
 8. Close the phase: before writing the record, open the writing-style
    section rule 11 names for the records' language, and these paragraphs:
    `skills/implement/SKILL.md` *`trail/phases/phase-N.md` holds one
@@ -156,8 +153,10 @@ A write not named here is a write you do not make.
    it*. Then write `trail/phases/phase-N.md` from
    `templates/records/sdd-phase.md`, each decision in it with its grounds
    and the document it was judged against, and in the first phase
-   `gaps.md` from `templates/records/sdd-gaps.md`. Commit the Status cell,
-   the phase record, `gaps.md` and `changelog.md` in one commit, as the
+   `gaps.md`, which `agentic open-row` begins from
+   `templates/records/sdd-gaps.md` with the phase's first row, or with
+   `--nothing`, and whose section of what was not done you write. Commit
+   the Status cell, the phase record, `gaps.md` and `changelog.md` in one commit, as the
    third of those paragraphs states.
 9. In a fix pass, open `skills/implement/fix-pass.md` and follow it in place
    of two things: the run step 7 names, and the phase record that steps 5

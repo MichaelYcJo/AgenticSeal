@@ -238,8 +238,8 @@ def test_local_memory_does_not_hold_a_correction_of_an_act():
 
 
 def test_the_plan_template_gives_the_kept_correction_its_opening():
-    """The template's *Judgments of the run* names the row beside the two
-    other openings and cites the section that gives its form."""
+    """The template's *Judgments of the run* names the row beside the
+    prefix row's opening and cites the section that gives its form."""
     text = flattened(section(read(PLAN_TEMPLATE), "## Judgments of the run"))
     _holds(
         text,
@@ -248,7 +248,6 @@ def test_the_plan_template_gives_the_kept_correction_its_opening():
             "kept-corrections.md` *Orchestrator: a correction the person gives "
             "is kept* gives",
             '"Which prefix the pull request\'s title takes:"',
-            '"Which frame statement this corrects:"',
         ),
     )
 

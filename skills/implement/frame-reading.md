@@ -91,9 +91,10 @@ inspector's `withheld` reason names that cause, as step 4 of
 whether the frame reached the build departing from the issue and answers
 yes, naming the finding as `round-<N>#<n>` or the inspection by its
 `target:` commit. Its `Grounds` cell names the frame's coordinate and the
-decision or the *Done when* item of the issue it departs from. Where such
-a defect is also a decision, its correction row holds the cause and both
-coordinates, and no second row is written. The run's table carries the
+decision or the *Done when* item of the issue it departs from. Where such a
+defect is also a decision, the row holds the cause and both
+coordinates, the frame is rewritten in place as the decision's rule states,
+and no second row is written. The run's table carries the
 counts of these rows and of the readings' rows
 (`skills/verify/orchestration.md` *Measure the run, and feed the flow
 log*), and the settle weighs the reading at the spawn against what it cost

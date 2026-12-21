@@ -80,8 +80,8 @@ def test_the_home_says_what_the_arm_reads_and_what_stays_a_readers():
     assert "No check judges the cell" not in text
     memo = " ".join(section().split())
     assert (
-        "A closed row's second cell takes none of the openings above: it opens with one "
-        f"of the openings the paragraph below that opens {LEAD} gives"
+        "A closed row's second cell takes none of the openings of those kinds: it "
+        f"opens with one of the openings the paragraph below that opens {LEAD} gives"
     ) in memo
 
 
@@ -97,8 +97,9 @@ def test_the_orchestrator_closes_a_runs_row_through_the_command():
     """S14, *Scope* items 4 and 6: the opening `ran` names `agentic
     close-row` as its writer; the orchestrator's rule takes each run it
     closes a row on through the command, in the usage the command states,
-    and writes an opening by hand in two cases alone; a dispatched run's row
-    closes through the command on the command that read the run."""
+    and writes no opening by hand: a run taken before closes through
+    `--taken-at` and a record through `--record` (#2065, H4); a dispatched
+    run's row closes through the command on the command that read the run."""
     words = " ".join
     bullet = words(home().split())
     assert (
@@ -109,11 +110,17 @@ def test_the_orchestrator_closes_a_runs_row_through_the_command():
     assert (
         f"The orchestrator takes each run it closes a row on through `{USAGE}`" in rule
     )
+    assert "It writes an opening by hand" not in rule
     assert (
-        "It writes an opening by hand in two cases only: `recorded in`, on a "
-        "record of the work item that holds what closed the item, and `ran` "
-        "for a run taken before"
+        "Two forms run nothing and write the opening with no hand: `agentic "
+        "close-row <item> --row <text> --record <path> [--words <text>]`, on a "
+        "record of the work item that holds what closed the item, and `agentic "
+        "close-row <item> --row <text> --taken-at <commit> [--scratch "
+        "<directory>] [--words <text>] -- <command> [<argument> ...]`, for a run "
+        "taken before"
     ) in rule
+    assert "--row <text> --record <path>`, which runs nothing" in bullet
+    assert "--row <text> --taken-at <commit> -- <command>" in bullet
     command = read("skills", "implement", "scripts", "close_row.py")
     assert f"  {USAGE}\n" in command
     dispatched = words(read("skills", "code-review", "orchestration.md").split())

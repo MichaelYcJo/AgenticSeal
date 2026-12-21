@@ -164,8 +164,8 @@ needs a platform the build's machine lacks. Where one holds, the cell says
 which, and the orchestrator takes the run where
 `skills/implement/orchestration.md` *Orchestrator: the order inside a
 ticket* places it. Where the run needs a platform your own environment
-lacks too, the frame also holds it as a row of `frame/questions.md` that
-`a person` answers, with that reason, as
+lacks too, the frame holds it as a row of `frame/questions.md` that
+`a person` answers, with that reason, and the memo holds no row beside it, as
 `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the
 real path* states.
 A promise that a later act first applies excuses the build from its run
@@ -210,7 +210,7 @@ for a fact the work does not meet, so a reader finds no row to mistake for a
 forgotten one. A row that names a reader also names the record that reader
 reads, the one the guide of `agents/framer.md` *A frame states the plan and
 leaves the code to the build* gives. A gap of a kind not listed here is still filled by the builder and
-decided by the orchestrator's correction row, or by your fold where it
+decided by the orchestrator's rewrite in place, or by your fold where it
 leaves a design choice open.
 
 - **A list the frame states, and the member it does not name.** Met where

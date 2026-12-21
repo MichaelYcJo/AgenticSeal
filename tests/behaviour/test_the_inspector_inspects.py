@@ -238,34 +238,26 @@ class TestDefinition:
         ):
             assert fact in step, f"step 2 no longer says {fact!r}"
 
-    def test_step_4_reads_the_frame_as_its_correction_rows_correct_it(self):
-        """#1939, design row A7 and H4. Step 2 reads the correction rows
-        before the frame, and step 4 reads the frame as its correction rows
-        correct it: a sentence a row corrects gives no `withheld` reason, the
-        row's statement stands in its place, and a row that disagrees with a
-        part of the frame a script reads is a `withheld` reason naming both.
-        Shown red against the definition before #1939. #1925, design H1: the
-        step no longer reads the row's statement against HEAD, since no
-        correction row is an outgoing record, and the case pins what stays.
-        How the step words it is the proofer's to read."""
+    def test_step_4_reads_the_frame_as_head_holds_it(self):
+        """#1939, design row A7 and H4, as #2065 rewrote them. Step 2 reads
+        no row of the plan before the frame, and step 4 reads the frame as
+        HEAD holds it: two statements of the frame that state one fact and
+        disagree are a `withheld` reason naming both. Shown red against the
+        definition before #2065. How the step words it is the proofer's to
+        read."""
         two = between(INSPECTOR, "2. **Read, yourself.**", "3. **")
-        rows = "the correction rows of `frame/plan.md` *Judgments of the run*"
-        assert rows in two, two
-        assert two.index(rows) < two.index("`frame/design.md`"), two
+        assert "correction rows" not in two, two
         step = between(INSPECTOR, STEP_4, "5. **")
         pinned = [
-            # The paragraph the inspector resolves for how a row is read.
-            "the paragraph opening **A correction row is what the frame "
-            "states.** of `skills/implement/SKILL.md` *Document layout*",
-            "A sentence a correction row corrects gives no `withheld` reason "
-            "anywhere in this step",
-            "the row's statement stands in its place",
-            # The row against a part a script reads.
-            "A correction row that disagrees with a part of the frame a script reads",
-            "in place, is a `withheld` reason naming both",
+            # The paragraph the inspector resolves for how the frame is read.
+            "the paragraph opening **The frame is what HEAD holds.** of "
+            "`skills/implement/SKILL.md` *Document layout*",
+            "Two statements of the frame that state one fact and disagree",
+            "are a `withheld` reason naming both",
         ]
         missing = [phrase for phrase in pinned if phrase not in step]
         assert missing == [], missing
+        assert "correction row" not in step, step
 
     def test_step_4_gives_no_reason_for_a_name_no_fold_answers(self):
         """#1704, A6 of its work item's design. A fold after a build no
@@ -469,8 +461,8 @@ class TestDefinition:
         step = between(INSPECTOR, STEP_4, "5. **")
         for fact in (
             # The row's kind, beside the two the step already names.
-            "except four kinds",
-            "The third is the broad run's row",
+            "except three kinds",
+            "The second is the broad run's row",
             # The gate the row's Item cell gives, and to whom.
             "the broad gate of contract rule 2",
             "to the orchestrator's broad run",
@@ -530,12 +522,12 @@ class TestDefinition:
             # H1: the sentence reaches every open row.
             "whether or not it holds a promise's run on the real path",
             "nobody took, or names an answerer that cannot take it",
-            # H2: the person's row. A row naming a person with no row of
-            # `frame/questions.md` is the records arm's since #2050, whose
-            # cases of S3 in `tests/skills/test_gate_records.py` hold it.
+            # H2: the person's item stands in `frame/questions.md` alone
+            # (#2065), and the arm refuses a memo row that names a person
+            # (S8, `tests/skills/test_gate_records.py`).
             "a question whose default the build took",
             # H3: the kind, its conditions, its answer and its limits.
-            "The fourth is the pull request's checks row",
+            "The third is the pull request's checks row",
             "gives that run to the checks of the work item's own pull request",
             "A workflow of the repository at HEAD runs those cases on that platform",
             "`agentic pr-wait <N>`'s reading of those checks",
@@ -610,8 +602,8 @@ class TestDefinition:
         its cell spells, cites the form's home for the openings, names each
         kind by its opening as `lib/answerer.py` spells it, takes from the
         arm the facts it reads, and holds none of the sentences
-        `frame/design.md` `## Removes` names: the read of a person's row with
-        no row of `frame/questions.md`, and the words that let the broad
+        `frame/design.md` `## Removes` names: the read of a person's row of
+        the memo, and the words that let the broad
         run's row and the checks row be given in any words. Whether a row is
         truly of its kind stays the inspector's, and the proofer's to read."""
         step = " ".join(between(INSPECTOR, STEP_4, "5. **").split())
@@ -619,6 +611,11 @@ class TestDefinition:
             span = f"`` {opening} ``" if "`" in opening else f"`{opening}`"
             assert span in step, f"step 4 does not spell the opening {span}"
         for fact in (
+            # A person's item is no row of the memo (#2065, H2).
+            "is no row of the memo: it stands in the row of `frame/questions.md` "
+            "whose `Who can answer` cell reads `a person`",
+            "A promise whose run is a person's and that no such row holds is a "
+            "`withheld` reason naming the promise",
             # The rows are read by their openings, at the form's home.
             "An open row is read under the kind its `Who must answer` cell spells",
             ANSWERER.SECTION,

@@ -161,7 +161,7 @@ every repository, whatever either key says:
   A translated field name is not a translation, it is a broken gate.
 - **The markers and anchors.** The word `closed` that opens a closed
   `## Not verified` row, the openings of the `Who must answer` cell of an
-  open row, `a person, Q<n>`, `a later act, phase <N>`, `the broad run`,
+  open row, `a later act, phase <N>`, `the broad run`,
   `` the pull request checks, `<path>` `` and `before the preflight`, which
   `lib/answerer.py` reads, the openings of the second cell of a closed row,
   `` ran `<command>` at `<commit>` `` and `` recorded in `<path>` ``, which

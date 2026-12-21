@@ -32,8 +32,9 @@ its third finding: its home, and what holds the stop, are stated once, in
 verifying round*, in the paragraph that opens **A chain of findings that
 reaches its third finding**. The
 repository owner chose that such a run fixes its `must` findings alone
-and sends the rest to an issue (#1829). The row the orchestrator writes in
-`frame/plan.md` *Judgments of the run* names the home and the party:
+and sends the rest to an issue (#1829). The finding's close block names the
+home on its `verdict:` line and the party on its `answer:` line, and no
+other record of the work item restates either:
 
 | Rung | When it fits | Where the finding goes |
 |---|---|---|
@@ -60,9 +61,11 @@ Such a question is one only a person answers, and it stops its one work
 item as `skills/implement/agentic-route.md` *Under agentic* states
 (#1691, #2017). An act the next paragraph withholds from the run is left for
 the person the same way, and is not asked. A question or a remark the owner
-raises during the run is taken up when it arrives: it stands as a
-correction row of `frame/plan.md` *Judgments of the run*, or it goes into
-the code, and it is never deferred to the pull request body. A remark that
+raises during the run is taken up when it arrives: the orchestrator writes
+it into the frame in place, as
+`skills/implement/decisions-after-the-frame.md` *Orchestrator: a
+decision made after the frame is committed* states, or it goes into the
+code, and it is never deferred to the pull request body. A remark that
 corrects an act a later run takes again is also kept for the runs after
 this one, in the record `skills/implement/orchestration.md` *Orchestrator:
 where a decision or a lesson is written* names, which the orchestrator of
@@ -169,9 +172,9 @@ during a run* states; the merge is then the person's, as it is without the
 delegation.
 check: tests/skills/test_pr_merge.py
 
-**The orchestrator's judgments of a run are rows of `frame/plan.md` *Judgments of the run*, each with its grounds and the document it stands on.** The decisions this section leaves to the orchestrator, to go on past the third round or to stop, a regression's route, a leftover's home, and a correction of the frame after the frame was committed, are judgments and not sequences, and `skills/core/SKILL.md` *A judgment stands on a source document, and is written down with both* asks that each be written where the next session reads it. The settle's dry run prints the judgment rows of the released work items and, beside them, rows earlier settles removed, which the history still holds, as far back as `skills/settle/SKILL.md` *What the dry run shows* states. The settling session rewrites the section where one kind of judgment keeps costing rounds, in one release or across several, and deciding that two rows are one kind is its own judgment. A row that keeps a correction the person gave is written as `skills/settle/SKILL.md` *The settling session's procedure* step 5 states. The framer's judgments stand in its *Alternatives considered* and the proofer's in its findings, and neither is copied here.
+**The orchestrator's judgments of a run are rows of `frame/plan.md` *Judgments of the run*, each with its grounds and the document it stands on.** The decisions this section leaves to the orchestrator, to go on past the third round or to stop and a regression's route, are judgments and not sequences, and `skills/core/SKILL.md` *A judgment stands on a source document, and is written down with both* asks that each be written where the next session reads it. A decision that changes the frame after its commit is written into the frame itself, and a leftover's home into its finding's close block, so neither takes a row here: a fact written into two records is a pair a later reader finds disagreeing, as 47 of the 88 grounds the inspector withheld on between `v0.60.0` and 2026-12-19 did (#2064). The settle's dry run prints the judgment rows of the released work items and, beside them, rows earlier settles removed, which the history still holds, as far back as `skills/settle/SKILL.md` *What the dry run shows* states. The settling session rewrites the section where one kind of judgment keeps costing rounds, in one release or across several, and deciding that two rows are one kind is its own judgment. A row that keeps a correction the person gave is written as `skills/settle/SKILL.md` *The settling session's procedure* step 5 states. The framer's judgments stand in its *Alternatives considered* and the proofer's in its findings, and neither is copied here.
 
-**The orchestrator's rows of *Judgments of the run* are text, and no script reads them.** What a row states of a change is `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*'s, in the paragraph opening **A row the orchestrator writes names a judgment**. `agentic correct` writes a correction row from a file the orchestrator gives it, and it reads that file, the parts of the frame the file names and git; of the table it reads the `Judgment` cell of each row, to refuse a row the table already holds, and the four cells of each row it placed, to confirm that the reader returns them as written, and it judges no row (#2049). A check of the records arm, a subcommand that reads the rows, a hook and an agent field were weighed for these rows and set aside (#1639): the false rows that release 0.39.2's rounds and its inspector named restated what a fold commit changed or judged what a sentence meant, a script reads neither exactly, and a row that holds no inventory of a change has none to get wrong.
+**The orchestrator's rows of *Judgments of the run* are text, and no script reads them.** What a row states of a change is `skills/implement/orchestration.md` *Orchestrator: the order inside a ticket*'s, in the paragraph opening **A row the orchestrator writes names a judgment**. A check of the records arm, a subcommand that reads the rows, a hook and an agent field were weighed for these rows and set aside (#1639): the false rows that release 0.39.2's rounds and its inspector named restated what a fold commit changed or judged what a sentence meant, a script reads neither exactly, and a row that holds no inventory of a change has none to get wrong.
 
 ## The handoff
 

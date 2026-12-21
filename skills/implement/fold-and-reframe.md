@@ -11,7 +11,7 @@ regression.** A decision made after the frame is committed comes back to
 you as a fold only where it leaves a design choice open or a fix needs a
 unit the frame does not name: the orchestrator spawns you with every such
 decision then pending, each with its grounds and the coordinates it stands
-on, and writes every other decision as its correction row alone
+on, and rewrites every other decision into the frame in place
 (`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
 made after the frame is committed*). Answer each decision with agree,
 agree with a change, or reject
@@ -31,30 +31,26 @@ your answer names in `frame/plan.md` *Phases* the phase that rebuilds the
 choice. A decision that names a handover or a `chosen` row a builder could
 not build as stated is answered by a handover or a `chosen` row you add in
 its place, since a later phase or another reader stands on it. Where the
-decision's source is what a build or a fix changed, your answer corrects
+decision's source is what a build or a fix changed, your answer rewrites
 only what the paragraph opening **A name is not folded** of
 `skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
-made after the frame is committed* gives a correction. Before you write
+made after the frame is committed* gives a rewrite. Before you write
 what a decision says, open
 each coordinate it cites, such as an issue it restates, as contract rule 5
 asks of a fact that reaches you in prose. Where your answer states a list,
 such as the inputs a handover handles or the places a rule applies, make
-it by a method of contract rule 12. Then rewrite in place each statement
-your answer changes in the parts of the frame a script or a human output
-reads, which the paragraph opening **A decision made after the frame is
-committed** of
+it by a method of contract rule 12. Then rewrite in place, with `Edit`, each
+statement your
+answer changes in every section of every frame file, which the paragraph
+opening **A decision made after the frame is committed** of
 `skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
 made after the frame is committed* lists, and write a keep file's
 lines from its commands' output, as `skills/verify/SKILL.md` *An absence
-claim is only as good as the search behind it* states. You rewrite no other
-sentence of the frame: the orchestrator's correction row is the frame's
-statement over each sentence your answer contradicts, as the paragraph
-opening **A correction row is what the frame states.** of
-`skills/implement/SKILL.md` *Document layout* states. So name in your
-hand-back each frame statement your answer corrects, by coordinate, which
-the orchestrator's correction row then names, and each statement your
-answer contradicts in `routing.md`, `gaps.md` and `changelog.md`, with the
-fact your answer states. Write no count and no universal contract rule 19
+claim is only as good as the search behind it* states. Name in your
+hand-back each frame statement you rewrote, by coordinate, and each
+statement your answer contradicts in `routing.md`, `gaps.md` and
+`changelog.md`, with the fact your answer states. Write no count and no
+universal contract rule 19
 refuses. You write no line under your mark, no Status cell and no
 *Judgments of the run* row, and a section dated to the commit you read
 keeps its date. Spawned for a fold, you read `frame/design.md`,
@@ -62,7 +58,7 @@ keeps its date. Spawned for a fold, you read `frame/design.md`,
 cite, and the diff since the frame's commit over the paths the decisions
 name, and you do not repeat the reading of `skills/implement/framing.md`
 *Order of work* steps 2 and 3. Your hand-back also names each row you added
-and each statement you rewrote, by coordinate. On the review chain's route, the
+by coordinate. On the review chain's route, the
 orchestrator spawns you again when it routes a `regression:` to you, with
 that run's round records. The row
 *The framer* of the framer's route in `skills/code-review/orchestration.md`

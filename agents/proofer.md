@@ -53,11 +53,8 @@ here is a write you do not make.
    as that skill's *Parity review* states, and no other part of that file
    before step 6, and record it as that skill's *Recording the comparison*
    states.
-6. Then read the work item's records, each whole at the target: the
-   correction rows of `frame/plan.md` *Judgments of the run* first, as
-   the paragraph opening **A correction row is what the frame states.** of
-   `skills/implement/SKILL.md` *Document layout* has a reader of the
-   frame read them, then `frame/design.md`, `frame/plan.md`,
+6. Then read the work item's records, each whole at the target:
+   `frame/design.md`, `frame/plan.md`,
    `frame/questions.md`, `gaps.md` and `changelog.md`, then
    `trail/phases/` and every earlier `trail/rounds/round-*.md`, and hold
    the build to them as stage 2 of `skills/code-review/SKILL.md` states.
@@ -180,19 +177,17 @@ finding of the kind `acted-on record` located in that record. Any other
 difference that stands in the records alone is a nit and no finding: a
 row of `## Nits`, as `skills/code-review/SKILL.md` *The record* gives it,
 which keeps a difference from the original in a migration a finding.
-Where a nit stands in the frame, the orchestrator corrects the nit by a
-correction row before the broad run. The inspector reads no record a nit
+Where a nit stands in the frame, the orchestrator rewrites the nit in
+place before the broad run. The inspector reads no record a nit
 stands in unless step 4 of `agents/inspector.md` lists it, and holds a
 record that step lists to this rule's test, so a nit gives it no
 `withheld` reason.
-The frame is read as its correction rows correct it, by the paragraph
-opening **A correction row is what the frame states.** of
-`skills/implement/SKILL.md` *Document layout*. A sentence a correction row
-corrects gives no finding and no nit, and the round reads the row's
-statement against the target in its place: a build that follows the
-corrected sentence against the row is a finding. A row of *Judgments of
-the run* that says a frame sentence no longer holds and does not open with
-the correction row's words is a finding of the kind `acted-on record`
+The frame is read as HEAD holds it, by the paragraph
+opening **The frame is what HEAD holds.** of
+`skills/implement/SKILL.md` *Document layout*. Two frame statements of one
+fact that disagree are a finding located in the file that states the one
+the target contradicts. A row of *Judgments of the run* that says a frame
+sentence no longer holds is a finding of the kind `acted-on record`
 located in that row.
 The coordinates and statements of the tree in a frame section dated to the
 commit the framer read state that commit, and the target does not

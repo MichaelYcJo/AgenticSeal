@@ -109,15 +109,16 @@ SHIPPED = {
         "other round records of that record's directory, and the plan of the "
         "work item that directory stands in",
     ),
-    "agentic correct": (
-        NO_WALK,
-        "reads the one work item it is named, the one correction file it is "
-        "named, and git's copy of each file of that work item a line names",
-    ),
     "agentic close-row": (
         NO_WALK,
         "reads the one work item's gaps.md it is named, git's status and HEAD, "
         "and the worktrees git lists",
+    ),
+    "agentic open-row": (
+        NO_WALK,
+        "reads the one work item's gaps.md and frame/plan.md it is named, the "
+        "workflow file it is given, git's status and HEAD, and the worktrees "
+        "git lists",
     ),
     "agentic": (NOT_A_CHECK, "the mode command, writing agentory/config.json"),
     "agentic stamp": (

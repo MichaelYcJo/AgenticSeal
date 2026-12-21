@@ -108,34 +108,25 @@ the head of `frame/design.md` *Grounding* and `frame/plan.md` *Technical
 context*, so each coordinate and present-tense statement of the tree there
 is a claim about that commit, which the build was bound to move and HEAD
 does not contradict. A sentence there that says what the work does or
-concludes is no claim about that commit: a correction row corrects it, as
-the next paragraph states, and a reader holds it against HEAD.
+concludes is no claim about that commit: the orchestrator rewrites it in
+place, as the next paragraph states, and a reader holds it against HEAD.
 
-**A correction row is what the frame states.** A correction row is a row
-of `frame/plan.md` *Judgments of the run* whose `Judgment` cell opens with
-`Which frame statement this corrects:`, which the orchestrator writes for
-a decision made after the frame is committed, in the form
+**The frame is what HEAD holds.** A decision made after the frame's commit
+is written into the frame in place, in the form
 `skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
-made after the frame is committed* gives it. Each reader of the frame, the
-builder, the proofer, the
+made after the frame is committed* gives, and git keeps the text it
+replaced. Each reader of the frame, the builder, the proofer, the
 inspector, a framer spawned later and the settling session among them,
-reads the correction rows of `frame/plan.md` *Judgments of the run* before
-the frame's other sections. Where a correction row and a sentence of
-`frame/design.md` or `frame/plan.md` disagree, the row is the frame's
-statement, whether or not the row names that sentence. Of two correction
-rows on one statement, the lower in the table is the statement. The
-sentence a correction row corrects is no statement of the frame, so
-nobody builds to it, finds on it or withholds on it. A correction row is
-read against HEAD as a frame sentence that says what the work does is
-read. A row of *Judgments of the run* that does not open with those words
-corrects nothing, even where it says a frame sentence no longer holds:
-each reader holds the frame's sentence, and a round names the row as
-`agents/proofer.md` *A round reads the records a later step acts on, for
-what their reader will do with them* states. A plan whose *Judgments of
-the run* holds no correction row is read as its sections state. A
-decision reaches a later reader through its committed correction row and
-through no prompt, hand-back or memory of the run, so a session that
-resumes a run reads the frame by its committed correction rows.
+reads `frame/design.md`, `frame/plan.md`, `frame/questions.md` and each
+keep file as HEAD holds them, and reads no row of *Judgments of the run*
+as correcting any of them. Two frame statements that disagree are a defect
+of the frame, and a round or the inspector finds it in the file that holds it. A
+plan of an earlier
+release that holds correction rows is read as the same file states
+(`skills/implement/decisions-after-the-frame.md`). A decision reaches a
+later reader through the committed frame and through no prompt, hand-back
+or memory of the run, so a session that resumes a run reads the frame at
+HEAD.
 
 **A record names a commit, a pull request or a workflow's run only after a
 command read it.** The command runs in the session that writes the record: a
@@ -208,7 +199,8 @@ orchestrator writes it as a row of `frame/questions.md`.
   builder that meets such an item the frame does not hold builds nothing
   for it and names it, the crafter in its hand-back, and the item reaches
   the frame as a scope beyond the plan's row, a decision the orchestrator
-  writes as a correction row and into the phase's row of *Phases*, as
+  writes into the frame in place, the phase's row of *Phases* among its
+  statements, as
   `skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
   made after the frame is committed* states. In a work item with no frame, the
   orchestrator that builds it includes the item. The orchestrator deletes
@@ -271,7 +263,7 @@ gap whose fill needs a unit the frame does not name waits instead, as
 name waits for the fold* states. The crafter's hand-back names each gap it
 filled and each choice it took from a `left to the build` row, and the
 orchestrator writes each gap, and each `chosen` row or handover the build
-could not keep, as a decision's correction row, and sends it to a framer
+could not keep, into the frame in place, and sends it to a framer
 where it leaves a design choice open, as
 `skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
 made after the frame is committed* states.
@@ -465,8 +457,8 @@ writes: the code and tests of the work, `gaps.md`, `changelog.md`, the
 phase record and the phase's Status cell in `frame/plan.md`. A statement
 HEAD contradicts in `routing.md`, or in a frame line the builder does not
 write, the crafter names in its hand-back with its coordinate and the fact
-HEAD gives, and the orchestrator repairs `routing.md`, or writes a
-correction row for the frame line, committed at the next point where a committed
+HEAD gives, and the orchestrator repairs `routing.md`, or rewrites the
+frame line in place, committed at the next point where a committed
 tree is read, or sends it to
 a framer where it leaves a design choice open, as
 `skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
@@ -478,7 +470,7 @@ there that says what the work does or concludes states the present
 (*Document layout* above). Where the paragraph opening **A name is not
 folded** of `skills/implement/decisions-after-the-frame.md` *Orchestrator:
 a decision made after the frame is committed* gives a contradicted frame
-statement no correction, the
+statement no rewrite, the
 builder writes the difference as a departure in `trail/phases/phase-N.md`'s
 `## What this phase found`, or in a fix pass in the `answer:` of the close
 block of the finding whose fix made it, and the crafter's hand-back names
@@ -567,8 +559,8 @@ with no record as a step that left none. A builder that resumes reads the
 Status cells of *Phases* for the phases that closed, the record of each
 closed phase, and the commits of the phase that has not closed.
 What the phase was asked is the plan's Delivers cell, and a scope a spawn
-gives beyond it is a decision the orchestrator writes as a correction row
-and into the phase's row of *Phases* before the spawn
+gives beyond it is a decision the orchestrator writes into the frame in
+place, the phase's row of *Phases* among its statements, before the spawn
 (`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
 made after the frame is committed*), so the record copies neither. A
 discovery reaches the next phase
@@ -648,43 +640,54 @@ closed". The template's placeholder row fails it too, until it is filled in
 or the block replaces the table.
 
 **The `Who must answer` cell of an open row opens with the kind of row it
-is.** After the blanks at the cell's ends are dropped, the cell opens with
-one of five openings, in lower case and with single spaces, and either ends
-there or goes on with a colon and the writer's own words, which no script
-reads:
+is, and `agentic open-row` writes it.** The builder, and the orchestrator
+where it opens a row, gives the command the row's text, the kind and the
+kind's coordinate. The command composes the opening from them as
+`lib/answerer.py` spells it, refuses a coordinate that does not resolve,
+and writes the row as the table's last, with the writer's own words after
+a colon where `--words` gives them, which no script reads. No party spells
+an opening by hand. The kinds, each the value of `--answer`:
 
-- `a person, Q<n>`: a person's item, where `Q<n>`, the letter `Q` and
-  decimal digits, is the `#` cell of the row of the work item's
-  `frame/questions.md` that holds the item as that person's, a row whose
-  `Who can answer` cell reads `a person`.
-- `a later act, phase <N>`: a promise that an act after the pull request's
-  merge first applies, where `<N>`, decimal digits, is the number of the
-  phase of `frame/plan.md` *Phases* whose *Verified by* cell gives the
-  promise's run to that act.
-- `the broad run`: the broad gate of `skills/agent-contract/SKILL.md` rule
-  2, which the orchestrator's broad run answers.
-- `` the pull request checks, `<path>` ``: a platform's cases that the
-  checks of the work item's own pull request run, where `<path>` is the
-  path, from the repository's top and in backticks, of the workflow file
-  that runs them.
-- `before the preflight`: a row of none of the four, which its answerer
-  closes before the preflight.
+- `later-act`, with `--phase <N>`: a promise that an act after the pull
+  request's merge first applies, `<N>` being the number of the phase of
+  `frame/plan.md` *Phases* whose *Verified by* cell gives the promise's
+  run to that act.
+- `broad-run`: the broad gate of `skills/agent-contract/SKILL.md` rule 2,
+  which the orchestrator's broad run answers.
+- `pr-checks`, with `--workflow <path>`: a platform's cases that the checks
+  of the work item's own pull request run, `<path>` being the path, from
+  the repository's top, of the workflow file that runs them.
+- `before-preflight`: a row of none of the three kinds above, which its
+  answerer closes before the preflight.
 
 ```
-| S3 on Windows | the pull request checks, `.github/workflows/test.yml`: the job `windows` |
+agentic open-row <item> --row "S3 on Windows" --answer pr-checks --workflow .github/workflows/test.yml --words "the job windows"
 ```
 
-A closed row's second cell takes none of the openings above: it opens with
-one of the openings the paragraph below that opens **The second cell of a
-closed row names exactly what closed the item.** gives. The records arm of
-`agentic gate` reads the opening of each open row through
+`agentic open-row <item> --nothing [--why <text>]` writes the no-change
+block, and the command begins the memo from `templates/records/sdd-gaps.md`
+where none stands.
+
+A closed row's second cell takes none of the openings of those kinds: it
+opens with one of the openings the paragraph below that opens **The second
+cell of a closed row names exactly what closed the item.** gives. The
+records arm of `agentic gate` reads the opening of each open row through
 `lib/answerer.py`, refuses a cell that holds none, a row spelt `before the
 preflight` and a coordinate that does not resolve, and reads the opening of
 each closed row through `lib/closed_row.py`, as that paragraph states;
 `agentic unverified`, `agentic pr-body` and `agentic settle` do not read
 either opening. Whether a row is truly of the kind its cell spells is the
 inspector's.
-check: tests/lib/test_answerer.py tests/skills/test_gate_records.py tests/text/test_the_memo_form_gives_the_answerer_openings.py
+
+**A person's item is a row of `frame/questions.md`, and no row of the memo.**
+What a person answers, a question, an act left for the person or a run only
+a person can take, stands in the row of `frame/questions.md` whose `Who can
+answer` cell reads `a person`, and the memo holds no row beside it. A cell
+that opens `a person`, with a coordinate or without, holds none of the
+openings of a kind, and the records arm refuses it; the orchestrator closes
+such a row of a memo written before this rule `` recorded in
+`frame/questions.md` ``.
+check: tests/lib/test_answerer.py tests/skills/test_gate_records.py tests/skills/test_open_row.py tests/text/test_the_memo_form_gives_the_answerer_openings.py
 
 An item is closed by marking it, never by deleting it: the Item cell opens
 with the word `closed`, lower case, then the item.
@@ -732,14 +735,18 @@ words, which no script reads:
   party that closes the row on the run writes it, through `agentic
   close-row`, which takes the run and writes the row's `closed` mark and
   this opening from what it ran, as `skills/implement/before-the-preflight.md`
-  *Orchestrator: the runs on the real path* states.
+  *Orchestrator: the runs on the real path* states. For a run
+  taken before, `agentic close-row <item> --row <text> --taken-at <commit>
+  -- <command> [<argument> ...]` writes it with the commit it is given and
+  runs nothing.
 - `` recorded in `<path>` ``: a record of the work item holds what closed
   the item, such as the broad gate's record, a round record, a phase
   record, or the row of `frame/plan.md` *Judgments of the run* that names
   the issue an item moved to. `<path>` is the record's path from the work
   item's directory, joined with `/` and between single backticks, and is
   not the memo's own. The party that closes the row on the record writes
-  it.
+  it through `agentic close-row <item> --row <text> --record <path>`, which
+  runs nothing.
 
 ```
 | closed S1 on the real path | ran `bin/test tests/x.py -q` at `abc1234`: 3 passed, exit 0 |
