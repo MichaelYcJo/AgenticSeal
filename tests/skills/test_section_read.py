@@ -123,7 +123,9 @@ class Test_main:
         assert (code, out) == (1, "")
         assert asked in err and err.count("\n") == 1
 
-    @pytest.mark.parametrize("asked", ["A", "##A", "## ", "####### A", "## A\n## C"])
+    @pytest.mark.parametrize(
+        "asked", ["A", "##A", "## ", "####### A", "## A\n## C", "  # A", "##\tA"]
+    )
     def test_an_argument_that_is_no_heading_line_exits_2(
         self, capsysbinary, document, asked
     ):
