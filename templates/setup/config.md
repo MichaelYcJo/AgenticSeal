@@ -11,16 +11,16 @@ The root is the first of the places the opening paragraph of the plugin's
 mode, and under the common git directory, never committed, in local mode.
 The file goes wherever that root already is, and `agentic mode` creates it.
 
-**An absent key is not an error, with four exceptions: the two language
-keys, `Mode` and `Broad gate`.** Every other item reads as the
-default its row in *Each key's choices* gives, a value or `none` with what
-the absent key then does, and the defaults are what every repository got
-before the key existed. Beyond those four keys, a repository
-writes a key only where its answer is not the default; a key that restates a
-default is a key nobody needs. An item is
-named by its key spelt as this file spells it, case included. A key spelt
-otherwise, such as `Policy Root`, names no item, so the item reads as
-absent.
+**An absent key is not an error, with five exceptions: the two language keys,
+`Mode` and `Broad gate`, and `Pact signers` in the pact's own repository,
+where `agentic pact` refuses the pact at exit 2 (*Pact*).** Every other item
+reads as the default its row in *Each key's choices* gives, a value or `none`
+with what the absent key then does, and the defaults are what every repository
+got before the key existed. Beyond those five, a repository writes a key only
+where its answer is not the default; a key that restates a default is a key
+nobody needs. An item is named by its key spelt as this file spells it, case
+included. A key spelt otherwise, such as `Policy Root`, names no item, so the
+item reads as absent.
 
 **`Mode` has no default.** An absent one is filled in from where the folder
 is, by `agentic mode` (*Mode* below). Nothing else reads the key, so an absent
