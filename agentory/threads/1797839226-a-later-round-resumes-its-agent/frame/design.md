@@ -11,7 +11,7 @@ The tree as read at `a35a89a90`.
 | `agents/proofer.md` *Earlier rounds carry coordinates, never verdicts* | Its table already re-derives every verdict at every round. A resumed proofer's own context is held to the same table (*Scope* item 3) |
 | `agents/proofer.md` *A round reads the records a later step acts on, for what their reader will do with them* | A verifying round reads those records at its target, each to its end. A resumed proofer reaches the same reading from its context and the records' diff since its last target (A9) |
 | `agents/inspector.md` *The inspection covers HEAD, and a re-run audits what came after* | A re-run already reads only the newest block's reasons and what changed since it. The rule holds for a resumed inspector as it stands, and *Scope* item 4 adds what its context carries |
-| `skills/implement/SKILL.md` *Document layout* | The work's subject is the orchestrator's and the parties' texts under `skills/` and `agents/`, not the policy root. Its one sentence of the policy root is a `## Rule changes` operation, which the build writes in its own pull request |
+| `skills/implement/SKILL.md` *Document layout* | The work's subject is the orchestrator's and the parties' texts under `skills/` and `agents/`, not the policy root. The rules it changes in the policy root are rows of `## Rule changes`, which the build writes in its own pull request |
 | `CONTRIBUTING.md` *What a change to a gate must carry* | A pull request that adds a rule names what it removes, or says why nothing can go. `## Removes` answers it |
 | `skills/implement/merge-order.md` *Orchestrator: the order the work items of a release merge in* | `frame/plan.md` *Overlap with the release* states the order against #2069 |
 
@@ -57,9 +57,9 @@ In:
 3. **The resumed proofer.** `agents/proofer.md` *Rules* gains a paragraph after the rule opening **A verifying round answers the closed findings**. It states S4.
 4. **The resumed inspector.** `agents/inspector.md` *Rules*, the rule opening **The inspection covers HEAD, and a re-run audits what came after**, gains the sentence of S5.
 5. **The cost statements.** The two sentences of G7 are rewritten in place, so the cost each states is that of a verifying round run by a fresh proofer (S6).
-6. **The policy root.** The build writes the operations of `## Rule changes` into `docs/running/measuring-a-run.md` and `docs/forms/the-inspection.md`.
+6. **The policy root.** The build writes the rules of the first two rows of `## Rule changes` into `docs/running/measuring-a-run.md` and `docs/forms/the-inspection.md`.
 7. **The cases.** A case pins each of S1 to S6 in the file the tree holds. Each is seen red with its sentence deleted (contract rule 15).
-8. **Phase 2: the definition in the policy root, and the count of segments.** Approved by the owner on 2026-12-21 after round 3 stopped the fixes. `docs/running/the-run.md` *The run*, at the sentence of G10, states that a sentence of the plugin that calls a verifying round, a fix pass or an inspection after the work item's first spawned, and neither calls it fresh nor sets it against a resume, means the start the paragraph of *Scope* item 1 gives, a resume or a fresh spawn; the operation of `## Rule changes` holds it, and the build writes it. The sentence of *Scope* item 1 that defined the word cites that sentence instead. The row `Segments: count, minutes and tokens per kind` of `skills/verify/orchestration.md` takes its count from the rows of `agentic cost --work-item`, one per segment and one per slice of a resumed agent's transcript, and never from a count of the transcripts. A case pins each.
+8. **Phase 2: the definition in the policy root, and the count of segments.** Approved by the owner on 2026-12-21 after round 3 stopped the fixes. `docs/running/the-run.md` *The run*, at the sentence of G10, states that a sentence of the plugin that calls a verifying round, a fix pass or an inspection after the work item's first spawned, and neither calls it fresh nor sets it against a resume, means the start the paragraph of *Scope* item 1 gives, a resume or a fresh spawn; the last row of `## Rule changes` states it, and the build writes it. The sentence of *Scope* item 1 that defined the word cites that sentence instead. The row `Segments: count, minutes and tokens per kind` of `skills/verify/orchestration.md` takes its count from the rows of `agentic cost --work-item`, one per segment and one per slice of a resumed agent's transcript, and never from a count of the transcripts. A case pins each.
 
 Out:
 
@@ -91,26 +91,11 @@ The work has no handover. It is one phase, and its texts are read by the parties
 
 ## Rule changes
 
-- change
-  file: docs/running/measuring-a-run.md
-  section: The unit is a segment, and a segment has its own transcript
-  from: the orchestrator reads it before it resumes an implementer for a fix pass.
-  to: the orchestrator reads it before it resumes an implementer for a fix pass, a proofer for a verifying round or an inspector for an inspection after the work item's first.
-- change
-  file: docs/forms/the-inspection.md
-  section: The inspection
-  from: exit code has told the orchestrator, which answers the failure and spawns the inspector again beside the next run.
-  to: exit code has told the orchestrator, which answers the failure and starts the inspector again beside the next run.
-- change
-  file: docs/forms/the-inspection.md
-  section: The inspection
-  from: two blocks and spawns the inspector, whose step 5 reads the newest block.
-  to: two blocks and starts the inspector, whose step 5 reads the newest block.
-- change
-  file: docs/running/the-run.md
-  section: The run
-  from: It is spawned after the last fixes are committed, and a fix pass is followed by none
-  to: It is spawned after the last fixes are committed. Here and in every other text of the plugin, a sentence that calls a verifying round, a fix pass or an inspection after the work item's first spawned, and neither calls it fresh nor sets it against a resume, means the start that `skills/code-review/orchestration.md` *Orchestrator: a phase is a fresh crafter, and a fix pass resumes the implementer* gives it, a resume or a fresh spawn. A fix pass is followed by none
+| Rule | Document |
+|---|---|
+| The orchestrator reads an agent's segments before it resumes an implementer for a fix pass, a proofer for a verifying round or an inspector for an inspection after the work item's first | `docs/running/measuring-a-run.md`, the heading *The unit is a segment, and a segment has its own transcript* |
+| After a failed broad run, and after the two blocks of a records-only repair, the orchestrator starts the inspector again, by resume or a fresh spawn as the rule gives | `docs/forms/the-inspection.md`, the heading *The inspection* |
+| A sentence of the plugin that calls a verifying round, a fix pass or an inspection after the work item's first spawned, and neither calls it fresh nor sets it against a resume, means the start the rule gives, a resume or a fresh spawn | `docs/running/the-run.md`, the heading *The run* |
 
 ## Removes
 
