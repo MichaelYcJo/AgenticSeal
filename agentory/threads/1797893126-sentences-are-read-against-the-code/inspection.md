@@ -40,3 +40,39 @@ No note.
 target: 05f55667d against d5a1c291f
 Verdict: withheld reason: ground (b), round-2#1's close at a065a9300 does not hold whole: its fix added at `skills/implement/sentences-against-the-code.md:33-35` that the orchestrator writes `changelog.md` first where it defers the last rows and no phase wrote it, and its `answer:` says this answers who writes the fragment, while `docs/layout/the-record-layout.md:74-77` ("The party that writes the fragment writes the table with it: the last phase's crafter where a crafter builds the work item"), `docs/layout/the-record-layout.md:90` ("The build's last phase writes the fragment") and `skills/implement/orchestration.md:462-466` (the version's move by "the last phase's crafter where `routing.md` answers `Implementation` with `crafter`") still name the last phase's crafter, so in that case two sentences of the tree name different writers of the fragment, its process table and the version's move (contract rule 19); the list is a sample from searches on "last phase's crafter", "The build's last phase" and "writes the fragment"
 ```
+
+## The run after the withhold at `05f55667d`
+
+The base resolves to cd507676f. `git -C <root> log --ignore-submodules=none --no-merges --name-only 05f55667d..HEAD ^cd507676f` lists 0ec7d3cf1 (`inspection.md`), 9ea24bcd7 (`skills/implement/sentences-against-the-code.md`, its case, `frame/design.md`, `frame/plan.md`) and 5910dce59 (`frame/plan.md`), and no path under `trail/rounds/`. `git -C <root> show --remerge-diff 3b0d7042f`, the merge of the base, prints no hunk. `git -C <root> diff 05f55667d..HEAD -- agentory/threads/1797893126-sentences-are-read-against-the-code/` changes no line of `changelog.md`. `<clone>` was moved to 5910dce59, and its `git status --porcelain` printed nothing before the first run and after the last.
+
+### Claims re-run
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| The newest block's reason: the tree names two writers of the fragment where the last rows are deferred | the verdict block at `05f55667d` | `git grep -n -i -e 'fragment first' -e 'writes the fragment' -e "last phase's crafter" -e "The build's last phase" -e 'no phase wrote' -- :/ ':(exclude)agentory/threads'` | settled: 9ea24bcd7 takes the orchestrator's clause out of `skills/implement/sentences-against-the-code.md`, and the places printed name the last phase's crafter alone (`docs/layout/the-record-layout.md:74-77`, `:90`, `skills/implement/orchestration.md:462-466`). A sample |
+| 9ea24bcd7 returns the fragment's lines to the text round 2 read | `trail/rounds/round-2.md` `target: 32c1f5de0` | `git -C <root> diff 32c1f5de0 HEAD -- skills/implement/sentences-against-the-code.md tests/text/test_a_change_reads_its_sentences_against_the_code.py` | holds: the two files differ from round 2's target only by the account's home for the orchestrator's late reads and its pin |
+| round-2#1's case line fails against the code before the fix, at the new HEAD | `trail/rounds/round-2.md` finding 1, `verdict: fixed a065a9300` | `bin/agentic red --from 32c1f5de0 --tests "bin/test tests/text/test_a_change_reads_its_sentences_against_the_code.py -q -p no:xdist -k test_the_account_of_the_search_has_one_form_and_a_home" skills/implement/sentences-against-the-code.md` | holds: red at 32c1f5de on "writes it into the `trail/phases/phase-N.md` of the last phase that closed", exit 0 at HEAD 5910dce5 |
+| Breaking the account's home sentence turns the case red | `skills/implement/sentences-against-the-code.md:106-108` | `bin/agentic mutate skills/implement/sentences-against-the-code.md --replace "rows writes it into the \`trail/phases/phase-N.md\` of the last phase that" "rows writes it nowhere, not the last phase that" --tests "bin/test tests/text/test_a_change_reads_its_sentences_against_the_code.py -q -p no:xdist"` | holds: red |
+| a065a9300 with 9ea24bcd7, first judged clause of `skills/implement/orchestration.md` *A small change* | `skills/implement/orchestration.md` *A small change* | the two rows above | holds: the account's home is held by a case that fails with it taken out; 9ea24bcd7 takes a sentence and its pin back to the text round 2 read, so it changes no behaviour a round did not read |
+| a065a9300 with 9ea24bcd7, second judged clause | `skills/implement/orchestration.md` *A small change* | `git -C <root> show 9ea24bcd7` | holds: prose of a skill file, a frame cell, a plan row and a text case's assertion; no format a program reads |
+| The merge of the base leaves the citations of the new file standing | `skills/implement/sentences-against-the-code.md:73-75`, contract rule 24 as #2095 rewrote it | `git -C <root> diff d5a1c291f cd507676f -- skills/agent-contract/SKILL.md` | holds: #2095 rewrote the section-read bullet of rule 24, and the bullets the new file cites, paths first and a whole output kept whole, stand unchanged |
+
+### The change against the issue
+
+| Item of the issue | Read against | Result |
+|---|---|---|
+| Each item of the first run's table | the commits listed above | holds: no listed commit touches `agents/crafter.md`, `skills/implement/orchestration.md`, `skills/code-review/gate-to-pull-request.md`, `skills/implement/fix-pass.md` or the new file's two sections; 9ea24bcd7 takes back a clause no item of the issue asks for, and #2097 (open, `from-review`) holds the question of the fragment's writer where the last rows are deferred |
+| Each sentence the diff adds or rewrites outside the work item's directory, read against HEAD | `skills/implement/sentences-against-the-code.md:30-33` at HEAD | holds |
+| `changelog.md` against HEAD and the issue body | `changelog.md`, unchanged since `05f55667d` | holds |
+
+### Notes
+
+| Record | What HEAD or the issue gives |
+|---|---|
+| `trail/rounds/round-2.md` finding 1, `answer:` | it says the fix writes `changelog.md` first where no phase wrote it, which also answers who writes the fragment; at HEAD no sentence of `skills/implement/sentences-against-the-code.md` names that writer, as the row of `frame/plan.md` *Judgments of the run* dated 2026-12-22 on `changelog.md`'s writer records |
+
+```aicd
+target: 5910dce59 against cd507676f
+confirms: round-2#1
+Verdict: cleared
+```
