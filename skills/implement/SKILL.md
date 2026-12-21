@@ -114,14 +114,15 @@ states, and a reader holds it against HEAD.
 into the frame in place, in the form `skills/implement/decisions-after-the-frame.md`
 *Orchestrator: a decision made after the frame is committed* gives, and git keeps the
 text it replaced. Each reader of the frame, the builder, the proofer, the inspector, a
-framer spawned later and the settling session among them, reads `frame/design.md`,
-`frame/grounding.md`, `frame/plan.md`, `frame/questions.md` and each keep file as HEAD
-holds them, and reads no row of *Judgments of the run* as correcting any of them. Two
-frame statements that disagree are a defect of the frame, and a round finds it in the
-file that holds it. A plan of an earlier release that holds correction rows is read as
-the same file states (`skills/implement/decisions-after-the-frame.md`). A decision
-reaches a later reader through the committed frame and through no prompt, hand-back or
-memory of the run, so a session that resumes a run reads the frame at HEAD.
+framer spawned later and the settling session among them, reads each frame file its step
+opens, of `frame/design.md`, `frame/grounding.md`, `frame/plan.md`, `frame/questions.md`
+and the keep files, as HEAD holds it, and reads no row of *Judgments of the run* as
+correcting any of them. Two frame statements that disagree are a defect of the frame,
+and a round finds it in the file that holds it. A plan of an earlier release that holds
+correction rows is read as the same file states
+(`skills/implement/decisions-after-the-frame.md`). A decision reaches a later reader
+through the committed frame and through no prompt, hand-back or memory of the run, so a
+session that resumes a run reads the frame at HEAD.
 
 **A record names a commit, a pull request or a workflow's run only after a
 command read it.** The command runs in the session that writes the record: a

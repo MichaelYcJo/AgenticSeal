@@ -905,7 +905,7 @@ def test_each_step_of_the_crafter_names_the_part_of_the_implement_skill_it_opens
     assert "a paragraph's opening or a table row" in first, (
         "the read of the file whole no longer reaches a paragraph's opening or a row"
     )
-    # The row of *Document layout* on the operations a build writes, at the
+    # The row of *Document layout* on the rules a build writes, at the
     # step that writes them.
     assert DOCS_ROW in crafter_step(5), "step 5 no longer names the `docs/` row"
     # Step 7 cited the closing memo for a row's opening before #2057; the

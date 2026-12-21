@@ -604,8 +604,8 @@ class Test_main:
         self, tmp_path, capsys
     ):
         """S12: a `check:` line whose target is no file is refused wherever it
-        stands, a section that an unsettled design's `remove` takes out
-        among them, and no line is printed as excused. Seen red against the
+        stands, a section that an unsettled design, in the operation form an
+        older release wrote, removes among them, and no line is printed as excused. Seen red against the
         reader that excused such a line before #2069, which exited 0."""
         gone = doc(rule("check: tests/test_gone.py"))
         design = "agentory/threads/1-a/frame/design.md"

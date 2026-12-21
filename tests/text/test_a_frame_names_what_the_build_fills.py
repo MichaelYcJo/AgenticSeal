@@ -180,7 +180,7 @@ def test_a_spelling_a_phase_matches_is_a_handover_or_names_its_reader():
 
 def test_what_a_check_of_the_tree_holds_a_phases_commit_to_is_read_and_stated():
     """S4. The checks that read the whole tree are read from where the
-    repository names them, the limit and its measure go into `## Grounding`,
+    repository names them, the limit and its measure go into `frame/grounding.md`,
     the content past a limit has a place or a row, and a check that refuses
     a phase while a later phase's part is missing is answered by the earlier
     phase's *Delivers* cell or by the order of the phases."""

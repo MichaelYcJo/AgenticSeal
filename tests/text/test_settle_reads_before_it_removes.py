@@ -267,7 +267,7 @@ def test_step_4_reads_each_section_before_it_writes_it():
     assert "where the code has moved past that decision, write what the code does" in (
         step
     )
-    # The opening paragraph's account of who writes an operation first.
+    # The opening paragraph's account of who writes each rule first.
     opening = flat(text.split("## When it runs")[0])
     assert "The work item's build writes each rule into the policy root" in opening
 

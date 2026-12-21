@@ -1738,7 +1738,7 @@ def test_the_framer_places_each_new_subject_in_a_module_of_its_own():
 
 def test_the_framer_reads_each_assumption_and_reports_what_it_leaves():
     """#1712, design *Scope* items 5 and 6. The tree's reading step reads
-    each structural assumption into its own *Grounding* row; a structural
+    each structural assumption into its own row of `frame/grounding.md` `## Facts`; a structural
     assumption a few steps of the product's path show is run as every
     probe is; and the report names the handovers and the choices left.
     That the units inside the files are the build's outside a handover and

@@ -123,10 +123,10 @@ than a tick anyone can type.
 in the form their definitions agree on, and holds no field, label, citation or
 formatting that no later step acts on.** A person reads `docs/`, the pull
 request body and the release note, and those are where what the records decided
-is put into a form a person reads well; no part of a record under
-`agentory/threads/` is written for a person. `pr.md`, each `pr.<lang>.md`,
+is put into a form a person reads well. `pr.md`, each `pr.<lang>.md`,
 `changelog.md` and `user-flow.md` are where that conversion is written, so
-they keep the form a person reads. `skills/agent-contract/SKILL.md` rule 6
+they keep the form a person reads; outside them, no part of a record under
+`agentory/threads/` is written for a person. `skills/agent-contract/SKILL.md` rule 6
 states the rule, and `docs/layout/the-record-layout.md` *Each file is
 read in a context other than its writer's* lists each record's readers and the
 part each acts on.

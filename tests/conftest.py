@@ -1591,8 +1591,7 @@ def korean_repo(tmp_path):
 
 
 # A spec's `## Rule changes` and the history `settle` reads, shared by
-# `tests/skills/test_changed_sections.py`, `tests/skills/test_settle.py` and the
-# cases the two old settle files keep.
+# `tests/skills/test_changed_sections.py` and `tests/skills/test_settle.py`.
 
 
 def spec(changes):

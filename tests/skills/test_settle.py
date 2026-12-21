@@ -4921,6 +4921,23 @@ class Test_module:
         found = sections.order(str(shared_repo), "HEAD", ids, "agentory/threads")
         assert found == [("1700000002-new", moved), ("1700000003-b", b)], found
 
+    def test_a_work_item_with_no_design_is_dated_by_the_first_file_it_added(
+        self, shared_repo
+    ):
+        """Round 1 of #2069, finding 3. A work item whose directory holds no
+        `frame/design.md` is dated by the first commit that adds a file of its
+        directory and stands in merge order among the others, and no pair of
+        the two is `unordered` where git orders their commits. Seen red against
+        the reader that gave such a work item no commit and put it last."""
+        write(shared_repo, "agentory/threads/1700000002-b/routing.md", "r\n")
+        b = commit_everything(shared_repo, "b")
+        item(shared_repo, "1700000001-a", PLAIN)
+        a = commit_everything(shared_repo, "a")
+        ids = ["1700000001-a", "1700000002-b"]
+        found = sections.order(str(shared_repo), "HEAD", ids, "agentory/threads")
+        assert found == [("1700000002-b", b), ("1700000001-a", a)], found
+        assert sections.unordered(str(shared_repo), found) == []
+
 
 class Test_threads:
     def test_accepts_the_threads_under_the_roots_own_name(self, tmp_path):

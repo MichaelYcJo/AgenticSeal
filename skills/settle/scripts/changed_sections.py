@@ -345,7 +345,9 @@ def order(root, ref, ids, specs):
     REF that adds the id's `frame/design.md` under SPECS, the `/`-joined
     `<name>/threads` of the root in the tree, in `git log --topo-order
     --reverse` order, a directory moved under a new id counting as added
-    where it lands. An id no such commit adds comes last, with commit None.
+    where it lands. An id with no design is dated by the first such commit
+    that adds any file inside its directory, as the others are. An id no
+    commit adds a file of comes last, with commit None.
     Raises `lib/gitcmd.py#Exited` where git exits non-zero, since it then
     printed no history to read."""
     r = GITCMD.git(
@@ -355,7 +357,7 @@ def order(root, ref, ids, specs):
         ref, "--", specs,
         check=True,
     )  # fmt: skip
-    first, commit, design = {}, None, OPTIN.DESIGN
+    first, anyfile, seen, commit, design = {}, {}, {}, None, OPTIN.DESIGN
     # `-z` ends each path with a NUL and quotes none, whatever
     # `core.quotePath` says; a commit's field opens with U+0001, which no
     # path under SPECS starts with, and the path that follows it opens with
@@ -364,12 +366,15 @@ def order(root, ref, ids, specs):
         line = line.lstrip("\n")
         if line.startswith("\x01"):
             commit = line[1:]
+            seen.setdefault(commit, len(seen))
             continue
         parts = line[len(specs) + 1 :].split("/", 1)
-        if line.startswith(specs + "/") and len(parts) == 2 and parts[1] == design:
-            first.setdefault(parts[0], commit)
-    known = [i for i in first if i in ids]
-    return [(i, first[i]) for i in known] + [(i, None) for i in ids if i not in first]
+        if line.startswith(specs + "/") and len(parts) == 2:
+            anyfile.setdefault(parts[0], commit)
+            if parts[1] == design:
+                first.setdefault(parts[0], commit)
+    dated = [(i, first.get(i, anyfile.get(i))) for i in ids]
+    return sorted(dated, key=lambda pair: seen.get(pair[1], len(seen)))
 
 
 def merge_order(root, ref, pairs):
@@ -390,8 +395,9 @@ def _ancestor(root, a, b):
 def unordered(root, commits):
     """`[(a, b)]` for the ids of COMMITS, `[(id, commit)]` in merge order,
     whose commits no ancestry orders: commits on two branches, or a commit
-    None, which `order` hands an id no commit adds. The commits are the ones
-    that add each design, or in local mode its pull request's merge commit."""
+    None, which `order` hands an id no commit adds a file of. The commits are
+    the ones that add each design, or a design-less work item's first file, or
+    in local mode the pull request's merge commit."""
     out = []
     for n, (a, ca) in enumerate(commits):
         for b, cb in commits[n + 1 :]:

@@ -89,7 +89,8 @@ and writes nothing:
   group where one section holds the other, because a section's range holds its
   sub-sections, and a work item that changed two sections is in both groups.
   A work item's place in the order is the first commit on `--released-at`
-  that adds its `frame/design.md`, or in local mode its pull request's merge
+  that adds its `frame/design.md`, or, for a work item with no design, the first
+  that adds any file of its directory, or in local mode its pull request's merge
   commit's place on `--released-at`. The group opens with each place's lines
   in the working tree, or the words saying its heading is not there, and
   lists each work item with its design's path. Two work items whose commits no

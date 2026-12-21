@@ -873,8 +873,9 @@ GROUPS_HEADING = (
     "(`skills/settle/SKILL.md`):"
 )
 UNORDERED = (
-    "unordered: {a} and {b}: no ancestry orders the commits that add their "
-    "frame/design.md,\n        so order them by content"
+    "unordered: {a} and {b}: no ancestry orders the commits that date them "
+    "(each adds the work item's frame/design.md, or its first file where it has no "
+    "design),\n        so order them by content"
 )
 UNORDERED_LOCAL = (
     "unordered: {a} and {b}: no ancestry orders their pull requests' merge "
