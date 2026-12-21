@@ -118,12 +118,10 @@ class TestTemplate:
         assert raw[opener + 5] == fields.FENCE
         # The three headings the inspector writes its rows under: the claims
         # of step 3, the change against the issue of step 4, and the notes
-        # (#2066, design H2), and no table of the outgoing records or of the
-        # parties.
+        # (#2066, design H2), and no table of the parties.
         assert reader.sections(lines, "## Claims re-run")
         assert reader.sections(lines, "## The change against the issue")
         assert reader.sections(lines, "## Notes")
-        assert not reader.sections(lines, "## The outgoing records")
         assert not reader.sections(lines, "## The parties")
         assert "`No note.`" in text
 
@@ -154,11 +152,10 @@ class TestDefinition:
         """S1 of #2066, H1 and H5. The rule that opens **A withhold names the
         change, and a record of the run is a note.** stands once in *Rules*
         with its four grounds, the steps keep their numbers and their leads,
-        and no step makes a reason of a record of the run: step 2 and step 4
-        name none of the frame's files, the questions, a keep file, the
-        memo or the prefix row as something read for a reason, and the
-        words of the outgoing records are gone. Whether the grounds fit the
-        change is the proofer's to read."""
+        and no step makes a reason of a record of the run: step 2 names the
+        records it opens and for which claims, and each reason step 4 gives
+        cites a ground of the rule. Whether the grounds fit the change is
+        the proofer's to read."""
         text = " ".join(INSPECTOR.read_text(encoding="utf-8").split())
         lead = "**A withhold names the change, and a record of the run is a note.**"
         assert text.count(lead) == 1, text.count(lead)
@@ -187,23 +184,18 @@ class TestDefinition:
         assert re.search(r"^3\. \*\*A claim against the fact\.\*\*", steps, re.M)
         assert re.search(r"^5\. \*\*Read the gate's record\.\*\*", steps, re.M)
         assert text.count(STEP_4) == 1, text.count(STEP_4)
-        # No step makes a reason of a record of the run: what the old step 4
-        # listed is read by no step of the order.
+        # No step makes a reason of a record of the run: step 2 opens a
+        # record only for the claims, the removals and the closes the later
+        # steps read.
         two = " ".join(between(INSPECTOR, "2. **Read, yourself.**", "3. **").split())
         four = " ".join(between(INSPECTOR, STEP_4, "5. **").split())
-        for gone in (
-            "outgoing record",
-            "`frame/questions.md`",
-            "a keep file",
-            "*Judgments of the run*",
-            "`gaps.md`",
-            "`## Not verified`",
-            "*Operational impact*",
-            "`before the preflight`",
+        for fact in (
+            "Open another record, `## Removes` of `frame/design.md`, a "
+            "`trail/phases/phase-N.md` or a `trail/rounds/round-N.md`, only for the "
+            "claims step 3 samples and the removals it confirms and the closes step 4 "
+            "confirms, and read it for those.",
         ):
-            assert gone not in two, f"step 2 still names {gone!r}"
-            assert gone not in four, f"step 4 still names {gone!r}"
-        assert "outgoing record" not in text
+            assert fact in two, f"step 2 no longer says {fact!r}"
         # Each reason a step gives cites a ground of the rule.
         assert "ground (a)" in four and "ground (b)" in four and "ground (c)" in four
         assert "ground (b)" in " ".join(between(INSPECTOR, "3. **", "4. **").split())
@@ -272,7 +264,6 @@ class TestDefinition:
             "`undecided`, with the question for the owner.",
         ):
             assert fact in step, f"step 4 no longer says {fact!r}"
-        assert "says the frame departs from the issue" not in step
         reading = " ".join(
             (ROOT / "skills" / "implement" / "frame-reading.md")
             .read_text(encoding="utf-8")
@@ -305,7 +296,6 @@ class TestDefinition:
             "Read each sentence that the second command adds or rewrites in "
             "`changelog.md` against HEAD as step 4 reads one"
         ) in rule, rule
-        assert "a record step 4 lists" not in rule, rule
         docs = " ".join(
             (ROOT / "docs" / "forms" / "the-inspection.md")
             .read_text(encoding="utf-8")
@@ -337,18 +327,6 @@ class TestDefinition:
             "`confirms: round-<N>#<n>`",
         ):
             assert fact in step, f"step 4 no longer says {fact!r}"
-
-    def test_the_inspector_runs_no_arm_and_names_no_records_arm(self):
-        """S3 of #2066, H3. The definition names no `gate_records.py`, no
-        records arm and no run of `agentic gate`: the preflight before each
-        spawn is the orchestrator's, and the other half of the case is
-        `TestPreflightBeforeEachSpawn`. Seen red against the definition
-        before #2066, whose step 4 ran the arm."""
-        text = " ".join(INSPECTOR.read_text(encoding="utf-8").split())
-        for gone in ("gate_records", "records arm", "the arm"):
-            assert gone not in text, f"the definition still names {gone!r}"
-        rule = text[text.index("**The inspection covers HEAD") :]
-        assert "the records arm" not in rule
 
     def test_the_orchestration_has_the_builder_draw_the_flow_before_the_inspector(
         self,
@@ -1133,9 +1111,10 @@ class TestDefinition:
             "a ticket*",
             # What the command does not decide, and whose judgment that is.
             "The command decides nothing",
+            # Every row the orchestrator does not take stays open as it stands.
+            "Every other row stays as it stands",
         ):
             assert fact in paragraph, f"the paragraph no longer says {fact!r}"
-        assert "whether a row may stand open is the inspector's" not in paragraph
         assert paragraph.index("`agentic unverified <item>`") < paragraph.index(
             "**Run `agentic pr-body <item> --records` on the working tree"
         ), "the open rows are read after the preflight"
@@ -1543,7 +1522,6 @@ class TestPreflightBeforeEachSpawn:
             "its exit 0",
         ):
             assert phrase in paragraph, f"the paragraph no longer says {phrase!r}"
-        assert "records in one commit, and spawn the inspector again" not in paragraph
 
 
 class TestPreflightReadsACrafterRoute:

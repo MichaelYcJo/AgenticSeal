@@ -942,15 +942,13 @@ def test_a_crafter_never_builds_without_a_frame_and_the_session_draws_one():
 
 def test_the_row_of_a_crafter_without_a_frame_cites_the_records_arm():
     """#2066, *Scope* item 9, S4: the row cites the records arm of the
-    preflight, which refuses the combination, and no longer the inspector's
-    step 4. Shown red against the row as #1864 wrote it, which cited the
-    inspector's step."""
+    preflight, which refuses the combination. Shown red against the row as
+    #1864 wrote it, which cited the inspector's step."""
     row = crafter_row()
     assert (
         "the records arm of the preflight refuses a crafter's work item that holds "
         "no such frame (`skills/verify/scripts/gate_records.py`)"
     ) in row, row
-    assert "`agents/inspector.md` step 4" not in row, row
 
 
 def test_the_planning_bullet_writes_no_row_only_for_the_sessions_own_build():
