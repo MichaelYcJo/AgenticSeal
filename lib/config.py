@@ -61,8 +61,8 @@ import re
 
 CONFIG = "config.json"
 # The byte order mark an editor may write first. `config_pairs` reads past it
-# by decoding `utf-8-sig`; `baseline_commit` and `pact_check.py#path_map` are
-# handed text already decoded, and take it off before they parse.
+# by decoding `utf-8-sig`; `pact_check.py#path_map` is handed text already
+# decoded, and takes it off before it parses.
 BOM = chr(0xFEFF)
 MODE_KEY = "Mode"
 
@@ -244,8 +244,7 @@ def config_value(pairs, key):
 
 def _string_value(pairs, key):
     """`config_value` with no check of KEY's name: its rule for a key written
-    twice and for a value that is no string, which `baseline_commit` reads
-    from `parity.json` through too."""
+    twice and for a value that is no string."""
     if pairs is None:
         return None, None
     values = [value for found, value in pairs if found == key]
@@ -708,47 +707,3 @@ def declared_pacts(home):
     if refusal is not None:
         return None
     return pact_declaration(pairs)
-
-
-# --- the migration config's baseline -----------------------------------------
-#
-# `agentory/parity.json` is written from `templates/setup/parity.json`, one JSON
-# object whose `Baseline commit` key holds the SHA the original's
-# coordinates refer to, and nothing else. `chain_check.py` compares each
-# round record's `original:` line with it, and reads it through this one
-# function. Agents read the other keys.
-
-BASELINE_KEY = "Baseline commit"
-BASELINE_SHA = re.compile(r"[0-9a-f]{7,40}")
-
-
-def baseline_commit(text):
-    """`(sha, None)` for the migration config TEXT, `parity.json`'s, whose
-    one `Baseline commit` key holds 7 to 40 lowercase hex digits and
-    nothing else; else `(None, why)`.
-
-    Text that will not parse as JSON, a top level that is not an object, no
-    such key, the key written twice, a value that is not a string, and a
-    string that is not a SHA alone, the template's `<SHA>` among them, are
-    each a `why` that reads after the file's name. A byte order mark an
-    editor wrote reads, as it does in `config.json`."""
-    try:
-        parsed = json.loads(text.removeprefix(BOM), object_pairs_hook=Members)
-    except ValueError as exc:
-        return None, f"does not parse as JSON ({exc})"
-    if not isinstance(parsed, Members):
-        return None, (
-            f"holds a JSON {json_type(parsed)} where the migration config is "
-            "one object of keys"
-        )
-    value, refusal = _string_value(parsed, BASELINE_KEY)
-    if refusal is not None:
-        return None, refusal
-    if value is None:
-        return None, f"holds no `{BASELINE_KEY}` key"
-    if not BASELINE_SHA.fullmatch(value):
-        return None, (
-            f"has a `{BASELINE_KEY}` key whose value is `{value}`, and the "
-            "commit is that value alone, 7 to 40 lowercase hex digits"
-        )
-    return value, None

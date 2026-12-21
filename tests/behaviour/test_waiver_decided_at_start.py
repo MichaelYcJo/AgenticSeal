@@ -106,7 +106,7 @@ def in_force(rel, section):
 
 # The two policy sections the routing rows cite for their grounds (#1148).
 DECLARATION = (
-    "docs/running/the-review-and-parity-arms.md",
+    "docs/running/the-routing-declaration.md",
     "The declaration, and where the check went",
 )
 SPAWN_COSTS = ("docs/running/the-agent-set.md", "What a spawn costs")
@@ -1379,7 +1379,7 @@ def test_the_policy_tables_the_review_answers_and_the_skill_cites_it():
     # policy table's row keys a reader looks an answer up by.
     for answer in routing.REVIEW_ANSWERS:
         assert f"| {answer} |" in policy, f"the policy's table lost the row `{answer}`"
-    # The citation `docs/running/the-review-and-parity-arms.md` *The declaration, and
+    # The citation `docs/running/the-routing-declaration.md` *The declaration, and
     # where the check went*, which the orchestrator resolves to the table.
     assert cites(*DECLARATION) in skill, "the skill does not cite the combinations"
 
@@ -1409,10 +1409,10 @@ def test_the_skill_cites_the_policy_on_a_standing_waiver():
     The reasoning is the policy's since #1148, and the skill cites it; the
     rule's sentences are the proofer's to read."""
     skill = flattened(read(*ORCH))
-    # The citation `docs/running/the-review-and-parity-arms.md` *There is no standing
+    # The citation `docs/running/the-routing-declaration.md` *There is no standing
     # waiver*, which the orchestrator resolves to the reasoning.
     assert cites(
-        "docs/running/the-review-and-parity-arms.md", "There is no standing waiver"
+        "docs/running/the-routing-declaration.md", "There is no standing waiver"
     ) in (skill)
 
 

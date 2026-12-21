@@ -71,9 +71,6 @@ PR = "pr.md"
 # The name pattern of the translated file beside `pr.md`, `pr.<lang>.md`, matched
 # against a file directly in the work item's directory by `fnmatch.fnmatchcase`.
 PR_TRANSLATED = "pr.*.md"
-# The migration config, directly under the root: `chain_check.py` reads it at
-# HEAD under the shared root.
-PARITY_CONFIG = "parity.json"
 # An empty FILE under the common git directory; its existence is the whole
 # signal, read the way the root is read. It is not an entry inside an existing
 # file because every gate would then parse one to answer what is a directory
@@ -109,7 +106,7 @@ def toplevel(cwd):
     # someone who has to recognise their own repository in it. git answers
     # with forward slashes on every platform, so on Windows the root would
     # arrive in one dialect and be joined in another -- `C:/proj` and then
-    # `C:/proj\agentory\parity.json`. Both halves work; neither
+    # `C:/proj\agentory\config.json`. Both halves work; neither
     # equals a path the caller built, and the address is the whole point of a
     # module named for having ONE.
     #
@@ -252,10 +249,7 @@ def home_at(root, common=None):
     passed over, so a project that keeps a directory of that name for itself
     keeps its root under the git directory, in local mode. The opt-out is
     read once, here, so it cannot be honoured by one arm of a gate and
-    missed by the other — the
-    migration config sits inside the root the opt-out takes back, and a
-    repository nobody reviews has nothing to compare against an original
-    either.
+    missed by the other.
 
     `common` is passed by a caller that needs the common git directory for
     something else too, so one invocation asks git for it once rather than

@@ -25,13 +25,11 @@ or text two files read is `tests/conftest.py`'s.
 """
 
 import importlib.util
-import json
 import os
 import subprocess
 
 import pytest
 from conftest import (
-    BASELINE,
     MOBILE_URL,
     ORDERS,
     PACT_URL,
@@ -42,11 +40,9 @@ from conftest import (
     census_case,
     clause,
     load_lib_module,
-    load_module,
     local_home,
     mark_root,
     opt_in_shared,
-    parity_file,
     signer_config,
     write,
     write_config,
@@ -70,13 +66,6 @@ NO_SIGNER = (
 # `agentic.py`, which re-exports `normalise_remote`: the normaliser's cases ask
 # it by that name, through the `agentic` fixture below.
 SCRIPT = os.path.join(ROOT, "skills", "implement", "scripts", "agentic.py")
-
-# The `Baseline commit` case asks the reader `chain_check.py` loads for the
-# parity arm, as the command reaches it.
-chain = load_module(
-    os.path.join(ROOT, "skills", "code-review", "scripts", "chain_check.py"),
-    "chain_check_for_config",
-)
 
 
 @pytest.fixture
@@ -803,86 +792,6 @@ class Test_signer_declaration:
             [],
             ["`Pact signers` holds a JSON array, and its value is a string"],
         )
-
-
-def parity_members(text):
-    """The `(key, value)` members of the migration config TEXT, in order."""
-    return json.loads(text, object_pairs_hook=list)
-
-
-class Test_baseline_commit:
-    @pytest.mark.parametrize("sha", [BASELINE, BASELINE[:7]])
-    def test_accepts_the_sha_its_one_key_holds_alone(self, sha):
-        """S6: the `Baseline commit` reader the parity arm loads through
-        `chain_check.py#parity_readers` gives the SHA of `parity.json`'s
-        one `Baseline commit` key, whole or abbreviated."""
-        reads = chain.parity_readers()[0]
-        assert reads.baseline_commit(parity_file(sha)) == (sha, None)
-
-    def test_reads_past_a_byte_order_mark_an_editor_wrote(self):
-        """S2's byte order mark, for `parity.json` as for `config.json`:
-        the parity arm reads the file as `utf-8`, so the mark reaches the
-        parser, and a mark an editor wrote is no refusal of every ready pull
-        request. Seen red before the fix: "does not parse as JSON
-        (Unexpected UTF-8 BOM ...)"."""
-        assert config.baseline_commit(chr(0xFEFF) + parity_file(BASELINE)) == (
-            BASELINE,
-            None,
-        )
-
-    @pytest.mark.parametrize(
-        "text, why",
-        [
-            (parity_file(None), "`<SHA>`"),
-            (parity_file(BASELINE.upper()), BASELINE.upper()),
-            (parity_file(BASELINE[:6]), BASELINE[:6]),
-            (parity_file(f"`{BASELINE}`"), f"`{BASELINE}`"),
-            (parity_file(f"{BASELINE}, read 2026-11-09"), "read 2026-11-09"),
-            (
-                table(
-                    *[
-                        (k, v)
-                        for k, v in parity_members(parity_file(BASELINE))
-                        if k != "Baseline commit"
-                    ]
-                ),
-                "holds no `Baseline commit` key",
-            ),
-            (
-                table(
-                    ("Baseline commit", BASELINE),
-                    *parity_members(parity_file(BASELINE)),
-                ),
-                "`Baseline commit` appears 2 times",
-            ),
-            (table(("Baseline commit", 123)), "holds a JSON number"),
-            (
-                "| Field | Value |\n|---|---|\n| Baseline commit | `0123456` |\n",
-                "does not parse as JSON",
-            ),
-            ("[]\n", "holds a JSON array"),
-        ],
-        ids=[
-            "the placeholder",
-            "upper case",
-            "six digits",
-            "a code span",
-            "a SHA and a date",
-            "no such key",
-            "the key twice",
-            "a number",
-            "an earlier release's table",
-            "an array",
-        ],
-    )
-    def test_refuses_a_config_that_names_no_sha_and_says_why(self, text, why):
-        """S6: a `Baseline commit` that is not 7 to 40 lowercase hex digits
-        and nothing else, an absent key, a key written twice, a value that
-        is not a string, and a file that is not one JSON object each give
-        no SHA and a why naming it, which reads after the file's name."""
-        sha, said = config.baseline_commit(text)
-        assert sha is None and why in said, (said, text)
-        assert not said.startswith(("agentory/", "parity")), said
 
 
 class Test_module:

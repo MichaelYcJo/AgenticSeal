@@ -228,7 +228,7 @@ COVERED = [
     "docs/running/the-agent-set.md",
     # The routing check's documents, each written wrapped and in at birth.
     "docs/checks/the-routing-check.md",
-    "docs/running/the-review-and-parity-arms.md",
+    "docs/running/the-routing-declaration.md",
     # The pact's policy (#647), written wrapped and in at birth.
     "docs/layout/the-pact.md",
     # The AICD definition (#1651), written wrapped and in at birth.

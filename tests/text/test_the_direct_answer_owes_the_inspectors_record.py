@@ -22,12 +22,12 @@ import pytest
 from conftest import flat
 from test_waiver_decided_at_start import in_force
 
-# No TARGET: its cases hold what straight to the PR owes across docs/running/the-review-and-parity-arms.md, skills/implement/orchestration.md and the release checklist.
+# No TARGET: its cases hold what straight to the PR owes across docs/running/the-routing-declaration.md, skills/implement/orchestration.md and the release checklist.
 
 # The carrier, and the path of the record `straight to the PR` owes at a
 # ready pull request, which the orchestrator writes and the inspector reads.
 DIRECT_REQUIRES = {
-    ("docs", "running", "the-review-and-parity-arms.md"): "`trail/gate.md`",
+    ("docs", "running", "the-routing-declaration.md"): "`trail/gate.md`",
 }
 # The orchestration skill's four-combinations table and its closing paragraph
 # left for the policy root in #1148, which holds both; the skill keeps one
@@ -35,7 +35,7 @@ DIRECT_REQUIRES = {
 # The file and function names say "the direct answer", the name that answer
 # had until #1459, because CI's durations union keys the cases by name.
 WAIVER_SECTION = (
-    "`docs/running/the-review-and-parity-arms.md` *There is no standing waiver*"
+    "`docs/running/the-routing-declaration.md` *There is no standing waiver*"
 )
 
 

@@ -363,7 +363,7 @@ put; under `agentic` the person's answer puts it to the orchestrator, which
 writes `yes` (`skills/implement/agentic-route.md` *Under agentic*), and
 `no` is written only where the person
 left box 1 of the routing question unchecked under `manual`. The grounds of
-both are `docs/running/the-review-and-parity-arms.md` *The declaration, and
+both are `docs/running/the-routing-declaration.md` *The declaration, and
 where the check went*. The `Merge` row is written from the person's answer
 to question 3 of `skills/implement/routing-question.md`, as `the person`
 where the batch reaches no person. `agentic pr-merge` reads it, and the
@@ -429,14 +429,9 @@ ticket* gives that commit, and the commit goes as
 that makes it* states.
 
 **What each combination of `Review` and `Destination` checks, and where**,
-is `docs/running/the-review-and-parity-arms.md` *The declaration, and where the
+is `docs/running/the-routing-declaration.md` *The declaration, and where the
 check went*. Under `stop before the pull request` nothing runs at the end,
 and the orchestrator says so in the handback.
-
-**Where a migration config is declared, the comparison with the original is
-recorded where the answer puts it**, as `skills/legacy-parity/SKILL.md`
-*Recording the comparison* and `docs/running/the-review-and-parity-arms.md`
-*Parity arm* state.
 
 Work never headed for a reviewer, such as a release chore or a
 documentation pass, declares `straight to the PR`. A change belonging to no
@@ -486,7 +481,7 @@ guide names the command.
 **The declaration moves the check and waives nothing**:
 `straight to the PR` turns off the reviewer, and the broad run, or the check
 `Test runner` names, is owed just the same
-(`docs/running/the-review-and-parity-arms.md` *There is no standing waiver*).
+(`docs/running/the-routing-declaration.md` *There is no standing waiver*).
 
 **A work item that commits in more than one repository** asks the routing
 question once and writes every answer into each gated repository it commits

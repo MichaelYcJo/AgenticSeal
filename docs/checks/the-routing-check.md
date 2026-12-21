@@ -2,7 +2,7 @@
 
 Authority for where a session's routing is checked: at the pull request.
 What each routing answer owes there is
-`docs/running/the-review-and-parity-arms.md`. Update spec and code together.
+`docs/running/the-routing-declaration.md`. Update spec and code together.
 
 **A session's routing is checked at the pull request alone, and this plugin
 writes nothing into a clone's git hooks.** The routing governs a session,
