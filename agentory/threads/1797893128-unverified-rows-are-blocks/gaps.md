@@ -18,4 +18,4 @@ state: open
 
 ## Not done
 
-Nothing within phase 1's scope was left out. The texts and policy documents that still describe the table, the `skills/implement/scripts/agentic.py` help lines and the documents under `## Rule changes` are phase 2's by `frame/plan.md` *Phases*.
+Nothing within the scope of either phase was left out. The released memos of the table's form stay as they are, by `frame/design.md` *Scope*, *Out* item 1.
