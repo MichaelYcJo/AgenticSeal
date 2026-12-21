@@ -99,6 +99,12 @@ line names that commit.
 
 A case in `tests/text/test_a_later_round_resumes_its_agent.py` holds each sentence's citation, as `test_the_steps_that_start_the_acts_cite_the_rule` holds the two the build wrote.
 
+```aicd
+verdict: fixed d9190a39d
+answer: The five sentences now say start and, where no paragraph that cites the rule stands on their path, cite the paragraph opening A verifying round and an inspection of skills/code-review/orchestration.md (gate-to-pull-request.md at the repair of a record the core gives to a round and at the VERIFYING_ROUND refusal, merge-of-the-base.md at the resolution's round, orchestration.md at the small-change weighing and at HEAD moving during a review), and merge-round.md says start too, since it cites the merge section. The search, a sample under contract rule 12 over a class of wordings, was `python3 <scratch>/f.py` (it folds each paragraph of the tracked Markdown under agents, skills, docs and templates onto one line, leaves out the .ko.md files and docs/experiments, and prints each clause of 140 characters either side of "spawn" that also holds round, proofer, inspector or inspection and no crafter) plus `git grep -n -i -E` over those four directories for "spawn" beside round, proofer or inspector, which printed 84 clauses. Beyond the five it printed: skills/code-review/merge-round.md:5 "The orchestrator spawns such a round as the merge section states", which now says starts; docs/running/the-run.md "It is spawned after the last fixes are committed", which G10 of the frame holds as a statement of when and not of which agent, and stands; docs/forms/the-round-record.md and skills/implement/orchestration.md "before a verifying round's spawn", which time a commit and stand, as the round states of the commit points; the clauses on a first spawn of the inspector, which stand; and the later runs of the inspector, which stand as the spawn sentences they are: gate-to-pull-request.md lines 208, 213, 364, 386, 397, 401 and 405 and merge-of-the-base.md lines 140, 142 and 149 each stand in a paragraph that cites the paragraph opening Every spawn of the inspector follows the preflight, which now says each run after the first is a resume or a fresh spawn as the rule gives, and tests/behaviour/test_the_inspector_inspects.py::TestPreflightBeforeEachSpawn pins that each such paragraph cites it. I tried to say start in each of them and the run printed 9 failed cases, most of them pinning those sentences by their words, so I put them back, since the citation they carry is what reaches the rule. docs/forms/the-inspection.md lines 16 and 245 and the sentence of agents/inspector.md that says the orchestrator spawns an inspector again beside the next run stand; the first two are in the policy root, whose edit needs an operation in the design's Rule changes, and I wrote none. The part the sample did not reach is a sentence that starts a round in other words. The cases are test_each_sentence_that_starts_a_later_round_starts_it_by_the_rule in tests/text/test_a_later_round_resumes_its_agent.py and the pin of tests/behaviour/test_the_inspector_inspects.py::TestDefinition::test_the_orchestration_weighs_the_judged_clauses_before_the_inspection, which now reads starts the verifying round as above. Both were seen red with agentic red --from ee0b46ace over the four changed files, 3 failed and 54 passed, exit 1 there and exit 0 at HEAD.
+location: `skills/code-review/gate-to-pull-request.md`, `skills/code-review/merge-of-the-base.md`, `skills/code-review/merge-round.md`, `skills/code-review/orchestration.md`, `tests/text/test_a_later_round_resumes_its_agent.py`, `tests/behaviour/test_the_inspector_inspects.py`
+```
+
 
 ### 3. A resumed inspector is told to read again every claim it rests a verdict on, which a fresh one does not
 
@@ -123,6 +129,12 @@ does not reach stands as it stands for an inspector spawned fresh.
 ```
 
 The case `test_the_resumed_inspector_takes_its_context_as_a_place_to_look` pins "no row of it is a result at HEAD", which the fix keeps. A further assertion on "stands as it stands for an inspector spawned fresh" holds the limit.
+
+```aicd
+verdict: fixed d05c67f9e
+answer: The sentence now reads each read and each run this rule gives is taken again at HEAD, and a claim of the earlier audit that this rule does not reach stands as it stands for an inspector spawned fresh, as the finding's paste-ready fix gives it, so a resumed inspector does the audit a fresh one does. The case test_the_resumed_inspector_takes_its_context_as_a_place_to_look in tests/text/test_a_later_round_resumes_its_agent.py pins the new clause and the limit, and was seen red with agentic red --from ee0b46ace over agents/inspector.md and three other files, which failed that case with the old sentence at ee0b46ace.
+location: `agents/inspector.md`, `tests/text/test_a_later_round_resumes_its_agent.py`
+```
 
 
 ## Confirmations
