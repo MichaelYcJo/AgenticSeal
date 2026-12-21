@@ -378,9 +378,10 @@ round writes, are among what stays English.
   orchestrator's, as `skills/code-review/orchestration.md` *Orchestrator: the
   run ends with a verifying round* states in the paragraph opening **A
   `should` is deferred unless its fix is small**. Unless it leaves the issue
-  unmet as above, a wrong sentence an agent reads and acts on is `should`, as is a sentence of a record a later step acts
-  on whose reader, acting on it, would do something wrong; a sentence that
-  only reads badly is no finding.
+  unmet as above, a wrong sentence an agent reads and acts on is `should`,
+  as is a sentence of a record a later step acts on whose reader, acting on
+  it, would do something wrong; a sentence that only reads badly is no
+  finding.
 - A case that holds no fact the frame states is weighed by what the release
   ships without the fix. Such a case is one whose assertions hold no
   behaviour that a *Scope* item, an acceptance row or a `check:` line of a
