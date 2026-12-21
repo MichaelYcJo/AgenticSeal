@@ -885,7 +885,7 @@ class Test_unrun:
         "argv",
         [
             ["--record", "routing.md", "--", "x"],
-            ["--record", "routing.md", "--taken-at", "abc1234", "--", "x"],
+            ["--record", "routing.md", "--taken-at", "abc1234"],
             ["--record", "routing.md", "--scratch", "."],
             ["--words", "x", "--", "x"],
             ["--taken-at", "abc1234"],
