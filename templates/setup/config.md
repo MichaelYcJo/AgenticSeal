@@ -991,8 +991,9 @@ default is `none`, and the recorded run stands until a person changes it.
 `agentic pr-merge` require the deciding read to list at least one check of
 that name and each of them passed; a skipped check, a failed or cancelled
 one and a read that lists none end the wait at exit 1 naming the check. The
-pull request's check asks no `trail/gate.md`, refuses none that is absent
-or behind HEAD, and prints one notice naming the key and the check.
+pull request's check opens no `trail/gate.md`, so a record that is absent
+or behind HEAD fails nothing there, and it prints a single notice that names
+the key and the check.
 `agentic pr-body` writes one fixed line under `## Broad gate` and copies no
 run block, and `agentic path` draws no run of the gate to come. A key that
 will not read, as the paragraph *A key written twice has no value, and a
