@@ -32,8 +32,8 @@ that stands at `<path>` under the repository's top.
 
 **It refuses at exit 1, writing nothing**, each cause on its own stderr line:
 a phase `## Phases` does not hold once; a workflow path where no file stands;
-a text an open row's Item cell already holds, so that `agentic close-row`
-would find the row by that text alone; a line break in the text, the words or
+a text an open row's Item cell holds, or that holds an open row's, so that
+`agentic close-row` finds each row by its own text; a line break in the text, the words or
 the reason; a path of this machine that `agentic pr-body` refuses in a record
 (`lib/machine_paths.py`); a memo its reader refuses; a `--nothing` over a
 section that holds a row; and a memo the reader does not return as written,
@@ -110,9 +110,10 @@ LINE_BREAK = "{what} holds a line break, which a row of the memo cannot hold"
 EMPTY = "{what} is empty"
 MEMO = "`{memo}`:{line}: {why}"
 HELD = (
-    "the open row at line {line} of `{memo}` already holds `{text}` in its "
-    "Item cell, so `agentic close-row` would find two rows by that text: "
-    "give text no open row holds"
+    "the text `{text}` and the Item cell of the open row at line {line} of "
+    "`{memo}` hold one the other, so `agentic close-row` would find two rows "
+    "by the shorter text: give text that no open row holds and that holds no "
+    "open row's"
 )
 HOLDS_ROWS = (
     "`{memo}` holds a row in `## Not verified`, which the no-change block "
@@ -424,7 +425,7 @@ def refusals_for(args, memo, memo_text, cwd):
             refusals.append(HOLDS_ROWS.format(memo=memo))
     else:
         for line, item, _who in open_rows:
-            if args.row in item:
+            if args.row in item or item in args.row:
                 refusals.append(HELD.format(line=line, memo=memo, text=args.row))
         if args.answer == "later-act":
             if not PHASE_DIGITS.fullmatch(args.phase or "") or int(args.phase) < 1:
