@@ -54,7 +54,10 @@ In:
    the new file after the commit and mutation runs of step 6 and before the runs of
    step 7, makes both reads, and commits each correction, so that the phase's runs and
    the `Fast checks` command hold the corrections. A phase that a later row follows
-   makes neither read. In `skills/implement/SKILL.md` *A statement HEAD contradicts is
+   makes neither read. A row the run defers to an issue is no later row: where the
+   orchestrator defers the last rows of *Phases* after the phase before them closed
+   with neither read, the orchestrator makes the two reads over the work item's
+   commits as the builder, before the round that reads them. In `skills/implement/SKILL.md` *A statement HEAD contradicts is
    fixed where the builder writes it, and named where it does not*, the opening
    sentence that a phase closes with no read of its range is rewritten: a phase still
    reads no range file and runs no `agentic range`, the read of a range stays a fix
