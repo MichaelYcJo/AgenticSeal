@@ -12,10 +12,12 @@ mode, and under the common git directory, never committed, in local mode.
 The file goes wherever that root already is, and `agentic mode` creates it.
 
 **An absent key is not an error, with four exceptions: the two language
-keys, `Mode` and `Broad gate`.** Every other item has a default, and the
-defaults are what every repository got before the key existed. Beyond those
-four keys, a repository writes a key only where its answer is not the
-default; a key that restates a default is a key nobody needs. An item is
+keys, `Mode` and `Broad gate`.** Every other item reads as the
+default its row in *Each key's choices* gives, a value or `none`, where
+`none` leaves the item's feature off, and the defaults are what every
+repository got before the key existed. Beyond those four keys, a repository
+writes a key only where its answer is not the default; a key that restates a
+default is a key nobody needs. An item is
 named by its key spelt as this file spells it, case included. A key spelt
 otherwise, such as `Policy Root`, names no item, so the item reads as
 absent.
@@ -634,6 +636,10 @@ reference root.
 ```json
 "Reference specs": "specs/, docs/adr/"
 ```
+
+**The value** is one or more repository-relative directories, separated by
+commas, each with or without a trailing `/`; those directories and everything
+under them are reference roots. `none` names no reference root.
 
 An absent or empty key, and no records root at either place, read the
 default of the key's row in *Each key's choices*.

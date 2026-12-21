@@ -60,7 +60,7 @@ def test_s4_the_configs_this_plugin_writes_are_silent():
 # --- the shipped rows -------------------------------------------------------
 
 
-def test_the_template_and_the_config_skill_carry_the_pact_row():
+def test_the_template_carries_the_pact_row_and_its_table_row():
     """`templates/setup/config.md` documents the `Pact` key and its row of
     *Each key's choices* is what `/agentic:config` shows."""
     template = flat("templates", "setup", "config.md")
@@ -72,7 +72,7 @@ def test_the_template_and_the_config_skill_carry_the_pact_row():
     assert f"| `{config.PACT_KEY}` |" in template
 
 
-def test_the_template_and_the_config_skill_carry_the_pact_signers_key():
+def test_the_template_carries_the_pact_signers_key_and_its_table_row():
     """S7. `templates/setup/config.md` *Pact* documents the `Pact signers`
     key the pact's repository lists its signers in, and its row of *Each key's
     choices* is what `/agentic:config` shows."""

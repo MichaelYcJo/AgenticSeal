@@ -104,8 +104,8 @@ def test_the_test_runner_key_is_stated_with_its_default_its_writer_and_its_costs
     person writes a check's name and no party proposes it, that a person's
     merge is held by the ruleset alone, what a key that will not read does,
     and both costs of a pull request workflow run from a pin, with the
-    commands that write the workflow again; the key's row and edit item of
-    the config skill say who writes it. Seen red with the sentence on the
+    commands that write the workflow again; the key's row in *Each key's
+    choices* and the edit item of the config skill say who writes it. Seen red with the sentence on the
     writer deleted. Whether the sentences read as H2 states them is the
     proofer's to read."""
     text = read(*TEMPLATE)
@@ -139,7 +139,8 @@ def test_the_fast_checks_key_is_stated_where_a_builder_and_a_person_read_it():
     """#1981, *Scope* items 1 and 2 of its design: the template's *Fast
     checks* section states the key's grammar, that a command which fixes the
     tree is no value, what an absent key and a key that will not read mean,
-    and what an earlier build does; the skill's row names its default.
+    and what an earlier build does; the key's row in *Each key's choices*
+    names its default.
     Whether the sentences read as H1 states it is the proofer's to read."""
     text = read(*TEMPLATE)
     body = " ".join(section(text, "## Fast checks").split())
@@ -206,6 +207,21 @@ def test_the_rows_keep_what_the_value_tables_they_replaced_stated():
         assert "no mark, and nothing is said" in row, key
     # The groups of the policy root, which `agentic fold` reads beside its top level.
     assert "or of one of its groups" in choices_row("Document token ceiling")
+
+
+def test_reference_specs_keeps_its_grammar_in_its_section():
+    """The issue's Asked 1: the sections keep the grammar of their keys, and
+    the table's row points at the section. *Reference specs* gives the value
+    as directories separated by commas, each with or without a trailing `/`,
+    and `none`. Seen red with the sentence deleted."""
+    body = " ".join(section(read(*TEMPLATE), "## Reference specs").split())
+    for fact in (
+        "one or more repository-relative directories, separated by commas",
+        "each with or without a trailing `/`",
+        "`none` names no reference root",
+    ):
+        assert fact in body, f"*Reference specs* no longer states {fact!r}"
+    assert choices_row("Reference specs").endswith("*Reference specs*")
 
 
 def test_the_table_and_the_keys_the_code_names_differ_in_no_name():
