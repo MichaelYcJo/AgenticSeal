@@ -108,7 +108,6 @@ means the records root, found where the opening paragraph of
 |---|---|
 | `agentory/README.md` | what the root holds, where it lives in each mode, and which file states the export rules |
 | `agentory/config.json` | what this repository says about itself, one key per item |
-| `agentory/parity.json` | which codebase this repository ports behaviour from, and at which baseline commit; present only where a migration is declared |
 | `agentory/pact.md` | what two or more repositories keep together; present only in the repository that holds the pact |
 | `agentory/follow-up.md` | which items wait on a named party, and who |
 | `agentory/threads/<work-item-id>/` | one work item's records, the table below |

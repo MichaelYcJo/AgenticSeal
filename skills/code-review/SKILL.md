@@ -34,10 +34,7 @@ A finding round reaches its view of the code before it reads the framer's
 account of it, as `skills/core/SKILL.md` *Each agent judges its own target,
 independently of the others* asks. So it reads the work item's records
 after the issue and the code, `routing.md` excepted, which names the
-branch, and, where `agentory/parity.json` is declared, the list of the
-original's output surface in `frame/design.md` `## The original's
-output surface`, which holds the original's coordinates and no verdict of
-the framer's. The framer's grounds stand in `frame/grounding.md`, which a
+branch. The framer's grounds stand in `frame/grounding.md`, which a
 round opens only before a finding that disputes a fact or a decision the
 frame states.
 `agents/proofer.md` *Order of work* gives the steps. The order binds a
@@ -56,8 +53,7 @@ proofer reads that diff with the frame in context.
 
    Stage 1 also holds what does not come from the frame: the policy
    documents of the policy root (`skills/implement/SKILL.md` *Document
-   layout*), in a migration the original (`skills/legacy-parity/SKILL.md`
-   *Parity review*), the comparison axes, behaviour nobody asked for, the
+   layout*), the comparison axes, behaviour nobody asked for, the
    defects the plan did not foresee, which are races, failure paths,
    security, older builds and stored data, and what a later agent would
    misread in a text it follows, and the calls the change makes into
@@ -221,15 +217,14 @@ does.
 
 A row that compares the code with a reference, the policy or the design,
 reads the references the two stages hold the build to: the policy
-documents and in a migration the original, at stage 1, and the frame's
+documents, at stage 1, and the frame's
 promises, its handovers and its fixed decisions, at stage 2. A frame
 sentence outside those is no reference a row compares with. What a round
 reads in a record is `agents/proofer.md` *A round reads the records a later
 step acts on, for what their reader will do with them*, and no row of the
 table.
 
-The response-shape row is walked from the reference to the code, the
-original's as `skills/legacy-parity/SKILL.md` *Parity review* walks it.
+The response-shape row is walked from the reference to the code.
 The proofer looks in the code for each field the reference says the
 response carries, and a field it does not find there is a finding by
 default. A field the reference says the response leaves out and the code
@@ -432,7 +427,7 @@ round writes, are among what stays English.
   no test holds, only a test which cannot fail holds, or whose run the
   build owed does not show; `frame gap`, where it is a gap of the frame;
   and `unforeseen defect` for every other finding, a policy clause the code
-  breaks and a difference from the original in a migration among them.
+  breaks among them.
   `lib/fields.py` refuses any other value and a second `kind:` line, and
   reads a block with none, as a record written before the field holds. No
   script decides on the value: the orchestrator sends a finding by it
@@ -452,9 +447,7 @@ round writes, are among what stays English.
   who answers it; neither is a finding. Beside the blocks,
   `## Confirmations` holds prose alone: a yes to a question of stage 1 is
   one `What matched:` line, the yes of a diff that touches no seam among
-  them (*Probes and regression tests*), an item of the original's surface
-  that a round in a migration walked is the line
-  `skills/legacy-parity/SKILL.md` *Parity review* gives it, and a file the
+  them (*Probes and regression tests*), and a file the
   change grew past the guide that holds one subject is the `One subject:`
   line `skills/code-review/file-length.md` gives it. A claim of the frame,
   of the build or of a record that the round found to hold takes no line:
@@ -468,10 +461,7 @@ round writes, are among what stays English.
   the frame that changes no behaviour (*Two stages, in order*), except logic the diff
   put outside the module the frame gave its subject, which stays a finding by
   `agents/proofer.md` *A round reads where the diff put each subject the frame placed*.
-  A difference from the original in a migration is no nit either: an item the original
-  sends that the list of `frame/design.md` `## The original's output surface` lacks
-  stays a finding located in `frame/design.md`, with the verdict
-  `skills/legacy-parity/SKILL.md` *Parity review* gives it. A nit is one row of the
+  A nit is one row of the
   table under `## Nits`, which stands between `## Confirmations` and `## Not judged`,
   and whose header is `| What differs | Location |`. Its `Location` cell names the
   record's path in backticks, then its heading in italics or `:<line>`. A nit holds no

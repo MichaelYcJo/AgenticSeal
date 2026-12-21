@@ -97,15 +97,6 @@ def test_the_root_is_spelled_through_the_common_dir_never_the_literal():
     assert "`.git/agentory/`" not in bootstrap()
 
 
-def test_the_parity_question_follows_the_mode_question():
-    boot = bootstrap()
-    # The question the orchestrator puts to the person word for word, after
-    # the mode question's options.
-    assert boot.index("port behavior from an existing codebase") > boot.index(
-        "**local**"
-    )
-
-
 # --- A9 of #401 and #1453: the keys first setup asks for -------------------
 
 LANGUAGE_ROWS = ("Commit and pull request language", "Record language")
@@ -163,9 +154,8 @@ def candidates():
 
 def test_the_question_proposes_candidates_read_off_the_repository():
     """Q4. A question with nothing in it is answered badly to get past it, and
-    a repository being opted in may not yet know its broad command. The parity
-    setup's shape is the answer — what the machine can derive is proposed and
-    the person picks. The candidate table names the places the orchestrator
+    a repository being opted in may not yet know its broad command. The answer is
+    that what the machine can derive is proposed and the person picks. The candidate table names the places the orchestrator
     reads candidates off."""
     row = candidates()
     for where in DERIVED:

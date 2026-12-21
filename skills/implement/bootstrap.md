@@ -3,7 +3,7 @@
 This file is the orchestrator's, read before the first edit only where no
 `agentory/` root carrying the marker stands yet at any of the places the opening
 paragraph of `skills/core/SKILL.md` names. It creates the root, asks where it
-lands and whether the project ports an original, and then the orchestrator
+lands with the other questions of step 1, and then the orchestrator
 goes back to `skills/implement/orchestration.md` for the routing question.
 
 ## Orchestrator: Bootstrap
@@ -24,16 +24,14 @@ it from `templates/` in this plugin and continues. In particular:
 
 **When no `agentory/` whose `README.md` opens with the marker exists at either
 place, the orchestrator asks in the one call step 1 states before it
-creates anything, and puts the one question of step 3 once the root
-stands.**
+creates anything.**
 Creating the root is what opts the repository in: from the next command on,
 the `agentic` commands and the pull request's check read it. Where the root
 lands, committed with the repository or under the git directory on this
 machine only, is the person's decision and not the orchestrator's. Nobody
 reads a README to discover a question they did not know to ask, so this is
-the only place the mode, and whether the project ports an original
-codebase, are asked at all. Before it asks, the orchestrator runs
-`agentic mode`: with no root at either place, the command exits 1 and prints
+the only place the mode is asked at all. Before it asks, the orchestrator
+runs `agentic mode`: with no root at either place, the command exits 1 and prints
 the shared place and the local place, both from `lib/optin.py#home_paths`.
 A shared answer creates the root at the shared place it printed.
 
@@ -198,14 +196,6 @@ carries the `Broad gate` question and the two language questions.
    and what each part of the root is for. The
    layout is invisible otherwise: it appears in a diff the user did not
    request, or, in local mode, in no diff at all.
-3. The orchestrator asks once:
-   *"Does this project port behavior from an existing codebase? If so, tell
-   me which one and I will set up parity mode."*
-   - **Yes**: the orchestrator reads `skills/parity-setup/SKILL.md`
-     *Procedure* and follows it, then continues the work.
-   - **No**: the orchestrator continues and never raises it again. Bootstrap
-     does not re-run, so the question does not either.
-
 Nothing else is asked. **The last message of the setup is one line: `/agentic:config`
 shows each key with its choices and changes it.** It prints every key with its
 value and its default, and routes a change to whatever owns that key. The

@@ -12,7 +12,7 @@ too, and the pact's signers are read from a `Pact signers` key.
 `tests/behaviour/test_a_reference_root_is_read_and_never_taken.py`, the policy root's
 from `tests/text/test_a_document_has_room_for_the_next_fold.py`, the remote
 normaliser's from `tests/text/test_the_records_can_be_carried_out_and_in.py`, the
-`Baseline commit` reader's from `tests/skills/test_chain_check.py`, the row reader's
+row reader's
 from `tests/behaviour/test_the_pull_request_language_is_the_repositorys.py`,
 the reader's cases of
 `tests/test_the_mode_question_is_asked_once.py`, whose writer's cases are in

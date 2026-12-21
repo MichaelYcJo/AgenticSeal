@@ -790,7 +790,6 @@ def test_the_implementation_bullet_reads_the_phases_and_no_count():
         "`crafter` answers by the **Implementation** bullet of "
         "`skills/implement/agentic-route.md` *Under agentic*" in answer
     )
-    assert "is a step to send to `tracer`" in answer
 
 
 def test_a_route_is_raised_to_a_crafter_or_the_full_default():

@@ -22,10 +22,10 @@ a work item needs is decided by that answer
 agent is spawned for. Where a work item needs them all, a separate agent
 takes each part of the work. The framer draws what the work is and how it
 is phased. The crafter builds each phase against that frame. The proofer
-reviews the diff in rounds, and the crafter fixes what a round finds. In a
-migration, the tracer establishes what the original code does. The orchestrator takes
-the one broad run of the whole tree, or, where the repository declares a CI check that
-runs it, reads that check on the pull request. Last, the inspector
+reviews the diff in rounds, and the crafter fixes what a round finds. The
+orchestrator takes the one broad run of the whole tree, or, where the repository
+declares a CI check that runs it, reads that check on the pull request. Last, the
+inspector
 reads the change against the issue and the tree at one commit
 and writes its verdict. The run ends at a pull request whose records carry
 that verdict, unless the person asked for the branch back, and the person
@@ -100,7 +100,7 @@ the first three rows give one name of each with its one sentence.
 | `agentory/` | the place: the records root, visible beside `docs/`, and under the common git directory in local mode; where it stands in each mode is the opening paragraph of `skills/core/SKILL.md`. It is formed like *directory* and *repository*, the place where an agent's work is kept |
 | the thread | one work item: one issue, one branch and one pull request, with one directory that holds its records until the settle after its release |
 | `agentory/threads/<id>/` | a thread's directory, with `frame/` for the design before the build, `trail/` for what passed between the parties, and the other records at its top, each placed by what it is and never by which agent wrote it |
-| framer, crafter, proofer, inspector, tracer | the agents, each named for its part of one order, which `docs/running/the-agent-set.md` *One contract every agent receives, and one definition each* states |
+| framer, crafter, proofer, inspector | the agents, each named for its part of one order, which `docs/running/the-agent-set.md` *One contract every agent receives, and one definition each* states |
 | the inspection | the inspector's verdict on the work at one commit, and its record `inspection.md`; the stamp and the inspection mark are drawings of it |
 | cleared, lapsed, not cleared | the three states of a work item's inspection, which `docs/forms/the-inspection.md` *The three states* defines |
 | the settle | the step after a release that reads the released work items' rule changes against the policy root and the code, writes each section that does not state the latest decision, decides every open row of their records, and removes their directories (`skills/settle/SKILL.md`) |

@@ -17,8 +17,7 @@ import glob
 import os
 import re
 
-import pytest
-from conftest import ROOT, read, section
+from conftest import ROOT, read
 
 # No TARGET: its cases read every definition under agents/, every file of a skill's directory and every template.
 
@@ -62,7 +61,7 @@ def test_no_file_an_agent_reads_carries_an_emoji_or_a_proof_block():
             n = text.count("\n", 0, m.start()) + 1
             found.append(f"{rel}:{n}: a proof block: {m.group().strip()}")
     # `docs/forms/the-round-record.md` *A round is one file the proofer
-    # writes.*, the *Never* of `agents/crafter.md` and `agents/tracer.md`,
+    # writes.*, the *Never* of `agents/crafter.md`,
     # `skills/code-review/SKILL.md` *The record*, which the proofer opens at
     # its step 1, and `skills/verify/SKILL.md` *The hand-back's
     # labels carry the claims, and the one inspection is the inspector's*: a mark, or
@@ -72,69 +71,3 @@ def test_no_file_an_agent_reads_carries_an_emoji_or_a_proof_block():
         "a mark or a proof block in a file an agent reads; write the word:\n"
         + "\n".join(found)
     )
-
-
-PARITY_REVIEW = ("skills/legacy-parity/SKILL.md", "## Parity review")
-PARITY_WORDS = ["differs", "grounded", "equivalent", "unread"]
-
-
-def test_the_parity_verdicts_are_four_words():
-    """T4 of #970: a parity review labels a verdict with one of four
-    lowercase words at the start of its line.
-
-    The labels were four emoji nobody read, and no case read the section, so
-    a mark or a fifth label could come back with every other case green."""
-    rel, heading = PARITY_REVIEW
-    lines = section(read(rel), heading).split("\n")
-    fences = [i for i, line in enumerate(lines) if line.startswith("```")]
-    assert len(fences) == 2, f"{rel} {heading} holds no one block of labels"
-    labels = [
-        line.split()[0] for line in lines[fences[0] + 1 : fences[1]] if line.strip()
-    ]
-    # The four verdict words a parity review writes at the start of a line,
-    # which the caller of the review reads as its verdicts.
-    assert labels == PARITY_WORDS, (
-        f"{rel} {heading}: the labels are {labels}, not {PARITY_WORDS}"
-    )
-
-
-def sentences(lines):
-    """The sentences of LINES, folded onto one line and cut after each `.`."""
-    text = " ".join(" ".join(lines).split())
-    return re.split(r"(?<=\.)\s+(?=[A-Z`*])", text)
-
-
-@pytest.mark.rule("fix-pass-two-lines")
-def test_a_repair_with_no_commit_closes_deferred_where_it_was_made():
-    rel = "docs/forms/the-round-record.md"
-    lines = section(read(rel), "## The round record").split("\n")
-    opener = "**The fix pass appends one close block per finding"
-    start = next(i for i, line in enumerate(lines) if line.startswith(opener))
-    end = next(i for i in range(start, len(lines)) if lines[i].startswith("check: "))
-    paragraph = sentences(lines[start:end])
-
-    # The sentence the verdict below is read in, so it cannot pass on a
-    # paragraph that names no such repair.
-    outside = [s for s in paragraph if "outside the tree" in s]
-    assert outside, (
-        f"{rel} *The round record*: the fix-pass paragraph names no repair "
-        "outside the tree"
-    )
-    for s in outside:
-        # The close block's `verdict:` value `deferred <where it was
-        # repaired>`, whose `deferred` word `lib/fields.py` reads.
-        assert "`deferred <where it was repaired>`" in s, (
-            f"a repair outside the tree closes `deferred <where it was repaired>`: {s}"
-        )
-
-    # The sentence the verdict below is read in, as above.
-    corrections = [s for s in paragraph if "correction to a record" in s]
-    assert corrections, (
-        f"{rel} *The round record*: the fix-pass paragraph names no record correction"
-    )
-    for s in corrections:
-        # The close block's `verdict:` value `fixed <commit>`, which
-        # `lib/fields.py` reads.
-        assert "`fixed <commit>`" in s, (
-            f"a repair a commit made closes `fixed <commit>`: {s}"
-        )

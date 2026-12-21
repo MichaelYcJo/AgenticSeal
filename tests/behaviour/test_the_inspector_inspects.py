@@ -169,7 +169,7 @@ class TestDefinition:
             "Ground (a), **the change against the issue**",
             "Ground (b), **a defect of the code or its tests that no round named**",
             "Ground (c), **the release note**",
-            "Ground (d), **the gate's record, the base and the original**",
+            "Ground (d), **the gate's record and the base**",
             "Where HEAD and the issue body cannot decide ground (a), the verdict is "
             "`undecided` with the question.",
             "Every other record of the work item only describes the run",

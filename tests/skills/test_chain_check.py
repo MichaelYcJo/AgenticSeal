@@ -6331,7 +6331,7 @@ class Test_module:
 
 
 def test_the_proofer_and_the_review_skill_name_every_line_a_finding_needs():
-    """S8 (#985), under #1198: `agents/proofer.md` step 7 and
+    """S8 (#985), under #1198: `agents/proofer.md` step 6 and
     `skills/code-review/SKILL.md` *The record* each list the lines a
     finding's block carries, and each names every key a finding block holds
     one of, read from `lib/fields.py`."""
@@ -6342,7 +6342,7 @@ def test_the_proofer_and_the_review_skill_name_every_line_a_finding_needs():
             (ROOT / "agents" / "proofer.md").read_text("utf-8"), "## Order of work"
         ).split()
     )
-    step = order.split("7. Write the record", 1)[1]
+    step = order.split("6. Write the record", 1)[1]
     said = " ".join(
         section(
             (ROOT / "skills" / "code-review" / "SKILL.md").read_text("utf-8"),
@@ -6352,7 +6352,7 @@ def test_the_proofer_and_the_review_skill_name_every_line_a_finding_needs():
     said = said.split("Each finding's section holds one finding block", 1)[1]
     said = said.split("The check refuses a finding whose block", 1)[0]
     for where, text in (
-        ("proofer.md step 7", step),
+        ("proofer.md step 6", step),
         ("`skills/code-review/SKILL.md` *The record*", said),
     ):
         missing = [key for key in needed if f"`{key}" not in text]

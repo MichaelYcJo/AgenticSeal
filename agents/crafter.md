@@ -74,8 +74,7 @@ A write not named here is a write you do not make.
    states. Where a row of `frame/questions.md` gives its question to
    `the work`, open the paragraph `skills/implement/SKILL.md` *A row's `Who
    can answer` cell takes one of three values*, which says what the phase
-   does with it. Where `agentory/parity.json` is declared, open
-   `skills/legacy-parity/SKILL.md` before judging anything.
+   does with it.
 3. Say whether the frame holds, as HEAD holds it, before
    you build to it, as `skills/implement/SKILL.md` *The frame is judged
    before it is built to* states.

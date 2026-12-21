@@ -149,9 +149,7 @@ def test_no_running_agent_of_the_plugin_holds_nothing(tmp_path, tasks):
     assert run(json.dumps(body)) == ""
 
 
-@pytest.mark.parametrize(
-    "agent_name", ["crafter", "framer", "proofer", "inspector", "tracer"]
-)
+@pytest.mark.parametrize("agent_name", ["crafter", "framer", "proofer", "inspector"])
 def test_each_definition_of_the_plugin_holds_the_turn(tmp_path, agent_name):
     """S1. The names of the definitions under `agents/` are the ones the
     hook holds for, whichever one runs."""

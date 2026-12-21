@@ -369,12 +369,9 @@ to question 3 of `skills/implement/routing-question.md`, as `the person`
 where the batch reaches no person. `agentic pr-merge` reads it, and the
 pull request's check decides nothing on it.
 
-**`Implementation` is answered by whether the work is finding out or writing
-down.** Finding out what an original does, in a repository that declares
-`agentory/parity.json`, is a step to send to `tracer`, and the orchestrator
-that reads the facts back and writes the code still answers `the session`;
-`crafter` answers by the **Implementation** bullet of
-`skills/implement/agentic-route.md` *Under agentic*. `routing.md` ends with
+**`Implementation` is answered by replaceability.** `crafter` answers by the
+**Implementation** bullet of `skills/implement/agentic-route.md` *Under
+agentic*. `routing.md` ends with
 `## Why this way`: one or two sentences where the person chose the rows,
 and where the orchestrator chose them under `agentic`, the grounds that
 section asks for.
