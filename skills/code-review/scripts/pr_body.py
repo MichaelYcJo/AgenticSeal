@@ -184,7 +184,7 @@ A value other than `yes`, an inspection that checkout cannot read, and
 a manifest the address cannot be built from are named on one line opening
 `agentic pr-body:` and change no exit code.
 
-Where `agentory/config.json` declares `Broad gate check`
+Where `agentory/config.json` names a check in `Test runner`
 (`lib/broad_gate_check.py`), the section `BROAD` holds one fixed line
 (`CHECK_SAYS`) naming that check as the broad gate's evidence on the pull
 request's head, and no block and no line of `trail/gate.md` stands in the
@@ -377,7 +377,7 @@ except ImportError:
 # `lib/routing.py`, whose `round_number` is the one ordering rule of
 # round records and whose `optin` names a work item's files,
 # `lib/config.py`, the one reader of an `agentory/config.json` key,
-# `lib/broad_gate_check.py`, the one reader of the `Broad gate check` key,
+# `lib/broad_gate_check.py`, the one reader of the `Test runner` key,
 # `lib/closing.py`, whose `misread` is the one reader of a closing
 # keyword, a `details` tag and a comment that hides the lines after it on
 # a copied line, `lib/questions.py`, the one reader of which lines of
@@ -556,7 +556,7 @@ NO_PLAN_PHASES = f"`{PLAN}` has no `{PHASES}` section."
 NO_REMOVES = f"`{DESIGN}` has no `{REMOVES}` section."
 NO_OPERATIONAL = f"`{PLAN}` has no `{OPERATIONAL}` section."
 NO_GATE_BLOCK = f"`{GATE}` holds no run block."
-# The one line of `BROAD` where the root declares a `Broad gate check`: the
+# The one line of `BROAD` where `Test runner` names a check: the
 # check is the broad gate's evidence, and no record of the run is copied.
 CHECK_SAYS = (
     "The broad gate's evidence is the check `{check}` on the pull request's "
@@ -953,7 +953,7 @@ def _languages(root):
 
 
 def declared_check(root):
-    """`(check, causes)` for the `Broad gate check` key of the root's
+    """`(check, causes)` for the `Test runner` key of the root's
     `config.json` in the repository at ROOT, through
     `lib/broad_gate_check.py`: the check's name, None where none is
     declared, and CAUSES, one `(ROOT_CONFIG, 0, why)` where the key or the
@@ -1551,7 +1551,7 @@ def _unfolded(name, texts, mark=None, home=OPTIN.HOME, drawing=(), check=None):
     followed by a blank line, outside any fold so the reader meets them
     before the fold. OPENER is `FOLD`, the summary naming the
     copy under HOME, the root's name, `lib/optin.py#HOME`, and a blank line.
-    CHECK is the `Broad gate check` the root declares, None for none: the
+    CHECK is the check `Test runner` names, None for `local`: the
     broad gate's section is then `CHECK_SAYS` and never folded, and the
     section of the files the newest run failed in is left out.
     SECTIONS holds one `(heading, whole, folded, outside)` per row of

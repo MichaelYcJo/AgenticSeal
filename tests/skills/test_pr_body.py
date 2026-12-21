@@ -2260,7 +2260,7 @@ def filled_flow():
 
 class Test_main:
     def declared(self, tmp_path, value):
-        rows = [*LANGUAGES, ("Broad gate check", value)]
+        rows = [*LANGUAGES, ("Test runner", value)]
         return item_of(tmp_path, RECORDS, rows=rows)
 
     def test_writes_the_declared_check_and_checks_it_through_the_command(
@@ -2279,7 +2279,7 @@ class Test_main:
         assert PR.main([str(item), "--body", str(body), "--check"]) == 0
         assert "differs" not in capsys.readouterr().err
 
-    @pytest.mark.parametrize("value, said", [("broad gate", False), ("none", True)])
+    @pytest.mark.parametrize("value, said", [("broad gate", False), ("local", True)])
     def test_prints_no_release_note_where_a_check_is_declared(
         self, tmp_path, monkeypatch, capsys, value, said
     ):
@@ -2288,7 +2288,7 @@ class Test_main:
         release other than this copy's stands only where no check is
         declared. Seen red with the note printed whatever the key says."""
         gate = "```iadd\nrun: 3333333 against 4444444\nplugin: 1.2.3\n```\n"
-        rows = [*LANGUAGES, ("Broad gate check", value)]
+        rows = [*LANGUAGES, ("Test runner", value)]
         item = item_of(tmp_path, {**RECORDS, "trail/gate.md": gate}, rows=rows)
         monkeypatch.setattr(
             PR, "MANIFEST", manifest_of(tmp_path, {**MANIFEST, "version": "1.2.4"})
@@ -2297,11 +2297,9 @@ class Test_main:
         assert PR.main([str(item), "--body", str(tmp_path / "pr-body.md")]) == 0
         assert ("names the plugin release 1.2.3" in capsys.readouterr().err) is said
 
-    def test_writes_the_run_blocks_where_the_key_is_written_off(
-        self, tmp_path, monkeypatch
-    ):
-        """H2, H6: `none` composes the body of an absent key."""
-        item = self.declared(tmp_path, "none")
+    def test_writes_the_run_blocks_where_the_key_is_local(self, tmp_path, monkeypatch):
+        """H2, H6: `local` composes the body of an absent key."""
+        item = self.declared(tmp_path, "local")
         monkeypatch.chdir(tmp_path)
         body = tmp_path / "pr-body.md"
         assert PR.main([str(item), "--body", str(body)]) == 0
@@ -2326,7 +2324,7 @@ class Test_main:
         assert PR.main(argv) == 1
         [line] = capsys.readouterr().out.splitlines()
         assert line.startswith(
-            "refused: agentory/config.json: `Broad gate check` is ' broad gate'"
+            "refused: agentory/config.json: `Test runner` is ' broad gate'"
         ), line
 
     def test_a_script_copied_alone_exits_2_and_names_what_it_misses(self, tmp_path):

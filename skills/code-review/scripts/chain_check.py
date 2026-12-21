@@ -104,7 +104,7 @@ judged (`carried_by`). The arms:
                 it touches only the work item's own directory; a record with
                 no run block, or with a line the reader refuses, fails, and
                 so does a git command of that reading that exits non-zero.
-                Where `agentory/config.json` declares `Broad gate check`
+                Where `agentory/config.json` names a check in `Test runner`
                 (`lib/broad_gate_check.py`), the arm opens no `trail/gate.md`
                 and refuses none, whatever it holds, and prints one notice
                 naming the key and the check, under `--inspecting` too: the
@@ -251,7 +251,7 @@ RULE_CHANGES_READER = "skills/settle/scripts/rule_changes.py"
 # `lib/file_length.py`, the one reader of the `File length` key and of the
 # line counts of the files it names, which the file-length arm prints.
 FILE_LENGTH_READER = "lib/file_length.py"
-# `lib/broad_gate_check.py`, the one reader of the `Broad gate check` key,
+# `lib/broad_gate_check.py`, the one reader of the `Test runner` key,
 # which the broad gate arm asks before it asks for a gate record.
 BROAD_GATE_CHECK_READER = "lib/broad_gate_check.py"
 # `lib/small_change.py`, the one reader of the `Small change` key and of the
@@ -383,7 +383,7 @@ try:
     BLOCKS = sibling.load("lib/blocks.py")
     # `lib/fields.py`, the one reader of a record's `aicd` blocks.
     FIELDS = sibling.load(FIELDS_READER)
-    # `lib/broad_gate_check.py`, the one reader of the `Broad gate check` key.
+    # `lib/broad_gate_check.py`, the one reader of the `Test runner` key.
     BROAD_CHECK = sibling.load(BROAD_GATE_CHECK_READER)
     # `lib/gitcmd.py`, which starts every git and `gh` command this check
     # runs and spells a path as git does.
@@ -2081,7 +2081,7 @@ def broad_gate(root, item, base, notices=None):
     a line `lib/fields.py` refuses, no run block, or a newest run, the
     last block, behind HEAD. A fence named as not read goes to NOTICES.
 
-    Where the root's `config.json` declares `Broad gate check`
+    Where the root's `config.json` names a check in `Test runner`
     (`lib/broad_gate_check.py`) the arm opens no gate record: it answers no
     problem, and adds one notice naming the key and the check to NOTICES. A
     key that will not read is the one problem, at the config, since a key

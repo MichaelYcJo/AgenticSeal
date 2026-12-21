@@ -14,18 +14,18 @@ preflight to the open pull request*.
 Exit codes:
 
   0  the deciding read holds only checks that passed or were skipped, and,
-     where `Broad gate check` is declared, a check of that name among them
+     where `Test runner` names a check, a check of that name among them
      that passed
   1  the deciding read holds a check that failed or was cancelled; each is
      named by its workflow and its name. Where `Rerun wait` is declared, a
      cancelled check whose job no runner took is first held for the
-     declared seconds, and its line then says so. Where `Broad gate check`
-     is declared, it is also the read that lists no check of that name or
+     declared seconds, and its line then says so. Where `Test runner`
+     names a check, it is also the read that lists no check of that name or
      lists one that was skipped, each named on a line of its own
   2  the command could not ask, or could not read the answer: no `gh`, a
      `gh` or `git` call that exits non-zero, a value of `state`, `mergeable`
      or `bucket` that `gh` does not name, a job whose answer is no JSON
-     object, a `Rerun wait`, a `Broad gate check` or a `config.json` that
+     object, a `Rerun wait`, a `Test runner` or a `config.json` that
      will not read, or an unusable argument
   3  within two minutes of the start, the pull request's head never became
      HEAD, `mergeable` was never known, or no check of a `pull_request` run
@@ -38,10 +38,10 @@ Exit codes:
 
 Under `--once` the command reads the state once and exits 0 for an open
 pull request, 4 and 5 as above, and reads nothing else, HEAD included, and
-no `Rerun wait` and no `Broad gate check`.
+no `Rerun wait` and no `Test runner`.
 
 Before the first poll, after HEAD, the command reads `Rerun wait` and
-`Broad gate check` from the `config.json` of the records root this checkout
+`Test runner` from the `config.json` of the records root this checkout
 resolves, through `lib/rerun_wait.py` and `lib/broad_gate_check.py`. Where
 one declares nothing, the polls below are asked for exactly as they are
 without that key.
@@ -137,14 +137,14 @@ Why each read is there:
   rerun nothing. A `Rerun wait` that will not read is exit 2, because a
   value read as absent would be today's exit 1 with nothing saying the key
   was not read.
-- **A declared `Broad gate check` is required, listed and passed.** The
+- **The check `Test runner` names is required, listed and passed.** The
   repository's pull request workflow runs the `Broad gate` command in one
   check, and the key names it, so the deciding read must list at least one
   check of that name, each in the bucket `pass`. A skipped check passes the
   read otherwise, and a check a workflow no longer reports, as one renamed
   or removed, is not in the read at all, so without this the wait would
   exit 0 on a suite nobody ran. Both are exit 1 naming the check, with its
-  bucket or saying the read lists none. A `Broad gate check` that will not
+  bucket or saying the read lists none. A `Test runner` that will not
   read is exit 2 before the pull request is read, for the reason a `Rerun
   wait` that will not read is: a key read as absent would wait on nothing.
 - **Every bad check is named at once.** The command waits until nothing is
@@ -353,15 +353,15 @@ def _settled(listed):
 
 
 def _required(listed, check):
-    """The lines naming CHECK, the declared `Broad gate check`, where LISTED
+    """The lines naming CHECK, the check `Test runner` names, where LISTED
     does not hold it passed: one saying the read lists none, or one for each
     entry of that name that is neither passed nor already named as failed or
     cancelled."""
     named = [entry for entry in listed if entry.get("name") == check]
     if not named:
-        return [f"  `{check}`, the declared Broad gate check: the read lists none"]
+        return [f"  `{check}`, the `Test runner` check: the read lists none"]
     return [
-        f"  `{check}`, the declared Broad gate check: {entry['bucket']}"
+        f"  `{check}`, the `Test runner` check: {entry['bucket']}"
         for entry in named
         if entry["bucket"] not in ("pass", *BAD)
     ]
@@ -372,7 +372,7 @@ def decide(listed, held=(), seconds=0, required=None):
     passed or was skipped, 1 naming each that failed or was cancelled. Each
     entry of HELD, an entry of LISTED the wait held for SECONDS seconds as
     one whose job no runner took, says so in its line. Where REQUIRED names
-    the declared `Broad gate check`, 1 too where LISTED lists no check of
+    the check `Test runner` names, 1 too where LISTED lists no check of
     that name or lists one that is neither passed nor already named."""
     bad = [entry for entry in listed if entry["bucket"] in BAD]
     lacking = [] if required is None else _required(listed, required)
@@ -382,7 +382,7 @@ def decide(listed, held=(), seconds=0, required=None):
     first = (
         "a check failed or was cancelled"
         if bad
-        else "the declared Broad gate check did not pass"
+        else "the `Test runner` check did not pass"
     )
     return FAILED, (
         [first]
@@ -420,8 +420,8 @@ def rerun_seconds():
     return seconds
 
 
-def broad_gate_declared():
-    """The check name `Broad gate check` declares in the records root this
+def declared_ci_check():
+    """The check `Test runner` names in the records root this
     checkout resolves, None where it declares nothing, or `Unanswered` where
     the key or the file will not read; a git that cannot say where the root
     is reads as no root, as `rerun_seconds` reads it."""
@@ -438,7 +438,7 @@ def wait(number, sha, rerun=None, required=None):
     is the seconds `Rerun wait` declares, None for none: a deciding read
     that holds a cancelled check whose job no runner took is then held as
     pending until the series of such reads has lasted RERUN seconds. REQUIRED
-    is the check `Broad gate check` declares, None for none: the deciding
+    is the check `Test runner` names, None for `local`: the deciding
     read must then list it, passed (`decide`). A call that fails raises
     `Unanswered`."""
     start, started = clock(), False
@@ -523,7 +523,7 @@ def main(argv=None):
             code, sha, lines = once(args.number)
         else:
             sha = head()
-            code, lines = wait(args.number, sha, rerun_seconds(), broad_gate_declared())
+            code, lines = wait(args.number, sha, rerun_seconds(), declared_ci_check())
     except Unanswered as exc:
         code, lines = UNANSWERED, exc.lines()
     at = f" at {sha}" if sha else ""

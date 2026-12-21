@@ -565,7 +565,7 @@ BROAD_GATE_ENV = {
 
 def test_broad_gate_is_one_job_of_one_name_that_runs_on_every_run():
     """#2067 H1, H3, scenarios 1 to 3 and 12. The job's name is `broad gate`
-    with no matrix value, which the `Broad gate check` key and the rulesets
+    with no matrix value, which the `Test runner` key and the rulesets
     declare, and it needs the four jobs whose results it judges. Its `if` is
     `always()`: a condition that reads `cancelled()` skips the job on a
     stopped run and GitHub counts a skipped required check as passed. It runs

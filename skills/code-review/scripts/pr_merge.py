@@ -46,13 +46,13 @@ What it reads, in this order:
   6. `chain_check.py#inspection` names no problem for that work item at
      HEAD, read against `origin/<base>`. Not read for a pull request no
      work item carries
-  7. `pr_wait.py#wait(<N>, HEAD, <Rerun wait>, <Broad gate check>)` returns
+  7. `pr_wait.py#wait(<N>, HEAD, <Rerun wait>, <Test runner>)` returns
      `PASSED`, the seconds read through `pr_wait.py#rerun_seconds` and the
-     check through `pr_wait.py#broad_gate_declared` before read 1: a
-     `Rerun wait`, a `Broad gate check` or a `config.json` that will not
+     check through `pr_wait.py#declared_ci_check` before read 1: a
+     `Rerun wait`, a `Test runner` or a `config.json` that will not
      read is exit 2 with nothing asked, a declared `Rerun wait` makes the
      wait hold a cancelled check whose job no runner took as it does for
-     `agentic pr-wait`, and a declared `Broad gate check` makes it refuse
+     `agentic pr-wait`, and a `Test runner` that names a check makes it refuse
      a read that lists no check of that name or lists one that did not
      pass, so this command has no read of its own for that check
   8. `gh api repos/{owner}/{repo}/compare/<base>...<HEAD>`'s `status` reads
@@ -438,7 +438,7 @@ def _checks(number, sha, rerun, required):
     """Read 7: [] where pr-wait's wait at SHA passed, else its lines as one
     refusal. RERUN is the seconds `Rerun wait` declares, None for none,
     which the wait holds a cancelled check whose job no runner took for;
-    REQUIRED is the check `Broad gate check` declares, None for none, which
+    REQUIRED is the check `Test runner` names, None for `local`, which
     the wait requires listed and passed."""
     code, lines = WAIT.wait(number, sha, rerun, required)
     if code == WAIT.PASSED:
@@ -476,7 +476,7 @@ def reads(number, sha):
     every read held. A call that fails, or a value it does not name, raises
     `Unanswered`."""
     rerun = WAIT.rerun_seconds()
-    required = WAIT.broad_gate_declared()
+    required = WAIT.declared_ci_check()
     pr = _view(number)
     base = pr.get("baseRefName")
     if pr["state"] != "OPEN":

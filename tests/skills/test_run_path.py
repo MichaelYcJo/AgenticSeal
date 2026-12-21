@@ -651,9 +651,9 @@ class Test_flow:
 
     def declare(self, repo, value):
         """The repository's root marked and its `config.json` holding the
-        `Broad gate check` key as VALUE."""
+        `Test runner` key as VALUE."""
         mark_root(repo / "agentory")
-        write(repo / "agentory", "config.json", json.dumps({"Broad gate check": value}))
+        write(repo / "agentory", "config.json", json.dumps({"Test runner": value}))
 
     def test_draws_no_run_of_the_gate_to_come_where_the_check_is_declared(self, repo):
         """H7, scenario 8: where the root declares a check no run of the gate
@@ -666,7 +666,7 @@ class Test_flow:
         names = [n for _i, n in labels(item)]
         assert names[-2:] == ["round 1", "inspection 1 now"], names
         assert not [n for n in names if n.startswith("gate")], names
-        assert not [n for n in notes_of(item) if "Broad gate check" in n]
+        assert not [n for n in notes_of(item) if "Test runner" in n]
 
     def test_draws_a_run_of_the_gate_that_stands_where_the_check_is_declared(
         self, repo
@@ -695,9 +695,9 @@ class Test_flow:
         names = [n for _i, n in labels(item)]
         assert not [n for n in names if n.startswith("gate")], names
 
-    def test_draws_the_gate_to_come_where_the_key_is_written_off(self, repo):
-        """H2, H7: `none` reads as an absent key."""
-        self.declare(repo, "none")
+    def test_draws_the_gate_to_come_where_the_key_is_local(self, repo):
+        """H2, H7: `local` reads as an absent key."""
+        self.declare(repo, "local")
         item = build(repo, phases=[1], rounds={1: round_record()})
         assert (None, "gate 1 now") in labels(item)
 
@@ -708,8 +708,8 @@ class Test_flow:
         self.declare(repo, " broad gate")
         item = build(repo, phases=[1], rounds={1: round_record()})
         assert (None, "gate 1 now") in labels(item)
-        [note] = [n for n in notes_of(item) if "Broad gate check" in n]
-        assert note.startswith("agentory/config.json: `Broad gate check` is "), note
+        [note] = [n for n in notes_of(item) if "Test runner" in n]
+        assert note.startswith("agentory/config.json: `Test runner` is "), note
 
     def test_accepts_a_gate_step_for_each_run_block(self, repo):
         """S10, H1: a `trail/gate.md` that holds two run blocks draws two

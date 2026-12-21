@@ -4016,12 +4016,12 @@ class Test_broad_gate:
 
     def declared(self, root, value, text=None):
         """The cleared branch's root marked and its `config.json` holding
-        `Broad gate check` as VALUE, or TEXT as it is."""
+        `Test runner` as VALUE, or TEXT as it is."""
         conftest.mark_root(root / "agentory")
         write(
             root,
             "agentory/config.json",
-            text if text is not None else json.dumps({"Broad gate check": value}),
+            text if text is not None else json.dumps({"Test runner": value}),
         )
 
     def test_asks_no_gate_record_where_the_check_is_declared(self, item):
@@ -4040,7 +4040,7 @@ class Test_broad_gate:
             (
                 "agentory/config.json",
                 0,
-                "`Broad gate check` names `broad gate`, the check that runs the "
+                "`Test runner` names `broad gate`, the check that runs the "
                 "broad gate on the pull request's head, so this check reads no "
                 "`trail/gate.md` and refuses none, and `agentic pr-wait` and "
                 "`agentic pr-merge` read that check",
@@ -4065,7 +4065,7 @@ class Test_broad_gate:
         self.declared(root, " broad gate")
         [(path, line, why)] = chain.broad_gate(str(root), ITEM, "main")
         assert (path, line) == ("agentory/config.json", 0)
-        assert why.startswith("`Broad gate check` is ' broad gate', and its value")
+        assert why.startswith("`Test runner` is ' broad gate', and its value")
 
     def test_refuses_a_config_that_will_not_parse_without_this_machines_path(
         self, item

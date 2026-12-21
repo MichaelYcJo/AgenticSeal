@@ -1,4 +1,4 @@
-"""`lib/broad_gate_check.py`, the `Broad gate check` key's grammar and its
+"""`lib/broad_gate_check.py`, the `Test runner` key's grammar and its
 reading, one class per function. The cases hand `declared` a root written in a
 temporary directory, since the function reads `config.json` through
 `lib/config.py`."""
@@ -20,89 +20,76 @@ def config_home(tmp_path, *pairs, text=None):
 
 
 class Test_declared:
-    @pytest.mark.parametrize("value", ["broad gate", "x", "a b  c", "gate (3.12)"])
-    def test_accepts_one_line_with_no_blank_at_either_end(self, tmp_path, value):
-        """H2: the name is read as written, inner blanks among them."""
-        assert check.declared(config_home(tmp_path, ("Broad gate check", value))) == (
+    @pytest.mark.parametrize(
+        "value",
+        ["broad gate", "x", "a b  c", "gate (3.12)", "Local", "none", "ci: x", "ci"],
+    )
+    def test_accepts_a_name_of_one_line_with_no_blank_at_either_end(
+        self, tmp_path, value
+    ):
+        """H2: the value is the check's name as written, inner blanks among
+        them, and any value but `local` is one. Seen red with `none` read as no check, as
+        an earlier draft of the key did."""
+        assert check.declared(config_home(tmp_path, ("Test runner", value))) == (
             value,
             None,
         )
 
-    def test_accepts_nothing_declared_where_no_root_file_key_or_value_is(
-        self, tmp_path
-    ):
-        """H2: an absent key, an empty value, no `config.json` and no root
-        declare nothing."""
+    def test_accepts_no_check_where_no_root_file_or_key_is(self, tmp_path):
+        """H2: an absent key, no `config.json` and no root declare no check."""
         assert check.declared("") == (None, None)
         assert check.declared(str(mark_root(tmp_path / "agentory"))) == (None, None)
         assert check.declared(
             config_home(tmp_path, ("Record language", "English"))
-        ) == (
-            None,
-            None,
-        )
-        assert check.declared(config_home(tmp_path, ("Broad gate check", ""))) == (
-            None,
-            None,
-        )
+        ) == (None, None)
 
-    @pytest.mark.parametrize("value", ["none", ""])
-    def test_accepts_the_key_written_off_as_it_accepts_an_absent_key(
-        self, tmp_path, value
+    def test_accepts_the_key_written_as_local_as_it_accepts_an_absent_key(
+        self, tmp_path
     ):
-        """H2: `none` is the switch written off, and reads as no key does.
-        Seen red with the `none` comparison removed, which read it as the
+        """H2: `local` is the default written out, and reads as no key does.
+        Seen red with the `local` comparison removed, which read it as the
         name of a check."""
         absent = check.declared(config_home(tmp_path, ("Record language", "English")))
-        written = check.declared(
-            config_home(tmp_path / "w", ("Broad gate check", value))
-        )
+        written = check.declared(config_home(tmp_path / "w", ("Test runner", "local")))
         assert written == absent == (None, None)
-
-    @pytest.mark.parametrize("value", ["None", "NONE", "no", "off", "false"])
-    def test_names_any_other_word_as_a_check(self, tmp_path, value):
-        """H2: only `none`, spelt so, is the off state."""
-        assert check.declared(config_home(tmp_path, ("Broad gate check", value))) == (
-            value,
-            None,
-        )
-
-    def test_refuses_a_json_boolean_as_no_string(self, tmp_path):
-        """H2: every value of the file is a string."""
-        assert check.declared(config_home(tmp_path, ("Broad gate check", False))) == (
-            None,
-            "`Broad gate check` holds a JSON boolean, and its value is a string",
-        )
 
     @pytest.mark.parametrize(
         "value",
-        [" ", " broad gate", "broad gate ", "broad gate\n", "a\nb", "a\r\nb", "\tx"],
+        [
+            "",
+            " ",
+            " broad gate",
+            "broad gate ",
+            "broad gate\n",
+            "a\nb",
+            "a\r\nb",
+            "\tx",
+        ],
     )
-    def test_refuses_a_value_with_a_line_break_or_a_blank_at_either_end(
+    def test_refuses_an_empty_value_a_line_break_or_a_blank_at_either_end(
         self, tmp_path, value
     ):
-        """H2: each is refused with no name, and never read as absent or as
+        """H2: each is refused with no name, and never read as `local` or as
         a trimmed name. Seen red with the `strip` comparison removed."""
-        name, refusal = check.declared(
-            config_home(tmp_path, ("Broad gate check", value))
-        )
+        name, refusal = check.declared(config_home(tmp_path, ("Test runner", value)))
         assert name is None
-        assert refusal.startswith(f"`Broad gate check` is {value!r}, and its value is")
+        assert refusal.startswith(f"`Test runner` is {value!r}, and its value is")
 
     def test_refuses_a_key_written_twice(self, tmp_path):
         """H2: a key written twice has no value, not its first."""
-        home = config_home(
-            tmp_path, ("Broad gate check", "a"), ("Broad gate check", "a")
-        )
+        home = config_home(tmp_path, ("Test runner", "a"), ("Test runner", "a"))
         assert check.declared(home) == (
             None,
-            "`Broad gate check` appears 2 times — one value",
+            "`Test runner` appears 2 times — one value",
         )
 
-    def test_refuses_a_value_that_is_no_string(self, tmp_path):
-        assert check.declared(config_home(tmp_path, ("Broad gate check", 1))) == (
+    @pytest.mark.parametrize("value, kind", [(False, "boolean"), (1, "number")])
+    def test_refuses_a_value_that_is_no_string(self, tmp_path, value, kind):
+        """H2: every value of the file is a string, so the off state is
+        `local` and not `false`."""
+        assert check.declared(config_home(tmp_path, ("Test runner", value))) == (
             None,
-            "`Broad gate check` holds a JSON number, and its value is a string",
+            f"`Test runner` holds a JSON {kind}, and its value is a string",
         )
 
     def test_refuses_a_config_that_will_not_parse_in_the_refusal_of_config(

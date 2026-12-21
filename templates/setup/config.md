@@ -959,33 +959,38 @@ naming the key or printing the refusal of the file. `agentic pr-wait <N>
 --once` reads no key. A build released before this key reads a
 `config.json` that holds it as one that does not.
 
-## Broad gate check
+## Test runner
 
-Which check of the repository's pull request workflow runs what the `Broad
-gate` command runs, so that check passing on the pull request's head is the
-broad gate's evidence and no party takes a broad run of its own.
+Where the step that runs what the `Broad gate` command runs takes place: the
+lint and the typecheck with the suite, which "test" stands for here. Its
+evidence is the recorded broad run, or a CI check of the repository's pull
+request workflow that runs the same command.
 
 ```json
-"Broad gate check": "none"
+"Test runner": "local"
 ```
 
-`none` is the key written off, and an absent key reads the same: the
-orchestrator takes the broad run, `trail/gate.md` records it, and the
-inspector and the pull request's check read that record, as *Broad gate*
-above states. Any other value names the check, exactly as `gh pr checks <N>
---json name` lists it, which carries no matrix value: a string of one line
-with no blank at either end, as `"broad gate"` is. A value that is a JSON
-boolean, a number or a list is no string and is refused, so the off state is
-written `"none"` and not `false`. A check named `none` cannot be declared.
-An empty value, no `config.json` and no records root declare nothing, as
-`none` does.
+`local` is the default, and an absent key reads as it: the orchestrator takes
+the broad run, `trail/gate.md` records it, and the inspector and the pull
+request's check read that record, as *Broad gate* above states. Any other
+value is a CI check's name, exactly as `gh pr checks <N> --json name` lists
+it, which carries no matrix value: a string of one line, not empty, with no
+blank at either end, as `"broad gate"` is. That check passing on the pull
+request's head is then the broad gate's evidence, and no party takes a broad
+run of its own. A mistyped `local` reads as a check's name, and `agentic
+pr-wait <N>` ends at exit 1 naming the check the pull request does not list,
+so the mistake fails loud and never reads as the default. A value that is a
+JSON boolean, a number or a list is no string, an empty value and a value
+with a line break or a blank at either end are no name, and each is refused,
+so the default is written `"local"` and not `false`. A check named `local`
+cannot be declared.
 
-**Only a person writes the key, after confirming that the check it names runs
+**Only a person writes a check's name, after confirming that the check runs
 what the `Broad gate` command runs.** No party of a run writes it or
 proposes it: this plugin reads no workflow file and no ruleset, so it cannot
 tell whether a CI that reports a check of that name runs the whole suite,
 and a wrong name lets a pull request merge with no broad run anywhere. The
-default is `none`, and the recorded run stands until a person changes it.
+default is `local`, and the recorded run stands until a person changes it.
 
 **What the key changes where it names a check.** `agentic pr-wait <N>` and
 `agentic pr-merge` require the deciding read to list at least one check of
@@ -993,15 +998,15 @@ that name and each of them passed; a skipped check, a failed or cancelled
 one and a read that lists none end the wait at exit 1 naming the check. The
 pull request's check opens no `trail/gate.md`, so a record that is absent
 or behind HEAD fails nothing there, and it prints a single notice that names
-the key and the check.
-`agentic pr-body` writes one fixed line under `## Broad gate` and copies no
-run block, and `agentic path` draws no run of the gate to come. A key that
-will not read, as the paragraph *A key written twice has no value, and a
-file that will not read is refused rather than read as absent* above says,
-ends `agentic pr-wait <N>` and `agentic pr-merge` at exit 2 with nothing
-read of the pull request, is refused at `agentory/config.json` by the pull
-request's check and by `agentic pr-body`, and is named on stderr by `agentic
-path`. `agentic pr-wait <N> --once` reads no key.
+the key and the check. `agentic pr-body` writes one fixed line under `##
+Broad gate` and copies no run block, and `agentic path` draws no run of the
+gate to come. A key that will not read, as the paragraph *A key written
+twice has no value, and a file that will not read is refused rather than
+read as absent* above says, ends `agentic pr-wait <N>` and `agentic
+pr-merge` at exit 2 with nothing read of the pull request, is refused at
+`agentory/config.json` by the pull request's check and by `agentic
+pr-body`, and is named on stderr by `agentic path`. `agentic pr-wait <N>
+--once` reads no key.
 
 **The check must report on every pull request, and the repository's ruleset
 is what holds a person's merge.** A check the workflow reports only on some
@@ -1009,8 +1014,8 @@ events, such as one skipped on a pull request into the default branch,
 waits at exit 1 there. A person's merge is held only where the base
 branch's ruleset requires the check; the key holds the orchestrator's merge
 through the wait and nothing else. A check of a matrix carries its matrix
-values in its name and a version move skips it, so declare a job of one
-name that needs the legs, as this repository's `broad gate` job does
+values in its name and a version move skips it, so name a job of one name
+that needs the legs, as this repository's `broad gate` job does
 (`.github/workflows/test.yml`).
 
 **A repository whose pull request workflow runs from a pinned release pays

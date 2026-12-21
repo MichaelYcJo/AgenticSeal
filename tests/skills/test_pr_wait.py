@@ -314,8 +314,8 @@ class Test_decide:
         assert PR.decide(listed, required="broad gate") == (
             1,
             [
-                "the declared Broad gate check did not pass",
-                "  `broad gate`, the declared Broad gate check: the read lists none",
+                "the `Test runner` check did not pass",
+                "  `broad gate`, the `Test runner` check: the read lists none",
             ],
         )
 
@@ -327,8 +327,8 @@ class Test_decide:
         assert PR.decide(listed, required="broad gate") == (
             1,
             [
-                "the declared Broad gate check did not pass",
-                f"  `broad gate`, the declared Broad gate check: {bucket}",
+                "the `Test runner` check did not pass",
+                f"  `broad gate`, the `Test runner` check: {bucket}",
             ],
         )
 
@@ -1004,34 +1004,34 @@ class Test_rerun_seconds:
         assert "does not parse as JSON" in raised.value.what
 
 
-class Test_broad_gate_declared:
+class Test_declared_ci_check:
     def test_accepts_a_key_the_records_root_declares(self, tmp_path, monkeypatch):
         git_repo(tmp_path)
         mark_root(tmp_path / "agentory")
         write(
             tmp_path,
             "agentory/config.json",
-            config_json(("Broad gate check", "broad gate")),
+            config_json(("Test runner", "broad gate")),
         )
         monkeypatch.chdir(tmp_path)
-        assert PR.broad_gate_declared() == "broad gate"
+        assert PR.declared_ci_check() == "broad gate"
 
     def test_accepts_no_key_where_the_root_holds_none_or_there_is_no_root(
         self, tmp_path, monkeypatch
     ):
         git_repo(tmp_path)
         monkeypatch.chdir(tmp_path)
-        assert PR.broad_gate_declared() is None
+        assert PR.declared_ci_check() is None
         mark_root(tmp_path / "agentory")
-        assert PR.broad_gate_declared() is None
+        assert PR.declared_ci_check() is None
 
     @pytest.mark.parametrize(
         "pairs",
         [
-            [("Broad gate check", " broad gate")],
-            [("Broad gate check", "a\nb")],
-            [("Broad gate check", "a"), ("Broad gate check", "a")],
-            [("Broad gate check", 1)],
+            [("Test runner", " broad gate")],
+            [("Test runner", "a\nb")],
+            [("Test runner", "a"), ("Test runner", "a")],
+            [("Test runner", 1)],
         ],
     )
     def test_refuses_a_key_that_will_not_read(self, tmp_path, monkeypatch, pairs):
@@ -1040,9 +1040,9 @@ class Test_broad_gate_declared:
         write(tmp_path, "agentory/config.json", config_json(*pairs))
         monkeypatch.chdir(tmp_path)
         with pytest.raises(PR.Unanswered) as raised:
-            PR.broad_gate_declared()
+            PR.declared_ci_check()
         assert raised.value.what.startswith("could not read: ")
-        assert "Broad gate check" in raised.value.what
+        assert "Test runner" in raised.value.what
 
 
 class Test_once:
@@ -1146,12 +1146,12 @@ class Test_main:
         """H4: exit 2 naming the key, with no call of `gh` made."""
         git_repo(tmp_path)
         mark_root(tmp_path / "agentory")
-        write(tmp_path, "agentory/config.json", config_json(("Broad gate check", " x")))
+        write(tmp_path, "agentory/config.json", config_json(("Test runner", " x")))
         monkeypatch.chdir(tmp_path)
         monkeypatch.setattr(PR, "head", lambda: HEAD)
         hub = serve(monkeypatch, views=[view()])
         assert PR.main(["12"]) == 2
-        assert "could not read: `Broad gate check` is ' x'" in capsys.readouterr().out
+        assert "could not read: `Test runner` is ' x'" in capsys.readouterr().out
         assert hub.calls == []
 
     def test_refuses_where_the_declared_check_is_not_listed(
@@ -1163,7 +1163,7 @@ class Test_main:
         write(
             tmp_path,
             "agentory/config.json",
-            config_json(("Broad gate check", "broad gate")),
+            config_json(("Test runner", "broad gate")),
         )
         monkeypatch.chdir(tmp_path)
         monkeypatch.setattr(PR, "head", lambda: HEAD)
@@ -1182,7 +1182,7 @@ class Test_main:
         """`--once` reads no key."""
         git_repo(tmp_path)
         mark_root(tmp_path / "agentory")
-        write(tmp_path, "agentory/config.json", config_json(("Broad gate check", " x")))
+        write(tmp_path, "agentory/config.json", config_json(("Test runner", " x")))
         monkeypatch.chdir(tmp_path)
         serve(monkeypatch, views=[view()])
         assert PR.main(["12", "--once"]) == 0

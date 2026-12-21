@@ -94,7 +94,7 @@ stderr says so. Its broad gate arm, asked where `trail/gate.md` holds a run
 block, draws a run of the gate
 numbered after the last run block where it says the newest run is behind
 HEAD; where it cannot be asked, it draws no step and nothing is written.
-Where `agentory/config.json` declares `Broad gate check`
+Where `agentory/config.json` names a check in `Test runner`
 (`lib/broad_gate_check.py`), no run of the gate is to come, and a run block
 that stands is drawn as it is without the key: the check the key names runs
 beside the pull request, and no record of it is written. A key that will not
@@ -734,7 +734,7 @@ def _closing(kind, number, ended, **fields):
 
 
 def _declared_check(item, notes):
-    """The check `Broad gate check` declares in the root ITEM stands in, the
+    """The check `Test runner` names in the root ITEM stands in, the
     work item's directory two levels under the root, None where it declares
     nothing or will not read, which NOTES then names, so the drawing is the
     one with no key."""

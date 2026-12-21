@@ -784,7 +784,7 @@ class Test_reads:
     def declared_check(self, tmp_path, monkeypatch, value):
         sha = delegated(tmp_path, monkeypatch)
         home = tmp_path / "repo" / "agentory"
-        write(home, "config.json", f'{{"Broad gate check": {json.dumps(value)}}}\n')
+        write(home, "config.json", f'{{"Test runner": {json.dumps(value)}}}\n')
         return sha
 
     def test_refuses_where_the_declared_broad_gate_check_is_not_listed(
@@ -822,7 +822,7 @@ class Test_reads:
         hub = serve(monkeypatch, answers(sha))
         with pytest.raises(MERGE.Unanswered) as raised:
             MERGE.reads(12, sha)
-        assert raised.value.what.startswith("could not read: `Broad gate check` is")
+        assert raised.value.what.startswith("could not read: `Test runner` is")
         assert hub.calls == []
 
     def serve_version(self, monkeypatch, sha, **changed):
