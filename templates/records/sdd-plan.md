@@ -1,14 +1,8 @@
 # Implementation Plan: <work item>
 
-## Technical context
-
-The tree as read at `<commit>`.
-
-<the files the work builds on, each as its backticked path with the heading in italics where it has one, and no line number, and for each structural assumption the plan makes about one, the *Grounding* row of `frame/design.md` that shows it, cited and not restated. The failure scenario of each approach stands in its row of *Alternatives considered*>
-
 ## Alternatives considered
 
-<one row for each decision the build does not take again, each alternative dropped, and each choice left to the build, as `agents/framer.md` *A frame states the plan and leaves the code to the build* names them. A *Verdict* cell opens with one of three words, in lower case: `chosen` for a decision, followed by its reason; `rejected` for an alternative dropped; `left to the build` for a choice or a fact the build takes, followed by one of two grounds, as that section gives them: why no other person, program or later phase breaks on either way; or the reader that stands on what the build takes, and the record where it reads it, which is the phase record `trail/phases/phase-N.md` under `## What this phase found`. The reader is one that section names, never another program or a person outside the run. Where the frame leaves no choice to the build, the line `No choice is left to the build.` stands under the table>
+<one row for each decision the build does not take again and each choice left to the build, as `agents/framer.md` *A frame states the plan and leaves the code to the build* names them; each alternative dropped is a row of `frame/grounding.md` `## Alternatives dropped` and none stands here. A *Verdict* cell opens with one of two words, in lower case: `chosen` for a decision, followed by its reason; `left to the build` for a choice or a fact the build takes, followed by one of two grounds, as that section gives them: why no other person, program or later phase breaks on either way; or the reader that stands on what the build takes, and the record where it reads it, which is the phase record `trail/phases/phase-N.md` under `## What this phase found`. The reader is one that section names, never another program or a person outside the run. Where the frame leaves no choice to the build, the line `No choice is left to the build.` stands under the table>
 
 | Approach | Failure scenario | Verdict |
 |---|---|---|

@@ -23,10 +23,7 @@ and this module is its one reader. `agentic rules --check` reads every rule file
 `skills/settle/scripts/fold_check.py#documents` lists (`policy_documents`),
 and every line a renderer shows in them, inside a rule
 paragraph or not. One suite case runs it over the tree, so it is read wherever
-the suite runs. At the pull request, `skills/code-review/scripts/chain_check.py`
-asks the same reader, through `refused_lines` and `unread_lines`, for each
-check line inside a design's `add` or `change` `to`, before the build writes
-the line into the policy root.
+the suite runs.
 
 **It reads one shape.** A check line is `check: ` after any leading spaces.
 A line that opens like one and is not one, another case, emphasis, block
@@ -39,20 +36,8 @@ and nothing names it: the line below is prose.
 **How it errs:** it cannot tell a test that exists from one that asserts the
 rule, and a rule written with no `check:` line is read by review alone.
 
-`agentic rules --check` excuses one shape of a pending rule change: a refused
-line inside a section that an unsettled design's `remove` with no `from`
-takes out is printed as `agentic rules: excused: path:line: heading: why;
-<work item> removes this section, by its build or, where no build wrote the
-remove, at the settle`, and is no refusal. The designs are read through
-`skills/settle/scripts/rule_changes.py#pending`, under `<root>/agentory/threads/`,
-the root taken under its own name (`records_root`).
-A pending `change`, or a `remove` with a `from`, whose `from` holds the line
-excuses nothing, so the line is refused until its operation is written. In local
-mode the designs sit under the common git directory, which a CI checkout does
-not hold, so no line is excused there.
-
 Exit codes: `agentic rules <doc>` 0 the document was read, whatever its lines say.
-`agentic rules --check` 0 every line holds or is excused, whatever lines it did
+`agentic rules --check` 0 every line holds, whatever lines it did
 not read, 1 a line is refused,
 each named as `agentic rules: path:line: heading: why`. 2 for either: a file it had to read cannot
 be read, a module it reads through is not in the tree, or neither or both of
@@ -107,8 +92,7 @@ NOT_READ = (
 # The modules this reads through, each the one reader of its input, as
 # `lib/sibling.py#load` names it: the GFM line split, the heading rule, the
 # fence and comment rule, the policy root's reader, the resolver of the
-# repository, the reader of the rule changes the settle has not yet written,
-# and the lister of the policy root's documents.
+# repository, and the lister of the policy root's documents.
 SIBLINGS = {
     "blocks": "lib/blocks.py",
     "lines": "lib/lines.py",
@@ -116,7 +100,6 @@ SIBLINGS = {
     "config": "lib/config.py",
     "optin": "lib/optin.py",
     "gitcmd": "lib/gitcmd.py",
-    "rule_changes": "skills/settle/scripts/rule_changes.py",
     "fold_check": "skills/settle/scripts/fold_check.py",
 }
 
@@ -356,9 +339,7 @@ def line_problems(root, line):
 def refused_lines(root, text):
     """`[(line number, heading, why)]` for each refusal of a check line in one
     markdown TEXT (`check_lines`), its targets resolved in the tree at `root`
-    (`line_problems`). `unresolved` reads each rule file through it, and
-    `skills/code-review/scripts/chain_check.py` each `add` or `change` `to`
-    of a design."""
+    (`line_problems`). `unresolved` reads each rule file through it."""
     return [
         (number, heading, why)
         for number, heading, line in check_lines(text)
@@ -367,49 +348,29 @@ def refused_lines(root, text):
 
 
 def unresolved(root):
-    """`(failures, excused, unread, files, lines)`: each refusal in the rule
-    files at `root`, as `path:line: heading: why`; each refusal of a line
-    inside a section a pending `remove` takes out, the same with `; <work
-    item> removes this section, by its build or, where no build wrote the
-    remove, at the settle` after it; each
-    line that opens like a check line and is not one, the same
-    (`unread_lines`); and how many rule files and check lines were read.
-    Only that one shape of a pending rule change is excused; the module
-    docstring names what is not."""
-    found, excused, read, files = [], [], 0, rule_files(root)
+    """`(failures, unread, files, lines)`: each refusal in the rule files at
+    `root`, as `path:line: heading: why`; each line that opens like a check
+    line and is not one, the same (`unread_lines`); and how many rule files
+    and check lines were read."""
+    found, read, files = [], 0, rule_files(root)
     unread = [
         f"{path}:{number}: {heading}: {why}"
         for path, text in files.items()
         for number, heading, why in unread_lines(text)
     ]
-    changes = sibling("rule_changes")
-    home = records_root(root)
-    policy = sibling("config").policy_root(home)
-    items = changes.pending(home, policy)
     for path, text in files.items():
         read += len(check_lines(text))
         for number, heading, problem in refused_lines(root, text):
-            failure = f"{path}:{number}: {heading}: {problem}"
-            item = changes.removed_by(items, path, text, number)
-            if item:
-                excused.append(
-                    f"{failure}; {item} removes this section, by its build or, "
-                    "where no build wrote the remove, at the settle"
-                )
-            else:
-                found.append(failure)
-    return found, excused, unread, len(files), read
+            found.append(f"{path}:{number}: {heading}: {problem}")
+    return found, unread, len(files), read
 
 
 def check(root):
-    """Print each refusal, each excused line, each line not read and the
-    count read; the exit code is the verdict, and neither an excused line
-    nor a line not read is a refusal."""
-    found, excused, unread, files, lines = unresolved(root)
+    """Print each refusal, each line not read and the count read; the exit
+    code is the verdict, and a line not read is no refusal."""
+    found, unread, files, lines = unresolved(root)
     for failure in found:
         print(f"agentic rules: {failure}")
-    for line in excused:
-        print(f"agentic rules: excused: {line}")
     for line in unread:
         print(f"agentic rules: not read: {line}")
     if found:
@@ -417,12 +378,6 @@ def check(root):
             f"agentic rules: {len(found)} refused in {lines} check lines of {files} rule files."
         )
         return 1
-    if excused:
-        print(
-            f"agentic rules: {len(excused)} excused in {lines} check lines of {files} "
-            "rule files, and every other line holds."
-        )
-        return 0
     print(f"agentic rules: all {lines} check lines in {files} rule files hold.")
     return 0
 

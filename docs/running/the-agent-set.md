@@ -223,16 +223,16 @@ check: tests/behaviour/test_the_inspector_inspects.py
 **A build phase leaves a record, the way a review round does.** What a phase discovers
 reaches the next phase only if somebody retypes it into the next spawn prompt. So a
 phase writes what building it found that the next phase needs, beside the plan whose
-Delivers cell holds what the phase was asked and whose Status cell carries the
-commit. A scope a spawn gives beyond the plan's row reaches the plan in the
-phase's row of *Phases*, rewritten in place before that spawn
+Delivers cell holds what the phase was asked and whose Status cell carries the commit. A
+scope a spawn gives beyond the plan's row reaches the plan in the phase's row of
+*Phases*, rewritten in place before that spawn
 (`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision made after
-the frame is committed*), and is never a section of the record. What a work item
-removes is named once, in the frame's
-`## Removes` (`templates/records/sdd-design.md`), which the review reads against the
-diff. A work item removing nothing writes there the no-change block of
-`skills/settle/rule-changes.md` *Rule changes*. A removal the frame did not name, like
-every departure from the frame, is written in the phase record that made it.
+the frame is committed*), and is never a section of the record. What a work item removes
+is named once, in the frame's `## Removes` (`templates/records/sdd-design.md`), which
+the review reads against the diff. A work item removing nothing writes there the
+no-change block of `skills/settle/rule-changes.md` *The no-change block*. A removal the
+frame did not name, like every departure from the frame, is written in the phase record
+that made it.
 check: tests/behaviour/test_a_phase_hands_the_next_one_a_record.py
 
 **Where the frame says the work changes a flow a user follows, the party that builds
@@ -273,7 +273,7 @@ check: tests/text/test_a_parallel_agent_names_its_scratch_after_the_work_item.py
 
 **A judgment is written where its party writes, with its grounds and the document it
 stands on, and the orchestrator's go to `frame/plan.md` *Judgments of the run*.** The
-framer's stand in `frame/design.md` *Grounding* and `frame/plan.md` *Alternatives
+framer's stand in `frame/grounding.md` and `frame/plan.md` *Alternatives
 considered*; the crafter's in the phase record's *What this phase found*, each decision
 with its grounds and the document; the proofer's as a finding's grounds and `evidence:`
 line; the inspector's in `inspection.md` *The change against the issue*. The
@@ -340,9 +340,9 @@ statement of
 the frame its answer changes, and its hand-back names each by
 coordinate (`skills/implement/fold-and-reframe.md`).
 
-**A round reads the change against the issue and the code before it
-opens the work item's frame, and it aims its breakage at the seams the
-diff touches.** In the measurement of 2026-12-10
+**A finding round reads the change against the issue and the code before it
+opens the work item's frame, and every round aims its breakage at the seams
+its diff touches.** In the measurement of 2026-12-10
 (`docs/experiments/2026-12-10-iadd-against-vanilla.md`), a round that
 held a build to its frame cleared a build that had removed the cases of
 a module's wiring, because the frame had sorted those cases as cut, and
@@ -399,3 +399,18 @@ names `Agent`, which contract rule 6 withholds, or `Skill`, whose
 listing every spawn would pay for while a definition opens each skill
 by its path.
 check: tests/text/test_every_agent_reads_the_contract.py
+
+**Every agent prints a search over more than one file as paths before lines, opens a
+file at the section its step names, and keeps whole the output its step judges line by
+line (contract rule 24).** A command's output stays in the context and is paid for on
+every later turn. In the transcripts of 20 agents of one milestone, command output was
+67 % of the characters their tools returned, and the line searches over more than one
+file printed 1,647,970 characters where the paths alone would have printed 79,254
+(2026-12-21, #2081). The measured roles, framer, crafter, proofer and inspector, all
+search across files and open sections of files, so the forms stand in the contract and
+not in four definitions. A search or a diff whose every line a step judges stays
+whole, since a step that loses a line it acted on is worse than the bytes saved. A
+narrow test run and the plugin's scripts get no form: they were a few per cent of
+command output. Rule 23's item on a long output stays beside rule 24, since its cause
+is a file the harness saves outside the three directories.
+check: tests/text/test_the_agent_contract_holds_the_universal_rules.py

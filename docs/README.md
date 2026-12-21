@@ -4,10 +4,9 @@ The standing policy, one directory per group of documents and one table per
 group, each group holding what one kind of reader opens at one kind of step.
 A `docs/` document outranks the work items' designs. A design that finds one
 wrong states the correction in its `## Rule changes`
-(`skills/settle/rule-changes.md` *Rule changes*), unless its work item's
-subject is the policy root itself; which kind of work item edits a document
-directly and which states the correction is in `skills/implement/SKILL.md`
-*Document layout*.
+(`skills/settle/rule-changes.md` *Rule changes*), and its build writes the
+document in its own pull request (`skills/implement/SKILL.md` *Document
+layout*).
 
 ## docs/method/
 

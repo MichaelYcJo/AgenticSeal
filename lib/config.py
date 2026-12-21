@@ -5,14 +5,16 @@ one key per item, each value a string in the grammar
 `templates/setup/config.md` gives that key, but `File length`'s and `Small
 change`'s, each an object whose grammar and reader are `lib/file_length.py`
 and `lib/small_change.py`, which read it from the members `config_pairs`
-parses. Every absent key but four has a
+parses. Every absent key but five has a
 default, which is what every repository got before that key existed. An
 absent `Broad gate` is one exception: `agentic gate` names the key and exits 2
 with nothing run. `Commit and pull request language` and `Record language`
 are two more: `agentic pr-body` refuses to compose a pull request body without
-either, and a commit is never refused for them.
+either, and a commit is never refused for them. `Pact signers` is a fourth
+in the pact's own repository alone: `agentic pact` refuses the pact at exit 2
+without it.
 
-`Mode` is the fourth, and it is why this module exists. What every
+`Mode` is the fifth, and it is why this module exists. What every
 repository got before that key was *the folder decides*, which is not a
 value, so an absent one has no default at all -- it is filled in from where
 the folder actually is, by `agentic mode`. Until somebody runs that command, a
@@ -165,6 +167,52 @@ def json_type(value):
     return "string"
 
 
+# --- the keys the plugin's code asks for ---------------------------------------
+#
+# Every read of a `config.json` member by its key passes `check_key`, and the
+# names below are the keys that read may ask for. `templates/setup/config.md`
+# *Each key's choices* holds a row for each of them, and a case of
+# `tests/text/test_the_settings_have_a_front_door.py` fails where the two
+# differ. A reader may spell its key with its own constant: the check holds
+# the spelling.
+
+COMMIT_LANGUAGE_KEY = "Commit and pull request language"
+RECORD_LANGUAGE_KEY = "Record language"
+BROAD_GATE_KEY = "Broad gate"
+FAST_CHECKS_KEY = "Fast checks"
+CEILING_KEY = "Document token ceiling"
+PR_MARK_KEY = "Pull request inspection mark"
+RELEASE_MARK_KEY = "Release note inspection mark"
+FILE_LENGTH_KEY = "File length"
+SMALL_CHANGE_KEY = "Small change"
+RERUN_WAIT_KEY = "Rerun wait"
+TEST_RUNNER_KEY = "Test runner"
+
+# The one environment variable the check reads, which `tests/conftest.py` sets
+# for the whole suite. Where it is unset, in a user's session, a hook or a
+# check script, `check_key` does nothing: a key that is no name of this list
+# reads as it did before the list, since the fault is the plugin's code and no
+# fault of the user's file.
+CHECK_KEYS_VARIABLE = "AGENTIC_SUITE_CHECKS_CONFIG_KEYS"
+
+
+class UnnamedKey(Exception):
+    """A read of a `config.json` member whose key `KEYS` does not name, raised
+    only where `CHECK_KEYS_VARIABLE` is set. It is never a refusal of the
+    user's file."""
+
+
+def check_key(key):
+    """Raise `UnnamedKey` naming KEY where the suite's variable is set and KEY
+    is none of `KEYS`; return None otherwise."""
+    if os.environ.get(CHECK_KEYS_VARIABLE) and key not in KEYS:
+        raise UnnamedKey(
+            f"`{key}` is read from config.json and `lib/config.py#KEYS` does "
+            "not name it: add the key there, with its row in "
+            "`templates/setup/config.md` *Each key's choices*"
+        )
+
+
 def doubled_row(item, count):
     """The sentence `config_value` refuses a key written COUNT times in, the
     one sentence for every key."""
@@ -188,8 +236,16 @@ def config_value(pairs, key):
     a string's grammar, and a number or a list read as one would be a value
     nobody wrote. `File length` and `Small change`, whose values are
     objects, are never asked of it: `lib/file_length.py#declared` and
-    `lib/small_change.py#declared` read those keys from PAIRS. Every other
-    key is read."""
+    `lib/small_change.py#declared` read those keys from PAIRS through
+    `member_values`. Every other key is read."""
+    check_key(key)
+    return _string_value(pairs, key)
+
+
+def _string_value(pairs, key):
+    """`config_value` with no check of KEY's name: its rule for a key written
+    twice and for a value that is no string, which `baseline_commit` reads
+    from `parity.json` through too."""
     if pairs is None:
         return None, None
     values = [value for found, value in pairs if found == key]
@@ -204,12 +260,23 @@ def config_value(pairs, key):
     return values[0], None
 
 
+def member_values(pairs, key):
+    """The values of every member named KEY among PAIRS, in file order, as a
+    list, `[]` where PAIRS is None: what `lib/file_length.py#declared` and
+    `lib/small_change.py#declared` read, each value an object that
+    `config_value` refuses as no string, through the same check of KEY's
+    name."""
+    check_key(key)
+    return [value for found, value in pairs or () if found == key]
+
+
 def declared_value(home, key):
     """(value, refusal) for KEY in `<home>/config.json`: `config_pairs`,
     then `config_value`, so a file nobody can read and a key with no value
     reach the caller the same way -- as a refusal it acts on by its own
     kind.
     """
+    check_key(key)
     pairs, refusal = config_pairs(home)
     if refusal is not None:
         return None, refusal
@@ -422,7 +489,7 @@ def policy_group(path, policy):
     `<policy>/<name>.md`, the group's name for `<policy>/<group>/<name>.md`,
     and None for every other path, a group that is `.` or `..` and a part
     holding `\\` or `:` among them. The one reading of a policy document's
-    path, for `fold_check.py#groups` and `rule_changes.py#parse`."""
+    path, for `fold_check.py#groups`."""
     placed = re.fullmatch(re.escape(policy) + POLICY_DOCUMENT, path)
     if not placed or placed.group(1) in (".", ".."):
         return None
@@ -448,6 +515,27 @@ def policy_group(path, policy):
 
 PACT_KEY = "Pact"
 SIGNERS_KEY = "Pact signers"
+
+# The keys of `config.json` the plugin's code asks for, and `Fast checks`,
+# which a builder reads and no script does.
+KEYS = (
+    COMMIT_LANGUAGE_KEY,
+    RECORD_LANGUAGE_KEY,
+    MODE_KEY,
+    BROAD_GATE_KEY,
+    FAST_CHECKS_KEY,
+    CEILING_KEY,
+    POLICY_KEY,
+    REFERENCE_KEY,
+    PACT_KEY,
+    SIGNERS_KEY,
+    PR_MARK_KEY,
+    RELEASE_MARK_KEY,
+    FILE_LENGTH_KEY,
+    SMALL_CHANGE_KEY,
+    RERUN_WAIT_KEY,
+    TEST_RUNNER_KEY,
+)
 PACT_SEPARATOR = ";"
 # The sentence a pact no `Pact signers` key signs is refused in.
 NO_SIGNER = (
@@ -653,7 +741,7 @@ def baseline_commit(text):
             f"holds a JSON {json_type(parsed)} where the migration config is "
             "one object of keys"
         )
-    value, refusal = config_value(parsed, BASELINE_KEY)
+    value, refusal = _string_value(parsed, BASELINE_KEY)
     if refusal is not None:
         return None, refusal
     if value is None:

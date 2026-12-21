@@ -33,9 +33,9 @@ answer: <the fix pass: what was done, why the finding does not hold, or where it
 ```aicd
 confirms: round-1#2
 ```
-What holds: <what, at `path:line`, and how this round confirmed it, executed or read>
+What holds: <what, at `path:line`, and how this round confirmed it>
 
-What matched: <a question of stage 1 the round answered yes, and what the round ran or read for it, at `path:line`, executed or read>
+What matched: <a question of stage 1 the round answered yes, and what the round ran or read for it, at `path:line`>
 
 One subject: `<the path the check's notice names>` <why the file the change grew past the guide still holds one subject, in one sentence>
 

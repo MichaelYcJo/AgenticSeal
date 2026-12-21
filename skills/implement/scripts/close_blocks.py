@@ -106,7 +106,7 @@ STOP = sibling.load("lib/chain_stop.py")
 CHAIN = sibling.load("skills/code-review/scripts/chain_check.py")
 # The heading reader of a document's sections, and the settle's reader of
 # the table under `## Judgments of the run`.
-RULES = "skills/settle/scripts/rule_changes.py"
+SECTIONS = "skills/settle/scripts/changed_sections.py"
 SETTLE = "skills/settle/scripts/settle.py"
 
 NO_BLOCK = "`{closes}` holds no `closes:` block, so nothing was placed"
@@ -228,7 +228,7 @@ def _plan(rel):
     if text is None:
         return STOP.Plan(name, [], PLAN_UNREAD.format(why=why))
     settle = sibling.load(SETTLE)
-    marks = sibling.load(RULES).headings(BLOCKS.gfm_lines(text))
+    marks = sibling.load(SECTIONS).headings(BLOCKS.gfm_lines(text))
     if not any(heading == settle.JUDGMENTS for _n, _lv, heading in marks):
         return STOP.Plan(name, [], NO_SECTION.format(heading=settle.JUDGMENTS))
     rows, unread = settle.plan_rows(text)

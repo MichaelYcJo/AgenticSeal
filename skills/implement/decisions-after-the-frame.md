@@ -30,34 +30,31 @@ record of what it took is the phase record, as
 states, and a row whose ground the build found false is a gap, which is a
 decision.
 
-Where the decision leaves no design choice open, the orchestrator rewrites
-in place, with `Edit`, each statement of the decision's fact in every
-section of every frame file: `frame/design.md`, including `## Rule changes`,
-`## Removes` and its pact anchor table, which `agentic pact` reads
-(`docs/layout/the-pact.md` *The pact anchor*); `frame/plan.md`, including a
-row of *Phases*, whose Status cell stays the builder's, *Operational
-impact* and the prefix row of *Judgments of the run*, whose `Judgment` cell
-opens with `Which prefix the pull request's title takes:` and which
-`agentic pr-body` quotes; `frame/questions.md`; and a keep file, whose lines
-the party `skills/verify/SKILL.md` *An absence claim is only as good as the
-search behind it* names writes. Git keeps the text each rewrite replaced.
-No row of *Judgments of the run* is written as a correction of the frame,
-and no reader reads a row as one (`skills/implement/SKILL.md` *Document
-layout*). The commit's body holds
-the decision as made, the record it came from, which is a finding as
-`round-<N>#<n>`, a phase record, a verdict, an issue comment's address, or
-the owner's words with their date where no record holds them, and the
-document judged against. A decision between approaches is also a row of
-*Alternatives considered* with its reason. A row of *Judgments of the run*
-stands only for a judgment no frame statement holds. Two frame statements
-that disagree after a rewrite are a defect of the frame, found as a finding
-located in its file. A statement a builder's hand-back names in
-`routing.md` is the orchestrator's to repair. It commits the rewrites and
-the repairs before the spawn or the resume that reads them, and the prompt
-of that spawn or resume names, as coordinates, the commits since the
-frame's commit. A decision that changes what a later phase builds rewrites
-that phase's row of *Phases* where its cells change, so the phase's spawn
-reads the rewritten row.
+Where the decision leaves no design choice open, the orchestrator rewrites in place,
+with `Edit`, each statement of the decision's fact in every section of every frame file:
+`frame/design.md`, including `## Rule changes`, `## Removes` and its pact anchor table,
+which `agentic pact` reads (`docs/layout/the-pact.md` *The pact anchor*);
+`frame/grounding.md`; `frame/plan.md`, including a row of *Phases*, whose Status cell
+stays the builder's, *Operational impact* and the prefix row of *Judgments of the run*,
+whose `Judgment` cell opens with `Which prefix the pull request's title takes:` and
+which `agentic pr-body` quotes; `frame/questions.md`; and a keep file, whose lines the
+party `skills/verify/SKILL.md` *An absence claim is only as good as the search behind
+it* names writes. Git keeps the text each rewrite replaced. No row of *Judgments of the
+run* is written as a correction of the frame, and no reader reads a row as one
+(`skills/implement/SKILL.md` *Document layout*). The commit's body holds the decision as
+made, the record it came from, which is a finding as `round-<N>#<n>`, a phase record, a
+verdict, an issue comment's address, or the owner's words with their date where no
+record holds them, and the document judged against. A decision between approaches is
+also a `chosen` row of *Alternatives considered* with its reason, and a row of
+`frame/grounding.md` `## Alternatives dropped` for each approach it was weighed against.
+A row of *Judgments of the run* stands only for a judgment no frame statement holds. Two
+frame statements that disagree after a rewrite are a defect of the frame, found as a
+finding located in its file. A statement a builder's hand-back names in `routing.md` is
+the orchestrator's to repair. It commits the rewrites and the repairs before the spawn
+or the resume that reads them, and the prompt of that spawn or resume names, as
+coordinates, the commits since the frame's commit. A decision that changes what a later
+phase builds rewrites that phase's row of *Phases* where its cells change, so the
+phase's spawn reads the rewritten row.
 
 **A plan written under an earlier release keeps its correction rows.** The
 orchestrator rewrites in place each statement such a row corrects before
@@ -103,29 +100,23 @@ implementer's, and `skills/code-review/orchestration.md` *Orchestrator: a
 phase is a fresh crafter, and a fix pass resumes the implementer* defines
 the implementer.
 
-**A name is not folded.** A rewrite after a build or a fix answers what
-a later reader stands on, and no name of the code. It answers a frame
-statement HEAD contradicts only where the build changed a promise, a row
-of *User scenarios & acceptance*; the scope, an item of *Scope*, a row of
-`## Removes`, an operation of `## Rule changes`, or a cell of *Phases* or
-*Operational impact*; or a handover or a `chosen` row; or where the build
-left a gap. A
-statement the build contradicts only in the name of a unit of code, an
-argument of one, a coordinate or a count of what the build produced, such
-as the lines a file came out at or the cases a test file holds, is not
-folded, inside one of those
-sentences too: it takes no rewrite. The exception is
-a coordinate a later step reads by its value: the `file:`, `section:` and
-`from:` of a `## Rule changes` operation, the coordinate of a `## Removes`
-row, and a command of a *Verified by* cell. A frame leaves such names to the build
-(`agents/framer.md` *A frame states the plan and leaves the code to the
-build*), so no later reader acts on the frame's wording of one: the code
-and the builder's record of the difference hold it. The builder writes
-that record as `skills/implement/SKILL.md` *A statement HEAD contradicts is
-fixed where the builder writes it, and named where it does not* states, and
-the crafter's hand-back names the difference as
-no statement to fold. Who rewrites each other statement, and how, are the
-paragraphs above.
+**A name is not folded.** A rewrite after a build or a fix answers what a later reader
+stands on, and no name of the code. It answers a frame statement HEAD contradicts only
+where the build changed a promise, a row of *User scenarios & acceptance*; the scope, an
+item of *Scope*, a row of `## Removes`, a row of `## Rule changes`, or a cell of
+*Phases* or *Operational impact*; or a handover or a `chosen` row; or where the build
+left a gap. A statement the build contradicts only in the name of a unit of code, an
+argument of one, a coordinate or a count of what the build produced, such as the lines a
+file came out at or the cases a test file holds, is not folded, inside one of those
+sentences too: it takes no rewrite. The exception is a coordinate a later step reads by
+its value: the coordinate of a `## Removes` row, and a command of a *Verified by* cell.
+A frame leaves such names to the build (`agents/framer.md` *A frame states the plan and
+leaves the code to the build*), so no later reader acts on the frame's wording of one:
+the code and the builder's record of the difference hold it. The builder writes that
+record as `skills/implement/SKILL.md` *A statement HEAD contradicts is fixed where the
+builder writes it, and named where it does not* states, and the crafter's hand-back
+names the difference as no statement to fold. Who rewrites each other statement, and
+how, are the paragraphs above.
 
 **A commit that changes a statement reaches every statement of the fact.**
 The statements a crafter's hand-back names are its reading of a file it
@@ -188,7 +179,7 @@ A fresh framer starts from its definition and reads the frame, which every
 fold reads whole by that file, so a resume keeps nothing a fold reads that
 the spawn lacks. What the spawn gives up is the framing's reading of the
 tree outside the frame. What of that reading a fold needs stands in
-`frame/design.md` *Grounding* or `frame/plan.md` *Alternatives considered*,
+`frame/grounding.md` or `frame/plan.md` *Alternatives considered*,
 and a fact a fold needs that stands in neither, the fold reads again from
 its coordinates or names as a gap of the frame. The reading of
 `skills/implement/frame-reading.md` *The frame is read against the issue at
@@ -209,11 +200,10 @@ as the next paragraph states. It then commits the frame files the framer
 changed and its own rewrites in one commit, before the spawn or the resume
 that reads them.
 
-**A decision the framer rejects stands as its judgment, as a proposal left
-after the exchange of `skills/implement/frame-reading.md` *The frame is
-read against the issue at the spawn* does.** The orchestrator writes one row
-of *Judgments of the run* to record the rejection and what the
-decision's source takes instead, a finding's route or the next spawn's
-scope, and quotes the framer's *Alternatives considered* row in the work
-item's `pr.md`. A rejected decision changes no frame statement, so its row
-corrects nothing.
+**A decision the framer rejects stands as its judgment, as a proposal left after the
+exchange of `skills/implement/frame-reading.md` *The frame is read against the issue at
+the spawn* does.** The orchestrator writes one row of *Judgments of the run* to record
+the rejection and what the decision's source takes instead, a finding's route or the
+next spawn's scope, and quotes the framer's row of `frame/grounding.md` `## Alternatives
+dropped` in the work item's `pr.md`. A rejected decision changes no frame statement, so
+its row corrects nothing.

@@ -68,7 +68,10 @@ A write not named here is a write you do not make.
 2. Read the work item: `routing.md`,
    `frame/design.md`, `frame/plan.md`, `frame/questions.md`, the earlier
    `trail/phases/`, `agentory/follow-up.md`, and every coordinate the
-   handoff names. Where a row of `frame/questions.md` gives its question to
+   handoff names. Open no part of `frame/grounding.md`: it holds the
+   framer's grounds for the orchestrator's reading and a later framer, and a
+   builder that finds a frame statement false of the tree names it, as step 3
+   states. Where a row of `frame/questions.md` gives its question to
    `the work`, open the paragraph `skills/implement/SKILL.md` *A row's `Who
    can answer` cell takes one of three values*, which says what the phase
    does with it. Where `agentory/parity.json` is declared, open
@@ -89,7 +92,7 @@ A write not named here is a write you do not make.
    broad and once* at step 7, and *An absence claim is only as good as the
    search behind it* where *Job* sends you for a keep file, and no other
    part of it. Where a heading is not found, read the file whole. Where
-   `frame/design.md` `## Rule changes` holds an operation, or the phase
+   `frame/design.md` `## Rule changes` holds a row, or the phase
    changes a document of the policy root itself, open the row of the table
    of `skills/implement/SKILL.md` *Document layout* whose first cell reads
    `docs/` before you write into the policy root. Build the

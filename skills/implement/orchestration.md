@@ -46,8 +46,9 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    branch is never rewritten, and a correction is a new commit*. The text
    the orchestrator's commits write, its record edits, its rewrites
    of what a crafter names, `pr.md`, the rows of *Judgments of the run* and a merge's
-   resolution among them, follows contract rule 19. By contract rule 4 and
-   contract rule 5, a fact that text states of a commit, a pull request or
+   resolution among them, follows contract rule 19, and what a record holds
+   and how it labels a claim follows contract rule 6. By contract rule 4
+   and contract rule 5, a fact that text states of a commit, a pull request or
    a workflow's run is one that a command the orchestrator ran read, as
    `skills/implement/SKILL.md` *A record names a commit, a pull request or
    a workflow's run only after a command read it* states, and any other
@@ -58,7 +59,8 @@ resolves as `skills/implement/SKILL.md` *Document layout* states (contract rule 
    names the builder and each rule of the contract binds it, as
    `skills/implement/SKILL.md` *The builder is the party that builds a phase
    or makes a fix pass* states.
-2. The framer writes `frame/design.md`, `plan.md` and `questions.md`. The orchestrator
+2. The framer writes `frame/design.md`, `frame/grounding.md`, `plan.md` and
+   `questions.md`. The orchestrator
    reads the frame against the issue, settles what it finds with the framer
    and spawns the crafter, or builds itself where `routing.md` answers
    `Implementation` with `the session`. It opens
@@ -671,7 +673,7 @@ repository.
 | What the orchestrator has | Where the orchestrator writes it |
 |---|---|
 | a decision about the work item in progress or a file it changes, with its grounds | the work item's records, as `skills/core/SKILL.md` *A judgment stands on a source document, and is written down with both* states |
-| a lesson about how an act is done | the file the act is read from, through the work item in progress where that work item changes the file: a skill or an agent definition edited in place, or a policy document, edited in place where the work item's subject is the policy root and through its `## Rule changes` otherwise (`skills/implement/SKILL.md` *Document layout*) |
+| a lesson about how an act is done | the file the act is read from, through the work item in progress where that work item changes the file: a skill or an agent definition edited in place, or a policy document, edited in place in the work item's pull request and stated in its `## Rule changes` (`skills/implement/SKILL.md` *Document layout*) |
 | a lesson or a decision whose home no work item in progress changes | an issue that names the home, in the tracker of the repository that holds the home. Where the home is a file the plugin ships and the run is in another repository, the orchestrator names the lesson and the file in its report to the person, who can take it to the tracker the plugin's `.claude-plugin/plugin.json` names under `repository`; it edits no installed copy, which stays on one machine and is replaced at the next update |
 | a correction the person gives of an act a later run takes again | one row of `frame/plan.md` *Judgments of the run*, in the form `skills/implement/kept-corrections.md` *Orchestrator: a correction the person gives is kept* gives, a file the orchestrator opens as soon as the person gives a correction during a run |
 | a reading of what a run cost | the place `skills/verify/orchestration.md` *Measure the run, and feed the flow log* names for that reading |

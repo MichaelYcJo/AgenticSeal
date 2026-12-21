@@ -2,7 +2,7 @@
 
 The proofer opens this file from the rule on a verifying round in
 `agents/proofer.md` *Rules*, where the range of the round holds a merge of
-the base, before it reviews, and not otherwise. The orchestrator spawns
+the base, before it reviews, and not otherwise. The orchestrator starts
 such a round as `skills/code-review/merge-of-the-base.md` *Orchestrator: a
 merge of the base into the branch* states.
 
@@ -28,6 +28,6 @@ that it contradicts where the sentence's reader would then do something
 wrong, is a finding located in the file that holds it, the file of this
 work item's diff for a unit and the file of its records for a sentence,
 and never in the merged-in text, which the finding names on
-`evidence:`. No part of this read is left to the settle, which reads and
-writes only the sections the released designs' `## Rule changes` name
-(`skills/settle/rule-changes.md` *Rule changes*).
+`evidence:`. No part of this read is left to the settle, which lists only the
+sections the released work items' commits changed (`skills/settle/SKILL.md`
+*What the dry run shows*).

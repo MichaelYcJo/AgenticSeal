@@ -608,7 +608,8 @@ FLOW_FROM = (
 )
 PATH_FROM = (
     "Drawn by `agentic path` from the work item's records and git's history of "
-    f"its `{OPTIN.QUESTIONS}`, `{OPTIN.PLAN}` and `{OPTIN.DESIGN}`: the steps "
+    f"its `{OPTIN.QUESTIONS}`, `{OPTIN.PLAN}`, `{OPTIN.DESIGN}` and "
+    f"`{OPTIN.GROUNDING}`: the steps "
     "that have ended, each with the number `agentic path` gives it, each "
     "question, judgment and change of the frame at the step the history places "
     "it, and none of the gate, the inspections or the step in progress, with "
