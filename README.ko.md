@@ -346,7 +346,8 @@ proofer 는 아무것도 모르는 상태에서 시작합니다. 서브에이전
 회차 대신 inspector 가 그 수정을 읽습니다
 (`skills/code-review/orchestration.md` *Orchestrator: the run ends with a
 verifying round*). `should` 는 고치는 양이 작을 때만 그 실행에서
-고쳐 inspector 가 읽고, 그렇지 않으면 이슈로 넘기므로, `should` 의 수정만
+고치고, 그 수정은 inspector 가 읽거나 열린 `must` 가 있으면 그 `must` 의 수정이
+부르는 검증 회차가 읽습니다. 그렇지 않으면 이슈로 넘기므로, `should` 의 수정만
 읽으려는 회차는 돌지 않습니다.
 
 회차가 끝나면 세션이 pull request 가 담을 커밋에서, 또는 뒤에 작업 항목의

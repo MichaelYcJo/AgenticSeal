@@ -309,7 +309,7 @@ same row gives to the inspector. This paragraph is the one statement of
 that rule, and each other text cites it.
 
 - **The default.** Before any fix of a round, the orchestrator appends to
-  each open `should` that the exception below does not hold its close
+  each open `should` that no exception below holds its close
   block, the `verdict:` reading `deferred #<N>` and the `answer:` saying
   why, at rung 2 or rung 3 of the homes `docs/running/the-run.md` *The run*
   gives. At rung 3, the `should`
@@ -326,6 +326,14 @@ that rule, and each other text cites it.
   alone, or one that holds the three clauses of
   `skills/implement/orchestration.md` *A small change*, the counted clause
   judged on the finding's paste-ready fix.
+- **A finding that shows the issue or the frame unmet.** A `should` whose
+  finding shows an *Asked* item of the issue or a row of the frame's
+  `## Removes` unmet, or an operation of `## Rule changes` contradicting the
+  rule it sets, is not deferred, since the inspector withholds on the diff
+  against the issue whatever a round's severity (`agents/inspector.md`,
+  the rule opening **A withhold names the change**). It is fixed in the
+  run, and a round reads the fix unless the core's row gives it to the
+  inspector.
 - **A round with no open `must`.** No round follows, so the fix is the
   orchestrator's (the paragraph opening **Two commits after the build are
   the orchestrator's**). It commits a fix only where the commits after the
@@ -429,8 +437,7 @@ universal contract rule 19 refuses. The signal shows at the first fix pass
 that adds a shape, and the weighing is owed there, not at the round after.
 Where deciding it is a rebuild the issue did not ask for, the mechanism leaves
 as its own issue and the branch keeps the release's reading of it, so the run
-reads no edge the release did not have. The row that decides either names the
-next verifying round as the run's last. A `recurs:` line marks this signal
+reads no edge the release did not have. A `recurs:` line marks this signal
 for one unit where no `regression:` line stands: the finding stands in a
 function or a method that an earlier finding named, as
 `skills/code-review/SKILL.md` *A finding in a unit an earlier finding named

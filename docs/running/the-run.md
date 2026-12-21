@@ -14,8 +14,9 @@ do, and a `should` buys none.** A fix pass is followed by its verifying
 round unless the row *No fix that no round reads* of
 `skills/core/SKILL.md` *Judgment is not licence to skip a party* gives
 the pass to the inspector. A `should` is fixed in the run only where
-that row gives its fix to the inspector, and otherwise goes to an issue,
-as `skills/code-review/orchestration.md` *Orchestrator: the run ends
+its fix is small, read by the inspector or, beside an open `must`, by the
+verifying round that `must`'s fix pass owes, and otherwise goes to an
+issue, as `skills/code-review/orchestration.md` *Orchestrator: the run ends
 with a verifying round* states in the paragraph that opens **A `should`
 is deferred unless its fix is small**. While a `should` bought a round,
 21 of this repository's 32 rounds after a work item's first, and 93 of

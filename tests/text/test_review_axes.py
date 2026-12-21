@@ -688,8 +688,29 @@ def test_a_should_is_deferred_unless_its_fix_is_small():
         "A `should` that carries a `regression:` or a `reopens:` line takes the "
         "same rule",
         "holds, and gives no fix",
+        "each open `should` that no exception below holds",
+        "A `should` whose finding shows an *Asked* item of the issue or a row of "
+        "the frame's `## Removes` unmet, or an operation of `## Rule changes` "
+        "contradicting the rule it sets, is not deferred",
+        "`agents/inspector.md`, the rule opening **A withhold names the change**",
+        "It is fixed in the run, and a round reads the fix unless the core's row "
+        "gives it to the inspector",
     ):
         assert fact in rule, f"{ORCH} *A `should` is deferred* lost {fact!r}"
+    sentence = (
+        "A `should` is fixed in the run only where its fix is small, read by the "
+        "inspector or, beside an open `must`, by the verifying round that "
+        "`must`'s fix pass owes, and otherwise goes to an issue"
+    )
+    assert sentence in " ".join(read("docs/running/the-run.md").split())
+    assert (
+        "A `should` with a small fix is fixed in the run, and the inspector reads "
+        "that fix, or the verifying round of an open `must` beside it; every other "
+        "`should` goes to an issue"
+    ) in " ".join(read("README.md").split())
+    assert "고치고, 그 수정은 inspector 가 읽거나 열린 `must` 가 있으면" in " ".join(
+        read("README.ko.md").split()
+    )
     routes = led(ORCH, "The orchestrator routes a regression before it obtains")
     assert "A `should` is deferred unless its fix is small" in routes
     ends = next(
