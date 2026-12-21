@@ -1209,7 +1209,7 @@ def flow(item, closing=True):
                     number = last_round.round_number + 1
                     steps.append(_step(f"round {number}", False, round_number=number))
             ran = [step for step in gates if step.ended]
-            if ran and not declared and _gate_owed(item, base or ran[-1].base):
+            if ran and _gate_owed(item, base or ran[-1].base):
                 gates.append(_closing(GATE, len(ran) + 1, False))
         steps += gates + inspections
     placed, questions, judgments = _placed(

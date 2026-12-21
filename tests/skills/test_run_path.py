@@ -682,6 +682,19 @@ class Test_flow:
         )
         assert labels(item)[-2:] == [(None, "gate 1"), (None, "inspection 1")]
 
+    def test_draws_no_run_of_the_gate_to_come_for_a_record_with_no_run_block(
+        self, repo
+    ):
+        """H7: a `trail/gate.md` that holds no run block is no run to come
+        where the check is declared. Seen red with the to-come step drawn
+        whatever the key says."""
+        self.declare(repo, "broad gate")
+        item = build(
+            repo, phases=[1], rounds={1: round_record()}, gate="# a gate record\n"
+        )
+        names = [n for _i, n in labels(item)]
+        assert not [n for n in names if n.startswith("gate")], names
+
     def test_draws_the_gate_to_come_where_the_key_is_written_off(self, repo):
         """H2, H7: `none` reads as an absent key."""
         self.declare(repo, "none")
