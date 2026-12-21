@@ -641,14 +641,10 @@ or the block replaces the table.
 
 **The `Who must answer` cell of an open row opens with the kind of row it
 is.** After the blanks at the cell's ends are dropped, the cell opens with
-one of five openings, in lower case and with single spaces, and either ends
+one of four openings, in lower case and with single spaces, and either ends
 there or goes on with a colon and the writer's own words, which no script
 reads:
 
-- `a person, Q<n>`: a person's item, where `Q<n>`, the letter `Q` and
-  decimal digits, is the `#` cell of the row of the work item's
-  `frame/questions.md` that holds the item as that person's, a row whose
-  `Who can answer` cell reads `a person`.
 - `a later act, phase <N>`: a promise that an act after the pull request's
   merge first applies, where `<N>`, decimal digits, is the number of the
   phase of `frame/plan.md` *Phases* whose *Verified by* cell gives the
@@ -659,7 +655,7 @@ reads:
   checks of the work item's own pull request run, where `<path>` is the
   path, from the repository's top and in backticks, of the workflow file
   that runs them.
-- `before the preflight`: a row of none of the four, which its answerer
+- `before the preflight`: a row of none of the three kinds above, which its answerer
   closes before the preflight.
 
 ```
@@ -676,6 +672,15 @@ each closed row through `lib/closed_row.py`, as that paragraph states;
 `agentic unverified`, `agentic pr-body` and `agentic settle` do not read
 either opening. Whether a row is truly of the kind its cell spells is the
 inspector's.
+
+**A person's item is a row of `frame/questions.md`, and no row of the memo.**
+What a person answers, a question, an act left for the person or a run only
+a person can take, stands in the row of `frame/questions.md` whose `Who can
+answer` cell reads `a person`, and the memo holds no row beside it. A cell
+that opens `a person`, with a coordinate or without, holds none of the
+openings above, and the records arm refuses it; the orchestrator closes
+such a row of a memo written before this rule `` recorded in
+`frame/questions.md` ``.
 check: tests/lib/test_answerer.py tests/skills/test_gate_records.py tests/text/test_the_memo_form_gives_the_answerer_openings.py
 
 An item is closed by marking it, never by deleting it: the Item cell opens

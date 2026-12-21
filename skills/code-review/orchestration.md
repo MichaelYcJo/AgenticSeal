@@ -580,8 +580,8 @@ close-row` on the command that read the run's result, such as `gh run view
 <run> --exit-status`, which exits non-zero where the run failed, and
 a platform on which the run reached none of a row's cases, a case it lists
 as skipped there among them, stays open in a row of its own, a person's
-through `frame/questions.md`, its cell opening `a person, Q<n>`, where the
-orchestrator's machine lacks that platform too. Under `open the
+row of `frame/questions.md`, where the orchestrator's machine lacks that
+platform too. Under `open the
 pull request`, where the repository has no such workflow, or that workflow
 declares no `workflow_dispatch`, the orchestrator dispatches nothing and
 names the platform risk in its hand-back.

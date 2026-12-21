@@ -126,9 +126,10 @@ A write not named here is a write you do not make.
    takes the run, after the opening of its kind that
    `skills/implement/SKILL.md` *4. The closing memo holds only what the
    diff cannot show* gives and a colon. Where a row of
-   `frame/questions.md` names a person for that run, the cell opens
-   `a person, Q<n>`, `Q<n>` being that row's `#` cell, and names that
-   person. For the later act's run, the row says in its `Item` cell that
+   `frame/questions.md` names a person for that run, that row holds it:
+   the promise goes back `unverified` in your hand-back, naming that row
+   and the person, and you write no row of `gaps.md` beside it. For the
+   later act's run, the row says in its `Item` cell that
    the act applies the promise first, and its `Who must answer` cell opens
    `a later act, phase <N>`, `<N>` being the phase whose *Verified by*
    cell gives the run to that act, and names that act and its party, with

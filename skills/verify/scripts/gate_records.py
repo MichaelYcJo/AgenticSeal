@@ -22,13 +22,8 @@ inspector with no gate before it. It writes nothing. The reads, each through the
                 reader refuses in the memo: a cell that holds none of the
                 openings, and a cell spelt `before the preflight`, which
                 closes before the preflight, are refusals at the row's line;
-                so is a coordinate that does not resolve: `a person, Q<n>`
-                where `frame/questions.md`, read by `lib/questions.py#facts`,
-                is absent, refused, holds no `Who can answer` cell, holds no
-                row or two rows whose `#` cell is `Q<n>`, or that row's cell,
-                trimmed, is not `a person`, as `lib/body_quotes.py` reads a
-                person's row; `a later act, phase <N>` where `frame/plan.md`
-                is absent, holds no `## Phases` section, holds a table the
+                so is a coordinate that does not resolve: `a later act, phase
+                <N>` where `frame/plan.md` is absent, holds no `## Phases` section, holds a table the
                 reader of `agentic path` refuses, or holds no phase `<N>`;
                 and `the pull request checks, `<path>`` where no file stands
                 at the path under the repository's top. A closed row is
@@ -120,8 +115,6 @@ READERS = {
     "gaps": "lib/gaps.py",
     "answerer": "lib/answerer.py",
     "closed": "lib/closed_row.py",
-    "questions": "lib/questions.py",
-    "quotes": "lib/body_quotes.py",
     "chain": "skills/code-review/scripts/chain_check.py",
     "path": "skills/code-review/scripts/run_path.py",
     "rules": "skills/settle/scripts/rule_changes.py",
@@ -151,18 +144,6 @@ BEFORE_PREFLIGHT = (
     "kind with what that kind owes"
 )
 UNRESOLVED = "{opening}: {why}, where the opening names {names}"
-PERSON_NAMES = (
-    "the row of `{questions}` that holds the item as a person's, whose "
-    "`{who}` cell reads `{person}`"
-)
-NO_QUESTIONS = "the work item holds no `{questions}`"
-QUESTIONS_REFUSED = "the questions' table of `{questions}` is not read: {why}"
-NO_WHO_CELL = "the questions' table of `{questions}` holds no `{who}` cell"
-NO_QUESTION = "no row of `{questions}` has `{number}` in its `#` cell"
-TWO_QUESTIONS = (
-    "rows at lines {lines} of `{questions}` each have `{number}` in its `#` cell"
-)
-NOT_A_PERSON = "row {number} of `{questions}` reads {cell} in its `{who}` cell"
 PHASE_NAMES = (
     "the phase of `{plan}` *Phases* whose *Verified by* cell gives the "
     "promise's run to a later act"
@@ -303,19 +284,16 @@ def _code(text):
 
 class Coordinates:
     """The resolution of each coordinate of one work item's memo, at ITEM
-    under ROOT, against `frame/questions.md`, `frame/plan.md` and the files
-    of the tree. Called with an `Answerer`, it gives the sentence naming why
-    its coordinate does not resolve, or None where it resolves or the
-    opening carries none."""
+    under ROOT, against `frame/plan.md` and the files of the tree. Called
+    with an `Answerer`, it gives the sentence naming why its coordinate does
+    not resolve, or None where it resolves or the opening carries none."""
 
     def __init__(self, r, root, item):
         self.r, self.root, self.item = r, root, item
 
     def __call__(self, found):
         a = self.r.answerer
-        if found.opening == a.PERSON:
-            why, names = self.person(found.coordinate), PERSON_NAMES
-        elif found.opening == a.LATER_ACT:
+        if found.opening == a.LATER_ACT:
             why, names = self.phase(found.coordinate), PHASE_NAMES
         elif found.opening == a.CHECKS:
             why, names = self.workflow(found.coordinate), CHECKS_NAMES
@@ -329,46 +307,12 @@ class Coordinates:
         return UNRESOLVED.format(
             opening=_code(spelt),
             why=why,
-            names=names.format(
-                questions=self.r.optin.QUESTIONS,
-                who=self.r.questions.WHO_CELL,
-                person=self.r.quotes.PERSON,
-                plan=self.r.optin.PLAN,
-            ),
+            names=names.format(plan=self.r.optin.PLAN),
         )
 
     def _file(self, rel):
         """`(text, why)` of the work item's record REL, as `_text` reads it."""
         return _text(os.path.join(self.item, *rel.split("/")))
-
-    def person(self, number):
-        """Why `a person, NUMBER` does not resolve, or None."""
-        q = self.r.questions
-        rel = self.r.optin.QUESTIONS
-        text, why = self._file(rel)
-        if why:
-            return f"`{rel}` {why}"
-        if text is None:
-            return NO_QUESTIONS.format(questions=rel)
-        facts, why = q.facts(text)
-        if why:
-            return QUESTIONS_REFUSED.format(questions=rel, why=why)
-        if q.table_lines(text) and q.WHO_CELL not in q.header(text):
-            return NO_WHO_CELL.format(questions=rel, who=q.WHO_CELL)
-        # The reader gives each cell trimmed (`lib/tables.py#table_cells`).
-        rows = [fact for fact in facts if fact.number == number]
-        if not rows:
-            return NO_QUESTION.format(questions=rel, number=number)
-        if len(rows) > 1:
-            lines = ", ".join(str(fact.line) for fact in rows)
-            return TWO_QUESTIONS.format(lines=lines, questions=rel, number=number)
-        who = rows[0].who
-        if who != self.r.quotes.PERSON:
-            cell = f"`{who}`" if who else "nothing"
-            return NOT_A_PERSON.format(
-                number=number, questions=rel, cell=cell, who=q.WHO_CELL
-            )
-        return None
 
     def phase(self, number):
         """Why `a later act, phase NUMBER` does not resolve, or None."""

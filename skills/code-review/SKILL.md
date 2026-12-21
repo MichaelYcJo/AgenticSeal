@@ -88,11 +88,13 @@ fail is the build's `seen red` claim, read as a claim, and a probe settles
 it where reading cannot (`skills/verify/SKILL.md` *2. Able to fail*). Where
 the cell gives the run on the real path to the build, the round reads the
 build's label of it in the phase record. Where the cell gives the run to
-the orchestrator or to a person, the round reads that the promise's row of
-`gaps.md` `## Not verified` names that party after the opening
+the orchestrator, the round reads that the promise's row of
+`gaps.md` `## Not verified` names the orchestrator after the opening
 `skills/implement/SKILL.md` *4. The closing memo holds only what the diff
-cannot show* gives its kind, `before the preflight` for the orchestrator
-and `a person, Q<n>` for a person, and the open row is no
+cannot show* gives its kind, `before the preflight`, and the open row is no
+finding. Where the cell gives the run to a person, the round reads that a
+row of `frame/questions.md` whose `Who can answer` cell reads `a person`
+holds it, and the memo holds no row beside it, and that row is no
 finding: those runs come after the last round
 (`skills/implement/orchestration.md` *Orchestrator: the order inside a
 ticket*). Where the cell gives the run to a later act, an act that runs

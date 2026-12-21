@@ -30,19 +30,19 @@ ways* states.
 
 **The rows the orchestrator closes here are those spelt `before the
 preflight`**, the opening `skills/implement/SKILL.md` *4. The closing memo
-holds only what the diff cannot show* gives a row of none of the four kinds
+holds only what the diff cannot show* gives a row of none of the kinds
 that may stand open, and the records arm of `agentic gate --preflight`
 refuses such a row while it stands open. A row of that spelling whose run
-the orchestrator cannot take takes another opening only with what that
-kind owes: `a person, Q<n>` once the row `Q<n>` of `frame/questions.md`
-holds the item as a person's, its `Who can answer` cell reading
-`a person`, as the paragraph below on a platform the machine lacks too has
-the frame hold it, and `a later act, phase <N>` once the *Verified by*
-cell of phase `<N>` gives the promise's run to that act, each written as
-`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
-made after the frame is committed* has a decision written after the frame.
-A row that can take neither keeps its spelling, and the preflight refuses
-it until its run is taken and the row closed.
+the orchestrator cannot take takes `a later act, phase <N>` once the
+*Verified by* cell of phase `<N>` gives the promise's run to that act,
+written as `skills/implement/decisions-after-the-frame.md` *Orchestrator: a
+decision made after the frame is committed* has a decision written after
+the frame. A run that only a person can take is a row of
+`frame/questions.md` and no row of the memo, as the paragraph below on a
+platform the machine lacks too has it; where the memo holds a row of that
+spelling for it, the orchestrator closes the row `` recorded in
+`frame/questions.md` ``. A row that can take neither keeps its spelling,
+and the preflight refuses it until its run is taken and the row closed.
 
 A fix that a failing run causes is read by a round like any other fix, and
 the run is taken again once that round leaves no finding open. Where no
@@ -84,8 +84,8 @@ the words after the colon say what the run built from it.
 
 A promise's run on the real path that needs a platform the orchestrator's
 machine lacks too is a person's: the frame holds it as a row of
-`frame/questions.md` that a person answers, and its `gaps.md` row opens
-`a person, Q<n>` with that row's number and names that person. A run of
+`frame/questions.md` that a person answers, and `gaps.md` holds no row for
+it. A run of
 the work's cases or of the suite on such a platform, which holds no
 promise's run, is no person's row where the checks of the work item's own
 pull request take it: it is the pull request's checks row of

@@ -218,25 +218,26 @@ return.
    named can show the item, and whether the cell claims a part its run or
    its record did not show. A row that stands
    open, whether or not it holds a promise's run on the real path, is a
-   `withheld` reason naming it, except four kinds: a row of none of them
+   `withheld` reason naming it, except three kinds: a row of none of them
    holds a run or an item that a party of the run could have taken and
    nobody took, or names an answerer that cannot take it. An open row is
    read under the kind its `Who must answer` cell spells, in the openings
    `skills/implement/SKILL.md` *4. The closing memo holds only what the
    diff cannot show* gives, and the records arm has read the opening and
    its coordinate. A row spelt as a kind whose cells it does not meet below
-   is a `withheld` reason naming the row and the kind. The first is spelt
-   `a person, Q<n>`, and names a person for an item that the row `Q<n>` of
-   `frame/questions.md` holds as that person's, its `Who can answer` cell
-   reading `a person`: a run on a
-   platform no machine of the run has, or a question whose default the build
-   took. The person answers after the pull request opens, where the pull
-   request body quotes the row, so no party of the run closes it before
-   this step. The second is spelt `a later act, phase <N>`, the
-   row of a promise that a later act first applies, an act that runs only
-   after the pull request merges, such as the settle of the release that
-   carries the work: no party closes it before the pull request, and the
-   settling session decides it after the release. It clears where the
+   is a `withheld` reason naming the row and the kind. A person's item, a
+   run on a platform no machine of the run has or a question whose default
+   the build took, is no row of the memo: it stands in the row of
+   `frame/questions.md` whose `Who can answer` cell reads `a person`, which
+   the pull request body quotes for the person to answer after the pull
+   request opens, so no party of the run closes it before this step. A
+   promise whose run is a person's and that no such row holds is a
+   `withheld` reason naming the promise. The first kind is spelt
+   `a later act, phase <N>`, the row of a promise that a later act first
+   applies, an act that runs only after the pull request merges, such as
+   the settle of the release that carries the work: no party closes it
+   before the pull request, and the settling session decides it after the
+   release. It clears where the
    *Verified by* cell of phase `<N>` names, for that promise, a reading that holds
    the rule before the merge, the later act and the party that takes it,
    and the row's `Item` cell says that act first applies the promise while
@@ -245,7 +246,7 @@ return.
    row whose cell gives the promise's run to the build or the
    orchestrator, or names another act or
    party, or whose act a party could take before the pull request, is a
-   `withheld` reason naming the row. The third is the broad run's row,
+   `withheld` reason naming the row. The second is the broad run's row,
    spelt `the broad run`: its
    `Item` cell gives the broad gate of contract rule 2 over the tree, whole
    or in part (the full suite, the repository-wide lint, the typecheck),
@@ -265,7 +266,7 @@ return.
    item is read as a row of its own would be, and the rest of the row gives
    no reason. What the row
    says of the part of the broad gate the build ran is this row's content.
-   The fourth is the pull request's checks row, spelt
+   The third is the pull request's checks row, spelt
    `` the pull request checks, `<path>` ``. Its `Item` cell gives the
    run of test cases on a platform the broad run's machine lacks, the
    work's cases or the suite, and holds no promise's run on the real path.

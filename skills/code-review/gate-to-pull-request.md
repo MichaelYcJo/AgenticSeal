@@ -417,8 +417,7 @@ run would still write, and an open row of `gaps.md` `## Not verified` whose
 `Who must answer` cell holds none of the openings
 `skills/implement/SKILL.md` *4. The closing memo holds only what the diff
 cannot show* gives, opens `before the preflight`, or names a coordinate
-that does not resolve: a `Q<n>` with no row of `frame/questions.md` that
-`a person` answers, a phase the `## Phases` table does not hold, or a
+that does not resolve: a phase the `## Phases` table does not hold, or a
 path where no file stands; and a closed row of that table whose second cell
 opens with neither of the openings `skills/implement/SKILL.md` *The second
 cell of a closed row names exactly what closed the item* gives, or names a
@@ -428,10 +427,11 @@ repaired in the work item's records. An unspelt cell is spelt in the
 opening of its row's kind; a row spelt `before the preflight` is closed by
 its run, or respelt with what its kind owes, as
 `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the
-real path* states; and a coordinate is corrected, or the row of
-`frame/questions.md` it names is written. A closed row in neither opening
-is spelt in the one that names what closed it, from what its cell already
-says, with the command and the commit a command read or the record that
+real path* states; and a coordinate is corrected. A cell that names a person is no
+opening: the person's item stands in `frame/questions.md`, and the row of
+the memo is closed `` recorded in `frame/questions.md` ``. A closed row in
+neither opening is spelt in the one that names what closed it, from what
+its cell already says, with the command and the commit a command read or the record that
 holds the closing; where the cell names neither, the row is opened again
 until its run is taken. A closed row's commit or path that does not
 resolve is corrected. An operation the tree does not hold

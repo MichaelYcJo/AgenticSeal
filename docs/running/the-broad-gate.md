@@ -213,19 +213,20 @@ check: tests/skills/test_gate_records.py tests/behaviour/test_the_inspector_insp
 cell which kind of row it is, in an opening the form gives, and the gate
 refuses an open row whose cell holds no opening, one spelt `before the
 preflight`, and one whose coordinate does not resolve.** Whether an open
-row may stand through the inspection turns on which of four kinds it is,
+row may stand through the inspection turns on its kind,
 and while the cell was prose only the inspector could read that, after the
 build and the rounds had ended: 26 of the 88 grounds its verdicts withheld
 on between `v0.60.0` and 2026-12-19 were rows of the memo
 (`docs/experiments/2026-12-19-what-the-inspector-caught-since-0600.md`).
 `skills/implement/SKILL.md` *4. The closing memo holds only what the diff
 cannot show* gives the openings. The records arm reads the cell of each
-open row through `lib/answerer.py`. `a person, Q<n>` resolves where the
-work item's `frame/questions.md` holds a row `Q<n>` whose `Who can answer`
-cell reads `a person`; `a later act, phase <N>` where the `## Phases` table
-of `frame/plan.md` holds phase `<N>`; and `the pull request checks` where a
-file stands at the path the cell names. The arm reads no memo of a work
-item it does not judge, and `agentic unverified`, `agentic pr-body` and
+open row through `lib/answerer.py`. `a later act, phase <N>` resolves
+where the `## Phases` table of `frame/plan.md` holds phase `<N>`, and
+`the pull request checks` where a file stands at the path the cell names.
+A person's item stands in `frame/questions.md` alone, so no open row of
+the memo names a person, and the gate refuses a cell that opens
+`a person` as one that holds none of the openings. The arm reads no memo
+of a work item it does not judge, and `agentic unverified`, `agentic pr-body` and
 `agentic settle` do not read the opening, so a memo written
 before the openings meets a refusal only at the gate of a work item still
 in flight. Whether a row is truly of the kind its cell spells stays the
