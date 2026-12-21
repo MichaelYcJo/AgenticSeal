@@ -82,8 +82,8 @@ def test_the_inspector_reads_no_gate_record_where_a_check_is_named():
         "nothing of that suite",
         "where `Test runner` names a check, that step reads no record and the "
         "rest holds",
-        "a key that will not read is refused by `agentic pr-body <item> --records`, "
-        "which the orchestrator runs before the preflight's commit",
+        "a key that will not read is refused before the preflight's commit, by "
+        "the orchestrator's run over the records, and not by the preflight",
     )
 
 
