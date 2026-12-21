@@ -4,8 +4,8 @@
 
 | Item | Who must answer |
 |---|---|
-| rows Last phase and Account as what a crafter does: a crafter spawned for a fixture's last phase rewrites the stale docstring before its runs and records the account | before the preflight: the orchestrator, `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the real path* |
-| row Fragment as what the orchestrator does: this work item's step 2 takes the changelog.md read from the branch's text | before the preflight: the orchestrator, `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the real path* |
+| closed rows Last phase and Account as what a crafter does: a crafter spawned for a fixture's last phase rewrites the stale docstring before its runs and records the account | recorded in `frame/plan.md`: moved to the first last phase built after the release, row of Judgments of the run |
+| closed row Fragment as what the orchestrator does: this work item's step 2 takes the changelog.md read from the branch's text | recorded in `frame/plan.md`: the orchestrator's step 2 read, row of Judgments of the run |
 | the full suite, the repository-wide lint and the typecheck | the broad run |
 
 ## Not done
