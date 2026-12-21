@@ -6,6 +6,7 @@ description: |
   tree state, and label every claim executed, read or unverified.
   Use when: about to say done, fixed, passes, or complete; before a commit;
   before handing work to the review chain.
+user-invocable: false
 ---
 
 # The Inspection Test

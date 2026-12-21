@@ -457,6 +457,29 @@ def test_no_preloaded_skill_carries_the_flag_that_blocks_its_preload():
     )
 
 
+INTERNAL_SKILLS = ("writing-style", "commit-pr-convention", "verify")
+
+
+@pytest.mark.parametrize("name", INTERNAL_SKILLS)
+def test_the_skills_only_the_parties_open_stay_out_of_the_menu_and_loadable(name):
+    """#2075 *Scope* item 2. No person types `writing-style`,
+    `commit-pr-convention` or `verify`: an agent or the session opens each
+    where its step names it. `user-invocable: false` keeps each out of the `/`
+    menu and leaves the model's load
+    (`docs/experiments/2026-09-03-skill-preload-and-the-copy-in-force.md`),
+    while `disable-model-invocation: true` blocks that load
+    (`docs/experiments/2026-11-28-disable-model-invocation-blocks-preload.md`),
+    so the frontmatter of each holds the first and not the second."""
+    path = os.path.join(ROOT, "skills", name, "SKILL.md")
+    head = open(path, encoding="utf-8").read().split("\n---\n", 1)[0]
+    assert "\nuser-invocable: false" in head, (
+        f"skills/{name}/SKILL.md would show in the `/` menu as a command"
+    )
+    assert "disable-model-invocation: true" not in head, (
+        f"skills/{name}/SKILL.md would stop the session loading it"
+    )
+
+
 def skill_row(edition):
     with open(os.path.join(ROOT, edition), encoding="utf-8") as f:
         rows = [ln for ln in f if ln.startswith(SKILL_ROW[edition])]
