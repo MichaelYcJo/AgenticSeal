@@ -64,7 +64,7 @@ laid out by **lifetime**, not by who wrote it:
 
 | Root | Lifetime | Test | Authority |
 |---|---|---|---|
-| `docs/` | Permanent, cumulative | Must still be true in 6 months | **Norms, ratified by humans.** Read when the repository has them; the documentation convention is the project's. The policy root (`docs/` unless `agentory/config.json`'s `Policy root` names another) is the baseline. A work item whose subject is the policy root itself, its structure or its documents' text, edits the policy root directly in its pull request, as the settle does, and re-points in that pull request every unsettled design's `## Rule changes` operation that names a document or a section it moved. A work item whose subject is the code states the rules its work changes in `## Rule changes`, and its build writes each operation into the policy root in the work item's own pull request, each `to` as the design states it. The build is not finished while an operation's `to` does not stand there, nor while the text or the section a `remove` takes out still stands there, and a round reads an operation the diff does not hold as a departure from the frame. Two work items open at one time whose operations name one section each write theirs in their own pull request: the one that merges later merges the release branch and keeps in the section what each `to` adds, and the two meet in their plans' *Overlap with the release*. Which subject a work item has is the framer's judgment, read by the proofer at review. The settle after the release reads each section against its released operations and the code, and leaves a section as it stands where the section already states the decision the code bears out (`skills/settle/SKILL.md`); an operation no build wrote, as in a design built before this rule, it writes as it wrote every operation before. The policy in force is the policy root as the tree holds it, with each operation of an unsettled design that the root does not hold, in merge order |
+| `docs/` | Permanent, cumulative | Must still be true in 6 months | **Norms, ratified by humans.** Read when the repository has them; the documentation convention is the project's. The policy root (`docs/` unless `agentory/config.json`'s `Policy root` names another) is the baseline. Every work item's build writes the policy root in its own pull request: the frame's `## Rule changes` states each decision in one row, the `Rule` and the `Document` it lands in (`skills/settle/rule-changes.md` *Rule changes*), and the build writes the document, both editions where the index names a `.ko.md` edition. The build is not finished while a row's document does not state the decision, nor while text the decision removes still stands there, and a round reads a row the diff does not hold as a departure from the frame. Two work items open at one time whose rows name one section each write theirs in their own pull request: the one that merges later merges the release branch and keeps in the section what each adds, and the two meet in their plans' *Overlap with the release*. The settle after the release lists the sections each released work item's commits changed, and leaves a section as it stands where the section already states the decision the code bears out (`skills/settle/SKILL.md`); it writes by hand a rule an older design states and the policy root lacks. The policy in force is the policy root as the tree holds it |
 | `agentory/threads/<work-item-id>/` | One work item | Its role ends when this work ships (the frame, the trail, the closing memo) | The contract this work executes against. It is a repository document and not tool state, for the reason the paragraph below on shared mode gives, and `frame/plan.md` is approved as *3. The SDD file set* states |
 | `agentory/`, everything above `threads/` | Permanent | Everything this plugin maintains | Written and read by machines |
 
@@ -206,8 +206,8 @@ orchestrator writes it as a row of `frame/questions.md`.
   in `agentory/follow-up.md` are the remaining scope.
 - Verify clause numbers a ticket cites. Tickets are written before (or drift
   from) the documents they cite; a missing clause gets a freshly allocated
-  number, as an `add` in the design's `## Rule changes`, or written in place
-  where the work item's subject is the policy root (*Document layout* above).
+  number, stated as a row of the design's `## Rule changes` and written into
+  the policy root by the build (*Document layout* above).
 - A spawn prompt's facts arrive under `docs/running/the-run.md`'s
   handoff: coordinates rather than prose, each fact labelled
   executed, read, or unverified. What a fact with neither is, and why an
@@ -282,13 +282,12 @@ proved as `skills/verify/SKILL.md` *The narrow command still has to be
 able to fail* says: by the cases it already has, with no case written
 new. A rule the work
 states or changes ends with a `check:` line naming that case. The line is
-written in the `to` of the rule's operation in `frame/design.md`
-`## Rule changes`, which the builder writes into the policy document with the
-change, in the policy document itself where the work item's subject is the
-policy root, or in the *Verifiable how* cell of the design's scenario table.
+written in the policy document the builder writes the rule into, as the
+rule's row in `frame/design.md` `## Rule changes` states, or in the
+*Verifiable how* cell of the design's scenario table.
 The case is then the record that the rule holds, and CI running the suite is
 the check. A rule no case can hold carries no check line, and review reads
-it. The grammar is `skills/settle/rule-changes.md`
+it. The shape of a rule is `skills/settle/rule-changes.md`
 *A rule has one shape*.
 check: tests/behaviour/test_a_run_of_another_commits_code_writes_nothing_another_worktree_reads.py tests/skills/test_revert_check.py
 
@@ -626,9 +625,8 @@ frame is the phase record's that made it. A memo with nothing unverified and
 nothing left is correct and short: the no-change block and `nothing`.
 
 **`## Not verified` is read by a machine, so it has one shape**: a
-`| Item | Who must answer |` table, or alone the no-change block
-`skills/settle/rule-changes.md` *Rule changes* states, `- nothing` with the
-reason in its one field `why:`, which the block may leave out. Any other
+`| Item | Who must answer |` table, or alone the no-change block of
+`skills/settle/rule-changes.md` *The no-change block*. Any other
 spelling of the heading, of the header row or of the `- nothing` line, a
 second item, a field other than `why:` or an empty `why:` fails the check
 rather than reporting zero, because zero reads as "everything has been

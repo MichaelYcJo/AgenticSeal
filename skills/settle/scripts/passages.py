@@ -4,13 +4,10 @@
 `tests/text/test_no_passage_is_pasted_into_a_second_file.py` holds the method
 and why it is verbatim: which files are rule documents (`in_corpus`), how a
 file is normalised into words (`words`), and the runs of `WINDOW` words two
-files are compared by (`windows`). `skills/code-review/scripts/chain_check.py`
-reads a design's `to` through the same functions, through
-`skills/settle/scripts/rule_changes.py#copies`, so the notice and the test
-agree on what a copy is. A file's lines and the fenced blocks among them
-are `lib/lines.py#readable`'s, and a heading line is told by
-`lib/lines.py#heading_level`, loaded through `lib/sibling.py`, so this
-module spells no line split, fence rule or heading rule of its own.
+files are compared by (`windows`). A file's lines and the fenced blocks among
+them are `lib/lines.py#readable`'s, and a heading line is told by
+`lib/lines.py#heading_level`, loaded through `lib/sibling.py`, so this module
+spells no line split, fence rule or heading rule of its own.
 Nothing here reads a document or runs a command: each caller lists and
 reads its own files.
 """

@@ -116,10 +116,14 @@ def test_the_spec_template_carries_the_removes_section_above_the_mark():
 
 
 def test_the_spec_template_carries_the_rule_changes_section_above_removes():
-    """#953. The section ships empty, above `## Removes`, and the framer, who
-    fills it, is pointed at the one statement of its grammar."""
+    """#953, as #2069 shapes it. The section ships above `## Removes` with the
+    header `Rule` and `Document` of its table, and the framer, who fills it, is
+    pointed at the one statement of its form."""
     raw = read(SPEC_TEMPLATE)
-    assert not section(raw, "## Rule changes").strip()
+    rows = [
+        ln for ln in section(raw, "## Rule changes").splitlines() if ln.startswith("|")
+    ]
+    assert rows[0] == "| Rule | Document |", rows
     assert raw.index("## Rule changes") < raw.index("## Removes")
     framer = " ".join(read(FRAMER_AGENT).split())
     # The citation the framer resolves for the grammar of the section it

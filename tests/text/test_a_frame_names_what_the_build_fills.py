@@ -126,12 +126,12 @@ def test_a_list_the_frame_states_is_built_from_what_produces_its_members():
 def test_another_place_that_states_what_the_work_changes_is_named_or_left():
     """S2. The search is a sample, so the rule has the frame name each place
     the search prints and leave the places it did not reach in one row, and
-    keeps a document of the policy root out of that row because only an
-    operation of `## Rule changes` changes it."""
+    keeps a document of the policy root out of that row because only a row
+    of `## Rule changes` has the build write it."""
     item = _item("Another place that states, cites or reads what the work changes.")
     assert "at the commit `frame/design.md` names" in item
     assert "a docstring, a comment, a message, a test or an import" in item
-    assert "a *Scope* item, a `## Removes` row or a `## Rule changes` operation" in item
+    assert "a *Scope* item, a `## Removes` row or a `## Rule changes` row" in item
     assert "why the place holds as it stands" in item
     assert (
         "one `left to the build` row that names a reader leaves each further place outside the policy root"
@@ -142,7 +142,7 @@ def test_another_place_that_states_what_the_work_changes_is_named_or_left():
     assert "a unit that another file imports or cites" in item
     assert "and name each place the search prints" in item
     assert "A further place in a document of the policy root is not left" in item
-    assert "because only an operation of `## Rule changes` changes it" in item
+    assert "because only a row of `## Rule changes` has the build write it" in item
     assert "it reaches you as a gap" in item
     assert "the frame cannot name each further place before the build" in item
 

@@ -149,11 +149,8 @@ every repository, whatever either key says:
   `why:`, and its `## Not done` heading; a `frame/plan.md`'s `## Phases`
   and `## Operational impact` headings and a `frame/design.md`'s
   `## Removes` heading, which `agentic pr-body` copies a section under, as
-  it does those two of `gaps.md`; a `frame/design.md`'s `## Rule changes` heading, the
-  items `add`, `change`, `remove` and `nothing` and the fields `file:`,
-  `section:`, `from:`, `to:` and `why:`, which
-  `skills/settle/scripts/rule_changes.py` reads, and the label `check:` of
-  a check line inside a `to`, which `skills/settle/scripts/rules.py` reads; a
+  it does those two of `gaps.md`; the label `check:` of a check line in a rule
+  document, which `skills/settle/scripts/rules.py` reads; a
   `frame/plan.md`'s `## Judgments of the run` heading with its `Date`,
   `Judgment`, `Grounds` and `Judged against` columns, which `agentic settle`
   groups the run's judgments by; and a `changelog.md`'s

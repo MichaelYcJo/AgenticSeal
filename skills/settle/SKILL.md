@@ -13,13 +13,12 @@ description: |
 
 # settle, write each section's latest decision
 
-Where its subject is the code, a work item's design states the rules the
-work changes in its `## Rule changes` section, and the section is reviewed
-with the design. The work item's build writes each operation into the policy
-root in its own pull request, as a work item whose subject is the policy
-root edits the root there (`skills/implement/SKILL.md` *Document layout*), so
-the settle meets a section that already holds each `to` a build wrote. The
-section's grammar, the shape of a rule and the index are
+A work item's design states the rules the work changes in its
+`## Rule changes` section, one row for each, and the section is reviewed with
+the design. The work item's build writes each rule into the policy root in
+its own pull request (`skills/implement/SKILL.md` *Document layout*), so the
+settle meets a section that already holds each decision a build wrote. The
+section's form, the shape of a rule and the index are
 `skills/settle/rule-changes.md`, which the design's author opens to write
 the section. Released
 designs pile up into a timeline: a later design may restate what an earlier
@@ -319,17 +318,12 @@ could not read and an open row are all shown.
    a row.
 7. Where the tree does not decide, take a default and write it down for the
    pull request body.
-8. Run each rule's `check:` targets over what the settling session wrote,
-   and change what a failure shows still standing on the old fact. Then run
-   the dry run again: a `to` not found is where the settling session
-   reworded, or where a later work item's build wrote over what the `to`
-   added, which the body explains. The step is done when every `check:`
-   target passes. It does not look for the other checks that read what the
-   settling session wrote, such as a line-length check, a pin on a sentence
-   it rewrote, or a check that reads the
-   corpus: a search of the tests' text finds a module only by how it
-   spells a path, so no such search lists them all, and step 10 runs every
-   one.
+8. Run each rule's `check:` targets over what the settling session wrote, and change
+   what a failure shows still standing on the old fact. The step is done when every
+   `check:` target passes. It does not look for the other checks that read what the
+   settling session wrote, such as a line-length check, a pin on a sentence it rewrote,
+   or a check that reads the corpus: a search of the tests' text finds a module only by
+   how it spells a path, so no such search lists them all, and step 10 runs every one.
 9. Run `agentic settle --apply`, with no `--from`, which it refuses.
 10. Run the repository's `Broad gate` command. It is the one run that reads
     every check. Where a case fails because a pin under `tests/` or a copy

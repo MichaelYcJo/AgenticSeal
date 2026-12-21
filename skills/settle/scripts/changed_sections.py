@@ -161,7 +161,7 @@ def changed_documents(root, commit, parent, policy, git_out):
     fields = [f for f in listed.split("\0") if f]
     return [
         (status[0], path)
-        for status, path in zip(fields[0::2], fields[1::2])
+        for status, path in zip(fields[0::2], fields[1::2], strict=False)
         if CONFIG.policy_group(path, policy) is not None
     ]
 

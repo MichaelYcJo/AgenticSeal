@@ -1,5 +1,4 @@
-"""Shared reader: the items of a section in the grammar of
-`skills/settle/rule-changes.md` *Rule changes*.
+"""Shared reader: the items of a section, the form of the no-change block.
 
 An item is a line `- <kind>`, then one field per line indented two spaces,
 `  <name>: <value>`, a value continuing on the lines below it indented four.
@@ -8,22 +7,20 @@ fields into values. The no-change block, `- nothing` with its one optional
 field `why`, is the item a section that holds nothing writes alone:
 `nothing_block` reads it, and `unread_block` names a first line that opens
 like it and is not it. `lib/gaps.py` reads a closing memo's
-`## Not verified` with them, and `skills/settle/scripts/rule_changes.py` a
-design's `## Rule changes`.
+`## Not verified` with them.
 
 Standard library only, and Python 3.9 syntax, as every module under `lib/`.
 """
 
 import re
 
-# A design section's items, `skills/settle/rule-changes.md` *Rule changes*: the
-# item's line, then one field per line indented two spaces, a value continuing
-# on the lines below it indented four.
+# A section's items: the item's line, then one field per line indented two
+# spaces, a value continuing on the lines below it indented four.
 ITEM_RE = re.compile(r"^- (\S+)\s*$")
 FIELD_RE = re.compile(r"^  ([a-z]+):(?: (.*))?$")
 CONTINUED = " " * 4
 # The item a section that holds nothing writes alone, and its one field.
-# `## Not verified` and `## Rule changes` read it through `nothing_block`.
+# `## Not verified` reads it through `nothing_block`.
 NOTHING = "nothing"
 WHY = "why"
 NOTHING_WRITTEN = f"the block `- {NOTHING}` with `  {WHY}: <reason>`"
@@ -37,7 +34,7 @@ UNREAD_BLOCK = (
 
 
 def items(body):
-    """`(items, error)` for BODY, `[(line number, line)]`, read as a design
+    """`(items, error)` for BODY, `[(line number, line)]`, read as a
     section's items. Each item is `{"kind", "line", "fields"}`, `fields`
     mapping a name to `[line number, [value lines]]`; ERROR is the first line
     that is no part of an item, as `(line number, why)`, or None."""

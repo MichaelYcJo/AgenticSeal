@@ -143,9 +143,8 @@ return.
    `agentory/threads/<item>/`, in a document, a definition, a docstring or a
    message, against the code at HEAD: one the code contradicts is a
    `withheld` reason of ground (b), naming its coordinate and what the code
-   does. That reading covers the `to` of each `add` and `change` operation
-   of `## Rule changes`, which the build wrote into its document, and it
-   reads no operation's own text in the frame.
+   does. That reading covers each document the build wrote for a row of
+   `## Rule changes`, and it reads no row's own text in the frame.
    Read `changelog.md` against HEAD and the issue body, since the release
    note is built from it: a sentence one of them contradicts is a
    `withheld` reason of ground (c), naming the sentence and the fact.

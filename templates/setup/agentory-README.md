@@ -3,8 +3,8 @@
 This directory exists for AI sessions to hand work to each other. It is one
 root laid out by lifetime: the rows that outlive a work item at the top, and
 each work item whole under `agentory/threads/<work-item-id>/`, where it stays until
-its release is settled. A work item's build writes the operations of its
-design's `## Rule changes` into `docs/` in its own pull request. The settle
+its release is settled. A work item's build writes the rules its
+design's `## Rule changes` states into `docs/` in its own pull request. The settle
 lists the sections the released work items' commits changed, the settling
 session reads each against the released designs and the code and writes it
 where it does not state their latest decision, and

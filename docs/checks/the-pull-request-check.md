@@ -5,17 +5,14 @@ a person who changes it; the inspector cites its code.
 
 ## What the check reads at the pull request
 
-**`chain_check.py` reads the declaration, the frame, the `## Rule changes`
-section of each `frame/design.md` it parses, the records, the broad gate's
+**`chain_check.py` reads the declaration, the frame's mark, the records, the broad gate's
 file, the inspector's inspection, the pull request's body where the run's
 event payload holds it, the `IADD-Routing` and `AICD-Routing` trailers of the pull request's
 own commits, the line counts of the commits after the last round record
 with `agentory/config.json`'s `Small change` key, on every pull request
 `agentory/config.json`'s `File length` key with the line counts of the
 files its `paths` name, where `agentory/parity.json` is declared the
-migration config's `Baseline commit`, and, against a design's operations,
-the string constants of the test files under `tests/` and the rule
-documents; of a round record it reads nothing else.** It judges the
+migration config's `Baseline commit`; of a round record it reads nothing else.** It judges the
 `routing.md` naming the pull request's branch and every one its own commits
 add or change. A ready pull request fails on any refusal, each named
 `path:line  why`; a draft, or a run that observed no pull request,
@@ -145,26 +142,6 @@ bytes unchanged is neither judged nor missed, because the pull request that
 only moved it did not make it.
 check: tests/skills/test_chain_check.py
 
-**The check parses the `## Rule changes` section of the `frame/design.md` of
-every work item whose `routing.md` it judges, and of every work item
-`frame/design.md` the pull request's own commits add or change, with
-`skills/settle/scripts/rule_changes.py`, the one reader of that
-section, and a section the reader refuses is a refusal at the line the
-reader names, carrying the reader's reason.** `settle` groups the
-released designs by the sections their rule changes name, and a design
-whose section does not parse joins no group, so a section first read
-there is a rule change the settle can place only by reading the whole
-design, with no pull request left to fix it in. A
-declared work item can edit another work item's section without
-touching that work item's `routing.md`, which is why the diff is read
-as well as the declarations. A pull request that declares nothing
-reads no `frame/design.md`. A `frame/design.md` a squash of another pull request
-carried, and one the pull request only moved, are read at the pull
-request that made them. A `frame/design.md` with no `## Rule changes` section
-is left alone here, and the settle reads such a design whole. The refusal
-reads a fact from the file and puts no question to a person.
-check: rule-changes-read-at-the-pull-request
-
 **Where `agentory/parity.json` is declared and the change reaches outside
 `docs/` and `agentory/`, every round record of a work item declaring `through the review chain` carries one `original:` line in its round block naming the migration config's baseline.** The check reads `agentory/parity.json` at HEAD
 and the paths the pull request changes against its base, through the
@@ -207,38 +184,6 @@ so the check judges the trailers as for any pull request that declares
 nothing. Where git cannot say whether HEAD has the entry, the
 declarations stay judged.
 check: nothing-declared-nothing-owed
-
-**Each check line inside an `add` or `change` `to` of a design whose `## Rule changes`
-the check parses is read by `skills/settle/scripts/rules.py`, the reader `agentic rules
---check` uses, and a line that reader refuses is a refusal at its line in the design,
-carrying the reader's reason.** The build writes each `to` into the policy root as it
-stands, where `agentic rules --check` reads the line. The check reads the line in the
-design, so a line that reader refuses is refused at the operation that states it, and
-its correction is the frame's and not a second edit of the policy root. A line that
-opens like a check line and is not one is named at its line as not read and refuses
-nothing. A `from` is read for no check line, since nothing writes a `from` into the
-policy root.
-check: a-check-line-in-a-to-is-read-at-the-pull-request
-
-**For each operation of a design whose `## Rule changes` the check parses, the check
-names the test pins and the copies the operation will make, each as a notice at the
-operation's line in the design, and refuses nothing for them.** A pin is a string
-constant of at least four words in a Python file under `tests/`, read through `ast` with
-its docstrings left out, that a `from` holds, or the section a `remove` with no `from`
-takes out, and that the `to` does not hold. The section a `remove` takes out is read
-from the working tree, and from the merge base with the base branch where the build has
-already taken it out there. A copy is a run of 15 words a `to` shares with another rule
-document, read as `tests/text/test_no_passage_is_pasted_into_a_second_file.py` reads
-one, through `skills/settle/scripts/passages.py`. The build writes a design's operations
-into the policy root in the work item's own pull request, so a pin and a copy meet the
-suite there. A narrow run reads the files of the slice it touched, so without the notice
-a pin in a file outside that slice meets the suite first at the broad run, after the
-rounds. The proofer weighs each notice at review. A pin of a rule's wording and a copy
-another file keeps once the operation is written are findings, and the build repoints a
-pin of a fact. A source the reading cannot read, a test file, a rule document, a section
-a `remove` names or a file listing, is named as not read. A pin the reader cannot list,
-such as a literal built at run time, meets the suite at the work item's broad run.
-check: a-rule-change-names-the-pins-and-copies-it-breaks
 
 **Where the run's event payload holds the pull request's body, a ready
 pull request passes only where that body is what `agentic pr-body` composes
@@ -334,14 +279,13 @@ no `ref:` takes the merge GitHub prepares, whose tree holds every change
 the base gained since the branch forked, as the base stood when the run
 started, and GitHub does not run the check again when the base moves.
 The arms that read only commits read no commit of the base at that
-merge. Five readings take files of that tree outside the work item's
-records, though: the file length arm counts every file of the tree, the
-rule changes arm resolves each check line's targets in it, the body arm
+merge. Four readings take files of that tree outside the work item's
+records, though: the file length arm counts every file of the tree, the body arm
 composes the body with the language keys and the inspection mark key of
 the root's `config.json`, the parity arm reads the root's `parity.json`,
 and the records arm's count of a small change reads the `Small change`
-key. So at the merge a file of the base past the limit, a test the base
-moved, or a key the base changed refused a branch for what only the base
+key. So at the merge a file of the base past the limit or a key the
+base changed refused a branch for what only the base
 changed (#2013). The tree that lands is read at the head once the head
 holds the base's tip, which the orchestrator reads before it hands the
 pull request over and `agentic pr-merge` reads again before the squash

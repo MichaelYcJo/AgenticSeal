@@ -113,8 +113,7 @@ A fact stands in one place across the four files. Every other place that
 needs it cites that place by its heading or its item number, as a phase's
 row cites the design's *Scope* items and the handovers by number, and
 restates none of it. A place that a form a script reads asks for is no
-second statement: the operation `skills/settle/rule-changes.md` *Rule
-changes* asks for on a document's `.ko.md` edition is one.
+second statement.
 
 A coordinate in a frame names the file a claim stands in, as its backticked path,
 followed by the heading in italics where the claim stands under a document's heading.
@@ -288,11 +287,11 @@ reader to act on.
 **A design states its rule changes.** Where step 3 of
 `skills/implement/framing.md` *Order of work* has you read a policy
 document, you read the policy in force as `skills/implement/SKILL.md`
-*Document layout* states it, and that section
-also says which work item edits the policy root directly. In a work item
-that does not, each rule this work adds, changes or removes goes into
-`frame/design.md`'s `## Rule changes` as `skills/settle/rule-changes.md` *Rule changes*
-states it, each `file:` picked from the index, `<policy root>/README.md`.
+*Document layout* states it, the policy root as the tree holds it. Each
+rule this work adds, changes or removes goes into `frame/design.md`'s
+`## Rule changes` as one row in the form `skills/settle/rule-changes.md`
+*Rule changes* states, each document picked from the index,
+`<policy root>/README.md`; the build writes the document.
 
 **A removal is named once, at the frame.** `frame/design.md`'s `## Removes` lists
 what the work takes out of the tree, or holds the no-change block. How the

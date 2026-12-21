@@ -422,7 +422,7 @@ def policy_group(path, policy):
     `<policy>/<name>.md`, the group's name for `<policy>/<group>/<name>.md`,
     and None for every other path, a group that is `.` or `..` and a part
     holding `\\` or `:` among them. The one reading of a policy document's
-    path, for `fold_check.py#groups` and `rule_changes.py#parse`."""
+    path, for `fold_check.py#groups`."""
     placed = re.fullmatch(re.escape(policy) + POLICY_DOCUMENT, path)
     if not placed or placed.group(1) in (".", ".."):
         return None

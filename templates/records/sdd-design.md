@@ -26,6 +26,12 @@ The tree as read at `<commit>`.
 
 ## Rule changes
 
+<one row for each rule the work adds, changes or removes, in the form `skills/settle/rule-changes.md` *Rule changes* gives. A work that changes no rule writes one sentence saying so in place of the table>
+
+| Rule | Document |
+|---|---|
+| <the decision in one sentence, with no text of the document> | <the backticked path of the document, then the heading the build writes it into in italics> |
+
 ## Removes
 
 | Removes | Coordinate | Where it lands, or why it can go |

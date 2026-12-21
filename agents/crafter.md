@@ -92,7 +92,7 @@ A write not named here is a write you do not make.
    broad and once* at step 7, and *An absence claim is only as good as the
    search behind it* where *Job* sends you for a keep file, and no other
    part of it. Where a heading is not found, read the file whole. Where
-   `frame/design.md` `## Rule changes` holds an operation, or the phase
+   `frame/design.md` `## Rule changes` holds a row, or the phase
    changes a document of the policy root itself, open the row of the table
    of `skills/implement/SKILL.md` *Document layout* whose first cell reads
    `docs/` before you write into the policy root. Build the

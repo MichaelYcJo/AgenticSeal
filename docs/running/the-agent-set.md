@@ -223,16 +223,16 @@ check: tests/behaviour/test_the_inspector_inspects.py
 **A build phase leaves a record, the way a review round does.** What a phase discovers
 reaches the next phase only if somebody retypes it into the next spawn prompt. So a
 phase writes what building it found that the next phase needs, beside the plan whose
-Delivers cell holds what the phase was asked and whose Status cell carries the
-commit. A scope a spawn gives beyond the plan's row reaches the plan in the
-phase's row of *Phases*, rewritten in place before that spawn
+Delivers cell holds what the phase was asked and whose Status cell carries the commit. A
+scope a spawn gives beyond the plan's row reaches the plan in the phase's row of
+*Phases*, rewritten in place before that spawn
 (`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision made after
-the frame is committed*), and is never a section of the record. What a work item
-removes is named once, in the frame's
-`## Removes` (`templates/records/sdd-design.md`), which the review reads against the
-diff. A work item removing nothing writes there the no-change block of
-`skills/settle/rule-changes.md` *Rule changes*. A removal the frame did not name, like
-every departure from the frame, is written in the phase record that made it.
+the frame is committed*), and is never a section of the record. What a work item removes
+is named once, in the frame's `## Removes` (`templates/records/sdd-design.md`), which
+the review reads against the diff. A work item removing nothing writes there the
+no-change block of `skills/settle/rule-changes.md` *The no-change block*. A removal the
+frame did not name, like every departure from the frame, is written in the phase record
+that made it.
 check: tests/behaviour/test_a_phase_hands_the_next_one_a_record.py
 
 **Where the frame says the work changes a flow a user follows, the party that builds

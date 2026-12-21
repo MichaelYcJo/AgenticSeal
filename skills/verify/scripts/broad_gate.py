@@ -26,9 +26,8 @@ What it does, in order, from the repository root:
   3. `agentic.py mode --check`            the `Mode` key and the folder agree
   4. `gate_records.py --base <base>`      the records of each work item arm 2
      judges, read by the reader the plugin already acts on: a closing memo or
-     a `## Phases` table that reader refuses, a phase whose record and
-     `Status` cell disagree, and a `## Rule changes` operation the tree does
-     not hold
+     a `## Phases` table that reader refuses, and a phase whose record and
+     `Status` cell disagree
 
 `<base>` above is a resolved commit, never the ref as typed, and every
 consumer takes that commit (`gate_base.py`).

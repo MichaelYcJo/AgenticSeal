@@ -100,29 +100,23 @@ implementer's, and `skills/code-review/orchestration.md` *Orchestrator: a
 phase is a fresh crafter, and a fix pass resumes the implementer* defines
 the implementer.
 
-**A name is not folded.** A rewrite after a build or a fix answers what
-a later reader stands on, and no name of the code. It answers a frame
-statement HEAD contradicts only where the build changed a promise, a row
-of *User scenarios & acceptance*; the scope, an item of *Scope*, a row of
-`## Removes`, an operation of `## Rule changes`, or a cell of *Phases* or
-*Operational impact*; or a handover or a `chosen` row; or where the build
-left a gap. A
-statement the build contradicts only in the name of a unit of code, an
-argument of one, a coordinate or a count of what the build produced, such
-as the lines a file came out at or the cases a test file holds, is not
-folded, inside one of those
-sentences too: it takes no rewrite. The exception is
-a coordinate a later step reads by its value: the `file:`, `section:` and
-`from:` of a `## Rule changes` operation, the coordinate of a `## Removes`
-row, and a command of a *Verified by* cell. A frame leaves such names to the build
-(`agents/framer.md` *A frame states the plan and leaves the code to the
-build*), so no later reader acts on the frame's wording of one: the code
-and the builder's record of the difference hold it. The builder writes
-that record as `skills/implement/SKILL.md` *A statement HEAD contradicts is
-fixed where the builder writes it, and named where it does not* states, and
-the crafter's hand-back names the difference as
-no statement to fold. Who rewrites each other statement, and how, are the
-paragraphs above.
+**A name is not folded.** A rewrite after a build or a fix answers what a later reader
+stands on, and no name of the code. It answers a frame statement HEAD contradicts only
+where the build changed a promise, a row of *User scenarios & acceptance*; the scope, an
+item of *Scope*, a row of `## Removes`, a row of `## Rule changes`, or a cell of
+*Phases* or *Operational impact*; or a handover or a `chosen` row; or where the build
+left a gap. A statement the build contradicts only in the name of a unit of code, an
+argument of one, a coordinate or a count of what the build produced, such as the lines a
+file came out at or the cases a test file holds, is not folded, inside one of those
+sentences too: it takes no rewrite. The exception is a coordinate a later step reads by
+its value: the coordinate of a `## Removes` row, and a command of a *Verified by* cell.
+A frame leaves such names to the build (`agents/framer.md` *A frame states the plan and
+leaves the code to the build*), so no later reader acts on the frame's wording of one:
+the code and the builder's record of the difference hold it. The builder writes that
+record as `skills/implement/SKILL.md` *A statement HEAD contradicts is fixed where the
+builder writes it, and named where it does not* states, and the crafter's hand-back
+names the difference as no statement to fold. Who rewrites each other statement, and
+how, are the paragraphs above.
 
 **A commit that changes a statement reaches every statement of the fact.**
 The statements a crafter's hand-back names are its reading of a file it

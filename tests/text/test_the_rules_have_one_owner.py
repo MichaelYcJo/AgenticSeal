@@ -422,7 +422,7 @@ RULES = {
             # proofer reads against the diff.
             "`## Removes`",
             # The block a work item removing nothing writes in its place.
-            "`skills/settle/rule-changes.md` *Rule changes*",
+            "`skills/settle/rule-changes.md` *The no-change block*",
         ),
         {},
     ),
@@ -581,7 +581,6 @@ RULES = {
             "or a count of what the build produced",
             # The coordinates a later step reads by their value, which a fold
             # still answers.
-            "the `file:`, `section:` and `from:` of a `## Rule changes` operation",
             "the coordinate of a `## Removes` row",
             "a command of a *Verified by* cell",
             # The words the crafter's hand-back names such a difference by.

@@ -26,7 +26,7 @@ other party acts from it, so it addresses the framer as you.
    - `agentory/follow-up.md`, whose item belongs inside your scope where
      this work is its prerequisite;
    - the index of the policy root, `<policy root>/README.md`, for the
-     documents that govern the work's subject and for each `file:` of
+     documents that govern the work's subject and for each document of
      `## Rule changes` (`agents/framer.md` *A design states its rule
      changes*);
    - `agentory/parity.json` where it is declared, which puts the original
@@ -49,7 +49,7 @@ other party acts from it, so it addresses the framer as you.
 3. Read the rest only for a question the plan turns on, each source for
    the question it answers:
    - a policy document the index gives for the work's subject, with the
-     unsettled designs' `## Rule changes` on it (`agents/framer.md` *A
+     unsettled designs' `## Rule changes` rows on it (`agents/framer.md` *A
      design states its rule changes*), and its `check:` lines with the
      tests they name: a rule with a passing test is not a claim to
      re-establish;
@@ -232,12 +232,12 @@ leaves a design choice open.
   the fact's words at the commit `frame/design.md` names, and name each place
   the search prints, a document, a docstring, a comment, a message, a test
   or an import among them, in a *Scope* item, a `## Removes` row or a
-  `## Rule changes` operation, or say in `frame/grounding.md` why the place holds
+  `## Rule changes` row, or say in `frame/grounding.md` why the place holds
   as it stands. The search is a sample, so the frame cannot name each further
   place before the build, and one `left to the build` row that names a
   reader leaves each further place outside the policy root. A
   further place in a document of the policy root is not left, because only
-  an operation of `## Rule changes` changes it, and it reaches you as a gap.
+  a row of `## Rule changes` has the build write it, and it reaches you as a gap.
 - **A spelling a phase matches across a phase boundary.** Met in a plan of
   more than one phase. State in a handover each name, value, heading or path
   that one phase's build writes and another phase's code, cases or text

@@ -44,24 +44,11 @@ class Test_agentic_rules:
         renamed is exit 1 naming its line, and so is a check line naming a gone
         file, planted in a file of every other rule-file glob and in a document
         of the policy root, so a walk that read the policy root alone, or read
-        a renamed target as resolving, goes red here. The pending designs
-        are copied too, so a line a pending `remove` excuses stays excused, and
-        no defect is planted in a file such a `remove` names."""
+        a renamed target as resolving, goes red here."""
         assert rules.main(["--check", "--root", ROOT]) == 0, capsys.readouterr().out
         capsys.readouterr()
         files = rules.rule_files(ROOT)
         carriers = rules.markers(ROOT)
-        designs = glob.glob(
-            os.path.join(ROOT, "agentory", "threads", "*", "frame", "*.md")
-        )
-        for path in designs:
-            destination = tmp_path / os.path.relpath(path, ROOT)
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(path, destination)
-        home = os.path.join(ROOT, "agentory")
-        policy = rules.sibling("config").policy_root(home)
-        pending = rules.sibling("rule_changes").pending(home, policy)
-        removing = {o.file for o, _ in pending if o.kind == "remove"}
         named, renamed = {}, None
         for rel, text in files.items():
             held = [(n, rules.parse(line)[0]) for n, _, line in rules.check_lines(text)]
@@ -75,7 +62,7 @@ class Test_agentic_rules:
                 for source in sources:
                     origin = os.path.join(ROOT, *source.split("/"))
                     if not os.path.isfile(origin):
-                        continue  # an excused line's target, gone from the tree
+                        continue  # a target of a line the tree does not hold
                     destination = tmp_path / source
                     destination.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(origin, destination)
@@ -86,10 +73,7 @@ class Test_agentic_rules:
             line = next((n for n, targets in held if targets), None)
             # One file per glob carries the planted defect, so a glob whose first
             # file names no target is planted there, not renamed in a later one.
-            # A file a pending `remove` names carries none.
-            if rel in removing:
-                pass
-            elif renamed is None and line is not None and pattern not in named:
+            if renamed is None and line is not None and pattern not in named:
                 lines = text.split("\n")
                 first = rules.parse(lines[line - 1].strip())[0][0]
                 lines[line - 1] = lines[line - 1].replace(
@@ -171,7 +155,6 @@ class Test_routing_declarations:
         two -- `the twelve committed here` and `Seventy-two declarations` -- for a
         tree that held 73, and a number in a docstring is a claim nothing reads.
         """
-        import glob
 
         found = sorted(
             glob.glob(os.path.join(ROOT, "agentory", "threads", "*", "routing.md"))

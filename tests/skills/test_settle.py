@@ -29,8 +29,7 @@ this file builds, and the copy run without its siblings. `Test_threads`
 holds the work items' place under the root's own name.
 
 #942's phase 6 placed these cases from
-`tests/text/test_settle_reads_before_it_removes.py` and
-`tests/behaviour/test_settle_applies_rule_changes_in_place.py`, which keep the cases
+`tests/text/test_settle_reads_before_it_removes.py`, which keeps the cases
 that read the skill, the documents, the READMEs, the checklist and the cheat
 sheets. The copy's case came from `tests/test_a_script_copied_alone_exits_2.py`
 and the case `Test_threads` replaced from
@@ -4746,7 +4745,7 @@ class Test_module:
         history git prints, and a git that exits non-zero printed none, so
         the read raises `lib/gitcmd.py#Exited` with git's line rather than
         placing every design last as added by no commit. Seen red against
-        `rule_changes.py` before #1573, which read the empty output as the
+        the reader before #1573, which read the empty output as the
         history."""
         item(shared_repo, "1700000001-a", op("add", "U", new="A."))
         commit_everything(shared_repo, "a is framed")
@@ -4761,7 +4760,7 @@ class Test_module:
         """#1573. `changed_sections.py#merge_order` raises `lib/gitcmd.py#Exited`
         where `git rev-list` exits non-zero, rather than sorting every pair
         as a commit the ref does not reach. Seen red against
-        `rule_changes.py` before #1573."""
+        the reader before #1573."""
         a = merge(shared_repo, "feat/1-a")
         with pytest.raises(gitcmd.Exited, match="no/such/ref"):
             sections.merge_order(str(shared_repo), "no/such/ref", [("1700000001-a", a)])
