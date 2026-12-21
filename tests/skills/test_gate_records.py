@@ -148,7 +148,10 @@ class Test_answerers:
         found = records.answerers(R, str(tmp_path), item, rel)
         assert found == [(f"{ITEM}/gaps.md", 7, said)], found
         assert "closes before the preflight" in said
-        assert "the opening of its kind" in said
+        assert "closes it with `agentic close-row`" in said
+        assert "with `agentic close-row --record`" in said
+        assert "opens it again with `agentic open-row --answer later-act`" in said
+        assert "takes the opening" not in said
 
     @pytest.mark.parametrize(
         ("plan", "said"),

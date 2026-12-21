@@ -140,8 +140,12 @@ SECTION_STANDS = "`remove`: the heading `{section}` still stands in {file}"
 WOULD_WRITE = "; `agentic settle`'s dry run would still write it"
 BEFORE_PREFLIGHT = (
     "the row is spelt `{opening}`, so it closes before the preflight: its "
-    "answerer takes the run and closes it, or it takes the opening of its "
-    "kind with what that kind owes"
+    "answerer takes the run and closes it with `agentic close-row`, or, where "
+    "the phase's *Verified by* cell gives the run to a later act, closes it "
+    "on `frame/plan.md` with `agentic close-row --record` and opens it again "
+    "with `agentic open-row --answer later-act`, as "
+    "`skills/implement/before-the-preflight.md` *Orchestrator: the runs on "
+    "the real path* states"
 )
 UNRESOLVED = "{opening}: {why}, where the opening names {names}"
 PHASE_NAMES = (

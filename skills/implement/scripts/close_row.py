@@ -136,11 +136,13 @@ MEMO = "`{memo}`:{line}: {why}"
 NO_TOP = "git names no repository holding the work item ({why})"
 # Ends each refusal of the work tree the run starts in, where it is another
 # than the checkout: a run that has to stand in such a tree, as one in
-# another repository's does, takes no command and is closed by hand.
+# another repository's does, closes through `--taken-at`, which runs no
+# command.
 BY_HAND = (
-    "; a run that has to stand in another repository's tree is closed by "
-    "hand, as `skills/implement/before-the-preflight.md` *Orchestrator: the "
-    "runs on the real path* states"
+    "; a run that has to stand in another repository's tree closes through "
+    "`agentic close-row --taken-at <commit>`, which runs nothing, as "
+    "`skills/implement/before-the-preflight.md` *Orchestrator: the runs on "
+    "the real path* states"
 )
 NOT_UNDER = (
     "the work item stands under neither the tree nor the common git "
