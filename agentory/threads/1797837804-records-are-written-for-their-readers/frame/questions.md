@@ -6,7 +6,7 @@ The judgments the issue left open that the tree answered, each with the row that
 - Whether the crafter opens a frame file by section: A4.
 - What replaces the `from` and `to` operations, and what the settle loses: A5, on `frame/design.md` *Grounding* G1 and G8. The order across work items stays, and the reading of whether a `to` stands goes.
 - Which commits are a work item's: A7, on G2 and G10.
-- Where the rule for a record's content stands: A8.
+- Where the rule for a record's content stands: A8, on G19.
 - Which labels a later step acts on: A9, on G5.
 - Whether this work states operations for its own rule changes: A10.
 - Whether the phase record is trimmed, and whether the tables of the round record and the inspection change form: A13 and A14.
