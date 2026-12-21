@@ -170,8 +170,11 @@ The tree as read at `671b0812e`.
     that cites step 4 with the grader it generates, and, beyond what G10's
     searches print, `agents/crafter.md` *Job* (a drawing repaired after a
     `withheld` verdict), `docs/layout/the-record-layout.md` (the records
-    the inspector reads) and the `agentic close-row` row of
-    `docs/running/what-a-script-gates.md`.
+    the inspector reads), the `agentic close-row`, `agentic open-row` and
+    `chain_check.py` rows of `docs/running/what-a-script-gates.md`, the
+    sentence of `docs/forms/the-inspection.md` on the body the inspector
+    reads, and the `skills/code-review/scripts/pr_body.py` docstring on
+    who judges a drawing owed.
 11. **The policy documents** change through the operations of
     `## Rule changes`.
 12. **The cases.** Each case that pins a sentence this work rewrites pins
@@ -361,6 +364,45 @@ pull request.
   from: Last, the inspector reads every party's record against the issue and the tree at one commit and writes its verdict.
   to: Last, the inspector reads the change against the issue and the tree
     at one commit and writes its verdict.
+- change
+  file: docs/running/what-a-script-gates.md
+  section: The checks
+  from: whether the row's kind is the item's: the inspector |
+  to: whether the row's kind is the item's: none, since the memo only
+    describes the run and no verdict is withheld on it |
+- change
+  file: docs/running/what-a-script-gates.md
+  section: The checks
+  from: gives the fix to it; whether the parties agree: the inspector; what a named unread line meant
+  to: gives the fix to it; what a named unread line meant
+- change
+  file: docs/forms/the-inspection.md
+  section: The inspection
+  from: The inspector reads no body: the records the copy holds are what it audits, and in the run of one release three verdicts were withheld on a hand copy of a row's cell (#1888).
+  to: The inspector reads no body, and in the run of one release three
+    verdicts were withheld on a hand copy of a row's cell (#1888).
+- change
+  file: docs/layout/the-record-layout.md
+  section: agentory/threads/<work-item-id>/
+  from: The frame's files and the keep files are read by the builder, the round, the inspector, `agentic pr-body`, `agentic path` and the settle,
+  to: The frame's files and the keep files are read by the builder, the
+    round, `agentic pr-body`, `agentic path` and the settle,
+- change
+  file: docs/layout/the-record-layout.md
+  section: agentory/threads/<work-item-id>/
+  from: resumes the run, the round and the inspector, for each departure from the frame, each choice taken from a `left to the build` row, what the next phase needs and each claim that a case was seen red.
+  to: resumes the run and the round, for each departure from the frame,
+    each choice taken from a `left to the build` row, what the next phase
+    needs and each claim that a case was seen red; the inspector opens it
+    only for the claims it samples.
+- change
+  file: docs/layout/the-record-layout.md
+  section: agentory/threads/<work-item-id>/
+  from: fix pass, the next round, `chain_check.py`, `agentic pr-body` and the inspector, for its `aicd` blocks, each finding's grounds and paste-ready fix, and the rows of `## Nits`, `## Not judged` and `## Probes`.
+  to: fix pass, the next round, `chain_check.py` and `agentic pr-body`, for
+    its `aicd` blocks, each finding's grounds and paste-ready fix, and the
+    rows of `## Nits`, `## Not judged` and `## Probes`; the inspector opens
+    it only for the closes it confirms.
 
 ## Removes
 
