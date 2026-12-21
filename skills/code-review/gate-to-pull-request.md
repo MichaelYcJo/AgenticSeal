@@ -92,7 +92,7 @@ fix is a commit outside the work item's records, so
 it takes the repair path below: a verifying round on its diff where the
 row *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is
 not licence to skip a party* gives it to a round, the runs on the real
-path, the broad run again, and the inspector again, which follows the
+path, the broad run again where one is taken, and the inspector again, which follows the
 preflight as the paragraph opening **Every spawn of the inspector follows the
 preflight** below states. Nothing else is built for it. The pull request
 stays open through that repair, and no run of `agentic pr-body` on its body
