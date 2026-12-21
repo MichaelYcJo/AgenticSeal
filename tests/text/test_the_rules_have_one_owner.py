@@ -171,14 +171,11 @@ FOLD_SEARCH = (
     "`skills/implement/decisions-after-the-frame.md` *A commit that changes a "
     "statement reaches every statement of the fact*"
 )
-# The correction row's opening, the one spelling a reader finds the row by
-# (#1939, design *Data & interfaces* H1), and the paragraph that says how
-# every reader of the frame reads the row, which the three readers cite by
-# its lead (H2).
-CORRECTION_OPENING = "Which frame statement this corrects:"
-CORRECTION_LEAD = "**A correction row is what the frame states.**"
-CORRECTION_RULE = (
-    "the paragraph opening **A correction row is what the frame states.** of "
+# The paragraph that says how every reader of the frame reads it (#2065,
+# design H1), which the three readers cite by its lead.
+FRAME_LEAD = "**The frame is what HEAD holds.**"
+FRAME_RULE = (
+    "the paragraph opening **The frame is what HEAD holds.** of "
     "`skills/implement/SKILL.md` *Document layout*"
 )
 CRAFTER = ("agents", "crafter.md")
@@ -575,9 +572,9 @@ RULES = {
             # The bold sentence that opens the rule, which each link below
             # names it by.
             "**A name is not folded.**",
-            # The sentence after it, which says what a correction still
-            # answers (#1939 made the fold a correction row).
-            "A correction after a build or a fix answers what a later reader "
+            # The sentence after it, which says what a rewrite still
+            # answers (#2065 made the fold a rewrite in place).
+            "A rewrite after a build or a fix answers what a later reader "
             "stands on, and no name of the code.",
             # The differences no fold answers.
             "only in the name of a unit of code, an argument of one, a coordinate "
@@ -622,7 +619,7 @@ RULES = {
             # The search binds every such commit, and the commits named are
             # examples, not a closed list (A1, D2; round 1's finding 1).
             "The search binds each such commit, whatever names the statement.",
-            "A rewrite of a part of the frame a script reads for a decision, "
+            "A rewrite of a frame statement for a decision, "
             "and a repair that a framer's hand-back, a round's finding or the "
             "inspector's verdict names, are examples of such a commit, not a "
             "closed list.",
@@ -656,52 +653,6 @@ RULES = {
             "the second method of contract rule 12",
         ),
         {GATE_TO_PR: FOLD_SEARCH},
-    ),
-    # #1939: a framer spawn rewrote every sentence that stated each decision
-    # made after the frame, three to six minutes after each round, and the
-    # three readers held no rule for a row that corrects the frame. The
-    # orchestrator's correction row now carries the decision, and one
-    # paragraph says how every reader of the frame reads it; the crafter,
-    # the proofer and the inspector cite it by its lead and restate none of
-    # it (design H2, rows A5, A8 and A9).
-    "41 a correction row is what the frame states": (
-        IMPLEMENT,
-        (
-            # The bold sentence that opens the rule, which each link below
-            # names it by.
-            CORRECTION_LEAD,
-            # The opening that makes a row a correction row (H1).
-            f"`{CORRECTION_OPENING}`",
-            # The reading order (A5).
-            "reads the correction rows of `frame/plan.md` *Judgments of the "
-            "run* before the frame's other sections",
-            # The row over a sentence it does not name (A5).
-            "the row is the frame's statement, whether or not the row names "
-            "that sentence",
-            # Two rows on one statement (A8).
-            "Of two correction rows on one statement, the lower in the table "
-            "is the statement.",
-            # What the corrected sentence no longer is.
-            "nobody builds to it, finds on it or withholds on it",
-            # The row is read against HEAD.
-            "A correction row is read against HEAD as a frame sentence that "
-            "says what the work does is read.",
-            # A row without the opening, and a plan with no row (A9, A10).
-            "corrects nothing",
-            "A plan whose *Judgments of the run* holds no correction row is "
-            "read as its sections state",
-            # A resumed session reads the committed rows (A9).
-            "a session that resumes a run reads the frame by its committed "
-            "correction rows",
-        ),
-        # The three readers cite the paragraph by its lead. The case of
-        # each reader's own step holds the citation where that reader acts
-        # on it: `test_the_crafter_reads_the_correction_rows_before_the_frame`,
-        # `test_a_round_reads_the_frame_as_its_correction_rows_correct_it` of
-        # `tests/text/test_review_axes.py`, and
-        # `test_step_4_reads_the_frame_as_its_correction_rows_correct_it` of
-        # `tests/behaviour/test_the_inspector_inspects.py`.
-        {},
     ),
 }
 
@@ -1063,7 +1014,7 @@ def the_decisions():
     return flattened(section(read(*DECISIONS), DECISIONS_HEADING))
 
 
-def test_a_decision_after_the_frame_stands_as_a_correction_row():
+def test_a_decision_after_the_frame_is_written_into_the_frame_in_place():
     """S9 of #945. A crafter reads the frame and not the issue's comments, so
     a decision made after the frame is committed stands where the frame is
     read before the next crafter spawns or is resumed, and before framing in
@@ -1072,14 +1023,11 @@ def test_a_decision_after_the_frame_stands_as_a_correction_row():
     #1477 rewrote the one paragraph of ordered acts as six paragraphs of
     judgment, numbered as rows of that work item's `frame/design.md` D1.
 
-    #1939, design rows A1, A2 and A11: the decision stands as the
-    orchestrator's correction row of *Judgments of the run*, committed before
-    the spawn or the resume that reads it and named in its prompt, and only
-    the parts of the frame a script or a human output reads are rewritten in
-    place, a row of *Phases* among them, so a decision on an earlier phase
-    reaches the later phase's row. The message to a framer that named the
-    sections a fact often stands in is gone with the rewrite of every
-    sentence. Shown red against the section before #1939's rewrite.
+    #2065, design H1 and S1: the decision is written by rewriting in place,
+    with `Edit`, each statement of its fact in every section of every frame
+    file, no row of *Judgments of the run* states it again, and the commit's
+    body holds the decision as made, the record it came from and the
+    document judged against. Shown red against the section before #2065.
 
     The case holds what the paragraphs name that the orchestrator opens,
     writes or types; whether each clause still stands is the proofer's to
@@ -1094,26 +1042,32 @@ def test_a_decision_after_the_frame_stands_as_a_correction_row():
     )
     decisions = the_decisions()
     facts = (
-        # The lead other files cite the paragraph by (design H6).
-        "**A decision made after the frame is committed stands as a "
-        "correction row, and a part of the frame a script reads is rewritten "
-        "in place.**",
-        # The row's one spelling (H1).
-        f"`{CORRECTION_OPENING}`",
-        # The table the orchestrator writes each decision's row into, which
-        # the settle reads.
-        "`frame/plan.md` *Judgments of the run*",
-        # The parts of the frame a decision rewrites in place (H3, A2, A11).
-        "`## Rule changes` and `## Removes` of `frame/design.md`, and its pact "
-        "anchor table",
+        # The lead other files cite the paragraph by.
+        "**A decision made after the frame is committed is written into the "
+        "frame in place.**",
+        # The rewrite, in every section of every frame file (H1).
+        "rewrites in place, with `Edit`, each statement of the decision's fact "
+        "in every section of every frame file",
+        "Git keeps the text each rewrite replaced.",
+        # The parts of the frame a decision rewrites in place, a row of
+        # *Phases* among them, so a decision on an earlier phase reaches the
+        # later phase's row.
+        "`## Rule changes`, `## Removes` and its pact anchor table",
         "a row of *Phases*, whose Status cell stays the builder's",
         "*Operational impact*",
-        "a row of `frame/questions.md`",
+        "the prefix row of *Judgments of the run*, whose `Judgment` cell opens "
+        "with `Which prefix the pull request's title takes:` and which "
+        "`agentic pr-body` quotes",
+        "`frame/questions.md`",
         "a keep file",
-        "The orchestrator rewrites no other sentence of the frame for a decision.",
-        # The commit before the spawn, and the prompt's coordinates (A1, A5).
+        # The grounds stand in the commit's body, not in a second row (H1).
+        "The commit's body holds the decision as made, the record it came from",
+        "A row of *Judgments of the run* stands only for a judgment no frame "
+        "statement holds.",
+        "Two frame statements that disagree after a rewrite are a defect of the frame",
+        # The commit before the spawn, and the prompt's coordinates.
         "before the spawn or the resume that reads them",
-        "names, as coordinates, the correction rows committed since the frame's commit",
+        "names, as coordinates, the commits since the frame's commit",
         # The file that states what a framer sent a decision writes.
         "`skills/implement/fold-and-reframe.md`",
         # The sections the paragraphs cite in italics: the reading at the
@@ -1136,76 +1090,22 @@ def test_a_decision_after_the_frame_stands_as_a_correction_row():
     )
     missing = [fact for fact in facts if fact not in decisions]
     assert not missing, f"the rules on a decision no longer name {missing}"
-
-
-def test_a_correction_row_is_placed_by_agentic_correct_after_the_rewrite():
-    """#2049, design *Scope* items 4 and 5, S13. The orchestrator rewrites
-    the parts a script reads first, then writes the decision as a correction
-    file and places the row with `agentic correct`, spelt as H1 gives it,
-    and writes no correction row by hand; a `corrects` line is spelt as H2
-    gives it; a refusal is repaired in one of three named ways; and the
-    prefix row stands in the list of the parts rewritten in place. Each
-    shown red with its sentence deleted. Whether the paragraph reads that
-    way is the proofer's to read."""
-    decisions = the_decisions()
-    rewrite = (
-        "The orchestrator first rewrites in place, with `Edit`, each statement "
-        "of the decision's fact"
-    )
-    command = "`agentic correct <item> <correction file> [--since <commit>]`"
-    facts = (
-        rewrite,
-        # The prefix row joins the list (design *Scope* item 5, A8).
-        "the prefix row of *Judgments of the run*, whose `Judgment` cell opens "
-        "with `Which prefix the pull request's title takes:` and which "
-        "`agentic pr-body` quotes",
-        "The orchestrator then writes the decision as a correction file "
-        "outside the working tree",
-        command,
-        "it writes no correction row into the table by hand",
-        # The file's grammar and fields (H1).
-        "the item grammar of `skills/settle/rule-changes.md` *Rule changes*",
-        "the line `- correct`, then the fields `date`, `corrects`, `holds`, "
-        "`grounds` and `against`",
-        # A `corrects` line (H2).
-        "the file's path from the work item's directory in backticks; for "
-        "`frame/design.md` and `frame/plan.md`, one space and the whole text "
-        "of a level-2 heading the file holds, in italics",
-        # The parts the command compares, and the three repairs of a refusal.
-        "`## Rule changes`, `## Removes`, `## Phases`, `## Operational impact` "
-        "and `frame/questions.md`",
-        "the part is rewritten, where it states the fact",
-        "the line is taken out of `corrects`, where the part does not state the fact",
-        "`--since` names the commit before that one",
-    )
-    missing = [fact for fact in facts if fact not in decisions]
-    assert not missing, f"the rules on a correction row no longer name {missing}"
-    assert decisions.index(rewrite) < decisions.index(command), (
-        "the rules place the correction row before the parts are rewritten"
-    )
-
-
-def test_the_plan_template_gives_the_correction_rows_opening():
-    """#1939, design row A2 and H1. The template's *Judgments of the run*
-    gives the correction row's opening beside the prefix row's, spelt so,
-    and cites the section that gives the row's form. Shown red against the
-    template before #1939."""
+    # No row is placed for a decision, and no command places one.
+    for gone in ("agentic correct", "Which frame statement this corrects"):
+        assert gone not in decisions, f"the rules on a decision still name {gone!r}"
     judgments = flattened(section(read(*PLAN_TEMPLATE), "## Judgments of the run"))
-    for fact in (
-        f'"{CORRECTION_OPENING}"',
-        '"Which prefix the pull request\'s title takes:"',
-        "`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision "
-        "made after the frame is committed*",
-    ):
-        assert fact in judgments, f"the plan template no longer says {fact!r}"
+    assert "Which frame statement this corrects" not in judgments, (
+        "the plan template still gives a decision a row opening"
+    )
+    assert "Which prefix the pull request's title takes" in judgments
 
 
-def test_the_crafter_reads_the_correction_rows_before_the_frame():
-    """#1939, design row A5 and *Scope* item 4. The crafter's step 2 reads
-    the correction rows of the plan before the frame's other sections and
-    cites the paragraph that says how they are read, and step 3 judges the
-    frame as the rows correct it. Shown red against the definition before
-    #1939."""
+def test_the_crafter_reads_the_frame_as_head_holds_it():
+    """#2065, design H1 and S3. The crafter's step 1 opens the paragraph that
+    says how the frame is read, step 2 names no row of the plan to read
+    before the frame, and step 3 judges the frame as HEAD holds it. Shown
+    red against the definition before #2065."""
+    text = flat(*CRAFTER)
     lines = section(read(*CRAFTER), "## Order of work").split("\n")
 
     def step(n):
@@ -1215,14 +1115,11 @@ def test_the_crafter_reads_the_correction_rows_before_the_frame():
         )
         return flattened("\n".join(lines[start:end]))
 
-    two = step(2)
-    rows = "the correction rows of `frame/plan.md` *Judgments of the run*"
-    assert rows in two, two
-    assert CORRECTION_RULE in two, two
-    assert two.index(rows) < two.index("`frame/design.md`"), (
-        "step 2 reads the frame before its correction rows"
+    assert "`skills/implement/SKILL.md` *The frame is what HEAD holds*" in step(1), (
+        step(1)
     )
-    assert "as its correction rows correct it" in step(3), step(3)
+    assert "correction row" not in text, "the crafter still reads a correction row"
+    assert "as HEAD holds it" in step(3), step(3)
 
 
 def test_the_orchestrator_takes_its_runs_on_the_real_path_after_the_rounds_and_before_the_broad_run():
@@ -1889,8 +1786,7 @@ def test_the_framers_fold_answers_a_gap_and_a_handover_the_build_could_not_keep(
                 "a handover, a `chosen` row or a `left to the build` row",
             ),
             ("the routes", routes, "the phase that rebuilds"),
-            # #1939: the framer adds a row in its place, and the
-            # orchestrator's correction row names the one it replaces.
+            # #1939: the framer adds a row in its place.
             (
                 "the routes",
                 routes,
@@ -2102,18 +1998,18 @@ def test_a_second_rung_work_item_holds_a_plan_of_its_judgments_alone():
             assert gone not in text, f"{name} still says {gone!r}"
 
 
-def test_a_gap_and_a_handover_the_build_could_not_keep_take_a_correction_row():
+def test_a_gap_and_a_handover_the_build_could_not_keep_are_written_into_the_frame():
     """#1712, design *Scope* item 13, S8 and S9. The orchestrator folded
     alone each frame statement a crafter's hand-back named, by removing or
     narrowing it, so a handover a later phase stood on could vanish and a
     gap never reached the frame. The order names a gap and such a handover
     among the decisions.
 
-    #1939, design rows A1, A3 and A11 and H5: each such decision takes the
-    orchestrator's correction row, and reaches a framer only where it leaves
-    a design choice open, by the test the `Planning` row of *Under agentic*
-    gives, or where a fix needs a unit the frame does not name. The removal
-    and the narrowing are gone. Shown red against the section before #1939.
+    #1939, design rows A1, A3 and A11 and H5: each such decision reaches a
+    framer only where it leaves a design choice open, by the test the
+    `Planning` row of *Under agentic* gives, or where a fix needs a unit the
+    frame does not name. The removal and the narrowing are gone. #2065, design
+    H1: every other decision is the orchestrator's rewrite in place alone.
     Whether each sentence draws the line in the same place is the proofer's
     to read. #2032 moved the paragraphs to
     `skills/implement/decisions-after-the-frame.md`."""
@@ -2150,7 +2046,7 @@ def test_a_gap_and_a_handover_the_build_could_not_keep_take_a_correction_row():
             (
                 "the framer's answer",
                 answer,
-                "Every other decision is the orchestrator's correction row alone",
+                "Every other decision is the orchestrator's rewrite alone",
             ),
             (
                 "the read of the named files",
@@ -2166,60 +2062,67 @@ def test_a_gap_and_a_handover_the_build_could_not_keep_take_a_correction_row():
         if fact not in text
     ]
     assert not missing, (
-        f"a gap or a handover no longer takes a correction row: {missing}"
+        f"a gap or a handover is no longer written into the frame in place: {missing}"
     )
 
 
-def test_the_row_sent_to_a_framer_becomes_the_correction_row_once_it_agrees():
-    """#1939, design row A3 and H1. The row the orchestrator writes before
-    it sends a decision to a framer becomes the decision's correction row
-    once the framer agrees, with a change or without, the decision as it was
-    sent standing in its grounds, and a decision the framer rejects leaves a
-    row without the correction row's opening. Shown red with each sentence
-    deleted. Whether the paragraphs read that way is the proofer's to read.
-    #2032 moved the paragraphs to
-    `skills/implement/decisions-after-the-frame.md`.
-
-    #2049, design *Scope* item 6 and row A9: once the framer agrees, the
-    orchestrator takes out the row it left uncommitted and places the
-    correction row through `agentic correct`, with the decision as it was
-    sent in the correction file's `grounds`, so a fold's row passes the
-    command's comparison too."""
+def test_the_orchestrator_hands_a_fold_to_a_framer_in_the_spawn_prompt():
+    """#2065, design H1 and S4. The orchestrator gives a framer the decision
+    in the spawn prompt, with its coordinates, and leaves no row uncommitted
+    for it; the framer rewrites in place each statement its answer changes
+    and names each by coordinate; a rejected decision stands as one row of
+    *Judgments of the run* that corrects nothing. Shown red with each
+    sentence deleted. Whether the paragraphs read that way is the proofer's
+    to read. #2032 moved the paragraphs to
+    `skills/implement/decisions-after-the-frame.md`."""
     order = the_decisions()
     lead = (
-        "**The orchestrator writes its row before it sends a decision, and "
-        "commits the fold before the spawn or the resume.**"
+        "**The orchestrator hands a decision to a framer in the spawn prompt, "
+        "and commits the fold before the next spawn or resume.**"
     )
     assert lead in order, f"the rules on a decision no longer hold {lead!r}"
     # The paragraph cites another by its bold lead, so it ends at the lead
     # of the paragraph after it.
     row = order[order.index(lead) :]
     row = row[: row.index("**A decision the framer rejects stands as its judgment")]
+    fold = flat(*FOLD)
     missing = [
         f"{where}: {fact!r}"
         for where, text, fact in (
             (
-                "the row's life",
+                "the spawn prompt",
                 row,
-                "Once the framer agrees, with a change or without, the "
-                "orchestrator takes out the row it left uncommitted and places "
-                "the correction row through `agentic correct`",
+                "the orchestrator leaves no row uncommitted for it",
             ),
             (
-                "the row's life",
+                "the fold's commit",
                 row,
-                "with the decision as it was sent in the correction file's `grounds`",
+                "commits the frame files the framer changed and its own rewrites "
+                "in one commit",
+            ),
+            (
+                "the framer's answer",
+                fold,
+                "Then rewrite in place, with `Edit`, each statement your answer "
+                "changes in every section of every frame file",
+            ),
+            (
+                "the framer's hand-back",
+                fold,
+                "Name in your hand-back each frame statement you rewrote, by "
+                "coordinate",
             ),
             (
                 "a rejected decision",
                 order,
-                "A rejected decision corrects no frame statement, so its row does "
-                "not open with the correction row's words.",
+                "A rejected decision changes no frame statement, so its row "
+                "corrects nothing.",
             ),
         )
         if fact not in text
     ]
-    assert not missing, f"the row sent to a framer no longer reads: {missing}"
+    assert not missing, f"the fold no longer reads: {missing}"
+    assert "correction row" not in fold, "the fold still names a correction row"
 
 
 def test_the_batch_neither_asks_nor_writes_a_question_that_changes_nothing_built():
@@ -2384,9 +2287,11 @@ def test_a_recurring_problem_gets_a_prevention_home():
         # The paragraph's lead, which the fold paragraph of the same section
         # cites in italics.
         "A problem that recurs within a run gets a prevention home at once",
-        # #1442, Scope item 2: the home is a decision; #1939 made the
-        # orchestrator's correction row carry it. The paragraph it cites.
-        "*A decision made after the frame is committed stands as a correction row*",
+        # #1442, Scope item 2: the home is a decision; #2065 has the
+        # orchestrator write it into the frame in place. The paragraph it
+        # cites.
+        "*A decision made after the frame is committed is written into the "
+        "frame in place*",
     ):
         assert said in order, f"the order no longer says {said!r}"
 

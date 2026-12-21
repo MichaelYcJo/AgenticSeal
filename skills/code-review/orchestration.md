@@ -89,21 +89,21 @@ of that cause it writes the row
 `skills/implement/frame-reading.md` *The frame is read against the issue
 at the spawn* gives the defect, whatever the finding's `kind:` line reads.
 
-- A `frame gap` finding goes to the orchestrator's correction row, or to
+- A `frame gap` finding goes to the orchestrator's rewrite in place, or to
   a framer where it leaves a design choice open, as
   `skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
   made after the frame is committed* states, and never to a fix pass. The
   orchestrator commits the
-  row, with the framer's answer where one was sent, and the fix pass
+  rewrite, with the framer's answer where one was sent, and the fix pass
   appends the finding's close block as for a finding located in a frame
   file: `fixed <that commit>`, with a `location:` line naming
-  `frame/plan.md`, where the row stands.
+  the frame file the rewrite changed.
 - An `acted-on record` finding, located in a record `agents/proofer.md`
   *A round reads the records a later step acts on, for what their reader
   will do with them* lists, goes to the party that keeps that record, as
   the rest of this bullet names it. A
   sentence of `frame/design.md`, or of `frame/plan.md` outside *Judgments
-  of the run*, goes to the orchestrator's correction row, or to a framer
+  of the run*, goes to the orchestrator's rewrite in place, or to a framer
   where it leaves a design choice open, as a round finding that says a
   frame sentence no longer holds does. A row of `frame/questions.md` goes
   to the party that opened it, or to the party the row names where the
@@ -115,7 +115,7 @@ at the spawn* gives the defect, whatever the finding's `kind:` line reads.
   line, as a record written before the field holds, goes where its
   `location:` sends it. One located in a record the bullet above names
   goes as that bullet sends it. One located elsewhere in a frame file
-  goes to the orchestrator's correction row, as
+  goes to the orchestrator's rewrite in place, as
   `skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
   made after the frame is committed* sends a round finding located in a
   frame file. Any other goes to
@@ -132,7 +132,7 @@ of the next point, which touches the work item's records alone. The row *No fix
 that no round
 reads* of `skills/core/SKILL.md` *Judgment is not licence to skip a party*
 gives such a commit to the inspector, so it owes no round. A nit in a
-frame file the orchestrator corrects itself by a correction row, as it
+frame file the orchestrator rewrites itself in place, as it
 corrects a statement of what the build changed
 (`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
 made after the frame is committed*, the paragraph opening **A decision made
@@ -179,7 +179,7 @@ as contract rule 12 asks of the party that fixes. The
 round that follows reads that account as a claim. Where the hand-back names
 a frame or `routing.md` statement HEAD contradicts, which the fix pass does
 not edit, the orchestrator reads each file that holds such a statement
-whole, and writes a correction row for each frame statement and repairs
+whole, and rewrites in place each frame statement and repairs
 `routing.md`, as `skills/implement/decisions-after-the-frame.md`
 *Orchestrator: a decision made after the frame is committed* states,
 committed before it spawns
@@ -195,7 +195,7 @@ a commit that already exists, and leaves the round record uncommitted. A
 hand-back that leaves a finding open for the fold, as
 `skills/implement/fix-pass.md` *A fix that needs a unit the frame does not
 name waits for the fold* has it, ends no pass: the orchestrator sends the
-finding to the framer, commits the fold with its correction row, or its
+finding to the framer, commits the fold, or the
 row that records the framer's rejection, and resumes the fix pass, or
 spawns it fresh by the threshold above. **On the hand-back that leaves no
 finding open for a fold, and at the end of its own pass where it leaves

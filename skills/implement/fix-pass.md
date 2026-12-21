@@ -251,10 +251,10 @@ fixes or names each statement the read shows HEAD contradicts, as
 `skills/implement/SKILL.md` *A statement HEAD contradicts is fixed where
 the builder writes it, and named where it does not* states. The
 orchestrator's pass repairs a statement HEAD contradicts in `routing.md`,
-and writes a correction row for each frame statement HEAD contradicts that
+and rewrites in place each frame statement HEAD contradicts that
 the paragraph opening **A name is not folded** of
 `skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
-made after the frame is committed* gives a correction, committed before it appends the
+made after the frame is committed* gives a rewrite, committed before it appends the
 close blocks, as that section states. The hunks and those two records are
 a closed set, and reading it whole is contract rule 12's second method, so
 none of it is handed on as a sample. The lines the bound kept out of a hunk

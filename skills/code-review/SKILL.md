@@ -123,13 +123,13 @@ names, and a choice the frame names nowhere that no other person, program
 or later phase breaks on when it changes, is the builder's: the round
 judges it by the code's quality and the repository's conventions, and no
 finding on it takes a frame sentence as its ground. A choice that one of
-them breaks on, that the frame neither decides nor leaves, and that no
-correction row has answered at the round's target is a gap of the frame.
+them breaks on, and that the frame as the round's target holds it neither
+decides nor leaves, is a gap of the frame.
 The round names it as a finding of the kind `frame gap`. Its `location:` names where the
 build's choice shows, and its grounds name the choice the build took and
 the reader that breaks. It proposes no frame text: its fenced block
 describes the choice the frame leaves open, since the orchestrator answers
-a gap with a correction row, and a framer, where the gap leaves a design
+a gap by rewriting the frame in place, and a framer, where the gap leaves a design
 choice open, with a handover, a `chosen` row or a `left to the build` row
 (`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
 made after the frame is committed*).

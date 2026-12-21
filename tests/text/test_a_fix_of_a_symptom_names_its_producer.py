@@ -132,10 +132,10 @@ RULE_SENTENCES = {
         "The work keeps to the symptom only where the person's answer to that row "
         "takes the narrowing"
     ),
-    # #1939: the owner's answer is the orchestrator's correction row, and a
+    # #2065: the owner's answer is the orchestrator's rewrite in place, and a
     # fold only where it leaves a design choice open.
-    "S9 the answer is a correction row and no reframe": (
-        "It reaches the frame as the orchestrator's correction row of a "
+    "S9 the answer is a rewrite in place and no reframe": (
+        "It reaches the frame as the orchestrator's rewrite in place of a "
         "decision the owner made (`skills/implement/decisions-after-the-frame.md` "
         "*Orchestrator: a decision made after the frame is committed*), and as a "
         "fold only where "

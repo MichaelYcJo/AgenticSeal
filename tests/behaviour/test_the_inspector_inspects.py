@@ -238,34 +238,26 @@ class TestDefinition:
         ):
             assert fact in step, f"step 2 no longer says {fact!r}"
 
-    def test_step_4_reads_the_frame_as_its_correction_rows_correct_it(self):
-        """#1939, design row A7 and H4. Step 2 reads the correction rows
-        before the frame, and step 4 reads the frame as its correction rows
-        correct it: a sentence a row corrects gives no `withheld` reason, the
-        row's statement stands in its place, and a row that disagrees with a
-        part of the frame a script reads is a `withheld` reason naming both.
-        Shown red against the definition before #1939. #1925, design H1: the
-        step no longer reads the row's statement against HEAD, since no
-        correction row is an outgoing record, and the case pins what stays.
-        How the step words it is the proofer's to read."""
+    def test_step_4_reads_the_frame_as_head_holds_it(self):
+        """#1939, design row A7 and H4, as #2065 rewrote them. Step 2 reads
+        no row of the plan before the frame, and step 4 reads the frame as
+        HEAD holds it: two statements of the frame that state one fact and
+        disagree are a `withheld` reason naming both. Shown red against the
+        definition before #2065. How the step words it is the proofer's to
+        read."""
         two = between(INSPECTOR, "2. **Read, yourself.**", "3. **")
-        rows = "the correction rows of `frame/plan.md` *Judgments of the run*"
-        assert rows in two, two
-        assert two.index(rows) < two.index("`frame/design.md`"), two
+        assert "correction rows" not in two, two
         step = between(INSPECTOR, STEP_4, "5. **")
         pinned = [
-            # The paragraph the inspector resolves for how a row is read.
-            "the paragraph opening **A correction row is what the frame "
-            "states.** of `skills/implement/SKILL.md` *Document layout*",
-            "A sentence a correction row corrects gives no `withheld` reason "
-            "anywhere in this step",
-            "the row's statement stands in its place",
-            # The row against a part a script reads.
-            "A correction row that disagrees with a part of the frame a script reads",
-            "in place, is a `withheld` reason naming both",
+            # The paragraph the inspector resolves for how the frame is read.
+            "the paragraph opening **The frame is what HEAD holds.** of "
+            "`skills/implement/SKILL.md` *Document layout*",
+            "Two statements of the frame that state one fact and disagree",
+            "are a `withheld` reason naming both",
         ]
         missing = [phrase for phrase in pinned if phrase not in step]
         assert missing == [], missing
+        assert "correction row" not in step, step
 
     def test_step_4_gives_no_reason_for_a_name_no_fold_answers(self):
         """#1704, A6 of its work item's design. A fold after a build no

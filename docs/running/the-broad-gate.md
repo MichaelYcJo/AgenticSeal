@@ -199,10 +199,9 @@ refuses; a phase whose `trail/phases/phase-N.md` stands while its Status
 cell is empty; under an `Implementation` row reading `crafter`, a phase
 whose Status cell names a commit while no such record stands; and an
 operation of `## Rule changes` that the settle's dry run would still write.
-Whether an open row is truly of the kind its cell spells, whether a closed
-row's second cell says more than its run or its record showed, and whether
-a correction row and a part of the frame agree are judgments of meaning,
-and stay the inspector's.
+Whether an open row is truly of the kind its cell spells, and whether
+a closed row's second cell says more than its run or its record showed,
+are judgments of meaning, and stay the inspector's.
 The inspector also runs the arm itself, at the commit it audits
 (`agents/inspector.md` *Order of work*, step 4): a repair of the records
 made after the gate's run reaches the inspector with no gate before it, and

@@ -3777,7 +3777,6 @@ class Test_main:
             ("path", "skills/code-review/scripts/run_path.py"),
             ("range", "skills/implement/scripts/range_read.py"),
             ("close", "skills/implement/scripts/close_blocks.py"),
-            ("correct", "skills/implement/scripts/correction.py"),
             ("close-row", "skills/implement/scripts/close_row.py"),
         ],
     )
@@ -3859,18 +3858,19 @@ class Test_main:
             "the stop at a chain's third finding forbids" in shown
         )
 
-    def test_the_correct_line_names_what_it_refuses(self, capsys, tmp_path):
-        """#2049, S12: `agentic --help` lists `correct` and says what it
-        refuses, a row while a part of the frame it names stands as the
-        commit holds it (contract rule 14)."""
+    def test_a_removed_correct_command_is_listed_nowhere_and_refused_at_exit_2(
+        self, capsys, tmp_path
+    ):
+        """#2065, S2: `agentic --help` lists no `correct`, and `agentic
+        correct <item> <file>` is an unknown subcommand, refused at exit 2
+        (contract rule 14)."""
         with pytest.raises(SystemExit):
             AGENTIC.main(["--help"], cwd=str(tmp_path))
         shown = " ".join(capsys.readouterr().out.split())
-        assert (
-            "correct place the orchestrator's correction rows into a work item's "
-            "plan, refusing a row while a part of the frame it names stands as "
-            "the commit holds it" in shown
-        )
+        assert " correct " not in shown, shown
+        with pytest.raises(SystemExit) as stopped:
+            AGENTIC.main(["correct", "a", "b"], cwd=str(tmp_path))
+        assert stopped.value.code == 2
 
     def test_the_close_row_line_names_what_it_writes_and_refuses(
         self, capsys, tmp_path

@@ -131,9 +131,8 @@ script decides on it.** Its value is one of `promise not shown`,
 `acted-on record`, spelt as `lib/fields.py#FINDING_KINDS` spells them, and
 `skills/code-review/SKILL.md` *The record* says how a finding takes one.
 The proofer writes the line on each finding. The orchestrator sends each
-open finding where its kind sends it before the fix pass, a `frame gap`
-to the frame, which the orchestrator answers with a correction row unless a
-framer's answer is owed, and an `acted-on record` to the keeper of that record
+open finding where its kind sends it before the fix pass, a `frame gap` to the frame, which the orchestrator rewrites in place
+unless a framer's answer is owed, and an `acted-on record` to the keeper of that record
 (`skills/code-review/orchestration.md`, the rule that opens **A round's
 findings go where their `kind:` line sends them**), and counts each work
 item's findings by kind in the run's table (`skills/verify/orchestration.md`

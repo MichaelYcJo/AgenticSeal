@@ -65,8 +65,7 @@ return.
    and go on at step 5. Otherwise read the issue body
    (`gh issue view <N>`, or the file the prompt names under *Job*), the diff
    (`git diff --ignore-submodules=none <base>...HEAD`, whose flag keeps a
-   moved submodule pointer in it as step 5's listing does), the correction rows of
-   `frame/plan.md` *Judgments of the run* before the frame, then whole the
+   moved submodule pointer in it as step 5's listing does), then whole the
    outgoing records step 4 lists, which hold parts of `frame/design.md` and
    `frame/plan.md`, and the rows of `routing.md`. Open another record, a
    section of the frame step 4 does not list, a `trail/phases/phase-N.md`
@@ -192,15 +191,14 @@ return.
    changes no flow a user follows, owes no drawing, and no reason names
    its absence; a `user-flow.md` that stands there anyway is read as every
    other outgoing record is.
-   The frame is read as its correction rows correct it, by the paragraph
-   opening **A correction row is what the frame states.** of
-   `skills/implement/SKILL.md` *Document layout*. A sentence a correction
-   row corrects gives no `withheld` reason anywhere in this step, and the
-   row's statement stands in its place. A correction row that disagrees
-   with a part of the frame a script reads, which
+   The frame is read as HEAD holds it, by the paragraph
+   opening **The frame is what HEAD holds.** of
+   `skills/implement/SKILL.md` *Document layout*. Two statements of the
+   frame that state one fact and disagree, after the orchestrator
+   rewrote the frame in place as
    `skills/implement/decisions-after-the-frame.md` *Orchestrator: a
-   decision made after the frame is committed* has the orchestrator rewrite
-   in place, is a `withheld` reason naming both. A frame statement that the
+   decision made after the frame is committed* states, are a `withheld`
+   reason naming both. A frame statement that the
    paragraph opening **A name is not folded** of
    `skills/implement/decisions-after-the-frame.md` *Orchestrator: a
    decision made after the frame is committed* leaves unfolded, a name of

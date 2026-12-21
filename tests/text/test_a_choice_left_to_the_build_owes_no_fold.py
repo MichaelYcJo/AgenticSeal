@@ -42,7 +42,7 @@ def _paragraph(text, opening):
 def _decision_paragraph():
     return _paragraph(
         section(read(DECISIONS), DECISIONS_HEADING),
-        "**A decision made after the frame is committed stands as a correction row",
+        "**A decision made after the frame is committed is written into the frame",
     )
 
 

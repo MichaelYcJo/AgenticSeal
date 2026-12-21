@@ -284,35 +284,34 @@ def test_the_proofer_names_each_record_a_later_step_acts_on_and_its_keeper():
         assert record in rule, f"{PROOFER} *{RECORDS_LEAD}* lost {record!r}"
 
 
-CORRECTION_RULE = (
-    "the paragraph opening **A correction row is what the frame states.** of "
+FRAME_RULE = (
+    "the paragraph opening **The frame is what HEAD holds.** of "
     "`skills/implement/SKILL.md` *Document layout*"
 )
 
 
-def test_a_round_reads_the_frame_as_its_correction_rows_correct_it():
-    """#1939, design rows A6 and A10 and *Scope* item 5. A round reads the
-    correction rows before the frame and cites the paragraph that says how
-    they are read: a sentence a row corrects gives no finding and no nit,
-    a build that follows it against the row is a finding, and a row that
-    corrects the frame without the opening is an `acted-on record` finding
-    located in that row. The orchestrator corrects a nit by a correction
-    row. Shown red against the definition before #1939. Whether the round
-    reads a row as its reader would is the proofer's to read."""
+def test_a_round_reads_the_frame_as_head_holds_it():
+    """#1939, design rows A6 and A10 and *Scope* item 5, as #2065 rewrote
+    them. A round reads the frame as HEAD holds it and cites the paragraph
+    that says so: two frame statements of one fact that disagree are a
+    finding located in the file that states the one the target contradicts,
+    and a row of *Judgments of the run* that says a frame sentence no longer
+    holds is an `acted-on record` finding located in that row. The
+    orchestrator rewrites a nit in place. Shown red against the definition
+    before #2065. Whether the round reads a statement as its reader would is
+    the proofer's to read."""
     six = step(PROOFER, 6)
-    rows = "the correction rows of `frame/plan.md` *Judgments of the run*"
-    assert rows in six, six
-    assert six.index(rows) < six.index("`frame/design.md`"), six
+    assert "correction rows" not in six, six
     rule = led(PROOFER, RECORDS_LEAD)
     for fact in (
-        CORRECTION_RULE,
-        "gives no finding and no nit",
-        "a build that follows the corrected sentence against the row is a finding",
-        "does not open with the correction row's words",
+        FRAME_RULE,
+        "Two frame statements of one fact that disagree are a finding located "
+        "in the file that states the one the target contradicts",
         "a finding of the kind `acted-on record` located in that row",
-        "the orchestrator corrects the nit by a correction row",
+        "the orchestrator rewrites the nit in place",
     ):
         assert fact in rule, f"{PROOFER} *{RECORDS_LEAD}* lost {fact!r}"
+    assert "correction row" not in rule, f"{PROOFER} still names a correction row"
 
 
 def test_the_review_skill_names_the_six_kinds_as_the_reader_spells_them():
@@ -370,14 +369,14 @@ def test_the_review_skill_says_once_what_a_round_does_not_review():
         assert fact in rule, f"{REVIEW} *What a round does not review* lost {fact!r}"
 
 
-def test_a_frame_gap_goes_to_a_correction_row_and_never_to_a_fix_pass():
+def test_a_frame_gap_goes_to_a_rewrite_in_place_and_never_to_a_fix_pass():
     """#1703, S6 and *Scope* item 10, the issue's second *Done when* item's
     last clause: the orchestrator sends a `frame gap` finding to the frame,
     never to a fix pass, and an `acted-on record` finding to the party the
-    proofer's rule names. #1939, design *Scope* item 7: the frame's answer
-    is the orchestrator's correction row, and a framer's where the gap
-    leaves a design choice open. Shown red against the section before
-    #1939. How each is closed is the proofer's to read."""
+    proofer's rule names. #1939, design *Scope* item 7, as #2065 rewrote it:
+    the frame's answer is the orchestrator's rewrite in place, and a
+    framer's where the gap leaves a design choice open. Shown red against
+    the section before #2065. How each is closed is the proofer's to read."""
     rule = led(
         "skills/code-review/orchestration.md",
         "A round's findings go where their `kind:` line sends them",
@@ -385,7 +384,7 @@ def test_a_frame_gap_goes_to_a_correction_row_and_never_to_a_fix_pass():
     for fact in (
         # The bullet's own words, which name the frame's answer and the fix
         # pass it never reaches.
-        "A `frame gap` finding goes to the orchestrator's correction row, or "
+        "A `frame gap` finding goes to the orchestrator's rewrite in place, or "
         "to a framer where it leaves a design choice open",
         "never to a fix pass",
         # The section the bullet sends the frame's answer by, read in the
@@ -1167,10 +1166,10 @@ def test_the_orchestrator_corrects_a_nit_with_no_round():
     to the inspector, folds a nit in a frame file itself as it folds what
     the build changed, and sends one on a handover or a `chosen` row to the
     framer with the round's decisions. Seen red against the file before the
-    rule was written. #1939, design *Scope* item 7: a nit in a frame file
-    takes the orchestrator's correction row, and one that leaves a design
+    rule was written. #1939, design *Scope* item 7, as #2065 rewrote it: a nit
+    in a frame file takes the orchestrator's rewrite in place, and one that leaves a design
     choice open goes to a framer by the paragraph that sends a decision
-    there; seen red against the paragraph before #1939. How the
+    there; seen red against the paragraph before #2065. How the
     orchestrator weighs a nit is the proofer's to read."""
     assert f"**{NIT_LEAD}**" in " ".join(
         section(
@@ -1187,7 +1186,7 @@ def test_the_orchestrator_corrects_a_nit_with_no_round():
         "before the broad run",
         "*No fix that no round reads*",
         "owes no round",
-        "A nit in a frame file the orchestrator corrects itself by a correction row",
+        "A nit in a frame file the orchestrator rewrites itself in place",
         # The opening words of the two paragraphs the rule cites, short
         # enough that no run of a lead's words stands in two rule files.
         "the paragraph opening **A decision made after the frame is committed**",

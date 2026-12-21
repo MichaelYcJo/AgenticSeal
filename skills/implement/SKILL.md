@@ -108,34 +108,25 @@ the head of `frame/design.md` *Grounding* and `frame/plan.md` *Technical
 context*, so each coordinate and present-tense statement of the tree there
 is a claim about that commit, which the build was bound to move and HEAD
 does not contradict. A sentence there that says what the work does or
-concludes is no claim about that commit: a correction row corrects it, as
-the next paragraph states, and a reader holds it against HEAD.
+concludes is no claim about that commit: the orchestrator rewrites it in
+place, as the next paragraph states, and a reader holds it against HEAD.
 
-**A correction row is what the frame states.** A correction row is a row
-of `frame/plan.md` *Judgments of the run* whose `Judgment` cell opens with
-`Which frame statement this corrects:`, which the orchestrator writes for
-a decision made after the frame is committed, in the form
+**The frame is what HEAD holds.** A decision made after the frame's commit
+is written into the frame in place, in the form
 `skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
-made after the frame is committed* gives it. Each reader of the frame, the
-builder, the proofer, the
+made after the frame is committed* gives, and git keeps the text it
+replaced. Each reader of the frame, the builder, the proofer, the
 inspector, a framer spawned later and the settling session among them,
-reads the correction rows of `frame/plan.md` *Judgments of the run* before
-the frame's other sections. Where a correction row and a sentence of
-`frame/design.md` or `frame/plan.md` disagree, the row is the frame's
-statement, whether or not the row names that sentence. Of two correction
-rows on one statement, the lower in the table is the statement. The
-sentence a correction row corrects is no statement of the frame, so
-nobody builds to it, finds on it or withholds on it. A correction row is
-read against HEAD as a frame sentence that says what the work does is
-read. A row of *Judgments of the run* that does not open with those words
-corrects nothing, even where it says a frame sentence no longer holds:
-each reader holds the frame's sentence, and a round names the row as
-`agents/proofer.md` *A round reads the records a later step acts on, for
-what their reader will do with them* states. A plan whose *Judgments of
-the run* holds no correction row is read as its sections state. A
-decision reaches a later reader through its committed correction row and
-through no prompt, hand-back or memory of the run, so a session that
-resumes a run reads the frame by its committed correction rows.
+reads `frame/design.md`, `frame/plan.md`, `frame/questions.md` and each
+keep file as HEAD holds them, and reads no row of *Judgments of the run*
+as correcting any of them. Two frame statements that disagree are a defect
+of the frame, and a round or the inspector finds it in the file that holds it. A
+plan of an earlier
+release that holds correction rows is read as the same file states
+(`skills/implement/decisions-after-the-frame.md`). A decision reaches a
+later reader through the committed frame and through no prompt, hand-back
+or memory of the run, so a session that resumes a run reads the frame at
+HEAD.
 
 **A record names a commit, a pull request or a workflow's run only after a
 command read it.** The command runs in the session that writes the record: a
@@ -208,7 +199,8 @@ orchestrator writes it as a row of `frame/questions.md`.
   builder that meets such an item the frame does not hold builds nothing
   for it and names it, the crafter in its hand-back, and the item reaches
   the frame as a scope beyond the plan's row, a decision the orchestrator
-  writes as a correction row and into the phase's row of *Phases*, as
+  writes into the frame in place, the phase's row of *Phases* among its
+  statements, as
   `skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
   made after the frame is committed* states. In a work item with no frame, the
   orchestrator that builds it includes the item. The orchestrator deletes
@@ -271,7 +263,7 @@ gap whose fill needs a unit the frame does not name waits instead, as
 name waits for the fold* states. The crafter's hand-back names each gap it
 filled and each choice it took from a `left to the build` row, and the
 orchestrator writes each gap, and each `chosen` row or handover the build
-could not keep, as a decision's correction row, and sends it to a framer
+could not keep, into the frame in place, and sends it to a framer
 where it leaves a design choice open, as
 `skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
 made after the frame is committed* states.
@@ -465,8 +457,8 @@ writes: the code and tests of the work, `gaps.md`, `changelog.md`, the
 phase record and the phase's Status cell in `frame/plan.md`. A statement
 HEAD contradicts in `routing.md`, or in a frame line the builder does not
 write, the crafter names in its hand-back with its coordinate and the fact
-HEAD gives, and the orchestrator repairs `routing.md`, or writes a
-correction row for the frame line, committed at the next point where a committed
+HEAD gives, and the orchestrator repairs `routing.md`, or rewrites the
+frame line in place, committed at the next point where a committed
 tree is read, or sends it to
 a framer where it leaves a design choice open, as
 `skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
@@ -478,7 +470,7 @@ there that says what the work does or concludes states the present
 (*Document layout* above). Where the paragraph opening **A name is not
 folded** of `skills/implement/decisions-after-the-frame.md` *Orchestrator:
 a decision made after the frame is committed* gives a contradicted frame
-statement no correction, the
+statement no rewrite, the
 builder writes the difference as a departure in `trail/phases/phase-N.md`'s
 `## What this phase found`, or in a fix pass in the `answer:` of the close
 block of the finding whose fix made it, and the crafter's hand-back names
@@ -567,8 +559,8 @@ with no record as a step that left none. A builder that resumes reads the
 Status cells of *Phases* for the phases that closed, the record of each
 closed phase, and the commits of the phase that has not closed.
 What the phase was asked is the plan's Delivers cell, and a scope a spawn
-gives beyond it is a decision the orchestrator writes as a correction row
-and into the phase's row of *Phases* before the spawn
+gives beyond it is a decision the orchestrator writes into the frame in
+place, the phase's row of *Phases* among its statements, before the spawn
 (`skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
 made after the frame is committed*), so the record copies neither. A
 discovery reaches the next phase

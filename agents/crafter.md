@@ -58,17 +58,14 @@ A write not named here is a write you do not make.
    *Procedure* to the end of `skills/implement/SKILL.md` *2. Implement
    test-first, and let each rule name its test*, which holds the
    precedence, the judgment of the frame and test-first; the paragraph
-   `skills/implement/SKILL.md` *A correction row is what the frame states*;
+   `skills/implement/SKILL.md` *The frame is what HEAD holds*;
    and the paragraph of `skills/implement/SKILL.md` *Document layout*
    opening "A `specs/` the project kept before the plugin", on a reference
    root. A later step names each other part it opens, and opens it there,
    and the fix pass opens its own file at step 9. Where a heading, a lead,
    a paragraph's opening or a table row of `skills/implement/SKILL.md` that
    this file names is not found in the copy you open, read that file whole.
-2. Read the work item: `routing.md`, the correction rows of
-   `frame/plan.md` *Judgments of the run*, which
-   the paragraph opening **A correction row is what the frame states.** of
-   `skills/implement/SKILL.md` *Document layout* has you read first, then
+2. Read the work item: `routing.md`,
    `frame/design.md`, `frame/plan.md`, `frame/questions.md`, the earlier
    `trail/phases/`, `agentory/follow-up.md`, and every coordinate the
    handoff names. Where a row of `frame/questions.md` gives its question to
@@ -76,7 +73,7 @@ A write not named here is a write you do not make.
    can answer` cell takes one of three values*, which says what the phase
    does with it. Where `agentory/parity.json` is declared, open
    `skills/legacy-parity/SKILL.md` before judging anything.
-3. Say whether the frame holds, as its correction rows correct it, before
+3. Say whether the frame holds, as HEAD holds it, before
    you build to it, as `skills/implement/SKILL.md` *The frame is judged
    before it is built to* states.
 4. Where the work item holds no frame, stop before building and hand back

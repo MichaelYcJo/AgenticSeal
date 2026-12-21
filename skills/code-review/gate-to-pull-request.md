@@ -439,11 +439,11 @@ has two repairs. Where the operation states the decision, the document is
 written as its `to` states, or rid of what its `remove` takes out; that is
 a change outside the work item's records, and owes the reading the row
 *No fix that no round reads* of `skills/core/SKILL.md` *Judgment is not
-licence to skip a party* gives it. Where the tree's text is the decision, a
-correction row states it and the operation is rewritten in place, as
+licence to skip a party* gives it. Where the tree's text is the decision, the
+operation is rewritten in place, as
 `skills/implement/decisions-after-the-frame.md` *Orchestrator: a decision
-made after the frame is committed* has a part of the frame a script reads
-rewritten. Commit each repair, and run the preflight again.
+made after the frame is committed* has a frame statement rewritten. Commit each
+repair, and run the preflight again.
 On any other refusal, correct the record, commit, and run it again. On 2
 it refused before anything ran, and
 a refusal about the key goes to a person, as
