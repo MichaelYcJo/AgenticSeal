@@ -2279,6 +2279,24 @@ class Test_main:
         assert PR.main([str(item), "--body", str(body), "--check"]) == 0
         assert "differs" not in capsys.readouterr().err
 
+    @pytest.mark.parametrize("value, said", [("broad gate", False), ("none", True)])
+    def test_prints_no_release_note_where_a_check_is_declared(
+        self, tmp_path, monkeypatch, capsys, value, said
+    ):
+        """H6: the gate record's `plugin:` line is no part of a body that
+        copies no record of the run, so the line on stderr that names a
+        release other than this copy's stands only where no check is
+        declared. Seen red with the note printed whatever the key says."""
+        gate = "```iadd\nrun: 3333333 against 4444444\nplugin: 1.2.3\n```\n"
+        rows = [*LANGUAGES, ("Broad gate check", value)]
+        item = item_of(tmp_path, {**RECORDS, "trail/gate.md": gate}, rows=rows)
+        monkeypatch.setattr(
+            PR, "MANIFEST", manifest_of(tmp_path, {**MANIFEST, "version": "1.2.4"})
+        )
+        monkeypatch.chdir(tmp_path)
+        assert PR.main([str(item), "--body", str(tmp_path / "pr-body.md")]) == 0
+        assert ("names the plugin release 1.2.3" in capsys.readouterr().err) is said
+
     def test_writes_the_run_blocks_where_the_key_is_written_off(
         self, tmp_path, monkeypatch
     ):
