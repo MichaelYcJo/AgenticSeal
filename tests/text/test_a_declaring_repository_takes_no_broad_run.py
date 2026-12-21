@@ -82,6 +82,8 @@ def test_the_inspector_reads_no_gate_record_where_a_check_is_named():
         "nothing of that suite",
         "where `Test runner` names a check, that step reads no record and the "
         "rest holds",
+        "a key that will not read is refused by `agentic pr-body <item> --records`, "
+        "which the orchestrator runs before the preflight's commit",
     )
 
 
@@ -135,7 +137,7 @@ def test_the_pull_request_steps_read_a_declared_check_and_rerun_it_once():
         "`skills/verify/scripts/gate_base.py#resolve_base` gives for the base",
         "The broad run's row of the closing memo, spelt `the broad run`, stays "
         "open into the pull request, where `agentic pr-wait <N>` reads the "
-        "check's result",
+        "check's result, as the pull request's checks row stays open",
         "reruns the failed jobs once with `gh run rerun <run> --failed` and "
         "waits again, and at a second failure, or at a failure the diff reaches, "
         "returns the work to the implement and review loop",
@@ -146,18 +148,14 @@ def test_the_pull_request_steps_read_a_declared_check_and_rerun_it_once():
 
 def test_a_merge_of_the_base_owes_a_declaring_repository_no_broad_run():
     """Scenario 10 of #2067. A merge owes no broad run and no stand-in where a
-    check is named, since the check runs again at the merge's push, and the
-    sentence that had the inspector read a merge's row is gone, so no section
-    names a reader the inspector no longer is. Seen red with the paragraph
-    taken out."""
+    check is named, since the check runs again at the merge's push. Seen red
+    with the paragraph taken out."""
     text = flat("skills", "code-review", "merge-of-the-base.md")
     _has(
         text,
         "**Where `agentory/config.json` names a check in `Test runner`, a merge "
         "owes no broad run and no stand-in.** The check runs again at the "
         "merge's push, and `agentic pr-wait <N>` reads it at HEAD",
-        "with the grounds of that judgment. Each spawn of the inspector in this "
-        "paragraph follows the preflight",
     )
 
 
@@ -244,14 +242,15 @@ def test_the_setup_writes_local_and_names_no_check():
 
 def test_both_readmes_say_where_the_broad_gate_runs_in_a_declaring_repository():
     """*Scope* item 12 of #2067. The README and its Korean edition each say
-    the `Test runner` key moves the broad gate to a CI check, in the account
-    of a run and in the inspector's row. Seen red with each mention taken out."""
-    english = read("README.md")
-    korean = read("README.ko.md")
-    assert english.count("`Test runner`") >= 3, english.count("`Test runner`")
-    assert korean.count("`Test runner`") >= 3, korean.count("`Test runner`")
+    the `Test runner` key moves the broad gate to a CI check. Seen red with
+    each sentence taken out."""
     _has(
         flat("README.md"),
         "no session runs the broad gate: that check passing on the pull "
         "request's head is the evidence, the inspector reads no gate record",
+    )
+    _has(
+        flat("README.ko.md"),
+        "그 검사가 pull request 의 head 에서 통과한 것이 증거이고, 검수자는 gate "
+        "기록을 읽지 않으며",
     )

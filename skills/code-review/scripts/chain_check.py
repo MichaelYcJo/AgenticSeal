@@ -2200,7 +2200,7 @@ def inspection(root, item, base, notices=None):
                 0,
                 f"{NOT_CLEARED}: git carries no inspection file; the inspector "
                 "writes it from `templates/records/sdd-inspection.md`, spawned "
-                "beside the orchestrator's broad run",
+                "after the preflight",
             )
         ]
     verdicts, problems = blocks_of(rel, text, FIELDS.INSPECTION, notices)

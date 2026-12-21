@@ -3565,7 +3565,7 @@ def test_an_absent_gate_record_and_inspection_name_the_tail_as_it_runs(
     assert inspection == (
         "the work item is not cleared: git carries no inspection file; the "
         "inspector writes it from `templates/records/sdd-inspection.md`, "
-        "spawned beside the orchestrator's broad run"
+        "spawned after the preflight"
     ), inspection
 
 

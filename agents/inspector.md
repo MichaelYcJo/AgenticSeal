@@ -227,8 +227,9 @@ return.
    check passing on the pull request's head is the broad gate's evidence there,
    which `agentic pr-wait` reads after your verdict, and no reason of yours
    rests on it. The value `local` and an absent key read as the rest of this
-   step does, and a key that will not read is the preflight's refusal, which
-   ran before your spawn. Where your prompt names the gate's PID,
+   step does, and a key that will not read is refused by `agentic pr-body
+   <item> --records`, which the orchestrator runs before the preflight's
+   commit. Where your prompt names the gate's PID,
    wait for the run to end before you open the record. Take foreground
    shell calls that each end once `kill -0 <PID>` fails or at a bound below
    600,000 ms, and take another while the PID stands, as the paragraph of

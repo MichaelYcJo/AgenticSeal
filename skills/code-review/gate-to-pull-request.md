@@ -225,7 +225,7 @@ is written. The `--base` of `agentic pr-body` is the ref
 `skills/verify/scripts/gate_base.py#resolve_base` gives for the base, where
 no report of a gate names it. The broad run's row of the closing memo, spelt
 `the broad run`, stays open into the pull request, where `agentic pr-wait <N>`
-reads the check's result and the orchestrator closes the row on it. The
+reads the check's result, as the pull request's checks row stays open. The
 paragraph opening **On the broad run's exit 1 spawn nothing more.** reads where
 a gate runs, and a failure of the declared check is the exit 1 row of the
 table above.
