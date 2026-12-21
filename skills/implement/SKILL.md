@@ -739,9 +739,10 @@ from that cell without the word, its `closure:` from the second cell, and
 its `answerer:` from the row's open text in the memo's history (`git log -p
 -- <memo>`), or, where that history holds none, words saying the form before
 kept no answerer for the row. The ids count from 1 in the table's order, and
-the head and the table go. A memo whose `## Not verified` holds the line `-
-nothing` alone, with or without a `why:` under it, holds no block either: it
-takes the `unverified: none` block, its `grounds:` from that reason.
+the head and the table go. A memo with no row to rewrite, its table empty or
+its `## Not verified` holding the line `- nothing` alone, with or without a
+`why:` under it, takes the `unverified: none` block, its `grounds:` from that
+reason, or, where it gives none, words saying the memo held no row.
 check: tests/text/test_settle_reads_before_it_removes.py
 
 **A closed row's `closure:` line names exactly what closed the item.** For

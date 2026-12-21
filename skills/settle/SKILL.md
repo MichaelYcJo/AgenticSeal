@@ -284,8 +284,8 @@ could not read and an open row are all shown.
    `skills/implement/agentic-route.md` *Under agentic*.
 6. Decide each open row against the tree, and close it in its record with
    `state: closed` and a `closure:` line saying what closed it. A memo the
-   dry run names as of the old form is rewritten first, each row as a block,
-   as `skills/implement/SKILL.md` *4. The closing memo holds only what the
+   dry run names as of the old form, or as holding no block, is rewritten
+   first, as `skills/implement/SKILL.md` *4. The closing memo holds only what the
    diff cannot show* states in the paragraph opening **A memo of the old
    form is rewritten**:
 
