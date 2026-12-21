@@ -401,7 +401,10 @@ script or the person who reads the pull request body, would act on the
 record wrongly, it repairs the record as a repair of the records alone is
 made above. That repair lapses the `cleared` verdict and owes the inspector
 again, so the judgment is whether the repair pays. A note it leaves stays in
-`inspection.md`.
+`inspection.md`. A note that the diff outgrew the route of `routing.md` is no
+records repair: the orchestrator raises the route as the paragraph of
+`skills/implement/agentic-route.md` *Under agentic* states that opens **A route
+is raised when the work outgrows it**, before the pull request opens.
 
 **The preflight is the orchestrator's, and it is not the broad gate.** It runs every
 arm of the gate except the `Broad gate` command, in the gate's order and over

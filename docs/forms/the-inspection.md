@@ -49,7 +49,7 @@ orchestrator writes them at the place `skills/implement/orchestration.md`
 `agentic pr-body` refuses where either language key is absent, so a body
 is composed only for a repository that declared its languages. A reader
 who stops after the first screen has the orchestrator's part, and the
-squash commit keeps the blocks' tags as text. Before it spawns the inspector, the orchestrator runs `agentic pr-body --records`, which composes the part below the line and writes nothing, so a record the body would refuse is repaired before the audit and not after it. The inspector reads no body: the records the copy holds are what it audits, and in the run of one release three verdicts were withheld on a hand copy of a row's cell (#1888).
+squash commit keeps the blocks' tags as text. Before it spawns the inspector, the orchestrator runs `agentic pr-body --records`, which composes the part below the line and writes nothing, so a record the body would refuse is repaired before the audit and not after it. The inspector reads no body, and in the run of one release three verdicts were withheld on a hand copy of a row's cell (#1888).
 check: tests/skills/test_pr_body.py tests/behaviour/test_the_inspector_inspects.py
 
 **Its verdict is `inspection.md`, from `templates/records/sdd-inspection.md`**:

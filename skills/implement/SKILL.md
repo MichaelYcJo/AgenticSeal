@@ -120,7 +120,7 @@ inspector, a framer spawned later and the settling session among them,
 reads `frame/design.md`, `frame/plan.md`, `frame/questions.md` and each
 keep file as HEAD holds them, and reads no row of *Judgments of the run*
 as correcting any of them. Two frame statements that disagree are a defect
-of the frame, and a round or the inspector finds it in the file that holds it. A
+of the frame, and a round finds it in the file that holds it. A
 plan of an earlier
 release that holds correction rows is read as the same file states
 (`skills/implement/decisions-after-the-frame.md`). A decision reaches a

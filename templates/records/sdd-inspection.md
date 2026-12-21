@@ -16,7 +16,7 @@
 
 | Record | What HEAD or the issue gives |
 |---|---|
-| <a record of the work item `agents/inspector.md` step 4 read, by its coordinate, whose sentence HEAD or the issue contradicts> | <the fact of HEAD or the issue, and the sentence it contradicts> |
+| <a record of the work item the audit opened, by its coordinate, whose sentence HEAD or the issue contradicts> | <the fact of HEAD or the issue, and the sentence it contradicts> |
 
 Where the audit found no note, write the line `No note.` in place of the table.
 

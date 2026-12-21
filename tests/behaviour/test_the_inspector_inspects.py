@@ -244,6 +244,13 @@ class TestDefinition:
         template = " ".join(TEMPLATE.read_text(encoding="utf-8").split())
         assert "| Record | What HEAD or the issue gives |" in template
         assert "write the line `No note.` in place of the table" in template
+        # The row admits a record of the work item the audit opened, by its
+        # coordinate, and no narrower reading (round 1, finding 3).
+        assert (
+            "| <a record of the work item the audit opened, by its coordinate, "
+            "whose sentence HEAD or the issue contradicts> |"
+        ) in template
+        assert "step 4 read" not in template
 
     def test_step_4_gives_a_reason_for_the_change_that_departs_from_the_issue(self):
         """S5 of #2066, H1 (a) and A17. A *Done when* item the diff does not
@@ -1583,6 +1590,85 @@ class TestANote:
             "A note it leaves stays in `inspection.md`.",
         ):
             assert phrase in found[0], f"the paragraph no longer says {phrase!r}"
+
+    def test_a_note_that_the_diff_outgrew_the_route_is_raised_before_the_pull_request(
+        self,
+    ):
+        """#2066, A19, round 1 finding 2: the orchestrator that reads a note that
+        the diff outgrew the route of `routing.md` raises the route before the
+        pull request opens, and the paragraph written for notes sends it there
+        and does not leave the pull request open. Shown red with either
+        sentence absent."""
+        route = [
+            p
+            for p in paragraphs(ROOT / "skills" / "implement" / "agentic-route.md")
+            if p.startswith("**A route is raised when the work outgrows it")
+        ]
+        assert len(route) == 1, route
+        assert (
+            "and the orchestrator that reads the note raises the route before "
+            "the pull request opens: the review chain runs, and the inspector "
+            "runs again after it."
+        ) in route[0]
+        assert "which the orchestrator reads" not in route[0]
+        note = [
+            p
+            for p in paragraphs(GATE_TO_PR)
+            if p.startswith("**A note of `inspection.md` opens no repair before")
+        ]
+        assert len(note) == 1, note
+        assert (
+            "A note that the diff outgrew the route of `routing.md` is no records "
+            "repair: the orchestrator raises the route as the paragraph of "
+            "`skills/implement/agentic-route.md` *Under agentic* states that "
+            "opens **A route is raised when the work outgrows it**, before the "
+            "pull request opens."
+        ) in note[0]
+
+
+STALE_READS = {
+    "docs/running/what-a-script-gates.md": (
+        "whether the row's kind is the item's: the inspector",
+        "whether the parties agree: the inspector",
+    ),
+    "skills/implement/SKILL.md": ("a round or the inspector finds it",),
+    "docs/forms/the-inspection.md": ("the records the copy holds are what it audits",),
+    "skills/code-review/scripts/pr_body.py": ("owes the drawing: the inspector does",),
+    "docs/layout/the-record-layout.md": (
+        "the round, the inspector, `agentic pr-body`, `agentic path`",
+        "the round and the inspector, for each departure from the frame",
+        "`agentic pr-body` and the inspector, for its `aicd` blocks",
+    ),
+}
+
+
+class TestNoTextGivesTheInspectorARecordOfTheRun:
+    """#2066, round 1 finding 1: a shipped text that gives the inspector a read
+    of the memo, of the frame, of the body's copy or of the drawing's absence
+    contradicts the rule of `agents/inspector.md` *Rules*."""
+
+    def test_no_text_states_one_of_the_reads_the_inspector_dropped(self):
+        for path, phrases in STALE_READS.items():
+            text = " ".join((ROOT / path).read_text(encoding="utf-8").split())
+            for phrase in phrases:
+                assert phrase not in text, f"{path} still says {phrase!r}"
+
+    def test_the_replacements_say_who_does_judge(self):
+        script = " ".join(
+            (ROOT / "skills/code-review/scripts/pr_body.py")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        assert "the orchestrator does, at its step that obtains it" in script
+        gates = " ".join(
+            (ROOT / "docs/running/what-a-script-gates.md")
+            .read_text(encoding="utf-8")
+            .split()
+        )
+        assert (
+            "whether the row's kind is the item's: none, since the memo only "
+            "describes the run and no verdict is withheld on it"
+        ) in gates
 
 
 # --- the document that states the inspection ------------------------------------
