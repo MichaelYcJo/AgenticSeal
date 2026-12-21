@@ -3,7 +3,8 @@
 
   agentic section <file> '<heading>'   each section whose heading line opens
                                        with <heading>
-  agentic section <file>               each heading, as `<line number>:<line>`
+  agentic section <file>               each heading, as `<line number>:<line>`,
+                                       numbered by line feeds as `Read` is
 
 Contract rule 24 has an agent open a file at the section its step names, and
 a shell form cannot tell a heading from a `## ` line quoted in a fenced block.
@@ -120,8 +121,13 @@ def main(argv=None):
     held = reader.gfm_lines(text, keepends=True)
     lines = reader.gfm_lines(text)
     if args.heading is None:
+        # A line's number is the one `Read` and `git grep -n` give it, which
+        # end a line at a line feed alone, so a lone CR moves no number.
+        number, at = 1, 0
         for i, line in headings(lines):
-            print(f"{i + 1}:{line}")
+            number += sum(piece.count("\n") for piece in held[at:i])
+            at = i
+            print(f"{number}:{line}")
         return 0
     found = spans(lines, args.heading)
     if not found:

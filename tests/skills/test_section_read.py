@@ -145,6 +145,16 @@ class Test_main:
         ]
         assert out.splitlines() == expected
 
+    def test_accepts_a_lone_cr_and_numbers_each_heading_by_its_line_feeds(
+        self, capsysbinary, tmp_path
+    ):
+        # `Read` and `git grep -n` end a line at a line feed alone, so a lone
+        # CR above a heading moves no number the listing gives (#2095's
+        # first inspection withheld on it).
+        path = tmp_path / "cr.md"
+        path.write_bytes(b"## A\rx\n## B\ny\r\n## C\n")
+        assert ran(capsysbinary, str(path))[:2] == (0, "1:## A\n2:## B\n4:## C\n")
+
     @pytest.mark.parametrize(
         "asked", ["## Example", "## Commented", "## Nowhere", "# A"]
     )
