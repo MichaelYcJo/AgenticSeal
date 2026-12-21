@@ -291,6 +291,34 @@ class Test_read:
         found = places(repo, (A, B), runner=refusing)
         assert found.unread == [(A, f"{first[:9]} was not read: bad object")]
 
+    def test_accepts_a_line_put_in_with_no_line_taken_out(self, repo):
+        """A pure insertion of one line has a count on its old side only, and
+        the new side's absent count is one: the place is the line's section."""
+        lines = DOC.split("\n")
+        at = lines.index("## T") + 1
+        lines.insert(at, "Extra.")
+        commit(repo, "a", {**item_file(A), "docs/a.md": "\n".join(lines)})
+        assert places(repo).places == {A: [("docs/a.md", "T")]}
+
+    def test_refuses_a_file_that_is_named_as_the_work_item_and_is_no_directory(
+        self, repo
+    ):
+        """A file at `<specs>/<id>` is no file inside the work item's
+        directory, so it is no commit of the work item."""
+        commit(
+            repo, "a", {f"{SPECS}/{A}": "x\n", "docs/a.md": DOC.replace("Last.", "Z.")}
+        )
+        assert places(repo).places == {}
+
+    def test_accepts_the_places_of_a_root_commit(self, tmp_path):
+        root = tmp_path / "solo"
+        root.mkdir()
+        git_out(root, "init", "-q", "-b", "main")
+        git_out(root, "config", "user.email", "x@example.com")
+        git_out(root, "config", "user.name", "x")
+        commit(root, "first", {**item_file(A), "docs/a.md": DOC})
+        assert places(root).places == {A: [("docs/a.md", None)]}
+
     def test_accepts_a_group_deep_document_and_a_ko_edition_each_as_its_own(self, repo):
         commit(
             repo,
