@@ -29,6 +29,12 @@ and no row is opened again: phase 2's cell already gives the run to the inspecti
 order spawns after the preflight, whose `inspection.md` the orchestrator reads.
 ```
 
+```aicd
+verdict: fixed 05a2f98c1
+answer: The orchestrator made the fix the record gives, in the work item's records alone: `gaps.md`'s row for this work item's own inspection is closed on `frame/plan.md`, whose phase 2 cell gives the run to the inspection itself, and no new row opens, so nothing is committed to `gaps.md` after the verdict. The fix touched the records alone, which the inspector reads.
+location: `agentory/threads/1797828518-ci-is-the-broad-runs-evidence/gaps.md`
+```
+
 ## Confirmations
 
 ```aicd
