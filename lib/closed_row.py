@@ -9,8 +9,8 @@ branch whose tree it read. `RECORDED` says a record of the work item holds
 what closed it, and names the record's path from the work item's directory.
 `read` answers one question of a cell: which opening it holds, with its
 coordinates, or None where it holds neither. `ran` composes the opening
-`RAN` from a command and a commit, and `spelt` the opening a `Closing`
-reads, so the party that writes a cell, `agentic close-row`
+`RAN` from a command and a commit, `recorded` the opening `RECORDED` from a
+path, and `spelt` the opening a `Closing` reads, so the party that writes a cell, `agentic close-row`
 (`skills/implement/scripts/close_row.py`) among them, and the records arm,
 `skills/verify/scripts/gate_records.py`, which reads it, share one
 spelling. The arm refuses a cell `read` answers None for with `UNSPELT`,
@@ -110,3 +110,12 @@ def ran(command, commit):
     if not COMMIT.fullmatch(commit):
         raise ValueError(f"a cell cannot hold the commit {commit!r}")
     return RAN.replace("<command>", command).replace("<commit>", commit)
+
+
+def recorded(path):
+    """The opening `RECORDED` naming PATH, which `read` reads back as it.
+    ValueError where PATH is empty or holds a backtick or a line break: a
+    cell cannot hold it."""
+    if not path or "`" in path or "\n" in path or "\r" in path:
+        raise ValueError(f"a cell cannot hold the path {path!r}")
+    return RECORDED.replace("<path>", path)

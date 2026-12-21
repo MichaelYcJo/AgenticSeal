@@ -29,15 +29,17 @@ the cell names, as `skills/code-review/SKILL.md` *A promise is read four
 ways* states.
 
 **The rows the orchestrator closes here are those spelt `before the
-preflight`**, the opening `skills/implement/SKILL.md` *4. The closing memo
+preflight`**, the kind `skills/implement/SKILL.md` *4. The closing memo
 holds only what the diff cannot show* gives a row of none of the kinds
 that may stand open, and the records arm of `agentic gate --preflight`
 refuses such a row while it stands open. A row of that spelling whose run
-the orchestrator cannot take takes `a later act, phase <N>` once the
-*Verified by* cell of phase `<N>` gives the promise's run to that act,
-written as `skills/implement/decisions-after-the-frame.md` *Orchestrator: a
-decision made after the frame is committed* has a decision written after
-the frame. A run that only a person can take is a row of
+the orchestrator cannot take is closed `` recorded in `frame/plan.md` ``
+once the *Verified by* cell of phase `<N>` gives the promise's run to a
+later act, written as `skills/implement/decisions-after-the-frame.md`
+*Orchestrator: a decision made after the frame is committed* has a
+decision written after the frame, and the orchestrator opens the
+promise's row again through `agentic open-row`, `--answer later-act
+--phase <N>`. A run that only a person can take is a row of
 `frame/questions.md` and no row of the memo, as the paragraph below on a
 platform the machine lacks too has it; where the memo holds a row of that
 spelling for it, the orchestrator closes the row `` recorded in
@@ -72,10 +74,13 @@ names the commit it named before the run, in the checkout and in the other
 work tree the run started in, it writes the row's `closed` mark and the
 opening `` ran `<command>` at `<commit>` ``, then `: exit 0`. The
 orchestrator then writes what the run showed of the item after that, in the
-terms its output gave. It writes an opening by hand in two cases only:
-`recorded in`, on a record of the work item that holds what closed the
-item, and `ran` for a run taken before, too costly to take again, or taken
-in another repository's tree, whose command and commit a command read, as
+terms its output gave. Two forms run nothing and write the opening with no
+hand: `agentic close-row <item> --row <text> --record <path> [--words
+<text>]`, on a record of the work item that holds what closed the item, and
+`agentic close-row <item> --row <text> --taken-at <commit> [--scratch
+<directory>] [--words <text>] -- <command> [<argument> ...]`, for a run
+taken before, too costly to take again, or taken in another repository's
+tree, whose command and commit a command read, as
 `skills/implement/SKILL.md` *A record names a commit, a pull request or a
 workflow's run only after a command read it* states. For a run taken in
 another repository's tree, `<commit>` is the commit of the work item's

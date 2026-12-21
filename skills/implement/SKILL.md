@@ -640,32 +640,38 @@ closed". The template's placeholder row fails it too, until it is filled in
 or the block replaces the table.
 
 **The `Who must answer` cell of an open row opens with the kind of row it
-is.** After the blanks at the cell's ends are dropped, the cell opens with
-one of four openings, in lower case and with single spaces, and either ends
-there or goes on with a colon and the writer's own words, which no script
-reads:
+is, and `agentic open-row` writes it.** The builder, and the orchestrator
+where it opens a row, gives the command the row's text, the kind and the
+kind's coordinate. The command composes the opening from them as
+`lib/answerer.py` spells it, refuses a coordinate that does not resolve,
+and writes the row as the table's last, with the writer's own words after
+a colon where `--words` gives them, which no script reads. No party spells
+an opening by hand. The kinds, each the value of `--answer`:
 
-- `a later act, phase <N>`: a promise that an act after the pull request's
-  merge first applies, where `<N>`, decimal digits, is the number of the
-  phase of `frame/plan.md` *Phases* whose *Verified by* cell gives the
-  promise's run to that act.
-- `the broad run`: the broad gate of `skills/agent-contract/SKILL.md` rule
-  2, which the orchestrator's broad run answers.
-- `` the pull request checks, `<path>` ``: a platform's cases that the
-  checks of the work item's own pull request run, where `<path>` is the
-  path, from the repository's top and in backticks, of the workflow file
-  that runs them.
-- `before the preflight`: a row of none of the three kinds above, which its answerer
-  closes before the preflight.
+- `later-act`, with `--phase <N>`: a promise that an act after the pull
+  request's merge first applies, `<N>` being the number of the phase of
+  `frame/plan.md` *Phases* whose *Verified by* cell gives the promise's
+  run to that act.
+- `broad-run`: the broad gate of `skills/agent-contract/SKILL.md` rule 2,
+  which the orchestrator's broad run answers.
+- `pr-checks`, with `--workflow <path>`: a platform's cases that the checks
+  of the work item's own pull request run, `<path>` being the path, from
+  the repository's top, of the workflow file that runs them.
+- `before-preflight`: a row of none of the three kinds above, which its
+  answerer closes before the preflight.
 
 ```
-| S3 on Windows | the pull request checks, `.github/workflows/test.yml`: the job `windows` |
+agentic open-row <item> --row "S3 on Windows" --answer pr-checks --workflow .github/workflows/test.yml --words "the job windows"
 ```
 
-A closed row's second cell takes none of the openings above: it opens with
-one of the openings the paragraph below that opens **The second cell of a
-closed row names exactly what closed the item.** gives. The records arm of
-`agentic gate` reads the opening of each open row through
+`agentic open-row <item> --nothing [--why <text>]` writes the no-change
+block, and the command begins the memo from `templates/records/sdd-gaps.md`
+where none stands.
+
+A closed row's second cell takes none of the openings of those kinds: it
+opens with one of the openings the paragraph below that opens **The second
+cell of a closed row names exactly what closed the item.** gives. The
+records arm of `agentic gate` reads the opening of each open row through
 `lib/answerer.py`, refuses a cell that holds none, a row spelt `before the
 preflight` and a coordinate that does not resolve, and reads the opening of
 each closed row through `lib/closed_row.py`, as that paragraph states;
@@ -678,10 +684,10 @@ What a person answers, a question, an act left for the person or a run only
 a person can take, stands in the row of `frame/questions.md` whose `Who can
 answer` cell reads `a person`, and the memo holds no row beside it. A cell
 that opens `a person`, with a coordinate or without, holds none of the
-openings above, and the records arm refuses it; the orchestrator closes
+openings of a kind, and the records arm refuses it; the orchestrator closes
 such a row of a memo written before this rule `` recorded in
 `frame/questions.md` ``.
-check: tests/lib/test_answerer.py tests/skills/test_gate_records.py tests/text/test_the_memo_form_gives_the_answerer_openings.py
+check: tests/lib/test_answerer.py tests/skills/test_gate_records.py tests/skills/test_open_row.py tests/text/test_the_memo_form_gives_the_answerer_openings.py
 
 An item is closed by marking it, never by deleting it: the Item cell opens
 with the word `closed`, lower case, then the item.
@@ -729,14 +735,18 @@ words, which no script reads:
   party that closes the row on the run writes it, through `agentic
   close-row`, which takes the run and writes the row's `closed` mark and
   this opening from what it ran, as `skills/implement/before-the-preflight.md`
-  *Orchestrator: the runs on the real path* states.
+  *Orchestrator: the runs on the real path* states. For a run
+  taken before, `agentic close-row <item> --row <text> --taken-at <commit>
+  -- <command> [<argument> ...]` writes it with the commit it is given and
+  runs nothing.
 - `` recorded in `<path>` ``: a record of the work item holds what closed
   the item, such as the broad gate's record, a round record, a phase
   record, or the row of `frame/plan.md` *Judgments of the run* that names
   the issue an item moved to. `<path>` is the record's path from the work
   item's directory, joined with `/` and between single backticks, and is
   not the memo's own. The party that closes the row on the record writes
-  it.
+  it through `agentic close-row <item> --row <text> --record <path>`, which
+  runs nothing.
 
 ```
 | closed S1 on the real path | ran `bin/test tests/x.py -q` at `abc1234`: 3 passed, exit 0 |

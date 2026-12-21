@@ -4,6 +4,8 @@ memo on it, so that no closed row's second cell names a command that did not
 run or a commit nobody read.
 
   agentic close-row <item> --row <text> [--scratch <directory>] -- <command> [<argument> ...]
+  agentic close-row <item> --row <text> --record <path> [--words <text>]
+  agentic close-row <item> --row <text> --taken-at <commit> [--scratch <directory>] [--words <text>] -- <command> [<argument> ...]
 
 `<item>` is the work item's directory, and the memo is its `gaps.md`, read
 through `lib/gaps.py#check_text`, the reader of `agentic unverified`, of
@@ -56,6 +58,25 @@ word kept in the item, as every item is. The memo is replaced whole,
 through a file beside it, so a run that stops leaves its old text or its
 new text. The command makes no commit, and takes no lock: the orchestrator
 closes rows once the build has ended.
+
+**The two forms that run nothing** close a row on what the writer already
+holds. `--record <path>` writes the row's `closed` mark and the opening
+`recorded in `<path>``, `<path>` a record of the work item, from the work
+item's directory; it refuses a path that leaves the work item's directory,
+names the memo or names no file, as the records arm reads a closed row
+(`skills/verify/scripts/gate_records.py#Closings.record`). `--taken-at
+<commit>` writes the opening `ran `<command>` at `<commit>`` for a run taken
+before, the words after `--` joined and placed as the run form does, and
+refuses a `<commit>` that git does not read as one commit that HEAD is or
+descends from (`Closings.commit`, which runs `git merge-base --is-ancestor`)
+and a command text a cell cannot hold. Neither runs the command. Each takes
+`--words <text>` for the words after the colon, which a line break or a blank
+refuses, and each refuses what the run form refuses before its run: no open
+row or more than one that holds `<text>`, a memo its reader refuses, a work
+item no repository holds, a new row that names a path of this machine, and a
+memo whose reader does not return the new row as written. The run form
+takes no `--words`: what the run showed of the item is written after its
+`: exit 0` by hand.
 
 Exit codes: 0 the row closed; 1 a refusal, a failed run among them; 2 a file
 that cannot be read or written, a directory that is not one, or arguments
@@ -153,6 +174,7 @@ MOVED = (
     "read no one commit, and the row stays open"
 )
 HEAD_AFTER = "git named no commit at HEAD after the run ({why}), so the row stays open"
+BREAKS = "{what} holds a line break or is blank, which a cell of the memo cannot hold"
 CLOSED_AT = "agentic close-row: closed the row at line {line} of {memo}"
 SAYS = "agentic close-row: {why}"
 CANNOT_READ = "agentic close-row: {path} could not be read ({why})"
@@ -341,11 +363,9 @@ def reads_back(before, after, row, second):
     return None
 
 
-def refusals_before(item, memo, text, row_text, scratch, words, cwd):
-    """`(refusals, plan)`: one line for each cause the run is refused for
-    before it is taken, without the command's name, and where none, PLAN,
-    `(top, commit, row, new text, tree)` for the run, TREE being the git
-    work tree CWD stands in where it is not TOP's, and None otherwise."""
+def row_refusals(text, memo, row_text):
+    """`(refusals, rows)`: one line for each cause TEXT, the memo, gives no one
+    row to close on ROW_TEXT, and the open rows that hold ROW_TEXT."""
     refusals = []
     open_rows, _closed, errors = GAPS.check_text(text)
     refusals += [MEMO.format(memo=memo, line=n, why=why) for n, why in errors]
@@ -355,17 +375,93 @@ def refusals_before(item, memo, text, row_text, scratch, words, cwd):
     elif len(rows) > 1:
         lines = ", ".join(str(found[0]) for found in rows)
         refusals.append(ROWS.format(memo=memo, lines=lines, text=row_text))
+    return refusals, rows
+
+
+def holding(item, cwd):
+    """`(top, rel, why)`: the top of the repository that holds ITEM in its
+    tree, with the work item's directory `/`-joined from it, or, where none
+    does, the top of the repository CWD stands in where ITEM stands under its
+    common git directory, with no `rel`; `(None, None, why)` otherwise."""
     top, why = top_of(item)
-    rel = None
     if top is None:
         top, local = common_top(item, cwd)
         if top is None:
-            refusals.append(NO_TOP.format(why=f"{why}; {local}"))
-            return refusals, None
+            return None, None, NO_TOP.format(why=f"{why}; {local}")
+        return top, None, ""
+    rel = "/".join(
+        os.path.relpath(os.path.realpath(item), os.path.realpath(top)).split(os.sep)
+    )
+    return top, rel, ""
+
+
+def closing(top, text, row, second):
+    """`(refusals, after)`: the memo TEXT with the open row ROW closed and its
+    second cell SECOND, or the lines that refuse it: a new row that names a
+    path of this machine, or that the memo's reader does not return as
+    written."""
+    new = row_line(row[1], second)
+    named, _notes = MACHINE.readings(top)
+    found = MACHINE.named_in(new, named)
+    if found:
+        what = " and ".join(MACHINE.NAMES[kind] for kind in found[0][1])
+        return [MACHINE_PATH.format(what=what)], None
+    after = closed_text(text, row[0], new)
+    why = reads_back(text, after, row, second)
+    if why is not None:
+        return [READ_BACK.format(why=why)], None
+    return [], after
+
+
+def refusals_unrun(item, memo, text, row_text, scratch, form, cwd):
+    """`(refusals, after)` for a form that runs nothing: one line for each
+    cause the row is refused for, without the command's name, and where none,
+    the memo as it is to be written. FORM is `("record", path, words)` or
+    `("taken", commit, command, words)`, WORDS None where `--words` gave
+    none."""
+    refusals, rows = row_refusals(text, memo, row_text)
+    said = form[-1]
+    if said is not None and (not said.strip() or "\n" in said or "\r" in said):
+        refusals.append(BREAKS.format(what="the words"))
+    top, _rel, why = holding(item, cwd)
+    if top is None:
+        refusals.append(why)
+    if refusals:
+        return refusals, None
+    gate = sibling.load("skills/verify/scripts/gate_records.py")
+    resolve = gate.Closings(gate.readers(), top, item)
+    if form[0] == "record":
+        try:
+            second = CLOSED.recorded(form[1])
+        except ValueError as exc:
+            return [NO_CELL.format(why=exc)], None
+        unresolved = resolve.record(form[1])
     else:
-        rel = "/".join(
-            os.path.relpath(os.path.realpath(item), os.path.realpath(top)).split(os.sep)
-        )
+        places = [(top, ROOT_MARK)]
+        if scratch is not None:
+            places.append((scratch, SCRATCH_MARK))
+        try:
+            second = CLOSED.ran(placed(shlex.join(form[2]), places), form[1])
+        except ValueError as exc:
+            return [NO_CELL.format(why=exc)], None
+        unresolved = resolve.commit(form[1])
+    if unresolved:
+        return [NO_CELL.format(why=unresolved)], None
+    if said is not None:
+        second = f"{second}: {said}"
+    return closing(top, text, rows[0], second)
+
+
+def refusals_before(item, memo, text, row_text, scratch, words, cwd):
+    """`(refusals, plan)`: one line for each cause the run is refused for
+    before it is taken, without the command's name, and where none, PLAN,
+    `(top, commit, row, new text, tree)` for the run, TREE being the git
+    work tree CWD stands in where it is not TOP's, and None otherwise."""
+    refusals, rows = row_refusals(text, memo, row_text)
+    top, rel, why = holding(item, cwd)
+    if top is None:
+        refusals.append(why)
+        return refusals, None
     paths, why = outside(top, rel)
     if paths is None:
         refusals.append(NO_STATUS.format(why=why))
@@ -425,16 +521,9 @@ def refusals_before(item, memo, text, row_text, scratch, words, cwd):
         second = cell(placed(shlex.join(words), places), commit, at)
     except ValueError as exc:
         return [NO_CELL.format(why=exc)], None
-    new = row_line(row[1], second)
-    named, _notes = MACHINE.readings(top)
-    found = MACHINE.named_in(new, named)
-    if found:
-        what = " and ".join(MACHINE.NAMES[kind] for kind in found[0][1])
-        return [MACHINE_PATH.format(what=what)], None
-    after = closed_text(text, row[0], new)
-    why = reads_back(text, after, row, second)
-    if why is not None:
-        return [READ_BACK.format(why=why)], None
+    refused, after = closing(top, text, row, second)
+    if refused:
+        return refused, None
     return [], (top, commit, row, after, tree)
 
 
@@ -466,18 +555,47 @@ def _replace(path, text):
         raise
 
 
+def unrun(args, memo, text):
+    """The two forms that run nothing, `--record` and `--taken-at`, over the
+    memo at MEMO whose text is TEXT: the exit code."""
+    if args.record is not None:
+        form = ("record", args.record, args.words)
+    else:
+        form = ("taken", args.taken_at, args.command, args.words)
+    refusals, after = refusals_unrun(
+        args.item, memo, text, args.row, args.scratch, form, os.getcwd()
+    )
+    if refusals:
+        for line in refusals:
+            print(SAYS.format(why=line), file=sys.stderr)
+        return 1
+    row = matching(GAPS.check_text(text)[0], args.row)[0]
+    try:
+        _replace(memo, after)
+    except OSError as exc:
+        print(CANNOT_WRITE.format(path=memo, why=exc), file=sys.stderr)
+        return 2
+    print(CLOSED_AT.format(line=row[0], memo=memo))
+    return 0
+
+
 def main(argv=None):
     """The command. Returns the exit code."""
     parser = argparse.ArgumentParser(
         prog="agentic close-row",
         usage="%(prog)s [-h] item --row TEXT [--scratch DIRECTORY] -- command "
-        "[argument ...]",
+        "[argument ...]\n       %(prog)s [-h] item --row TEXT --record PATH "
+        "[--words TEXT]\n       %(prog)s [-h] item --row TEXT --taken-at "
+        "COMMIT [--scratch DIRECTORY] [--words TEXT] -- command [argument ...]",
         description="Run a command, and where it exits 0 at the commit HEAD "
         "names, close the one open row of a work item's gaps.md that holds "
         "--row's text, writing its `closed` mark and the opening "
         "`ran `<command>` at `<commit>`` from what ran. Refuses, and runs "
         "nothing, where the row, the memo, the tree or the cell would not "
-        "hold. Every word after the first -- is the command's.",
+        "hold. --record closes the row on a record of the work item, writing "
+        "`recorded in `<path>``, and --taken-at on a run taken before, "
+        "writing the opening with the commit it is given; neither runs "
+        "anything. Every word after the first -- is the command's.",
     )
     parser.add_argument("item", help="the work item's directory")
     parser.add_argument(
@@ -492,12 +610,39 @@ def main(argv=None):
         help="a directory outside the repository the run may start in, "
         "written <scratch> in the cell",
     )
+    parser.add_argument(
+        "--record",
+        metavar="PATH",
+        help="close the row on a record of the work item, PATH from the work "
+        "item's directory, and run nothing",
+    )
+    parser.add_argument(
+        "--taken-at",
+        metavar="COMMIT",
+        help="close the row on a run taken before, at COMMIT, naming the "
+        "command given after --, and run nothing",
+    )
+    parser.add_argument(
+        "--words",
+        metavar="TEXT",
+        help="with --record or --taken-at, the writer's own words after the "
+        "opening's colon",
+    )
     argv = sys.argv[1:] if argv is None else list(argv)
     split = argv.index("--") if "--" in argv else len(argv)
     args = parser.parse_args(argv[:split])
     args.command = argv[split + 1 :]
-    if not args.command:
+    if args.record is not None and args.taken_at is not None:
+        parser.error("--record and --taken-at are two forms: give one")
+    if args.record is not None:
+        if args.command:
+            parser.error("--record runs nothing: give no command after --")
+        if args.scratch is not None:
+            parser.error("--scratch belongs to a form that names a command")
+    elif not args.command:
         parser.error("give the command to run after --")
+    if args.words is not None and args.record is None and args.taken_at is None:
+        parser.error("--words belongs to --record and --taken-at")
     for path in (args.item, args.scratch):
         if path is not None and not os.path.isdir(path):
             print(NOT_A_DIRECTORY.format(path=path), file=sys.stderr)
@@ -507,6 +652,8 @@ def main(argv=None):
     if text is None:
         print(CANNOT_READ.format(path=memo, why=why), file=sys.stderr)
         return 2
+    if args.record is not None or args.taken_at is not None:
+        return unrun(args, memo, text)
     refusals, plan = refusals_before(
         args.item, memo, text, args.row, args.scratch, args.command, os.getcwd()
     )

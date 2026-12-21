@@ -4,7 +4,10 @@
 cannot show* gives the cell of an open row of `gaps.md` `## Not verified`
 four openings, one for each kind of row: `OPENINGS`, each spelt as that
 section spells it. `read` answers one question of a cell: which opening it
-holds, with its coordinate, or None where it holds none. The records arm,
+holds, with its coordinate, or None where it holds none, and `spelt`
+composes the opening of a kind from its coordinate, so `agentic open-row`
+(`skills/implement/scripts/open_row.py`), which writes the cell, and the
+records arm share one spelling. The records arm,
 `skills/verify/scripts/gate_records.py`, refuses a cell `read` answers None
 for, and resolves each coordinate against the work item's records and the
 tree; `UNSPELT` is the sentence it refuses such a cell with.
@@ -65,6 +68,24 @@ def _pattern(opening):
 
 
 PATTERNS = tuple((opening, _pattern(opening)) for opening in OPENINGS)
+
+
+def spelt(opening, coordinate=None):
+    """The opening OPENING with its hole filled by COORDINATE, which `read`
+    reads back as both. ValueError where OPENING is no member of `OPENINGS`,
+    where it holds a hole and COORDINATE is not of the hole's shape, or where
+    it holds none and COORDINATE is given: a cell cannot hold either."""
+    if opening not in OPENINGS:
+        raise ValueError(f"{opening!r} is no opening of a memo's open row")
+    holes = [hole for hole in HOLES if hole in opening]
+    if not holes:
+        if coordinate is not None:
+            raise ValueError(f"the opening {opening!r} takes no coordinate")
+        return opening
+    (hole,) = holes
+    if coordinate is None or not re.fullmatch(HOLES[hole], coordinate):
+        raise ValueError(f"the hole {hole} cannot hold {coordinate!r}")
+    return opening.replace(hole, coordinate)
 
 
 def read(cell):

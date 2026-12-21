@@ -191,6 +191,12 @@ TOOLS = {
         "close, a close of a finding that is not open and a close the stop at a "
         "chain's third finding forbids",
     ),
+    "open-row": (
+        "skills/implement/scripts/open_row.py",
+        "write one open row of a work item's gaps.md from its kind and "
+        "coordinate, refusing a coordinate that does not resolve, or write the "
+        "no-change block",
+    ),
     "close-row": (
         "skills/implement/scripts/close_row.py",
         "run a command and close a row of a work item's gaps.md on it, writing "

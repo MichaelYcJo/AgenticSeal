@@ -218,9 +218,11 @@ and while the cell was prose only the inspector could read that, after the
 build and the rounds had ended: 26 of the 88 grounds its verdicts withheld
 on between `v0.60.0` and 2026-12-19 were rows of the memo
 (`docs/experiments/2026-12-19-what-the-inspector-caught-since-0600.md`).
-`skills/implement/SKILL.md` *4. The closing memo holds only what the diff
-cannot show* gives the openings. The records arm reads the cell of each
-open row through `lib/answerer.py`. `a later act, phase <N>` resolves
+`agentic open-row` writes the opening from the kind and the
+coordinate it is given, and refuses a coordinate that does not resolve,
+and `skills/implement/SKILL.md` *4. The closing memo holds only what
+the diff cannot show* gives the kinds. The records arm reads the cell
+of each open row through `lib/answerer.py`. `a later act, phase <N>` resolves
 where the `## Phases` table of `frame/plan.md` holds phase `<N>`, and
 `the pull request checks` where a file stands at the path the cell names.
 A person's item stands in `frame/questions.md` alone, so no open row of
@@ -231,7 +233,7 @@ of a work item it does not judge, and `agentic unverified`, `agentic pr-body` an
 before the openings meets a refusal only at the gate of a work item still
 in flight. Whether a row is truly of the kind its cell spells stays the
 inspector's.
-check: tests/lib/test_answerer.py tests/skills/test_gate_records.py
+check: tests/lib/test_answerer.py tests/skills/test_gate_records.py tests/skills/test_open_row.py
 
 **A closed row of `gaps.md` `## Not verified` says in its second cell what
 closed it, in an opening the form gives, and the gate refuses a closed row
@@ -244,14 +246,16 @@ grounds on a row of the memo that its verdicts withheld on between
 (`docs/experiments/2026-12-19-what-the-inspector-caught-since-0600.md`),
 and 2 of the 5 were a cell that named no command or no commit.
 `skills/implement/SKILL.md` *The second cell of a closed row names exactly
-what closed the item* gives the openings. The records arm reads the cell of
-each closed row through `lib/closed_row.py`. `` ran `<command>` at
+what closed the item* gives the openings. `agentic close-row` writes each opening: from
+the run it takes, from the commit it is given for a run taken before, or
+from the record it is given. The records arm reads the cell of each
+closed row through `lib/closed_row.py`. `` ran `<command>` at
 `<commit>` `` resolves where git reads `<commit>` as one commit that is
 HEAD or that HEAD descends from, and `` recorded in `<path>` `` where a
 file other than the memo stands at the path under the work item's
 directory. The arm reads nothing after the opening's colon. Whether the
 cell says more than its run or its record showed stays the inspector's.
-check: tests/lib/test_closed_row.py tests/skills/test_gate_records.py
+check: tests/lib/test_closed_row.py tests/skills/test_close_row.py tests/skills/test_gate_records.py
 
 ## What the runner owes the person who typed it
 

@@ -132,7 +132,7 @@ the output names, and the repair waits uncommitted for the one commit of the
 paragraph opening **Run `agentic pr-body <item> --records` on the working
 tree** below, since the command reads the files and not HEAD. Each row the
 command prints as open whose `Who must answer` cell opens `before the
-preflight`, in the openings `skills/implement/SKILL.md` *4. The closing
+preflight`, in the kinds `skills/implement/SKILL.md` *4. The closing
 memo holds only what the diff cannot show* gives, is a run the
 orchestrator takes and closes before the preflight, as
 `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the
@@ -414,7 +414,7 @@ does not hold: a `gaps.md` the reader of `agentic unverified` refuses, a
 `crafter` route a phase whose Status cell names a commit while no such
 record stands, an operation of `## Rule changes` that the settle's dry
 run would still write, and an open row of `gaps.md` `## Not verified` whose
-`Who must answer` cell holds none of the openings
+`Who must answer` cell holds none of the openings of the kinds
 `skills/implement/SKILL.md` *4. The closing memo holds only what the diff
 cannot show* gives, opens `before the preflight`, or names a coordinate
 that does not resolve: a phase the `## Phases` table does not hold, or a
@@ -423,12 +423,13 @@ opens with neither of the openings `skills/implement/SKILL.md` *The second
 cell of a closed row names exactly what closed the item* gives, or names a
 commit the work item's branch does not hold or a record of the work item
 where no file stands. A memo, a table, a Status cell or a phase record is
-repaired in the work item's records. An unspelt cell is spelt in the
-opening of its row's kind; a row spelt `before the preflight` is closed by
-its run, or respelt with what its kind owes, as
+repaired in the work item's records. An unspelt cell of a memo written
+before `agentic open-row` is spelt in the opening of its row's kind; a
+row spelt `before the preflight` is closed by its run, or closed on the
+record that gives its run to a later act and opened again in that kind, as
 `skills/implement/before-the-preflight.md` *Orchestrator: the runs on the
-real path* states; and a coordinate is corrected. A cell that names a person is no
-opening: the person's item stands in `frame/questions.md`, and the row of
+real path* states; and a coordinate is corrected. A cell that names a
+person is no opening: the person's item stands in `frame/questions.md`, and the row of
 the memo is closed `` recorded in `frame/questions.md` ``. A closed row in
 neither opening is spelt in the one that names what closed it, from what
 its cell already says, with the command and the commit a command read or the record that

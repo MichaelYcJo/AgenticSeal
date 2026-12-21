@@ -221,7 +221,7 @@ return.
    `withheld` reason naming it, except three kinds: a row of none of them
    holds a run or an item that a party of the run could have taken and
    nobody took, or names an answerer that cannot take it. An open row is
-   read under the kind its `Who must answer` cell spells, in the openings
+   read under the kind its `Who must answer` cell spells, in the kinds
    `skills/implement/SKILL.md` *4. The closing memo holds only what the
    diff cannot show* gives, and the records arm has read the opening and
    its coordinate. A row spelt as a kind whose cells it does not meet below

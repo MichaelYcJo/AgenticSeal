@@ -301,11 +301,8 @@ class Coordinates:
             return None
         if not why:
             return None
-        spelt = found.opening
-        for hole in a.HOLES:
-            spelt = spelt.replace(hole, found.coordinate)
         return UNRESOLVED.format(
-            opening=_code(spelt),
+            opening=_code(a.spelt(found.opening, found.coordinate)),
             why=why,
             names=names.format(plan=self.r.optin.PLAN),
         )
