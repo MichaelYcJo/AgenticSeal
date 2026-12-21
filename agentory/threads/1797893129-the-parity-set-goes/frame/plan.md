@@ -70,4 +70,5 @@ A line it prints that cites the proofer's *Order of work* was written against th
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-12-22 | What did the reading of the frame against #2076 propose? 1 proposal: 0 agree, 1 agree with a change, 0 reject. | The orchestrator read the frame at `9880a2607` against the owner's answer to *Asked* 1 and *Done when* 1, and proposed that each merge of the base run the proofer-step citation search and phase 2's content search again, since #2090 merges first and rewrites texts that cite the proofer's steps. The framer agreed and narrowed the citation search to the lines a merge adds, which alone can mean the old numbering (*Phases*, the paragraph under the searches). | `skills/implement/frame-reading.md` *The frame is read against the issue at the spawn* |
 | | | | |
