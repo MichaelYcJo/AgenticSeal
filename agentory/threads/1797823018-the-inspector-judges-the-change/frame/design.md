@@ -390,6 +390,13 @@ pull request.
 - change
   file: docs/layout/the-record-layout.md
   section: agentory/threads/<work-item-id>/
+  from: later step acts on**; the framer that answers a later decision reads the rest.
+  to: later step acts on**, and the inspector opens `## Removes` of
+    `frame/design.md` only for the removals it confirms; the framer that
+    answers a later decision reads the rest.
+- change
+  file: docs/layout/the-record-layout.md
+  section: agentory/threads/<work-item-id>/
   from: resumes the run, the round and the inspector, for each departure from the frame, each choice taken from a `left to the build` row, what the next phase needs and each claim that a case was seen red.
   to: resumes the run and the round, for each departure from the frame,
     each choice taken from a `left to the build` row, what the next phase
