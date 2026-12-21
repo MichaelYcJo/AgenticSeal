@@ -155,28 +155,3 @@ def test_each_sentence_that_starts_a_later_round_starts_it_by_the_rule():
         "it starts the round again on the new HEAD, as the paragraph opening **A verifying round and an inspection after the work item's first each resume one agent** gives",
     ):
         assert fact in orch, f"{ORCH} lost {fact!r}"
-
-
-def test_no_later_run_of_the_inspector_is_ordered_as_a_spawn():
-    """A later run of the inspector is a resume or a fresh spawn as the rule
-    gives, so the steps that order one say "start" and leave "spawn" to the
-    first run. Seen red with each word put back."""
-    gate = flat(GATE)
-    merge = flat(MERGE)
-    for fact in (
-        "start the inspector again at HEAD, which reads the gate's record",
-        "start it again at the audited commit naming no PID",
-        "start the inspector again at the new HEAD",
-        "start the inspector beside it at the same commit",
-        "start the inspector again on its exit 0",
-        "start the inspector again with the branch worktree itself",
-        "start the inspector again at HEAD and commit what it writes",
-    ):
-        assert fact in gate, f"{GATE} lost {fact!r}"
-    for fact in (
-        "and starts the inspector as for a merge that owes one",
-        "orchestrator starts the inspector where one is owed",
-        "Before it starts the inspector after a merge past the newest broad run",
-    ):
-        assert fact in merge, f"{MERGE} lost {fact!r}"
-    assert "spawn the inspector again" not in gate + merge

@@ -871,7 +871,7 @@ class TestDefinition:
         finding of the pass's record in the words of `CONFIRMATION_OWED`,
         the orchestrator reads that the commits are small by count, weighs
         the two judged clauses of the test of a small change against the
-        pass's diff, and spawns the verifying round where either fails. The
+        pass's diff, and starts the verifying round where either fails. The
         words come from the module, so a change to the check's line turns
         this red. Shown red with the sentences removed."""
         text = " ".join(
@@ -890,7 +890,7 @@ class TestDefinition:
             "`skills/code-review/scripts/chain_check.py#CONFIRMATION_OWED`",
             "the two judged clauses of `skills/implement/orchestration.md` "
             "*A small change*",
-            "where either fails, it spawns the verifying round",
+            "where either fails, it starts the verifying round as above",
         ):
             assert fact in paragraph, f"the paragraph lost {fact!r}"
 
