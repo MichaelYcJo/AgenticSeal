@@ -221,7 +221,7 @@ def test_the_memos_home_states_the_rewrite_step_6_cites():
         "`answerer:` from the second",
         "its `closure:` from the second cell",
         "`git log -p -- <memo>`",
-        "The ids count from 1 in the table's order",
+        "The ids count from 1 in the table's order, and the head and the table go",
         "the `unverified: none` block, its `grounds:` from that reason",
     ):
         assert said in paragraph, said
