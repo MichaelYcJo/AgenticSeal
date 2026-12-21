@@ -8,7 +8,7 @@ The tree as read at `a35a89a90`.
 |---|---|
 | `skills/core/SKILL.md` *The first value: efficient development through the AICD process*, the paragraph opening **A document is cut by who opens it and at which step** | A party pays for each byte of each file it opens. The frame is cut into files by reader (*Scope* items 3 and 4). The rule for a record's content applies this paragraph to the records, and stands in the contract because of the bound of G19 (*Scope* item 1, A8) |
 | `skills/core/SKILL.md` *The rule a mechanism is kept against* | A count of lines is context, so no item sets a size. A script holds a gate only on a fact it reads exactly, and nothing is kept beside the tree to stay in step with it, which decides how the settle reads a rule change (`frame/plan.md` *Alternatives considered* A5). A mechanism stays on its catch record, which `## Removes` gives for each check that goes |
-| `skills/implement/SKILL.md` *Document layout*, the table's row `docs/` | A work item whose subject is the policy root's documents' text edits the root in its pull request and states no operation. This work's subject is the text of the rules on records, the grammar of `## Rule changes` among them, so `## Rule changes` below holds the no-change block (A10) |
+| `skills/implement/SKILL.md` *Document layout*, the table's row `docs/` | At the frame's commit, the row gave a work item whose subject is the policy root's documents' text a direct edit with no operation. After this work every build writes the policy root in its pull request (*Scope* item 8), so `## Rule changes` below states this work's rules as rows of H3 (A10) |
 | `docs/layout/the-record-layout.md` *agentory/threads/<work-item-id>/*, the paragraph opening **Each file is read in a context other than its writer's** | It lists each record's readers and the part each acts on. It is the list the rule of *Scope* item 1 cites, and *Scope* item 7 keeps it true |
 | `CONTRIBUTING.md` *What a change to a gate must carry* | The work removes two checks' arms, so `frame/plan.md` *Operational impact* states the failure direction, the prompt budget, the platforms and what the gates read |
 
@@ -97,8 +97,18 @@ The work changes a flow a user follows, so it owes `user-flow.md`. The user is t
 
 ## Rule changes
 
-- nothing
-  why: the work's subject is the text of the rules on records, the documents of the policy root that state them among it, so its build edits those documents in its pull request, as `skills/implement/SKILL.md` *Document layout* gives such a work item; *Scope* items 7, 8 and 10 name them.
+| Rule | Document |
+|---|---|
+| A rule found wrong is corrected by a row of the design's `## Rule changes`, and the work's build writes the correction into the policy root | `docs/README.md`, the heading *docs/* |
+| The settle reads, for each released work item, the sections of the policy root its merged commit changed, and writes a section only where it does not state the latest decision; each build writes its own rules in its pull request | `docs/checks/the-fold.md`, the heading *The fold, and what tells it from a deletion* |
+| The pull request's check reads no design's `## Rule changes` | `docs/checks/the-pull-request-check.md`, the heading *What the check reads at the pull request* |
+| The inspection's tables are named by the parties that read them, and none is written for a person | `docs/forms/the-inspection.md`, the heading *The inspection* |
+| The orchestrator is the reader that acts on a finding's severity | `docs/forms/the-round-record.md`, the heading *The round record* |
+| `frame/grounding.md` is a file of the frame: the framer writes it, the orchestrator, a fold's framer and a proofer about to dispute a stated fact open it, and the crafter and the inspector do not; a fact of a work item has one record | `docs/layout/the-record-layout.md`, the heading *agentory/threads/<work-item-id>/* |
+| The settle of a release reads the sections the merged commits changed, with no draft | `docs/releasing/release-checklist.md`, the heading *Settle what earlier releases left behind* |
+| The framer writes `frame/grounding.md` beside the design and the plan, and a phase's record carries what the next phase needs | `docs/running/the-agent-set.md`, the heading *What each party writes, and when* |
+| The records check before the broad run reads no design's `## Rule changes` | `docs/running/the-broad-gate.md`, the heading *What the gate runs* |
+| No script reads a design's `## Rule changes`; whether a row states what the build wrote is the proofer's judgment | `docs/running/what-a-script-gates.md`, the headings *The checks* and *Which gate a script holds* |
 
 ## Removes
 
