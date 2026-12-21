@@ -367,7 +367,9 @@ class TestDefinition:
         )
         start = text.index("**Where `frame/design.md` `## User flow` says the work")
         paragraph = text[
-            start : text.index("**A `should` is deferred unless its fix is small", start)
+            start : text.index(
+                "**A `should` is deferred unless its fix is small", start
+            )
         ]
         for fact in (
             # The run the drawing comes before, as step 2 of the order
@@ -796,7 +798,9 @@ class TestDefinition:
         )
         start = text.index("**Whether a round follows a fix pass is read off")
         paragraph = text[
-            start : text.index("**A `should` is deferred unless its fix is small", start)
+            start : text.index(
+                "**A `should` is deferred unless its fix is small", start
+            )
         ]
         # The command the orchestrator runs, as the proofer runs it at its
         # hand-back.
@@ -877,7 +881,9 @@ class TestDefinition:
         )
         start = text.index("**Whether a round follows a fix pass is read off")
         paragraph = text[
-            start : text.index("**A `should` is deferred unless its fix is small", start)
+            start : text.index(
+                "**A `should` is deferred unless its fix is small", start
+            )
         ]
         for fact in (
             f'"{chain.CONFIRMATION_OWED}"',
