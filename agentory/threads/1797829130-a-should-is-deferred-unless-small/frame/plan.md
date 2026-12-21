@@ -30,6 +30,8 @@ The tree as read at `952dcb9ba`.
 | A14. The probe is recovered from its blob and trimmed: no join of judgments, the window as arguments | The blob is pruned before the build | chosen: the code already reproduces #2064's figures at HEAD (G7). Where the blob is gone, the build writes the probe from the method of #2064's first comment, and the phase record says so |
 | A15. The rule stands in `skills/code-review/orchestration.md`, and `docs/running/the-run.md` cites it | A reader of *The run* finds the rule one citation away | chosen: the chain stop and the verifying round's rules stand there, and *The run* already cites that section for the routes |
 | A16. Further places outside the policy root that state the old rule | A place the search did not print keeps the old rule | left to the build: phase 1's search is a sample (G10), so the proofer reads each further place the build finds in `trail/phases/phase-1.md` under `## What this phase found` |
+| A17. At rung 3, one new `from-review` issue holds the `should` findings one round defers, each a numbered item, and each close names it | One issue mixes grounds that are fixed at different times, so it stays open until its last item is done | chosen: the orchestrator's reading at the spawn proposed it. #2065's and #2066's first rounds held two and three `should` findings, so one issue a finding opens about that many a work item, each with its own triage, title and milestone. Several closes may name one issue (G13) |
+| A18. One new issue for each deferred `should` | The owner's backlog grows by every deferred finding of every round | rejected: A17 |
 
 ## Phases
 
@@ -52,3 +54,4 @@ A run built on this release fixes a `should` only where its fix is small, and op
 
 | Date | Judgment | Grounds | Judged against |
 |---|---|---|---|
+| 2026-12-21 | What did the reading of the frame against the issue propose? 1 proposal: 1 agreed, 0 agreed with a change, 0 rejected. | The frame read is the framer's hand-back committed at `832795631`, and this commit holds the fold. The proposal: the `should` findings one round defers at rung 3 go to one new `from-review` issue for that round, each a numbered item, so a run opens one issue a round and not one a finding; the framer agreed and added G13, that several closes naming one home read as one does. The issue's *Asked* items 1 to 4 and *Done when* item 1 stand in phase 1, *Done when* item 2's probe in phase 2 and its reading after the release. `## Removes` removes rules and cases that held the old weighing, so the route keeps the default of three. | `skills/implement/frame-reading.md` *The frame is read against the issue at the spawn* |
