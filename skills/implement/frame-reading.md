@@ -11,7 +11,8 @@ ticket* names it, and that file holds the rest of the order.
 ## The frame is read against the issue at the spawn
 
 **Wherever a framer drew the frame, the orchestrator reads
-`frame/design.md` and `frame/plan.md` against the issue's decisions and its
+`frame/design.md`, `frame/grounding.md` and `frame/plan.md` against the
+issue's decisions and its
 *Done when* before the first crafter spawn, or before its own first edit
 of the build where it builds itself, and settles what it finds with the
 framer in one exchange.** It looks for where the frame is weaker than the
@@ -40,10 +41,11 @@ Each reading goes to the framer in one message, as a proposal with its
 grounds and coordinates and never as an instruction. The framer answers each with
 agree, agree with a change, or reject with grounds, folds what it agreed
 into the frame's files, and writes each rejected proposal as one row of
-`plan.md`'s *Alternatives considered*; the orchestrator edits no frame file.
+`frame/grounding.md` `## Alternatives dropped`; the orchestrator edits no
+frame file.
 One exchange is the bound: a disagreement left after it stands as the
 framer's judgment, which the orchestrator quotes in the work item's
-`pr.md` from its `frame/plan.md` *Alternatives considered* row, because
+`pr.md` from its row of `frame/grounding.md` `## Alternatives dropped`, because
 each party judges its own target
 (`skills/core/SKILL.md` *Each agent judges its own target, independently of
 the others*) and a second round would be the orchestrator overriding the

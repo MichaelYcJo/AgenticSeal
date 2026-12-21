@@ -34,11 +34,13 @@ request's merge commit, whatever the merge method was.
   and what it said, and reads and removes nothing. Every work item would
   otherwise read as unreleased, and the run would say there is nothing to
   settle.
-- **The design and the order.** Each `frame/design.md` is read from its directory,
-  since no ref holds it. The released designs are listed by their merge
-  commits' place in `git rev-list --topo-order --reverse` of
-  `--released-at`, and two whose merge commits no ancestry orders are marked
-  `unordered`.
+- **The sections and the order.** No ref holds a local work item's directory, so
+  its commits are not found by the files they add. The sections of a released
+  work item are those its pull request's merge commit changed against its first
+  parent. The released work items are listed by their merge commits' place in
+  `git rev-list --topo-order --reverse` of `--released-at`, and two whose merge
+  commits no ancestry orders are marked `unordered`. A design is read from its
+  directory, since no ref holds it.
 - **The judgments earlier settles removed.** `--apply` removes a local
   directory from the git directory, and no commit holds it, so the history
   holds an earlier plan only where the repository once committed its

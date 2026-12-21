@@ -1,14 +1,6 @@
 # Design: <work item>
 
-## Grounding
-
 The tree as read at `<commit>`.
-
-| Policy clause | What it fixes for this work |
-|---|---|
-| <the backticked path, then the heading in italics, and no line number> | <the *Scope* edge, the decision or the phase's order of this work that stands on the clause, as `skills/implement/framing.md` *Order of work* step 4 states> |
-
-<each fact a *Scope* edge, a decision or a phase's order stands on, labelled executed or read, with the command or the file that gave it; each structural assumption of the plan is such a fact and a row of its own, as `skills/implement/framing.md` *Order of work* step 4 states; an account of the code as it stands is no such fact>
 
 ## Scope
 
@@ -33,6 +25,12 @@ The tree as read at `<commit>`.
 | H1 | <the handover, stated exactly> | <the later phase, the program or the person that reads it> |
 
 ## Rule changes
+
+<one row for each rule the work adds, changes or removes, in the form `skills/settle/rule-changes.md` *Rule changes* gives. A work that changes no rule writes one sentence saying so in place of the table>
+
+| Rule | Document |
+|---|---|
+| <the decision in one sentence, with no text of the document> | <the backticked path of the document, then the heading the build writes it into in italics> |
 
 ## Removes
 

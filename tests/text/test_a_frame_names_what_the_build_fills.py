@@ -126,12 +126,12 @@ def test_a_list_the_frame_states_is_built_from_what_produces_its_members():
 def test_another_place_that_states_what_the_work_changes_is_named_or_left():
     """S2. The search is a sample, so the rule has the frame name each place
     the search prints and leave the places it did not reach in one row, and
-    keeps a document of the policy root out of that row because only an
-    operation of `## Rule changes` changes it."""
+    keeps a document of the policy root out of that row because only a row
+    of `## Rule changes` has the build write it."""
     item = _item("Another place that states, cites or reads what the work changes.")
-    assert "at the commit `## Grounding` names" in item
+    assert "at the commit `frame/design.md` names" in item
     assert "a docstring, a comment, a message, a test or an import" in item
-    assert "a *Scope* item, a `## Removes` row or a `## Rule changes` operation" in item
+    assert "a *Scope* item, a `## Removes` row or a `## Rule changes` row" in item
     assert "why the place holds as it stands" in item
     assert (
         "one `left to the build` row that names a reader leaves each further place outside the policy root"
@@ -142,7 +142,7 @@ def test_another_place_that_states_what_the_work_changes_is_named_or_left():
     assert "a unit that another file imports or cites" in item
     assert "and name each place the search prints" in item
     assert "A further place in a document of the policy root is not left" in item
-    assert "because only an operation of `## Rule changes` changes it" in item
+    assert "because only a row of `## Rule changes` has the build write it" in item
     assert "it reaches you as a gap" in item
     assert "the frame cannot name each further place before the build" in item
 
@@ -180,7 +180,7 @@ def test_a_spelling_a_phase_matches_is_a_handover_or_names_its_reader():
 
 def test_what_a_check_of_the_tree_holds_a_phases_commit_to_is_read_and_stated():
     """S4. The checks that read the whole tree are read from where the
-    repository names them, the limit and its measure go into `## Grounding`,
+    repository names them, the limit and its measure go into `frame/grounding.md`,
     the content past a limit has a place or a row, and a check that refuses
     a phase while a later phase's part is missing is answered by the earlier
     phase's *Delivers* cell or by the order of the phases."""
@@ -200,7 +200,7 @@ def test_what_a_check_of_the_tree_holds_a_phases_commit_to_is_read_and_stated():
 
 def test_a_number_set_from_runs_names_the_limits_outside_the_repository():
     """#1905 S15. A frame that sets a count of shards, a count of parallel
-    jobs or a timeout from runs names in `## Grounding` each limit outside
+    jobs or a timeout from runs names in `frame/grounding.md` each limit outside
     the repository that bounds it, with the read that gave it or the label
     `unverified` and who answers it. The item gives no definition of what
     stands outside the repository: it cites the rule of `agents/framer.md`
@@ -211,7 +211,7 @@ def test_a_number_set_from_runs_names_the_limits_outside_the_repository():
     assert "a row of *Alternatives considered*" in item
     assert "a count of shards, a count of parallel jobs or a timeout" in item
     assert (
-        "`## Grounding` names each limit outside the repository that bounds the number"
+        "`frame/grounding.md` names each limit outside the repository that bounds the number"
         in item
     )
     assert "a hosted runner's jobs at once or a service's quota" in item
@@ -230,7 +230,7 @@ def test_a_commit_the_branch_does_not_hold_is_named_only_where_a_main_or_release
     `git for-each-ref --contains` shows; otherwise it states what its reader
     needs with the date of the read, or cites the issue, and names no
     commit. The commits of the work item's own branch stay named, in
-    `## Grounding` and in a Status cell. The check of
+    `frame/design.md` and in a Status cell. The check of
     `tests/text/test_a_cited_commit_outlives_the_squash.py` reads no commit
     named bare under `agentory/`, so this sentence is what covers them."""
     item = _item("A commit the work item's own branch does not hold.")
@@ -243,7 +243,7 @@ def test_a_commit_the_branch_does_not_hold_is_named_only_where_a_main_or_release
     assert "you run it before you hand the frame back" in item
     assert "states what its reader needs, with the date of the read" in item
     assert "or cites the issue that holds it, and names no commit" in item
-    assert "`## Grounding` names the commit the tree was read at" in item
+    assert "`frame/design.md` names the commit the tree was read at" in item
     assert "a Status cell names a phase's commit" in item
 
 

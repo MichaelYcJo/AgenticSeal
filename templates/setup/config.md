@@ -133,8 +133,8 @@ opening *An absent language key* at the head of this file.
 ## Record language
 
 The language the **prose** in the work-item records is written in:
-`frame/design.md`, `frame/plan.md`, `gaps.md`, `frame/questions.md`,
-`changelog.md`, `trail/phases/phase-N.md`, and in
+`frame/design.md`, `frame/grounding.md`, `frame/plan.md`, `gaps.md`,
+`frame/questions.md`, `changelog.md`, `trail/phases/phase-N.md`, and in
 `trail/rounds/round-N.md` each finding's heading and
 account, the value of its close block's `answer:` line, the prose after each
 confirmation block, and the cells of its tables.
@@ -144,10 +144,11 @@ not carry the other: a key that silently inherited another's value would
 declare a language nobody chose. Someone who set the commits to Korean and
 left this one alone did not ask for Korean records, so both are asked.
 
-The records have a human audience too, and its size differs by repository.
-Where the whole team reads them, English is a tax on every reader; where the
-repository is aimed outward, English is the point. That is a fact about the
-people rather than about the file, which is why it is a key and not a rule.
+The pull request body copies the records, so a person reads them there, and
+the size of that audience differs by repository. Where the whole team reads the
+body, English is a tax on every reader; where the repository is aimed outward,
+English is the point. That is a fact about the people rather than about the
+file, which is why it is a key and not a rule.
 
 **The review splits across the two keys on purpose.** The report posted to a
 pull request is prose for whoever opens it, and follows the key above.
@@ -176,11 +177,8 @@ every repository, whatever either key says:
   `why:`, and its `## Not done` heading; a `frame/plan.md`'s `## Phases`
   and `## Operational impact` headings and a `frame/design.md`'s
   `## Removes` heading, which `agentic pr-body` copies a section under, as
-  it does those two of `gaps.md`; a `frame/design.md`'s `## Rule changes` heading, the
-  items `add`, `change`, `remove` and `nothing` and the fields `file:`,
-  `section:`, `from:`, `to:` and `why:`, which
-  `skills/settle/scripts/rule_changes.py` reads, and the label `check:` of
-  a check line inside a `to`, which `skills/settle/scripts/rules.py` reads; a
+  it does those two of `gaps.md`; the label `check:` of a check line in a rule
+  document, which `skills/settle/scripts/rules.py` reads; a
   `frame/plan.md`'s `## Judgments of the run` heading with its `Date`,
   `Judgment`, `Grounds` and `Judged against` columns, which `agentic settle`
   groups the run's judgments by; and a `changelog.md`'s

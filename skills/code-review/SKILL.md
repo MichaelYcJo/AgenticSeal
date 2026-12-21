@@ -35,8 +35,11 @@ of it, as `skills/core/SKILL.md` *Each agent judges its own target,
 independently of the others* asks. So it reads the work item's records
 after the issue and the code, `routing.md` excepted, which names the
 branch, and, where `agentory/parity.json` is declared, the list of the
-original's output surface in `frame/design.md` *Grounding*, which holds
-the original's coordinates and no verdict of the framer's.
+original's output surface in `frame/design.md` `## The original's
+output surface`, which holds the original's coordinates and no verdict of
+the framer's. The framer's grounds stand in `frame/grounding.md`, which a
+round opens only before a finding that disputes a fact or a decision the
+frame states.
 `agents/proofer.md` *Order of work* gives the steps.
 
 1. **The change against the issue and the code.** The round reads the
@@ -385,7 +388,7 @@ round writes, are among what stays English.
 - A case that holds no fact the frame states is weighed by what the release
   ships without the fix. Such a case is one whose assertions hold no
   behaviour that a *Scope* item, an acceptance row or a `check:` line of a
-  rule the diff changes states. A fact that only a *Grounding* row states
+  rule the diff changes states. A fact that only a row of `frame/grounding.md` states
   does not count. A parameter in such a case that pins nothing, a guard in
   it of code the diff did not change that no case pins, or a comment or
   name of it that claims more than it pins leaves the code as the frame
@@ -454,29 +457,26 @@ round writes, are among what stays English.
   of the build or of a record that the round found to hold takes no line:
   the round's findings, its nits and the rows of its `## Not judged` and
   `## Probes` are its account of stage 2.
-- A nit is a difference that stands in the work item's records alone, and
-  it is no finding: two of its records that disagree, a copy that drifted
-  from its home and a `gaps.md` row whose opening, act or party differs from the
-  plan's cell among them; a sentence of a record that the target differs
-  from where no reader acting on it would build, run, merge, settle or
-  answer wrongly; and a difference between the build and the frame that changes no
-  behaviour (*Two stages, in order*), except logic the diff put outside
-  the module the frame gave its subject, which stays a finding by
-  `agents/proofer.md` *A round reads where the diff put each subject the
-  frame placed*. A difference from the original in a migration is no nit
-  either: an item the original sends that the list of `frame/design.md`
-  *Grounding* lacks stays a finding located in `frame/design.md`, with the
-  verdict `skills/legacy-parity/SKILL.md` *Parity review* gives it. A nit
-  is one row of the table under `## Nits`, which stands between
-  `## Confirmations` and `## Not judged`, and whose header is
-  `| What differs | Location |`. Its `Location` cell
-  names the record's path in backticks, then its heading in italics or
-  `:<line>`. A nit holds no `aicd` block, no severity and no close block,
-  so it holds no round open, and the orchestrator corrects it. A record
-  with no nit keeps the heading and the header with no row, and a record
-  with no `## Nits` heading, as one written before the section was, holds
-  no nit. A finding an earlier round opened on a difference of this kind
-  is closed as its form states.
+- A nit is a difference that stands in the work item's records alone, and it is no
+  finding: two of its records that disagree, a copy that drifted from its home and a
+  `gaps.md` row whose opening, act or party differs from the plan's cell among them; a
+  sentence of a record that the target differs from where no reader acting on it would
+  build, run, merge, settle or answer wrongly; and a difference between the build and
+  the frame that changes no behaviour (*Two stages, in order*), except logic the diff
+  put outside the module the frame gave its subject, which stays a finding by
+  `agents/proofer.md` *A round reads where the diff put each subject the frame placed*.
+  A difference from the original in a migration is no nit either: an item the original
+  sends that the list of `frame/design.md` `## The original's output surface` lacks
+  stays a finding located in `frame/design.md`, with the verdict
+  `skills/legacy-parity/SKILL.md` *Parity review* gives it. A nit is one row of the
+  table under `## Nits`, which stands between `## Confirmations` and `## Not judged`,
+  and whose header is `| What differs | Location |`. Its `Location` cell names the
+  record's path in backticks, then its heading in italics or `:<line>`. A nit holds no
+  `aicd` block, no severity and no close block, so it holds no round open, and the
+  orchestrator corrects it. A record with no nit keeps the heading and the header with
+  no row, and a record with no `## Nits` heading, as one written before the section was,
+  holds no nit. A finding an earlier round opened on a difference of this kind is closed
+  as its form states.
 - The record is written in words: no emoji anywhere in it, and no summary
   block under it. A mark quoted from the code under review is written as its
   code point (`U+1F7E1`) or in words, never as the character.

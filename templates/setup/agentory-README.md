@@ -3,9 +3,10 @@
 This directory exists for AI sessions to hand work to each other. It is one
 root laid out by lifetime: the rows that outlive a work item at the top, and
 each work item whole under `agentory/threads/<work-item-id>/`, where it stays until
-its release is settled. A work item's build writes the operations of its
-design's `## Rule changes` into `docs/` in its own pull request. The settle
-reads each section the released designs name against the code, writes it
+its release is settled. A work item's build writes the rules its
+design's `## Rule changes` states into `docs/` in its own pull request. The settle
+lists the sections the released work items' commits changed, the settling
+session reads each against the released designs and the code and writes it
 where it does not state their latest decision, and
 `agentic settle --apply` removes each released directory whole whose record holds no
 open row, whether or not it wrote a `frame/design.md`, and keeps one whose
@@ -94,7 +95,7 @@ agentory/
 ├── follow-up.md         schedulable items in a repository with no tracker
 └── threads/<work-item-id>/  one work item, whole
     ├── routing.md         which way it was routed, written before the first edit
-    ├── frame/design.md, frame/plan.md, frame/questions.md
+    ├── frame/design.md, frame/grounding.md, frame/plan.md, frame/questions.md
     ├── frame/keep-N.txt, frame/keep-N-paths.txt   the lines and paths
     │                      phase N's search is to print at that phase's close,
     │                      compared by diff
@@ -116,5 +117,16 @@ is where the work records how far it got, in a Status column whose closed value
 is the commit that closed the phase: a past state someone can open, rather
 than a tick anyone can type.
 
-Reports meant for humans go to PR comments; this directory is for the **next
-session**. The two audiences never share a file.
+## What a record holds
+
+**A record under `agentory/threads/` is written for the parties that read it,
+in the form their definitions agree on, and holds no field, label, citation or
+formatting that no later step acts on.** A person reads `docs/`, the pull
+request body and the release note, and those are where what the records decided
+is put into a form a person reads well. `pr.md`, each `pr.<lang>.md`,
+`changelog.md` and `user-flow.md` are where that conversion is written, so
+they keep the form a person reads; outside them, no part of a record under
+`agentory/threads/` is written for a person. `skills/agent-contract/SKILL.md` rule 6
+states the rule, and `docs/layout/the-record-layout.md` *Each file is
+read in a context other than its writer's* lists each record's readers and the
+part each acts on.

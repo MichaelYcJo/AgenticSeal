@@ -13,7 +13,7 @@ import os
 import subprocess
 
 import pytest
-from conftest import ROOT, census_case, git_out, load_module
+from conftest import ROOT, census_case, git_out, load_module, run_git
 
 TARGET = "skills/settle/scripts/no_item_commits.py"
 
@@ -24,20 +24,6 @@ no_item = load_module(
 
 ITEM = "agentory/threads/1700000001-a"
 NO_ITEM = "IADD-Routing: no work item"
-
-
-def run_git(root, *args):
-    """The runner the module is handed: standard output as text, and a
-    `RuntimeError` saying what git said where it fails, as
-    `settle.py#git_out` does."""
-    done = subprocess.run(
-        ["git", "-C", str(root), "--literal-pathspecs", *args],
-        capture_output=True,
-        encoding="utf-8",
-    )
-    if done.returncode != 0:
-        raise RuntimeError(f"`git {' '.join(args)}` exited: {done.stderr.strip()}")
-    return done.stdout
 
 
 def message(subject, trailers=()):

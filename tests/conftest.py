@@ -1154,6 +1154,20 @@ def git_out(repo, *args):
     return git(repo, *args).stdout.strip()
 
 
+def run_git(root, *args):
+    """The runner a script of `skills/settle/scripts/` is handed: git's
+    standard output as text, every pathspec literal, and a `RuntimeError`
+    saying what git said where it fails, as `settle.py#git_out` does."""
+    done = subprocess.run(
+        ["git", "-C", str(root), "--literal-pathspecs", *args],
+        capture_output=True,
+        encoding="utf-8",
+    )
+    if done.returncode != 0:
+        raise RuntimeError(f"`git {' '.join(args)}` exited: {done.stderr.strip()}")
+    return done.stdout
+
+
 # `lib/gitcmd.py#FLAGS`, which `as_called` reads.
 _FLAGS = load_lib_module("gitcmd.py", "agentic_gitcmd_for_fixtures").FLAGS
 
@@ -1577,8 +1591,7 @@ def korean_repo(tmp_path):
 
 
 # A spec's `## Rule changes` and the history `settle` reads, shared by
-# `tests/skills/test_rule_changes.py`, `tests/skills/test_settle.py` and the cases the two
-# old settle files keep.
+# `tests/skills/test_changed_sections.py` and `tests/skills/test_settle.py`.
 
 
 def spec(changes):

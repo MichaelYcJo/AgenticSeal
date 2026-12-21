@@ -200,31 +200,24 @@ file that reads `new?` and is not named, another arm that fails and a session th
 stopped part-way each fail the run and append no run block.
 check: tests/skills/test_broad_gate.py tests/skills/test_gate_file.py tests/skills/test_gate_compare.py
 
-**The gate refuses a record of the work item that the record's own reader
-refuses, and a rule change the tree does not hold, before the inspector
-reads either.** An inspection that withholds on such a record comes after
-the build and the rounds have ended, and costs a repair and a second
-inspection, though a script reads each of these facts exactly.
-`skills/verify/scripts/gate_records.py` runs as an arm of the preflight and
-of the broad run, over each work item the chain arm judges. It refuses a
-`gaps.md` whose `## Not verified` the reader in `lib/gaps.py` refuses; a
-`frame/plan.md` whose `## Phases` table the reader of `agentic path`
-refuses; a phase whose `trail/phases/phase-N.md` stands while its Status
-cell is empty; under an `Implementation` row reading `crafter`, a phase
-whose Status cell names a commit while no such record stands; an
-operation of `## Rule changes` that the settle's dry run would still
-write; and, under an `Implementation` row reading `crafter`, a work item
-that holds no frame: no `frame/design.md`, no
-`frame/plan.md`, or a plan whose `## Phases` table holds no phase row.
-Whether an open row is truly of the kind its cell spells, and whether
-a closed row's second cell says more than its run or its record showed,
-are judgments of meaning on records that only describe the run, and
-no verdict is withheld on them: the inspector withholds on the change
-alone (#2066).
-The orchestrator runs the preflight at the commit each spawn of the
-inspector audits, the spawn after a repair of the records alone among
-them, so the arm has read the records before every audit, and the
-inspector runs no arm itself.
+**The gate refuses a record of the work item that the record's own reader refuses before
+the inspector reads it.** An inspection that withholds on such a record comes after the
+build and the rounds have ended, and costs a repair and a second inspection, though a
+script reads each of these facts exactly. `skills/verify/scripts/gate_records.py` runs
+as an arm of the preflight and of the broad run, over each work item the chain arm
+judges. It refuses a `gaps.md` whose `## Not verified` the reader in `lib/gaps.py`
+refuses; a `frame/plan.md` whose `## Phases` table the reader of `agentic path` refuses;
+a phase whose `trail/phases/phase-N.md` stands while its Status cell is empty; under an
+`Implementation` row reading `crafter`, a phase whose Status cell names a commit while
+no such record stands; and, under an `Implementation` row reading `crafter`, a work item
+that holds no frame: no `frame/design.md`, no `frame/plan.md`, or a plan whose `##
+Phases` table holds no phase row. Whether an open row is truly of the kind its cell
+spells, and whether a closed row's second cell says more than its run or its record
+showed, are judgments of meaning on records that only describe the run, and no verdict
+is withheld on them: the inspector withholds on the change alone (#2066). The
+orchestrator runs the preflight at the commit each spawn of the inspector audits, the
+spawn after a repair of the records alone among them, so the arm has read the records
+before every audit, and the inspector runs no arm itself.
 check: tests/skills/test_gate_records.py tests/behaviour/test_the_inspector_inspects.py
 
 **An open row of `gaps.md` `## Not verified` says in its `Who must answer`

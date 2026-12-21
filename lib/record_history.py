@@ -1,7 +1,7 @@
 """The commit of a work item's history that first holds a row of its frame.
 
 `agentic path` places each question of `frame/questions.md`, each judgment of
-`frame/plan.md` *Judgments of the run* and each change of `frame/design.md`
+`frame/plan.md` *Judgments of the run* and each change of `frame/design.md` or `frame/grounding.md`
 in its flowchart at the step the work item's history places it
 (`skills/code-review/scripts/run_path.py`). Nothing in a record says where a
 row stands, and nothing is kept beside the tree to say it: git is asked on
@@ -12,7 +12,7 @@ frame's files, oldest first, each with the files as that commit holds them,
 read in one `git cat-file --batch`. `earliest` gives the first of them whose
 text the caller's reader says holds a row, so a row rewritten in place is
 dated by the commit that wrote it as it reads, and a question by the commit
-that answered it. `changes` lists the commits that changed one file.
+that answered it. `changes` lists the commits that changed one of the files it is given.
 `ordered` puts the steps that name a commit in the order of their commits,
 `latest` gives the latest of the commits a fix's closes name, `follows`
 gives the last step, of those that name a commit, whose commit a commit's
@@ -91,10 +91,10 @@ def versions(top, paths):
     return found, None
 
 
-def changes(top, path):
+def changes(top, *paths):
     """`(changes, why)`: each commit of HEAD's history in TOP that changed
-    PATH, oldest first; WHY as `versions` gives it."""
-    return _log(top, [path])
+    one of PATHS, oldest first; WHY as `versions` gives it."""
+    return _log(top, list(paths))
 
 
 def earliest(found, path, holds):

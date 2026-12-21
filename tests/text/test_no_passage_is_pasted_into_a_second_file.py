@@ -24,8 +24,7 @@ token, since #1579 found two correct links to one row of the core counted
 as a copy. Then the text is lowercased, stripped of `` ` ``, `*`,
 `|`, `>` and `#`, and split into words. The selection and the normalisation
 are `skills/settle/scripts/passages.py`'s code (`in_corpus`, `words`,
-`windows`), which `skills/code-review/scripts/chain_check.py` reads a
-design's `to` through as well (#1216), and this module imports them.
+`windows`), and this module imports them.
 
 **What is counted.** For each unordered pair of files, the number of distinct
 runs of `WINDOW` consecutive words the two share, and a pair that shares

@@ -84,7 +84,6 @@ from test_unverified_check import (
     SETTLE_BAD,
     SETTLE_C,
     _committed,
-    copy_of,
     memo,
 )
 
@@ -491,8 +490,8 @@ def answered(monkeypatch, real=()):
     `follows` is None, so a case adding commits after the closing records
     owes no round at HEAD and no new inspection. A name in REAL stays the
     reader's own. The other git a run starts, the top, the baseline, the
-    diff, the merge base, the trailers, the tree the rule-changes arm reads
-    and a fixed commit's ancestry, stays real, so `main` still reads the
+    diff, the merge base, the trailers and a fixed commit's ancestry, stays
+    real, so `main` still reads the
     world the case built; the readers' agreement with git is held by their
     own cases (`Test_follows`, `Test_main`'s real-git runs)."""
     answers = {
@@ -1996,85 +1995,6 @@ class Test_frame:
             assert problems == said, foot
 
 
-# --- rule_changes_read, at the pull request --------------------------------------
-
-RULES = chain.rule_changes_reader()
-# The refusal's text before the parser's reason, pinned here so an edit to
-# `chain.RULE_CHANGES_SAYS` meets a case.
-SAYS = (
-    "`## Rule changes` does not parse, so `settle` cannot group this design by the "
-    "sections it names and the settle has to read it whole: "
-)
-CONTINUED = "- nothing\n  why: a reason\n  that continues two spaces in\n"
-PROSE = "- add\n  file: docs/policy.md\n  to: A rule.\n\nA paragraph under the item.\n"
-NOTHING = "- nothing\n  why: a reason\n"
-CHANGE = (
-    "- change\n  file: docs/policy.md\n  section: A section\n"
-    "  from: old words.\n  to: new words.\n"
-)
-
-
-def spec_with(section):
-    """A spec whose `## Rule changes` holds SECTION, or that has no such
-    section where SECTION is None, ending with the framer's mark."""
-    rules = "" if section is None else f"## Rule changes\n\n{section}\n"
-    return f"# spec\n\nbody\n\n{rules}## Removes\n\nnone\n\n" + SPEC.split("\n\n")[-1]
-
-
-def put_spec(root, text):
-    """Write the work item's `frame/design.md` and commit it with whatever
-    else the case wrote beside it."""
-    write(root, f"{ITEM}/frame/design.md", text)
-    commit(root, "the spec")
-
-
-def refused(root, text, item=ITEM):
-    """The `(path, line, problem)` the arm gives for ITEM's spec reading
-    TEXT, built from `rule_changes.parse`'s own error so no reason is spelt
-    here."""
-    ((line, reason),) = RULES.parse(text, chain.policy_root(str(root))).errors
-    return (
-        f"{item}/frame/design.md",
-        line,
-        chain.RULE_CHANGES_SAYS.format(reason=reason),
-    )
-
-
-def refusal(root, text, item=ITEM):
-    """The line the check prints outside CI for that refusal."""
-    return "{}:{}  {}".format(*refused(root, text, item))
-
-
-def heading_unread(root, text, item=ITEM):
-    """The `(path, line, notice)` the arm gives for ITEM's spec reading TEXT,
-    whose one near heading `rule_changes.parse` names, built from the
-    parser's own reason."""
-    ((line, why),) = RULES.parse(text, chain.policy_root(str(root))).unread
-    return (f"{item}/frame/design.md", line, chain.RULE_CHANGES_UNREAD.format(why=why))
-
-
-def unread_heading(root, text, item=ITEM):
-    """The notice the check prints outside CI for that heading."""
-    return "{}:{}  {}".format(*heading_unread(root, text, item))
-
-
-def read_spec(monkeypatch, root, text, item=ITEM):
-    """`(found, notices)`: what `rule_changes_read` gives for ITEM's design
-    reading TEXT, handed to it through `read_record` (`reading`), its check
-    lines resolved in the tree at ROOT."""
-    reading(monkeypatch, {f"{item}/frame/design.md": text})
-    notices = []
-    return chain.rule_changes_read(str(root), item, notices), notices
-
-
-# A spec whose section is under a heading near `## Rule changes`, and no other.
-NEAR_HEADING = "## Rule Changes"
-
-
-def spec_lines(out, item=ITEM):
-    return [ln for ln in out.splitlines() if f"{item}/frame/design.md" in ln]
-
-
 def reviewed_to_head(root):
     """A round 3 at HEAD, with nothing of its own, and the closing records
     after it, so the spec read is the one refusal left."""
@@ -2180,502 +2100,6 @@ def unreadable_after(root):
     return first
 
 
-@pytest.mark.rule("rule-changes-read-at-the-pull-request")
-class Test_rule_changes_read:
-    @pytest.mark.parametrize(
-        "section",
-        [
-            lambda: CONTINUED,
-            lambda: PROSE,
-            # What `templates/records/sdd-design.md` holds under its
-            # `## Rule changes`, which a framer's skeleton commit carries.
-            lambda: conftest.section(
-                conftest.read("templates", "records", "sdd-design.md"),
-                "## Rule changes",
-            ),
-        ],
-        ids=["S1-continued-two-in", "S2-prose-under-items", "S3-the-template-section"],
-    )
-    def test_refuses_a_section_the_parser_refuses_at_its_line(
-        self, _branch_template, monkeypatch, section
-    ):
-        """S1, S2, S3: the one refusal names the spec, the line the parser
-        names and the parser's reason; S3's section is the template's, empty."""
-        root, _code = _branch_template
-        text = spec_with(section())
-        found, notices = read_spec(monkeypatch, root, text)
-        assert found == [refused(root, text)], found
-        assert SAYS in found[0][2] and notices == []
-
-    @pytest.mark.parametrize(
-        "section", [NOTHING, CHANGE, None], ids=["no-change", "a-change", "none"]
-    )
-    def test_accepts_a_section_that_parses_or_no_section(
-        self, _branch_template, monkeypatch, section
-    ):
-        root, _code = _branch_template
-        assert read_spec(monkeypatch, root, spec_with(section)) == ([], [])
-
-    def test_names_a_near_heading_as_not_read_and_passes(
-        self, _branch_template, monkeypatch
-    ):
-        """#1167, *Scope* item 7: a spec whose section stands under
-        `## Rule Changes` has no `## Rule changes` section, so it passes as a
-        spec with none does, and the heading is named `not read:` at its
-        line. Seen red against the refusal at the heading, exit 1."""
-        root, _code = _branch_template
-        text = spec_with(NOTHING).replace("## Rule changes", NEAR_HEADING)
-        found, notices = read_spec(monkeypatch, root, text)
-        assert (found, notices) == ([], [heading_unread(root, text)])
-
-    def test_names_a_near_heading_beside_a_refusal_and_keeps_the_refusal(
-        self, _branch_template, monkeypatch
-    ):
-        """The naming decides nothing: beside a `## Rule changes` section the
-        parser refuses, the refusal stands and the near heading is named as
-        not read beside it."""
-        root, _code = _branch_template
-        text = spec_with(CONTINUED).replace(
-            "## Removes", f"{NEAR_HEADING}\n\n{NOTHING}\n## Removes"
-        )
-        found, notices = read_spec(monkeypatch, root, text)
-        assert (found, notices) == ([refused(root, text)], [heading_unread(root, text)])
-
-    def test_names_a_near_heading_in_another_work_items_spec_the_branch_edits(
-        self, branch, ready, capsys, monkeypatch
-    ):
-        """The heading is named in every spec the arm reads, an edited spec of
-        another work item among them, and the check passes."""
-        root, _code = branch
-        text = spec_with(NOTHING).replace("## Rule changes", NEAR_HEADING)
-        write(root, f"{MERGED_ITEM}/frame/design.md", text)
-        commit(root, "another work item's spec under a near heading")
-        answered(monkeypatch)
-        code, out = check(root, capsys)
-        assert code == 0, out
-        assert spec_lines(out, MERGED_ITEM) == [
-            unread_heading(root, text, MERGED_ITEM)
-        ], out
-
-    def test_queues_the_draft_notice_where_the_wrapper_names_a_queue(
-        self, branch, draft, capsys, monkeypatch, tmp_path_factory
-    ):
-        """S7 of #1770. The notice of the draft case below, in CI with
-        `AGENTIC_WORKFLOW_COMMANDS` naming a file, is appended there and is
-        not on stdout. Seen red with the `finally` loop printing as before."""
-        root, _code = branch
-        text = spec_with(CONTINUED)
-        put_spec(root, text)
-        answered(monkeypatch)
-        monkeypatch.setenv("GITHUB_ACTIONS", "true")
-        queue = tmp_path_factory.mktemp("queue") / "queue"
-        queue.write_text("", encoding="utf-8")
-        monkeypatch.setenv("AGENTIC_WORKFLOW_COMMANDS", str(queue))
-        code, out = check(root, capsys)
-        assert code == 0 and "::notice" not in out, out
-        queued = queue.read_text(encoding="utf-8").splitlines()
-        assert queued and all(x.startswith("::notice") for x in queued), queued
-
-    def test_accepts_a_draft_or_an_unseen_pull_request_with_a_notice(
-        self, branch, draft, capsys, monkeypatch
-    ):
-        """S5: in CI a draft annotates the same line as a notice and passes.
-        S6: where no pull request is observed the check prints it and exits
-        0. `--inspecting`, the broad gate's run, reads no state, so it leaves
-        the line a refusal on a ready payload and with none (#1620)."""
-        root, _code = branch
-        text = spec_with(CONTINUED)
-        put_spec(root, text)
-        answered(monkeypatch)
-        monkeypatch.setenv("GITHUB_ACTIONS", "true")
-        code, out = check(root, capsys)
-        assert code == 0, out
-        where, said = refusal(root, text).split("  ", 1)
-        path, line = where.rsplit(":", 1)
-        assert f"::notice file={path},line={line}::{said}" in out.splitlines(), out
-        monkeypatch.delenv("GITHUB_ACTIONS")
-        draft.write_text(json.dumps({"pull_request": {"draft": False}}), "utf-8")
-        code, out = check(root, capsys, chain.INSPECTING)
-        assert code == 1, out
-        assert spec_lines(out) == [refusal(root, text)], out
-        monkeypatch.delenv("GITHUB_EVENT_PATH")
-        code, out = check(root, capsys)
-        assert code == 0, out
-        assert chain.UNSEEN_SAYS in out
-        assert spec_lines(out) == [refusal(root, text)], out
-        code, out = check(root, capsys, chain.INSPECTING)
-        assert code == 1, out
-        assert spec_lines(out) == [refusal(root, text)], out
-
-    def test_refuses_the_spec_of_a_framer_drawn_frame_the_same_way(
-        self, branch, ready, capsys, monkeypatch
-    ):
-        """S7: under `Planning | framer`, with the frame arm satisfied, the
-        spec is refused as under `Planning | the session`."""
-        root, _code = branch
-        write(
-            root,
-            f"{ITEM}/routing.md",
-            ROUTING.format(review="through the review chain", planning="framer"),
-        )
-        write(root, f"{ITEM}/frame/plan.md", "# plan\n")
-        text = spec_with(CONTINUED)
-        put_spec(root, text)
-        answered(monkeypatch)
-        code, out = check(root, capsys)
-        assert code == 1, out
-        assert spec_lines(out) == [refusal(root, text)], out
-
-    @pytest.mark.rule("judged-where-carried")
-    def test_accepts_a_spec_another_pull_requests_squash_carried_unread(
-        self, branch, ready, capsys, monkeypatch
-    ):
-        """S8: the release pull request leaves the work item to the pull
-        request that carried it, its spec with it, also where the release
-        declares a work item of its own; the head branch's own pull request
-        reads the same spec."""
-        root, _code = branch
-        write(root, f"{MERGED_ITEM}/frame/design.md", spec_with(CONTINUED))
-        put_spec(root, spec_with(CONTINUED))
-        answered(monkeypatch)
-        released(root)
-        monkeypatch.setenv("GITHUB_HEAD_REF", RELEASE)
-        code, out = check(root, capsys)
-        assert code == 0, out
-        assert spec_lines(out) == [] and spec_lines(out, MERGED_ITEM) == [], out
-        own = "agentory/threads/1792000000-the-release"
-        write(
-            root,
-            f"{own}/routing.md",
-            ROUTING.format(review="straight to the PR", planning="the session").replace(
-                "feature/x", RELEASE
-            ),
-        )
-        commit(root, "the release's own work item")
-        code, out = check(root, capsys)
-        assert code == 1 and f"{own}/trail/gate.md" in out, out
-        assert spec_lines(out, MERGED_ITEM) == [], out
-        git(root, "switch", "-q", "-c", "feature/x", RELEASE)
-        monkeypatch.setenv("GITHUB_HEAD_REF", "feature/x")
-        _code, out = check(root, capsys)
-        assert len(spec_lines(out)) == 1, out
-
-    def test_refuses_the_working_tree_under_worktree_and_reads_head_otherwise(
-        self, branch, monkeypatch
-    ):
-        """S9: a spec written and not committed is refused where `WORKTREE`
-        is set, as `--worktree` sets it; CI reads HEAD, which does not carry
-        it, through git."""
-        root, _code = branch
-        text = spec_with(CONTINUED)
-        write(root, f"{ITEM}/frame/design.md", text)
-        monkeypatch.setattr(chain, "WORKTREE", True)
-        assert chain.rule_changes_read(str(root), ITEM) == [refused(root, text)]
-        monkeypatch.setattr(chain, "WORKTREE", False)
-        assert chain.rule_changes_read(str(root), ITEM) == []
-
-    def test_refuses_to_run_where_its_reader_will_not_load(
-        self, branch, ready, capsys, monkeypatch
-    ):
-        """S10: exit 2 naming the reader, for an edited spec and for the
-        judged item's spec; a work item with no `frame/design.md` never
-        reaches it. The edited spec is committed, since `main` reads the
-        diff for it; the judged item's is handed over (`reading`)."""
-        root, _code = branch
-        monkeypatch.setattr(chain, "rule_changes_reader", will_not_load)
-        assert chain.rule_changes_of(str(root), [ITEM]) == []
-        write(root, f"{MERGED_ITEM}/frame/design.md", spec_with(NOTHING))
-        commit(root, "another work item's spec")
-        answered(monkeypatch)
-        code = chain.main(["--baseline", "main", "--root", str(root)])
-        err = capsys.readouterr().err
-        assert code == 2, err
-        assert "the rule-changes reader would not load (a planted failure)" in err
-        reading(monkeypatch, {f"{ITEM}/frame/design.md": spec_with(NOTHING)})
-        code = chain.main(["--baseline", "main", "--root", str(root)])
-        err = capsys.readouterr().err
-        assert code == 2, err
-        assert (
-            "chain-check: the rule-changes reader would not load (a planted failure)"
-            in err
-        )
-
-    def test_refuses_another_work_items_spec_the_branch_adds_or_changes(
-        self, branch, ready, capsys
-    ):
-        """S12, S13: a declared work item's commit adds a spec to another
-        work item, as #941's squash did to 114 of them, or edits one that
-        parsed on the base into a section the reader refuses."""
-        root, _code = branch
-        rel = f"{MERGED_ITEM}/frame/design.md"
-        on_main(root, rel, spec_with(NOTHING))
-        text = spec_with(CONTINUED)
-        write(root, rel, text)
-        commit(root, "another work item's section, edited")
-        reviewed_to_head(root)
-        code, out = check(root, capsys)
-        assert code == 1, out
-        assert spec_lines(out, MERGED_ITEM) == [refusal(root, text, MERGED_ITEM)], out
-
-    @pytest.mark.rule("two-review-answers")
-    def test_refuses_another_work_items_spec_straight_to_the_pr(
-        self, branch, ready, capsys, monkeypatch
-    ):
-        """S14: under `straight to the PR` no round is owed, and the spec is
-        still read."""
-        root, _code = branch
-        write(
-            root,
-            f"{ITEM}/routing.md",
-            ROUTING.format(review="straight to the PR", planning="the session"),
-        )
-        git(root, "rm", "-rq", f"{ITEM}/trail/rounds")
-        text = spec_with(CONTINUED)
-        write(root, f"{MERGED_ITEM}/frame/design.md", text)
-        commit(root, "direct, and another work item's spec")
-        answered(monkeypatch)
-        code, out = check(root, capsys)
-        assert code == 1, out
-        assert spec_lines(out, MERGED_ITEM) == [refusal(root, text, MERGED_ITEM)], out
-
-    def test_accepts_a_pull_request_that_declares_nothing_reading_no_spec(
-        self, branch, ready, capsys, monkeypatch
-    ):
-        """S15: the promise in `hygiene.yml` and `CONTRIBUTING.md` holds."""
-        root, _code = branch
-        git(root, "rm", "-rq", ITEM)
-        write(root, f"{MERGED_ITEM}/frame/design.md", spec_with(CONTINUED))
-        commit(root, "no work item, and a spec")
-        answered(monkeypatch)
-        code, out = check(root, capsys)
-        assert code == 0, out
-        assert "declared neither way" in out
-        assert spec_lines(out, MERGED_ITEM) == [], out
-
-    def test_accepts_a_spec_only_moved_and_a_file_beside_or_below_one(
-        self, monkeypatch
-    ):
-        """S16: a move with the bytes unchanged writes no section; another
-        file beside a spec the branch leaves alone, and a `frame/design.md` one
-        directory down, write none either. The diff is handed over as
-        `changed` gives it, the move's two names in its `moved`
-        (`Test_changed` holds that reading of git); the one design the
-        branch edits is the one the arm reads."""
-        monkeypatch.setattr(chain, "carried_by", lambda *_args: None)
-        old, new = (
-            "agentory/threads/1788000001-old",
-            "agentory/threads/1788000001-moved",
-        )
-        moved = {f"{old}/frame/design.md", f"{new}/frame/design.md"}
-        paths = [
-            *sorted(moved),
-            f"{MERGED_ITEM}/frame/plan.md",
-            f"{MERGED_ITEM}/notes/frame/design.md",
-            f"{ITEM}/frame/design.md",
-        ]
-        edited = chain.edited_work_items(".", "main", paths, moved, "agentory/threads")
-        assert edited == [ITEM], edited
-
-
-# --- a check line inside a `to`, at the pull request (#1215) --------------------
-
-# The refusal's text around `rules.py`'s reason, pinned here so an edit to
-# `chain.CHECK_LINE_SAYS` meets a case.
-CHECK_LINE_SAYS = (
-    "`skills/settle/scripts/rules.py`, the reader `agentic rules --check` uses, "
-    "refuses this check line, which the build writes into `{file}` as it "
-    "stands: {why}"
-)
-COMMA = "check: f.txt, f.txt"
-# A line whose one target the branch's tree holds.
-HELD_LINE = "check: f.txt"
-
-
-def change_to(*lines, old="old words."):
-    """A `change` of `docs/policy.md` whose `to` holds LINES, its first on
-    the field line, and whose `from` reads OLD."""
-    to = "\n".join([f"  to: {lines[0]}", *(f"    {line}" for line in lines[1:])])
-    return (
-        f"- change\n  file: docs/policy.md\n  section: A section\n  from: {old}\n{to}\n"
-    )
-
-
-def check_line_refused(text, line, why, item=ITEM):
-    """The `(path, line, problem)` the arm gives for the check line LINE of
-    ITEM's spec reading TEXT, refused for WHY."""
-    said = CHECK_LINE_SAYS.format(file="docs/policy.md", why=why)
-    return (f"{item}/frame/design.md", line_at(text, line), said)
-
-
-def check_line_refusal(text, line, why, item=ITEM):
-    """The line the check prints outside CI for that refusal."""
-    return "{}:{}  {}".format(*check_line_refused(text, line, why, item))
-
-
-def reason(root, line):
-    """`rules.py`'s one reason for refusing LINE in the tree at ROOT."""
-    (why,) = chain.check_lines_reader().line_problems(str(root), line)
-    return why
-
-
-@pytest.mark.rule("a-check-line-in-a-to-is-read-at-the-pull-request")
-class Test_check_lines_in:
-    def test_refuses_a_line_the_reader_refuses_at_its_line_in_the_design(
-        self, branch, ready, capsys, monkeypatch
-    ):
-        """S1: a `to` ending with `check: f.txt, f.txt` is refused at
-        that line of the design, exit 1, with `rules.py`'s reason for the
-        comma. Seen red against the base, which passed it at exit 0."""
-        root, _code = branch
-        text = spec_with(change_to("new words.", COMMA))
-        put_spec(root, text)
-        answered(monkeypatch)
-        code, out = check(root, capsys)
-        assert code == 1, out
-        why = reason(root, COMMA)
-        assert "`,` is no part of a check line" in why
-        assert spec_lines(out) == [check_line_refusal(text, f"    {COMMA}", why)], out
-
-    def test_accepts_a_line_the_reader_holds_and_prints_nothing(
-        self, _branch_template, monkeypatch
-    ):
-        """S2: `check: f.txt`, a target the tree holds, holds, and nothing
-        is named for the design. Seen red under the mutation that refuses
-        every check line the `to` holds."""
-        root, _code = _branch_template
-        text = spec_with(change_to("new words.", HELD_LINE))
-        assert read_spec(monkeypatch, root, text) == ([], [])
-
-    def test_refuses_a_target_that_is_no_file_of_the_repository(
-        self, _branch_template, monkeypatch
-    ):
-        """S3: a target that does not resolve in the tree is refused at its
-        line with `rules.py`'s "does not exist". Seen red against the base."""
-        root, _code = _branch_template
-        line = "check: tests/no_such_file.py"
-        text = spec_with(change_to("new words.", line))
-        found, _notices = read_spec(monkeypatch, root, text)
-        why = reason(root, line)
-        assert why == "tests/no_such_file.py does not exist"
-        assert found == [check_line_refused(text, f"    {line}", why)], found
-
-    def test_refuses_a_line_on_the_field_line_at_the_field_line(
-        self, _branch_template, monkeypatch
-    ):
-        """S6: a `to` whose value opens with the check line is refused at the
-        `to:` line itself. Seen red against the base."""
-        root, _code = _branch_template
-        text = spec_with(change_to(COMMA))
-        found, _notices = read_spec(monkeypatch, root, text)
-        assert found == [
-            check_line_refused(text, f"  to: {COMMA}", reason(root, COMMA))
-        ], found
-
-    def test_names_a_near_line_as_not_read_at_its_line_and_passes(
-        self, _branch_template, monkeypatch
-    ):
-        """S4: `Check: x` opens like a check line and is not one; it is
-        named as not read at its design line and decides nothing. Seen red
-        under the mutation that drops the notices of a `to`."""
-        root, _code = _branch_template
-        text = spec_with(change_to("new words.", "Check: x"))
-        found, notices = read_spec(monkeypatch, root, text)
-        (why,) = [w for _, _, w in chain.check_lines_reader().unread_lines("Check: x")]
-        notice = chain.RULE_CHANGES_UNREAD.format(why=why)
-        number = line_at(text, "    Check: x")
-        assert (found, notices) == ([], [(f"{ITEM}/frame/design.md", number, notice)])
-
-    def test_reads_the_to_of_an_add_as_of_a_change(self, _branch_template, monkeypatch):
-        """S1 for an `add`: the build writes an `add`'s `to` into the policy
-        root as it writes a `change`'s, so the comma line is refused at its
-        line. Seen red under the mutation that reads a `change` alone."""
-        root, _code = _branch_template
-        text = spec_with(
-            f"- add\n  file: docs/policy.md\n  to: new words.\n    {COMMA}\n"
-        )
-        found, _notices = read_spec(monkeypatch, root, text)
-        assert found == [
-            check_line_refused(text, f"    {COMMA}", reason(root, COMMA))
-        ], found
-
-    def test_reads_no_check_line_in_a_from(self, _branch_template, monkeypatch):
-        """S5: the comma line in a `change`'s `from` and in a `remove`'s
-        `from` passes and is not named, since nothing writes either into
-        the policy root. Seen red under the mutation that reads every field."""
-        root, _code = _branch_template
-        removed = (
-            "- remove\n  file: docs/policy.md\n  section: A section\n"
-            f"  from: old words.\n    {COMMA}\n"
-        )
-        old = f"old words.\n    {COMMA}"
-        text = spec_with(change_to("new words.", HELD_LINE, old=old) + removed)
-        assert read_spec(monkeypatch, root, text) == ([], [])
-
-    def test_ends_at_exit_2_where_its_reader_will_not_load_or_read(
-        self, branch, capsys, monkeypatch
-    ):
-        """A `rules.py` that will not load ends the arms at None, which
-        `main` reads as exit 2, the reason on stderr; so does one that loads
-        and cannot read the tree, a test file that does not parse where a
-        `to` names a marker."""
-        root, _code = branch
-        reading(
-            monkeypatch,
-            {f"{ITEM}/frame/design.md": spec_with(change_to("new words.", HELD_LINE))},
-        )
-        there = chain.CHECK_LINES_READER
-        monkeypatch.setattr(chain, "_check_lines", None)
-        monkeypatch.setattr(chain, "CHECK_LINES_READER", str(root / "no_rules.py"))
-        assert chain.rule_changes_of(str(root), [ITEM]) is None
-        err = capsys.readouterr().err
-        assert (
-            "chain-check: the check-line reader `skills/settle/scripts/rules.py` "
-            in err
-        )
-        assert "would not load" in err
-        monkeypatch.setattr(chain, "CHECK_LINES_READER", there)
-        write(root, "tests/test_broken.py", '@pytest.mark.rule("x")\ndef test_x(:\n')
-        reading(
-            monkeypatch,
-            {
-                f"{ITEM}/frame/design.md": spec_with(
-                    change_to("new words.", "check: some-marker")
-                )
-            },
-        )
-        assert chain.rule_changes_of(str(root), [ITEM]) is None
-        err = capsys.readouterr().err
-        assert (
-            "chain-check: `skills/settle/scripts/rules.py` could not read the check "
-            f"lines of {ITEM}/frame/design.md: tests/test_broken.py could not be "
-            "read as Python (SyntaxError)"
-        ) in err
-
-
-# --- the pins and copies of a rule change, at the pull request (#1216) ----------
-
-# The notices' texts, pinned here so an edit to `chain.PIN_SAYS` or
-# `chain.COPY_SAYS` meets a case.
-PIN_SAYS = (
-    "a test pins text this operation takes out of `{file}`: `{test}:{line}` "
-    'holds "{literal}", and the `to` does not'
-)
-COPY_SAYS = (
-    "this `to` repeats a passage of `{path}`: {count} of its runs of {window} "
-    'words stand there, one of them "{run}"'
-)
-OLD_RULE = "the old rule says this"
-# A literal of five words at line 3, a docstring holding the same words at
-# line 2, and a literal of three words at line 4: the `from` below holds all
-# three, and only the first is a pin.
-PINNING = (
-    "def test_x():\n"
-    f'    """{OLD_RULE}"""\n'
-    f'    assert "{OLD_RULE}" in text\n'
-    '    assert "the old rule" in text\n'
-)
-
-
 # The checkout of each workflow that runs this check: its file and its job.
 CHECKOUTS = [
     ("templates/setup/hygiene.yml", "hygiene"),
@@ -2706,358 +2130,6 @@ def at_checkout(root, path, job):
         git(root, "merge", "-q", "--no-ff", "feature/x", "-m", "GitHub's merge")
     else:
         pytest.fail(f"{path} checks out {ref!r}, which this case does not take")
-
-
-def words_of(n):
-    return " ".join(f"w{i}" for i in range(n))
-
-
-def pin_said(file="docs/policy.md"):
-    """The pin notice for `OLD_RULE` at line 3 of `tests/test_pinning.py`."""
-    return PIN_SAYS.format(
-        file=file, test="tests/test_pinning.py", line=3, literal=OLD_RULE
-    )
-
-
-def planted(monkeypatch, root, text):
-    """`(found, notices)`: what `rule_changes_read` gives for ITEM's design
-    reading TEXT in a copy's working tree at ROOT, read under `WORKTREE`,
-    with the files a case planted there staged, so git lists them as
-    tracked as `_read_tree` asks it."""
-    write(root, f"{ITEM}/frame/design.md", text)
-    git(root, "add", "-A")
-    monkeypatch.setattr(chain, "WORKTREE", True)
-    notices = []
-    return chain.rule_changes_read(str(root), ITEM, notices), notices
-
-
-def at(notices, path=f"{ITEM}/frame/design.md"):
-    """`[(line, notice)]` of NOTICES standing at PATH."""
-    return [(line, why) for where, line, why in notices if where == path]
-
-
-@pytest.mark.rule("a-rule-change-names-the-pins-and-copies-it-breaks")
-class Test_pins_and_copies_in:
-    def test_names_a_pin_at_the_froms_line_and_no_docstring_or_three_words(
-        self, branch, ready, capsys, monkeypatch
-    ):
-        """S1, S5: a `from` holding a test's literal of five words, which the
-        `to` drops, is named at the `from`'s line, a notice annotation in CI,
-        and the ready pull request exits 0. The docstring and the literal of
-        three words the `from` also holds are not named. Seen red against the
-        base, which printed nothing for the design."""
-        root, _code = branch
-        write(root, "tests/test_pinning.py", PINNING)
-        text = spec_with(change_to("a new rule.", old=f"{OLD_RULE}."))
-        put_spec(root, text)
-        answered(monkeypatch)
-        number = line_at(text, f"  from: {OLD_RULE}.")
-        code, out = check(root, capsys)
-        assert code == 0, out
-        assert spec_lines(out) == [f"{ITEM}/frame/design.md:{number}  {pin_said()}"]
-        monkeypatch.setenv("GITHUB_ACTIONS", "true")
-        code, out = check(root, capsys)
-        assert code == 0, out
-        assert spec_lines(out) == [
-            f"::notice file={ITEM}/frame/design.md,line={number}::{pin_said()}"
-        ], out
-
-    def test_accepts_a_to_that_keeps_the_literal_naming_nothing(
-        self, branch, monkeypatch
-    ):
-        """S2: the `to` keeps the literal, so nothing is named. Seen red
-        under the mutation that reads no `to`."""
-        root, _code = branch
-        write(root, "tests/test_pinning.py", PINNING)
-        text = spec_with(change_to(f"So {OLD_RULE}, and more.", old=f"{OLD_RULE}."))
-        assert planted(monkeypatch, root, text) == ([], [])
-
-    def test_names_a_pin_in_a_section_a_remove_takes_out_whole(
-        self, branch, monkeypatch
-    ):
-        """S3: a `remove` with no `from` takes its section out, as the working
-        tree holds it, and a literal standing there is named at the
-        operation's line. Seen red against the base."""
-        root, _code = branch
-        write(root, "tests/test_pinning.py", PINNING)
-        write(
-            root,
-            "docs/policy.md",
-            f"# Policy\n\n## A section\n\nWhere {OLD_RULE}, it\nstands.\n\n"
-            "## Another\n\nOther words.\n",
-        )
-        text = spec_with("- remove\n  file: docs/policy.md\n  section: A section\n")
-        found, notices = planted(monkeypatch, root, text)
-        number = line_at(text, "- remove")
-        assert (found, notices) == (
-            [],
-            [(f"{ITEM}/frame/design.md", number, pin_said())],
-        )
-
-    @pytest.mark.parametrize("which", [ITEM, MERGED_ITEM], ids=["judged", "edited"])
-    def test_the_check_reads_the_merge_base_for_a_section_the_build_took_out(
-        self, branch, ready, capsys, monkeypatch, which
-    ):
-        """Round 1 of #1970, finding 2, through `main`: the policy document
-        holds the section on `main` and the branch, which merged `main`, took
-        it out, so the notice is read from the merge base `main` computes.
-        Seen red under the mutation that leaves the merge base out of the
-        call. The design is the judged work item's, or another work item's
-        that the branch edits."""
-        root, _code = branch
-        git(root, "checkout", "-q", "main")
-        write(root, "tests/test_pinning.py", PINNING)
-        write(
-            root,
-            "docs/policy.md",
-            f"# Policy\n\n## A section\n\nWhere {OLD_RULE}, it\nstands.\n\n"
-            "## Another\n\nOther words.\n",
-        )
-        commit(root, "the policy on main")
-        git(root, "checkout", "-q", "feature/x")
-        git(root, "merge", "-q", "--no-edit", "main")
-        write(root, "docs/policy.md", "# Policy\n\n## Another\n\nOther words.\n")
-        text = spec_with("- remove\n  file: docs/policy.md\n  section: A section\n")
-        write(root, f"{which}/frame/design.md", text)
-        commit(root, "the spec")
-        answered(monkeypatch)
-        number = line_at(text, "- remove")
-        code, out = check(root, capsys)
-        assert code == 0, out
-        assert spec_lines(out, which) == [
-            f"{which}/frame/design.md:{number}  {pin_said()}"
-        ]
-
-    def test_names_a_copy_at_the_tos_line_and_no_run_of_fourteen(
-        self, branch, monkeypatch
-    ):
-        """S4: a `to` sharing one run of 15 words with a `skills/` file names
-        that file and the run at the `to`'s line; another file sharing 14
-        words is not named. Seen red against the base."""
-        root, _code = branch
-        run = words_of(15)
-        write(root, "skills/planted/SKILL.md", f"Its own words, then {run} and on.\n")
-        write(root, "skills/short/SKILL.md", f"Then {words_of(14)} and on.\n")
-        text = spec_with(change_to(f"New {run} rule."))
-        found, notices = planted(monkeypatch, root, text)
-        said = COPY_SAYS.format(
-            path="skills/planted/SKILL.md", count=1, window=15, run=run
-        )
-        number = line_at(text, f"  to: New {run} rule.")
-        assert (found, notices) == ([], [(f"{ITEM}/frame/design.md", number, said)])
-
-    def test_refuses_to_name_a_copy_landing_in_a_korean_edition(
-        self, branch, monkeypatch
-    ):
-        """S5: a `to` that lands in a `*.ko.md` file is outside the corpus and
-        names no copy, though it shares a run of 15 words with a planted
-        `skills/` file. Seen red with only the `.ko.md` exclusion of
-        `passages.py#in_corpus` removed, the line naming that planted file."""
-        root, _code = branch
-        run = words_of(15)
-        write(root, "skills/planted/SKILL.md", f"Its own words, then {run} and on.\n")
-        text = spec_with(f"- add\n  file: docs/policy.ko.md\n  to: New {run} rule.\n")
-        assert planted(monkeypatch, root, text) == ([], [])
-
-    def test_names_a_test_file_that_does_not_parse_as_not_read(
-        self, branch, monkeypatch
-    ):
-        """S5: a test file that does not parse is named as not read at its
-        line 0, a notice, so nothing is refused for it. Seen red against the
-        base."""
-        root, _code = branch
-        write(root, "tests/test_broken.py", "def test_x(:\n")
-        text = spec_with(change_to("a new rule.", old=f"{OLD_RULE}."))
-        found, notices = planted(monkeypatch, root, text)
-        why = (
-            "`tests/test_broken.py` could not be read as Python (SyntaxError), "
-            "so no pin in it is named"
-        )
-        assert found == [] and at(notices) == [], notices
-        assert at(notices, "tests/test_broken.py") == [(0, f"not read: {why}")]
-
-    def test_names_a_rule_document_that_does_not_decode_as_not_read(
-        self, branch, monkeypatch
-    ):
-        """A rule document that is not UTF-8 is named as not read at its line
-        0, a notice, so nothing is refused for it. Seen red against the build
-        before the document's notice existed, which skipped it silently."""
-        root, _code = branch
-        (root / "skills" / "bad").mkdir(parents=True)
-        (root / "skills" / "bad" / "SKILL.md").write_bytes(b"\xff\xfe not text\n")
-        found, notices = planted(monkeypatch, root, spec_with(change_to("a new rule.")))
-        why = (
-            "`skills/bad/SKILL.md` could not be read (UnicodeDecodeError), so no "
-            "copy of it is named"
-        )
-        assert found == [], found
-        assert at(notices, "skills/bad/SKILL.md") == [(0, f"not read: {why}")]
-
-    def test_names_a_copy_a_change_keeps_in_its_to(self, branch, monkeypatch):
-        """Round 2, finding 1: a `change` that shortens a passage of
-        `docs/policy.md` and keeps a run of 15 of its words, beside an `add`
-        of the whole passage to `docs/other.md`: `docs/policy.md` keeps a copy
-        after the settle, named at the `add`'s `to`."""
-        root, _code = branch
-        passage = f"Then {words_of(15)} and on."
-        kept = f"Then {words_of(15)} and see the other file."
-        write(
-            root,
-            "docs/policy.md",
-            f"# Policy\n\n## A section\n\n{passage}\n\n## Another\n\nOther words.\n",
-        )
-        text = spec_with(
-            "- change\n  file: docs/policy.md\n  section: A section\n"
-            f"  from: {passage}\n  to: {kept}\n"
-            f"- add\n  file: docs/other.md\n  to: {passage}\n"
-        )
-        found, notices = planted(monkeypatch, root, text)
-        said = COPY_SAYS.format(
-            path="docs/policy.md", count=3, window=15, run=f"then {words_of(14)}"
-        )
-        number = line_at(text, f"  to: {passage}")
-        assert (found, notices) == ([], [(f"{ITEM}/frame/design.md", number, said)])
-
-    def test_names_a_passage_two_adds_of_one_design_put_in_two_documents(
-        self, branch, monkeypatch
-    ):
-        """Round 3, finding 1: two `add`s of one passage into two documents
-        that do not hold it. Each document holds it after the settle, so each
-        `to` names the other document."""
-        root, _code = branch
-        passage = f"Then {words_of(15)} and on."
-        write(root, "docs/a.md", "# A\n\n## One\n\nOther words here.\n")
-        write(root, "docs/b.md", "# B\n\n## Two\n\nStill other words.\n")
-        text = spec_with(
-            f"- add\n  file: docs/a.md\n  section: One\n  to: {passage}\n"
-            f"- add\n  file: docs/b.md\n  section: Two\n  to: {passage}\n"
-        )
-        found, notices = planted(monkeypatch, root, text)
-        run = f"then {words_of(14)}"
-        first, second = [
-            i + 1 for i, ln in enumerate(text.split("\n")) if passage in ln
-        ]
-        assert found == [], found
-        assert at(notices) == [
-            (first, COPY_SAYS.format(path="docs/b.md", count=4, window=15, run=run)),
-            (second, COPY_SAYS.format(path="docs/a.md", count=4, window=15, run=run)),
-        ], notices
-
-    def test_accepts_a_passage_the_design_moves_naming_no_copy(
-        self, branch, monkeypatch
-    ):
-        """Round 1, finding 1: a design that removes a section of
-        `docs/policy.md` and adds its passage to `docs/other.md` moves it, so
-        `docs/policy.md` holds no copy after the settle and none is named."""
-        root, _code = branch
-        passage = f"Then {words_of(15)} and on."
-        write(
-            root,
-            "docs/policy.md",
-            f"# Policy\n\n## A section\n\n{passage}\n\n## Another\n\nOther words.\n",
-        )
-        text = spec_with(
-            "- remove\n  file: docs/policy.md\n  section: A section\n"
-            f"- add\n  file: docs/other.md\n  to: {passage}\n"
-        )
-        assert planted(monkeypatch, root, text) == ([], [])
-
-    @pytest.mark.parametrize(
-        "policy, why",
-        [
-            (None, "the document is not in the tree"),
-            ("# Policy\n\n## Another\n\nwords.\n", "no heading `Missing`"),
-        ],
-        ids=["no-document", "no-section"],
-    )
-    def test_names_a_section_a_remove_cannot_read_as_not_read(
-        self, branch, monkeypatch, policy, why
-    ):
-        """Round 1, finding 2: a `remove` with no `from` whose document or
-        section the working tree lacks is named as not read at the
-        operation's line, with the section reader's reason."""
-        root, _code = branch
-        if policy is not None:
-            write(root, "docs/policy.md", policy)
-        text = spec_with("- remove\n  file: docs/policy.md\n  section: Missing\n")
-        found, notices = planted(monkeypatch, root, text)
-        said = (
-            "the section `Missing` of `docs/policy.md` that this `remove` takes "
-            f"out could not be read ({why}), so no pin in it is named"
-        )
-        number = line_at(text, "- remove")
-        assert (found, at(notices)) == ([], [(number, f"not read: {said}")])
-
-    def test_names_a_test_and_a_document_it_cannot_open_as_not_read(
-        self, branch, monkeypatch
-    ):
-        """Round 1, finding 2: a tracked test file and a tracked rule document
-        that the working tree holds as a directory cannot be opened, and each
-        is named as not read; the error's name is the platform's. The two are
-        staged, then replaced, so git still lists them."""
-        root, _code = branch
-        write(root, "tests/test_gone.py", "x = 1\n")
-        write(root, "skills/gone/SKILL.md", "Words.\n")
-        write(root, f"{ITEM}/frame/design.md", spec_with(change_to("a new rule.")))
-        git(root, "add", "-A")
-        for rel in ("tests/test_gone.py", "skills/gone/SKILL.md"):
-            (root / rel).unlink()
-            (root / rel).mkdir()
-        monkeypatch.setattr(chain, "WORKTREE", True)
-        notices = []
-        assert chain.rule_changes_read(str(root), ITEM, notices) == []
-        test = "not read: `tests/test_gone.py` could not be read as Python ("
-        document = "not read: `skills/gone/SKILL.md` could not be read ("
-        ((line, said),) = at(notices, "tests/test_gone.py")
-        assert line == 0 and said.startswith(test), notices
-        ((line, said),) = at(notices, "skills/gone/SKILL.md")
-        assert line == 0 and said.startswith(document), notices
-
-    @pytest.mark.parametrize("error", [RecursionError, MemoryError])
-    def test_names_a_test_the_parser_gives_up_on_as_not_read(
-        self, branch, monkeypatch, error
-    ):
-        """Round 1, finding 2: `ast.parse` raises `RecursionError` or
-        `MemoryError` on a source nested past its limit, and such a test file
-        is named as not read rather than ending the check."""
-        root, _code = branch
-        write(root, "tests/test_deep.py", "x = 1  # deep\n")
-        rules = chain.rule_changes_reader()
-        literals = rules.literals
-
-        def gives_up(source):
-            if "# deep" in source:
-                raise error
-            return literals(source)
-
-        monkeypatch.setattr(rules, "literals", gives_up)
-        found, notices = planted(monkeypatch, root, spec_with(change_to("a new rule.")))
-        why = (
-            f"`tests/test_deep.py` could not be read as Python ({error.__name__}), "
-            "so no pin in it is named"
-        )
-        assert found == [], found
-        assert at(notices, "tests/test_deep.py") == [(0, f"not read: {why}")]
-
-    def test_names_a_listing_git_could_not_make_as_not_read(self, branch, monkeypatch):
-        """Round 1, finding 2: where git cannot list the tracked tests, none
-        is read, and the run says so rather than reading as no pin."""
-        root, _code = branch
-        git_of = chain.git
-
-        def no_listing(where, *args):
-            # The tracked listing alone; `changed` lists untracked files too.
-            return None if args[:2] == ("ls-files", "-z") else git_of(where, *args)
-
-        monkeypatch.setattr(chain, "git", no_listing)
-        found, notices = planted(monkeypatch, root, spec_with(change_to("a new rule.")))
-        assert found == [], found
-        for pathspec, what in (("tests/*.py", "pin"), ("*.md", "copy")):
-            said = (
-                f"git could not list the tracked files `{pathspec}` matches, so "
-                f"none of them is read for a {what}"
-            )
-            assert ("", 0, f"not read: {said}") in notices, notices
 
 
 # --- the parity arm at the pull request (#988) -------------------------------------
@@ -5618,19 +4690,15 @@ class Test_main:
     def test_a_base_change_after_the_gate_run_refuses_no_branch(
         self, branch, ready, capsys, monkeypatch, path, job
     ):
-        """#2013 S3. A declared work item whose design names a test by a
-        `check:` line, its gate run and cleared inspection at the branch's
-        head, and a base that gained after them a `File length` key with a
-        file of its own past the limit and a commit moving that test. Run at
-        the commit the workflow's checkout takes, the check prints no line of
-        the file length arm or the rule changes arm. At GitHub's merge, which
-        a checkout naming no `ref:` takes, the file length arm refused the
-        base's file and the rule changes arm the design's `check:` line.
-        Seen red against each workflow before #2013, whose checkout named
-        no `ref:`."""
+        """#2013 S3. A declared work item with its gate run and cleared
+        inspection at the branch's head, and a base that gained after them a
+        `File length` key with a file of its own past the limit. Run at the
+        commit the workflow's checkout takes, the check prints no line of the
+        file length arm. At GitHub's merge, which a checkout naming no `ref:`
+        takes, the file length arm refused the base's file. Seen red against
+        each workflow before #2013, whose checkout named no `ref:`."""
         root, _code = branch
         on_main(root, MOVED, "def test_one():\n    pass\n")
-        put_spec(root, spec_with(change_to("new words.", f"check: {MOVED}")))
         reviewed_to_head(root)
         git(root, "switch", "-q", "main")
         write(root, BASES_LONG, "a line\n" * 5)
@@ -5649,7 +4717,29 @@ class Test_main:
         assert [
             ln for ln in out.splitlines() if ln.startswith(f"{BASES_LONG}:")
         ] == [], out
-        assert spec_lines(out) == [], out
+        assert code == 0, out
+
+    def test_accepts_a_design_whose_rule_changes_no_reader_takes(
+        self, branch, ready, capsys, monkeypatch
+    ):
+        """S5: a design an older release wrote, its `## Grounding` standing
+        in it and its `## Rule changes` holding a no-change block that
+        continues a line two spaces in, which the reader of the section
+        refused before #2069, is read by no arm of the check: a ready pull
+        request exits 0 and no line names the design. Seen red against the
+        check that read the section, which refused it at its line."""
+        root, _code = branch
+        design = (
+            "# spec\n\n## Grounding\n\nA fact.\n\n## Rule changes\n\n"
+            "- nothing\n  why: a reason\n  that continues two spaces in\n\n"
+            "## Removes\n\nnone\n\n" + SPEC.split("\n\n")[-1]
+        )
+        write(root, f"{ITEM}/frame/design.md", design)
+        commit(root, "the design")
+        reviewed_to_head(root)
+        answered(monkeypatch)
+        code, out = check(root, capsys)
+        assert [ln for ln in out.splitlines() if f"{ITEM}/frame/design.md" in ln] == []
         assert code == 0, out
 
     @pytest.mark.rule("old-table-shape-refused")
@@ -5775,7 +4865,6 @@ class Test_main:
             ("log",),
             ("merge-base", "--is-ancestor"),
             ("diff-tree",),
-            (f"HEAD:{ITEM}/frame/design.md",),
         ],
         ids=[
             "toplevel",
@@ -5788,7 +4877,6 @@ class Test_main:
             "trailers",
             "is_ancestor",
             "touched",
-            "rule_changes_read",
         ],
     )
     def test_refuses_a_git_that_did_not_answer_in_one_line(
@@ -5799,8 +4887,7 @@ class Test_main:
         runner's line naming the command and the bound, at exit 2, the
         check's could-not-run code, with no traceback. The repository's own
         top is one of the reads, so a git that did not answer is not read as
-        no repository, and so is the rule-changes reader's read of a design,
-        so it is not named as a reader that would not load. Seen red against
+        no repository. Seen red against
         `chain_check.py` before #1573, where the timeout was raised out of
         `main`."""
         root, _code = _branch_template
@@ -6549,17 +5636,16 @@ class Test_main:
 
     @pytest.mark.parametrize(
         "stop",
-        ["trailers", "rule_changes", "body", "edited_rule_changes", "originals", "git"],
+        ["trailers", "body", "originals", "git"],
     )
     def test_names_each_grown_file_after_the_reason_the_check_stopped(
         self, branch, ready, monkeypatch, capsys, stop
     ):
         """Round 2's finding 1 of #1727, which reopens round 1's: each way
         the check ends with exit 2 after the file-length arm says why on
-        stderr, which the gate quotes after stdout. The five returns of 2
-        that follow the arm, where the trailers, a design's rule changes,
-        the body, an edited design's rule changes or the originals cannot
-        be read, and a git read that did not answer, each leave the reason
+        stderr, which the gate quotes after stdout. The returns of 2
+        that follow the arm, where the trailers, the body or the originals
+        cannot be read, and a git read that did not answer, each leave the reason
         in the gate's quote and the notices of the files the change grew
         past the guide as the last lines of stderr. Seen red against the
         check as round 1's fix pass left it, which printed the notices on
@@ -6581,9 +5667,7 @@ class Test_main:
         elif stop == "git":
             asked = unanswered(monkeypatch, "merge-base", "--is-ancestor")
         else:
-            name = "originals_of" if stop == "originals" else "rule_changes_of"
-            at = 2 if stop == "edited_rule_changes" else 1
-            reason = stop_reader(monkeypatch, name, at)
+            reason = stop_reader(monkeypatch, "originals_of")
         code = chain.main(["--baseline", "main", "--root", str(root)])
         seen = capsys.readouterr()
         if stop == "git":
@@ -7743,21 +6827,7 @@ def test_the_template_is_the_record_the_check_reads():
     assert [c for c in text if EMOJI.match(c)] == []
 
 
-# --- what git answers, and the policy root (#1482) ---------------------------
-
-
-class Test_policy_root:
-    def test_accepts_the_row_a_config_writes(self, joined, tmp_path):
-        d = copy_of(joined, tmp_path)
-        write(
-            d,
-            "agentory/config.json",
-            config_json(("Policy root", "rules")),
-        )
-        assert chain.policy_root(str(d)) == "rules"
-
-    def test_refuses_to_read_anything_but_docs_with_no_row(self, joined):
-        assert chain.policy_root(str(joined)) == "docs"
+# --- what git answers (#1482) ---------------------------------------------------
 
 
 def answering(monkeypatch, word, stdout):
@@ -7901,14 +6971,6 @@ class Test_settled:
     )
     def test_refuses_a_directory_the_ref_does_not_hold(self, settle, ref, name):
         assert chain.settled(str(settle), ref, [f"specs/{name}"]) == set()
-
-
-class Test_rule_changes_reader:
-    def test_accepts_the_one_reader_of_a_specs_rule_changes(self):
-        assert callable(chain.rule_changes_reader().parse)
-
-    def test_refuses_to_load_it_twice(self):
-        assert chain.rule_changes_reader() is chain.rule_changes_reader()
 
 
 test_census = census_case(TARGET)

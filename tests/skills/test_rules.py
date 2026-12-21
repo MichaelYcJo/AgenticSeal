@@ -600,37 +600,25 @@ class Test_main:
         assert code == 1, out
         assert "is no eval case: write `evals/behaviour/<agent>/<case>/`" in out, out
 
-    def test_a_refusal_in_a_section_a_pending_remove_takes_out_is_excused_and_named(
+    def test_a_refusal_in_a_section_an_unsettled_design_removes_is_refused(
         self, tmp_path, capsys
     ):
-        """A `check:` line inside a section an unsettled design's `remove` with
-        no `from` takes out at the settle is excused: printed with the work item
-        that removes it, and exit 0. A `remove` of another section, and one
-        with a `from` that takes out a text and leaves the section, excuse
-        nothing."""
+        """S12: a `check:` line whose target is no file is refused wherever it
+        stands, a section that an unsettled design, in the operation form an
+        older release wrote, removes among them, and no line is printed as excused. Seen red against the
+        reader that excused such a line before #2069, which exited 0."""
         gone = doc(rule("check: tests/test_gone.py"))
         design = "agentory/threads/1-a/frame/design.md"
-        removal = "# Design\n\n## Rule changes\n\n- remove\n  file: docs/a.md\n"
-        written = {"docs/a.md": gone, design: removal + "  section: The heading\n"}
-        code, out = checked(tmp_path, written, capsys)
-        assert code == 0, out
+        removal = (
+            "# Design\n\n## Rule changes\n\n- remove\n  file: docs/a.md\n"
+            "  section: The heading\n"
+        )
+        code, out = checked(tmp_path, {"docs/a.md": gone, design: removal}, capsys)
+        assert code == 1, out
         assert (
-            "agentic rules: excused: docs/a.md:6: The heading: tests/test_gone.py does "
-            "not exist; agentory/threads/1-a/ removes this section, by its build or, "
-            "where no build wrote the remove, at the settle\n"
+            "agentic rules: docs/a.md:6: The heading: tests/test_gone.py does not exist\n"
         ) in out, out
-        assert (
-            "agentic rules: 1 excused in 1 check lines of 1 rule files, and every other "
-            "line holds.\n"
-        ) in out, out
-        for kept in (
-            "  section: Another heading\n",
-            "  section: The heading\n  from: **A rule.**\n",
-        ):
-            written[design] = removal + kept
-            code, out = checked(tmp_path, written, capsys)
-            assert code == 1, (kept, out)
-            assert "excused" not in out, (kept, out)
+        assert "excused" not in out, out
 
     def test_a_check_and_a_document_together_or_neither_is_exit_2(
         self, tmp_path, capsys

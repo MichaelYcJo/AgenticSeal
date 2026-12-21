@@ -50,6 +50,7 @@ WORK_ITEMS = "threads"
 FRAME = "frame"
 TRAIL = "trail"
 DESIGN = f"{FRAME}/design.md"
+GROUNDING = f"{FRAME}/grounding.md"
 PLAN = f"{FRAME}/plan.md"
 QUESTIONS = f"{FRAME}/questions.md"
 # A keep file of phase N, `frame/keep-<N>.txt` or `frame/keep-<N>-paths.txt`,

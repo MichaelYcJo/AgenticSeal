@@ -38,19 +38,18 @@ the finding.
 
 ## A paste-ready fix is read before it is applied
 
-A paste-ready fix is the proofer's claim and not the fix, and a spawn
-prompt or a judgment row that tells the fix pass to apply it names the fix
-without waiving the reading below. The fix pass applies it only after
-reading it against the frame and the code: what `frame/design.md` and the
-`frame/plan.md` row of the phase that built it say the changed unit does,
-and every input the code hands that unit. A procedure step is also read as
-its own reader would: in either `agentory/` root (contract rule 11), under
-every condition its file names, and in the release that ships it. In that
-release, a section the step cites holds the text the release ships, not the
-text a design's `## Rule changes` states and the build has not written into
-it. A paste-ready fix that writes a count or a universal contract rule 19
-refuses fails that reading too. Where that reading fails, the fix pass writes
-the fix in its own words and says so in `answer:`.
+A paste-ready fix is the proofer's claim and not the fix, and a spawn prompt or a
+judgment row that tells the fix pass to apply it names the fix without waiving the
+reading below. The fix pass applies it only after reading it against the frame and the
+code: what `frame/design.md` and the `frame/plan.md` row of the phase that built it say
+the changed unit does, and every input the code hands that unit. A procedure step is
+also read as its own reader would: in either `agentory/` root (contract rule 11), under
+every condition its file names, and in the release that ships it. In that release, a
+section the step cites holds the text the release ships, not the text a row of a
+design's `## Rule changes` states and the build has not written into the policy root. A
+paste-ready fix that writes a count or a universal contract rule 19 refuses fails that
+reading too. Where that reading fails, the fix pass writes the fix in its own words and
+says so in `answer:`.
 
 ## A fix that needs a unit the frame does not name waits for the fold
 
@@ -304,7 +303,7 @@ its closes file and runs it again, or, where the refusal is the command's
 error, names it in its hand-back as contract rule 18 asks. Two paragraphs of
 the form state what the block holds, and the fix pass reads both before it
 writes the first block: `docs/forms/the-round-record.md` *A
-finding's `verdict:` decides it, and severity is for people* gives the
+finding's `verdict:` decides it, and the orchestrator acts on its severity* gives the
 values its `verdict:` takes, and `docs/forms/the-round-record.md` *The fix
 pass appends one close block per finding and edits nothing else in the
 file* gives when the block carries a `location:` line of its own. Its

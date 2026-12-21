@@ -77,9 +77,11 @@ def test_the_inspector_reads_no_gate_record_where_a_check_is_named():
         "`local`, no gate runs beside your spawn and your prompt names no PID: "
         "open no `trail/gate.md`, read no record here, and go on to the "
         "writing of `inspection.md` below.",
-        "such a claim's row names that check, which `agentic pr-wait` reads on "
-        "the pull request after your verdict, as what holds it, and you re-run "
-        "nothing of that suite",
+        "where `agentory/config.json` names a check in `Test runner` the check "
+        "`agentic pr-wait` reads on the pull request after your verdict, answers "
+        "it, and `gaps.md` `## Not verified` holds that suite's row, so such a "
+        "claim takes no row of `## Claims re-run` and you re-run nothing of that "
+        "suite",
         "where `Test runner` names a check, that step reads no record and the "
         "rest holds",
         "a key that will not read is refused before the preflight's commit, by "

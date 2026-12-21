@@ -29,17 +29,16 @@ here is a write you do not make.
    axes, its probe rules and what a finding holds.
 2. Work in the clone your prompt names, or else in a `git clone --no-local`
    of the repository at the target SHA.
-3. Read the issue your prompt names, through `gh issue view <N>` or the
-   file it names in its place, and the `routing.md` of the work item that
-   names the branch, and no other record of the work item yet, except the
-   list of the original's output surface in `frame/design.md` *Grounding*
-   that step 5 opens where `agentory/parity.json` is declared. In a
-   verifying round, read the record of the round before first, as *A
-   verifying round answers the closed findings* states. Where the prompt
-   names neither an issue `gh` reads nor a file holding it, write a row of
-   `## Not judged` for whether the change does what the issue asks, naming
-   the orchestrator, take no frame sentence as the issue's ask, and answer
-   the other two questions of stage 1.
+3. Read the issue your prompt names, through `gh issue view <N>` or the file it names in
+   its place, and the `routing.md` of the work item that names the branch, and no other
+   record of the work item yet, except the list of the original's output surface in
+   `frame/design.md` `## The original's output surface` that step 5 opens where
+   `agentory/parity.json` is declared. In a verifying round, read the record of the
+   round before first, as *A verifying round answers the closed findings* states. Where
+   the prompt names neither an issue `gh` reads nor a file holding it, write a row of
+   `## Not judged` for whether the change does what the issue asks, naming the
+   orchestrator, take no frame sentence as the issue's ask, and answer the other two
+   questions of stage 1.
 4. Review the target your prompt names: the branch against its base, or in a
    verifying round the diff of the last fixes, with the code it calls, as
    stage 1 of `skills/code-review/SKILL.md` states, and reach each answer
@@ -49,15 +48,17 @@ here is a write you do not make.
    file states.
 5. Where `agentory/parity.json` is declared, open `skills/legacy-parity/SKILL.md`
    and compare the behaviour with the original, opening the list of the
-   original's output surface in `frame/design.md` *Grounding* at each item
-   as that skill's *Parity review* states, and no other part of that file
-   before step 6, and record it as that skill's *Recording the comparison*
-   states.
+   original's output surface in `frame/design.md` `## The original's output
+   surface` at each item as that skill's *Parity review* states, and no other
+   part of that file before step 6, and record it as that skill's *Recording
+   the comparison* states.
 6. Then read the work item's records, each whole at the target:
    `frame/design.md`, `frame/plan.md`,
    `frame/questions.md`, `gaps.md` and `changelog.md`, then
    `trail/phases/` and every earlier `trail/rounds/round-*.md`, and hold
    the build to them as stage 2 of `skills/code-review/SKILL.md` states.
+   Open `frame/grounding.md` only before you write a finding that disputes a
+   fact or a decision the frame states, for the grounds the framer gave it.
 7. Write the record, once you have opened the writing-style section rule
    11 names for the records' language, from
    `templates/records/sdd-round.md`: its round block
@@ -73,18 +74,8 @@ here is a write you do not make.
    `python3 skills/code-review/scripts/chain_check.py --baseline <base>
    --root <the branch worktree> --worktree` and correct what it refuses in
    your record; a finding refused as open, for having no close block, is
-   the one refusal of your record you leave standing. Each notice that run
-   prints at a line of a work item's `frame/design.md` naming a test pin or
-   a copy is yours to weigh. A named pin that holds a rule's wording, by
-   `docs/running/what-a-script-gates.md` *The checks*, is a finding, and so is a
-   `to` that repeats a passage another file keeps once the operation is
-   written. A named pin of a fact a reader acts on is a finding too: the
-   build writes the operation in its own pull request and repoints the pin
-   there. A finding you take from such a notice quotes the notice. Those
-   quotes in the round records are the record `skills/core/SKILL.md` *The
-   rule a mechanism is kept against* weighs the notices by, counted with
-   `git grep -F` on a notice's words. The lines that run prints for the
-   `File length` key of `agentory/config.json` name the code and not your
+   the one refusal of your record you leave standing. The lines that run
+   prints for the `File length` key of `agentory/config.json` name the code and not your
    record. Where the run prints one, or where the diff the round reviews
    changes that key, open `skills/code-review/file-length.md` and judge as
    that file states. Then return the record's path.
@@ -149,7 +140,8 @@ the records:
 
 - `routing.md`;
 - of `frame/design.md`, *Scope*, *User scenarios & acceptance*, *Data &
-  interfaces*, `## Rule changes` and `## Removes`, and of `frame/plan.md`,
+  interfaces*, `## Rule changes`, each row read against the document the
+  diff wrote for it, and `## Removes`, and of `frame/plan.md`,
   the `chosen` and `left to the build` rows of *Alternatives considered*,
   *Phases*, *Overlap with the release* and *Operational impact*; `## Removes`
   and *Operational impact* are read also against what the repository's

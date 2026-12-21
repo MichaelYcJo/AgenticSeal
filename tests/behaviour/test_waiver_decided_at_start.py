@@ -88,33 +88,20 @@ FRAME_READING = ("skills", "implement", "frame-reading.md")
 
 def in_force(rel, section):
     """The policy in force at SECTION of REL, flattened: the section as the
-    policy root holds it, with each pending `## Rule changes` item for that
-    section applied, a `change` replacing its `from` and an `add` appended
-    (`skills/implement/SKILL.md` *Document layout*). #1148 moved the routing
-    rows' grounds from the orchestration skill to the policy root through its rule changes, so these cases read
-    the grounds where they stand before the settle and after it alike."""
-    from conftest import load_lib_module, load_module
+    policy root holds it (`skills/implement/SKILL.md` *Document layout*).
+    #1148 moved the routing rows' grounds from the orchestration skill to the
+    policy root, so these cases read the grounds where they stand."""
+    from conftest import load_module
 
-    rules = load_module(
-        os.path.join(ROOT, "skills", "settle", "scripts", "rule_changes.py"),
-        "agentic_rule_changes_for_waiver",
+    sections = load_module(
+        os.path.join(ROOT, "skills", "settle", "scripts", "changed_sections.py"),
+        "agentic_changed_sections_for_waiver",
     )
-    config = load_lib_module("config.py", "agentic_config_for_waiver")
     text = read(*rel.split("/"))
-    span, why = rules.section_lines(text, section)
+    span, why = sections.section_lines(text, section)
     assert span, f"{rel}: {why}"
-    lines = rules.reader().gfm_lines(text)
-    body = flattened("\n".join(lines[span[0] - 1 : span[1]]))
-    home = os.path.join(ROOT, "agentory")
-    policy = config.policy_root(home)
-    for op, _item in rules.pending(home, policy):
-        if op.file != rel or op.section != section:
-            continue
-        if op.kind == "change" and flattened(op.old) in body:
-            body = body.replace(flattened(op.old), flattened(op.new))
-        elif op.kind == "add":
-            body += " " + flattened(op.new)
-    return body
+    lines = sections.BLOCKS.gfm_lines(text)
+    return flattened("\n".join(lines[span[0] - 1 : span[1]]))
 
 
 # The two policy sections the routing rows cite for their grounds (#1148).
@@ -1093,17 +1080,18 @@ def test_no_agent_definition_tells_an_agent_to_ask_a_person():
 
 def test_the_framer_writes_rule_changes_from_the_index():
     """S15 of #953. The framer states each rule change in `## Rule changes`
-    as the settle skill's section says, picks its file from the index, and
+    as the settle skill's section says, picks its document from the index, and
     reads the policy in force as the implement skill states it. The
-    definition cites the grammar, the index and the model; whether it
+    definition cites the form, the index and the model; whether it
     restates either is the proofer's to read."""
     framer = flattened(read(*FRAMER))
     # The citation `skills/settle/rule-changes.md` *Rule changes*, which the
-    # framer resolves to the grammar `rule_changes.py#parse` reads; the
-    # citation is the fact.
-    assert "as `skills/settle/rule-changes.md` *Rule changes* states it" in framer
+    # framer resolves to the form of the section; the citation is the fact.
+    assert "in the form `skills/settle/rule-changes.md` *Rule changes* states" in (
+        framer
+    )
     # The path `<policy root>/README.md`, which the framer opens to pick each
-    # `file:`.
+    # document.
     assert "picked from the index, `<policy root>/README.md`" in framer
     # The citation of the policy-in-force model, which the framer resolves.
     assert (
@@ -1134,7 +1122,8 @@ def test_both_halves_of_the_frame_reading_cite_the_alternatives_table():
     """#1148, `frame/design.md` *Scope* item 12. The orchestrator reads the
     frame against the issue before the first build spawn and the framer
     answers in one exchange. Both halves send a rejected proposal to the
-    plan's *Alternatives considered*. The answers, the bound and the check
+    `frame/grounding.md` `## Alternatives dropped` (#2069 moved the rows out of
+    the plan). The answers, the bound and the check
     line are the proofer's to read. The framer's half stands in
     `skills/implement/framing.md` since #1772, which a framer reads before
     the first build spawn."""
@@ -1144,11 +1133,11 @@ def test_both_halves_of_the_frame_reading_cite_the_alternatives_table():
     paragraph = raw[raw.index(lead) :].split("\n\n", 1)[0]
     reading = reading_section()
     for half, text in (("framer", flattened(paragraph)), ("orchestration", reading)):
-        # The heading *Alternatives considered*, which the framer resolves in
-        # `frame/plan.md` to write a rejected proposal as a row.
-        assert "*Alternatives considered*" in text, (
-            f"the {half} half no longer sends a rejection to the plan's "
-            "Alternatives table"
+        # The heading `## Alternatives dropped`, which the framer resolves in
+        # `frame/grounding.md` to write a rejected proposal as a row.
+        assert "`frame/grounding.md` `## Alternatives dropped`" in text, (
+            f"the {half} half no longer sends a rejection to the grounding's "
+            "Alternatives dropped table"
         )
 
 

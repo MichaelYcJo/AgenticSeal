@@ -59,7 +59,8 @@ def step(rel, n):
 
 def test_the_list_of_the_originals_surface_has_one_home_and_one_writer():
     """#15, the scenario *The frame lists the surface*: in a migration the
-    design's *Grounding* lists the original's output surface, and the
+    design's `## The original's output surface` lists the original's output
+    surface, and the
     framer writes it.
 
     The comparison started at the coordinates the design cited, so an item
@@ -69,7 +70,7 @@ def test_the_list_of_the_originals_surface_has_one_home_and_one_writer():
     body = prose(PARITY, "## The original's coordinates")
     # The path and the heading of the list's home, which the framer writes
     # and the tracer and the proofer open.
-    assert "`frame/design.md` *Grounding*" in body, (
+    assert "`frame/design.md` `## The original's output surface`" in body, (
         f"{PARITY} *The original's coordinates* names no home for the list"
     )
     # The party that writes the list, and the act. The section names the
@@ -84,7 +85,7 @@ def test_the_framer_is_sent_to_the_section_that_asks_for_the_list():
     """#15, the scenario *The frame lists the surface*, the framer's half:
     the order of a first frame names the parity config at its step 2, in
     `skills/implement/framing.md` since #1772, and the section that says
-    what the *Grounding* lists is the one it is sent to there. The config
+    what `## The original's output surface` lists is the one it is sent to there. The config
     alone says that the original ranks between the ticket and the code, and
     nothing of what the frame lists."""
     said = step("skills/implement/framing.md", 2)
@@ -97,7 +98,7 @@ def test_the_framer_is_sent_to_the_section_that_asks_for_the_list():
 def test_the_guide_names_the_originals_surface_as_a_place_for_a_unit_of_code():
     """#1702, design *Scope* item 21, round 1's finding 5. The guide's
     coordinate holds no line number and named a unit of code in two places,
-    while a migration's *Grounding* lists each item of the original's output
+    while a migration's `## The original's output surface` lists each item of the original's output
     surface by its coordinate at the baseline, which the tracer opens. The
     coordinate paragraph names that place and cites the section that gives
     its form. Why the baseline is outside the guide's reason is the
@@ -905,7 +906,8 @@ PLACEMENT = f"`{PROOFER}` *{PLACEMENT_LEAD[:-1]}*"
 # S12: the one part of `frame/design.md` a round opens in stage 1, where
 # `agentory/parity.json` is declared.
 ORIGINAL_LIST = (
-    "the list of the original's output surface in `frame/design.md` *Grounding*"
+    "the list of the original's output surface in `frame/design.md` "
+    "`## The original's output surface`"
 )
 
 
@@ -1189,7 +1191,8 @@ def test_a_difference_in_the_records_alone_is_a_nit():
 def test_a_migration_opens_the_original_list_in_stage_one():
     """#1924, S12, *Scope* items 1 and 5, and H4: where
     `agentory/parity.json` is declared, a round opens the list of the
-    original's output surface in `frame/design.md` *Grounding* in stage 1,
+    original's output surface in `frame/design.md`
+    `## The original's output surface` in stage 1,
     the one part of the frame it opens before stage 1 is answered. The
     proofer's step that reads the issue excepts the list beside
     `routing.md`, the step that compares with the original opens it, and

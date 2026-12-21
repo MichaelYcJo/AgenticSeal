@@ -468,7 +468,7 @@ def test_the_fix_pass_follows_its_own_file_and_the_form_states_the_close_block()
         # The two sections of the form a fix pass resolves for the close
         # block's values and its `location:` line (#1471).
         "`docs/forms/the-round-record.md` *A finding's `verdict:` decides it, "
-        "and severity is for people*",
+        "and the orchestrator acts on its severity*",
         "`docs/forms/the-round-record.md` *The fix pass appends one close block "
         "per finding and edits nothing else in the file*",
         # The contract rule a fix pass resolves for the two `agentory/` roots a
@@ -905,7 +905,7 @@ def test_each_step_of_the_crafter_names_the_part_of_the_implement_skill_it_opens
     assert "a paragraph's opening or a table row" in first, (
         "the read of the file whole no longer reaches a paragraph's opening or a row"
     )
-    # The row of *Document layout* on the operations a build writes, at the
+    # The row of *Document layout* on the rules a build writes, at the
     # step that writes them.
     assert DOCS_ROW in crafter_step(5), "step 5 no longer names the `docs/` row"
     # Step 7 cited the closing memo for a row's opening before #2057; the
@@ -1416,7 +1416,7 @@ MOVED_FRAMER_STEPS = (
     "Read the rest only for a question the plan turns on",
     "Read the tree for the files the work builds on",
     "Judge each question the plan turns on",
-    "Write `frame/design.md`, then `plan.md`, then the keep files",
+    "Write `frame/design.md`, then `frame/grounding.md`, then `plan.md`, then",
     "What the frame decided, one line each",
 )
 

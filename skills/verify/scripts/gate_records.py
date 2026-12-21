@@ -57,22 +57,10 @@ through the reader named:
                 one line at `routing.md` naming the row and what is missing.
                 Any other `Implementation` answer, or none, decides nothing,
                 and a table that reader refuses is `phases`' refusal
-  rule changes  each operation of `frame/design.md`'s `## Rule changes`,
-                parsed by `skills/settle/scripts/rule_changes.py#parse`, read
-                against its document in the working tree by
-                `skills/settle/scripts/settle.py#reading`, the reading of
-                `agentic settle`'s dry run: an `add` or a `change` whose `to`
-                is not in its section, a `remove` whose `from` text is still
-                in its section, and a `remove` with no `from` whose section's
-                heading still stands. Each operation is read against the tree
-                alone, so an operation whose `to` a later operation of the
-                same design rewrites is refused. A section that does not
-                parse is the chain arm's, and gives nothing here
 
 A work item with no `gaps.md`, no `frame/plan.md` or no `## Phases` section in
-it, or no `frame/design.md` or no `## Rule changes` section in it, is not read
-for that part, except that `frame` reads the absence of the frame under a
-`crafter` route. The work items are the ones `chain_check.py` judges, found by
+it is not read for that part, except that `frame` reads the absence of the
+frame under a `crafter` route. The work items are the ones `chain_check.py` judges, found by
 its own units: the one whose `routing.md` names the branch checked out, and
 each whose `routing.md` the branch's own commits since `--base` add or change
 and no other pull request's squash carried (`judged`). A declaration git does
@@ -125,8 +113,6 @@ READERS = {
     "closed": "lib/closed_row.py",
     "chain": "skills/code-review/scripts/chain_check.py",
     "path": "skills/code-review/scripts/run_path.py",
-    "rules": "skills/settle/scripts/rule_changes.py",
-    "settle": "skills/settle/scripts/settle.py",
 }
 
 NOT_LOADED = "{path} would not load ({why}), so no record was read"
@@ -142,10 +128,6 @@ NO_RECORD = (
     "phase {number}: the `Status` cell names {commit} and no `{record}` "
     "stands, which a phase a crafter built writes when it closes"
 )
-TO_ABSENT = "`{kind}`: its `to` is not in {place}{why}"
-FROM_STANDS = "`remove`: the text its `from` quotes still stands in {place}"
-SECTION_STANDS = "`remove`: the heading `{section}` still stands in {file}"
-WOULD_WRITE = "; `agentic settle`'s dry run would still write it"
 BEFORE_PREFLIGHT = (
     "the row is spelt `{opening}`, so it closes before the preflight: its "
     "answerer takes the run and closes it with `agentic close-row`; where "
@@ -558,58 +540,6 @@ def frames(r, item, rel):
     return [(f"{rel}/{r.routing.FILENAME}", 0, said)]
 
 
-def rule_changes(r, root, item, rel):
-    """`[(path, line, sentence)]` for the `## Rule changes` operations of the
-    work item at ITEM, `/`-joined REL, under ROOT, that `agentic settle`'s dry
-    run would still write: each at its line in the design, naming its
-    document and section and which fact holds. [] where the item holds no
-    design, or its section is absent, the no-change block, or refused by the
-    parser."""
-    design = f"{rel}/{r.optin.DESIGN}"
-    text, why = _text(os.path.join(item, *r.optin.DESIGN.split("/")))
-    if why:
-        return [(design, 0, why)]
-    if text is None:
-        return []
-    parsed = r.rules.parse(text, r.chain.policy_root(root))
-    # None for no section; [] for the no-change block and for a section the
-    # parser refuses, with its errors, which are the chain arm's.
-    if not parsed.ops:
-        return []
-    out = []
-    for op in parsed.ops:
-        doc, why = _text(r.gitcmd.under_root(root, op.file))
-        if why:
-            out.append((design, op.line, f"`{op.file}` {why}"))
-            continue
-        said = _unwritten(r, doc, op)
-        if said:
-            out.append((design, op.line, said + WOULD_WRITE))
-    return out
-
-
-def _unwritten(r, doc, op):
-    """The sentence naming what of OP the document text DOC, None where it
-    is not in the tree, does not hold, or None where it holds it."""
-    place = f"`{op.file}` section `{op.section}`" if op.section else f"`{op.file}`"
-    found = dict(r.settle.reading(doc, op, r.rules))
-    if op.kind in ("add", "change"):
-        if found.get("to"):
-            return None
-        span, why = r.rules.section_lines(doc, op.section)
-        return TO_ABSENT.format(
-            kind=op.kind, place=place, why="" if span else f": {why}"
-        )
-    if op.old is not None:
-        return FROM_STANDS.format(place=place) if found.get("from") else None
-    if doc is None:
-        return None
-    marks = r.rules.headings(r.rules.blocks().gfm_lines(doc))
-    if any(heading == op.section for _n, _level, heading in marks):
-        return SECTION_STANDS.format(section=op.section, file=op.file)
-    return None
-
-
 def _line(path, line, said):
     return f"{path}:{line}: {said}" if line else f"{path}: {said}"
 
@@ -619,8 +549,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(
         prog="gate_records.py",
         description="The records arm of `agentic gate`: refuses a record of a "
-        "judged work item that its own reader refuses, and a rule change the "
-        "tree does not hold.",
+        "judged work item that its own reader refuses.",
     )
     ap.add_argument("--base", required=True, help="the resolved base commit")
     ap.add_argument("--root", default=".", help="the repository (default: cwd)")
@@ -644,7 +573,6 @@ def main(argv=None):
                 found += closings(r, root, item, rel)
                 found += phases(r, item, rel)
                 found += frames(r, item, rel)
-                found += rule_changes(r, root, item, rel)
                 refused += found
                 if not found:
                     print(READ.format(item=rel))
