@@ -99,6 +99,7 @@ SHIPPED = {
         "reads the one work item it is named or the checked-out branch declares, "
         "and git's history of its frame",
     ),
+    "agentic section": (NO_WALK, "reads the one file it is named"),
     "agentic range": (
         NO_WALK,
         "reads a range through git and the one work item it is named",

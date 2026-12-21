@@ -412,5 +412,8 @@ not in four definitions. A search or a diff whose every line a step judges stays
 whole, since a step that loses a line it acted on is worse than the bytes saved. A
 narrow test run and the plugin's scripts get no form: they were a few per cent of
 command output. Rule 23's item on a long output stays beside rule 24, since its cause
-is a file the harness saves outside the three directories.
-check: tests/text/test_the_agent_contract_holds_the_universal_rules.py
+is a file the harness saves outside the three directories. A section of a file is read
+with `agentic section`, a command of the plugin, since no shell form knows a fenced
+block: a `## ` line quoted in one ended the `sed -n` range there, and the agent acted
+on part of a section it was sent to read whole (#2095).
+check: tests/text/test_the_agent_contract_holds_the_universal_rules.py tests/skills/test_section_read.py
