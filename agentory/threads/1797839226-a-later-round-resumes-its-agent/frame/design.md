@@ -42,7 +42,7 @@ The largest context of one turn of any proofer or inspector there was between 89
 
 **G9. A round's clone and scratch directory are named for its round** (read, `agents/proofer.md` *Rules*, the rule opening **The clone is named for the work item and the round**), so a resumed proofer's round makes its own.
 
-**G10. `docs/running/the-run.md` *The run* says a verifying round "is spawned after the last fixes are committed"** (read). The sentence states when the round starts, and *Scope* item 1's paragraph says which agent runs it and that "spawned" there names a resume or a fresh spawn as that paragraph gives, so the sentence holds as it stands.
+**G10. `docs/running/the-run.md` *The run* says a verifying round "is spawned after the last fixes are committed"** (read). The sentence states when the round starts. The policy root outranks the skills (`skills/implement/SKILL.md`), so *Scope* item 8 writes into this sentence what the word means in each text of the plugin for a later round, fix pass or inspection.
 
 **G11. Three test files pin the fix pass's section by its heading** (`executed`, `grep -rn` over `tests` for the heading's words): `tests/text/test_the_rules_have_one_owner.py`, `tests/text/test_review_axes.py` and `tests/text/test_close_blocks_reach_the_record_through_the_command.py`. The heading cited in `skills/implement/SKILL.md`, `skills/implement/fix-pass.md`, `skills/implement/frame-reading.md`, `skills/implement/decisions-after-the-frame.md`, `skills/code-review/SKILL.md` and `skills/code-review/orchestration.md` (G1's listing) stays, so each citation holds (A3).
 
@@ -52,13 +52,14 @@ The largest context of one turn of any proofer or inspector there was between 89
 
 In:
 
-1. **The rule.** `skills/code-review/orchestration.md` *Orchestrator: a phase is a fresh crafter, and a fix pass resumes the implementer* gains a paragraph after the one opening **A fix pass resumes the implementer**. It states S1 and S2. It cites that paragraph's threshold and command and does not restate them. The section keeps its heading (A3). The paragraph also states, once, what the word means in every other text: where a text of the plugin names the start of a verifying round, of a fix pass or of an inspection after the work item's first a spawn, that start is a resume or a fresh spawn as the paragraph gives, so a sentence that names it so says the rule and is not rewritten. This was decided after round 2, which found the word in seventeen more sentences of the tree; one definition replaces rewriting each, as `skills/core/SKILL.md` *The rule a mechanism is kept against* has a fact stand in one place.
+1. **The rule.** `skills/code-review/orchestration.md` *Orchestrator: a phase is a fresh crafter, and a fix pass resumes the implementer* gains a paragraph after the one opening **A fix pass resumes the implementer**. It states S1 and S2. It cites that paragraph's threshold and command and does not restate them. The section keeps its heading (A3). What the word "spawn" means in every other text for a verifying round, a fix pass or an inspection after the work item's first is stated once, in the policy root, by *Scope* item 8, and this paragraph cites it; a sentence that names such a start a spawn then says the rule and is not rewritten. This was decided after round 2, which found the word in seventeen more sentences of the tree, and placed in the policy root after round 3, which found that a definition in a skill cannot gloss the documents that outrank it; one definition replaces rewriting each, as `skills/core/SKILL.md` *The rule a mechanism is kept against* has a fact stand in one place.
 2. **The steps that start the acts cite it.** In `skills/code-review/orchestration.md` *Orchestrator: the run ends with a verifying round*, the sentence where the orchestrator spawns a verifying round cites item 1's paragraph. `skills/code-review/gate-to-pull-request.md`, in the paragraph opening **Every spawn of the inspector follows the preflight**, says that each run of the inspector after the work item's first, by that file or by `skills/code-review/merge-of-the-base.md`, is a resume or a fresh spawn as item 1's paragraph gives (S3).
 3. **The resumed proofer.** `agents/proofer.md` *Rules* gains a paragraph after the rule opening **A verifying round answers the closed findings**. It states S4.
 4. **The resumed inspector.** `agents/inspector.md` *Rules*, the rule opening **The inspection covers HEAD, and a re-run audits what came after**, gains the sentence of S5.
 5. **The cost statements.** The two sentences of G7 are rewritten in place, so the cost each states is that of a verifying round run by a fresh proofer (S6).
 6. **The policy root.** The build writes the operations of `## Rule changes` into `docs/running/measuring-a-run.md` and `docs/forms/the-inspection.md`.
 7. **The cases.** A case pins each of S1 to S6 in the file the tree holds. Each is seen red with its sentence deleted (contract rule 15).
+8. **Phase 2: the definition in the policy root, and the count of segments.** Approved by the owner on 2026-12-21 after round 3 stopped the fixes. `docs/running/the-run.md` *The run*, at the sentence of G10, states that a verifying round, a fix pass or an inspection after the work item's first that a sentence of the plugin calls spawned is started by resume or by a fresh spawn, whichever the paragraph of *Scope* item 1 gives; the operation of `## Rule changes` holds it, and the build writes it. The sentence of *Scope* item 1 that defined the word cites that sentence instead. The row `Segments: count, minutes and tokens per kind` of `skills/verify/orchestration.md` takes its count from the rows of `agentic cost --work-item`, one per segment and one per slice of a resumed agent's transcript, and never from a count of the transcripts. A case pins each.
 
 Out:
 
@@ -105,6 +106,11 @@ The work has no handover. It is one phase, and its texts are read by the parties
   section: The inspection
   from: two blocks and spawns the inspector, whose step 5 reads the newest block.
   to: two blocks and starts the inspector, whose step 5 reads the newest block.
+- change
+  file: docs/running/the-run.md
+  section: The run
+  from: It is spawned after the last fixes are committed,
+  to: It is spawned after the last fixes are committed, and here and in every other text of the plugin a verifying round, a fix pass or an inspection after the work item's first that a sentence calls spawned is started by resume or by a fresh spawn, whichever `skills/code-review/orchestration.md` *Orchestrator: a phase is a fresh crafter, and a fix pass resumes the implementer* gives it,
 
 ## Removes
 
