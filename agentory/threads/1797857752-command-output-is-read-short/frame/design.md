@@ -20,7 +20,7 @@ In:
      next heading of the same or a higher level, found by the heading's words and never
      by a line range guessed past it. The shell prints it by a pattern range, and the
      `Read` tool takes it by offset and limit from a listing of the file's headings. A search's context lines (`-A`, `-B`, `-C`) are the search's own output and not a section read, so a file with no heading, such as code, is never read whole for them (round 1). A
-     step that names a file whole, or a file where the heading is not found, reads it
+     step that names a file and no section, or a file where the heading is not found, reads it
      whole.
    - A command whose whole output the step acts on stays whole. The rule names
      examples, not a list: a search whose every matching line the step judges, such as
@@ -90,7 +90,7 @@ Out:
 | Scenario | Given / When / Then | Verifiable how |
 |---|---|---|
 | Search | Given an agent spawned under the release that carries this work, when its step asks where words stand across more than one file, then it prints the paths, or the count in each file, before any line, and then prints the lines of only the files it reads next | the contract's case pins rule 24's search forms in `skills/agent-contract/SKILL.md` as the tree holds it |
-| Section | Given a step that names a section of a file, when the agent opens the file, then it prints from that heading to the next heading of the same or a higher level; given a step that names the file whole, or a heading that is not found, it reads the file whole | the contract's case pins rule 24's section form |
+| Section | Given a step that names a section of a file, when the agent opens the file, then it prints from that heading to the next heading of the same or a higher level; given a step that names the file and no section, or a heading that is not found, it reads the file whole | the contract's case pins rule 24's section form |
 | Whole | Given a step that judges every matching line of a search, reviews a diff, reads a probe's figures or reads a check's verdict lines, when it runs the command, then it reads the whole output, and no step loses a line it acted on (*Done when* 2) | the proofer reads each short form of rule 24 for what the step reads from it |
 | One reading | Given the framer at its reading bound, when it opens part of a large file, then the bound sends it to rule 24 and states no second shell form | `tests/text/test_the_handoff_before_round_one.py` asserts the bound cites `rule 24` |
 | Older builds | Given a record or a prompt that cites a contract rule by number, when it is read after the change, then each existing number still names its rule, since rule 24 is new and no number moves | the contract's case reads the numbering without a gap or a repeat |
