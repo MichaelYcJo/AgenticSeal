@@ -18,6 +18,7 @@ ROUTE = "skills/implement/agentic-route.md"
 PROOFER = "agents/proofer.md"
 INSPECTOR = "agents/inspector.md"
 MEASURING = "docs/running/measuring-a-run.md"
+MERGE = "skills/code-review/merge-of-the-base.md"
 RULE = "A verifying round and an inspection after the work item's first each resume one agent"
 
 
@@ -106,6 +107,8 @@ def test_the_resumed_inspector_takes_its_context_as_a_place_to_look():
     for fact in (
         "An inspector resumed for a re-run reads what this rule gives, as one spawned fresh does",
         "no row of it is a result at HEAD",
+        "each read and each run this rule gives is taken again at HEAD",
+        "a claim of the earlier audit that this rule does not reach stands as it stands for an inspector spawned fresh",
     ):
         assert fact in text, f"{INSPECTOR} lost {fact!r}"
 
@@ -127,3 +130,53 @@ def test_the_cost_statements_name_the_proofer_that_runs_the_round():
         "a proofer for a verifying round or an inspector for an inspection after the work item's first"
         in flat(MEASURING)
     )
+
+
+def test_each_sentence_that_starts_a_later_round_starts_it_by_the_rule():
+    """The five sentences that ordered a verifying round with "spawn" now
+    start it, and cite the rule where no paragraph that cites it stands on
+    the path: the gate's repair of a record the core gives to a round, the
+    merge of the base, the weighing of a small change and the review whose
+    HEAD moved. Seen red with each sentence put back."""
+    gate = flat(GATE)
+    for fact in (
+        "start a verifying round on its diff, as the paragraph opening **A verifying round and an inspection** of `skills/code-review/orchestration.md` gives",
+        "start the verifying round it owes, as `skills/code-review/orchestration.md`",
+    ):
+        assert fact in gate, f"{GATE} lost {fact!r}"
+    merge = flat(MERGE)
+    assert (
+        "It starts a verifying round on the resolution, as the paragraph opening **A verifying round and an inspection** of `skills/code-review/orchestration.md` gives"
+        in merge
+    ), f"{MERGE} lost the citation at the verifying round's start"
+    orch = flat(ORCH)
+    for fact in (
+        "where either fails, it starts the verifying round as above",
+        "it starts the round again on the new HEAD, as the paragraph opening **A verifying round and an inspection after the work item's first each resume one agent** gives",
+    ):
+        assert fact in orch, f"{ORCH} lost {fact!r}"
+
+
+def test_no_later_run_of_the_inspector_is_ordered_as_a_spawn():
+    """A later run of the inspector is a resume or a fresh spawn as the rule
+    gives, so the steps that order one say "start" and leave "spawn" to the
+    first run. Seen red with each word put back."""
+    gate = flat(GATE)
+    merge = flat(MERGE)
+    for fact in (
+        "start the inspector again at HEAD, which reads the gate's record",
+        "start it again at the audited commit naming no PID",
+        "start the inspector again at the new HEAD",
+        "start the inspector beside it at the same commit",
+        "start the inspector again on its exit 0",
+        "start the inspector again with the branch worktree itself",
+        "start the inspector again at HEAD and commit what it writes",
+    ):
+        assert fact in gate, f"{GATE} lost {fact!r}"
+    for fact in (
+        "and starts the inspector as for a merge that owes one",
+        "orchestrator starts the inspector where one is owed",
+        "Before it starts the inspector after a merge past the newest broad run",
+    ):
+        assert fact in merge, f"{MERGE} lost {fact!r}"
+    assert "spawn the inspector again" not in gate + merge

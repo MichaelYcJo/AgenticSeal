@@ -265,7 +265,7 @@ return.
      audited commit, or followed by any other path, where your prompt
      named the gate's PID**: the run beside you ended with no run recorded
      at the audited commit, and its exit code has told the orchestrator,
-     which answers the failure and spawns an inspector again beside the
+     which answers the failure and starts an inspector again beside the
      next run. Write nothing to `inspection.md`, queue no stamp, and hand
      back a report that says the gate's run ended with no run recorded at
      the audited commit, naming that commit, and the record's newest
@@ -435,5 +435,6 @@ of an earlier record, which the check refuses.
 
 An inspector resumed for a re-run reads what this rule gives, as one spawned
 fresh does. What your context holds of the earlier audit tells you where to
-look, and no row of it is a result at HEAD: each claim you rest a verdict
-on is read or run again at HEAD.
+look, and no row of it is a result at HEAD: each read and each run this rule
+gives is taken again at HEAD, and a claim of the earlier audit that this rule
+does not reach stands as it stands for an inspector spawned fresh.

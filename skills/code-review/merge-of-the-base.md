@@ -47,8 +47,9 @@ arm refuses the last record, naming each such merge, in the words that a
 verifying round is owed, whatever the count of the branch's own commits.
 The orchestrator reads that answer from the step `agentic path` marks
 after the merge and from the check's own refusal, and it runs no command
-of its own for it. It spawns a verifying
-round on the resolution before the broad run or its stand-in below. The
+of its own for it. It starts a verifying
+round on the resolution, as the paragraph opening **A verifying round and an
+inspection** of `skills/code-review/orchestration.md` gives, before the broad run or its stand-in below. The
 broad gate arm takes the branch's commits with `--no-merges` and leaves
 the base's own commits out, so it reads no merge commit
 (`skills/code-review/scripts/chain_check.py#follows`). The check's
@@ -137,16 +138,16 @@ after it. A
 broad run after the verdict, a merged base that fails a file being the likely
 cause, owes the inspector again as `docs/forms/the-inspection.md` *The
 inspection* states: the orchestrator compares the files its report names with
-those of the block the inspector read, and spawns the inspector as for a merge
+those of the block the inspector read, and starts the inspector as for a merge
 that owes one. The
-orchestrator spawns the inspector where one is owed, naming the issue body
+orchestrator starts the inspector where one is owed, naming the issue body
 file `skills/code-review/gate-to-pull-request.md` *Orchestrator: from the
 preflight to the open pull request* gives where `gh` cannot read the issue,
 and then runs
 `agentic pr-body` on the body file, after the verifying round's record is
 committed where one is owed, and after the
 broad run's record is committed or, where the stand-in is taken, once its
-conditions above hold at HEAD. Before it spawns the inspector after a merge
+conditions above hold at HEAD. Before it starts the inspector after a merge
 past the newest broad run, the orchestrator writes one row of
 `frame/plan.md` *Judgments of the run* for that merge. The row names the
 merge commit, the paths the command above printed, what the merge owed,

@@ -300,8 +300,8 @@ inspector's confirmation is owed", the commits after the record are small
 by count, and the row gives the pass to the inspector, which confirms each
 close in `inspection.md`. Before the orchestrator leaves it there, it
 weighs the two judged clauses of `skills/implement/orchestration.md` *A
-small change* against the pass's diff: where either fails, it spawns the
-verifying round, since a pass the inspector withholds over a clause costs
+small change* against the pass's diff: where either fails, it starts the
+verifying round as above, since a pass the inspector withholds over a clause costs
 an inspection and then the round. Where a line names that record with
 other words, the check could not read the record as the pass left it.
 The orchestrator has the party that wrote the named line repair it, the
@@ -652,5 +652,7 @@ itself:
 4. Test-pass claims: run them, and count the skips, which read as passes.
 
 The orchestrator also reads whether HEAD moved during the review. Where
-source changed, it spawns the round again on the new HEAD, whose `target:`
-line names that commit.
+source changed, it starts the round again on the new HEAD, as the paragraph
+opening **A verifying round and an inspection after the work item's first
+each resume one agent** gives for a round of its kind, whose `target:` line
+names that commit.
